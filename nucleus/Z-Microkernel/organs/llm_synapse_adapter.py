@@ -29,17 +29,23 @@ Version: 1.0.0
 ---
 LLMSynapseAdapter — stub ISynapseWorker implementation for LLM backends."""
 
+import logging
+import os
 import time
 
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
+
+_log = logging.getLogger(__name__)
 
 
 class LLMSynapseAdapter(ISynapseWorker):
     """Minimal LLM synapse adapter satisfying ISynapseWorker contract."""
 
-    def __init__(self, eu_budget: float = 100.0, model: str = "stub") -> None:
+    def __init__(self, eu_budget: float = 100.0, model: str | None = None) -> None:
         self._eu_budget = eu_budget
-        self._model = model
+        self._model = model or os.environ.get("BOS_LLM_MODEL", "stub")
+        if self._model == "stub":
+            _log.warning("LLMSynapseAdapter using stub model — set BOS_LLM_MODEL for real LLM")
 
     # ── ISynapseWorker ────────────────────────────────────────────────────────
 
@@ -85,6 +91,6 @@ class LLMSynapseAdapter(ISynapseWorker):
         )
 
 
-def create_llm_synapse(eu_budget: float = 100.0, model: str = "stub") -> LLMSynapseAdapter:
+def create_llm_synapse(eu_budget: float = 100.0, model: str | None = None) -> LLMSynapseAdapter:
     """Factory helper for LLMSynapseAdapter."""
     return LLMSynapseAdapter(eu_budget=eu_budget, model=model)

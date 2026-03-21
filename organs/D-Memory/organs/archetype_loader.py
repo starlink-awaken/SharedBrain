@@ -75,11 +75,16 @@ def _parse_yaml_frontmatter(content: str) -> dict[str, Any]:
     """从 Markdown 文件中提取 YAML frontmatter（--- 包裹的块）"""
     match = re.match(r"^---\s*\n(.*?)\n---", content, re.DOTALL)
     if not match:
+        _log.debug("No YAML frontmatter found in content (length=%d)", len(content))
         return {}
     try:
         result = yaml.safe_load(match.group(1))
-        return result if isinstance(result, dict) else {}
-    except yaml.YAMLError:
+        if not isinstance(result, dict):
+            _log.warning("YAML frontmatter is not a dict (got %s)", type(result).__name__)
+            return {}
+        return result
+    except yaml.YAMLError as exc:
+        _log.warning("Failed to parse YAML frontmatter: %s", exc)
         return {}
 
 

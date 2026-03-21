@@ -45,7 +45,7 @@ Usage::
         validator=lambda r: r.get("result") == "ok",
     ))
     results = arena.run_benchmark()
-    print(results.summary())
+    _log.info(results.summary())
 """
 
 import logging

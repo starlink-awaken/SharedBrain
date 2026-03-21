@@ -86,6 +86,7 @@ class PerformanceScorer(BaseMembrane):
             Ω ∈ [0.0, 1.0].  Returns 0.0 if MIN_TASKS not met.
         """
         if bundle.total_tasks < MIN_TASKS:
+            _log.info("Score=0.0: insufficient tasks (%d < %d)", bundle.total_tasks, MIN_TASKS)
             return 0.0
 
         C = self._completion_rate(bundle)
@@ -94,6 +95,7 @@ class PerformanceScorer(BaseMembrane):
 
         # Guard against zero in geometric mean
         if C <= 0.0 or E <= 0.0 or Q <= 0.0:
+            _log.info("Score=0.0: zero factor (C=%.3f, E=%.3f, Q=%.3f)", C, E, Q)
             return 0.0
 
         omega = (C**self.W_C) * (E**self.W_E) * (Q**self.W_Q)
@@ -122,6 +124,7 @@ class PerformanceScorer(BaseMembrane):
     def _completion_rate(self, bundle: WorkerBundle) -> float:
         """C = successful_tasks / total_tasks, clamped to [0, 1]."""
         if bundle.total_tasks <= 0:
+            _log.info("Completion rate=0.0: no tasks recorded")
             return 0.0
         return min(1.0, bundle.successful_tasks / bundle.total_tasks)
 

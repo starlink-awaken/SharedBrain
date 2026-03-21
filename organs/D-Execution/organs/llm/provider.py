@@ -106,9 +106,11 @@ class LLMProvider(ABC):
         return await loop.run_in_executor(None, self.generate, request)
 
     async def stream_generate(self, request: LLMRequest) -> AsyncIterator[str]:
-        """Streaming token iterator — default yields the whole response at once.
+        """Default streaming fallback — yields entire response as single chunk.
 
-        Concrete providers should override this for true token-by-token streaming.
+        Subclasses (OpenAIProvider, AnthropicProvider) override this with
+        true token-by-token SSE streaming.  This base implementation exists
+        to ensure all providers have a ``stream_generate`` method.
         """
         response = await self.async_generate(request)
         yield response.content

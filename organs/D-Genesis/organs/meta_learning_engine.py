@@ -490,6 +490,7 @@ class MetaLearningEngine(BaseMembrane):
         """
         learner = self.maml_learners.get(policy.policy_id)
         if not learner:
+            _log.warning("Meta-loss returning max (1.0) — learner '%s' not found", policy.policy_id)
             return 1.0
 
         valid_tasks = [
@@ -500,6 +501,7 @@ class MetaLearningEngine(BaseMembrane):
         ]
 
         if not valid_tasks:
+            _log.warning("Meta-loss returning max (1.0) — no valid tasks for learner '%s'", policy.policy_id)
             return 1.0
 
         return float(learner.outer_loop(valid_tasks))

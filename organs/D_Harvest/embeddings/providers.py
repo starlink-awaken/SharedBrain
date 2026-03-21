@@ -75,14 +75,14 @@ class BaseEmbeddingProvider(ABC):
 
 
 class MockEmbeddingProvider(BaseEmbeddingProvider):
-    """
-    模拟嵌入生成器（用于测试或降级模式）
+    """Test/fallback embedding provider — NOT for production use.
 
     生成固定维度的确定性伪随机向量，不依赖外部 API。
     相同文本始终产生相同向量，适合测试和演示。
     """
 
     def __init__(self, dimension: int = 1536, seed_prefix: str = "mock"):
+        _log.warning("Using MockEmbeddingProvider — embeddings will be deterministic fakes")
         super().__init__(dimension)
         self._seed_prefix = seed_prefix
 

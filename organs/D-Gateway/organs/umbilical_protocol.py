@@ -103,6 +103,7 @@ class UmbilicalProtocol:
         self._websocket: Any = None
         self._running = False
         self._heartbeat_task: asyncio.Task[Any] | None = None
+        self._config: dict[str, Any] = {}
         self._logger = logging.getLogger(__name__)
 
     async def connect(self) -> bool:
@@ -199,13 +200,23 @@ class UmbilicalProtocol:
     async def sync_config(self, config: dict[str, Any]) -> None:
         """Handle configuration sync from parent.
 
+        Merges non-protected keys into local config. Keys such as
+        ``instance_id``, ``parent_id``, and ``created_at`` are never
+        overwritten by a remote sync.
+
         Parameters
         ----------
         config:
             Configuration updates from parent.
         """
-        # TODO: Implement config merge and application
         self._logger.info("Config sync received: %s", list(config.keys()))
+        protected_keys = {"instance_id", "parent_id", "created_at"}
+        for key, value in config.items():
+            if key not in protected_keys:
+                self._config[key] = value
+                self._logger.debug("Config updated: %s", key)
+            else:
+                self._logger.debug("Config key '%s' is protected — skipped", key)
 
     async def listen(self) -> None:
         """Listen for incoming messages from parent."""

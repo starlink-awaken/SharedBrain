@@ -318,13 +318,12 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             This is a placeholder implementation. Full DHT discovery
             requires integration with D-Gateway federation router.
         """
+        logger.info("Peer discovery using bootstrap probing (DHT not yet integrated)")
         discovered: list[str] = []
 
         # Try each bootstrap node
         for node_addr in self._bootstrap_nodes:
             try:
-                # Placeholder: In production, this would ping the node
-                # and verify it's a valid SharedBrain peer
                 logger.debug(f"[SwarmLifecycleManager] Probing bootstrap node: {node_addr}")
                 # For now, assume node is reachable if address is valid
                 if ":" in node_addr:
@@ -358,11 +357,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             return False
 
         try:
-            # Placeholder: In production, this would:
-            # 1. Serialize local worker registry
-            # 2. Send to remote node via Synapse
-            # 3. Merge remote state using CRDT
-            # 4. Update local registry with merged state
+            logger.info("State sync using direct transfer (CRDT integration pending)")
             logger.debug(f"[SwarmLifecycleManager] Syncing state with {node_id}")
 
             # Update last sync time
