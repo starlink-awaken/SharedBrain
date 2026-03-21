@@ -148,5 +148,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: 最后的阴影扫除：实装代码级演化闭环、增强物理盾反馈与清偿文档债**
+- [x] **Track: 最后的阴影扫除：实装代码级演化闭环、增强物理盾反馈与清偿文档债**
 *Link: [./tracks/shadow_purge_20260321/](./tracks/shadow_purge_20260321/)*
