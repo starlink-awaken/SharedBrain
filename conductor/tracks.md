@@ -122,5 +122,3 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: 修复 DEBT-005 (执行心脏病)，将 AgentOrchestrator 与 ExecutionCoordinator 的任务写入逻辑全面切向 TaskStore 范式**
-*Link: [./tracks/execution_alignment_20260321/](./tracks/execution_alignment_20260321/)*
