@@ -109,14 +109,31 @@ class EgoEngine:
             slots = self.MAX_CONCURRENT_TASKS - active_count
 
             if self._is_bored_unlocked():
-                top = self._get_top_interests_unlocked(n=slots)
-                for ip in top:
-                    task = self._generate_exploration_task_unlocked(ip.topic)
-                    task.source = "boredom"
+                # [RFC-029] 如果极度无聊且无任务，触发深度认知提炼 (Cognitive Sleep)
+                if slots == self.MAX_CONCURRENT_TASKS:
+                    _log.info("💤 [EgoEngine] System is deeply bored. Triggering Cognitive Consolidation.")
+                    task = AutonomousTask(
+                        task_id=f"ego-gc-{uuid.uuid4().hex[:8]}",
+                        task_type="optimize",
+                        description="Deep Cognitive Consolidation (Spore-GC)",
+                        priority=4.0,
+                        source="boredom",
+                        created_at=time.time(),
+                        metadata={"action": "excretion.gc"}
+                    )
+                    self._tasks[task.task_id] = task
                     new_tasks.append(task)
                     slots -= 1
-                    if slots <= 0:
-                        break
+
+                if slots > 0:
+                    top = self._get_top_interests_unlocked(n=slots)
+                    for ip in top:
+                        task = self._generate_exploration_task_unlocked(ip.topic)
+                        task.source = "boredom"
+                        new_tasks.append(task)
+                        slots -= 1
+                        if slots <= 0:
+                            break
 
             if slots > 0:
                 curious = [
