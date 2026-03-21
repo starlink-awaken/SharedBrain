@@ -12,6 +12,7 @@ applied, and verified.  This closes the evolutionary feedback loop.
 from __future__ import annotations
 
 import hashlib
+import importlib
 import logging
 import threading
 import time
@@ -76,6 +77,14 @@ _PATTERN_PROPOSAL_MAP: dict[str, tuple[str, str]] = {
     "structural": ("dna_template", "modify"),
     "error": ("constraint", "create"),
     "performance": ("axiom", "modify"),
+}
+
+# GenomeProposal.target → GenomeUpdate.update_type
+_TARGET_TO_UPDATE_TYPE: dict[str, str] = {
+    "archetype": "archetype",
+    "dna_template": "dna_template",
+    "axiom": "rule",
+    "constraint": "rule",
 }
 
 # ── Pipeline ───────────────────────────────────────────────────────────────────
@@ -295,13 +304,63 @@ class RetrotranscriptionPipeline:
                 proposal.status,
             )
             return False
+
+        # Import LifeCompiler via importlib (cross-organ import rule)
+        try:
+            lc_mod = importlib.import_module("organs.D_Genesis.organs.life_compiler")
+        except Exception:  # noqa: BLE001
+            _log.exception(
+                "🧬 [RetrotranscriptionPipeline] Failed to import LifeCompiler for proposal %s",
+                proposal.proposal_id,
+            )
+            return False
+
+        GenomeUpdate = lc_mod.GenomeUpdate  # noqa: N806
+        LifeCompiler = lc_mod.LifeCompiler  # noqa: N806
+
+        update_type = _TARGET_TO_UPDATE_TYPE.get(proposal.target, "archetype")
+        update = GenomeUpdate(
+            source="evolution",
+            update_type=update_type,
+            content={
+                "target": proposal.target,
+                "action": proposal.action,
+                "payload": proposal.content,
+                "fitness_delta": proposal.confidence,
+            },
+            author=getattr(proposal, "author", "retrotranscription_pipeline")
+            or "retrotranscription_pipeline",
+        )
+
+        try:
+            compiler = LifeCompiler()
+            result = compiler.accept_genome_update(update)
+        except Exception:  # noqa: BLE001
+            _log.exception(
+                "🧬 [RetrotranscriptionPipeline] LifeCompiler failed for proposal %s",
+                proposal.proposal_id,
+            )
+            proposal.status = "approved"
+            return False
+
+        if not result.accepted:
+            _log.warning(
+                "🧬 [RetrotranscriptionPipeline] Genome update rejected for proposal %s: %s",
+                proposal.proposal_id,
+                result.errors,
+            )
+            proposal.status = "approved"
+            return False
+
         proposal.status = "applied"
         proposal.applied_at = time.time()
         _log.info(
-            "🧬 [RetrotranscriptionPipeline] Applied proposal %s → %s/%s",
+            "🧬 [RetrotranscriptionPipeline] Applied proposal %s → %s/%s (genome=%s, domains=%s)",
             proposal.proposal_id,
             proposal.target,
             proposal.action,
+            result.genome_version,
+            result.affected_domains,
         )
         return True
 
