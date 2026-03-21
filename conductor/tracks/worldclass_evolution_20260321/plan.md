@@ -17,10 +17,10 @@
 - [x] Sub-task: 对接 OpenAI v1/Anthropic v1 最新 SDK 协议 (via httpx.AsyncClient)。 (2e15511)
 
 ### 任务 2.2: 本地推理加速
-- [ ] Task: 为 Ollama/vLLM 提供专门的异步连接池保护。
+- [x] 为 Ollama/vLLM 提供专门 of 异步连接池保护。 (6289c57)
 
 ### 任务 2.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Model Layer' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Model Layer' (Protocol in workflow.md) (6289c57)
 
 ## Phase 3: 架构硬化与形式化扫描 (Structural Integrity)
 ### 任务 3.1: 状态机形式化扫描
