@@ -17,14 +17,15 @@ _log = logging.getLogger(__name__)
 
 class InferenceOracle:
     """
-    [RFC-019/028] 推理神谕 (Omni-Evolution)
-    B-OS 核心推理控制面，支持流式响应、多级回退、Tool-Calling 与健康感知的负载均衡。
+    [RFC-019/028/029] 推理神谕 (Cognitive-Evolution)
+    B-OS 核心推理控制面，支持语义重排序、流式响应、多级回退与 Tool-Calling。
     """
     _instance: InferenceOracle | None = None
 
     def __init__(self):
         self._providers: dict[str, Any] = {}
         self._priority_list: list[str] = []
+        self._reranker: Any | None = None
 
     @classmethod
     def get_instance(cls) -> InferenceOracle:
@@ -32,23 +33,39 @@ class InferenceOracle:
             cls._instance = cls()
         return cls._instance
 
-    def register_provider(self, provider_id: str, provider: Any, priority: int = 100):
-        """注册 Provider 并指定优先级 (数字越小优先级越高)。"""
-        self._providers[provider_id] = provider
-        if provider_id not in self._priority_list:
-            self._priority_list.append(provider_id)
+    def _get_reranker(self) -> Any:
+        """懒加载 Reranker 以避免循环依赖。"""
+        if self._reranker is None:
+            try:
+                from organs.D_Execution.organs.engine.reranker import SemanticReranker
+                self._reranker = SemanticReranker()
+            except ImportError:
+                _log.debug("SemanticReranker not available, context compression skipped.")
+        return self._reranker
 
-        # 保存优先级属性以便后续排序
-        if not hasattr(provider, "priority"):
-            provider.priority = priority
+    async def _preprocess_context(self, prompt: str, kwargs: dict[str, Any]) -> str:
+        """[RFC-029] 执行上下文重排序与压缩。"""
+        facts = kwargs.pop("context_facts", None)
+        if not facts or not isinstance(facts, list):
+            return prompt
 
-        self._priority_list.sort(key=lambda pid: int(getattr(self._providers[pid], "priority", 100)))
-        _log.info(f"🔮 [InferenceOracle] Integrated provider: {provider_id} (Priority: {priority})")
+        reranker = self._get_reranker()
+        if reranker:
+            eu_budget = kwargs.get("eu_budget", 1.0)
+            facts = await reranker.rerank(prompt, facts, eu_budget=eu_budget)
+
+        # 格式化上下文
+        context_str = "\n".join([f"- {f['sub']} {f['pred']} {f['obj']}" for f in facts])
+        enhanced_prompt = f"### CONTEXT (Relevant Facts):\n{context_str}\n\n### INSTRUCTION:\n{prompt}"
+        return enhanced_prompt
 
     async def infer(self, prompt: str, provider_id: str | None = None, **kwargs) -> dict[str, Any]:
         """
-        执行推理，支持异步回退。
+        执行推理，支持异步回退与上下文压缩。
         """
+        # [RFC-029] 预处理上下文
+        prompt = await self._preprocess_context(prompt, kwargs)
+
         if provider_id:
             return await self._execute_inference(provider_id, prompt, **kwargs)
 
@@ -66,9 +83,11 @@ class InferenceOracle:
 
     async def infer_stream(self, prompt: str, provider_id: str | None = None, **kwargs) -> AsyncIterator[str]:
         """
-        执行流式推理。
-        注意：流式模式目前不支持自动跨 Provider 回退（因为首个 Token 可能已经发出）。
+        执行流式推理，支持上下文压缩。
         """
+        # [RFC-029] 预处理上下文
+        prompt = await self._preprocess_context(prompt, kwargs)
+
         pid = provider_id or (self._priority_list[0] if self._priority_list else None)
         if not pid:
             yield "Error: No providers available"
