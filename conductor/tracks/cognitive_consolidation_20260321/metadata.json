@@ -1,0 +1,8 @@
+{
+  "track_id": "cognitive_consolidation_20260321",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-03-21T14:30:00Z",
+  "updated_at": "2026-03-21T14:30:00Z",
+  "description": "认知提炼专项：实装 Spore-GC、Semantic Reranker 并在 AutoHealer 中强化经验记忆逻辑。"
+}
