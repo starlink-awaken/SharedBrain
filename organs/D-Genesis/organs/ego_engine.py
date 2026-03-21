@@ -375,6 +375,104 @@ class EgoEngine:
             _log.debug("[EgoEngine] Task %s → %s", task_id, task.status)
             return task
 
+    # ------------------------------------------------------------------
+    # Sensory integration & intervention
+    # ------------------------------------------------------------------
+
+    async def _sense_state(self) -> dict[str, Any]:
+        """Gather current state from economy and memory subsystems.
+
+        Returns a dict with eu_balance, failed_tasks_count, load_factor, etc.
+        """
+        import importlib
+
+        state: dict[str, Any] = {
+            "eu_balance": 100.0,
+            "failed_tasks_count": 0,
+            "load_factor": 0.0,
+        }
+
+        try:
+            ledger_mod = importlib.import_module(
+                "organs.D_Economy.organs.energy_ledger"
+            )
+            ledger = ledger_mod.get_ledger()
+            state["eu_balance"] = ledger.get_balance()
+        except Exception:  # noqa: BLE001
+            _log.debug("[EgoEngine] Could not read EU balance")
+
+        try:
+            graph_mod = importlib.import_module(
+                "organs.D_Memory.organs.fact_graph"
+            )
+            graph = graph_mod.get_graph()
+            errors = graph.query(pred="failed_with")
+            state["failed_tasks_count"] = len(errors)
+        except Exception:  # noqa: BLE001
+            _log.debug("[EgoEngine] Could not read error count from FactGraph")
+
+        with self._lock:
+            active = sum(
+                1 for t in self._tasks.values() if t.status == "pending"
+            )
+            state["load_factor"] = min(
+                active / max(self.MAX_CONCURRENT_TASKS, 1), 1.0
+            )
+
+        return state
+
+    def _evaluate_motivation(self, state: dict[str, Any]) -> str:
+        """Determine motivation mode from sensed state.
+
+        Returns one of: SURVIVE, HEAL, OPTIMIZE, EXPLORE.
+        """
+        eu = state.get("eu_balance", 100.0)
+        failures = state.get("failed_tasks_count", 0)
+
+        if eu < 20.0:
+            return "SURVIVE"
+        if failures >= 5:
+            return "HEAL"
+        if eu > 200.0:
+            return "EXPLORE"
+        return "OPTIMIZE"
+
+    def compute_intervention_weight(self, state: dict | None) -> float:
+        """Compute how urgently the system should intervene (0.0–1.0).
+
+        Higher weight → more aggressive autonomous task generation.
+        Factors: EU scarcity, failure count, load pressure.
+        """
+        if state is None:
+            return 0.0
+
+        eu = max(state.get("eu_balance", 100.0), 0.0)
+        failures = max(state.get("failed_tasks_count", 0), 0)
+        load = max(min(state.get("load_factor", 0.0), 1.0), 0.0)
+
+        # EU scarcity component: low EU → high urgency (cubic decay)
+        eu_clamped = min(eu, 500.0)
+        eu_ratio = eu_clamped / 500.0
+        eu_weight = max((1.0 - eu_ratio) ** 3, 0.0)
+
+        # Failure component: more failures → higher urgency
+        fail_weight = min(failures / 10.0, 1.0)
+
+        # Load component: high load → higher urgency
+        load_weight = load
+
+        # Weighted combination
+        weight = 0.6 * eu_weight + 0.3 * fail_weight + 0.1 * load_weight
+        return max(0.0, min(weight, 1.0))
+
+    def spark(self) -> list[AutonomousTask]:
+        """Entry point for URI-based invocation (bos://genesis/ego/spark).
+
+        Triggers a heartbeat cycle and returns any newly generated tasks.
+        """
+        _log.info("[EgoEngine] spark() invoked")
+        return self.heartbeat()
+
 
 # Module-level singleton for backward-compatible import
 ego_engine = EgoEngine()
