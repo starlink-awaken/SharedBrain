@@ -1,0 +1,297 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Authority: organs/D-Memory/AGENTS.md
+Layer: L3
+Domain: D-Memory
+Summary: "Triple store — fact insertion, CRDT-aware merge, artifact/experience recording."
+---
+"""
+from __future__ import annotations
+
+import asyncio
+import functools
+import hashlib
+import inspect
+import json
+import logging
+import os
+import sqlite3
+import uuid
+from typing import Any
+
+from .crdt_engine import merge_clocks, parse_vector_clock, should_apply_update
+
+_log = logging.getLogger(__name__)
+
+@functools.lru_cache(maxsize=1024)
+def _json_loads_cached(s: str) -> dict:
+    return json.loads(s)
+
+class TripleStore:
+    """SQLite-backed triple storage with CRDT-aware merge logic."""
+
+    def __init__(self, storage, vc_cache: dict, edge_cache, loop=None):
+        self._storage = storage
+        self._vc_cache = vc_cache
+        self._edge_cache = edge_cache
+        self._loop = loop
+        self._init_db()
+
+    def _init_db(self):
+        """初始化三元组存储表 (PB-5: 增加生命周期元数据与平滑迁移)"""
+        schema = """
+        CREATE TABLE IF NOT EXISTS fact_triples (
+            id TEXT PRIMARY KEY, sub TEXT NOT NULL, pred TEXT NOT NULL, obj TEXT NOT NULL,
+            metadata TEXT, timestamp REAL DEFAULT (unixepoch('now', 'subsec')),
+            importance REAL DEFAULT 1.0, access_count INTEGER DEFAULT 0,
+            vector_clock TEXT, lamport_clock INTEGER DEFAULT 0, source_node_id TEXT,
+            UNIQUE(sub, pred, obj) ON CONFLICT REPLACE);
+        CREATE TABLE IF NOT EXISTS fact_embeddings (
+            fact_id TEXT PRIMARY KEY, embedding BLOB NOT NULL,
+            FOREIGN KEY(fact_id) REFERENCES fact_triples(id) ON DELETE CASCADE);
+        CREATE INDEX IF NOT EXISTS idx_sub ON fact_triples(sub);
+        CREATE INDEX IF NOT EXISTS idx_pred ON fact_triples(pred);
+        CREATE INDEX IF NOT EXISTS idx_obj ON fact_triples(obj);
+        """
+        with self._storage.execute("SELECT 1").connection as conn:
+            conn.executescript(schema)
+
+            cursor = conn.execute("PRAGMA table_info(fact_triples)")
+            columns = [row["name"] for row in cursor.fetchall()]
+
+            if "importance" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'importance' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN importance REAL DEFAULT 1.0")
+            if "access_count" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'access_count' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN access_count INTEGER DEFAULT 0")
+            if "vector_clock" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'vector_clock' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN vector_clock TEXT")
+            if "lamport_clock" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'lamport_clock' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN lamport_clock INTEGER DEFAULT 0")
+            if "source_node_id" not in columns:
+                _log.info("[FactGraph] Migrating: Adding 'source_node_id' column")
+                conn.execute("ALTER TABLE fact_triples ADD COLUMN source_node_id TEXT")
+
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_lifecycle ON fact_triples(importance, timestamp)")
+            conn.commit()
+
+    def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:
+        """添加一条事实三元组"""
+        return self.add_facts([(sub, pred, obj, metadata)])[0]
+
+    def add_facts(
+        self,
+        facts: list[tuple[str, str, str, dict[str, Any] | None]],
+        _remote_sync: bool = False,
+    ) -> list[str]:
+        """[PB-5/RFC-015] Batch insert/merge facts with CRDT conflict resolution."""
+        ids: list[str] = []
+        sync_payload: list[dict] = []
+
+        reputation_ledger = None
+        try:
+            mod = __import__("organs.D_Economy.organs.reputation_ledger", fromlist=["ReputationLedger"])
+            reputation_ledger = mod.ReputationLedger()
+        except (ImportError, AttributeError):
+            pass
+
+        with self._storage.execute("SELECT 1").connection as conn:
+            conn.execute("BEGIN TRANSACTION")
+            try:
+                for sub, pred, obj, metadata in facts:
+                    cursor = conn.execute(
+                        "SELECT id, importance, lamport_clock, source_node_id, vector_clock "
+                        "FROM fact_triples WHERE sub=? AND pred=? AND obj=?",
+                        (sub, pred, obj),
+                    )
+                    existing = cursor.fetchone()
+
+                    m = metadata or {}
+                    in_importance = float(m.get("importance", 1.0))
+                    in_vc = parse_vector_clock(m.get("vector_clock"), _json_loads_cached)
+
+                    if _remote_sync:
+                        in_lamport = int(m.get("lamport_clock", 0))
+                        in_node_id = m.get("source_node_id", "remote")
+                    else:
+                        in_lamport = (existing["lamport_clock"] or 0) + 1 if existing else 1
+                        in_node_id = os.environ.get("BOS_NODE_ID", "local")
+                        in_vc[in_node_id] = in_vc.get(in_node_id, 0) + 1
+
+                    if existing:
+                        fact_id = existing["id"]
+                        ex_vc = self._vc_cache.get(fact_id)
+                        if ex_vc is None:
+                            try:
+                                ex_vc = json.loads(existing["vector_clock"] or "{}")
+                                self._vc_cache[fact_id] = ex_vc
+                            except json.JSONDecodeError:
+                                ex_vc = {}
+
+                        apply_update = should_apply_update(
+                            in_vc, ex_vc,
+                            in_lamport, existing["lamport_clock"],
+                            in_importance, existing["importance"],
+                            in_node_id, existing["source_node_id"],
+                            reputation_ledger,
+                        )
+
+                        final_vc = ex_vc
+                        if apply_update:
+                            final_vc = merge_clocks(in_vc, ex_vc)
+                            self._vc_cache[fact_id] = final_vc
+                            vc_str = json.dumps(final_vc)
+                            meta_str = json.dumps(metadata) if metadata else "{}"
+                            conn.execute(
+                                "UPDATE fact_triples SET metadata=?, vector_clock=?, "
+                                "lamport_clock=?, source_node_id=?, importance=? WHERE id=?",
+                                (meta_str, vc_str, in_lamport, in_node_id, in_importance, fact_id),
+                            )
+                        ids.append(fact_id)
+                    else:
+                        fact_id = str(uuid.uuid4())
+                        vc_str = json.dumps(in_vc)
+                        meta_str = json.dumps(metadata) if metadata else "{}"
+                        conn.execute(
+                            "INSERT INTO fact_triples "
+                            "(id, sub, pred, obj, metadata, vector_clock, lamport_clock, source_node_id, importance) "
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            (fact_id, sub, pred, obj, meta_str, vc_str, in_lamport or 1, in_node_id, in_importance),
+                        )
+                        ids.append(fact_id)
+                        self._vc_cache[fact_id] = in_vc
+                        final_vc = in_vc
+
+                    if not _remote_sync:
+                        sync_payload.append({
+                            "sub": sub, "pred": pred, "obj": obj,
+                            "metadata": metadata,
+                            "vector_clock": json.dumps(final_vc),
+                            "lamport_clock": in_lamport or 1,
+                            "source_node_id": in_node_id,
+                            "importance": in_importance,
+                        })
+                conn.commit()
+            except (sqlite3.Error, TypeError, ValueError, OSError) as e:
+                conn.rollback()
+                _log.error("[FactGraph] Batch insert/merge failed: %s", e)
+                raise
+
+        if ids:
+            try:
+                loop = self._loop or asyncio.get_event_loop()
+                loop.run_in_executor(None, self._update_embeddings_background, ids)
+            except (RuntimeError, AttributeError, OSError):
+                pass
+
+        if sync_payload:
+            try:
+                from nucleus.Z_Microkernel.organs.uri_router import Router
+
+                try:
+                    loop = self._loop or asyncio.get_event_loop()
+                    _log.info("[FactGraph] scheduling stimulated sync for %d facts", len(sync_payload))
+                    result = Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload})
+                    if inspect.isawaitable(result):
+                        asyncio.run_coroutine_threadsafe(result, loop)
+                    else:
+                        loop.call_soon_threadsafe(lambda: result)
+                except (RuntimeError, AttributeError, OSError) as exc:
+                    _log.debug("[FactGraph] Failed to schedule broadcast: %s", exc)
+            except (ImportError, RuntimeError, AttributeError):
+                pass
+
+        for sub, pred, _obj, _metadata in facts:
+            self._edge_cache.invalidate_pattern(f"fact:{sub}:{pred}:")
+
+        return ids
+
+    def create_index(self, column: str) -> bool:
+        """[PB-5] Dynamic index creation."""
+        if column not in ["sub", "pred", "obj", "importance", "timestamp", "access_count"]:
+            _log.warning("[FactGraph] Invalid column for indexing: %s", column)
+            return False
+        index_name = f"idx_dynamic_{column}"
+        try:
+            with self._storage.execute("SELECT 1").connection as conn:
+                conn.execute(f"CREATE INDEX IF NOT EXISTS {index_name} ON fact_triples({column})")
+                conn.commit()
+            _log.info("✅ [FactGraph] Dynamic index created: %s", index_name)
+            return True
+        except sqlite3.Error as e:
+            _log.error("[FactGraph] Failed to create dynamic index: %s", e)
+            return False
+
+    def record_artifact(self, task_id: str, name: str, content: Any, worker_id: str = "unknown") -> str:
+        """记录任务产出的制品元数据。"""
+        art_id = f"ART-{uuid.uuid4().hex[:8]}"
+        metadata = {
+            "id": art_id, "name": name, "type": "artifact", "worker": worker_id,
+            "size": len(str(content)), "content_sample": str(content)[:100], name: True,
+        }
+        self.add_fact(task_id, "produces", art_id, metadata)
+        self.add_fact(art_id, "is", str(content), metadata)
+        return art_id
+
+    def record_experience(self, worker_id: str, task_id: str, experience: str, tags: list[str] = None) -> str:
+        """将执行经验存入事实图。"""
+        exp_hash = hashlib.md5(experience.encode()).hexdigest()[:8]
+        exp_id = f"EXP-{exp_hash}"
+        metadata: dict[str, Any] = {
+            "id": exp_id, "type": "experience", "task": task_id, "tags": tags or [],
+            "raw_experience": experience,
+        }
+        if tags:
+            for tag in tags:
+                metadata[tag] = True
+        self.add_fact(worker_id, "learned", exp_id, metadata)
+        self.add_fact(exp_id, "description", experience, metadata)
+        return exp_id
+
+    def record_error(self, task_id: str, error_msg: str, worker_id: str = "unknown") -> str:
+        """记录任务执行中的错误事实。"""
+        err_id = f"ERR-{uuid.uuid4().hex[:8]}"
+        metadata = {"type": "error", "worker": worker_id, "message": error_msg}
+        self.add_fact(task_id, "failed_with", err_id, metadata)
+        return err_id
+
+    def record_access(self, fact_id: str) -> None:
+        """更新事实的访问计数。"""
+        with self._storage.execute("SELECT 1").connection as conn:
+            conn.execute("UPDATE fact_triples SET access_count = access_count + 1 WHERE id = ?", (fact_id,))
+            conn.commit()
+
+    def _update_embeddings_background(self, fact_ids: list[str]):
+        """后台更新事实的向量嵌入。"""
+        try:
+            from .embedding_engine import EmbeddingEngine
+            engine = EmbeddingEngine()
+            with self._storage.execute("SELECT 1").connection as conn:
+                for fid in fact_ids:
+                    row = conn.execute("SELECT sub, pred, obj FROM fact_triples WHERE id=?", (fid,)).fetchone()
+                    if row:
+                        text = f"{row['sub']} {row['pred']} {row['obj']}"
+                        vector = engine.get_embedding(text)
+                        if vector is not None:
+                            conn.execute(
+                                "INSERT OR REPLACE INTO fact_embeddings (fact_id, embedding) VALUES (?, ?)",
+                                (fid, vector.astype("float32").tobytes()),
+                            )
+                conn.commit()
+        except (ImportError, AttributeError, LookupError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as e:
+            _log.debug("[FactGraph] Background embedding update failed: %s", e)
+
+    def validate_internal_state(self) -> bool:
+        """检查数据库连接性"""
+        try:
+            with self._storage.execute("SELECT 1").connection as conn:
+                conn.execute("SELECT 1")
+            return True
+        except sqlite3.Error:
+            return False
