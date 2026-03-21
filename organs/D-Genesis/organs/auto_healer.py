@@ -2,12 +2,12 @@
 ---
 Type: Organ
 Status: ACTIVE
-Version: 1.3.0
+Version: 1.4.0
 Owner: '@Architect'
 Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 Constraint: "[!!] AUTO_HEALER_FEDERATED_BROADCAST"
-Summary: '自动化自愈闭环 (AutoHealer v2.1)：集成 Pytest 验证、EU 追踪及联邦补丁广播。'
+Summary: '自动化自愈闭环 (AutoHealer v2.2)：集成程序性记忆提炼。'
 ---
 """
 
@@ -68,7 +68,7 @@ class HealingResult:
 
 
 class AutoHealer:
-    """自动化自愈管道 — 生产级版本 v2.1 (Federated)"""
+    """自动化自愈管道 — 生产级版本 v2.2 (Procedural Memory)"""
 
     def __init__(self, energy_ledger=None, metabolic_monitor=None):
         self.refactor_engine = RefactoringEngine()
@@ -84,12 +84,12 @@ class AutoHealer:
         agent_id: str | None = "auto_healer",
     ) -> dict[str, Any]:
         """
-        触发基于故障模式的自动修复流程（v2.1 联邦增强版）。
+        触发基于故障模式的自动修复流程（v2.2 联邦增强版）。
         """
         import time
         start_time = time.time()
 
-        _log.info(f"🩺 [AutoHealer v2.1] Initiating healing process for: {failure_pattern}")
+        _log.info(f"🩺 [AutoHealer v2.2] Initiating healing process for: {failure_pattern}")
         metrics = HealingMetrics()
 
         try:
@@ -136,6 +136,9 @@ class AutoHealer:
             # [RFC-024] 联邦广播修复事实
             await self._broadcast_healing_fact(failure_pattern, patch_diff, metrics)
 
+            # [RFC-029] 程序性记忆提炼
+            self._distill_procedural_memory(failure_pattern, target_file, patch_diff)
+
             return HealingResult(
                 status="success",
                 action_taken="patch_applied",
@@ -145,6 +148,29 @@ class AutoHealer:
         else:
             _log.warning(f"❌ [AutoHealer] Healing failed: {report}")
             return HealingResult(status="failed", action_taken="none", metrics=metrics, error_message=report).to_dict()
+
+    def _distill_procedural_memory(self, pattern: str, target: str, patch: str):
+        """[RFC-029] 将成功修复的经验提炼为程序性记忆。"""
+        try:
+            from organs.D_Memory.organs.fact_graph import Graph
+            
+            # 提炼三元组
+            # 1. 错误模式 -> 修复于 -> 补丁
+            fact_id = Graph.add_fact(
+                sub=f"failure:{pattern[:30]}",
+                pred="resolved_by",
+                obj=f"patch:{target}",
+                metadata={
+                    "type": "procedural",
+                    "full_pattern": pattern,
+                    "target_file": target,
+                    "patch_diff": patch,
+                    "importance": 0.9
+                }
+            )
+            _log.info(f"🧠 [AutoHealer] Distilled procedural memory: {fact_id}")
+        except Exception as e:
+            _log.debug(f"⚠️ [AutoHealer] Procedural distillation failed: {e}")
 
     async def _broadcast_healing_fact(self, pattern: str, diff: str, metrics: HealingMetrics):
         """将成功的修复结果作为 Fact 广播至联邦网络。"""
