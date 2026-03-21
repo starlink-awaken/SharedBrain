@@ -150,3 +150,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 最后的阴影扫除：实装代码级演化闭环、增强物理盾反馈与清偿文档债**
 *Link: [./tracks/shadow_purge_20260321/](./tracks/shadow_purge_20260321/)*
+
+---
+
+- [ ] **Track: 利维坦仪表盘深度迭代：增强可视化、观测性与极客感审美**
+*Link: [./tracks/dashboard_evolution_20260321/](./tracks/dashboard_evolution_20260321/)*
