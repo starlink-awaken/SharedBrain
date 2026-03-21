@@ -128,5 +128,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: 认知提炼专项：实装 Spore-GC、Semantic Reranker 并在 AutoHealer 中强化经验记忆逻辑**
+- [x] **Track: 认知提炼专项：实装 Spore-GC、Semantic Reranker 并在 AutoHealer 中强化经验记忆逻辑**
 *Link: [./tracks/cognitive_consolidation_20260321/](./tracks/cognitive_consolidation_20260321/)*
