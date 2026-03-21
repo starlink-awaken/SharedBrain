@@ -56,21 +56,54 @@ class InferenceOracle:
                 _log.debug("SemanticReranker not available, context compression skipped.")
         return self._reranker
 
+    def _get_association_engine(self) -> Any:
+        """懒加载 AssociationEngine。"""
+        try:
+            from organs.D_Execution.organs.engine.association_engine import AssociationEngine
+            return AssociationEngine.get_instance()
+        except ImportError:
+            _log.debug("AssociationEngine not available.")
+            return None
+
     async def _preprocess_context(self, prompt: str, kwargs: dict[str, Any]) -> str:
-        """[RFC-029] 执行上下文重排序与压缩。"""
+        """[RFC-029/030] 执行上下文重排序、压缩与跨语境联想。"""
+        # 1. 跨语境联想 (RFC-030)
+        assoc_engine = self._get_association_engine()
+        assoc_hints = []
+        if assoc_engine:
+            complexity = kwargs.get("complexity", 1.0)
+            assoc_hints = assoc_engine.trigger_association(prompt, complexity=complexity)
+
         facts = kwargs.pop("context_facts", None)
-        if not facts or not isinstance(facts, list):
+        
+        # 如果既没有事实也没有联想，直接返回
+        if (not facts or not isinstance(facts, list)) and not assoc_hints:
             return prompt
 
-        reranker = self._get_reranker()
-        if reranker:
-            eu_budget = kwargs.get("eu_budget", 1.0)
-            facts = await reranker.rerank(prompt, facts, eu_budget=eu_budget)
+        # 2. 语义重排序与压缩 (RFC-029)
+        if facts and isinstance(facts, list):
+            reranker = self._get_reranker()
+            if reranker:
+                eu_budget = kwargs.get("eu_budget", 1.0)
+                facts = await reranker.rerank(prompt, facts, eu_budget=eu_budget)
 
-        # 格式化上下文
-        context_str = "\n".join([f"- {f['sub']} {f['pred']} {f['obj']}" for f in facts])
-        enhanced_prompt = f"### CONTEXT (Relevant Facts):\n{context_str}\n\n### INSTRUCTION:\n{prompt}"
-        return enhanced_prompt
+        # 3. 格式化上下文
+        context_str = ""
+        if facts:
+            context_str += "### DIRECT CONTEXT:\n"
+            context_str += "\n".join([f"- {f['sub']} {f['pred']} {f['obj']}" for f in facts])
+            context_str += "\n\n"
+            
+        if assoc_hints:
+            context_str += "### ASSOCIATIVE INSIGHTS (Cross-Domain):\n"
+            context_str += "\n".join(assoc_hints)
+            context_str += "\n\n"
+
+        if context_str:
+            enhanced_prompt = f"{context_str}### INSTRUCTION:\n{prompt}"
+            return enhanced_prompt
+            
+        return prompt
 
     async def infer(self, prompt: str, provider_id: str | None = None, **kwargs) -> dict[str, Any]:
         """

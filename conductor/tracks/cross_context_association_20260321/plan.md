@@ -25,14 +25,14 @@
 
 ## Phase 3: 集成与启发式触发 (Integration & Heuristics)
 ### 任务 3.1: 联动 InferenceOracle
-- [ ] Task: 在 `InferenceOracle` 的预处理阶段增加 `AssociationEngine` 的调用入口。
-- [ ] Sub-task: 设定 `complexity` 阈值启发式开关。
+- [x] Task: 在 `InferenceOracle` 的预处理阶段增加 `AssociationEngine` 的调用入口。
+- [x] Sub-task: 设定 `complexity` 阈值启发式开关。
 
 ### 任务 3.2: 性能与内存终审
-- [ ] Task: 开启 `Association` 模式运行 E2E 任务，监控 `psutil` 指标。
+- [x] Task: 开启 `Association` 模式运行 E2E 任务，监控 `psutil` 指标。
 
 ### 任务 3.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Integration' (Protocol in workflow.md)
 
 ## Phase 4: 反馈闭环与 TUI (Feedback Loop)
 ### 任务 4.1: CLI/TUI 联想展示
