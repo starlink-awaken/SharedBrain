@@ -416,6 +416,20 @@ class TaskStore:
         finally:
             evt.clear()
 
+    def count_by_state(self, state: TaskState) -> int:
+        """[RFC-034] 统计特定状态的任务数量。"""
+        cur = self._conn.execute("SELECT COUNT(*) FROM task_records WHERE state = ?", (state.value,))
+        return cur.fetchone()[0]
+
+    def cancel_task(self, task_id: str) -> bool:
+        """[RFC-035] 物理撤销/杀死一个任务。"""
+        try:
+            self.transition(task_id, TaskState.cancelled)
+            _log.info(f"🚫 [TaskStore] Task {task_id} manually CANCELLED via Command Center.")
+            return True
+        except (KeyError, ValueError):
+            return False
+
     # ── Housekeeping ──────────────────────────────────────────────────────────
 
     def close(self) -> None:

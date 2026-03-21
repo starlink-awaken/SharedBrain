@@ -3,8 +3,8 @@
 domain: D-Monitoring
 layer: organ
 status: active
-Version: 1.0.0
-Summary: "Prometheus Metrics Exporter for Grafana Dashboards."
+Version: 1.1.0
+Summary: "Prometheus Metrics Exporter - Full Domain Mapping (RFC-035)."
 ---
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
+import json
 from typing import Any
 
 from prometheus_client import start_http_server, Gauge, Counter, Histogram
@@ -22,7 +23,7 @@ _log = logging.getLogger(__name__)
 
 class GrafanaExporter(BaseMembrane):
     """
-    [RFC-034] 暴露 Prometheus 兼容的指标用于大屏监控。
+    [RFC-034/035] 暴露 Prometheus 兼容的指标用于大屏监控。
     """
     
     _instance = None
@@ -47,6 +48,10 @@ class GrafanaExporter(BaseMembrane):
         self.metric_synapse_hits = Counter('bos_synapse_cache_hits_total', 'Association engine cache hits')
         self.metric_synapse_misses = Counter('bos_synapse_cache_misses_total', 'Association engine cache misses')
         self.metric_rerank_duration = Histogram('bos_rerank_duration_seconds', 'Time spent on semantic reranking')
+
+        # 4. 全域稳态 (Domain Vitality)
+        self.metric_domain_maturity = Gauge('bos_domain_maturity_pct', 'Maturity percentage of each domain', ['domain'])
+        self.metric_domain_health = Gauge('bos_domain_health_status', '1 for healthy, 0 for degraded', ['domain'])
 
     @classmethod
     def get_instance(cls, port: int = 9090) -> GrafanaExporter:
@@ -75,6 +80,17 @@ class GrafanaExporter(BaseMembrane):
         """轮询底层的存储和引擎，同步到 Prometheus。"""
         while self._running:
             try:
+                # 采样全域成熟度与健康度 (RFC-034/035)
+                try:
+                    from bin.bos_cli.status import collect_system_status
+                    status = collect_system_status(verbose=False)
+                    for domain in status.get("domains", []):
+                        name = domain["name"]
+                        self.metric_domain_maturity.labels(domain=name).set(domain["maturity_pct"])
+                        self.metric_domain_health.labels(domain=name).set(1 if domain["maturity_pct"] >= 80 else 0)
+                except Exception:
+                    pass
+
                 # 同步执行域指标
                 try:
                     from organs.D_Execution.organs.engine.task_store import TaskStore, TaskState
@@ -92,18 +108,18 @@ class GrafanaExporter(BaseMembrane):
                     self.metric_token_reserve.set(amm.rep_pool.reserve_token)
                 except Exception:
                     pass
-                    
-                # 同步突触指标 (通过查询 LRU)
-                try:
-                    from organs.D_Execution.organs.engine.association_engine import AssociationEngine
-                    engine = AssociationEngine.get_instance()
-                    stats = engine._pattern_cache.stats()
-                    # Prometheus Counter 不能直接 set 减小的值，我们在触发处 inc，这里只读日志。
-                    # 为了纯监控，我们这里仅作为挂载点。真实的 inc 动作会在 AssociationEngine 内部调用。
-                except Exception:
-                    pass
 
             except Exception as e:
                 _log.debug(f"[GrafanaExporter] Poll error: {e}")
                 
-            time.sleep(5.0)  # 5 秒采样一次，避免过度消耗 IO
+            time.sleep(5.0)
+
+    def export_json(self, indent: int = 2) -> str:
+        """[RFC-035] 导出供外部使用的指标快照 JSON。"""
+        return json.dumps({
+            "status": "active",
+            "port": self.port,
+            "metrics_available": [
+                "bos_eu_reserve_total", "bos_tasks_pending", "bos_domain_maturity_pct"
+            ]
+        }, indent=indent)
