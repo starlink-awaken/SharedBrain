@@ -147,7 +147,7 @@ class TaskStore:
         _log.debug("[TaskStore] Initialised (db=%s)", self._db_path)
 
     def _auto_migrate_from_legacy(self) -> None:
-        """[RFC-026] 自动检测旧表并迁移 pending/queued 任务。"""
+        """[RFC-026] 自动检测旧表并迁移 pending/queued 任务，完成后销毁旧表。"""
         # 1. 检测 visions 表
         try:
             # 迁移 visions (父任务)
@@ -158,8 +158,9 @@ class TaskStore:
                 WHERE status IN ('PENDING', 'ACTIVE', 'DECOMPOSED')
                 """
             )
-            # 迁移完毕后，如果不是内存数据库，重命名旧表以防重复迁移（可选，此处暂不删除以保安全）
-            _log.info("[TaskStore] Migrated records from legacy 'visions' table.")
+            # [RFC-026 Hard Cutover] 销毁旧表
+            self._conn.execute("DROP TABLE visions")
+            _log.info("[TaskStore] Migrated and DROPPED legacy 'visions' table.")
         except sqlite3.OperationalError:
             pass  # 表不存在，跳过
 
@@ -172,7 +173,9 @@ class TaskStore:
                 WHERE status IN ('PENDING', 'ACTIVE', 'DISPATCHED')
                 """
             )
-            _log.info("[TaskStore] Migrated records from legacy 'tasks' table.")
+            # [RFC-026 Hard Cutover] 销毁旧表
+            self._conn.execute("DROP TABLE tasks")
+            _log.info("[TaskStore] Migrated and DROPPED legacy 'tasks' table.")
         except sqlite3.OperationalError:
             pass  # 表不存在，跳过
 

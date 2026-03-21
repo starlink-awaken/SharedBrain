@@ -164,6 +164,54 @@ class _EconomyReader:
         )
         return rows
 
+    def get_reputation_for_account(self, account: str) -> dict[str, Any]:
+        """获取指定账户的声望信息"""
+        rows = self._query(
+            self.reputation_db,
+            """
+            SELECT account_id, reputation_score, successful_tasks, failed_tasks, last_updated
+            FROM reputation
+            WHERE account_id = ?
+            """,
+            (account,),
+        )
+        if rows:
+            return rows[0]
+        return {
+            "account_id": account,
+            "reputation_score": 0,
+            "successful_tasks": 0,
+            "failed_tasks": 0,
+            "last_updated": None,
+            "status": "not_found",
+        }
+
+    def get_amm_pools(self) -> list[dict[str, Any]]:
+        """获取AMM资金池列表"""
+        # 模拟 AMM 池数据 - 实际应从 bos://economy/amm/* 获取
+        return [
+            {
+                "pool_id": "nectar-eu",
+                "token_a": "NECTAR",
+                "token_b": "EU",
+                "reserve_a": 1000000,
+                "reserve_b": 100000,
+                "lp_tokens": 316227,
+                "apy": 5.2,
+            }
+        ]
+
+    def get_amm_pool_stats(self, pool_id: str) -> dict[str, Any]:
+        """获取指定AMM池的统计信息"""
+        pools = self.get_amm_pools()
+        for pool in pools:
+            if pool["pool_id"] == pool_id:
+                return pool
+        return {
+            "pool_id": pool_id,
+            "status": "not_found",
+        }
+
 
 # ---------------------------------------------------------------------------
 # Command handlers

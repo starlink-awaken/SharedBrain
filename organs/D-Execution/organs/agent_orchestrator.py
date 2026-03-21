@@ -13,7 +13,6 @@ import importlib
 import json
 import logging
 import os
-import sqlite3
 import threading
 import time
 import uuid
@@ -158,41 +157,9 @@ class ArterialOrchestrator(BaseMembrane):
             logger.warning(f"⚠️ [Orchestrator] AutonomousEvolver 注入失败: {e}")
 
     def _ensure_schema(self) -> None:
-        """确保数据库 schema 存在并支持轻量级向后兼容（自动增加缺失列）"""
+        """确保数据目录存在。 (RFC-026: Schema management moved to TaskStore)"""
         import os
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-        conn = sqlite3.connect(self.db_path)
-        # 1. 基础表结构
-        conn.execute(
-            """CREATE TABLE IF NOT EXISTS visions (
-            id TEXT PRIMARY KEY, content TEXT, status TEXT, created_at REAL)"""
-        )
-        conn.execute(
-            """CREATE TABLE IF NOT EXISTS tasks (
-            id TEXT PRIMARY KEY, parent_id TEXT, summary TEXT,
-            capability_req TEXT, assigned_worker TEXT, status TEXT,
-            eu_cost REAL DEFAULT 0.0, feedback TEXT,
-            created_at REAL, updated_at REAL)"""
-        )
-
-        # 2. Schema 迁移: 如果存在旧表，自动增补 [RFC-013] 扩展字段
-        try:
-            conn.execute("ALTER TABLE visions ADD COLUMN current_phase TEXT DEFAULT 'ANCHORING'")
-        except sqlite3.OperationalError:
-            pass  # 列已存在
-
-        try:
-            conn.execute("ALTER TABLE visions ADD COLUMN context_snapshot TEXT")
-        except sqlite3.OperationalError:
-            pass
-
-        try:
-            conn.execute("ALTER TABLE visions ADD COLUMN handover_count INTEGER DEFAULT 0")
-        except sqlite3.OperationalError:
-            pass
-
-        conn.commit()
-        conn.close()
 
     async def perform_rollback(self, vision_id: str, to_phase: str = "Anchoring"):
         """
@@ -255,13 +222,6 @@ class ArterialOrchestrator(BaseMembrane):
                 # 异步记录关联事实
                 Graph = __import__("organs.D_Memory.organs.fact_graph", fromlist=["Graph"]).Graph
                 Graph.add_fact(parent_id, "spawned", vision_id, {"timestamp": time.time()})
-
-                # 关联到 tasks 数据库
-                conn = sqlite3.connect(self.db_path)
-                conn.execute(
-                    "UPDATE visions SET id = id WHERE id = ?", (vision_id,)
-                ) # Placeholder for more complex mapping if needed
-                conn.close()
             except (
                 ImportError,
                 ModuleNotFoundError,
@@ -269,7 +229,6 @@ class ArterialOrchestrator(BaseMembrane):
                 TypeError,
                 ValueError,
                 OSError,
-                sqlite3.Error,
             ) as e:
                 _log.warning(f"[Orchestrator] Failed to record spawn link: {e}")
 
@@ -295,13 +254,10 @@ class ArterialOrchestrator(BaseMembrane):
 
         success = await self.perform_rollback(task_id, to_phase)
         if success:
-            # 更新数据库状态
-            conn = sqlite3.connect(self.db_path)
-            status_map = {"Anchoring": "PENDING", "Scaffolding": "DECOMPOSED", "Implementation": "ACTIVE"}
-            new_status = status_map.get(to_phase, "PENDING")
-            conn.execute("UPDATE visions SET status = ? WHERE id = ?", (new_status, task_id))
-            conn.commit()
-            conn.close()
+            # 更新数据库状态 (RFC-026: 使用 transition)
+            status_map = {"Anchoring": TaskState.pending, "Scaffolding": TaskState.decomposed, "Implementation": TaskState.running}
+            new_state = status_map.get(to_phase, TaskState.pending)
+            self._store.transition(task_id, new_state)
 
             # 重新启动 Symphony 循环 (从回溯点开始)
             asyncio.create_task(self.execute_symphony(task_id))
@@ -311,52 +267,38 @@ class ArterialOrchestrator(BaseMembrane):
         return {"status": "error", "message": "Rollback failed"}
 
     def checkpoint_vision(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
-        """[TRK-013] 将愿景状态持久化，准备交接或恢复。
+        """[TRK-013/026] 将愿景状态持久化，准备交接或恢复。"""
+        record = self._store.get(vision_id)
+        if not record:
+            _log.warning(f"Vision {vision_id} not found for checkpoint.")
+            return
 
-        捕获:
-        - current_phase: 当前执行阶段
-        - executed_steps: 已执行的步骤数量
-        - resource_consumption: 资源消耗（EU 成本）
-        - context_variables: 上下文变量字典
-        """
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-
-        # [TRK-013] 查询任务执行统计
+        # 统计执行数据 (RFC-026: 从 TaskStore 聚合)
         try:
-            # 统计已完成的任务数量
-            completed_tasks = conn.execute(
-                "SELECT COUNT(*) as count FROM tasks WHERE parent_id = ? AND status = 'COMPLETED'",
+            # 获取所有子任务的统计 (这里简化处理，实际中 TaskStore 可增加聚合方法)
+            cur = self._store._conn.execute(
+                "SELECT COUNT(*) as count, SUM(estimated_eu) as total_eu FROM task_records WHERE parent_id = ? AND state = 'completed'",
                 (vision_id,)
-            ).fetchone()
-            executed_steps = completed_tasks["count"] if completed_tasks else 0
+            )
+            stats = cur.fetchone()
+            executed_steps = stats["count"] if stats else 0
+            resource_consumption = stats["total_eu"] if stats and stats["total_eu"] else 0.0
 
-            # 统计总资源消耗（EU 成本）
-            resource_query = conn.execute(
-                "SELECT SUM(eu_cost) as total_cost FROM tasks WHERE parent_id = ?",
-                (vision_id,)
-            ).fetchone()
-            resource_consumption = resource_query["total_cost"] if resource_query and resource_query["total_cost"] else 0.0
-
-            # 将执行统计添加到上下文快照
             enhanced_context = {
                 **context,
                 "executed_steps": executed_steps,
                 "resource_consumption": resource_consumption,
                 "checkpoint_timestamp": time.time(),
             }
-
         except (sqlite3.Error, TypeError, ValueError) as e:
             _log.warning(f"[TRK-013] 查询执行统计失败: {e}")
             enhanced_context = context
 
-        # 更新愿景状态
-        conn.execute(
-            "UPDATE visions SET current_phase = ?, context_snapshot = ? WHERE id = ?",
-            (phase, json.dumps(enhanced_context), vision_id)
-        )
-        conn.commit()
-        conn.close()
+        # 持久化
+        record.updated_at = time.time()
+        record.metadata["current_phase"] = phase
+        record.metadata["context_snapshot"] = enhanced_context
+        self._store.save(record)
 
         _log.info(
             f"💾 [TRK-013] Vision {vision_id} checkpointed at phase {phase} "
@@ -365,7 +307,7 @@ class ArterialOrchestrator(BaseMembrane):
         )
 
     async def _handle_handover(self, params: dict[str, Any]) -> dict[str, Any]:
-        """[RFC-013] 接收来自其他节点的编排接力棒。"""
+        """[RFC-013/026] 接收来自其他节点的编排接力棒。"""
         vision_id = params.get("vision_id")
         content = params.get("content")
         phase = params.get("phase", "ANCHORING")
@@ -374,14 +316,17 @@ class ArterialOrchestrator(BaseMembrane):
         if not vision_id or not content:
             return {"status": "error", "message": "vision_id and content required for handover"}
 
-        # 1. 在本地数据库重建愿景
-        conn = sqlite3.connect(self.db_path)
-        conn.execute(
-            "INSERT OR REPLACE INTO visions (id, content, status, current_phase, context_snapshot, handover_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (vision_id, content, "ACTIVE", phase, json.dumps(context), params.get("handover_count", 0), time.time())
+        # 1. 在本地 TaskStore 重建愿景 (RFC-026 Aligned)
+        record = TaskRecord(
+            task_id=vision_id,
+            intent=content,
+            state=TaskState.running,
+            task_type="vision"
         )
-        conn.commit()
-        conn.close()
+        record.metadata["current_phase"] = phase
+        record.metadata["context_snapshot"] = context
+        record.metadata["handover_count"] = params.get("handover_count", 0)
+        self._store.save(record)
 
         # 2. 异步启动编排
         asyncio.create_task(self.execute_symphony(vision_id))
@@ -394,14 +339,13 @@ class ArterialOrchestrator(BaseMembrane):
         }
 
     async def handover_baton(self, vision_id: str, target_node_id: str | None = None) -> bool:
-        """[RFC-013/014] 将愿景执行权移交给另一个节点。若未指定目标，则选择声誉最高的节点。"""
+        """[RFC-013/014/026] 将愿景执行权移交给另一个节点。"""
         # 1. 择优选择 (TRK-014)
         if not target_node_id:
             try:
                 from nucleus.Z_Microkernel.organs.uri_router import Router
                 top_nodes = await Router.call("bos://economy/reputation/top", {"limit": 1})
                 if top_nodes and isinstance(top_nodes, list):
-                    # 排除自己（这里假设 node_id 不等于 LOCAL-NODE）
                     target_node_id = top_nodes[0].get("node_id")
                     _log.info(f"🏆 [Reputation] Selected top node {target_node_id} for handover.")
             except (
@@ -420,21 +364,17 @@ class ArterialOrchestrator(BaseMembrane):
             _log.warning("No target node available for handover.")
             return False
 
-        # 2. 获取当前快照
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM visions WHERE id = ?", (vision_id,)).fetchone()
-        conn.close()
-
-        if not row: return False
+        # 2. 获取当前快照 (RFC-026: 从 TaskStore 读取)
+        record = self._store.get(vision_id)
+        if not record: return False
 
         baton = {
-            "vision_id": row["id"],
-            "content": row["content"],
-            "phase": row["current_phase"],
-            "context": json.loads(row["context_snapshot"]) if row["context_snapshot"] else {},
+            "vision_id": record.task_id,
+            "content": record.intent,
+            "phase": record.metadata.get("current_phase", "ANCHORING"),
+            "context": record.metadata.get("context_snapshot", {}),
             "trace_id": self.get_trace_id(),
-            "handover_count": row["handover_count"] + 1
+            "handover_count": record.metadata.get("handover_count", 0) + 1
         }
 
         # 3. 通过联邦路由器发送
@@ -447,11 +387,8 @@ class ArterialOrchestrator(BaseMembrane):
             })
 
             if res.get("status") == "success":
-                # 4. 本地标记为已转手
-                conn = sqlite3.connect(self.db_path)
-                conn.execute("UPDATE visions SET status = 'HANDED_OVER' WHERE id = ?", (vision_id,))
-                conn.commit()
-                conn.close()
+                # 4. 本地标记为已转手 (RFC-026: 使用 transition)
+                self._store.transition(vision_id, TaskState.cancelled, error="Handed over to federated node.")
                 _log.info(f"✈️ [Orchestrator] Vision {vision_id} handed over to reputable node {target_node_id}.")
                 return True
         except (
@@ -584,21 +521,18 @@ class ArterialOrchestrator(BaseMembrane):
             _log.debug(f"[Orchestrator] Ego intervention skipped: {e}")
         # --- End Intervention ---
 
-        # 1. 恢复状态 (RFC-013)
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM visions WHERE id = ?", (vision_id,)).fetchone()
-        conn.close()
+        # 1. 恢复状态 (RFC-013/026)
+        record = self._store.get(vision_id)
 
-        if not row:
-            logger.error(f"Vision {vision_id} not found in database.")
+        if not record:
+            logger.error(f"Vision {vision_id} not found in store.")
             return
 
-        current_phase = row["current_phase"]
-        context = json.loads(row["context_snapshot"]) if row["context_snapshot"] else {}
+        current_phase = record.metadata.get("current_phase", "ANCHORING")
+        context = record.metadata.get("context_snapshot", {})
 
         # ─── Knowledge Injection (D-KnowledgeIntegration) ─────────────────────
-        context = await self._inject_harvest_knowledge(vision_id, row["content"], context)
+        context = await self._inject_harvest_knowledge(vision_id, record.intent, context)
 
         self._master_worker = self._recruit_symphony_master(vision_id)
 
@@ -692,13 +626,9 @@ class ArterialOrchestrator(BaseMembrane):
 
     async def _phase_scaffolding(self, vision_id: str):
         _log.info("🏗️ [Phase 2: Scaffolding] Preparing workspaces for {vision_id}...")
-        # Implement Holographic Blackboard (D-Memory)
-
-        # Fetch vision content
-        conn = sqlite3.connect(self.db_path)
-        row = conn.execute("SELECT content FROM visions WHERE id = ?", (vision_id,)).fetchone()
-        conn.close()
-        vision_text = row[0] if row else "Unknown Vision"
+        # RFC-026: 使用 TaskStore 获取数据
+        record = self._store.get(vision_id)
+        vision_text = record.intent if record else "Unknown Vision"
 
         # Create scaffold content
         import json
@@ -730,18 +660,20 @@ class ArterialOrchestrator(BaseMembrane):
     async def _phase_polishing(self, vision_id: str):
         _log.info("✨ [Phase 4: Polishing] Reviewing artifacts for {vision_id}...")
 
-        # 1. Gather all tasks related to this vision
-        conn = sqlite3.connect(self.db_path)
-        tasks = conn.execute(
-            "SELECT id, summary, status FROM tasks WHERE parent_id=? OR parent_id IN (SELECT id FROM tasks WHERE parent_id=?)",
-            (vision_id, vision_id),
-        ).fetchall()
+        # 1. Gather all tasks related to this vision (RFC-026: 从 TaskStore 获取)
+        try:
+            cur = self._store._conn.execute(
+                "SELECT task_id, intent, state FROM task_records WHERE parent_id=? OR parent_id IN (SELECT task_id FROM task_records WHERE parent_id=?)",
+                (vision_id, vision_id),
+            )
+            tasks = cur.fetchall()
+        except sqlite3.Error:
+            tasks = []
 
         # 2. Check if all implementation tasks are completed
-        all_completed = all(t[2] == 'COMPLETED' for t in tasks if t[1] != 'Review & Polish')
+        all_completed = all(t["state"] == 'completed' for t in tasks if t["intent"] != 'Review & Polish')
         if not all_completed:
             _log.info("⚠️ [Orchestrator] Not all implementation tasks are completed for {vision_id}. Polishing deferred.")
-            conn.close()
             return
 
         # 3. Real @Devil Review Process (DEBT-001: LLM → deterministic fallback)
@@ -754,7 +686,7 @@ class ArterialOrchestrator(BaseMembrane):
 
             _conflict_resolver = DeterministicConflictResolver()
             task_dicts = [
-                {"id": t[0], "summary": t[1], "status": t[2]} for t in tasks
+                {"id": t["task_id"], "summary": t["intent"], "status": t["state"].upper()} for t in tasks
             ]
 
             # Try LLM first, fall back to deterministic rules
@@ -793,9 +725,9 @@ class ArterialOrchestrator(BaseMembrane):
         # 3.5 Sovereign Shield Intent Audit
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
-            v_record = conn.execute("SELECT objective FROM visions WHERE id=?", (vision_id,)).fetchone()
-            declared_intent = v_record[0] if v_record else "Unknown Intent"
-            action_ledger = [t[1] for t in tasks]
+            record = self._store.get(vision_id)
+            declared_intent = record.intent if record else "Unknown Intent"
+            action_ledger = [t["intent"] for t in tasks]
 
             import asyncio
             # Call intent auditor via Router
@@ -832,14 +764,12 @@ class ArterialOrchestrator(BaseMembrane):
         ) as e:
             _log.warning(f"⚠️ [Orchestrator] Failed to trigger intent audit: {e}")
 
-        # 4. Mark Polishing tasks as completed
+        # 4. Mark Polishing tasks as completed (RFC-026: 使用 transition)
         for t in tasks:
-            if t[1] == 'Review & Polish':
-                conn.execute("UPDATE tasks SET status='COMPLETED' WHERE id=?", (t[0],))
+            if t["intent"] == 'Review & Polish':
+                self._store.transition(t["task_id"], TaskState.completed)
 
-        conn.execute("UPDATE visions SET status='COMPLETED' WHERE id=?", (vision_id,))
-        conn.commit()
-        conn.close()
+        self._store.transition(vision_id, TaskState.completed)
         _log.info("✅ [Orchestrator] Polishing complete. Vision {vision_id} successfully realized.")
 
     def decompose_vision(self, vision_id: str):
@@ -939,7 +869,7 @@ class ArterialOrchestrator(BaseMembrane):
     async def _send_single_task(self, tid: str, summary: str, cap: str) -> bool:
         target = self._resolve_target(tid, cap)
         if target:
-            _log.info("📡 [Orchestrator] 发射物理任务: {summary} → {target}")
+            _log.info("📡 [Orchestrator] 发射物理任务: %s → %s", summary, target)
             loop = asyncio.get_running_loop()
 
             from nucleus.interfaces.synapse import MessageEnvelope
@@ -957,27 +887,25 @@ class ArterialOrchestrator(BaseMembrane):
             )
 
             if msg_id:
-                conn = sqlite3.connect(self.db_path)
-                conn.execute(
-                    "UPDATE tasks SET status='DISPATCHED', assigned_worker=? WHERE id=?",
-                    (target, tid),
-                )
-                conn.commit()
-                conn.close()
+                # RFC-026: 使用 transition 更新状态
+                self._store.transition(tid, TaskState.running, worker_id=target)
                 return True
         return False
 
     async def dispatch_tasks(self, vision_id: str):
         """将拆解后的任务正式发送至消息总线 (Phase 4: Parallel Execution)"""
-        conn = sqlite3.connect(self.db_path)
-        tasks = conn.execute(
-            "SELECT id, summary, capability_req FROM tasks WHERE parent_id=? OR parent_id IN (SELECT id FROM tasks WHERE parent_id=?)",
-            (vision_id, vision_id),
-        ).fetchall()
-        conn.close()
+        # RFC-026: 从 TaskStore 获取子任务
+        try:
+            cur = self._store._conn.execute(
+                "SELECT task_id, intent, role_id FROM task_records WHERE parent_id=? OR parent_id IN (SELECT task_id FROM task_records WHERE parent_id=?)",
+                (vision_id, vision_id),
+            )
+            tasks = cur.fetchall()
+        except sqlite3.Error:
+            tasks = []
 
         # 使用 asyncio.gather 并发分发任务
-        tasks_to_run = [self._send_single_task(tid, summary, cap) for tid, summary, cap in tasks]
+        tasks_to_run = [self._send_single_task(t["task_id"], t["intent"], t["role_id"]) for t in tasks]
         if tasks_to_run:
             results = await asyncio.gather(*tasks_to_run)
             success_count = sum(1 for r in results if r)
@@ -988,12 +916,15 @@ class ArterialOrchestrator(BaseMembrane):
             )
 
     def get_status(self) -> dict[str, Any]:
-        """获取编排器状态概览"""
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        visions = conn.execute("SELECT id, status, created_at FROM visions ORDER BY created_at DESC LIMIT 5").fetchall()
-        tasks = conn.execute("SELECT id, summary, status, assigned_worker FROM tasks ORDER BY updated_at DESC LIMIT 10").fetchall()
-        conn.close()
+        """获取编排器状态概览 (RFC-026 Aligned)"""
+        # RFC-026: 从 TaskStore 读取
+        try:
+            cur = self._store._conn.execute("SELECT task_id, state, created_at FROM task_records WHERE task_type = 'vision' ORDER BY created_at DESC LIMIT 5")
+            visions = cur.fetchall()
+            cur = self._store._conn.execute("SELECT task_id, intent, state, worker_id FROM task_records WHERE task_type = 'task' ORDER BY updated_at DESC LIMIT 10")
+            tasks = cur.fetchall()
+        except sqlite3.Error:
+            visions, tasks = [], []
 
         return {
             "status": "ACTIVE",

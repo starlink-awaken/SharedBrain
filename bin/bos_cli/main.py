@@ -50,6 +50,7 @@ from .dev_cmd import register_dev_parser  # TRK-018: Unified dev toolbox
 from .doctor import handle_doctor, register_doctor_parser
 from .economy import register_economy_parser  # EU economy commands
 from .execution import register_execution_parser  # Execution engine commands
+from .genesis import handle_genesis, register_genesis_parser  # Genesis system commands
 from .governance import register_governance_parser  # Governance cycle commands
 from .federation import (
     handle_federation_connect,
@@ -59,6 +60,7 @@ from .federation import (
     register_federation_parser,
 )
 from .harness import handle_harness_level, handle_harness_status, register_harness_parser
+from .immunity import register_immunity_parser
 from .init_cmd import handle_init
 from .memory import register_memory_parser
 from .migrate import handle_migrate, register_migrate_parser
@@ -1442,6 +1444,9 @@ def main():
     # workflow — execution strategies and thinking paths
     register_workflow_parser(subparsers)
 
+    # genesis — Genesis system management (archetype, ego, spore)
+    register_genesis_parser(subparsers)
+
     # tenant — enterprise EU multi-tenant quota management
     register_tenant_parser(subparsers)
 
@@ -1459,6 +1464,9 @@ def main():
 
     # harness — PRD-009 Harness maturity radar (Wave 2-B)
     register_harness_parser(subparsers)
+
+    # immunity — Immunity system for agent security and quarantine
+    register_immunity_parser(subparsers)
 
     # init — PRD-003 interactive B-OS onboarding wizard (≤60s to first wow)
     init_p = subparsers.add_parser(
@@ -1608,6 +1616,8 @@ def main():
             args.func(args)
     elif args.command == "workflow":
         handle_workflow(args)
+    elif args.command == "genesis":
+        handle_genesis(args)
     elif args.command == "tenant":
         if args.tenant_cmd == "list":
             handle_tenant_list(args)

@@ -39,7 +39,7 @@
 
 ## Phase 4: Cleanup & Hard Cutover (Closure)
 ### Task 4.1: Final Cleanup
-- [ ] Task: Remove all legacy raw SQL strings and drop `visions`/`tasks` tables.
+- [~] Task: Remove all legacy raw SQL strings and drop `visions`/`tasks` tables.
     - [ ] Verify system stability without legacy tables.
     - [ ] Delete dead code in `AgentOrchestrator` and `ExecutionCoordinator`.
 
