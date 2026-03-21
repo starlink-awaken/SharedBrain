@@ -27,6 +27,7 @@ from organs.D_Execution.organs.engine.capability_registry import (  # noqa: PLC0
     CapabilityRegistry,
     TaskRequest,
 )
+from organs.D_Execution.organs.engine.task_store import TaskStore, TaskRecord, TaskState
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -127,6 +128,7 @@ class ArterialOrchestrator(BaseMembrane):
         # 微内核能力注册表 —— 动态路由的唯一真值源 (Surgery 2)
         self._registry = CapabilityRegistry()
         self._ensure_schema()
+        self._store = TaskStore(self.db_path)  # [RFC-026] 统一持久化后端
 
         # --- Symphony 协调与治理组件 (Phase 3 & 4) ---
         self._semantic_orchestrator = None
@@ -219,23 +221,17 @@ class ArterialOrchestrator(BaseMembrane):
             return False
 
     def receive_vision(self, content: str) -> str:
-        """接收并存储原始愿景"""
+        """接收并存储原始愿景 (RFC-026 Aligned)"""
         vision_id = f"VIS-{uuid.uuid4().hex[:8].upper()}"
-        conn = sqlite3.connect(self.db_path)
-        # [RFC-013] 兼容扩展的表结构
-        try:
-            conn.execute(
-                "INSERT INTO visions (id, content, status, current_phase, context_snapshot, handover_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (vision_id, content, "PENDING", "ANCHORING", "{}", 0, time.time()),
-            )
-        except sqlite3.OperationalError:
-            # Fallback for old schema if not migrated
-            conn.execute(
-                "INSERT INTO visions (id, content, status, created_at) VALUES (?, ?, ?, ?)",
-                (vision_id, content, "PENDING", time.time()),
-            )
-        conn.commit()
-        conn.close()
+        
+        record = TaskRecord(
+            task_id=vision_id,
+            intent=content,
+            state=TaskState.pending,
+            task_type="vision"
+        )
+        self._store.save(record)
+        
         _log.info(f"🎭 [Orchestrator] 已接纳新愿景: {vision_id}")
         return vision_id
 
@@ -847,25 +843,15 @@ class ArterialOrchestrator(BaseMembrane):
         _log.info("✅ [Orchestrator] Polishing complete. Vision {vision_id} successfully realized.")
 
     def decompose_vision(self, vision_id: str):
-        """Decompose a vision into tasks. Uses SemanticOrchestrator if available."""
-        if self._semantic_orchestrator is not None:
-            try:
-                tasks = self._semantic_orchestrator.decompose_vision_compat(vision_id)
-                if tasks:
-                    logger.info(f"[Orchestrator] SemanticOrchestrator decomposed {len(tasks)} tasks for vision {vision_id}")
-                    return tasks
-            except sqlite3.Error as exc:
-                logger.warning(f"[Orchestrator] SemanticOrchestrator failed, falling back: {exc}")
-        # Original legacy decompose logic follows...
+        """Decompose a vision into tasks. (RFC-026 Aligned)"""
         # [PATCH-01] True Semantic Vision Parser (keyword-semantic matcher)
-        conn = sqlite3.connect(self.db_path)
-        row = conn.execute("SELECT content FROM visions WHERE id = ?", (vision_id,)).fetchone()
-        conn.close()
-        vision_text = row[0] if row else None
-        if not vision_text:
+        vision_record = self._store.get(vision_id)
+        if not vision_record:
+            logger.error(f"Vision {vision_id} not found in store.")
             return
 
-        _log.info("🧠 [Orchestrator] Decomposing Vision semantically: '{vision_text}'")
+        vision_text = vision_record.intent
+        _log.info("🧠 [Orchestrator] Decomposing Vision semantically: '%s'", vision_text)
 
         vision_lower = vision_text.lower()
         tasks_to_create = []
@@ -890,27 +876,35 @@ class ArterialOrchestrator(BaseMembrane):
                 {"summary": "Implement Solution", "capability_req": "code.refinement"}
             )
 
-        conn = sqlite3.connect(self.db_path)
         now = time.time()
-        subtasks_to_create = []
         for t in tasks_to_create:
             tid = f"TASK-{uuid.uuid4().hex[:8].upper()}"
-            conn.execute(
-                "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
-                (tid, vision_id, t["summary"], t["capability_req"], "PENDING", now, now),
+            sub_record = TaskRecord(
+                task_id=tid,
+                parent_id=vision_id,
+                intent=t["summary"],
+                task_type="task",
+                role_id=t["capability_req"],
+                state=TaskState.pending
             )
-            # Create subtasks for code.refinement tasks
+            self._store.save(sub_record)
+            
+            # Create subtasks for code.refinement tasks (Polish)
             if t["capability_req"] == "code.refinement":
-                subtasks_to_create.append((f"TASK-{uuid.uuid4().hex[:8].upper()}", tid))
-        for sub_tid, parent_tid in subtasks_to_create:
-            conn.execute(
-                "INSERT INTO tasks (id, parent_id, summary, capability_req, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
-                (sub_tid, parent_tid, "Review & Polish", "code.refinement", "PENDING", now, now),
-            )
-        conn.execute("UPDATE visions SET status = 'DECOMPOSED' WHERE id = ?", (vision_id,))
-        conn.commit()
-        conn.close()
-        _log.info("✅ [Orchestrator] Vision decomposed into {len(tasks_to_create)} specialized tasks.")
+                polish_tid = f"TASK-{uuid.uuid4().hex[:8].upper()}"
+                polish_record = TaskRecord(
+                    task_id=polish_tid,
+                    parent_id=tid,
+                    intent="Review & Polish",
+                    task_type="task",
+                    role_id="code.refinement",
+                    state=TaskState.pending
+                )
+                self._store.save(polish_record)
+
+        # 更新父愿景状态
+        self._store.transition(vision_id, TaskState.decomposed)
+        _log.info("✅ [Orchestrator] Vision decomposed into %d specialized tasks.", len(tasks_to_create))
 
     def _resolve_target(self, task_id: str, capability: str) -> str | None:
         """将任务路由到能力匹配的 worker。优先 CapabilityRegistry，fallback 到 SynapseRegistry。"""
