@@ -74,6 +74,7 @@ Runtime behavior derived from the combination of code and configuration working 
 | D-Genesis | Metabolic learning | MemRL Engine, ExplorationEngine, TaskRewardComputer, AutoDeployer, RetroDnaPersister |
 | D-Monitoring | Observability | MetricsCollector, AlertRouter, SLA Calculator |
 | D-Governance | Decision making | CognitiveLoop, HarvestScheduler, Evolution Metrics |
+| D-Harvest | Knowledge harvesting | HarvestScheduler, Web/API/Document Harvesters |
 | D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (D-Harvest→FactGraph) |
 
 ## Cognitive Functions Architecture
@@ -496,7 +497,7 @@ Full DR runbook at `docs/40-operations/disaster_recovery_runbook.md` covering:
 
 Phase 8 closes the remaining integration gaps by introducing end-to-end lifecycle orchestration, knowledge pipeline bridging, and cross-node healing. With this phase, the system achieves full operational completeness across all 25 capabilities at ≥95% coverage.
 
-**Current stats**: 7,140 Python files · 11,011 unit tests · 25 capabilities ≥ 95%
+**Current stats**: 12 domains · 40+ CLI commands · 7,140+ Python files · 11,000+ unit tests · 25 capabilities ≥ 95%
 
 ### New Components
 
@@ -535,3 +536,26 @@ Node A ──partition──► Node B
           ├─ Heal: broadcast reconciliation
           └─ Verify: post-heal consistency
 ```
+
+---
+
+## Epoch Omega Architecture (v7.0.0)
+
+### Cross-Context Association
+- `AssociationEngine` discovers latent similarity across memory domains
+- `ProceduralMapper` maps procedural knowledge for reuse
+- Integrated into `InferenceOracle` with bounded memory constraints
+
+### Physical Resource Enforcement
+- Linux cgroups v2 memory limits for worker sandboxing
+- Sigmoid-scaled reputation feedback loop in D-Economy
+- Real psutil-based telemetry (CPU, memory, disk)
+
+### Federated Self-Healing
+- `AutoHealer` with procedural memory distillation
+- Cross-federation fact broadcasting for repair knowledge sharing
+- `DurableMessageBridge` for reliable cross-node messaging
+
+### Neural Topology Monitoring
+- D-Monitoring domain with topology visualization
+- D-Logos fault tolerance policy enforcement

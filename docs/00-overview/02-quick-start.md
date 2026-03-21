@@ -48,6 +48,16 @@ cd "$(git rev-parse --show-toplevel)"  # or: cd /path/to/SharedBrain
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements/core.txt
 ```
+
+## Step 1 — Initialise and verify
+
+```bash
+bin/bos init              # bootstrap workspace and symlinks
+bin/bos doctor            # 21-point self-check
+bin/bos daemon start      # launch the BOS daemon on port 7420
+bin/bos pulse --limit 10  # observe real-time system pulse events
+```
+
 ## Advanced Build-From-Scratch Examples
 
 The rest of this guide is for developers who want to understand the internal building blocks.

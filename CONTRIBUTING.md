@@ -96,6 +96,15 @@ When you are preparing changes for external adopters, releases, or support hando
 - `docs/25-implementation/milestones/p10-release-cadence.md` — release cadence, gate criteria, and CHANGELOG rules
 - `CHANGELOG.md` — end-user visible release notes
 
+## End-to-end and demo verification
+
+After verifying unit tests, run the integration and demo suites:
+
+```bash
+python3 -m pytest tests/integration/ -v --timeout=120   # E2E and CLI journey tests
+python3 demos/run_all_demos.py                           # unified demo runner
+```
+
 ## Where to go next
 
 - `README.md` for the product overview and quick start

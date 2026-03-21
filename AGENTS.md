@@ -3,7 +3,7 @@ Type: RootNavigator
 Layer: L0
 Domain: shared-brain-bos
 Status: ACTIVE
-Updated: 2026-03-12
+Updated: 2026-03-21
 Authority: 1
 Compiled-From: []
 Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-point]
@@ -35,7 +35,18 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 ## 📁 路由表
 
 - `nucleus/`: 路由、微内核、协议、法律层入口
-- `organs/`: 执行、记忆、治理、网关等业务域
+- `organs/D-Economy/`: 能量代谢与资源管理
+- `organs/D-Excretion/`: 代谢清理与垃圾回收
+- `organs/D-Execution/`: 任务执行与 Agent 编排
+- `organs/D-Gateway/`: P2P 通信与联邦网关
+- `organs/D-Genesis/`: 系统自举与演化萌发
+- `organs/D-Governance/`: 角色治理与策略审批
+- `organs/D-Harvest/`: 知识采集与数据源管理
+- `organs/D-Immunity/`: 安全审计与威胁防护
+- `organs/D-KnowledgeIntegration/`: 语义搜索与 FactGraph
+- `organs/D-Logos/`: 文档治理与元验证
+- `organs/D-Memory/`: 知识沉淀与语义索引
+- `organs/D-Monitoring/`: 拓扑监控与指标告警
 - `bin/`: CLI 与运维入口
 - `config/`: 角色、插件与静态配置
 - `tests/`: 单测、集成、回归
@@ -116,6 +127,9 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 - `P-9-03`: no new root runtime domains.
 - `P-10-01`: long-running agent tasks should use `D-Memory-Sifter`.
 - `P-10-02`: store significant milestones with `bos://D-Memory/store`.
+- `P-11-01`: E2E full-chain tests in `tests/integration/test_e2e_fullchain_scenarios.py`.
+- `P-11-02`: CLI journey tests in `tests/integration/test_cli_journey.py`.
+- `P-11-03`: unified demo runner at `demos/run_all_demos.py`.
 
 ## 🔗 依赖关系
 
