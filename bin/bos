@@ -3,25 +3,20 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 2.1.0
+Version: 2.2.0 (Clean Bootstrap)
 Owner: "@Builder"
 Layer: L0
-Summary: SharedBrain B-OS unified CLI entry-point, including daemon and dev subcommands.
-Tags:
-  - cli
-  - entrypoint
-  - daemon
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Summary: SharedBrain B-OS unified CLI entry-point.
 ---
 """
 from __future__ import annotations
 
 import importlib.util
-import runpy
 from pathlib import Path
 
 
 def _load_bootstrap_helper():
+    """Dynamically load the bootstrap helper to set up PYTHONPATH."""
     bootstrap_path = Path(__file__).resolve().with_name('bos_cli').joinpath('bootstrap.py')
     spec = importlib.util.spec_from_file_location('bos_cli_bootstrap', bootstrap_path)
     if spec is None or spec.loader is None:
@@ -32,20 +27,25 @@ def _load_bootstrap_helper():
 
 
 def bootstrap() -> None:
+    """Initialize environment and launch CLI without runpy overhead."""
     try:
         ensure_project_root_on_sys_path = _load_bootstrap_helper()
     except ImportError as exc:
         print(f'Error: Failed to load B-OS CLI bootstrap helper. {exc}')
         raise SystemExit(1) from exc
 
+    # Ensure REPO_ROOT is in sys.path
     ensure_project_root_on_sys_path()
+
+    # Launch CLI directly via import to avoid runpy RuntimeWarning
     try:
-        runpy.run_module('bin.bos_cli.main', run_name='__main__', alter_sys=True)
+        from bin.bos_cli.main import main
+        main()
     except ImportError as exc:
         print(f'Error: Failed to load B-OS CLI components. {exc}')
         raise SystemExit(1) from exc
     except KeyboardInterrupt:
-        print('\n[yellow]Operation cancelled by user.[/]')
+        # Avoid messy stack traces on Ctrl+C
         raise SystemExit(130) from None
 
 
