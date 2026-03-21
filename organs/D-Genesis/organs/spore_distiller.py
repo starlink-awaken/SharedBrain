@@ -1,107 +1,268 @@
-# ---
-# domain: D-Genesis
-# layer: organ
-# status: active
-# ---
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.3.0
+Owner: '@Prime'
+Layer: L3
+Summary: 'SporeDistiller: Autonomous reverse transcription of runtime experience into Z-Spore DNA.'
+---
+"""
+
 from __future__ import annotations
 
-import hashlib
-import time
-from dataclasses import dataclass, field
+import json
+import logging
+import os
 from pathlib import Path
+from typing import Any, Optional
 
-import yaml
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
+_log = logging.getLogger(__name__)
 
-@dataclass
-class DistillResult:
-    archetype_id: str
-    success: bool
-    output_path: str = ""
-    errors: list[str] = field(default_factory=list)
-    template_size: int = 0
+class SporeDistiller(BaseMembrane):
+    """
+    [RFC-025] 孢子提炼器 (SporeDistiller)
+    负责将 FactGraph 中的高频成功经验“逆转录”为 Z-Spore Archetypes。
+    """
 
+    REVERSE_TRANSCRIPTION_AXIOM = (
+        "ACT-SYS-AX-RT-01: Reverse Transcription Axiom\n"
+        "1. Extract the core logic from runtime causal chains (facts).\n"
+        "2. Transform specific observations into reusable, decoupled Python archetypes.\n"
+        "3. Ensure the output follows the Z-Spore 'Cell' structure (DNA-compatible)."
+    )
 
-class SporeDistiller:
-    """Converts validated archetypes into executable DNA templates for Z-Spore."""
+    def __init__(self, db_path: str = None):
+        super().__init__(metadata_path="organs/D-Genesis/organs/spore_distiller.py")
 
-    REQUIRED_KEYS = ("patterns", "name")
+        # Resolve storage (lazy cross-organ import for topology compliance)
+        import importlib
+        try:
+            _dal_mod = importlib.import_module("organs.D_Memory.organs.storage_dal")
+            _SQLiteRelationalProvider = _dal_mod.SQLiteRelationalProvider
+            self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
+            self._storage = _SQLiteRelationalProvider(self.db_path)
+        except (ImportError, AttributeError) as e:
+            _log.warning(f"⚠️ [SporeDistiller] Storage DAL unavailable: {e}. Falling back to simulation mode.")
+            self._storage = None
 
-    def __init__(self, archetype_store=None, output_dir: str | None = None):
-        self._store = archetype_store
-        self._output_dir = output_dir or "nucleus/Z-Spore/dna/distilled"
+    async def harvest_patterns(self, importance_threshold: float = 0.8, access_threshold: int = 5) -> list[dict[str, Any]]:
+        """从 FactGraph 中提取高价值事实三元组。"""
+        if not self._storage:
+            return []
+            
+        sql = """
+            SELECT sub, pred, obj, metadata, importance, access_count
+            FROM fact_triples
+            WHERE importance >= ? AND access_count >= ?
+        """
+        params = (importance_threshold, access_threshold)
+        return self._storage.fetch_all(sql, params)
 
-    def _ensure_output_dir(self) -> Path:
-        p = Path(self._output_dir)
-        p.mkdir(parents=True, exist_ok=True)
-        return p
+    async def _trace_causal_chains(self, sub: str, pred: str, obj: str, depth: int = 3) -> list[dict[str, Any]]:
+        """
+        递归追溯因果链。
+        寻找 metadata 中包含 'cause' 字段的事实。
+        """
+        if depth <= 0 or not self._storage:
+            return []
 
-    def validate_archetype(self, archetype: dict) -> tuple[bool, list[str]]:
-        errors: list[str] = []
-        if not isinstance(archetype, dict):
-            return False, ["Archetype must be a dict"]
-        for key in self.REQUIRED_KEYS:
-            if key not in archetype:
-                errors.append(f"Missing required key: {key}")
-        if "patterns" in archetype:
-            if not isinstance(archetype["patterns"], list):
-                errors.append("'patterns' must be a list")
-            elif len(archetype["patterns"]) == 0:
-                errors.append("'patterns' must not be empty")
-        return len(errors) == 0, errors
+        # Find the starting fact
+        sql = "SELECT sub, pred, obj, metadata FROM fact_triples WHERE sub = ? AND pred = ? AND obj = ?"
+        facts = self._storage.fetch_all(sql, (sub, pred, obj))
+        if not facts:
+            return []
 
-    def _generate_dna_template(self, archetype_id: str, archetype: dict) -> str:
-        template = {
-            "dna_template": {
-                "id": archetype_id,
-                "name": archetype.get("name", archetype_id),
-                "version": hashlib.sha256(str(archetype).encode()).hexdigest()[:12],
-                "generated_at": time.time(),
-                "source": "spore_distillation",
-                "patterns": archetype.get("patterns", []),
-                "dependencies": archetype.get("dependencies", []),
-                "constraints": archetype.get("constraints", {}),
-                "code_template": archetype.get("code_samples", archetype.get("code_template", "")),
-                "metadata": {
-                    k: v for k, v in archetype.items()
-                    if k not in ("patterns", "dependencies", "constraints", "code_samples", "code_template", "name")
-                },
-            }
-        }
-        return yaml.dump(template, default_flow_style=False, allow_unicode=True, sort_keys=False)
+        current_fact = facts[0]
+        chain = [current_fact]
 
-    def distill(self, archetype_id: str, archetype: dict | None = None) -> DistillResult:
-        if archetype is None and self._store is not None:
-            archetype = self._store.load(archetype_id)
-        if archetype is None:
-            return DistillResult(archetype_id=archetype_id, success=False, errors=["Archetype not found"])
+        # Check for cause in metadata
+        metadata_str = current_fact.get("metadata", "{}")
+        try:
+            metadata = json.loads(metadata_str) if isinstance(metadata_str, str) else metadata_str
+            cause_sub = metadata.get("cause")
+            if cause_sub:
+                # Find the fact where this cause is the subject
+                cause_sql = "SELECT sub, pred, obj, metadata FROM fact_triples WHERE sub = ? LIMIT 1"
+                causes = self._storage.fetch_all(cause_sql, (cause_sub,))
+                if causes:
+                    cause_fact = causes[0]
+                    sub_chain = await self._trace_causal_chains(
+                        cause_fact["sub"], cause_fact["pred"], cause_fact["obj"], depth - 1
+                    )
+                    chain.extend(sub_chain)
+        except (json.JSONDecodeError, TypeError):
+            pass
 
-        valid, errors = self.validate_archetype(archetype)
-        if not valid:
-            return DistillResult(archetype_id=archetype_id, success=False, errors=errors)
+        return chain
 
-        out_dir = self._ensure_output_dir()
-        content = self._generate_dna_template(archetype_id, archetype)
-        out_path = out_dir / f"{archetype_id}.yaml"
-        out_path.write_text(content, encoding="utf-8")
+    async def distill_batch(self, patterns: list[dict[str, Any]], component_name: str, gateway: Any = None) -> dict[str, Any]:
+        """
+        将提取的模式批量提炼为 Archetype 代码。
+        """
+        if not patterns:
+            return {"status": "skipped", "reason": "Empty patterns"}
 
-        return DistillResult(
-            archetype_id=archetype_id,
-            success=True,
-            output_path=str(out_path),
-            template_size=len(content),
+        if not gateway:
+            try:
+                from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
+                gateway = Gateway
+            except ImportError:
+                return {"status": "error", "message": "Gateway unavailable"}
+
+        _log.info("🧪 [Genesis] Distilling %d patterns into '%s'...", len(patterns), component_name)
+
+        # Format facts for prompt
+        facts_summary = "\n".join([f"- {p['sub']} {p['pred']} {p['obj']} (Meta: {p.get('metadata', '{}')})" for p in patterns])
+
+        prompt = (
+            f"{self.REVERSE_TRANSCRIPTION_AXIOM}\n\n"
+            f"Component: {component_name}\n"
+            f"Runtime Facts:\n{facts_summary}\n\n"
+            "Task: Generate a robust Python archetype that encapsulates this logic."
         )
 
-    def batch_distill(self, archetypes: dict[str, dict] | None = None, source: str = "evolution") -> list[DistillResult]:
-        if archetypes is not None:
-            return [self.distill(aid, data) for aid, data in archetypes.items()]
-        if self._store is not None:
-            items = self._store.list_archetypes(source=source)
-            results = []
-            for item in items:
-                aid = item.get("archetype_id", item.get("id", ""))
-                data = self._store.load(aid)
-                if data:
-                    results.append(self.distill(aid, data))
-            return results
-        return []
+        seeds = ["nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-16_archetype_library_axiom.md"]
+        response = gateway.call(prompt, iq_req=9.0, spec="geneticist", seed_node_ids=seeds)
+
+        if response.get("status") == "success":
+            return {
+                "status": "success",
+                "content": response["content"],
+                "count": len(patterns)
+            }
+
+        return {"status": "error", "message": response.get("message")}
+
+    def _assess_risk(self, code: str, utility_score: float) -> dict[str, Any]:
+        """
+        评估提炼出的 Archetype 风险。
+        """
+        risk_level = "low"
+        reasons = []
+
+        # Heuristic 1: Complexity (Lines of Code)
+        loc = len(code.splitlines())
+        if loc > 100:
+            risk_level = "high"
+            reasons.append(f"High complexity (LOC: {loc})")
+
+        # Heuristic 2: Critical keywords
+        dangerous_keywords = ["eval(", "exec(", "os.system", "subprocess", "rm -rf"]
+        for kw in dangerous_keywords:
+            if kw in code:
+                risk_level = "high"
+                reasons.append(f"Dangerous keyword detected: {kw}")
+
+        # Heuristic 3: Low utility score
+        if utility_score < 0.5:
+            risk_level = "high"
+            reasons.append(f"Low utility score: {utility_score}")
+
+        return {
+            "risk_level": risk_level,
+            "requires_deliberation": risk_level == "high",
+            "reasons": reasons
+        }
+
+    def _commit_to_genome(self, code: str, component_name: str) -> str:
+        """
+        将代码持久化到 Z-Spore 基因组。
+        """
+        root = PathResolver.get_root()
+        cells_dir = Path(root) / "nucleus" / "Z-Spore" / "archetypes" / "cells"
+        cells_dir.mkdir(parents=True, exist_ok=True)
+
+        filename = f"distilled_{component_name.lower().replace('-', '_')}.py"
+        file_path = cells_dir / filename
+
+        metadata = (
+            '"""\n'
+            '---\n'
+            'Type: Archetype\n'
+            'Status: DRAFT\n'
+            'Origin: SporeDistiller\n'
+            f'Component: {component_name}\n'
+            '---\n'
+            '"""\n\n'
+        )
+
+        with open(file_path, "w") as f:
+            f.write(metadata + code)
+
+        _log.info("🧬 [Genesis] Archetype committed to genome: %s", file_path)
+        return str(file_path)
+
+    async def metabolic_trigger(self, eu_threshold: float = 1000.0) -> dict[str, Any]:
+        """
+        代谢触发器：当系统能量 (EU) 充足时，自动启动提炼流程。
+        """
+        try:
+            from organs.D_Economy.organs.energy_ledger import EnergyLedger
+            ledger = EnergyLedger()
+            # 获取当前全局余额
+            current_eu = ledger.get_balance()
+            _log.info("🔋 [Genesis] Checking metabolic state: Current Balance: %.2f (Threshold: %.2f)", current_eu, eu_threshold)
+
+            if current_eu < eu_threshold:
+                return {"status": "skipped", "reason": f"Insufficient EU: {current_eu:.2f} < {eu_threshold:.2f}"}
+
+            # 1. Harvest
+            patterns = await self.harvest_patterns()
+            if not patterns:
+                return {"status": "skipped", "reason": "No high-utility patterns found"}
+
+            # 2. Distill with Governance
+            # Heuristic: Use the first pattern's subject as component name base
+            component_base = patterns[0]["sub"]
+            return await self.distill_with_governance(patterns, f"AutoDistilled_{component_base}")
+
+        except Exception as e:  # noqa: BLE001
+            _log.error("❌ [Genesis] Metabolic trigger failed: %s", e)
+            return {"status": "error", "message": str(e)}
+
+    async def distill_with_governance(self, patterns: list[dict[str, Any]], component_name: str, utility_score: float = 1.0) -> dict[str, Any]:
+        """
+        全链路带治理的提炼流程。
+        """
+        # 1. Distill
+        distill_result = await self.distill_batch(patterns, component_name)
+        if distill_result["status"] != "success":
+            return distill_result
+
+        code = distill_result["content"]
+
+        # 2. Assess Risk
+        risk_report = self._assess_risk(code, utility_score)
+
+        # 3. Handle Governance
+        if risk_report["requires_deliberation"]:
+            try:
+                from organs.D_Governance.organs.committee_hall import CommitteeHall
+                committee = CommitteeHall()
+                rfc_id = committee.submit_rfc(
+                    title=f"SporeDistiller: New Archetype '{component_name}'",
+                    content=code,
+                    metadata={"risk_report": risk_report, "patterns_count": len(patterns)}
+                )
+                return {
+                    "status": "success",
+                    "governance": "deliberation_initiated",
+                    "rfc_id": rfc_id,
+                    "risk_report": risk_report
+                }
+            except (ImportError, Exception):
+                _log.warning("⚠️ [Genesis] CommitteeHall unavailable, blocking high-risk distillation.")
+                return {"status": "blocked", "reason": "Governance layer unavailable for high-risk component"}
+
+        # 4. Commit
+        file_path = self._commit_to_genome(code, component_name)
+        return {
+            "status": "success",
+            "governance": "auto-approved",
+            "file_path": file_path,
+            "content": code
+        }
