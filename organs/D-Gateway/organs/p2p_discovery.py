@@ -59,14 +59,22 @@ class P2PDiscovery(BaseMembrane):
         self.running = False
         self._thread_broadcast = None
         self._thread_listen = None
+        self._thread_bootstrap = None
         self._dht_task = None
 
+        # [RFC-028] Bootstrap configuration
+        self.bootstrap_nodes: list[str] = []
+        
         # DHT 核心 (Phase 1 Task 2)
         from .discovery.dht_node import DHTNode
         self.dht = DHTNode(self.node_id, "0.0.0.0", port + 1)
 
         self.discovered_nodes: dict[str, dict[str, Any]] = {}
         self.lock = threading.RLock()
+
+    def set_bootstrap_nodes(self, nodes: list[str]):
+        """设置引导节点列表 (格式: ['ip:port', ...])"""
+        self.bootstrap_nodes = nodes
 
     def start(self):
         """启动 P2P 发现服务"""
@@ -91,9 +99,55 @@ class P2PDiscovery(BaseMembrane):
         self._thread_broadcast = threading.Thread(target=self._broadcast_loop, daemon=True)
         self._thread_broadcast.start()
 
+        # [RFC-028] 启动引导节点重连线程
+        if self.bootstrap_nodes:
+            self._thread_bootstrap = threading.Thread(target=self._bootstrap_loop, daemon=True)
+            self._thread_bootstrap.start()
+
         logger.info(
             f"📡 [P2PDiscovery] Node {self.node_id} started discovery engine on port {self.broadcast_port}"
         )
+
+    def _bootstrap_loop(self):
+        """[RFC-028] 指数退避的引导节点连接循环。"""
+        retry_count = 0
+        max_backoff = 60.0  # 最大退避 60 秒
+        
+        while self.running:
+            if not self.bootstrap_nodes:
+                break
+                
+            logger.info(f"🌐 [P2P] Attempting bootstrap connection to: {self.bootstrap_nodes}")
+            
+            # 将 'ip:port' 转换为 (ip, port)
+            node_tuples = []
+            for n in self.bootstrap_nodes:
+                if ":" in n:
+                    host, p = n.split(":")
+                    node_tuples.append((host, int(p)))
+            
+            # 通过另一个线程/loop 执行异步 DHT 连接
+            def _do_bootstrap():
+                try:
+                    loop = asyncio.new_event_loop()
+                    loop.run_until_complete(self.dht.bootstrap(node_tuples))
+                    loop.close()
+                    return True
+                except Exception as e:
+                    logger.debug(f"Bootstrap connection failed: {e}")
+                    return False
+
+            success = _do_bootstrap()
+            
+            if success:
+                retry_count = 0  # 重置计数
+                # 每 5 分钟刷新一次引导连接
+                time.sleep(300)
+            else:
+                retry_count += 1
+                backoff = min(max_backoff, (2 ** retry_count))
+                logger.warning(f"⚠️ [P2P] Bootstrap failed. Retrying in {backoff}s (Attempt {retry_count})")
+                time.sleep(backoff)
 
     def stop(self):
         """停止 P2P 发现服务"""

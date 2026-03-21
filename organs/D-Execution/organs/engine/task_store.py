@@ -255,15 +255,22 @@ class TaskStore:
     # ── State machine helpers ─────────────────────────────────────────────────
 
     def transition(self, task_id: str, new_state: TaskState, **kwargs: Any) -> None:
-        """Atomically move a task to *new_state* and apply extra field updates.
+        """Atomically move a task to *new_state* and apply extra field updates. (RFC-028 Guarded)
 
         Accepted keyword arguments: ``result``, ``error``, ``retry_count``,
         ``worker_id``.
+        Raises ``ValueError`` if transition is illegal.
         Raises ``KeyError`` if the task does not exist.
         """
         record = self.get(task_id)
         if record is None:
             raise KeyError(f"TaskStore: unknown task_id={task_id!r}")
+
+        # [RFC-028] Invariant Guard: Prevent movement out of terminal states
+        terminal_states = {TaskState.completed, TaskState.failed, TaskState.dead_letter, TaskState.cancelled}
+        if record.state in terminal_states and new_state not in terminal_states:
+            _log.warning(f"🛑 [TaskStore] Illegal transition attempt: {task_id} {record.state.value} -> {new_state.value}")
+            raise ValueError(f"Cannot transition task {task_id} from terminal state {record.state.value} to {new_state.value}")
 
         record.state = new_state
         record.updated_at = time.time()
