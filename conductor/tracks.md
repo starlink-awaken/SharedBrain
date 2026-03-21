@@ -155,3 +155,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 利维坦仪表盘深度迭代：增强可视化、观测性与极客感审美**
 *Link: [./tracks/dashboard_evolution_20260321/](./tracks/dashboard_evolution_20260321/)*
+
+---
+
+- [ ] **Track: 利维坦指挥中心：全交互 TUI 与 Grafana 深度集成**
+*Link: [./tracks/command_center_20260321/](./tracks/command_center_20260321/)*
