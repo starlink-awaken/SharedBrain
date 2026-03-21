@@ -340,6 +340,14 @@ class EnergyLedger(BaseMembrane):
             }
         )
 
+    def grant_gc_incentive(self, purged_count: int) -> dict[str, Any]:
+        """[RFC-029] 为认知清理动作提供 EU 激励奖励。每清理 100 条记录奖励 1 EU。"""
+        reward = purged_count / 100.0
+        if reward <= 0:
+            return {"status": "skipped", "reward": 0.0}
+        
+        return self.credit_eu(reward, memo=f"GC_INCENTIVE purged={purged_count}")
+
     # --- 权重动态杠杆 (Phase 4 Task 3) ---
 
     def adjust_worker_leverage(self, worker_id: str, delta: float) -> bool:
