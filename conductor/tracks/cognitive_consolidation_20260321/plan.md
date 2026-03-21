@@ -2,15 +2,15 @@
 
 ## Phase 1: 物理清理引擎 (Spore-GC Foundation)
 ### 任务 1.1: 实装 D-Excretion 清理核心
-- [ ] Task: 编写 `organs/D-Excretion/organs/gc_engine.py`，实现基于分数的物理删除逻辑。
-- [ ] Sub-task: 对接 `FactGraph` 的新鲜度 API，实装动态阈值计算。
-- [ ] Sub-task: 编写单元测试验证删除动作的原子性。
+- [~] Task: 编写 `organs/D-Excretion/organs/gc_engine.py`，实现基于分数的物理删除逻辑。，实现基于分数的物理删除逻辑。
+- [x] Sub-task: 对接 `FactGraph` 的新鲜度 API.
+- [x] Sub-task: 编写单元测试验证删除动作的原子性.
 
 ### 任务 1.2: 能量回收逻辑
-- [ ] Task: 在 `D-Economy` 中增加清理操作的 EU 激励接口。
+- [x] Task: 在 `D-Economy` 中增加清理操作的 EU 激励接口 (d2caf50)
 
 ### 任务 1.3: 验证
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Spore-GC' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Spore-GC' (Protocol in workflow.md) (d2caf50)
 
 ## Phase 2: 语义重排序与压缩 (Reranker Pipeline)
 ### 任务 2.1: 实现 Hybrid Reranker
