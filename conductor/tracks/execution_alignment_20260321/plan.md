@@ -1,18 +1,18 @@
 # Implementation Plan: Execution Engine Data Alignment (TRK-026-ALIGN)
 
-## Phase 1: Database Schema & Migration (Foundation)
+## Phase 1: Database Schema ## Phase 1: Database Schema & Migration (Foundation) Migration (Foundation) [checkpoint: b44da56]
 ### Task 1.1: Expand TaskStore Schema
-- [ ] Task: Update `organs/D-Execution/organs/engine/task_store.py` to support `parent_id` and extended metadata.
+- [x] Task: Update `organs/D-Execution/organs/engine/task_store.py` to support `parent_id` and extended metadata. (b44da56)
     - [ ] Write unit tests for schema parity (parent_id, estimated_eu, role_id).
     - [ ] Implement schema migration in `TaskStore.__init__`.
 
 ### Task 1.2: Implement Migration Utility
-- [ ] Task: Create a one-time migration script to move data from `visions`/`tasks` to `task_records`.
+- [x] Task: Create a one-time migration script to move data from `visions`/`tasks` to `task_records`. (b44da56)
     - [ ] Write tests for the migration logic ensuring data integrity.
     - [ ] Implement the migration function in `D-Execution` utilities.
 
 ### Task 1.3: Verification
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Database Schema & Migration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Database Schema - [ ] Task: Conductor - User Manual Verification 'Phase 1: Database Schema & Migration' (Protocol in workflow.md) Migration' (Protocol in workflow.md) (b44da56)
 
 ## Phase 2: AgentOrchestrator Core Refactor (Alignment)
 ### Task 2.1: Refactor Orchestrator Task Submission
