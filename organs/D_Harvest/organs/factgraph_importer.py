@@ -17,22 +17,62 @@ FactGraph知识导入器 - 将收割的知识导入FactGraph
 - DRY: 复用KnowledgeStore的查询接口
 """
 import asyncio
+import importlib
 import json
 import logging
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol
 from urllib.parse import urlparse
-
-try:
-    from organs.D_Memory.organs.fact_graph import FactGraph
-except ImportError:
-    FactGraph = None  # type: ignore[assignment, misc]
 
 from ..storage.knowledge_store import KnowledgeStore
 
 _log = logging.getLogger(__name__)
+
+
+class FactGraphLike(Protocol):
+    """Minimal protocol for the FactGraph features used by the importer."""
+
+    def add_facts(
+        self,
+        facts: list[tuple[str, str, str, dict[str, Any]]],
+        _remote_sync: bool = False,
+    ) -> Any: ...
+
+    def add_fact(
+        self,
+        subject: str,
+        predicate: str,
+        obj: str,
+        metadata: dict[str, Any] | None = None,
+    ) -> Any: ...
+
+    def get_sync_status(self) -> Any: ...
+
+    def recursive_query(
+        self,
+        subject: str,
+        max_depth: int = 2,
+        direction: str = "forward",
+    ) -> Any: ...
+
+
+def _load_fact_graph_class() -> type[FactGraphLike] | None:
+    try:
+        module = importlib.import_module("organs.D_Memory.organs.fact_graph")
+    except ModuleNotFoundError as exc:
+        _log.warning("FactGraph module unavailable: %s", exc)
+        return None
+    except ImportError as exc:
+        _log.warning("Failed to import FactGraph module: %s", exc)
+        return None
+
+    try:
+        return module.FactGraph
+    except AttributeError as exc:
+        _log.warning("FactGraph class unavailable: %s", exc)
+        return None
 
 
 @dataclass
@@ -68,7 +108,7 @@ class FactGraphImporter:
     def __init__(
         self,
         knowledge_store: KnowledgeStore,
-        factgraph: FactGraph | None = None,
+        factgraph: FactGraphLike | None = None,
         batch_size: int = 100,
         enable_vector_sync: bool = False
     ):
@@ -88,11 +128,13 @@ class FactGraphImporter:
         # 初始化FactGraph
         if factgraph:
             self.fg = factgraph
-        elif FactGraph is not None:
-            self.fg = FactGraph()
         else:
-            _log.warning("FactGraph不可用，导入器将运行在降级模式")
-            self.fg = None
+            fact_graph_class = _load_fact_graph_class()
+            if fact_graph_class is None:
+                _log.warning("FactGraph不可用，导入器将运行在降级模式")
+                self.fg = None
+            else:
+                self.fg = fact_graph_class()
 
     async def import_unsynced_knowledge(
         self,

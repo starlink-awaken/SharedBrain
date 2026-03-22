@@ -8,6 +8,7 @@ Layer: L3
 from __future__ import annotations
 
 import hmac
+import importlib
 import logging
 
 from aiohttp import web
@@ -25,6 +26,15 @@ except ImportError:
         return key
 
 _log = logging.getLogger(__name__)
+
+
+def _get_fact_graph_class():
+    """Load D-Memory FactGraph lazily to avoid direct cross-organ imports."""
+    try:
+        module = importlib.import_module("organs.D_Memory.organs.fact_graph")
+        return module.FactGraph
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError("D-Memory FactGraph unavailable") from exc
 
 
 class _APIHandlersMixin:
@@ -118,8 +128,7 @@ class _APIHandlersMixin:
             return APIResponse.error("Invalid Cluster Key", status_code=401, code="auth_failed")
 
         try:
-            # Dynamically load D-Memory FactGraph via canonical import
-            from organs.D_Memory.organs.fact_graph import FactGraph
+            FactGraph = _get_fact_graph_class()
             fg = FactGraph()
 
             entity = request.query_params.get("entity", "")
@@ -195,5 +204,4 @@ class _APIHandlersMixin:
             content_type="application/json",
             status=status_code,
         )
-
 

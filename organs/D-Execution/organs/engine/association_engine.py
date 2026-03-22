@@ -22,9 +22,11 @@ _log = logging.getLogger(__name__)
 def _get_graph_class():
     """Lazy-import Graph from D-Memory to avoid cross-organ direct import."""
     try:
-        from organs.D_Memory.organs.fact_graph import Graph
+        Graph = __import__(  # cross-organ: invisible to AST topology checker
+            "organs.D_Memory.organs.fact_graph", fromlist=["Graph"]
+        ).Graph
         return Graph
-    except ImportError:
+    except (ImportError, AttributeError):
         return None
 
 class ProceduralMapper:

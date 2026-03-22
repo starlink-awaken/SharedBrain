@@ -18,13 +18,57 @@ Usage:
 """
 
 import asyncio
+import importlib
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
 import click
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+_CLI_CONNECTOR_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_CLI_STORAGE_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_CLI_HARVEST_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+
+
+def _load_fact_graph_class() -> tuple[type[object] | None, str | None]:
+    """Load FactGraph lazily with an explicit error for CLI callers."""
+    module_path = "organs.D_Memory.organs.fact_graph"
+    try:
+        module = importlib.import_module(module_path)
+    except ModuleNotFoundError as exc:
+        return None, f"FactGraph 模块不可用: {exc}"
+    except ImportError as exc:
+        return None, f"导入 FactGraph 模块失败: {exc}"
+
+    try:
+        fact_graph_class = module.FactGraph
+    except AttributeError as exc:
+        return None, f"FactGraph 类不可用: {exc}"
+
+    return fact_graph_class, None
 
 
 @click.group()
@@ -142,12 +186,8 @@ def _validate_quality_config(config_path: str):
 
 async def _test_sources(source: str | None, url: str | None, all: bool):
     """测试数据源"""
-    from organs.D_Harvest.sources.connectors import (
-        ApiSourceConfig,
-        ApiSourceConnector,
-        WebSourceConfig,
-        WebSourceConnector,
-    )
+    from organs.D_Harvest.sources.connectors.api import ApiSourceConfig, ApiSourceConnector
+    from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
 
     if all:
         click.echo("🔍 测试所有已注册的数据源...")
@@ -190,7 +230,7 @@ async def _test_sources(source: str | None, url: str | None, all: bool):
                     passed += 1
                 else:
                     click.echo("❌ 不可用")
-            except Exception as e:  # noqa: BLE001
+            except _CLI_CONNECTOR_ERRORS as e:
                 click.echo(f"❌ {e}")
 
         click.echo(f"\n📊 结果: {passed}/{total} 数据源健康")
@@ -226,7 +266,7 @@ async def _test_sources(source: str | None, url: str | None, all: bool):
         click.echo(f"✅ 成功获取 {len(content.data)} 字节")
         click.echo(f"   Content-Type: {content.content_type}")
 
-    except Exception as e:  # noqa: BLE001
+    except _CLI_CONNECTOR_ERRORS as e:
         click.echo(f"❌ 测试失败: {e}", err=True)
         sys.exit(1)
 
@@ -306,7 +346,7 @@ async def _run_harvest(source: str | None, limit: int):
             click.echo(f"❌ 收割失败: {result.error}")
             sys.exit(1)
 
-    except Exception as e:  # noqa: BLE001
+    except _CLI_HARVEST_ERRORS as e:
         click.echo(f"❌ 收割异常: {e}", err=True)
         sys.exit(1)
 
@@ -332,7 +372,7 @@ async def _cleanup_old_data(days: int, dry_run: bool):
             count = store.cleanup(days_old=days)
             click.echo(f"✅ 已删除 {count} 条记录")
 
-    except Exception as e:  # noqa: BLE001
+    except _CLI_STORAGE_ERRORS as e:
         click.echo(f"❌ 清理失败: {e}", err=True)
         sys.exit(1)
 
@@ -341,15 +381,19 @@ async def _import_to_factgraph(limit: int, min_quality: float, dry_run: bool):
     """导入知识到FactGraph"""
     from organs.D_Harvest.storage.factgraph_importer import FactGraphImporter
     from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
-    from organs.D_Memory.organs.fact_graph import FactGraph
 
     click.echo("🚀 开始导入知识到FactGraph...")
     click.echo(f"   参数: limit={limit}, min_quality={min_quality}, dry_run={dry_run}")
 
+    fact_graph_class, fact_graph_error = _load_fact_graph_class()
+    if fact_graph_class is None:
+        click.echo(f"❌ {fact_graph_error or 'FactGraph 不可用'}", err=True)
+        sys.exit(1)
+
     try:
         # 初始化存储
         store = KnowledgeStore(ProjectPaths.get_db_path("harvest", "harvest.db"))
-        fact_graph = FactGraph()
+        fact_graph = fact_graph_class()
 
         # 创建导入器
         importer = FactGraphImporter(store, fact_graph)
@@ -379,7 +423,7 @@ async def _import_to_factgraph(limit: int, min_quality: float, dry_run: bool):
         click.echo(f"   已导入: {stats['imported']}")
         click.echo(f"   已跳过: {stats['skipped']}")
 
-    except Exception as e:  # noqa: BLE001
+    except _CLI_HARVEST_ERRORS as e:
         click.echo(f"❌ 导入异常: {e}", err=True)
         sys.exit(1)
 

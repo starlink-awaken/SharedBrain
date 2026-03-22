@@ -11,11 +11,11 @@ Summary: 'SporeDistiller: Autonomous reverse transcription of runtime experience
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
-import os
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -39,7 +39,6 @@ class SporeDistiller(BaseMembrane):
         super().__init__(metadata_path="organs/D-Genesis/organs/spore_distiller.py")
 
         # Resolve storage (lazy cross-organ import for topology compliance)
-        import importlib
         try:
             _dal_mod = importlib.import_module("organs.D_Memory.organs.storage_dal")
             _SQLiteRelationalProvider = _dal_mod.SQLiteRelationalProvider
@@ -49,11 +48,37 @@ class SporeDistiller(BaseMembrane):
             _log.warning(f"⚠️ [SporeDistiller] Storage DAL unavailable: {e}. Falling back to simulation mode.")
             self._storage = None
 
+    def _load_energy_ledger_class(self) -> type[Any] | None:
+        try:
+            ledger_mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+            _log.warning("⚠️ [SporeDistiller] EnergyLedger unavailable: %s", exc)
+            return None
+
+        energy_ledger_cls = getattr(ledger_mod, "EnergyLedger", None)
+        if energy_ledger_cls is None:
+            _log.warning("⚠️ [SporeDistiller] EnergyLedger class unavailable")
+            return None
+        return energy_ledger_cls
+
+    def _load_committee_hall_class(self) -> type[Any] | None:
+        try:
+            committee_mod = importlib.import_module("organs.D_Governance.organs.committee_hall")
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+            _log.warning("⚠️ [SporeDistiller] CommitteeHall unavailable: %s", exc)
+            return None
+
+        committee_cls = getattr(committee_mod, "CommitteeHall", None)
+        if committee_cls is None:
+            _log.warning("⚠️ [SporeDistiller] CommitteeHall class unavailable")
+            return None
+        return committee_cls
+
     async def harvest_patterns(self, importance_threshold: float = 0.8, access_threshold: int = 5) -> list[dict[str, Any]]:
         """从 FactGraph 中提取高价值事实三元组。"""
         if not self._storage:
             return []
-            
+
         sql = """
             SELECT sub, pred, obj, metadata, importance, access_count
             FROM fact_triples
@@ -200,7 +225,7 @@ class SporeDistiller(BaseMembrane):
         """[RFC-033] 扫描 FactGraph 中标记为代码坏味道的事实。"""
         if not self._storage:
             return []
-            
+
         sql = """
             SELECT sub, pred, obj, metadata, importance
             FROM fact_triples
@@ -215,19 +240,19 @@ class SporeDistiller(BaseMembrane):
         try:
             from organs.D_Genesis.organs.auto_healer import AutoHealer
             healer = AutoHealer()
-            
+
             # 解析元数据中的目标文件和模式
             metadata_str = smell_fact.get("metadata", "{}")
             metadata = json.loads(metadata_str) if isinstance(metadata_str, str) else metadata_str
-            
+
             target_file = metadata.get("target_file")
             if not target_file:
                 return {"status": "error", "message": "Target file not specified in smell metadata"}
-                
+
             failure_pattern = smell_fact.get("obj", "logic_smell")
-            
+
             _log.info(f"🧬 [Distiller] Triggering autonomous mutation for {target_file} (Smell: {failure_pattern})")
-            
+
             # 这里的 proposed_code 设为 None，强制 AutoHealer 调用其 RefactoringEngine 生成新代码
             # (在完全体中，AutoHealer 应能自主调用 LLM 生成重构建议)
             result = await healer.heal(
@@ -236,8 +261,17 @@ class SporeDistiller(BaseMembrane):
                 agent_id="@Distiller"
             )
             return result
-            
-        except Exception as e:
+
+        except (
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            ImportError,
+            ModuleNotFoundError,
+            json.JSONDecodeError,
+        ) as e:
             _log.error(f"❌ [Distiller] Mutation trigger failed: {e}")
             return {"status": "error", "message": str(e)}
 
@@ -246,8 +280,11 @@ class SporeDistiller(BaseMembrane):
         代谢触发器：当系统能量 (EU) 充足时，自动启动提炼流程。
         """
         try:
-            from organs.D_Economy.organs.energy_ledger import EnergyLedger
-            ledger = EnergyLedger()
+            energy_ledger_cls = self._load_energy_ledger_class()
+            if energy_ledger_cls is None:
+                return {"status": "error", "message": "EnergyLedger unavailable"}
+
+            ledger = energy_ledger_cls()
             # 获取当前全局余额
             current_eu = ledger.get_balance()
             _log.info("🔋 [Genesis] Checking metabolic state: Current Balance: %.2f (Threshold: %.2f)", current_eu, eu_threshold)
@@ -285,9 +322,13 @@ class SporeDistiller(BaseMembrane):
 
         # 3. Handle Governance
         if risk_report["requires_deliberation"]:
+            committee_cls = self._load_committee_hall_class()
+            if committee_cls is None:
+                _log.warning("⚠️ [Genesis] CommitteeHall unavailable, blocking high-risk distillation.")
+                return {"status": "blocked", "reason": "Governance layer unavailable for high-risk component"}
+
             try:
-                from organs.D_Governance.organs.committee_hall import CommitteeHall
-                committee = CommitteeHall()
+                committee = committee_cls()
                 rfc_id = committee.submit_rfc(
                     title=f"SporeDistiller: New Archetype '{component_name}'",
                     content=code,
@@ -299,7 +340,7 @@ class SporeDistiller(BaseMembrane):
                     "rfc_id": rfc_id,
                     "risk_report": risk_report
                 }
-            except (ImportError, Exception):
+            except (AttributeError, TypeError, ValueError, OSError, RuntimeError):
                 _log.warning("⚠️ [Genesis] CommitteeHall unavailable, blocking high-risk distillation.")
                 return {"status": "blocked", "reason": "Governance layer unavailable for high-risk component"}
 

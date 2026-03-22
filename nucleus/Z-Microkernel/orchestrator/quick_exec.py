@@ -169,7 +169,7 @@ class LocalCapabilityRegistry:
             with open(resolved_path) as f:
                 content = f.read()
             return {"status": "success", "content": content[:1000]}
-        except Exception as e:  # noqa: BLE001
+        except (OSError, TypeError, UnicodeError, ValueError) as e:
             return {"status": "error", "error": str(e)}
 
     def _fs_write(self, **params) -> dict:
@@ -192,7 +192,7 @@ class LocalCapabilityRegistry:
             with open(resolved_path, "w") as f:
                 f.write(content)
             return {"status": "success", "path": str(resolved_path)}
-        except Exception as e:  # noqa: BLE001
+        except (OSError, TypeError, UnicodeError, ValueError) as e:
             return {"status": "error", "error": str(e)}
 
     def _fs_list(self, **params) -> dict:
@@ -211,7 +211,7 @@ class LocalCapabilityRegistry:
 
             entries = os.listdir(resolved_path)
             return {"status": "success", "entries": entries[:20]}
-        except Exception as e:  # noqa: BLE001
+        except (OSError, TypeError, ValueError) as e:
             return {"status": "error", "error": str(e)}
 
     def _code_analyze(self, **params) -> dict:
@@ -231,7 +231,7 @@ class LocalCapabilityRegistry:
                     "file": filepath
                 }
             }
-        except Exception as e:  # noqa: BLE001
+        except (OSError, TypeError, UnicodeError, ValueError) as e:
             return {"status": "error", "error": str(e)}
 
     def _code_search(self, **params) -> dict:
@@ -255,12 +255,12 @@ class LocalCapabilityRegistry:
                                         })
                                         if len(results) >= 10:
                                             break
-                        except Exception:  # noqa: BLE001
+                        except (OSError, UnicodeError):
                             continue
                 if len(results) >= 10:
                     break
             return {"status": "success", "results": results}
-        except Exception as e:  # noqa: BLE001
+        except (OSError, TypeError, UnicodeError, ValueError) as e:
             return {"status": "error", "error": str(e)}
 
     def _sys_info(self, **params) -> dict:
@@ -438,7 +438,15 @@ class QuickExec:
                 execution_time=ctx.elapsed,
                 mode=ExecutionMode.HEADLESS
             )
-        except Exception as e:  # noqa: BLE001
+        except (
+            AttributeError,
+            KeyError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            UnicodeError,
+            ValueError,
+        ) as e:
             _log.error(f"[QuickExec] Execution failed: {e}")
             return ExecutionResult(
                 status="error",

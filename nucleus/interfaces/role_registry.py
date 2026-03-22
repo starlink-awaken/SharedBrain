@@ -114,7 +114,7 @@ class RoleRegistry:
     # ------------------------------------------------------------------
 
     def load(self) -> None:
-        """Scan both dirs, load all ``.md`` role files.
+        """Scan both dirs, load all ``.md`` and ``.yaml`` role files.
 
         Built-in roles are loaded first; user roles with matching ``role_id``
         values overwrite them.  Files that cannot be parsed are silently
@@ -123,15 +123,17 @@ class RoleRegistry:
         for source_dir in (self._built_in_dir, self._user_dir):
             if not source_dir.exists():
                 continue
-            for path in sorted(source_dir.glob("*.md")):
-                role = self._parse_role_file(path)
-                if role is None:
-                    continue
-                if role.role_id in self._roles and source_dir == self._built_in_dir:
-                    # Will be overridden by user dir in a later iteration
-                    pass
-                self._roles[role.role_id] = role
-                _log.debug("Loaded role %r from %s", role.role_id, path)
+            # Load both .md and .yaml files
+            for ext in ("*.md", "*.yaml", "*.yml"):
+                for path in sorted(source_dir.glob(ext)):
+                    role = self._parse_role_file(path)
+                    if role is None:
+                        continue
+                    if role.role_id in self._roles and source_dir == self._built_in_dir:
+                        # Will be overridden by user dir in a later iteration
+                        pass
+                    self._roles[role.role_id] = role
+                    _log.debug("Loaded role %r from %s", role.role_id, path)
         self._loaded = True
 
     def get(self, role_id: str) -> AgentRole | None:

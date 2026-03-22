@@ -114,7 +114,7 @@ class EgoEngine:
                     # [RFC-032] 熵增检测 (Entropy Detection)
                     import psutil
                     mem_usage_mb = psutil.Process().memory_info().rss / 1024 / 1024
-                    
+
                     if mem_usage_mb > 512.0:
                         _log.warning(f"🔥 [EgoEngine] High Entropy Detected ({mem_usage_mb:.1f}MB). Triggering Auto-Pruning.")
                         prune_task = AutonomousTask(
@@ -434,7 +434,15 @@ class EgoEngine:
             )
             ledger = ledger_mod.get_ledger()
             state["eu_balance"] = ledger.get_balance()
-        except Exception:  # noqa: BLE001
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ):
             _log.debug("[EgoEngine] Could not read EU balance")
 
         try:
@@ -444,7 +452,15 @@ class EgoEngine:
             graph = graph_mod.get_graph()
             errors = graph.query(pred="failed_with")
             state["failed_tasks_count"] = len(errors)
-        except Exception:  # noqa: BLE001
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ):
             _log.debug("[EgoEngine] Could not read error count from FactGraph")
 
         with self._lock:

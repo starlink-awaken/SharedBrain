@@ -122,11 +122,16 @@ class QLearningAgent(BaseMembrane):
             (agent, history) tuple where history is a RLTrainingHistory instance.
         """
         # Lazy import to avoid circular dependency at module load time.
-        RLTrainingHistory = __import__(  # cross-organ: invisible to AST topology checker
-            "organs.D_Monitoring.rl_dashboard", fromlist=["RLTrainingHistory"]
-        ).RLTrainingHistory
+        try:
+            RLTrainingHistory = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Monitoring.rl_dashboard", fromlist=["RLTrainingHistory"]
+            ).RLTrainingHistory
+        except (ImportError, AttributeError):
+            RLTrainingHistory = None
 
         agent = cls(**kwargs)
+        if RLTrainingHistory is None:
+            return agent, None
         history = RLTrainingHistory(db_path=db_path)
         _original_learn = agent.learn
 

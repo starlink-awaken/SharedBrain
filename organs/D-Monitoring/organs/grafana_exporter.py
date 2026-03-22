@@ -9,13 +9,13 @@ Summary: "Prometheus Metrics Exporter - Full Domain Mapping (RFC-035)."
 """
 from __future__ import annotations
 
+import importlib
+import json
 import logging
 import threading
 import time
-import json
-from typing import Any
 
-from prometheus_client import start_http_server, Gauge, Counter, Histogram
+from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
@@ -93,20 +93,27 @@ class GrafanaExporter(BaseMembrane):
 
                 # 同步执行域指标
                 try:
-                    from organs.D_Execution.organs.engine.task_store import TaskStore, TaskState
+                    task_store_mod = importlib.import_module(
+                        "organs.D_Execution.organs.engine.task_store"
+                    )
+                    TaskStore = task_store_mod.TaskStore
+                    TaskState = task_store_mod.TaskState
                     store = TaskStore()
                     self.metric_tasks_pending.set(store.count_by_state(TaskState.pending))
                     self.metric_tasks_running.set(store.count_by_state(TaskState.running))
-                except Exception:
+                except (ImportError, ModuleNotFoundError, AttributeError):
                     pass
 
                 # 同步经济域指标
                 try:
-                    from organs.D_Economy.organs.amm_controller import AMMController
+                    amm_mod = importlib.import_module(
+                        "organs.D_Economy.organs.amm_controller"
+                    )
+                    AMMController = amm_mod.AMMController
                     amm = AMMController()
                     self.metric_eu_reserve.set(amm.rep_pool.reserve_eu)
                     self.metric_token_reserve.set(amm.rep_pool.reserve_token)
-                except Exception:
+                except (ImportError, ModuleNotFoundError, AttributeError):
                     pass
 
             except Exception as e:

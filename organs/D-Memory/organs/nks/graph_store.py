@@ -3,13 +3,14 @@ from __future__ import annotations
 import contextlib
 import json
 import logging
-import sqlite3
 import time
 from collections.abc import Generator
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 """
 ---
@@ -115,21 +116,24 @@ class GraphStore(BaseMembrane):
         self._init_db()
         self._deduct_metabolic_tax(amount=5.0)
 
-    def _open_connection(self) -> sqlite3.Connection:
-        """Create a new database connection with WAL mode."""
-        conn = sqlite3.connect(str(self.db_path), timeout=10)
+    def _open_connection(self) -> tuple[SQLiteRelationalProvider, Any]:
+        """Create a storage_dal-backed database connection with NKS pragmas."""
+        provider = SQLiteRelationalProvider(str(self.db_path))
+        provider.connect()
+        conn = provider._conn
+        if conn is None:
+            raise RuntimeError(f"failed to open graph store database: {self.db_path}")
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA foreign_keys=ON")
-        conn.row_factory = sqlite3.Row
-        return conn
+        return provider, conn
 
     @contextlib.contextmanager
-    def _get_connection(self) -> Generator[sqlite3.Connection]:
-        conn = self._open_connection()
+    def _get_connection(self) -> Generator[Any]:
+        provider, conn = self._open_connection()
         try:
             yield conn
         finally:
-            conn.close()
+            provider.disconnect()
 
     def _init_db(self):
         """Initialize database schema."""
@@ -216,9 +220,9 @@ class GraphStore(BaseMembrane):
             )
 
     @contextlib.contextmanager
-    def _transaction(self) -> Generator[sqlite3.Connection]:
+    def _transaction(self) -> Generator[Any]:
         """Context manager for ACID transactions."""
-        conn = self._open_connection()
+        provider, conn = self._open_connection()
         conn.execute("BEGIN IMMEDIATE")
         try:
             yield conn
@@ -227,7 +231,7 @@ class GraphStore(BaseMembrane):
             conn.rollback()
             raise
         finally:
-            conn.close()
+            provider.disconnect()
 
     # === Canonical Entity Operations ===
 

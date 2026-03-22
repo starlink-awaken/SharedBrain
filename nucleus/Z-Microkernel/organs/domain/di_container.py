@@ -35,6 +35,7 @@ import logging
 import threading
 from abc import ABC, abstractmethod
 from collections.abc import Callable
+from contextlib import ExitStack
 from enum import Enum
 from typing import Any, TypeVar
 
@@ -44,6 +45,17 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
+_DISPOSAL_FAILURES = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
+
+
+def _dispose_instance(service: str, instance: Any, *, scoped: bool = False) -> None:
+    try:
+        instance.dispose()
+    except _DISPOSAL_FAILURES as e:
+        if scoped:
+            logger.error(f"Error disposing scoped service {service}: {e}")
+        else:
+            logger.error(f"Error disposing {service}: {e}")
 
 
 class Lifecycle(Enum):
@@ -307,30 +319,26 @@ class DIContainer(IDIContainer):
             return
 
         with self._lock:
-            # 清理单例
-            for service, instance in list(self._singletons.items()):
-                if hasattr(instance, "dispose"):
-                    try:
-                        instance.dispose()
-                    except Exception as e:  # noqa: BLE001
-                        logger.error(f"Error disposing {service}: {e}")
+            try:
+                with ExitStack() as stack:
+                    # 清理单例
+                    for service, instance in list(self._singletons.items()):
+                        if hasattr(instance, "dispose"):
+                            stack.callback(_dispose_instance, service, instance)
 
-            # 清理作用域服务
-            for _scope, services in list(self._scoped_services.items()):
-                for service, instance in list(services.items()):
-                    if hasattr(instance, "dispose"):
-                        try:
-                            instance.dispose()
-                        except Exception as e:  # noqa: BLE001
-                            logger.error(f"Error disposing {service}: {e}")
+                    # 清理作用域服务
+                    for _scope, services in list(self._scoped_services.items()):
+                        for service, instance in list(services.items()):
+                            if hasattr(instance, "dispose"):
+                                stack.callback(_dispose_instance, service, instance)
+            finally:
+                self._singletons.clear()
+                self._scoped_services.clear()
+                self._services.clear()
+                self._lifecycle.clear()
+                self._disposed = True
 
-            self._singletons.clear()
-            self._scoped_services.clear()
-            self._services.clear()
-            self._lifecycle.clear()
-            self._disposed = True
-
-            logger.info("DIContainer disposed")
+                logger.info("DIContainer disposed")
 
     def is_registered(self, service: str) -> bool:
         """检查服务是否已注册"""
@@ -352,22 +360,22 @@ class DIContainer(IDIContainer):
                 return False
 
             # 如果是单例，先释放
+            instance = None
             if self._lifecycle.get(service) == Lifecycle.SINGLETON:
                 instance = self._singletons.pop(service, None)
+
+            try:
                 if instance and hasattr(instance, "dispose"):
-                    try:
-                        instance.dispose()
-                    except Exception as e:  # noqa: BLE001
-                        logger.error(f"Error disposing {service}: {e}")
+                    _dispose_instance(service, instance)
+            finally:
+                del self._services[service]
+                del self._lifecycle[service]
 
-            del self._services[service]
-            del self._lifecycle[service]
+                # 清理所有作用域中的该服务
+                for scope_services in self._scoped_services.values():
+                    scope_services.pop(service, None)
 
-            # 清理所有作用域中的该服务
-            for scope_services in self._scoped_services.values():
-                scope_services.pop(service, None)
-
-            logger.info(f"Unregistered service {service}")
+                logger.info(f"Unregistered service {service}")
             return True
 
     def _create_instance(self, impl: Any) -> Any:
@@ -475,18 +483,20 @@ class ScopedLifecycleManager(LifecycleManager):
 
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:
         # 清理作用域内的服务
-        if self._scope in self._container._scoped_services:
-            services = self._container._scoped_services[self._scope]
-            for instance in services.values():
-                if hasattr(instance, "dispose"):
-                    try:
-                        instance.dispose()
-                    except Exception as e:  # noqa: BLE001
-                        logger.error(f"Error disposing scoped service: {e}")
-            del self._container._scoped_services[self._scope]
+        with self._container._lock:
+            try:
+                if self._scope in self._container._scoped_services:
+                    services = self._container._scoped_services[self._scope]
+                    with ExitStack() as stack:
+                        for service, instance in list(services.items()):
+                            if hasattr(instance, "dispose"):
+                                stack.callback(_dispose_instance, service, instance, scoped=True)
+            finally:
+                if self._scope in self._container._scoped_services:
+                    del self._container._scoped_services[self._scope]
 
-        # 恢复之前的作用域
-        self._container._current_scope = self._previous_scope
+                # 恢复之前的作用域
+                self._container._current_scope = self._previous_scope
 
     def resolve(self, service: str) -> Any:
         return self._container.resolve(service)

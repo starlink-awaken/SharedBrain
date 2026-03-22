@@ -50,10 +50,16 @@ def _build_arena_engine():
     return ArenaEngine(agent_id="Orchestrator-Master")
 
 def _load_evolver():
-    return __import__("organs.D_Genesis.organs.autonomous_evolver", fromlist=["Evolver"]).Evolver
+    try:
+        return __import__("organs.D_Genesis.organs.autonomous_evolver", fromlist=["Evolver"]).Evolver
+    except (ImportError, AttributeError):
+        return None
 
 def _load_holo_memory():
-    return __import__("organs.D_Memory.organs.holo_memory", fromlist=["HoloMemory"]).HoloMemory
+    try:
+        return __import__("organs.D_Memory.organs.holo_memory", fromlist=["HoloMemory"]).HoloMemory
+    except (ImportError, AttributeError):
+        return None
 
 
 class ArterialOrchestrator(BaseMembrane):
@@ -279,7 +285,7 @@ class ArterialOrchestrator(BaseMembrane):
         try:
             memory = _load_holo_memory()()
             memory.write(key=uri_report, value=json.dumps(review_report), sacred=True)
-        except (TypeError, ValueError, OSError) as exc:
+        except (ImportError, TypeError, ValueError, OSError) as exc:
             _log.info("⚠️ [Orchestrator] Failed to persist review report: %s", exc)
 
 

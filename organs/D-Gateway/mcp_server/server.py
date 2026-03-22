@@ -7,6 +7,7 @@ Layer: L3
 """
 from __future__ import annotations
 
+import importlib
 import logging
 import os
 import sqlite3
@@ -93,6 +94,22 @@ def _get_connection(max_retries=5) -> sqlite3.Connection:
     raise sqlite3.OperationalError(f"Database locked after {max_retries} retries")
 
 
+def _load_cross_domain_attr(module_path: str, attr_name: str):
+    """Load a cross-organ attribute lazily while preserving import-safe failures."""
+    try:
+        module = importlib.import_module(module_path)
+        return getattr(module, attr_name)
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError(f"Unable to load {attr_name} from {module_path}") from exc
+
+
+def _load_optional_cross_domain_attr(module_path: str, attr_name: str):
+    try:
+        return _load_cross_domain_attr(module_path, attr_name)
+    except ImportError:
+        return None
+
+
 @mcp.tool()
 def agent_send(
     source: str, target: str, phase: int, summary: str, content: str, constraints: str = ""
@@ -171,11 +188,10 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
 # [PB-5] Lazy import — avoid cross-organ module-level coupling.
 def _get_global_forge():
     """Lazy import to avoid cross-organ coupling with D-Genesis."""
-    try:
-        from organs.D_Genesis.organs.evolution_forge import global_forge
-        return global_forge
-    except ImportError:
-        return None
+    return _load_optional_cross_domain_attr(
+        "organs.D_Genesis.organs.evolution_forge",
+        "global_forge",
+    )
 
 
 @mcp.tool()
@@ -285,8 +301,10 @@ def workflow_status() -> str:
 def read_memory(uri: str, token: str) -> str:
     """Read long-term memory for your specific role. Requires cryptographic token."""
     try:
-        from organs.D_Memory.organs.memory_gateway import global_memory_gateway
-
+        global_memory_gateway = _load_cross_domain_attr(
+            "organs.D_Memory.organs.memory_gateway",
+            "global_memory_gateway",
+        )
         memories = global_memory_gateway.read_memory(uri, token)
         if not memories:
             return "No memories found."
@@ -306,13 +324,17 @@ def write_memory(uri: str, token: str, content: str) -> str:
     """Write to your role's long-term memory. Requires cryptographic token."""
     try:
         if "vss" in uri:
-            from organs.D_Memory.organs.vector_memory_gateway import global_vector_gateway
-
+            global_vector_gateway = _load_cross_domain_attr(
+                "organs.D_Memory.organs.vector_memory_gateway",
+                "global_vector_gateway",
+            )
             mem_id = global_vector_gateway.write_memory(uri, token, content)
             return f"Vector Memory successfully crystallized. ID: {mem_id}"
         else:
-            from organs.D_Memory.organs.memory_gateway import global_memory_gateway
-
+            global_memory_gateway = _load_cross_domain_attr(
+                "organs.D_Memory.organs.memory_gateway",
+                "global_memory_gateway",
+            )
             mem_id = global_memory_gateway.write_memory(uri, token, content)
             return f"Memory successfully crystallized. ID: {mem_id}"
     except (PermissionError, ImportError) as e:
@@ -328,8 +350,10 @@ def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
     Requires cryptographic token. Use this to find relevant past experiences or codebase context.
     """
     try:
-        from organs.D_Memory.organs.vector_memory_gateway import global_vector_gateway
-
+        global_vector_gateway = _load_cross_domain_attr(
+            "organs.D_Memory.organs.vector_memory_gateway",
+            "global_vector_gateway",
+        )
         memories = global_vector_gateway.search_memory(uri, token, query, limit)
         if not memories:
             return f"No relevant memories found for query: '{query}'."
@@ -352,8 +376,7 @@ def read_bos_memory(uri: str) -> str:
     URI format: bos://memory/workspace/{task_id}/{artifact_name}
     """
     try:
-        from organs.D_Memory.organs.holo_memory import HoloMemory
-
+        HoloMemory = _load_cross_domain_attr("organs.D_Memory.organs.holo_memory", "HoloMemory")
         memory = HoloMemory()
         content = memory.read(uri)
         if content is None:
@@ -370,8 +393,7 @@ def write_bos_memory(uri: str, content: str) -> str:
     URI format: bos://memory/workspace/{task_id}/{artifact_name}
     """
     try:
-        from organs.D_Memory.organs.holo_memory import HoloMemory
-
+        HoloMemory = _load_cross_domain_attr("organs.D_Memory.organs.holo_memory", "HoloMemory")
         memory = HoloMemory()
         # Write to working memory, then consolidate to LTM
         memory.write(key=uri, value=content, sacred=True)
@@ -402,8 +424,10 @@ def governance_submit(
         dict with 'request_id', 'status', and 'message'
     """
     try:
-        from organs.D_Governance.organs.approval_router import ApprovalRouter
-
+        ApprovalRouter = _load_cross_domain_attr(
+            "organs.D_Governance.organs.approval_router",
+            "ApprovalRouter",
+        )
         router = ApprovalRouter()
         enriched_payload = {
             "workflow_type": workflow_type,

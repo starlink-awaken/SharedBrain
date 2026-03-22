@@ -50,31 +50,43 @@ class PhagocyteCore(BaseMembrane):
 
     def __init__(self):
         super().__init__()
-        EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger  # noqa: PLC0415 – lazy cross-domain
-        RefactoringEngine = __import__("organs.D_Genesis.organs.refactoring_engine", fromlist=["RefactoringEngine"]).RefactoringEngine  # noqa: PLC0415 – lazy cross-domain
+        try:
+            EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger  # noqa: PLC0415 – lazy cross-domain
+        except (ImportError, AttributeError):
+            EnergyLedger = None
+        try:
+            RefactoringEngine = __import__("organs.D_Genesis.organs.refactoring_engine", fromlist=["RefactoringEngine"]).RefactoringEngine  # noqa: PLC0415 – lazy cross-domain
+        except (ImportError, AttributeError):
+            RefactoringEngine = None
         try:
             # syntax_auditor uses BOS_ROOT to locate base_membrane.py at module load
             # time; temporarily pin to real project root so the import works even in
             # test environments that redirect BOS_ROOT to a temporary directory.
             import sys as _sys
             if "organs.D_Immunity.organs.syntax_auditor" in _sys.modules:
-                Auditor = __import__("organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]).Auditor  # noqa: PLC0415
+                try:
+                    Auditor = __import__("organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]).Auditor  # noqa: PLC0415
+                except (ImportError, AttributeError):
+                    Auditor = None
             else:
                 from pathlib import Path as _Path
                 _real_root = str(_Path(__file__).parents[4])
                 _orig = os.environ.get("BOS_ROOT")
                 os.environ["BOS_ROOT"] = _real_root
                 try:
-                    Auditor = __import__("organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]).Auditor  # noqa: PLC0415
+                    try:
+                        Auditor = __import__("organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]).Auditor  # noqa: PLC0415
+                    except (ImportError, AttributeError):
+                        Auditor = None
                 finally:
                     if _orig is not None:
                         os.environ["BOS_ROOT"] = _orig
                     else:
                         os.environ.pop("BOS_ROOT", None)
             _auditor = Auditor
-        except Exception:  # noqa: BLE001 – graceful degradation if unavailable
+        except (OSError, RuntimeError, TypeError, ValueError):  # graceful degradation if unavailable
             _auditor = None
-        self.ledger = EnergyLedger()
+        self.ledger = EnergyLedger() if EnergyLedger else None
         self.digestor = Digestor
         self._refactor_engine = RefactoringEngine() if RefactoringEngine else None
         self._auditor = _auditor

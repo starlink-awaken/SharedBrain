@@ -15,6 +15,7 @@ Tags:
 """
 from __future__ import annotations
 
+import importlib
 import logging
 from pathlib import Path as P
 from typing import TYPE_CHECKING, Any
@@ -36,15 +37,21 @@ if TYPE_CHECKING:
     from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
 
 
-def _lazy_nks_imports() -> tuple:
+def _lazy_nks_imports() -> tuple[Any | None, Any | None, Any | None, Any | None]:
     """Lazy import to avoid cross-organ coupling with D-Memory."""
     try:
-        from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore
-        from organs.D_Memory.organs.nks.impact_analyzer import ImpactAnalyzer
-        from organs.D_Memory.organs.nks.query_engine import GraphQueryEngine
+        graph_store_module = importlib.import_module("organs.D_Memory.organs.nks.graph_store")
+        impact_analyzer_module = importlib.import_module(
+            "organs.D_Memory.organs.nks.impact_analyzer"
+        )
+        query_engine_module = importlib.import_module("organs.D_Memory.organs.nks.query_engine")
+        GraphStore = graph_store_module.GraphStore
+        Entity = graph_store_module.Entity
+        ImpactAnalyzer = impact_analyzer_module.ImpactAnalyzer
+        GraphQueryEngine = query_engine_module.GraphQueryEngine
         return GraphStore, Entity, GraphQueryEngine, ImpactAnalyzer
-    except ImportError:
-        _log.warning("NKS core modules unavailable via canonical import path.")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        _log.warning("NKS core modules unavailable via canonical import path: %s", exc)
         return None, None, None, None
 
 

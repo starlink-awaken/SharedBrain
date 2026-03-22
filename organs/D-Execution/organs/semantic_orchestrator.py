@@ -145,7 +145,7 @@ class SemanticOrchestrator(BaseMembrane):
                 self._matcher = CapabilityMatcher(role_mgr)
             else:
                 self._matcher = CapabilityMatcher(None)
-        except sqlite3.Error as e:
+        except (ImportError, sqlite3.Error) as e:
             _log.error("%s: %s", type(e).__name__, e)
             self._matcher = CapabilityMatcher(None)  # Fallback
 

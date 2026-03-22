@@ -120,10 +120,15 @@ class MemorySifter(BaseMembrane):
             if len(high_importance) >= 3:
                 self._trigger_evolution(high_importance)
 
-    def _trigger_evolution(self, nodes: list[MNode]) -> None:
+    def _trigger_evolution(self, nodes: list[MNode]) -> bool:
         """Trigger Genesis evolution for high-importance memory nodes."""
         try:
             mod = importlib.import_module("organs.D_Genesis.organs.autonomous_evolver")
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+            _log.debug("Memory→Genesis bridge: AutonomousEvolver unavailable: %s", exc)
+            return False
+
+        try:
             evolver = mod.AutonomousEvolver()
             review_report = {
                 "vision_id": f"memory-sifter-{int(time.time())}",
@@ -142,8 +147,10 @@ class MemorySifter(BaseMembrane):
                 "Memory→Genesis bridge: triggered evolution for %d high-importance nodes",
                 len(nodes),
             )
-        except Exception:  # noqa: BLE001
-            _log.debug("Memory→Genesis bridge: evolution trigger unavailable")
+            return True
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+            _log.debug("Memory→Genesis bridge: evolution trigger unavailable: %s", exc)
+            return False
 
     def _parse_ranking(self, content: str) -> list[str]:
         match = re.search(r"<ranking>(.*?)</ranking>", content, re.DOTALL)

@@ -4,13 +4,14 @@ import contextlib
 import hashlib
 import json
 import logging
+import threading
 import time
 from collections.abc import Generator
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteError
+from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
 """
 ---
@@ -104,6 +105,7 @@ class AgentFileSystem(BaseMembrane):
 
         self.db_path = Path(db_path)
         self._db = SQLiteRelationalProvider(str(self.db_path))
+        self._db_lock = threading.RLock()
         self._db.execute("PRAGMA foreign_keys=ON")
         self._init_db()
         self._deduct_metabolic_tax(amount=5.0)
@@ -164,19 +166,32 @@ class AgentFileSystem(BaseMembrane):
         """Compute SHA256 hash of data."""
         return hashlib.sha256(data).hexdigest()
 
+    def _fetch_one(self, sql: str, params: tuple = ()) -> dict | None:
+        with self._db_lock:
+            return self._db.fetch_one(sql, params)
+
+    def _fetch_all(self, sql: str, params: tuple = ()) -> list[dict]:
+        with self._db_lock:
+            return self._db.fetch_all(sql, params)
+
     @contextlib.contextmanager
     def _begin_transaction(self) -> Generator:
         """
         Begin an ACID transaction.
 
         TODO: DAL does not support explicit transactions yet.
-        Using provider's internal connection for BEGIN IMMEDIATE.
+        Use a dedicated provider connection per transaction to avoid cross-thread
+        transaction reuse on the shared metadata handle.
 
         Yields:
             Database connection for use in transaction
         """
-        self._db.connect()
-        conn = self._db._conn
+        tx_db = SQLiteRelationalProvider(str(self.db_path))
+        tx_db.connect()
+        conn = tx_db._conn
+        if conn is None:
+            raise RuntimeError(f"failed to open AgentFS transaction database: {self.db_path}")
+        conn.execute("PRAGMA foreign_keys=ON")
         conn.execute("BEGIN IMMEDIATE")
         try:
             yield conn
@@ -184,6 +199,8 @@ class AgentFileSystem(BaseMembrane):
         except Exception:  # noqa: BLE001
             conn.rollback()
             raise
+        finally:
+            tx_db.disconnect()
 
     def write_file(
         self,
@@ -360,7 +377,7 @@ class AgentFileSystem(BaseMembrane):
         Returns:
             FileNode or None if file doesn't exist
         """
-        row = self._db.fetch_one("SELECT * FROM files WHERE path = ?", (path,))
+        row = self._fetch_one("SELECT * FROM files WHERE path = ?", (path,))
 
         if row:
             return FileNode(
@@ -395,7 +412,7 @@ class AgentFileSystem(BaseMembrane):
             pattern = "%"
             exclude_pattern = "%/%/%"
 
-        rows = self._db.fetch_all(
+        rows = self._fetch_all(
             """
             SELECT * FROM files
             WHERE path LIKE ?
@@ -470,7 +487,7 @@ class AgentFileSystem(BaseMembrane):
         Returns:
             Snapshot or None
         """
-        row = self._db.fetch_one(
+        row = self._fetch_one(
             "SELECT * FROM snapshots WHERE snapshot_id = ?", (snapshot_id,)
         )
 
@@ -494,7 +511,7 @@ class AgentFileSystem(BaseMembrane):
         Returns:
             List of Snapshots
         """
-        rows = self._db.fetch_all(
+        rows = self._fetch_all(
             """
             SELECT * FROM snapshots
             ORDER BY timestamp DESC
@@ -542,7 +559,7 @@ class AgentFileSystem(BaseMembrane):
         query += " ORDER BY timestamp DESC LIMIT ?"
         params.append(limit)
 
-        rows = self._db.fetch_all(query, tuple(params))
+        rows = self._fetch_all(query, tuple(params))
 
         return [
             OperationLog(
@@ -559,7 +576,7 @@ class AgentFileSystem(BaseMembrane):
     def ping(self) -> bool:
         """Health check for AgentFS."""
         try:
-            self._db.fetch_one("SELECT 1")
+            self._fetch_one("SELECT 1")
             return True
         except (SQLiteError, OSError):
             return False

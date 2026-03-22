@@ -21,6 +21,7 @@ from __future__ import annotations
 # =============================================================================
 import importlib
 import logging
+import sqlite3
 import time
 import uuid
 from collections.abc import Callable
@@ -88,7 +89,7 @@ except ImportError:
         CrystallizationGate = __import__("organs.D_Genesis.organs.crystallization_gate", fromlist=["CrystallizationGate"]).CrystallizationGate  # type: ignore[no-redef]
 
         _HAS_REWARD_ENGINES = True
-    except (TypeError, ValueError, AttributeError) as e:
+    except (ImportError, TypeError, ValueError, AttributeError) as e:
         _log.error("%s: %s", type(e).__name__, e)
         _HAS_REWARD_ENGINES = False
 
@@ -751,7 +752,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if self._state_store is not None:
             try:
                 self._state_store.mark_reaped(worker_id)
-            except Exception:  # noqa: BLE001
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error):
                 logger.debug("[SwarmLifecycleManager] State store mark_reaped failed")
 
         logger.info(
@@ -835,7 +836,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                         "error": result.error,
                     },
                 )
-            except Exception:  # noqa: BLE001
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error):
                 logger.debug("[SwarmLifecycleManager] State store save_task_result failed")
 
         logger.debug(
@@ -851,7 +852,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if self._consensus_monitor is not None:
             try:
                 self._consensus_monitor.on_result(result)
-            except Exception:  # noqa: BLE001
+            except (AttributeError, RuntimeError, TypeError, ValueError):
                 pass
 
     def touch_heartbeat(self, worker_id: str) -> None:
@@ -869,7 +870,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if self._state_store is not None and handle is not None:
             try:
                 self._state_store.save_worker(handle)
-            except Exception:  # noqa: BLE001
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error):
                 logger.debug("[SwarmLifecycleManager] State store heartbeat persist failed")
 
     def recover_from_crash(self) -> list[str]:
@@ -1008,7 +1009,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if self._state_store is not None:
             try:
                 self._state_store.save_worker(handle)
-            except Exception:  # noqa: BLE001
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error):
                 logger.debug("[SwarmLifecycleManager] State store save_worker failed")
 
         # Wire watchdog monitoring for this worker
@@ -1049,27 +1050,35 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
             _mem = _il.import_module("organs.D_Memory.organs.unified_memory_api")
             _api_cls = _mem.UnifiedMemoryAPI
-            import asyncio as _asyncio  # noqa: PLC0415
-            import json as _json  # noqa: PLC0415
+        except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+            logger.debug("[SwarmLifecycleManager] UnifiedMemoryAPI unavailable: %s", exc)
+            return
 
-            key = f"bos://D-Memory/agent/{worker_id}/metadata"
-            value = _json.dumps(
-                {"worker_id": worker_id, "spore_id": spore_id, "pid": pid}
-            )
+        import asyncio as _asyncio  # noqa: PLC0415
+        import json as _json  # noqa: PLC0415
 
+        key = f"bos://D-Memory/agent/{worker_id}/metadata"
+        value = _json.dumps(
+            {"worker_id": worker_id, "spore_id": spore_id, "pid": pid}
+        )
+
+        try:
+            loop = _asyncio.get_running_loop()
+        except RuntimeError:
             try:
-                loop = _asyncio.get_running_loop()
-                # Running inside an async context — schedule as a fire-and-forget task
-                loop.create_task(
-                    _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
-                )
-            except RuntimeError:
-                # No running event loop — run synchronously in a new loop
                 _asyncio.run(
                     _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
                 )
-        except Exception:  # noqa: BLE001
-            pass
+            except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+                logger.debug("[SwarmLifecycleManager] metadata persistence skipped: %s", exc)
+            return
+
+        try:
+            loop.create_task(
+                _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
+            )
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+            logger.debug("[SwarmLifecycleManager] metadata persistence skipped: %s", exc)
 
     def _emit_lifecycle_event(self, event_type: str, payload: dict) -> None:
         """Emit a lifecycle event on the EventBus. Best-effort; never disrupts core logic."""
@@ -1081,7 +1090,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
             bus = EventBus.get_instance()
             bus.publish(make_event(event_type, "swarm_lifecycle_manager", payload))
-        except Exception:  # noqa: BLE001
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
             pass
 
     def _transition_state(
@@ -1117,7 +1126,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                     worker_id, old_state.value, new_state.value,
                 )
                 self._state_store.save_worker(handle)
-            except Exception:  # noqa: BLE001
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error):
                 logger.debug("[SwarmLifecycleManager] State store transition persist failed")
 
         logger.info(

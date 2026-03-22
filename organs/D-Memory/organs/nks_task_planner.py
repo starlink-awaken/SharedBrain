@@ -57,15 +57,22 @@ except ImportError:
             pass
 
 
-def _emit_event(event_type: str, payload: dict) -> None:
+def _emit_event(event_type: str, payload: dict) -> bool:
     """Emit an EventBus event — best-effort; never raises into caller."""
     try:
         _bus_mod = importlib.import_module("organs.D_Execution.organs.engine.event_bus")
+    except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+        _log.debug("[NKSTaskPlanner] EventBus unavailable: %s", exc)
+        return False
+
+    try:
         _bus_mod.EventBus.get_instance().publish(
             _bus_mod.make_event(event_type, "nks_task_planner", payload)
         )
-    except Exception:  # noqa: BLE001
-        pass
+    except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+        _log.debug("[NKSTaskPlanner] Failed to emit %s: %s", event_type, exc)
+        return False
+    return True
 
 
 class NKSTaskPlanner(BaseMembrane):
@@ -228,7 +235,13 @@ class NKSTaskPlanner(BaseMembrane):
             _cm_mod = importlib.import_module(
                 "organs.D_Execution.organs.engine.consensus_monitor"
             )
-            monitor = _cm_mod.ConsensusMonitor(threshold=self.consensus_threshold)
+            monitor_cls = _cm_mod.ConsensusMonitor
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+            _log.debug("[NKSTaskPlanner] ConsensusMonitor unavailable: %s", exc)
+            return None
+
+        try:
+            monitor = monitor_cls(threshold=self.consensus_threshold)
             monitor.create_group("nks-parallel", worker_ids, threshold=self.consensus_threshold)
             _log.debug(
                 "[NKSTaskPlanner] ConsensusMonitor created for group 'nks-parallel' "
@@ -236,6 +249,6 @@ class NKSTaskPlanner(BaseMembrane):
                 len(worker_ids),
             )
             return monitor
-        except Exception as exc:  # noqa: BLE001
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             _log.debug("[NKSTaskPlanner] ConsensusMonitor unavailable: %s", exc)
             return None

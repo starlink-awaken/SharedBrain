@@ -17,11 +17,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-if __import__('importlib').util.find_spec('organs.D_Memory') is not None:
-    from organs.D_Memory.organs.role_memory_manager import RoleMemoryManager
-else:
-    RoleMemoryManager = None
-
 from ..orchestrator import HarvestOrchestrator, HarvestResult
 from ..sources.lock import SourceLock
 from ..sources.priority import HarvestPriorityQueue, Priority

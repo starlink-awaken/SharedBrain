@@ -18,9 +18,13 @@ logger = logging.getLogger(__name__)
 _SANITIZE_RE = re.compile(r"[^A-Za-z0-9_]")
 
 
-def _knowledge_distiller_mod() -> Any:
+def _knowledge_distiller_mod() -> Any | None:
     """Lazy-load D-Excretion KnowledgeDistiller to comply with cross-organ import rules."""
-    return importlib.import_module("organs.D_Excretion.organs.knowledge_distiller")
+    try:
+        return importlib.import_module("organs.D_Excretion.organs.knowledge_distiller")
+    except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+        logger.debug("KnowledgeDistiller unavailable: %s", exc)
+        return None
 
 
 class KnowledgeArchetypeBridge(BaseMembrane):
@@ -46,13 +50,19 @@ class KnowledgeArchetypeBridge(BaseMembrane):
         """Lazily instantiate KnowledgeDistiller via importlib."""
         if self._distiller is None:
             mod = _knowledge_distiller_mod()
+            if mod is None or not hasattr(mod, "KnowledgeDistiller"):
+                raise RuntimeError("KnowledgeDistiller unavailable")
             self._distiller = mod.KnowledgeDistiller()
         return self._distiller
 
     def _get_extractor(self) -> Any:
         """Lazily instantiate ArchetypeExtractor (same organ — direct import)."""
         if self._extractor is None:
-            from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
+            try:
+                from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
+            except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+                logger.debug("ArchetypeExtractor unavailable: %s", exc)
+                raise RuntimeError("ArchetypeExtractor unavailable") from exc
 
             self._extractor = ArchetypeExtractor()
         return self._extractor
@@ -112,7 +122,16 @@ class KnowledgeArchetypeBridge(BaseMembrane):
 
         code_samples = self._patterns_to_code_samples(filtered)
 
-        extractor = self._get_extractor()
+        try:
+            extractor = self._get_extractor()
+        except Exception:  # noqa: BLE001
+            logger.exception("Failed to import ArchetypeExtractor from D-Genesis")
+            return {
+                "status": "error",
+                "archetype_name": component_name,
+                "patterns_used": len(filtered),
+                "committed": False,
+            }
         try:
             archetype_code = extractor.distill_archetype(
                 sample_codes=code_samples,

@@ -11,11 +11,36 @@ Summary: 'PredictiveHealer: ML-driven failure prediction and proactive self-heal
 
 from __future__ import annotations
 
+import importlib
 import logging
 from dataclasses import dataclass
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+
+def _load_fact_graph() -> Any | None:
+    try:
+        fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
+    except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+        _log.warning("[PredictiveHealer] FactGraph unavailable: %s", exc)
+        return None
+
+    graph_getter = getattr(fact_graph_module, "get_graph", None) or getattr(
+        fact_graph_module, "get_fact_graph", None
+    )
+    if callable(graph_getter):
+        try:
+            return graph_getter()
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+            _log.warning("[PredictiveHealer] FactGraph unavailable: %s", exc)
+            return None
+
+    graph = getattr(fact_graph_module, "Graph", None)
+    if graph is None:
+        _log.warning("[PredictiveHealer] FactGraph proxy unavailable")
+        return None
+    return graph
 
 @dataclass
 class MetabolicData:
@@ -70,25 +95,31 @@ class PredictiveHealer:
             "suggested_action": "Clear task queue and restart metabolic monitor."
         }
 
-    async def _trigger_emergency_healing(self, prediction: dict[str, Any]):
+    async def _trigger_emergency_healing(self, prediction: dict[str, Any]) -> bool:
         """对接 AutoHealer 开启紧急修复流程。"""
-        try:
-            # 记录预测结果作为治理事实
-            from organs.D_Memory.organs.fact_graph import get_graph
+        graph = _load_fact_graph()
+        if graph is None:
+            return False
 
-            from .auto_healer import global_healer  # noqa: F401 – registers as side-effect
-            graph = get_graph()
+        try:
+            importlib.import_module("organs.D_Genesis.organs.auto_healer")
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+            _log.warning("[PredictiveHealer] AutoHealer unavailable: %s", exc)
+            return False
+
+        try:
             graph.add_fact(
                 "System",
                 "predicted_storm",
                 prediction.get("reason", "unknown"),
-                {"probability": prediction.get("storm_probability"), "type": "predictive"}
+                {"probability": prediction.get("storm_probability"), "type": "predictive"},
             )
+        except (AttributeError, TypeError, ValueError, OSError, RuntimeError) as exc:
+            _log.warning("[PredictiveHealer] Failed to persist storm prediction: %s", exc)
+            return False
 
-            # 触发主动防御
-            _log.info("🛡️ [PredictiveHealer] Emergency defense active.")
-        except ImportError:
-            _log.error("[PredictiveHealer] AutoHealer not found.")
+        _log.info("🛡️ [PredictiveHealer] Emergency defense active.")
+        return True
 
 # 全局单例
 global_predictive_healer = PredictiveHealer()

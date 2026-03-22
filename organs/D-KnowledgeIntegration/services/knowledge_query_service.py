@@ -33,7 +33,7 @@ try:
     _mod = importlib.import_module("organs.D_Memory.organs.embedding_engine")
     EmbeddingEngine = _mod.EmbeddingEngine
     HAS_EMBEDDING = True
-except ImportError:
+except (ImportError, AttributeError):
     HAS_EMBEDDING = False
     _log.warning("EmbeddingEngine not available - semantic search will be disabled")
 

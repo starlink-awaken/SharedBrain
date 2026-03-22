@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from organs.D_KnowledgeIntegration.core.interfaces import (
     IFreshnessManager,
@@ -24,7 +24,8 @@ try:
 except ImportError:
     BaseMembrane = object  # type: ignore[assignment,misc]
 
-from organs.D_Memory.organs.fact_graph import FactGraph
+if TYPE_CHECKING:
+    from organs.D_Memory.organs.fact_graph import FactGraph
 
 _log = logging.getLogger(__name__)
 

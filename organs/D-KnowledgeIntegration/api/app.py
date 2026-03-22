@@ -39,12 +39,14 @@ _factgraph_instance = None
 
 def _get_factgraph():
     """Lazy-init FactGraph singleton."""
+    import importlib
+
     global _factgraph_instance  # noqa: PLW0603
     if _factgraph_instance is None:
         try:
-            from organs.D_Memory.organs.fact_graph import FactGraph
-            _factgraph_instance = FactGraph()
-        except (ImportError, RuntimeError, ValueError) as exc:
+            _fg_mod = importlib.import_module("organs.D_Memory.organs.fact_graph")
+            _factgraph_instance = _fg_mod.FactGraph()
+        except (ImportError, AttributeError, RuntimeError, ValueError) as exc:
             _log.warning("FactGraph init failed: %s", exc)
             return None
     return _factgraph_instance

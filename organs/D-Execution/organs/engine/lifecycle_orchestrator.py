@@ -345,9 +345,13 @@ class LifecycleOrchestrator:
         }
 
     def _run_retrotranscribe(self, input_data: dict[str, Any]) -> dict[str, Any]:
-        mod = importlib.import_module(
-            "organs.D_Genesis.organs.retrotranscription_pipeline",
-        )
+        try:
+            mod = importlib.import_module(
+                "organs.D_Genesis.organs.retrotranscription_pipeline",
+            )
+        except ImportError:
+            _log.debug("[LifecycleOrchestrator] D-Genesis retrotranscription_pipeline unavailable")
+            return {"ingested_count": 0, "patterns": [], "feedback_to_dna": {"patterns_found": 0, "ingested": 0}}
         rt_cls = getattr(mod, "RetrotranscriptionPipeline")  # noqa: B009
         er_cls = getattr(mod, "ExperienceRecord")  # noqa: B009
 

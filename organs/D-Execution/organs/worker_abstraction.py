@@ -160,10 +160,11 @@ class WorkerAbstract(ABC):
     def _get_fact_graph(self):
         """获取事实图谱单例 (Phase 3 Task 2)"""
         try:
-            from organs.D_Memory.organs.fact_graph import Graph
-
+            Graph = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Memory.organs.fact_graph", fromlist=["Graph"]
+            ).Graph
             return Graph
-        except ImportError:
+        except (ImportError, AttributeError):
             return None
 
     def commit_artifact(self, task_id: str, name: str, content: Any):

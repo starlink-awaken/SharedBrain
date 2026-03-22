@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import sqlite3
 import threading
 import time
 from collections.abc import Generator
@@ -21,6 +20,7 @@ from typing import Any
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 
 from .archetype_loader import ArchetypeLoader, get_archetype_loader
+from .storage_dal import SQLiteError, SQLiteRelationalProvider
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -73,51 +73,35 @@ class _ConnectionPool(_BaseMembrane):
         super().__init__()
         self._db_path = db_path
         self._max_size = max_size
-        self._pool: list[sqlite3.Connection] = []
-        self._lock = threading.Lock()
+        self._provider = SQLiteRelationalProvider(db_path)
+        self._lock = threading.RLock()
 
     @contextmanager
-    def get(self) -> Generator[sqlite3.Connection]:
-        conn = self._acquire()
-        try:
-            yield conn
-            conn.commit()
-        except Exception:  # noqa: BLE001
-            conn.rollback()
-            raise
-        finally:
-            self._release(conn)
-
-    def _acquire(self) -> sqlite3.Connection:
+    def get(self) -> Generator[Any]:
         with self._lock:
-            if self._pool:
-                return self._pool.pop()
-        # 池为空，创建新连接
-        conn = sqlite3.connect(self._db_path, check_same_thread=False)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA synchronous=NORMAL")
-        return conn
-
-    def _release(self, conn: sqlite3.Connection) -> None:
-        with self._lock:
-            if len(self._pool) < self._max_size:
-                self._pool.append(conn)
-            else:
-                conn.close()
+            self._provider.connect()
+            conn = self._provider._conn
+            if conn is None:
+                raise RuntimeError(f"failed to open memory manager database: {self._db_path}")
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=NORMAL")
+            try:
+                yield conn
+                conn.commit()
+            except Exception:  # noqa: BLE001
+                conn.rollback()
+                raise
 
     def close_all(self) -> None:
         """关闭池中所有连接"""
         with self._lock:
-            for conn in self._pool:
-                try:
-                    conn.close()
-                except (OSError, AttributeError) as e:
-                    _log.warning("db connection close failed: %s", e)
-            self._pool.clear()
+            try:
+                self._provider.disconnect()
+            except (OSError, AttributeError) as e:
+                _log.warning("db connection close failed: %s", e)
 
 
-def _init_private_schema(conn: sqlite3.Connection) -> None:
+def _init_private_schema(conn: Any) -> None:
     """初始化 Layer 2 私有记忆 Schema"""
     conn.execute(
         """
@@ -133,7 +117,7 @@ def _init_private_schema(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
-def _init_shared_schema(conn: sqlite3.Connection) -> None:
+def _init_shared_schema(conn: Any) -> None:
     """初始化 Layer 3 共享记忆 Schema"""
     conn.execute(
         """
@@ -467,13 +451,13 @@ class MemoryManager(_BaseMembrane):
         try:
             with self._private_pool.get() as conn:
                 conn.execute("SELECT 1 FROM private_memory LIMIT 1")
-        except sqlite3.Error:
+        except SQLiteError:
             private_ok = False
 
         try:
             with self._shared_pool.get() as conn:
                 conn.execute("SELECT 1 FROM shared_memory LIMIT 1")
-        except sqlite3.Error:
+        except SQLiteError:
             shared_ok = False
 
         all_ok = private_ok and shared_ok

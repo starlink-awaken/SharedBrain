@@ -179,8 +179,10 @@ def get_context_injector(factgraph: Any | None = None) -> HarvestContextInjector
     """工厂函数：获取 HarvestContextInjector 实例。"""
     if factgraph is None:
         try:
-            from organs.D_Memory.organs.fact_graph import FactGraph
-            factgraph = FactGraph()
-        except ImportError:
+            import importlib
+
+            _fg_mod = importlib.import_module("organs.D_Memory.organs.fact_graph")
+            factgraph = _fg_mod.FactGraph()
+        except (ImportError, AttributeError):
             return HarvestContextInjector(None)
     return HarvestContextInjector(factgraph)

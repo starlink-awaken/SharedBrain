@@ -32,6 +32,18 @@ class RolePermissionSet:
     max_concurrent_sessions: int = 3
     created_at: float = field(default_factory=time.time)
 
+    # 权限继承机制
+    parent_role: str | None = None  # 继承自父角色
+    inheritance_depth: int = 0  # 继承深度，防止循环
+
+    def get_all_permissions(self) -> list[Permission]:
+        """获取所有权限（包括继承的）"""
+        return self.permissions
+
+    def has_inherited_permissions(self) -> bool:
+        """检查是否有继承的权限"""
+        return self.parent_role is not None
+
 
 @dataclass
 class AccessDecision:
@@ -118,6 +130,81 @@ class RoleRBAC:
     def list_roles(self) -> list[str]:
         with self._lock:
             return list(self._permission_sets.keys())
+
+    # ── Permission Inheritance ──────────────────────────────────────
+
+    def inherit_permissions(
+        self,
+        child_role_id: str,
+        parent_role_id: str,
+        extra_permissions: list[Permission] | None = None,
+    ) -> bool:
+        """让子角色继承父角色的权限
+
+        Args:
+            child_role_id: 子角色ID
+            parent_role_id: 父角色ID
+            extra_permissions: 额外的权限（可选）
+
+        Returns:
+            是否成功继承
+        """
+        with self._lock:
+            parent_pset = self._permission_sets.get(parent_role_id)
+            if parent_pset is None:
+                logger.warning(f"Parent role '{parent_role_id}' not found for inheritance")
+                return False
+
+            # 防止循环继承
+            if parent_pset.parent_role == child_role_id:
+                logger.error(f"Circular inheritance detected: {child_role_id} -> {parent_role_id}")
+                return False
+
+            # 检查深度
+            if parent_pset.inheritance_depth >= 5:
+                logger.warning(f"Max inheritance depth reached for '{parent_role_id}'")
+                return False
+
+            # 合并权限
+            combined_permissions = list(parent_pset.permissions)
+            if extra_permissions:
+                combined_permissions.extend(extra_permissions)
+
+            # 创建子角色权限集
+            child_pset = RolePermissionSet(
+                role_id=child_role_id,
+                permissions=combined_permissions,
+                max_eu_budget=parent_pset.max_eu_budget,
+                time_window=parent_pset.time_window,
+                max_concurrent_sessions=parent_pset.max_concurrent_sessions,
+                parent_role=parent_role_id,
+                inheritance_depth=parent_pset.inheritance_depth + 1,
+            )
+
+            self._permission_sets[child_role_id] = child_pset
+            self._spending.setdefault(child_role_id, 0.0)
+
+            logger.info(f"Role '{child_role_id}' inherits from '{parent_role_id}'")
+            return True
+
+    def get_inheritance_chain(self, role_id: str) -> list[str]:
+        """获取角色的继承链"""
+        chain = []
+        visited = set()
+        current_role = role_id
+
+        while current_role:
+            if current_role in visited:
+                break  # 防止循环
+            visited.add(current_role)
+            pset = self._permission_sets.get(current_role)
+            if pset:
+                chain.append(current_role)
+                current_role = pset.parent_role
+            else:
+                break
+
+        return chain
 
     # ── Access control ──────────────────────────────────────────────
 
@@ -275,6 +362,50 @@ class RoleRBAC:
     def reset_budget(self, role_id: str) -> None:
         with self._lock:
             self._spending[role_id] = 0.0
+
+    # ── Dynamic Budget based on Level ────────────────────────────────
+
+    BASE_BUDGET = 100.0  # 基础预算
+    LEVEL_MULTIPLIER = 50.0  # 每级增加50 EU
+
+    def calculate_budget_for_level(self, level: int) -> float:
+        """根据等级计算预算"""
+        return self.BASE_BUDGET + (level * self.LEVEL_MULTIPLIER)
+
+    def adjust_budget_by_level(self, role_id: str, level: int) -> bool:
+        """根据角色等级动态调整EU预算"""
+        with self._lock:
+            pset = self._permission_sets.get(role_id)
+            if pset is None:
+                logger.warning(f"Role '{role_id}' not found for budget adjustment")
+                return False
+
+            new_budget = self.calculate_budget_for_level(level)
+            old_budget = pset.max_eu_budget
+
+            # 更新预算
+            pset.max_eu_budget = new_budget
+            logger.info(
+                f"Budget adjusted for '{role_id}': {old_budget} -> {new_budget} EU (level {level})"
+            )
+            return True
+
+    def get_budget_info(self, role_id: str) -> dict | None:
+        """获取角色的预算信息"""
+        with self._lock:
+            pset = self._permission_sets.get(role_id)
+            if pset is None:
+                return None
+
+            spent = self._spending.get(role_id, 0.0)
+            return {
+                "role_id": role_id,
+                "max_budget": pset.max_eu_budget,
+                "spent": spent,
+                "remaining": pset.max_eu_budget - spent,
+                "parent_role": pset.parent_role,
+                "inheritance_depth": pset.inheritance_depth,
+            }
 
     # ── Audit log ───────────────────────────────────────────────────
 

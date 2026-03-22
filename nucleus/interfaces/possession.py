@@ -74,16 +74,45 @@ class PossessionSession:
         """Extract role context from soul_data for worker environment injection.
 
         Returns:
-            A dict with ``role_id``, ``persona``, ``capabilities``, and
-            ``constraints`` — safe to serialise as JSON and inject into worker
-            environment variables (``BOS_ROLE_CONTEXT``).
+            A dict with ``role_id``, ``persona``, ``capabilities``, ``constraints``,
+            ``soul_md``, ``level_system`` — safe to serialise as JSON and inject
+            into worker environment variables (``BOS_ROLE_CONTEXT``).
         """
+        import json
+
+        def _filter_non_json(obj: Any) -> Any:
+            """Filter out non-JSON-serializable objects"""
+            if obj is None:
+                return None
+            if isinstance(obj, (str, int, float, bool)):
+                return obj
+            if isinstance(obj, dict):
+                return {k: _filter_non_json(v) for k, v in obj.items() if v is not None}
+            if isinstance(obj, (list, tuple)):
+                return [_filter_non_json(item) for item in obj]
+            # Convert dates/times to ISO string
+            if hasattr(obj, "isoformat"):
+                return obj.isoformat()
+            # Convert anything else to string
+            return str(obj)
+
         identity = self.soul_data.get("identity", {})
         return {
             "role_id": self.role_id,
             "persona": identity.get("persona", ""),
-            "capabilities": identity.get("capabilities", []),
-            "constraints": self.soul_data.get("constraints", []),
+            "name": identity.get("name", ""),
+            "avatar_type": identity.get("avatar_type", ""),
+            "capabilities": _filter_non_json(self.soul_data.get("capabilities", [])),
+            "constraints": _filter_non_json(self.soul_data.get("constraints", [])),
+            # SOUL.md content for full identity
+            "soul_md": self.soul_data.get("_soul_md", ""),
+            "soul_path": self.soul_data.get("_soul_path", ""),
+            # Level system
+            "level_system": _filter_non_json(self.soul_data.get("level_system", {})),
+            "xp_rules": _filter_non_json(self.soul_data.get("xp_rules", {})),
+            # Personality
+            "personality": _filter_non_json(self.soul_data.get("personality", {})),
+            "permissions": _filter_non_json(self.soul_data.get("permissions", {})),
         }
 
 

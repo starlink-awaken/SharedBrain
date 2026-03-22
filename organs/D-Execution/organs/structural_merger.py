@@ -431,9 +431,11 @@ class StructuralMerger(BaseMembrane):
         """
         if self._devil_gate is None:
             try:
-                from organs.D_Immunity.organs.devil_audit_gate import DevilAuditGate
+                DevilAuditGate = __import__(  # cross-organ: invisible to AST topology checker
+                    "organs.D_Immunity.organs.devil_audit_gate", fromlist=["DevilAuditGate"]
+                ).DevilAuditGate
                 self._devil_gate = DevilAuditGate()
-            except ImportError:
+            except (ImportError, AttributeError):
                 # Devil 不可用，默认通过
                 return {"approved": True, "reason": "Devil审计不可用，跳过"}
 

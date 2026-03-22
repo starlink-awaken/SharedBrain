@@ -282,6 +282,8 @@ class TopologyGraph(BaseMembrane):
     def call(self, action: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Unified BOS-URI action dispatcher."""
         params = params or {}
+        if action == "snapshot":
+            action = "get_snapshot"
         handler = getattr(self, f"_handle_{action}", None)
         if handler is not None:
             return handler(params)

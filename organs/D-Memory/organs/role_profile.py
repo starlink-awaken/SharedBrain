@@ -98,6 +98,97 @@ class RoleState:
 
 
 @dataclass
+class LevelSystem:
+    """角色等级和经验值系统"""
+
+    current_level: int = 1  # 当前等级 (1-100)
+    current_xp: int = 0  # 当前经验值
+    xp_to_next_level: int = 1000  # 升级所需经验值
+    total_xp_earned: int = 0  # 累计获得经验值
+    title: str = "新手"  # 等级称号
+    badge: str = ""  # 等级徽章
+
+    # 升级历史
+    level_up_history: list[dict[str, Any]] = field(default_factory=list)
+
+    def add_xp(self, amount: int, reason: str = "") -> bool:
+        """添加经验值，返回是否升级"""
+        self.current_xp += amount
+        self.total_xp_earned += amount
+
+        # 检查是否升级
+        if self.current_xp >= self.xp_to_next_level:
+            self._level_up()
+            return True
+        return False
+
+    def _level_up(self) -> None:
+        """执行升级"""
+        old_level = self.current_level
+        self.current_level += 1
+
+        # 计算新的升级所需经验值 (指数增长)
+        self.xp_to_next_level = int(self.xp_to_next_level * 1.5)
+
+        # 记录升级历史
+        self.level_up_history.append({
+            "from_level": old_level,
+            "to_level": self.current_level,
+            "timestamp": datetime.now(UTC).isoformat(),
+            "total_xp": self.total_xp_earned
+        })
+
+        # 更新称号
+        self.title = self._compute_title()
+
+    def _compute_title(self) -> str:
+        """根据等级计算称号"""
+        if self.current_level < 10:
+            return "新手"
+        elif self.current_level < 20:
+            return "初级"
+        elif self.current_level < 30:
+            return "中级"
+        elif self.current_level < 40:
+            return "高级"
+        elif self.current_level < 50:
+            return "资深"
+        elif self.current_level < 60:
+            return "专家"
+        elif self.current_level < 70:
+            return "大师"
+        elif self.current_level < 80:
+            return "宗师"
+        elif self.current_level < 90:
+            return "传奇"
+        else:
+            return "神话"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "current_level": self.current_level,
+            "current_xp": self.current_xp,
+            "xp_to_next_level": self.xp_to_next_level,
+            "total_xp_earned": self.total_xp_earned,
+            "title": self.title,
+            "badge": self.badge,
+            "level_up_history": self.level_up_history
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> LevelSystem:
+        return cls(
+            current_level=data.get("current_level", 1),
+            current_xp=data.get("current_xp", 0),
+            xp_to_next_level=data.get("xp_to_next_level", 1000),
+            total_xp_earned=data.get("total_xp_earned", 0),
+            title=data.get("title", "新手"),
+            badge=data.get("badge", ""),
+            level_up_history=data.get("level_up_history", [])
+        )
+
+
+@dataclass
 class RoleProfile:
     """角色档案完整定义"""
 
@@ -116,6 +207,9 @@ class RoleProfile:
     # 状态信息
     state: RoleState  # 当前状态
 
+    # 等级系统
+    level_system: LevelSystem = field(default_factory=LevelSystem)
+
     # 元数据
     metadata: dict[str, Any] = field(default_factory=dict)  # 扩展元数据
 
@@ -131,6 +225,7 @@ class RoleProfile:
             "personality": self.personality.to_dict(),
             "permissions": self.permissions.to_dict(),
             "state": self.state.to_dict(),
+            "level_system": self.level_system.to_dict(),
             "metadata": self.metadata,
         }
 
@@ -171,6 +266,7 @@ class RoleProfile:
             personality=personality,
             permissions=permissions,
             state=state,
+            level_system=LevelSystem.from_dict(data.get("level_system", {})),
             metadata=data.get("metadata", {}),
         )
 

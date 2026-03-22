@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-import sqlite3
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -117,7 +116,7 @@ class IncrementalIndexer(BaseMembrane):
         self._init_schema()
         self._deduct_metabolic_tax(amount=5.0)
 
-    def _get_connection(self) -> sqlite3.Connection:
+    def _get_connection(self) -> Any:
         """Get database connection from GraphStore."""
         return self.store._get_connection()
 

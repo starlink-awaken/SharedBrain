@@ -66,6 +66,11 @@ class TaskDecomposer:
         try:
             mod = importlib.import_module("organs.D_KnowledgeIntegration.services.context_injector")
             injector = mod.get_context_injector()
+        except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+            _log.debug("[Orchestrator] Knowledge injector unavailable: %s", exc)
+            return context
+
+        try:
             enriched_prompt = await injector.inject_harvest_context(
                 persona="symphony_orchestrator",
                 task_msg={"role": "user", "content": content},
@@ -75,7 +80,7 @@ class TaskDecomposer:
                 context["knowledge_context"] = enriched_prompt
                 _log.info("[Orchestrator] Knowledge injection OK (%d chars) for %s",
                           len(enriched_prompt), vision_id)
-        except Exception as exc:  # noqa: BLE001
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.debug("[Orchestrator] Knowledge injection skipped: %s", exc)
         return context
 
@@ -94,7 +99,7 @@ class TaskDecomposer:
             memory = HM()
             memory.write(key=uri, value=scaffold_json, sacred=True)
             memory.consolidate(uri)
-        except OSError as exc:
+        except (ImportError, OSError) as exc:
             _log.info("⚠️ [Orchestrator] Failed to write scaffold to HoloMemory: %s", exc)
         await asyncio.sleep(0.1)
 

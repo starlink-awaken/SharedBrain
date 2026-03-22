@@ -8,6 +8,7 @@ Layer: L3
 from __future__ import annotations
 
 import importlib
+import inspect
 import logging
 import os
 import queue
@@ -152,6 +153,61 @@ class EvolutionForge(BaseMembrane):
         os.makedirs(self.roles_dir, exist_ok=True)
         self.writer_queue = AsyncWriteQueue(self.db_path)
 
+    def _create_llm(self, provider_name: str = "ollama") -> Any | None:
+        try:
+            llm_provider_module = importlib.import_module("organs.D_Execution.organs.llm_provider")
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as exc:
+            _log.warning("⚠️ [D-Genesis] LLM provider unavailable: %s", exc)
+            return None
+
+        factory_cls = getattr(llm_provider_module, "LLMProviderFactory", None)
+        if factory_cls is None:
+            _log.warning("⚠️ [D-Genesis] LLMProviderFactory unavailable")
+            return None
+
+        try:
+            factory = factory_cls()
+            return factory.create(provider_name)
+        except (
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as exc:
+            _log.warning("⚠️ [D-Genesis] LLM provider init failed: %s", exc)
+            return None
+
+    def _generate_response(self, llm: Any, prompt: str) -> Any | None:
+        try:
+            response = llm.generate(prompt)
+        except (
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as exc:
+            _log.warning("⚠️ [D-Genesis] LLM generation failed: %s", exc)
+            return None
+
+        if inspect.isawaitable(response):
+            close = getattr(response, "close", None)
+            if callable(close):
+                close()
+            _log.warning("⚠️ [D-Genesis] Async LLM provider cannot run in sync context")
+            return None
+
+        return response
+
     def _handle_archetype_distill(self, params: dict[str, Any]) -> dict[str, Any]:
         """
         处理技能蒸馏请求。
@@ -188,10 +244,10 @@ class EvolutionForge(BaseMembrane):
         if "EXECUTION FAILED" in content or "StarvationError" in content:
             return 0.0
 
+        llm = self._create_llm("ollama")
         try:
-            from organs.D_Execution.organs.llm_provider import LLMProviderFactory
-            llm = LLMProviderFactory().create("ollama")
-
+            if llm is None:
+                raise RuntimeError("LLM provider unavailable")
             prompt = f"""
             [SYSTEM: EVALUATOR_MODE]
             Evaluate the value of the following agent output.
@@ -201,7 +257,9 @@ class EvolutionForge(BaseMembrane):
             RESPONSE MUST BE A SINGLE FLOAT NUMBER ONLY.
             """
 
-            res = llm.generate(prompt)
+            res = self._generate_response(llm, prompt)
+            if res is None:
+                raise RuntimeError("LLM response unavailable")
             # Try to extract a float
             match = re.search(r"(\d+\.\d+|\d+)", res.text)
             if match:
@@ -264,12 +322,10 @@ class EvolutionForge(BaseMembrane):
         """[PB-5] 调用 LLM 分析系统瓶颈并提出自愈策略。"""
         _log.info(f"🧠 [D-Genesis] Analyzing system health (Score: {health_score*100:.1f}/100)...")
 
+        llm = self._create_llm("ollama")
         try:
-            # [PB-5] Using canonical D-Execution provider
-            from organs.D_Execution.organs.llm_provider import LLMProviderFactory
-            factory = LLMProviderFactory()
-            llm = factory.create("ollama")
-
+            if llm is None:
+                raise RuntimeError("LLM provider unavailable")
             # Structured Prompt for reliable JSON output
             prompt = f"""
             [SYSTEM: ARCHITECT_MODE]
@@ -294,7 +350,9 @@ class EvolutionForge(BaseMembrane):
             }}
             """
 
-            response = llm.generate(prompt)
+            response = self._generate_response(llm, prompt)
+            if response is None:
+                raise RuntimeError("LLM response unavailable")
             if not response.text:
                 _log.warning("[D-Genesis] LLM returned empty response.")
                 return {}
@@ -331,10 +389,10 @@ class EvolutionForge(BaseMembrane):
         """[PB-6] Neural Growth Circuit: Generate a new tool implementation based on failure context."""
         _log.info(f"🌱 [D-Genesis] Synthesizing new tool '{tool_name}' due to failures: {failure_context[:50]}...")
 
+        llm = self._create_llm("ollama")
         try:
-            from organs.D_Execution.organs.llm_provider import LLMProviderFactory
-            llm = LLMProviderFactory().create("ollama")
-
+            if llm is None:
+                raise RuntimeError("LLM provider unavailable")
             prompt = f"""
             [SYSTEM: CREATOR_MODE]
             The B-OS system lacks a tool required to solve a recurring failure.
@@ -353,7 +411,9 @@ class EvolutionForge(BaseMembrane):
             RESPONSE MUST BE PURE PYTHON CODE ONLY (No markdown formatting, no explanations).
             """
 
-            response = llm.generate(prompt)
+            response = self._generate_response(llm, prompt)
+            if response is None:
+                raise RuntimeError("LLM response unavailable")
             code = response.text.replace("```python", "").replace("```", "").strip()
 
             if not code or "def execute_tool" not in code:

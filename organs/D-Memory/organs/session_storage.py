@@ -155,8 +155,7 @@ class SessionStorage(BaseMembrane):
         with self._lock:
             try:
                 self._db.connect()
-                # Enable foreign keys and WAL mode
-                self._db.execute("PRAGMA foreign_keys = ON;")
+                # Session storage is intentionally standalone; role_id is stored as a logical reference.
                 self._db.execute("PRAGMA journal_mode = WAL;")
 
                 # Create sessions table
@@ -191,7 +190,7 @@ class SessionStorage(BaseMembrane):
                     "CREATE INDEX IF NOT EXISTS idx_session_last_active ON role_worker_sessions(last_active)"
                 )
 
-            except Exception as e:
+            except (OSError, SQLiteError) as e:
                 logger.error(f"Failed to init session db: {e}")
                 raise
 
@@ -245,7 +244,7 @@ class SessionStorage(BaseMembrane):
                 raise
             except SQLiteError as e:
                 raise SessionStorageError(f"Database error: {e}") from e
-            except Exception as e:
+            except (AttributeError, TypeError, ValueError) as e:
                 raise SessionStorageError(f"Failed to create session: {e}") from e
 
     def get(self, session_id: str) -> RoleWorkerSession | None:
@@ -307,7 +306,7 @@ class SessionStorage(BaseMembrane):
 
                 return True
 
-            except Exception as e:
+            except (AttributeError, TypeError, ValueError, SQLiteError) as e:
                 raise SessionStorageError(f"Failed to update session: {e}") from e
 
     def delete(self, session_id: str) -> bool:
@@ -333,7 +332,7 @@ class SessionStorage(BaseMembrane):
 
                 return True
 
-            except Exception as e:
+            except (AttributeError, TypeError, ValueError, SQLiteError) as e:
                 raise SessionStorageError(f"Failed to delete session: {e}") from e
 
     def end_session(self, session_id: str) -> bool:
@@ -365,7 +364,7 @@ class SessionStorage(BaseMembrane):
 
                 return True
 
-            except Exception as e:
+            except (AttributeError, TypeError, ValueError, SQLiteError) as e:
                 raise SessionStorageError(f"Failed to end session: {e}") from e
 
     def list_sessions(
@@ -449,7 +448,7 @@ class SessionStorage(BaseMembrane):
 
                 return len(expired_sessions)
 
-            except Exception as e:
+            except (KeyError, TypeError, ValueError, SQLiteError) as e:
                 raise SessionStorageError(f"Failed to cleanup expired sessions: {e}") from e
 
     def _row_to_session(self, row) -> RoleWorkerSession:

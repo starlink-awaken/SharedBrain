@@ -13,14 +13,16 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from organs.D_KnowledgeIntegration.core.exceptions import QueryError
 from organs.D_KnowledgeIntegration.core.interfaces import (
     IKnowledgeQueryService,
     KnowledgeTriple,
 )
-from organs.D_Memory.organs.fact_graph import FactGraph
+
+if TYPE_CHECKING:
+    from organs.D_Memory.organs.fact_graph import FactGraph
 
 _log = logging.getLogger(__name__)
 

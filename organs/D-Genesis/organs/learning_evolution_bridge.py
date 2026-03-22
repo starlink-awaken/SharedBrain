@@ -17,9 +17,13 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 logger = logging.getLogger(__name__)
 
 
-def _event_bus_mod() -> Any:
+def _event_bus_mod() -> Any | None:
     """Lazy-load the EventBus module to avoid cross-organ import at module level."""
-    return importlib.import_module("organs.D_Execution.organs.engine.event_bus")
+    try:
+        return importlib.import_module("organs.D_Execution.organs.engine.event_bus")
+    except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+        logger.debug("LearningEvolutionBridge EventBus unavailable: %s", exc)
+        return None
 
 
 @dataclass
@@ -46,10 +50,23 @@ class LearningEvolutionBridge(BaseMembrane):
         self._success_threshold = success_threshold
         self._window_seconds = window_seconds
         self._successes: deque[_SuccessRecord] = deque()
-
-        bus = _event_bus_mod().EventBus.get_instance()
-        self._listener_id: str = bus.add_listener()
+        self._listener_id = ""
         self._closed = False
+        self._disabled = False
+
+        bus_mod = _event_bus_mod()
+        if bus_mod is None:
+            self._disabled = True
+            logger.warning("LearningEvolutionBridge initialised without EventBus; bridge disabled")
+            return
+
+        try:
+            bus = bus_mod.EventBus.get_instance()
+            self._listener_id = bus.add_listener()
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+            self._disabled = True
+            logger.exception("LearningEvolutionBridge failed to register EventBus listener")
+            return
 
         logger.info(
             "LearningEvolutionBridge initialised — threshold=%d, window=%.0fs, listener=%s",
@@ -67,8 +84,20 @@ class LearningEvolutionBridge(BaseMembrane):
 
         Returns a list of archetype solidification results (may be empty).
         """
-        bus = _event_bus_mod().EventBus.get_instance()
-        raw_events: list[Any] = bus.get_events(self._listener_id, max_count=50)
+        if self._disabled:
+            return []
+
+        bus_mod = _event_bus_mod()
+        if bus_mod is None:
+            logger.debug("LearningEvolutionBridge poll skipped: EventBus unavailable")
+            return []
+
+        try:
+            bus = bus_mod.EventBus.get_instance()
+            raw_events: list[Any] = bus.get_events(self._listener_id, max_count=50)
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+            logger.exception("LearningEvolutionBridge failed to poll EventBus")
+            return []
 
         successful_events: list[Any] = [
             ev
@@ -97,17 +126,31 @@ class LearningEvolutionBridge(BaseMembrane):
 
     def close(self) -> None:
         """Remove the EventBus listener and release resources."""
-        if self._closed:
+        if getattr(self, "_closed", True):
+            return
+        if self._disabled or not self._listener_id:
+            self._closed = True
+            return
+
+        bus_mod = _event_bus_mod()
+        if bus_mod is None:
+            logger.debug("Listener %s already removed or bus unavailable", self._listener_id)
+            self._closed = True
             return
         try:
-            _event_bus_mod().EventBus.get_instance().remove_listener(self._listener_id)
+            bus_mod.EventBus.get_instance().remove_listener(self._listener_id)
             logger.info("Listener %s removed", self._listener_id)
-        except Exception:  # noqa: BLE001
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             logger.debug("Listener %s already removed or bus unavailable", self._listener_id)
         self._closed = True
 
     def __del__(self) -> None:
-        self.close()
+        if not hasattr(self, "_closed"):
+            return
+        try:
+            self.close()
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+            logger.debug("LearningEvolutionBridge cleanup failed", exc_info=True)
 
     # ------------------------------------------------------------------
     # Internal
@@ -126,7 +169,7 @@ class LearningEvolutionBridge(BaseMembrane):
 
             evolver = AutonomousEvolver()
             result: dict = evolver.solidify_knowledge_to_archetype(review_report)
-        except Exception:  # noqa: BLE001
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
             logger.exception("Failed to solidify knowledge to archetype")
             result = {"status": "error", "message": "AutonomousEvolver unavailable or failed"}
 
@@ -160,6 +203,9 @@ class LearningEvolutionBridge(BaseMembrane):
     def _publish_solidification_event(self, result: dict) -> None:
         """Publish an archetype_solidified event back to the EventBus."""
         eb_mod = _event_bus_mod()
+        if eb_mod is None:
+            logger.debug("Skipping archetype_solidified event: EventBus unavailable")
+            return
         event = eb_mod.BOSEvent(
             event_type="archetype_solidified",
             source="LearningEvolutionBridge",
@@ -173,7 +219,7 @@ class LearningEvolutionBridge(BaseMembrane):
         try:
             eb_mod.EventBus.get_instance().publish(event)
             logger.info("Published archetype_solidified event: %s", result.get("archetype_id"))
-        except Exception:  # noqa: BLE001
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             logger.exception("Failed to publish archetype_solidified event")
 
     def _prune_window(self, now: float) -> None:

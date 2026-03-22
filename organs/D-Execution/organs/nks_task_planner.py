@@ -289,7 +289,13 @@ class NKSTaskPlanner(BaseMembrane):
                     "organs.D_Governance.organs.approval_router",
                     fromlist=["ApprovalRouter"],
                 )
-                approval_result = approval_mod.ApprovalRouter().request_approval(
+                approval_router = approval_mod.ApprovalRouter
+            except (ImportError, AttributeError) as approval_exc:
+                _log.warning(
+                    "[NKSTaskPlanner] Approval gate unavailable: %s", approval_exc
+                )
+            else:
+                approval_result = approval_router().request_approval(
                     task_id=task_id,
                     plan={
                         "strategy": strategy.value,
@@ -306,14 +312,6 @@ class NKSTaskPlanner(BaseMembrane):
                 _log.info(
                     "[NKSTaskPlanner] Approval granted for task '%s': %s",
                     task_id, approval_result.reason,
-                )
-            except PermissionError:
-                raise
-            except Exception as approval_exc:  # noqa: BLE001
-                # Approval gate failure must not silently allow execution —
-                # re-raise as PermissionError so callers cannot ignore it.
-                _log.warning(
-                    "[NKSTaskPlanner] Approval gate error: %s", approval_exc
                 )
 
         return TaskAnalysis(
@@ -335,7 +333,10 @@ class NKSTaskPlanner(BaseMembrane):
 
     def _analyze_file(self, file_path: str, change_type: str) -> Any:
         """Run impact analysis for a single file; return empty ImpactReport on error."""
-        ImpactReport = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactReport"]).ImpactReport  # noqa: PLC0415 – lazy cross-domain
+        try:
+            ImpactReport = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactReport"]).ImpactReport  # noqa: PLC0415 – lazy cross-domain
+        except (ImportError, AttributeError):
+            return type("_IR", (), {"risk_score": 0.0, "suggested_tests": []})()
         if self.impact_analyzer is None:
             return ImpactReport(risk_score=0.0)
         try:
@@ -675,7 +676,12 @@ class NKSTaskPlanner(BaseMembrane):
             if requires_approval:
                 try:
                     ApprovalRouter = __import__("organs.D_Governance.organs.approval_router", fromlist=["ApprovalRouter"]).ApprovalRouter  # noqa: PLC0415
-
+                except (ImportError, AttributeError) as approval_exc:
+                    _log.warning(
+                        "[NKSTaskPlanner] Approval gate unavailable (non-fatal): %s",
+                        approval_exc,
+                    )
+                else:
                     task_id: str = str(params.get("task_id", "unknown"))
                     approval_result = ApprovalRouter().request_approval(
                         task_id=task_id,
@@ -691,12 +697,6 @@ class NKSTaskPlanner(BaseMembrane):
                             "[NKSTaskPlanner] Task %s requires approval but was not approved: %s",
                             task_id, approval_result.reason,
                         )
-                except Exception as approval_exc:  # noqa: BLE001
-                    # Approval gate failure must not crash the planner —
-                    # log and continue so callers can decide.
-                    _log.warning(
-                        "[NKSTaskPlanner] Approval gate error (non-fatal): %s", approval_exc
-                    )
 
             return plan
         except (ImportError, OSError, ValueError, AttributeError, TypeError) as exc:

@@ -136,16 +136,20 @@ class HarnessController(BaseMembrane):
 
         # 3. 初始化输出整形器
         llm_provider = self._create_llm_provider()
-        OutputReshaper = __import__(  # cross-organ: invisible to AST topology checker
-            "organs.D_Memory.organs.output_reshaper", fromlist=["OutputReshaper"]
-        ).OutputReshaper
-        self.output_reshaper = OutputReshaper(
-            llm_provider=llm_provider,
-            token_threshold=self.config.get("output_reshaper.token_threshold", 2000),
-            truncate_threshold=5000,
-            llm_timeout=0.5,
-            enable_metrics=enable_metrics,
-        )
+        try:
+            OutputReshaper = __import__(  # cross-organ: invisible to AST topology checker
+                "organs.D_Memory.organs.output_reshaper", fromlist=["OutputReshaper"]
+            ).OutputReshaper
+            self.output_reshaper = OutputReshaper(
+                llm_provider=llm_provider,
+                token_threshold=self.config.get("output_reshaper.token_threshold", 2000),
+                truncate_threshold=5000,
+                llm_timeout=0.5,
+                enable_metrics=enable_metrics,
+            )
+        except (ImportError, AttributeError):
+            _log.debug("[HarnessController] D-Memory OutputReshaper unavailable")
+            self.output_reshaper = None
 
         # 4. 初始化快照管理器
         snapshot_dir = snapshot_base_dir or self.config.get(
@@ -248,7 +252,7 @@ class HarnessController(BaseMembrane):
             }
 
         # 3. 输出整形 (如果启用)
-        if reshape_output and result.get("data"):
+        if reshape_output and result.get("data") and self.output_reshaper is not None:
             output_str = str(result["data"])
             if len(output_str) > 100:  # 只有较长的输出才需要整形
                 reshape_result = self.output_reshaper.reshape(output_str)
@@ -404,11 +408,16 @@ class HarnessController(BaseMembrane):
         """
         strategy = None
         if force_strategy:
-            Strategy = __import__(  # cross-organ: invisible to AST topology checker
-                "organs.D_Memory.organs.output_reshaper", fromlist=["Strategy"]
-            ).Strategy
-            strategy = Strategy(force_strategy)
+            try:
+                Strategy = __import__(  # cross-organ: invisible to AST topology checker
+                    "organs.D_Memory.organs.output_reshaper", fromlist=["Strategy"]
+                ).Strategy
+                strategy = Strategy(force_strategy)
+            except (ImportError, AttributeError):
+                _log.debug("[HarnessController] D-Memory Strategy enum unavailable")
 
+        if self.output_reshaper is None:
+            return output
         return self.output_reshaper.reshape(output, force_strategy=strategy)
 
     # ========================================================================

@@ -11,12 +11,14 @@ EvolutionLoop集成适配器
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from organs.D_KnowledgeIntegration.services.feedback.feedback_recorder import FeedbackRecorder
 from organs.D_KnowledgeIntegration.services.optimize.behavior_optimizer import BehaviorOptimizer
 from organs.D_KnowledgeIntegration.services.pattern.pattern_extractor import PatternExtractor
-from organs.D_Memory.organs.fact_graph import FactGraph
+
+if TYPE_CHECKING:
+    from organs.D_Memory.organs.fact_graph import FactGraph
 
 logger = logging.getLogger(__name__)
 

@@ -596,7 +596,7 @@ class ExecutionCoordinator(BaseMembrane):
                 return {"status": "error", "message": f"Unknown reputation action: {action}"}
                 
             return {"status": "error", "message": f"Unknown economy resource: {resource}"}
-        except (TypeError, ValueError, AttributeError) as e:
+        except (ImportError, TypeError, ValueError, AttributeError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": f"Economy bridge error: {str(e)}"}
 

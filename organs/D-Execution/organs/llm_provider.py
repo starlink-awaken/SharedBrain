@@ -129,7 +129,10 @@ class LongcatProvider(LLMProvider):
                     provider="longcat",
                     model=self._config.model
                 )
-        except Exception as e:
+        except httpx.HTTPError as e:
+            _log.error(f"[Longcat] Error: {e}")
+            return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
             _log.error(f"[Longcat] Error: {e}")
             return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
 
@@ -156,7 +159,9 @@ class LongcatProvider(LLMProvider):
                                     yield delta["content"]
                             except json.JSONDecodeError:
                                 continue
-        except Exception as e:
+        except httpx.HTTPError as e:
+            yield f"Error: {e}"
+        except (KeyError, TypeError, ValueError) as e:
             yield f"Error: {e}"
 
     def health_check(self) -> bool:
@@ -166,7 +171,8 @@ class LongcatProvider(LLMProvider):
             with httpx.Client(timeout=2) as client:
                 r = client.get(f"{self._api_base}/models", headers={"Authorization": f"Bearer {self._config.api_key}"})
                 return r.status_code == 200
-        except: return False
+        except (httpx.HTTPError, OSError, ValueError):
+            return False
 
 class OllamaProvider(LLMProvider):
     """Ollama Async Provider with connection pooling. (RFC-028)"""
@@ -182,6 +188,8 @@ class OllamaProvider(LLMProvider):
         return cls._client
 
     async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
+        import httpx
+
         url = f"{self._config.base_url}/api/generate"
         payload = {
             "model": self._config.model,
@@ -203,11 +211,16 @@ class OllamaProvider(LLMProvider):
                     provider="ollama",
                     model=self._config.model
                 )
-            except Exception as e:
+            except httpx.HTTPError as e:
+                _log.error(f"[Ollama] Generation failed: {e}")
+                return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
+            except (json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
                 _log.error(f"[Ollama] Generation failed: {e}")
                 return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
 
     async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
+        import httpx
+
         url = f"{self._config.base_url}/api/generate"
         payload = {"model": self._config.model, "prompt": prompt, "stream": True}
         async with self._semaphore:
@@ -221,7 +234,9 @@ class OllamaProvider(LLMProvider):
                                 yield data.get("response", "")
                                 if data.get("done"): break
                             except json.JSONDecodeError: continue
-            except Exception as e:
+            except httpx.HTTPError as e:
+                yield f"Error: {e}"
+            except (KeyError, TypeError, ValueError) as e:
                 yield f"Error: {e}"
 
     def health_check(self) -> bool:
@@ -229,7 +244,8 @@ class OllamaProvider(LLMProvider):
         try:
             with httpx.Client(timeout=2) as client:
                 return client.get(f"{self._config.base_url}/api/tags").status_code == 200
-        except: return False
+        except (httpx.HTTPError, OSError, ValueError):
+            return False
 
 class _StubProvider(LLMProvider):
     def __init__(self, config: LLMConfig | None = None):
@@ -267,6 +283,6 @@ class LLMProviderFactory(BaseMembrane):
         p_cls = self._providers.get(p_name, _StubProvider)
         try:
             return p_cls(config)
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.warning("⚠️ LLM provider '%s' init failed, falling back to StubProvider: %s", p_name, exc)
             return _StubProvider(config)

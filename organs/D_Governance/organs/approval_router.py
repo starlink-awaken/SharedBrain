@@ -33,6 +33,7 @@ Usage::
 """
 from __future__ import annotations
 
+import importlib
 import logging
 import os
 import sqlite3
@@ -46,17 +47,38 @@ from typing import Any
 _log = logging.getLogger(__name__)
 
 
+def _load_optional_event_bus_module() -> object | None:
+    """Load EventBus lazily without leaking import failures into governance flows."""
+    module_path = "organs.D_Execution.organs.engine.event_bus"
+    try:
+        return importlib.import_module(module_path)
+    except ModuleNotFoundError as exc:
+        _log.debug("[ApprovalRouter] EventBus module unavailable: %s", exc)
+        return None
+    except ImportError as exc:
+        _log.debug("[ApprovalRouter] failed to import EventBus module: %s", exc)
+        return None
+
+
 def _emit_governance_event(event_type: str, payload: dict) -> None:
     """Emit a best-effort EventBus event from ApprovalRouter — never raises."""
-    try:
-        import importlib as _il  # noqa: PLC0415
+    event_bus_module = _load_optional_event_bus_module()
+    if event_bus_module is None:
+        return
 
-        _eb = _il.import_module("organs.D_Execution.organs.engine.event_bus")
-        _eb.EventBus.get_instance().publish(
-            _eb.make_event(event_type, "approval_router", payload)
+    try:
+        event_bus = event_bus_module.EventBus
+        make_event = event_bus_module.make_event
+    except AttributeError as exc:
+        _log.debug("[ApprovalRouter] EventBus API unavailable: %s", exc)
+        return
+
+    try:
+        event_bus.get_instance().publish(
+            make_event(event_type, "approval_router", payload)
         )
-    except Exception:  # noqa: BLE001
-        pass
+    except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+        _log.debug("[ApprovalRouter] EventBus publish skipped: %s", exc)
 
 # ---------------------------------------------------------------------------
 # BaseMembrane — try both known import paths, fall back to plain object

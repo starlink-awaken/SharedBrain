@@ -51,13 +51,20 @@ class A2ATransport(BaseMembrane):
             self._counter += 1
             return f"a2a_{self._counter:06d}_{uuid.uuid4().hex[:6]}"
 
-    def _emit(self, event_type: str, payload: dict) -> None:
+    def _emit(self, event_type: str, payload: dict) -> bool:
         try:
             mod = importlib.import_module("organs.D_Execution.organs.engine.event_bus")
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+            _log.debug("[A2ATransport] EventBus unavailable: %s", exc)
+            return False
+
+        try:
             bus = mod.EventBus.get_instance()
             bus.publish(mod.make_event(event_type, "a2a_transport", payload))
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            _log.debug("[A2ATransport] Failed to emit %s: %s", event_type, exc)
+            return False
+        return True
 
     # ── Public API ────────────────────────────────────────────────────────────
 

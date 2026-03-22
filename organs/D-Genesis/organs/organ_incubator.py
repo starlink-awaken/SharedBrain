@@ -29,6 +29,9 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+_LIFECYCLE_FAILURES = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
+_OPTIONAL_HEALTH_HOOK_FAILURES = (RuntimeError, TypeError, ValueError)
+
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
@@ -173,7 +176,7 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
             descriptor.state = OrganState.RUNNING
             self._log.info("✅ [Incubator] Organ '%s' is now RUNNING", organ_id)
             return instance
-        except Exception as exc:  # noqa: BLE001
+        except _LIFECYCLE_FAILURES as exc:
             descriptor.state = OrganState.FAILED
             descriptor.errors.append(str(exc))
             self._log.exception("❌ [Incubator] Failed to incubate '%s': %s", organ_id, exc)
@@ -218,7 +221,7 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
             descriptor.instance = None
             self._log.info("🗑️  [Incubator] Organ '%s' disposed", organ_id)
             return True
-        except Exception as exc:  # noqa: BLE001
+        except _LIFECYCLE_FAILURES as exc:
             descriptor.state = OrganState.FAILED
             descriptor.errors.append(str(exc))
             self._log.exception("❌ [Incubator] Error disposing '%s': %s", organ_id, exc)
@@ -262,7 +265,7 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
             try:
                 desc = instance.describe()
                 details.append(f"describe()={desc!r}")
-            except Exception as exc:  # noqa: BLE001
+            except _OPTIONAL_HEALTH_HOOK_FAILURES as exc:
                 details.append(f"describe() raised {exc}")
 
         # Probe validate_internal_state()
@@ -272,7 +275,7 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
             try:
                 ok = instance.validate_internal_state()
                 details.append(f"validate_internal_state()={ok!r}")
-            except Exception as exc:  # noqa: BLE001
+            except _OPTIONAL_HEALTH_HOOK_FAILURES as exc:
                 details.append(f"validate_internal_state() raised {exc}")
 
         if not details:
@@ -343,19 +346,67 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
             config["port"],
         )
 
-        # Prepare environment for child
-        env = os.environ.copy()
-        env["BOS_PARENT_PID"] = str(os.getpid())
-        env["BOS_CHILD_PORT"] = str(config["port"])
-        env["BOS_MEMORY_LIMIT"] = config["memory_limit"]
-        env["BOS_ORGANS"] = ",".join(config["organs"])
-
         # Track child instances
         if not hasattr(self, "_child_instances"):
             self._child_instances: dict[int, dict[str, Any]] = {}
 
         # Spawn child process
+        child_pid: int | None = None
+        child_process = None
+        child_meta: Path | None = None
+
+        def _cleanup_partial_spawn() -> None:
+            if child_pid is not None:
+                self._child_instances.pop(child_pid, None)
+
+            if child_meta is not None:
+                try:
+                    if child_meta.exists():
+                        child_meta.unlink()
+                except OSError as cleanup_exc:
+                    self._log.warning(
+                        "⚠️ [Incubator] Failed to remove child metadata for PID=%d: %s",
+                        child_pid,
+                        cleanup_exc,
+                    )
+
+            if child_process is None:
+                return
+
+            terminate = getattr(child_process, "terminate", None)
+            wait = getattr(child_process, "wait", None)
+            kill = getattr(child_process, "kill", None)
+
+            try:
+                if callable(terminate):
+                    terminate()
+                if callable(wait):
+                    try:
+                        wait(timeout=1)
+                    except subprocess.TimeoutExpired:
+                        if callable(kill):
+                            kill()
+            except (
+                OSError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+                subprocess.SubprocessError,
+            ) as cleanup_exc:
+                self._log.warning(
+                    "⚠️ [Incubator] Failed to terminate partial child PID=%d: %s",
+                    child_pid,
+                    cleanup_exc,
+                )
+
         try:
+            # Prepare environment for child
+            env = os.environ.copy()
+            env["BOS_PARENT_PID"] = str(os.getpid())
+            env["BOS_CHILD_PORT"] = str(config["port"])
+            env["BOS_MEMORY_LIMIT"] = config["memory_limit"]
+            env["BOS_ORGANS"] = ",".join(config["organs"])
+
             # Use subprocess to spawn a new B-OS process
             child_process = subprocess.Popen(
                 [sys.executable, "-m", "nucleus.main"],  # B-OS entry point
@@ -398,7 +449,14 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
             )
             return child_pid
 
-        except Exception as exc:
+        except (
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+            subprocess.SubprocessError,
+        ) as exc:
+            _cleanup_partial_spawn()
             self._log.exception(
                 "❌ [Incubator] Failed to spawn child instance: %s",
                 exc,

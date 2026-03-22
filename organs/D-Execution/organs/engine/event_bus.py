@@ -244,7 +244,11 @@ class EventBus:
             )
             TopologyGraph = module.TopologyGraph
             PulseEventBridge = module.PulseEventBridge
+        except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+            _log.debug("⚠️ [EventBus] TopologyGraph bridge unavailable: %s", exc)
+            return
 
+        try:
             topo = TopologyGraph()
             bridge = PulseEventBridge(topo)
 
@@ -254,7 +258,7 @@ class EventBus:
             cls._topology_bridge = bridge
 
             _log.info("🔗 [EventBus] TopologyGraph bridge activated")
-        except Exception as exc:  # noqa: BLE001
+        except (RuntimeError, TypeError, ValueError, AttributeError) as exc:
             _log.debug("⚠️ [EventBus] TopologyGraph bridge unavailable: %s", exc)
 
     # ── ResultBus integration (optional) ─────────────────────────────────────

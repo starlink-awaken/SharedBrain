@@ -36,6 +36,55 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
 
+_HARVEST_SCHEDULER_SETUP_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_HARVEST_SCHEDULER_KNOWLEDGE_STORE_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_HARVEST_SCHEDULER_SOURCE_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_HARVEST_SCHEDULER_TASK_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_HARVEST_SCHEDULER_EVOLVER_LOAD_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_HARVEST_SCHEDULER_EVOLVER_SOLIDIFY_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+
 
 # ---------------------------------------------------------------------------
 # HarvestEntry dataclass
@@ -385,7 +434,7 @@ class HarvestScheduler:
             # Optional: Use knowledge store if available
             try:
                 knowledge_store = _KnowledgeStore()
-            except Exception as store_exc:  # noqa: BLE001
+            except _HARVEST_SCHEDULER_KNOWLEDGE_STORE_ERRORS as store_exc:
                 _log.debug("[HarvestScheduler] KnowledgeStore unavailable: %s", store_exc)
                 knowledge_store = None
 
@@ -463,7 +512,7 @@ class HarvestScheduler:
                             entry.id,
                         )
 
-                except Exception as source_exc:  # noqa: BLE001
+                except _HARVEST_SCHEDULER_SOURCE_ERRORS as source_exc:
                     _log.warning(
                         "[HarvestScheduler] External harvest failed for %s: %s",
                         source_id,
@@ -471,7 +520,7 @@ class HarvestScheduler:
                     )
                     continue
 
-        except Exception as exc:  # noqa: BLE001
+        except _HARVEST_SCHEDULER_SETUP_ERRORS as exc:
             _log.error("[HarvestScheduler] External harvest setup failed: %s", exc)
             return new_entries
 
@@ -675,7 +724,7 @@ class HarvestScheduler:
                         name,
                     )
                     entries = []
-            except (OSError, ValueError, AttributeError, RuntimeError, Exception) as exc:  # noqa: BLE001
+            except _HARVEST_SCHEDULER_TASK_ERRORS as exc:
                 _log.warning("[HarvestScheduler] run_due_tasks: task '%s' raised %s", name, exc)
                 entries = []
 
@@ -779,7 +828,7 @@ class HarvestScheduler:
                 "organs.D_Genesis.organs.autonomous_evolver",
             )
             evolver = mod.AutonomousEvolver()
-        except Exception:  # noqa: BLE001
+        except _HARVEST_SCHEDULER_EVOLVER_LOAD_ERRORS:
             _log.exception("[HarvestScheduler] failed to load AutonomousEvolver")
             return result
 
@@ -803,7 +852,7 @@ class HarvestScheduler:
                     source_type,
                     avg_score,
                 )
-            except Exception:  # noqa: BLE001
+            except _HARVEST_SCHEDULER_EVOLVER_SOLIDIFY_ERRORS:
                 _log.exception(
                     "[HarvestScheduler] solidify failed for source_type=%s",
                     source_type,

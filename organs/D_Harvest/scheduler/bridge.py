@@ -18,6 +18,7 @@ HarvestScheduler集成桥接层
 3. 支持跨域的知识freshness管理
 """
 import logging
+import sqlite3
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
@@ -25,6 +26,15 @@ if TYPE_CHECKING:
     from ..orchestrator import HarvestOrchestrator, HarvestResult
 
 _log = logging.getLogger(__name__)
+_HARVEST_BRIDGE_ERRORS = (
+    AttributeError,
+    KeyError,
+    OSError,
+    RuntimeError,
+    sqlite3.Error,
+    TypeError,
+    ValueError,
+)
 
 
 class HarvestSchedulerBridge:
@@ -111,7 +121,7 @@ class HarvestSchedulerBridge:
             try:
                 await self._sync_to_governance(source_id, result)
                 synced = True
-            except Exception as e:  # noqa: BLE001
+            except _HARVEST_BRIDGE_ERRORS as e:
                 _log.error(f"[HarvestSchedulerBridge] Governance同步失败: {e}")
 
         # 同步到Memory域
@@ -119,7 +129,7 @@ class HarvestSchedulerBridge:
             try:
                 await self._sync_to_memory(source_id, result)
                 synced = True
-            except Exception as e:  # noqa: BLE001
+            except _HARVEST_BRIDGE_ERRORS as e:
                 _log.error(f"[HarvestSchedulerBridge] Memory同步失败: {e}")
 
         return synced
@@ -180,7 +190,7 @@ class HarvestSchedulerBridge:
 
             _log.info(f"[HarvestSchedulerBridge] 已同步到Governance: {source_id}")
 
-        except Exception as e:  # noqa: BLE001
+        except _HARVEST_BRIDGE_ERRORS as e:
             _log.error(f"[HarvestSchedulerBridge] Governance同步失败: {e}")
             raise
 
@@ -202,7 +212,7 @@ class HarvestSchedulerBridge:
                 f"[HarvestSchedulerBridge] Memory巩固完成: "
                 f"{harvest_result.items_consolidated} items"
             )
-        except Exception as e:  # noqa: BLE001
+        except _HARVEST_BRIDGE_ERRORS as e:
             _log.error(f"[HarvestSchedulerBridge] Memory同步失败: {e}")
             raise
 
@@ -239,7 +249,7 @@ class HarvestSchedulerBridge:
                         "extracted_at": entries[0].extracted_at,
                         "summary": entries[0].summary,
                     }
-            except Exception as e:  # noqa: BLE001
+            except _HARVEST_BRIDGE_ERRORS as e:
                 _log.error(f"[HarvestSchedulerBridge] Governance freshess查询失败: {e}")
 
         # 查询Memory域的状态
@@ -252,7 +262,7 @@ class HarvestSchedulerBridge:
                     "last_harvest_at": status.last_harvest_at.isoformat()
                     if status.last_harvest_at else None,
                 }
-            except Exception as e:  # noqa: BLE001
+            except _HARVEST_BRIDGE_ERRORS as e:
                 _log.error(f"[HarvestSchedulerBridge] Memory状态查询失败: {e}")
 
         return freshness_info
@@ -280,7 +290,7 @@ class HarvestSchedulerBridge:
             )
             _log.info(f"[HarvestSchedulerBridge] 已注册周期同步任务: {task['id']}")
             return task["id"]
-        except Exception as e:  # noqa: BLE001
+        except _HARVEST_BRIDGE_ERRORS as e:
             _log.error(f"[HarvestSchedulerBridge] 注册周期任务失败: {e}")
             return ""
 

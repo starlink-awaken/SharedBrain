@@ -297,6 +297,12 @@ class FaultTolerancePolicy(BaseMembrane):
     def _handle_summary(self, params: dict[str, Any]) -> dict[str, Any]:
         return {"status": "ok", **self.get_policy_summary()}
 
+    def _handle_status(self, params: dict[str, Any]) -> dict[str, Any]:
+        return self._handle_summary(params)
+
+    def _handle_stats(self, params: dict[str, Any]) -> dict[str, Any]:
+        return {"status": "ok", "stats": dict(self._stats)}
+
     # -- private evaluators --------------------------------------------------
 
     def _evaluate_fail_open(self, context: FaultContext) -> FaultDecision:

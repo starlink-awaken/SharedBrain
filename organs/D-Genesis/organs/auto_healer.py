@@ -11,8 +11,10 @@ Summary: '自动化自愈闭环 (AutoHealer v2.2)：集成程序性记忆提炼�
 ---
 """
 
+import importlib
 import logging
 import os
+import sqlite3
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
@@ -21,6 +23,30 @@ from typing import Any
 from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
 
 _log = logging.getLogger(__name__)
+
+
+def _load_fact_graph() -> Any | None:
+    try:
+        fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
+    except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+        _log.debug("⚠️ [AutoHealer] FactGraph unavailable: %s", exc)
+        return None
+
+    graph_getter = getattr(fact_graph_module, "get_graph", None) or getattr(
+        fact_graph_module, "get_fact_graph", None
+    )
+    if callable(graph_getter):
+        try:
+            return graph_getter()
+        except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
+            _log.debug("⚠️ [AutoHealer] FactGraph unavailable: %s", exc)
+            return None
+
+    graph = getattr(fact_graph_module, "Graph", None)
+    if graph is None:
+        _log.debug("⚠️ [AutoHealer] FactGraph proxy unavailable")
+        return None
+    return graph
 
 
 @dataclass
@@ -149,14 +175,14 @@ class AutoHealer:
             _log.warning(f"❌ [AutoHealer] Healing failed: {report}")
             return HealingResult(status="failed", action_taken="none", metrics=metrics, error_message=report).to_dict()
 
-    def _distill_procedural_memory(self, pattern: str, target: str, patch: str):
+    def _distill_procedural_memory(self, pattern: str, target: str, patch: str) -> bool:
         """[RFC-029] 将成功修复的经验提炼为程序性记忆。"""
+        graph = _load_fact_graph()
+        if graph is None:
+            return False
+
         try:
-            from organs.D_Memory.organs.fact_graph import Graph
-            
-            # 提炼三元组
-            # 1. 错误模式 -> 修复于 -> 补丁
-            fact_id = Graph.add_fact(
+            fact_id = graph.add_fact(
                 sub=f"failure:{pattern[:30]}",
                 pred="resolved_by",
                 obj=f"patch:{target}",
@@ -165,12 +191,14 @@ class AutoHealer:
                     "full_pattern": pattern,
                     "target_file": target,
                     "patch_diff": patch,
-                    "importance": 0.9
-                }
+                    "importance": 0.9,
+                },
             )
             _log.info(f"🧠 [AutoHealer] Distilled procedural memory: {fact_id}")
-        except Exception as e:
+            return True
+        except (AttributeError, TypeError, ValueError, OSError, RuntimeError, sqlite3.Error) as e:
             _log.debug(f"⚠️ [AutoHealer] Procedural distillation failed: {e}")
+            return False
 
     async def _broadcast_healing_fact(self, pattern: str, diff: str, metrics: HealingMetrics):
         """将成功的修复结果作为 Fact 广播至联邦网络。"""

@@ -14,21 +14,55 @@ from __future__ import annotations
 import asyncio
 import functools
 import hashlib
+import importlib
 import inspect
 import json
 import logging
 import os
-import sqlite3
 import uuid
 from typing import Any
 
 from .crdt_engine import merge_clocks, parse_vector_clock, should_apply_update
+from .storage_dal import SQLiteError
 
 _log = logging.getLogger(__name__)
 
 @functools.lru_cache(maxsize=1024)
 def _json_loads_cached(s: str) -> dict:
     return json.loads(s)
+
+
+def _load_reputation_ledger() -> Any | None:
+    try:
+        module = importlib.import_module("organs.D_Economy.organs.reputation_ledger")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        _log.debug("[FactGraph] ReputationLedger unavailable: %s", exc)
+        return None
+
+    ledger_cls = getattr(module, "ReputationLedger", None)
+    if ledger_cls is None:
+        _log.debug("[FactGraph] ReputationLedger unavailable: missing symbol")
+        return None
+
+    try:
+        return ledger_cls()
+    except (TypeError, ValueError, OSError, RuntimeError) as exc:
+        _log.debug("[FactGraph] ReputationLedger unavailable: %s", exc)
+        return None
+
+
+def _load_router() -> Any | None:
+    try:
+        module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        _log.debug("[FactGraph] Router unavailable: %s", exc)
+        return None
+
+    router = getattr(module, "Router", None)
+    if router is None:
+        _log.debug("[FactGraph] Router unavailable: missing symbol")
+        return None
+    return router
 
 class TripleStore:
     """SQLite-backed triple storage with CRDT-aware merge logic."""
@@ -94,12 +128,7 @@ class TripleStore:
         ids: list[str] = []
         sync_payload: list[dict] = []
 
-        reputation_ledger = None
-        try:
-            mod = __import__("organs.D_Economy.organs.reputation_ledger", fromlist=["ReputationLedger"])
-            reputation_ledger = mod.ReputationLedger()
-        except (ImportError, AttributeError):
-            pass
+        reputation_ledger = _load_reputation_ledger()
 
         with self._storage.execute("SELECT 1").connection as conn:
             conn.execute("BEGIN TRANSACTION")
@@ -178,7 +207,7 @@ class TripleStore:
                             "importance": in_importance,
                         })
                 conn.commit()
-            except (sqlite3.Error, TypeError, ValueError, OSError) as e:
+            except (SQLiteError, TypeError, ValueError, OSError) as e:
                 conn.rollback()
                 _log.error("[FactGraph] Batch insert/merge failed: %s", e)
                 raise
@@ -191,21 +220,18 @@ class TripleStore:
                 pass
 
         if sync_payload:
-            try:
-                from nucleus.Z_Microkernel.organs.uri_router import Router
-
+            router = _load_router()
+            if router is not None:
                 try:
                     loop = self._loop or asyncio.get_event_loop()
                     _log.info("[FactGraph] scheduling stimulated sync for %d facts", len(sync_payload))
-                    result = Router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload})
+                    result = router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload})
                     if inspect.isawaitable(result):
                         asyncio.run_coroutine_threadsafe(result, loop)
                     else:
                         loop.call_soon_threadsafe(lambda: result)
                 except (RuntimeError, AttributeError, OSError) as exc:
                     _log.debug("[FactGraph] Failed to schedule broadcast: %s", exc)
-            except (ImportError, RuntimeError, AttributeError):
-                pass
 
         for sub, pred, _obj, _metadata in facts:
             self._edge_cache.invalidate_pattern(f"fact:{sub}:{pred}:")
@@ -224,7 +250,7 @@ class TripleStore:
                 conn.commit()
             _log.info("✅ [FactGraph] Dynamic index created: %s", index_name)
             return True
-        except sqlite3.Error as e:
+        except SQLiteError as e:
             _log.error("[FactGraph] Failed to create dynamic index: %s", e)
             return False
 
@@ -284,7 +310,16 @@ class TripleStore:
                                 (fid, vector.astype("float32").tobytes()),
                             )
                 conn.commit()
-        except (ImportError, AttributeError, LookupError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as e:
+        except (
+            ImportError,
+            AttributeError,
+            LookupError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+            SQLiteError,
+        ) as e:
             _log.debug("[FactGraph] Background embedding update failed: %s", e)
 
     def validate_internal_state(self) -> bool:
@@ -293,5 +328,5 @@ class TripleStore:
             with self._storage.execute("SELECT 1").connection as conn:
                 conn.execute("SELECT 1")
             return True
-        except sqlite3.Error:
+        except SQLiteError:
             return False

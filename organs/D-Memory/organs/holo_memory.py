@@ -13,7 +13,6 @@ import json
 import logging
 import math
 import os
-import sqlite3
 import threading
 import time
 from dataclasses import dataclass, field
@@ -23,6 +22,7 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from .fact_graph import Graph
+from .storage_dal import SQLiteError, SQLiteOperationalError, SQLiteRelationalProvider
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -128,26 +128,30 @@ class HoloMemory(BaseMembrane):
                 os.makedirs(db_dir, exist_ok=True)
         self.initialize()
 
-    def _open_connection(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path, timeout=30)
+    def _open_connection(self) -> tuple[SQLiteRelationalProvider, Any]:
+        provider = SQLiteRelationalProvider(self.db_path)
+        provider.connect()
+        conn = provider._conn
+        if conn is None:
+            raise RuntimeError(f"failed to open holo memory database: {self.db_path}")
         conn.execute("PRAGMA busy_timeout=30000")
-        conn.isolation_level = None  # Set to None to execute PRAGMA
+        previous_isolation = conn.isolation_level
+        conn.isolation_level = None
         try:
             conn.execute("PRAGMA journal_mode=DELETE")
-        except sqlite3.OperationalError:
-            pass  # Ignore if already in other mode
-        conn.isolation_level = ""  # Restore autocommit
+        except SQLiteOperationalError:
+            pass
+        conn.isolation_level = previous_isolation
         conn.execute("PRAGMA synchronous=NORMAL")
-        conn.row_factory = sqlite3.Row
-        return conn
+        return provider, conn
 
     @contextlib.contextmanager
     def _get_connection(self):
-        conn = self._open_connection()
+        provider, conn = self._open_connection()
         try:
             yield conn
         finally:
-            conn.close()
+            provider.disconnect()
 
     def initialize(self) -> None:
         """初始化 LTM 数据库。"""
@@ -465,7 +469,7 @@ class HoloMemory(BaseMembrane):
                     """,
                     (fts_query, limit),
                 ).fetchall()
-            except sqlite3.OperationalError:
+            except SQLiteOperationalError:
                 _log.info("⚠️ [HoloMemory] FTS search error: {e}")
                 return []
 
@@ -603,7 +607,7 @@ class HoloMemory(BaseMembrane):
                 ts_row = conn.execute("SELECT COUNT(*) FROM ltm_tombstones").fetchone()
                 tombstone_count = ts_row[0] if ts_row else 0
                 ltm_available = True
-        except sqlite3.Error:
+        except SQLiteError:
             ltm_available = False
         return {
             "status": "healthy",

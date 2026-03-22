@@ -42,9 +42,18 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def _get_ledger() -> Any:
-    energy_module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
-    return energy_module.Ledger
+def _get_ledger() -> Any | None:
+    try:
+        energy_module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
+    except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+        _log.warning("⚠️ [Distiller Daemon] Energy ledger unavailable: %s", exc)
+        return None
+
+    ledger = getattr(energy_module, "Ledger", None)
+    if ledger is None:
+        _log.warning("⚠️ [Distiller Daemon] Energy ledger module missing Ledger proxy.")
+        return None
+    return ledger
 
 
 def _record_metabolism(
@@ -94,6 +103,9 @@ class DistillerDaemon(BaseMembrane):
         """[!!] 执行单次知识自愈循环"""
         _log.info("👻 [Distiller Daemon] 唤醒，检查是否有可优化的冗余记忆...")
         ledger = self._get_ledger()
+        if ledger is None:
+            _log.warning("⚠️ [Distiller Daemon] Energy ledger unavailable; skipping cycle.")
+            return False
 
         # 1. 检查 EU 是否富余 (例如 > 1000 EU 才执行后台优化)
         current_eu = ledger.get_balance()

@@ -35,6 +35,10 @@ router = APIRouter()
 _SSE_HEARTBEAT_INTERVAL: float = 15.0
 _SSE_POLL_INTERVAL: float = 0.1
 
+_HEARTBEAT_DISCOVERY_ERRORS = (sqlite3.Error, OSError, RuntimeError, ValueError)
+_HEARTBEAT_ROUTER_STATUS_ERRORS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
+_HEARTBEAT_PULSE_SCHEDULING_ERRORS = (OSError, RuntimeError, TypeError)
+
 
 # ---------------------------------------------------------------------------
 # Heartbeat (pulse)
@@ -64,16 +68,25 @@ async def heartbeat_loop() -> None:
                         caps,
                         load,
                     )
-                except Exception:  # noqa: BLE001
-                    pass
+                except _HEARTBEAT_DISCOVERY_ERRORS as exc:
+                    _api._log.warning(
+                        "⚠️ [Heartbeat] Discovery registration failed (%s): %s",
+                        type(exc).__name__,
+                        exc,
+                    )
 
             router_inst = _api._get_router()
             if router_inst is not None:
                 try:
                     p2p_status = await router_inst.call("bos://gateway/p2p/status")
                     is_standalone = p2p_status.get("node_count", 0) == 0
-                except Exception:  # noqa: BLE001
+                except _HEARTBEAT_ROUTER_STATUS_ERRORS as exc:
                     is_standalone = True
+                    _api._log.warning(
+                        "⚠️ [Heartbeat] Router status probe failed (%s): %s",
+                        type(exc).__name__,
+                        exc,
+                    )
 
                 if is_standalone:
                     _api._log.debug("📡 [Heartbeat] Running in STANDALONE mode (No peers detected)")
@@ -83,10 +96,12 @@ async def heartbeat_loop() -> None:
                     ego_pulse_counter = 0
                     try:
                         asyncio.create_task(router_inst.call("bos://genesis/ego/spark", {"force": False}))
-                    except TimeoutError:
-                        _api._log.warning("⏱️ EgoEngine pulse timed out")
-                    except Exception as exc:  # noqa: BLE001
-                        _api._log.warning("⚠️ EgoEngine pulse failed (%s): %s", type(exc).__name__, exc)
+                    except _HEARTBEAT_PULSE_SCHEDULING_ERRORS as exc:
+                        _api._log.warning(
+                            "⚠️ EgoEngine pulse scheduling failed (%s): %s",
+                            type(exc).__name__,
+                            exc,
+                        )
 
                 memory_sync_counter += 1
                 if memory_sync_counter >= 40:
@@ -94,10 +109,12 @@ async def heartbeat_loop() -> None:
                     try:
                         _api._log.info("📡 [Heartbeat] Triggering background Federated Memory Sync...")
                         asyncio.create_task(router_inst.call("bos://memory/fact/sync_trigger"))
-                    except TimeoutError:
-                        _api._log.warning("⏱️ Memory Sync pulse timed out")
-                    except Exception as exc:  # noqa: BLE001
-                        _api._log.warning("⚠️ Memory Sync pulse failed (%s): %s", type(exc).__name__, exc)
+                    except _HEARTBEAT_PULSE_SCHEDULING_ERRORS as exc:
+                        _api._log.warning(
+                            "⚠️ Memory Sync pulse scheduling failed (%s): %s",
+                            type(exc).__name__,
+                            exc,
+                        )
 
                 spore_distill_counter += 1
                 if spore_distill_counter >= 60:
@@ -107,10 +124,12 @@ async def heartbeat_loop() -> None:
                         asyncio.create_task(
                             router_inst.call("bos://genesis/spore/distill", {"eu_threshold": 1000.0})
                         )
-                    except TimeoutError:
-                        _api._log.warning("⏱️ Spore Distillation pulse timed out")
-                    except Exception as exc:  # noqa: BLE001
-                        _api._log.warning("⚠️ Spore Distillation failed (%s): %s", type(exc).__name__, exc)
+                    except _HEARTBEAT_PULSE_SCHEDULING_ERRORS as exc:
+                        _api._log.warning(
+                            "⚠️ Spore Distillation scheduling failed (%s): %s",
+                            type(exc).__name__,
+                            exc,
+                        )
 
         except (OSError, ValueError) as exc:
             _api._log.warning("⚠️ [Daemon Heartbeat] %s", exc)

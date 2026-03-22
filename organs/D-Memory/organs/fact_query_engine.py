@@ -12,9 +12,10 @@ Summary: "Fact query engine — pattern matching, recursive CTE traversal, causa
 from __future__ import annotations
 
 import logging
-import sqlite3
 import time
 from typing import Any
+
+from .storage_dal import SQLiteError
 
 _log = logging.getLogger(__name__)
 
@@ -226,7 +227,7 @@ class FactQueryEngine:
                 conn.commit()
                 _log.info("[FactGraph] Applied freshness decay: %d updated, %d skipped", updated, skipped)
                 return {"updated_count": updated, "skipped_count": skipped}
-            except sqlite3.Error as e:
+            except SQLiteError as e:
                 conn.rollback()
                 _log.error("[FactGraph] Freshness decay failed: %s", e)
                 raise

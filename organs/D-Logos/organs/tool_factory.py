@@ -36,14 +36,79 @@ class ToolFactory(BaseMembrane):
         self.organ_name = "ToolFactory"
         self.organ_id = f"TF-{id(self):x}"
 
+    def _load_global_forge(self) -> tuple[Any | None, str | None]:
+        try:
+            forge_module = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as exc:
+            return None, str(exc)
+
+        global_forge = getattr(forge_module, "global_forge", None)
+        if global_forge is None:
+            return None, "global_forge unavailable"
+        return global_forge, None
+
+    def _register_tool(self, tool_name: str, handler: Any) -> dict[str, Any]:
+        try:
+            registry_module = importlib.import_module("organs.D_Execution.organs.tool_registry")
+        except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+            _log.warning(
+                "[ToolFactory] D-Execution ToolRegistry unavailable. Skipping auto-registration: %s",
+                exc,
+            )
+            return {
+                "registered": False,
+                "registration_status": "skipped",
+                "registration_message": str(exc),
+            }
+
+        try:
+            registry = registry_module.ToolRegistry()
+            registry.register_function(
+                name=tool_name,
+                description=f"Autonomously generated tool: {tool_name}",
+                handler=handler,
+            )
+        except (
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        ) as exc:
+            _log.warning("[ToolFactory] Failed to register %s into D-Execution: %s", tool_name, exc)
+            return {
+                "registered": False,
+                "registration_status": "failed",
+                "registration_message": str(exc),
+            }
+
+        _log.info(f"🚀 [ToolFactory] Hot-reloaded and registered {tool_name} into D-Execution.")
+        return {
+            "registered": True,
+            "registration_status": "registered",
+            "registration_message": "",
+        }
+
     def trigger_growth(self, tool_name: str, failure_context: str) -> dict[str, Any]:
         """[PB-6] Triggers the full Neural Growth Circuit for a specific tool."""
         _log.info(f"🌱 [ToolFactory] Initiating growth circuit for missing tool: {tool_name}")
 
         # 1. Call D-Genesis to synthesize the code
+        global_forge, forge_error = self._load_global_forge()
+        if global_forge is None:
+            message = forge_error or "D-Genesis unavailable"
+            _log.error(f"⚠️ [ToolFactory] Failed to communicate with D-Genesis: {message}")
+            return {"status": "error", "message": message}
+
         try:
-            forge_module = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
-            global_forge = forge_module.global_forge
             synthesis_result = global_forge.synthesize_new_tool(tool_name, failure_context)
 
             if synthesis_result.get("status") != "success":
@@ -91,20 +156,8 @@ class ToolFactory(BaseMembrane):
                 # Try a dry-run invocation if possible, or just accept the binding
                 _log.info(f"✅ [ToolFactory] Module {module_name} validated successfully.")
 
-            # 3. Register tool globally (Integration with D-Execution ToolRegistry)
-            try:
-                registry_module = importlib.import_module("organs.D_Execution.organs.tool_registry")
-                registry = registry_module.ToolRegistry()
-                registry.register_function(
-                    name=tool_name,
-                    description=f"Autonomously generated tool: {tool_name}",
-                    handler=module.execute_tool
-                )
-                _log.info(f"🚀 [ToolFactory] Hot-reloaded and registered {tool_name} into D-Execution.")
-            except ImportError:
-                _log.warning("[ToolFactory] D-Execution ToolRegistry not found. Skipping auto-registration.")
-
-            return {"status": "success", "module": module_name, "path": file_path}
+            registration = self._register_tool(tool_name, module.execute_tool)
+            return {"status": "success", "module": module_name, "path": file_path, **registration}
 
         except (
             ImportError,
