@@ -45,6 +45,7 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 # Local imports
 from .assistant_cmd import handle_assistant_sync, register_assistant_parser  # Phase 4: LLM Assistant
 from .ask import handle_ask, register_ask_parser
+from .xai_cmd import handle_xai_sync, register_xai_parser  # Phase 4: XAI Framework
 from .committee import handle_committee, register_committee_parser
 from .conductor_cmd import handle_conductor, register_conductor_parser
 from .daemon_cmd import register_daemon_parser  # UX-01: bos daemon subcommand
@@ -1480,6 +1481,9 @@ def main():
     # assistant — Phase 4: AI-powered natural language interface
     register_assistant_parser(subparsers)
 
+    # xai — Phase 4: Explainable AI framework
+    register_xai_parser(subparsers)
+
     # federation — P2P node management
     register_federation_parser(subparsers)
 
@@ -1728,6 +1732,8 @@ def main():
         handle_ask(args)
     elif args.command == "assistant":
         sys.exit(handle_assistant_sync(args))
+    elif args.command == "xai":
+        sys.exit(handle_xai_sync(args))
     elif args.command == "federation":
         if args.federation_cmd == "status":
             handle_federation_status(args)

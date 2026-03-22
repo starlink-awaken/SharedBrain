@@ -89,10 +89,7 @@ class TestCapabilityRegistryHeartbeat:
 
     def test_heartbeat_unregistered(self):
         cr, tmp = _make_registry()
-        try:
-            cr.heartbeat("unknown-inst-xyz", {})
-        except Exception:  # noqa: BLE001
-            pass
+        cr.heartbeat("unknown-inst-xyz", {})
         os.unlink(tmp) if os.path.exists(tmp) else None
 
 
@@ -156,10 +153,8 @@ class TestCapabilityRegistrySubmitTask:
     def test_submit_task_no_available_agent(self):
         cr, tmp = _make_registry()
         request = _make_request()
-        try:
-            _result = cr.submit_task(request)
-        except Exception:  # noqa: BLE001
-            pass
+        result = cr.submit_task(request)
+        assert result == request.task_id
         os.unlink(tmp) if os.path.exists(tmp) else None
 
     def test_submit_task_with_agent(self):
@@ -167,11 +162,8 @@ class TestCapabilityRegistrySubmitTask:
         card = _make_card(capabilities=["code.python"])
         cr.register(card)
         request = _make_request(required_capabilities=["code.python"])
-        try:
-            _result = cr.submit_task(request)
-            assert result is not None
-        except Exception:  # noqa: BLE001
-            pass
+        result = cr.submit_task(request)
+        assert result == request.task_id
         os.unlink(tmp) if os.path.exists(tmp) else None
 
 
@@ -262,10 +254,7 @@ class TestCapabilityRegistryValidation:
 
     def test_validate_capability_wildcard(self):
         from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
-        try:
-            CapabilityRegistry._validate_capability("code.*")
-        except Exception:  # noqa: BLE001
-            pass
+        CapabilityRegistry._validate_capability("code.*")
 
 
 class TestCapabilityRegistryListAndDashboard:

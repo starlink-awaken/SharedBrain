@@ -37,14 +37,8 @@ class TestSessionManager:
     def test_session_manager_instantiation(self):
         from nucleus.Z_Microkernel.engine.session_manager import SessionManager
         with tempfile.TemporaryDirectory() as tmpdir:
-            try:
-                sm = SessionManager(db_path=f"{tmpdir}/test.db")
-                assert sm is not None
-            except TypeError:
-                sm = SessionManager()
-                assert sm is not None
-            except Exception:  # noqa: BLE001
-                pass
+            sm = SessionManager(storage_path=f"{tmpdir}/test.db")
+            assert sm is not None
 
     def test_module_importable(self):
         import nucleus.Z_Microkernel.engine.session_manager as sm
@@ -63,14 +57,8 @@ class TestWorkspaceManager:
     def test_instantiation(self):
         from nucleus.Z_Microkernel.engine.workspace_manager import WorkspaceManager
         with tempfile.TemporaryDirectory() as tmpdir:
-            try:
-                wm = WorkspaceManager(workspaces_dir=tmpdir)
-                assert wm is not None
-            except TypeError:
-                wm = WorkspaceManager()
-                assert wm is not None
-            except Exception:  # noqa: BLE001
-                pass
+            wm = WorkspaceManager(root_dir=tmpdir)
+            assert wm is not None
 
     def test_module_importable(self):
         import nucleus.Z_Microkernel.engine.workspace_manager as wm
@@ -122,12 +110,9 @@ class TestDistributedDiscovery:
                 break
 
     def test_discovery_instantiation(self):
-        try:
-            from nucleus.Z_Microkernel.engine.distributed_discovery import DistributedDiscovery
-            dd = DistributedDiscovery()
-            assert dd is not None
-        except Exception:  # noqa: BLE001
-            pass
+        from nucleus.Z_Microkernel.engine.distributed_discovery import DistributedDiscovery
+        dd = DistributedDiscovery(node_id="test-node")
+        assert dd is not None
 
 
 class TestEngineInitModule:

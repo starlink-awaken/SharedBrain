@@ -16,7 +16,9 @@ Updated: 2026-03-22
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import re
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -115,6 +117,33 @@ class QueryResult:
     level: CacheLevel | None
     latency_ms: float
     metadata: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class CacheVersion:
+    """缓存版本向量 - 用于L1/L2/L3一致性"""
+    l1_version: int = 0  # L1缓存版本
+    l2_version: int = 0  # L2缓存版本
+    l3_version: int = 0  # L3缓存版本
+    last_modified: float = field(default_factory=time.time)
+    invalidated: bool = False
+
+    def increment(self, level: CacheLevel) -> "CacheVersion":
+        """递增指定层级版本"""
+        if level == CacheLevel.L1_QUERY:
+            self.l1_version += 1
+        elif level == CacheLevel.L2_LESSON:
+            self.l2_version += 1
+        elif level == CacheLevel.L3_FACT:
+            self.l3_version += 1
+        self.last_modified = time.time()
+        return self
+
+    def is_stale(self, other: "CacheVersion") -> bool:
+        """检查是否过期（版本低于其他层）"""
+        return (self.l1_version < other.l1_version or
+                self.l2_version < other.l2_version or
+                self.l3_version < other.l3_version)
 
 
 @dataclass

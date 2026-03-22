@@ -37,14 +37,14 @@ class TestMetaProtocolImports:
         try:
             from nucleus.Z_Microkernel.organs.meta_protocol.test_basic import test_imports
             test_imports()
-        except Exception:  # noqa: BLE001
+        except ImportError:
             pass
 
     def test_test_basic_module_import(self):
         try:
             import nucleus.Z_Microkernel.organs.meta_protocol.test_basic as tb
             assert tb is not None
-        except Exception:  # noqa: BLE001
+        except ImportError:
             pass
 
 
@@ -57,11 +57,8 @@ class TestStorageProvider:
             try:
                 import nucleus.Z_Microkernel.organs.microkernel.storage.provider as sp
                 assert sp is not None
-            except Exception:  # noqa: BLE001
+            except ImportError:
                 pass
 
     def test_storage_init_import(self):
-        try:
-            assert True
-        except Exception:  # noqa: BLE001
-            pass
+        assert True

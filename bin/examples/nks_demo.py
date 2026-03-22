@@ -41,6 +41,7 @@ Usage:
 
 import hashlib
 import os
+import sqlite3
 import tempfile
 import time
 from pathlib import Path
@@ -73,6 +74,31 @@ except (ImportError, AttributeError) as e:
 
     traceback.print_exc()
     NKS_AVAILABLE = False
+
+_NKS_DEMO_OPERATIONAL_ERRORS = (
+    AttributeError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_NKS_DEMO_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "bin.examples.nks_demo",
+    "builtins",
+    "organs.D_Gateway.organs.nks_mcp_bridge",
+    "organs.D_Memory.organs.nks",
+    "sqlite3",
+)
+
+
+def _is_supported_nks_demo_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _NKS_DEMO_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
 
 
 # =============================================================================
@@ -910,7 +936,9 @@ class NKSDemo:
             print("  8. ✅ MCP bridge integration")
             print("  9. ✅ Path finding between entities")
 
-        except Exception as e:  # noqa: BLE001
+        except _NKS_DEMO_OPERATIONAL_ERRORS as e:
+            if not _is_supported_nks_demo_error(e):
+                raise
             print(f"\n❌ Demo failed with error: {e}")
             import traceback
 

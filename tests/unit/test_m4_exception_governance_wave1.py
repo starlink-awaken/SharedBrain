@@ -151,6 +151,42 @@ WAVE27_TARGETS = (
     "bin/devtools/architecture/cleanup_package/test_runner.py",
 )
 
+WAVE28_TARGETS = (
+    "bin/devtools/architecture/cleanup_package/orchestrator.py",
+)
+
+WAVE29_TARGETS = (
+    "bin/examples/nks_demo.py",
+)
+
+WAVE30_TARGETS = (
+    "bin/devtools/architecture/cleanup_package/config_loader.py",
+)
+
+WAVE31_TARGETS = (
+    "nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py",
+)
+
+WAVE32_TARGETS = (
+    "tests/unit/nucleus/test_meta_protocol_coverage.py",
+)
+
+WAVE33_TARGETS = (
+    "tests/unit/nucleus/test_spore_capability_registry.py",
+)
+
+WAVE34_TARGETS = (
+    "tests/unit/nucleus/test_harness_infrastructure.py",
+)
+
+WAVE35_TARGETS = (
+    "tests/unit/nucleus/test_engine_providers.py",
+)
+
+WAVE36_TARGETS = (
+    "tests/unit/organs/D-Immunity/test_runtime_call_tracker.py",
+)
+
 WAVE1_ALLOWED_BOUNDARIES = {
     ("bin/bos_cli/main.py", 1820),
 }
@@ -276,6 +312,42 @@ def test_wave26_targets_avoid_broad_exception_handlers() -> None:
 
 def test_wave27_targets_avoid_broad_exception_handlers() -> None:
     _assert_targets_avoid_broad_handlers(WAVE27_TARGETS)
+
+
+def test_wave28_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE28_TARGETS)
+
+
+def test_wave29_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE29_TARGETS)
+
+
+def test_wave30_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE30_TARGETS)
+
+
+def test_wave31_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE31_TARGETS)
+
+
+def test_wave32_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE32_TARGETS)
+
+
+def test_wave33_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE33_TARGETS)
+
+
+def test_wave34_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE34_TARGETS)
+
+
+def test_wave35_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE35_TARGETS)
+
+
+def test_wave36_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE36_TARGETS)
 
 
 def _assert_targets_avoid_broad_handlers(

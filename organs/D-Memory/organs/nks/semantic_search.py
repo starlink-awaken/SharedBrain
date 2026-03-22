@@ -21,7 +21,10 @@ from __future__ import annotations
 import hashlib
 import logging
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Callable
 
 import numpy as np
 
@@ -48,6 +51,71 @@ except (ImportError, ModuleNotFoundError):
         def __init__(self, *args, **kwargs): pass
 
 _log = logging.getLogger(__name__)
+
+
+class QueryResultCache:
+    """TTL-based cache for query results with hot query tracking."""
+
+    def __init__(self, ttl_seconds: int = 300, max_size: int = 1000):
+        self.ttl_seconds = ttl_seconds
+        self.max_size = max_size
+        self._cache: OrderedDict[str, tuple[list, float]] = OrderedDict()
+        self._query_counts: dict[str, int] = {}
+
+    def _hash_query(self, query: str, top_k: int, entity_types: list[str] | None) -> str:
+        """Generate cache key from query parameters."""
+        import json
+        types_str = ",".join(sorted(entity_types or []))
+        return f"{query}:{top_k}:{types_str}"
+
+    def get(self, query: str, top_k: int, entity_types: list[str] | None) -> list | None:
+        """Get cached results if not expired."""
+        key = self._hash_query(query, top_k, entity_types)
+
+        if key not in self._cache:
+            return None
+
+        results, timestamp = self._cache[key]
+        if time.time() - timestamp > self.ttl_seconds:
+            # Expired
+            del self._cache[key]
+            self._query_counts.pop(key, None)
+            return None
+
+        # Move to end (most recently used)
+        self._cache.move_to_end(key)
+        self._query_counts[key] = self._query_counts.get(key, 0) + 1
+        return results
+
+    def set(self, query: str, top_k: int, entity_types: list[str] | None, results: list) -> None:
+        """Cache results with current timestamp."""
+        key = self._hash_query(query, top_k, entity_types)
+
+        # Evict oldest if at capacity
+        if len(self._cache) >= self.max_size and key not in self._cache:
+            self._cache.popitem(last=False)
+
+        self._cache[key] = (results, time.time())
+        self._query_counts[key] = self._query_counts.get(key, 0) + 1
+        self._cache.move_to_end(key)
+
+    def get_hot_queries(self, top_n: int = 100) -> list[tuple[str, int]]:
+        """Get top N most frequent queries for precomputation."""
+        sorted_queries = sorted(
+            self._query_counts.items(),
+            key=lambda x: x[1],
+            reverse=True
+        )
+        return sorted_queries[:top_n]
+
+    def get_stats(self) -> dict:
+        """Get cache statistics."""
+        return {
+            "size": len(self._cache),
+            "max_size": self.max_size,
+            "ttl_seconds": self.ttl_seconds,
+            "tracked_queries": len(self._query_counts)
+        }
 
 
 @dataclass

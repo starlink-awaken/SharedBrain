@@ -51,6 +51,25 @@ from .validator_engine import ValidatorEngine
 
 _log = logging.getLogger(__name__)
 
+_ORCHESTRATOR_ROLLBACK_ERRORS = (
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_ORCHESTRATOR_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "bin.devtools.architecture.cleanup_package.backup_manager",
+    "builtins",
+)
+
+
+def _is_supported_cleanup_orchestrator_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _ORCHESTRATOR_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 
 class CleanupOrchestrator:
     """Coordinates the entire architecture cleanup workflow."""
@@ -372,7 +391,9 @@ class CleanupOrchestrator:
             self.backup_manager.rollback_to_checkpoint(checkpoint)
             self.metrics.rollbacks += 1
             _log.info("Rollback completed successfully")
-        except Exception as e:
+        except _ORCHESTRATOR_ROLLBACK_ERRORS as e:
+            if not _is_supported_cleanup_orchestrator_error(e):
+                raise
             _log.error(f"Rollback failed: {e}", exc_info=True)
             raise RuntimeError(f"CRITICAL: Rollback failed: {e}") from e
 

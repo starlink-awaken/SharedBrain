@@ -85,28 +85,19 @@ class TestHarnessMetrics:
         from nucleus.Z_Microkernel.infrastructure.monitoring.harness_metrics import (
             record_reshaper_request,
         )
-        try:
-            record_reshaper_request("compact", "text")
-        except Exception:  # noqa: BLE001
-            pass
+        record_reshaper_request("compact", "text")
 
     def test_record_reshaper_latency(self):
         from nucleus.Z_Microkernel.infrastructure.monitoring.harness_metrics import (
             record_reshaper_latency,
         )
-        try:
-            record_reshaper_latency("compact", 0.1)
-        except Exception:  # noqa: BLE001
-            pass
+        record_reshaper_latency("compact", 0.1)
 
     def test_record_tokens_saved(self):
         from nucleus.Z_Microkernel.infrastructure.monitoring.harness_metrics import (
             record_tokens_saved,
         )
-        try:
-            record_tokens_saved(100)
-        except Exception:  # noqa: BLE001
-            pass
+        record_tokens_saved(100)
 
     def test_module_level_functions(self):
         import nucleus.Z_Microkernel.infrastructure.monitoring.harness_metrics as hm
@@ -160,8 +151,5 @@ class TestHarnessLogger:
     def test_logger_reshape_event(self):
         from nucleus.Z_Microkernel.infrastructure.monitoring.harness_logger import HarnessLogger
         logger = HarnessLogger("test.reshape")
-        try:
-            if hasattr(logger, 'reshape_event'):
-                logger.reshape_event("completed", strategy="compact", tokens_saved=100)
-        except Exception:  # noqa: BLE001
-            pass
+        if hasattr(logger, 'reshape_event'):
+            logger.reshape_event("completed", strategy="compact", tokens_saved=100)

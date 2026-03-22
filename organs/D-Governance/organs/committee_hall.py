@@ -177,3 +177,89 @@ class CommitteeHall:
     def _log_event(self, rfc_id: str, event_type: str, message: str):
         if rfc_id in self._audit_logs:
             self._audit_logs[rfc_id].append({"timestamp": time.time(), "type": event_type, "message": message})
+
+    async def deliberate_with_op2(
+        self,
+        rfc_id: str,
+        problem: str = "",
+        perspectives: list[str] | None = None
+    ) -> dict[str, Any]:
+        """Integrate op2 multi-perspective analysis for RFC deliberation.
+
+        Args:
+            rfc_id: RFC identifier
+            problem: Problem description for op2 analysis
+            perspectives: Optional list of perspective IDs (defaults to op2 config)
+
+        Returns:
+            Dict with status and op2 analysis results mapped to roles
+        """
+        rfc = self.get_rfc(rfc_id)
+        if not rfc:
+            return {"status": "error", "message": f"RFC {rfc_id} not found"}
+
+        try:
+            # Use RFC description if problem not provided
+            if not problem:
+                problem = rfc.description
+
+            # Call op2 via BOS-URI
+            from nucleus.Z_Microkernel.organs.uri_router import Router
+            op2_params = {
+                "problem": problem,
+                "perspectives": perspectives,
+                "context": {"rfc_id": rfc_id, "domain": rfc.domain}
+            }
+
+            op2_result = await Router.call("bos://meta/op2", op2_params)
+
+            if op2_result.get("status") != "success":
+                _log.error(f"op2 call failed: {op2_result.get('message')}")
+                return {"status": "error", "message": "op2 analysis failed"}
+
+            # Extract op2 perspective analyses
+            output_data = op2_result.get("output_data", {})
+            perspective_analyses = output_data.get("perspective_analyses", {})
+
+            # Map op2 perspectives to @Builder/@Devil/@Sage roles
+            # Default mapping: user -> @Builder, operator -> @Devil, architect -> @Sage
+            perspective_to_role_map = {
+                "user": "@Builder",
+                "developer": "@Builder",
+                "operator": "@Devil",
+                "architect": "@Sage",
+                "digital_life": "@Sage"
+            }
+
+            # Store mapped perspectives in RFC.perspectives
+            for perspective_id, analysis in perspective_analyses.items():
+                role_name = perspective_to_role_map.get(perspective_id)
+                if role_name:
+                    rfc.perspectives[role_name] = analysis
+                    self._log_event(
+                        rfc_id,
+                        "PERSPECTIVE_MAPPED",
+                        f"op2 perspective '{perspective_id}' -> {role_name}"
+                    )
+
+            # Store consensus and synthesis in metadata
+            rfc.metadata["op2_consensus"] = output_data.get("consensus_points", [])
+            rfc.metadata["op2_conflicts"] = output_data.get("conflict_points", [])
+            rfc.metadata["op2_synthesis"] = output_data.get("synthesis", "")
+
+            self._log_event(
+                rfc_id,
+                "OP2_INTEGRATION",
+                f"Integrated {len(perspective_analyses)} perspectives via op2"
+            )
+
+            return {
+                "status": "success",
+                "rfc_id": rfc_id,
+                "perspectives_mapped": len(perspective_analyses),
+                "op2_result": output_data
+            }
+
+        except Exception as e:  # noqa: BLE001
+            _log.error(f"❌ [CommitteeHall] op2 integration failed: {e}")
+            return {"status": "error", "message": str(e)}

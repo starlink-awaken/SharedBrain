@@ -222,21 +222,96 @@ class CognitiveLoop:
     def _run_learn(
         self, iteration_id: str, act_outputs: dict[str, Any]
     ) -> dict[str, Any]:
-        """LEARN phase: delegate to RetrospectiveEngine if available."""
+        """LEARN phase: delegate to RetrospectiveEngine and integrate op6 evolution suggestions."""
         retro_id: str | None = None
+        evolution_suggestions: list[dict] = []
 
         try:
             from organs.D_Governance.organs.retrospective import RetrospectiveEngine
 
             engine = RetrospectiveEngine()
+
+            # Collect historical data for op6 analysis
+            recent_entries = engine.list_recent(limit=10)
+            historical_data = {
+                "errors": [],
+                "execution_times": [],
+                "total_entries": len(recent_entries)
+            }
+
+            # Aggregate historical data from recent retrospectives
+            for entry in recent_entries:
+                if entry.what_failed:
+                    historical_data["errors"].extend(entry.what_failed)
+
+            # Base lessons and recommendations
+            base_lessons = [f"Mode {act_outputs.get('mode', 'council')} applied"]
+            base_recommendations = ["Continue monitoring context"]
+
+            # Try to get evolution suggestions from op6 via direct handler call
+            try:
+                from nucleus.Z_Microkernel.organs.uri_router import URIRouter
+
+                router = URIRouter()
+
+                # Import and call the evolution handler directly (sync wrapper)
+                import asyncio
+
+                async def _get_evolution_result():
+                    return await router.call(
+                        "bos://governance/evolution/optimize",
+                        params={"historical_data": historical_data}
+                    )
+
+                evolution_result = None
+                try:
+                    loop = asyncio.get_event_loop()
+                    if loop.is_running():
+                        # If there's already a running loop, skip for now to avoid blocking
+                        _log.debug("[CognitiveLoop] Event loop running, deferring evolution call")
+                    else:
+                        evolution_result = loop.run_until_complete(_get_evolution_result())
+                except RuntimeError:
+                    # No event loop, create one
+                    try:
+                        evolution_result = asyncio.run(_get_evolution_result())
+                    except RuntimeError:
+                        _log.debug("[CognitiveLoop] Could not run async evolution call")
+
+                if evolution_result and isinstance(evolution_result, dict) and evolution_result.get("status") == "success":
+                    evolution_suggestions = evolution_result.get("optimization_suggestions", [])
+
+                    # Integrate evolution suggestions into recommendations
+                    if evolution_suggestions:
+                        for suggestion in evolution_suggestions[:3]:  # Top 3 suggestions
+                            base_recommendations.append(
+                                f"[Evolution] {suggestion.get('title', 'Optimization')}: {suggestion.get('description', '')}"
+                            )
+                        _log.info("[CognitiveLoop] Integrated %d evolution suggestions", len(evolution_suggestions))
+
+            except (ImportError, OSError, ValueError, AttributeError, RuntimeError) as exc:
+                _log.debug("[CognitiveLoop] Evolution call skipped: %s", exc)
+
+            # Record retrospective with evolution-enhanced recommendations
             entry = engine.record(
                 iteration_id=iteration_id,
                 what_worked=[f"Executed action: {act_outputs.get('action', 'unknown')}"],
                 what_failed=[],
-                lessons=[f"Mode {act_outputs.get('mode', 'council')} applied"],
-                recommendations=["Continue monitoring context"],
+                lessons=base_lessons,
+                recommendations=base_recommendations,
             )
             retro_id = entry.id
+
+            # Check if high-priority evolution suggestions should trigger RFC
+            high_priority_suggestions = [
+                s for s in evolution_suggestions
+                if s.get("priority") == "high" and s.get("estimated_impact", 0) > 0.3
+            ]
+
+            if high_priority_suggestions:
+                _log.info("[CognitiveLoop] %d high-priority evolution suggestions detected", len(high_priority_suggestions))
+                # Note: RFC triggering logic would go here if CommitteeHall integration is desired
+
         except ImportError:
             _log.debug("[CognitiveLoop] RetrospectiveEngine not available")
         except (OSError, ValueError, AttributeError) as exc:
@@ -245,6 +320,8 @@ class CognitiveLoop:
         return {
             "retrospective_id": retro_id,
             "action_recorded": act_outputs.get("action"),
+            "evolution_suggestions_count": len(evolution_suggestions),
+            "high_priority_count": len([s for s in evolution_suggestions if s.get("priority") == "high"]),
         }
 
     # ------------------------------------------------------------------
