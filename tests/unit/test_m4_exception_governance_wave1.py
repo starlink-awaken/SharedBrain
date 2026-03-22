@@ -187,6 +187,18 @@ WAVE36_TARGETS = (
     "tests/unit/organs/D-Immunity/test_runtime_call_tracker.py",
 )
 
+WAVE38_TARGETS = (
+    "tests/unit/organs/D-Memory/nks/layer_m/test_agentfs.py",
+)
+
+WAVE39_TARGETS = (
+    "tests/unit/organs/D-Execution/conftest.py",
+)
+
+WAVE40_TARGETS = (
+    "tests/journey_r4_mega.py",
+)
+
 WAVE1_ALLOWED_BOUNDARIES = {
     ("bin/bos_cli/main.py", 1820),
 }
@@ -348,6 +360,18 @@ def test_wave35_targets_avoid_broad_exception_handlers() -> None:
 
 def test_wave36_targets_avoid_broad_exception_handlers() -> None:
     _assert_targets_avoid_broad_handlers(WAVE36_TARGETS)
+
+
+def test_wave38_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE38_TARGETS)
+
+
+def test_wave39_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE39_TARGETS)
+
+
+def test_wave40_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE40_TARGETS)
 
 
 def _assert_targets_avoid_broad_handlers(

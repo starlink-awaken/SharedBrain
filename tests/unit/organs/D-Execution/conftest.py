@@ -168,14 +168,14 @@ def _inject_stubs() -> None:
     try:
         for module_name in real_microkernel_modules:
             importlib.import_module(module_name)
-    except Exception:  # noqa: BLE001
+    except ImportError:
         pass
     else:
         if "nucleus.interfaces" not in sys.modules:
             importlib.import_module("nucleus.interfaces")
         try:
             importlib.import_module("organs.D_Immunity.organs.syntax_auditor")
-        except Exception:  # noqa: BLE001
+        except ImportError:
             pass
         return
 
@@ -219,7 +219,7 @@ def _inject_stubs() -> None:
     if "nucleus.interfaces" not in sys.modules:
         try:
             importlib.import_module("nucleus.interfaces")
-        except Exception:  # noqa: BLE001
+        except ImportError:
             ni = types.ModuleType("nucleus.interfaces")
             ni.__path__ = [str(_PROJECT_ROOT / "nucleus" / "interfaces")]
             ni.__package__ = "nucleus.interfaces"
@@ -244,7 +244,7 @@ def _inject_stubs() -> None:
         # the real module even if MetabolicWatchdog isn't fully initialised.
         try:
             importlib.import_module("nucleus.Z_Microkernel.organs.metabolic_watchdog")
-        except Exception:  # noqa: BLE001
+        except ImportError:
             mw_stub = types.ModuleType("nucleus.Z_Microkernel.organs.metabolic_watchdog")
             sys.modules["nucleus.Z_Microkernel.organs.metabolic_watchdog"] = mw_stub
 
@@ -254,7 +254,7 @@ def _inject_stubs() -> None:
     #        is changed by the bos_sandbox fixture (avoids lazy-import failures)
     try:
         importlib.import_module("organs.D_Immunity.organs.syntax_auditor")
-    except Exception:  # noqa: BLE001
+    except ImportError:
         pass  # phagocyte_core handles BOS_ROOT pinning for first-time imports
 
 

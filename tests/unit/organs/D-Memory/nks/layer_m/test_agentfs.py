@@ -24,11 +24,49 @@ Tests for AgentFileSystem (Layer M: Memory Fabric)
 Tests ACID transactions, file operations, operation logging, and snapshots.
 """
 import shutil
+import sqlite3
+import sys
 import tempfile
 import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import pytest
+
 from organs.D_Memory.organs.nks.agent_file_system import AgentFileSystem
+
+_AGENTFS_RUNNER_ERRORS = (
+    AssertionError,
+    AttributeError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_AGENTFS_RUNNER_SUPPORTED_ERROR_MODULE_PREFIXES = ("builtins", "sqlite3")
+
+
+def _is_supported_agentfs_test_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _AGENTFS_RUNNER_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
+
+def _run_agentfs_check(name: str, check) -> bool:
+    try:
+        check()
+    except _AGENTFS_RUNNER_ERRORS as exc:
+        if not _is_supported_agentfs_test_error(exc):
+            raise
+        print(f"  ✗ {name}: {exc}")
+        traceback.print_exc()
+        return False
+    return True
 
 
 class TestAgentFileSystem:
@@ -157,7 +195,7 @@ class TestAgentFileSystem:
         # Count initial files
         initial_count = len(agentfs.list_files(""))
 
-        try:
+        with pytest.raises(RuntimeError, match="Simulated failure"):
             # Force transaction failure by invalid operation
             # This tests that partial writes are rolled back
             with agentfs._begin_transaction() as conn:
@@ -166,9 +204,7 @@ class TestAgentFileSystem:
                     "INSERT INTO files VALUES (?, ?, ?, ?, ?, ?, ?)",
                     ("partial.txt", "hash123", 100, time.time(), time.time(), "text/plain", "{}"),
                 )
-                raise Exception("Simulated failure")
-        except Exception:  # noqa: BLE001
-            pass
+                raise RuntimeError("Simulated failure")
 
         # Verify rollback
         final_count = len(agentfs.list_files(""))
@@ -241,23 +277,17 @@ class TestAgentFileSystem:
         print("\n[1.11] Testing concurrent operations...")
         agentfs = AgentFileSystem(root_dir=self.temp_dir)
 
-        import threading
-
         results = []
 
         def write_file(num):
-            try:
-                agentfs.write_file(f"concurrent_{num}.txt", f"content_{num}")
-                results.append(num)
-            except Exception as e:  # noqa: BLE001
-                print(f"    Error in thread {num}: {e}")
+            agentfs.write_file(f"concurrent_{num}.txt", f"content_{num}")
+            return num
 
         # Launch concurrent writes
-        threads = [threading.Thread(target=write_file, args=(i,)) for i in range(10)]
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
+        with ThreadPoolExecutor(max_workers=10) as executor:
+            futures = [executor.submit(write_file, i) for i in range(10)]
+            for future in as_completed(futures):
+                results.append(future.result())
 
         # Verify all succeeded
         assert len(results) == 10, f"All concurrent writes should succeed, got {len(results)}"
@@ -501,15 +531,10 @@ def run_tests():
     failed = 0
 
     for test in tests:
-        try:
-            test()
+        if _run_agentfs_check(test.__name__, test):
             passed += 1
-        except Exception as e:  # noqa: BLE001
+        else:
             failed += 1
-            print(f"  ✗ Failed: {e}")
-            import traceback
-
-            traceback.print_exc()
 
     # Teardown
     test_instance.teardown_class()

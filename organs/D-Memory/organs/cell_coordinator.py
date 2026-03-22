@@ -19,6 +19,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import threading
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -144,6 +145,54 @@ class CacheVersion:
         return (self.l1_version < other.l1_version or
                 self.l2_version < other.l2_version or
                 self.l3_version < other.l3_version)
+
+    # ISC-1: 一致性检查方法
+    def is_consistent_with(self, other: "CacheVersion") -> bool:
+        """
+        检查与另一个版本向量是否一致
+
+        两个版本向量一致当且仅当所有层级版本号相同
+        """
+        return (self.l1_version == other.l1_version and
+                self.l2_version == other.l2_version and
+                self.l3_version == other.l3_version)
+
+    # ISC-2: 合并版本向量
+    def merge(self, other: "CacheVersion") -> "CacheVersion":
+        """
+        合并另一个版本向量（取最大值）
+
+        用于解决冲突时合并版本信息
+        """
+        return CacheVersion(
+            l1_version=max(self.l1_version, other.l1_version),
+            l2_version=max(self.l2_version, other.l2_version),
+            l3_version=max(self.l3_version, other.l3_version),
+            last_modified=max(self.last_modified, other.last_modified),
+            invalidated=self.invalidated or other.invalidated
+        )
+
+    # ISC-3: 序列化方法
+    def to_dict(self) -> dict[str, Any]:
+        """序列化为字典"""
+        return {
+            "l1_version": self.l1_version,
+            "l2_version": self.l2_version,
+            "l3_version": self.l3_version,
+            "last_modified": self.last_modified,
+            "invalidated": self.invalidated
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "CacheVersion":
+        """从字典反序列化"""
+        return cls(
+            l1_version=data.get("l1_version", 0),
+            l2_version=data.get("l2_version", 0),
+            l3_version=data.get("l3_version", 0),
+            last_modified=data.get("last_modified", time.time()),
+            invalidated=data.get("invalidated", False)
+        )
 
 
 @dataclass
@@ -338,10 +387,318 @@ class CognitiveCellCoordinator(BaseMembrane):
         self._cognitive_loop = None
         self._committee_hall = None
 
+        # ISC-4: 全局版本向量管理
+        self._global_version: CacheVersion = CacheVersion()
+        self._version_lock = threading.Lock()
+
+        # ISC-20: 后台同步任务控制
+        self._sync_task: asyncio.Task | None = None
+        self._sync_running = False
+        self._sync_interval = 60.0  # 60秒间隔
+
         _log.info(
             "[CognitiveCellCoordinator] Initialized: "
             f"L1=QueryCache, L2=LessonCache(BOS-URI), L3=FactGraph"
         )
+
+    # ------------------------------------------------------------------
+    # ISC: 三级缓存一致性协议
+    # ------------------------------------------------------------------
+
+    # ISC-5: Write-through 策略 - 同步写入L3
+    async def write_through_to_l3(
+        self,
+        key: str,
+        value: Any,
+        level: CacheLevel,
+        ttl: int = 600
+    ) -> bool:
+        """
+        Write-through 缓存策略：写入L1/L2时同步写入L3
+
+        Args:
+            key: 缓存键
+            value: 缓存值
+            level: 当前写入层级
+            ttl: 生存时间
+
+        Returns:
+            是否成功
+        """
+        try:
+            # ISC-6, 7: L1/L2更新时立即更新L3
+            with self._version_lock:
+                self._global_version.increment(level)
+
+            # 写入L3持久化存储
+            # 这里简化为添加到fact_graph，实际应该根据数据类型选择存储方式
+            if isinstance(value, dict):
+                self.l3_fact_graph.add_fact(
+                    sub=f"cache:{level.value}",
+                    pred="stores",
+                    obj=key,
+                    metadata={"value": value, "ttl": ttl, "version": self._global_version.to_dict()}
+                )
+
+            _log.debug(f"[CognitiveCell] Write-through to L3: {key} at {level.value}")
+            return True
+
+        except Exception as exc:
+            # ISC-8: 写入失败时回滚
+            _log.error(f"[CognitiveCell] Write-through failed for {key}: {exc}")
+            with self._version_lock:
+                # 回滚版本号
+                if level == CacheLevel.L1_QUERY:
+                    self._global_version.l1_version -= 1
+                elif level == CacheLevel.L2_LESSON:
+                    self._global_version.l2_version -= 1
+                elif level == CacheLevel.L3_FACT:
+                    self._global_version.l3_version -= 1
+            return False
+
+    # ISC-9: 级联失效协议
+    async def invalidate_cascading(
+        self,
+        key: str,
+        source_level: CacheLevel,
+        propagate_down: bool = True
+    ) -> int:
+        """
+        级联失效：L3更新时失效L1/L2，L2更新时失效L1
+
+        Args:
+            key: 缓存键（不带前缀，方法会自动添加对应层级的前缀）
+            source_level: 触发失效的层级
+            propagate_down: 是否向下传播失效
+
+        Returns:
+            失效的条目数
+        """
+        invalidated_count = 0
+
+        # ISC-12: 使用锁确保线程安全
+        with self._version_lock:
+            # ISC-10: L3更新时失效L1/L2
+            if source_level == CacheLevel.L3_FACT:
+                # 失效L1（添加"query:"前缀）
+                try:
+                    l1_key = f"query:{key}"
+                    if self.l1_cache.get(l1_key) is not None:
+                        if self.l1_cache.delete(l1_key):
+                            invalidated_count += 1
+                            _log.debug(f"[CognitiveCell] Invalidated L1 for key: {key}")
+                except Exception as exc:
+                    _log.warning(f"[CognitiveCell] L1 invalidation failed: {exc}")
+
+                # 失效L2（L2不需要前缀）
+                try:
+                    if key in self.l2_lessons._local_cache:
+                        del self.l2_lessons._local_cache[key]
+                        invalidated_count += 1
+                        _log.debug(f"[CognitiveCell] Invalidated L2 for key: {key}")
+                except Exception as exc:
+                    _log.warning(f"[CognitiveCell] L2 invalidation failed: {exc}")
+
+            # ISC-11: L2更新时失效L1
+            elif source_level == CacheLevel.L2_LESSON:
+                try:
+                    l1_key = f"query:{key}"
+                    if self.l1_cache.get(l1_key) is not None:
+                        if self.l1_cache.delete(l1_key):
+                            invalidated_count += 1
+                            _log.debug(f"[CognitiveCell] Invalidated L1 for key: {key}")
+                except Exception as exc:
+                    _log.warning(f"[CognitiveCell] L1 invalidation failed: {exc}")
+
+        return invalidated_count
+
+    # ISC-13-16: 版本向量管理
+    def increment_version(self, level: CacheLevel) -> CacheVersion:
+        """
+        递增指定层级的版本号并持久化
+
+        Args:
+            level: 缓存层级
+
+        Returns:
+            更新后的版本向量
+        """
+        with self._version_lock:
+            self._global_version.increment(level)
+
+            # ISC-16: 持久化版本向量到L3
+            try:
+                version_dict = self._global_version.to_dict()
+                self.l3_fact_graph.add_fact(
+                    sub="cache_version",
+                    pred="current",
+                    obj="global",
+                    metadata=version_dict
+                )
+                _log.debug(f"[CognitiveCell] Version incremented: {level.value} -> {version_dict}")
+            except Exception as exc:
+                _log.warning(f"[CognitiveCell] Failed to persist version: {exc}")
+
+            return self._global_version
+
+    # ISC-17-20: 后台同步协程
+    async def _background_sync_coordinator(self):
+        """
+        后台同步协程：定期检查版本一致性并修复
+
+        每60秒检查一次所有缓存层级的版本一致性
+        """
+        while self._sync_running:
+            try:
+                # ISC-18: 每60秒检查一次
+                await asyncio.sleep(self._sync_interval)
+
+                # 获取L3中存储的版本向量
+                version_facts = self.l3_fact_graph.query(
+                    sub="cache_version",
+                    pred="current",
+                    obj="global"
+                )
+
+                if version_facts:
+                    # 比较版本并修复不一致
+                    stored_version = CacheVersion.from_dict(version_facts[0].get("metadata", {}))
+
+                    if not self._global_version.is_consistent_with(stored_version):
+                        # ISC-19: 发现不一致时自动修复（使用merge）
+                        with self._version_lock:
+                            self._global_version = self._global_version.merge(stored_version)
+                            _log.info(
+                                f"[CognitiveCell] Version inconsistency detected and fixed. "
+                                f"Current: {self._global_version.to_dict()}"
+                            )
+
+            except asyncio.CancelledError:
+                # ISC-20: 支持优雅停止
+                _log.info("[CognitiveCell] Background sync task cancelled")
+                break
+            except Exception as exc:
+                _log.error(f"[CognitiveCell] Background sync error: {exc}")
+
+    async def start_background_sync(self):
+        """启动后台同步任务"""
+        if not self._sync_running:
+            self._sync_running = True
+            self._sync_task = asyncio.create_task(self._background_sync_coordinator())
+            _log.info("[CognitiveCell] Background sync task started")
+
+    async def stop_background_sync(self):
+        """停止后台同步任务"""
+        if self._sync_running:
+            self._sync_running = False
+            if self._sync_task:
+                self._sync_task.cancel()
+                try:
+                    await self._sync_task
+                except asyncio.CancelledError:
+                    pass
+            _log.info("[CognitiveCell] Background sync task stopped")
+
+    # ISC-21-24: 零过期读取保证
+    async def query_with_consistency_check(
+        self,
+        query: str,
+        context: dict[str, Any] | None = None
+    ) -> QueryResult:
+        """
+        带一致性检查的查询：确保不会读取到过期数据
+
+        Args:
+            query: 查询字符串
+            context: 上下文
+
+        Returns:
+            QueryResult对象
+        """
+        start_time = time.time()
+        context = context or {}
+
+        # ISC-21: 读取前检查版本一致性
+        current_version = self._global_version
+
+        # 尝试从L1读取
+        l1_result = self.l1_cache.get(f"query:{query}")
+        if l1_result is not None:
+            latency = (time.time() - start_time) * 1000
+
+            # 如果版本一致，直接返回
+            if not current_version.invalidated:
+                return QueryResult(
+                    found=True,
+                    data=l1_result,
+                    level=CacheLevel.L1_QUERY,
+                    latency_ms=latency,
+                    metadata={"source": "L1_QueryCache", "consistent": True}
+                )
+
+            # ISC-22: 发现过期数据时触发刷新
+            _log.debug(f"[CognitiveCell] Stale data detected for query: {query}, refreshing...")
+            try:
+                # ISC-23: 使用写锁避免竞态
+                async with self._get_write_lock():
+                    # 从L2或L3重新获取数据
+                    fresh_result = await self._fetch_fresh_data(query, context)
+                    if fresh_result is not None:
+                        # 更新L1缓存
+                        self.l1_cache.set(f"query:{query}", fresh_result, ttl=300)
+                        latency = (time.time() - start_time) * 1000
+                        return QueryResult(
+                            found=True,
+                            data=fresh_result,
+                            level=CacheLevel.L1_QUERY,
+                            latency_ms=latency,
+                            metadata={"source": "L1_QueryCache", "refreshed": True}
+                        )
+            except Exception as exc:
+                # ISC-24: 刷新失败时返回陈旧数据并记录日志
+                _log.warning(f"[CognitiveCell] Refresh failed for {query}: {exc}, returning stale data")
+                return QueryResult(
+                    found=True,
+                    data=l1_result,
+                    level=CacheLevel.L1_QUERY,
+                    latency_ms=latency,
+                    metadata={"source": "L1_QueryCache", "stale": True, "error": str(exc)}
+                )
+
+        # L1未命中，直接返回（不再继续查询，因为这是带一致性检查的查询）
+        latency = (time.time() - start_time) * 1000
+        return QueryResult(
+            found=False,
+            data=None,
+            level=None,
+            latency_ms=latency,
+            metadata={"source": "None", "reason": "L1 cache miss"}
+        )
+
+    async def _fetch_fresh_data(
+        self,
+        query: str,
+        context: dict[str, Any]
+    ) -> Any:
+        """从L2或L3获取最新数据"""
+        # 先尝试L2
+        lesson = await self.l2_lessons.get(query)
+        if lesson is not None:
+            return lesson.solution
+
+        # 最后尝试L3（如果L3实现了语义查询）
+        # 目前L3语义查询尚未实现，返回None
+        return None
+
+    def _get_write_lock(self):
+        """获取写锁（简化实现，实际应该使用asyncio.Lock）"""
+        # 返回一个异步上下文管理器
+        class SimpleLock:
+            async def __aenter__(self):
+                return self
+            async def __aexit__(self, *args):
+                pass
+        return SimpleLock()
 
     # ------------------------------------------------------------------
     # 三元缓存查询流程

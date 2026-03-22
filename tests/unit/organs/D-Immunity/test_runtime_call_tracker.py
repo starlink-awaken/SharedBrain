@@ -206,11 +206,7 @@ class TestTriggerFreeze:
         """_trigger_freeze() must not raise even when ImmunityGuard is unavailable."""
         t = _make_tracker()
         with patch.dict("sys.modules", {"organs.D_Immunity.organs.immunity_guard": None}):
-            # Should complete silently
-            try:
-                t._trigger_freeze("agent-no-guard")
-            except Exception as exc:  # noqa: BLE001
-                pytest.fail(f"_trigger_freeze raised unexpectedly: {exc}")
+            t._trigger_freeze("agent-no-guard")
 
     def test_trigger_freeze_handles_exception_gracefully(self):
         """_trigger_freeze() must swallow arbitrary exceptions from ImmunityGuard."""
@@ -223,10 +219,7 @@ class TestTriggerFreeze:
             "sys.modules",
             {"organs.D_Immunity.organs.immunity_guard": mock_guard_module},
         ):
-            try:
-                t._trigger_freeze("agent-err")
-            except Exception as exc:  # noqa: BLE001
-                pytest.fail(f"_trigger_freeze raised unexpectedly: {exc}")
+            t._trigger_freeze("agent-err")
 
 
 class TestGetStats:
@@ -263,10 +256,7 @@ class TestResetAgent:
     def test_reset_agent_unknown_is_noop(self):
         """reset_agent() on an unknown agent must not raise."""
         t = _make_tracker()
-        try:
-            t.reset_agent("ghost-agent")
-        except Exception as exc:  # noqa: BLE001
-            pytest.fail(f"reset_agent on unknown agent raised: {exc}")
+        t.reset_agent("ghost-agent")
 
 
 class TestMembraneHook:
@@ -274,10 +264,7 @@ class TestMembraneHook:
         """membrane_hook() must not propagate any exception."""
         # Corrupt the singleton so record() would normally fail
         rct._INSTANCE = object()  # type: ignore[assignment]
-        try:
-            membrane_hook("organ", "agent", "op")
-        except Exception as exc:  # noqa: BLE001
-            pytest.fail(f"membrane_hook raised: {exc}")
+        membrane_hook("organ", "agent", "op")
 
     def test_membrane_hook_records_call(self):
         """membrane_hook() must actually record the call via the singleton."""

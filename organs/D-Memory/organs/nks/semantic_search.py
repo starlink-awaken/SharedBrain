@@ -139,23 +139,28 @@ class SearchResult:
         }
 
 
-def set_memory_bound(cache, entity_id, content_hash, vec):
-    if len(cache._memory_cache) > cache.max_memory_entries:
-        cache._memory_cache.pop(next(iter(cache._memory_cache)))
-    cache._memory_cache[entity_id] = {"hash": content_hash, "vector": vec}
-    return vec
-
-
 class EmbeddingCache(BaseMembrane):
-    """SQLite-backed embedding cache."""
+    """SQLite-backed embedding cache with LRU eviction and size limits."""
 
-    def __init__(self, cache_path: str | None = None, max_memory_entries: int = 1000, **kwargs) -> None:
+    def __init__(
+        self,
+        cache_path: str | None = None,
+        max_memory_entries: int = 1000,
+        max_memory_mb: float = 450.0,
+        **kwargs
+    ) -> None:
         super().__init__()
         self.max_memory_entries = max_memory_entries
+        self.max_memory_mb = max_memory_mb
         self.cache_path = cache_path or ":memory:"
-        self._memory_cache: dict[str, dict] = {}
+        self._memory_cache: OrderedDict[str, dict] = OrderedDict()
         self._provider = SQLiteRelationalProvider(self.cache_path)
         self._init_db()
+
+        # Cache hit rate monitoring
+        self._cache_hits = 0
+        self._cache_misses = 0
+        self._current_memory_bytes = 0
 
     def _init_db(self):
         self._provider.execute(
@@ -180,14 +185,42 @@ class EmbeddingCache(BaseMembrane):
 
         return hashlib.sha256(" | ".join(parts).encode('utf-8')).hexdigest()
 
+    def _estimate_embedding_size(self, embedding: np.ndarray) -> int:
+        """Estimate memory size of an embedding in bytes."""
+        # float32 = 4 bytes per element
+        return embedding.nbytes
+
+    def _evict_lru(self, required_bytes: int = 0) -> None:
+        """Evict least recently used entries to free memory."""
+        target_bytes = self.max_memory_mb * 1024 * 1024 - required_bytes
+
+        while self._current_memory_bytes > target_bytes and self._memory_cache:
+            # Pop oldest (LRU)
+            entity_id, entry = self._memory_cache.popitem(last=False)
+            freed_bytes = self._estimate_embedding_size(entry["vector"])
+            self._current_memory_bytes -= freed_bytes
+            _log.debug(f"Evicted LRU entry {entity_id}, freed {freed_bytes} bytes")
+
     def get(self, entity: Entity) -> np.ndarray | None:
         content_hash = self._compute_hash(entity)
 
+        # Check memory cache with LRU tracking
         if entity.entity_id in self._memory_cache:
             entry = self._memory_cache[entity.entity_id]
             if entry["hash"] == content_hash:
+                # Cache hit - move to end (most recently used)
+                self._memory_cache.move_to_end(entity.entity_id)
+                self._cache_hits += 1
                 return entry["vector"]
+            else:
+                # Hash mismatch - remove stale entry
+                old_vec = self._memory_cache.pop(entity.entity_id)
+                self._current_memory_bytes -= self._estimate_embedding_size(old_vec["vector"])
 
+        # Cache miss so far
+        self._cache_misses += 1
+
+        # Check persistent storage
         row = self._provider.fetch_one(
             "SELECT embedding, content_hash FROM embeddings WHERE entity_id = ?",
             (entity.entity_id,)
@@ -195,18 +228,39 @@ class EmbeddingCache(BaseMembrane):
 
         if row and row["content_hash"] == content_hash:
             vec = np.frombuffer(row["embedding"], dtype=np.float32)
+            vec_size = self._estimate_embedding_size(vec)
+
+            # Check memory limit before adding
+            if self._current_memory_bytes + vec_size > self.max_memory_mb * 1024 * 1024:
+                self._evict_lru(required_bytes=vec_size)
+
+            # Add to memory cache
             self._memory_cache[entity.entity_id] = {"hash": content_hash, "vector": vec}
-            return set_memory_bound(self, entity.entity_id, content_hash, vec)
+            self._current_memory_bytes += vec_size
+            self._memory_cache.move_to_end(entity.entity_id)
+
+            return vec
 
         return None
 
     def set(self, entity: Entity, embedding: np.ndarray) -> None:
         content_hash = self._compute_hash(entity)
         embedding_f32 = embedding.astype(np.float32)
+        vec_size = self._estimate_embedding_size(embedding_f32)
 
+        # Remove old entry if exists (to update memory tracking)
+        if entity.entity_id in self._memory_cache:
+            old_vec = self._memory_cache[entity.entity_id]["vector"]
+            self._current_memory_bytes -= self._estimate_embedding_size(old_vec)
+
+        # Evict if necessary to make room
+        if self._current_memory_bytes + vec_size > self.max_memory_mb * 1024 * 1024:
+            self._evict_lru(required_bytes=vec_size)
+
+        # Add to cache and mark as most recently used
         self._memory_cache[entity.entity_id] = {"hash": content_hash, "vector": embedding_f32}
-        if len(self._memory_cache) > self.max_memory_entries:
-            self._memory_cache.pop(next(iter(self._memory_cache)))
+        self._current_memory_bytes += vec_size
+        self._memory_cache.move_to_end(entity.entity_id)
 
         self._provider.execute(
             """
@@ -219,9 +273,20 @@ class EmbeddingCache(BaseMembrane):
     def get_stats(self) -> dict:
         row = self._provider.fetch_one("SELECT COUNT(*) as cnt FROM embeddings")
         count = row["cnt"] if row else 0
+
+        total_requests = self._cache_hits + self._cache_misses
+        hit_rate = (self._cache_hits / total_requests * 100) if total_requests > 0 else 0.0
+        memory_mb = self._current_memory_bytes / (1024 * 1024)
+
         return {
             "memory_entries": len(self._memory_cache),
-            "persistent_entries": count
+            "persistent_entries": count,
+            "cache_hits": self._cache_hits,
+            "cache_misses": self._cache_misses,
+            "hit_rate_percent": round(hit_rate, 2),
+            "memory_mb": round(memory_mb, 2),
+            "max_memory_mb": self.max_memory_mb,
+            "memory_utilization_percent": round((memory_mb / self.max_memory_mb * 100), 2) if self.max_memory_mb > 0 else 0
         }
 
     def ping(self) -> bool:
@@ -307,6 +372,8 @@ class SemanticSearchEngine(BaseMembrane):
         embedding_manager=None,
         weights: dict[str, float] | None = None,
         meta_protocol_service=None,
+        query_cache_ttl: int = 300,
+        query_cache_max_size: int = 1000,
         **kwargs
     ) -> None:
         super().__init__()
@@ -314,6 +381,7 @@ class SemanticSearchEngine(BaseMembrane):
         self.embedding_manager = embedding_manager or EmbeddingManager()
         self.weights = weights or {"vector": 0.5, "graph": 0.3, "popularity": 0.2}
         self.meta_protocol_service = meta_protocol_service
+        self.query_cache = QueryResultCache(ttl_seconds=query_cache_ttl, max_size=query_cache_max_size)
 
         if self.meta_protocol_service is None and HAS_META_PROTOCOL:
             try:
@@ -325,7 +393,9 @@ class SemanticSearchEngine(BaseMembrane):
         self._stats = {
             "search_count": 0,
             "total_search_time_ms": 0.0,
-            "op7_enhanced_searches": 0
+            "op7_enhanced_searches": 0,
+            "cache_hits": 0,
+            "cache_misses": 0
         }
 
     def ping(self) -> bool:
@@ -336,12 +406,19 @@ class SemanticSearchEngine(BaseMembrane):
     def get_stats(self) -> dict:
         avg_time = (self._stats["total_search_time_ms"] / self._stats["search_count"]
                    if self._stats["search_count"] > 0 else 0)
+        total_cache_ops = self._stats["cache_hits"] + self._stats["cache_misses"]
+        cache_hit_rate = (self._stats["cache_hits"] / total_cache_ops
+                         if total_cache_ops > 0 else 0)
         return {
             "search_count": self._stats["search_count"],
             "avg_search_time_ms": avg_time,
             "weights": self.weights,
             "op7_enhanced_searches": self._stats.get("op7_enhanced_searches", 0),
-            "meta_protocol_available": self.meta_protocol_service is not None
+            "meta_protocol_available": self.meta_protocol_service is not None,
+            "cache_hits": self._stats["cache_hits"],
+            "cache_misses": self._stats["cache_misses"],
+            "cache_hit_rate": cache_hit_rate,
+            "query_cache_stats": self.query_cache.get_stats()
         }
 
     def _calculate_graph_score(self, entity: Entity) -> float:
@@ -438,6 +515,17 @@ class SemanticSearchEngine(BaseMembrane):
 
         start_time = time.time()
 
+        # Check query cache first (ISC-2)
+        cached_results = self.query_cache.get(query, top_k, entity_types)
+        if cached_results is not None:
+            self._stats["cache_hits"] += 1
+            self._stats["search_count"] += 1
+            elapsed = (time.time() - start_time) * 1000
+            self._stats["total_search_time_ms"] += elapsed
+            return cached_results
+
+        self._stats["cache_misses"] += 1
+
         try:
             query_vec = self.embedding_manager.embed_query(query)
 
@@ -445,12 +533,30 @@ class SemanticSearchEngine(BaseMembrane):
             if self.graph_store:
                 entities = self.graph_store.search_entities(limit=1000)
 
+            # Filter entities BEFORE vector encoding (ISC-9)
             if entity_types:
                 entities = [e for e in entities if e.properties.get("type") in entity_types]
 
-            results = []
+            # Batch encode all entities at once (ISC-8)
+            entity_texts = []
             for entity in entities:
-                ent_vec = self.embedding_manager.embed_entity(entity)
+                text = self.embedding_manager._build_entity_text(entity)
+                entity_texts.append(text)
+
+            # Get all embeddings in one batch call
+            if entity_texts and HAS_SENTENCE_TRANSFORMERS:
+                model = self.embedding_manager._get_model()
+                all_embeddings = model.encode(entity_texts, normalize_embeddings=True)
+            else:
+                # Fallback to individual encoding
+                all_embeddings = []
+                for entity in entities:
+                    vec = self.embedding_manager.embed_entity(entity)
+                    all_embeddings.append(vec)
+
+            results = []
+            for i, entity in enumerate(entities):
+                ent_vec = all_embeddings[i].astype(np.float32)
                 vec_score = self.embedding_manager.cosine_similarity(query_vec, ent_vec)
 
                 graph_score = self._calculate_graph_score(entity) if expand_graph else 0.0
@@ -493,7 +599,12 @@ class SemanticSearchEngine(BaseMembrane):
                     # Re-sort after knowledge priority enhancement
                     results.sort(key=lambda x: x.final_score, reverse=True)
 
-            return results[:top_k]
+            final_results = results[:top_k]
+
+            # Cache the results (ISC-3)
+            self.query_cache.set(query, top_k, entity_types, final_results)
+
+            return final_results
 
         finally:
             elapsed = (time.time() - start_time) * 1000
@@ -520,6 +631,32 @@ class SemanticSearchEngine(BaseMembrane):
             "computed": computed,
             "cached": cached
         }
+
+    def precompute_hot_queries(self, top_n: int = 100) -> dict:
+        """Precompute embeddings for hot queries to reduce latency (ISC-5, ISC-7)."""
+        hot_queries = self.query_cache.get_hot_queries(top_n)
+        precomputed = 0
+
+        for query_key, count in hot_queries:
+            # Parse key back to query parameters
+            parts = query_key.split(":")
+            if len(parts) >= 2:
+                query_text = parts[0]
+                # Precompute query embedding
+                try:
+                    self.embedding_manager.embed_query(query_text)
+                    precomputed += 1
+                except Exception as e:  # noqa: BLE001
+                    _log.warning(f"Failed to precompute query '{query_text}': {e}")
+
+        return {
+            "total_hot_queries": len(hot_queries),
+            "precomputed": precomputed
+        }
+
+    def get_hot_queries(self, top_n: int = 100) -> list[tuple[str, int]]:
+        """Get list of hot queries with their access counts (ISC-6)."""
+        return self.query_cache.get_hot_queries(top_n)
 
     def _handle_semantic_search(self, args: dict) -> dict:
         if "query" not in args:

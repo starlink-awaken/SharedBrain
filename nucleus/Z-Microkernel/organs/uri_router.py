@@ -244,8 +244,11 @@ class URIRouter:
         # Initialize metrics (depends on routes being initialized)
         self._setup_metrics()
 
-        # Initialize fast path cache (needed before auto-registration as register() clears it)
-        self._route_cache = LRUCache(max_size=128)
+        # Initialize fast path cache with TTL (600s) for handler caching
+        self._route_cache = LRUCache(max_size=128, ttl=600.0)
+
+        # Compiled regex patterns for fast route matching
+        self._compiled_patterns: dict[str, list[tuple[str, re.Pattern]]] = {}
 
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
@@ -253,8 +256,14 @@ class URIRouter:
         # 注册所有domain的路由
         self._register_domain_routes()
 
+        # 编译路由模式为正则表达式以提升性能
+        self._compile_route_patterns()
+
+        # 预热常见路由缓存
+        self._preWarm_cache()
+
         _log.info(
-            "[*] URIRouter (Enhanced) base initialized."
+            "[*] URIRouter (Enhanced) base initialized with TTL caching, compiled patterns, and pre-warmed cache."
         )
 
     def _register_domain_routes(self):
@@ -277,6 +286,54 @@ class URIRouter:
                 registrar_fn(self)
             except (ImportError, AttributeError, TypeError) as exc:
                 _log.debug("[URIRouter] %s domain skipped: %s", name, exc)
+
+    def _compile_route_patterns(self) -> None:
+        """
+        编译路由模式为预编译的正则表达式以提升性能。
+
+        为每个domain的路由创建编译后的正则表达式模式，
+        避免在每次路由查找时重新编译正则表达式。
+        """
+        self._compiled_patterns = {}
+
+        for domain, routes in self.routes.items():
+            patterns = []
+            for resource_key in routes.keys():
+                # 将路由键转换为正则表达式模式
+                # 例如: "coordinator" -> r"^coordinator$"
+                #      "orchestrator" -> r"^orchestrator$"
+                pattern_str = f"^{re.escape(resource_key)}$"
+                try:
+                    compiled = re.compile(pattern_str)
+                    patterns.append((resource_key, compiled))
+                except re.error as e:
+                    _log.warning(f"[URIRouter] Failed to compile pattern for {resource_key}: {e}")
+
+            self._compiled_patterns[domain] = patterns
+
+        _log.info(f"[URIRouter] Compiled {len(self._compiled_patterns)} domains with route patterns")
+
+    def _preWarm_cache(self) -> None:
+        """
+        预热路由缓存以提升首次访问性能。
+
+        预加载常见和核心路由到缓存中，避免首次访问的冷启动延迟。
+        目标是确保常见路由的首次解析时间 <5ms。
+        """
+        common_routes = []
+
+        # 收集所有已注册的路由
+        for domain, routes in self.routes.items():
+            for resource_key, handler in routes.items():
+                # 构建完整的BOS-URI
+                uri = f"bos://{domain}/{resource_key}"
+                common_routes.append((uri, handler))
+
+        if common_routes:
+            # 使用LRUCache的pre_warm方法批量加载
+            route_dict = {uri: handler for uri, handler in common_routes}
+            self._route_cache.pre_warm(route_dict)
+            _log.info(f"[URIRouter] Pre-warmed cache with {len(common_routes)} common routes")
 
     def _setup_metrics(self):
         """Setup performance metrics."""
