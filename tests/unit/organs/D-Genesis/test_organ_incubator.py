@@ -259,3 +259,74 @@ def test_health_check_validate_internal_state(incubator: OrganIncubator) -> None
 
     assert "validate_internal_state()" in result["details"]
     assert result["healthy"] is True
+
+
+@pytest.mark.parametrize(
+    ("hook_name", "error_type", "message", "expected_fragment"),
+    [
+        ("describe", RuntimeError, "describe runtime failure", "describe() raised describe runtime failure"),
+        ("describe", ValueError, "describe value failure", "describe() raised describe value failure"),
+        (
+            "validate_internal_state",
+            TypeError,
+            "validate type failure",
+            "validate_internal_state() raised validate type failure",
+        ),
+    ],
+)
+def test_health_check_preserves_healthy_running_status_for_supported_optional_hook_errors(
+    incubator: OrganIncubator,
+    hook_name: str,
+    error_type: type[Exception],
+    message: str,
+    expected_fragment: str,
+) -> None:
+    """Supported optional hook failures are recorded without flipping health to false."""
+
+    class _OptionalHookFailureOrgan:
+        def describe(self) -> str:
+            if hook_name == "describe":
+                raise error_type(message)
+            return "HookedOrgan running"
+
+        def validate_internal_state(self) -> bool:
+            if hook_name == "validate_internal_state":
+                raise error_type(message)
+            return True
+
+    incubator.register("optional-hook-failure", _OptionalHookFailureOrgan)
+    incubator.incubate("optional-hook-failure")
+
+    result = incubator.health_check("optional-hook-failure")
+
+    assert result["healthy"] is True
+    assert result["state"] == OrganState.RUNNING.value
+    assert expected_fragment in result["details"]
+
+
+@pytest.mark.parametrize("hook_name", ["describe", "validate_internal_state"])
+def test_health_check_propagates_unsupported_optional_hook_exceptions(
+    incubator: OrganIncubator,
+    hook_name: str,
+) -> None:
+    """Unsupported optional hook exceptions must escape health_check()."""
+
+    class UnsupportedHealthHookError(Exception):
+        pass
+
+    class _UnsupportedHookFailureOrgan:
+        def describe(self) -> str:
+            if hook_name == "describe":
+                raise UnsupportedHealthHookError("unsupported describe failure")
+            return "HookedOrgan running"
+
+        def validate_internal_state(self) -> bool:
+            if hook_name == "validate_internal_state":
+                raise UnsupportedHealthHookError("unsupported validation failure")
+            return True
+
+    incubator.register("unsupported-hook-failure", _UnsupportedHookFailureOrgan)
+    incubator.incubate("unsupported-hook-failure")
+
+    with pytest.raises(UnsupportedHealthHookError):
+        incubator.health_check("unsupported-hook-failure")

@@ -11,6 +11,7 @@ Tests for HarvestScheduler cron-scheduling methods (M11):
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -26,6 +27,10 @@ from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
 def scheduler(tmp_path):
     db = str(tmp_path / "sched_test.db")
     return HarvestScheduler(db_path=db)
+
+
+class UnsupportedScheduledHarvestError(RuntimeError):
+    """Custom exception proving run_due_tasks does not swallow unknown failures."""
 
 
 # ---------------------------------------------------------------------------
@@ -279,6 +284,61 @@ def test_m11_run_due_tasks_handles_harvest_exception_gracefully(scheduler):
     assert result[0]["entries_harvested"] == 0
 
 
+def test_m11_run_due_tasks_handles_external_harvest_exception_gracefully(scheduler):
+    _insert_due_task(scheduler, target="external_harvest")
+    with patch.object(
+        scheduler,
+        "harvest_external_sources",
+        side_effect=RuntimeError("external harvest offline"),
+    ):
+        result = scheduler.run_due_tasks()
+
+    assert len(result) == 1
+    assert result[0]["entries_harvested"] == 0
+
+
+@pytest.mark.parametrize(
+    ("target", "method_name"),
+    [
+        ("adrs", "harvest_adrs"),
+        ("retrospectives", "harvest_retrospectives"),
+        ("external_harvest", "harvest_external_sources"),
+    ],
+)
+def test_m11_run_due_tasks_propagates_unsupported_harvest_exceptions(
+    scheduler,
+    target: str,
+    method_name: str,
+):
+    _insert_due_task(scheduler, target=target)
+
+    with patch.object(
+        scheduler,
+        method_name,
+        side_effect=UnsupportedScheduledHarvestError(f"{target} unsupported"),
+    ):
+        with pytest.raises(UnsupportedScheduledHarvestError, match=f"{target} unsupported"):
+            scheduler.run_due_tasks()
+
+
+@pytest.mark.parametrize(
+    ("method_name", "harvest_method"),
+    [
+        ("harvest_and_evolve", "harvest_retrospectives"),
+        ("harvest_and_evolve_adrs", "harvest_adrs"),
+    ],
+)
+def test_m11_runtime_import_exposes_evolution_methods(
+    scheduler,
+    method_name: str,
+    harvest_method: str,
+):
+    with patch.object(scheduler, harvest_method, return_value=[]):
+        result = getattr(scheduler, method_name)(freshness_threshold=0.5)
+
+    assert result == {"harvested": 0, "fresh": 0, "evolved": []}
+
+
 # ---------------------------------------------------------------------------
 # disable_task() / enable_task() tests
 # ---------------------------------------------------------------------------
@@ -331,3 +391,101 @@ def test_m11_disable_then_enable_roundtrip(scheduler):
     scheduler.enable_task(task_id)
     tasks = scheduler.get_scheduled_tasks()
     assert next(t for t in tasks if t["id"] == task_id)["enabled"] is True
+
+
+def test_m11_harvest_external_sources_continues_without_knowledge_store(scheduler):
+    fake_registry = MagicMock()
+    fake_registry.list_sources.return_value = {"source-a": {}}
+
+    class FakeOrchestrator:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+        async def harvest_cycle(self, source_id):
+            return SimpleNamespace(success=True, items_count=2, error=None)
+
+    def _fake_import(name: str):
+        mapping = {
+            "organs.D_Harvest.extractors.html_extractor": SimpleNamespace(
+                HtmlContentExtractor=lambda: object()
+            ),
+            "organs.D_Harvest.orchestrator": SimpleNamespace(
+                HarvestOrchestrator=FakeOrchestrator
+            ),
+            "organs.D_Harvest.quality.gate": SimpleNamespace(QualityGate=lambda: object()),
+            "organs.D_Harvest.sources.registry": SimpleNamespace(
+                SourceRegistry=lambda: fake_registry
+            ),
+            "organs.D_Harvest.storage.knowledge_store": SimpleNamespace(
+                KnowledgeStore=MagicMock(side_effect=RuntimeError("store unavailable"))
+            ),
+        }
+        return mapping[name]
+
+    with patch("importlib.import_module", side_effect=_fake_import):
+        entries = scheduler.harvest_external_sources(source_ids=["source-a"])
+
+    assert len(entries) == 1
+    assert entries[0].source_id == "source-a"
+    assert entries[0].source_type == "external_harvest"
+
+
+def test_m11_harvest_external_sources_skips_failing_source_and_continues(scheduler):
+    fake_registry = MagicMock()
+    fake_registry.list_sources.return_value = {"source-a": {}, "source-b": {}}
+
+    class FakeOrchestrator:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+        async def harvest_cycle(self, source_id):
+            if source_id == "source-a":
+                raise RuntimeError("harvest failed")
+            return SimpleNamespace(success=True, items_count=1, error=None)
+
+    def _fake_import(name: str):
+        mapping = {
+            "organs.D_Harvest.extractors.html_extractor": SimpleNamespace(
+                HtmlContentExtractor=lambda: object()
+            ),
+            "organs.D_Harvest.orchestrator": SimpleNamespace(
+                HarvestOrchestrator=FakeOrchestrator
+            ),
+            "organs.D_Harvest.quality.gate": SimpleNamespace(QualityGate=lambda: object()),
+            "organs.D_Harvest.sources.registry": SimpleNamespace(
+                SourceRegistry=lambda: fake_registry
+            ),
+            "organs.D_Harvest.storage.knowledge_store": SimpleNamespace(
+                KnowledgeStore=lambda: object()
+            ),
+        }
+        return mapping[name]
+
+    with patch("importlib.import_module", side_effect=_fake_import):
+        entries = scheduler.harvest_external_sources(source_ids=["source-a", "source-b"])
+
+    assert len(entries) == 1
+    assert entries[0].source_id == "source-b"
+
+
+def test_m11_harvest_external_sources_returns_empty_on_runtime_setup_failure(scheduler):
+    def _fake_import(name: str):
+        mapping = {
+            "organs.D_Harvest.extractors.html_extractor": SimpleNamespace(
+                HtmlContentExtractor=lambda: object()
+            ),
+            "organs.D_Harvest.orchestrator": SimpleNamespace(HarvestOrchestrator=lambda **_: None),
+            "organs.D_Harvest.quality.gate": SimpleNamespace(QualityGate=lambda: object()),
+            "organs.D_Harvest.sources.registry": SimpleNamespace(
+                SourceRegistry=MagicMock(side_effect=RuntimeError("registry offline"))
+            ),
+            "organs.D_Harvest.storage.knowledge_store": SimpleNamespace(
+                KnowledgeStore=lambda: object()
+            ),
+        }
+        return mapping[name]
+
+    with patch("importlib.import_module", side_effect=_fake_import):
+        entries = scheduler.harvest_external_sources(source_ids=["source-a"])
+
+    assert entries == []

@@ -8,6 +8,7 @@ Layer: L4
 """
 from __future__ import annotations
 
+import ast
 import sqlite3
 from pathlib import Path
 
@@ -78,3 +79,51 @@ def test_memory_runtime_engines_initialize_against_tmp_metadata_tree(tmp_path: P
     with managed_connection(sqlite3.connect(data_root / "knowledge_graph_engine.db")) as conn:
         row = conn.execute("SELECT COUNT(*) FROM kg_entities").fetchone()
     assert row == (1,)
+
+
+def test_d_memory_runtime_organs_only_storage_dal_imports_sqlite3() -> None:
+    organs_dir = Path(__file__).resolve().parents[4] / "organs" / "D-Memory" / "organs"
+    allowed = {organs_dir / "storage_dal.py"}
+    offenders: list[str] = []
+
+    for path in sorted(organs_dir.rglob("*.py")):
+        if path.name == "__init__.py" or path in allowed:
+            continue
+
+        module = ast.parse(path.read_text(encoding="utf-8"))
+        imports_sqlite3 = any(
+            (
+                isinstance(node, ast.Import)
+                and any(alias.name == "sqlite3" for alias in node.names)
+            )
+            or (
+                isinstance(node, ast.ImportFrom)
+                and node.module == "sqlite3"
+            )
+            for node in ast.walk(module)
+            if isinstance(node, ast.Import | ast.ImportFrom)
+        )
+        if imports_sqlite3:
+            offenders.append(path.relative_to(organs_dir.parent).as_posix())
+
+    assert offenders == [], (
+        "D-Memory runtime organs must use storage_dal instead of direct sqlite3 imports: "
+        f"{offenders}"
+    )
+
+
+def test_targeted_memory_soft_imports_use_explicit_fallbacks() -> None:
+    organs_dir = Path(__file__).resolve().parents[4] / "organs" / "D-Memory" / "organs"
+    triple_store_source = (organs_dir / "triple_store.py").read_text(encoding="utf-8")
+    planner_source = (organs_dir / "nks_task_planner.py").read_text(encoding="utf-8")
+
+    assert "ReputationLedger unavailable" in triple_store_source
+    assert "Router unavailable" in triple_store_source
+    assert "except (ImportError, AttributeError):\n            pass" not in triple_store_source
+    assert (
+        "except (ImportError, RuntimeError, AttributeError):\n                pass"
+        not in triple_store_source
+    )
+
+    assert "[NKSTaskPlanner] EventBus unavailable" in planner_source
+    assert "except Exception:  # noqa: BLE001\n        pass" not in planner_source

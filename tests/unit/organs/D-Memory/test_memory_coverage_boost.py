@@ -344,7 +344,12 @@ class TestSessionStorageCRUD(unittest.TestCase):
 
     def setUp(self):
         try:
-            from organs.D_Memory.organs.session_storage import RoleWorkerSession, SessionStorage
+            from organs.D_Memory.organs.session_storage import (
+                RoleWorkerSession,
+                SessionStorage,
+                SessionStorageError,
+            )
+            from organs.D_Memory.organs.storage_dal import SQLiteError
         except ImportError as exc:
             self.skipTest(f"SessionStorage unavailable: {exc}")
 
@@ -352,6 +357,8 @@ class TestSessionStorageCRUD(unittest.TestCase):
         self.db = os.path.join(self.tmp, "test_session.db")
         self.storage = SessionStorage(self.db)
         self.RoleWorkerSession = RoleWorkerSession
+        self.SessionStorageError = SessionStorageError
+        self.SQLiteError = SQLiteError
 
     def _make_session(self, sid: str = "s1") -> RoleWorkerSession:
         now = datetime.now(tz=UTC)
@@ -380,6 +387,22 @@ class TestSessionStorageCRUD(unittest.TestCase):
         deleted = self.storage.delete("del1")
         self.assertTrue(deleted)
         self.assertIsNone(self.storage.get("del1"))
+
+    def test_create_invalid_state_snapshot_raises_session_storage_error(self):
+        sess = self._make_session("bad-json")
+        sess.state_snapshot = {"bad": object()}
+
+        with self.assertRaises(self.SessionStorageError):
+            self.storage.create(sess)
+
+    def test_cleanup_expired_sessions_db_failure_raises_session_storage_error(self):
+        def _boom(*args, **kwargs):
+            raise self.SQLiteError("db unavailable")
+
+        self.storage._db.fetch_all = _boom
+
+        with self.assertRaises(self.SessionStorageError):
+            self.storage.cleanup_expired_sessions()
 
     def test_inherits_base_membrane(self):
         self.assertTrue(hasattr(self.storage, "validate_internal_state"))

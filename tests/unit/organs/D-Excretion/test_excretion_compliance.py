@@ -207,6 +207,28 @@ class TestDistillerDaemonCompliance:
         assert calls[1][1]["amount"] == 2.0
         assert "Daemon performed background knowledge cleanup." in calls[1][1]["memo"]
 
+    def test_run_cycle_gracefully_handles_missing_ledger_module(self, distiller_daemon, monkeypatch):
+        from organs.D_Excretion.organs import distiller_daemon as daemon_mod
+
+        def _raise_import(_name: str):
+            raise ModuleNotFoundError("energy ledger unavailable")
+
+        monkeypatch.setattr(daemon_mod.importlib, "import_module", _raise_import)
+        monkeypatch.setattr(distiller_daemon, "_ledger", None)
+
+        assert distiller_daemon.run_cycle() is False
+
+    def test_run_cycle_gracefully_handles_ledger_loader_oserror(self, distiller_daemon, monkeypatch):
+        from organs.D_Excretion.organs import distiller_daemon as daemon_mod
+
+        def _raise_import(_name: str):
+            raise OSError("energy ledger loader failed")
+
+        monkeypatch.setattr(daemon_mod.importlib, "import_module", _raise_import)
+        monkeypatch.setattr(distiller_daemon, "_ledger", None)
+
+        assert distiller_daemon.run_cycle() is False
+
 
 # ===========================================================================
 # Part B — Core D-Excretion functionality (4+ tests)

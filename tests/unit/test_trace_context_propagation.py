@@ -27,6 +27,7 @@ Tests cover:
 import asyncio
 import time
 import uuid
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -47,6 +48,18 @@ from nucleus.Z_Microkernel.organs.traced_decorator import traced
 def _fresh_trace(name: str = "test-root") -> TraceContext:
     """Create a fresh TraceContext (not bound to ContextVar)."""
     return TraceContext(trace_id=str(uuid.uuid4()), root_span=name)
+
+
+def test_evolution_forge_source_avoids_direct_llm_provider_import():
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "organs"
+        / "D-Genesis"
+        / "organs"
+        / "evolution_forge.py"
+    ).read_text(encoding="utf-8")
+
+    assert "from organs.D_Execution.organs.llm_provider import LLMProviderFactory" not in source
 
 
 # ---------------------------------------------------------------------------
@@ -505,3 +518,25 @@ def test_evolution_forge_evaluate_accepts_trace_ctx():
     forge.writer_queue.submit.assert_called_once()
     assert any("evolution" in s.name for s in ctx.spans)
     assert ctx.spans[0].ended_at is not None
+
+
+def test_evolution_forge_calculate_roi_avoids_async_provider_warnings():
+    import gc
+    import warnings
+
+    from organs.D_Genesis.organs.evolution_forge import EvolutionForge
+
+    class AsyncOnlyLLM:
+        async def generate(self, prompt: str):
+            return type("Response", (), {"text": "99.0"})()
+
+    forge = EvolutionForge.__new__(EvolutionForge)
+    forge._create_llm = lambda provider_name="ollama": AsyncOnlyLLM()
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        roi = forge._calculate_roi("def compute(): pass", consumed_eu=2.0)
+        gc.collect()
+
+    assert roi == 20.0
+    assert not any("was never awaited" in str(w.message) for w in caught)

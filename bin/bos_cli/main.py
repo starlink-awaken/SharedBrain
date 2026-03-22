@@ -73,7 +73,14 @@ from .plugin import (
 )
 from .plugins import register_plugins_parser
 from .pulse import handle_pulse, register_pulse_parser  # RFC-001: URI pulse monitor
-from .roles import handle_roles_info, handle_roles_list, register_roles_parser
+from .roles import (
+    handle_roles_create,
+    handle_roles_delete,
+    handle_roles_info,
+    handle_roles_list,
+    handle_roles_possess,
+    register_roles_parser,
+)
 from .status import handle_bos_status  # Phase 10B global health dashboard
 from .tenant import (
     handle_tenant_create,
@@ -616,7 +623,9 @@ def handle_possess(args):
 
     try:
         with open(args.soul_path) as f:
-            soul_data = yaml.safe_load(f)
+            # 支持多文档 YAML (--- 分隔的多个文档)
+            docs = list(yaml.safe_load_all(f))
+            soul_data = docs[0] if docs else {}
     except yaml.YAMLError as e:
         print_error(f"Invalid YAML in soul file: {e}")
         print_info("Hint: validate YAML syntax — check indentation, colons, and quoting")
@@ -626,13 +635,55 @@ def handle_possess(args):
         print_info("Try: check file permissions — or use bos possess --list to browse roles")
         sys.exit(EXIT_ERROR)
 
-    # Validate required soul structure
+    # Validate required soul structure - 支持两种格式:
+    # 1. 新格式: role_id 在顶层 (如 engineer.md)
+    # 2. 旧格式: identity.role_id 嵌套 (如 laowang.yaml)
     if not isinstance(soul_data, dict):
         print_error("Soul file must be a YAML mapping (dictionary).")
         sys.exit(EXIT_USAGE)
-    if "identity" not in soul_data:
-        print_error("Soul file missing required 'identity' key.")
+    if "identity" not in soul_data and "role_id" not in soul_data:
+        print_error("Soul file missing required 'identity' or 'role_id' key.")
         sys.exit(EXIT_USAGE)
+
+    # 如果是新格式(role_id在顶层)，转换为旧格式以便后续处理
+    if "role_id" in soul_data and "identity" not in soul_data:
+        soul_data["identity"] = {
+            "role_id": soul_data.get("role_id"),
+            "persona": soul_data.get("persona", ""),
+            "name": soul_data.get("role_id", "").replace("_", " ").title(),
+        }
+
+    # --- Load SOUL.md (Digital Life Constitution) ---
+    soul_md_path = os.path.join(os.path.dirname(args.soul_path), "..", "SOUL.md")
+    if not os.path.isabs(soul_md_path):
+        soul_md_path = os.path.normpath(soul_md_path)
+
+    soul_md_content = ""
+    if os.path.isfile(soul_md_path):
+        try:
+            with open(soul_md_path, encoding="utf-8") as f:
+                soul_md_content = f.read()
+            print_info(f"📜 Loaded SOUL.md: {os.path.basename(soul_md_path)}")
+        except OSError as e:
+            print_warning(f"Could not load SOUL.md: {e}")
+    else:
+        # Try project root
+        project_root = os.path.dirname(os.path.dirname(args.soul_path))
+        for candidate in [os.path.join(project_root, "SOUL.md"), os.path.join(project_root, "..", "SOUL.md")]:
+            if os.path.isfile(candidate):
+                try:
+                    with open(candidate, encoding="utf-8") as f:
+                        soul_md_content = f.read()
+                    print_info(f"📜 Loaded SOUL.md: {os.path.basename(candidate)}")
+                    soul_md_path = candidate
+                    break
+                except OSError:
+                    pass
+
+    # Inject SOUL content into soul_data for session context
+    if soul_md_content:
+        soul_data["_soul_md"] = soul_md_content
+        soul_data["_soul_path"] = soul_md_path
 
     # --- Local in-process possession (always runs, even without daemon) ---
     soul_caps: list = soul_data.get("capabilities", [])
@@ -989,7 +1040,7 @@ def handle_results_list(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             results = resp.get("data", [])
-    except Exception:  # noqa: BLE001 — bos_call failure falls through to ResultBus
+    except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
         pass
 
     # Fallback: import ResultBus directly
@@ -999,7 +1050,7 @@ def handle_results_list(args):
 
             rb = ResultBus()
             results = rb.list_results() if hasattr(rb, "list_results") else []
-        except Exception:  # noqa: BLE001 — ResultBus not available in this environment
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
             pass
 
     if not results:
@@ -1034,7 +1085,7 @@ def handle_results_show(args):
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
             raw_results = resp.get("data", [])
-    except Exception:  # noqa: BLE001
+    except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
         pass
 
     # Fallback: ResultBus
@@ -1044,7 +1095,7 @@ def handle_results_show(args):
 
             rb = ResultBus()
             raw_results = rb.list_results() if hasattr(rb, "list_results") else []
-        except Exception:  # noqa: BLE001 — ResultBus not available in this environment
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
             pass
 
     matches = [r for r in raw_results if r.get("task_id") == task_id]
@@ -1688,6 +1739,12 @@ def main():
             handle_roles_list(args)
         elif args.roles_cmd == "info":
             handle_roles_info(args)
+        elif args.roles_cmd == "create":
+            handle_roles_create(args)
+        elif args.roles_cmd == "delete":
+            handle_roles_delete(args)
+        elif args.roles_cmd == "possess":
+            handle_roles_possess(args)
     elif args.command == "committee":
         handle_committee(args)
     elif args.command == "conductor":

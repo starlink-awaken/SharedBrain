@@ -162,6 +162,15 @@ def _register_knowledge_domain_routes(router: Any) -> None:
     except ImportError:
         _log.debug("[URIRouter] D-KnowledgeIntegration registrar not available, skipping route registration")
 
+
+def _register_meta_protocol_routes(router: Any) -> None:
+    """Delegate Meta-Protocol route registration to the domain-owned registrar."""
+    try:
+        registrar = importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.uri_registrar")
+        registrar.register_meta_protocol_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] Meta-Protocol registrar not available, skipping route registration")
+
 # --- end D-Monitoring AOP ---
 
 try:
@@ -240,6 +249,9 @@ class URIRouter:
         # 自动注册 D-Execution organs
         self._auto_register_execution_organs()
 
+        # 注册所有domain的路由
+        self._register_domain_routes()
+
         _log.info(
             "[*] URIRouter (Enhanced) base initialized."
         )
@@ -257,6 +269,7 @@ class URIRouter:
             ("Logos", _register_logos_domain_routes),
             ("Harvest", _register_harvest_domain_routes),
             ("KnowledgeIntegration", _register_knowledge_domain_routes),
+            ("MetaProtocol", _register_meta_protocol_routes),
         ]
         for name, registrar_fn in domains:
             try:

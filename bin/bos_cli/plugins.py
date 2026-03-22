@@ -38,6 +38,28 @@ from .ui import console, create_table, print_error, print_info, print_warning
 # ---------------------------------------------------------------------------
 
 _CONFIG_EXAMPLES_DIR = Path("config/plugins/examples")
+_PLUGINS_LOADER_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    KeyError,
+    OSError,
+    TypeError,
+    ValueError,
+    yaml.YAMLError,
+)
+_PLUGINS_LOADER_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "nucleus.interfaces.plugin_loader",
+    "yaml",
+)
+
+
+def _is_supported_plugins_loader_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _PLUGINS_LOADER_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
 
 
 def _read_yaml_plugins() -> list[dict]:
@@ -95,7 +117,9 @@ def _loader_plugins() -> list[dict]:
                         "status": "enabled",
                     }
                 )
-            except Exception:  # noqa: BLE001
+            except _PLUGINS_LOADER_OPERATIONAL_ERRORS as exc:
+                if not _is_supported_plugins_loader_error(exc):
+                    raise
                 results.append(
                     {
                         "name": name,

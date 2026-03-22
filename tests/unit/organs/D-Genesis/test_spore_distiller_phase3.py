@@ -83,3 +83,29 @@ async def test_governance_gate_integration(distiller):
             results = await distiller.distill_with_governance(patterns, "HighRiskCell", utility_score=0.3)
             assert results["governance"] == "deliberation_initiated"
             assert results["rfc_id"] == "rfc-123"
+
+
+@pytest.mark.asyncio
+async def test_governance_unavailable_blocks_high_risk_distillation(distiller, monkeypatch):
+    patterns = [{"sub": "A", "pred": "B", "obj": "C"}]
+
+    async def fake_distill_batch(*_args, **_kwargs):
+        return {"status": "success", "content": "import os\nos.system('echo risky')"}
+
+    monkeypatch.setattr(distiller, "distill_batch", fake_distill_batch)
+
+    import importlib as stdlib_importlib
+
+    original_import_module = stdlib_importlib.import_module
+
+    def guarded_import(name: str, package: str | None = None):
+        if name == "organs.D_Governance.organs.committee_hall":
+            raise ImportError("committee missing")
+        return original_import_module(name, package)
+
+    monkeypatch.setattr(stdlib_importlib, "import_module", guarded_import)
+
+    result = await distiller.distill_with_governance(patterns, "HighRiskCell", utility_score=0.3)
+
+    assert result["status"] == "blocked"
+    assert result["reason"] == "Governance layer unavailable for high-risk component"

@@ -464,6 +464,35 @@ class TestHandlerDispatch:
             assert resp.status == 401
 
     @pytest.mark.asyncio
+    async def test_fact_graph_query_handler_uses_lazy_fact_graph_loader(self, monkeypatch):
+        monkeypatch.setenv("BOS_CLUSTER_KEY", "SECRET123")
+
+        class FakeFactGraph:
+            def query_subgraph(self, entity: str, max_depth: int):
+                assert entity == "root"
+                assert max_depth == 1
+                return {"nodes": [{"id": entity}], "edges": []}
+
+        class FakeFactGraphModule:
+            FactGraph = FakeFactGraph
+
+        monkeypatch.setattr(
+            "organs.D_Gateway.organs.api_handlers_mixin.importlib.import_module",
+            lambda _name: FakeFactGraphModule,
+        )
+
+        gw = _make_gateway()
+        async with TestClient(TestServer(gw.get_app())) as client:
+            resp = await client.get(
+                "/api/v1/memory/fact_graph?entity=root",
+                headers={"Authorization": "Bearer SECRET123"},
+            )
+            assert resp.status == 200
+            body = await resp.json()
+
+        assert body["data"] == {"nodes": [{"id": "root"}], "edges": []}
+
+    @pytest.mark.asyncio
     async def test_cors_options_returns_200(self):
         gw = _make_gateway()
         async with TestClient(TestServer(gw.get_app())) as client:

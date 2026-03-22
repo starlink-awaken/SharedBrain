@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 try:
@@ -26,6 +26,27 @@ try:
 except ImportError:
     print("Install requests: pip install requests")
     sys.exit(1)
+
+_DEMO_REQUEST_ERRORS = (
+    AttributeError,
+    requests.RequestException,
+    TypeError,
+    ValueError,
+)
+_DEMO_IMPORT_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_DEMO_SUMMARY_ERRORS = (
+    json.JSONDecodeError,
+    OSError,
+    TypeError,
+    ValueError,
+)
 
 DAEMON_URL = "http://localhost:7420"
 HEALTH_URL = "http://localhost:8080"
@@ -38,7 +59,7 @@ def _check_daemon() -> bool:
     try:
         r = requests.get(f"{HEALTH_URL}/health", timeout=3)
         return r.json().get("status") == "ok"
-    except Exception:
+    except _DEMO_REQUEST_ERRORS:
         return False
 
 
@@ -54,7 +75,7 @@ def _read_metrics() -> dict[str, float]:
             if len(parts) >= 2:
                 out[parts[0]] = float(parts[-1])
         return out
-    except Exception:
+    except _DEMO_REQUEST_ERRORS:
         return {}
 
 
@@ -67,7 +88,7 @@ def _system_fingerprint(metrics: dict[str, float]) -> dict:
         "workers_active": metrics.get("bos_workers_active", 0.0),
         "wow_events": metrics.get("bos_wow_event_total", 0.0),
         "uptime": metrics.get("bos_daemon_uptime_seconds", 0.0),
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "ts": datetime.now(UTC).isoformat(),
     }
 
 
@@ -91,11 +112,11 @@ def _submit_and_wait(intent: str, timeout: float = 30.0) -> dict:
                 data = r.json()
                 if data.get("status", "").upper() in ("DONE", "COMPLETE", "COMPLETED", "FAILED"):
                     return data
-            except Exception:
+            except _DEMO_REQUEST_ERRORS:
                 pass
             time.sleep(0.5)
         return {"status": "TIMEOUT", "task_id": task_id}
-    except Exception as e:
+    except _DEMO_REQUEST_ERRORS as e:
         return {"status": "ERROR", "error": str(e)}
 
 
@@ -119,7 +140,7 @@ def _try_evolution_metrics() -> str | None:
             if hasattr(em, "summary"):
                 return str(em.summary())
         return "(evolution_metrics module loaded — no summary method)"
-    except Exception as e:
+    except _DEMO_IMPORT_ERRORS as e:
         return f"(evolution_metrics load failed: {e})"
 
 
@@ -130,10 +151,10 @@ def _update_weekly_summary_hint(before: dict, after: dict, task_result: dict) ->
     if WEEKLY_SUMMARY.exists():
         try:
             existing = json.loads(WEEKLY_SUMMARY.read_text())
-        except Exception:
+        except _DEMO_SUMMARY_ERRORS:
             pass
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     week_key = f"{now.year}-W{now.isocalendar()[1]:02d}"
     existing.setdefault("week", week_key)
     existing.setdefault("generated_at", now.isoformat())
@@ -153,9 +174,7 @@ def _update_weekly_summary_hint(before: dict, after: dict, task_result: dict) ->
     eu_node["consumed"] = eu_node.get("consumed", 0) + max(0, eu_delta)
 
     # Committee signal
-    existing["committee_signal"] = (
-        f"1 new data point. Run './bos committee evolution-report' for digest."
-    )
+    existing["committee_signal"] = "1 new data point. Run './bos committee evolution-report' for digest."
 
     WEEKLY_SUMMARY.write_text(json.dumps(existing, indent=2))
 
@@ -191,7 +210,7 @@ def main() -> int:
     if status in ("DONE", "COMPLETE", "COMPLETED"):
         print(f"   ✅ Task {task_id} completed in {elapsed:.1f}s")
     elif status == "TIMEOUT":
-        print(f"   ⏰ Task timed out (daemon busy) — continuing with metrics demo")
+        print("   ⏰ Task timed out (daemon busy) — continuing with metrics demo")
     elif status == "ERROR":
         print(f"   ⚠️  API not available: {result.get('error')} — continuing with metrics demo")
     else:
@@ -227,7 +246,7 @@ def main() -> int:
         tasks = summary.get("tasks", {})
         print(f"   Tasks this week: {tasks.get('submitted', 0)} submitted, {tasks.get('done', 0)} done")
         print(f"   Signal: {summary.get('committee_signal', '')}")
-    except Exception as e:
+    except _DEMO_SUMMARY_ERRORS as e:
         print(f"   ⚠️  Could not write summary: {e}")
 
     # Summary

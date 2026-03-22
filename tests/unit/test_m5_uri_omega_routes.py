@@ -329,6 +329,35 @@ class TestLogosFaultToleranceRoutes:
         assert result["status"] == "ok"
 
     @pytest.mark.asyncio
+    async def test_fault_tolerance_handler_defaults_base_route_to_status(self):
+        """Base route dispatches to the status action."""
+        from organs.D_Logos.organs.uri_registrar import register_logos_routes
+
+        mock_policy = MagicMock()
+        mock_policy.call.return_value = {"status": "ok", "default_mode": "adaptive"}
+
+        fake_module = types.ModuleType("fake_fault_tol")
+        fake_module.FaultTolerancePolicy = MagicMock(return_value=mock_policy)
+
+        captured_handlers: dict[str, object] = {}
+
+        class _CapturingRouter:
+            def register(self, domain, resource, handler):
+                captured_handlers[f"{domain}/{resource}"] = handler
+
+        with patch(
+            "organs.D_Logos.organs.uri_registrar.importlib.import_module",
+            return_value=fake_module,
+        ):
+            register_logos_routes(_CapturingRouter())
+            handler = captured_handlers["logos/fault_tolerance"]
+            result = await handler("bos://logos/fault_tolerance", {})
+
+        mock_policy.call.assert_called_once_with("status", {})
+        assert result["status"] == "ok"
+        assert result["default_mode"] == "adaptive"
+
+    @pytest.mark.asyncio
     async def test_fault_tolerance_handler_error_returns_error_dict(self):
         """Import failure produces a status=error dict."""
         from organs.D_Logos.organs.uri_registrar import register_logos_routes
@@ -341,7 +370,12 @@ class TestLogosFaultToleranceRoutes:
 
         register_logos_routes(_CapturingRouter())
         handler = captured_handlers["logos/fault_tolerance"]
-        result = await handler("bos://logos/fault_tolerance", {})
+
+        with patch(
+            "organs.D_Logos.organs.uri_registrar.importlib.import_module",
+            side_effect=ImportError("boom"),
+        ):
+            result = await handler("bos://logos/fault_tolerance", {})
 
         assert result["status"] == "error"
         assert "message" in result

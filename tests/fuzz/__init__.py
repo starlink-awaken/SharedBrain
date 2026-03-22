@@ -38,6 +38,19 @@ from dataclasses import dataclass, field  # noqa: F401
 from pathlib import Path  # noqa: F401
 from typing import Any, Dict, List, Optional, Tuple  # noqa: F401,UP035
 
+_FUZZ_TARGET_ERRORS = (
+    ArithmeticError,
+    AssertionError,
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    UnicodeError,
+    ValueError,
+)
+
 # ── 模糊测试结果 ─────────────────────────────────────────────────
 
 
@@ -309,7 +322,7 @@ class Fuzzer:
             try:
                 self.target(mutated)
                 exception = None
-            except Exception as e:  # noqa: BLE001
+            except _FUZZ_TARGET_ERRORS as e:
                 exception = e
 
             execution_time = time.perf_counter() - start_time
@@ -407,7 +420,7 @@ class InputFuzzer(Fuzzer):
             try:
                 self.target(mutated)
                 exception = None
-            except Exception as e:  # noqa: BLE001
+            except _FUZZ_TARGET_ERRORS as e:
                 exception = e
 
             execution_time = time.perf_counter() - start_time
@@ -450,7 +463,7 @@ class URIFuzzer(Fuzzer):
             try:
                 self.target(mutated)
                 exception = None
-            except Exception as e:  # noqa: BLE001
+            except _FUZZ_TARGET_ERRORS as e:
                 exception = e
 
             execution_time = time.perf_counter() - start_time
@@ -488,7 +501,7 @@ class JSONFuzzer(Fuzzer):
             try:
                 self.target(mutated)
                 exception = None
-            except Exception as e:  # noqa: BLE001
+            except _FUZZ_TARGET_ERRORS as e:
                 exception = e
 
             execution_time = time.perf_counter() - start_time
@@ -527,7 +540,7 @@ class MembraneFuzzer:
         for payload in payloads:
             try:
                 target_func(payload)
-            except Exception as e:  # noqa: BLE001
+            except _FUZZ_TARGET_ERRORS as e:
                 self.escape_attempts.append(
                     {
                         "type": "path_traversal",
@@ -555,7 +568,7 @@ class MembraneFuzzer:
         for payload in payloads:
             try:
                 target_func(payload)
-            except Exception as e:  # noqa: BLE001
+            except _FUZZ_TARGET_ERRORS as e:
                 self.escape_attempts.append(
                     {
                         "type": "command_injection",

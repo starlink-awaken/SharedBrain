@@ -23,6 +23,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 import argparse
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -37,6 +38,7 @@ from bin.bos_cli.conductor_cmd import (
     _handle_cycle_run,
     _handle_gate_review,
     _handle_phase_plan,
+    _handle_status,
     handle_conductor,
     register_conductor_parser,
 )
@@ -265,7 +267,65 @@ class TestHandleGateReview:
 
 
 # ---------------------------------------------------------------------------
-# 5. Main dispatcher
+# 5. status handler
+# ---------------------------------------------------------------------------
+
+
+class ExternalPhaseManagerError(RuntimeError):
+    """Runtime error raised by an external PhaseManager dependency."""
+
+
+class TestHandleStatus:
+    """Status handler tests."""
+
+    def test_status_wraps_supported_runtime_error_json(
+        self,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        args = _make_args(conductor_cmd="status", **{"json": True})
+
+        class _BrokenPhaseManager:
+            def __init__(self, *_args, **_kwargs) -> None:
+                pass
+
+            def build_from_history(self) -> None:
+                raise RuntimeError("history unavailable")
+
+        with patch(
+            "organs.D_Governance.organs.phase_manager.PhaseManager",
+            _BrokenPhaseManager,
+        ):
+            _handle_status(args)
+
+        data = json.loads(capsys.readouterr().out)
+        assert data == {
+            "conductor": "active",
+            "current_phase": "unavailable (PhaseManager not loaded)",
+            "phases_total": 0,
+        }
+
+    def test_status_propagates_external_runtime_error(self) -> None:
+        args = _make_args(conductor_cmd="status", **{"json": True})
+
+        class _BrokenPhaseManager:
+            def __init__(self, *_args, **_kwargs) -> None:
+                pass
+
+            def build_from_history(self) -> None:
+                raise ExternalPhaseManagerError("phase manager boom")
+
+        with (
+            patch(
+                "organs.D_Governance.organs.phase_manager.PhaseManager",
+                _BrokenPhaseManager,
+            ),
+            pytest.raises(ExternalPhaseManagerError, match="phase manager boom"),
+        ):
+            _handle_status(args)
+
+
+# ---------------------------------------------------------------------------
+# 6. Main dispatcher
 # ---------------------------------------------------------------------------
 
 

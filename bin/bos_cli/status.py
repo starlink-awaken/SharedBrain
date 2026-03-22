@@ -29,6 +29,7 @@ import argparse
 import importlib.util
 import json
 import os
+import subprocess
 from pathlib import Path
 
 from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
@@ -76,7 +77,7 @@ def _daily_axiom() -> str:
     """[RFC-034] Dynamically parse and return an axiom from SOUL.md."""
     date_cls = _get_date()
     hashlib_mod = _get_hashlib()
-    
+
     # 动态读取 SOUL.md 中的公理
     soul_file = PROJECT_ROOT / "SOUL.md"
     axioms = []
@@ -87,12 +88,12 @@ def _daily_axiom() -> str:
             # 提取类似 "Rule-A", "(S1)", "- 必须" 的高亮条目
             matches = re.findall(r'^(?:-|\d+\.|[A-Z0-9-]{3,}:)(.*)', content, re.MULTILINE)
             axioms = [m.strip() for m in matches if 10 < len(m.strip()) < 100]
-        except Exception:
+        except (OSError, UnicodeError):
             pass
-            
+
     if not axioms:
         axioms = _SOUL_AXIOMS
-        
+
     day_key = date_cls.today().isoformat().encode()
     idx = int(hashlib_mod.md5(day_key).hexdigest(), 16) % len(axioms)  # noqa: S324
     return axioms[idx]
@@ -408,7 +409,7 @@ def _probe_federation() -> dict[str, Any]:
                 "node_id": res.get("node_id", "?")
             }
         return {"online": False, "node_count": 0}
-    except (DaemonConnectionError, Exception):  # noqa: BLE001
+    except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
         return {"online": False, "node_count": 0}
 
 def _probe_federation() -> dict[str, object]:
@@ -423,7 +424,7 @@ def _probe_federation() -> dict[str, object]:
                 "node_id": res.get("node_id", "?")
             }
         return {"online": False, "node_count": 0}
-    except (DaemonConnectionError, Exception):  # noqa: BLE001
+    except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
         return {"online": False, "node_count": 0}
 
 
@@ -607,7 +608,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     api_success = float(data.get("api_success_rate", 1.0))
 
     console.rule("[bold cyan]B-OS System Status")
-    
+
     # --- [RFC-034] Biological ASCII Art ---
     import random
     ascii_arts = [
@@ -623,7 +624,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         r"      .     .    .....    .     .     " + "\n"
         r"         .        ...        .        " + "\n"
         r"                   .                  [/]",
-        
+
         # Leviathan Node
         "[magenta]"
         r"      /\  /\  /\  /\  /\      " + "\n"
@@ -661,20 +662,19 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         pass
 
     print(f"Connectivity:   ● {connectivity_state.upper()}")
-    
+
     # --- [RFC-032] Entropy Governance Metrics ---
     # Simplified calculation: high tests + low TODOs = High Order
     try:
-        import subprocess
         todo_output = subprocess.check_output(["grep", "-r", "TODO", "organs/", "nucleus/"], text=True, stderr=subprocess.DEVNULL)
         todo_count = len([line for line in todo_output.splitlines() if "TODO" in line])
-    except Exception:
+    except (OSError, subprocess.CalledProcessError, UnicodeError):
         todo_count = 0
-    
+
     order_score = max(0.0, 100.0 - (todo_count * 5.0))
     entropy_color = "green" if order_score > 80 else "yellow" if order_score > 50 else "red"
     print(f"System Order:   [{entropy_color}]● {order_score:.1f}/100[/] (Entropy debts: {todo_count})")
-    
+
     # --- [RFC-033] Physical Shield (cgroups) Detection ---
     import platform
     shield_status = "SIMULATED"
@@ -687,9 +687,9 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         elif platform.system() == "Darwin":
             shield_status = "MAC-SANDBOX (Partial)"
             shield_color = "blue"
-            
+
     print(f"Physical Shield: [{shield_color}]● {shield_status}[/]")
-    
+
     print()
 
     fed = data.get("federation", {})
@@ -712,13 +712,13 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     if isinstance(domains, list):
         from rich.table import Table
         heatmap = Table(show_header=False, box=None, padding=(0, 2))
-        
+
         # 将 Domain 拆分为 3 列的网格
         row_items = []
         for i, domain in enumerate(domains):
             name = str(domain.get("name", ""))
             pct = _coerce_int(domain.get("maturity_pct", 0))
-            
+
             # 根据成熟度/健康度计算颜色
             if pct == 100:
                 color = "bold green"
@@ -729,14 +729,14 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             else:
                 color = "bold red"
                 icon = "□"
-                
+
             cell = f"[{color}]{icon} {name} ({pct}%)[/]"
             row_items.append(cell)
-            
+
             if len(row_items) == 3 or i == len(domains) - 1:
                 heatmap.add_row(*row_items)
                 row_items = []
-                
+
         console.print(heatmap)
     print()
 

@@ -42,7 +42,9 @@ Covers quality dimensions: Observability, Contract Adherence, Error Handling,
 and Integration for key D-Logos organs.
 """
 
+import importlib
 import time
+from unittest.mock import patch
 
 import pytest
 
@@ -259,6 +261,47 @@ class TestPipelineAdditionalObservability:
         p.remove_step("align")
         result = p.health_check()
         assert result["steps_registered"] == 1
+
+
+class TestToolFactoryFallbacks:
+    """Fallback behavior for optional cross-organ registrations."""
+
+    def test_validate_and_load_reports_skipped_registration_when_registry_missing(
+        self,
+        tmp_path,
+    ):
+        from organs.D_Logos.organs.tool_factory import ToolFactory
+
+        tool_path = tmp_path / "demo_tool.py"
+        tool_path.write_text(
+            "from __future__ import annotations\n\n"
+            "def execute_tool(params: dict) -> dict:\n"
+            "    return {'status': 'ok', 'params': params}\n",
+            encoding="utf-8",
+        )
+
+        with patch(
+            "nucleus.Z_Microkernel.gateways.base_membrane.BaseMembrane.__init__",
+            return_value=None,
+        ):
+            factory = ToolFactory()
+
+        real_import = importlib.import_module
+
+        def _import_module(name: str, package: str | None = None):
+            if name == "organs.D_Execution.organs.tool_registry":
+                raise ModuleNotFoundError("tool registry unavailable")
+            return real_import(name, package)
+
+        with patch(
+            "organs.D_Logos.organs.tool_factory.importlib.import_module",
+            side_effect=_import_module,
+        ):
+            result = factory._validate_and_load("demo_tool", str(tool_path))
+
+        assert result["status"] == "success"
+        assert result["registered"] is False
+        assert result["registration_status"] == "skipped"
 
     def test_clear_steps_updates_health_check(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline

@@ -1,3 +1,4 @@
+import sqlite3
 
 import pytest
 
@@ -63,3 +64,65 @@ async def test_auto_healer_heal_success_flow(tmp_path):
     result = await healer.heal("some failure", str(f), proposed_code="print('healed')")
     assert result["status"] == "success"
     assert "patch_applied" in result["action_taken"]
+
+
+def _configure_successful_heal(monkeypatch, healer: AutoHealer) -> None:
+    monkeypatch.setattr(healer, "_analyze_impact_scope", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(healer, "_identify_related_tests", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(
+        healer,
+        "_run_sandbox_validation",
+        lambda *_args, **_kwargs: (True, "Mock tests passed"),
+    )
+
+    async def _noop_broadcast(*_args, **_kwargs):
+        return None
+
+    monkeypatch.setattr(healer, "_broadcast_healing_fact", _noop_broadcast)
+    monkeypatch.setattr(
+        healer, "_distill_procedural_memory", lambda *_args, **_kwargs: False
+    )
+
+
+@pytest.mark.asyncio
+async def test_auto_healer_heal_degrades_on_supported_energy_ledger_failure(
+    tmp_path, monkeypatch, caplog
+):
+    class FailingLedger:
+        def deduct_eu(self, **_kwargs):
+            raise sqlite3.OperationalError("ledger locked")
+
+    healer = AutoHealer(energy_ledger=FailingLedger())
+    _configure_successful_heal(monkeypatch, healer)
+    target_file = tmp_path / "to_heal.py"
+    target_file.write_text("print('hello')")
+
+    with caplog.at_level("WARNING"):
+        result = await healer.heal(
+            "some failure", str(target_file), proposed_code="print('healed')"
+        )
+
+    assert result["status"] == "success"
+    assert "EU deduction failed" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_auto_healer_heal_propagates_custom_energy_ledger_failure(
+    tmp_path, monkeypatch
+):
+    class UnexpectedLedgerError(RuntimeError):
+        pass
+
+    class FailingLedger:
+        def deduct_eu(self, **_kwargs):
+            raise UnexpectedLedgerError("boom")
+
+    healer = AutoHealer(energy_ledger=FailingLedger())
+    _configure_successful_heal(monkeypatch, healer)
+    target_file = tmp_path / "to_heal.py"
+    target_file.write_text("print('hello')")
+
+    with pytest.raises(UnexpectedLedgerError):
+        await healer.heal(
+            "some failure", str(target_file), proposed_code="print('healed')"
+        )

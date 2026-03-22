@@ -24,11 +24,47 @@ from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
 
 _log = logging.getLogger(__name__)
 
+_LEDGER_OPERATIONAL_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_FEDERATION_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    ModuleNotFoundError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_IMPACT_SCOPE_READ_ERRORS = (OSError, UnicodeDecodeError)
+_IMPACT_SCOPE_DISCOVERY_ERRORS = (OSError,)
+_AUTO_HEALER_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "sqlite3",
+)
+
+
+def _is_supported_auto_healer_error(exc: BaseException) -> bool:
+    """Allow only builtin/sqlite operational failures to degrade gracefully."""
+
+    exc_module = type(exc).__module__
+    return any(
+        exc_module == prefix or exc_module.startswith(f"{prefix}.")
+        for prefix in _AUTO_HEALER_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 
 def _load_fact_graph() -> Any | None:
     try:
         fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
     except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+        if not _is_supported_auto_healer_error(exc):
+            raise
         _log.debug("⚠️ [AutoHealer] FactGraph unavailable: %s", exc)
         return None
 
@@ -39,6 +75,8 @@ def _load_fact_graph() -> Any | None:
         try:
             return graph_getter()
         except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
+            if not _is_supported_auto_healer_error(exc):
+                raise
             _log.debug("⚠️ [AutoHealer] FactGraph unavailable: %s", exc)
             return None
 
@@ -152,7 +190,9 @@ class AutoHealer:
         if self.energy_ledger and agent_id:
             try:
                 self.energy_ledger.deduct_eu(agent_id=agent_id, operation="AUTO_HEALING", ref_id=f"heal_{target_file}")
-            except Exception as e:  # noqa: BLE001
+            except _LEDGER_OPERATIONAL_ERRORS as e:
+                if not _is_supported_auto_healer_error(e):
+                    raise
                 _log.warning(f"⚠️ [AutoHealer] EU deduction failed: {e}")
 
         if success:
@@ -220,7 +260,9 @@ class AutoHealer:
                     "🏥 [AutoHealer] Proposed healing to federation: %s",
                     proposal_res.get("patch_id", "unknown"),
                 )
-            except Exception as e:  # noqa: BLE001
+            except _FEDERATION_OPERATIONAL_ERRORS as e:
+                if not _is_supported_auto_healer_error(e):
+                    raise
                 _log.debug("⚠️ [AutoHealer] Federation healing proposal failed: %s", e)
 
             # ── Step 2: Broadcast fact via P2P ────────────────────────────
@@ -242,7 +284,9 @@ class AutoHealer:
                 _log.info("📡 [AutoHealer] Successfully broadcasted immunity fact to federation.")
             else:
                 _log.debug(f"⚠️ [AutoHealer] Broadcast failed: {res.get('message')}")
-        except Exception as e:  # noqa: BLE001
+        except _FEDERATION_OPERATIONAL_ERRORS as e:
+            if not _is_supported_auto_healer_error(e):
+                raise
             _log.debug(f"⚠️ [AutoHealer] Failed to broadcast healing fact: {e}")
 
     def _identify_related_tests(self, file_path: str) -> list[str]:
@@ -300,8 +344,22 @@ class AutoHealer:
                         try:
                             with open(file_path, encoding="utf-8") as f:
                                 if f"import {module_name}" in f.read(): impact_files.append(file_path)
-                        except Exception: pass  # noqa: BLE001
-        except Exception: pass  # noqa: BLE001
+                        except _IMPACT_SCOPE_READ_ERRORS as exc:
+                            if not _is_supported_auto_healer_error(exc):
+                                raise
+                            _log.debug(
+                                "⚠️ [AutoHealer] Skipping impact scan for %s: %s",
+                                file_path,
+                                exc,
+                            )
+        except _IMPACT_SCOPE_DISCOVERY_ERRORS as exc:
+            if not _is_supported_auto_healer_error(exc):
+                raise
+            _log.debug(
+                "⚠️ [AutoHealer] Impact scope analysis failed for %s: %s",
+                target_file,
+                exc,
+            )
         return list(set(impact_files))
 
     def _estimate_healing_cost(self, metrics: HealingMetrics) -> float:

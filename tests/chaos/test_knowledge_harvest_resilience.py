@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 import tempfile
 import time
 from pathlib import Path
@@ -65,14 +66,8 @@ class TestDatabaseCorruption:
         corrupted_db = resilience_workspace / "corrupted.db"
         corrupted_db.write_text("CORRUPTED DATA" * 100)
 
-        # 应该能够处理或报错
-        try:
-            graph = FactGraph(db_path=str(corrupted_db))
-            # 如果成功初始化，应该能够工作
-            assert graph.validate_internal_state() is True
-        except Exception as e:  # noqa: BLE001
-            # 或者抛出有意义的异常
-            assert "corrupt" in str(e).lower() or "database" in str(e).lower()
+        with pytest.raises(sqlite3.DatabaseError, match="not a database|database"):
+            FactGraph(db_path=str(corrupted_db))
 
     def test_fact_graph_recovers_from_partial_write(self, resilience_workspace):
         """测试从部分写入恢复"""
@@ -102,20 +97,14 @@ class TestPartialFailure:
         db_path = resilience_workspace / "harvest.db"
         scheduler = HarvestScheduler(db_path=str(db_path))
 
-        # 添加多个调度任务
-        for i in range(5):
-            try:
-                scheduler.schedule(
-                    name=f"task-{i}",
-                    target="test",
-                    interval_hours=1.0
-                )
-            except Exception:  # noqa: BLE001
-                # 单个失败不应阻止其他操作
-                pass
+        scheduled = [
+            scheduler.schedule(name=f"task-{i}", target="test", interval_hours=1.0)
+            for i in range(5)
+        ]
 
-        # 验证至少有一些任务成功
-        # （具体取决于实现）
+        assert len(scheduled) == 5
+        assert all(task["id"] for task in scheduled)
+        assert len(scheduler.get_scheduled_tasks()) == 5
 
     def test_fact_graph_handles_invalid_facts(self, fact_graph):
         """测试 FactGraph 处理无效事实"""
@@ -128,15 +117,12 @@ class TestPartialFailure:
             ("NULL", "\x00", "\x00"),  # NULL 字符
         ]
 
-        for sub, pred, obj in problematic_cases:
-            try:
-                fact_graph.add_fact(sub, pred, obj)
-            except Exception:  # noqa: BLE001
-                # 应该优雅处理
-                pass
+        inserted_ids = [fact_graph.add_fact(sub, pred, obj) for sub, pred, obj in problematic_cases]
 
         # 有效数据应该仍然存在
         facts = fact_graph.query(sub="VALID")
+        assert len(inserted_ids) == len(problematic_cases)
+        assert all(fact_id is not None for fact_id in inserted_ids)
         assert len(facts) >= 0
 
 
@@ -245,7 +231,7 @@ class TestConcurrentStress:
                 ]
                 graph.add_facts(batch)
                 results.append(worker_id)
-            except Exception as e:  # noqa: BLE001
+            except (sqlite3.Error, SystemError) as e:
                 # 数据库锁定错误是预期的
                 errors.append(e)
 
@@ -307,13 +293,8 @@ class TestChaosConsistency:
             ("VALID-2", "has", "VALUE", None),
         ]
 
-        try:
-            ids = fact_graph.add_facts(mixed_batch)
-            # 如果成功，验证数据
-            assert len(ids) == 2
-        except Exception:  # noqa: BLE001
-            # 如果失败，初始数据应该仍然存在
-            pass
+        ids = fact_graph.add_facts(mixed_batch)
+        assert len(ids) == 2
 
         # 验证初始数据未受影响
         facts = fact_graph.query(sub="BEFORE")
@@ -442,7 +423,7 @@ class TestGracefulDegradation:
                         "load"
                     )
                 results.append(worker_id)
-            except Exception as e:  # noqa: BLE001
+            except (sqlite3.Error, SystemError) as e:
                 # 在高负载下，某些操作可能失败
                 errors.append((worker_id, e))
 
@@ -472,10 +453,7 @@ class TestGracefulDegradation:
 
         def stress_thread():
             for i in range(50):
-                try:
-                    graph.add_fact(f"STRESS-{i}", "load", "test")
-                except Exception:  # noqa: BLE001
-                    pass
+                graph.add_fact(f"STRESS-{i}", "load", "test")
 
         thread = threading.Thread(target=stress_thread)
         thread.start()
@@ -506,10 +484,7 @@ class TestResilienceValidation:
         ]
 
         for op in operations:
-            try:
-                op()
-            except Exception:  # noqa: BLE001
-                pass
+            op()
 
         # 最终状态应该是有效的
         assert fact_graph.validate_internal_state() is True

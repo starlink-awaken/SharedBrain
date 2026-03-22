@@ -3,14 +3,29 @@
 知识收割系统 - 基线数据收集脚本
 Phase 0: 收集当前系统状态作为改进对比基线
 """
-
+import importlib.util
 import sqlite3
 import time
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+if __package__ in {None, ""}:
+    _bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    _bootstrap_spec = importlib.util.spec_from_file_location("scripts_bootstrap", _bootstrap_path)
+    assert _bootstrap_spec is not None
+    assert _bootstrap_spec.loader is not None
+    _bootstrap_module = importlib.util.module_from_spec(_bootstrap_spec)
+    _bootstrap_spec.loader.exec_module(_bootstrap_module)
+    ensure_project_root_on_sys_path = _bootstrap_module.ensure_project_root_on_sys_path
+else:
+    from .bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+_BASELINE_DB_ERRORS = (OSError, sqlite3.Error, TypeError, ValueError)
 
 
 @dataclass
@@ -40,7 +55,7 @@ class BaselineCollector:
             count = cursor.fetchone()[0]
             conn.close()
             return count
-        except Exception as e:  # noqa: BLE001
+        except _BASELINE_DB_ERRORS as e:
             print(f"⚠️  无法获取FactGraph计数: {e}")
             return 0
 
@@ -84,7 +99,7 @@ class BaselineCollector:
                 pass
 
             return cache_count + ltm_count + fg_count
-        except Exception as e:  # noqa: BLE001
+        except _BASELINE_DB_ERRORS as e:
             print(f"⚠️  无法获取向量数据库计数: {e}")
             return 0
 
@@ -109,7 +124,7 @@ class BaselineCollector:
                     conn.close()
                     elapsed = (time.time() - start) * 1000
                     test_times.append(elapsed)
-                except sqlite3.Error:
+                except (OSError, sqlite3.Error):
                     test_times.append(250.0)
 
             # 清理测试数据
@@ -119,11 +134,11 @@ class BaselineCollector:
                 cursor.execute("DELETE FROM fact_triples WHERE sub = 'benchmark_test'")
                 conn.commit()
                 conn.close()
-            except sqlite3.Error:
+            except (OSError, sqlite3.Error):
                 pass
 
             return sum(test_times) / len(test_times) if test_times else 250.0
-        except Exception:  # noqa: BLE001
+        except _BASELINE_DB_ERRORS:
             return 250.0
 
     def benchmark_query(self) -> float:
@@ -141,7 +156,7 @@ class BaselineCollector:
                 )
                 conn.commit()
                 conn.close()
-            except sqlite3.Error:
+            except (OSError, sqlite3.Error):
                 return 120.0
 
             # 执行查询测试
@@ -161,7 +176,7 @@ class BaselineCollector:
                     conn.close()
                     elapsed = (time.time() - start) * 1000
                     test_times.append(elapsed)
-                except sqlite3.Error:
+                except (OSError, sqlite3.Error):
                     test_times.append(120.0)
 
             # 清理测试数据
@@ -171,11 +186,11 @@ class BaselineCollector:
                 cursor.execute("DELETE FROM fact_triples WHERE sub = 'benchmark_query_test'")
                 conn.commit()
                 conn.close()
-            except sqlite3.Error:
+            except (OSError, sqlite3.Error):
                 pass
 
             return sum(test_times) / len(test_times) if test_times else 120.0
-        except Exception:  # noqa: BLE001
+        except _BASELINE_DB_ERRORS:
             return 120.0
 
     def assess_quality(self) -> float:
@@ -210,7 +225,7 @@ class BaselineCollector:
 
                     quality_scores.append((metadata_score + vc_score + embedding_score) / 3)
                 conn.close()
-            except sqlite3.Error:
+            except (OSError, sqlite3.Error):
                 pass
 
             # 2. HoloMemory质量评分
@@ -235,14 +250,14 @@ class BaselineCollector:
 
                     quality_scores.append((vector_score + importance_score) / 2)
                 conn.close()
-            except sqlite3.Error:
+            except (OSError, sqlite3.Error):
                 pass
 
             # 3. 整体评分（基于数据规模和完整性）
             if quality_scores:
                 return sum(quality_scores) / len(quality_scores)
             return 0.72
-        except Exception:  # noqa: BLE001
+        except _BASELINE_DB_ERRORS:
             return 0.72
 
     def calculate_daily_eu(self) -> float:
@@ -317,7 +332,7 @@ class BaselineCollector:
 
             # 返回合理范围（50-1000 EU/天）
             return max(50.0, min(total_eu, 1000.0))
-        except Exception:  # noqa: BLE001
+        except _BASELINE_DB_ERRORS:
             return 450.0
 
     def collect(self) -> BaselineReport:

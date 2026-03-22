@@ -30,6 +30,12 @@ from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteE
 from .graph_store import Entity, GraphStore
 
 try:
+    from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
+    HAS_META_PROTOCOL = True
+except ImportError:
+    HAS_META_PROTOCOL = False
+
+try:
     from sentence_transformers import SentenceTransformer
     HAS_SENTENCE_TRANSFORMERS = True
 except ImportError:
@@ -232,16 +238,26 @@ class SemanticSearchEngine(BaseMembrane):
         graph_store=None,
         embedding_manager=None,
         weights: dict[str, float] | None = None,
+        meta_protocol_service=None,
         **kwargs
     ) -> None:
         super().__init__()
         self.graph_store = graph_store
         self.embedding_manager = embedding_manager or EmbeddingManager()
         self.weights = weights or {"vector": 0.5, "graph": 0.3, "popularity": 0.2}
+        self.meta_protocol_service = meta_protocol_service
+
+        if self.meta_protocol_service is None and HAS_META_PROTOCOL:
+            try:
+                self.meta_protocol_service = MetaProtocolService.get_instance()
+                _log.info("MetaProtocolService integrated into SemanticSearchEngine")
+            except Exception as e:  # noqa: BLE001
+                _log.warning(f"Failed to initialize MetaProtocolService: {e}")
 
         self._stats = {
             "search_count": 0,
-            "total_search_time_ms": 0.0
+            "total_search_time_ms": 0.0,
+            "op7_enhanced_searches": 0
         }
 
     def ping(self) -> bool:

@@ -106,6 +106,24 @@ class TestEventBusEventsEmittedOnTaskComplete:
             result = planner.plan_and_execute([{"task_id": "t1"}])
         assert isinstance(result, list)
 
+    def test_emit_event_reports_false_without_eventbus(self):
+        from organs.D_Memory.organs import nks_task_planner as planner_mod
+
+        with patch(
+            "organs.D_Memory.organs.nks_task_planner.importlib.import_module",
+            side_effect=ModuleNotFoundError("no event bus"),
+        ):
+            assert planner_mod._emit_event("nks.task.started", {}) is False
+
+    def test_emit_event_reports_false_on_eventbus_loader_oserror(self):
+        from organs.D_Memory.organs import nks_task_planner as planner_mod
+
+        with patch(
+            "organs.D_Memory.organs.nks_task_planner.importlib.import_module",
+            side_effect=OSError("event bus loader failed"),
+        ):
+            assert planner_mod._emit_event("nks.task.started", {}) is False
+
 
 class TestNKSPlannerInstantiation:
     """Basic smoke tests for NKSTaskPlanner."""
@@ -169,3 +187,14 @@ class TestNKSPlannerInstantiation:
                 sys.modules.pop("organs.D_Execution.organs.engine.consensus_monitor", None)
             else:
                 sys.modules["organs.D_Execution.organs.engine.consensus_monitor"] = saved
+
+    def test_build_consensus_monitor_returns_none_on_loader_oserror(self):
+        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
+
+        planner = NKSTaskPlanner(max_workers=2)
+
+        with patch(
+            "organs.D_Memory.organs.nks_task_planner.importlib.import_module",
+            side_effect=OSError("consensus monitor loader failed"),
+        ):
+            assert planner._build_consensus_monitor(2) is None

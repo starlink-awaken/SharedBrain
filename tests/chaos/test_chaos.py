@@ -25,6 +25,7 @@ from __future__ import annotations
 """
 
 import time
+from unittest.mock import patch
 
 from tests.chaos import (
     ChaosScenario,
@@ -203,6 +204,15 @@ class TestCPUOverloadInjector:
         assert result.success is True
         assert result.duration >= 0.1
 
+    def test_inject_returns_failure_when_thread_creation_errors(self):
+        injector = CPUOverloadInjector()
+
+        with patch("tests.chaos.threading.Thread", side_effect=RuntimeError("thread failed")):
+            result = injector.inject(object(), intensity=0.5, duration=0.1)
+
+        assert result.success is False
+        assert isinstance(result.exception, RuntimeError)
+
 
 # ════════════════════════════════════════════════════════════════
 # MemoryLeakInjector 测试
@@ -236,6 +246,15 @@ class TestMemoryLeakInjector:
 
         # 验证清理
         assert len(injector._leaked_data) == 0
+
+    def test_inject_returns_failure_on_unexpected_allocation_error(self):
+        injector = MemoryLeakInjector()
+
+        with patch("builtins.bytearray", side_effect=RuntimeError("allocation failed")):
+            result = injector.inject(None, size_mb=1)
+
+        assert result.success is False
+        assert isinstance(result.exception, RuntimeError)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -320,6 +339,15 @@ class TestTimeoutInjector:
         # 验证执行了
         assert result.fault_type == FaultType.TIMEOUT
 
+    def test_inject_returns_failure_when_signal_setup_errors(self):
+        injector = TimeoutInjector()
+
+        with patch("signal.signal", side_effect=ValueError("signals unavailable")):
+            result = injector.inject(lambda: None, timeout=0.1)
+
+        assert result.success is False
+        assert isinstance(result.exception, ValueError)
+
 
 # ════════════════════════════════════════════════════════════════
 # ResilienceValidator 测试
@@ -350,6 +378,22 @@ class TestResilienceValidator:
         assert report.total_faults == 2
         assert validator.get_resilience_score() >= 0
 
+    def test_verify_self_healing_records_assertion_error(self):
+        class System:
+            healthy = True
+
+        validator = ResilienceValidator(System(), "AssertionValidator")
+        injector = CPUOverloadInjector()
+
+        def heal_check():
+            raise AssertionError("heal failed")
+
+        report = validator.verify_self_healing(injector, heal_check=heal_check, iterations=1)
+
+        assert report.total_faults == 1
+        assert report.details[0].system_state == "failed"
+        assert isinstance(report.details[0].exception, AssertionError)
+
     def test_verify_graceful_degradation(self):
         """验证优雅降级"""
 
@@ -369,6 +413,31 @@ class TestResilienceValidator:
 
         assert report.total_faults == 2
         assert report.degraded_operations == 2
+
+    def test_verify_graceful_degradation_records_runtime_error(self):
+        validator = ResilienceValidator(object(), "DegradationValidator")
+        injector = CPUOverloadInjector()
+
+        def health_check():
+            raise RuntimeError("health probe failed")
+
+        report = validator.verify_graceful_degradation(
+            injector, health_check=health_check, iterations=1
+        )
+
+        assert report.total_faults == 1
+        assert report.details[0].system_state == "failed"
+        assert isinstance(report.details[0].exception, RuntimeError)
+
+
+class TestFaultInjectorBoundaryHandling:
+    def test_inject_with_recovery_records_type_error_for_non_callable_target(self):
+        injector = CPUOverloadInjector()
+
+        result = injector.inject_with_recovery(object(), fault_duration=0.0)
+
+        assert result.system_state == "failed"
+        assert isinstance(result.exception, TypeError)
 
 
 # ════════════════════════════════════════════════════════════════

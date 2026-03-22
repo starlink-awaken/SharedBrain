@@ -16,8 +16,8 @@ Covers:
 NOTE: sovereign_shield.py executes ``Gateway = _load_gateway_class()`` at module
 level.  The test sandbox fixture (bos_sandbox autouse) sets BOS_ROOT to an
 isolated temp dir that does NOT contain the gateway file.  Tests for that
-module therefore catch ``Exception`` (not just ``ImportError``) and skip when
-the environment cannot satisfy the dep — this is intentional for smoke tests.
+module therefore skip on a focused sandbox-exception tuple when the
+environment cannot satisfy the dep — this is intentional for smoke tests.
 """
 
 import importlib
@@ -32,19 +32,37 @@ import pytest
 # ---------------------------------------------------------------------------
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+_SKIPPABLE_SANDBOX_EXCEPTIONS = (
+    ImportError,
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 
 def _try_import(dotted: str):
-    """Import *dotted* module; return it or raise pytest.skip on any failure."""
-    parts = dotted.rsplit(".", 1)
+    """Import *dotted* module; return it or raise pytest.skip on sandbox failures."""
     try:
-        if len(parts) == 2:
-            mod = __import__(dotted, fromlist=[parts[1]])
-        else:
-            mod = __import__(dotted)
-        return mod
-    except Exception as exc:  # noqa: BLE001 — any env failure → skip
+        return importlib.import_module(dotted)
+    except _SKIPPABLE_SANDBOX_EXCEPTIONS as exc:
         pytest.skip(f"Module '{dotted}' unavailable in test sandbox: {exc}")
+
+
+def _load_with_project_root(loader, label: str):
+    """Run *loader* with BOS_ROOT pointed at the project root or skip."""
+    orig = os.environ.get("BOS_ROOT")
+    os.environ["BOS_ROOT"] = str(_PROJECT_ROOT)
+    try:
+        return loader()
+    except _SKIPPABLE_SANDBOX_EXCEPTIONS as exc:
+        pytest.skip(f"{label} unavailable: {exc}")
+    finally:
+        if orig is None:
+            os.environ.pop("BOS_ROOT", None)
+        else:
+            os.environ["BOS_ROOT"] = orig
 
 
 # ---------------------------------------------------------------------------
@@ -58,19 +76,15 @@ def test_security_manager_importable():
     We import the submodule directly (not via the package __init__) to avoid
     the gateway-loading side-effect in sovereign_shield.py.
     """
-    try:
-        from nucleus.Z_Microkernel.syscall import security_manager as mod
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"security_manager unavailable: {exc}")
+    mod = _try_import("nucleus.Z_Microkernel.syscall.security_manager")
     assert mod is not None
 
 
 def test_security_manager_instantiable():
     """SecurityManager must instantiate with safe defaults."""
-    try:
-        from nucleus.Z_Microkernel.syscall.security_manager import SecurityManager
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Optional dep missing: {exc}")
+    SecurityManager = _try_import(
+        "nucleus.Z_Microkernel.syscall.security_manager"
+    ).SecurityManager
 
     sm = SecurityManager(
         trusted_registry_url=None,
@@ -82,10 +96,9 @@ def test_security_manager_instantiable():
 
 def test_security_manager_has_expected_attrs():
     """SecurityManager instance must expose core organ attributes."""
-    try:
-        from nucleus.Z_Microkernel.syscall.security_manager import SecurityManager
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Optional dep missing: {exc}")
+    SecurityManager = _try_import(
+        "nucleus.Z_Microkernel.syscall.security_manager"
+    ).SecurityManager
 
     sm = SecurityManager(signature_verification="disabled")
     assert hasattr(sm, "organ_name")
@@ -95,14 +108,10 @@ def test_security_manager_has_expected_attrs():
 
 def test_security_manager_enums_importable():
     """Enum types from security_manager must be importable."""
-    try:
-        from nucleus.Z_Microkernel.syscall.security_manager import (
-            ValidationResult,
-            ValidationSeverity,
-            ValidationStatus,
-        )
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Optional dep missing: {exc}")
+    security_manager = _try_import("nucleus.Z_Microkernel.syscall.security_manager")
+    ValidationResult = security_manager.ValidationResult
+    ValidationSeverity = security_manager.ValidationSeverity
+    ValidationStatus = security_manager.ValidationStatus
 
     assert ValidationStatus.VALID.value == "valid"
     assert ValidationStatus.INVALID.value == "invalid"
@@ -122,105 +131,73 @@ def test_sovereign_shield_importable():
     We temporarily point BOS_ROOT at the real project root so the gateway file
     is found, then restore the original value.
     """
-    orig = os.environ.get("BOS_ROOT")
-    os.environ["BOS_ROOT"] = str(_PROJECT_ROOT)
-    try:
-        from nucleus.Z_Microkernel.syscall import sovereign_shield  # noqa: F401
-        assert sovereign_shield is not None
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"sovereign_shield unavailable: {exc}")
-    finally:
-        if orig is None:
-            os.environ.pop("BOS_ROOT", None)
-        else:
-            os.environ["BOS_ROOT"] = orig
+    sovereign_shield = _load_with_project_root(
+        lambda: importlib.import_module("nucleus.Z_Microkernel.syscall.sovereign_shield"),
+        "sovereign_shield",
+    )
+    assert sovereign_shield is not None
 
 
 def test_sovereign_shield_instantiable():
     """SovereignShield must instantiate with empty config."""
-    orig = os.environ.get("BOS_ROOT")
-    os.environ["BOS_ROOT"] = str(_PROJECT_ROOT)
-    try:
-        from nucleus.Z_Microkernel.syscall.sovereign_shield import SovereignShield
-        shield = SovereignShield(config={})
-        assert shield is not None
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"SovereignShield unavailable: {exc}")
-    finally:
-        if orig is None:
-            os.environ.pop("BOS_ROOT", None)
-        else:
-            os.environ["BOS_ROOT"] = orig
+    SovereignShield = _load_with_project_root(
+        lambda: importlib.import_module(
+            "nucleus.Z_Microkernel.syscall.sovereign_shield"
+        ).SovereignShield,
+        "SovereignShield",
+    )
+    shield = SovereignShield(config={})
+    assert shield is not None
 
 
 def test_sovereign_shield_has_organ_attrs():
     """SovereignShield must expose standard IOrgan attributes."""
-    orig = os.environ.get("BOS_ROOT")
-    os.environ["BOS_ROOT"] = str(_PROJECT_ROOT)
-    try:
-        from nucleus.Z_Microkernel.syscall.sovereign_shield import SovereignShield
-        shield = SovereignShield(config={})
-        assert hasattr(shield, "organ_name")
-        assert hasattr(shield, "organ_id")
-        assert shield.status == "ACTIVE"
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"SovereignShield unavailable: {exc}")
-    finally:
-        if orig is None:
-            os.environ.pop("BOS_ROOT", None)
-        else:
-            os.environ["BOS_ROOT"] = orig
+    SovereignShield = _load_with_project_root(
+        lambda: importlib.import_module(
+            "nucleus.Z_Microkernel.syscall.sovereign_shield"
+        ).SovereignShield,
+        "SovereignShield",
+    )
+    shield = SovereignShield(config={})
+    assert hasattr(shield, "organ_name")
+    assert hasattr(shield, "organ_id")
+    assert shield.status == "ACTIVE"
 
 
 def test_sovereign_shield_initialize_idempotent():
     """Calling initialize() a second time must not raise."""
-    orig = os.environ.get("BOS_ROOT")
-    os.environ["BOS_ROOT"] = str(_PROJECT_ROOT)
-    try:
-        from nucleus.Z_Microkernel.syscall.sovereign_shield import SovereignShield
-        shield = SovereignShield(config={})
-        shield.initialize()  # second call — must be safe
-        assert shield.status == "ACTIVE"
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"SovereignShield unavailable: {exc}")
-    finally:
-        if orig is None:
-            os.environ.pop("BOS_ROOT", None)
-        else:
-            os.environ["BOS_ROOT"] = orig
+    SovereignShield = _load_with_project_root(
+        lambda: importlib.import_module(
+            "nucleus.Z_Microkernel.syscall.sovereign_shield"
+        ).SovereignShield,
+        "SovereignShield",
+    )
+    shield = SovereignShield(config={})
+    shield.initialize()  # second call — must be safe
+    assert shield.status == "ACTIVE"
 
 
 def test_rule_interceptor_importable():
     """RuleInterceptor must be importable as a standalone class."""
-    orig = os.environ.get("BOS_ROOT")
-    os.environ["BOS_ROOT"] = str(_PROJECT_ROOT)
-    try:
-        from nucleus.Z_Microkernel.syscall.sovereign_shield import RuleInterceptor
-        assert RuleInterceptor is not None
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"RuleInterceptor unavailable: {exc}")
-    finally:
-        if orig is None:
-            os.environ.pop("BOS_ROOT", None)
-        else:
-            os.environ["BOS_ROOT"] = orig
+    RuleInterceptor = _load_with_project_root(
+        lambda: importlib.import_module(
+            "nucleus.Z_Microkernel.syscall.sovereign_shield"
+        ).RuleInterceptor,
+        "RuleInterceptor",
+    )
+    assert RuleInterceptor is not None
 
 
 def test_rule_interceptor_instantiable():
     """RuleInterceptor must instantiate and load an empty rule list gracefully."""
     import tempfile
 
-    orig = os.environ.get("BOS_ROOT")
-    os.environ["BOS_ROOT"] = str(_PROJECT_ROOT)
-    try:
-        from nucleus.Z_Microkernel.syscall.sovereign_shield import RuleInterceptor
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"RuleInterceptor unavailable: {exc}")
-    finally:
-        if orig is None:
-            os.environ.pop("BOS_ROOT", None)
-        else:
-            os.environ["BOS_ROOT"] = orig
+    RuleInterceptor = _load_with_project_root(
+        lambda: importlib.import_module(
+            "nucleus.Z_Microkernel.syscall.sovereign_shield"
+        ).RuleInterceptor,
+        "RuleInterceptor",
+    )
 
     # Pass a temp dir so it can't find a real rule_matrix.json — should default to []
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -235,19 +212,13 @@ def test_rule_interceptor_instantiable():
 
 def test_bootloader_importable():
     """Z-Spore bootloader module must be importable without errors."""
-    try:
-        from nucleus.Z_Spore.init import bootloader
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Optional dep missing: {exc}")
+    bootloader = _try_import("nucleus.Z_Spore.init.bootloader")
     assert bootloader is not None
 
 
 def test_bootloader_has_ignition():
     """bootloader module must expose the ignition() function."""
-    try:
-        from nucleus.Z_Spore.init import bootloader
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Optional dep missing: {exc}")
+    bootloader = _try_import("nucleus.Z_Spore.init.bootloader")
 
     assert callable(getattr(bootloader, "ignition", None))
 
@@ -280,10 +251,7 @@ def test_bootloader_ignition_does_not_mutate_sys_path(tmp_path, monkeypatch):
 
 def test_genesis_importable():
     """Z-Spore genesis module must be importable without crashing."""
-    try:
-        from nucleus.Z_Spore.init import genesis
-    except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Optional dep missing: {exc}")
+    genesis = _try_import("nucleus.Z_Spore.init.genesis")
     assert genesis is not None
 
 

@@ -104,6 +104,27 @@ class TestA2ATransportEventBus(unittest.TestCase):
         self.assertIn("target_z", call_args[0][2]["target"])
         mock_bus.publish.assert_called_once_with(mock_event)
 
+    def test_emit_returns_false_when_eventbus_unavailable(self) -> None:
+        transport = A2ATransport()
+
+        with patch(
+            "organs.D_Gateway.organs.a2a_transport.importlib.import_module",
+            side_effect=ModuleNotFoundError("no event bus"),
+        ):
+            self.assertFalse(transport._emit("a2a.message.sent", {"target": "target_z"}))
+
+    def test_send_message_still_succeeds_when_eventbus_loader_oserror(self) -> None:
+        transport = A2ATransport()
+
+        with patch(
+            "organs.D_Gateway.organs.a2a_transport.importlib.import_module",
+            side_effect=OSError("event bus loader failed"),
+        ):
+            receipt = transport.send_message("target_z", {"data": 42})
+
+        self.assertEqual(receipt["target"], "target_z")
+        self.assertEqual(receipt["status"], "delivered")
+
 
 class TestA2ATransportConcurrency(unittest.TestCase):
     def test_concurrent_send_receive(self) -> None:

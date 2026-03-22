@@ -5,15 +5,110 @@ Phase 1 Workstream B — B4
 """
 from __future__ import annotations
 
+import asyncio
+import importlib
 import time
+from typing import Any
 
 import pytest
-from bos_daemon.api import app
 from fastapi.testclient import TestClient
 
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app
+
+health_controller = importlib.import_module(
+    "nucleus.Z_Microkernel.infrastructure.bos_daemon.health_controller"
+)
 client = TestClient(app)
 
 VALID_STATUSES = {"healthy", "degraded", "unhealthy"}
+
+
+class _DiscoveryStub:
+    def __init__(self, side_effects: list[BaseException | None] | None = None) -> None:
+        self._side_effects = list(side_effects or [])
+        self.calls = 0
+
+    def register(
+        self,
+        bos_uri: str,
+        endpoint: str,
+        capabilities: dict[str, Any],
+        load_score: float,
+    ) -> None:
+        del bos_uri, endpoint, capabilities, load_score
+        self.calls += 1
+        if self._side_effects:
+            outcome = self._side_effects.pop(0)
+            if outcome is not None:
+                raise outcome
+
+
+class _RouterStub:
+    def __init__(self, status_side_effects: list[BaseException | dict[str, Any]] | None = None) -> None:
+        self._status_side_effects = list(status_side_effects or [])
+        self.uris: list[str] = []
+
+    def call(self, uri: str, params: dict[str, Any] | None = None):
+        self.uris.append(uri)
+
+        async def _result() -> dict[str, Any]:
+            if uri == "bos://gateway/p2p/status":
+                if self._status_side_effects:
+                    outcome = self._status_side_effects.pop(0)
+                    if isinstance(outcome, BaseException):
+                        raise outcome
+                    return outcome
+                return {"node_count": 1}
+            return {"status": "queued"}
+
+        return _result()
+
+
+class _SleepController:
+    def __init__(self, *, cancel_after: int | None) -> None:
+        self.calls = 0
+        self.cancel_after = cancel_after
+
+    async def __call__(self, delay: float) -> None:
+        del delay
+        self.calls += 1
+        if self.cancel_after is not None and self.calls >= self.cancel_after:
+            raise asyncio.CancelledError
+
+
+class _CreateTaskRecorder:
+    def __init__(self, error: BaseException | None = None) -> None:
+        self.calls = 0
+        self.error = error
+
+    def __call__(self, coro: Any) -> object:
+        self.calls += 1
+        coro.close()
+        if self.error is not None:
+            raise self.error
+        return object()
+
+
+class _CustomDiscoveryError(Exception):
+    pass
+
+
+class _CustomPulseError(Exception):
+    pass
+
+
+def _patch_heartbeat_dependencies(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    discovery: _DiscoveryStub | None,
+    router: _RouterStub | None,
+    sleep: _SleepController,
+    create_task: _CreateTaskRecorder,
+) -> None:
+    monkeypatch.setattr(health_controller._api, "_get_discovery", lambda: discovery)
+    monkeypatch.setattr(health_controller._api, "_get_router", lambda: router)
+    monkeypatch.setattr(health_controller.asyncio, "sleep", sleep)
+    monkeypatch.setattr(health_controller.asyncio, "create_task", create_task)
 
 
 # ---------------------------------------------------------------------------
@@ -104,3 +199,149 @@ def test_metrics_placeholder() -> None:
     assert response.status_code == 200
     # M3: full Prometheus format — must contain HELP/TYPE lines
     assert "# HELP" in response.text or "# TYPE" in response.text or "bos_" in response.text
+
+
+# ---------------------------------------------------------------------------
+# heartbeat_loop
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_heartbeat_loop_tolerates_oserror_during_discovery_registration_and_still_dispatches_pulse(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    discovery = _DiscoveryStub([OSError("discovery db locked")])
+    router = _RouterStub()
+    sleep = _SleepController(cancel_after=20)
+    create_task = _CreateTaskRecorder()
+    _patch_heartbeat_dependencies(
+        monkeypatch,
+        discovery=discovery,
+        router=router,
+        sleep=sleep,
+        create_task=create_task,
+    )
+
+    with pytest.raises(asyncio.CancelledError):
+        await health_controller.heartbeat_loop()
+
+    assert discovery.calls == 20
+    assert router.uris.count("bos://gateway/p2p/status") == 20
+    assert router.uris.count("bos://genesis/ego/spark") == 1
+    assert create_task.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_heartbeat_loop_does_not_swallow_custom_discovery_registration_exceptions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    discovery = _DiscoveryStub([_CustomDiscoveryError("discovery exploded")])
+    router = _RouterStub()
+    sleep = _SleepController(cancel_after=1)
+    create_task = _CreateTaskRecorder()
+    _patch_heartbeat_dependencies(
+        monkeypatch,
+        discovery=discovery,
+        router=router,
+        sleep=sleep,
+        create_task=create_task,
+    )
+
+    with pytest.raises(_CustomDiscoveryError, match="discovery exploded"):
+        await health_controller.heartbeat_loop()
+
+    assert discovery.calls == 1
+    assert router.uris == []
+    assert create_task.calls == 0
+
+
+@pytest.mark.asyncio
+async def test_heartbeat_loop_tolerates_supported_router_status_failures_and_still_dispatches_pulse(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    router = _RouterStub([OSError("router offline")])
+    sleep = _SleepController(cancel_after=20)
+    create_task = _CreateTaskRecorder()
+    _patch_heartbeat_dependencies(
+        monkeypatch,
+        discovery=None,
+        router=router,
+        sleep=sleep,
+        create_task=create_task,
+    )
+
+    with pytest.raises(asyncio.CancelledError):
+        await health_controller.heartbeat_loop()
+
+    assert router.uris.count("bos://gateway/p2p/status") == 20
+    assert router.uris.count("bos://genesis/ego/spark") == 1
+    assert create_task.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_heartbeat_loop_tolerates_malformed_router_status_payload_and_still_dispatches_pulse(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    router = _RouterStub([object()])
+    sleep = _SleepController(cancel_after=20)
+    create_task = _CreateTaskRecorder()
+    _patch_heartbeat_dependencies(
+        monkeypatch,
+        discovery=None,
+        router=router,
+        sleep=sleep,
+        create_task=create_task,
+    )
+
+    with pytest.raises(asyncio.CancelledError):
+        await health_controller.heartbeat_loop()
+
+    assert router.uris.count("bos://gateway/p2p/status") == 20
+    assert router.uris.count("bos://genesis/ego/spark") == 1
+    assert create_task.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_heartbeat_loop_does_not_swallow_custom_pulse_dispatch_exceptions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    router = _RouterStub()
+    sleep = _SleepController(cancel_after=25)
+    create_task = _CreateTaskRecorder(_CustomPulseError("pulse dispatch exploded"))
+    _patch_heartbeat_dependencies(
+        monkeypatch,
+        discovery=None,
+        router=router,
+        sleep=sleep,
+        create_task=create_task,
+    )
+
+    with pytest.raises(_CustomPulseError, match="pulse dispatch exploded"):
+        await health_controller.heartbeat_loop()
+
+    assert router.uris.count("bos://gateway/p2p/status") == 20
+    assert router.uris.count("bos://genesis/ego/spark") == 1
+    assert create_task.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_heartbeat_loop_tolerates_typeerror_at_pulse_scheduling_boundary_and_continues(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    router = _RouterStub()
+    sleep = _SleepController(cancel_after=21)
+    create_task = _CreateTaskRecorder(TypeError("a coroutine was expected"))
+    _patch_heartbeat_dependencies(
+        monkeypatch,
+        discovery=None,
+        router=router,
+        sleep=sleep,
+        create_task=create_task,
+    )
+
+    with pytest.raises(asyncio.CancelledError):
+        await health_controller.heartbeat_loop()
+
+    assert router.uris.count("bos://gateway/p2p/status") == 21
+    assert router.uris.count("bos://genesis/ego/spark") == 1
+    assert create_task.calls == 1

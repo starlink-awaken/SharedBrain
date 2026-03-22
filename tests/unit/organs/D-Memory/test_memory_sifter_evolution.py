@@ -75,6 +75,20 @@ class TestReportOutcomeEvolution:
             # Should not raise
             sifter.report_outcome(nodes, success=True, reward=1.0)
 
+    def test_trigger_evolution_returns_false_when_genesis_unavailable(self, sifter: MemorySifter):
+        nodes = _make_nodes(4, importance=0.9)
+
+        with patch(
+            "importlib.import_module", side_effect=ModuleNotFoundError("no D-Genesis")
+        ):
+            assert sifter._trigger_evolution(nodes) is False
+
+    def test_trigger_evolution_returns_false_on_loader_oserror(self, sifter: MemorySifter):
+        nodes = _make_nodes(4, importance=0.9)
+
+        with patch("importlib.import_module", side_effect=OSError("loader failed")):
+            assert sifter._trigger_evolution(nodes) is False
+
     def test_no_evolution_below_threshold_count(self, sifter: MemorySifter):
         """No evolution when fewer than 3 nodes reach the importance threshold."""
         nodes = _make_nodes(2, importance=0.9)

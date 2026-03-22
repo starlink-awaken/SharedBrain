@@ -17,29 +17,46 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 from __future__ import annotations
 
 import json
+import os
+import platform
 
 from .api_client import DaemonConnectionError, bos_call
-from .ui import console, create_table, print_error, print_error_payload, print_success, print_info
+from .ui import (
+    console,
+    create_table,
+    print_error,
+    print_error_payload,
+    print_info,
+    print_success,
+)
 
 # Exit codes (POSIX convention)
 EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_USAGE = 2
 
+_IMMUNITY_DOCTOR_FILESYSTEM_ERRORS = (OSError,)
+_IMMUNITY_DOCTOR_SUPPORTED_ERROR_MODULE_PREFIXES = ("builtins",)
+
+
+def _is_supported_immunity_doctor_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _IMMUNITY_DOCTOR_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 
 def handle_immunity_doctor(args):
     """Diagnose and fix physical shield issues."""
-    import platform
-    import os
-
     console.rule("[bold cyan]B-OS Immunity Doctor: Physical Shield Diagnosis")
-    
+
     # Check OS
     os_name = platform.system()
     console.print(f"🖥️  [bold]Platform:[/] {os_name}")
-    
+
     if os_name != "Linux":
-        console.print(f"⚠️  [yellow]Notice:[/] Cgroups v2 hardening is primarily designed for Linux.")
+        console.print("⚠️  [yellow]Notice:[/] Cgroups v2 hardening is primarily designed for Linux.")
         if os_name == "Darwin":
             console.print("ℹ️  MacOS uses partial sandboxing via sys.addaudithook.")
         return EXIT_OK
@@ -47,7 +64,7 @@ def handle_immunity_doctor(args):
     # Linux specific checks
     cgroup_path = "/sys/fs/cgroup/sharedbrain"
     console.print(f"📂 [bold]Cgroup Path:[/] {cgroup_path}")
-    
+
     if os.path.exists(cgroup_path):
         if os.access(cgroup_path, os.W_OK):
             print_success("✅ Cgroup directory is WRITABLE.")
@@ -65,7 +82,9 @@ def handle_immunity_doctor(args):
                 print_success("✅ Kernel supports cgroup2.")
             else:
                 print_error("❌ Kernel does NOT support cgroup2.")
-    except Exception as e:
+    except _IMMUNITY_DOCTOR_FILESYSTEM_ERRORS as e:
+        if not _is_supported_immunity_doctor_error(e):
+            raise
         print_error(f"Failed to check /proc/filesystems: {e}")
 
     return EXIT_OK

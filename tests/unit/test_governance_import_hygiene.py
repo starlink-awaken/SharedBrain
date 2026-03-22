@@ -19,6 +19,11 @@ GOVERNANCE_TESTS = {
     PROJECT_ROOT / "tests/unit/organs/D-Governance/test_governance_core.py",
 }
 
+APPROVAL_ROUTER_IMPORT_GUARD_TARGETS = (
+    PROJECT_ROOT / "organs/D-Governance/organs/approval_router.py",
+    PROJECT_ROOT / "organs/D_Governance/organs/approval_router.py",
+)
+
 
 def test_governance_unit_tests_use_local_bootstrap_without_root_path_injection() -> None:
     for path in GOVERNANCE_TESTS:
@@ -35,9 +40,9 @@ def test_governance_unit_tests_use_local_bootstrap_without_root_path_injection()
 
 def test_governance_unit_tests_import_cleanly_via_package_paths() -> None:
     package_imports = (
-        "tests.unit.organs.D_Governance.test_approval_router",
-        "tests.unit.organs.D_Governance.test_committee_workflow",
-        "tests.unit.organs.D_Governance.test_governance_core",
+        "tests.unit.organs.D-Governance.test_approval_router",
+        "tests.unit.organs.D-Governance.test_committee_workflow",
+        "tests.unit.organs.D-Governance.test_governance_core",
     )
 
     for module_name in package_imports:
@@ -53,3 +58,18 @@ def test_governance_unit_tests_import_cleanly_via_package_paths() -> None:
             f"STDOUT:\n{result.stdout}\n"
             f"STDERR:\n{result.stderr}"
         )
+
+
+def test_approval_router_event_bus_import_is_guarded() -> None:
+    forbidden_snippets = (
+        "import importlib as _il",
+        "_eb = _il.import_module(",
+        "except Exception:  # noqa: BLE001",
+    )
+    required = "_load_optional_event_bus_module("
+
+    for path in APPROVAL_ROUTER_IMPORT_GUARD_TARGETS:
+        source = path.read_text(encoding="utf-8")
+        for forbidden in forbidden_snippets:
+            assert forbidden not in source, f"{path} still has unguarded event_bus handling: {forbidden}"
+        assert required in source, f"{path} missing explicit event_bus import guard helper"

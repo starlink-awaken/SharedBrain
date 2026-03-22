@@ -61,6 +61,7 @@ class EgoEngine:
     CURIOSITY_THRESHOLD: float = 0.7
     DOPAMINE_COOLDOWN: float = 60.0
     MAX_CONCURRENT_TASKS: int = 3
+    ENABLE_FUTURE_LOOKBACK: bool = True
 
     def __init__(self, config: dict | None = None) -> None:
         cfg = config or {}
@@ -75,6 +76,9 @@ class EgoEngine:
         )
         self.MAX_CONCURRENT_TASKS = int(
             cfg.get("max_concurrent_tasks", EgoEngine.MAX_CONCURRENT_TASKS)
+        )
+        self.ENABLE_FUTURE_LOOKBACK = bool(
+            cfg.get("enable_future_lookback", EgoEngine.ENABLE_FUTURE_LOOKBACK)
         )
 
         self._lock = threading.Lock()
@@ -259,11 +263,13 @@ class EgoEngine:
             return self._generate_exploration_task_unlocked(topic)
 
     def _generate_exploration_task_unlocked(self, topic: str) -> AutonomousTask:
+        priority = self._calculate_priority("explore", topic)
+
         task = AutonomousTask(
             task_id=f"ego-{uuid.uuid4().hex[:8]}",
             task_type="explore",
             description=f"Explore and learn about {topic}",
-            priority=self._calculate_priority("explore", topic),
+            priority=priority,
             source="curiosity",
             created_at=time.time(),
             metadata={"topic": topic},
@@ -273,7 +279,16 @@ class EgoEngine:
             ip = self._interests[topic]
             ip.exploration_count += 1
             ip.last_explored = time.time()
-        _log.debug("[EgoEngine] Generated exploration task: %s", task.task_id)
+
+        # Log future lookback evaluation if enabled
+        if self.ENABLE_FUTURE_LOOKBACK:
+            _log.debug(
+                "[EgoEngine] Generated exploration task with future lookback: %s (priority=%.2f)",
+                task.task_id, priority
+            )
+        else:
+            _log.debug("[EgoEngine] Generated exploration task: %s", task.task_id)
+
         return task
 
     def generate_healing_task(self, error_context: dict) -> AutonomousTask:
@@ -319,7 +334,89 @@ class EgoEngine:
         if topic in self._interests:
             base += self._interests[topic].score * 2.0
         dopamine_boost = (self._dopamine_level - 50.0) / 50.0
-        return min(10.0, max(0.0, base + dopamine_boost))
+        priority = min(10.0, max(0.0, base + dopamine_boost))
+
+        # Apply future lookback evaluation if enabled
+        if self.ENABLE_FUTURE_LOOKBACK and task_type == "explore":
+            priority = self._adjust_priority_by_future_lookback(
+                topic, priority
+            )
+
+        return priority
+
+    def _adjust_priority_by_future_lookback(self, topic: str, current_priority: float) -> float:
+        """Adjust task priority based on op1 future lookback evaluation.
+
+        Args:
+            topic: Exploration topic
+            current_priority: Current calculated priority
+
+        Returns:
+            Adjusted priority (0-10)
+        """
+        try:
+            import importlib
+
+            # Try to invoke op1 via BOS-URI router
+            router_module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+            router = getattr(router_module, "get_router", None)
+
+            if router is None:
+                _log.debug("[EgoEngine] BOS-URI router not available for future lookback")
+                return current_priority
+
+            router_instance = router()
+            decision = f"Explore and learn about {topic}"
+            timepoint = "3 years later"
+            context = {
+                "current_state": "autonomous_exploration",
+                "goals": ["knowledge_acquisition", "long_term_value"],
+                "strategic_alignment": 0.7,
+                "sustainability": 0.6,
+                "adaptability": 0.7,
+            }
+
+            # Invoke op1 via BOS-URI
+            result = router_instance.route(
+                f"bos://meta/op1",
+                params={
+                    "decision": decision,
+                    "timepoint": timepoint,
+                    "context": context
+                }
+            )
+
+            if result and result.get("status") == "ok":
+                output_data = result.get("result", {}).get("output_data", {})
+                long_term_value = output_data.get("long_term_value", {})
+                overall_score = long_term_value.get("overall_score", 0.5)
+
+                # Adjust priority based on long-term value score
+                # High long-term value (>=0.7) → boost priority by +1.5
+                # Medium value (0.4-0.7) → boost by +0.5
+                # Low value (<0.4) → reduce by -0.5
+                if overall_score >= 0.7:
+                    adjustment = 1.5
+                elif overall_score >= 0.4:
+                    adjustment = 0.5
+                else:
+                    adjustment = -0.5
+
+                new_priority = min(10.0, max(0.0, current_priority + adjustment))
+
+                if adjustment != 0:
+                    _log.info(
+                        "[EgoEngine] Future lookback adjusted priority for '%s': "
+                        "%.2f → %.2f (long_term_value=%.2f, adjustment=%+.1f)",
+                        topic, current_priority, new_priority, overall_score, adjustment
+                    )
+
+                return new_priority
+
+        except (ImportError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
+            _log.debug("[EgoEngine] Future lookback evaluation failed: %s", exc)
+
+        return current_priority
 
     def _calculate_optimization_priority(self, current_value: float) -> float:
         if current_value < 0.3:

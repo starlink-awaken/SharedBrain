@@ -16,14 +16,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 from __future__ import annotations
 
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# InitCmd ≡ Module
-# 功能 ⊢ {Handle_Init, Detect_Context, Print_Banner, Write_Marker, Wizard_Flow}
-# Target: first "wow" moment ≤60 seconds
-# =============================================================================
-
 import argparse
 import json
 import os
@@ -35,11 +27,39 @@ from typing import Any
 
 import click
 
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# InitCmd ≡ Module
+# 功能 ⊢ {Handle_Init, Detect_Context, Print_Banner, Write_Marker, Wizard_Flow}
+# Target: first "wow" moment ≤60 seconds
+# =============================================================================
+
 # ---------------------------------------------------------------------------
 # Module-level root / marker — tests may monkeypatch these
 # ---------------------------------------------------------------------------
 PROJECT_ROOT: Path = Path(os.environ.get("BOS_ROOT", Path(__file__).resolve().parents[2]))
 MARKER_FILE: Path = PROJECT_ROOT / "config" / ".bos_initialized"
+_INIT_CLUSTER_OPERATIONAL_ERRORS = (
+    AttributeError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_INIT_CLUSTER_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "organs.D_Execution.organs.swarm_lifecycle_manager",
+)
+
+
+def _is_supported_init_cluster_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _INIT_CLUSTER_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -128,7 +148,7 @@ def _run_wizard(args: argparse.Namespace) -> None:
     )
 
     click.echo()
-    click.echo(click.style("  ✅ Step 1/4 complete — Node ID: {id}".format(id=node_id), fg="green"))
+    click.echo(click.style(f"  ✅ Step 1/4 complete — Node ID: {node_id}", fg="green"))
     click.echo()
 
     # ── Step 2/4: LLM Provider ───────────────────────────────────────────────
@@ -428,7 +448,9 @@ def handle_init(args: argparse.Namespace) -> None:
         except ImportError:
             if not is_json:
                 click.echo("   ⚠️  SwarmLifecycleManager not available (cluster mode skipped)")
-        except Exception as exc:  # noqa: BLE001
+        except _INIT_CLUSTER_OPERATIONAL_ERRORS as exc:
+            if not _is_supported_init_cluster_error(exc):
+                raise
             if not is_json:
                 click.echo(f"   ⚠️  Cluster init error: {exc}")
                 if is_verbose:

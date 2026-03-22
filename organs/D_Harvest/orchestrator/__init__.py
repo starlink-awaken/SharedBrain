@@ -31,6 +31,28 @@ if TYPE_CHECKING:
 utc = datetime.now(UTC)
 _log = logging.getLogger(__name__)
 
+_HARVEST_ORCHESTRATOR_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ConnectionError,
+    KeyError,
+    OSError,
+    PermissionError,
+    RuntimeError,
+    TimeoutError,
+    TypeError,
+    ValueError,
+)
+_HARVEST_ORCHESTRATOR_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "organs.D_Harvest",
+)
+
+
+def _is_supported_harvest_orchestrator_error(exc: BaseException) -> bool:
+    return type(exc).__module__.startswith(
+        _HARVEST_ORCHESTRATOR_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 
 @dataclass
 class HarvestCheckpoint:
@@ -187,7 +209,9 @@ class HarvestOrchestrator:
                     _fetch_and_extract,
                     source_id
                 )
-            except Exception as retry_error:  # noqa: BLE001
+            except _HARVEST_ORCHESTRATOR_OPERATIONAL_ERRORS as retry_error:
+                if not _is_supported_harvest_orchestrator_error(retry_error):
+                    raise
                 # ISC-15/16/17: Classify error for recovery action
                 category = self.error_classifier.classify(retry_error)
                 should_retry = self.error_classifier.should_retry(category)
@@ -269,7 +293,9 @@ class HarvestOrchestrator:
                 error_type="permanent"
             )
 
-        except Exception as e:  # noqa: BLE001
+        except _HARVEST_ORCHESTRATOR_OPERATIONAL_ERRORS as e:
+            if not _is_supported_harvest_orchestrator_error(e):
+                raise
             return HarvestResult(
                 success=False,
                 error=f"Unexpected error: {e}",
@@ -481,7 +507,9 @@ class HarvestOrchestrator:
                         source_id,
                         result
                     )
-                except Exception as e:  # noqa: BLE001
+                except _HARVEST_ORCHESTRATOR_OPERATIONAL_ERRORS as e:
+                    if not _is_supported_harvest_orchestrator_error(e):
+                        raise
                     _log.warning(f"Progress callback failed for {source_id}: {e}")
 
             return result
@@ -500,6 +528,10 @@ class HarvestOrchestrator:
                 if concurrent_result.success and concurrent_result.data:
                     results[source_id] = concurrent_result.data
                 else:
+                    if concurrent_result.error and not _is_supported_harvest_orchestrator_error(
+                        concurrent_result.error
+                    ):
+                        raise concurrent_result.error
                     # 构建错误结果
                     error_msg = str(concurrent_result.error) if concurrent_result.error else "Unknown error"
                     results[source_id] = HarvestResult(
@@ -525,7 +557,9 @@ class HarvestOrchestrator:
 
             return results
 
-        except TimeoutError:
+        except TimeoutError as e:
+            if not _is_supported_harvest_orchestrator_error(e):
+                raise
             _log.error(f"Batch harvest timeout after {batch_timeout}s")
             # 为未完成的源添加超时错误
             for source_id in source_ids:
@@ -537,7 +571,9 @@ class HarvestOrchestrator:
                     )
             return results
 
-        except Exception as e:  # noqa: BLE001
+        except _HARVEST_ORCHESTRATOR_OPERATIONAL_ERRORS as e:
+            if not _is_supported_harvest_orchestrator_error(e):
+                raise
             _log.error(f"Parallel harvest failed: {e}")
             # 为所有源添加错误结果
             for source_id in source_ids:

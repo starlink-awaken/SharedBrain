@@ -45,6 +45,25 @@ if TYPE_CHECKING:
 
 _log = logging.getLogger(__name__)
 
+_AUTO_PATCH_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_AUTO_PATCH_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "organs.D_Harvest",
+)
+
+
+def _is_supported_auto_patch_error(exc: BaseException) -> bool:
+    return type(exc).__module__.startswith(
+        _AUTO_PATCH_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 # 补丁版本号，用于管理补丁更新
 PATCH_VERSION = "1.0.0"
 
@@ -186,7 +205,9 @@ class AutoPatcher:
             )
             return True
 
-        except Exception as e:  # noqa: BLE001
+        except _AUTO_PATCH_OPERATIONAL_ERRORS as e:
+            if not _is_supported_auto_patch_error(e):
+                raise
             self._status.error_message = str(e)
             _log.error("[AutoPatch] Failed to patch CognitiveLoop: %s", e)
             return False
@@ -228,7 +249,9 @@ class AutoPatcher:
             _log.info("[AutoPatch] Successfully unpatched CognitiveLoop")
             return True
 
-        except Exception as e:  # noqa: BLE001
+        except _AUTO_PATCH_OPERATIONAL_ERRORS as e:
+            if not _is_supported_auto_patch_error(e):
+                raise
             _log.error("[AutoPatch] Failed to unpatch CognitiveLoop: %s", e)
             return False
 
@@ -306,7 +329,9 @@ class AutoPatcher:
                                     quality_threshold=0.6,
                                 )
                             )
-                    except RuntimeError:
+                    except RuntimeError as e:
+                        if not _is_supported_auto_patch_error(e):
+                            raise
                         # 没有事件循环，创建新的
                         knowledge_context = asyncio.run(
                             provider.query_for_thinking(
@@ -316,7 +341,9 @@ class AutoPatcher:
                             )
                         )
 
-                except Exception as e:  # noqa: BLE001
+                except _AUTO_PATCH_OPERATIONAL_ERRORS as e:
+                    if not _is_supported_auto_patch_error(e):
+                        raise
                     _log.warning("[AutoPatch] Knowledge query failed: %s", e)
 
             # 调用原始思考方法
@@ -403,7 +430,9 @@ class AutoPatcher:
                     }
                     for item in result.items
                 ]
-            except Exception as e:  # noqa: BLE001
+            except _AUTO_PATCH_OPERATIONAL_ERRORS as e:
+                if not _is_supported_auto_patch_error(e):
+                    raise
                 _log.warning("[AutoPatch] Knowledge query failed: %s", e)
                 return []
 

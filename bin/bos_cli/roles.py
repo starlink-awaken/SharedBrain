@@ -157,6 +157,147 @@ def handle_roles_info(args: argparse.Namespace) -> None:
             click.echo(f"  - {sc}")
 
 
+def handle_roles_create(args: argparse.Namespace) -> None:
+    """Create a new role: ``bos roles create <role_id>``."""
+    import os
+    import subprocess
+
+    role_id: str = args.role_id
+    name: str = args.name or role_id
+    persona: str = args.persona or f"{name} role"
+    level: int = args.level
+    eu_budget: int = args.eu_budget
+
+    built_in_dir = PROJECT_ROOT / "config" / "roles"
+    role_file = built_in_dir / f"{role_id}.md"
+
+    if role_file.exists():
+        _print_error(f"Role '{role_id}' already exists at {role_file}")
+        sys.exit(1)
+
+    # Create role YAML in .md format (for compatibility)
+    role_yaml = f"""---
+role_id: {role_id}
+version: "1.0.0"
+persona: "{persona}"
+specialty: ["general"]
+capabilities:
+  - bos_uri_routing
+  - knowledge_graph
+  - memory_access
+constraints:
+  - obey_sovereign_contract
+eu_budget: {eu_budget}
+---
+
+# {name}
+
+Auto-generated digital avatar role. Level {level}, EU Budget {eu_budget}
+"""
+
+    with open(role_file, "w") as f:
+        f.write(role_yaml)
+
+    _print(f"✅ Created role '{role_id}' at {role_file}")
+
+    # Offer to possess
+    _print(f"\nTo possess this role: ./bin/possess {role_id}")
+
+
+def handle_roles_delete(args: argparse.Namespace) -> None:
+    """Delete a role: ``bos roles delete <role_id>``."""
+    import os
+
+    role_id: str = args.role_id
+    force: bool = args.force
+
+    built_in_dir = PROJECT_ROOT / "config" / "roles"
+    # 支持 .md 和 .yaml 格式
+    role_file = None
+    for ext in (".md", ".yaml"):
+        candidate = built_in_dir / f"{role_id}{ext}"
+        if candidate.exists():
+            role_file = candidate
+            break
+
+    if role_file is None:
+        _print_error(f"Role '{role_id}' not found")
+        sys.exit(1)
+
+    if not force:
+        click.echo(f"Delete role '{role_id}'? (y/n)")
+        confirm = input("> ")
+        if confirm.lower() not in ("y", "yes"):
+            _print("Cancelled.")
+            return
+
+    os.remove(role_file)
+    _print(f"✅ Deleted role '{role_id}'")
+
+
+def handle_roles_possess(args: argparse.Namespace) -> None:
+    """Possess a role: ``bos roles possess <role_id>``."""
+    import subprocess
+
+    role_id: str = args.role_id
+
+    # Use the possess script
+    result = subprocess.run(
+        ["python3", str(PROJECT_ROOT / "bin" / "bos_cli.py"), "possess",
+         str(PROJECT_ROOT / "config" / "roles" / f"{role_id}.yaml")],
+        cwd=str(PROJECT_ROOT),
+    )
+    sys.exit(result.returncode)
+
+    if role is None:
+        _print_error(f"Role '{role_id}' not found.")
+        sys.exit(1)
+
+    if _RICH and console is not None:
+        from rich.panel import Panel
+
+        lines: list[str] = [
+            f"[bold]Role ID:[/]       {role.role_id}",
+            f"[bold]Version:[/]       {role.version}",
+            f"[bold]Persona:[/]       {role.persona}",
+            f"[bold]EU Budget:[/]     {role.eu_budget:.0f}",
+            "",
+            f"[bold]Specialty:[/]     {', '.join(role.specialty) or '—'}",
+            "",
+            "[bold]Capabilities:[/]",
+        ]
+        for cap in role.capabilities:
+            lines.append(f"  • {cap}")
+        lines.append("")
+        lines.append("[bold]Constraints:[/]")
+        for con in role.constraints:
+            lines.append(f"  • {con}")
+        lines.append("")
+        lines.append("[bold]Success Criteria:[/]")
+        for sc in role.success_criteria:
+            lines.append(f"  • {sc}")
+        if role.source_path:
+            lines.append("")
+            lines.append(f"[dim]Source: {role.source_path}[/]")
+
+        console.print(Panel("\n".join(lines), title=f"[bold cyan]{role.role_id}[/]", expand=False))
+    else:
+        click.echo(f"Role:     {role.role_id}")
+        click.echo(f"Version:  {role.version}")
+        click.echo(f"Persona:  {role.persona}")
+        click.echo(f"EU Budget:{role.eu_budget:.0f}")
+        click.echo(f"Specialty:{', '.join(role.specialty)}")
+        click.echo("Capabilities:")
+        for cap in role.capabilities:
+            click.echo(f"  - {cap}")
+        click.echo("Constraints:")
+        for con in role.constraints:
+            click.echo(f"  - {con}")
+        click.echo("Success Criteria:")
+        for sc in role.success_criteria:
+            click.echo(f"  - {sc}")
+
+
 # ---------------------------------------------------------------------------
 # Parser registration
 # ---------------------------------------------------------------------------
@@ -175,6 +316,23 @@ def register_roles_parser(
     # bos roles info <role_id>
     info_parser = roles_subparsers.add_parser("info", help="Show full details for a specific role")
     info_parser.add_argument("role_id", help="The role ID to inspect (e.g. engineer)")
+
+    # bos roles create <role_id>
+    create_parser = roles_subparsers.add_parser("create", help="Create a new digital avatar role")
+    create_parser.add_argument("role_id", help="The role ID to create (e.g. laowang)")
+    create_parser.add_argument("--name", help="Display name for the role", default="")
+    create_parser.add_argument("--persona", help="Persona description", default="")
+    create_parser.add_argument("--level", type=int, help="Starting level", default=1)
+    create_parser.add_argument("--eu-budget", type=int, help="EU budget", default=1000)
+
+    # bos roles delete <role_id>
+    delete_parser = roles_subparsers.add_parser("delete", help="Delete a role")
+    delete_parser.add_argument("role_id", help="The role ID to delete")
+    delete_parser.add_argument("--force", action="store_true", help="Skip confirmation")
+
+    # bos roles possess <role_id>
+    possess_parser = roles_subparsers.add_parser("possess", help="Possess a role (shortcut)")
+    possess_parser.add_argument("role_id", help="The role ID to possess")
 
 
 # ---------------------------------------------------------------------------

@@ -26,6 +26,12 @@ except ImportError:
     print("Install requests: pip install requests")
     sys.exit(1)
 
+_DEMO_REQUEST_ERRORS = (
+    requests.RequestException,
+    ValueError,
+)
+_TASK_TERMINAL_STATUSES = {"DONE", "FAILED", "COMPLETE", "completed", "done", "failed"}
+
 DAEMON_URL = "http://localhost:7420"
 HEALTH_URL = "http://localhost:8080"
 
@@ -46,9 +52,9 @@ def check_daemon() -> bool:
     try:
         r = requests.get(f"{HEALTH_URL}/health", timeout=3)
         data = r.json()
-        return data.get("status") == "ok"
-    except Exception:
+    except _DEMO_REQUEST_ERRORS:
         return False
+    return isinstance(data, dict) and data.get("status") == "ok"
 
 
 def read_metrics() -> dict[str, float]:
@@ -63,7 +69,7 @@ def read_metrics() -> dict[str, float]:
             if len(parts) >= 2:
                 metrics[parts[0]] = float(parts[-1])
         return metrics
-    except Exception:
+    except _DEMO_REQUEST_ERRORS:
         return {}
 
 
@@ -74,6 +80,8 @@ def submit_task(intent: str) -> str:
         "context": {"source": "activation_demo"},
         "priority": "normal",
     })
+    if not isinstance(resp, dict):
+        raise ValueError("task submission returned non-object payload")
     task_id = resp.get("task_id") or resp.get("id") or str(uuid.uuid4())
     return task_id
 
@@ -84,11 +92,15 @@ def poll_task(task_id: str, timeout: float = 30.0) -> dict:
     while time.time() < deadline:
         try:
             data = _get(f"/api/v1/tasks/{task_id}")
-            status = data.get("status", "UNKNOWN")
-            if status in ("DONE", "FAILED", "COMPLETE", "completed", "done", "failed"):
-                return data
-        except Exception:
-            pass
+        except _DEMO_REQUEST_ERRORS:
+            time.sleep(0.5)
+            continue
+        if not isinstance(data, dict):
+            time.sleep(0.5)
+            continue
+        status = data.get("status", "UNKNOWN")
+        if status in _TASK_TERMINAL_STATUSES:
+            return data
         time.sleep(0.5)
     return {"status": "TIMEOUT", "task_id": task_id}
 
@@ -117,7 +129,7 @@ def main() -> int:
     t0 = time.time()
     try:
         task_id = submit_task(intent)
-    except Exception as e:
+    except _DEMO_REQUEST_ERRORS as e:
         print(f"   ⚠️  Task submission failed: {e}")
         print("   (daemon may be running without full API — continuing with metrics demo)")
         task_id = None
@@ -162,8 +174,10 @@ def main() -> int:
     print("\n4️⃣  Domain Health:")
     try:
         health = requests.get(f"{HEALTH_URL}/health", timeout=3).json()
-        domains = health.get("domains", {})
-        if domains:
+        if not isinstance(health, dict):
+            raise ValueError("health endpoint returned non-object payload")
+        domains = health.get("domains")
+        if isinstance(domains, dict) and domains:
             online = sum(1 for v in domains.values() if v in ("ok", "healthy", True, "online"))
             print(f"   {online}/{len(domains)} domains online")
             for name, status in domains.items():
@@ -174,7 +188,7 @@ def main() -> int:
             uptime = health.get("uptime_seconds") or health.get("uptime")
             if uptime:
                 print(f"   Uptime: {float(uptime):.0f}s")
-    except Exception as e:
+    except _DEMO_REQUEST_ERRORS as e:
         print(f"   (health endpoint not available: {e})")
 
     # 7. Summary

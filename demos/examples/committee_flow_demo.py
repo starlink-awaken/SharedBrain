@@ -17,7 +17,6 @@ Run: python3 demos/examples/committee_flow_demo.py
 from __future__ import annotations
 
 import sys
-import time
 from pathlib import Path
 
 try:
@@ -29,14 +28,38 @@ except ImportError:
 DAEMON_URL = "http://localhost:7420"
 HEALTH_URL = "http://localhost:8080"
 PROJECT_ROOT = Path(__file__).parents[2]
+_DEMO_HEALTH_ERRORS = (
+    requests.RequestException,
+    ValueError,
+)
+_DEMO_GOVERNANCE_IMPORT_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    SyntaxError,
+    TypeError,
+    ValueError,
+)
+_DEMO_GOVERNANCE_INIT_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    TypeError,
+    ValueError,
+)
+_DEMO_GOVERNANCE_API_ERRORS = (
+    requests.RequestException,
+    ValueError,
+)
 
 
 def _check_daemon() -> bool:
     try:
         r = requests.get(f"{HEALTH_URL}/health", timeout=3)
-        return r.json().get("status") == "ok"
-    except Exception:
+        data = r.json()
+    except _DEMO_HEALTH_ERRORS:
         return False
+    return isinstance(data, dict) and data.get("status") == "ok"
 
 
 def _post(path: str, body: dict) -> dict:
@@ -74,46 +97,47 @@ def _try_governance_direct() -> dict:
 
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)  # type: ignore[arg-type]
-        result["method"] = "direct_import"
-        result["module_loaded"] = True
-
-        # Try to find a Committee class or function
-        if hasattr(mod, "Committee"):
-            committee_cls = mod.Committee
-            result["class_found"] = "Committee"
-            # Try to instantiate and create a proposal
-            try:
-                c = committee_cls()
-                result["instantiated"] = True
-                if hasattr(c, "create_proposal"):
-                    proposal = c.create_proposal(
-                        title="P10 Demo Proposal",
-                        description="Approve Time-to-Wow target of <420 seconds",
-                        proposal_type="feature",
-                    )
-                    result["proposal_created"] = str(proposal)
-                if hasattr(c, "add_deliberation") or hasattr(c, "deliberate"):
-                    method = getattr(c, "add_deliberation", None) or getattr(c, "deliberate", None)
-                    if method and result.get("proposal_created"):
-                        method(
-                            proposal_id=result.get("proposal_id", "demo-001"),
-                            position="approve",
-                            reason="TTW reduction is the P10 north star",
-                            member="@Nyx",
-                        )
-                        result["deliberation_added"] = True
-            except Exception as e:
-                result["instantiation_error"] = str(e)
-
-        elif hasattr(mod, "GovernanceCommittee"):
-            result["class_found"] = "GovernanceCommittee"
-        else:
-            # List what's available
-            public_attrs = [a for a in dir(mod) if not a.startswith("_")]
-            result["available_attrs"] = public_attrs[:10]
-
-    except Exception as e:
+    except _DEMO_GOVERNANCE_IMPORT_ERRORS as e:
         result["import_error"] = str(e)
+        return result
+
+    result["method"] = "direct_import"
+    result["module_loaded"] = True
+
+    # Try to find a Committee class or function
+    if hasattr(mod, "Committee"):
+        committee_cls = mod.Committee
+        result["class_found"] = "Committee"
+        # Try to instantiate and create a proposal
+        try:
+            c = committee_cls()
+            result["instantiated"] = True
+            if hasattr(c, "create_proposal"):
+                proposal = c.create_proposal(
+                    title="P10 Demo Proposal",
+                    description="Approve Time-to-Wow target of <420 seconds",
+                    proposal_type="feature",
+                )
+                result["proposal_created"] = str(proposal)
+            if hasattr(c, "add_deliberation") or hasattr(c, "deliberate"):
+                method = getattr(c, "add_deliberation", None) or getattr(c, "deliberate", None)
+                if method and result.get("proposal_created"):
+                    method(
+                        proposal_id=result.get("proposal_id", "demo-001"),
+                        position="approve",
+                        reason="TTW reduction is the P10 north star",
+                        member="@Nyx",
+                    )
+                    result["deliberation_added"] = True
+        except _DEMO_GOVERNANCE_INIT_ERRORS as e:
+            result["instantiation_error"] = str(e)
+
+    elif hasattr(mod, "GovernanceCommittee"):
+        result["class_found"] = "GovernanceCommittee"
+    else:
+        # List what's available
+        public_attrs = [a for a in dir(mod) if not a.startswith("_")]
+        result["available_attrs"] = public_attrs[:10]
 
     return result
 
@@ -171,10 +195,12 @@ def main() -> int:
             "type": "feature",
             "requester": "@Nyx",
         })
+        if not isinstance(resp, dict):
+            raise ValueError("committee proposal returned non-object payload")
         proposal_id = resp.get("proposal_id") or resp.get("id")
         governance_via_api = True
         print(f"   ✅ Governance API available — Proposal created: {proposal_id}")
-    except Exception:
+    except _DEMO_GOVERNANCE_API_ERRORS:
         print("   ℹ️  Governance API endpoint not yet live in daemon (P10 target)")
         print("   → Falling back to direct D-Governance organ call")
 

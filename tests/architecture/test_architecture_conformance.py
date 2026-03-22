@@ -100,43 +100,48 @@ def find_python_files(directory, pattern="*.py"):
     return list(target.rglob(pattern))
 
 
+def _read_text_or_none(filepath: Path) -> str | None:
+    try:
+        return Path(filepath).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
 def check_file_has_frontmatter(filepath):
     """检查文件是否有 YAML frontmatter"""
-    try:
-        with open(filepath, encoding="utf-8") as f:
-            first_line = f.readline().strip()
-            return first_line == "---"
-    except Exception:  # noqa: BLE001
+    content = _read_text_or_none(filepath)
+    if not content:
         return False
+    first_line = content.splitlines()[0].strip()
+    return first_line == "---"
 
 
 def check_file_inherits_membrane(filepath):
     """检查文件是否继承 BaseMembrane"""
-    try:
-        with open(filepath, encoding="utf-8") as f:
-            content = f.read()
-            return "BaseMembrane" in content
-    except Exception:  # noqa: BLE001
-        return False
+    content = _read_text_or_none(filepath)
+    return content is not None and "BaseMembrane" in content
 
 
 def parse_imports(filepath):
     """解析文件导入"""
-    try:
-        with open(filepath, encoding="utf-8") as f:
-            tree = ast.parse(f.read())
-
-        imports = []
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    imports.append(alias.name)
-            elif isinstance(node, ast.ImportFrom):
-                if node.module:
-                    imports.append(node.module)
-        return imports
-    except Exception:  # noqa: BLE001
+    content = _read_text_or_none(filepath)
+    if content is None:
         return []
+
+    try:
+        tree = ast.parse(content)
+    except SyntaxError:
+        return []
+
+    imports = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                imports.append(alias.name)
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                imports.append(node.module)
+    return imports
 
 
 # ════════════════════════════════════════════════════════════════
@@ -313,12 +318,9 @@ class TestSoulConstitutionConstraints:
             # Skip files that genuinely need eval/exec for sandboxing
             if py_file.name in ["workspace_sandbox.py", "universal_worker.py"]:
                 continue
-            try:
-                content = py_file.read_text(encoding="utf-8")
-                if "SOUL" in content or "Prime" in content:
-                    referencing_files.append(str(py_file))
-            except Exception:  # noqa: BLE001
-                pass
+            content = _read_text_or_none(py_file)
+            if content is not None and ("SOUL" in content or "Prime" in content):
+                referencing_files.append(str(py_file))
 
         # 至少有文件引用 SOUL
         assert len(referencing_files) > 0, "应有文件引用 SOUL 宪法"
@@ -328,12 +330,11 @@ class TestSoulConstitutionConstraints:
         # 检查是否有 TruthSeeking 相关实现
         truth_seeking_files = []
         for py_file in find_python_files("nucleus/Z-Core"):
-            try:
-                content = py_file.read_text(encoding="utf-8")
-                if "TruthSeeking" in content or "truth" in content.lower():
-                    truth_seeking_files.append(str(py_file))
-            except Exception:  # noqa: BLE001
-                pass
+            content = _read_text_or_none(py_file)
+            if content is not None and (
+                "TruthSeeking" in content or "truth" in content.lower()
+            ):
+                truth_seeking_files.append(str(py_file))
 
         # 这是一个宽松检查
         assert len(truth_seeking_files) >= 0  # 可能有也可能没有
@@ -355,12 +356,9 @@ class TestForbiddenPatterns:
             # Skip files that genuinely need eval/exec for sandboxing
             if py_file.name in ["workspace_sandbox.py", "universal_worker.py"]:
                 continue
-            try:
-                content = py_file.read_text(encoding="utf-8")
-                if re.search(r"\beval\(", content):
-                    forbidden_files.append(str(py_file))
-            except Exception:  # noqa: BLE001
-                pass
+            content = _read_text_or_none(py_file)
+            if content is not None and re.search(r"\beval\(", content):
+                forbidden_files.append(str(py_file))
 
         assert len(forbidden_files) == 0, f"以下文件使用了禁止的 eval(): {forbidden_files}"
 
@@ -379,14 +377,13 @@ class TestForbiddenPatterns:
             # Skip files that genuinely need eval/exec for sandboxing
             if py_file.name in ["workspace_sandbox.py", "universal_worker.py"]:
                 continue
-            try:
-                content = py_file.read_text(encoding="utf-8")
-                for line in content.splitlines():
-                    if _FORBIDDEN_EXEC.search(line) and not _ALLOWED_PATTERNS.search(line):
-                        forbidden_files.append(str(py_file))
-                        break
-            except Exception:  # noqa: BLE001
-                pass
+            content = _read_text_or_none(py_file)
+            if content is None:
+                continue
+            for line in content.splitlines():
+                if _FORBIDDEN_EXEC.search(line) and not _ALLOWED_PATTERNS.search(line):
+                    forbidden_files.append(str(py_file))
+                    break
 
         assert len(forbidden_files) == 0, f"以下文件使用了禁止的 exec(): {forbidden_files}"
 
@@ -406,13 +403,11 @@ class TestDocumentationCompleteness:
         if organs_dir.exists():
             py_files = [f for f in organs_dir.glob("*.py") if f.name != "__init__.py"]
             for py_file in py_files[:10]:  # 限制检查数
-                try:
-                    with open(py_file, encoding="utf-8") as f:
-                        content = f.read()
-                        has_docstring = '"""' in content or "'''" in content
-                        assert has_docstring, f"{py_file.name} 应有文档字符串"
-                except Exception:  # noqa: BLE001
-                    pass
+                content = _read_text_or_none(py_file)
+                if content is None:
+                    continue
+                has_docstring = '"""' in content or "'''" in content
+                assert has_docstring, f"{py_file.name} 应有文档字符串"
 
     def test_organ_files_have_frontmatter(self):
         """器官文件应有 YAML frontmatter"""

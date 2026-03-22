@@ -64,6 +64,28 @@ except ImportError:
         click.echo(f"[OK] {msg}")
 
 
+_CONDUCTOR_STATUS_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_CONDUCTOR_STATUS_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "organs.D_Governance.organs.phase_manager",
+)
+
+
+def _is_supported_conductor_status_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _CONDUCTOR_STATUS_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
+
 # ---------------------------------------------------------------------------
 # Phase-plan handler
 # ---------------------------------------------------------------------------
@@ -425,7 +447,9 @@ def _handle_status(args: argparse.Namespace) -> None:
             current_phase = "no active phase"
         roadmap = mgr.get_roadmap()
         phases_total = len(roadmap) if isinstance(roadmap, list) else 0
-    except Exception:  # noqa: BLE001
+    except _CONDUCTOR_STATUS_OPERATIONAL_ERRORS as exc:
+        if not _is_supported_conductor_status_error(exc):
+            raise
         current_phase = "unavailable (PhaseManager not loaded)"
 
     status_data: dict[str, object] = {

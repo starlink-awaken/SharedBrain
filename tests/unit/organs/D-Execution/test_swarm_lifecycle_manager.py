@@ -526,6 +526,70 @@ class TestRecordTaskResult:
         with pytest.raises(WorkerNotFoundError):
             mgr.record_task_result(result)
 
+    def test_record_task_result_state_store_errors_are_swallowed(self, mgr):
+        """State-store persistence failures must not block in-memory result tracking."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+        mgr._state_store = MagicMock()
+        mgr._state_store.save_task_result.side_effect = RuntimeError("db down")
+
+        mgr.record_task_result(_make_task_result(worker_id=handle.worker_id))
+
+        stored_results = getattr(mgr._workers[handle.worker_id], "_task_results", [])
+        assert len(stored_results) == 1
+
+    def test_record_task_result_consensus_monitor_errors_are_swallowed(self, mgr):
+        """Consensus monitor callback failures must not prevent result recording."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+        mgr._consensus_monitor = MagicMock()
+        mgr._consensus_monitor.on_result.side_effect = RuntimeError("consensus down")
+
+        mgr.record_task_result(_make_task_result(worker_id=handle.worker_id))
+
+        stored_results = getattr(mgr._workers[handle.worker_id], "_task_results", [])
+        assert len(stored_results) == 1
+
+
+class TestBestEffortPersistenceBoundaries:
+    def test_touch_heartbeat_state_store_errors_are_swallowed(self, mgr):
+        """Heartbeat persistence failures must not break heartbeat refresh."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+        previous = mgr._workers[handle.worker_id].last_heartbeat
+        mgr._state_store = MagicMock()
+        mgr._state_store.save_worker.side_effect = OSError("disk full")
+
+        mgr.touch_heartbeat(handle.worker_id)
+
+        assert mgr._workers[handle.worker_id].last_heartbeat >= previous
+
+    def test_update_state_state_store_errors_are_swallowed(self, mgr):
+        """Transition persistence failures must not block the in-memory state machine."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+        mgr._state_store = MagicMock()
+        mgr._state_store.record_transition.side_effect = ValueError("bad transition row")
+
+        mgr.update_state(handle.worker_id, WorkerState.STARVING)
+
+        assert mgr._workers[handle.worker_id].state == WorkerState.STARVING
+
+    def test_reap_state_store_errors_are_swallowed(self, mgr):
+        """mark_reaped persistence failures must not block terminal reap."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+        mgr._state_store = MagicMock()
+        mgr._state_store.mark_reaped.side_effect = RuntimeError("store unavailable")
+
+        bundle = mgr.reap_by_id(handle.worker_id)
+
+        assert isinstance(bundle, WorkerBundle)
+        assert mgr._workers[handle.worker_id].state == WorkerState.REAPED
+
+    def test_emit_lifecycle_event_errors_are_swallowed(self, mgr):
+        """EventBus failures must not surface from best-effort lifecycle emission."""
+        with patch(
+            "organs.D_Execution.organs.engine.event_bus.EventBus.get_instance",
+            side_effect=RuntimeError("event bus offline"),
+        ):
+            mgr._emit_lifecycle_event("test.event", {"worker_id": "w-1"})
+
 
 # ===========================================================================
 # 7. get_handle()

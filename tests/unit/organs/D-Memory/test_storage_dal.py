@@ -45,3 +45,16 @@ def test_sqlite_provider_transaction(tmp_path):
 
     # 'c' should not be there if transaction logic works (sqlite3 context manager rolls back on exception)
     assert len(provider.fetch_all("SELECT * FROM test")) == 2
+
+
+def test_sqlite_provider_supports_in_memory_database():
+    provider = SQLiteRelationalProvider(":memory:")
+
+    provider.execute("CREATE TABLE test (id INTEGER PRIMARY KEY, val TEXT)")
+    provider.execute("INSERT INTO test (val) VALUES (?)", ("hello",))
+
+    row = provider.fetch_one("SELECT val FROM test WHERE id = 1")
+    assert row is not None
+    assert row["val"] == "hello"
+
+    provider.disconnect()

@@ -21,6 +21,7 @@ from __future__ import annotations
 # =============================================================================
 import hashlib
 import hmac
+import json
 import logging
 import time
 from collections.abc import Callable
@@ -41,6 +42,7 @@ try:
 
     AIOHTTP_AVAILABLE = True
 except ImportError:  # pragma: no cover
+    aiohttp = None  # type: ignore[assignment]
     AIOHTTP_AVAILABLE = False
 
 try:
@@ -49,6 +51,17 @@ except ImportError:
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
+
+HANDLER_DISPATCH_EXCEPTIONS = (KeyError, TypeError, ValueError)
+SLACK_API_EXCEPTIONS: tuple[type[BaseException], ...] = (
+    TimeoutError,
+    TypeError,
+    ValueError,
+    json.JSONDecodeError,
+)
+if AIOHTTP_AVAILABLE:
+    SLACK_API_EXCEPTIONS = (aiohttp.ClientError, *SLACK_API_EXCEPTIONS)
 
 
 # =============================================================================
@@ -153,7 +166,7 @@ class GitHubWebhookHandler(BaseMembrane):
             try:
                 result = await handler(payload)
                 return {"status": "processed", "event": event_type, "result": result}
-            except Exception as e:
+            except HANDLER_DISPATCH_EXCEPTIONS as e:
                 logger.exception(f"Error handling GitHub webhook {event_type}: {e}")
                 return {"status": "error", "event": event_type, "error": str(e)}
 
@@ -404,7 +417,7 @@ class SlackBotHandler(BaseMembrane):
             try:
                 result = await handler(event)
                 return {"status": "processed", "event": event_type, "result": result}
-            except Exception as e:
+            except HANDLER_DISPATCH_EXCEPTIONS as e:
                 logger.exception(f"Error handling Slack event {event_type}: {e}")
                 return {"status": "error", "event": event_type, "error": str(e)}
 
@@ -514,7 +527,7 @@ class SlackBotHandler(BaseMembrane):
                 ) as response:
                     result = await response.json()
                     return result
-        except Exception as e:
+        except SLACK_API_EXCEPTIONS as e:
             logger.exception(f"Error sending Slack message: {e}")
             return {"status": "error", "error": str(e)}
 
@@ -550,7 +563,7 @@ class SlackBotHandler(BaseMembrane):
                 ) as response:
                     result = await response.json()
                     return result
-        except Exception as e:
+        except SLACK_API_EXCEPTIONS as e:
             logger.exception(f"Error sending Slack ephemeral message: {e}")
             return {"status": "error", "error": str(e)}
 

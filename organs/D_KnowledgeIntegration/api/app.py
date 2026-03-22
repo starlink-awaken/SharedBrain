@@ -33,8 +33,27 @@ from ..api.models import (
 
 _log = logging.getLogger(__name__)
 
+_KNOWLEDGE_API_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    IndexError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_KNOWLEDGE_API_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "organs.D_KnowledgeIntegration",
+)
+
 # Lazy singleton for FactGraph — initialized on first request
 _factgraph_instance = None
+
+
+def _is_supported_knowledge_api_error(exc: BaseException) -> bool:
+    return type(exc).__module__.startswith(
+        _KNOWLEDGE_API_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
 
 
 def _get_factgraph():
@@ -219,7 +238,9 @@ async def query_knowledge(request: KnowledgeQueryRequest):
         )
     except HTTPException:
         raise
-    except Exception as exc:
+    except _KNOWLEDGE_API_OPERATIONAL_ERRORS as exc:
+        if not _is_supported_knowledge_api_error(exc):
+            raise
         _log.exception("Knowledge query failed")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -235,7 +256,9 @@ async def check_freshness(request: FreshnessCheckRequest):
         manager = get_freshness_manager(fg)
         is_fresh = manager.is_fresh(request.subject, request.category)
         return {"subject": request.subject, "category": request.category, "is_fresh": is_fresh}
-    except Exception as exc:
+    except _KNOWLEDGE_API_OPERATIONAL_ERRORS as exc:
+        if not _is_supported_knowledge_api_error(exc):
+            raise
         _log.exception("Freshness check failed")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -251,7 +274,9 @@ async def freshness_stats():
         manager = get_freshness_manager(fg)
         stats = manager.get_freshness_stats()
         return FreshnessStatsResponse(**stats)
-    except Exception as exc:
+    except _KNOWLEDGE_API_OPERATIONAL_ERRORS as exc:
+        if not _is_supported_knowledge_api_error(exc):
+            raise
         _log.exception("Freshness stats failed")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -283,7 +308,9 @@ async def extract_patterns(request: PatternExtractionRequest):
             total_count=len(patterns),
             extraction_time_ms=round(elapsed, 2),
         )
-    except Exception as exc:
+    except _KNOWLEDGE_API_OPERATIONAL_ERRORS as exc:
+        if not _is_supported_knowledge_api_error(exc):
+            raise
         _log.exception("Pattern extraction failed")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

@@ -45,6 +45,65 @@ SLACK_TOKEN = "xoxb-test-token"
 SLACK_SIGNING = "slack-signing-secret"
 
 
+class UnsupportedIntegrationError(Exception):
+    """Custom exception used to prove unsupported errors are not swallowed."""
+
+
+class _AsyncContextManager:
+    def __init__(
+        self,
+        value: object = None,
+        *,
+        enter_error: BaseException | None = None,
+    ) -> None:
+        self._value = value
+        self._enter_error = enter_error
+
+    async def __aenter__(self):
+        if self._enter_error is not None:
+            raise self._enter_error
+        return self._value
+
+    async def __aexit__(self, exc_type, exc, tb) -> bool:
+        return False
+
+
+class _SlackResponse:
+    def __init__(
+        self,
+        result: dict[str, object] | None = None,
+        *,
+        json_error: BaseException | None = None,
+    ) -> None:
+        self._result = result or {"ok": True}
+        self._json_error = json_error
+
+    async def json(self) -> dict[str, object]:
+        if self._json_error is not None:
+            raise self._json_error
+        return self._result
+
+
+class _SlackSession:
+    def __init__(
+        self,
+        response: _SlackResponse | None = None,
+        *,
+        request_error: BaseException | None = None,
+    ) -> None:
+        self._response = response or _SlackResponse()
+        self._request_error = request_error
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb) -> bool:
+        return False
+
+    def post(self, *args, **kwargs) -> _AsyncContextManager:
+        return _AsyncContextManager(self._response, enter_error=self._request_error)
+
+
 def _gh_signature(payload: bytes, secret: bytes = SECRET, event_type: str = "push") -> str:
     sig_basestring = f"{event_type}.{payload.decode()}"
     return "sha256=" + hmac.new(secret, sig_basestring.encode(), hashlib.sha256).hexdigest()
@@ -189,12 +248,21 @@ class TestGitHubWebhookEvents:
         custom.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_handler_exception_returns_error(self):
+    async def test_supported_builtin_handler_error_returns_structured_error(self):
         handler = GitHubWebhookHandler(secret=SECRET.decode())
         bad_handler = AsyncMock(side_effect=ValueError("boom"))
         handler.register_handler("push", bad_handler)
         result = await handler.handle_webhook("push", {})
-        assert result["status"] == "error"
+        assert result == {"status": "error", "event": "push", "error": "boom"}
+
+    @pytest.mark.asyncio
+    async def test_custom_handler_exception_propagates(self):
+        handler = GitHubWebhookHandler(secret=SECRET.decode())
+        bad_handler = AsyncMock(side_effect=UnsupportedIntegrationError("boom"))
+        handler.register_handler("push", bad_handler)
+
+        with pytest.raises(UnsupportedIntegrationError, match="boom"):
+            await handler.handle_webhook("push", {})
 
     @pytest.mark.asyncio
     async def test_sharedbrain_command_in_issue_comment(self):
@@ -308,6 +376,25 @@ class TestSlackEventHandling:
         event = {"type": "unknown_type"}
         result = await handler.handle_event(event)
         assert result is not None
+
+    @pytest.mark.asyncio
+    async def test_supported_builtin_handler_error_returns_structured_error(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        bad_handler = AsyncMock(side_effect=ValueError("boom"))
+        handler.register_event_handler("message", bad_handler)
+
+        result = await handler.handle_event({"type": "message", "text": "hello"})
+
+        assert result == {"status": "error", "event": "message", "error": "boom"}
+
+    @pytest.mark.asyncio
+    async def test_custom_handler_exception_propagates(self):
+        handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
+        bad_handler = AsyncMock(side_effect=UnsupportedIntegrationError("boom"))
+        handler.register_event_handler("message", bad_handler)
+
+        with pytest.raises(UnsupportedIntegrationError, match="boom"):
+            await handler.handle_event({"type": "message", "text": "hello"})
 
     def test_register_event_handler(self):
         handler = SlackBotHandler(bot_token=SLACK_TOKEN, signing_secret=SLACK_SIGNING)
@@ -511,6 +598,43 @@ class TestSlackBotAPICalls:
         assert result["status"] == "error"
 
     @pytest.mark.asyncio
+    async def test_send_message_request_timeout_returns_error(self):
+        handler, _ = self._make_slack_handler()
+        session = _SlackSession(request_error=TimeoutError("request timed out"))
+
+        import aiohttp
+
+        with patch.object(aiohttp, "ClientSession", return_value=session):
+            result = await handler._send_message("#general", "Hello!")
+
+        assert result == {"status": "error", "error": "request timed out"}
+
+    @pytest.mark.asyncio
+    async def test_send_message_json_decode_error_returns_error(self):
+        handler, _ = self._make_slack_handler()
+        response = _SlackResponse(json_error=json.JSONDecodeError("bad json", "{}", 0))
+        session = _SlackSession(response=response)
+
+        import aiohttp
+
+        with patch.object(aiohttp, "ClientSession", return_value=session):
+            result = await handler._send_message("#general", "Hello!")
+
+        assert result["status"] == "error"
+        assert "bad json" in result["error"]
+
+    @pytest.mark.asyncio
+    async def test_send_message_custom_request_exception_propagates(self):
+        handler, _ = self._make_slack_handler()
+        session = _SlackSession(request_error=UnsupportedIntegrationError("boom"))
+
+        import aiohttp
+
+        with patch.object(aiohttp, "ClientSession", return_value=session):
+            with pytest.raises(UnsupportedIntegrationError, match="boom"):
+                await handler._send_message("#general", "Hello!")
+
+    @pytest.mark.asyncio
     async def test_send_ephemeral_success(self):
         """Lines 516-535: send_ephemeral makes POST to chat.postEphemeral."""
         handler, aiohttp_available = self._make_slack_handler()
@@ -538,3 +662,40 @@ class TestSlackBotAPICalls:
         with patch.object(mod, "AIOHTTP_AVAILABLE", False):
             result = await handler.send_ephemeral("#general", "U123", "Hi!")
         assert result["status"] == "error"
+
+    @pytest.mark.asyncio
+    async def test_send_ephemeral_request_timeout_returns_error(self):
+        handler, _ = self._make_slack_handler()
+        session = _SlackSession(request_error=TimeoutError("request timed out"))
+
+        import aiohttp
+
+        with patch.object(aiohttp, "ClientSession", return_value=session):
+            result = await handler.send_ephemeral("#general", "U123", "Hello!")
+
+        assert result == {"status": "error", "error": "request timed out"}
+
+    @pytest.mark.asyncio
+    async def test_send_ephemeral_json_decode_error_returns_error(self):
+        handler, _ = self._make_slack_handler()
+        response = _SlackResponse(json_error=json.JSONDecodeError("bad json", "{}", 0))
+        session = _SlackSession(response=response)
+
+        import aiohttp
+
+        with patch.object(aiohttp, "ClientSession", return_value=session):
+            result = await handler.send_ephemeral("#general", "U123", "Hello!")
+
+        assert result["status"] == "error"
+        assert "bad json" in result["error"]
+
+    @pytest.mark.asyncio
+    async def test_send_ephemeral_custom_request_exception_propagates(self):
+        handler, _ = self._make_slack_handler()
+        session = _SlackSession(request_error=UnsupportedIntegrationError("boom"))
+
+        import aiohttp
+
+        with patch.object(aiohttp, "ClientSession", return_value=session):
+            with pytest.raises(UnsupportedIntegrationError, match="boom"):
+                await handler.send_ephemeral("#general", "U123", "Hello!")

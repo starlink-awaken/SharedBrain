@@ -36,6 +36,70 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
 
+_HARVEST_SCHEDULER_SETUP_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_HARVEST_SCHEDULER_KNOWLEDGE_STORE_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_HARVEST_SCHEDULER_SOURCE_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_HARVEST_SCHEDULER_TASK_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_HARVEST_SCHEDULER_EVOLVER_LOAD_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_HARVEST_SCHEDULER_EVOLVER_SOLIDIFY_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_HARVEST_SCHEDULER_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "sqlite3",
+    "organs.D_Harvest",
+)
+
+
+def _is_supported_harvest_scheduler_error(exc: BaseException) -> bool:
+    """Allow only known builtin/sqlite3/D_Harvest failures to degrade gracefully."""
+
+    exc_module = type(exc).__module__
+    return any(
+        exc_module == prefix or exc_module.startswith(f"{prefix}.")
+        for prefix in _HARVEST_SCHEDULER_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 
 # ---------------------------------------------------------------------------
 # HarvestEntry dataclass
@@ -385,7 +449,9 @@ class HarvestScheduler:
             # Optional: Use knowledge store if available
             try:
                 knowledge_store = _KnowledgeStore()
-            except Exception as store_exc:  # noqa: BLE001
+            except _HARVEST_SCHEDULER_KNOWLEDGE_STORE_ERRORS as store_exc:
+                if not _is_supported_harvest_scheduler_error(store_exc):
+                    raise
                 _log.debug("[HarvestScheduler] KnowledgeStore unavailable: %s", store_exc)
                 knowledge_store = None
 
@@ -463,7 +529,9 @@ class HarvestScheduler:
                             entry.id,
                         )
 
-                except Exception as source_exc:  # noqa: BLE001
+                except _HARVEST_SCHEDULER_SOURCE_ERRORS as source_exc:
+                    if not _is_supported_harvest_scheduler_error(source_exc):
+                        raise
                     _log.warning(
                         "[HarvestScheduler] External harvest failed for %s: %s",
                         source_id,
@@ -471,7 +539,9 @@ class HarvestScheduler:
                     )
                     continue
 
-        except Exception as exc:  # noqa: BLE001
+        except _HARVEST_SCHEDULER_SETUP_ERRORS as exc:
+            if not _is_supported_harvest_scheduler_error(exc):
+                raise
             _log.error("[HarvestScheduler] External harvest setup failed: %s", exc)
             return new_entries
 
@@ -675,7 +745,9 @@ class HarvestScheduler:
                         name,
                     )
                     entries = []
-            except (OSError, ValueError, AttributeError, RuntimeError, Exception) as exc:  # noqa: BLE001
+            except _HARVEST_SCHEDULER_TASK_ERRORS as exc:
+                if not _is_supported_harvest_scheduler_error(exc):
+                    raise
                 _log.warning("[HarvestScheduler] run_due_tasks: task '%s' raised %s", name, exc)
                 entries = []
 
@@ -744,3 +816,95 @@ class HarvestScheduler:
         found = cursor.rowcount > 0
         _log.debug("[HarvestScheduler] enable_task id=%s found=%s", task_id, found)
         return found
+
+    # ------------------------------------------------------------------
+    # Auto-evolve: harvest → filter fresh → solidify via AutonomousEvolver
+    # ------------------------------------------------------------------
+
+    def _evolve_entries(
+        self,
+        entries: list[HarvestEntry],
+        freshness_threshold: float,
+    ) -> dict:
+        """Shared logic for harvest_and_evolve / harvest_and_evolve_adrs."""
+        import importlib
+
+        fresh = [e for e in entries if e.freshness_score >= freshness_threshold]
+        result: dict = {
+            "harvested": len(entries),
+            "fresh": len(fresh),
+            "evolved": [],
+        }
+        if not fresh:
+            _log.debug(
+                "[HarvestScheduler] no entries above threshold %.2f",
+                freshness_threshold,
+            )
+            return result
+
+        groups: dict[str, list[HarvestEntry]] = {}
+        for entry in fresh:
+            groups.setdefault(entry.source_type, []).append(entry)
+
+        try:
+            mod = importlib.import_module(
+                "organs.D_Genesis.organs.autonomous_evolver",
+            )
+            evolver = mod.AutonomousEvolver()
+        except _HARVEST_SCHEDULER_EVOLVER_LOAD_ERRORS:
+            _log.exception("[HarvestScheduler] failed to load AutonomousEvolver")
+            return result
+
+        for source_type, group in groups.items():
+            avg_score = sum(e.freshness_score for e in group) / len(group)
+            review_report: dict = {
+                "vision_id": f"harvest_{source_type}_{uuid.uuid4().hex[:8]}",
+                "metrics": {
+                    "holographic_score": avg_score,
+                    "entry_count": len(group),
+                    "source_type": source_type,
+                },
+                "summaries": [e.summary for e in group],
+            }
+            try:
+                evolve_result = evolver.solidify_knowledge_to_archetype(review_report)
+                result["evolved"].append(evolve_result)
+                _log.info(
+                    "[HarvestScheduler] evolved %d %s entries (avg=%.2f)",
+                    len(group),
+                    source_type,
+                    avg_score,
+                )
+            except _HARVEST_SCHEDULER_EVOLVER_SOLIDIFY_ERRORS:
+                _log.exception(
+                    "[HarvestScheduler] solidify failed for source_type=%s",
+                    source_type,
+                )
+
+        return result
+
+    def harvest_and_evolve(
+        self,
+        freshness_threshold: float = 0.8,
+        limit: int = 50,
+    ) -> dict:
+        """Harvest retrospectives and auto-evolve fresh entries.
+
+        Returns:
+            ``{"harvested": int, "fresh": int, "evolved": list}``
+        """
+        entries = self.harvest_retrospectives(limit)
+        return self._evolve_entries(entries, freshness_threshold)
+
+    def harvest_and_evolve_adrs(
+        self,
+        freshness_threshold: float = 0.8,
+        limit: int = 50,
+    ) -> dict:
+        """Harvest ADRs and auto-evolve fresh entries.
+
+        Returns:
+            ``{"harvested": int, "fresh": int, "evolved": list}``
+        """
+        entries = self.harvest_adrs(limit)
+        return self._evolve_entries(entries, freshness_threshold)

@@ -223,6 +223,72 @@ class TestLearningEvolutionBridge:
 
         mock_bus.remove_listener.assert_called_once()
 
+    def test_close_swallows_runtime_error_when_listener_removal_fails(self):
+        bridge, mock_bus = self._make_bridge()
+        mock_bus.remove_listener.side_effect = RuntimeError("listener already gone")
+
+        with patch(
+            "organs.D_Execution.organs.engine.event_bus.EventBus.get_instance",
+            return_value=mock_bus,
+        ):
+            bridge.close()
+
+        assert bridge._closed is True
+
+    def test_bridge_init_gracefully_disables_without_event_bus(self):
+        with patch(
+            "nucleus.Z_Microkernel.gateways.base_membrane.BaseMembrane.__init__",
+            return_value=None,
+        ):
+            from organs.D_Genesis.organs.learning_evolution_bridge import (
+                LearningEvolutionBridge,
+            )
+
+        with patch(
+            "organs.D_Genesis.organs.learning_evolution_bridge.importlib.import_module",
+            side_effect=ImportError("no event bus"),
+        ):
+            bridge = LearningEvolutionBridge(success_threshold=2, window_seconds=60.0)
+
+        assert bridge._listener_id == ""
+        assert bridge.poll_and_evaluate() == []
+        bridge.close()
+        assert bridge._closed is True
+
+    def test_publish_solidification_event_swallows_runtime_error(self):
+        bridge, mock_bus = self._make_bridge()
+        mock_bus.publish.side_effect = RuntimeError("bus offline")
+
+        with patch(
+            "organs.D_Execution.organs.engine.event_bus.EventBus.get_instance",
+            return_value=mock_bus,
+        ):
+            bridge._publish_solidification_event(
+                {"status": "solidified", "archetype_id": "arch-001", "path": "/tmp/a.py"}
+            )
+
+        mock_bus.publish.assert_called_once()
+
+    def test_bridge_init_gracefully_disables_when_event_bus_loader_oserror(self):
+        with patch(
+            "nucleus.Z_Microkernel.gateways.base_membrane.BaseMembrane.__init__",
+            return_value=None,
+        ):
+            from organs.D_Genesis.organs.learning_evolution_bridge import (
+                LearningEvolutionBridge,
+            )
+
+        with patch(
+            "organs.D_Genesis.organs.learning_evolution_bridge.importlib.import_module",
+            side_effect=OSError("event bus loader failed"),
+        ):
+            bridge = LearningEvolutionBridge(success_threshold=2, window_seconds=60.0)
+
+        assert bridge._listener_id == ""
+        assert bridge.poll_and_evaluate() == []
+        bridge.close()
+        assert bridge._closed is True
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # 2. HarvestScheduler.harvest_and_evolve
@@ -391,7 +457,6 @@ class TestHarvestSchedulerEvolution:
         assert result["harvested"] == 1
         assert result["fresh"] == 1
         assert result["evolved"] == []
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # 3. MEMRLEngine.export_policy_as_archetype

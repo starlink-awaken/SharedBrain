@@ -174,39 +174,43 @@ class TestNKSMonitorAlerts:
 
     def test_send_alert_to_handlers(self):
         from organs.D_Memory.organs.nks.monitor import Alert
+
         monitor, _, _ = _make_monitor()
         received = []
         monitor.add_alert_handler(lambda a: received.append(a))
-        try:
-            alert = Alert(
-                level="warning",
-                component="test",
-                message="test alert",
-                timestamp=time.time(),
-                details={},
-            )
-            monitor._send_alert(alert)
-            assert len(received) == 1
-        except Exception:  # noqa: BLE001
-            pass
+        alert = Alert(
+            level="warning",
+            component="test",
+            message="test alert",
+            timestamp=time.time(),
+            value=1.0,
+            threshold=2.0,
+        )
+
+        monitor._send_alert(alert)
+
+        assert len(received) == 1
+        assert received[0] == alert
 
     def test_send_alert_handler_exception_ignored(self):
         from organs.D_Memory.organs.nks.monitor import Alert
+
         monitor, _, _ = _make_monitor()
+
         def bad_handler(a):
             raise RuntimeError("handler error")
+
         monitor.add_alert_handler(bad_handler)
-        try:
-            alert = Alert(
-                level="warning",
-                component="test",
-                message="test",
-                timestamp=time.time(),
-                details={},
-            )
-            monitor._send_alert(alert)  # Should not raise
-        except Exception:  # noqa: BLE001
-            pass
+        alert = Alert(
+            level="warning",
+            component="test",
+            message="test",
+            timestamp=time.time(),
+            value=1.0,
+            threshold=2.0,
+        )
+
+        monitor._send_alert(alert)
 
     def test_check_alerts_with_operations(self):
         monitor, store, engine = _make_monitor()
@@ -224,27 +228,21 @@ class TestNKSMonitorDashboard:
 
     def test_export_prometheus_metrics(self):
         monitor, store, engine = _make_monitor()
-        try:
-            result = monitor.export_prometheus_metrics()
-            assert isinstance(result, str)
-        except Exception:  # noqa: BLE001
-            pass
+        result = monitor.export_prometheus_metrics()
+        assert isinstance(result, str)
+        assert "nks_entity_count" in result
 
     def test_generate_report_24h(self):
         monitor, store, engine = _make_monitor()
-        try:
-            report = monitor.generate_report("24h")
-            assert isinstance(report, dict)
-        except Exception:  # noqa: BLE001
-            pass
+        report = monitor.generate_report("24h")
+        assert isinstance(report, dict)
+        assert "error" in report
 
     def test_generate_report_1h(self):
         monitor, store, engine = _make_monitor()
-        try:
-            report = monitor.generate_report("1h")
-            assert isinstance(report, dict)
-        except Exception:  # noqa: BLE001
-            pass
+        report = monitor.generate_report("1h")
+        assert isinstance(report, dict)
+        assert "error" in report
 
 
 class TestNKSMonitorPing:

@@ -1,8 +1,19 @@
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
 from organs.D_Genesis.organs.predictive_healer import MetabolicData, PredictiveHealer
+
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
+def test_predictive_healer_source_avoids_direct_fact_graph_import():
+    source = (
+        _REPO_ROOT / "organs" / "D-Genesis" / "organs" / "predictive_healer.py"
+    ).read_text(encoding="utf-8")
+
+    assert "from organs.D_Memory.organs.fact_graph import" not in source
 
 
 @pytest.mark.asyncio
@@ -57,3 +68,26 @@ async def test_predictive_healer_normal_behavior():
     with patch.object(healer, "_predict_with_ollama", new_callable=AsyncMock) as mock_predict:
         await healer.analyze_and_act()
         assert not mock_predict.called
+
+
+@pytest.mark.asyncio
+async def test_predictive_healer_handles_fact_graph_loader_failure(monkeypatch):
+    healer = PredictiveHealer(history_size=20)
+
+    import importlib as stdlib_importlib
+
+    original_import_module = stdlib_importlib.import_module
+
+    def guarded_import(name: str, package: str | None = None):
+        if name == "organs.D_Memory.organs.fact_graph":
+            raise OSError("fact graph loader boom")
+        return original_import_module(name, package)
+
+    monkeypatch.setattr(
+        "organs.D_Genesis.organs.predictive_healer.importlib.import_module",
+        guarded_import,
+    )
+
+    result = await healer._trigger_emergency_healing({"reason": "loader boom", "storm_probability": 0.95})
+
+    assert result is False

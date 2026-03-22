@@ -30,6 +30,25 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+_PROMETHEUS_BRIDGE_COLLECTOR_LOAD_ERRORS = (
+    AttributeError,
+    ImportError,
+)
+_PROMETHEUS_BRIDGE_EMISSION_ERRORS = (
+    AttributeError,
+    TypeError,
+)
+_PROMETHEUS_BRIDGE_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "organs.D_Monitoring",
+)
+
+
+def _is_supported_prometheus_bridge_error(exc: BaseException) -> bool:
+    return type(exc).__module__.startswith(
+        _PROMETHEUS_BRIDGE_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover
@@ -120,7 +139,9 @@ class PrometheusBridge(BaseMembrane):
                 "nucleus.Z_Microkernel.infrastructure.bos_daemon.metrics"
             )
             self._daemon_collector = mod.MetricsCollector()
-        except Exception:  # noqa: BLE001
+        except _PROMETHEUS_BRIDGE_COLLECTOR_LOAD_ERRORS as exc:
+            if not _is_supported_prometheus_bridge_error(exc):
+                raise
             self._daemon_collector = None
         return self._daemon_collector
 
@@ -237,7 +258,9 @@ class PrometheusBridge(BaseMembrane):
             col = self._get_daemon_collector()
             if col is not None:
                 col.set(self._full_name(name), value)  # type: ignore[attr-defined]
-        except Exception:  # noqa: BLE001
+        except _PROMETHEUS_BRIDGE_EMISSION_ERRORS as exc:
+            if not _is_supported_prometheus_bridge_error(exc):
+                raise
             pass
 
     def increment_counter(
@@ -274,7 +297,9 @@ class PrometheusBridge(BaseMembrane):
             col = self._get_daemon_collector()
             if col is not None:
                 col.inc(self._full_name(name), amount)  # type: ignore[attr-defined]
-        except Exception:  # noqa: BLE001
+        except _PROMETHEUS_BRIDGE_EMISSION_ERRORS as exc:
+            if not _is_supported_prometheus_bridge_error(exc):
+                raise
             pass
 
     # ------------------------------------------------------------------

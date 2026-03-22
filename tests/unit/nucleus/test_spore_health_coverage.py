@@ -7,6 +7,8 @@ from __future__ import annotations
 
 """Tests for nucleus Z-Spore components: health_check, performance_benchmark, causality."""
 
+import pytest
+
 
 class TestHealthChecker:
     def test_import(self):
@@ -36,36 +38,25 @@ class TestHealthChecker:
         hc = get_health_checker()
         assert hc is not None
 
-    def test_check_env_resolver(self):
+    def test_check_env_resolver_requires_bos_root(self, monkeypatch):
         from nucleus.Z_Spore.engine.health_check import check_env_resolver
-        try:
-            result = check_env_resolver()
-            assert result is not None
-        except Exception:  # noqa: BLE001
-            pass
+        monkeypatch.delenv("BOS_ROOT", raising=False)
+        with pytest.raises(ValueError, match="BOS_ROOT"):
+            check_env_resolver()
 
     def test_check_filesystem(self):
         from nucleus.Z_Spore.engine.health_check import check_filesystem
-        try:
-            result = check_filesystem()
-            assert result is not None
-        except Exception:  # noqa: BLE001
-            pass
+        result = check_filesystem()
+        assert result is not None
 
     def test_check_sandbox(self):
         from nucleus.Z_Spore.engine.health_check import check_sandbox
-        try:
-            result = check_sandbox()
-            assert result is not None
-        except Exception:  # noqa: BLE001
-            pass
+        result = check_sandbox()
+        assert result is not None
 
     def test_register_default_checks(self):
         from nucleus.Z_Spore.engine.health_check import register_default_checks
-        try:
-            register_default_checks()
-        except Exception:  # noqa: BLE001
-            pass
+        register_default_checks()
 
     def test_checker_register_method(self):
         from nucleus.Z_Spore.engine.health_check import HealthChecker
@@ -143,15 +134,11 @@ class TestSporeInits:
         assert nucleus.Z_Spore.engine.workers is not None
 
     def test_spore_archetypes_healthy(self):
-        try:
-            import nucleus.Z_Spore.archetypes.healthy
-            assert nucleus.Z_Spore.archetypes.healthy is not None
-        except Exception:  # noqa: BLE001
-            pass
+        import nucleus.Z_Spore.archetypes.healthy
+
+        assert nucleus.Z_Spore.archetypes.healthy is not None
 
     def test_spore_base_membrane_init(self):
-        try:
-            import nucleus.Z_Spore.init.base_membrane
-            assert nucleus.Z_Spore.init.base_membrane is not None
-        except Exception:  # noqa: BLE001
-            pass
+        import nucleus.Z_Spore.init.base_membrane
+
+        assert nucleus.Z_Spore.init.base_membrane is not None

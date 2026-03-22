@@ -4,7 +4,9 @@ Command adapter - wraps existing command modules for use with the new registry.
 from __future__ import annotations
 
 import argparse
-from typing import Any, Callable
+import importlib
+from collections.abc import Callable
+from typing import Any
 
 from bin.bos_cli.commands.base import Command
 
@@ -66,16 +68,7 @@ def adapt_module(
         AdapterCommand instance
     """
     try:
-        # Dynamic import
-        import sys
-        from pathlib import Path
-
-        # Add project root to path
-        project_root = Path(__file__).parent.parent.parent.parent
-        if str(project_root) not in sys.path:
-            sys.path.insert(0, str(project_root))
-
-        module = __import__(f"bin.bos_cli.{module_name}", fromlist=[""])
+        module = importlib.import_module(f"bin.bos_cli.{module_name}")
 
         # Get handler and register function
         handler = getattr(module, f"handle_{module_name}", None)

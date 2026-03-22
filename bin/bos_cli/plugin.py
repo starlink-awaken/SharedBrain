@@ -23,6 +23,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import yaml
+
 from .ui import (
     console,
     create_table,
@@ -33,6 +35,29 @@ from .ui import (
 )
 
 _PLUGIN_HOME = Path.home() / ".sharedbrain" / "plugins"
+
+_PLUGIN_LIST_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    KeyError,
+    OSError,
+    TypeError,
+    ValueError,
+    yaml.YAMLError,
+)
+_PLUGIN_LIST_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "nucleus.interfaces.plugin_loader",
+    "yaml",
+)
+
+
+def _is_supported_plugin_list_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _PLUGIN_LIST_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
 
 # ---------------------------------------------------------------------------
 # Handlers
@@ -68,7 +93,9 @@ def handle_plugin_list(args: argparse.Namespace) -> None:
             })
             if not is_json:
                 table.add_row(meta.name, meta.version, meta.description)
-        except Exception as exc:  # noqa: BLE001
+        except _PLUGIN_LIST_OPERATIONAL_ERRORS as exc:
+            if not _is_supported_plugin_list_error(exc):
+                raise
             plugins_data.append({
                 "name": name,
                 "status": "error",
@@ -102,8 +129,6 @@ def handle_plugin_install(args: argparse.Namespace) -> None:
             sys.exit(1)
         print_error_payload({"error": {"code": "missing_manifest", "message": f"No plugin.yaml found in {source}"}}, "Install Error")
         sys.exit(1)
-
-    import yaml
 
     with yaml_path.open() as fh:
         raw: dict = yaml.safe_load(fh) or {}
@@ -379,4 +404,3 @@ def handle_plugin(args: argparse.Namespace) -> None:
             print(json.dumps({"status": "error", "message": f"Unknown plugin subcommand: {subcmd}"}))
         else:
             print_error_payload({"error": {"code": "unknown_command", "message": f"Unknown plugin subcommand: {subcmd}"}}, "Usage Error")
-

@@ -7,6 +7,8 @@ Summary: Unit tests for EgoEngine sensor integration and motivation evaluation.
 ---
 """
 
+from unittest.mock import patch
+
 import pytest
 
 from organs.D_Economy.organs.energy_ledger import get_ledger, reset_ledger
@@ -55,3 +57,11 @@ class TestEgoSensors:
 
         motivation = engine._evaluate_motivation(state)
         assert motivation == "HEAL"
+
+    @pytest.mark.asyncio
+    async def test_ego_sense_state_gracefully_handles_loader_oserror(self, engine):
+        with patch("importlib.import_module", side_effect=OSError("loader failure")):
+            state = await engine._sense_state()
+
+        assert state["eu_balance"] == 100.0
+        assert state["failed_tasks_count"] == 0

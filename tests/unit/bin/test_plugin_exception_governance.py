@@ -1,0 +1,62 @@
+# ---
+# domain: bin
+# layer: test
+# status: active
+# ---
+from __future__ import annotations
+
+import argparse
+import json
+from unittest.mock import patch
+
+import pytest
+
+from bin.bos_cli.plugin import handle_plugin_list
+
+
+class ExternalPluginLoadError(TypeError):
+    """Type error raised by an external plugin implementation."""
+
+
+def test_handle_plugin_list_propagates_external_type_error() -> None:
+    args = argparse.Namespace(json=True)
+
+    with (
+        patch(
+            "nucleus.interfaces.plugin_loader.PluginLoader.discover",
+            return_value=["demo-plugin"],
+        ),
+        patch(
+            "nucleus.interfaces.plugin_loader.PluginLoader.load",
+            side_effect=ExternalPluginLoadError("plugin boom"),
+        ),
+        pytest.raises(ExternalPluginLoadError, match="plugin boom"),
+    ):
+        handle_plugin_list(args)
+
+
+def test_handle_plugin_list_wraps_supported_file_not_found_error(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    args = argparse.Namespace(json=True)
+
+    with (
+        patch(
+            "nucleus.interfaces.plugin_loader.PluginLoader.discover",
+            return_value=["demo-plugin"],
+        ),
+        patch(
+            "nucleus.interfaces.plugin_loader.PluginLoader.load",
+            side_effect=FileNotFoundError("missing plugin manifest"),
+        ),
+    ):
+        handle_plugin_list(args)
+
+    data = json.loads(capsys.readouterr().out)
+    assert data == [
+        {
+            "name": "demo-plugin",
+            "status": "error",
+            "error": "missing plugin manifest",
+        }
+    ]

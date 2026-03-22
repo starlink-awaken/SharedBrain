@@ -21,6 +21,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
@@ -30,6 +31,32 @@ if TYPE_CHECKING:
     from ..storage.knowledge_store import KnowledgeStore
 
 _log = logging.getLogger(__name__)
+
+_VECTOR_SYNC_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_VECTOR_SYNC_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "sqlite3",
+    "organs.D_Harvest",
+)
+
+
+def _is_supported_vector_sync_error(exc: BaseException) -> bool:
+    """Allow only known builtin/sqlite3/D_Harvest failures to degrade gracefully."""
+
+    exc_module = type(exc).__module__
+    return any(
+        exc_module == prefix or exc_module.startswith(f"{prefix}.")
+        for prefix in _VECTOR_SYNC_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
 
 
 @dataclass
@@ -221,7 +248,9 @@ class VectorSyncManager:
                 if i + self.batch_size < len(items):
                     await asyncio.sleep(0.1)
 
-        except Exception as e:  # noqa: BLE001
+        except _VECTOR_SYNC_OPERATIONAL_ERRORS as e:
+            if not _is_supported_vector_sync_error(e):
+                raise
             result.success = False
             result.errors.append(str(e))
             _log.error(f"[VectorSync] Sync failed: {e}")
@@ -269,7 +298,9 @@ class VectorSyncManager:
 
             result.synced_count = len(items)
 
-        except Exception as e:  # noqa: BLE001
+        except _VECTOR_SYNC_OPERATIONAL_ERRORS as e:
+            if not _is_supported_vector_sync_error(e):
+                raise
             result.success = False
             result.failed_count = len(items)
             result.errors.append(f"Batch sync failed: {e}")
@@ -314,7 +345,9 @@ class VectorSyncManager:
             else:
                 _log.debug("[VectorSync] VectorDB upsert skipped (no upsert method)")
 
-        except Exception as e:  # noqa: BLE001
+        except _VECTOR_SYNC_OPERATIONAL_ERRORS as e:
+            if not _is_supported_vector_sync_error(e):
+                raise
             _log.warning(f"[VectorSync] VectorDB storage failed: {e}")
             # 不抛出异常，因为 SQLite 标记已同步是主要目标
 
@@ -355,7 +388,9 @@ class VectorSyncManager:
                 _log.warning("[VectorSync] VectorDB has no query method")
                 return []
 
-        except Exception as e:  # noqa: BLE001
+        except _VECTOR_SYNC_OPERATIONAL_ERRORS as e:
+            if not _is_supported_vector_sync_error(e):
+                raise
             _log.error(f"[VectorSync] Similarity search failed: {e}")
             return []
 

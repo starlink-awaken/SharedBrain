@@ -165,6 +165,37 @@ class TestDistillHandlesImportError:
         assert result["patterns_used"] == 0
         assert result["committed"] is False
 
+    def test_extractor_import_error(self, bridge):
+        patterns = [_make_pattern("needs.extractor", confidence=0.95)]
+        bridge._extractor = None
+        bridge._distiller.recall_patterns.return_value = patterns
+
+        real_import = __import__
+
+        def _raise_extractor(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "organs.D_Genesis.organs.archetype_extractor":
+                raise ImportError("ArchetypeExtractor unavailable")
+            return real_import(name, globals, locals, fromlist, level)
+
+        with patch("builtins.__import__", side_effect=_raise_extractor):
+            result = bridge.distill_from_knowledge("needs.extractor", "comp")
+
+        assert result["status"] == "error"
+        assert result["patterns_used"] == 1
+        assert result["committed"] is False
+
+
+class TestKnowledgeDistillerLoaderFallback:
+    def test_loader_oserror_returns_none(self):
+        from organs.D_Genesis.organs import knowledge_archetype_bridge as bridge_mod
+
+        with patch.object(
+            bridge_mod.importlib,
+            "import_module",
+            side_effect=OSError("knowledge distiller loader failed"),
+        ):
+            assert bridge_mod._knowledge_distiller_mod() is None
+
 
 # ------------------------------------------------------------------
 # 7. distill handles extraction failure (error stub)

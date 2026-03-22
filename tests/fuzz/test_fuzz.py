@@ -197,11 +197,18 @@ class TestBoundaryMutation:
 class TestInjectionMutation:
     """InjectionMutation 测试"""
 
-    def test_sql_injection(self):
+    def test_sql_injection(self, monkeypatch):
         """SQL 注入变异"""
-        mutation = InjectionMutation()
+        import tests.fuzz as fuzz_module
 
-        results = [mutation.mutate("test") for _ in range(20)]
+        mutation = InjectionMutation()
+        monkeypatch.setattr(
+            fuzz_module.random,
+            "choice",
+            lambda values: "sql" if values == list(mutation.INJECTIONS.keys()) else values[0],
+        )
+
+        results = [mutation.mutate("test")]
 
         sql_payloads = ["DROP", "SELECT", "DELETE", "OR '1'='1"]
         assert any(any(p in str(r) for p in sql_payloads) for r in results)
@@ -287,6 +294,19 @@ class TestFuzzer:
         assert "total_iterations" in summary
         assert "failure_rate" in summary
 
+    def test_fuzzer_captures_runtime_error_results(self):
+        """运行时错误应记录到结果中"""
+
+        def target(_value):
+            raise RuntimeError("boom")
+
+        fuzzer = Fuzzer(target, "runtime")
+        results = fuzzer.run(seed_value="test", iterations=1)
+
+        assert len(results) == 1
+        assert isinstance(results[0].exception, RuntimeError)
+        assert results[0].severity == "low"
+
 
 # ════════════════════════════════════════════════════════════════
 # InputFuzzer 测试
@@ -309,6 +329,19 @@ class TestInputFuzzer:
         results = fuzzer.run(iterations=20)
 
         assert len(results) == 20
+
+    def test_input_fuzzer_captures_permission_error(self):
+        """输入模糊器应捕获权限错误"""
+
+        def target(_value):
+            raise PermissionError("blocked")
+
+        fuzzer = InputFuzzer(target, ["hello"])
+        results = fuzzer.run(iterations=1)
+
+        assert len(results) == 1
+        assert isinstance(results[0].exception, PermissionError)
+        assert results[0].severity == "high"
 
 
 # ════════════════════════════════════════════════════════════════
@@ -333,6 +366,18 @@ class TestURIFuzzer:
         [r for r in results if r.is_failure]
         # 由于随机性，可能有失败
 
+    def test_uri_fuzzer_captures_assertion_error(self):
+        """URI 模糊器应捕获断言错误"""
+
+        def target(_uri):
+            raise AssertionError("bad uri")
+
+        fuzzer = URIFuzzer(target)
+        results = fuzzer.run(iterations=1)
+
+        assert len(results) == 1
+        assert isinstance(results[0].exception, AssertionError)
+
 
 # ════════════════════════════════════════════════════════════════
 # JSONFuzzer 测试
@@ -353,6 +398,18 @@ class TestJSONFuzzer:
         results = fuzzer.run(iterations=20)
 
         assert len(results) == 20
+
+    def test_json_fuzzer_captures_value_error(self):
+        """JSON 模糊器应捕获值错误"""
+
+        def target(_data):
+            raise ValueError("invalid json")
+
+        fuzzer = JSONFuzzer(target, {"key": "value"})
+        results = fuzzer.run(iterations=1)
+
+        assert len(results) == 1
+        assert isinstance(results[0].exception, ValueError)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -454,5 +511,5 @@ class TestFuzzingIntegration:
 
 
 # 自定义异常用于测试
-class SecurityError(Exception):
+class SecurityError(RuntimeError):
     pass

@@ -78,3 +78,22 @@ async def test_uri_routing_to_spore_distiller():
 
     # Check if 'genesis' / 'spore' was registered
     mock_router.register.assert_any_call("genesis", "spore", ANY)
+
+
+@pytest.mark.asyncio
+async def test_metabolic_trigger_reports_unavailable_energy_ledger(distiller, monkeypatch):
+    import importlib as stdlib_importlib
+
+    original_import_module = stdlib_importlib.import_module
+
+    def guarded_import(name: str, package: str | None = None):
+        if name == "organs.D_Economy.organs.energy_ledger":
+            raise OSError("energy ledger loader boom")
+        return original_import_module(name, package)
+
+    monkeypatch.setattr(stdlib_importlib, "import_module", guarded_import)
+
+    result = await distiller.metabolic_trigger(eu_threshold=1000.0)
+
+    assert result["status"] == "error"
+    assert result["message"] == "EnergyLedger unavailable"

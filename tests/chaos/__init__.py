@@ -31,6 +31,7 @@ SharedBrain B-OS 混沌测试框架
 
 import functools  # noqa: F401
 import random  # noqa: F401
+import sqlite3
 import threading
 import time
 from collections.abc import Callable
@@ -38,6 +39,18 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path  # noqa: F401
 from typing import Any, Dict, List, Optional, Type  # noqa: F401,UP035
+
+_CHAOS_BOUNDARY_ERRORS = (
+    AssertionError,
+    AttributeError,
+    OSError,
+    RuntimeError,
+    sqlite3.Error,
+    SystemError,
+    TimeoutError,
+    TypeError,
+    ValueError,
+)
 
 # ── 故障类型定义 ─────────────────────────────────────────────────
 
@@ -170,7 +183,7 @@ class FaultInjector:
             recovery_time = time.perf_counter() - recovery_start
             inject_result.recovery_time = recovery_time
             inject_result.system_state = "recovered"
-        except Exception as e:  # noqa: BLE001
+        except _CHAOS_BOUNDARY_ERRORS as e:
             inject_result.exception = e
             inject_result.system_state = "failed"
 
@@ -207,7 +220,7 @@ class CPUOverloadInjector(FaultInjector):
                 success=True,
                 duration=time.perf_counter() - start_time,
             )
-        except Exception as e:  # noqa: BLE001
+        except (OSError, RuntimeError) as e:
             return FaultInjectionResult(
                 fault_type=FaultType.CPU_OVERLOAD,
                 success=False,
@@ -242,7 +255,7 @@ class MemoryLeakInjector(FaultInjector):
                 success=True,  # 内存耗尽也是成功注入
                 exception=e,
             )
-        except Exception as e:  # noqa: BLE001
+        except (OSError, RuntimeError, TypeError, ValueError) as e:
             return FaultInjectionResult(
                 fault_type=FaultType.MEMORY_LEAK,
                 success=False,
@@ -297,7 +310,7 @@ class DBConnectionFailInjector(FaultInjector):
                     success=True,
                     duration=time.perf_counter() - start_time,
                 )
-        except Exception as e:  # noqa: BLE001
+        except (AttributeError, OSError, sqlite3.Error, TypeError, ValueError) as e:
             return FaultInjectionResult(
                 fault_type=FaultType.DB_CONNECTION_FAIL,
                 success=True,  # 抛出异常说明注入成功
@@ -352,7 +365,7 @@ class TimeoutInjector(FaultInjector):
             result.duration = time.perf_counter() - start_time
             return result
 
-        except Exception as e:  # noqa: BLE001
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             return FaultInjectionResult(
                 fault_type=FaultType.TIMEOUT,
                 success=False,
@@ -383,7 +396,7 @@ class ResilienceValidator:
             try:
                 heal_check()
                 result.system_state = "recovered"
-            except Exception as e:  # noqa: BLE001
+            except _CHAOS_BOUNDARY_ERRORS as e:
                 result.system_state = "failed"
                 result.exception = e
 
@@ -408,7 +421,7 @@ class ResilienceValidator:
                     result.system_state = "healthy"
                 else:
                     result.system_state = "failed"
-            except Exception as e:  # noqa: BLE001
+            except _CHAOS_BOUNDARY_ERRORS as e:
                 result.system_state = "failed"
                 result.exception = e
 

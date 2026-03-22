@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Tests for bos daemon start command."""
+import subprocess
+import sys
 from pathlib import Path
 
 
@@ -17,10 +19,20 @@ def test_daemon_script_has_main():
 
 
 def test_bos_cli_has_daemon_command():
-    """Verify bos CLI recognizes daemon command."""
+    """Verify the canonical bos wrapper exposes the daemon subcommand."""
     bos_script = Path(__file__).parent.parent.parent.parent / "bin" / "bos"
-    content = bos_script.read_text()
-    assert "daemon" in content.lower(), "bos CLI should handle 'daemon' command"
+    result = subprocess.run(
+        [sys.executable, str(bos_script), "daemon", "--help"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+
+    assert result.returncode == 0
+    output = result.stdout.lower()
+    assert "usage: bos daemon" in output
+    assert "start" in output
+    assert "status" in output
 
 
 def test_bos_daemon_mcp_runner_uses_canonical_imports():

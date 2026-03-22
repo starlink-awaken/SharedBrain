@@ -84,6 +84,21 @@ _HARVEST_SCHEDULER_EVOLVER_SOLIDIFY_ERRORS = (
     TypeError,
     ValueError,
 )
+_HARVEST_SCHEDULER_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "sqlite3",
+    "organs.D_Harvest",
+)
+
+
+def _is_supported_harvest_scheduler_error(exc: BaseException) -> bool:
+    """Allow only known builtin/sqlite3/D_Harvest failures to degrade gracefully."""
+
+    exc_module = type(exc).__module__
+    return any(
+        exc_module == prefix or exc_module.startswith(f"{prefix}.")
+        for prefix in _HARVEST_SCHEDULER_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -435,6 +450,8 @@ class HarvestScheduler:
             try:
                 knowledge_store = _KnowledgeStore()
             except _HARVEST_SCHEDULER_KNOWLEDGE_STORE_ERRORS as store_exc:
+                if not _is_supported_harvest_scheduler_error(store_exc):
+                    raise
                 _log.debug("[HarvestScheduler] KnowledgeStore unavailable: %s", store_exc)
                 knowledge_store = None
 
@@ -513,6 +530,8 @@ class HarvestScheduler:
                         )
 
                 except _HARVEST_SCHEDULER_SOURCE_ERRORS as source_exc:
+                    if not _is_supported_harvest_scheduler_error(source_exc):
+                        raise
                     _log.warning(
                         "[HarvestScheduler] External harvest failed for %s: %s",
                         source_id,
@@ -521,6 +540,8 @@ class HarvestScheduler:
                     continue
 
         except _HARVEST_SCHEDULER_SETUP_ERRORS as exc:
+            if not _is_supported_harvest_scheduler_error(exc):
+                raise
             _log.error("[HarvestScheduler] External harvest setup failed: %s", exc)
             return new_entries
 
@@ -725,6 +746,8 @@ class HarvestScheduler:
                     )
                     entries = []
             except _HARVEST_SCHEDULER_TASK_ERRORS as exc:
+                if not _is_supported_harvest_scheduler_error(exc):
+                    raise
                 _log.warning("[HarvestScheduler] run_due_tasks: task '%s' raised %s", name, exc)
                 entries = []
 

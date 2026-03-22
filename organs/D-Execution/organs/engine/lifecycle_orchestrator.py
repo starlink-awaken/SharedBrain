@@ -26,6 +26,7 @@ class LifecycleStage(enum.Enum):
     HARVEST = "harvest"
     EVOLVE = "evolve"
     RETROTRANSCRIBE = "retrotranscribe"
+    LEARN = "learn"
 
 
 @dataclass
@@ -54,19 +55,41 @@ class LifecycleConfig:
     """Configuration for the lifecycle orchestrator."""
 
     stage_timeouts: dict[LifecycleStage, float] = field(
-        default_factory=lambda: dict.fromkeys(LifecycleStage, 30.0),
+        default_factory=lambda: {
+            LifecycleStage.BOOTSTRAP: 30.0,
+            LifecycleStage.EGO_SENSE: 30.0,
+            LifecycleStage.HARVEST: 30.0,
+            LifecycleStage.EVOLVE: 30.0,
+            LifecycleStage.RETROTRANSCRIBE: 30.0,
+            LifecycleStage.LEARN: 30.0,
+        },
     )
     enabled_stages: dict[LifecycleStage, bool] = field(
-        default_factory=lambda: dict.fromkeys(LifecycleStage, True),
+        default_factory=lambda: {
+            LifecycleStage.BOOTSTRAP: True,
+            LifecycleStage.EGO_SENSE: True,
+            LifecycleStage.HARVEST: True,
+            LifecycleStage.EVOLVE: True,
+            LifecycleStage.RETROTRANSCRIBE: True,
+            LifecycleStage.LEARN: True,
+        },
     )
     stage_order: list[LifecycleStage] = field(
-        default_factory=lambda: list(LifecycleStage),
+        default_factory=lambda: [
+            LifecycleStage.BOOTSTRAP,
+            LifecycleStage.EGO_SENSE,
+            LifecycleStage.HARVEST,
+            LifecycleStage.EVOLVE,
+            LifecycleStage.RETROTRANSCRIBE,
+            LifecycleStage.LEARN,
+        ],
     )
     bootstrap_root: str | None = None
     harvest_db_path: str | None = None
     evolution_target: str | None = None
     ego_config: dict[str, Any] | None = None
     retro_config: dict[str, Any] | None = None
+    learn_config: dict[str, Any] | None = None
 
 
 class LifecycleOrchestrator:
@@ -87,6 +110,7 @@ class LifecycleOrchestrator:
             LifecycleStage.HARVEST: self._run_harvest,
             LifecycleStage.EVOLVE: self._run_evolve,
             LifecycleStage.RETROTRANSCRIBE: self._run_retrotranscribe,
+            LifecycleStage.LEARN: self._run_learn,
         }
 
     # ------------------------------------------------------------------
@@ -402,4 +426,131 @@ class LifecycleOrchestrator:
                 "ingested": ingested,
             },
         }
+
+    def _run_learn(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        """LEARN stage: integrate op4 close loop validation.
+
+        Validates predictions against actual results using BOS-URI protocol
+        to call nucleus/Z-Microkernel/organs/meta_protocol/operations/op4_close_loop_validation.py
+
+        Adjusts reputation weights based on validation results.
+        """
+        try:
+            # Import op4 via BOS-URI protocol (LAYER_AUTHORITY compliant)
+            mod = importlib.import_module(
+                "nucleus.Z_Microkernel.organs.meta_protocol.operations.op4_close_loop_validation"
+            )
+        except ImportError:
+            log.debug("[LifecycleOrchestrator] op4_close_loop_validation unavailable")
+            return {
+                "validation_performed": False,
+                "reason": "op4_close_loop_validation unavailable",
+                "reputation_adjustment": 0.0,
+            }
+
+        op4_cls = getattr(mod, "CloseLoopValidationOperation")  # noqa: B009
+
+        # Prepare config for op4 (uses learn_config or empty dict)
+        op4_config = dict(self._config.learn_config or {})
+        op4 = op4_cls(config=op4_config)
+
+        # Extract prediction and actual_result from lifecycle context
+        # prediction comes from earlier stages (e.g., EVOLVE predictions)
+        # actual_result comes from RETROTRANSCRIBE outcomes
+        prediction = input_data.get("prediction", {})
+        actual_result = input_data.get("actual_result", input_data)
+
+        # Assumptions to validate - extract from lifecycle context
+        assumptions = input_data.get("assumptions", [
+            "Evolution produces improvements",
+            "Harvested knowledge is accurate",
+            "Retrotranscription preserves patterns",
+        ])
+
+        context = {
+            "lifecycle_id": input_data.get("identity", ""),
+            "stage": "learn",
+            "source": "lifecycle_orchestrator",
+        }
+
+        try:
+            # Execute op4 close loop validation
+            result = op4.execute(
+                prediction=prediction,
+                actual_result=actual_result,
+                assumptions=assumptions,
+                context=context,
+            )
+
+            if not result.success:
+                return {
+                    "validation_performed": False,
+                    "reason": "op4 execution failed",
+                    "error": str(result.output_data),
+                    "reputation_adjustment": 0.0,
+                }
+
+            # Extract validation results
+            validation_summary = result.output_data.get("validation_summary", {})
+            diff_analysis = result.output_data.get("diff_analysis", {})
+            assumption_validation = result.output_data.get("assumption_validation", [])
+            model_updates = result.output_data.get("model_updates", [])
+
+            # Calculate reputation adjustment based on validation results
+            match_rate = diff_analysis.get("match_rate", 0.0)
+            valid_assumptions = validation_summary.get("valid_assumptions", 0)
+            total_assumptions = validation_summary.get("total_assumptions", 1)
+
+            # Reputation adjustment formula:
+            # - High match rate (>0.8) -> positive adjustment
+            # - Low match rate (<0.5) -> negative adjustment
+            # - Neutral zone (0.5-0.8) -> no adjustment
+            if match_rate > 0.8:
+                reputation_delta = 0.1 * (match_rate - 0.8) / 0.2  # 0 to 0.1
+            elif match_rate < 0.5:
+                reputation_delta = -0.15 * (0.5 - match_rate) / 0.5  # 0 to -0.15
+            else:
+                reputation_delta = 0.0
+
+            # Boost reputation if all assumptions validated
+            if valid_assumptions == total_assumptions and total_assumptions > 0:
+                reputation_delta += 0.05
+
+            log.info(
+                "[LifecycleOrchestrator] LEARN stage: match_rate=%.2f, reputation_delta=%.3f",
+                match_rate,
+                reputation_delta,
+            )
+
+            return {
+                "validation_performed": True,
+                "op4_result": {
+                    "match_rate": match_rate,
+                    "valid_assumptions": valid_assumptions,
+                    "total_assumptions": total_assumptions,
+                    "differences_found": len(diff_analysis.get("differences", [])),
+                    "model_updates_suggested": len(model_updates),
+                },
+                "reputation_adjustment": reputation_delta,
+                "transparency": {
+                    "assumptions_validated": [
+                        {
+                            "assumption": v.get("assumption", ""),
+                            "valid": v.get("valid", False),
+                            "confidence": v.get("confidence", 0.0),
+                        }
+                        for v in assumption_validation
+                    ],
+                    "model_updates": model_updates,
+                },
+            }
+
+        except Exception as exc:  # noqa: BLE001
+            log.exception("[LifecycleOrchestrator] LEARN stage op4 execution failed")
+            return {
+                "validation_performed": False,
+                "reason": "op4 execution exception",
+                "error": str(exc),
+                "reputation_adjustment": 0.0,
+            }
 

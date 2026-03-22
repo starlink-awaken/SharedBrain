@@ -72,12 +72,9 @@ class TestDLogosMetaValidate:
 
 class TestDExecutionSmallModules:
     def test_vision_metabolizer_import(self):
-        try:
-            from organs.D_Execution.organs.vision_metabolizer import VisionMetabolizer
-            assert VisionMetabolizer is not None
-        except Exception:  # noqa: BLE001
-            import organs.D_Execution.organs.vision_metabolizer as vm
-            assert vm is not None
+        from organs.D_Execution.organs.vision_metabolizer import VisionMetabolizer
+
+        assert VisionMetabolizer is not None
 
     def test_ils_defaults_import(self):
         import organs.D_Execution.organs.ils_defaults as ild
@@ -98,25 +95,19 @@ class TestDExecutionSmallModules:
         assert SemanticIndex is not None
 
     def test_semantic_matcher_import(self):
-        try:
-            import organs.D_Execution.organs.semantic_matcher as sm
-            assert sm is not None
-        except Exception:  # noqa: BLE001
-            pass
+        import organs.D_Execution.organs.semantic_matcher as sm
+
+        assert sm is not None
 
     def test_skill_extractor_import(self):
-        try:
-            import organs.D_Execution.organs.skill_extractor as se
-            assert se is not None
-        except Exception:  # noqa: BLE001
-            pass
+        import organs.D_Execution.organs.skill_extractor as se
+
+        assert se is not None
 
     def test_synapse_github_import(self):
-        try:
-            import organs.D_Execution.organs.synapse_github as sg
-            assert sg is not None
-        except Exception:  # noqa: BLE001
-            pass
+        import organs.D_Execution.organs.synapse_github as sg
+
+        assert sg is not None
 
 
 class TestDMemoryNKSModules:
@@ -149,21 +140,13 @@ class TestDMemoryNKSModules:
 
 class TestNucleusInterfaces:
     def test_plugin_runner_import(self):
-        try:
-            from nucleus.interfaces._plugin_runner import _print_error
-            assert callable(_print_error)
-        except Exception:  # noqa: BLE001
-            try:
-                import nucleus.interfaces._plugin_runner as pr
-                assert pr is not None
-            except Exception:  # noqa: BLE001
-                pass
+        from nucleus.interfaces._plugin_runner import _print_error
+
+        assert callable(_print_error)
 
 
 class TestDGenesisDocEvolution:
     def test_doc_evolution_helper_import(self):
-        try:
-            import organs.D_Genesis.organs.doc_evolution_helper as deh
-            assert deh is not None
-        except Exception:  # noqa: BLE001
-            pass
+        import organs.D_Genesis.organs.doc_evolution_helper as deh
+
+        assert deh is not None

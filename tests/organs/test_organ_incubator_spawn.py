@@ -7,6 +7,7 @@ Phase 1: REPRO Capability - Instance Spawning Tests
 import json
 
 # Import the module under test
+import signal
 import sys
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -58,8 +59,10 @@ class TestSpawnInstance:
             })
 
     @patch('subprocess.Popen')
+    @patch('pathlib.Path.write_text')
+    @patch('pathlib.Path.mkdir')
     @patch('os.getpid')
-    def test_spawn_instance_creates_process(self, mock_getpid, mock_popen):
+    def test_spawn_instance_creates_process(self, mock_getpid, _mock_mkdir, _mock_write, mock_popen):
         """Test that spawn_instance creates a subprocess with correct config."""
         # Setup mocks
         mock_getpid.return_value = 12345
@@ -96,7 +99,16 @@ class TestSpawnInstance:
         assert env['BOS_ORGANS'] == 'swarm,knowledge_graph', "Should set organs list"
 
     @patch('subprocess.Popen')
-    def test_spawn_instance_tracks_child_instance(self, mock_popen):
+    @patch('pathlib.Path.write_text')
+    @patch('pathlib.Path.mkdir')
+    @patch('os.kill')
+    def test_spawn_instance_tracks_child_instance(
+        self,
+        mock_kill,
+        _mock_mkdir,
+        _mock_write,
+        mock_popen,
+    ):
         """Test that spawn_instance tracks the child in internal registry."""
         mock_process = Mock()
         mock_process.pid = 54321
@@ -118,10 +130,12 @@ class TestSpawnInstance:
         assert children[0]['pid'] == 54321, "Should track correct PID"
         assert children[0]['config'] == config, "Should track config"
         assert children[0]['status'] == 'running', "Should show running status"
+        mock_kill.assert_called_once_with(54321, 0)
 
     @patch('subprocess.Popen')
     @patch('pathlib.Path.write_text')
-    def test_spawn_instance_writes_metadata_file(self, mock_write, mock_popen):
+    @patch('pathlib.Path.mkdir')
+    def test_spawn_instance_writes_metadata_file(self, _mock_mkdir, mock_write, mock_popen):
         """Test that spawn_instance writes child metadata to file."""
         mock_process = Mock()
         mock_process.pid = 54321
@@ -149,6 +163,69 @@ class TestSpawnInstance:
         assert 'parent_pid' in metadata, "Metadata should contain parent PID"
         assert 'started_at' in metadata, "Metadata should contain timestamp"
 
+    def test_spawn_instance_wraps_supported_configuration_failures_in_runtime_error(self):
+        """Configuration type errors after required-key validation are wrapped."""
+        incubator = OrganIncubator()
+
+        config = {
+            "port": 8081,
+            "memory_limit": "512M",
+            "organs": ["swarm", 42],
+        }
+
+        with pytest.raises(RuntimeError, match="Failed to spawn child instance") as exc_info:
+            incubator.spawn_instance(config)
+
+        assert isinstance(exc_info.value.__cause__, TypeError)
+
+    @patch('subprocess.Popen', side_effect=OSError("spawn failed"))
+    def test_spawn_instance_wraps_supported_subprocess_failures_in_runtime_error(self, mock_popen):
+        """Subprocess startup failures are surfaced as RuntimeError."""
+        incubator = OrganIncubator()
+
+        config = {
+            "port": 8081,
+            "memory_limit": "512M",
+            "organs": ["swarm"],
+        }
+
+        with pytest.raises(RuntimeError, match="Failed to spawn child instance") as exc_info:
+            incubator.spawn_instance(config)
+
+        assert isinstance(exc_info.value.__cause__, OSError)
+        mock_popen.assert_called_once()
+
+    @patch('subprocess.Popen')
+    @patch('pathlib.Path.write_text', side_effect=OSError("disk full"))
+    @patch('pathlib.Path.mkdir')
+    def test_spawn_instance_cleans_up_child_tracking_when_metadata_write_fails(
+        self,
+        mock_mkdir,
+        mock_write,
+        mock_popen,
+    ):
+        """Metadata write failures remove partial tracking and terminate the child."""
+        mock_process = Mock()
+        mock_process.pid = 54321
+        mock_popen.return_value = mock_process
+
+        incubator = OrganIncubator()
+        config = {
+            "port": 8081,
+            "memory_limit": "512M",
+            "organs": ["swarm"],
+        }
+
+        with pytest.raises(RuntimeError, match="Failed to spawn child instance") as exc_info:
+            incubator.spawn_instance(config)
+
+        assert isinstance(exc_info.value.__cause__, OSError)
+        assert getattr(incubator, "_child_instances", {}) == {}
+        assert incubator.list_child_instances() == []
+        mock_process.terminate.assert_called_once_with()
+        mock_write.assert_called_once()
+        assert mock_mkdir.call_args_list[0].kwargs == {"parents": True, "exist_ok": True}
+
 
 class TestListChildInstances:
     """Test suite for list_child_instances method."""
@@ -160,7 +237,16 @@ class TestListChildInstances:
         assert children == [], "Should return empty list when no children"
 
     @patch('subprocess.Popen')
-    def test_list_child_instances_returns_all(self, mock_popen):
+    @patch('pathlib.Path.write_text')
+    @patch('pathlib.Path.mkdir')
+    @patch('os.kill')
+    def test_list_child_instances_returns_all(
+        self,
+        mock_kill,
+        _mock_mkdir,
+        _mock_write,
+        mock_popen,
+    ):
         """Test list_child_instances returns all tracked children."""
         # Create two mock processes
         mock_process1 = Mock()
@@ -196,8 +282,18 @@ class TestTerminateChildInstance:
         assert not result, "Should return False when no children"
 
     @patch('subprocess.Popen')
+    @patch('pathlib.Path.write_text')
+    @patch('pathlib.Path.mkdir')
+    @patch('pathlib.Path.exists', return_value=False)
     @patch('os.kill')
-    def test_terminate_child_instance_sends_sigterm(self, mock_kill, mock_popen):
+    def test_terminate_child_instance_sends_sigterm(
+        self,
+        mock_kill,
+        _mock_exists,
+        _mock_mkdir,
+        _mock_write,
+        mock_popen,
+    ):
         """Test that terminate_child_instance sends SIGTERM first."""
         mock_process = Mock()
         mock_process.pid = 54321
@@ -214,8 +310,8 @@ class TestTerminateChildInstance:
         result = incubator.terminate_child_instance(54321)
 
         assert result is True, "Should return True on successful termination"
-        # Should not have SIGKILL called since process is already dead
-        assert mock_kill.call_count == 1, "Should call kill once"
+        assert mock_kill.call_args_list[0].args == (54321, signal.SIGTERM)
+        assert mock_kill.call_args_list[1].args == (54321, 0)
 
 
 if __name__ == "__main__":
