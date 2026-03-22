@@ -1,4 +1,5 @@
 import asyncio
+from collections.abc import Callable
 from importlib import import_module
 from pathlib import Path
 
@@ -11,45 +12,91 @@ PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[
 
 Router = import_module("nucleus.Z_Microkernel.organs.uri_router").Router
 
+_VISION_AUDIT_ERRORS = (
+    asyncio.CancelledError,
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_VISION_AUDIT_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "asyncio",
+    "builtins",
+    "nucleus",
+    "organs",
+    "sqlite3",
+)
+
+
+def _is_supported_vision_audit_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _VISION_AUDIT_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
+
+async def _audit_route(
+    step_message: str,
+    failure_label: str,
+    uri: str,
+    payload: dict[str, object],
+    result_formatter: Callable[[object], str],
+) -> None:
+    print(step_message)
+    try:
+        result = await Router.call(uri, payload)
+    except _VISION_AUDIT_ERRORS as exc:
+        if not _is_supported_vision_audit_error(exc):
+            raise
+        print(f"❌ {failure_label} Audit Failed: {exc}")
+        return
+    print(result_formatter(result))
+
 
 async def audit_vision_lifecycle():
     print("🚀 Auditing Vision Lifecycle...")
 
     # 1. Test Router direct call (Internal path)
-    print("Step 1: Testing Internal Router Call...")
-    try:
-        # Mock a vision submission internal call
-        res = await Router.call(
-            "bos://execution/vision/submit",
-            {"objective": "Audit Test: Create a file named audit_success.txt", "priority": "P2"},
-        )
-        print(f"Router Result: {res}")
-    except Exception as e:  # noqa: BLE001 - standalone audit should continue across failing routes
-        print(f"❌ Router Audit Failed: {e}")
+    await _audit_route(
+        "Step 1: Testing Internal Router Call...",
+        "Router",
+        "bos://execution/vision/submit",
+        {"objective": "Audit Test: Create a file named audit_success.txt", "priority": "P2"},
+        lambda res: f"Router Result: {res}",
+    )
 
     # 2. Test Economy integration
-    print("\nStep 2: Testing Economy/Balance...")
-    try:
-        balance = await Router.call("bos://economy/ledger/balance", {"account": "system"})
-        print(f"Economy Balance: {balance}")
-    except Exception as e:  # noqa: BLE001 - standalone audit should continue across failing routes
-        print(f"❌ Economy Audit Failed: {e}")
+    await _audit_route(
+        "\nStep 2: Testing Economy/Balance...",
+        "Economy",
+        "bos://economy/ledger/balance",
+        {"account": "system"},
+        lambda balance: f"Economy Balance: {balance}",
+    )
 
     # 3. Test Memory integration
-    print("\nStep 3: Testing FactGraph Query...")
-    try:
-        facts = await Router.call("bos://memory/fact/query", {"pred": "implements"})
-        print(f"FactGraph Count: {len(facts.get('results', [])) if isinstance(facts, dict) else 0}")
-    except Exception as e:  # noqa: BLE001 - standalone audit should continue across failing routes
-        print(f"❌ Memory Audit Failed: {e}")
+    await _audit_route(
+        "\nStep 3: Testing FactGraph Query...",
+        "Memory",
+        "bos://memory/fact/query",
+        {"pred": "implements"},
+        lambda facts: (
+            f"FactGraph Count: {len(facts.get('results', [])) if isinstance(facts, dict) else 0}"
+        ),
+    )
 
     # 4. Test Gateway P2P Query route
-    print("\nStep 4: Testing Gateway P2P Query Route...")
-    try:
-        res = await Router.call("bos://gateway/p2p/query_facts", {"sub": "SharedBrain"})
-        print(f"P2P Query Result: {res}")
-    except Exception as e:  # noqa: BLE001 - standalone audit should continue across failing routes
-        print(f"❌ P2P Query Audit Failed: {e}")
+    await _audit_route(
+        "\nStep 4: Testing Gateway P2P Query Route...",
+        "P2P Query",
+        "bos://gateway/p2p/query_facts",
+        {"sub": "SharedBrain"},
+        lambda res: f"P2P Query Result: {res}",
+    )
 
 
 if __name__ == "__main__":

@@ -199,8 +199,28 @@ WAVE40_TARGETS = (
     "tests/journey_r4_mega.py",
 )
 
+WAVE41_TARGETS = (
+    "tests/integration/test_vision_lifecycle.py",
+)
+
+WAVE42_TARGETS = (
+    "tests/integration/test_e2e_fullchain_scenarios.py",
+)
+
+WAVE43_TARGETS = (
+    "organs/D_Harvest/utils/concurrent.py",
+)
+
+WAVE44_TARGETS = (
+    "organs/D_Harvest/tests/working_test.py",
+)
+
+WAVE45_TARGETS = (
+    "tests/stress/test_cognitive_cell_concurrent.py",
+)
+
 WAVE1_ALLOWED_BOUNDARIES = {
-    ("bin/bos_cli/main.py", 1820),
+    ("bin/bos_cli/main.py", 1832),
 }
 
 
@@ -372,6 +392,26 @@ def test_wave39_targets_avoid_broad_exception_handlers() -> None:
 
 def test_wave40_targets_avoid_broad_exception_handlers() -> None:
     _assert_targets_avoid_broad_handlers(WAVE40_TARGETS)
+
+
+def test_wave41_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE41_TARGETS)
+
+
+def test_wave42_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE42_TARGETS)
+
+
+def test_wave43_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE43_TARGETS)
+
+
+def test_wave44_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE44_TARGETS)
+
+
+def test_wave45_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE45_TARGETS)
 
 
 def _assert_targets_avoid_broad_handlers(

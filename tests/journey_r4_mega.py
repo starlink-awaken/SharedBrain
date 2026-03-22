@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import json
 import sys
-import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 # ─── 日志工具 ─────────────────────────────────────────────────────────────
@@ -72,7 +72,6 @@ rbac    = RBACManager()
 rl_hist = RLTrainingHistory()
 rl_hist.clear()
 em      = EvolutionMetrics()
-lock    = threading.Lock()
 
 log("INIT", "setup", "所有服务实例就绪", level="OK")
 
@@ -319,19 +318,13 @@ log("P6b", "corner", "[Corner-6] 8线程并发RBAC upsert同一principal", level
 
 c_results = []
 def concurrent_rbac(tid):
-    try:
-        rbac.register_principal("shared-svc", "tenant-prod", roles=[ROLE_VIEWER.name])
-        rbac.add_role("shared-svc", ROLE_OPERATOR.name)
-        with lock:
-            c_results.append("ok")
-    except Exception as e:  # noqa: BLE001
-        with lock:
-            c_results.append(f"err:{e}")
+    rbac.register_principal("shared-svc", "tenant-prod", roles=[ROLE_VIEWER.name])
+    rbac.add_role("shared-svc", ROLE_OPERATOR.name)
+    return "ok"
 
-threads = [threading.Thread(target=concurrent_rbac, args=(i,)) for i in range(8)]
 t0 = time.time()
-for t in threads: t.start()
-for t in threads: t.join()
+with ThreadPoolExecutor(max_workers=8) as executor:
+    c_results = list(executor.map(concurrent_rbac, range(8)))
 ok_rbac = sum(1 for r in c_results if r == "ok")
 log("P6b", "corner", "并发RBAC结果",
     {"ok": ok_rbac, "errors": len(c_results)-ok_rbac, "elapsed_ms": f"{(time.time()-t0)*1000:.0f}"}, "OK")
@@ -349,12 +342,8 @@ log("P6b", "corner", "[Corner-8] 未知principal权限",
     {"perms": len(unk), "verdict": "✅空集合" if len(unk) == 0 else "⚠️"}, "CORNER")
 
 # remove不存在的role
-try:
-    rbac.remove_role("xiaozhi", "role-that-never-existed")
-    log("P6b", "corner", "[Corner-9] remove不存在role → 静默", level="CORNER")
-except Exception as e:  # noqa: BLE001
-    log("P6b", "corner", "[Corner-9] remove不存在role异常",
-        {"err": type(e).__name__}, "WARN")
+rbac.remove_role("xiaozhi", "role-that-never-existed")
+log("P6b", "corner", "[Corner-9] remove不存在role → 静默", level="CORNER")
 
 # ══════════════════════════════════════════════════════════════════════════
 section("P7 ▶ 正向: RL Agent学习Phoenix响应经验")
@@ -476,18 +465,12 @@ log("P8b", "corner", "[Corner-13] 6线程并发调度", level="CORNER")
 
 sched_results = []
 def concurrent_schedule(tid):
-    try:
-        t = harvest.schedule(f"concurrent-c{tid%3}", "adrs", interval_hours=0.001)
-        with lock:
-            sched_results.append(("ok", t["id"]))
-    except Exception as e:  # noqa: BLE001
-        with lock:
-            sched_results.append(("err", str(e)))
+    t = harvest.schedule(f"concurrent-c{tid%3}", "adrs", interval_hours=0.001)
+    return ("ok", t["id"])
 
-threads_s = [threading.Thread(target=concurrent_schedule, args=(i,)) for i in range(6)]
 t0 = time.time()
-for t in threads_s: t.start()
-for t in threads_s: t.join()
+with ThreadPoolExecutor(max_workers=6) as executor:
+    sched_results = list(executor.map(concurrent_schedule, range(6)))
 ok_sched = sum(1 for r in sched_results if r[0] == "ok")
 log("P8b", "corner", "并发调度完成",
     {"ok": ok_sched, "errors": len(sched_results)-ok_sched,
@@ -513,13 +496,9 @@ log("P8b", "corner", "[Corner-16] 重启后run_due",
     {"ran": len(reran) if reran else 0}, "CORNER")
 
 # interval=0.0 边界
-try:
-    t_zero = harvest.schedule("zero-interval-test", "adrs", interval_hours=0.0)
-    log("P8b", "corner", "[Corner-17] interval=0",
-        {"created": True, "next_run": t_zero.get("next_run_at","?")}, "CORNER")
-except Exception as e:  # noqa: BLE001
-    log("P8b", "corner", "[Corner-17] interval=0异常",
-        {"error": type(e).__name__, "msg": str(e)[:60]}, "CORNER")
+t_zero = harvest.schedule("zero-interval-test", "adrs", interval_hours=0.0)
+log("P8b", "corner", "[Corner-17] interval=0",
+    {"created": True, "next_run": t_zero.get("next_run_at","?")}, "CORNER")
 
 # ══════════════════════════════════════════════════════════════════════════
 section("P9 ▶ 正向: 多域级联 — Audit全链路追踪")
@@ -598,18 +577,12 @@ log("P10b", "corner", "[Corner-21] 4线程并发take_snapshot()", level="CORNER"
 
 snap_results = []
 def take_snap(_):
-    try:
-        s = em.take_snapshot()
-        with lock:
-            snap_results.append(("ok", s.adr_count))
-    except Exception as e:  # noqa: BLE001
-        with lock:
-            snap_results.append(("err", str(e)))
+    s = em.take_snapshot()
+    return ("ok", s.adr_count)
 
-threads_e = [threading.Thread(target=take_snap, args=(i,)) for i in range(4)]
 t0 = time.time()
-for t in threads_e: t.start()
-for t in threads_e: t.join()
+with ThreadPoolExecutor(max_workers=4) as executor:
+    snap_results = list(executor.map(take_snap, range(4)))
 ok_e = [r for r in snap_results if r[0] == "ok"]
 log("P10b", "corner", "并发快照结果",
     {"ok": len(ok_e), "errors": len(snap_results)-len(ok_e),

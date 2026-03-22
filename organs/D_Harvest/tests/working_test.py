@@ -7,18 +7,62 @@ from __future__ import annotations
 
 """
 Working integration test for D-Harvest components
-Uses the D_Harvest import shim to avoid hyphenated directory issues
+Uses D_Harvest underscore imports to avoid hyphenated directory issues
 """
 import asyncio
 import sys
+import traceback
+from collections.abc import Awaitable, Callable
 from pathlib import Path
+
+import httpx
 
 # Add project root to path
 project_root = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(project_root))
 
-# Use the import shim
-from organs.D_Harvest import HtmlContentExtractor, QualityGate, WebSourceConfig, WebSourceConnector
+from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
+from organs.D_Harvest.quality.gate import QualityGate
+from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
+
+_HARVEST_WORKING_TEST_ERRORS = (
+    AttributeError,
+    ConnectionError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    httpx.HTTPError,
+)
+_HARVEST_WORKING_TEST_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "httpx",
+    "organs.D_Harvest",
+)
+
+
+def _is_supported_working_test_error(error: BaseException) -> bool:
+    module_name = type(error).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _HARVEST_WORKING_TEST_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
+
+async def _run_harvest_phase[T](
+    action: Callable[[], Awaitable[T]],
+    failure_message: str,
+) -> T | None:
+    try:
+        return await action()
+    except _HARVEST_WORKING_TEST_ERRORS as error:
+        if not _is_supported_working_test_error(error):
+            raise
+        print(f"❌ {failure_message}: {error}")
+        traceback.print_exc()
+        return None
 
 
 async def test_harvest_cycle():
@@ -32,49 +76,43 @@ async def test_harvest_cycle():
     web_config = WebSourceConfig(url=test_url, timeout=5.0)
     connector = WebSourceConnector(web_config)
 
-    try:
-        raw = await connector.fetch()
-        print(f"✅ Fetched {raw.metadata['content_length']} bytes")
-        print(f"   Content-Type: {raw.content_type}")
-        print(f"   Status: {raw.metadata['status_code']}")
-    except Exception as e:  # noqa: BLE001
-        print(f"❌ Fetch failed: {e}")
-        import traceback
-        traceback.print_exc()
+    raw = await _run_harvest_phase(connector.fetch, "Fetch failed")
+    if raw is None:
         return False
+    print(f"✅ Fetched {raw.metadata['content_length']} bytes")
+    print(f"   Content-Type: {raw.content_type}")
+    print(f"   Status: {raw.metadata['status_code']}")
 
     # Phase 2: Extract
     print("\n🔍 Phase 2: Extracting structured knowledge...")
     extractor = HtmlContentExtractor()
 
-    try:
-        knowledge = await extractor.extract(raw)
-        print(f"✅ Title: {knowledge.title}")
-        print(f"✅ Body: {len(knowledge.body)} characters")
-        print(f"   URI: {knowledge.uri}")
-    except Exception as e:  # noqa: BLE001
-        print(f"❌ Extraction failed: {e}")
-        import traceback
-        traceback.print_exc()
+    knowledge = await _run_harvest_phase(
+        lambda: extractor.extract(raw),
+        "Extraction failed",
+    )
+    if knowledge is None:
         return False
+    print(f"✅ Title: {knowledge.title}")
+    print(f"✅ Body: {len(knowledge.body)} characters")
+    print(f"   URI: {knowledge.uri}")
 
     # Phase 3: Quality Validation
     print("\n✅ Phase 3: Quality gate validation...")
     gate = QualityGate()
 
-    try:
-        validated = await gate.validate([knowledge])
-        if validated:
-            v = validated[0]
-            print(f"✅ Quality score: {v.quality_score:.2f}")
-            print(f"   Reasons: {', '.join(v.validation_reasons)}")
-        else:
-            print("⚠️  Content did not pass quality gate")
-    except Exception as e:  # noqa: BLE001
-        print(f"❌ Quality validation failed: {e}")
-        import traceback
-        traceback.print_exc()
+    validated = await _run_harvest_phase(
+        lambda: gate.validate([knowledge]),
+        "Quality validation failed",
+    )
+    if validated is None:
         return False
+    if validated:
+        v = validated[0]
+        print(f"✅ Quality score: {v.quality_score:.2f}")
+        print(f"   Reasons: {', '.join(v.validation_reasons)}")
+    else:
+        print("⚠️  Content did not pass quality gate")
 
     print("\n✅ Complete harvest cycle successful!")
     return True
@@ -88,21 +126,21 @@ async def main():
 
     try:
         success = await test_harvest_cycle()
-
-        print("\n" + "=" * 60)
-        if success:
-            print("✅ All tests passed!")
-        else:
-            print("❌ Tests failed")
-        print("=" * 60)
-
-        return 0 if success else 1
-
-    except Exception as e:  # noqa: BLE001
-        print(f"\n❌ Test execution failed: {e}")
-        import traceback
+    except _HARVEST_WORKING_TEST_ERRORS as error:
+        if not _is_supported_working_test_error(error):
+            raise
+        print(f"\n❌ Test execution failed: {error}")
         traceback.print_exc()
         return 1
+
+    print("\n" + "=" * 60)
+    if success:
+        print("✅ All tests passed!")
+    else:
+        print("❌ Tests failed")
+    print("=" * 60)
+
+    return 0 if success else 1
 
 
 if __name__ == "__main__":

@@ -19,6 +19,30 @@ from typing import TypeVar
 T = TypeVar('T')
 _log = logging.getLogger(__name__)
 
+_CONCURRENT_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_CONCURRENT_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "asyncio",
+    "builtins",
+    "organs.D_Harvest",
+    "sqlite3",
+)
+
+
+def _is_supported_concurrent_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _CONCURRENT_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 
 @dataclass
 class ConcurrentResult:
@@ -123,7 +147,9 @@ class ConcurrencyManager:
                     source_id=source_id
                 )
 
-            except Exception as e:  # noqa: BLE001
+            except _CONCURRENT_OPERATIONAL_ERRORS as e:
+                if not _is_supported_concurrent_error(e):
+                    raise
                 execution_time = asyncio.get_event_loop().time() - start_time
                 _log.error(f"Operation failed for {source_id}: {e}")
                 return ConcurrentResult(
@@ -194,7 +220,9 @@ class ConcurrencyManager:
             # 等待取消完成
             await asyncio.gather(*tasks, return_exceptions=True)
 
-        except Exception as e:  # noqa: BLE001
+        except _CONCURRENT_OPERATIONAL_ERRORS as e:
+            if not _is_supported_concurrent_error(e):
+                raise
             _log.error(f"Batch operation failed: {e}")
             batch_result.errors.append(("batch", e))
 
@@ -249,12 +277,27 @@ class ConcurrencyManager:
                         batch_result.failure_count += 1
                         if result.error:
                             batch_result.errors.append((source_id, result.error))
-                except Exception as e:  # noqa: BLE001
+                except _CONCURRENT_OPERATIONAL_ERRORS as e:
+                    if not _is_supported_concurrent_error(e):
+                        raise
                     batch_result.failure_count += 1
                     batch_result.errors.append((source_id, e))
 
-        except* Exception as eg:  # noqa: BLE001
-            _log.error(f"TaskGroup failed with exceptions: {eg.exceptions}")
+        except* _CONCURRENT_OPERATIONAL_ERRORS as eg:
+            supported_exceptions = [
+                exc for exc in eg.exceptions if _is_supported_concurrent_error(exc)
+            ]
+            unsupported_exceptions = [
+                exc for exc in eg.exceptions if not _is_supported_concurrent_error(exc)
+            ]
+            if supported_exceptions:
+                _log.error(f"TaskGroup failed with exceptions: {tuple(supported_exceptions)}")
+                batch_result.failure_count += len(supported_exceptions)
+                batch_result.errors.extend(
+                    ("taskgroup", exc) for exc in supported_exceptions
+                )
+            if unsupported_exceptions:
+                raise ExceptionGroup("TaskGroup failed", unsupported_exceptions) from None
 
         batch_result.total_time = asyncio.get_event_loop().time() - batch_start
         return batch_result

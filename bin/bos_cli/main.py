@@ -46,6 +46,7 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 from .assistant_cmd import handle_assistant_sync, register_assistant_parser  # Phase 4: LLM Assistant
 from .ask import handle_ask, register_ask_parser
 from .xai_cmd import handle_xai_sync, register_xai_parser  # Phase 4: XAI Framework
+from .heal_cmd import handle_heal_sync, register_heal_parser  # Phase 4: Self-Healing
 from .committee import handle_committee, register_committee_parser
 from .conductor_cmd import handle_conductor, register_conductor_parser
 from .daemon_cmd import register_daemon_parser  # UX-01: bos daemon subcommand
@@ -1484,6 +1485,9 @@ def main():
     # xai — Phase 4: Explainable AI framework
     register_xai_parser(subparsers)
 
+    # heal — Phase 4: Self-healing engine
+    register_heal_parser(subparsers)
+
     # federation — P2P node management
     register_federation_parser(subparsers)
 
@@ -1734,6 +1738,8 @@ def main():
         sys.exit(handle_assistant_sync(args))
     elif args.command == "xai":
         sys.exit(handle_xai_sync(args))
+    elif args.command == "heal":
+        sys.exit(handle_heal_sync(args))
     elif args.command == "federation":
         if args.federation_cmd == "status":
             handle_federation_status(args)

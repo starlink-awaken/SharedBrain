@@ -15,6 +15,7 @@ import asyncio
 import importlib
 import logging
 import os
+import sqlite3
 import sys
 import tempfile
 import time
@@ -35,6 +36,25 @@ os.environ.setdefault("BOS_ENV", "test")
 os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
 
 _log = logging.getLogger(__name__)
+
+_E2E_FULLCHAIN_BOUNDARY_ERRORS = (
+    AssertionError,
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    sqlite3.Error,
+)
+_E2E_FULLCHAIN_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "bin",
+    "builtins",
+    "nucleus",
+    "organs",
+    "sqlite3",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -68,6 +88,26 @@ class ScenarioReport:
         return sum(1 for r in self.results if r.status == "WARN")
 
 
+def _is_supported_e2e_fullchain_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _E2E_FULLCHAIN_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
+
+def _record_scenario_crash(report: ScenarioReport, exc: BaseException) -> None:
+    report.results.append(
+        StepResult(
+            step="SCENARIO_CRASH",
+            scenario=report.name,
+            status="FAIL",
+            duration_ms=0,
+            error=f"Scenario crashed: {exc}",
+        )
+    )
+
+
 def run_step(scenario: str, step_name: str, fn, results: list[StepResult]):
     """Execute *fn*, record result, return value or ``None`` on failure."""
     t0 = time.monotonic()
@@ -85,7 +125,9 @@ def run_step(scenario: str, step_name: str, fn, results: list[StepResult]):
             )
         )
         return result
-    except Exception as exc:
+    except _E2E_FULLCHAIN_BOUNDARY_ERRORS as exc:
+        if not _is_supported_e2e_fullchain_error(exc):
+            raise
         elapsed = (time.monotonic() - t0) * 1000
         tb = traceback.format_exc()
         results.append(
@@ -127,7 +169,7 @@ def scenario_1_possession(report: ScenarioReport) -> ScenarioReport:
     results = report.results
 
     # --- 1. Role discovery ---------------------------------------------------
-    roles = run_step(S, "1.1 list_roles() discovery", lambda: (
+    run_step(S, "1.1 list_roles() discovery", lambda: (
         _safe_import("bin.bos_cli.avatar", "list_roles")()
     ), results)
 
@@ -189,7 +231,7 @@ def scenario_1_possession(report: ScenarioReport) -> ScenarioReport:
             ledger.initialize(initial_balance=10_000.0)
         ), results)
 
-        balance = run_step(S, "1.11 EnergyLedger.get_balance()", lambda: (
+        run_step(S, "1.11 EnergyLedger.get_balance()", lambda: (
             ledger.get_balance()
         ), results)
 
@@ -201,7 +243,7 @@ def scenario_1_possession(report: ScenarioReport) -> ScenarioReport:
     ), results)
 
     if factory is not None:
-        provider = run_step(S, "1.13 LLMProviderFactory.create() fallback", lambda: (
+        run_step(S, "1.13 LLMProviderFactory.create() fallback", lambda: (
             factory.create()
         ), results)
 
@@ -376,7 +418,7 @@ def scenario_2_ego(report: ScenarioReport) -> ScenarioReport:
     ), results)
 
     if telemetry is not None:
-        blood = run_step(S, "2.13 CodexBarTelemetry.sense_blood_sugar()", lambda: (
+        run_step(S, "2.13 CodexBarTelemetry.sense_blood_sugar()", lambda: (
             telemetry.sense_blood_sugar()
         ), results)
 
@@ -609,48 +651,30 @@ def test_e2e_fullchain():
     r1 = ScenarioReport(name="Scenario 1: Possession Mode (附身模式)")
     try:
         scenario_1_possession(r1)
-    except Exception as exc:
-        r1.results.append(
-            StepResult(
-                step="SCENARIO_CRASH",
-                scenario=r1.name,
-                status="FAIL",
-                duration_ms=0,
-                error=f"Scenario crashed: {exc}",
-            )
-        )
+    except _E2E_FULLCHAIN_BOUNDARY_ERRORS as exc:
+        if not _is_supported_e2e_fullchain_error(exc):
+            raise
+        _record_scenario_crash(r1, exc)
     reports.append(r1)
 
     # ---- Scenario 2 ----
     r2 = ScenarioReport(name="Scenario 2: Ego Mode (自主模式)")
     try:
         scenario_2_ego(r2)
-    except Exception as exc:
-        r2.results.append(
-            StepResult(
-                step="SCENARIO_CRASH",
-                scenario=r2.name,
-                status="FAIL",
-                duration_ms=0,
-                error=f"Scenario crashed: {exc}",
-            )
-        )
+    except _E2E_FULLCHAIN_BOUNDARY_ERRORS as exc:
+        if not _is_supported_e2e_fullchain_error(exc):
+            raise
+        _record_scenario_crash(r2, exc)
     reports.append(r2)
 
     # ---- Scenario 3 ----
     r3 = ScenarioReport(name="Scenario 3: Swarm Mode (蜂群模式)")
     try:
         scenario_3_swarm(r3)
-    except Exception as exc:
-        r3.results.append(
-            StepResult(
-                step="SCENARIO_CRASH",
-                scenario=r3.name,
-                status="FAIL",
-                duration_ms=0,
-                error=f"Scenario crashed: {exc}",
-            )
-        )
+    except _E2E_FULLCHAIN_BOUNDARY_ERRORS as exc:
+        if not _is_supported_e2e_fullchain_error(exc):
+            raise
+        _record_scenario_crash(r3, exc)
     reports.append(r3)
 
     # ---- Summary table ----
