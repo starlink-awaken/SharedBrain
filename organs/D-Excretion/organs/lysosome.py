@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -17,20 +18,32 @@ from pathlib import Path
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
 
 
 _log = logging.getLogger(__name__)
@@ -64,6 +77,7 @@ class Lysosome(BaseMembrane):
     def __init__(self, root=None):
         super().__init__(metadata_path="organs/D-Excretion/organs/lysosome.py")
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         self.root = Path(root or os.environ.get("BOS_ROOT", os.getcwd()))
         self.excrete_dir = Path(PathResolver.get_data_dir() / "archive" / "digested_legacy")
         self.excrete_dir.mkdir(parents=True, exist_ok=True)

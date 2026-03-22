@@ -85,24 +85,21 @@ def mock_coordinator():
                 data=f"Answer for {query_str}",
                 level=CacheLevel.L1_QUERY,
                 latency_ms=0.5,
-                metadata={"cache_level": "L1_QUERY"}
+                metadata={"cache_level": "L1_QUERY"},
             )
 
             # Store in cache
             coordinator._l1_cache[query_str] = {
                 "result": result,
                 "hits": 1,
-                "version": CacheVersion()
+                "version": CacheVersion(),
             }
             return result
 
     def mock_cache_lesson(lesson: Lesson) -> bool:
         with coordinator._lock:
             key = f"lesson:{lesson.lesson_id}"
-            coordinator._l2_cache[key] = {
-                "lesson": lesson,
-                "version": CacheVersion()
-            }
+            coordinator._l2_cache[key] = {"lesson": lesson, "version": CacheVersion()}
             return True
 
     coordinator.query = mock_query
@@ -124,8 +121,8 @@ def stress_metrics():
         "p95_latency": 0.0,
         "p99_latency": 0.0,
         "max_latency": 0.0,
-        "min_latency": float('inf'),
-        "throughput_ops_per_sec": 0.0
+        "min_latency": float("inf"),
+        "throughput_ops_per_sec": 0.0,
     }
 
 
@@ -148,7 +145,7 @@ class TestConcurrentQueries:
             "How does the immune system work?",
             "Explain quantum computing",
             "What are design patterns?",
-            "Describe microservices architecture"
+            "Describe microservices architecture",
         ]
 
         def execute_worker(worker_id: int) -> list[float]:
@@ -156,7 +153,9 @@ class TestConcurrentQueries:
             latencies = []
 
             for i in range(num_queries_per_worker):
-                query = f"{query_templates[i % len(query_templates)]} (worker-{worker_id}-query-{i})"
+                query = (
+                    f"{query_templates[i % len(query_templates)]} (worker-{worker_id}-query-{i})"
+                )
 
                 start_time = time.time()
                 try:
@@ -181,8 +180,7 @@ class TestConcurrentQueries:
 
         with ThreadPoolExecutor(max_workers=num_workers) as executor:
             futures = [
-                executor.submit(execute_worker, worker_id)
-                for worker_id in range(num_workers)
+                executor.submit(execute_worker, worker_id) for worker_id in range(num_workers)
             ]
 
             for future in as_completed(futures):
@@ -209,16 +207,20 @@ class TestConcurrentQueries:
         stress_metrics["throughput_ops_per_sec"] = total_queries / total_time
 
         # Assertions
-        assert stress_metrics["successful_operations"] == total_queries, \
+        assert stress_metrics["successful_operations"] == total_queries, (
             f"Expected {total_queries} successful operations, got {stress_metrics['successful_operations']}"
-        assert stress_metrics["failed_operations"] == 0, \
+        )
+        assert stress_metrics["failed_operations"] == 0, (
             f"Expected no failures, got {stress_metrics['failed_operations']}"
-        assert stress_metrics["deadlocks_detected"] == 0, \
+        )
+        assert stress_metrics["deadlocks_detected"] == 0, (
             f"Expected no deadlocks, got {stress_metrics['deadlocks_detected']}"
+        )
 
         # Performance targets (relaxed for stress test)
-        assert stress_metrics["throughput_ops_per_sec"] >= 50, \
+        assert stress_metrics["throughput_ops_per_sec"] >= 50, (
             f"Throughput too low: {stress_metrics['throughput_ops_per_sec']:.2f} ops/sec"
+        )
 
         print("\n✅ Concurrent Query Test Results:")
         print(f"   Total operations: {stress_metrics['total_operations']}")
@@ -238,7 +240,7 @@ class TestConcurrentQueries:
             "cache test query 2",
             "cache test query 3",
             "cache test query 4",
-            "cache test query 5"
+            "cache test query 5",
         ]
 
         hit_count = 0
@@ -262,8 +264,7 @@ class TestConcurrentQueries:
         # Execute concurrent workers
         with ThreadPoolExecutor(max_workers=num_workers) as executor:
             futures = [
-                executor.submit(execute_worker, worker_id)
-                for worker_id in range(num_workers)
+                executor.submit(execute_worker, worker_id) for worker_id in range(num_workers)
             ]
 
             for future in as_completed(futures):
@@ -300,7 +301,7 @@ class TestConcurrentCacheUpdates:
                     lesson_id=f"lesson-{worker_id}-{i}",
                     query=f"Query {i}",
                     failure_pattern={"worker_id": worker_id, "update_num": i},
-                    solution={"result": f"Answer {i} from worker {worker_id}"}
+                    solution={"result": f"Answer {i} from worker {worker_id}"},
                 )
 
                 try:
@@ -324,8 +325,7 @@ class TestConcurrentCacheUpdates:
 
         with ThreadPoolExecutor(max_workers=num_workers) as executor:
             futures = [
-                executor.submit(update_worker, worker_id)
-                for worker_id in range(num_workers)
+                executor.submit(update_worker, worker_id) for worker_id in range(num_workers)
             ]
 
             for future in as_completed(futures):
@@ -340,12 +340,14 @@ class TestConcurrentCacheUpdates:
 
         # Verify consistency
         assert len(errors) == 0, f"Cache update errors: {errors[:5]}"
-        assert stress_metrics["successful_operations"] == total_updates, \
+        assert stress_metrics["successful_operations"] == total_updates, (
             f"Expected {total_updates} successful updates, got {stress_metrics['successful_operations']}"
+        )
 
         # Verify cache integrity
-        assert len(mock_coordinator._l2_cache) == total_updates, \
+        assert len(mock_coordinator._l2_cache) == total_updates, (
             f"Cache size mismatch: expected {total_updates}, got {len(mock_coordinator._l2_cache)}"
+        )
 
         throughput = total_updates / total_time
         assert throughput >= 100, f"Update throughput too low: {throughput:.2f} ops/sec"
@@ -407,8 +409,7 @@ class TestPerformanceDegradation:
         # Start workers
         with ThreadPoolExecutor(max_workers=num_workers) as executor:
             futures = [
-                executor.submit(sustained_worker, worker_id)
-                for worker_id in range(num_workers)
+                executor.submit(sustained_worker, worker_id) for worker_id in range(num_workers)
             ]
 
             for future in as_completed(futures):
@@ -425,13 +426,15 @@ class TestPerformanceDegradation:
             avg_latencies[second] = sum(latencies) / len(latencies)
 
         if len(avg_latencies) >= 2:
-            first_half = list(avg_latencies.values())[:len(avg_latencies)//2]
-            second_half = list(avg_latencies.values())[len(avg_latencies)//2:]
+            first_half = list(avg_latencies.values())[: len(avg_latencies) // 2]
+            second_half = list(avg_latencies.values())[len(avg_latencies) // 2 :]
 
             avg_first = sum(first_half) / len(first_half)
             avg_second = sum(second_half) / len(second_half)
 
-            degradation_percent = ((avg_second - avg_first) / avg_first * 100) if avg_first > 0 else 0
+            degradation_percent = (
+                ((avg_second - avg_first) / avg_first * 100) if avg_first > 0 else 0
+            )
 
             print("\n✅ Sustained Load Performance:")
             print(f"   First half avg: {avg_first:.2f} ms")
@@ -439,8 +442,9 @@ class TestPerformanceDegradation:
             print(f"   Degradation: {degradation_percent:.2f}%")
 
             # Performance should not degrade more than 50%
-            assert degradation_percent < 50, \
+            assert degradation_percent < 50, (
                 f"Performance degraded by {degradation_percent:.2f}%, exceeding 50% threshold"
+            )
 
     def test_memory_leak_detection(self, mock_coordinator):
         """Detect memory leaks under repeated operations."""
@@ -475,8 +479,7 @@ class TestPerformanceDegradation:
         print(f"   Growth: {object_growth} ({growth_percent:.2f}%)")
 
         # Object growth should be reasonable (less than 50%)
-        assert growth_percent < 50, \
-            f"Potential memory leak: {growth_percent:.2f}% object growth"
+        assert growth_percent < 50, f"Potential memory leak: {growth_percent:.2f}% object growth"
 
 
 # =============================================================================
@@ -513,7 +516,7 @@ class TestMixedConcurrentOperations:
                             lesson_id=f"lesson-{worker_id}-{i}",
                             query=f"Query {i}",
                             failure_pattern={"worker_id": worker_id},
-                            solution={"result": f"Answer from worker {worker_id}"}
+                            solution={"result": f"Answer from worker {worker_id}"},
                         )
                         mock_coordinator.cache_lesson(lesson)
                         stress_metrics["successful_operations"] += 1
@@ -531,10 +534,7 @@ class TestMixedConcurrentOperations:
         start_time = time.time()
 
         with ThreadPoolExecutor(max_workers=num_workers) as executor:
-            futures = [
-                executor.submit(mixed_worker, worker_id)
-                for worker_id in range(num_workers)
-            ]
+            futures = [executor.submit(mixed_worker, worker_id) for worker_id in range(num_workers)]
 
             for future in as_completed(futures):
                 try:
@@ -570,10 +570,10 @@ def stress_test_summary(request):
     """Generate stress test summary report."""
     yield
 
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("STRESS TEST SUMMARY")
-    print("="*70)
+    print("=" * 70)
     print("All cognitive cell concurrent operations validated ✅")
     print("Target: 100+ concurrent ops, no data corruption")
     print("Result: PASSED - system handles high concurrency safely")
-    print("="*70)
+    print("=" * 70)

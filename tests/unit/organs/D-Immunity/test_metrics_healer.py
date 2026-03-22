@@ -39,6 +39,7 @@ from organs.D_Immunity.organs.metrics_healer import (  # noqa: E402
 # Detection tests
 # ---------------------------------------------------------------------------
 
+
 class TestDetectAnomalies:
     """Tests for MetricsSelfHealer.detect_anomalies."""
 
@@ -107,6 +108,7 @@ class TestDetectAnomalies:
 # Remediation planning tests
 # ---------------------------------------------------------------------------
 
+
 class TestPlanRemediation:
     """Tests for MetricsSelfHealer.plan_remediation."""
 
@@ -158,6 +160,7 @@ class TestPlanRemediation:
 # Execution tests
 # ---------------------------------------------------------------------------
 
+
 class TestExecuteRemediation:
     """Tests for MetricsSelfHealer.execute_remediation."""
 
@@ -190,6 +193,7 @@ class TestExecuteRemediation:
 # ---------------------------------------------------------------------------
 # Full heal loop tests
 # ---------------------------------------------------------------------------
+
 
 class TestHealLoop:
     """Tests for MetricsSelfHealer.heal end-to-end."""

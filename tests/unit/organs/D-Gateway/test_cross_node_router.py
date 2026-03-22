@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -32,6 +33,7 @@ import pytest
 # Module-level setup: stub out the optional httpx import
 # ---------------------------------------------------------------------------
 
+
 def _make_httpx_stub():
     """Return a minimal httpx stub so cross_node_router can be imported."""
     mod = types.ModuleType("httpx")
@@ -52,6 +54,7 @@ from organs.D_Gateway.organs.cross_node_router import CrossNodeRouter  # noqa: E
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_registry(nodes):
     """Return a mock registry with get_active_nodes returning *nodes*."""
@@ -119,6 +122,7 @@ class TestDispatchToRemote:
         mock_client.post = AsyncMock(return_value=mock_response)
 
         import httpx
+
         monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: mock_client)
 
         result = await router.dispatch_to_remote({"task_id": "t1", "intent": "run"}, "python_exec")
@@ -135,6 +139,7 @@ class TestDispatchToRemote:
         mock_client.post = AsyncMock(side_effect=OSError("connection refused"))
 
         import httpx
+
         monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: mock_client)
 
         result = await router.dispatch_to_remote({"task_id": "t1"}, "python_exec")
@@ -155,6 +160,7 @@ class TestDispatchToRemote:
         mock_client.post = AsyncMock(return_value=mock_response)
 
         import httpx
+
         monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: mock_client)
 
         result = await router.dispatch_to_remote({"task_id": "t1"}, "python_exec")
@@ -178,6 +184,7 @@ class TestDispatchToRemote:
         mock_client.post = AsyncMock(return_value=mock_response)
 
         import httpx
+
         with patch.object(httpx, "AsyncClient", return_value=mock_client):
             result = await router.dispatch_to_remote({"task_id": "t2"}, "python_exec")
         assert result == {"ok": True}
@@ -185,8 +192,12 @@ class TestDispatchToRemote:
     @pytest.mark.asyncio
     async def test_capabilities_non_list_values_skipped(self):
         """Nodes where cap values aren't lists are skipped."""
-        node = {"node_id": "n3", "ip": "10.0.0.3", "port": 9002,
-                "capabilities": json.dumps({"type": "not-a-list"})}
+        node = {
+            "node_id": "n3",
+            "ip": "10.0.0.3",
+            "port": 9002,
+            "capabilities": json.dumps({"type": "not-a-list"}),
+        }
         reg = _make_registry([node])
         router = CrossNodeRouter(node_registry=reg)
         result = await router.dispatch_to_remote({"task_id": "t3"}, "python_exec")
@@ -214,6 +225,7 @@ class TestDispatchToRemote:
         mock_client.post = fake_post
 
         import httpx
+
         with patch.object(httpx, "AsyncClient", return_value=mock_client):
             await router.dispatch_to_remote({"task_id": "t4"}, "python_exec")
 

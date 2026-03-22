@@ -66,7 +66,9 @@ class TestCascade:
         mon = SwarmEmergenceMonitor()
         t = time.time()
         for i in range(4):
-            mon.record_event(AgentEvent(agent_id=f"a{i}", event_type="react", timestamp=t + i * 0.1))
+            mon.record_event(
+                AgentEvent(agent_id=f"a{i}", event_type="react", timestamp=t + i * 0.1)
+            )
         patterns = mon.detect_cascade(time_window=1.0)
         assert len(patterns) >= 1
         assert patterns[0].pattern_type == "cascade"

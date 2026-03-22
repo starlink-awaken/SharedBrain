@@ -268,6 +268,15 @@ class TestADRRecord:
     def test_to_dict_has_all_fields(self, storage: SQLiteADRStorage) -> None:
         adr = storage.create(title="Test", context="ctx")
         d = adr.to_dict()
-        for field in ("id", "title", "status", "context", "decision", "consequences",
-                      "author", "created_at", "updated_at"):
+        for field in (
+            "id",
+            "title",
+            "status",
+            "context",
+            "decision",
+            "consequences",
+            "author",
+            "created_at",
+            "updated_at",
+        ):
             assert field in d

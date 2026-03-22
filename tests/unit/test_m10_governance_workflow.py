@@ -2,6 +2,7 @@
 
 Covers WorkflowEngine phases, GateReview, Retrospective, PhaseManager lifecycle.
 """
+
 from __future__ import annotations
 
 from organs.D_Governance.organs.phase_manager import (
@@ -15,6 +16,7 @@ from organs.D_Governance.organs.workflow_engine import (
 )
 
 # ── WorkflowEngine ───────────────────────────────────────────────
+
 
 class TestWorkflowEngine:
     def test_init(self) -> None:
@@ -71,6 +73,7 @@ class TestWorkflowEngine:
 
 # ── GateReview ───────────────────────────────────────────────────
 
+
 class TestGateReview:
     def test_check_gate_passes(self) -> None:
         gate = GateReview(phase_name="phase-7", test_count=50, test_baseline=30, ruff_errors=0)
@@ -90,6 +93,7 @@ class TestGateReview:
 
 # ── PhaseManager ─────────────────────────────────────────────────
 
+
 class TestPhaseManager:
     def test_init(self) -> None:
         pm = PhaseManager("SharedBrain")
@@ -99,7 +103,11 @@ class TestPhaseManager:
         pm = PhaseManager("P")
         phase = ProjectPhase(phase_id="phase-1", name="Foundation")
         pm.add_phase(phase)
-        assert pm.get_phase("phase-1") is pm.phases[0] if hasattr(pm, "phases") else pm.get_phase("phase-1") is not None
+        assert (
+            pm.get_phase("phase-1") is pm.phases[0]
+            if hasattr(pm, "phases")
+            else pm.get_phase("phase-1") is not None
+        )
 
     def test_active_phase(self) -> None:
         pm = PhaseManager("P")

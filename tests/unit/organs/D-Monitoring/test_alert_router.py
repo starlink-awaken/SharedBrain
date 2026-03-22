@@ -28,6 +28,7 @@ from organs.D_Monitoring.organs.alert_router import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_record(
     severity: AlertSeverity = AlertSeverity.WARNING,
     *,
@@ -67,6 +68,7 @@ def router(tmp_path):
 # ---------------------------------------------------------------------------
 # fire_alert dispatches to correct severity handlers
 # ---------------------------------------------------------------------------
+
 
 class TestFireAlertDispatch:
     def test_warning_dispatches_only_to_warning_handlers(self, router: AlertRouter):
@@ -130,6 +132,7 @@ class TestFireAlertDispatch:
 # acknowledge
 # ---------------------------------------------------------------------------
 
+
 class TestAcknowledge:
     def test_acknowledge_marks_alert(self, router: AlertRouter):
         record = _make_record(AlertSeverity.WARNING, alert_id="ack-1")
@@ -155,6 +158,7 @@ class TestAcknowledge:
 # ---------------------------------------------------------------------------
 # list_active filters by severity
 # ---------------------------------------------------------------------------
+
 
 class TestListActive:
     def test_list_all_active(self, router: AlertRouter):
@@ -183,6 +187,7 @@ class TestListActive:
 # ---------------------------------------------------------------------------
 # GovernanceEscalationAction
 # ---------------------------------------------------------------------------
+
 
 class TestGovernanceEscalation:
     def test_escalation_records_alert_id(self):
@@ -215,6 +220,7 @@ class TestGovernanceEscalation:
 # ---------------------------------------------------------------------------
 # AutoRestartAction — cooldown
 # ---------------------------------------------------------------------------
+
 
 class TestAutoRestart:
     def test_first_restart_succeeds(self):
@@ -258,16 +264,14 @@ class TestAutoRestart:
         record = _make_record(AlertSeverity.FATAL, source="svc-D")
         results = asyncio.run(router.fire_alert(record))
 
-        assert any(
-            r.action_name == "AutoRestartAction" and r.success
-            for r in results
-        )
+        assert any(r.action_name == "AutoRestartAction" and r.success for r in results)
         assert "svc-D" in restart.restart_log
 
 
 # ---------------------------------------------------------------------------
 # LogAlertAction standalone
 # ---------------------------------------------------------------------------
+
 
 class TestLogAlertAction:
     def test_log_action_returns_success(self):
@@ -289,6 +293,7 @@ class TestLogAlertAction:
 # ---------------------------------------------------------------------------
 # WebhookAlertAction
 # ---------------------------------------------------------------------------
+
 
 class TestWebhookAlertAction:
     def test_webhook_action_initializes(self):
@@ -324,6 +329,7 @@ class TestRotatingLogHandler:
 
     def test_system_logger_rotating_handler(self, tmp_path):
         import logging
+
         from nucleus.Z_Microkernel.infrastructure.monitoring.system_logger import SystemLogger
 
         log_file = str(tmp_path / "rotating.log")
@@ -341,6 +347,7 @@ class TestRotatingLogHandler:
 
         # Verify file was created
         import pathlib
+
         assert pathlib.Path(log_file).exists()
 
         # Verify we can read logs back
@@ -348,7 +355,6 @@ class TestRotatingLogHandler:
         assert "debug msg" in content or "info msg" in content
 
     def test_log_level_string(self, tmp_path, caplog):
-        import logging
         from nucleus.Z_Microkernel.infrastructure.monitoring.system_logger import SystemLogger
 
         log_file = str(tmp_path / "level.log")
@@ -361,6 +367,7 @@ class TestRotatingLogHandler:
         logger.debug("should appear 2")
 
         import pathlib
+
         content = pathlib.Path(log_file).read_text()
         assert "should appear" in content
 
@@ -399,6 +406,6 @@ class TestGrafanaExporter:
         assert "Test Dashboard" not in json_str  # default title
         assert '"title"' in json_str
         import json
+
         parsed = json.loads(json_str)
         assert "panels" in parsed
-

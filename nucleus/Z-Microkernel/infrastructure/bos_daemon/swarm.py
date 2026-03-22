@@ -42,14 +42,15 @@ logger = logging.getLogger("bos_daemon.swarm")
 # ---------------------------------------------------------------------------
 # Configurable timing constants (seconds)
 # ---------------------------------------------------------------------------
-_MONITOR_INTERVAL_S: float = 5.0    # Health-check polling for crashed workers
-_POLL_INTERVAL_S: float = 3.0       # Message-bus receive loop back-off
-_ERROR_BACKOFF_S: float = 3.0       # Delay after recoverable errors
-_EU_COST_PER_SECOND: float = 2.0    # Metabolic tax rate (EU / wall-clock second)
+_MONITOR_INTERVAL_S: float = 5.0  # Health-check polling for crashed workers
+_POLL_INTERVAL_S: float = 3.0  # Message-bus receive loop back-off
+_ERROR_BACKOFF_S: float = 3.0  # Delay after recoverable errors
+_EU_COST_PER_SECOND: float = 2.0  # Metabolic tax rate (EU / wall-clock second)
 
 # ---------------------------------------------------------------------------
 # WorkerProcessPool — Epoch Delta: Process-level Isolation
 # ---------------------------------------------------------------------------
+
 
 class WorkerProcessPool:
     """Manages a pool of worker processes with health monitoring."""
@@ -106,6 +107,7 @@ class WorkerProcessPool:
                 if p.is_alive():
                     p.kill()
         self.processes.clear()
+
 
 # ---------------------------------------------------------------------------
 # Daemon-level singletons — populated by start_swarm_standby_workers()
@@ -182,11 +184,17 @@ def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -
             def __init__(self, wid, caps):
                 self.worker_id = wid
                 self._caps = caps
+
             def describe(self):
-                return SynapseAgentCard(capabilities=self._caps, cost_class="low", mode="passive", max_eu_budget=100.0)
+                return SynapseAgentCard(
+                    capabilities=self._caps, cost_class="low", mode="passive", max_eu_budget=100.0
+                )
+
             def accept(self, envelope):
                 from nucleus.interfaces.synapse import Receipt
+
                 return Receipt(envelope_id=envelope.id)
+
             def heartbeat(self):
                 return {"load": 0, "health": "healthy", "remaining_eu": 100.0}
 
@@ -210,7 +218,9 @@ def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -
                 try:
                     synapse_registry.update_heartbeat(synapse_id)
                 except (RuntimeError, OSError) as hb_exc:
-                    logger.debug("[%s] Failed to update SynapseRegistry heartbeat: %s", worker_id, hb_exc)
+                    logger.debug(
+                        "[%s] Failed to update SynapseRegistry heartbeat: %s", worker_id, hb_exc
+                    )
             messages = agent_receive(target=worker_id)
             for msg in messages:
                 logger.info(
@@ -230,11 +240,9 @@ def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -
                 # Try to score it via EvolutionForge if available
                 try:
                     from organs.D_Genesis.organs.evolution_forge import global_forge
+
                     global_forge.evaluate_and_update_roster(
-                        msg_id=msg["id"],
-                        source=worker_id,
-                        content=content_out,
-                        consumed_eu=eu_cost
+                        msg_id=msg["id"], source=worker_id, content=content_out, consumed_eu=eu_cost
                     )
                 except ImportError:
                     pass
@@ -260,6 +268,7 @@ def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -
 # Real task executor — replaces former time.sleep work simulation (DEBT-002)
 # ---------------------------------------------------------------------------
 
+
 def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
     """Execute a swarm task and return ``(result_content, elapsed_seconds)``.
 
@@ -276,6 +285,7 @@ def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
         from nucleus.Z_Microkernel.orchestrator.role_execution_engine import (  # noqa: PLC0415
             RoleExecutionEngine,
         )
+
         engine = RoleExecutionEngine()
         # Create a new session for each task (simple approach)
         session = engine.create_session(role_id=worker_id, eu_budget=100.0)
@@ -335,6 +345,7 @@ def start_swarm_standby_workers() -> None:
 
     # Dynamic import to avoid reverse-layer (nucleus → organs) violation
     import importlib as _importlib
+
     try:
         _cli_mod = _importlib.import_module("organs.D_Execution.organs.engine.cli_avatar_worker")
         CliAvatarWorker = _cli_mod.CliAvatarWorker
@@ -354,7 +365,11 @@ def start_swarm_standby_workers() -> None:
     _process_pool = WorkerProcessPool(size=4)
     _process_pool.start(
         target=_run_passive_worker,
-        args=("dynamic_worker", "B-OS General Worker", ["infra.any", "core.exec", "general.task.*", "code.*"]),
+        args=(
+            "dynamic_worker",
+            "B-OS General Worker",
+            ["infra.any", "core.exec", "general.task.*", "code.*"],
+        ),
     )
 
     # Start the pool monitor in a background thread

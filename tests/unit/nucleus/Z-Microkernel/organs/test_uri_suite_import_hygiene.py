@@ -24,9 +24,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
 
 def _source(name: str) -> str:
-    return (
-        PROJECT_ROOT / f"tests/unit/nucleus/Z-Microkernel/organs/{name}"
-    ).read_text(encoding="utf-8")
+    return (PROJECT_ROOT / f"tests/unit/nucleus/Z-Microkernel/organs/{name}").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_uri_and_binding_tests_use_canonical_imports() -> None:
@@ -43,12 +43,17 @@ def test_uri_and_binding_tests_use_canonical_imports() -> None:
 
     assert re.search(r"^\s*from execution_coordinator import", locking_source, re.MULTILINE) is None
     assert re.search(r"^\s*from resource_lock import", locking_source, re.MULTILINE) is None
-    assert "from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator" in locking_source
-    assert "from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry" in locking_source
+    assert (
+        "from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator"
+        in locking_source
+    )
+    assert (
+        "from organs.D_Immunity.organs.resource_lock import ResourceLockRegistry" in locking_source
+    )
 
     assert "except ImportError" not in binding_source
+    assert "from organs.D_Execution.organs.mapping.binding_strategies import (" in binding_source
     assert (
-        "from organs.D_Execution.organs.mapping.binding_strategies import ("
+        "from organs.D_Execution.organs.mapping.worker_abstraction import WorkerStatus"
         in binding_source
     )
-    assert "from organs.D_Execution.organs.mapping.worker_abstraction import WorkerStatus" in binding_source

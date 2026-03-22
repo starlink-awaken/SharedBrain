@@ -10,6 +10,7 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 Summary: 'Legacy authority-chain healing organ with explicit backend injection.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib

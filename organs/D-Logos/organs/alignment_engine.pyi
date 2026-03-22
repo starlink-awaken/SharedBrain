@@ -10,7 +10,7 @@ class BaseMembrane:
     metadata_path: Incomplete
     organ_name: Incomplete
     organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def call(self, *a, **kw): ...
@@ -20,22 +20,22 @@ class BaseMembrane:
     def status(self, v) -> None: ...
 
 class AlignmentSeverity(Enum):
-    CRITICAL = 'critical'
-    HIGH = 'high'
-    MEDIUM = 'medium'
-    LOW = 'low'
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
 
 class AlignmentCategory(Enum):
-    API_MISMATCH = 'api_mismatch'
-    PARAM_MISMATCH = 'param_mismatch'
-    RETURN_TYPE_MISMATCH = 'return_type_mismatch'
-    DOC_OUTDATED = 'doc_outdated'
-    IMPLEMENTATION_MISSING = 'implementation_missing'
-    DOC_ERROR = 'doc_error'
-    EXTRA_IMPLEMENTATION = 'extra_implementation'
-    INDEX_ORPHAN = 'index_orphan'
-    INDEX_GHOST = 'index_ghost'
-    DOC_STALE = 'doc_stale'
+    API_MISMATCH = "api_mismatch"
+    PARAM_MISMATCH = "param_mismatch"
+    RETURN_TYPE_MISMATCH = "return_type_mismatch"
+    DOC_OUTDATED = "doc_outdated"
+    IMPLEMENTATION_MISSING = "implementation_missing"
+    DOC_ERROR = "doc_error"
+    EXTRA_IMPLEMENTATION = "extra_implementation"
+    INDEX_ORPHAN = "index_orphan"
+    INDEX_GHOST = "index_ghost"
+    DOC_STALE = "doc_stale"
 
 @dataclass
 class AlignmentIssue:
@@ -81,10 +81,24 @@ class AlignmentEngine(BaseMembrane):
     output_dir: Incomplete
     def __init__(self, root: Path = ...) -> None: ...
     def health_check(self) -> dict: ...
-    def scan(self, docs_dir: Path | None = None, code_dir: Path | None = None, skip_docs: bool = False, skip_code: bool = False, requesting_agent: str | None = None) -> ScanResult: ...
-    def analyze(self, doc_ast_path: Path | None = None, impl_manifest_path: Path | None = None) -> EnhancedDiffReport: ...
-    def generate_report(self, output_path: Path, format: str = 'markdown', enhanced_report: EnhancedDiffReport | None = None): ...
-    def verify(self, threshold: float = 90.0, fail_on: str = 'type_b') -> bool: ...
+    def scan(
+        self,
+        docs_dir: Path | None = None,
+        code_dir: Path | None = None,
+        skip_docs: bool = False,
+        skip_code: bool = False,
+        requesting_agent: str | None = None,
+    ) -> ScanResult: ...
+    def analyze(
+        self, doc_ast_path: Path | None = None, impl_manifest_path: Path | None = None
+    ) -> EnhancedDiffReport: ...
+    def generate_report(
+        self,
+        output_path: Path,
+        format: str = "markdown",
+        enhanced_report: EnhancedDiffReport | None = None,
+    ): ...
+    def verify(self, threshold: float = 90.0, fail_on: str = "type_b") -> bool: ...
 
 class IndexAuditor(BaseMembrane):
     def audit(self, docs_root: Path, index_path: Path) -> list[AlignmentIssue]: ...

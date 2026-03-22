@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -70,7 +71,6 @@ Tags:
 
 {description}
 \"\"\"""",
-
     "organ": """\"\"\"
 ---
 Type: Organ
@@ -90,7 +90,6 @@ Tags:
 
 {description}
 \"\"\"""",
-
     "framework": """\"\"\"
 ---
 Type: Framework
@@ -110,7 +109,6 @@ Tags:
 
 {description}
 \"\"\"""",
-
     "infrastructure": """\"\"\"
 ---
 Type: Infrastructure
@@ -130,7 +128,6 @@ Tags:
 
 {description}
 \"\"\"""",
-
     "documentation": """---
 Type: Documentation
 Status: ACTIVE
@@ -150,7 +147,6 @@ Tags:
 
 {description}
 """,
-
     "report": """---
 Type: Report
 Status: ACTIVE
@@ -169,7 +165,7 @@ Tags:
 # {title}
 
 {description}
-"""
+""",
 }
 
 
@@ -294,7 +290,7 @@ def generate_metadata(
     summary: str = None,
     description: str = None,
     constraint: str = None,
-    title: str = None
+    title: str = None,
 ) -> str:
     """生成元数据模板"""
 
@@ -336,56 +332,27 @@ def generate_metadata(
         description=description,
         constraint=constraint,
         domain=domain,
-        title=title
+        title=title,
     )
 
     return metadata
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="生成符合全息标准的元数据模板"
-    )
-    parser.add_argument(
-        "--file",
-        required=True,
-        help="目标文件路径"
-    )
+    parser = argparse.ArgumentParser(description="生成符合全息标准的元数据模板")
+    parser.add_argument("--file", required=True, help="目标文件路径")
     parser.add_argument(
         "--type",
         choices=["test", "organ", "framework", "infrastructure", "documentation", "report"],
-        help="文件类型（自动检测）"
+        help="文件类型（自动检测）",
     )
-    parser.add_argument(
-        "--layer",
-        help="架构层级（自动检测）"
-    )
-    parser.add_argument(
-        "--domain",
-        help="所属域（自动检测）"
-    )
-    parser.add_argument(
-        "--owner",
-        default="Kiro",
-        help="所有者（默认: Kiro）"
-    )
-    parser.add_argument(
-        "--summary",
-        help="一句话摘要"
-    )
-    parser.add_argument(
-        "--description",
-        help="详细描述"
-    )
-    parser.add_argument(
-        "--constraint",
-        help="约束声明（仅代码文件）"
-    )
-    parser.add_argument(
-        "--output",
-        action="store_true",
-        help="输出到文件（否则打印到标准输出）"
-    )
+    parser.add_argument("--layer", help="架构层级（自动检测）")
+    parser.add_argument("--domain", help="所属域（自动检测）")
+    parser.add_argument("--owner", default="Kiro", help="所有者（默认: Kiro）")
+    parser.add_argument("--summary", help="一句话摘要")
+    parser.add_argument("--description", help="详细描述")
+    parser.add_argument("--constraint", help="约束声明（仅代码文件）")
+    parser.add_argument("--output", action="store_true", help="输出到文件（否则打印到标准输出）")
 
     args = parser.parse_args()
 
@@ -398,7 +365,7 @@ def main():
         owner=args.owner,
         summary=args.summary,
         description=args.description,
-        constraint=args.constraint
+        constraint=args.constraint,
     )
 
     if args.output:
@@ -407,13 +374,13 @@ def main():
             with open(args.file) as f:
                 content = f.read()
 
-            with open(args.file, 'w') as f:
+            with open(args.file, "w") as f:
                 f.write(metadata + "\n\n" + content)
 
             click.echo(f"✅ Metadata added to {args.file}")
         else:
             # 创建新文件
-            with open(args.file, 'w') as f:
+            with open(args.file, "w") as f:
                 f.write(metadata + "\n")
 
             click.echo(f"✅ Created {args.file} with metadata")

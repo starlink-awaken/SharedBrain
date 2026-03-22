@@ -20,7 +20,7 @@ sys.path.insert(0, str(project_root))
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../..'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../.."))
 
 from organs.D_Harvest.extractors.base import StructuredKnowledge
 from organs.D_Harvest.quality.gate import QualityGate
@@ -31,13 +31,19 @@ try:
 except ImportError:
     # 如果相对导入失败，使用绝对导入
     import importlib.util
-    spec = importlib.util.spec_from_file_location("orchestrator", "/Volumes/Work/Workspace/SharedBrain/organs/D_Harvest/orchestrator/__init__.py")
+
+    spec = importlib.util.spec_from_file_location(
+        "orchestrator",
+        "/Volumes/Work/Workspace/SharedBrain/organs/D_Harvest/orchestrator/__init__.py",
+    )
     orchestrator_module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(orchestrator_module)
     HarvestOrchestrator = orchestrator_module.HarvestOrchestrator
     HarvestResult = orchestrator_module.HarvestResult
 
-    spec2 = importlib.util.spec_from_file_location("registry", "/Volumes/Work/Workspace/SharedBrain/organs/D_Harvest/sources/registry.py")
+    spec2 = importlib.util.spec_from_file_location(
+        "registry", "/Volumes/Work/Workspace/SharedBrain/organs/D_Harvest/sources/registry.py"
+    )
     registry_module = importlib.util.module_from_spec(spec2)
     spec2.loader.exec_module(registry_module)
     SourceRegistry = registry_module.SourceRegistry
@@ -45,13 +51,16 @@ except ImportError:
 
 class MockExtractor:
     """模拟提取器"""
+
     async def extract(self, content):
-        return [StructuredKnowledge(
-            title=content.get("title", "Mock Title"),
-            body=content.get("body", "Mock content"),
-            uri=content.get("uri", "mock://test"),
-            metadata=content.get("metadata", {})
-        )]
+        return [
+            StructuredKnowledge(
+                title=content.get("title", "Mock Title"),
+                body=content.get("body", "Mock content"),
+                uri=content.get("uri", "mock://test"),
+                metadata=content.get("metadata", {}),
+            )
+        ]
 
 
 async def test_quality_gate_rejects_low_quality():
@@ -65,9 +74,7 @@ async def test_quality_gate_rejects_low_quality():
 
     # 创建orchestrator
     orchestrator = HarvestOrchestrator(  # noqa: F841
-        source_registry=registry,
-        content_extractor=extractor,
-        quality_gate=gate
+        source_registry=registry, content_extractor=extractor, quality_gate=gate
     )
 
     # 模拟低质量内容（通过直接修改orchestrator的行为）
@@ -88,9 +95,7 @@ async def test_quality_gate_accepts_high_quality():
 
     # 创建orchestrator
     orchestrator = HarvestOrchestrator(  # noqa: F841
-        source_registry=registry,
-        content_extractor=extractor,
-        quality_gate=gate
+        source_registry=registry, content_extractor=extractor, quality_gate=gate
     )
 
     print("✓ 质量门控高质量接受测试准备完成")
@@ -108,9 +113,7 @@ async def test_quality_checkpoint_in_result():
 
     # 创建orchestrator
     orchestrator = HarvestOrchestrator(
-        source_registry=registry,
-        content_extractor=extractor,
-        quality_gate=gate
+        source_registry=registry, content_extractor=extractor, quality_gate=gate
     )
 
     # 验证orchestrator有质量门控
@@ -133,7 +136,7 @@ async def main():
     tests = [
         test_quality_gate_rejects_low_quality,
         test_quality_gate_accepts_high_quality,
-        test_quality_checkpoint_in_result
+        test_quality_checkpoint_in_result,
     ]
 
     results = []

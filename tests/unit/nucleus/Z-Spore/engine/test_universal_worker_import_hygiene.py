@@ -29,12 +29,15 @@ def test_universal_worker_import_smoke() -> None:
 
 
 def test_universal_worker_source_uses_package_imports() -> None:
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Spore/engine/universal_worker.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Spore/engine/universal_worker.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
     assert "from agent_daemon_base import AgentDaemonBase" not in source
     assert "from worker_profile import WORKER_REGISTRY, get_worker_profile" not in source
     assert "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase" in source
-    assert "from nucleus.Z_Spore.engine.worker_profile import WORKER_REGISTRY, get_worker_profile" in source
+    assert (
+        "from nucleus.Z_Spore.engine.worker_profile import WORKER_REGISTRY, get_worker_profile"
+        in source
+    )

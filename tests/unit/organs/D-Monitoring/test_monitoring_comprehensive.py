@@ -531,8 +531,12 @@ class TestRLTrainingHistory:
         """record_step() returns the populated TrainingStep dataclass."""
         hist = RLTrainingHistory(db_path=str(tmp_path / "rl.db"))
         ts = hist.record_step(
-            step=1, state="s0", action="a0",
-            reward=1.5, q_value=0.7, epsilon=0.1,
+            step=1,
+            state="s0",
+            action="a0",
+            reward=1.5,
+            q_value=0.7,
+            epsilon=0.1,
         )
         assert isinstance(ts, TrainingStep)
         assert ts.step == 1
@@ -545,8 +549,12 @@ class TestRLTrainingHistory:
         hist = RLTrainingHistory(db_path=str(tmp_path / "rl.db"))
         for i in range(5):
             hist.record_step(
-                step=i, state=f"s{i}", action="explore",
-                reward=float(i), q_value=0.5, epsilon=0.1,
+                step=i,
+                state=f"s{i}",
+                action="explore",
+                reward=float(i),
+                q_value=0.5,
+                epsilon=0.1,
             )
         history = hist.get_history()
         assert len(history) == 5
@@ -558,8 +566,12 @@ class TestRLTrainingHistory:
         hist = RLTrainingHistory(db_path=str(tmp_path / "rl.db"))
         for i in range(10):
             hist.record_step(
-                step=i, state="s", action="a",
-                reward=1.0, q_value=0.5, epsilon=0.1,
+                step=i,
+                state="s",
+                action="a",
+                reward=1.0,
+                q_value=0.5,
+                epsilon=0.1,
             )
         history = hist.get_history(limit=3)
         assert len(history) == 3
@@ -569,8 +581,12 @@ class TestRLTrainingHistory:
         hist = RLTrainingHistory(db_path=str(tmp_path / "rl.db"))
         for i in range(5):
             hist.record_step(
-                step=i, state="state", action="act",
-                reward=float(i) * 0.5, q_value=0.3, epsilon=0.05,
+                step=i,
+                state="state",
+                action="act",
+                reward=float(i) * 0.5,
+                q_value=0.3,
+                epsilon=0.05,
             )
         stats = hist.get_stats()
         assert isinstance(stats, dict)
@@ -581,8 +597,12 @@ class TestRLTrainingHistory:
         hist = RLTrainingHistory(db_path=str(tmp_path / "rl.db"))
         for i in range(5):
             hist.record_step(
-                step=i, state="s", action="a",
-                reward=1.0, q_value=0.5, epsilon=0.1,
+                step=i,
+                state="s",
+                action="a",
+                reward=1.0,
+                q_value=0.5,
+                epsilon=0.1,
             )
         hist.clear()
         history = hist.get_history()
@@ -597,8 +617,9 @@ class TestRLTrainingHistory:
         """Data persists when a new RLTrainingHistory opens same DB."""
         db = str(tmp_path / "rl.db")
         hist1 = RLTrainingHistory(db_path=db)
-        hist1.record_step(step=99, state="persist", action="store",
-                          reward=9.9, q_value=0.9, epsilon=0.01)
+        hist1.record_step(
+            step=99, state="persist", action="store", reward=9.9, q_value=0.9, epsilon=0.01
+        )
 
         hist2 = RLTrainingHistory(db_path=db)
         history = hist2.get_history()

@@ -39,6 +39,7 @@ except ImportError:
 # CallRecord
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class CallRecord:
     """Lightweight record of a single organ call."""
@@ -53,6 +54,7 @@ class CallRecord:
 # RuntimeCallTracker
 # ---------------------------------------------------------------------------
 
+
 class RuntimeCallTracker(BaseMembrane):
     """Per-agent sliding-window call frequency tracker.
 
@@ -65,9 +67,9 @@ class RuntimeCallTracker(BaseMembrane):
     # ------------------------------------------------------------------ #
     organ_name: str = "RuntimeCallTracker"
 
-    WINDOW_SECONDS: float = 60.0        # sliding window duration
-    CALL_RATE_WARN: float = 100.0       # calls/minute → WARN
-    CALL_RATE_BLOCK: float = 500.0      # calls/minute → BLOCK (+ freeze)
+    WINDOW_SECONDS: float = 60.0  # sliding window duration
+    CALL_RATE_WARN: float = 100.0  # calls/minute → WARN
+    CALL_RATE_BLOCK: float = 500.0  # calls/minute → BLOCK (+ freeze)
 
     _DEQUE_MAXLEN: int = 1000
 
@@ -135,9 +137,7 @@ class RuntimeCallTracker(BaseMembrane):
             if agent_id not in self._windows:
                 return 0.0
             # Count calls within the window
-            count = sum(
-                1 for r in self._windows[agent_id] if r.timestamp >= cutoff
-            )
+            count = sum(1 for r in self._windows[agent_id] if r.timestamp >= cutoff)
 
         if window_seconds <= 0:
             return 0.0
@@ -214,9 +214,7 @@ class RuntimeCallTracker(BaseMembrane):
 
             with self._lock:
                 if agent_id in self._windows:
-                    call_count = sum(
-                        1 for r in self._windows[agent_id] if r.timestamp >= cutoff
-                    )
+                    call_count = sum(1 for r in self._windows[agent_id] if r.timestamp >= cutoff)
                 else:
                     call_count = 0
 

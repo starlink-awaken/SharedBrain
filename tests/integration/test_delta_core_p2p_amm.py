@@ -35,7 +35,7 @@ class TestDistributedCore:
 
     @pytest.mark.asyncio
     async def test_p2p_transport_bind(self):
-        transport = P2PTransport(port=7425) # 使用非标准端口避免冲突
+        transport = P2PTransport(port=7425)  # 使用非标准端口避免冲突
         await transport.start()
         # 简单验证 bind 成功
         assert transport._transport is not None

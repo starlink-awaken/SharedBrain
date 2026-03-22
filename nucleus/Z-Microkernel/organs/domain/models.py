@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,6 +39,7 @@ from enum import Enum
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
 
 class MessageType(Enum):
     """消息类型枚举"""

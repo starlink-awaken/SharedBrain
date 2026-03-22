@@ -9,6 +9,7 @@ Tests:
   5. TaskAnalysis.to_dict() includes requires_approval field
   6. analyze_task with empty file list never requires approval
 """
+
 from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
@@ -25,6 +26,7 @@ from organs.D_Governance.organs.approval_router import ApprovalResult
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_planner() -> NKSTaskPlanner:
     """Return a NKSTaskPlanner with no real DB or LLM."""
@@ -51,6 +53,7 @@ def _mock_rejected(reason: str = "manual approval required") -> MagicMock:
 # Test 1: CAREFUL strategy → requires_approval=True in TaskAnalysis
 # ---------------------------------------------------------------------------
 
+
 def test_analyze_task_sets_requires_approval_for_careful_strategy():
     """High-risk task results in TaskAnalysis.requires_approval == True."""
     planner = _make_planner()
@@ -62,7 +65,9 @@ def test_analyze_task_sets_requires_approval_for_careful_strategy():
         return_value=approved_router,
     ):
         # Directly override determine_execution_strategy to guarantee CAREFUL
-        with patch.object(planner, "determine_execution_strategy", return_value=ExecutionStrategy.CAREFUL):
+        with patch.object(
+            planner, "determine_execution_strategy", return_value=ExecutionStrategy.CAREFUL
+        ):
             result = planner.analyze_task(
                 task_description="delete all prod data",
                 modified_files=["organs/D-Memory/critical.py"],
@@ -76,11 +81,14 @@ def test_analyze_task_sets_requires_approval_for_careful_strategy():
 # Test 2: Non-CAREFUL strategy → requires_approval=False in TaskAnalysis
 # ---------------------------------------------------------------------------
 
+
 def test_analyze_task_no_requires_approval_for_parallel_strategy():
     """Low-risk task results in TaskAnalysis.requires_approval == False."""
     planner = _make_planner()
 
-    with patch.object(planner, "determine_execution_strategy", return_value=ExecutionStrategy.PARALLEL):
+    with patch.object(
+        planner, "determine_execution_strategy", return_value=ExecutionStrategy.PARALLEL
+    ):
         result = planner.analyze_task(
             task_description="rename variable",
             modified_files=["organs/D-UI/widget.py"],
@@ -93,6 +101,7 @@ def test_analyze_task_no_requires_approval_for_parallel_strategy():
 # Test 3: Rejected approval raises PermissionError
 # ---------------------------------------------------------------------------
 
+
 def test_analyze_task_raises_permission_error_on_rejected_approval():
     """When ApprovalRouter returns approved=False, analyze_task must raise PermissionError."""
     planner = _make_planner()
@@ -103,7 +112,9 @@ def test_analyze_task_raises_permission_error_on_rejected_approval():
         "organs.D_Governance.organs.approval_router.ApprovalRouter",
         return_value=rejected_router,
     ):
-        with patch.object(planner, "determine_execution_strategy", return_value=ExecutionStrategy.CAREFUL):
+        with patch.object(
+            planner, "determine_execution_strategy", return_value=ExecutionStrategy.CAREFUL
+        ):
             with pytest.raises(PermissionError, match="human approval needed"):
                 planner.analyze_task(
                     task_description="risky production change",
@@ -115,6 +126,7 @@ def test_analyze_task_raises_permission_error_on_rejected_approval():
 # Test 4: Approved task completes successfully
 # ---------------------------------------------------------------------------
 
+
 def test_analyze_task_succeeds_when_approval_granted():
     """When ApprovalRouter returns approved=True, analyze_task returns TaskAnalysis."""
     planner = _make_planner()
@@ -125,7 +137,9 @@ def test_analyze_task_succeeds_when_approval_granted():
         "organs.D_Governance.organs.approval_router.ApprovalRouter",
         return_value=approved_router,
     ):
-        with patch.object(planner, "determine_execution_strategy", return_value=ExecutionStrategy.CAREFUL):
+        with patch.object(
+            planner, "determine_execution_strategy", return_value=ExecutionStrategy.CAREFUL
+        ):
             result = planner.analyze_task(
                 task_description="careful migration",
                 modified_files=["nucleus/db/schema.py"],
@@ -139,6 +153,7 @@ def test_analyze_task_succeeds_when_approval_granted():
 # ---------------------------------------------------------------------------
 # Test 5: TaskAnalysis.to_dict() includes requires_approval
 # ---------------------------------------------------------------------------
+
 
 def test_task_analysis_to_dict_includes_requires_approval():
     """TaskAnalysis.to_dict() must expose requires_approval for downstream consumers."""
@@ -163,6 +178,7 @@ def test_task_analysis_to_dict_includes_requires_approval():
 # ---------------------------------------------------------------------------
 # Test 6: Empty file list → no approval required (risk=0 → PARALLEL)
 # ---------------------------------------------------------------------------
+
 
 def test_analyze_task_empty_files_no_approval():
     """analyze_task with no modified files must not require approval."""

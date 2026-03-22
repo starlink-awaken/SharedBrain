@@ -9,6 +9,7 @@ Run with::
     python3 -m pytest tests/integration/test_plugin_e2e.py \\
         --override-ini="addopts=" -v
 """
+
 from __future__ import annotations
 
 import asyncio

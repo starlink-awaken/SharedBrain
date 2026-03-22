@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Tests for RetrotranscriptionPipeline → LifeCompiler genome writeback wiring."""
+
 from __future__ import annotations
 
 import logging
@@ -214,7 +215,9 @@ class TestRetroGenomeWriteback:
         )
         proposal = _make_approved_proposal()
 
-        with caplog.at_level(logging.INFO, logger="organs.D_Genesis.organs.retrotranscription_pipeline"):
+        with caplog.at_level(
+            logging.INFO, logger="organs.D_Genesis.organs.retrotranscription_pipeline"
+        ):
             self.pipeline.apply_proposal(proposal)
 
         assert any("Applied proposal" in msg for msg in caplog.messages)
@@ -228,7 +231,9 @@ class TestRetroGenomeWriteback:
         )
         proposal = _make_approved_proposal()
 
-        with caplog.at_level(logging.WARNING, logger="organs.D_Genesis.organs.retrotranscription_pipeline"):
+        with caplog.at_level(
+            logging.WARNING, logger="organs.D_Genesis.organs.retrotranscription_pipeline"
+        ):
             self.pipeline.apply_proposal(proposal)
 
         assert any("rejected" in msg.lower() for msg in caplog.messages)

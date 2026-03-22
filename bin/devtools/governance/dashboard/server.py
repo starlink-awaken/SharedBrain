@@ -26,7 +26,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Init_Server, Execute_Server, Validate_Server}
 # =============================================================================
 
-
 from __future__ import annotations
 
 from datetime import datetime

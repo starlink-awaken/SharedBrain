@@ -7,6 +7,7 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -63,20 +64,32 @@ logger = logging.getLogger(__name__)
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
 
 
 class StageManager(BaseMembrane):
@@ -109,6 +122,7 @@ class StageManager(BaseMembrane):
         self._thinking_bridge = None
         try:
             from .thinking_bridge import SymphonyThinkingBridge  # noqa: PLC0415
+
             self._thinking_bridge = SymphonyThinkingBridge
         except ImportError:
             pass
@@ -516,9 +530,7 @@ class PolishingStageHelper(BaseMembrane):
         self.report_self_review_score(arena_score)
 
         sd = benchmark.summary_dict()
-        detail = (
-            f"Arena: {sd['passed']}/{sd['total_scenarios']} passed, score={arena_score:.4f}"
-        )
+        detail = f"Arena: {sd['passed']}/{sd['total_scenarios']} passed, score={arena_score:.4f}"
 
         return {
             "arena_score": arena_score,

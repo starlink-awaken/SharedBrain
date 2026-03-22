@@ -56,7 +56,18 @@ def test_growth():
 def execute_tool(params: dict) -> dict:
     return {{"status": "success", "echo": params.get("msg", "hello")}}
 """
-            plugin_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "organs", "D-Execution", "organs", "plugins", "dynamic"))
+            plugin_dir = os.path.abspath(
+                os.path.join(
+                    os.path.dirname(__file__),
+                    "..",
+                    "..",
+                    "organs",
+                    "D-Execution",
+                    "organs",
+                    "plugins",
+                    "dynamic",
+                )
+            )
             os.makedirs(plugin_dir, exist_ok=True)
             path = os.path.join(plugin_dir, "test_auto_tool.py")
             with open(path, "w") as f:

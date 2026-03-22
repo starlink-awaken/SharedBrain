@@ -16,6 +16,7 @@ Covers:
   - Reflection count tracking
   - Concurrent manual triggers (thread-safety)
 """
+
 from __future__ import annotations
 
 import json
@@ -65,6 +66,7 @@ def audit_engine(tmp_path):
 def slo_recorder(tmp_path):
     # Provide a mock dashboard so we don't need the real singleton
     from organs.D_Monitoring.slo_dashboard import SLODashboard
+
     mock_dash = MagicMock(spec=SLODashboard)
     return SLORecorder(
         db_path=str(tmp_path / "slo_test.db"),
@@ -271,9 +273,7 @@ def test_reflection_with_real_slo_data(tmp_path, slo_recorder):
     slo_recorder.record("/api/slow", 900.0, True)
 
     db = str(tmp_path / "mc_slo.db")
-    s = MetacognitionScheduler(
-        db_path=db, slo_recorder=slo_recorder, enabled=False
-    )
+    s = MetacognitionScheduler(db_path=db, slo_recorder=slo_recorder, enabled=False)
     report = s.trigger_reflection()
     s.stop()
 
@@ -288,9 +288,7 @@ def test_slo_health_status_healthy_when_all_pass(tmp_path, slo_recorder):
     slo_recorder.record("/api/ok", 120.0, True)
 
     db = str(tmp_path / "mc_h.db")
-    s = MetacognitionScheduler(
-        db_path=db, slo_recorder=slo_recorder, enabled=False
-    )
+    s = MetacognitionScheduler(db_path=db, slo_recorder=slo_recorder, enabled=False)
     report = s.trigger_reflection()
     s.stop()
 
@@ -310,9 +308,7 @@ def test_reflection_with_real_audit_data(tmp_path, audit_engine):
     audit_engine.record("test_event", "nucleus", "scheduler", {})
 
     db = str(tmp_path / "mc_audit.db")
-    s = MetacognitionScheduler(
-        db_path=db, audit_engine=audit_engine, enabled=False
-    )
+    s = MetacognitionScheduler(db_path=db, audit_engine=audit_engine, enabled=False)
     report = s.trigger_reflection()
     s.stop()
 
@@ -327,9 +323,7 @@ def test_audit_signal_error_ratio_with_errors(tmp_path, audit_engine):
     audit_engine.record("bad_event", "nucleus", "tester", {}, severity="ERROR")
 
     db = str(tmp_path / "mc_err.db")
-    s = MetacognitionScheduler(
-        db_path=db, audit_engine=audit_engine, enabled=False
-    )
+    s = MetacognitionScheduler(db_path=db, audit_engine=audit_engine, enabled=False)
     report = s.trigger_reflection()
     s.stop()
 

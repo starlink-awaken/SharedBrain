@@ -33,7 +33,10 @@ def test_m4_and_spore_router_tests_use_canonical_imports() -> None:
     for source in (m4_source, router_source):
         assert "sys.path.insert" not in source
 
-    assert "from nucleus.Z_Core.L2_Law.rfc_pipeline import RFCPipeline, RFCPipelineError, RFCState" in m4_source
+    assert (
+        "from nucleus.Z_Core.L2_Law.rfc_pipeline import RFCPipeline, RFCPipelineError, RFCState"
+        in m4_source
+    )
     assert "from organs.D_Genesis.organs.memrl.memrl_engine import MEMRLEngine" in m4_source
     assert "from nucleus.Z_Spore.gene_stitcher import GeneStitcher" in m4_source
 

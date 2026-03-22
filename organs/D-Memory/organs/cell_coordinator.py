@@ -19,7 +19,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import re
 import threading
 import time
 import uuid
@@ -60,9 +59,10 @@ __all__ = [
 
 class CacheLevel(StrEnum):
     """缓存层级"""
-    L1_QUERY = "L1"      # 高频查询缓存 (内存, TTL=5分钟)
-    L2_LESSON = "L2"     # 教训缓存 (BOS-URI, TTL=24小时)
-    L3_FACT = "L3"       # 事实图谱 (持久化)
+
+    L1_QUERY = "L1"  # 高频查询缓存 (内存, TTL=5分钟)
+    L2_LESSON = "L2"  # 教训缓存 (BOS-URI, TTL=24小时)
+    L3_FACT = "L3"  # 事实图谱 (持久化)
 
 
 # ---------------------------------------------------------------------------
@@ -82,9 +82,10 @@ class CognitiveCell:
 
     CRDT支持: 实现向量时钟和合并操作用于分布式同步
     """
-    knowledge: dict[str, Any]      # 语义知识
-    pattern: list[list[float]]     # 模式矩阵
-    behavior: list[dict[str, Any]] # 行为序列
+
+    knowledge: dict[str, Any]  # 语义知识
+    pattern: list[list[float]]  # 模式矩阵
+    behavior: list[dict[str, Any]]  # 行为序列
     cell_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     created_at: float = field(default_factory=time.time)
     access_count: int = 0
@@ -93,7 +94,7 @@ class CognitiveCell:
     vector_clock: dict[str, int] = field(default_factory=dict)
     node_id: str = field(default_factory=lambda: f"node_{os.getpid()}")
 
-    def increment_clock(self) -> "CognitiveCell":
+    def increment_clock(self) -> CognitiveCell:
         """递增本节点的向量时钟 (ISC-2)"""
         self.vector_clock[self.node_id] = self.vector_clock.get(self.node_id, 0) + 1
         return self
@@ -116,7 +117,7 @@ class CognitiveCell:
         return result
 
     @classmethod
-    def merge(cls, cell_a: "CognitiveCell", cell_b: "CognitiveCell") -> "CognitiveCell":
+    def merge(cls, cell_a: CognitiveCell, cell_b: CognitiveCell) -> CognitiveCell:
         """
         合并两个认知细胞 (ISC-3)
 
@@ -133,15 +134,13 @@ class CognitiveCell:
         all_keys = set(cell_a.vector_clock.keys()) | set(cell_b.vector_clock.keys())
         for key in all_keys:
             merged_clock[key] = max(
-                cell_a.vector_clock.get(key, 0),
-                cell_b.vector_clock.get(key, 0)
+                cell_a.vector_clock.get(key, 0), cell_b.vector_clock.get(key, 0)
             )
 
         # 判断哪个cell较新（last-write-wins + semantic awareness）
         # 先比较timestamp，相同时比较access_count
-        a_is_newer = (
-            cell_a.created_at > cell_b.created_at or
-            (cell_a.created_at == cell_b.created_at and cell_a.access_count > cell_b.access_count)
+        a_is_newer = cell_a.created_at > cell_b.created_at or (
+            cell_a.created_at == cell_b.created_at and cell_a.access_count > cell_b.access_count
         )
 
         # 选择基础细胞
@@ -207,7 +206,7 @@ class CognitiveCell:
             created_at=base.created_at,
             access_count=max(cell_a.access_count, cell_b.access_count),
             vector_clock=merged_clock,
-            node_id=base.node_id
+            node_id=base.node_id,
         )
 
         return merged_cell
@@ -233,7 +232,7 @@ class CognitiveCell:
             "divergent_nodes": divergent_nodes,
             "max_version": max_version,
             "min_version": min_version,
-            "total_nodes": len(clock_versions)
+            "total_nodes": len(clock_versions),
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -246,11 +245,11 @@ class CognitiveCell:
             "created_at": self.created_at,
             "access_count": self.access_count,
             "vector_clock": self.vector_clock,
-            "node_id": self.node_id
+            "node_id": self.node_id,
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "CognitiveCell":
+    def from_dict(cls, data: dict[str, Any]) -> CognitiveCell:
         """从字典反序列化"""
         return cls(
             knowledge=data.get("knowledge", {}),
@@ -260,13 +259,14 @@ class CognitiveCell:
             created_at=data.get("created_at", time.time()),
             access_count=data.get("access_count", 0),
             vector_clock=data.get("vector_clock", {}),
-            node_id=data.get("node_id", f"node_{os.getpid()}")
+            node_id=data.get("node_id", f"node_{os.getpid()}"),
         )
 
 
 @dataclass
 class QueryResult:
     """查询结果"""
+
     found: bool
     data: Any | None
     level: CacheLevel | None
@@ -277,13 +277,14 @@ class QueryResult:
 @dataclass
 class CacheVersion:
     """缓存版本向量 - 用于L1/L2/L3一致性"""
+
     l1_version: int = 0  # L1缓存版本
     l2_version: int = 0  # L2缓存版本
     l3_version: int = 0  # L3缓存版本
     last_modified: float = field(default_factory=time.time)
     invalidated: bool = False
 
-    def increment(self, level: CacheLevel) -> "CacheVersion":
+    def increment(self, level: CacheLevel) -> CacheVersion:
         """递增指定层级版本"""
         if level == CacheLevel.L1_QUERY:
             self.l1_version += 1
@@ -294,25 +295,29 @@ class CacheVersion:
         self.last_modified = time.time()
         return self
 
-    def is_stale(self, other: "CacheVersion") -> bool:
+    def is_stale(self, other: CacheVersion) -> bool:
         """检查是否过期（版本低于其他层）"""
-        return (self.l1_version < other.l1_version or
-                self.l2_version < other.l2_version or
-                self.l3_version < other.l3_version)
+        return (
+            self.l1_version < other.l1_version
+            or self.l2_version < other.l2_version
+            or self.l3_version < other.l3_version
+        )
 
     # ISC-1: 一致性检查方法
-    def is_consistent_with(self, other: "CacheVersion") -> bool:
+    def is_consistent_with(self, other: CacheVersion) -> bool:
         """
         检查与另一个版本向量是否一致
 
         两个版本向量一致当且仅当所有层级版本号相同
         """
-        return (self.l1_version == other.l1_version and
-                self.l2_version == other.l2_version and
-                self.l3_version == other.l3_version)
+        return (
+            self.l1_version == other.l1_version
+            and self.l2_version == other.l2_version
+            and self.l3_version == other.l3_version
+        )
 
     # ISC-2: 合并版本向量
-    def merge(self, other: "CacheVersion") -> "CacheVersion":
+    def merge(self, other: CacheVersion) -> CacheVersion:
         """
         合并另一个版本向量（取最大值）
 
@@ -323,7 +328,7 @@ class CacheVersion:
             l2_version=max(self.l2_version, other.l2_version),
             l3_version=max(self.l3_version, other.l3_version),
             last_modified=max(self.last_modified, other.last_modified),
-            invalidated=self.invalidated or other.invalidated
+            invalidated=self.invalidated or other.invalidated,
         )
 
     # ISC-3: 序列化方法
@@ -334,24 +339,25 @@ class CacheVersion:
             "l2_version": self.l2_version,
             "l3_version": self.l3_version,
             "last_modified": self.last_modified,
-            "invalidated": self.invalidated
+            "invalidated": self.invalidated,
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "CacheVersion":
+    def from_dict(cls, data: dict[str, Any]) -> CacheVersion:
         """从字典反序列化"""
         return cls(
             l1_version=data.get("l1_version", 0),
             l2_version=data.get("l2_version", 0),
             l3_version=data.get("l3_version", 0),
             last_modified=data.get("last_modified", time.time()),
-            invalidated=data.get("invalidated", False)
+            invalidated=data.get("invalidated", False),
         )
 
 
 @dataclass
 class Lesson:
     """教训条目 - L2缓存单元"""
+
     lesson_id: str
     query: str
     failure_pattern: dict[str, Any]
@@ -372,7 +378,7 @@ class Lesson:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Lesson":
+    def from_dict(cls, data: dict[str, Any]) -> Lesson:
         return cls(
             lesson_id=data.get("lesson_id", str(uuid.uuid4())),
             query=data["query"],
@@ -414,6 +420,7 @@ class LessonCache:
         if self._uri_resolver is None:
             # 动态导入避免违反LAYER_AUTHORITY
             from nucleus.Z_Microkernel.organs.uri_router import get_router
+
             self._uri_resolver = get_router()
         return self._uri_resolver
 
@@ -472,10 +479,7 @@ class LessonCache:
         return True
 
     async def extract_lesson_from_error(
-        self,
-        query: str,
-        error: Exception,
-        context: dict[str, Any]
+        self, query: str, error: Exception, context: dict[str, Any]
     ) -> Lesson:
         """
         从错误中提取教训 (op5: 失败原子化)
@@ -500,7 +504,7 @@ class LessonCache:
             solution={
                 "avoidance_strategy": "TODO",  # 将由op5生成
                 "workaround": "TODO",
-            }
+            },
         )
         await self.set(lesson)
         return lesson
@@ -552,7 +556,7 @@ class CognitiveCellCoordinator(BaseMembrane):
 
         _log.info(
             "[CognitiveCellCoordinator] Initialized: "
-            f"L1=QueryCache, L2=LessonCache(BOS-URI), L3=FactGraph"
+            "L1=QueryCache, L2=LessonCache(BOS-URI), L3=FactGraph"
         )
 
     # ------------------------------------------------------------------
@@ -561,11 +565,7 @@ class CognitiveCellCoordinator(BaseMembrane):
 
     # ISC-5: Write-through 策略 - 同步写入L3
     async def write_through_to_l3(
-        self,
-        key: str,
-        value: Any,
-        level: CacheLevel,
-        ttl: int = 600
+        self, key: str, value: Any, level: CacheLevel, ttl: int = 600
     ) -> bool:
         """
         Write-through 缓存策略：写入L1/L2时同步写入L3
@@ -591,7 +591,11 @@ class CognitiveCellCoordinator(BaseMembrane):
                     sub=f"cache:{level.value}",
                     pred="stores",
                     obj=key,
-                    metadata={"value": value, "ttl": ttl, "version": self._global_version.to_dict()}
+                    metadata={
+                        "value": value,
+                        "ttl": ttl,
+                        "version": self._global_version.to_dict(),
+                    },
                 )
 
             _log.debug(f"[CognitiveCell] Write-through to L3: {key} at {level.value}")
@@ -612,10 +616,7 @@ class CognitiveCellCoordinator(BaseMembrane):
 
     # ISC-9: 级联失效协议
     async def invalidate_cascading(
-        self,
-        key: str,
-        source_level: CacheLevel,
-        propagate_down: bool = True
+        self, key: str, source_level: CacheLevel, propagate_down: bool = True
     ) -> int:
         """
         级联失效：L3更新时失效L1/L2，L2更新时失效L1
@@ -684,10 +685,7 @@ class CognitiveCellCoordinator(BaseMembrane):
             try:
                 version_dict = self._global_version.to_dict()
                 self.l3_fact_graph.add_fact(
-                    sub="cache_version",
-                    pred="current",
-                    obj="global",
-                    metadata=version_dict
+                    sub="cache_version", pred="current", obj="global", metadata=version_dict
                 )
                 _log.debug(f"[CognitiveCell] Version incremented: {level.value} -> {version_dict}")
             except Exception as exc:
@@ -709,9 +707,7 @@ class CognitiveCellCoordinator(BaseMembrane):
 
                 # 获取L3中存储的版本向量
                 version_facts = self.l3_fact_graph.query(
-                    sub="cache_version",
-                    pred="current",
-                    obj="global"
+                    sub="cache_version", pred="current", obj="global"
                 )
 
                 if version_facts:
@@ -755,9 +751,7 @@ class CognitiveCellCoordinator(BaseMembrane):
 
     # ISC-21-24: 零过期读取保证
     async def query_with_consistency_check(
-        self,
-        query: str,
-        context: dict[str, Any] | None = None
+        self, query: str, context: dict[str, Any] | None = None
     ) -> QueryResult:
         """
         带一致性检查的查询：确保不会读取到过期数据
@@ -787,7 +781,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                     data=l1_result,
                     level=CacheLevel.L1_QUERY,
                     latency_ms=latency,
-                    metadata={"source": "L1_QueryCache", "consistent": True}
+                    metadata={"source": "L1_QueryCache", "consistent": True},
                 )
 
             # ISC-22: 发现过期数据时触发刷新
@@ -806,17 +800,19 @@ class CognitiveCellCoordinator(BaseMembrane):
                             data=fresh_result,
                             level=CacheLevel.L1_QUERY,
                             latency_ms=latency,
-                            metadata={"source": "L1_QueryCache", "refreshed": True}
+                            metadata={"source": "L1_QueryCache", "refreshed": True},
                         )
             except Exception as exc:
                 # ISC-24: 刷新失败时返回陈旧数据并记录日志
-                _log.warning(f"[CognitiveCell] Refresh failed for {query}: {exc}, returning stale data")
+                _log.warning(
+                    f"[CognitiveCell] Refresh failed for {query}: {exc}, returning stale data"
+                )
                 return QueryResult(
                     found=True,
                     data=l1_result,
                     level=CacheLevel.L1_QUERY,
                     latency_ms=latency,
-                    metadata={"source": "L1_QueryCache", "stale": True, "error": str(exc)}
+                    metadata={"source": "L1_QueryCache", "stale": True, "error": str(exc)},
                 )
 
         # L1未命中，直接返回（不再继续查询，因为这是带一致性检查的查询）
@@ -826,14 +822,10 @@ class CognitiveCellCoordinator(BaseMembrane):
             data=None,
             level=None,
             latency_ms=latency,
-            metadata={"source": "None", "reason": "L1 cache miss"}
+            metadata={"source": "None", "reason": "L1 cache miss"},
         )
 
-    async def _fetch_fresh_data(
-        self,
-        query: str,
-        context: dict[str, Any]
-    ) -> Any:
+    async def _fetch_fresh_data(self, query: str, context: dict[str, Any]) -> Any:
         """从L2或L3获取最新数据"""
         # 先尝试L2
         lesson = await self.l2_lessons.get(query)
@@ -846,12 +838,15 @@ class CognitiveCellCoordinator(BaseMembrane):
 
     def _get_write_lock(self):
         """获取写锁（简化实现，实际应该使用asyncio.Lock）"""
+
         # 返回一个异步上下文管理器
         class SimpleLock:
             async def __aenter__(self):
                 return self
+
             async def __aexit__(self, *args):
                 pass
+
         return SimpleLock()
 
     # ------------------------------------------------------------------
@@ -859,9 +854,7 @@ class CognitiveCellCoordinator(BaseMembrane):
     # ------------------------------------------------------------------
 
     async def query_with_lessons(
-        self,
-        query: str,
-        context: dict[str, Any] | None = None
+        self, query: str, context: dict[str, Any] | None = None
     ) -> QueryResult:
         """
         三元缓存查询: L1 → L2 → L3
@@ -893,7 +886,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                 data=l1_result,
                 level=CacheLevel.L1_QUERY,
                 latency_ms=latency,
-                metadata={"source": "L1_QueryCache"}
+                metadata={"source": "L1_QueryCache"},
             )
 
         # Phase 2: L2 LessonCache
@@ -917,7 +910,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                     "source": "L2_LessonCache",
                     "lesson_id": lesson.lesson_id,
                     "effectiveness": lesson.effectiveness_score,
-                }
+                },
             )
 
         # Phase 3: L3 FactGraph
@@ -933,7 +926,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                 data=None,
                 level=CacheLevel.L3_FACT,
                 latency_ms=latency,
-                metadata={"source": "L3_FactGraph", "reason": "Not implemented yet"}
+                metadata={"source": "L3_FactGraph", "reason": "Not implemented yet"},
             )
         except Exception as exc:
             latency = (time.time() - start_time) * 1000
@@ -943,11 +936,7 @@ class CognitiveCellCoordinator(BaseMembrane):
             await self.l2_lessons.extract_lesson_from_error(query, exc, context)
 
             return QueryResult(
-                found=False,
-                data=None,
-                level=None,
-                latency_ms=latency,
-                metadata={"error": str(exc)}
+                found=False, data=None, level=None, latency_ms=latency, metadata={"error": str(exc)}
             )
 
     # ------------------------------------------------------------------
@@ -955,9 +944,7 @@ class CognitiveCellCoordinator(BaseMembrane):
     # ------------------------------------------------------------------
 
     async def coordinate_cognitive_loop(
-        self,
-        observation: dict[str, Any],
-        roles: list[str] | None = None
+        self, observation: dict[str, Any], roles: list[str] | None = None
     ) -> dict[str, Any]:
         """
         协调认知闭环: CognitiveLoop + CommitteeHall
@@ -993,19 +980,23 @@ class CognitiveCellCoordinator(BaseMembrane):
             # 提取决策 (从ACT阶段输出)
             act_outputs = iteration.outputs.get("act", {})
             if act_outputs:
-                result["decisions"].append({
-                    "action": act_outputs.get("action"),
-                    "mode": act_outputs.get("mode"),
-                })
+                result["decisions"].append(
+                    {
+                        "action": act_outputs.get("action"),
+                        "mode": act_outputs.get("mode"),
+                    }
+                )
 
             # 提取教训 (从LEARN阶段输出)
             learn_outputs = iteration.outputs.get("learn", {})
             retrospective_id = learn_outputs.get("retrospective_id")
             if retrospective_id:
-                result["lessons_learned"].append({
-                    "retrospective_id": retrospective_id,
-                    "action": learn_outputs.get("action_recorded"),
-                })
+                result["lessons_learned"].append(
+                    {
+                        "retrospective_id": retrospective_id,
+                        "action": learn_outputs.get("action_recorded"),
+                    }
+                )
 
             _log.info(
                 f"[CognitiveCell] Cognitive loop completed: "
@@ -1021,10 +1012,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         return result
 
     async def _deliberate_with_committee(
-        self,
-        committee_hall: Any,
-        observation: dict[str, Any],
-        roles: list[str]
+        self, committee_hall: Any, observation: dict[str, Any], roles: list[str]
     ) -> dict[str, Any]:
         """
         通过CommitteeHall进行多角色审议
@@ -1041,11 +1029,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         # 目前返回简化结果
         return {
             "decisions": [
-                {
-                    "role": role,
-                    "vote": "approve",
-                    "comment": f"TODO: {role} deliberation"
-                }
+                {"role": role, "vote": "approve", "comment": f"TODO: {role} deliberation"}
                 for role in roles
             ],
             "consensus": "unanimous",
@@ -1055,6 +1039,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         """获取CognitiveLoop实例(延迟初始化)"""
         if self._cognitive_loop is None:
             from organs.D_Governance.organs.cognitive_loop import CognitiveLoop
+
             self._cognitive_loop = CognitiveLoop()
         return self._cognitive_loop
 
@@ -1062,6 +1047,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         """获取CommitteeHall实例(延迟初始化)"""
         if self._committee_hall is None:
             from organs.D_Governance.organs.committee_hall import CommitteeHall
+
             self._committee_hall = CommitteeHall()
         return self._committee_hall
 
@@ -1070,9 +1056,7 @@ class CognitiveCellCoordinator(BaseMembrane):
     # ------------------------------------------------------------------
 
     async def coordinate_cells(
-        self,
-        operation: str,
-        cells: list[CognitiveCell]
+        self, operation: str, cells: list[CognitiveCell]
     ) -> list[CognitiveCell]:
         """
         协调认知细胞操作
@@ -1117,9 +1101,7 @@ class CognitiveCellCoordinator(BaseMembrane):
             merged_behavior.extend(cell.behavior)
 
         merged_cell = CognitiveCell(
-            knowledge=merged_knowledge,
-            pattern=merged_pattern,
-            behavior=merged_behavior
+            knowledge=merged_knowledge, pattern=merged_pattern, behavior=merged_behavior
         )
         return [merged_cell]
 
@@ -1133,7 +1115,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                 split_cell = CognitiveCell(
                     knowledge=cell.knowledge.copy(),
                     pattern=cell.pattern.copy(),
-                    behavior=cell.behavior[i::n]
+                    behavior=cell.behavior[i::n],
                 )
                 result.append(split_cell)
         return result

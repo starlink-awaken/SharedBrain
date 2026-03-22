@@ -61,10 +61,11 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-DEFAULT_ALPHA = 0.1       # learning rate
-DEFAULT_GAMMA = 0.9       # discount factor
-DEFAULT_EPSILON = 0.1     # exploration rate
+DEFAULT_ALPHA = 0.1  # learning rate
+DEFAULT_GAMMA = 0.9  # discount factor
+DEFAULT_EPSILON = 0.1  # exploration rate
 REPLAY_BUFFER_MAXLEN = 10_000
+
 
 @dataclass
 class Transition:
@@ -73,6 +74,7 @@ class Transition:
     reward: float
     next_state: str
     done: bool = False
+
 
 class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
     """Tabular Q-Learning with experience replay and SQLite persistence."""
@@ -113,8 +115,7 @@ class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
         done: bool = False,
     ) -> None:
         """Record a transition to the replay buffer and persist."""
-        t = Transition(state=state, action=action, reward=reward,
-                       next_state=next_state, done=done)
+        t = Transition(state=state, action=action, reward=reward, next_state=next_state, done=done)
         with self._lock:
             self._replay_buffer.append(t)
             self._persist_transition(t)
@@ -235,6 +236,7 @@ class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
 
         try:
             import importlib
+
             mod = importlib.import_module(
                 "organs.D_Genesis.organs.archetype_extractor",
             )
@@ -259,39 +261,39 @@ class MEMRLEngine(BaseMembrane if BaseMembrane is not object else object):
     def _generate_archetype_code(self, name: str, strategies: list[dict]) -> str:
         """Generate Python archetype source encoding the learned policy."""
         return (
-            f'# ---\n'
-            f'# domain: D-Genesis\n'
-            f'# layer: archetype\n'
-            f'# status: auto-generated\n'
-            f'# source: memrl_engine\n'
-            f'# ---\n'
+            f"# ---\n"
+            f"# domain: D-Genesis\n"
+            f"# layer: archetype\n"
+            f"# status: auto-generated\n"
+            f"# source: memrl_engine\n"
+            f"# ---\n"
             f'"""Auto-generated RL policy archetype: {name}\n'
-            f'\n'
-            f'Generated from MEMRLEngine Q-table with {len(strategies)} top strategies.\n'
+            f"\n"
+            f"Generated from MEMRLEngine Q-table with {len(strategies)} top strategies.\n"
             f'"""\n'
-            f'from __future__ import annotations\n'
-            f'\n'
+            f"from __future__ import annotations\n"
+            f"\n"
             f'POLICY_NAME = "{name}"\n'
-            f'STRATEGY_COUNT = {len(strategies)}\n'
-            f'\n'
-            f'# Learned state\u2192action mappings (sorted by Q-value descending)\n'
-            f'STRATEGIES: list[dict] = {json.dumps(strategies, indent=2)}\n'
-            f'\n'
-            f'\n'
+            f"STRATEGY_COUNT = {len(strategies)}\n"
+            f"\n"
+            f"# Learned state\u2192action mappings (sorted by Q-value descending)\n"
+            f"STRATEGIES: list[dict] = {json.dumps(strategies, indent=2)}\n"
+            f"\n"
+            f"\n"
             f'def select_action(state: str, default: str = "explore") -> str:\n'
             f'    """Select best action for given state based on learned policy."""\n'
-            f'    for s in STRATEGIES:\n'
+            f"    for s in STRATEGIES:\n"
             f'        if s["state"] == state:\n'
             f'            return s["action"]\n'
-            f'    return default\n'
-            f'\n'
-            f'\n'
-            f'def get_q_value(state: str, action: str) -> float:\n'
+            f"    return default\n"
+            f"\n"
+            f"\n"
+            f"def get_q_value(state: str, action: str) -> float:\n"
             f'    """Get Q-value for a state-action pair."""\n'
-            f'    for s in STRATEGIES:\n'
+            f"    for s in STRATEGIES:\n"
             f'        if s["state"] == state and s["action"] == action:\n'
             f'            return s["q_value"]\n'
-            f'    return 0.0\n'
+            f"    return 0.0\n"
         )
 
     def _get_q(self, state: str, action: str) -> float:

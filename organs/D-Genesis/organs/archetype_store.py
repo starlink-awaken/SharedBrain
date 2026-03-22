@@ -119,7 +119,9 @@ class ArchetypeStore:
                     ),
                 )
                 self._conn.commit()
-                _log.info("💾 [ArchetypeStore] Saved archetype %s (source=%s)", archetype_id, source)
+                _log.info(
+                    "💾 [ArchetypeStore] Saved archetype %s (source=%s)", archetype_id, source
+                )
                 return True
             except (OSError, sqlite3.Error) as exc:
                 _log.error("❌ [ArchetypeStore] Failed to save %s: %s", archetype_id, exc)
@@ -180,9 +182,7 @@ class ArchetypeStore:
                 content_path = self._content_path(archetype_id)
                 if content_path.exists():
                     content_path.unlink()
-                self._conn.execute(
-                    "DELETE FROM archetypes WHERE archetype_id = ?", (archetype_id,)
-                )
+                self._conn.execute("DELETE FROM archetypes WHERE archetype_id = ?", (archetype_id,))
                 self._conn.commit()
                 _log.info("🗑️ [ArchetypeStore] Deleted archetype %s", archetype_id)
                 return True

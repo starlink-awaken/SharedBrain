@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -17,8 +18,10 @@ from pathlib import Path
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -44,6 +47,8 @@ Constraint: "[!!] MUTATION_SAFEGUARD"
 # 职责: 物理执行 PT01 协议中的“影子验证”，确保基因突变不会导致系统发育畸形。
 
 _log = logging.getLogger(__name__)
+
+
 class MutationValidator(BaseMembrane):
     def __init__(self, root_dir=None):
         super().__init__()

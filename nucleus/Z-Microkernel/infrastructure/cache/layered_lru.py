@@ -6,20 +6,24 @@ Version: 1.0.0
 Summary: Layered LRU Cache with memory bounds protection.
 ---
 """
+
 import collections
-import time
-import threading
-import psutil
 import logging
-from typing import Any, Optional
+import threading
+import time
+from typing import Any
+
+import psutil
 
 _log = logging.getLogger(__name__)
+
 
 class LayeredLRUCache:
     """
     [RFC-030] 具备内存熔断保护的分层 LRU 缓存。
     用于存放高频跨域联想模式。
     """
+
     def __init__(self, max_items: int = 10000, mem_limit_mb: float = 512.0):
         self.max_items = max_items
         self.mem_limit_mb = mem_limit_mb
@@ -28,7 +32,7 @@ class LayeredLRUCache:
         self.hits = 0
         self.misses = 0
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         with self._lock:
             if key in self._cache:
                 # 刷新 LRU
@@ -44,7 +48,9 @@ class LayeredLRUCache:
             # 内存保护熔断
             mem_usage = psutil.Process().memory_info().rss / 1024 / 1024
             if mem_usage > self.mem_limit_mb:
-                _log.warning(f"⚠️ [LRUCache] Memory limit exceeded ({mem_usage:.1f}MB > {self.mem_limit_mb}MB). Forcing eviction.")
+                _log.warning(
+                    f"⚠️ [LRUCache] Memory limit exceeded ({mem_usage:.1f}MB > {self.mem_limit_mb}MB). Forcing eviction."
+                )
                 self._force_evict(fraction=0.3)
 
             if key in self._cache:
@@ -52,7 +58,7 @@ class LayeredLRUCache:
             elif len(self._cache) >= self.max_items:
                 # 移除最久未使用
                 self._cache.popitem(last=False)
-                
+
             self._cache[key] = (time.time() + ttl, value)
 
     def _force_evict(self, fraction: float = 0.3):
@@ -61,12 +67,12 @@ class LayeredLRUCache:
         for _ in range(max(1, evict_count)):
             if self._cache:
                 self._cache.popitem(last=False)
-                
+
     def stats(self) -> dict:
         with self._lock:
             return {
                 "size": len(self._cache),
                 "hits": self.hits,
                 "misses": self.misses,
-                "hit_rate": self.hits / max(1, self.hits + self.misses)
+                "hit_rate": self.hits / max(1, self.hits + self.misses),
             }

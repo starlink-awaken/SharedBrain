@@ -42,6 +42,7 @@ from nucleus.Z_Microkernel.mesh.synapse.registry import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 class _Worker(ISynapseWorker):
     """Minimal ISynapseWorker stub."""
 
@@ -82,6 +83,7 @@ def reg() -> SynapseRegistry:
 # 1. Observability: _metrics initial state
 # ---------------------------------------------------------------------------
 
+
 class TestMetricsInitialState:
     """_metrics dict is populated on __init__."""
 
@@ -104,6 +106,7 @@ class TestMetricsInitialState:
 # ---------------------------------------------------------------------------
 # 2. Observability: metrics increment on register / unregister
 # ---------------------------------------------------------------------------
+
 
 class TestMetricsIncrement:
     """Counters increment correctly on register/unregister."""
@@ -151,6 +154,7 @@ class TestMetricsIncrement:
 # 3. health_check() — synchronous method
 # ---------------------------------------------------------------------------
 
+
 class TestHealthCheck:
     """health_check() returns a valid, structured dict."""
 
@@ -165,7 +169,14 @@ class TestHealthCheck:
 
     def test_health_check_contains_required_keys(self, reg):
         result = reg.health_check()
-        for key in ("status", "total_synapses", "healthy_count", "db_available", "metrics", "bos_uri"):
+        for key in (
+            "status",
+            "total_synapses",
+            "healthy_count",
+            "db_available",
+            "metrics",
+            "bos_uri",
+        ):
             assert key in result, f"Missing key '{key}' in health_check result"
 
     def test_health_check_bos_uri_format(self, reg):
@@ -194,6 +205,7 @@ class TestHealthCheck:
 # ---------------------------------------------------------------------------
 # 4. describe() — identity contract
 # ---------------------------------------------------------------------------
+
 
 class TestDescribe:
     """describe() exposes correct identity and capabilities."""
@@ -233,6 +245,7 @@ class TestDescribe:
 # 5. heartbeat_registry() — liveness probe
 # ---------------------------------------------------------------------------
 
+
 class TestHeartbeatRegistry:
     """heartbeat_registry() returns liveness dict."""
 
@@ -259,6 +272,7 @@ class TestHeartbeatRegistry:
 # ---------------------------------------------------------------------------
 # 6. Thread safety of metrics
 # ---------------------------------------------------------------------------
+
 
 class TestMetricsThreadSafety:
     """Metrics remain consistent under concurrent register calls."""

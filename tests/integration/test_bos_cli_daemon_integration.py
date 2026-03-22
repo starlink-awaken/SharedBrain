@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -56,5 +57,6 @@ class TestBOSCli(unittest.TestCase):
         self.assertIn("memory", result.stdout)
         self.assertIn("dashboard", result.stdout)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

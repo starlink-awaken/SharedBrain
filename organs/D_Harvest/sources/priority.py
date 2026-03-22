@@ -24,15 +24,17 @@ _log = logging.getLogger(__name__)
 
 class Priority(IntEnum):
     """Harvest priority levels"""
-    URGENT = 0      # Critical: bypass rate limits
-    HIGH = 1        # Important: process before normal
-    NORMAL = 2      # Standard: respect rate limits
-    LOW = 3         # Background: process when idle
+
+    URGENT = 0  # Critical: bypass rate limits
+    HIGH = 1  # Important: process before normal
+    NORMAL = 2  # Standard: respect rate limits
+    LOW = 3  # Background: process when idle
 
 
 @dataclass(order=True)
 class PriorityJob:
     """Harvest job with priority"""
+
     priority: Priority
     timestamp: float  # For FIFO within same priority
     source_id: str
@@ -65,8 +67,12 @@ class HarvestPriorityQueue:
         self._lock = asyncio.Lock()
         self._processing: dict[str, PriorityJob] = {}
 
-    async def enqueue(self, source_id: str, priority: Priority = Priority.NORMAL,
-                      data: dict[str, Any] | None = None) -> bool:
+    async def enqueue(
+        self,
+        source_id: str,
+        priority: Priority = Priority.NORMAL,
+        data: dict[str, Any] | None = None,
+    ) -> bool:
         """
         Add harvest job to queue
 
@@ -213,8 +219,8 @@ class HarvestPriorityQueue:
         """
         size_dict = await self.get_queue_size()
         return {
-            'urgent': size_dict[Priority.URGENT],
-            'high': size_dict[Priority.HIGH],
-            'normal': size_dict[Priority.NORMAL],
-            'low': size_dict[Priority.LOW]
+            "urgent": size_dict[Priority.URGENT],
+            "high": size_dict[Priority.HIGH],
+            "normal": size_dict[Priority.NORMAL],
+            "low": size_dict[Priority.LOW],
         }

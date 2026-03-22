@@ -9,6 +9,7 @@ Validates that :func:`stream_worker_event` publishes correctly structured
 events and that Hatcher lifecycle integration emits the right events at
 spawn, start, complete, fail, and cancel points.
 """
+
 from __future__ import annotations
 
 import time
@@ -75,9 +76,7 @@ class TestStreamWorkerEvent:
         bus = EventBus.get_instance()
         lid = bus.add_listener()
 
-        stream_worker_event(
-            bus, WorkerEventType.worker_failed, "w-004", {"error": "boom"}
-        )
+        stream_worker_event(bus, WorkerEventType.worker_failed, "w-004", {"error": "boom"})
 
         events = bus.get_events(lid)
         assert len(events) == 1
@@ -206,9 +205,7 @@ class TestEventBusSubscription:
 
         stream_worker_event(bus, WorkerEventType.worker_spawned, "w-fail")
         stream_worker_event(bus, WorkerEventType.worker_started, "w-fail")
-        stream_worker_event(
-            bus, WorkerEventType.worker_failed, "w-fail", {"error": "OOM"}
-        )
+        stream_worker_event(bus, WorkerEventType.worker_failed, "w-fail", {"error": "OOM"})
 
         events = bus.get_events(lid)
         assert len(events) == 3

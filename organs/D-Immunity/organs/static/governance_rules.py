@@ -7,6 +7,7 @@ Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -52,8 +53,11 @@ import yaml
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -129,61 +133,61 @@ class GovernanceRules(BaseMembrane):
                     "threat_level": 5,
                     "category": "nucleus_purity",
                     "justification": "Violates microkernel isolation principle (R0-ACT-SYS-AX01)",
-                    "fix_instructions": "Move organ to organs/ directory"
+                    "fix_instructions": "Move organ to organs/ directory",
                 },
                 "CORE_INTERFACE_VIOLATION": {
                     "threat_level": 5,
                     "category": "nucleus_purity",
                     "justification": "Breaks system-wide contracts in nucleus/interfaces/",
-                    "fix_instructions": "Maintain backward compatibility or provide migration path"
+                    "fix_instructions": "Maintain backward compatibility or provide migration path",
                 },
                 "MISSING_BACKWARD_COMPAT": {
                     "threat_level": 4,
                     "category": "backward_compatibility",
                     "justification": "Module relocation without redirect breaks existing imports",
-                    "fix_instructions": "Create redirect module with DeprecationWarning"
+                    "fix_instructions": "Create redirect module with DeprecationWarning",
                 },
                 "BREAKING_CHANGE_NO_MIGRATION": {
                     "threat_level": 4,
                     "category": "backward_compatibility",
                     "justification": "Breaking change without migration path",
-                    "fix_instructions": "Provide migration path and documentation"
+                    "fix_instructions": "Provide migration path and documentation",
                 },
                 "TEST_COLOCATION": {
                     "threat_level": 3,
                     "category": "test_centralization",
                     "justification": "Tests in module directories violate test centralization",
-                    "fix_instructions": "Move test to tests/ directory maintaining structure"
+                    "fix_instructions": "Move test to tests/ directory maintaining structure",
                 },
                 "NAMING_VIOLATION": {
                     "threat_level": 3,
                     "category": "naming_conventions",
                     "justification": "Incorrect naming reduces maintainability",
-                    "fix_instructions": "Rename to follow naming conventions"
+                    "fix_instructions": "Rename to follow naming conventions",
                 },
                 "DOC_MISPLACEMENT": {
                     "threat_level": 2,
                     "category": "documentation_organization",
                     "justification": "Documentation in wrong location reduces discoverability",
-                    "fix_instructions": "Move documentation to docs/ directory"
+                    "fix_instructions": "Move documentation to docs/ directory",
                 },
                 "SUBOPTIMAL_ORGANIZATION": {
                     "threat_level": 2,
                     "category": "organization",
                     "justification": "Suboptimal organization reduces maintainability",
-                    "fix_instructions": "Reorganize structure according to best practices"
+                    "fix_instructions": "Reorganize structure according to best practices",
                 },
                 "STYLE_INCONSISTENCY": {
                     "threat_level": 1,
                     "category": "style",
                     "justification": "Style inconsistency reduces code quality",
-                    "fix_instructions": "Apply code formatter and follow style guide"
-                }
+                    "fix_instructions": "Apply code formatter and follow style guide",
+                },
             },
             "sacred_paths": [
                 "nucleus/interfaces/",
                 "nucleus/Z-Microkernel/organs/",
-                ".agent/workflows/multi_agent_synergy_protocol.md"
+                ".agent/workflows/multi_agent_synergy_protocol.md",
             ],
             "compliance_thresholds": {
                 "overall_minimum": 0.95,
@@ -191,36 +195,21 @@ class GovernanceRules(BaseMembrane):
                     "nucleus_purity": 1.0,
                     "microkernel_structure": 1.0,
                     "test_centralization": 0.90,
-                    "documentation_organization": 0.85
-                }
+                    "documentation_organization": 0.85,
+                },
             },
             "performance": {
                 "max_validation_time_seconds": 5,
                 "max_commit_validation_time_seconds": 10,
-                "max_ci_validation_time_seconds": 120
+                "max_ci_validation_time_seconds": 120,
             },
             "automated_responses": {
-                "TL5": {
-                    "action": "block",
-                    "quarantine": True,
-                    "notify": ["@architecture-team"]
-                },
-                "TL4": {
-                    "action": "block",
-                    "create_issue": True,
-                    "notify": ["@architecture-team"]
-                },
-                "TL3": {
-                    "action": "warn",
-                    "require_confirmation": True
-                },
-                "TL2": {
-                    "action": "log"
-                },
-                "TL1": {
-                    "action": "log"
-                }
-            }
+                "TL5": {"action": "block", "quarantine": True, "notify": ["@architecture-team"]},
+                "TL4": {"action": "block", "create_issue": True, "notify": ["@architecture-team"]},
+                "TL3": {"action": "warn", "require_confirmation": True},
+                "TL2": {"action": "log"},
+                "TL1": {"action": "log"},
+            },
         }
 
         _log.info("Using default governance rules configuration")
@@ -339,7 +328,7 @@ class GovernanceRules(BaseMembrane):
         key_map = {
             "validation": "max_validation_time_seconds",
             "commit": "max_commit_validation_time_seconds",
-            "ci": "max_ci_validation_time_seconds"
+            "ci": "max_ci_validation_time_seconds",
         }
 
         key = key_map.get(operation, "max_validation_time_seconds")

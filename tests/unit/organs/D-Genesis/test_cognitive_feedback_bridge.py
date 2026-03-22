@@ -207,24 +207,18 @@ class TestLazyLoad:
     def test_scheduler_loaded_on_first_use(self) -> None:
         """Calling _get_scheduler populates the cached instance."""
         b = CognitiveFeedbackBridge()
-        with patch(
-            "importlib.import_module"
-        ) as mock_import:
+        with patch("importlib.import_module") as mock_import:
             mock_mod = MagicMock()
             mock_import.return_value = mock_mod
             scheduler = b._get_scheduler()
 
-            mock_import.assert_called_once_with(
-                "organs.D_Genesis.organs.evolution_scheduler"
-            )
+            mock_import.assert_called_once_with("organs.D_Genesis.organs.evolution_scheduler")
             assert scheduler is mock_mod.EvolutionScheduler()
 
     def test_scheduler_cached_after_first_load(self) -> None:
         """Subsequent _get_scheduler calls return the cached instance."""
         b = CognitiveFeedbackBridge()
-        with patch(
-            "importlib.import_module"
-        ) as mock_import:
+        with patch("importlib.import_module") as mock_import:
             mock_mod = MagicMock()
             mock_import.return_value = mock_mod
             s1 = b._get_scheduler()

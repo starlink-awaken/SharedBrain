@@ -3,4 +3,4 @@ from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import (
 )
 from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter as LLMAdapter
 
-__all__ = ['LLMAdapter', 'LLMSynapseAdapter']
+__all__ = ["LLMAdapter", "LLMSynapseAdapter"]

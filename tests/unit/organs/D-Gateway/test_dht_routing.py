@@ -55,6 +55,7 @@ from organs.D_Gateway.organs.discovery.peer_discovery import PeerDiscovery
 # Helpers
 # ===========================================================================
 
+
 def _make_table(node_id: str = "local-node", k: int = 20) -> DHTRoutingTable:
     return DHTRoutingTable(node_id=node_id, k=k)
 
@@ -73,8 +74,8 @@ def _fill_table(table: DHTRoutingTable, n: int) -> list[str]:
 # DHTRoutingTable tests
 # ===========================================================================
 
-class TestDHTRoutingTable:
 
+class TestDHTRoutingTable:
     def test_initialises_empty(self):
         """A new routing table contains no peers."""
         rt = _make_table()
@@ -175,15 +176,14 @@ class TestDHTRoutingTable:
 # PeerDiscovery tests
 # ===========================================================================
 
-class TestPeerDiscovery:
 
+class TestPeerDiscovery:
     def _make_pd(self, node_id: str = "local") -> PeerDiscovery:
         return PeerDiscovery(local_node_id=node_id)
 
     def _seed_peers(self, n: int = 3) -> list[dict]:
         return [
-            {"peer_id": f"seed-{i}", "address": f"10.1.0.{i}", "port": 6000 + i}
-            for i in range(n)
+            {"peer_id": f"seed-{i}", "address": f"10.1.0.{i}", "port": 6000 + i} for i in range(n)
         ]
 
     def test_bootstrap_adds_peers(self):

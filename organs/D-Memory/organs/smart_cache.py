@@ -7,6 +7,7 @@ Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -58,7 +59,6 @@ Smart Cache Manager - 智能缓存管理器
 """
 
 _log = logging.getLogger(__name__)
-
 
 
 @dataclass

@@ -2,7 +2,7 @@ import abc
 from abc import ABC, abstractmethod
 from typing import Any
 
-__all__ = ['IAgentOrchestrator', 'AgentOrchestratorProxy']
+__all__ = ["IAgentOrchestrator", "AgentOrchestratorProxy"]
 
 class IAgentOrchestrator(ABC, metaclass=abc.ABCMeta):
     @abstractmethod

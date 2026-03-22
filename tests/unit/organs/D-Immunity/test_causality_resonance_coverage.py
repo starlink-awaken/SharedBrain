@@ -5,6 +5,7 @@ Tests all public API: verify_authority_chain, emit_ripple,
 verify_chain_depth, audit_authority_chains, scan_orphan_nodes,
 and the module-level convenience functions.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -345,10 +346,14 @@ class TestModuleLevelFunctions(unittest.TestCase):
             db_path = Path(tmp) / "events.db"
             _ensure_event_table(db_path)
             import sqlite3
+
             conn = sqlite3.connect(str(db_path))
-            tables = [r[0] for r in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()]
+            tables = [
+                r[0]
+                for r in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            ]
             conn.close()
             self.assertIn("events", tables)
 

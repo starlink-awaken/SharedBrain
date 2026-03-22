@@ -6,6 +6,7 @@
 """
 D-KnowledgeIntegration URI Registrar — bos://knowledge/* route registration.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -70,9 +71,7 @@ def register_knowledge_routes(router: Any) -> None:
             p = params or {}
 
             if parsed.action == "check":
-                is_fresh = manager.is_fresh(
-                    p.get("subject", ""), p.get("category", "default")
-                )
+                is_fresh = manager.is_fresh(p.get("subject", ""), p.get("category", "default"))
                 return {"status": "success", "is_fresh": is_fresh}
             if parsed.action == "stats":
                 stats = manager.get_freshness_stats()
@@ -85,9 +84,7 @@ def register_knowledge_routes(router: Any) -> None:
     async def _context_handler(uri: str, params: dict | None = None) -> Any:
         """Handle bos://knowledge/context/* actions — inject knowledge into prompts."""
         try:
-            mod = importlib.import_module(
-                "organs.D_KnowledgeIntegration.services.context_injector"
-            )
+            mod = importlib.import_module("organs.D_KnowledgeIntegration.services.context_injector")
             injector = mod.get_context_injector()
             parsed = BOSUri.parse(uri)
             p = params or {}

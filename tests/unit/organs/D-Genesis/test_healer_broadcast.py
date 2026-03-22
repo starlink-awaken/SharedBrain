@@ -23,14 +23,20 @@ async def test_auto_healer_broadcasts_facts():
         with patch.object(healer, "_analyze_impact_scope", return_value=[]):
             with patch.object(healer, "_identify_related_tests", return_value=[]):
                 # 关键：Mock Router.call 以截获广播
-                with patch("nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock) as mock_router_call:
+                with patch(
+                    "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+                ) as mock_router_call:
                     mock_router_call.return_value = {"status": "success"}
 
                     # 运行 async heal
                     await healer.heal("failure pattern", target_file, proposed_code=proposed_code)
 
                     # 验证是否发起了广播调用
-                    broadcast_calls = [call for call in mock_router_call.call_args_list if "gateway/p2p/broadcast" in str(call)]
+                    broadcast_calls = [
+                        call
+                        for call in mock_router_call.call_args_list
+                        if "gateway/p2p/broadcast" in str(call)
+                    ]
                     assert len(broadcast_calls) > 0
 
                     # 验证广播的内容包含 Fact

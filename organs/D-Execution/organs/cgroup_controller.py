@@ -19,8 +19,10 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
 class IResourceProvider(ABC):
     """Interface for physical resource isolation."""
+
     @abstractmethod
     def set_limits(self, cpu_shares: int, mem_limit_bytes: int) -> bool:
         pass
@@ -29,7 +31,9 @@ class IResourceProvider(ABC):
     def get_usage(self) -> dict[str, Any]:
         pass
 
+
 # ── Linux Cgroup v2 Provider ────────────────────────────────────────────────
+
 
 class LinuxCgroupProvider(IResourceProvider):
     CGROUP_ROOT = "/sys/fs/cgroup/sharedbrain"
@@ -73,13 +77,17 @@ class LinuxCgroupProvider(IResourceProvider):
             pass
         return usage
 
+
 # ── Cross-Platform Process Provider (Fallback) ──────────────────────────────
+
 
 class ProcessLevelProvider(IResourceProvider):
     """Fallback using psutil for monitoring (cannot strictly enforce via kernel)."""
+
     def __init__(self):
         try:
             import psutil
+
             self._psutil = psutil
         except ImportError:
             self._psutil = None
@@ -89,7 +97,7 @@ class ProcessLevelProvider(IResourceProvider):
         if self._psutil:
             p = self._psutil.Process(os.getpid())
             try:
-                p.nice(10) # Lower priority
+                p.nice(10)  # Lower priority
                 return True
             except Exception:  # noqa: BLE001
                 pass
@@ -100,12 +108,11 @@ class ProcessLevelProvider(IResourceProvider):
             return {"cpu_usage": 0.0, "mem_usage": 0}
 
         p = self._psutil.Process(os.getpid())
-        return {
-            "cpu_usage": p.cpu_percent(interval=None),
-            "mem_usage": p.memory_info().rss
-        }
+        return {"cpu_usage": p.cpu_percent(interval=None), "mem_usage": p.memory_info().rss}
+
 
 # ── Controller ─────────────────────────────────────────────────────────────
+
 
 class CgroupController:
     def __init__(self):

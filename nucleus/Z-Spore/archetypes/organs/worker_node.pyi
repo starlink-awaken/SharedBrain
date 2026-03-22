@@ -1,3 +1,3 @@
-__all__ = ['Worker_node']
+__all__ = ["Worker_node"]
 
 class Worker_node: ...

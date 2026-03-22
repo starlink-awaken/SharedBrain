@@ -8,6 +8,7 @@ Summary: BaseMembrane compliance tests for D-Immunity domain organs.
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -137,7 +138,9 @@ class TestDevilAuditGateBaseMembrane:
 
     def test_existing_functionality_intact(self):
         gate = DevilAuditGate()
-        result = gate.audit_change("agent-1", {"modified_files": ["organs/test.py"], "patch_content": ""})
+        result = gate.audit_change(
+            "agent-1", {"modified_files": ["organs/test.py"], "patch_content": ""}
+        )
         assert "approved" in result
 
 
@@ -232,7 +235,9 @@ class TestImmunityControllerBaseMembrane:
 
 
 def test_immunity_main_controller_source_avoids_path_injection() -> None:
-    source = (PROJECT_ROOT / "organs/D-Immunity/organs/main_controller.py").read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "organs/D-Immunity/organs/main_controller.py").read_text(
+        encoding="utf-8"
+    )
     assert "sys.path.insert" not in source
     assert "sys.path.append" not in source
 
@@ -256,6 +261,7 @@ class TestExistingImmunityClassesSmoke:
         """Smoke: ImmunityGuard should still inherit BaseMembrane."""
         try:
             from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
+
             obj = ImmunityGuard()
             _assert_base_membrane_instance(obj, "ImmunityGuard")
         except (ImportError, Exception):  # noqa: BLE001

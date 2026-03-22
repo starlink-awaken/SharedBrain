@@ -3,6 +3,7 @@ Tests for nucleus.Z-Microkernel.infrastructure.di_container
 
 Coverage for the lightweight DI container in infrastructure layer.
 """
+
 from __future__ import annotations
 
 import threading
@@ -429,8 +430,7 @@ class TestThreadSafety:
                 errors.append(e)
 
         threads = [
-            threading.Thread(target=register_service_thread, args=(MockService,))
-            for _ in range(5)
+            threading.Thread(target=register_service_thread, args=(MockService,)) for _ in range(5)
         ]
 
         for t in threads:

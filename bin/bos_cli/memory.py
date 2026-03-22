@@ -300,8 +300,11 @@ def handle_memory_query(args: argparse.Namespace) -> None:
     if include_private:
         # Elevated access acknowledged — audit notice printed to stderr
 
-        click.echo("[AUDIT] --include-private accessed: private/hot tier queried. "
-            "Requires elevated access.", err=True)
+        click.echo(
+            "[AUDIT] --include-private accessed: private/hot tier queried. "
+            "Requires elevated access.",
+            err=True,
+        )
         results.extend(reader.query_private(text, limit))
 
     if as_json:
@@ -316,7 +319,9 @@ def handle_memory_query(args: argparse.Namespace) -> None:
 
     click.echo(f"Memory query: '{text}'  —  {len(results)} result(s)")
     if not include_private:
-        click.echo("  [Guardian] Searching shared + genetic tiers only (use --include-private for hot tier)")
+        click.echo(
+            "  [Guardian] Searching shared + genetic tiers only (use --include-private for hot tier)"
+        )
     click.echo()
     for i, r in enumerate(results[:limit], 1):
         tier = r.get("tier", "?")
@@ -569,8 +574,7 @@ def handle_kg_graph(args: argparse.Namespace) -> None:
     if entity_id:
         # 显示特定实体的依赖关系
         entity = reader._query(
-            "SELECT entity_id, name, properties FROM entities WHERE entity_id = ?",
-            (entity_id,)
+            "SELECT entity_id, name, properties FROM entities WHERE entity_id = ?", (entity_id,)
         )
         if not entity:
             click.echo(f"[错误] 未找到实体: {entity_id}")
@@ -580,10 +584,9 @@ def handle_kg_graph(args: argparse.Namespace) -> None:
         relations = reader.get_entity_relations(entity_id)
 
         if as_json:
-            click.echo(json.dumps({
-                "entity": entity,
-                "relations": relations
-            }, indent=2, ensure_ascii=False))
+            click.echo(
+                json.dumps({"entity": entity, "relations": relations}, indent=2, ensure_ascii=False)
+            )
             return
 
         click.echo(f"实体: {entity['name']}")
@@ -701,10 +704,12 @@ def handle_kg_export(args: argparse.Namespace) -> None:
                 lines.append(f"- **描述**: {docstring}")
             lines.append("")
 
-        lines.extend([
-            "## 关系列表",
-            "",
-        ])
+        lines.extend(
+            [
+                "## 关系列表",
+                "",
+            ]
+        )
 
         for r in relations[:500]:  # 限制关系数量
             source = r.get("source_name", "?")
@@ -725,7 +730,9 @@ def handle_kg_export(args: argparse.Namespace) -> None:
             try:
                 props_dict = json.loads(props) if isinstance(props, str) else props
                 entity_type = props_dict.get("type", "unknown").replace(",", ";")
-                docstring = props_dict.get("docstring", "").replace(",", ";").replace("\n", " ")[:200]
+                docstring = (
+                    props_dict.get("docstring", "").replace(",", ";").replace("\n", " ")[:200]
+                )
             except json.JSONDecodeError:
                 entity_type = "unknown"
                 docstring = ""

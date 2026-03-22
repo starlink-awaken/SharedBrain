@@ -53,6 +53,7 @@ else:
 
 _PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 
+
 # ---------------------------------------------------------------------------
 # Stub nucleus.Z_Microkernel.gateways.base_membrane before importing target
 # ---------------------------------------------------------------------------
@@ -70,9 +71,11 @@ def _ensure_stub_membrane() -> None:
             sys.modules[pkg] = mod
     bm_mod = sys.modules["nucleus.Z_Microkernel.gateways.base_membrane"]
     if not hasattr(bm_mod, "BaseMembrane"):
+
         class BaseMembrane:  # noqa: D101
             def __init__(self, metadata_path: str = "unknown") -> None:
                 self.metadata_path = metadata_path
+
         bm_mod.BaseMembrane = BaseMembrane
 
 
@@ -83,6 +86,7 @@ from organs.D_Execution.organs.engine.worker_pool import WorkerPool, WorkerPoolC
 # ===========================================================================
 # Helpers
 # ===========================================================================
+
 
 def make_pool(
     min_size: int = 1,
@@ -329,9 +333,7 @@ class TestConcurrentSubmit:
         await pool.start()
         try:
             n = 10
-            task_ids = await asyncio.gather(
-                *[pool.submit({"idx": i}) for i in range(n)]
-            )
+            task_ids = await asyncio.gather(*[pool.submit({"idx": i}) for i in range(n)])
             results = await asyncio.gather(
                 *[pool.get_result(tid, timeout=10.0) for tid in task_ids]
             )

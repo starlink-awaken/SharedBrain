@@ -9,11 +9,11 @@ from _typeshed import Incomplete
 from .quality_probe import QualityIssue as QualityIssue
 
 class FixType(Enum):
-    NAMING = 'naming'
-    FRONTMATTER = 'frontmatter'
-    FORMAL_SUMMARY = 'formal_summary'
-    AI_CONTEXT = 'ai_context'
-    AUTHORITY = 'authority'
+    NAMING = "naming"
+    FRONTMATTER = "frontmatter"
+    FORMAL_SUMMARY = "formal_summary"
+    AI_CONTEXT = "ai_context"
+    AUTHORITY = "authority"
 
 @dataclass
 class AutoFixResult:
@@ -32,7 +32,9 @@ class AutoFixEngine:
     config: Incomplete
     fix_strategies: dict[FixType, Callable]
     def __init__(self, config_path: str | None = None) -> None: ...
-    def fix_metadata(self, path: Path, suggested_metadata: dict[str, Any], dry_run: bool = True) -> AutoFixResult: ...
+    def fix_metadata(
+        self, path: Path, suggested_metadata: dict[str, Any], dry_run: bool = True
+    ) -> AutoFixResult: ...
     def auto_fix(self, issue: QualityIssue, content: str | None = None) -> AutoFixResult: ...
     def fix_all(self, issues: list[QualityIssue], dry_run: bool = True) -> list[AutoFixResult]: ...
 

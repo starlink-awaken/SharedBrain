@@ -6,5 +6,4 @@ class ConflictArbitrator(Protocol):
     def resolve(self, conflict: dict[str, Any]) -> dict[str, Any]: ...
     def evaluate(self, candidates: list[dict[str, Any]]) -> dict[str, Any]: ...
 
-
-__all__ = ['ConflictArbitrator']
+__all__ = ["ConflictArbitrator"]

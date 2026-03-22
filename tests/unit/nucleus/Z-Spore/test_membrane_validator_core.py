@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -34,8 +35,10 @@ from nucleus.Z_Spore.membrane.models import (  # noqa: E402
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
-def _make_op(source: str = "D_Test/a", target: str = "D_Test/b",
-             op_type: str = "call", payload: dict = None) -> Operation:
+
+def _make_op(
+    source: str = "D_Test/a", target: str = "D_Test/b", op_type: str = "call", payload: dict = None
+) -> Operation:
     return Operation(
         id="op-001",
         source=source,
@@ -45,15 +48,17 @@ def _make_op(source: str = "D_Test/a", target: str = "D_Test/b",
     )
 
 
-def _make_constraint(cid: str = "c-test",
-                      ctype: ConstraintType = ConstraintType.ACCESS_CONTROL,
-                      rule: str = "deny_all",
-                      enabled: bool = True,
-                      message: str = "Test constraint") -> Constraint:
+def _make_constraint(
+    cid: str = "c-test",
+    ctype: ConstraintType = ConstraintType.ACCESS_CONTROL,
+    rule: str = "deny_all",
+    enabled: bool = True,
+    message: str = "Test constraint",
+) -> Constraint:
     """Helper to build a Constraint without repeating the name field."""
     return Constraint(
         id=cid,
-        name=cid,          # name mirrors id for test convenience
+        name=cid,  # name mirrors id for test convenience
         constraint_type=ctype,
         rule=rule,
         message=message,
@@ -74,6 +79,7 @@ def _make_spec(name: str = "test-spec", constraints: list = None) -> MembraneSpe
 
 # ── T3f: Construction ─────────────────────────────────────────────────────────
 
+
 class TestMembraneValidator_Init:
     def test_new_validator_has_no_specs(self):
         v = MembraneValidator()
@@ -85,6 +91,7 @@ class TestMembraneValidator_Init:
 
 
 # ── T3g: Spec loading ────────────────────────────────────────────────────────
+
 
 class TestMembraneValidator_SpecLoading:
     def test_load_from_dict_returns_membrane_spec(self):
@@ -102,21 +109,36 @@ class TestMembraneValidator_SpecLoading:
 
     def test_loaded_spec_appears_in_get_loaded_specs(self):
         v = MembraneValidator()
-        v.load_membrane_spec_from_dict({"name": "s1", "version": "1.0", "authority": "t",
-                                         "constraints": [], "triggers": []})
+        v.load_membrane_spec_from_dict(
+            {"name": "s1", "version": "1.0", "authority": "t", "constraints": [], "triggers": []}
+        )
         assert "s1" in v.get_loaded_specs()
 
     def test_load_multiple_specs(self):
         v = MembraneValidator()
         for i in range(3):
-            v.load_membrane_spec_from_dict({"name": f"spec-{i}", "version": "1.0",
-                                             "authority": "t", "constraints": [], "triggers": []})
+            v.load_membrane_spec_from_dict(
+                {
+                    "name": f"spec-{i}",
+                    "version": "1.0",
+                    "authority": "t",
+                    "constraints": [],
+                    "triggers": [],
+                }
+            )
         assert len(v.get_loaded_specs()) == 3
 
     def test_get_spec_by_name(self):
         v = MembraneValidator()
-        v.load_membrane_spec_from_dict({"name": "named-spec", "version": "2.0",
-                                         "authority": "t", "constraints": [], "triggers": []})
+        v.load_membrane_spec_from_dict(
+            {
+                "name": "named-spec",
+                "version": "2.0",
+                "authority": "t",
+                "constraints": [],
+                "triggers": [],
+            }
+        )
         spec = v.get_spec("named-spec")
         assert spec is not None
         assert spec.version == "2.0"
@@ -128,6 +150,7 @@ class TestMembraneValidator_SpecLoading:
 
 # ── T3h: Operation validation ────────────────────────────────────────────────
 
+
 class TestMembraneValidator_Validation:
     def test_no_specs_allows_all_operations(self):
         v = MembraneValidator()
@@ -136,8 +159,15 @@ class TestMembraneValidator_Validation:
 
     def test_passes_with_empty_constraints(self):
         v = MembraneValidator()
-        v.load_membrane_spec_from_dict({"name": "empty", "version": "1.0",
-                                         "description": "", "constraints": [], "triggers": []})
+        v.load_membrane_spec_from_dict(
+            {
+                "name": "empty",
+                "version": "1.0",
+                "description": "",
+                "constraints": [],
+                "triggers": [],
+            }
+        )
         result = v.validate_operation(_make_op())
         assert result.success is True
 
@@ -153,8 +183,9 @@ class TestMembraneValidator_Validation:
 
     def test_disabled_constraint_does_not_block(self):
         v = MembraneValidator()
-        constraint = _make_constraint("c-disabled", ConstraintType.ACCESS_CONTROL, "deny_all",
-                                       enabled=False)
+        constraint = _make_constraint(
+            "c-disabled", ConstraintType.ACCESS_CONTROL, "deny_all", enabled=False
+        )
         spec = _make_spec("dis-spec", [constraint])
         with v._lock:
             v._specs["dis-spec"] = spec
@@ -173,8 +204,12 @@ class TestMembraneValidator_Validation:
 
     def test_l4_cross_domain_dependency_constraint(self):
         v = MembraneValidator()
-        constraint = _make_constraint("c-l4", ConstraintType.DEPENDENCY, "no_direct_l4_call",
-                                       message="L4 direct call forbidden")
+        constraint = _make_constraint(
+            "c-l4",
+            ConstraintType.DEPENDENCY,
+            "no_direct_l4_call",
+            message="L4 direct call forbidden",
+        )
         with v._lock:
             v._specs["dep-spec"] = _make_spec("dep-spec", [constraint])
         op = _make_op(source="D_Alpha/service", target="D_Beta/service")
@@ -183,6 +218,7 @@ class TestMembraneValidator_Validation:
 
 
 # ── T3i: Violation management ────────────────────────────────────────────────
+
 
 class TestMembraneValidator_Violations:
     def test_clear_violations_returns_count(self):
@@ -209,6 +245,7 @@ class TestMembraneValidator_Violations:
 
 # ── T3j: Custom handlers & triggers ─────────────────────────────────────────
 
+
 class TestMembraneValidator_Handlers:
     def test_register_custom_constraint_handler(self):
         v = MembraneValidator()
@@ -219,8 +256,9 @@ class TestMembraneValidator_Handlers:
             return ValidationResult(success=True)
 
         v.register_constraint_handler(ConstraintType.TEMPORAL, my_handler)
-        constraint = _make_constraint("c-custom", ConstraintType.TEMPORAL, "custom_rule",
-                                       message="Custom")
+        constraint = _make_constraint(
+            "c-custom", ConstraintType.TEMPORAL, "custom_rule", message="Custom"
+        )
         with v._lock:
             v._specs["cust-spec"] = _make_spec("cust-spec", [constraint])
         v.validate_operation(_make_op())

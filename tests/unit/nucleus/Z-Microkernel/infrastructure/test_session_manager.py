@@ -1,6 +1,7 @@
 """
 Tests for nucleus.Z_Microkernel.infrastructure.session.session_manager
 """
+
 from __future__ import annotations
 
 import os
@@ -36,6 +37,7 @@ class TestSessionManager:
         _manager = SessionManager(storage_path=temp_db_path)  # noqa: F841
         # Verify table exists by trying to query it
         import sqlite3
+
         conn = sqlite3.connect(temp_db_path)
         cursor = conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='sessions'"

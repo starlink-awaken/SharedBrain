@@ -3,6 +3,7 @@
 知识收割系统 - 基线数据收集脚本
 Phase 0: 收集当前系统状态作为改进对比基线
 """
+
 import importlib.util
 import sqlite3
 import time
@@ -31,6 +32,7 @@ _BASELINE_DB_ERRORS = (OSError, sqlite3.Error, TypeError, ValueError)
 @dataclass
 class BaselineReport:
     """基线报告"""
+
     collected_at: str
     factgraph_count: int = 0
     vector_db_count: int = 0
@@ -107,6 +109,7 @@ class BaselineCollector:
         """基准测试插入延迟"""
         try:
             import uuid
+
             test_times = []
             num_runs = 10
 
@@ -118,7 +121,7 @@ class BaselineCollector:
                     test_id = str(uuid.uuid4())
                     cursor.execute(
                         "INSERT OR REPLACE INTO fact_triples (id, sub, pred, obj) VALUES (?, ?, ?, ?)",
-                        (test_id, "benchmark_test", "has_latency", f"test_{time.time()}")
+                        (test_id, "benchmark_test", "has_latency", f"test_{time.time()}"),
                     )
                     conn.commit()
                     conn.close()
@@ -145,6 +148,7 @@ class BaselineCollector:
         """基准测试查询延迟"""
         try:
             import uuid
+
             # 先插入测试数据
             test_id = str(uuid.uuid4())
             try:
@@ -152,7 +156,7 @@ class BaselineCollector:
                 cursor = conn.cursor()
                 cursor.execute(
                     "INSERT OR REPLACE INTO fact_triples (id, sub, pred, obj) VALUES (?, ?, ?, ?)",
-                    (test_id, "benchmark_query_test", "tests", "latency")
+                    (test_id, "benchmark_query_test", "tests", "latency"),
                 )
                 conn.commit()
                 conn.close()
@@ -169,8 +173,7 @@ class BaselineCollector:
                     conn = sqlite3.connect(self.factgraph_db, timeout=5)
                     cursor = conn.cursor()
                     cursor.execute(
-                        "SELECT * FROM fact_triples WHERE sub = ?",
-                        ("benchmark_query_test",)
+                        "SELECT * FROM fact_triples WHERE sub = ?", ("benchmark_query_test",)
                     )
                     cursor.fetchone()
                     conn.close()
@@ -209,19 +212,25 @@ class BaselineCollector:
 
                 if total_count > 0:
                     # 检查有元数据的记录比例
-                    cursor.execute("SELECT COUNT(*) FROM fact_triples WHERE metadata IS NOT NULL AND metadata != '{}'")
+                    cursor.execute(
+                        "SELECT COUNT(*) FROM fact_triples WHERE metadata IS NOT NULL AND metadata != '{}'"
+                    )
                     with_metadata = cursor.fetchone()[0]
                     metadata_score = with_metadata / total_count
 
                     # 检查有向量时钟的记录比例
-                    cursor.execute("SELECT COUNT(*) FROM fact_triples WHERE vector_clock IS NOT NULL AND vector_clock != '{}'")
+                    cursor.execute(
+                        "SELECT COUNT(*) FROM fact_triples WHERE vector_clock IS NOT NULL AND vector_clock != '{}'"
+                    )
                     with_vector_clock = cursor.fetchone()[0]
                     vc_score = with_vector_clock / total_count
 
                     # 检查有嵌入向量的记录比例
                     cursor.execute("SELECT COUNT(*) FROM fact_embeddings")
                     with_embeddings = cursor.fetchone()[0]
-                    embedding_score = min(with_embeddings / total_count, 1.0) if total_count > 0 else 0
+                    embedding_score = (
+                        min(with_embeddings / total_count, 1.0) if total_count > 0 else 0
+                    )
 
                     quality_scores.append((metadata_score + vc_score + embedding_score) / 3)
                 conn.close()
@@ -271,8 +280,7 @@ class BaselineCollector:
                 # 获取最近24小时的操作数（基于timestamp）
                 one_day_ago = time.time() - 86400
                 cursor.execute(
-                    "SELECT COUNT(*) FROM fact_triples WHERE timestamp > ?",
-                    (one_day_ago,)
+                    "SELECT COUNT(*) FROM fact_triples WHERE timestamp > ?", (one_day_ago,)
                 )
                 daily_facts = cursor.fetchone()[0]
 
@@ -298,8 +306,7 @@ class BaselineCollector:
                 # 获取最近24小时的嵌入数
                 one_day_ago = time.time() - 86400
                 cursor.execute(
-                    "SELECT COUNT(*) FROM embeddings WHERE updated_at > ?",
-                    (one_day_ago,)
+                    "SELECT COUNT(*) FROM embeddings WHERE updated_at > ?", (one_day_ago,)
                 )
                 daily_embeddings = cursor.fetchone()[0]
 
@@ -358,18 +365,23 @@ class BaselineCollector:
         output_file = Path(output_path)
         output_file.parent.mkdir(parents=True, exist_ok=True)
 
-        with open(output_file, 'w', encoding='utf-8') as f:
-            json.dump({
-                "collected_at": report.collected_at,
-                "metrics": {
-                    "factgraph_count": report.factgraph_count,
-                    "vector_db_count": report.vector_db_count,
-                    "avg_insert_latency_ms": report.avg_insert_latency_ms,
-                    "avg_query_latency_ms": report.avg_query_latency_ms,
-                    "data_quality_score": report.data_quality_score,
-                    "daily_eu_cost": report.daily_eu_cost,
-                }
-            }, f, indent=2, ensure_ascii=False)
+        with open(output_file, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "collected_at": report.collected_at,
+                    "metrics": {
+                        "factgraph_count": report.factgraph_count,
+                        "vector_db_count": report.vector_db_count,
+                        "avg_insert_latency_ms": report.avg_insert_latency_ms,
+                        "avg_query_latency_ms": report.avg_query_latency_ms,
+                        "data_quality_score": report.data_quality_score,
+                        "daily_eu_cost": report.daily_eu_cost,
+                    },
+                },
+                f,
+                indent=2,
+                ensure_ascii=False,
+            )
 
         print(f"✅ 基线报告已保存: {output_file}")
 
@@ -380,9 +392,9 @@ def main():
     report = collector.collect()
 
     # 输出到控制台
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("📊 知识收割系统 - 基线数据报告")
-    print("="*60)
+    print("=" * 60)
     print(f"收集时间: {report.collected_at}")
     print(f"\nFactGraph 条目数: {report.factgraph_count:,}")
     print(f"向量嵌入数: {report.vector_db_count:,}")
@@ -390,7 +402,7 @@ def main():
     print(f"平均查询延迟: {report.avg_query_latency_ms:.0f} ms")
     print(f"数据质量分数: {report.data_quality_score:.2f}")
     print(f"日均EU消耗: {report.daily_eu_cost:.0f} EU")
-    print("="*60)
+    print("=" * 60)
 
     # 保存报告
     output_path = str(ProjectPaths.root() / "docs/25-implementation/baseline_report.json")

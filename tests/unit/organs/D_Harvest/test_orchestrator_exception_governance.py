@@ -88,9 +88,7 @@ async def test_harvest_cycle_wraps_supported_domain_retry_error(
 async def test_harvest_multiple_propagates_external_progress_callback_error(
     orchestrator: HarvestOrchestrator,
 ) -> None:
-    progress_callback = MagicMock(
-        side_effect=ExternalProgressCallbackError("callback boom")
-    )
+    progress_callback = MagicMock(side_effect=ExternalProgressCallbackError("callback boom"))
 
     with (
         patch.object(

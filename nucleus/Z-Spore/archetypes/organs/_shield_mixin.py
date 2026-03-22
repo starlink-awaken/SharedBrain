@@ -9,6 +9,7 @@ Layer: L0-L2
 Summary: 'ILS SHIELD mixin archetype for hashing, signing, verification, and encoding.'
 ---
 """
+
 from __future__ import annotations
 
 import base64

@@ -45,7 +45,7 @@ async def test_knowledge_store_basic():
             title="测试文章1",
             body="这是一篇测试文章的内容。" * 100,
             metadata={"author": "老王", "tags": ["测试"]},
-            quality_score=0.8
+            quality_score=0.8,
         )
 
         assert item_id is not None, "存储失败"
@@ -63,7 +63,7 @@ async def test_knowledge_store_basic():
             uri="https://example.com/article1",
             title="测试文章1",
             body="这是一篇测试文章的内容。" * 100,
-            quality_score=0.8
+            quality_score=0.8,
         )
 
         assert duplicate_id is None, "去重失败"
@@ -125,7 +125,7 @@ async def test_sync_status():
                 uri=f"https://example.com/article{i}",
                 title=f"文章{i}",
                 body="内容" * 100,
-                quality_score=0.7
+                quality_score=0.7,
             )
             ids.append(item_id)
 
@@ -163,7 +163,7 @@ async def test_statistics():
                 uri=f"https://example.com/article{i}",
                 title=f"文章{i}",
                 body="内容" * 100,
-                quality_score=0.5 + (i * 0.05)
+                quality_score=0.5 + (i * 0.05),
             )
 
         print("✅ 存储了10条知识")
@@ -176,8 +176,8 @@ async def test_statistics():
         print(f"  FactGraph同步: {stats['factgraph']['synced']}/{stats['total_items']}")
         print(f"  向量同步: {stats['vector']['synced']}/{stats['total_items']}")
 
-        assert stats['total_items'] == 10, "总条目数不正确"
-        assert stats['factgraph']['synced'] == 0, "初始状态应该都是未同步"
+        assert stats["total_items"] == 10, "总条目数不正确"
+        assert stats["factgraph"]["synced"] == 0, "初始状态应该都是未同步"
         print("✅ 统计信息正确")
 
         # 测试来源统计
@@ -206,7 +206,7 @@ async def test_export_for_embedding():
                 uri=f"https://example.com/article{i}",
                 title=f"文章{i}",
                 body="内容" * 100,
-                quality_score=0.4 + (i * 0.15)  # 0.4, 0.55, 0.7, 0.85, 1.0
+                quality_score=0.4 + (i * 0.15),  # 0.4, 0.55, 0.7, 0.85, 1.0
             )
 
         print("✅ 存储了5条不同质量的知识")
@@ -219,7 +219,7 @@ async def test_export_for_embedding():
         print(f"✅ 导出了 {len(export_items)} 条高质量待嵌入知识")
 
         # 标记为已同步
-        exported_ids = [item['id'] for item in export_items[:2]]
+        exported_ids = [item["id"] for item in export_items[:2]]
         await store.mark_vector_synced(exported_ids)
 
         # 再次导出，应该剩1条（3条标记了2条）

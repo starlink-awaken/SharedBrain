@@ -1,4 +1,3 @@
-
 import asyncio
 import os
 from pathlib import Path
@@ -12,6 +11,7 @@ from nucleus.Z_Microkernel.engine.self_healer import SelfHealer
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
 
+
 @pytest.mark.asyncio
 async def test_self_healing_flow():
     """
@@ -23,9 +23,11 @@ async def test_self_healing_flow():
 
     # 2. Add a spy handler to verify execution
     spy_called = False
+
     def spy(score, context):
         nonlocal spy_called
         spy_called = True
+
     trigger.add_handler(spy)
 
     # 3. Start monitoring for a short time
@@ -36,6 +38,7 @@ async def test_self_healing_flow():
 
     assert spy_called, "Self-healer handler should have been triggered"
     print("\n[SelfHealer] Test passed: integrated flow verified.")
+
 
 if __name__ == "__main__":
     asyncio.run(test_self_healing_flow())

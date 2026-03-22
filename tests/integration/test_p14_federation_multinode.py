@@ -58,6 +58,7 @@ _EP_C = "http://10.0.0.3:8080"
 @dataclass
 class _FakeResponse:
     """Minimal stub that mimics an httpx.Response."""
+
     _data: dict
 
     def json(self) -> dict:
@@ -397,9 +398,7 @@ class TestNetworkPartition:
         for _ in range(_CircuitBreaker.FAILURE_THRESHOLD):
             cb.record_failure()
 
-        uri = ParsedBOSURI(
-            node_id=_NODE_A, domain="d", resource="r", action="a", raw=""
-        )
+        uri = ParsedBOSURI(node_id=_NODE_A, domain="d", resource="r", action="a", raw="")
         decision = router.route(uri)
         assert decision.local is True
         assert decision.reason == "local_fallback"

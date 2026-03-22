@@ -141,7 +141,11 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             oracle_res = self.oracle.infer(prompt=prompt, context=context)
 
             if oracle_res["status"] == "error":
-                return {"status": "ERROR", "error": oracle_res["message"], "worker_type": "InternalLlmWorker"}
+                return {
+                    "status": "ERROR",
+                    "error": oracle_res["message"],
+                    "worker_type": "InternalLlmWorker",
+                }
 
             response = oracle_res["content"]
 

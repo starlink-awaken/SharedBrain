@@ -19,9 +19,7 @@ SwarmTask = _sd.SwarmTask
 SwarmNode = _sd.SwarmNode
 SwarmTaskStatus = _sd.SwarmTaskStatus
 
-_ft = importlib.import_module(
-    "nucleus.Z_Microkernel.mesh.protocols.federation_transport"
-)
+_ft = importlib.import_module("nucleus.Z_Microkernel.mesh.protocols.federation_transport")
 NodeEndpoint = _ft.NodeEndpoint
 TransportMessage = _ft.TransportMessage
 
@@ -56,9 +54,7 @@ class FederatedTaskDispatcher:
     # Peer discovery
     # ------------------------------------------------------------------
 
-    def discover_and_register_peers(
-        self, bootstrap_nodes: list[tuple[str, int]]
-    ) -> list[str]:
+    def discover_and_register_peers(self, bootstrap_nodes: list[tuple[str, int]]) -> list[str]:
         """Probe bootstrap nodes via TCP, exchange capability manifests.
 
         Returns list of discovered peer node_ids.
@@ -76,9 +72,7 @@ class FederatedTaskDispatcher:
                 payload={"requester": self._node_id},
             )
             if msg is None:
-                logger.warning(
-                    "Failed to query capabilities from %s:%d", host, port
-                )
+                logger.warning("Failed to query capabilities from %s:%d", host, port)
                 continue
 
             # Try to receive capability response (short timeout)
@@ -91,9 +85,7 @@ class FederatedTaskDispatcher:
                     self._remote_capabilities[remote_id] = caps
                     self._remote_load[remote_id] = load
                 discovered.append(remote_id)
-                logger.info(
-                    "Discovered peer %s with capabilities %s", remote_id, caps
-                )
+                logger.info("Discovered peer %s with capabilities %s", remote_id, caps)
             else:
                 # Register with the generated id even without capability info
                 with self._lock:
@@ -249,9 +241,7 @@ class FederatedTaskDispatcher:
         with self._lock:
             self._remote_load[node_id] = load
 
-    def update_remote_capabilities(
-        self, node_id: str, capabilities: list[str]
-    ) -> None:
+    def update_remote_capabilities(self, node_id: str, capabilities: list[str]) -> None:
         """Update cached capabilities for a remote node."""
         with self._lock:
             self._remote_capabilities[node_id] = capabilities

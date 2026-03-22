@@ -172,9 +172,7 @@ class TestDeliveryDemoSlice:
         )
         return approval_router, req
 
-    def test_002_submit_gate_for_approval(
-        self, approval_router: ApprovalRouter
-    ) -> None:
+    def test_002_submit_gate_for_approval(self, approval_router: ApprovalRouter) -> None:
         """
         Step 2: Submit work item for gate verification via ApprovalRouter.
 
@@ -190,9 +188,7 @@ class TestDeliveryDemoSlice:
         assert req.id is not None
         assert req.type == "verification"
 
-    def test_003_gate_approval_decision(
-        self, approval_router: ApprovalRouter
-    ) -> None:
+    def test_003_gate_approval_decision(self, approval_router: ApprovalRouter) -> None:
         """
         Step 3: Gate approval decision — route request and record decision.
 
@@ -218,9 +214,7 @@ class TestDeliveryDemoSlice:
     # PHASE 3: Reward Bridge (D-Economy → Distribution)
     # =========================================================================
 
-    def test_004_reward_bridge_registration(
-        self, reward_bridge: RewardBridge
-    ) -> None:
+    def test_004_reward_bridge_registration(self, reward_bridge: RewardBridge) -> None:
         """
         Step 4a: Register reward source for 'test-delivery' domain.
 
@@ -230,9 +224,7 @@ class TestDeliveryDemoSlice:
         sources_before = reward_bridge.registered_sources()
         assert "test-delivery" in sources_before
 
-    def test_005_reward_distribution_on_gate_approval(
-        self, reward_bridge: RewardBridge
-    ) -> None:
+    def test_005_reward_distribution_on_gate_approval(self, reward_bridge: RewardBridge) -> None:
         """
         Step 4b: Distribute EU-denominated reward on gate approval.
 
@@ -254,9 +246,7 @@ class TestDeliveryDemoSlice:
         assert record.reason == "gate_approval_passed"
         assert record.domain == "test-delivery"
 
-    def test_006_reward_history_tracking(
-        self, reward_bridge: RewardBridge
-    ) -> None:
+    def test_006_reward_history_tracking(self, reward_bridge: RewardBridge) -> None:
         """
         Step 4c: Verify reward history is maintained per agent.
 
@@ -264,12 +254,8 @@ class TestDeliveryDemoSlice:
         RewardBridge.get_reward_history() returns chronological reward records.
         """
         # Distribute two rewards
-        reward_bridge.distribute_reward(
-            "agent-02", 10.0, "test-1", domain="test-delivery"
-        )
-        reward_bridge.distribute_reward(
-            "agent-02", 15.0, "test-2", domain="test-delivery"
-        )
+        reward_bridge.distribute_reward("agent-02", 10.0, "test-1", domain="test-delivery")
+        reward_bridge.distribute_reward("agent-02", 15.0, "test-2", domain="test-delivery")
 
         # Retrieve history
         history = reward_bridge.get_reward_history("agent-02")
@@ -310,9 +296,7 @@ class TestDeliveryDemoSlice:
             ],
         )
 
-    def test_007_retrospective_recording(
-        self, retrospective_engine: RetrospectiveEngine
-    ) -> None:
+    def test_007_retrospective_recording(self, retrospective_engine: RetrospectiveEngine) -> None:
         """
         Step 5a: Record retrospective learning from completed cycle.
 
@@ -353,9 +337,7 @@ class TestDeliveryDemoSlice:
         # (Real decay would be measured by HarvestScheduler in production)
         assert entry.id is not None
 
-    def test_009_harvest_retrospectives(
-        self, retrospective_engine: RetrospectiveEngine
-    ) -> None:
+    def test_009_harvest_retrospectives(self, retrospective_engine: RetrospectiveEngine) -> None:
         """
         Step 5c: Harvest retrospective knowledge for learning artifact.
 

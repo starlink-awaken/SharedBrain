@@ -11,8 +11,11 @@ from .metrics_collector import MetricsCollector
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 """
 ---

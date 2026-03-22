@@ -9,6 +9,7 @@ Version: 1.0.1
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -26,6 +27,7 @@ from datetime import datetime, timedelta
 
 try:
     import jwt
+
     _JWT_AVAILABLE = True
 except ImportError:  # pragma: no cover — optional dependency
     jwt = None  # type: ignore[assignment]
@@ -34,9 +36,11 @@ except ImportError:  # pragma: no cover — optional dependency
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 from .auth_models import (
     AuthenticatedUser,
@@ -153,8 +157,9 @@ class OAuth2Server(BaseMembrane):
                 failure threshold is exceeded.
         """
         import time as _time
+
         now = _time.monotonic()
-        window = 60.0   # sliding window in seconds
+        window = 60.0  # sliding window in seconds
         max_failures = 5
         attempts = self._auth_failures.get(client_id, [])
         recent = [t for t in attempts if now - t < window]
@@ -195,6 +200,7 @@ class OAuth2Server(BaseMembrane):
             AuthorizationError: 授权类型不允许
         """
         import time as _time
+
         # 0. Rate-limit check — runs BEFORE credential verification to prevent
         #    brute-force enumeration of valid client secrets.
         self._check_auth_rate_limit(client_id)
@@ -444,10 +450,7 @@ class OAuth2Server(BaseMembrane):
             清理的过期令牌数量
         """
         with self._lock:
-            expired_keys = [
-                key for key, token in self._tokens.items()
-                if token.is_expired
-            ]
+            expired_keys = [key for key, token in self._tokens.items() if token.is_expired]
             for key in expired_keys:
                 del self._tokens[key]
             # 同时清理已吊销集合中不再存在于 _tokens 里的条目
@@ -504,12 +507,14 @@ class OAuth2Server(BaseMembrane):
         # 5 分钟后过期
         def _expire():
             import time as _time
+
             _time.sleep(300)  # 5 分钟
             with self._lock:
                 if code in self._authorization_codes:
                     self._authorization_codes[code]["expired"] = True
 
         import threading as _threading
+
         thread = _threading.Thread(target=_expire, daemon=True)
         thread.start()
 

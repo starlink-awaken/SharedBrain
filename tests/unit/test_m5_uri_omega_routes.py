@@ -9,6 +9,7 @@ Layer: L0
 Summary: 'Unit tests for M5-Omega URI route registration across all four new modules.'
 ---
 """
+
 from __future__ import annotations
 
 import types
@@ -19,6 +20,7 @@ import pytest
 # ===========================================================================
 # Helpers
 # ===========================================================================
+
 
 class _FakeRouter:
     """Minimal mock of URIRouter that records .register() calls."""
@@ -33,6 +35,7 @@ class _FakeRouter:
 # ===========================================================================
 # 1. D-Gateway — healing routes
 # ===========================================================================
+
 
 class TestGatewayHealingRoutes:
     """FederatedHealingCoordinator routes are registered on the gateway domain."""
@@ -116,6 +119,7 @@ class TestGatewayHealingRoutes:
 # 2. D-Economy — federated AMM routes
 # ===========================================================================
 
+
 class TestEconomyFederatedAMMRoutes:
     """FederatedAMM routes are registered on the economy domain."""
 
@@ -170,7 +174,9 @@ class TestEconomyFederatedAMMRoutes:
         ):
             register_economy_routes(_CapturingRouter())
             handler = captured_handlers["economy/federated_amm/consensus_price"]
-            result = await handler("bos://economy/federated_amm/consensus_price", {"token_name": "EU"})
+            result = await handler(
+                "bos://economy/federated_amm/consensus_price", {"token_name": "EU"}
+            )
 
         mock_amm.call.assert_called_once_with("consensus_price", {"token_name": "EU"})
         assert result["status"] == "success"
@@ -203,6 +209,7 @@ class TestEconomyFederatedAMMRoutes:
 # ===========================================================================
 # 3. D-Monitoring — topology routes
 # ===========================================================================
+
 
 class TestMonitoringTopologyRoutes:
     """TopologyGraph routes are registered on the monitoring domain."""
@@ -280,6 +287,7 @@ class TestMonitoringTopologyRoutes:
 # ===========================================================================
 # 4. D-Logos — fault tolerance routes
 # ===========================================================================
+
 
 class TestLogosFaultToleranceRoutes:
     """FaultTolerancePolicy routes are registered on the logos domain."""
@@ -384,6 +392,7 @@ class TestLogosFaultToleranceRoutes:
 # ===========================================================================
 # 5. URI Router — domain registration includes Monitoring and Logos
 # ===========================================================================
+
 
 class TestURIRouterDomainRegistration:
     """URIRouter._register_domain_routes includes Monitoring and Logos."""

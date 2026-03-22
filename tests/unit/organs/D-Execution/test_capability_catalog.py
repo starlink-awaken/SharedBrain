@@ -32,8 +32,12 @@ class TestRegisterAndGet:
 class TestDiscover:
     def test_discover_by_query(self):
         cat = CapabilityCatalog()
-        cat.register(Capability(id="a", name="Code Analyzer", source="local", description="Analyzes code"))
-        cat.register(Capability(id="b", name="Doc Writer", source="local", description="Writes docs"))
+        cat.register(
+            Capability(id="a", name="Code Analyzer", source="local", description="Analyzes code")
+        )
+        cat.register(
+            Capability(id="b", name="Doc Writer", source="local", description="Writes docs")
+        )
         results = cat.discover(query="code")
         assert len(results) == 1
         assert results[0].id == "a"
@@ -66,13 +70,17 @@ class TestDiscover:
 class TestSynapseAndMcp:
     def test_register_synapse(self):
         cat = CapabilityCatalog()
-        cap = cat.register_synapse_driver("anthropic", {"name": "Claude", "description": "Anthropic LLM"})
+        cap = cat.register_synapse_driver(
+            "anthropic", {"name": "Claude", "description": "Anthropic LLM"}
+        )
         assert cap.id == "synapse:anthropic"
         assert cap.source == "synapse"
 
     def test_register_mcp(self):
         cat = CapabilityCatalog()
-        cap = cat.register_mcp_tool("read_file", {"name": "Read File", "description": "Reads a file"})
+        cap = cat.register_mcp_tool(
+            "read_file", {"name": "Read File", "description": "Reads a file"}
+        )
         assert cap.id == "mcp:read_file"
         assert cap.source == "mcp"
 

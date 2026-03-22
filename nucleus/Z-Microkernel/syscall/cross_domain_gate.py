@@ -70,7 +70,10 @@ class CrossDomainGate:
         )
         logger.info(
             "Cross-domain %s→%s action=%s allowed=%s",
-            source_domain, target_domain, action, decision.allowed,
+            source_domain,
+            target_domain,
+            action,
+            decision.allowed,
         )
         return decision
 
@@ -101,7 +104,9 @@ class CrossDomainGate:
         )
         logger.info(
             "Worker spawn parent=%s type=%s allowed=%s",
-            parent_task_id, worker_type, decision.allowed,
+            parent_task_id,
+            worker_type,
+            decision.allowed,
         )
         return decision
 

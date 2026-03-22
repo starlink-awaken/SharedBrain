@@ -38,6 +38,7 @@ from organs.D_Execution.organs.engine.hatcher import Hatcher, HatchError, HatchT
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _spore(
     spore_id: str = "test-spore",
     template: str = "echo '{TASK_PROMPT}'",
@@ -74,6 +75,7 @@ def _mock_popen(pid: int = 99999, poll_return: int | None = None) -> MagicMock:
 # Fixture: fresh Hatcher with no real subprocesses
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def hatcher():
     """Return a Hatcher instance. BaseMembrane.initialize() is allowed to run."""
@@ -83,6 +85,7 @@ def hatcher():
 # ===========================================================================
 # 1. hatch() with cli_subprocess — happy path
 # ===========================================================================
+
 
 class TestHatchCliSubprocess:
     """Tests for the primary CLI subprocess hatch flow."""
@@ -128,6 +131,7 @@ class TestHatchCliSubprocess:
 # 2. task_prompt injected into CLI command
 # ===========================================================================
 
+
 class TestTaskPromptInjection:
     """Tests that task_prompt is correctly injected into the CLI command."""
 
@@ -141,7 +145,9 @@ class TestTaskPromptInjection:
             return mock_proc
 
         with patch("subprocess.Popen", side_effect=capture_popen):
-            hatcher.hatch(_spore(template="myworker --task '{TASK_PROMPT}'"), "hello world", eu_budget=50.0)
+            hatcher.hatch(
+                _spore(template="myworker --task '{TASK_PROMPT}'"), "hello world", eu_budget=50.0
+            )
 
         assert "hello world" in captured_cmd
 
@@ -164,6 +170,7 @@ class TestTaskPromptInjection:
 # 3. Env whitelist injection
 # ===========================================================================
 
+
 class TestEnvInjection:
     """Tests that only whitelisted env vars are passed to subprocess."""
 
@@ -177,7 +184,10 @@ class TestEnvInjection:
                 captured_env.update(env)
             return mock_proc
 
-        with patch.dict(os.environ, {"MY_SECRET": "secret_value", "BOS_ROOT": "/test", "BOS_ECONOMY_DB": ":memory:"}):
+        with patch.dict(
+            os.environ,
+            {"MY_SECRET": "secret_value", "BOS_ROOT": "/test", "BOS_ECONOMY_DB": ":memory:"},
+        ):
             with patch("subprocess.Popen", side_effect=capture_popen):
                 hatcher.hatch(
                     _spore(env_whitelist=["BOS_ROOT"]),
@@ -209,6 +219,7 @@ class TestEnvInjection:
 # 4. Timeout and immediate-exit error paths
 # ===========================================================================
 
+
 class TestHatchErrors:
     """Tests for HatchTimeoutError and HatchError error conditions."""
 
@@ -239,11 +250,15 @@ class TestHatchErrors:
         """hatch() raises HatchError when Popen raises FileNotFoundError."""
         with patch("subprocess.Popen", side_effect=FileNotFoundError("no such file")):
             with pytest.raises(HatchError):
-                hatcher.hatch(_spore(template="nonexistent_binary '{TASK_PROMPT}'"), "task", eu_budget=50.0)
+                hatcher.hatch(
+                    _spore(template="nonexistent_binary '{TASK_PROMPT}'"), "task", eu_budget=50.0
+                )
+
 
 # ===========================================================================
 # 5. internal_thread handler_type now implemented — verify it does NOT raise
 # ===========================================================================
+
 
 class TestUnsupportedHandlerType:
     """Tests for handler_type dispatch."""
@@ -256,6 +271,7 @@ class TestUnsupportedHandlerType:
         documents the Phase 3A contract: internal_thread must NOT raise.
         """
         from organs.D_Execution.organs.engine.result_bus import ResultBus  # noqa: PLC0415
+
         ResultBus.reset_instance()
         spore = _spore(handler_type="internal_thread")
         # Should not raise — internal_thread is now a supported handler_type
@@ -273,6 +289,7 @@ class TestUnsupportedHandlerType:
 # ===========================================================================
 # 6. terminate()
 # ===========================================================================
+
 
 class TestTerminate:
     """Tests for Hatcher.terminate() — SIGTERM→SIGKILL sequence."""
@@ -323,6 +340,7 @@ class TestTerminate:
 # ===========================================================================
 # 7. worker_id uniqueness
 # ===========================================================================
+
 
 class TestWorkerIdUniqueness:
     """Tests that each hatch() call generates a unique worker_id."""

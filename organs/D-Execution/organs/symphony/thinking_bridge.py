@@ -15,6 +15,7 @@ Tags:
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -27,41 +28,53 @@ _log = logging.getLogger(__name__)
 
 # Stage → problem_type mapping
 _STAGE_PROBLEM_MAP: dict[str, str] = {
-    "ANCHORING":      "requirements_analysis",   # S1: understand context
-    "SCAFFOLDING":    "architecture_design",      # S2: design structure
-    "IMPLEMENTATION": "code_generation",          # S3: build it
-    "POLISHING":      "code_review",              # S4: review & test
-    "COMPLETE":       "retrospective",            # S5: learn
+    "ANCHORING": "requirements_analysis",  # S1: understand context
+    "SCAFFOLDING": "architecture_design",  # S2: design structure
+    "IMPLEMENTATION": "code_generation",  # S3: build it
+    "POLISHING": "code_review",  # S4: review & test
+    "COMPLETE": "retrospective",  # S5: learn
 }
 
 # Stage → ThinkingPathLibrary problem_type (mapped to supported keys)
 _STAGE_LIBRARY_MAP: dict[str, str] = {
-    "ANCHORING":      "root_cause",       # interrogative analysis
-    "SCAFFOLDING":    "architecture",     # council-based design
-    "IMPLEMENTATION": "complex_system",   # systems-thinking for build
-    "POLISHING":      "root_cause",       # socratic review
-    "COMPLETE":       "summary",          # synthesis / retrospective
+    "ANCHORING": "root_cause",  # interrogative analysis
+    "SCAFFOLDING": "architecture",  # council-based design
+    "IMPLEMENTATION": "complex_system",  # systems-thinking for build
+    "POLISHING": "root_cause",  # socratic review
+    "COMPLETE": "summary",  # synthesis / retrospective
 }
-
 
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 class SymphonyThinkingBridge(BaseMembrane):
     """Recommends ThinkingPath for each Symphony stage.

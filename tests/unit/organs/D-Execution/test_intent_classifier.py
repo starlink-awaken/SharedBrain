@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -43,6 +44,7 @@ from organs.D_Execution.organs.intent_classifier import (
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def clf():
     """Default IntentClassifier (heuristic-only, no LLM)."""
@@ -53,6 +55,7 @@ def clf():
 # Helper
 # ---------------------------------------------------------------------------
 
+
 def classify(clf: IntentClassifier, text: str) -> ClassificationResult:
     return clf.classify(text)
 
@@ -60,6 +63,7 @@ def classify(clf: IntentClassifier, text: str) -> ClassificationResult:
 # ===========================================================================
 # 1. EMPTY / TRIVIAL INPUTS
 # ===========================================================================
+
 
 class TestEdgeCases:
     def test_empty_string_is_simple(self, clf):
@@ -84,7 +88,9 @@ class TestEdgeCases:
     def test_confidence_within_bounds(self, clf):
         """Confidence must always be 0.0–1.0."""
         texts = [
-            "", "ls", "check disk usage",
+            "",
+            "ls",
+            "check disk usage",
             "analyze and compare multiple systems in parallel",
             "summarize last 3 commits then write a comprehensive report",
         ]
@@ -94,7 +100,8 @@ class TestEdgeCases:
 
     def test_suggested_swarm_size_within_bounds(self, clf):
         texts = [
-            "", "list files",
+            "",
+            "list files",
             "analyze entire codebase and coordinate refactoring across all modules",
         ]
         for t in texts:
@@ -109,6 +116,7 @@ class TestEdgeCases:
 # ===========================================================================
 # 2. SIMPLE CLASSIFICATION RULES
 # ===========================================================================
+
 
 class TestSimpleRules:
     def test_short_no_conjunction_is_simple(self, clf):
@@ -148,6 +156,7 @@ class TestSimpleRules:
 # 3. COMPLEX CLASSIFICATION RULES
 # ===========================================================================
 
+
 class TestComplexRules:
     def test_analyze_keyword_promotes_complex(self, clf):
         r = classify(clf, "analyze the entire market and write a comprehensive report")
@@ -170,7 +179,9 @@ class TestComplexRules:
         assert r.level == ComplexityLevel.COMPLEX
 
     def test_multiple_sentences_is_complex(self, clf):
-        r = classify(clf, "First, gather requirements. Then analyze the system. Finally, write the spec.")
+        r = classify(
+            clf, "First, gather requirements. Then analyze the system. Finally, write the spec."
+        )
         assert r.level == ComplexityLevel.COMPLEX
 
     def test_complex_swarm_size_gte_three(self, clf):
@@ -193,6 +204,7 @@ class TestComplexRules:
 # ===========================================================================
 # 4. MODERATE CLASSIFICATION RULES
 # ===========================================================================
+
 
 class TestModerateRules:
     def test_summarize_last_commits_moderate_or_simple(self, clf):
@@ -228,6 +240,7 @@ class TestModerateRules:
 # 5. MIXED / CONFLICTING SIGNALS
 # ===========================================================================
 
+
 class TestMixedSignals:
     def test_simple_verb_plus_complex_word(self, clf):
         # "list" (simple) + "all" (complex indicator) — result should not be SIMPLE
@@ -256,6 +269,7 @@ class TestMixedSignals:
 # 6. should_use_swarm()
 # ===========================================================================
 
+
 class TestShouldUseSwarm:
     def test_simple_intent_no_swarm(self, clf):
         assert clf.should_use_swarm("list files") is False
@@ -278,6 +292,7 @@ class TestShouldUseSwarm:
 # 7. suggest_spore_count()
 # ===========================================================================
 
+
 class TestSuggestSporeCount:
     def test_simple_returns_one(self, clf):
         count = clf.suggest_spore_count("check disk usage")
@@ -291,7 +306,8 @@ class TestSuggestSporeCount:
 
     def test_always_within_bounds(self, clf):
         texts = [
-            "", "list files",
+            "",
+            "list files",
             "analyze entire codebase in parallel",
             "x " * 50,  # very long
         ]
@@ -303,6 +319,7 @@ class TestSuggestSporeCount:
 # ===========================================================================
 # 8. integration with intent_data (CLI layer simulation)
 # ===========================================================================
+
 
 class TestIntentDataIntegration:
     """Simulates what handle_task_submit() does before submitting."""

@@ -463,8 +463,7 @@ class AlertAggregator(BaseMembrane):
         """
         with self._conn() as conn:
             conn.execute(
-                "UPDATE alert_groups SET status = 'acknowledged', updated_at = ? "
-                "WHERE id = ?",
+                "UPDATE alert_groups SET status = 'acknowledged', updated_at = ? WHERE id = ?",
                 (time.time(), group_id),
             )
 
@@ -481,8 +480,7 @@ class AlertAggregator(BaseMembrane):
                 (now, group_id),
             )
             conn.execute(
-                "UPDATE aggregated_alerts SET resolved = 1, resolved_at = ? "
-                "WHERE group_id = ?",
+                "UPDATE aggregated_alerts SET resolved = 1, resolved_at = ? WHERE group_id = ?",
                 (now, group_id),
             )
 
@@ -858,8 +856,7 @@ class AlertAggregator(BaseMembrane):
 
             # Also delete orphaned alerts
             conn.execute(
-                "DELETE FROM aggregated_alerts WHERE group_id NOT IN "
-                "(SELECT id FROM alert_groups)",
+                "DELETE FROM aggregated_alerts WHERE group_id NOT IN (SELECT id FROM alert_groups)",
             )
 
         return deleted

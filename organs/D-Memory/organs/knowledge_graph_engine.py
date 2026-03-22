@@ -56,7 +56,6 @@ Tags:
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class Entity:
     """实体"""
@@ -178,7 +177,9 @@ class KnowledgeGraphEngine(BaseMembrane):
         self._db.execute(
             "CREATE INDEX IF NOT EXISTS idx_relations_target ON kg_relations(target_entity)"
         )
-        self._db.execute("CREATE INDEX IF NOT EXISTS idx_relations_type ON kg_relations(relation_type)")
+        self._db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_relations_type ON kg_relations(relation_type)"
+        )
 
     def add_entity(
         self,
@@ -528,24 +529,18 @@ class KnowledgeGraphEngine(BaseMembrane):
         try:
             # 2. 必要的表是否存在
             required_tables = {"kg_entities", "kg_relations"}
-            rows = self._db.fetch_all(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            )
-            existing_tables = {row['name'] for row in rows}
+            rows = self._db.fetch_all("SELECT name FROM sqlite_master WHERE type='table'")
+            existing_tables = {row["name"] for row in rows}
             missing = required_tables - existing_tables
             if missing:
                 _log.warning("[KnowledgeGraphEngine] 缺少必要的表: %s", missing)
                 return False
 
             # 3. 节点/边计数基本一致性校验
-            entity_row = self._db.fetch_one(
-                "SELECT COUNT(*) FROM kg_entities"
-            )
-            db_entity_count = entity_row['COUNT(*)']
-            relation_row = self._db.fetch_one(
-                "SELECT COUNT(*) FROM kg_relations"
-            )
-            db_relation_count = relation_row['COUNT(*)']
+            entity_row = self._db.fetch_one("SELECT COUNT(*) FROM kg_entities")
+            db_entity_count = entity_row["COUNT(*)"]
+            relation_row = self._db.fetch_one("SELECT COUNT(*) FROM kg_relations")
+            db_relation_count = relation_row["COUNT(*)"]
 
             # 内存索引与数据库记录数应相符（允许短暂不一致）
             mem_entity_count = len(self.entities)

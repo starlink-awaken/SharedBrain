@@ -10,6 +10,7 @@ Keywords: [health, contracts, schema, slo, logging, diagnostics, json-schema]
 Summary: "Formal contract tests for health endpoints, JSON log schema, and bos doctor CLI (Ops 9.5)"
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -35,6 +36,7 @@ ROOT = Path(__file__).parent.parent.parent.parent
 # Fixture: FastAPI TestClient
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture(scope="module")
 def client():
     """FastAPI TestClient for the B-OS daemon app.
@@ -46,9 +48,10 @@ def client():
 
     from fastapi.testclient import TestClient
 
-    with TestClient(importlib.import_module(
-        "nucleus.Z_Microkernel.infrastructure.bos_daemon.api"
-    ).app, raise_server_exceptions=False) as tc:
+    with TestClient(
+        importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api").app,
+        raise_server_exceptions=False,
+    ) as tc:
         yield tc
 
 
@@ -238,6 +241,7 @@ class TestBOSJsonFormatterSchema:
     @pytest.fixture
     def formatter(self):
         from nucleus.interfaces.logging_config import BOSJsonFormatter
+
         return BOSJsonFormatter(component="test-health-contracts")
 
     @pytest.fixture
@@ -292,17 +296,20 @@ class TestBOSJsonFormatterSchema:
 # Section 5: bos doctor — Python-accessible entry point
 # =============================================================================
 
+
 class TestBosDoctorPythonEntryPoint:
     """Verify bos doctor is accessible as a Python-importable entry point (CI-safe)."""
 
     def test_handle_doctor_is_importable(self) -> None:
         """handle_doctor must be importable from bin.bos_cli.doctor."""
         from bin.bos_cli.doctor import handle_doctor  # noqa: F401
+
         assert callable(handle_doctor)
 
     def test_register_doctor_parser_is_importable(self) -> None:
         """register_doctor_parser must be importable for CI subcommand wiring."""
         from bin.bos_cli.doctor import register_doctor_parser  # noqa: F401
+
         assert callable(register_doctor_parser)
 
     def test_doctor_registers_subcommand(self) -> None:
@@ -360,6 +367,7 @@ class TestBosDoctorPythonEntryPoint:
 # =============================================================================
 # Ops SLO — Prometheus alert rules artefact contract
 # =============================================================================
+
 
 def test_prometheus_alert_rules_exist():
     """deployment/alert_rules.yaml must exist with at least 3 alert rules."""

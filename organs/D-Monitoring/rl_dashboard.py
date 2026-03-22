@@ -20,6 +20,7 @@ Classes
 - :class:`QLearningAgent` — Tabular Q-learning with epsilon-greedy exploration.
 - :class:`RLDashboard` — Analytics dashboard wrapping an agent + history.
 """
+
 from __future__ import annotations
 
 import sqlite3
@@ -34,12 +35,15 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # ---------------------------------------------------------------------------
 # TrainingStep dataclass
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class TrainingStep:
@@ -78,6 +82,7 @@ _DEFAULT_DB_PATH = "data/db/organs/monitoring/rl_history.db"
 # ---------------------------------------------------------------------------
 # RLTrainingHistory
 # ---------------------------------------------------------------------------
+
 
 class RLTrainingHistory(BaseMembrane):
     """SQLite-backed training history for QLearningAgent.
@@ -199,6 +204,7 @@ class RLTrainingHistory(BaseMembrane):
 # QLearningAgent
 # ---------------------------------------------------------------------------
 
+
 class QLearningAgent(BaseMembrane):
     """Simple Q-learning agent with tabular Q-table.
 
@@ -286,6 +292,7 @@ class QLearningAgent(BaseMembrane):
 # RLDashboard
 # ---------------------------------------------------------------------------
 
+
 class RLDashboard(BaseMembrane):
     """RL optimization statistics dashboard with training history.
 
@@ -362,10 +369,7 @@ class RLDashboard(BaseMembrane):
         """Return top N most-chosen actions with counts, sorted descending."""
         history = self._history.get_history(limit=10_000)
         counter: Counter[str] = Counter(s.action for s in history)
-        return [
-            {"action": action, "count": count}
-            for action, count in counter.most_common(n)
-        ]
+        return [{"action": action, "count": count} for action, count in counter.most_common(n)]
 
     def render_text(self) -> str:
         """Render dashboard as text for terminal display."""

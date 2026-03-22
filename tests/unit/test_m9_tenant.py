@@ -15,6 +15,7 @@ Test suite covering:
 - Auto-reset after billing period
 - Tenant.needs_reset() correctness
 """
+
 from __future__ import annotations
 
 import threading
@@ -33,6 +34,7 @@ from nucleus.interfaces.tenant import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _mgr() -> TenantManager:
     """Return a fresh TenantManager for each test."""
     return TenantManager()
@@ -41,6 +43,7 @@ def _mgr() -> TenantManager:
 # ===========================================================================
 # 1. Tenant.eu_available() — basic arithmetic
 # ===========================================================================
+
 
 class TestTenantEuAvailable:
     def test_full_quota_available_initially(self) -> None:
@@ -64,6 +67,7 @@ class TestTenantEuAvailable:
 # 2. Tenant.utilization_pct()
 # ===========================================================================
 
+
 class TestUtilizationPct:
     def test_zero_used_is_zero_pct(self) -> None:
         t = Tenant(tenant_id="t1", name="A", eu_quota=200.0)
@@ -86,6 +90,7 @@ class TestUtilizationPct:
 # 3. Tenant.needs_reset()
 # ===========================================================================
 
+
 class TestNeedsReset:
     def test_fresh_tenant_does_not_need_reset(self) -> None:
         t = Tenant(tenant_id="t1", name="A", eu_quota=100.0)
@@ -100,6 +105,7 @@ class TestNeedsReset:
 # ===========================================================================
 # 4. TenantManager.create_tenant()
 # ===========================================================================
+
 
 class TestCreateTenant:
     def test_create_tenant_success(self) -> None:
@@ -126,6 +132,7 @@ class TestCreateTenant:
 # 5. TenantManager.get_tenant()
 # ===========================================================================
 
+
 class TestGetTenant:
     def test_get_existing_tenant(self) -> None:
         mgr = _mgr()
@@ -142,6 +149,7 @@ class TestGetTenant:
 # ===========================================================================
 # 6. TenantManager.deduct_eu()
 # ===========================================================================
+
 
 class TestDeductEu:
     def test_deduct_updates_eu_used(self) -> None:
@@ -171,6 +179,7 @@ class TestDeductEu:
 # ===========================================================================
 # 7. TenantManager.reserve_eu() + release_reservation()
 # ===========================================================================
+
 
 class TestReserveAndRelease:
     def test_reserve_reduces_available(self) -> None:
@@ -218,6 +227,7 @@ class TestReserveAndRelease:
 # 8. TenantManager.reset_tenant_quota()
 # ===========================================================================
 
+
 class TestResetTenantQuota:
     def test_reset_clears_used_and_reserved(self) -> None:
         mgr = _mgr()
@@ -239,6 +249,7 @@ class TestResetTenantQuota:
 # 9. TenantManager.update_quota()
 # ===========================================================================
 
+
 class TestUpdateQuota:
     def test_update_quota_changes_ceiling(self) -> None:
         mgr = _mgr()
@@ -256,6 +267,7 @@ class TestUpdateQuota:
 # 10. TenantManager.get_status_report()
 # ===========================================================================
 
+
 class TestGetStatusReport:
     def test_empty_manager_returns_empty_list(self) -> None:
         mgr = _mgr()
@@ -268,7 +280,14 @@ class TestGetStatusReport:
         report = mgr.get_status_report()
         assert len(report) == 1
         row = report[0]
-        expected_keys = {"tenant_id", "name", "eu_quota", "eu_used", "eu_available", "utilization_pct"}
+        expected_keys = {
+            "tenant_id",
+            "name",
+            "eu_quota",
+            "eu_used",
+            "eu_available",
+            "utilization_pct",
+        }
         assert expected_keys == set(row.keys())
 
     def test_report_values_are_correct(self) -> None:
@@ -286,6 +305,7 @@ class TestGetStatusReport:
 # 11. get_tenant_manager() — singleton
 # ===========================================================================
 
+
 class TestGetTenantManagerSingleton:
     def test_returns_same_instance(self) -> None:
         mgr_a = get_tenant_manager()
@@ -296,6 +316,7 @@ class TestGetTenantManagerSingleton:
 # ===========================================================================
 # 12. Thread safety — 10 threads each deduct 1 EU → eu_used == 10
 # ===========================================================================
+
 
 class TestThreadSafety:
     def test_concurrent_deductions_are_consistent(self) -> None:
@@ -323,6 +344,7 @@ class TestThreadSafety:
 # 13. Auto-reset after billing period
 # ===========================================================================
 
+
 class TestAutoReset:
     def test_auto_reset_clears_usage_after_interval(self) -> None:
         mgr = _mgr()
@@ -347,6 +369,7 @@ class TestAutoReset:
 # ===========================================================================
 # 14. list_tenants()
 # ===========================================================================
+
 
 class TestListTenants:
     def test_list_returns_all_tenants(self) -> None:

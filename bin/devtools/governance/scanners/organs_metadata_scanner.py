@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -238,9 +239,15 @@ Examples:
     click.echo("📊 SUMMARY")
     click.echo("=" * 80)
     click.echo(f"Total files:          {len(results)}")
-    click.echo(f"Fully compliant:      {len(fully_compliant)} ({len(fully_compliant) / len(results) * 100:.1f}%)")
-    click.echo(f"Partially compliant:  {len(partially_compliant)} ({len(partially_compliant) / len(results) * 100:.1f}%)")
-    click.echo(f"Non-compliant:        {len(non_compliant)} ({len(non_compliant) / len(results) * 100:.1f}%)")
+    click.echo(
+        f"Fully compliant:      {len(fully_compliant)} ({len(fully_compliant) / len(results) * 100:.1f}%)"
+    )
+    click.echo(
+        f"Partially compliant:  {len(partially_compliant)} ({len(partially_compliant) / len(results) * 100:.1f}%)"
+    )
+    click.echo(
+        f"Non-compliant:        {len(non_compliant)} ({len(non_compliant) / len(results) * 100:.1f}%)"
+    )
 
     # Field statistics
     all_missing: dict[str, int] = {}

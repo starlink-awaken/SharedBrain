@@ -3,6 +3,7 @@ Coverage boost for session_adapter - session conversion utilities.
 
 Tests EnhancedSessionAdapter and SQLiteSessionStorageAdapter.
 """
+
 from __future__ import annotations
 
 import tempfile

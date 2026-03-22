@@ -55,12 +55,12 @@ class AuditEvent:
     """Represents a single cross-domain audit event."""
 
     id: str
-    event_type: str    # "adr_created", "gate_review", "phase_transition", "error_occurred", …
-    domain: str        # which B-OS domain produced the event
-    actor: str         # role or system that triggered it
-    payload: dict      # arbitrary event details
-    timestamp: str     # ISO-8601 UTC
-    severity: str      # "INFO" | "WARN" | "ERROR"
+    event_type: str  # "adr_created", "gate_review", "phase_transition", "error_occurred", …
+    domain: str  # which B-OS domain produced the event
+    actor: str  # role or system that triggered it
+    payload: dict  # arbitrary event details
+    timestamp: str  # ISO-8601 UTC
+    severity: str  # "INFO" | "WARN" | "ERROR"
 
     def to_dict(self) -> dict:
         return {
@@ -130,15 +130,11 @@ class AuditQueryEngine:
                 )
                 """
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_audit_domain    ON audit_events(domain)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_domain    ON audit_events(domain)")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_audit_type      ON audit_events(event_type)"
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_audit_severity  ON audit_events(severity)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_severity  ON audit_events(severity)")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_events(timestamp)"
             )
@@ -202,7 +198,9 @@ class AuditQueryEngine:
                 ),
             )
             conn.commit()
-        _log.debug("[AuditQueryEngine] recorded event %s type=%s domain=%s", event.id, event_type, domain)
+        _log.debug(
+            "[AuditQueryEngine] recorded event %s type=%s domain=%s", event.id, event_type, domain
+        )
         return event
 
     def query(
@@ -253,9 +251,7 @@ class AuditQueryEngine:
     def get(self, event_id: str) -> AuditEvent | None:
         """Return a single event by id, or *None* if not found."""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM audit_events WHERE id = ?", (event_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM audit_events WHERE id = ?", (event_id,)).fetchone()
         if row is None:
             return None
         return self._row_to_event(row)
@@ -278,9 +274,7 @@ class AuditQueryEngine:
         Returns the number of deleted rows.
         """
         with self._lock, self._connect() as conn:
-            cur = conn.execute(
-                "DELETE FROM audit_events WHERE timestamp < ?", (timestamp,)
-            )
+            cur = conn.execute("DELETE FROM audit_events WHERE timestamp < ?", (timestamp,))
             conn.commit()
         deleted = cur.rowcount
         _log.debug("[AuditQueryEngine] purged %d events before %s", deleted, timestamp)

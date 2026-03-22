@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -75,11 +76,7 @@ class BackupManager:
         try:
             # Stage all changes
             subprocess.run(
-                ["git", "add", "-A"],
-                cwd=self.repo_path,
-                check=True,
-                capture_output=True,
-                text=True
+                ["git", "add", "-A"], cwd=self.repo_path, check=True, capture_output=True, text=True
             )
 
             # Create commit (skip pre-commit hooks for cleanup operations)
@@ -88,7 +85,7 @@ class BackupManager:
                 cwd=self.repo_path,
                 check=True,
                 capture_output=True,
-                text=True
+                text=True,
             )
 
             # Get commit hash
@@ -97,7 +94,7 @@ class BackupManager:
                 cwd=self.repo_path,
                 check=True,
                 capture_output=True,
-                text=True
+                text=True,
             )
             commit_hash = result.stdout.strip()
 
@@ -106,7 +103,7 @@ class BackupManager:
                 phase=phase,
                 operation=operation,
                 timestamp=timestamp,
-                message=message
+                message=message,
             )
 
             self.checkpoints.append(checkpoint)
@@ -131,7 +128,7 @@ class BackupManager:
                 cwd=self.repo_path,
                 check=True,
                 capture_output=True,
-                text=True
+                text=True,
             )
 
             if result.stdout.strip() != "commit":
@@ -143,12 +140,11 @@ class BackupManager:
                 cwd=self.repo_path,
                 check=True,
                 capture_output=True,
-                text=True
+                text=True,
             )
 
             _log.warning(
-                f"Rolled back to checkpoint: {checkpoint.commit_hash[:8]} - "
-                f"{checkpoint.operation}"
+                f"Rolled back to checkpoint: {checkpoint.commit_hash[:8]} - {checkpoint.operation}"
             )
 
         except subprocess.CalledProcessError as e:
@@ -175,7 +171,7 @@ class BackupManager:
                 cwd=self.repo_path,
                 check=True,
                 capture_output=True,
-                text=True
+                text=True,
             )
             return result.stdout.strip()
         except subprocess.CalledProcessError as e:
@@ -194,7 +190,7 @@ class BackupManager:
                 cwd=self.repo_path,
                 check=True,
                 capture_output=True,
-                text=True
+                text=True,
             )
             return bool(result.stdout.strip())
         except subprocess.CalledProcessError as e:

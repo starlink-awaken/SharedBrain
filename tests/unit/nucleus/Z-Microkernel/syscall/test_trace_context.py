@@ -10,6 +10,7 @@ factories, W3C header round-trip, thread-local storage) **and** verifies
 that :func:`stream_worker_event` auto-attaches ``trace_id`` when a trace
 is active.
 """
+
 from __future__ import annotations
 
 import threading
@@ -33,6 +34,7 @@ from organs.D_Execution.organs.engine.worker_events import (
 )
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
+
 
 @pytest.fixture(autouse=True)
 def _clean_trace():

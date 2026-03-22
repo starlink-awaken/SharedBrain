@@ -32,6 +32,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 @dataclass
 class RoleMatchResult:
     role_id: str

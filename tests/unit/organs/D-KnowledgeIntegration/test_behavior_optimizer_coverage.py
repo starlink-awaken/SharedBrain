@@ -3,6 +3,7 @@ Coverage boost for behavior_optimizer.py - behavior optimization proposal genera
 
 Tests BehaviorOptimizer proposal generation from evolution patterns.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ import pytest
 @dataclass
 class EvolutionPattern:
     """进化模式数据结构"""
+
     pattern_id: str
     pattern_type: str
     facts: list[tuple[str, str, str]]
@@ -23,6 +25,7 @@ class EvolutionPattern:
     source_context: dict
     extracted_at: float
     validated: bool = False
+
 
 from organs.D_KnowledgeIntegration.services.optimize.behavior_optimizer import (
     BehaviorOptimizer,

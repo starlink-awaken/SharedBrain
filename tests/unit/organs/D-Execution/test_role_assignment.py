@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -29,7 +30,7 @@ def test_semantic_orchestrator_role_assignment():
         intent="设计系统架构",
         required_capabilities=["architecture"],
         particle_type="intent",
-        stage=MetabolicStage.DIGESTING
+        stage=MetabolicStage.DIGESTING,
     )
 
     # Match worker/role for this task
@@ -42,4 +43,7 @@ def test_semantic_orchestrator_role_assignment():
         assert assigned_task.stage == MetabolicStage.ABSORBED
     else:
         # If it somehow matched
-        assert "role" in assigned_task.assigned_role.lower() or "architect" in assigned_task.assigned_role.lower()
+        assert (
+            "role" in assigned_task.assigned_role.lower()
+            or "architect" in assigned_task.assigned_role.lower()
+        )

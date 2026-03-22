@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -22,18 +23,12 @@ from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicS
 
 def test_vision_particle_creation():
     # Test creating a VISION type particle
-    vision = VisionParticle(
-        intent="实现一个全自动治理系统",
-        stage=MetabolicStage.INGESTED
-    )
+    vision = VisionParticle(intent="实现一个全自动治理系统", stage=MetabolicStage.INGESTED)
     assert vision.particle_type == "vision"
     assert vision.id.startswith("VISION-")
 
 
 def test_metabolic_stage_planning():
     # Test new PLANNING stage for vision decomposition
-    particle = IntentParticle(
-        intent="分解愿景",
-        stage=MetabolicStage.PLANNING
-    )
+    particle = IntentParticle(intent="分解愿景", stage=MetabolicStage.PLANNING)
     assert particle.stage == MetabolicStage.PLANNING

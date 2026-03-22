@@ -49,12 +49,15 @@ def test_cognition_demo_slice(tmp_path) -> None:
     )
     assert request.status == "pending"
     assert router.route_to_committee(request.id, "architecture-committee") is True
-    assert router.record_decision(
-        request.id,
-        "approved",
-        "Cognition slice recommends a valid architecture action.",
-        "@Prime",
-    ) is True
+    assert (
+        router.record_decision(
+            request.id,
+            "approved",
+            "Cognition slice recommends a valid architecture action.",
+            "@Prime",
+        )
+        is True
+    )
 
     bus = EventBus.get_instance()
     listener_id = bus.add_listener()

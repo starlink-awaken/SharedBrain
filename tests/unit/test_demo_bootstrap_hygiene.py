@@ -79,9 +79,7 @@ DEMO_BOOTSTRAP_CASES = {
     PROJECT_ROOT / "demos" / "uri_router" / "demo_enhanced_uri_router.py": (
         'with_name("bootstrap.py")'
     ),
-    PROJECT_ROOT / "demos" / "04-integration" / "demo_p2p_swarm.py": (
-        'with_name("bootstrap.py")'
-    ),
+    PROJECT_ROOT / "demos" / "04-integration" / "demo_p2p_swarm.py": ('with_name("bootstrap.py")'),
     PROJECT_ROOT / "demos" / "examples" / "harness_v2" / "demo_basic.py": (
         'with_name("bootstrap.py")'
     ),
@@ -129,7 +127,9 @@ def test_demo_entrypoints_use_shared_bootstrap_helpers() -> None:
         assert expected_import in content, demo_script.as_posix()
         if demo_script.name != "bos_demo.py":
             assert "spec_from_file_location(" in content, demo_script.as_posix()
-            assert "from bootstrap import ensure_project_root_on_sys_path" not in content, demo_script.as_posix()
+            assert "from bootstrap import ensure_project_root_on_sys_path" not in content, (
+                demo_script.as_posix()
+            )
         assert "sys.path.insert(" not in content, demo_script.as_posix()
         assert "tests.factories" not in content, demo_script.as_posix()
         assert "tests.benchmark.test_regression" not in content, demo_script.as_posix()
@@ -246,8 +246,7 @@ def test_uri_router_demos_still_run_as_standalone_scripts() -> None:
             f"STDERR:\n{result.stderr}"
         )
         assert result.stderr.strip() == "", (
-            f"{demo_script.name} emitted stderr output\n"
-            f"STDERR:\n{result.stderr}"
+            f"{demo_script.name} emitted stderr output\nSTDERR:\n{result.stderr}"
         )
 
 

@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -32,6 +33,10 @@ def test_chaos_and_fuzz_scripts_use_local_bootstrap_and_package_imports() -> Non
     for path, required_snippets in targets.items():
         content = path.read_text(encoding="utf-8")
         for needle in forbidden:
-            assert needle not in content, f"{path.name} regressed to legacy root-path injection: {needle}"
+            assert needle not in content, (
+                f"{path.name} regressed to legacy root-path injection: {needle}"
+            )
         for snippet in required_snippets:
-            assert snippet in content, f"{path.name} missing expected import hygiene snippet: {snippet}"
+            assert snippet in content, (
+                f"{path.name} missing expected import hygiene snippet: {snippet}"
+            )

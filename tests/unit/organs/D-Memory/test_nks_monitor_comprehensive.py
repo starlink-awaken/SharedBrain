@@ -14,6 +14,7 @@ from unittest.mock import MagicMock
 def _make_monitor():
     """Create an NKSMonitor with mock store and engine."""
     from organs.D_Memory.organs.nks.monitor import NKSMonitor
+
     store = MagicMock()
     store.get_graph_stats.return_value = {
         "entity_count": 100,
@@ -29,18 +30,22 @@ def _make_monitor():
 class TestNKSMonitorImport:
     def test_import(self):
         from organs.D_Memory.organs.nks.monitor import NKSMonitor
+
         assert NKSMonitor is not None
 
     def test_component_health_import(self):
         from organs.D_Memory.organs.nks.monitor import ComponentHealth
+
         assert ComponentHealth is not None
 
     def test_nks_metrics_import(self):
         from organs.D_Memory.organs.nks.monitor import NKSMetrics
+
         assert NKSMetrics is not None
 
     def test_alert_import(self):
         from organs.D_Memory.organs.nks.monitor import Alert
+
         assert Alert is not None
 
 
@@ -255,6 +260,7 @@ class TestNKSMonitorPing:
 class TestNKSMonitorDataclasses:
     def test_component_health_fields(self):
         from organs.D_Memory.organs.nks.monitor import ComponentHealth
+
         ch = ComponentHealth(
             component="test",
             status="healthy",
@@ -268,6 +274,7 @@ class TestNKSMonitorDataclasses:
 
     def test_nks_metrics_fields(self):
         from organs.D_Memory.organs.nks.monitor import NKSMetrics
+
         m = NKSMetrics(timestamp=time.time(), entity_count=5)
         assert m.entity_count == 5
         assert m.relation_count == 0

@@ -9,6 +9,7 @@ HarvestContextInjector — 将收割知识注入 Agent 任务 Prompt
 实现 IEnhancedContextInjector 接口，从 FactGraph 检索相关知识
 并构建高保真上下文，供 D-Execution 的任务编排使用。
 """
+
 from __future__ import annotations
 
 import json
@@ -164,7 +165,9 @@ class HarvestContextInjector(IEnhancedContextInjector):
         # Task metadata
         meta = {k: v for k, v in task_msg.items() if k != "content" and v}
         if meta:
-            sections.append(f"## Context\n```json\n{json.dumps(meta, ensure_ascii=False, indent=2)}\n```")
+            sections.append(
+                f"## Context\n```json\n{json.dumps(meta, ensure_ascii=False, indent=2)}\n```"
+            )
 
         return "\n\n".join(sections)
 

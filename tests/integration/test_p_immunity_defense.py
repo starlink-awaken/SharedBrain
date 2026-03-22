@@ -138,7 +138,9 @@ class TestMetabolicLock:
 class TestImmunityGuard:
     """ImmunityGuard audit log with tmp_path DB isolation."""
 
-    def test_immunity_guard_instantiates_with_memory_db(self, monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory) -> None:
+    def test_immunity_guard_instantiates_with_memory_db(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory
+    ) -> None:
         """ImmunityGuard must instantiate and initialize with a temp DB."""
         from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
@@ -157,7 +159,9 @@ class TestImmunityGuard:
         log = guard.get_audit_log(limit=10)
         assert isinstance(log, list)
 
-    def test_immunity_guard_log_threat_appends_entry(self, tmp_path: pytest.TempPathFactory) -> None:
+    def test_immunity_guard_log_threat_appends_entry(
+        self, tmp_path: pytest.TempPathFactory
+    ) -> None:
         """log_threat() must add an entry retrievable via get_audit_log()."""
         from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 

@@ -29,25 +29,19 @@ def test_app_has_title_configured():
 def test_app_exposes_health_route():
     """The /health route must be registered on the app."""
     route_paths = [getattr(r, "path", "") for r in app.routes]
-    assert "/health" in route_paths, (
-        f"Expected /health route; found: {route_paths}"
-    )
+    assert "/health" in route_paths, f"Expected /health route; found: {route_paths}"
 
 
 def test_app_exposes_ready_route():
     """The /ready route must be registered for Kubernetes readiness probes."""
     route_paths = [getattr(r, "path", "") for r in app.routes]
-    assert "/ready" in route_paths, (
-        f"Expected /ready route; found: {route_paths}"
-    )
+    assert "/ready" in route_paths, f"Expected /ready route; found: {route_paths}"
 
 
 def test_app_exposes_rpc_route():
     """The /bos/rpc route must be registered for CLI communication."""
     route_paths = [getattr(r, "path", "") for r in app.routes]
-    assert "/bos/rpc" in route_paths, (
-        f"Expected /bos/rpc route; found: {route_paths}"
-    )
+    assert "/bos/rpc" in route_paths, f"Expected /bos/rpc route; found: {route_paths}"
 
 
 def test_app_title_contains_bos():

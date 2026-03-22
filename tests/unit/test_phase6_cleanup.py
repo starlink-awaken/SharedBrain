@@ -5,6 +5,7 @@ Tests that:
 - bin/metadata_audit.py exists and runs correctly
 - docs/25-implementation/milestones/tech-debt-tracker.md marks TD-001, TD-005, TD-007 as RESOLVED
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -151,7 +152,8 @@ class TestTechDebtTracker:
         content = TRACKER.read_text()
         # Find rows in the master status table (lines with | TD-0 pattern)
         td_rows = [
-            ln for ln in content.splitlines()
+            ln
+            for ln in content.splitlines()
             if ln.strip().startswith("| TD-") and "Description" not in ln
         ]
         assert len(td_rows) >= 7, f"Expected at least 7 TD rows, found {len(td_rows)}"

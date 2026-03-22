@@ -5,6 +5,7 @@ Workstream M — Synapse Link MCP integration + HMAC auth + discovery bridge.
 
 Test prefix: test_m6_* to avoid collision with organs/D-Gateway/test_mcp_server.py.
 """
+
 from __future__ import annotations
 
 import asyncio

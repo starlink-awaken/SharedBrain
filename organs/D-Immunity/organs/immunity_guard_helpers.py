@@ -11,6 +11,7 @@ Extracted from immunity_guard.py to reduce its LOC.  Imported back so
 ``from organs.D_Immunity.organs.immunity_guard import _is_address_allowed``
 continues to work unchanged.
 """
+
 from __future__ import annotations
 
 from typing import Any

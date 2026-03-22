@@ -10,6 +10,7 @@ Constraint: "[!!] FULL_VECTOR_SEMANTIC_SEARCH"
 Summary: '向量索引器 (VectorIndexer) v2.0：支持全量 bge-m3 索引与余弦相似度语义检索。'
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -32,6 +33,7 @@ import requests
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
+
 
 class VectorIndexer:
     def __init__(self, hifi_path: str = "support/docs/full_system.hifi.json"):

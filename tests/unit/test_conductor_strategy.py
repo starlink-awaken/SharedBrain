@@ -1,4 +1,5 @@
 """Unit tests for conductor/execution_strategy.py (WS-β)."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -186,9 +187,7 @@ class TestWaterfallStrategy:
 
 class TestAgileSprintStrategy:
     def _ws_with_priority(self) -> list[dict]:
-        return [
-            {"id": f"ws-{i}", "name": f"WS {i}", "priority": 10 - i} for i in range(6)
-        ]
+        return [{"id": f"ws-{i}", "name": f"WS {i}", "priority": 10 - i} for i in range(6)]
 
     def test_plan_groups_by_sprint_capacity(self) -> None:
         s = AgileSprintStrategy(sprint_capacity=2)

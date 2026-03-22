@@ -113,9 +113,7 @@ def test_metrics_collector_prometheus_text_format(collector) -> None:
 
     help_lines = [ln for ln in lines if ln.startswith("# HELP")]
     type_lines = [ln for ln in lines if ln.startswith("# TYPE")]
-    value_lines = [
-        ln for ln in lines if not ln.startswith("#")
-    ]
+    value_lines = [ln for ln in lines if not ln.startswith("#")]
 
     assert len(help_lines) == len(type_lines), "# HELP and # TYPE counts must match"
     assert len(value_lines) >= len(help_lines), "Each metric must have at least one value line"

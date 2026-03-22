@@ -188,7 +188,9 @@ class EventBus:
                 )
             listener_id = str(uuid4())[:8]
             self._listeners[listener_id] = deque(maxlen=self.MAX_QUEUE_SIZE)
-            _log.debug("[EventBus] Listener added id=%s total=%d", listener_id, len(self._listeners))
+            _log.debug(
+                "[EventBus] Listener added id=%s total=%d", listener_id, len(self._listeners)
+            )
             return listener_id
 
     def remove_listener(self, listener_id: str) -> None:
@@ -239,9 +241,7 @@ class EventBus:
         Called during daemon startup to wire monitoring.
         """
         try:
-            module = importlib.import_module(
-                "organs.D_Monitoring.organs.topology_graph"
-            )
+            module = importlib.import_module("organs.D_Monitoring.organs.topology_graph")
             TopologyGraph = module.TopologyGraph
             PulseEventBridge = module.PulseEventBridge
         except (ImportError, ModuleNotFoundError, AttributeError) as exc:
@@ -281,11 +281,7 @@ class EventBus:
             __import__("organs.D_Execution.organs.engine.result_bus")
 
             def _on_result(result: object) -> None:
-                ev_type = (
-                    "agent_completed"
-                    if getattr(result, "success", False)
-                    else "agent_failed"
-                )
+                ev_type = "agent_completed" if getattr(result, "success", False) else "agent_failed"
                 cls.get_instance().publish(
                     BOSEvent(
                         event_type=ev_type,

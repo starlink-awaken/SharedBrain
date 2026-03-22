@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Unit tests for TopologyGraph — neuro-viz topology modelling."""
+
 from __future__ import annotations
 
 import time
@@ -22,6 +23,7 @@ from organs.D_Monitoring.organs.topology_graph import (
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_node(
     node_id: str = "node-1",
@@ -77,6 +79,7 @@ def _make_pulse(
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def graph() -> TopologyGraph:
     return TopologyGraph(max_history=100)
@@ -95,6 +98,7 @@ def populated_graph(graph: TopologyGraph) -> TopologyGraph:
 # ---------------------------------------------------------------------------
 # Node Registration & Removal
 # ---------------------------------------------------------------------------
+
 
 class TestNodeRegistration:
     def test_register_new_node(self, graph: TopologyGraph) -> None:
@@ -132,6 +136,7 @@ class TestNodeRegistration:
 # Edge Creation & Removal
 # ---------------------------------------------------------------------------
 
+
 class TestEdgeManagement:
     def test_add_edge(self, graph: TopologyGraph) -> None:
         graph.register_node(_make_node(node_id="a"))
@@ -164,6 +169,7 @@ class TestEdgeManagement:
 # ---------------------------------------------------------------------------
 # Pulse Recording & Edge Weight Updates
 # ---------------------------------------------------------------------------
+
 
 class TestPulseRecording:
     def test_record_pulse_creates_edge_if_missing(self, graph: TopologyGraph) -> None:
@@ -206,6 +212,7 @@ class TestPulseRecording:
 # Snapshot Generation
 # ---------------------------------------------------------------------------
 
+
 class TestSnapshot:
     def test_snapshot_counts(self, populated_graph: TopologyGraph) -> None:
         snap = populated_graph.get_snapshot()
@@ -232,6 +239,7 @@ class TestSnapshot:
 # Hot Paths
 # ---------------------------------------------------------------------------
 
+
 class TestHotPaths:
     def test_hot_paths_returns_top_n(self, graph: TopologyGraph) -> None:
         for i in range(5):
@@ -254,6 +262,7 @@ class TestHotPaths:
 # Neighbor Discovery
 # ---------------------------------------------------------------------------
 
+
 class TestNeighbors:
     def test_get_node_neighbors(self, populated_graph: TopologyGraph) -> None:
         neighbors = populated_graph.get_node_neighbors("n2")
@@ -273,6 +282,7 @@ class TestNeighbors:
 # ---------------------------------------------------------------------------
 # Stale Node Pruning
 # ---------------------------------------------------------------------------
+
 
 class TestStalePruning:
     def test_prune_removes_old_nodes(self, graph: TopologyGraph) -> None:
@@ -303,6 +313,7 @@ class TestStalePruning:
 # Energy Flow
 # ---------------------------------------------------------------------------
 
+
 class TestEnergyFlow:
     def test_energy_flow_per_node(self, graph: TopologyGraph) -> None:
         graph.register_node(_make_node(node_id="a"))
@@ -325,6 +336,7 @@ class TestEnergyFlow:
 # ---------------------------------------------------------------------------
 # Serialization (to_dict)
 # ---------------------------------------------------------------------------
+
 
 class TestSerialization:
     def test_to_dict_structure(self, populated_graph: TopologyGraph) -> None:
@@ -358,6 +370,7 @@ class TestSerialization:
 
     def test_to_dict_is_json_serializable(self, populated_graph: TopologyGraph) -> None:
         import json
+
         d = populated_graph.to_dict()
         # Must not raise
         json.dumps(d)
@@ -366,6 +379,7 @@ class TestSerialization:
 # ---------------------------------------------------------------------------
 # PulseEventBridge
 # ---------------------------------------------------------------------------
+
 
 class TestPulseEventBridge:
     @pytest.fixture()
@@ -380,7 +394,9 @@ class TestPulseEventBridge:
         return PulseEventBridge(topology=bridge_graph)
 
     def test_worker_event_maps_to_data_flow(
-        self, bridge: PulseEventBridge, bridge_graph: TopologyGraph,
+        self,
+        bridge: PulseEventBridge,
+        bridge_graph: TopologyGraph,
     ) -> None:
         event = {
             "event_type": "worker_started",
@@ -395,7 +411,9 @@ class TestPulseEventBridge:
         assert snap.edges[0].edge_type == "data_flow"
 
     def test_consensus_event_maps_to_control(
-        self, bridge: PulseEventBridge, bridge_graph: TopologyGraph,
+        self,
+        bridge: PulseEventBridge,
+        bridge_graph: TopologyGraph,
     ) -> None:
         event = {
             "event_type": "consensus_reached",
@@ -409,7 +427,9 @@ class TestPulseEventBridge:
         assert snap.edges[0].edge_type == "control"
 
     def test_federation_event_maps_to_federation(
-        self, bridge: PulseEventBridge, bridge_graph: TopologyGraph,
+        self,
+        bridge: PulseEventBridge,
+        bridge_graph: TopologyGraph,
     ) -> None:
         event = {
             "event_type": "federation_sync",
@@ -423,7 +443,9 @@ class TestPulseEventBridge:
         assert snap.edges[0].edge_type == "federation"
 
     def test_heal_event_maps_to_healing(
-        self, bridge: PulseEventBridge, bridge_graph: TopologyGraph,
+        self,
+        bridge: PulseEventBridge,
+        bridge_graph: TopologyGraph,
     ) -> None:
         event = {
             "event_type": "heal_triggered",
@@ -437,7 +459,9 @@ class TestPulseEventBridge:
         assert snap.edges[0].edge_type == "healing"
 
     def test_unknown_event_maps_to_data_flow(
-        self, bridge: PulseEventBridge, bridge_graph: TopologyGraph,
+        self,
+        bridge: PulseEventBridge,
+        bridge_graph: TopologyGraph,
     ) -> None:
         event = {
             "event_type": "something_else",
@@ -451,7 +475,9 @@ class TestPulseEventBridge:
         assert snap.edges[0].edge_type == "data_flow"
 
     def test_bridge_extracts_eu_cost(
-        self, bridge: PulseEventBridge, bridge_graph: TopologyGraph,
+        self,
+        bridge: PulseEventBridge,
+        bridge_graph: TopologyGraph,
     ) -> None:
         event = {
             "event_type": "worker_done",
@@ -468,6 +494,7 @@ class TestPulseEventBridge:
 # ---------------------------------------------------------------------------
 # Call Interface (BOS-URI handler)
 # ---------------------------------------------------------------------------
+
 
 class TestCallInterface:
     def test_call_get_snapshot(self, populated_graph: TopologyGraph) -> None:

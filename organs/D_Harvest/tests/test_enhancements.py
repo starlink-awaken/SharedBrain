@@ -31,6 +31,7 @@ from organs.D_Harvest.utils.versioning import ContentVersionTracker
 # Fixtures
 # ============================================================================
 
+
 @pytest.fixture
 def temp_cache_dir(tmp_path):
     """Provide temporary directory for cache files."""
@@ -50,6 +51,7 @@ def temp_version_dir(tmp_path):
 # ============================================================================
 # RetryExecutor Tests (ISC 19-20)
 # ============================================================================
+
 
 class TestRetryExecutor:
     """Test retry executor with exponential backoff."""
@@ -76,6 +78,7 @@ class TestRetryExecutor:
         )
 
         import time
+
         start = time.time()
         result = await executor.execute_with_retry(operation, "test_source")
         elapsed = time.time() - start
@@ -181,6 +184,7 @@ class TestCircuitBreaker:
 # RateLimiter Tests (ISC 21-22)
 # ============================================================================
 
+
 class TestTokenBucket:
     """Test token bucket algorithm."""
 
@@ -191,6 +195,7 @@ class TestTokenBucket:
         bucket.tokens = 0.0  # Empty bucket
 
         import time
+
         start = time.time()
         await bucket.acquire(3)  # Need 3 tokens
         elapsed = time.time() - start
@@ -205,6 +210,7 @@ class TestTokenBucket:
         bucket = TokenBucket(rate=100.0, capacity=10)
 
         import time
+
         time.sleep(0.2)  # Would refill 20 tokens, but capacity is 10
 
         available = bucket.available_tokens()
@@ -234,6 +240,7 @@ class TestRateLimiter:
 
         # Third call should wait (rate limited)
         import time
+
         start = time.time()
         await limiter.check_limit("source_b")
         elapsed = time.time() - start
@@ -244,6 +251,7 @@ class TestRateLimiter:
 # ============================================================================
 # ContentDeduplicator Tests (ISC 23-25)
 # ============================================================================
+
 
 class TestContentDeduplicator:
     """Test SHA256-based content deduplication."""
@@ -310,6 +318,7 @@ class TestContentDeduplicator:
 # ErrorClassifier Tests (ISC 26)
 # ============================================================================
 
+
 class TestErrorClassifier:
     """Test error categorization with recovery strategies."""
 
@@ -367,6 +376,7 @@ class TestErrorClassifier:
 # ============================================================================
 # ContentVersionTracker Tests (ISC 27)
 # ============================================================================
+
 
 class TestContentVersionTracker:
     """Test content version tracking with audit trail."""
@@ -433,6 +443,7 @@ class TestContentVersionTracker:
 # Integration Tests (ISC 28)
 # ============================================================================
 
+
 class TestEnhancementsIntegration:
     """Test HarvestOrchestrator with all production enhancements active."""
 
@@ -459,7 +470,9 @@ class TestEnhancementsIntegration:
         orchestrator.version_tracker = ContentVersionTracker(storage_dir=temp_version_dir)
 
         # Configure rate limiter with high limits for testing
-        orchestrator.rate_limiter.configure_source("test_source", requests_per_second=1000, burst_capacity=100)
+        orchestrator.rate_limiter.configure_source(
+            "test_source", requests_per_second=1000, burst_capacity=100
+        )
 
         return orchestrator
 

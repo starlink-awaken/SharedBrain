@@ -4,6 +4,7 @@ Coverage boost tests for organs/D-Execution/organs/message_janitor.py
 Tests MessageJanitor init, start/stop lifecycle, cleanup on a real DB,
 and graceful degradation when DB is unavailable.
 """
+
 from __future__ import annotations
 
 import importlib.util

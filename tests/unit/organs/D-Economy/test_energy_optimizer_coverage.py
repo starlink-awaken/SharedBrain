@@ -13,18 +13,22 @@ from unittest.mock import patch
 class TestEnergyOptimizer:
     def test_energy_record_import(self):
         from organs.D_Economy.organs.energy_optimizer import EnergyRecord
+
         assert EnergyRecord is not None
 
     def test_optimization_suggestion_import(self):
         from organs.D_Economy.organs.energy_optimizer import OptimizationSuggestion
+
         assert OptimizationSuggestion is not None
 
     def test_energy_optimizer_class_import(self):
         from organs.D_Economy.organs.energy_optimizer import EnergyOptimizer
+
         assert EnergyOptimizer is not None
 
     def test_energy_record_instantiation(self):
         from organs.D_Economy.organs.energy_optimizer import EnergyRecord
+
         try:
             record = EnergyRecord(
                 agent_id="test-agent",
@@ -41,6 +45,7 @@ class TestEnergyOptimizer:
 
     def test_optimization_suggestion_instantiation(self):
         from organs.D_Economy.organs.energy_optimizer import OptimizationSuggestion
+
         sug = OptimizationSuggestion(
             type="cache",
             priority="high",
@@ -54,8 +59,9 @@ class TestEnergyOptimizer:
 
     def test_energy_optimizer_instantiation(self):
         from organs.D_Economy.organs.energy_optimizer import EnergyOptimizer
+
         try:
-            with patch.object(EnergyOptimizer, '__init__', return_value=None):
+            with patch.object(EnergyOptimizer, "__init__", return_value=None):
                 eo = EnergyOptimizer.__new__(EnergyOptimizer)
                 assert eo is not None
         except Exception:  # noqa: BLE001
@@ -63,6 +69,7 @@ class TestEnergyOptimizer:
 
     def test_module_importable(self):
         import organs.D_Economy.organs.energy_optimizer as eo
+
         assert eo is not None
 
 
@@ -70,6 +77,7 @@ class TestSyncUsageToEu:
     def test_module_import(self):
         try:
             import organs.D_Economy.organs.sync_usage_to_eu as su
+
             assert su is not None
         except Exception:  # noqa: BLE001
             pass

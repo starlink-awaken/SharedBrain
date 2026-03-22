@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -35,35 +36,35 @@ ROOT = Path(__file__).parent.parent.parent.parent
 
 # Log rotation rules
 ROTATION_RULES = {
-    'logs/app': {
-        'max_size_mb': 100,
-        'max_age_days': 30,
-        'max_backups': 10,
-        'compress': True,
+    "logs/app": {
+        "max_size_mb": 100,
+        "max_age_days": 30,
+        "max_backups": 10,
+        "compress": True,
     },
-    'logs/access': {
-        'max_size_mb': 50,
-        'max_age_days': 7,
-        'max_backups': 7,
-        'compress': True,
+    "logs/access": {
+        "max_size_mb": 50,
+        "max_age_days": 7,
+        "max_backups": 7,
+        "compress": True,
     },
-    'logs/error': {
-        'max_size_mb': 100,
-        'max_age_days': 90,
-        'max_backups': 30,
-        'compress': True,
+    "logs/error": {
+        "max_size_mb": 100,
+        "max_age_days": 90,
+        "max_backups": 30,
+        "compress": True,
     },
-    'logs/audit': {
-        'max_size_mb': 500,
-        'max_age_days': 365,
-        'max_backups': 365,
-        'compress': True,
+    "logs/audit": {
+        "max_size_mb": 500,
+        "max_age_days": 365,
+        "max_backups": 365,
+        "compress": True,
     },
-    'logs/performance': {
-        'max_size_mb': 100,
-        'max_age_days': 30,
-        'max_backups': 10,
-        'compress': True,
+    "logs/performance": {
+        "max_size_mb": 100,
+        "max_age_days": 30,
+        "max_backups": 10,
+        "compress": True,
     },
 }
 
@@ -75,19 +76,19 @@ def rotate_log(log_path: Path, rules: dict, dry_run: bool = False):
 
     # Check size
     size_mb = log_path.stat().st_size / (1024 * 1024)
-    max_size = rules['max_size_mb']
+    max_size = rules["max_size_mb"]
 
     if size_mb < max_size:
         return False
 
     # Rotate existing backups
-    max_backups = rules['max_backups']
-    compress = rules['compress']
+    max_backups = rules["max_backups"]
+    compress = rules["compress"]
 
     # Remove oldest backup if at limit
     oldest_backup = log_path.parent / f"{log_path.name}.{max_backups}"
     if compress:
-        oldest_backup = Path(str(oldest_backup) + '.gz')
+        oldest_backup = Path(str(oldest_backup) + ".gz")
 
     if oldest_backup.exists():
         if dry_run:
@@ -102,8 +103,8 @@ def rotate_log(log_path: Path, rules: dict, dry_run: bool = False):
         new_backup = log_path.parent / f"{log_path.name}.{i + 1}"
 
         if compress:
-            old_backup = Path(str(old_backup) + '.gz')
-            new_backup = Path(str(new_backup) + '.gz')
+            old_backup = Path(str(old_backup) + ".gz")
+            new_backup = Path(str(new_backup) + ".gz")
 
         if old_backup.exists():
             if dry_run:
@@ -122,16 +123,18 @@ def rotate_log(log_path: Path, rules: dict, dry_run: bool = False):
 
         # Compress if needed
         if compress:
-            with open(backup_path, 'rb') as f_in:
-                with gzip.open(f"{backup_path}.gz", 'wb') as f_out:
+            with open(backup_path, "rb") as f_in:
+                with gzip.open(f"{backup_path}.gz", "wb") as f_out:
                     shutil.copyfileobj(f_in, f_out)
             backup_path.unlink()
             backup_path = Path(f"{backup_path}.gz")
 
         # Truncate current log
-        log_path.write_text('')
+        log_path.write_text("")
 
-        click.echo(f"✓ Rotated: {log_path.relative_to(ROOT)} → {backup_path.name} ({size_mb:.1f} MB)")
+        click.echo(
+            f"✓ Rotated: {log_path.relative_to(ROOT)} → {backup_path.name} ({size_mb:.1f} MB)"
+        )
 
     return True
 
@@ -162,7 +165,7 @@ def main():
         click.echo(f"\n📁 Checking {log_dir}/")
 
         # Rotate all .log files in directory
-        for log_file in log_path.glob('*.log'):
+        for log_file in log_path.glob("*.log"):
             if rotate_log(log_file, rules, args.dry_run):
                 rotated_count += 1
 

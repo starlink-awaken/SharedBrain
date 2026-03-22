@@ -140,9 +140,7 @@ class SwarmOptimizer:
         elif action.action_type == "split":
             if action.target_nodes:
                 cluster_id = action.target_nodes[0]
-                new_cluster_id = action.parameters.get(
-                    "new_cluster_id", f"{cluster_id}_split"
-                )
+                new_cluster_id = action.parameters.get("new_cluster_id", f"{cluster_id}_split")
                 members = new_topo.clusters.get(cluster_id, [])
                 if len(members) >= 2:
                     mid = len(members) // 2
@@ -180,18 +178,14 @@ class SwarmOptimizer:
     # Detection helpers
     # ------------------------------------------------------------------
 
-    def detect_imbalance(
-        self, topology: SwarmTopology
-    ) -> OptimizationAction | None:
-        loads = [
-            n.get("load", 0.0) for n in topology.nodes.values()
-        ]
+    def detect_imbalance(self, topology: SwarmTopology) -> OptimizationAction | None:
+        loads = [n.get("load", 0.0) for n in topology.nodes.values()]
         if len(loads) < 2:
             return None
 
         mean = sum(loads) / len(loads)
         variance = sum((v - mean) ** 2 for v in loads) / len(loads)
-        std_dev = variance ** 0.5
+        std_dev = variance**0.5
         ratio = std_dev / max(mean, 0.01)
 
         if ratio > self.LOAD_IMBALANCE_THRESHOLD:
@@ -205,9 +199,7 @@ class SwarmOptimizer:
             )
         return None
 
-    def detect_specialization(
-        self, topology: SwarmTopology
-    ) -> list[OptimizationAction]:
+    def detect_specialization(self, topology: SwarmTopology) -> list[OptimizationAction]:
         actions: list[OptimizationAction] = []
         for nid, info in topology.nodes.items():
             caps: dict[str, float] = info.get("capabilities", {})
@@ -226,25 +218,20 @@ class SwarmOptimizer:
                         action_type="specialize",
                         target_nodes=[nid],
                         parameters={"role": best_cap, "score": best_score},
-                        reason=(
-                            f"Node {nid} excels at {best_cap} "
-                            f"(score={best_score:.2f})"
-                        ),
+                        reason=(f"Node {nid} excels at {best_cap} (score={best_score:.2f})"),
                         confidence=best_score,
                     )
                 )
         return actions
 
-    def detect_merge_candidates(
-        self, topology: SwarmTopology
-    ) -> list[OptimizationAction]:
+    def detect_merge_candidates(self, topology: SwarmTopology) -> list[OptimizationAction]:
         low_util: list[str] = []
         for cid, members in topology.clusters.items():
             if not members:
                 continue
-            avg_load = sum(
-                topology.nodes.get(nid, {}).get("load", 0.0) for nid in members
-            ) / len(members)
+            avg_load = sum(topology.nodes.get(nid, {}).get("load", 0.0) for nid in members) / len(
+                members
+            )
             if avg_load < self.MERGE_UTILIZATION_THRESHOLD:
                 low_util.append(cid)
 
@@ -256,25 +243,20 @@ class SwarmOptimizer:
                     action_type="merge",
                     target_nodes=[low_util[i], low_util[i + 1]],
                     parameters={},
-                    reason=(
-                        f"Clusters {low_util[i]} and {low_util[i + 1]} "
-                        f"are under-utilized"
-                    ),
+                    reason=(f"Clusters {low_util[i]} and {low_util[i + 1]} are under-utilized"),
                     confidence=0.7,
                 )
             )
         return actions
 
-    def detect_split_candidates(
-        self, topology: SwarmTopology
-    ) -> list[OptimizationAction]:
+    def detect_split_candidates(self, topology: SwarmTopology) -> list[OptimizationAction]:
         actions: list[OptimizationAction] = []
         for cid, members in topology.clusters.items():
             if len(members) < 2:
                 continue
-            avg_load = sum(
-                topology.nodes.get(nid, {}).get("load", 0.0) for nid in members
-            ) / len(members)
+            avg_load = sum(topology.nodes.get(nid, {}).get("load", 0.0) for nid in members) / len(
+                members
+            )
             if avg_load > self.SPLIT_UTILIZATION_THRESHOLD:
                 actions.append(
                     OptimizationAction(
@@ -282,10 +264,7 @@ class SwarmOptimizer:
                         action_type="split",
                         target_nodes=[cid],
                         parameters={"new_cluster_id": f"{cid}_split"},
-                        reason=(
-                            f"Cluster {cid} is overloaded "
-                            f"(avg_load={avg_load:.2f})"
-                        ),
+                        reason=(f"Cluster {cid} is overloaded (avg_load={avg_load:.2f})"),
                         confidence=min(1.0, avg_load),
                     )
                 )
@@ -300,7 +279,7 @@ class SwarmOptimizer:
         n = len(loads)
         mean = sum(loads) / n if n else 0.0
         variance = (sum((v - mean) ** 2 for v in loads) / n) if n else 0.0
-        std_dev = variance ** 0.5
+        std_dev = variance**0.5
 
         ratio = std_dev / max(mean, 0.01) if n else 0.0
         balance_score = max(0.0, min(1.0, 1.0 - ratio))

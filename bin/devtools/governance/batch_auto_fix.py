@@ -29,8 +29,7 @@ from organs.D_Logos.organs.auto_fix_engine import AutoFixEngine
 from organs.D_Logos.organs.quality_probe import QualityProbe
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 _log = logging.getLogger(__name__)
 
@@ -44,17 +43,17 @@ class BatchAutoFix:
         self.dry_run = dry_run
         self.min_score = min_score
         self.stats = {
-            'total_scanned': 0,
-            'total_issues_found': 0,
-            'total_issues_fixed': 0,
-            'files_modified': 0,
-            'files_skipped': 0,
-            'auto_fix_success_rate': 0.0
+            "total_scanned": 0,
+            "total_issues_found": 0,
+            "total_issues_fixed": 0,
+            "files_modified": 0,
+            "files_skipped": 0,
+            "auto_fix_success_rate": 0.0,
         }
 
-    def run(self, scan_dir: Path,
-            pattern: str = "**/*.md",
-            exclude_patterns: list[str] | None = None) -> dict:
+    def run(
+        self, scan_dir: Path, pattern: str = "**/*.md", exclude_patterns: list[str] | None = None
+    ) -> dict:
         """执行批量修复"""
 
         start_time = time.time()
@@ -65,8 +64,7 @@ class BatchAutoFix:
         all_files = list(scan_dir.glob(pattern))
         if exclude_patterns:
             all_files = [
-                f for f in all_files
-                if not any(ex_pat in str(f) for ex_pat in exclude_patterns)
+                f for f in all_files if not any(ex_pat in str(f) for ex_pat in exclude_patterns)
             ]
 
         _log.info(f"Found {len(all_files)} markdown files")
@@ -94,23 +92,23 @@ class BatchAutoFix:
             scan_result = self.probe.scan(file_path)
 
             if not scan_result.issues:
-                self.stats['files_skipped'] += 1
+                self.stats["files_skipped"] += 1
                 return None
 
             # 2. 检查是否已达到最低分数
             if scan_result.score >= self.min_score:
-                self.stats['files_skipped'] += 1
+                self.stats["files_skipped"] += 1
                 return None
 
-            self.stats['total_scanned'] += 1
-            self.stats['total_issues_found'] += len(scan_result.issues)
+            self.stats["total_scanned"] += 1
+            self.stats["total_issues_found"] += len(scan_result.issues)
 
             # 3. 应用自动修复
             results = self.fix_engine.fix_all(scan_result.issues, dry_run=self.dry_run)
 
             if not results or not any(r.success for r in results):
                 _log.warning(f"No auto-fix applied for {file_path}")
-                self.stats['files_skipped'] += 1
+                self.stats["files_skipped"] += 1
                 return None
 
             # 4. 保存或预览
@@ -120,23 +118,21 @@ class BatchAutoFix:
                 # 应用所有成功的修复
                 for result in results:
                     if result.success:
-                        file_path.write_text(result.after, encoding='utf-8')
-                self.stats['files_modified'] += 1
+                        file_path.write_text(result.after, encoding="utf-8")
+                self.stats["files_modified"] += 1
                 _log.info(f"[FIXED] {file_path}: {len(results)} issues resolved")
 
             # 5. 验证修复效果 (重新扫描)
             post_scan = self.probe.scan(file_path)
 
             return {
-                'file_path': str(file_path),
-                'pre_score': scan_result.score,
-                'post_score': post_scan.score,
-                'issues_before': len(scan_result.issues),
-                'issues_after': len(post_scan.issues),
-                'issues_fixed': len(scan_result.issues) - len(post_scan.issues),
-                'fixable_issues': [
-                    str(i.check_type) for i in scan_result.issues if i.auto_fixable
-                ]
+                "file_path": str(file_path),
+                "pre_score": scan_result.score,
+                "post_score": post_scan.score,
+                "issues_before": len(scan_result.issues),
+                "issues_after": len(post_scan.issues),
+                "issues_fixed": len(scan_result.issues) - len(post_scan.issues),
+                "fixable_issues": [str(i.check_type) for i in scan_result.issues if i.auto_fixable],
             }
 
         except (OSError, RuntimeError, TypeError, ValueError, KeyError) as e:
@@ -148,36 +144,31 @@ class BatchAutoFix:
         if not results:
             return
 
-        total_fixable = sum(len(r['fixable_issues']) for r in results)
-        total_fixed = sum(r['issues_fixed'] for r in results)
+        total_fixable = sum(len(r["fixable_issues"]) for r in results)
+        total_fixed = sum(r["issues_fixed"] for r in results)
 
         if total_fixable > 0:
-            self.stats['auto_fix_success_rate'] = total_fixed / total_fixable * 100
+            self.stats["auto_fix_success_rate"] = total_fixed / total_fixable * 100
 
-        self.stats['total_issues_fixed'] = total_fixed
+        self.stats["total_issues_fixed"] = total_fixed
 
     def _generate_report(self, results: list[dict], duration: float) -> dict:
         """生成报告"""
         report = {
-            'timestamp': datetime.now().isoformat(),
-            'duration_seconds': round(duration, 2),
-            'parameters': {
-                'dry_run': self.dry_run,
-                'min_score': self.min_score
-            },
-            'statistics': self.stats,
-            'top_improvements': sorted(
-                results,
-                key=lambda x: x['post_score'] - x['pre_score'],
-                reverse=True
+            "timestamp": datetime.now().isoformat(),
+            "duration_seconds": round(duration, 2),
+            "parameters": {"dry_run": self.dry_run, "min_score": self.min_score},
+            "statistics": self.stats,
+            "top_improvements": sorted(
+                results, key=lambda x: x["post_score"] - x["pre_score"], reverse=True
             )[:10],  # Top 10 improvements
-            'all_results': results
+            "all_results": results,
         }
 
         # 打印摘要
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("BATCH AUTO-FIX COMPLETE")
-        print("="*80)
+        print("=" * 80)
         print(f"Duration: {duration:.2f}s")
         print(f"Files scanned: {self.stats['total_scanned']}")
         print(f"Files modified: {self.stats['files_modified']}")
@@ -187,33 +178,30 @@ class BatchAutoFix:
         print(f"Auto-fix success rate: {self.stats['auto_fix_success_rate']:.1f}%")
 
         if results:
-            avg_pre = sum(r['pre_score'] for r in results) / len(results)
-            avg_post = sum(r['post_score'] for r in results) / len(results)
+            avg_pre = sum(r["pre_score"] for r in results) / len(results)
+            avg_post = sum(r["post_score"] for r in results) / len(results)
             print(f"\nAverage score: {avg_pre:.2f} → {avg_post:.2f} (+{avg_post - avg_pre:.2f})")
 
-        print("="*80)
+        print("=" * 80)
 
         return report
 
 
 def main():
     parser = argparse.ArgumentParser(description="Batch auto-fix documentation issues")
-    parser.add_argument('--scan', type=str, required=True, help='Directory to scan')
-    parser.add_argument('--apply', action='store_true', help='Apply fixes (default: dry-run)')
-    parser.add_argument('--min-score', type=float, default=0.0, help='Skip files above this score')
-    parser.add_argument('--pattern', type=str, default='**/*.md', help='File pattern')
-    parser.add_argument('--output', type=str, help='Output JSON report path')
-    parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
+    parser.add_argument("--scan", type=str, required=True, help="Directory to scan")
+    parser.add_argument("--apply", action="store_true", help="Apply fixes (default: dry-run)")
+    parser.add_argument("--min-score", type=float, default=0.0, help="Skip files above this score")
+    parser.add_argument("--pattern", type=str, default="**/*.md", help="File pattern")
+    parser.add_argument("--output", type=str, help="Output JSON report path")
+    parser.add_argument("--verbose", "-v", action="store_true", help="Verbose output")
 
     args = parser.parse_args()
 
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
 
-    batch_fix = BatchAutoFix(
-        dry_run=not args.apply,
-        min_score=args.min_score
-    )
+    batch_fix = BatchAutoFix(dry_run=not args.apply, min_score=args.min_score)
 
     scan_dir = Path(args.scan)
     if not scan_dir.exists():
@@ -224,12 +212,13 @@ def main():
 
     if args.output:
         import json
+
         output_path = Path(args.output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, 'w', encoding='utf-8') as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2, ensure_ascii=False)
         _log.info(f"Report saved to: {output_path}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

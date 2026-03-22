@@ -139,7 +139,9 @@ class TestMain:
         with (
             patch.object(demo, "_check_daemon", return_value=True),
             patch.object(demo, "_read_metrics", side_effect=[before, after]),
-            patch.object(demo, "_submit_and_wait", return_value={"status": "COMPLETED", "id": "task-1"}),
+            patch.object(
+                demo, "_submit_and_wait", return_value={"status": "COMPLETED", "id": "task-1"}
+            ),
             patch.object(demo, "_try_evolution_metrics", return_value=None),
             patch.object(demo, "_update_weekly_summary_hint", side_effect=OSError("disk full")),
         ):

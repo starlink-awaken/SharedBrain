@@ -25,12 +25,10 @@ from __future__ import annotations
 #
 # All operations require daemon authentication and use bos_call().
 # =============================================================================
-
 import argparse
-import json
 import sys
 
-from .api_client import bos_call, DaemonConnectionError
+from .api_client import DaemonConnectionError, bos_call
 from .bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
@@ -85,6 +83,7 @@ def handle_logos_fault_status(args: argparse.Namespace) -> None:
 
             if _RICH:
                 from rich.table import Table
+
                 table = Table(show_header=False)
                 table.add_column("Property", style="cyan")
                 table.add_column("Value")
@@ -96,7 +95,9 @@ def handle_logos_fault_status(args: argparse.Namespace) -> None:
                 for key, value in data.items():
                     print(f"  {key}: {value}")
         else:
-            print_error(f"Failed to get fault tolerance status: {result.get('message', 'Unknown error')}")
+            print_error(
+                f"Failed to get fault tolerance status: {result.get('message', 'Unknown error')}"
+            )
             sys.exit(1)
     except DaemonConnectionError:
         print_error("Daemon unreachable")
@@ -125,7 +126,9 @@ def handle_logos_fault_evaluate(args: argparse.Namespace) -> None:
                 for key, value in data.items():
                     print(f"  {key}: {value}")
         else:
-            print_error(f"Failed to evaluate fault tolerance: {result.get('message', 'Unknown error')}")
+            print_error(
+                f"Failed to evaluate fault tolerance: {result.get('message', 'Unknown error')}"
+            )
             sys.exit(1)
     except DaemonConnectionError:
         print_error("Daemon unreachable")
@@ -141,12 +144,12 @@ def handle_logos_fault_configure(args: argparse.Namespace) -> None:
     try:
         # Build configuration from args
         config = {}
-        if hasattr(args, 'max_failures') and args.max_failures is not None:
-            config['max_failures'] = args.max_failures
-        if hasattr(args, 'timeout') and args.timeout is not None:
-            config['timeout'] = args.timeout
-        if hasattr(args, 'retry_policy') and args.retry_policy:
-            config['retry_policy'] = args.retry_policy
+        if hasattr(args, "max_failures") and args.max_failures is not None:
+            config["max_failures"] = args.max_failures
+        if hasattr(args, "timeout") and args.timeout is not None:
+            config["timeout"] = args.timeout
+        if hasattr(args, "retry_policy") and args.retry_policy:
+            config["retry_policy"] = args.retry_policy
 
         result = bos_call("bos://logos/fault_tolerance/configure", config)
 
@@ -157,7 +160,9 @@ def handle_logos_fault_configure(args: argparse.Namespace) -> None:
             if data.get("config"):
                 print_info("New configuration applied")
         else:
-            print_error(f"Failed to configure fault tolerance: {result.get('message', 'Unknown error')}")
+            print_error(
+                f"Failed to configure fault tolerance: {result.get('message', 'Unknown error')}"
+            )
             sys.exit(1)
     except DaemonConnectionError:
         print_error("Daemon unreachable")
@@ -183,6 +188,7 @@ def handle_logos_fault_stats(args: argparse.Namespace) -> None:
 
             if _RICH:
                 from rich.table import Table
+
                 table = Table(show_header=False)
                 table.add_column("Metric", style="cyan")
                 table.add_column("Value")
@@ -194,7 +200,9 @@ def handle_logos_fault_stats(args: argparse.Namespace) -> None:
                 for key, value in data.items():
                     print(f"  {key}: {value}")
         else:
-            print_error(f"Failed to get fault tolerance stats: {result.get('message', 'Unknown error')}")
+            print_error(
+                f"Failed to get fault tolerance stats: {result.get('message', 'Unknown error')}"
+            )
             sys.exit(1)
     except DaemonConnectionError:
         print_error("Daemon unreachable")

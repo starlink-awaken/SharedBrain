@@ -26,7 +26,6 @@ except ImportError:  # pragma: no cover
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 
-
 @dataclass
 class RLAction:
     name: str  # e.g., "route_to_local", "route_to_node_abc"
@@ -82,16 +81,12 @@ class QLearningAgent(BaseMembrane):
             q_vals = self._q[state]
             return max(q_vals, key=q_vals.__getitem__)
 
-    def learn(
-        self, state: tuple, action: str, reward: float, next_state: tuple
-    ) -> None:
+    def learn(self, state: tuple, action: str, reward: float, next_state: tuple) -> None:
         """Q-value update: Q(s,a) ← Q(s,a) + α[r + γ max Q(s',a') - Q(s,a)]"""
         with self._lock:
             current_q = self._q[state][action]
             max_next_q = max(self._q[next_state].values())
-            new_q = current_q + self.alpha * (
-                reward + self.gamma * max_next_q - current_q
-            )
+            new_q = current_q + self.alpha * (reward + self.gamma * max_next_q - current_q)
             self._q[state][action] = new_q
             self._steps += 1
             self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_decay)
@@ -187,9 +182,7 @@ class FederationRLRouter(BaseMembrane):
         failure_bucket = min(failure_count // 3, 3)  # 0, 1, 2, 3+
         return (task_type, hour, failure_bucket)
 
-    def choose_node(
-        self, request_id: str, task_type: str, failure_count: int = 0
-    ) -> str:
+    def choose_node(self, request_id: str, task_type: str, failure_count: int = 0) -> str:
         """Choose a node for this request, tracking it for future learning."""
         state = self._make_state(task_type, failure_count)
         action = self._agent.choose_action(state)

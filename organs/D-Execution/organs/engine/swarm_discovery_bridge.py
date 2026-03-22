@@ -75,9 +75,7 @@ class SwarmDiscoveryBridge:
         with self._lock:
             return {
                 "lww": {k: {"ts": ts, "value": v} for k, (ts, v) in self._crdt_lww.items()},
-                "gcounter": {
-                    k: dict(nodes) for k, nodes in self._crdt_gcounter.items()
-                },
+                "gcounter": {k: dict(nodes) for k, nodes in self._crdt_gcounter.items()},
             }
 
     def sync_state(self, remote_state: dict) -> dict:
@@ -99,7 +97,5 @@ class SwarmDiscoveryBridge:
 
             return {
                 "lww": {k: {"ts": ts, "value": v} for k, (ts, v) in self._crdt_lww.items()},
-                "gcounter": {
-                    k: dict(nodes) for k, nodes in self._crdt_gcounter.items()
-                },
+                "gcounter": {k: dict(nodes) for k, nodes in self._crdt_gcounter.items()},
             }

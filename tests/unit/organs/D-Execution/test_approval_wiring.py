@@ -25,6 +25,7 @@ from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleMana
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_spore_config(requires_approval: bool = False) -> dict:
     return {
         "id": "test-spore",
@@ -47,6 +48,7 @@ def _make_mock_hatcher(handle):
 
 def _make_handle():
     from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+
     return WorkerHandle(
         worker_id="worker_test_abc12345",
         spore_id="test-spore",
@@ -71,6 +73,7 @@ def _make_manager(hatcher=None) -> SwarmLifecycleManager:
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
+
 
 class TestWorkerHatchApproval:
     """Tests for requires_approval enforcement in _do_hatch."""

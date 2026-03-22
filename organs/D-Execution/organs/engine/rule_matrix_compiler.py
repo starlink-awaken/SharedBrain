@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -16,8 +17,10 @@ from pathlib import Path
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -43,6 +46,7 @@ Constraint: "[!!] RULE_MATRIX_COMPILER"
 # 职责: 提取所有宪法与法则文档的元数据，生产动态化规则矩阵。
 
 _log = logging.getLogger(__name__)
+
 
 class RuleMatrixCompiler(BaseMembrane):
     def __init__(self, root_dir=None):
@@ -71,6 +75,7 @@ class RuleMatrixCompiler(BaseMembrane):
                 self._parse_rule_file(md_file)
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         out_path = Path(PathResolver.resolve_config("core", "rule_matrix.json"))
         out_path.parent.mkdir(parents=True, exist_ok=True)
 

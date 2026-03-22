@@ -1,6 +1,7 @@
 """
 Tests for nucleus.Z_Microkernel.infrastructure.storage.persistence_provider
 """
+
 from __future__ import annotations
 
 import os
@@ -144,8 +145,8 @@ class TestPersistenceProvider:
         """Test getting relational provider."""
         provider = PersistenceProvider.get_relational_provider(temp_db_path)
         assert provider is not None
-        assert hasattr(provider, 'execute')
-        assert hasattr(provider, 'query')
+        assert hasattr(provider, "execute")
+        assert hasattr(provider, "query")
 
     def test_get_blob_provider(self):
         """Test getting blob provider."""
@@ -154,7 +155,7 @@ class TestPersistenceProvider:
             provider = PersistenceProvider.get_blob_provider(temp_dir)
             assert provider is not None
             # Check it has blob storage capabilities
-            assert hasattr(provider, 'store_path') or hasattr(provider, 'base_dir')
+            assert hasattr(provider, "store_path") or hasattr(provider, "base_dir")
         finally:
             shutil.rmtree(temp_dir, ignore_errors=True)
 

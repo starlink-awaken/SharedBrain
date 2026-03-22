@@ -360,7 +360,6 @@ class SystemDoctor:
             f"config/roles/ present with {len(role_files)} role(s)",
         )
 
-
     def _check_fastapi(self) -> CheckResult:
         """Verify fastapi is importable (required for the daemon API)."""
         return self._try_import(

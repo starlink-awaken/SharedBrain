@@ -9,6 +9,7 @@ Summary: "Shared prompt templates for the D-Memory cognitive sifter."
 Authority: AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -29,6 +30,7 @@ Your purpose is to act as a high-precision filter between the vast 'HoloMemory' 
 2. List the IDs of the 'Winning' fragments in order of utility inside <ranking> tags, separated by commas.
 3. If no fragments are relevant, return <ranking></ranking>.
 """
+
 
 def build_sifter_user_prompt(query: str, nodes: list[dict[str, Any]]) -> str:
     nodes_block = "\n".join([f"ID: {n['key']} | Context: {n['value']}" for n in nodes])

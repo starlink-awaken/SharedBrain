@@ -10,6 +10,7 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -192,20 +193,18 @@ class WorkerAffinityScheduler(BaseMembrane):
 
             # --- HARD affinity filter ---
             hard_rules = {
-                wid: r
-                for wid, r in self._rules.items()
-                if r.affinity_type is AffinityType.HARD
+                wid: r for wid, r in self._rules.items() if r.affinity_type is AffinityType.HARD
             }
             if hard_rules:
                 # Worker must have all labels the task requires.
                 hard_matches = {
                     w.worker_id
                     for w in candidates
-                    if w.worker_id in hard_rules
-                    and self._labels_match(task_labels, w.labels)
+                    if w.worker_id in hard_rules and self._labels_match(task_labels, w.labels)
                 }
                 candidates = [
-                    w for w in candidates
+                    w
+                    for w in candidates
                     if w.worker_id in hard_matches or w.worker_id not in hard_rules
                 ]
                 if not candidates:
@@ -332,9 +331,7 @@ class WorkerAffinityScheduler(BaseMembrane):
         else:
             # No rule — neutral label match based on overlap.
             if task_labels and worker.labels:
-                common = sum(
-                    1 for k, v in task_labels.items() if worker.labels.get(k) == v
-                )
+                common = sum(1 for k, v in task_labels.items() if worker.labels.get(k) == v)
                 affinity_score = common / len(task_labels)
             else:
                 affinity_score = 0.5
@@ -352,9 +349,7 @@ class WorkerAffinityScheduler(BaseMembrane):
             perf = 0.5  # neutral default
 
         # --- Headroom ---
-        load_ratio = (
-            worker.current_load / worker.capacity if worker.capacity > 0 else 1.0
-        )
+        load_ratio = worker.current_load / worker.capacity if worker.capacity > 0 else 1.0
         headroom = 1.0 - min(load_ratio, 1.0)
 
         return (

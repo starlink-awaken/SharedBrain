@@ -6,20 +6,20 @@ from enum import Enum
 from _typeshed import Incomplete
 
 class URing(Enum):
-    R0 = 'R0'
-    R1 = 'R1'
-    R2 = 'R2'
-    R3 = 'R3'
-    R4 = 'R4'
-    R5 = 'R5'
+    R0 = "R0"
+    R1 = "R1"
+    R2 = "R2"
+    R3 = "R3"
+    R4 = "R4"
+    R5 = "R5"
 
 class DomainTier(Enum):
-    SYS = 'sys'
-    L0 = 'l0'
-    L1 = 'l1'
-    L2 = 'l2'
-    L3 = 'l3'
-    L4 = 'l4'
+    SYS = "sys"
+    L0 = "l0"
+    L1 = "l1"
+    L2 = "l2"
+    L3 = "l3"
+    L4 = "l4"
 
 @dataclass(frozen=True)
 class ParsedURI:

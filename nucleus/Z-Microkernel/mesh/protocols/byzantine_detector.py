@@ -106,7 +106,8 @@ class ByzantineDetector:
         """Check if a set of voters forms a BFT-safe quorum."""
         with self._lock:
             trusted = sum(
-                1 for v in voters
+                1
+                for v in voters
                 if self._reputations.get(v, NodeReputation(node_id=v)).trust_level
                 in (TrustLevel.TRUSTED, TrustLevel.SUSPECT)
             )
@@ -116,12 +117,15 @@ class ByzantineDetector:
         """Filter out untrusted and banned nodes."""
         with self._lock:
             return [
-                nid for nid in node_ids
+                nid
+                for nid in node_ids
                 if self._reputations.get(nid, NodeReputation(node_id=nid)).trust_level
                 in (TrustLevel.TRUSTED, TrustLevel.SUSPECT)
             ]
 
-    def get_violations(self, target_id: str | None = None, limit: int = 50) -> list[ViolationReport]:
+    def get_violations(
+        self, target_id: str | None = None, limit: int = 50
+    ) -> list[ViolationReport]:
         with self._lock:
             violations = self._violations
             if target_id:

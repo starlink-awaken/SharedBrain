@@ -29,5 +29,11 @@ def test_synapse_registry_persistence_test_uses_canonical_imports() -> None:
     ).read_text(encoding="utf-8")
 
     assert "sys.path.insert" not in source
-    assert "from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt" in source
-    assert "from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry, SynapseStatus" in source
+    assert (
+        "from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt"
+        in source
+    )
+    assert (
+        "from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry, SynapseStatus"
+        in source
+    )

@@ -34,9 +34,7 @@ class ComputeWorkerBridge:
 
     # ── registration ─────────────────────────────────────────────────
 
-    def register_worker(
-        self, worker_id: str, host: str, port: int, capacity: int
-    ) -> WorkerRecord:
+    def register_worker(self, worker_id: str, host: str, port: int, capacity: int) -> WorkerRecord:
         now = time.time()
         rec = WorkerRecord(
             worker_id=worker_id,
@@ -126,11 +124,7 @@ class ComputeWorkerBridge:
     def get_stale_workers(self, timeout_s: float = 60.0) -> list[str]:
         now = time.time()
         with self._lock:
-            return [
-                wid
-                for wid, w in self._workers.items()
-                if now - w.last_heartbeat > timeout_s
-            ]
+            return [wid for wid, w in self._workers.items() if now - w.last_heartbeat > timeout_s]
 
     # ── load management ──────────────────────────────────────────────
 
@@ -141,13 +135,8 @@ class ComputeWorkerBridge:
             for w in self._workers.values():
                 if w.shard_id is None or w.capacity == 0:
                     continue
-                shard_loads.setdefault(w.shard_id, []).append(
-                    w.current_load / w.capacity
-                )
-            return {
-                sid: sum(ratios) / len(ratios)
-                for sid, ratios in shard_loads.items()
-            }
+                shard_loads.setdefault(w.shard_id, []).append(w.current_load / w.capacity)
+            return {sid: sum(ratios) / len(ratios) for sid, ratios in shard_loads.items()}
 
     def rebalance(self, target_load: float = 0.7) -> list[tuple[str, str, str]]:
         """Move workers from overloaded shards to underloaded ones.

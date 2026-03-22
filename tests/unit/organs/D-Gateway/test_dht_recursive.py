@@ -1,4 +1,3 @@
-
 import asyncio
 import socket
 
@@ -9,8 +8,9 @@ from organs.D_Gateway.organs.discovery.dht_node import DHTNode
 
 def find_free_port():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(('', 0))
+        s.bind(("", 0))
         return s.getsockname()[1]
+
 
 @pytest.mark.asyncio
 async def test_dht_recursive_discovery():

@@ -54,8 +54,12 @@ def test_shared_router_auto_register_uses_dynamic_module_loading(monkeypatch) ->
     orchestrator = object()
 
     module_map = {
-        "organs.D_Execution.organs.execution_coordinator": types.SimpleNamespace(Coordinator=_Coordinator),
-        "organs.D_Execution.organs.agent_orchestrator": types.SimpleNamespace(Orchestrator=orchestrator),
+        "organs.D_Execution.organs.execution_coordinator": types.SimpleNamespace(
+            Coordinator=_Coordinator
+        ),
+        "organs.D_Execution.organs.agent_orchestrator": types.SimpleNamespace(
+            Orchestrator=orchestrator
+        ),
         "organs.D_Execution.organs.tool_dispatcher": types.SimpleNamespace(Dispatcher=_Dispatcher),
     }
 
@@ -84,9 +88,9 @@ def test_router_registers_memory_routes_via_domain_registrar() -> None:
 
 
 def test_router_source_delegates_memory_registration_to_registrar() -> None:
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/uri_router.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/organs/uri_router.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "organs.D_Memory.organs.main_controller" not in source
     assert "organs.D_Memory.organs.fact_graph" not in source
@@ -137,6 +141,7 @@ def test_register_domain_routes_calls_all_six_domains(monkeypatch) -> None:
     def _make_spy(name: str):
         def _spy(_router: object) -> None:
             called.append(name)
+
         return _spy
 
     for domain_name, helper_attr in _ALL_DOMAIN_HELPERS:
@@ -158,6 +163,7 @@ def test_register_domain_routes_skips_failing_domain_without_blocking_others(mon
     def _make_spy(name: str):
         def _spy(_router: object) -> None:
             called.append(name)
+
         return _spy
 
     def _broken_memory(_router: object) -> None:
@@ -181,6 +187,7 @@ def test_register_cross_domain_stubs_emits_deprecation_warning() -> None:
     router = module.URIRouter()
 
     import warnings
+
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         router._register_cross_domain_stubs()

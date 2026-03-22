@@ -24,14 +24,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_bos_daemon_swarm_standby_avoids_import_time_path_hacks() -> None:
-    source = (
-        PROJECT_ROOT / "bin/bos_daemon/swarm_standby.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "bin/bos_daemon/swarm_standby.py").read_text(encoding="utf-8")
 
-    assert (
-        "from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import"
-        in source
-    )
+    assert "from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import" in source
     assert 'if __name__ == "__main__" and __package__ is None:' in source
     assert "sys.path.insert(0, str(_REPO_ROOT))" not in source
     assert "from bos_daemon.swarm import start_swarm_standby_workers" not in source

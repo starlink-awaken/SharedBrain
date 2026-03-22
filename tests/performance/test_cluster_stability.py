@@ -1,4 +1,3 @@
-
 import asyncio
 import os
 import socket
@@ -13,12 +12,14 @@ from organs.D_Gateway.organs.discovery.dht_node import DHTNode
 
 def find_free_port():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(('', 0))
+        s.bind(("", 0))
         return s.getsockname()[1]
+
 
 # [PB-5] Set BOS_ROOT
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
+
 
 @pytest.mark.asyncio
 async def test_cluster_stability_and_healing():
@@ -51,9 +52,11 @@ async def test_cluster_stability_and_healing():
     _ = SelfHealer(trigger)
 
     spy_triggered = asyncio.Event()
+
     async def spy_handler(score, context):
-        print(f"  [Spy] Healing triggered with score {score*100:.1f}")
+        print(f"  [Spy] Healing triggered with score {score * 100:.1f}")
         spy_triggered.set()
+
     trigger.add_handler(spy_handler)
 
     # 3. Start Trigger
@@ -68,8 +71,11 @@ async def test_cluster_stability_and_healing():
     finally:
         trigger.stop()
         trigger_task.cancel()
-        for n in nodes: await n.stop()
-        for t in tasks: t.cancel()
+        for n in nodes:
+            await n.stop()
+        for t in tasks:
+            t.cancel()
+
 
 if __name__ == "__main__":
     asyncio.run(test_cluster_stability_and_healing())

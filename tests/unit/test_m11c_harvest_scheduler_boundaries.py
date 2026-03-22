@@ -200,7 +200,9 @@ class TestHarvestSchedulerExternalHarvestBoundaries:
                 "organs.D_Harvest.extractors.html_extractor": SimpleNamespace(
                     HtmlContentExtractor=lambda: object()
                 ),
-                "organs.D_Harvest.orchestrator": SimpleNamespace(HarvestOrchestrator=lambda **_: None),
+                "organs.D_Harvest.orchestrator": SimpleNamespace(
+                    HarvestOrchestrator=lambda **_: None
+                ),
                 "organs.D_Harvest.quality.gate": SimpleNamespace(QualityGate=lambda: object()),
                 "organs.D_Harvest.sources.registry": SimpleNamespace(
                     SourceRegistry=MagicMock(

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -526,6 +527,7 @@ class TestIntegrationHubAdditional:
     def test_get_integration_hub_singleton(self):
         """Lines 614-616: get_integration_hub creates singleton."""
         import organs.D_Gateway.organs.integrations as mod
+
         # Reset singleton to ensure creation path is exercised
         mod._global_integration_hub = None
         hub1 = mod.get_integration_hub()
@@ -541,6 +543,7 @@ class TestSlackBotAPICalls:
 
     def _make_slack_handler(self):
         from organs.D_Gateway.organs.integrations import AIOHTTP_AVAILABLE, SlackBotHandler
+
         return SlackBotHandler(
             bot_token="xoxb-test-token",
             signing_secret="test-secret",
@@ -556,12 +559,15 @@ class TestSlackBotAPICalls:
         mock_session = AsyncMock()
         mock_session.__aenter__ = AsyncMock(return_value=mock_session)
         mock_session.__aexit__ = AsyncMock(return_value=False)
-        mock_session.post = MagicMock(return_value=AsyncMock(
-            __aenter__=AsyncMock(return_value=mock_response),
-            __aexit__=AsyncMock(return_value=False),
-        ))
+        mock_session.post = MagicMock(
+            return_value=AsyncMock(
+                __aenter__=AsyncMock(return_value=mock_response),
+                __aexit__=AsyncMock(return_value=False),
+            )
+        )
 
         import aiohttp
+
         with patch.object(aiohttp, "ClientSession", return_value=mock_session):
             result = await handler._send_message("#general", "Hello!")
         assert result == {"ok": True}
@@ -576,12 +582,15 @@ class TestSlackBotAPICalls:
         mock_session = AsyncMock()
         mock_session.__aenter__ = AsyncMock(return_value=mock_session)
         mock_session.__aexit__ = AsyncMock(return_value=False)
-        mock_session.post = MagicMock(return_value=AsyncMock(
-            __aenter__=AsyncMock(return_value=mock_response),
-            __aexit__=AsyncMock(return_value=False),
-        ))
+        mock_session.post = MagicMock(
+            return_value=AsyncMock(
+                __aenter__=AsyncMock(return_value=mock_response),
+                __aexit__=AsyncMock(return_value=False),
+            )
+        )
 
         import aiohttp
+
         with patch.object(aiohttp, "ClientSession", return_value=mock_session):
             result = await handler._send_message(
                 "#general", "Hi!", blocks=[{"type": "section"}], thread_ts="12345"
@@ -593,6 +602,7 @@ class TestSlackBotAPICalls:
         """Lines 477-479: returns error when aiohttp not available."""
         handler, _ = self._make_slack_handler()
         import organs.D_Gateway.organs.integrations as mod
+
         with patch.object(mod, "AIOHTTP_AVAILABLE", False):
             result = await handler._send_message("#general", "Hi!")
         assert result["status"] == "error"
@@ -644,12 +654,15 @@ class TestSlackBotAPICalls:
         mock_session = AsyncMock()
         mock_session.__aenter__ = AsyncMock(return_value=mock_session)
         mock_session.__aexit__ = AsyncMock(return_value=False)
-        mock_session.post = MagicMock(return_value=AsyncMock(
-            __aenter__=AsyncMock(return_value=mock_response),
-            __aexit__=AsyncMock(return_value=False),
-        ))
+        mock_session.post = MagicMock(
+            return_value=AsyncMock(
+                __aenter__=AsyncMock(return_value=mock_response),
+                __aexit__=AsyncMock(return_value=False),
+            )
+        )
 
         import aiohttp
+
         with patch.object(aiohttp, "ClientSession", return_value=mock_session):
             result = await handler.send_ephemeral("#general", "U123", "Ephemeral msg")
         assert result == {"ok": True}
@@ -659,6 +672,7 @@ class TestSlackBotAPICalls:
         """Lines 516-518: returns error when aiohttp not available."""
         handler, _ = self._make_slack_handler()
         import organs.D_Gateway.organs.integrations as mod
+
         with patch.object(mod, "AIOHTTP_AVAILABLE", False):
             result = await handler.send_ephemeral("#general", "U123", "Hi!")
         assert result["status"] == "error"

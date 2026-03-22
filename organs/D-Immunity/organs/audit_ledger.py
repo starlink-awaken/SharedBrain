@@ -70,15 +70,15 @@ class AuditRecord:
             ``"GENESIS_BLOCK"`` for the first entry.
     """
 
-    row_id: int          # auto-incremented SQLite primary key
-    timestamp: float     # Unix epoch (seconds, fractional)
-    chain_hash: str      # SHA-256 of serialised entry + prev_hash
-    actor: str           # agent/component that performed the action
-    action: str          # operation name (e.g. "write", "SYSTEM_UPGRADE")
-    resource: str        # target resource path or identifier
-    result: str          # outcome ("SUCCESS", "DENIED", etc.)
-    details: dict | None = field(default=None)          # optional free-form metadata
-    prev_hash: str = field(default="GENESIS_BLOCK")     # hash of the preceding record
+    row_id: int  # auto-incremented SQLite primary key
+    timestamp: float  # Unix epoch (seconds, fractional)
+    chain_hash: str  # SHA-256 of serialised entry + prev_hash
+    actor: str  # agent/component that performed the action
+    action: str  # operation name (e.g. "write", "SYSTEM_UPGRADE")
+    resource: str  # target resource path or identifier
+    result: str  # outcome ("SUCCESS", "DENIED", etc.)
+    details: dict | None = field(default=None)  # optional free-form metadata
+    prev_hash: str = field(default="GENESIS_BLOCK")  # hash of the preceding record
 
 
 @dataclass
@@ -96,6 +96,7 @@ class VerificationResult:
     chain_length: int
     first_violation_id: str | None = field(default=None)
     violations: list[str] = field(default_factory=list)
+
 
 _AUDIT_QUEUE_FLUSH_THRESHOLD = 8_000  # flush to DB before deque starts dropping
 
@@ -151,7 +152,10 @@ class AuditLedger(BaseMembrane):
         content = f"{entry_data}:{prev_hash}"
         if AUDIT_SIGNING_KEY:
             import hmac as _hmac
-            return _hmac.new(AUDIT_SIGNING_KEY.encode(), content.encode(), hashlib.sha256).hexdigest()
+
+            return _hmac.new(
+                AUDIT_SIGNING_KEY.encode(), content.encode(), hashlib.sha256
+            ).hexdigest()
         # Fallback to plain SHA-256 if no signing key configured
         return hashlib.sha256(content.encode()).hexdigest()
 
@@ -182,7 +186,9 @@ class AuditLedger(BaseMembrane):
                 pending,
             )
             conn.commit()
-            _log.info("AuditLedger._flush_audit_cache: flushed %d queued entries to DB", len(pending))
+            _log.info(
+                "AuditLedger._flush_audit_cache: flushed %d queued entries to DB", len(pending)
+            )
         except sqlite3.Error as e:
             _log.error("AuditLedger._flush_audit_cache failed: %s", e)
             # Re-queue the entries to avoid data loss
@@ -224,7 +230,9 @@ class AuditLedger(BaseMembrane):
         try:
             self.close()
         except sqlite3.Error:
-            _log.debug("AuditLedger.__del__ cleanup skipped due to sqlite close error", exc_info=True)
+            _log.debug(
+                "AuditLedger.__del__ cleanup skipped due to sqlite close error", exc_info=True
+            )
 
     def _init_db(self) -> None:
         """Create the ``audit_log`` table if it does not already exist."""
@@ -471,7 +479,17 @@ class AuditLedger(BaseMembrane):
         prev_hash = "GENESIS_BLOCK"
 
         for row in rows:
-            row_id, timestamp, actor, action, resource, result, details_raw, stored_prev, stored_hash = row
+            (
+                row_id,
+                timestamp,
+                actor,
+                action,
+                resource,
+                result,
+                details_raw,
+                stored_prev,
+                stored_hash,
+            ) = row
 
             # Recompute entry_data the same way log_action does
             try:
@@ -507,18 +525,14 @@ class AuditLedger(BaseMembrane):
         """验证内部状态一致性：检查 DB 连接、表存在性、记录数。"""
         try:
             conn = self._get_conn()
-            cursor = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            )
+            cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
             tables = {row[0] for row in cursor.fetchall()}
             required = {"audit_log"}
             missing = required - tables
             if missing:
                 _log.warning("AuditLedger: missing tables: %s", missing)
                 return False
-            count = conn.execute(
-                "SELECT COUNT(*) FROM audit_log"
-            ).fetchone()[0]
+            count = conn.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
             _log.debug("AuditLedger validate_internal_state: %d records", count)
             return True
         except sqlite3.Error as e:
@@ -548,7 +562,17 @@ class AuditLedger(BaseMembrane):
 
             violations = []
             for row in rows:
-                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                (
+                    row_id,
+                    timestamp,
+                    actor,
+                    action,
+                    resource,
+                    result,
+                    details_raw,
+                    prev_hash,
+                    chain_hash,
+                ) = row
                 try:
                     details = json.loads(details_raw) if details_raw else {}
                 except (TypeError, ValueError):
@@ -556,17 +580,19 @@ class AuditLedger(BaseMembrane):
 
                 # Filter by violation_source
                 if details.get("violation_source") == violation_source:
-                    violations.append({
-                        "id": row_id,
-                        "timestamp": timestamp,
-                        "actor": actor,
-                        "action": action,
-                        "resource": resource,
-                        "result": result,
-                        "details": details,
-                        "prev_hash": prev_hash,
-                        "chain_hash": chain_hash,
-                    })
+                    violations.append(
+                        {
+                            "id": row_id,
+                            "timestamp": timestamp,
+                            "actor": actor,
+                            "action": action,
+                            "resource": resource,
+                            "result": result,
+                            "details": details,
+                            "prev_hash": prev_hash,
+                            "chain_hash": chain_hash,
+                        }
+                    )
 
             return violations
         except sqlite3.Error as e:
@@ -596,7 +622,17 @@ class AuditLedger(BaseMembrane):
 
             violations = []
             for row in rows:
-                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                (
+                    row_id,
+                    timestamp,
+                    actor,
+                    action,
+                    resource,
+                    result,
+                    details_raw,
+                    prev_hash,
+                    chain_hash,
+                ) = row
                 try:
                     details = json.loads(details_raw) if details_raw else {}
                 except (TypeError, ValueError):
@@ -605,17 +641,19 @@ class AuditLedger(BaseMembrane):
                 # Filter by threat level
                 threat_level = details.get("threat_level", 0)
                 if min_level <= threat_level <= max_level:
-                    violations.append({
-                        "id": row_id,
-                        "timestamp": timestamp,
-                        "actor": actor,
-                        "action": action,
-                        "resource": resource,
-                        "result": result,
-                        "details": details,
-                        "prev_hash": prev_hash,
-                        "chain_hash": chain_hash,
-                    })
+                    violations.append(
+                        {
+                            "id": row_id,
+                            "timestamp": timestamp,
+                            "actor": actor,
+                            "action": action,
+                            "resource": resource,
+                            "result": result,
+                            "details": details,
+                            "prev_hash": prev_hash,
+                            "chain_hash": chain_hash,
+                        }
+                    )
 
             return violations
         except sqlite3.Error as e:
@@ -648,23 +686,35 @@ class AuditLedger(BaseMembrane):
 
             violations = []
             for row in rows:
-                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                (
+                    row_id,
+                    timestamp,
+                    actor,
+                    action,
+                    resource,
+                    result,
+                    details_raw,
+                    prev_hash,
+                    chain_hash,
+                ) = row
                 try:
                     details = json.loads(details_raw) if details_raw else {}
                 except (TypeError, ValueError):
                     details = {}
 
-                violations.append({
-                    "id": row_id,
-                    "timestamp": timestamp,
-                    "actor": actor,
-                    "action": action,
-                    "resource": resource,
-                    "result": result,
-                    "details": details,
-                    "prev_hash": prev_hash,
-                    "chain_hash": chain_hash,
-                })
+                violations.append(
+                    {
+                        "id": row_id,
+                        "timestamp": timestamp,
+                        "actor": actor,
+                        "action": action,
+                        "resource": resource,
+                        "result": result,
+                        "details": details,
+                        "prev_hash": prev_hash,
+                        "chain_hash": chain_hash,
+                    }
+                )
 
             return violations
         except sqlite3.Error as e:
@@ -695,23 +745,35 @@ class AuditLedger(BaseMembrane):
 
             violations = []
             for row in rows:
-                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                (
+                    row_id,
+                    timestamp,
+                    actor,
+                    action,
+                    resource,
+                    result,
+                    details_raw,
+                    prev_hash,
+                    chain_hash,
+                ) = row
                 try:
                     details = json.loads(details_raw) if details_raw else {}
                 except (TypeError, ValueError):
                     details = {}
 
-                violations.append({
-                    "id": row_id,
-                    "timestamp": timestamp,
-                    "actor": actor,
-                    "action": action,
-                    "resource": resource,
-                    "result": result,
-                    "details": details,
-                    "prev_hash": prev_hash,
-                    "chain_hash": chain_hash,
-                })
+                violations.append(
+                    {
+                        "id": row_id,
+                        "timestamp": timestamp,
+                        "actor": actor,
+                        "action": action,
+                        "resource": resource,
+                        "result": result,
+                        "details": details,
+                        "prev_hash": prev_hash,
+                        "chain_hash": chain_hash,
+                    }
+                )
 
             return violations
         except sqlite3.Error as e:
@@ -752,23 +814,35 @@ class AuditLedger(BaseMembrane):
 
             records = []
             for row in rows:
-                row_id, timestamp, actor, action, resource, result, details_raw, prev_hash, chain_hash = row
+                (
+                    row_id,
+                    timestamp,
+                    actor,
+                    action,
+                    resource,
+                    result,
+                    details_raw,
+                    prev_hash,
+                    chain_hash,
+                ) = row
                 try:
                     details = json.loads(details_raw) if details_raw else {}
                 except (TypeError, ValueError):
                     details = {}
 
-                records.append({
-                    "id": row_id,
-                    "timestamp": timestamp,
-                    "actor": actor,
-                    "action": action,
-                    "resource": resource,
-                    "result": result,
-                    "details": details,
-                    "prev_hash": prev_hash,
-                    "chain_hash": chain_hash,
-                })
+                records.append(
+                    {
+                        "id": row_id,
+                        "timestamp": timestamp,
+                        "actor": actor,
+                        "action": action,
+                        "resource": resource,
+                        "result": result,
+                        "details": details,
+                        "prev_hash": prev_hash,
+                        "chain_hash": chain_hash,
+                    }
+                )
 
             output_path = Path(output_path)
             output_path.parent.mkdir(parents=True, exist_ok=True)

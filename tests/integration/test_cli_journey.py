@@ -13,6 +13,7 @@ Each test invokes the CLI as a subprocess (``python3 -m bin.bos_cli.main``)
 with ``BOS_NON_INTERACTIVE=1`` and a dead-daemon URL so no live daemon is
 required.  File-system state is isolated via ``tmp_path`` + ``BOS_ROOT``.
 """
+
 from __future__ import annotations
 
 import json
@@ -182,10 +183,7 @@ class TestCLIHandlerIntegration:
         )
         lower = combined.lower()
         assert (
-            "daemon" in lower
-            or "unreachable" in lower
-            or "connection" in lower
-            or "error" in lower
+            "daemon" in lower or "unreachable" in lower or "connection" in lower or "error" in lower
         ), f"Expected daemon-related error, got: {combined}"
 
     def test_init_json_output_structure(self, tmp_path: Path) -> None:
@@ -225,11 +223,9 @@ class TestCLIErrorHandling:
         assert result.returncode == 2
         combined = result.stdout + result.stderr
         lower = combined.lower()
-        assert (
-            "unknown command" in lower
-            or "invalid choice" in lower
-            or "error" in lower
-        ), f"Expected error message for unknown command, got: {combined}"
+        assert "unknown command" in lower or "invalid choice" in lower or "error" in lower, (
+            f"Expected error message for unknown command, got: {combined}"
+        )
 
     def test_cli_call_invalid_uri_error(self) -> None:
         """``bos call`` with invalid URI produces a clear error."""
@@ -237,15 +233,11 @@ class TestCLIErrorHandling:
         result = run_cli("call", "not-a-valid-uri")
         # Should still attempt the call (parser accepts any string for uri),
         # and fail at daemon level
-        assert result.returncode in (1, 2), (
-            f"Expected error exit, got rc={result.returncode}"
-        )
+        assert result.returncode in (1, 2), f"Expected error exit, got rc={result.returncode}"
 
     def test_cli_call_bad_json_payload(self) -> None:
         """``bos call`` with malformed --payload JSON exits with code 2."""
-        result = run_cli(
-            "call", "bos://execution/status", "--payload", "{bad json!!}"
-        )
+        result = run_cli("call", "bos://execution/status", "--payload", "{bad json!!}")
         assert result.returncode == 2, (
             f"Expected EXIT_USAGE (2) for bad JSON, got {result.returncode}"
         )
@@ -315,11 +307,7 @@ class TestCLIErrorHandling:
         assert result.returncode == 2
         combined = result.stdout + result.stderr
         lower = combined.lower()
-        assert (
-            "did you mean" in lower
-            or "status" in lower
-            or "unknown command" in lower
-        )
+        assert "did you mean" in lower or "status" in lower or "unknown command" in lower
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -350,17 +338,13 @@ class TestCLIUserJourney:
         assert result.returncode == 0
         combined = result.stdout + result.stderr
         for keyword in ("doctor", "pulse", "economy", "memory", "roles"):
-            assert keyword in combined, (
-                f"Expected '{keyword}' in help output"
-            )
+            assert keyword in combined, f"Expected '{keyword}' in help output"
 
     def test_cli_pulse(self) -> None:
         """``bos pulse --limit 5`` runs the pulse monitor without crashing."""
         result = run_cli("pulse", "--limit", "5")
         self._assert_no_traceback(result)
-        assert result.returncode in (0, 1), (
-            f"pulse exited with unexpected code {result.returncode}"
-        )
+        assert result.returncode in (0, 1), f"pulse exited with unexpected code {result.returncode}"
         combined = result.stdout + result.stderr
         assert len(combined) > 0, "pulse produced no output"
 

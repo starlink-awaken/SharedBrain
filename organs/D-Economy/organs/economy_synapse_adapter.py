@@ -34,15 +34,15 @@ _log = logging.getLogger(__name__)
 
 # ── Supported capabilities ────────────────────────────────────────────────────
 _CAPABILITIES = [
-    "economy.ledger.consume",   # deduct EU from ledger
-    "economy.ledger.report",    # report ledger usage
-    "economy.budget.check",     # check current balance
+    "economy.ledger.consume",  # deduct EU from ledger
+    "economy.ledger.report",  # report ledger usage
+    "economy.budget.check",  # check current balance
 ]
 
 _ACTION_MAP = {
     "economy.ledger.consume": "_do_consume",
-    "economy.ledger.report":  "_do_report",
-    "economy.budget.check":   "_do_budget_check",
+    "economy.ledger.report": "_do_report",
+    "economy.budget.check": "_do_budget_check",
 }
 
 
@@ -101,8 +101,7 @@ class EconomySynapseAdapter(ISynapseWorker, BaseMembrane):
         action = envelope.payload.get("action", "")
         if action not in _ACTION_MAP:
             raise ValueError(
-                f"EconomySynapseAdapter: unknown action '{action}'. "
-                f"Supported: {list(_ACTION_MAP)}"
+                f"EconomySynapseAdapter: unknown action '{action}'. Supported: {list(_ACTION_MAP)}"
             )
         if envelope.eu_budget > self._eu_budget:
             raise ValueError(

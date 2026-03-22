@@ -16,9 +16,7 @@ from organs.D_Immunity.organs.policies import PolicyResult, PolicyVerdict
 # Default BOS ports
 _DEFAULT_ALLOWED_PORTS: frozenset[int] = frozenset({7420, 7421, 8080, 443, 80})
 
-_HOSTNAME_RE = re.compile(
-    r"^(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.[A-Za-z0-9-]{1,63})*$"
-)
+_HOSTNAME_RE = re.compile(r"^(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.[A-Za-z0-9-]{1,63})*$")
 
 
 class NetworkIsolationPolicy:

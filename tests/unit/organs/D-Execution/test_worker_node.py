@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -70,9 +71,7 @@ class TestWorkerNodeInit(unittest.TestCase):
 
     def test_spore_template_file(self):
         data = {"capabilities": ["go", "grpc"], "persona": "backend"}
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".json", delete=False
-        ) as fh:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as fh:
             json.dump(data, fh)
             fpath = fh.name
         wn = WorkerNode("node-4", spore_template=fpath)

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import hmac
@@ -19,11 +20,13 @@ try:
     from organs.D_Gateway.organs.api_gateway import _get_cluster_key  # noqa: PLC0415
 except ImportError:
     import os as _os
+
     def _get_cluster_key() -> str:
         key = _os.environ.get("BOS_CLUSTER_KEY")
         if not key:
             raise ValueError("BOS_CLUSTER_KEY is required")
         return key
+
 
 _log = logging.getLogger(__name__)
 
@@ -62,8 +65,6 @@ class _APIHandlersMixin:
             _log.exception("soul_handshake handler error: %s", e)
             return APIResponse.error(str(e), status_code=500)
 
-
-
     async def task_dispatch_handler(self, request: APIRequest) -> APIResponse:
         """Handle a task delegated from a remote node.
 
@@ -80,10 +81,12 @@ class _APIHandlersMixin:
             expected_key = _get_cluster_key()
         except ValueError as exc:
             _log.error("task_dispatch_handler: cluster key not configured: %s", exc)
-            return APIResponse.error("Server misconfiguration", status_code=500, code="internal_error")
+            return APIResponse.error(
+                "Server misconfiguration", status_code=500, code="internal_error"
+            )
 
-        auth_header = request.headers.get('Authorization', '')
-        provided_key = auth_header[len("Bearer "):] if auth_header.startswith("Bearer ") else ""
+        auth_header = request.headers.get("Authorization", "")
+        provided_key = auth_header[len("Bearer ") :] if auth_header.startswith("Bearer ") else ""
         if not hmac.compare_digest(provided_key, expected_key):
             return APIResponse.error("Invalid Cluster Key", status_code=401, code="auth_failed")
 
@@ -91,17 +94,17 @@ class _APIHandlersMixin:
             payload = request.body or {}
             _log.info(
                 "task_dispatch_handler: received remote task intent=%s",
-                payload.get('intent', 'Unknown'),
+                payload.get("intent", "Unknown"),
             )
-            return APIResponse.ok({
-                "status": "COMPLETED",
-                "result": "Remote execution simulated successfully",
-                "task_id": payload.get("task_id", "unknown")
-            })
+            return APIResponse.ok(
+                {
+                    "status": "COMPLETED",
+                    "result": "Remote execution simulated successfully",
+                    "task_id": payload.get("task_id", "unknown"),
+                }
+            )
         except (TypeError, KeyError, AttributeError) as e:
             return APIResponse.error(str(e), status_code=500, code="internal_error")
-
-
 
     async def fact_graph_query_handler(self, request: APIRequest) -> APIResponse:
         """Handle a federated FactGraph query from a remote node.
@@ -120,10 +123,12 @@ class _APIHandlersMixin:
             expected_key = _get_cluster_key()
         except ValueError as exc:
             _log.error("fact_graph_query_handler: cluster key not configured: %s", exc)
-            return APIResponse.error("Server misconfiguration", status_code=500, code="internal_error")
+            return APIResponse.error(
+                "Server misconfiguration", status_code=500, code="internal_error"
+            )
 
-        auth_header = request.headers.get('Authorization', '')
-        provided_key = auth_header[len("Bearer "):] if auth_header.startswith("Bearer ") else ""
+        auth_header = request.headers.get("Authorization", "")
+        provided_key = auth_header[len("Bearer ") :] if auth_header.startswith("Bearer ") else ""
         if not hmac.compare_digest(provided_key, expected_key):
             return APIResponse.error("Invalid Cluster Key", status_code=401, code="auth_failed")
 
@@ -144,8 +149,6 @@ class _APIHandlersMixin:
         except (ImportError, TypeError, ValueError, AttributeError, RuntimeError) as e:
             return APIResponse.error(str(e), status_code=500, code="internal_error")
 
-
-
     async def swarm_nodes_handler(self, request: APIRequest) -> APIResponse:
         """返回本地 NodeRegistry 中发现的节点列表"""
         try:
@@ -155,7 +158,6 @@ class _APIHandlersMixin:
             return APIResponse.ok({"nodes": nodes})
         except (ImportError, TypeError, AttributeError, RuntimeError) as e:
             return APIResponse.error(str(e), status_code=500)
-
 
     async def _metrics_handler(self, request: web.Request) -> web.Response:
         """Expose Prometheus-compatible metrics at ``/metrics``.
@@ -176,19 +178,18 @@ class _APIHandlersMixin:
         lines = [
             "# HELP bos_gateway_requests_total Total requests processed",
             "# TYPE bos_gateway_requests_total counter",
-            f'bos_gateway_requests_total {m.get("requests_total", 0)}',
+            f"bos_gateway_requests_total {m.get('requests_total', 0)}",
             "# HELP bos_gateway_errors_total Total errors",
             "# TYPE bos_gateway_errors_total counter",
-            f'bos_gateway_errors_total {m.get("requests_error", 0)}',
+            f"bos_gateway_errors_total {m.get('requests_error', 0)}",
             "# HELP bos_gateway_active_connections Current active connections",
             "# TYPE bos_gateway_active_connections gauge",
-            f'bos_gateway_active_connections {m.get("active_connections", 0)}',
+            f"bos_gateway_active_connections {m.get('active_connections', 0)}",
             "# HELP bos_gateway_uptime_seconds Gateway uptime in seconds",
             "# TYPE bos_gateway_uptime_seconds gauge",
-            f'bos_gateway_uptime_seconds {h.get("uptime_seconds", 0)}',
+            f"bos_gateway_uptime_seconds {h.get('uptime_seconds', 0)}",
         ]
         return web.Response(text="\n".join(lines) + "\n", content_type="text/plain")
-
 
     async def _health_handler(self, request: web.Request) -> web.Response:
         """Expose JSON health status at ``/health``.
@@ -197,6 +198,7 @@ class _APIHandlersMixin:
         healthy, or HTTP 503 with ``{"status": "degraded"}`` otherwise.
         """
         import json as _json
+
         data = self.health_check()
         status_code = 200 if data.get("status") == "ok" else 503
         return web.Response(
@@ -204,4 +206,3 @@ class _APIHandlersMixin:
             content_type="application/json",
             status=status_code,
         )
-

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -40,6 +41,7 @@ Summary: '自愈引擎 (ZeroClaw 重构版)：负责自动修复系统中的元�
 # 源自先祖逻辑: MetaSharedBrain/08-infrastructure/03-core/zeroclaw.py
 
 _log = logging.getLogger(__name__)
+
 
 class SelfHealer(BaseMembrane):
     def __init__(self):
@@ -178,4 +180,3 @@ if __name__ == "__main__":
     # 事前自审：目标路径是否安全？是的，受 BaseMembrane 约束。
     # 逻辑是否真实提取？是的，重构了 ZeroClaw 的核心 heal 逻辑。
     Healer.heal_file("nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md")
-

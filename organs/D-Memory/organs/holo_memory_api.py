@@ -11,6 +11,7 @@ Tags: [memory, holo, api, tiered, p17]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -29,10 +30,13 @@ except ImportError:
             BaseMembrane,  # type: ignore[no-redef]
         )
     except ImportError:
+
         class BaseMembrane:  # type: ignore[no-redef]
             """Fallback stub when nucleus is not importable."""
+
             def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
                 pass
+
             def validate_internal_state(self) -> bool:
                 return True
 

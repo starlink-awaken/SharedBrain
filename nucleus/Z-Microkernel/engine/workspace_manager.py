@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,6 +39,7 @@ import subprocess
 # DI Container support — prefer DI singleton over module-level global
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer as _DIContainer
+
     HAS_DI_CONTAINER = True
     DIContainer = _DIContainer
 except ImportError:

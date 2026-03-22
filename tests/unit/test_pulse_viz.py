@@ -14,14 +14,18 @@ def test_topology_panel_rendering():
     content = str(panel.renderable)
     assert "MEMORY" in content or "Nucleus" in content
 
+
 def test_layout_includes_topology():
     """验证布局是否包含 topology 区域。"""
     layout = make_layout()
+
     # 深度检查子布局
     def has_layout(node, name):
-        if node.name == name: return True
+        if node.name == name:
+            return True
         for child in node.children:
-            if has_layout(child, name): return True
+            if has_layout(child, name):
+                return True
         return False
 
     assert has_layout(layout, "topology")

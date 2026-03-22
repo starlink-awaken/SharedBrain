@@ -90,6 +90,7 @@ def _load_fact_graph() -> Any | None:
 @dataclass
 class HealingMetrics:
     """自愈过程的代谢指标"""
+
     eu_cost: float = 0.0
     tests_run: int = 0
     tests_passed: int = 0
@@ -112,6 +113,7 @@ class HealingMetrics:
 @dataclass
 class HealingResult:
     """自愈操作结果"""
+
     status: str  # success, failed, partial
     action_taken: str
     metrics: HealingMetrics
@@ -151,6 +153,7 @@ class AutoHealer:
         触发基于故障模式的自动修复流程（v2.2 联邦增强版）。
         """
         import time
+
         start_time = time.time()
 
         _log.info(f"🩺 [AutoHealer v2.2] Initiating healing process for: {failure_pattern}")
@@ -189,7 +192,9 @@ class AutoHealer:
 
         if self.energy_ledger and agent_id:
             try:
-                self.energy_ledger.deduct_eu(agent_id=agent_id, operation="AUTO_HEALING", ref_id=f"heal_{target_file}")
+                self.energy_ledger.deduct_eu(
+                    agent_id=agent_id, operation="AUTO_HEALING", ref_id=f"heal_{target_file}"
+                )
             except _LEDGER_OPERATIONAL_ERRORS as e:
                 if not _is_supported_auto_healer_error(e):
                     raise
@@ -213,7 +218,9 @@ class AutoHealer:
             ).to_dict()
         else:
             _log.warning(f"❌ [AutoHealer] Healing failed: {report}")
-            return HealingResult(status="failed", action_taken="none", metrics=metrics, error_message=report).to_dict()
+            return HealingResult(
+                status="failed", action_taken="none", metrics=metrics, error_message=report
+            ).to_dict()
 
     def _distill_procedural_memory(self, pattern: str, target: str, patch: str) -> bool:
         """[RFC-029] 将成功修复的经验提炼为程序性记忆。"""
@@ -253,9 +260,7 @@ class AutoHealer:
                 "validation_result": {"success_rate": metrics.to_dict()["success_rate"]},
             }
             try:
-                proposal_res = await Router.call(
-                    "bos://gateway/healing/propose", healing_proposal
-                )
+                proposal_res = await Router.call("bos://gateway/healing/propose", healing_proposal)
                 _log.info(
                     "🏥 [AutoHealer] Proposed healing to federation: %s",
                     proposal_res.get("patch_id", "unknown"),
@@ -274,8 +279,8 @@ class AutoHealer:
                     "failure_pattern": pattern,
                     "patch_diff": diff,
                     "success_rate": metrics.to_dict()["success_rate"],
-                    "source_node": os.environ.get("BOS_NODE_ID", "local-healer")
-                }
+                    "source_node": os.environ.get("BOS_NODE_ID", "local-healer"),
+                },
             }
 
             # 调用 D-Gateway 发起广播
@@ -298,31 +303,55 @@ class AutoHealer:
         test_file_name = f"test_{base_name}"
         alt_test_file_name = f"test_{base_name.replace('-', '_')}"
         try:
-            cmd = ["grep", "-rlE", f"import .*{module_name}|from .*{module_name} import", search_dir]
+            cmd = [
+                "grep",
+                "-rlE",
+                f"import .*{module_name}|from .*{module_name} import",
+                search_dir,
+            ]
             output = subprocess.check_output(cmd, text=True).splitlines()
-            related.extend([f for f in output if f.endswith(".py") and os.path.basename(f).startswith("test_")])
-        except subprocess.CalledProcessError: pass
+            related.extend(
+                [f for f in output if f.endswith(".py") and os.path.basename(f).startswith("test_")]
+            )
+        except subprocess.CalledProcessError:
+            pass
         for root, _, files in os.walk(search_dir):
-            if test_file_name in files: related.append(os.path.join(root, test_file_name))
-            elif alt_test_file_name in files: related.append(os.path.join(root, alt_test_file_name))
+            if test_file_name in files:
+                related.append(os.path.join(root, test_file_name))
+            elif alt_test_file_name in files:
+                related.append(os.path.join(root, alt_test_file_name))
         return list(set(related))
 
-    def _run_sandbox_validation(self, file_path: str, proposed_code: str, related_tests: list[str] | None = None, metrics: HealingMetrics | None = None) -> tuple[bool, str]:
+    def _run_sandbox_validation(
+        self,
+        file_path: str,
+        proposed_code: str,
+        related_tests: list[str] | None = None,
+        metrics: HealingMetrics | None = None,
+    ) -> tuple[bool, str]:
         with tempfile.TemporaryDirectory() as sandbox:
             file_name = os.path.basename(file_path)
             sandbox_src = os.path.join(sandbox, file_name)
-            with open(sandbox_src, "w") as f: f.write(proposed_code)
-            res = subprocess.run(["python3", "-m", "py_compile", sandbox_src], capture_output=True, text=True)
-            if res.returncode != 0: return False, f"Syntax error: {res.stderr}"
+            with open(sandbox_src, "w") as f:
+                f.write(proposed_code)
+            res = subprocess.run(
+                ["python3", "-m", "py_compile", sandbox_src], capture_output=True, text=True
+            )
+            if res.returncode != 0:
+                return False, f"Syntax error: {res.stderr}"
             if related_tests:
                 env = os.environ.copy()
                 project_root = self._get_repo_root()
                 env["PYTHONPATH"] = f"{sandbox}:{project_root}:{env.get('PYTHONPATH', '')}"
                 passed, failed = 0, 0
                 for t in related_tests:
-                    test_res = subprocess.run(["pytest", t, "-v", "--tb=short"], capture_output=True, text=True, env=env)
-                    if test_res.returncode not in (0, 5): failed += 1
-                    else: passed += 1
+                    test_res = subprocess.run(
+                        ["pytest", t, "-v", "--tb=short"], capture_output=True, text=True, env=env
+                    )
+                    if test_res.returncode not in (0, 5):
+                        failed += 1
+                    else:
+                        passed += 1
                 if metrics:
                     metrics.tests_run = passed + failed
                     metrics.tests_passed = passed
@@ -337,13 +366,15 @@ class AutoHealer:
             module_name = base_name.replace(".py", "")
             project_root = self._get_repo_root()
             for root, _, files in os.walk(project_root):
-                if any(skip in root for skip in ["tests/", "__pycache__/", ".venv/"]): continue
+                if any(skip in root for skip in ["tests/", "__pycache__/", ".venv/"]):
+                    continue
                 for file in files:
                     if file.endswith(".py") and file != base_name:
                         file_path = os.path.join(root, file)
                         try:
                             with open(file_path, encoding="utf-8") as f:
-                                if f"import {module_name}" in f.read(): impact_files.append(file_path)
+                                if f"import {module_name}" in f.read():
+                                    impact_files.append(file_path)
                         except _IMPACT_SCOPE_READ_ERRORS as exc:
                             if not _is_supported_auto_healer_error(exc):
                                 raise
@@ -367,12 +398,20 @@ class AutoHealer:
 
     def _generate_diff(self, original: str, modified: str) -> str:
         import difflib
-        diff = difflib.unified_diff(original.splitlines(True), modified.splitlines(True), fromfile="original", tofile="modified", lineterm="")
+
+        diff = difflib.unified_diff(
+            original.splitlines(True),
+            modified.splitlines(True),
+            fromfile="original",
+            tofile="modified",
+            lineterm="",
+        )
         return "".join(diff)
 
     def _get_repo_root(self) -> str:
         current = os.getcwd()
         while current != "/":
-            if os.path.exists(os.path.join(current, ".git")): return current
+            if os.path.exists(os.path.join(current, ".git")):
+                return current
             current = os.path.dirname(current)
         return os.getcwd()

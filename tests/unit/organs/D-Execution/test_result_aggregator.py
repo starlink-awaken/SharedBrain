@@ -31,9 +31,11 @@ from organs.D_Execution.organs.result_aggregator import AggregatedReport, Result
 
 # ─── Minimal TaskResult stub (mirrors nucleus.interfaces.swarm.TaskResult) ────
 
+
 @dataclass
 class _TR:
     """Lightweight TaskResult stub for unit tests."""
+
     task_id: str
     worker_id: str
     success: bool
@@ -47,31 +49,43 @@ class _TR:
 # ─── Fixtures ─────────────────────────────────────────────────────────────────
 
 
-def _make_results(n_success: int, n_fail: int, *, eu: float = 1.0, dur: float = 2.0,
-                  quality: float = 0.8, output: str = "", error: str = "oops") -> list[_TR]:
+def _make_results(
+    n_success: int,
+    n_fail: int,
+    *,
+    eu: float = 1.0,
+    dur: float = 2.0,
+    quality: float = 0.8,
+    output: str = "",
+    error: str = "oops",
+) -> list[_TR]:
     """Build a mixed list of success + failure TaskResults."""
     items: list[_TR] = []
     for i in range(n_success):
-        items.append(_TR(
-            task_id=f"task-{i}",
-            worker_id=f"worker-{i}",
-            success=True,
-            output=output or f"Result: finding number {i}",
-            eu_consumed=eu,
-            duration_s=dur,
-            quality_score=quality,
-        ))
+        items.append(
+            _TR(
+                task_id=f"task-{i}",
+                worker_id=f"worker-{i}",
+                success=True,
+                output=output or f"Result: finding number {i}",
+                eu_consumed=eu,
+                duration_s=dur,
+                quality_score=quality,
+            )
+        )
     for j in range(n_fail):
-        items.append(_TR(
-            task_id=f"task-fail-{j}",
-            worker_id=f"worker-fail-{j}",
-            success=False,
-            output="",
-            eu_consumed=eu * 0.5,
-            duration_s=dur * 0.5,
-            quality_score=0.0,
-            error=f"{error} {j}",
-        ))
+        items.append(
+            _TR(
+                task_id=f"task-fail-{j}",
+                worker_id=f"worker-fail-{j}",
+                success=False,
+                output="",
+                eu_consumed=eu * 0.5,
+                duration_s=dur * 0.5,
+                quality_score=0.0,
+                error=f"{error} {j}",
+            )
+        )
     return items
 
 
@@ -169,8 +183,15 @@ class TestAggregate:
 
     def test_single_success(self):
         """Single successful result produces expected report."""
-        r = _TR("t-1", "w-1", True, output="Key: great result", eu_consumed=5.0,
-                duration_s=3.0, quality_score=0.9)
+        r = _TR(
+            "t-1",
+            "w-1",
+            True,
+            output="Key: great result",
+            eu_consumed=5.0,
+            duration_s=3.0,
+            quality_score=0.9,
+        )
         report = self.agg.aggregate([r], task_id="t-1")
         assert report.total_workers == 1
         assert report.successful == 1
@@ -446,6 +467,7 @@ class TestToRichPanel:
     def test_returns_panel_instance(self):
         """to_rich_panel() returns a rich.panel.Panel."""
         from rich.panel import Panel
+
         panel = self.agg.to_rich_panel(self._report())
         assert isinstance(panel, Panel)
 
@@ -462,14 +484,10 @@ class TestToRichPanel:
 
     def test_panel_all_failure_red_border(self):
         """Panel uses red border style when all workers fail."""
-        panel = self.agg.to_rich_panel(
-            self._report(failed=4, successful=0, success_rate=0.0)
-        )
+        panel = self.agg.to_rich_panel(self._report(failed=4, successful=0, success_rate=0.0))
         assert panel.border_style == "red"
 
     def test_panel_mixed_yellow_border(self):
         """Panel uses yellow border when some workers fail but not all."""
-        panel = self.agg.to_rich_panel(
-            self._report(failed=1, successful=3, success_rate=0.75)
-        )
+        panel = self.agg.to_rich_panel(self._report(failed=1, successful=3, success_rate=0.75))
         assert panel.border_style == "yellow"

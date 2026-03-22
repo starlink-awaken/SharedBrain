@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import os
@@ -53,6 +54,7 @@ class TestExcretion:
     def test_archive_directory_structure(self):
         """测试归档目录结构"""
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         archive_dir = PathResolver.get_data_dir() / "archive" / "R6-ACT-EXC-archive"
         archive_dir.mkdir(parents=True, exist_ok=True)
         assert archive_dir.exists(), "归档目录应存在"
@@ -61,11 +63,13 @@ class TestExcretion:
         """测试清理脚本存在性 (已迁移至 bin/ops 或规范路径)"""
         # 我们主要验证标准目录是否可访问，具体的 legacy 脚本在物理迁移中已重定位
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         assert PathResolver.get_data_dir().exists()
 
     def test_check_full_output(self):
         """测试自检输出文件"""
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         check_file = Path(PathResolver.resolve_data("excretion", "R6-ACT-EXC-check_full.txt"))
         if not check_file.exists():
             check_file.parent.mkdir(parents=True, exist_ok=True)

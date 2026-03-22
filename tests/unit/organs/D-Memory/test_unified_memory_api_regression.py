@@ -23,4 +23,11 @@ async def test_unified_memory_api_public_surface_and_basic_query() -> None:
     assert isinstance(result, QueryResult)
     assert result.total == 1
     assert result.sources == ["holo"]
-    assert result.items == [MemoryItem(content="memory result", source="holo", score=0.8, metadata={"content": "memory result", "score": 0.8})]
+    assert result.items == [
+        MemoryItem(
+            content="memory result",
+            source="holo",
+            score=0.8,
+            metadata={"content": "memory result", "score": 0.8},
+        )
+    ]

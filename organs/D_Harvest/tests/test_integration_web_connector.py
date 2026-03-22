@@ -50,9 +50,7 @@ async def test_web_connector_integration():
     # 2. 创建orchestrator
     print("\n[2/5] 创建orchestrator...")
     orchestrator = HarvestOrchestrator(
-        source_registry=registry,
-        content_extractor=extractor,
-        quality_gate=quality_gate
+        source_registry=registry, content_extractor=extractor, quality_gate=quality_gate
     )
     print("✓ Orchestrator创建成功")
 
@@ -109,9 +107,7 @@ async def test_connector_cache():
     extractor = HtmlContentExtractor()
     quality_gate = QualityGate()
     orchestrator = HarvestOrchestrator(
-        source_registry=registry,
-        content_extractor=extractor,
-        quality_gate=quality_gate
+        source_registry=registry, content_extractor=extractor, quality_gate=quality_gate
     )
 
     test_source = registry.get_source("test-web-example")

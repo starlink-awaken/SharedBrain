@@ -148,7 +148,9 @@ def _load_extractor_class(extractor_class_name: str) -> type:
         extractor_class_name,
         "organs.D_Memory.organs.nks.tree_sitter_extractor",
     )
-    class_name = extractor_class_name if extractor_class_name in extractor_modules else "TreeSitterExtractor"
+    class_name = (
+        extractor_class_name if extractor_class_name in extractor_modules else "TreeSitterExtractor"
+    )
     module = import_module(module_name)
     return getattr(module, class_name)
 
@@ -282,9 +284,7 @@ class ParallelExtractor(BaseMembrane):
         extractor_class_name = extractor_class.__name__
 
         # Initialize result
-        result = BatchExtractionResult(
-            total_files=len(file_paths), worker_count=self.max_workers
-        )
+        result = BatchExtractionResult(total_files=len(file_paths), worker_count=self.max_workers)
 
         if not file_paths:
             return result
@@ -292,9 +292,7 @@ class ParallelExtractor(BaseMembrane):
         start_time = time.time()
 
         # Process files in batches to manage memory
-        batches = [
-            file_paths[i : i + batch_size] for i in range(0, len(file_paths), batch_size)
-        ]
+        batches = [file_paths[i : i + batch_size] for i in range(0, len(file_paths), batch_size)]
 
         total_processed = 0
 
@@ -350,7 +348,9 @@ class ParallelExtractor(BaseMembrane):
             ) as executor:
                 # Submit all tasks
                 future_to_file = {
-                    executor.submit(_extract_file_worker, file_path, extractor_class_name): file_path
+                    executor.submit(
+                        _extract_file_worker, file_path, extractor_class_name
+                    ): file_path
                     for file_path in file_paths
                 }
 

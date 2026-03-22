@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -48,8 +49,10 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 
 class EnhancedSessionAdapter(BaseMembrane):
@@ -164,26 +167,19 @@ class EnhancedSessionAdapter(BaseMembrane):
 class UnifiedSessionStorage(Protocol):
     """统一会话存储接口"""
 
-    def create(self, session: EnhancedSession) -> bool:
-        ...
+    def create(self, session: EnhancedSession) -> bool: ...
 
-    def get(self, session_id: str) -> EnhancedSession | None:
-        ...
+    def get(self, session_id: str) -> EnhancedSession | None: ...
 
-    def update(self, session: EnhancedSession) -> bool:
-        ...
+    def update(self, session: EnhancedSession) -> bool: ...
 
-    def delete(self, session_id: str) -> bool:
-        ...
+    def delete(self, session_id: str) -> bool: ...
 
-    def get_by_role(self, role_id: str) -> list[EnhancedSession]:
-        ...
+    def get_by_role(self, role_id: str) -> list[EnhancedSession]: ...
 
-    def get_by_worker(self, worker_id: str) -> list[EnhancedSession]:
-        ...
+    def get_by_worker(self, worker_id: str) -> list[EnhancedSession]: ...
 
-    def get_active_sessions(self) -> list[EnhancedSession]:
-        ...
+    def get_active_sessions(self) -> list[EnhancedSession]: ...
 
 
 class SQLiteSessionStorageAdapter(BaseMembrane):

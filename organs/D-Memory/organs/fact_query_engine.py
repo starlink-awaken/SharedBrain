@@ -9,6 +9,7 @@ Domain: D-Memory
 Summary: "Fact query engine — pattern matching, recursive CTE traversal, causal queries, freshness scoring."
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -18,6 +19,7 @@ from typing import Any
 from .storage_dal import SQLiteError
 
 _log = logging.getLogger(__name__)
+
 
 class FactQueryEngine:
     """Read-only query operations over the fact triple store."""
@@ -225,7 +227,9 @@ class FactQueryEngine:
                     updated += 1
 
                 conn.commit()
-                _log.info("[FactGraph] Applied freshness decay: %d updated, %d skipped", updated, skipped)
+                _log.info(
+                    "[FactGraph] Applied freshness decay: %d updated, %d skipped", updated, skipped
+                )
                 return {"updated_count": updated, "skipped_count": skipped}
             except SQLiteError as e:
                 conn.rollback()
@@ -248,16 +252,18 @@ class FactQueryEngine:
         for row in candidates:
             freshness = self.compute_freshness_score(row["id"])
             if freshness >= min_freshness:
-                results.append({
-                    "id": row["id"],
-                    "sub": row["sub"],
-                    "pred": row["pred"],
-                    "obj": row["obj"],
-                    "metadata": row["metadata"],
-                    "timestamp": row["timestamp"],
-                    "importance": row["importance"],
-                    "freshness_score": round(freshness, 3),
-                })
+                results.append(
+                    {
+                        "id": row["id"],
+                        "sub": row["sub"],
+                        "pred": row["pred"],
+                        "obj": row["obj"],
+                        "metadata": row["metadata"],
+                        "timestamp": row["timestamp"],
+                        "importance": row["importance"],
+                        "freshness_score": round(freshness, 3),
+                    }
+                )
                 if len(results) >= limit:
                     break
 

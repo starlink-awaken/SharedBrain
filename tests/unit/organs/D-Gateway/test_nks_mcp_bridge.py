@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -222,10 +223,12 @@ class TestNKSMCPBridgeWithStubs:
         report.risk_score = 0.6
 
         impact_analyzer.analyze_file_change.return_value = report
-        result = bridge._handle_analyze_change_impact({
-            "changed_files": ["src/foo.py"],
-            "change_description": "refactor",
-        })
+        result = bridge._handle_analyze_change_impact(
+            {
+                "changed_files": ["src/foo.py"],
+                "change_description": "refactor",
+            }
+        )
         assert result["status"] == "success"
         assert result["summary"]["risk_level"] == "HIGH"
 
@@ -241,7 +244,13 @@ class TestNKSMCPBridgeWithStubs:
         """Test all risk level thresholds: CRITICAL ≥0.8, MEDIUM ≥0.4, LOW ≥0.2, MINIMAL."""
         bridge, graph_store, query_engine, impact_analyzer = self._make_bridge()
 
-        for score, expected in [(0.9, "CRITICAL"), (0.7, "HIGH"), (0.5, "MEDIUM"), (0.3, "LOW"), (0.1, "MINIMAL")]:
+        for score, expected in [
+            (0.9, "CRITICAL"),
+            (0.7, "HIGH"),
+            (0.5, "MEDIUM"),
+            (0.3, "LOW"),
+            (0.1, "MINIMAL"),
+        ]:
             report = MagicMock()
             report.changed_entities = []
             report.direct_impacts = []

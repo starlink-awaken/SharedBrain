@@ -28,6 +28,7 @@ from unittest.mock import MagicMock, patch
 # Helpers / fixtures
 # ---------------------------------------------------------------------------
 
+
 def _make_mock_standard_adapter(
     model_name: str = "mock-gpt",
     is_mock: bool = True,
@@ -53,7 +54,10 @@ def _make_adapter(mock_sa: MagicMock | None = None, eu_budget: float = 100.0):
     if mock_sa is None:
         mock_sa = _make_mock_standard_adapter()
 
-    with patch("nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter.InferenceOracle.get_instance", return_value=mock_sa):
+    with patch(
+        "nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter.InferenceOracle.get_instance",
+        return_value=mock_sa,
+    ):
         adapter = LLMSynapseAdapter(model_name=mock_sa.model_name, eu_budget=eu_budget)
         adapter._call_count = 0
         adapter._error_count = 0
@@ -80,10 +84,11 @@ def _make_envelope(**kwargs):
 # Tests
 # ---------------------------------------------------------------------------
 
-class TestLLMSynapseAdapterDescribe(unittest.TestCase):
 
+class TestLLMSynapseAdapterDescribe(unittest.TestCase):
     def test_describe_returns_agent_card(self) -> None:
         from nucleus.interfaces.synapse import AgentCard
+
         adapter = _make_adapter()
         card = adapter.describe()
         self.assertIsInstance(card, AgentCard)
@@ -114,9 +119,9 @@ class TestLLMSynapseAdapterDescribe(unittest.TestCase):
 
 
 class TestLLMSynapseAdapterAccept(unittest.TestCase):
-
     def test_accept_within_budget_returns_receipt(self) -> None:
         from nucleus.interfaces.synapse import Receipt
+
         adapter = _make_adapter(eu_budget=50.0)
         env = _make_envelope(eu_budget=10.0)
         receipt = adapter.accept(env)
@@ -138,7 +143,6 @@ class TestLLMSynapseAdapterAccept(unittest.TestCase):
 
 
 class TestLLMSynapseAdapterHeartbeat(unittest.TestCase):
-
     def test_heartbeat_returns_health_healthy(self) -> None:
         adapter = _make_adapter()
         hb = adapter.heartbeat()
@@ -159,7 +163,6 @@ class TestLLMSynapseAdapterHeartbeat(unittest.TestCase):
 
 
 class TestLLMSynapseAdapterProcess(unittest.TestCase):
-
     def test_process_happy_path_returns_result_envelope(self) -> None:
         mock_sa = _make_mock_standard_adapter()
         adapter = _make_adapter(mock_sa, eu_budget=100.0)
@@ -168,7 +171,9 @@ class TestLLMSynapseAdapterProcess(unittest.TestCase):
         self.assertEqual(result_env.type, "RESULT")
 
     def test_process_happy_path_payload_has_response(self) -> None:
-        mock_sa = _make_mock_standard_adapter(chat_response={"status": "success", "content": "world", "model": "m", "usage": {}})
+        mock_sa = _make_mock_standard_adapter(
+            chat_response={"status": "success", "content": "world", "model": "m", "usage": {}}
+        )
         adapter = _make_adapter(mock_sa, eu_budget=100.0)
         env = _make_envelope(eu_budget=1.0)
         result_env = adapter.process(env)
@@ -199,7 +204,6 @@ class TestLLMSynapseAdapterProcess(unittest.TestCase):
 
 
 class TestLLMSynapseAdapterEUDeduction(unittest.TestCase):
-
     def test_deduct_eu_success(self) -> None:
         adapter = _make_adapter(eu_budget=10.0)
         success = adapter._deduct_eu(3.0)
@@ -214,12 +218,12 @@ class TestLLMSynapseAdapterEUDeduction(unittest.TestCase):
 
 
 class TestCreateLLMSynapseFactory(unittest.TestCase):
-
     def test_factory_returns_llm_synapse_adapter_instance(self) -> None:
         from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import (
             LLMSynapseAdapter,
             create_llm_synapse,
         )
+
         mock_sa = _make_mock_standard_adapter()
         with patch(
             "nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter.LLMSynapseAdapter",

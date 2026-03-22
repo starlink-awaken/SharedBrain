@@ -9,6 +9,7 @@ Layer: L3
 Summary: 'Safe Python AST-level code merger with rollback support for autonomous evolution.'
 ---
 """
+
 from __future__ import annotations
 
 import ast
@@ -33,7 +34,9 @@ class MergeResult:
 
 @dataclass
 class PatchOperation:
-    op_type: str  # "add_function", "modify_function", "add_import", "add_class_method", "replace_body"
+    op_type: (
+        str  # "add_function", "modify_function", "add_import", "add_class_method", "replace_body"
+    )
     target: str  # Function/class name or import statement
     content: str  # New code content
     position: str = "after"  # "before", "after", "replace"
@@ -126,9 +129,7 @@ class ASTMerger:
 
     # ── Specific operations ─────────────────────────────────────────
 
-    def add_function(
-        self, source: str, func_source: str, after: str | None = None
-    ) -> MergeResult:
+    def add_function(self, source: str, func_source: str, after: str | None = None) -> MergeResult:
         """Add a new function to the module."""
         with self._lock:
             return self._add_function_impl(source, func_source, after)
@@ -154,7 +155,10 @@ class ASTMerger:
             if after is not None:
                 insert_idx = None
                 for i, node in enumerate(tree.body):
-                    if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == after:
+                    if (
+                        isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+                        and node.name == after
+                    ):
                         insert_idx = i + 1
                         break
                 if insert_idx is None:
@@ -185,16 +189,12 @@ class ASTMerger:
                 errors=[f"SyntaxError in new function: {exc}"],
             )
 
-    def modify_function(
-        self, source: str, func_name: str, new_body: str
-    ) -> MergeResult:
+    def modify_function(self, source: str, func_name: str, new_body: str) -> MergeResult:
         """Replace a function's body while preserving its signature."""
         with self._lock:
             return self._modify_function_impl(source, func_name, new_body)
 
-    def _modify_function_impl(
-        self, source: str, func_name: str, new_body: str
-    ) -> MergeResult:
+    def _modify_function_impl(self, source: str, func_name: str, new_body: str) -> MergeResult:
         original = source
         try:
             tree = ast.parse(source)
@@ -328,9 +328,7 @@ class ASTMerger:
             rollback_snapshot=original,
         )
 
-    def add_class_method(
-        self, source: str, class_name: str, method_source: str
-    ) -> MergeResult:
+    def add_class_method(self, source: str, class_name: str, method_source: str) -> MergeResult:
         """Add a method to an existing class."""
         with self._lock:
             return self._add_class_method_impl(source, class_name, method_source)
@@ -418,11 +416,7 @@ class ASTMerger:
     def list_classes(self, source: str) -> list[str]:
         """List all top-level class names."""
         tree = ast.parse(source)
-        return [
-            node.name
-            for node in ast.iter_child_nodes(tree)
-            if isinstance(node, ast.ClassDef)
-        ]
+        return [node.name for node in ast.iter_child_nodes(tree) if isinstance(node, ast.ClassDef)]
 
     def list_imports(self, source: str) -> list[str]:
         """List all import statements."""
@@ -461,9 +455,7 @@ class ASTMerger:
             "add_class_method": lambda: self._add_class_method_impl(
                 source, patch.target, patch.content
             ),
-            "replace_body": lambda: self._modify_function_impl(
-                source, patch.target, patch.content
-            ),
+            "replace_body": lambda: self._modify_function_impl(source, patch.target, patch.content),
         }
         handler = dispatch.get(patch.op_type)
         if handler is None:

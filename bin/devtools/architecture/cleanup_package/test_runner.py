@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -102,7 +103,7 @@ class TestRunner:
             failed_tests=integration_result.failed_tests + unit_result.failed_tests,
             skipped_tests=integration_result.skipped_tests + unit_result.skipped_tests,
             duration=integration_result.duration + unit_result.duration,
-            failures=integration_result.failures + unit_result.failures
+            failures=integration_result.failures + unit_result.failures,
         )
 
         _log.info(
@@ -125,10 +126,12 @@ class TestRunner:
         _log.info("Running synapse integration tests (expecting 18 tests)")
 
         cmd = [
-            "python3", "-m", "pytest",
+            "python3",
+            "-m",
+            "pytest",
             "tests/unit/nucleus/Z-Microkernel/organs/test_synapse_integration.py",
             "-q",
-            "--timeout=30"
+            "--timeout=30",
         ]
 
         return self._execute_pytest(cmd, expected_count=18)
@@ -149,23 +152,21 @@ class TestRunner:
         _log.info("Running unit tests")
 
         cmd = [
-            "python3", "-m", "pytest",
+            "python3",
+            "-m",
+            "pytest",
             "tests/unit/nucleus/",
             "tests/unit/organs/",
             "-q",
             "--timeout=60",
             "--continue-on-collection-errors",
             "--ignore=tests/unit/nucleus/Z-Microkernel/organs/test_health_check.py",
-            "--ignore=tests/unit/organs/D-Memory/nks"
+            "--ignore=tests/unit/organs/D-Memory/nks",
         ]
 
         return self._execute_pytest(cmd)
 
-    def _execute_pytest(
-        self,
-        cmd: list[str],
-        expected_count: int | None = None
-    ) -> TestResult:
+    def _execute_pytest(self, cmd: list[str], expected_count: int | None = None) -> TestResult:
         """
         Execute pytest command and parse results.
 
@@ -186,7 +187,7 @@ class TestRunner:
                 capture_output=True,
                 text=True,
                 timeout=300,  # 5 minute timeout
-                cwd=self.root_path
+                cwd=self.root_path,
             )
 
             duration = (datetime.now() - start_time).total_seconds()
@@ -208,7 +209,7 @@ class TestRunner:
                 parsed_result.failures.append(
                     TestFailure(
                         test_name="Integration test count validation",
-                        error=f"Expected {expected_count} passed, got {parsed_result.passed_tests}"
+                        error=f"Expected {expected_count} passed, got {parsed_result.passed_tests}",
                     )
                 )
 
@@ -219,7 +220,7 @@ class TestRunner:
                 parsed_result.failures.append(
                     TestFailure(
                         test_name="Test execution",
-                        error=f"Pytest exited with code {result.returncode}"
+                        error=f"Pytest exited with code {result.returncode}",
                     )
                 )
 
@@ -236,10 +237,9 @@ class TestRunner:
                 duration=300.0,
                 failures=[
                     TestFailure(
-                        test_name="Test execution",
-                        error="Test suite timed out after 5 minutes"
+                        test_name="Test execution", error="Test suite timed out after 5 minutes"
                     )
-                ]
+                ],
             )
         except _TEST_RUNNER_EXECUTION_ERRORS as e:
             if not _is_supported_test_runner_error(e):
@@ -254,10 +254,9 @@ class TestRunner:
                 duration=(datetime.now() - start_time).total_seconds(),
                 failures=[
                     TestFailure(
-                        test_name="Test execution",
-                        error=f"Failed to execute tests: {str(e)}"
+                        test_name="Test execution", error=f"Failed to execute tests: {str(e)}"
                     )
-                ]
+                ],
             )
 
     def parse_test_output(self, output: str) -> TestResult:
@@ -278,10 +277,7 @@ class TestRunner:
         """
         # Extract test counts using regex
         # Format: "X passed, Y failed, Z skipped in Xs"
-        match = re.search(
-            r"(\d+) passed(?:, (\d+) failed)?(?:, (\d+) skipped)?",
-            output
-        )
+        match = re.search(r"(\d+) passed(?:, (\d+) failed)?(?:, (\d+) skipped)?", output)
 
         if match:
             passed = int(match.group(1))
@@ -299,7 +295,7 @@ class TestRunner:
                 failed_tests=failed,
                 skipped_tests=skipped,
                 duration=0.0,  # Will be set by caller
-                failures=failures
+                failures=failures,
             )
 
         # Failed to parse output
@@ -314,9 +310,9 @@ class TestRunner:
             failures=[
                 TestFailure(
                     test_name="Test output parsing",
-                    error=f"Failed to parse pytest output: {output[:200]}"
+                    error=f"Failed to parse pytest output: {output[:200]}",
                 )
-            ]
+            ],
         )
 
     def _parse_failures(self, output: str) -> list[TestFailure]:
@@ -337,11 +333,6 @@ class TestRunner:
 
         # Look for FAILED test_file.py::test_name - error message
         for match in re.finditer(r"FAILED (.*?) - (.*?)(?:\n|$)", output):
-            failures.append(
-                TestFailure(
-                    test_name=match.group(1),
-                    error=match.group(2).strip()
-                )
-            )
+            failures.append(TestFailure(test_name=match.group(1), error=match.group(2).strip()))
 
         return failures

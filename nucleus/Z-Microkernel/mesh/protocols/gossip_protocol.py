@@ -20,6 +20,7 @@ class MemberState:
     metadata: dict = field(default_factory=dict)
     last_seen: float = field(default_factory=time.time)
 
+
 class GossipProtocol:
     """SWIM-lite protocol for disseminating node state across federation.
     Uses in-process message passing (wire to real transport later)."""
@@ -119,8 +120,7 @@ class GossipProtocol:
         now = time.time()
         with self._lock:
             expired = [
-                nid for nid, t in self._suspicions.items()
-                if now - t > self._suspicion_timeout
+                nid for nid, t in self._suspicions.items() if now - t > self._suspicion_timeout
             ]
         for nid in expired:
             self.confirm_dead(nid)
@@ -128,5 +128,9 @@ class GossipProtocol:
     def select_random_peer(self) -> str | None:
         """Select a random alive peer for gossip round."""
         with self._lock:
-            alive = [m for m in self._members if m != self._node_id and self._members[m].status == "alive"]
+            alive = [
+                m
+                for m in self._members
+                if m != self._node_id and self._members[m].status == "alive"
+            ]
             return random.choice(alive) if alive else None

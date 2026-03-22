@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -31,16 +32,13 @@ def test_cli_possess_command(tmp_path):
     soul_file = tmp_path / "my_soul.yaml"
     soul_data = {
         "identity": {"name": "TestRole", "role_id": "role_test_001"},
-        "capabilities": ["test"]
+        "capabilities": ["test"],
     }
     soul_file.write_text(yaml.dump(soul_data))
 
     # Mock the api_client.make_request response
     with patch("bin.bos_cli.main.make_request") as mock_make_request:
-        mock_make_request.return_value = {
-            "status": "success",
-            "session_id": "mock-session-123"
-        }
+        mock_make_request.return_value = {"status": "success", "session_id": "mock-session-123"}
 
         # Simulate running: bos_cli possess /path/to/soul.yaml
         with patch("sys.argv", ["bos_cli", "possess", str(soul_file)]):

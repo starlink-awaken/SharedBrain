@@ -8,6 +8,7 @@
 
 定义D_KnowledgeIntegration使用的所有自定义异常。
 """
+
 from __future__ import annotations
 
 

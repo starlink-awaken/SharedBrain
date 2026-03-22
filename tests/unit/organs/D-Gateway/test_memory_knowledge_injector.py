@@ -6,6 +6,7 @@ Coverage:
 - KnowledgeInjector: static/nks knowledge, inject, serialize
 - WorkerContext: serialization with new fields
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -79,7 +80,9 @@ class TestHoloMemoryInjectorStore:
 
     def test_store_in_memory_fallback_when_no_path(self):
         # Force in-memory by patching mkdir to raise
-        with patch("organs.D_Gateway.organs.holo_memory_injector.Path.mkdir", side_effect=OSError("ro")):
+        with patch(
+            "organs.D_Gateway.organs.holo_memory_injector.Path.mkdir", side_effect=OSError("ro")
+        ):
             inj = HoloMemoryInjector(memory_path="/nonexistent/path")
         s = inj.store("imkey", "imval")
         assert s.key == "imkey"

@@ -43,8 +43,11 @@ from organs.D_Monitoring.organs.slo_recorder import SLORecorder
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 # Minimum samples before triggering alert evaluation (avoids noise at startup)
 _MIN_SAMPLES_FOR_ALERT = 10

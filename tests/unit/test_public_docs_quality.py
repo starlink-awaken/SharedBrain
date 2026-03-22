@@ -36,12 +36,8 @@ def test_public_docs_do_not_ship_template_placeholders() -> None:
 
 
 def test_public_docs_indexes_point_to_live_entrypoints() -> None:
-    user_guides_index = (
-        PROJECT_ROOT / "docs/30-user-guides/README.md"
-    ).read_text(encoding="utf-8")
-    operations_index = (
-        PROJECT_ROOT / "docs/40-operations/README.md"
-    ).read_text(encoding="utf-8")
+    user_guides_index = (PROJECT_ROOT / "docs/30-user-guides/README.md").read_text(encoding="utf-8")
+    operations_index = (PROJECT_ROOT / "docs/40-operations/README.md").read_text(encoding="utf-8")
 
     assert "[33-cli-guide.md](33-cli-guide.md)" in user_guides_index
     assert "coming — Track 1" not in user_guides_index

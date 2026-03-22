@@ -9,6 +9,7 @@ Version: 2.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -101,9 +102,9 @@ def new_function():
 
             # 基础版本（简单）
             base_file = tmpdir / "simple.py"
-            base_content = '''def process(data):
+            base_content = """def process(data):
     return data
-'''
+"""
             base_file.write_text(base_content)
 
             # 新版本（详细）

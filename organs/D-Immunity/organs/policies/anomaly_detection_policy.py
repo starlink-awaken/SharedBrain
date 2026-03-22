@@ -106,8 +106,10 @@ class AnomalyDetectionPolicy:
                 policy_name="AnomalyDetectionPolicy",
                 reason=f"Anomaly detected for {key!r}: z={z_score:.2f} (threshold={self._z_threshold})",
                 metadata={
-                    "metric_key": key, "value": value,
-                    "mean": round(mean, 4), "stddev": round(stddev, 4),
+                    "metric_key": key,
+                    "value": value,
+                    "mean": round(mean, 4),
+                    "stddev": round(stddev, 4),
                     "z_score": round(z_score, 4),
                 },
             )
@@ -118,8 +120,10 @@ class AnomalyDetectionPolicy:
             policy_name="AnomalyDetectionPolicy",
             reason=f"Metric {key!r} within bounds: z={z_score:.2f}",
             metadata={
-                "metric_key": key, "value": value,
-                "mean": round(mean, 4), "stddev": round(stddev, 4),
+                "metric_key": key,
+                "value": value,
+                "mean": round(mean, 4),
+                "stddev": round(stddev, 4),
                 "z_score": round(z_score, 4),
             },
         )

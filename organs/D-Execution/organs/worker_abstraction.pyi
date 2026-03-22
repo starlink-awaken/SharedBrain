@@ -7,18 +7,18 @@ from typing import Any
 from _typeshed import Incomplete
 
 class WorkerType(Enum):
-    CLAUDE = 'claude'
-    GPT = 'gpt'
-    GEMINI = 'gemini'
-    LOCAL = 'local'
-    CUSTOM = 'custom'
+    CLAUDE = "claude"
+    GPT = "gpt"
+    GEMINI = "gemini"
+    LOCAL = "local"
+    CUSTOM = "custom"
 
 class WorkerStatus(Enum):
-    IDLE = 'idle'
-    BUSY = 'busy'
-    OVERLOADED = 'overloaded'
-    OFFLINE = 'offline'
-    MAINTENANCE = 'maintenance'
+    IDLE = "idle"
+    BUSY = "busy"
+    OVERLOADED = "overloaded"
+    OFFLINE = "offline"
+    MAINTENANCE = "maintenance"
 
 @dataclass
 class WorkerCapability:

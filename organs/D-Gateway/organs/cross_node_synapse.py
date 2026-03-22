@@ -30,9 +30,11 @@ import time
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 _log = logging.getLogger(__name__)
 

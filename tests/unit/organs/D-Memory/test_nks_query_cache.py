@@ -13,6 +13,7 @@ import time
 class TestQueryCacheBasicOps:
     def _make_cache(self, max_size: int = 100, ttl: float = 300.0):
         from organs.D_Memory.organs.nks.query_cache import QueryCache
+
         return QueryCache(max_size=max_size, default_ttl=ttl)
 
     def test_set_and_get(self):
@@ -98,7 +99,7 @@ class TestQueryCacheBasicOps:
         cache.set("tagged1", "data1", entity_tags={"entity_A"})
         cache.set("tagged2", "data2", entity_tags={"entity_A"})
         cache.set("untagged", "data3")
-        if hasattr(cache, 'invalidate'):
+        if hasattr(cache, "invalidate"):
             cache.invalidate(entity_ids={"entity_A"})
             # tagged entries should be invalidated
             assert cache.get("tagged1") is None
@@ -116,15 +117,17 @@ class TestQueryCacheBasicOps:
 
     def test_cache_entry_import(self):
         from organs.D_Memory.organs.nks.query_cache import CacheEntry
+
         assert CacheEntry is not None
 
     def test_caching_query_engine_import(self):
         from organs.D_Memory.organs.nks.query_cache import CachingQueryEngine
+
         assert CachingQueryEngine is not None
 
     def test_generate_cache_key(self):
         cache = self._make_cache()
-        if hasattr(cache, 'generate_cache_key'):
+        if hasattr(cache, "generate_cache_key"):
             key = cache.generate_cache_key("query_type", arg1="val1", arg2="val2")
             assert isinstance(key, str)
             assert len(key) > 0

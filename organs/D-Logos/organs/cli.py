@@ -515,19 +515,19 @@ def generate_html_report(data: dict) -> str:
     <h1>文档 - 实现对齐差异报告</h1>
     <div class="summary">
         <h2>总览</h2>
-        <p><strong>对齐率</strong>: {summary['alignment_rate']}</p>
-        <p><strong>文档声明</strong>: {summary['total_declarations']}</p>
-        <p><strong>代码实体</strong>: {summary['total_entities']}</p>
-        <p><strong>已匹配</strong>: {summary['matched']}</p>
-        <p><strong>未匹配文档</strong>: {summary['unmatched_doc']}</p>
+        <p><strong>对齐率</strong>: {summary["alignment_rate"]}</p>
+        <p><strong>文档声明</strong>: {summary["total_declarations"]}</p>
+        <p><strong>代码实体</strong>: {summary["total_entities"]}</p>
+        <p><strong>已匹配</strong>: {summary["matched"]}</p>
+        <p><strong>未匹配文档</strong>: {summary["unmatched_doc"]}</p>
     </div>
     <h2>差异分布</h2>
     <table>
         <tr><th>类型</th><th>描述</th><th>数量</th></tr>
-        <tr><td>Type A</td><td>文档过时，实现已变更</td><td>{summary['diff_type_a']}</td></tr>
-        <tr><td>Type B</td><td>实现缺失，文档有定义</td><td>{summary['diff_type_b']}</td></tr>
-        <tr><td>Type C</td><td>文档错误，需重新描述</td><td>{summary['diff_type_c']}</td></tr>
-        <tr><td>Type D</td><td>实现偏差，需重构代码</td><td>{summary['diff_type_d']}</td></tr>
+        <tr><td>Type A</td><td>文档过时，实现已变更</td><td>{summary["diff_type_a"]}</td></tr>
+        <tr><td>Type B</td><td>实现缺失，文档有定义</td><td>{summary["diff_type_b"]}</td></tr>
+        <tr><td>Type C</td><td>文档错误，需重新描述</td><td>{summary["diff_type_c"]}</td></tr>
+        <tr><td>Type D</td><td>实现偏差，需重构代码</td><td>{summary["diff_type_d"]}</td></tr>
     </table>
 </body>
 </html>

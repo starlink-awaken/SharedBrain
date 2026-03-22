@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Tests for RetrotranscriptionPipeline — experience → genome feedback loop."""
+
 from __future__ import annotations
 
 import threading
@@ -43,7 +44,9 @@ def _seed_pipeline(
     outcome: str = "positive",
     confidence: float = 0.9,
 ) -> list[ExperienceRecord]:
-    records = [_make_record(source=source, outcome=outcome, confidence=confidence) for _ in range(n)]
+    records = [
+        _make_record(source=source, outcome=outcome, confidence=confidence) for _ in range(n)
+    ]
     pipe.ingest_batch(records)
     return records
 
@@ -327,11 +330,13 @@ class TestQuery:
 
 class TestConfig:
     def test_config_overrides(self):
-        pipe = RetrotranscriptionPipeline({
-            "pattern_min_frequency": 10,
-            "proposal_min_confidence": 0.95,
-            "max_proposals_per_cycle": 1,
-        })
+        pipe = RetrotranscriptionPipeline(
+            {
+                "pattern_min_frequency": 10,
+                "proposal_min_confidence": 0.95,
+                "max_proposals_per_cycle": 1,
+            }
+        )
         assert pipe.PATTERN_MIN_FREQUENCY == 10
         assert pipe.PROPOSAL_MIN_CONFIDENCE == pytest.approx(0.95)
         assert pipe.MAX_PROPOSALS_PER_CYCLE == 1

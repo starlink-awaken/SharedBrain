@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -48,6 +49,7 @@ except ImportError:  # pragma: no cover
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass

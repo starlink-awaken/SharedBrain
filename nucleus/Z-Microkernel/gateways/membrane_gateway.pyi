@@ -1,6 +1,6 @@
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane
 
 class MembraneGateway(BaseMembrane):
     subscribers: Incomplete

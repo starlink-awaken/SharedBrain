@@ -14,10 +14,10 @@ from .config_watcher import ChangeType as ChangeType
 from .config_watcher import ConfigChangedEvent as ConfigChangedEvent
 
 class ReloadStatus(Enum):
-    PENDING = 'pending'
-    IN_PROGRESS = 'in_progress'
-    SUCCESS = 'success'
-    FAILED = 'failed'
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    SUCCESS = "success"
+    FAILED = "failed"
 
 @dataclass
 class ReloadResult:

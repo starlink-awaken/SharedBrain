@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -67,10 +68,10 @@ def _make_websocket(auth_token: str | None = "tok123"):
     return ws
 
 
-def _add_connection(server: WSServer, conn_id: int = 1, user_id: str = "user1") -> WebSocketConnection:
-    user = AuthenticatedUser(
-        user_id=user_id, username=user_id, email="", roles=[], scopes=set()
-    )
+def _add_connection(
+    server: WSServer, conn_id: int = 1, user_id: str = "user1"
+) -> WebSocketConnection:
+    user = AuthenticatedUser(user_id=user_id, username=user_id, email="", roles=[], scopes=set())
     ws = _make_websocket()
     conn = WebSocketConnection(connection_id=conn_id, websocket=ws, user=user)
     server._register_connection(conn)
@@ -114,6 +115,7 @@ class TestWebSocketConnection:
         conn = WebSocketConnection(connection_id=1, websocket=ws, user=user)
         old_time = conn.last_activity
         import time
+
         time.sleep(0.01)
         conn.update_activity()
         assert conn.last_activity >= old_time

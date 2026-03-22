@@ -11,6 +11,7 @@ Keywords: [cognitive, loop, observe, think, act, learn, governance, sqlite]
 
 CognitiveLoop — observe→think→act→learn engine for D-Governance.
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -219,9 +220,7 @@ class CognitiveLoop:
             "problem_type": think_outputs.get("problem_type", "architecture"),
         }
 
-    def _run_learn(
-        self, iteration_id: str, act_outputs: dict[str, Any]
-    ) -> dict[str, Any]:
+    def _run_learn(self, iteration_id: str, act_outputs: dict[str, Any]) -> dict[str, Any]:
         """LEARN phase: delegate to RetrospectiveEngine and integrate op6 evolution suggestions."""
         retro_id: str | None = None
         evolution_suggestions: list[dict] = []
@@ -236,7 +235,7 @@ class CognitiveLoop:
             historical_data = {
                 "errors": [],
                 "execution_times": [],
-                "total_entries": len(recent_entries)
+                "total_entries": len(recent_entries),
             }
 
             # Aggregate historical data from recent retrospectives
@@ -260,7 +259,7 @@ class CognitiveLoop:
                 async def _get_evolution_result():
                     return await router.call(
                         "bos://governance/evolution/optimize",
-                        params={"historical_data": historical_data}
+                        params={"historical_data": historical_data},
                     )
 
                 evolution_result = None
@@ -278,7 +277,11 @@ class CognitiveLoop:
                     except RuntimeError:
                         _log.debug("[CognitiveLoop] Could not run async evolution call")
 
-                if evolution_result and isinstance(evolution_result, dict) and evolution_result.get("status") == "success":
+                if (
+                    evolution_result
+                    and isinstance(evolution_result, dict)
+                    and evolution_result.get("status") == "success"
+                ):
                     evolution_suggestions = evolution_result.get("optimization_suggestions", [])
 
                     # Integrate evolution suggestions into recommendations
@@ -287,7 +290,10 @@ class CognitiveLoop:
                             base_recommendations.append(
                                 f"[Evolution] {suggestion.get('title', 'Optimization')}: {suggestion.get('description', '')}"
                             )
-                        _log.info("[CognitiveLoop] Integrated %d evolution suggestions", len(evolution_suggestions))
+                        _log.info(
+                            "[CognitiveLoop] Integrated %d evolution suggestions",
+                            len(evolution_suggestions),
+                        )
 
             except (ImportError, OSError, ValueError, AttributeError, RuntimeError) as exc:
                 _log.debug("[CognitiveLoop] Evolution call skipped: %s", exc)
@@ -304,12 +310,16 @@ class CognitiveLoop:
 
             # Check if high-priority evolution suggestions should trigger RFC
             high_priority_suggestions = [
-                s for s in evolution_suggestions
+                s
+                for s in evolution_suggestions
                 if s.get("priority") == "high" and s.get("estimated_impact", 0) > 0.3
             ]
 
             if high_priority_suggestions:
-                _log.info("[CognitiveLoop] %d high-priority evolution suggestions detected", len(high_priority_suggestions))
+                _log.info(
+                    "[CognitiveLoop] %d high-priority evolution suggestions detected",
+                    len(high_priority_suggestions),
+                )
                 # Note: RFC triggering logic would go here if CommitteeHall integration is desired
 
         except ImportError:
@@ -321,7 +331,9 @@ class CognitiveLoop:
             "retrospective_id": retro_id,
             "action_recorded": act_outputs.get("action"),
             "evolution_suggestions_count": len(evolution_suggestions),
-            "high_priority_count": len([s for s in evolution_suggestions if s.get("priority") == "high"]),
+            "high_priority_count": len(
+                [s for s in evolution_suggestions if s.get("priority") == "high"]
+            ),
         }
 
     # ------------------------------------------------------------------

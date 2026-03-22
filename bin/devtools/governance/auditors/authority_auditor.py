@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -699,7 +700,8 @@ def print_result(result: AuditResult, format: str = "text", verbose: bool = Fals
     elif format == "json":
         import json
 
-        click.echo(json.dumps(
+        click.echo(
+            json.dumps(
                 {
                     "total_files": result.total_files,
                     "files_with_frontmatter": result.files_with_frontmatter,
@@ -714,7 +716,8 @@ def print_result(result: AuditResult, format: str = "text", verbose: bool = Fals
                     "graphviz_path": result.graphviz_path,
                 },
                 indent=2,
-            ))
+            )
+        )
 
 
 def _print_text_result(result: AuditResult, verbose: bool) -> None:

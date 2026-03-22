@@ -6,6 +6,7 @@ status: active
 summary: 'Unit tests for ResourceGuard (MetabolicLock enhancements)'
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -39,6 +40,7 @@ from organs.D_Immunity.organs.metabolic_lock import MetabolicLock
 # Fixture
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def lock() -> MetabolicLock:
     return MetabolicLock()
@@ -47,6 +49,7 @@ def lock() -> MetabolicLock:
 # ---------------------------------------------------------------------------
 # validate_internal_state
 # ---------------------------------------------------------------------------
+
 
 class TestValidateInternalState:
     def test_validate_internal_state_returns_bool(self, lock):
@@ -70,6 +73,7 @@ class TestValidateInternalState:
 # monitor_agent_resources
 # ---------------------------------------------------------------------------
 
+
 class TestMonitorAgentResources:
     def test_monitor_agent_resources_current_process(self, lock):
         """pid=None should monitor the current process and return status 'OK'."""
@@ -87,8 +91,13 @@ class TestMonitorAgentResources:
         """All required fields must be present in the result."""
         result = lock.monitor_agent_resources("agent-fields", pid=None)
         required = {
-            "agent_id", "pid", "cpu_pct", "mem_mb",
-            "exceeded_cpu", "exceeded_mem", "status",
+            "agent_id",
+            "pid",
+            "cpu_pct",
+            "mem_mb",
+            "exceeded_cpu",
+            "exceeded_mem",
+            "status",
         }
         assert required <= set(result.keys()), f"Missing: {required - set(result.keys())}"
 
@@ -104,7 +113,7 @@ class TestMonitorAgentResources:
             "agent-limits",
             pid=None,
             max_cpu_pct=200.0,  # never exceeded (CPU can't exceed 100%)
-            max_mem_mb=0.001,   # any real process will exceed 0.001 MB
+            max_mem_mb=0.001,  # any real process will exceed 0.001 MB
         )
         if result["status"] != "UNAVAILABLE":
             # psutil available: memory must always be exceeded
@@ -117,6 +126,7 @@ class TestMonitorAgentResources:
 # ---------------------------------------------------------------------------
 # set_hard_limits
 # ---------------------------------------------------------------------------
+
 
 class TestSetHardLimits:
     def test_set_hard_limits_returns_dict(self, lock):
@@ -160,6 +170,7 @@ class TestSetHardLimits:
 # ---------------------------------------------------------------------------
 # ebpf_status
 # ---------------------------------------------------------------------------
+
 
 class TestEbpfStatus:
     def test_ebpf_status_not_available_on_darwin(self, monkeypatch):

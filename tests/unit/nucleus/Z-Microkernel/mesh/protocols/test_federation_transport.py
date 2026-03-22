@@ -20,6 +20,7 @@ from nucleus.Z_Microkernel.mesh.protocols.federation_transport import (
 # Fixtures
 # ------------------------------------------------------------------
 
+
 @pytest.fixture()
 def node_a() -> FederationTransport:
     return FederationTransport("node-a", host="127.0.0.1", port=9000)
@@ -41,6 +42,7 @@ def connected_pair(node_a: FederationTransport, node_b: FederationTransport):
 # ------------------------------------------------------------------
 # Node management
 # ------------------------------------------------------------------
+
 
 class TestNodeManagement:
     def test_register_node(self, node_a: FederationTransport) -> None:
@@ -77,6 +79,7 @@ class TestNodeManagement:
 # ------------------------------------------------------------------
 # Messaging
 # ------------------------------------------------------------------
+
 
 class TestMessaging:
     def test_send_and_deliver(self, connected_pair) -> None:
@@ -115,6 +118,7 @@ class TestMessaging:
 # Heartbeat
 # ------------------------------------------------------------------
 
+
 class TestHeartbeat:
     def test_send_heartbeat(self, connected_pair) -> None:
         node_a, node_b = connected_pair
@@ -152,6 +156,7 @@ class TestHeartbeat:
 # Serialization
 # ------------------------------------------------------------------
 
+
 class TestSerialization:
     def test_round_trip(self, node_a: FederationTransport) -> None:
         msg = TransportMessage(
@@ -180,6 +185,7 @@ class TestSerialization:
 # ------------------------------------------------------------------
 # Queue management & stats
 # ------------------------------------------------------------------
+
 
 class TestQueueManagement:
     def test_expire_messages(self, connected_pair) -> None:

@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -284,10 +285,19 @@ class TestAlignmentEngineAnalyze(TestCase):
             report = engine.analyze()
 
             required_attrs = [
-                "total_declarations", "total_entities", "matched_count",
-                "unmatched_doc_count", "alignment_rate",
-                "diff_type_a", "diff_type_b", "diff_type_c", "diff_type_d",
-                "issues", "by_severity", "by_category", "recommendations",
+                "total_declarations",
+                "total_entities",
+                "matched_count",
+                "unmatched_doc_count",
+                "alignment_rate",
+                "diff_type_a",
+                "diff_type_b",
+                "diff_type_c",
+                "diff_type_d",
+                "issues",
+                "by_severity",
+                "by_category",
+                "recommendations",
             ]
             for attr in required_attrs:
                 self.assertTrue(
@@ -377,8 +387,9 @@ class TestAlignmentEngineGenerateReport(TestCase):
 
             enhanced = engine.analyze()
             with self.assertRaises(ValueError):
-                engine.generate_report(Path(tmp) / "out.xyz", format="csv",
-                                       enhanced_report=enhanced)
+                engine.generate_report(
+                    Path(tmp) / "out.xyz", format="csv", enhanced_report=enhanced
+                )
 
 
 class TestAlignmentEngineAccessControl(TestCase):
@@ -459,4 +470,5 @@ class TestAlignmentEngineThreadSafety(TestCase):
 
 if __name__ == "__main__":
     import unittest
+
     unittest.main()

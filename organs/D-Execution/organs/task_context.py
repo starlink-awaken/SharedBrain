@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -41,6 +42,7 @@ Authority: organs/D-Execution/AGENTS.md
 """
 
 _log = logging.getLogger(__name__)
+
 
 class TaskType(Enum):
     """任务类型"""

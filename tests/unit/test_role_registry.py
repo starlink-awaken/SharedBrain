@@ -4,6 +4,7 @@ Tests for nucleus.interfaces.role_registry — RoleRegistry, AgentRole, _parse_f
 Uses pytest tmp_path fixtures so no real filesystem state is required.
 ≥ 12 tests covering all contract requirements from Workstream L spec.
 """
+
 from __future__ import annotations
 
 from pathlib import Path

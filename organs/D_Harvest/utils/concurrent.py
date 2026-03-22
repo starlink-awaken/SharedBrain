@@ -16,7 +16,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TypeVar
 
-T = TypeVar('T')
+T = TypeVar("T")
 _log = logging.getLogger(__name__)
 
 _CONCURRENT_OPERATIONAL_ERRORS = (
@@ -47,6 +47,7 @@ def _is_supported_concurrent_error(exc: BaseException) -> bool:
 @dataclass
 class ConcurrentResult:
     """并发执行结果包装器"""
+
     success: bool
     data: any = None
     error: Exception | None = None
@@ -57,6 +58,7 @@ class ConcurrentResult:
 @dataclass
 class ConcurrentBatchResult:
     """批量并发执行结果"""
+
     results: dict[str, ConcurrentResult] = field(default_factory=dict)
     total_time: float = 0.0
     success_count: int = 0
@@ -98,10 +100,7 @@ class ConcurrencyManager:
         self._active_tasks: set[asyncio.Task] = set()
 
     async def execute(
-        self,
-        operation: Callable[[str], Awaitable[T]],
-        source_id: str,
-        timeout: float | None = None
+        self, operation: Callable[[str], Awaitable[T]], source_id: str, timeout: float | None = None
     ) -> ConcurrentResult:
         """
         执行单个操作，受并发控制
@@ -131,20 +130,14 @@ class ConcurrencyManager:
                 execution_time = asyncio.get_event_loop().time() - start_time
 
                 return ConcurrentResult(
-                    success=True,
-                    data=result,
-                    execution_time=execution_time,
-                    source_id=source_id
+                    success=True, data=result, execution_time=execution_time, source_id=source_id
                 )
 
             except TimeoutError as e:
                 execution_time = asyncio.get_event_loop().time() - start_time
                 _log.warning(f"Operation timeout for {source_id} after {timeout}s")
                 return ConcurrentResult(
-                    success=False,
-                    error=e,
-                    execution_time=execution_time,
-                    source_id=source_id
+                    success=False, error=e, execution_time=execution_time, source_id=source_id
                 )
 
             except _CONCURRENT_OPERATIONAL_ERRORS as e:
@@ -153,10 +146,7 @@ class ConcurrencyManager:
                 execution_time = asyncio.get_event_loop().time() - start_time
                 _log.error(f"Operation failed for {source_id}: {e}")
                 return ConcurrentResult(
-                    success=False,
-                    error=e,
-                    execution_time=execution_time,
-                    source_id=source_id
+                    success=False, error=e, execution_time=execution_time, source_id=source_id
                 )
 
             finally:
@@ -167,7 +157,7 @@ class ConcurrencyManager:
         operation: Callable[[str], Awaitable[T]],
         source_ids: list[str],
         timeout: float | None = None,
-        per_source_timeout: float | None = None
+        per_source_timeout: float | None = None,
     ) -> ConcurrentBatchResult:
         """
         批量执行操作，并行处理
@@ -185,18 +175,14 @@ class ConcurrencyManager:
         batch_result = ConcurrentBatchResult()
 
         # 创建所有任务
-        tasks = [
-            self.execute(operation, source_id, per_source_timeout)
-            for source_id in source_ids
-        ]
+        tasks = [self.execute(operation, source_id, per_source_timeout) for source_id in source_ids]
 
         try:
             # 使用 asyncio.gather 并行执行所有任务
             if timeout:
                 # 整体超时控制
                 results = await asyncio.wait_for(
-                    asyncio.gather(*tasks, return_exceptions=False),
-                    timeout=timeout
+                    asyncio.gather(*tasks, return_exceptions=False), timeout=timeout
                 )
             else:
                 results = await asyncio.gather(*tasks, return_exceptions=False)
@@ -239,7 +225,7 @@ class ConcurrencyManager:
         operation: Callable[[str], Awaitable[T]],
         source_ids: list[str],
         timeout: float | None = None,
-        per_source_timeout: float | None = None
+        per_source_timeout: float | None = None,
     ) -> ConcurrentBatchResult:
         """
         使用 asyncio.TaskGroup 批量执行（Python 3.11+）
@@ -261,9 +247,7 @@ class ConcurrencyManager:
             async with asyncio.TaskGroup() as tg:
                 tasks = []
                 for source_id in source_ids:
-                    task = tg.create_task(
-                        self.execute(operation, source_id, per_source_timeout)
-                    )
+                    task = tg.create_task(self.execute(operation, source_id, per_source_timeout))
                     tasks.append((source_id, task))
 
             # 收集结果
@@ -293,9 +277,7 @@ class ConcurrencyManager:
             if supported_exceptions:
                 _log.error(f"TaskGroup failed with exceptions: {tuple(supported_exceptions)}")
                 batch_result.failure_count += len(supported_exceptions)
-                batch_result.errors.extend(
-                    ("taskgroup", exc) for exc in supported_exceptions
-                )
+                batch_result.errors.extend(("taskgroup", exc) for exc in supported_exceptions)
             if unsupported_exceptions:
                 raise ExceptionGroup("TaskGroup failed", unsupported_exceptions) from None
 
@@ -318,8 +300,7 @@ class ConcurrencyManager:
 
         try:
             await asyncio.wait_for(
-                asyncio.gather(*self._active_tasks, return_exceptions=True),
-                timeout=timeout
+                asyncio.gather(*self._active_tasks, return_exceptions=True), timeout=timeout
             )
         except TimeoutError:
             _log.warning(f"Wait all timeout after {timeout}s")
@@ -368,14 +349,11 @@ class ProgressTracker:
             "succeeded": self.succeeded,
             "failed": self.failed,
             "progress_percentage": self.progress_percentage,
-            "remaining": self.total - self.completed
+            "remaining": self.total - self.completed,
         }
 
 
-async def gather_with_concurrency(
-    max_concurrent: int,
-    *tasks: asyncio.Task
-) -> list:
+async def gather_with_concurrency(max_concurrent: int, *tasks: asyncio.Task) -> list:
     """
     带并发限制的 gather 函数
 
@@ -392,6 +370,4 @@ async def gather_with_concurrency(
         async with semaphore:
             return await task
 
-    return await asyncio.gather(
-        *(_bounded_task(task) for task in tasks)
-    )
+    return await asyncio.gather(*(_bounded_task(task) for task in tasks))

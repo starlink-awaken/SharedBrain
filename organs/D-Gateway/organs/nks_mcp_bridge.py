@@ -13,6 +13,7 @@ Tags:
 - gateway
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -25,11 +26,13 @@ _log = logging.getLogger(__name__)
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Stub for environments without base_membrane installed."""
 
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             pass
+
 
 if TYPE_CHECKING:
     from organs.D_Memory.organs.nks.graph_store import Entity, GraphStore
@@ -491,30 +494,39 @@ class NKSMCPBridge(BaseMembrane):
                 entity.entity_id, direction="both"
             )
             for rel in relations:
-                all_relations.append({
-                    "relation_id": rel.relation_id,
-                    "source_id": rel.source_id,
-                    "target_id": rel.target_id,
-                    "relation_type": rel.relation_type,
-                    "confidence": rel.confidence,
-                })
+                all_relations.append(
+                    {
+                        "relation_id": rel.relation_id,
+                        "source_id": rel.source_id,
+                        "target_id": rel.target_id,
+                        "relation_type": rel.relation_type,
+                        "confidence": rel.confidence,
+                    }
+                )
 
         # Calculate metrics
         incoming_count = sum(
-            1 for r in all_relations if r["target_id"] in entity_ids and r["source_id"] not in entity_ids
+            1
+            for r in all_relations
+            if r["target_id"] in entity_ids and r["source_id"] not in entity_ids
         )
         outgoing_count = sum(
-            1 for r in all_relations if r["source_id"] in entity_ids and r["target_id"] not in entity_ids
+            1
+            for r in all_relations
+            if r["source_id"] in entity_ids and r["target_id"] not in entity_ids
         )
         internal_count = sum(
-            1 for r in all_relations if r["source_id"] in entity_ids and r["target_id"] in entity_ids
+            1
+            for r in all_relations
+            if r["source_id"] in entity_ids and r["target_id"] in entity_ids
         )
 
         # Get entry points (no incoming from outside)
         entry_points = []
         for entity in canonical_entities:
             incoming_external = [
-                r for r in all_relations
+                r
+                for r in all_relations
                 if r["target_id"] == entity.entity_id and r["source_id"] not in entity_ids
             ]
             if not incoming_external:
@@ -579,7 +591,9 @@ class NKSMCPBridge(BaseMembrane):
                     "relation_id": relation.relation_id,
                     "relation_type": relation.relation_type,
                     "confidence": relation.confidence,
-                    "direction": "outgoing" if relation.source_id == entity.entity_id else "incoming",
+                    "direction": "outgoing"
+                    if relation.source_id == entity.entity_id
+                    else "incoming",
                 },
             }
             related_entities.append(relation_info)
@@ -588,11 +602,13 @@ class NKSMCPBridge(BaseMembrane):
             rel_type = relation.relation_type
             if rel_type not in by_relation:
                 by_relation[rel_type] = []
-            by_relation[rel_type].append({
-                "name": neighbor_entity.name,
-                "type": neighbor_entity.properties.get("type", "unknown"),
-                "direction": relation_info["relation"]["direction"],
-            })
+            by_relation[rel_type].append(
+                {
+                    "name": neighbor_entity.name,
+                    "type": neighbor_entity.properties.get("type", "unknown"),
+                    "direction": relation_info["relation"]["direction"],
+                }
+            )
 
         return {
             "status": "success",

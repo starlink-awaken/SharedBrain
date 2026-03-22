@@ -15,6 +15,7 @@ from dataclasses import dataclass
 @dataclass
 class RawContent:
     """原始内容"""
+
     uri: str
     data: str | bytes
     content_type: str

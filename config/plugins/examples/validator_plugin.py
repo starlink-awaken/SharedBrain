@@ -11,6 +11,7 @@ Tags: [plugin, example, validation, rules]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import re
@@ -70,5 +71,13 @@ class ValidatorPlugin(BosPlugin):
 
     def health_check(self) -> dict:
         base = super().health_check()
-        base["rules"] = ["email", "url", "non_empty", "in_range", "regex", "min_length", "max_length"]
+        base["rules"] = [
+            "email",
+            "url",
+            "non_empty",
+            "in_range",
+            "regex",
+            "min_length",
+            "max_length",
+        ]
         return base

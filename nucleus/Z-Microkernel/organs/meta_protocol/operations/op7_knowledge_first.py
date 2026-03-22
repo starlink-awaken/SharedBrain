@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -67,10 +68,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
         self.memory_api = memory_api
 
     def validate_input(
-        self,
-        query: str,
-        knowledge_sources: list[str] | None,
-        context: dict
+        self, query: str, knowledge_sources: list[str] | None, context: dict
     ) -> bool:
         """Validate input parameters.
 
@@ -89,10 +87,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
         return True
 
     def execute(
-        self,
-        query: str,
-        knowledge_sources: list[str] | None,
-        context: dict
+        self, query: str, knowledge_sources: list[str] | None, context: dict
     ) -> CognitiveResult:
         """Execute knowledge-first retrieval.
 
@@ -116,9 +111,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
             retrieved_knowledge = self._retrieve_knowledge(query, knowledge_sources)
 
             # Synthesize response based on knowledge
-            synthesized_response = self._synthesize_with_knowledge(
-                query, retrieved_knowledge
-            )
+            synthesized_response = self._synthesize_with_knowledge(query, retrieved_knowledge)
 
             # Track knowledge sources
             sources_used = [k.get("source", "unknown") for k in retrieved_knowledge]
@@ -129,14 +122,14 @@ class KnowledgeFirstOperation(ICognitiveOperation):
                     assumption_id="knowledge_first_1",
                     description="Retrieved knowledge is trustworthy",
                     validity_condition="Knowledge sources are verified",
-                    impact_if_invalid="Response may contain inaccurate information"
+                    impact_if_invalid="Response may contain inaccurate information",
                 ),
                 Assumption(
                     assumption_id="knowledge_first_2",
                     description="Knowledge is up-to-date",
                     validity_condition="Knowledge base is regularly updated",
-                    impact_if_invalid="Response may be outdated"
-                )
+                    impact_if_invalid="Response may be outdated",
+                ),
             ]
 
             # Create uncertainty intervals
@@ -145,7 +138,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
                     metric_name="knowledge_coverage",
                     bounds=(0.5, 0.9),
                     confidence=0.7,
-                    reasoning="Coverage depends on knowledge base completeness"
+                    reasoning="Coverage depends on knowledge base completeness",
                 )
             }
 
@@ -156,7 +149,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
                 uncertainty_intervals=uncertainty_intervals,
                 confidence_level=0.8,
                 timestamp=datetime.now(),
-                knowledge_sources=sources_used
+                knowledge_sources=sources_used,
             )
 
             return CognitiveResult(
@@ -167,11 +160,11 @@ class KnowledgeFirstOperation(ICognitiveOperation):
                     "synthesized_response": synthesized_response,
                     "retrieval_summary": {
                         "knowledge_items": len(retrieved_knowledge),
-                        "sources_consulted": len(set(sources_used))
-                    }
+                        "sources_consulted": len(set(sources_used)),
+                    },
                 },
                 transparency=transparency,
-                execution_time_ms=self._calculate_execution_time()
+                execution_time_ms=self._calculate_execution_time(),
             )
 
         except (OSError, ValueError, AttributeError, TypeError) as e:
@@ -179,9 +172,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
             return self._create_error_result(e)
 
     def _retrieve_knowledge(
-        self,
-        query: str,
-        knowledge_sources: list[str] | None
+        self, query: str, knowledge_sources: list[str] | None
     ) -> list[dict[str, Any]]:
         """Retrieve knowledge from D-Memory.
 
@@ -197,6 +188,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
             return []
 
         import inspect
+
         try:
             # Use D-Memory hybrid query (KV + vector + graph)
             filters = {"sources": knowledge_sources} if knowledge_sources else None
@@ -213,9 +205,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
             return []
 
     def _synthesize_with_knowledge(
-        self,
-        query: str,
-        retrieved_knowledge: list[dict[str, Any]]
+        self, query: str, retrieved_knowledge: list[dict[str, Any]]
     ) -> str:
         """Synthesize response based on retrieved knowledge.
 
@@ -230,10 +220,12 @@ class KnowledgeFirstOperation(ICognitiveOperation):
             return f"No knowledge base available. Response generated for query: {query}."
 
         # Simple synthesis - in production, this would be more sophisticated
-        knowledge_summary = "\n".join([
-            f"- {k.get('content', k.get('description', 'No content'))}"
-            for k in retrieved_knowledge[:5]  # Limit to top 5
-        ])
+        knowledge_summary = "\n".join(
+            [
+                f"- {k.get('content', k.get('description', 'No content'))}"
+                for k in retrieved_knowledge[:5]  # Limit to top 5
+            ]
+        )
 
         response = (
             f"Based on {len(retrieved_knowledge)} knowledge items:\n"

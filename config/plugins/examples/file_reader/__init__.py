@@ -124,11 +124,7 @@ class FileReaderPlugin(SynapsePlugin):
         directory: str,
         extensions: list[str] | None,
     ) -> dict:
-        exts = (
-            {f".{e.lstrip('.')}" for e in extensions}
-            if extensions
-            else self.ALLOWED_EXTENSIONS
-        )
+        exts = {f".{e.lstrip('.')}" for e in extensions} if extensions else self.ALLOWED_EXTENSIONS
         base = self._resolve_path(directory)
         if not base.is_dir():
             return {"success": False, "error": f"Directory not found: {directory}"}
@@ -139,12 +135,8 @@ class FileReaderPlugin(SynapsePlugin):
                     continue
                 if len(matches) >= 50:  # limit results
                     break
-                if query.lower() in f.name.lower() or (
-                    query and self._file_contains(f, query)
-                ):
-                    matches.append(
-                        {"path": str(f), "name": f.name, "size_bytes": f.stat().st_size}
-                    )
+                if query.lower() in f.name.lower() or (query and self._file_contains(f, query)):
+                    matches.append({"path": str(f), "name": f.name, "size_bytes": f.stat().st_size})
         except PermissionError:
             pass
         return {"success": True, "matches": matches, "count": len(matches), "query": query}

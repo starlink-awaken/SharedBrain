@@ -21,6 +21,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class RetryPolicy:
     """Retry configuration for harvest operations"""
+
     max_attempts: int = 3
     backoff_multiplier: float = 2.0
     initial_delay: float = 1.0
@@ -41,7 +42,7 @@ class RetryExecutor:
         self,
         operation: Callable[[str], Awaitable],
         source_id: str,
-        on_retry: Callable | None = None
+        on_retry: Callable | None = None,
     ):
         """
         Execute operation with exponential backoff retry
@@ -65,9 +66,7 @@ class RetryExecutor:
             except self.policy.retryable_errors as e:
                 last_error = e
                 if attempt < self.policy.max_attempts - 1:
-                    delay = self.policy.initial_delay * (
-                        self.policy.backoff_multiplier ** attempt
-                    )
+                    delay = self.policy.initial_delay * (self.policy.backoff_multiplier**attempt)
 
                     _log.warning(
                         f"Retry {attempt + 1}/{self.policy.max_attempts} "
@@ -92,8 +91,7 @@ class RetryExecutor:
 class CircuitBreaker:
     """Prevent retry storms during cascading failures"""
 
-    def __init__(self, failure_threshold: int = 5,
-                 timeout_seconds: float = 60.0):
+    def __init__(self, failure_threshold: int = 5, timeout_seconds: float = 60.0):
         self.failure_threshold = failure_threshold
         self.timeout_seconds = timeout_seconds
         self.failures = 0
@@ -133,5 +131,4 @@ class CircuitBreaker:
 
         if self.failures >= self.failure_threshold:
             self.state = "OPEN"
-            _log.warning(f"Circuit breaker OPEN for {source_id} "
-                          f"after {self.failures} failures")
+            _log.warning(f"Circuit breaker OPEN for {source_id} after {self.failures} failures")

@@ -39,6 +39,7 @@ _log = logging.getLogger(__name__)
 
 __all__ = ["CRE"]
 
+
 def _find_event_db() -> Path:
     """[REQ-L1] Resolves canonical event log path."""
     return Path(PathResolver.resolve_db("memory", "event_log.db"))

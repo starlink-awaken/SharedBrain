@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -30,9 +31,11 @@ import httpx
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.cross_node_router")
@@ -62,7 +65,7 @@ async def _retry_with_backoff(fn, max_retries: int = 3, base_delay: float = 0.1)
         except (ConnectionError, TimeoutError):
             if attempt == max_retries - 1:
                 raise
-            await asyncio.sleep(base_delay * (2 ** attempt))
+            await asyncio.sleep(base_delay * (2**attempt))
 
 
 class CrossNodeRouter(BaseMembrane):
@@ -78,11 +81,14 @@ class CrossNodeRouter(BaseMembrane):
             # [PB-5] Canonical import — no more sys.path hacks.
             try:
                 from nucleus.Z_Microkernel.organs.node_registry import Registry
+
                 self.registry = Registry
             except ImportError as e:
                 logger.error(f"Failed to load NodeRegistry via canonical path: {e}")
 
-    async def dispatch_to_remote(self, task_payload: dict[str, Any], required_capability: str) -> dict[str, Any] | None:
+    async def dispatch_to_remote(
+        self, task_payload: dict[str, Any], required_capability: str
+    ) -> dict[str, Any] | None:
         """
         寻找具备 required_capability 的活跃远程节点并派发任务
         """
@@ -114,7 +120,9 @@ class CrossNodeRouter(BaseMembrane):
         port = target_node["port"]
         url = f"http://{ip}:{port}/api/v1/tasks/dispatch"
 
-        logger.info(f"🚀 [CrossNodeRouter] Dispatching task to remote node {target_node['node_id']} via {url}")
+        logger.info(
+            f"🚀 [CrossNodeRouter] Dispatching task to remote node {target_node['node_id']} via {url}"
+        )
 
         # Fetch cluster key — raise immediately if not configured (never fall back
         # to a hard-coded secret, as that would silently expose auth credentials).
@@ -124,9 +132,7 @@ class CrossNodeRouter(BaseMembrane):
                 "BOS_CLUSTER_KEY env var required for cross-node routing. "
                 "Set it to a strong random secret before starting the gateway."
             )
-        headers = {
-            "Authorization": f"Bearer {_cluster_key}"
-        }
+        headers = {"Authorization": f"Bearer {_cluster_key}"}
 
         async def _do_dispatch():
             async with httpx.AsyncClient(timeout=30.0) as client:
@@ -147,4 +153,3 @@ class CrossNodeRouter(BaseMembrane):
             logger.error(f"Error communicating with remote node: {e}")
 
         return None
-

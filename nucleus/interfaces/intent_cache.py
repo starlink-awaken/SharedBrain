@@ -166,7 +166,4 @@ class IntentCache:
             return len(self._store)
 
     def __repr__(self) -> str:  # pragma: no cover
-        return (
-            f"IntentCache(max_size={self._max_size}, ttl={self._ttl}s, "
-            f"size={len(self)})"
-        )
+        return f"IntentCache(max_size={self._max_size}, ttl={self._ttl}s, size={len(self)})"

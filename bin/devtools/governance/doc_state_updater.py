@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -40,9 +41,11 @@ import click
 
 
 def main():
-    parser = argparse.ArgumentParser(description='State Document Updater')
-    parser.add_argument('--dry-run', action='store_true', help='Show changes without applying')
-    parser.add_argument('--format', choices=['markdown', 'json'], default='markdown', help='Output format')
+    parser = argparse.ArgumentParser(description="State Document Updater")
+    parser.add_argument("--dry-run", action="store_true", help="Show changes without applying")
+    parser.add_argument(
+        "--format", choices=["markdown", "json"], default="markdown", help="Output format"
+    )
     args = parser.parse_args()
 
     project_root = Path(__file__).parent.parent.parent
@@ -50,9 +53,10 @@ def main():
     # Use the docs_alignment tools to scan
     try:
         from bin.devtools.docs_alignment.cli import scan_and_analyze
-        result = scan_and_analyze(project_root / 'docs', project_root)
 
-        if args.format == 'json':
+        result = scan_and_analyze(project_root / "docs", project_root)
+
+        if args.format == "json":
             click.echo(json.dumps(result, indent=2))
         else:
             click.echo("# State Document Analysis")
@@ -61,7 +65,7 @@ def main():
             click.echo(f"Alignment rate: {result.get('alignment_rate', 'N/A')}")
 
             click.echo("\n## Recommendations")
-            for rec in result.get('recommendations', [])[:10]:
+            for rec in result.get("recommendations", [])[:10]:
                 click.echo(f"- {rec}")
 
         if not args.dry_run:
@@ -72,5 +76,5 @@ def main():
         click.echo("Please ensure bin/devtools/docs_alignment is properly installed")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -6,6 +6,7 @@ Manages concurrent task slots for the Orchestrator-Master agent with
 basic lifecycle tracking. Full implementation is in D-Execution internals;
 this module provides the public interface expected by the orchestrator.
 """
+
 from __future__ import annotations
 
 import threading
@@ -20,7 +21,7 @@ class ArenaTask:
     task_id: str
     agent_id: str
     payload: dict = field(default_factory=dict)
-    status: str = "pending"   # pending | running | done | failed
+    status: str = "pending"  # pending | running | done | failed
     created_at: float = field(default_factory=time.time)
     completed_at: float | None = None
     result: Any = None
@@ -112,10 +113,12 @@ class ArenaEngine:
         """Hook for injecting a FactGraph in tests. Override or monkey-patch."""
         try:
             from organs.D_Memory.organs.fact_graph import FactGraph
+
             return FactGraph()
         except ImportError:
             try:
                 from fact_graph import FactGraph  # fallback when on sys.path
+
                 return FactGraph()
             except ImportError:
                 return None
@@ -149,7 +152,7 @@ class ArenaEngine:
 
                 # Count experiences learned from tasks linked to this vision
                 tasks = fg.query(sub=vision_id, pred="has_task")
-                for task_row in (tasks or []):
+                for task_row in tasks or []:
                     task_id = task_row.get("obj") if isinstance(task_row, dict) else None
                     if task_id:
                         exps = fg.query(sub=task_id, pred="learned")

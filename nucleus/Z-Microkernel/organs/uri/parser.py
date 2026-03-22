@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,6 +39,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 _log = logging.getLogger(__name__)
+
 
 class URing(Enum):
     """BOS 环层级定义 - 对应 R0-R5 环"""

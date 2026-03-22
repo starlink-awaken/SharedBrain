@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -96,42 +97,43 @@ class ValidatorEngine:
         # Check source exists for MOVE and MERGE
         if operation.type.value in ["move", "merge"]:
             source_exists = operation.source.exists()
-            checks.append(ValidationCheck(
-                name="Source exists",
-                passed=source_exists,
-                message=f"Source: {operation.source}"
-            ))
+            checks.append(
+                ValidationCheck(
+                    name="Source exists",
+                    passed=source_exists,
+                    message=f"Source: {operation.source}",
+                )
+            )
             if not source_exists:
                 errors.append(f"Source does not exist: {operation.source}")
 
         # Check destination doesn't exist for MOVE
         if operation.type.value == "move" and operation.destination:
             dest_exists = operation.destination.exists()
-            checks.append(ValidationCheck(
-                name="Destination available",
-                passed=not dest_exists,
-                message=f"Destination: {operation.destination}"
-            ))
+            checks.append(
+                ValidationCheck(
+                    name="Destination available",
+                    passed=not dest_exists,
+                    message=f"Destination: {operation.destination}",
+                )
+            )
             if dest_exists:
                 errors.append(f"Destination already exists: {operation.destination}")
 
         # Check not modifying frozen paths
         for frozen_path in self.FROZEN_PATHS:
             if str(operation.source).startswith(frozen_path):
-                checks.append(ValidationCheck(
-                    name="Frozen path protection",
-                    passed=False,
-                    message=f"Cannot modify frozen path: {frozen_path}"
-                ))
+                checks.append(
+                    ValidationCheck(
+                        name="Frozen path protection",
+                        passed=False,
+                        message=f"Cannot modify frozen path: {frozen_path}",
+                    )
+                )
                 errors.append(f"Operation would modify frozen path: {frozen_path}")
 
         passed = len(errors) == 0
-        return ValidationResult(
-            passed=passed,
-            checks=checks,
-            errors=errors,
-            warnings=warnings
-        )
+        return ValidationResult(passed=passed, checks=checks, errors=errors, warnings=warnings)
 
     def validate_post_operation(self, operation: Operation) -> ValidationResult:
         """Validate operation correctness after execution.
@@ -151,16 +153,20 @@ class ValidatorEngine:
             dest_exists = operation.destination.exists()
             source_exists = operation.source.exists()
 
-            checks.append(ValidationCheck(
-                name="Destination created",
-                passed=dest_exists,
-                message=f"Destination: {operation.destination}"
-            ))
-            checks.append(ValidationCheck(
-                name="Source removed",
-                passed=not source_exists,
-                message=f"Source: {operation.source}"
-            ))
+            checks.append(
+                ValidationCheck(
+                    name="Destination created",
+                    passed=dest_exists,
+                    message=f"Destination: {operation.destination}",
+                )
+            )
+            checks.append(
+                ValidationCheck(
+                    name="Source removed",
+                    passed=not source_exists,
+                    message=f"Source: {operation.source}",
+                )
+            )
 
             if not dest_exists:
                 errors.append(f"Destination not created: {operation.destination}")
@@ -170,21 +176,16 @@ class ValidatorEngine:
         # For DELETE: verify path doesn't exist
         if operation.type.value == "delete":
             path_exists = operation.source.exists()
-            checks.append(ValidationCheck(
-                name="Path deleted",
-                passed=not path_exists,
-                message=f"Path: {operation.source}"
-            ))
+            checks.append(
+                ValidationCheck(
+                    name="Path deleted", passed=not path_exists, message=f"Path: {operation.source}"
+                )
+            )
             if path_exists:
                 errors.append(f"Path not deleted: {operation.source}")
 
         passed = len(errors) == 0
-        return ValidationResult(
-            passed=passed,
-            checks=checks,
-            errors=errors,
-            warnings=warnings
-        )
+        return ValidationResult(passed=passed, checks=checks, errors=errors, warnings=warnings)
 
     def validate_architecture_compliance(self) -> ComplianceReport:
         """Generate full architecture compliance report with percentage.
@@ -217,12 +218,9 @@ class ValidatorEngine:
 
         # Calculate compliance percentage
         total_checks = 4  # nucleus, microkernel, organs, misplaced
-        passed_checks = sum([
-            nucleus_valid,
-            microkernel_valid,
-            organs_valid,
-            misplaced_result.passed
-        ])
+        passed_checks = sum(
+            [nucleus_valid, microkernel_valid, organs_valid, misplaced_result.passed]
+        )
         compliance_percentage = (passed_checks / total_checks) * 100
 
         # Check for deprecated directories
@@ -246,7 +244,7 @@ class ValidatorEngine:
             organs_structure_valid=organs_valid,
             deprecated_dirs_marked=deprecated_dirs_marked,
             violations=violations,
-            recommendations=recommendations
+            recommendations=recommendations,
         )
 
         _log.info(f"Compliance: {compliance_percentage:.1f}% ({len(violations)} violations)")
@@ -258,27 +256,22 @@ class ValidatorEngine:
         nucleus_path = self.root_path / "nucleus"
 
         if not nucleus_path.exists():
-            return ValidationResult(
-                passed=False,
-                errors=["nucleus/ directory does not exist"]
-            )
+            return ValidationResult(passed=False, errors=["nucleus/ directory does not exist"])
 
         actual_dirs = {d.name for d in nucleus_path.iterdir() if d.is_dir()}
         violations = actual_dirs - self.NUCLEUS_ALLOWED_DIRS
 
-        checks = [ValidationCheck(
-            name="Nucleus structure (R0-ACT-SYS-AX01)",
-            passed=len(violations) == 0,
-            message=f"Unexpected directories: {violations}" if violations else "OK"
-        )]
+        checks = [
+            ValidationCheck(
+                name="Nucleus structure (R0-ACT-SYS-AX01)",
+                passed=len(violations) == 0,
+                message=f"Unexpected directories: {violations}" if violations else "OK",
+            )
+        ]
 
         errors = [f"Unexpected directory in nucleus/: {v}" for v in violations]
 
-        return ValidationResult(
-            passed=len(violations) == 0,
-            checks=checks,
-            errors=errors
-        )
+        return ValidationResult(passed=len(violations) == 0, checks=checks, errors=errors)
 
     def validate_microkernel_structure(self) -> ValidationResult:
         """Verify Z-Microkernel/ contains only core directories."""
@@ -286,8 +279,7 @@ class ValidatorEngine:
 
         if not microkernel_path.exists():
             return ValidationResult(
-                passed=False,
-                errors=["nucleus/Z-Microkernel/ directory does not exist"]
+                passed=False, errors=["nucleus/Z-Microkernel/ directory does not exist"]
             )
 
         actual_dirs = {d.name for d in microkernel_path.iterdir() if d.is_dir()}
@@ -296,29 +288,24 @@ class ValidatorEngine:
         allowed = self.MICROKERNEL_CORE_DIRS | {"data", "__pycache__"}
         violations = actual_dirs - allowed
 
-        checks = [ValidationCheck(
-            name="Microkernel structure (R0-ACT-SYS-AX02)",
-            passed=len(violations) == 0,
-            message=f"Unexpected directories: {violations}" if violations else "OK"
-        )]
+        checks = [
+            ValidationCheck(
+                name="Microkernel structure (R0-ACT-SYS-AX02)",
+                passed=len(violations) == 0,
+                message=f"Unexpected directories: {violations}" if violations else "OK",
+            )
+        ]
 
         errors = [f"Unexpected directory in Z-Microkernel/: {v}" for v in violations]
 
-        return ValidationResult(
-            passed=len(violations) == 0,
-            checks=checks,
-            errors=errors
-        )
+        return ValidationResult(passed=len(violations) == 0, checks=checks, errors=errors)
 
     def validate_organs_structure(self) -> ValidationResult:
         """Verify organs/ contains only D-* directories."""
         organs_path = self.root_path / "organs"
 
         if not organs_path.exists():
-            return ValidationResult(
-                passed=False,
-                errors=["organs/ directory does not exist"]
-            )
+            return ValidationResult(passed=False, errors=["organs/ directory does not exist"])
 
         violations = []
         for item in organs_path.iterdir():
@@ -326,19 +313,17 @@ class ValidatorEngine:
                 if not re.match(self.DOMAIN_ORGAN_PATTERN, item.name):
                     violations.append(item.name)
 
-        checks = [ValidationCheck(
-            name="Organs structure (R0-ACT-SYS-AX03)",
-            passed=len(violations) == 0,
-            message=f"Invalid organ names: {violations}" if violations else "OK"
-        )]
+        checks = [
+            ValidationCheck(
+                name="Organs structure (R0-ACT-SYS-AX03)",
+                passed=len(violations) == 0,
+                message=f"Invalid organ names: {violations}" if violations else "OK",
+            )
+        ]
 
         errors = [f"Invalid organ directory name: {v}" for v in violations]
 
-        return ValidationResult(
-            passed=len(violations) == 0,
-            checks=checks,
-            errors=errors
-        )
+        return ValidationResult(passed=len(violations) == 0, checks=checks, errors=errors)
 
     def validate_no_misplaced_organs(self) -> ValidationResult:
         """Validate no D-* directories exist outside organs/."""
@@ -351,19 +336,17 @@ class ValidatorEngine:
                 if item.is_dir() and re.match(self.DOMAIN_ORGAN_PATTERN, item.name):
                     misplaced.append(str(item.relative_to(self.root_path)))
 
-        checks = [ValidationCheck(
-            name="No misplaced organs",
-            passed=len(misplaced) == 0,
-            message=f"Misplaced organs: {misplaced}" if misplaced else "OK"
-        )]
+        checks = [
+            ValidationCheck(
+                name="No misplaced organs",
+                passed=len(misplaced) == 0,
+                message=f"Misplaced organs: {misplaced}" if misplaced else "OK",
+            )
+        ]
 
         errors = [f"Organ in wrong location: {m}" for m in misplaced]
 
-        return ValidationResult(
-            passed=len(misplaced) == 0,
-            checks=checks,
-            errors=errors
-        )
+        return ValidationResult(passed=len(misplaced) == 0, checks=checks, errors=errors)
 
     def _check_deprecated_dirs(self) -> bool:
         """Check if deprecated directories are properly marked."""

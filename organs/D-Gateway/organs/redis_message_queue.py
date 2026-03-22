@@ -27,9 +27,11 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -87,7 +89,7 @@ class RedisMessageQueue(BaseMembrane):
                 return
             except (OSError, ValueError) as exc:
                 last_exc = exc
-                wait = 2 ** attempt  # 1s, 2s, 4s
+                wait = 2**attempt  # 1s, 2s, 4s
                 _log.warning(
                     "Redis connection attempt %d/3 failed (%s); retrying in %ds",
                     attempt + 1,
@@ -95,11 +97,10 @@ class RedisMessageQueue(BaseMembrane):
                     wait,
                 )
                 import time
+
                 time.sleep(wait)
 
-        _log.warning(
-            "Redis unavailable after 3 attempts (%s); using SQLite fallback", last_exc
-        )
+        _log.warning("Redis unavailable after 3 attempts (%s); using SQLite fallback", last_exc)
         self._redis = None
 
     # ── Public interface ──────────────────────────────────────────────────────

@@ -16,6 +16,7 @@ Error codes follow format: DOMAIN_NOUN_VERB, e.g. DB_RECORD_NOT_FOUND.
 Built-in defaults: 'NOT_FOUND' for EntityNotFoundError,
 'TRANSACTION_FAILED' for TransactionFailedError.
 """
+
 from __future__ import annotations
 
 __all__ = [
@@ -90,11 +91,7 @@ class BosError(Exception):
             bool: ``True`` if *other* is a :class:`BosError` with matching
                 ``code`` and ``message``; ``False`` otherwise.
         """
-        return (
-            isinstance(other, BosError)
-            and self.code == other.code
-            and str(self) == str(other)
-        )
+        return isinstance(other, BosError) and self.code == other.code and str(self) == str(other)
 
 
 class EntityNotFoundError(BosError):
@@ -181,9 +178,7 @@ class ContractViolationError(TypeError):
     def __init__(self, cls_name: str, missing_methods: list) -> None:
         self.cls_name = cls_name
         self.missing_methods = missing_methods
-        super().__init__(
-            f"{cls_name} violates interface contract. Missing: {missing_methods}"
-        )
+        super().__init__(f"{cls_name} violates interface contract. Missing: {missing_methods}")
 
 
 class PermissionDeniedError(PermissionError):

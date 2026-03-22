@@ -24,7 +24,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
 
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field

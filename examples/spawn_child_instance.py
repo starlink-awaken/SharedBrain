@@ -40,7 +40,7 @@ def main():
     config = {
         "port": 8081,
         "memory_limit": "512M",
-        "organs": ["swarm", "knowledge_graph", "metabolic_monitor"]
+        "organs": ["swarm", "knowledge_graph", "metabolic_monitor"],
     }
     print(f"✅ 配置准备完成: {config}")
 

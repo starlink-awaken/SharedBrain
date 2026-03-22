@@ -22,6 +22,7 @@ utc = datetime.now(UTC)
 @dataclass
 class StructuredKnowledge:
     """结构化知识"""
+
     title: str
     body: str
     uri: str

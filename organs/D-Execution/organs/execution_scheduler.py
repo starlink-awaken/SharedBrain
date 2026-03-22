@@ -7,6 +7,7 @@ Summary: Task scheduler with priority queue, state machine, and execution lifecy
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import dataclasses
@@ -51,12 +52,13 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
 
-__all__ = ['ExecutionScheduler', 'QueueFullError', 'TaskPriority', 'PrioritizedTask']
+__all__ = ["ExecutionScheduler", "QueueFullError", "TaskPriority", "PrioritizedTask"]
 
 
 # =============================================================================
 # Task Priority — P0 urgent tasks never wait behind P4 batch tasks
 # =============================================================================
+
 
 class TaskPriority(enum.IntEnum):
     """Task priority levels.  Lower integer = higher urgency.
@@ -67,11 +69,11 @@ class TaskPriority(enum.IntEnum):
     remain compatible.
     """
 
-    CRITICAL = 0   # System tasks, health checks — never blocked
-    HIGH     = 1   # User-initiated, time-sensitive
-    NORMAL   = 2   # Default priority (backwards-compatible default)
-    LOW      = 3   # Background batch tasks
-    IDLE     = 4   # Run only when nothing else is pending
+    CRITICAL = 0  # System tasks, health checks — never blocked
+    HIGH = 1  # User-initiated, time-sensitive
+    NORMAL = 2  # Default priority (backwards-compatible default)
+    LOW = 3  # Background batch tasks
+    IDLE = 4  # Run only when nothing else is pending
 
 
 @dataclasses.dataclass(order=True)
@@ -85,14 +87,15 @@ class PrioritizedTask:
     """
 
     priority: TaskPriority
-    sequence: int                                          # tie-break: FIFO within same priority
-    task_id: str               = dataclasses.field(compare=False)
-    task_data: dict            = dataclasses.field(compare=False)
+    sequence: int  # tie-break: FIFO within same priority
+    task_id: str = dataclasses.field(compare=False)
+    task_data: dict = dataclasses.field(compare=False)
 
 
 # =============================================================================
 # Task Status State Machine
 # =============================================================================
+
 
 class TaskStatus(enum.StrEnum):
     """Valid task lifecycle states.
@@ -117,14 +120,14 @@ class TaskStatus(enum.StrEnum):
         ``PENDING`` maps to ``QUEUED`` for callers using the new naming.
     """
 
-    QUEUED    = "QUEUED"
-    RUNNING   = "RUNNING"
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
     COMPLETED = "COMPLETED"
-    FAILED    = "FAILED"
+    FAILED = "FAILED"
     SUSPENDED = "SUSPENDED"
     CANCELLED = "CANCELLED"
-    TIMEOUT   = "TIMEOUT"    # Running task exceeded its deadline
-    RETRYING  = "RETRYING"   # Failed task is being prepared for re-queue
+    TIMEOUT = "TIMEOUT"  # Running task exceeded its deadline
+    RETRYING = "RETRYING"  # Failed task is being prepared for re-queue
 
 
 class QueueFullError(Exception):
@@ -135,6 +138,7 @@ class QueueFullError(Exception):
 # self-contained in environments where nucleus path isn't configured yet.
 try:
     from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
+
     _STRUCTURED_ERRORS_AVAILABLE = True
 except ImportError:  # pragma: no cover
     _STRUCTURED_ERRORS_AVAILABLE = False
@@ -288,19 +292,22 @@ class ExecutionScheduler(BaseMembrane):
                     if priority < 4:
                         _log.warning(
                             "Task queue is full (%d/%d); rejecting task for agent_id=%s priority=%s",
-                            count, self.MAX_QUEUE_SIZE, agent_id, priority,
+                            count,
+                            self.MAX_QUEUE_SIZE,
+                            agent_id,
+                            priority,
                         )
                         if _STRUCTURED_ERRORS_AVAILABLE:
-                            raise _ErrorCatalog.task_queue_full(
-                                limit=self.MAX_QUEUE_SIZE
-                            )
+                            raise _ErrorCatalog.task_queue_full(limit=self.MAX_QUEUE_SIZE)
                         raise QueueFullError("The QUEUED tasks limit has been reached.")
 
                 task_id = f"TASK-{uuid.uuid4().hex[:8].upper()}"
                 now = time.time()
                 _log.info(
                     "AUDIT task_id=%s action=submit priority=%s agent_id=%s",
-                    task_id, priority, agent_id,
+                    task_id,
+                    priority,
+                    agent_id,
                 )
                 with conn:
                     conn.execute(
@@ -344,7 +351,9 @@ class ExecutionScheduler(BaseMembrane):
                 ).fetchone()
                 if not row or row["status"] not in ["QUEUED", "SUSPENDED"]:
                     return False
-                _log.info("AUDIT task_id=%s action=cancel previous_status=%s", task_id, row["status"])
+                _log.info(
+                    "AUDIT task_id=%s action=cancel previous_status=%s", task_id, row["status"]
+                )
                 conn.execute(
                     "UPDATE tasks SET status = 'CANCELLED', finished_at = ? WHERE task_id = ?",
                     (time.time(), task_id),
@@ -393,7 +402,9 @@ class ExecutionScheduler(BaseMembrane):
                     _log.warning(
                         "STATE task_id=%s transition=FAILED→FAILED reason='max retries exceeded' "
                         "retry_count=%d max=%d",
-                        task_id, current_retry_count, self._MAX_RETRIES,
+                        task_id,
+                        current_retry_count,
+                        self._MAX_RETRIES,
                     )
                     self.update_task_status(
                         task_id,
@@ -405,16 +416,16 @@ class ExecutionScheduler(BaseMembrane):
                 # FAILED → RETRYING (intermediate state to track retry intent)
                 _log.info(
                     "STATE task_id=%s transition=FAILED→RETRYING retry_count=%d",
-                    task_id, current_retry_count + 1,
+                    task_id,
+                    current_retry_count + 1,
                 )
-                conn.execute(
-                    "UPDATE tasks SET status = 'RETRYING' WHERE task_id = ?", (task_id,)
-                )
+                conn.execute("UPDATE tasks SET status = 'RETRYING' WHERE task_id = ?", (task_id,))
                 conn.commit()
                 # RETRYING → QUEUED (re-enqueue)
                 _log.info(
                     "STATE task_id=%s transition=RETRYING→QUEUED retry_count=%d",
-                    task_id, current_retry_count + 1,
+                    task_id,
+                    current_retry_count + 1,
                 )
                 conn.execute(
                     "UPDATE tasks SET status = 'QUEUED', error_log = NULL, "
@@ -440,7 +451,7 @@ class ExecutionScheduler(BaseMembrane):
         if input_files:
             for filename in list(input_files.keys()):
                 clean = os.path.normpath(filename)
-                if clean.startswith('..') or os.path.isabs(clean) or clean != filename:
+                if clean.startswith("..") or os.path.isabs(clean) or clean != filename:
                     raise ValueError(f"Unsafe filename rejected: {filename!r}")
 
         path = os.path.join(self.sandbox_root, task_id)
@@ -478,7 +489,9 @@ class ExecutionScheduler(BaseMembrane):
                 if not is_safe:
                     _log.warning(
                         "Input content scan REJECTED task_id=%s file=%s reason=%s",
-                        task_id, filename, reason,
+                        task_id,
+                        filename,
+                        reason,
                     )
                     # Clean up written files before raising
                     try:
@@ -513,7 +526,10 @@ class ExecutionScheduler(BaseMembrane):
         except OSError as e:
             _log.error(
                 "cleanup_sandbox failed for task_id=%s path=%s [%s]: %s",
-                task_id, path, type(e).__name__, e,
+                task_id,
+                path,
+                type(e).__name__,
+                e,
             )
             return False
 
@@ -557,8 +573,14 @@ class ExecutionScheduler(BaseMembrane):
             KeyError: If no task with ``task_id`` exists in the database.
         """
         valid_statuses = {
-            "QUEUED", "RUNNING", "COMPLETED", "FAILED",
-            "CANCELLED", "SUSPENDED", "TIMEOUT", "RETRYING",
+            "QUEUED",
+            "RUNNING",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED",
+            "SUSPENDED",
+            "TIMEOUT",
+            "RETRYING",
         }
         if new_status not in valid_statuses:
             raise ValueError(f"Invalid status: {new_status}")
@@ -592,13 +614,9 @@ class ExecutionScheduler(BaseMembrane):
                     params.append(finished_at)
                 params.append(task_id)
                 with conn:
-                    conn.execute(
-                        f"UPDATE tasks SET {', '.join(sets)} WHERE task_id = ?", params
-                    )
+                    conn.execute(f"UPDATE tasks SET {', '.join(sets)} WHERE task_id = ?", params)
                 # Emit transition log — always, not just for audit events
-                _log.info(
-                    "STATE task_id=%s transition=%s→%s", task_id, old_status, new_status
-                )
+                _log.info("STATE task_id=%s transition=%s→%s", task_id, old_status, new_status)
                 return True
 
     def start_task(self, task_id: str) -> bool:
@@ -633,7 +651,8 @@ class ExecutionScheduler(BaseMembrane):
         """
         _log.warning(
             "STATE task_id=%s transition=RUNNING→TIMEOUT reason=%s",
-            task_id, error_msg or "deadline exceeded",
+            task_id,
+            error_msg or "deadline exceeded",
         )
         return self.update_task_status(task_id, "TIMEOUT", error_msg=error_msg or "timeout")
 
@@ -775,9 +794,7 @@ class ExecutionScheduler(BaseMembrane):
                 with self._metrics_lock:
                     n = self._metrics["tasks_completed"]  # already incremented
                     self._total_latency_ms += latency_ms
-                    self._metrics["avg_latency_ms"] = (
-                        self._total_latency_ms / n if n > 0 else 0.0
-                    )
+                    self._metrics["avg_latency_ms"] = self._total_latency_ms / n if n > 0 else 0.0
         except (ValueError, TypeError) as e:
             _log.warning("metrics update failed: %s", e)
 

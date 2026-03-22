@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -168,9 +169,11 @@ def test_remote_synapse_proxy_synapse_id():
 
 def test_remote_synapse_proxy_heartbeat_success():
     router = MagicMock()
+
     # health_check is a coroutine
     async def mock_health(node_id):
         return True
+
     router.health_check = mock_health
 
     proxy = RemoteSynapseProxy("node-D", router)
@@ -181,8 +184,10 @@ def test_remote_synapse_proxy_heartbeat_success():
 
 def test_remote_synapse_proxy_heartbeat_failure():
     router = MagicMock()
+
     async def mock_health(node_id):
         return False
+
     router.health_check = mock_health
 
     proxy = RemoteSynapseProxy("node-E", router)

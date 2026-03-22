@@ -4,6 +4,7 @@ and bin/bos_cli/plugin.py.
 
 Test count: 16 (≥15 required)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -253,7 +254,9 @@ class TestPluginLoader:
 
         plugin_dir = tmp_path / "found-plugin"
         plugin_dir.mkdir()
-        (plugin_dir / "plugin.yaml").write_text("name: found-plugin\nversion: 1.0.0\ndescription: f\n")
+        (plugin_dir / "plugin.yaml").write_text(
+            "name: found-plugin\nversion: 1.0.0\ndescription: f\n"
+        )
         (plugin_dir / "__init__.py").write_text("")
 
         loader = PluginLoader(plugin_dirs=[tmp_path])

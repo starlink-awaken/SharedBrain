@@ -8,6 +8,7 @@
 
 实现IFreshnessManager接口，提供知识时效性检查和管理功能。
 """
+
 from __future__ import annotations
 
 import logging
@@ -45,16 +46,12 @@ class FreshnessManager(BaseMembrane, IFreshnessManager):
     DEFAULT_TTL_HOURS = {
         "news": 24,
         "technical": 168,  # 7天
-        "concept": 720,    # 30天
-        "fact": None,      # 永不过期
-        "default": 168,    # 7天
+        "concept": 720,  # 30天
+        "fact": None,  # 永不过期
+        "default": 168,  # 7天
     }
 
-    def __init__(
-        self,
-        factgraph: FactGraph,
-        custom_ttl_rules: dict[str, int | None] | None = None
-    ):
+    def __init__(self, factgraph: FactGraph, custom_ttl_rules: dict[str, int | None] | None = None):
         """
         初始化时效性管理器
 
@@ -136,9 +133,7 @@ class FreshnessManager(BaseMembrane, IFreshnessManager):
             return True
 
     def filter_by_time_window(
-        self,
-        triples: list[KnowledgeTriple],
-        hours: int
+        self, triples: list[KnowledgeTriple], hours: int
     ) -> list[KnowledgeTriple]:
         """
         按时间窗口过滤三元组
@@ -184,16 +179,11 @@ class FreshnessManager(BaseMembrane, IFreshnessManager):
             "errors": self._stats["errors"],
             "freshness_rate": self._stats["fresh"] / max(total, 1),
             "ttl_rules": {
-                k: v if v is not None else "infinite"
-                for k, v in self._ttl_rules.items()
+                k: v if v is not None else "infinite" for k, v in self._ttl_rules.items()
             },
         }
 
-    def get_stale_knowledge(
-        self,
-        category: str | None = None,
-        limit: int = 100
-    ) -> list[str]:
+    def get_stale_knowledge(self, category: str | None = None, limit: int = 100) -> list[str]:
         """
         获取过期知识列表
 

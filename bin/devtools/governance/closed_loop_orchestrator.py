@@ -32,14 +32,15 @@ except ImportError:
     QualityProbe = None  # type: ignore[misc, assignment]
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 _log = logging.getLogger(__name__)
+
 
 @dataclass
 class TaskSpec:
     """任务规格定义"""
+
     task_id: str
     name: str
     week: int
@@ -55,9 +56,11 @@ class TaskSpec:
     retry_count: int = 0
     max_retries: int = 3
 
+
 @dataclass
 class ProgressReport:
     """进度报告"""
+
     total_tasks: int
     completed_tasks: int
     failed_tasks: int
@@ -67,6 +70,7 @@ class ProgressReport:
     estimated_completion: datetime
     current_velocity: float  # tasks per hour
     quality_score: float
+
 
 class ClosedLoopOrchestrator:
     """闭环系统编排器"""
@@ -78,17 +82,17 @@ class ClosedLoopOrchestrator:
         self.start_time = datetime.now()
 
         # 进程池配置
-        self.max_workers = self.config.get('max_workers', mp.cpu_count())
+        self.max_workers = self.config.get("max_workers", mp.cpu_count())
         _log.info(f"Initialized orchestrator with {self.max_workers} workers")
 
     def _load_config(self, config_path: str | None) -> dict:
         """加载配置"""
         default_config = {
-            'max_workers': mp.cpu_count(),
-            'retry_delay_seconds': 60,
-            'task_timeout_seconds': 3600,
-            'progress_report_interval_minutes': 15,
-            'output_dir': 'logs/closed-loop-orchestrator',
+            "max_workers": mp.cpu_count(),
+            "retry_delay_seconds": 60,
+            "task_timeout_seconds": 3600,
+            "progress_report_interval_minutes": 15,
+            "output_dir": "logs/closed-loop-orchestrator",
         }
 
         if config_path and Path(config_path).exists():
@@ -109,7 +113,7 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.quality_probe",
                 function_name="create_quality_probe_module",
                 estimated_hours=16,
-                dependencies=[]
+                dependencies=[],
             ),
             TaskSpec(
                 task_id="W1T2",
@@ -119,7 +123,7 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.ci_integration",
                 function_name="setup_github_action_workflow",
                 estimated_hours=8,
-                dependencies=["W1T1"]
+                dependencies=["W1T1"],
             ),
             TaskSpec(
                 task_id="W1T3",
@@ -129,7 +133,7 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.auto_fix_engine",
                 function_name="implement_auto_fix_strategies",
                 estimated_hours=16,
-                dependencies=["W1T1"]
+                dependencies=["W1T1"],
             ),
             TaskSpec(
                 task_id="W1T4",
@@ -139,9 +143,8 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.test_generator",
                 function_name="generate_tests_and_docs",
                 estimated_hours=8,
-                dependencies=["W1T2", "W1T3"]
+                dependencies=["W1T2", "W1T3"],
             ),
-
             # Week 2: Meta-Validate
             TaskSpec(
                 task_id="W2T1",
@@ -151,7 +154,7 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.meta_validate_closed_loop",
                 function_name="implement_meta_validation",
                 estimated_hours=16,
-                dependencies=["W1T4"]
+                dependencies=["W1T4"],
             ),
             TaskSpec(
                 task_id="W2T2",
@@ -161,7 +164,7 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.benchmark_suite",
                 function_name="create_benchmark_tests",
                 estimated_hours=8,
-                dependencies=["W2T1"]
+                dependencies=["W2T1"],
             ),
             TaskSpec(
                 task_id="W2T3",
@@ -171,9 +174,8 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.confidence_calculator",
                 function_name="implement_confidence_system",
                 estimated_hours=8,
-                dependencies=["W2T1"]
+                dependencies=["W2T1"],
             ),
-
             # Week 3: Authority Graph
             TaskSpec(
                 task_id="W3T1",
@@ -183,7 +185,7 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.authority_graph",
                 function_name="build_authority_graph_system",
                 estimated_hours=16,
-                dependencies=["W2T3"]
+                dependencies=["W2T3"],
             ),
             TaskSpec(
                 task_id="W3T2",
@@ -193,7 +195,7 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.graph_visualizer",
                 function_name="create_visualization_tools",
                 estimated_hours=8,
-                dependencies=["W3T1"]
+                dependencies=["W3T1"],
             ),
             TaskSpec(
                 task_id="W3T3",
@@ -203,9 +205,8 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.orphan_resolver",
                 function_name="implement_orphan_resolution",
                 estimated_hours=8,
-                dependencies=["W3T1"]
+                dependencies=["W3T1"],
             ),
-
             # Week 4: Dashboard & Integration
             TaskSpec(
                 task_id="W4T1",
@@ -215,7 +216,7 @@ class ClosedLoopOrchestrator:
                 module_path="organs.D_Logos.organs.metrics_dashboard",
                 function_name="build_metrics_dashboard",
                 estimated_hours=16,
-                dependencies=["W3T3"]
+                dependencies=["W3T3"],
             ),
             TaskSpec(
                 task_id="W4T2",
@@ -225,7 +226,7 @@ class ClosedLoopOrchestrator:
                 module_path="tests.integration.test_closed_loop_system",
                 function_name="run_integration_tests",
                 estimated_hours=8,
-                dependencies=["W4T1"]
+                dependencies=["W4T1"],
             ),
         ]
 
@@ -249,13 +250,15 @@ class ClosedLoopOrchestrator:
             task.status = "completed"
             task.completed_at = datetime.now()
 
-            _log.info(f"Completed task {task.task_id} in {(task.completed_at - task.started_at).total_seconds()/60:.1f} minutes")
+            _log.info(
+                f"Completed task {task.task_id} in {(task.completed_at - task.started_at).total_seconds() / 60:.1f} minutes"
+            )
 
             return {
-                'task_id': task.task_id,
-                'status': 'completed',
-                'duration_minutes': (task.completed_at - task.started_at).total_seconds() / 60,
-                'result': result
+                "task_id": task.task_id,
+                "status": "completed",
+                "duration_minutes": (task.completed_at - task.started_at).total_seconds() / 60,
+                "result": result,
             }
 
         except Exception as e:
@@ -268,13 +271,15 @@ class ClosedLoopOrchestrator:
                 _log.error(f"Task {task.task_id} failed after {task.retry_count} retries: {e}")
 
                 return {
-                    'task_id': task.task_id,
-                    'status': 'failed',
-                    'error': str(e),
-                    'retries': task.retry_count
+                    "task_id": task.task_id,
+                    "status": "failed",
+                    "error": str(e),
+                    "retries": task.retry_count,
                 }
             else:
-                _log.warning(f"Task {task.task_id} failed, will retry ({task.retry_count}/{task.max_retries}): {e}")
+                _log.warning(
+                    f"Task {task.task_id} failed, will retry ({task.retry_count}/{task.max_retries}): {e}"
+                )
                 raise  # Re-raise for retry logic
 
     def get_ready_tasks(self) -> list[TaskSpec]:
@@ -286,8 +291,7 @@ class ClosedLoopOrchestrator:
 
             # 检查依赖
             deps_met = all(
-                any(t.task_id == dep and t.status == "completed"
-                    for t in self.tasks)
+                any(t.task_id == dep and t.status == "completed" for t in self.tasks)
                 for dep in task.dependencies
             )
 
@@ -325,7 +329,7 @@ class ClosedLoopOrchestrator:
             overall_progress=progress,
             estimated_completion=estimated_completion,
             current_velocity=velocity,
-            quality_score=quality_score
+            quality_score=quality_score,
         )
 
     def _calculate_quality_score(self) -> float:
@@ -346,9 +350,7 @@ class ClosedLoopOrchestrator:
                 return 88.0
 
             avg_score = sum(r.score for r in results) / len(results)
-            _log.info(
-                f"Quality score calculated from {len(results)} docs: {avg_score:.1f}"
-            )
+            _log.info(f"Quality score calculated from {len(results)} docs: {avg_score:.1f}")
             return round(avg_score, 2)
         except (OSError, ValueError, RuntimeError) as e:
             _log.warning(f"Quality score calculation failed: {e}")
@@ -380,10 +382,10 @@ class ClosedLoopOrchestrator:
                 for future in done_futures:
                     task = futures.pop(future)
                     try:
-                        result = future.result(timeout=self.config['task_timeout_seconds'])
+                        result = future.result(timeout=self.config["task_timeout_seconds"])
                         self.task_results[task.task_id] = result
 
-                        if result['status'] == 'failed':
+                        if result["status"] == "failed":
                             # 重试逻辑
                             if task.retry_count < task.max_retries:
                                 task.status = "pending"  # 重新进入队列
@@ -405,10 +407,7 @@ class ClosedLoopOrchestrator:
                         task.status = "failed"
 
                 # 检查是否全部完成
-                all_done = all(
-                    t.status in ['completed', 'failed']
-                    for t in self.tasks
-                )
+                all_done = all(t.status in ["completed", "failed"] for t in self.tasks)
 
                 if all_done:
                     break
@@ -430,35 +429,41 @@ class ClosedLoopOrchestrator:
         print(f"Total Tasks: {report.total_tasks}")
         print(f"✅ Completed: {report.completed_tasks}")
         print(f"❌ Failed: {report.failed_tasks}")
-        print(f"📊 Overall Progress: {report.overall_progress*100:.1f}%")
+        print(f"📊 Overall Progress: {report.overall_progress * 100:.1f}%")
         print(f"⚡ Velocity: {report.current_velocity:.2f} tasks/hour")
         print(f"🎯 Quality Score: {report.quality_score:.2f}/100")
         print(f"⏰ Estimated Completion: {report.estimated_completion.strftime('%Y-%m-%d %H:%M')}")
         print("=" * 80)
 
         # 保存报告
-        output_dir = Path(self.config['output_dir'])
+        output_dir = Path(self.config["output_dir"])
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        report_file = output_dir / f"phase1-final-report-{datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
-        with open(report_file, 'w') as f:
-            json.dump({
-                'completed_tasks': report.completed_tasks,
-                'failed_tasks': report.failed_tasks,
-                'overall_progress': report.overall_progress,
-                'quality_score': report.quality_score,
-                'completion_time': report.estimated_completion.isoformat(),
-                'task_results': self.task_results
-            }, f, indent=2)
+        report_file = (
+            output_dir / f"phase1-final-report-{datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
+        )
+        with open(report_file, "w") as f:
+            json.dump(
+                {
+                    "completed_tasks": report.completed_tasks,
+                    "failed_tasks": report.failed_tasks,
+                    "overall_progress": report.overall_progress,
+                    "quality_score": report.quality_score,
+                    "completion_time": report.estimated_completion.isoformat(),
+                    "task_results": self.task_results,
+                },
+                f,
+                indent=2,
+            )
 
         _log.info(f"Final report saved to {report_file}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Closed-Loop Orchestrator')
-    parser.add_argument('--parallel', action='store_true', help='Run in parallel mode')
-    parser.add_argument('--config', type=str, help='Config file path')
-    parser.add_argument('--workers', type=int, help='Number of worker processes')
+    parser = argparse.ArgumentParser(description="Closed-Loop Orchestrator")
+    parser.add_argument("--parallel", action="store_true", help="Run in parallel mode")
+    parser.add_argument("--config", type=str, help="Config file path")
+    parser.add_argument("--workers", type=int, help="Number of worker processes")
 
     args = parser.parse_args()
 
@@ -475,5 +480,5 @@ def main():
         sys.exit(1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

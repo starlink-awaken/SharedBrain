@@ -67,9 +67,9 @@ def test_devtools_catalog_has_expected_sections() -> None:
     """DEVTOOLS_CATALOG.md must contain each of the expected section headings."""
     content = CATALOG_PATH.read_text(encoding="utf-8")
     for section in EXPECTED_SECTIONS:
-        assert (
-            section in content
-        ), f"Expected section containing '{section}' not found in DEVTOOLS_CATALOG.md"
+        assert section in content, (
+            f"Expected section containing '{section}' not found in DEVTOOLS_CATALOG.md"
+        )
 
 
 def test_devtools_catalog_references_bos_dev() -> None:
@@ -151,9 +151,9 @@ def test_metadata_audit_help_describes_purpose() -> None:
         timeout=15,
     )
     combined = result.stdout + result.stderr
-    assert any(
-        kw in combined.lower() for kw in ("metadata", "audit", "fix")
-    ), "Expected audit-related content in --help"
+    assert any(kw in combined.lower() for kw in ("metadata", "audit", "fix")), (
+        "Expected audit-related content in --help"
+    )
 
 
 # ---------------------------------------------------------------------------

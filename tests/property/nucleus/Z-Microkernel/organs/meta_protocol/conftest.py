@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -26,12 +27,7 @@ import pytest
 from hypothesis import settings
 
 # Register Hypothesis profile for meta-protocol tests
-settings.register_profile(
-    "meta_protocol",
-    max_examples=100,
-    deadline=None,
-    print_blob=True
-)
+settings.register_profile("meta_protocol", max_examples=100, deadline=None, print_blob=True)
 
 # Load the profile
 settings.load_profile("meta_protocol")
@@ -46,8 +42,5 @@ def test_config():
         version="2.0.0",
         perspectives=["test_perspective_1", "test_perspective_2"],
         scenarios=["test_scenario_1", "test_scenario_2"],
-        boundary=SimpleNamespace(
-            dead_loop_threshold=3,
-            escalation_required=True
-        )
+        boundary=SimpleNamespace(dead_loop_threshold=3, escalation_required=True),
     )

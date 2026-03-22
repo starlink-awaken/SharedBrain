@@ -6,21 +6,21 @@ from typing import Any
 Type: Infrastructure
 
 class DecisionEnum(StrEnum):
-    PERMIT = 'permit'
-    DENY = 'deny'
-    CONDITIONAL = 'conditional'
+    PERMIT = "permit"
+    DENY = "deny"
+    CONDITIONAL = "conditional"
 
 class RiskLevel(StrEnum):
-    SAFE = 'safe'
-    RISKY = 'risky'
-    CRITICAL = 'critical'
+    SAFE = "safe"
+    RISKY = "risky"
+    CRITICAL = "critical"
 
 class EventType(StrEnum):
-    AUTHORIZATION = 'authorization'
-    GOVERNANCE = 'governance'
-    VALIDATION = 'validation'
-    RISK_ASSESSMENT = 'risk_assessment'
-    SYSTEM = 'system'
+    AUTHORIZATION = "authorization"
+    GOVERNANCE = "governance"
+    VALIDATION = "validation"
+    RISK_ASSESSMENT = "risk_assessment"
+    SYSTEM = "system"
 
 @dataclass
 class ActionIntent:

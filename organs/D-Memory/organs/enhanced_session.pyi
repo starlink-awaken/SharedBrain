@@ -13,12 +13,12 @@ class BaseMembrane:
 TaskContext: Incomplete
 
 class SessionStatus(Enum):
-    PREPARING = 'preparing'
-    ACTIVE = 'active'
-    SUSPENDED = 'suspended'
-    COMPLETED = 'completed'
-    FAILED = 'failed'
-    RECOVERED = 'recovered'
+    PREPARING = "preparing"
+    ACTIVE = "active"
+    SUSPENDED = "suspended"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    RECOVERED = "recovered"
 
 @dataclass
 class MemorySnapshot:

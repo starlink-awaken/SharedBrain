@@ -14,6 +14,7 @@ Tags:
 - versioning
 ---
 """
+
 from __future__ import annotations
 
 import threading
@@ -37,7 +38,9 @@ def _seeded_manager() -> ArchetypeVersionManager:
     """Return a manager with three patch versions for 'warrior'."""
     mgr = ArchetypeVersionManager()
     mgr.create_version("warrior", _CONTENT_V1, ["Initial warrior archetype"])
-    mgr.create_version("warrior", _CONTENT_V2, ["Added armor trait", "Increased strength"], bump="minor")
+    mgr.create_version(
+        "warrior", _CONTENT_V2, ["Added armor trait", "Increased strength"], bump="minor"
+    )
     mgr.create_version("warrior", _CONTENT_V3, ["Increased speed"], bump="patch")
     return mgr
 

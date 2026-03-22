@@ -14,28 +14,31 @@ Tags:
 Authority: docs/improvement_plan_unified.md
 ---
 """
+
 from __future__ import annotations
 
-import json
 import logging
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
+
 
 _log = logging.getLogger(__name__)
 
 
 class ThinkingMode(Enum):
     """思维模式"""
+
     COUNCIL = "council"
     FIRST_PRINCIPLES = "first_principles"
     RED_TEAM = "red_team"
@@ -46,6 +49,7 @@ class ThinkingMode(Enum):
 @dataclass
 class ThinkingStep:
     """思维步骤"""
+
     name: str
     prompt: str
     expected_output: str
@@ -54,6 +58,7 @@ class ThinkingStep:
 @dataclass
 class ThinkingPath:
     """思维路径"""
+
     mode: ThinkingMode
     steps: list[ThinkingStep]
     confidence: float = 0.8
@@ -129,6 +134,7 @@ BUILTIN_PATHS: dict[str, ThinkingPath] = {
 @dataclass
 class LoopIteration:
     """循环迭代记录"""
+
     id: str
     phase: str
     inputs: dict
@@ -139,7 +145,7 @@ class LoopIteration:
 
 class SelfContainedCognitiveLoop(BaseMembrane):
     """自包含认知循环 (零外部依赖)
-    
+
     内置6种思维路径，无需外部导入:
     - architecture: 架构决策 (Council)
     - performance: 性能优化 (First Principles)
@@ -148,47 +154,56 @@ class SelfContainedCognitiveLoop(BaseMembrane):
     - incident: 事件响应 (Science)
     - default: 通用决策 (Council)
     """
-    
+
     def __init__(self) -> None:
-        super().__init__(metadata_path="organs/D-Governance/organs/self_contained_cognitive_loop.py")
-        
+        super().__init__(
+            metadata_path="organs/D-Governance/organs/self_contained_cognitive_loop.py"
+        )
+
         self._history: list[LoopIteration] = []
         self._current_phase = "observe"
-        
+
         # 验证所有路径可用
         self._validate_paths()
-    
+
     def _validate_paths(self) -> None:
         """验证内置路径完整性"""
-        required_paths = ["architecture", "performance", "security", "feature", "incident", "default"]
+        required_paths = [
+            "architecture",
+            "performance",
+            "security",
+            "feature",
+            "incident",
+            "default",
+        ]
         for path_name in required_paths:
             if path_name not in BUILTIN_PATHS:
                 raise RuntimeError(f"Missing required thinking path: {path_name}")
         _log.info(f"Validated {len(BUILTIN_PATHS)} built-in thinking paths")
-    
+
     def run_iteration(self, context: dict[str, Any]) -> LoopIteration:
         """执行一次认知循环"""
         iteration_id = str(uuid.uuid4())
         started_at = time.time()
-        
+
         # OBSERVE
         self._current_phase = "observe"
         observe_out = self._run_observe(context)
-        
+
         # THINK
         self._current_phase = "think"
         think_out = self._run_think(observe_out)
-        
+
         # ACT
         self._current_phase = "act"
         act_out = self._run_act(think_out)
-        
+
         # LEARN
         self._current_phase = "learn"
         learn_out = self._run_learn(iteration_id, act_out)
-        
+
         self._current_phase = "observe"
-        
+
         iteration = LoopIteration(
             id=iteration_id,
             phase="learn",
@@ -202,10 +217,10 @@ class SelfContainedCognitiveLoop(BaseMembrane):
             started_at=started_at,
             completed_at=time.time(),
         )
-        
+
         self._history.append(iteration)
         return iteration
-    
+
     def _run_observe(self, context: dict) -> dict:
         """观察阶段"""
         return {
@@ -213,14 +228,14 @@ class SelfContainedCognitiveLoop(BaseMembrane):
             "problem_type": context.get("problem_type", "default"),
             "timestamp": time.time(),
         }
-    
+
     def _run_think(self, observe_out: dict) -> dict:
         """思考阶段 (使用内置路径)"""
         problem_type = observe_out.get("problem_type", "default")
-        
+
         # 使用内置路径，永不失败
         path = BUILTIN_PATHS.get(problem_type, BUILTIN_PATHS["default"])
-        
+
         return {
             "mode": path.mode.value,
             "steps": [s.name for s in path.steps],
@@ -228,7 +243,7 @@ class SelfContainedCognitiveLoop(BaseMembrane):
             "confidence": path.confidence,
             "source": "builtin",
         }
-    
+
     def _run_act(self, think_out: dict) -> dict:
         """行动阶段"""
         return {
@@ -236,7 +251,7 @@ class SelfContainedCognitiveLoop(BaseMembrane):
             "step_count": think_out.get("step_count", 0),
             "confidence": think_out.get("confidence", 0.8),
         }
-    
+
     def _run_learn(self, iteration_id: str, act_out: dict) -> dict:
         """学习阶段"""
         # 记录到内部历史，无需外部RetrospectiveEngine
@@ -245,15 +260,15 @@ class SelfContainedCognitiveLoop(BaseMembrane):
             "action": act_out.get("action"),
             "lesson": f"Executed {act_out.get('action')} with confidence {act_out.get('confidence')}",
         }
-    
+
     def get_path(self, problem_type: str) -> ThinkingPath:
         """获取思维路径"""
         return BUILTIN_PATHS.get(problem_type, BUILTIN_PATHS["default"])
-    
+
     def get_history(self, limit: int = 10) -> list[LoopIteration]:
         """获取历史记录"""
         return self._history[-limit:]
-    
+
     def get_statistics(self) -> dict:
         """获取统计"""
         return {

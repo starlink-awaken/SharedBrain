@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -468,18 +469,38 @@ class MembraneValidator:
 
             # 解析表达式为AST
             try:
-                tree = ast.parse(condition, mode='eval')
+                tree = ast.parse(condition, mode="eval")
             except SyntaxError as e:
                 _log.error(f"Invalid condition syntax: {condition} - {e}")
                 return False
 
             # 验证AST只包含安全的节点类型
             allowed_nodes = (
-                ast.Expression, ast.Compare, ast.BoolOp, ast.BinOp,
-                ast.UnaryOp, ast.Name, ast.Constant, ast.Load,
-                ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE,
-                ast.And, ast.Or, ast.Not, ast.Add, ast.Sub, ast.Mult,
-                ast.Div, ast.Mod, ast.Pow, ast.USub, ast.UAdd
+                ast.Expression,
+                ast.Compare,
+                ast.BoolOp,
+                ast.BinOp,
+                ast.UnaryOp,
+                ast.Name,
+                ast.Constant,
+                ast.Load,
+                ast.Eq,
+                ast.NotEq,
+                ast.Lt,
+                ast.LtE,
+                ast.Gt,
+                ast.GtE,
+                ast.And,
+                ast.Or,
+                ast.Not,
+                ast.Add,
+                ast.Sub,
+                ast.Mult,
+                ast.Div,
+                ast.Mod,
+                ast.Pow,
+                ast.USub,
+                ast.UAdd,
             )
 
             for node in ast.walk(tree):
@@ -507,7 +528,7 @@ class MembraneValidator:
             }
 
             # 编译AST为代码对象并eval
-            code = compile(tree, '<string>', 'eval')
+            code = compile(tree, "<string>", "eval")
             result = eval(code, safe_globals, context)
 
             # 确保返回布尔值
@@ -539,6 +560,4 @@ class MembraneValidator:
             if len(self._violations) > 10000:
                 self._violations = self._violations[-5000:]
 
-            _log.warning(
-                f"Membrane violation recorded: {result.constraint_id} - {result.message}"
-            )
+            _log.warning(f"Membrane violation recorded: {result.constraint_id} - {result.message}")

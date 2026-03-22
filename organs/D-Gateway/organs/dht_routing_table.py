@@ -9,6 +9,7 @@ Summary: "Kademlia-inspired DHT routing table — XOR address space, K-bucket LR
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -27,8 +28,11 @@ from typing import ClassVar
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -48,7 +52,7 @@ class DHTNode:
     (same width as a SHA-1 digest, matching classic Kademlia).
     """
 
-    node_id: str          # hex string, 160-bit XOR address space
+    node_id: str  # hex string, 160-bit XOR address space
     host: str
     port: int
     last_seen: float = field(default_factory=time.monotonic)

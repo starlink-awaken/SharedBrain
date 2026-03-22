@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -227,7 +228,9 @@ class TestOAuth2Server(unittest.TestCase):
     def setUp(self):
         """测试前准备"""
         self.server = OAuth2Server(
-            jwt_secret="test-secret-key-for-gateway-tests!!", jwt_issuer="test-gateway", access_token_lifetime=3600
+            jwt_secret="test-secret-key-for-gateway-tests!!",
+            jwt_issuer="test-gateway",
+            access_token_lifetime=3600,
         )
 
         # 注册测试客户端

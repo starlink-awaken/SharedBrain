@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 
 class PolicyVerdict(enum.Enum):
     """Policy evaluation verdict."""
+
     ALLOW = "allow"
     DENY = "deny"
     WARN = "warn"
@@ -22,6 +23,7 @@ class PolicyVerdict(enum.Enum):
 @dataclass(frozen=True, slots=True)
 class PolicyResult:
     """Immutable result of a policy evaluation."""
+
     verdict: PolicyVerdict
     policy_name: str
     reason: str

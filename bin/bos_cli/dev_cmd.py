@@ -7,6 +7,7 @@ Owner: "@Builder"
 Summary: Unified developer commands for SharedBrain B-OS.
 ---
 """
+
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ BOS_CLI_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BOS_CLI_DIR.parent.parent
 DEVTOOLS = REPO_ROOT / "bin" / "devtools"
 CATALOG = REPO_ROOT / "docs" / "50-reference" / "52-devtools-catalog.md"
+
 
 def run(cmd: list[str], **kwargs) -> int:
     """Run a command and return its exit code."""
@@ -36,6 +38,7 @@ def cmd_lint(args):
         flags.append("--unsafe-fixes")
     return run([sys.executable, "-m", "ruff", "check", str(REPO_ROOT)] + flags, cwd=REPO_ROOT)
 
+
 def cmd_test(args):
     test_path = str(args.path) if getattr(args, "path", None) else str(REPO_ROOT / "tests" / "unit")
     pytest_args = [sys.executable, "-m", "pytest", test_path, "-v"]
@@ -43,27 +46,33 @@ def cmd_test(args):
         pytest_args += ["-k", args.k]
     return run(pytest_args, cwd=REPO_ROOT)
 
+
 def cmd_check(args):
     gov_script = DEVTOOLS / "governance" / "governance.py"
     arch_script = DEVTOOLS / "architecture_review.py"
     script = gov_script if gov_script.exists() else arch_script
     return python(script, getattr(args, "extra", []))
 
+
 def cmd_health(args):
     script = DEVTOOLS / "health_dashboard.py"
     return python(script)
+
 
 def cmd_audit(args):
     script = DEVTOOLS / "governance" / "auditors" / "authority_auditor.py"
     return python(script, getattr(args, "extra", []))
 
+
 def cmd_scan(args):
     script = DEVTOOLS / "scan_hardcoded_paths.py"
     return python(script, getattr(args, "extra", []))
 
+
 def cmd_validate(args):
     script = DEVTOOLS / "rule_validator.py"
     return python(script, getattr(args, "extra", []))
+
 
 def cmd_contexts(args):
     compiler = REPO_ROOT / "organs" / "D_Logos" / "organs" / "context_compiler.py"
@@ -73,15 +82,21 @@ def cmd_contexts(args):
         return python(compiler, ["--find-missing"])
     return python(compiler, ["--check-all"])
 
+
 def cmd_authority(args):
     enforcer = DEVTOOLS / "governance" / "authority_chain_enforcer.py"
     action = getattr(args, "action", "audit")
     extra = [action]
-    if getattr(args, "dry_run", False): extra.append("--dry-run")
-    if getattr(args, "path", None): extra += ["--path", str(args.path)]
-    if getattr(args, "format", None): extra += ["--format", args.format]
-    if getattr(args, "domain", None): extra += ["--domain", args.domain]
+    if getattr(args, "dry_run", False):
+        extra.append("--dry-run")
+    if getattr(args, "path", None):
+        extra += ["--path", str(args.path)]
+    if getattr(args, "format", None):
+        extra += ["--format", args.format]
+    if getattr(args, "domain", None):
+        extra += ["--domain", args.domain]
     return python(enforcer, extra)
+
 
 def cmd_catalog(args):
     if CATALOG.exists():

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -34,8 +35,7 @@ import pytest
 from nucleus.Z_Microkernel.organs.uri_router import Router
 
 _XFAIL_REASON = (
-    "URIRouter.call() is async; these tests use synchronous API "
-    "— awaiting async refactor (TD-012)"
+    "URIRouter.call() is async; these tests use synchronous API — awaiting async refactor (TD-012)"
 )
 
 

@@ -10,7 +10,7 @@ class BaseMembrane:
     metadata_path: Incomplete
     organ_name: Incomplete
     organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def call(self, *a, **kw): ...
@@ -20,17 +20,17 @@ class BaseMembrane:
     def status(self, v) -> None: ...
 
 class DiffType(Enum):
-    TYPE_A = 'type_a'
-    TYPE_B = 'type_b'
-    TYPE_C = 'type_c'
-    TYPE_D = 'type_d'
+    TYPE_A = "type_a"
+    TYPE_B = "type_b"
+    TYPE_C = "type_c"
+    TYPE_D = "type_d"
 
 class MatchConfidence(Enum):
-    EXACT = 'exact'
-    HIGH = 'high'
-    MEDIUM = 'medium'
-    LOW = 'low'
-    NO_MATCH = 'no_match'
+    EXACT = "exact"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    NO_MATCH = "no_match"
 
 @dataclass
 class MatchResult:

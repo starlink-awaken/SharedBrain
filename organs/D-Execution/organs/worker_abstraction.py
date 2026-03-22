@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -37,6 +38,7 @@ Layer: L3
 # 目的: 定义 Worker 的抽象接口、类型、状态和能力描述
 
 _log = logging.getLogger(__name__)
+
 
 class WorkerType(Enum):
     """Worker 类型"""

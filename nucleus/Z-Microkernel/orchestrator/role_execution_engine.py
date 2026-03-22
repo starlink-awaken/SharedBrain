@@ -109,7 +109,9 @@ class RoleExecutionEngine:
         """Create a new execution session for a role."""
         session = RoleSession(role_id=role_id, eu_budget=eu_budget)
         self._sessions[session.session_id] = session
-        _log.info("RoleSession created: %s (role=%s, eu=%s)", session.session_id, role_id, eu_budget)
+        _log.info(
+            "RoleSession created: %s (role=%s, eu=%s)", session.session_id, role_id, eu_budget
+        )
         return session
 
     def get_session(self, session_id: str) -> RoleSession | None:
@@ -153,15 +155,19 @@ class RoleExecutionEngine:
         session = self._sessions.get(session_id)
         if not session:
             return ExecutionResult(
-                session_id=session_id, envelope_id="", status="error",
-                error=f"Session {session_id} not found"
+                session_id=session_id,
+                envelope_id="",
+                status="error",
+                error=f"Session {session_id} not found",
             )
 
         cost = eu_cost if eu_cost is not None else self._default_eu_cost
         if not session.charge(cost):
             return ExecutionResult(
-                session_id=session_id, envelope_id="", status="rejected",
-                error=f"Insufficient EU: need {cost}, remaining {session.eu_remaining}"
+                session_id=session_id,
+                envelope_id="",
+                status="rejected",
+                error=f"Insufficient EU: need {cost}, remaining {session.eu_remaining}",
             )
 
         envelope = self._build_envelope(session, task, required_capabilities, payload, cost)
@@ -241,6 +247,7 @@ class RoleExecutionEngine:
 
 # ── SimpleRoleExecutor facade ──────────────────────────────────────────────
 
+
 class SimpleRoleExecutor:
     """Simplified facade for common role execution patterns.
 
@@ -275,6 +282,7 @@ class SimpleRoleExecutor:
 
 
 # ── Module-level singleton managed by DI ────────────────────────────────────
+
 
 def get_role_execution_engine() -> RoleExecutionEngine:
     """Return the global RoleExecutionEngine singleton via DI container."""

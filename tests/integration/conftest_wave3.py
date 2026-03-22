@@ -7,6 +7,7 @@ when importing D-Execution / D-Gateway organs from the integration test suite.
 Automatically applied because this file is named conftest_wave3.py and
 imported explicitly by both test modules.
 """
+
 from __future__ import annotations
 
 import os
@@ -93,34 +94,52 @@ def inject_base_membrane_stub() -> None:
         if name not in sys.modules:
             sys.modules[name] = factory()
 
-    _ensure("nucleus.Z_Microkernel", lambda: _make_pkg(
+    _ensure(
         "nucleus.Z_Microkernel",
-        str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel"),
-        BaseMembrane=_BaseMembrane,
-    ))
-    _ensure("nucleus.Z_Microkernel.gateways", lambda: _make_pkg(
+        lambda: _make_pkg(
+            "nucleus.Z_Microkernel",
+            str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel"),
+            BaseMembrane=_BaseMembrane,
+        ),
+    )
+    _ensure(
         "nucleus.Z_Microkernel.gateways",
-        str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "gateways"),
-        BaseMembrane=_BaseMembrane,
-    ))
-    _ensure("nucleus.Z_Microkernel.gateways.base_membrane", lambda: _make_mod(
+        lambda: _make_pkg(
+            "nucleus.Z_Microkernel.gateways",
+            str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "gateways"),
+            BaseMembrane=_BaseMembrane,
+        ),
+    )
+    _ensure(
         "nucleus.Z_Microkernel.gateways.base_membrane",
-        BaseMembrane=_BaseMembrane,
-    ))
-    _ensure("nucleus.Z_Microkernel.organs", lambda: _make_pkg(
+        lambda: _make_mod(
+            "nucleus.Z_Microkernel.gateways.base_membrane",
+            BaseMembrane=_BaseMembrane,
+        ),
+    )
+    _ensure(
         "nucleus.Z_Microkernel.organs",
-        str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "organs"),
-        BaseMembrane=_BaseMembrane,
-    ))
-    _ensure("nucleus.Z_Microkernel.organs.paths", lambda: _make_mod(
+        lambda: _make_pkg(
+            "nucleus.Z_Microkernel.organs",
+            str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "organs"),
+            BaseMembrane=_BaseMembrane,
+        ),
+    )
+    _ensure(
         "nucleus.Z_Microkernel.organs.paths",
-        ProjectPaths=_ProjectPaths,
-    ))
-    _ensure("nucleus.interfaces", lambda: _make_pkg(
+        lambda: _make_mod(
+            "nucleus.Z_Microkernel.organs.paths",
+            ProjectPaths=_ProjectPaths,
+        ),
+    )
+    _ensure(
         "nucleus.interfaces",
-        str(_PROJECT_ROOT / "nucleus" / "interfaces"),
-        IOrgan=_IOrgan,
-    ))
+        lambda: _make_pkg(
+            "nucleus.interfaces",
+            str(_PROJECT_ROOT / "nucleus" / "interfaces"),
+            IOrgan=_IOrgan,
+        ),
+    )
 
     # SynapseRegistry stub
     if "nucleus.Z_Microkernel.organs.synapse_registry" not in sys.modules:
@@ -134,6 +153,7 @@ def inject_base_membrane_stub() -> None:
     if "nucleus.Z_Microkernel.organs.metabolic_watchdog" not in sys.modules:
         try:
             import importlib
+
             importlib.import_module("nucleus.Z_Microkernel.organs.metabolic_watchdog")
         except Exception:  # noqa: BLE001
             mw_stub = types.ModuleType("nucleus.Z_Microkernel.organs.metabolic_watchdog")

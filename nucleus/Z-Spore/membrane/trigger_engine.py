@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -214,8 +215,7 @@ class TriggerEngine:
             hooks.sort(key=lambda h: h.priority, reverse=True)
 
         _log.debug(
-            f"Registered hook {handler.__name__} for phase {phase.value} "
-            f"with priority {priority}"
+            f"Registered hook {handler.__name__} for phase {phase.value} with priority {priority}"
         )
 
     def unregister_hooks(self, phase: HookPhase, handler: Callable = None) -> int:
@@ -294,9 +294,7 @@ class TriggerEngine:
                 result = hook.handler(operation)
 
                 if allow_reject and result is False:
-                    _log.warning(
-                        f"Hook {hook.handler.__name__} rejected operation {operation.id}"
-                    )
+                    _log.warning(f"Hook {hook.handler.__name__} rejected operation {operation.id}")
                     return False
             except Exception as e:  # noqa: BLE001 — calls user hook handler; hook implementations may raise any exception
                 _log.error(f"Hook {hook.handler.__name__} failed: {e}")

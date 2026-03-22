@@ -9,6 +9,7 @@ Layer: L3
 Summary: "VisionMetabolizer - Transforms high-level visions into IntentParticle DAGs"
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -33,6 +34,7 @@ class VisionMetabolizer(BaseMembrane):
     VisionMetabolizer responsible for decomposing top-level VisionParticles
     into actionable TaskParticles.
     """
+
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/vision_metabolizer.py")
         self.parser = VisionParser() if VisionParser else None
@@ -43,7 +45,9 @@ class VisionMetabolizer(BaseMembrane):
         """
         # Accept 'vision' or 'VISION' (ignoring case)
         if getattr(vision, "particle_type", "").upper() != "VISION":
-            _log.warning(f"VisionMetabolizer received non-vision particle: {getattr(vision, 'particle_type', 'UNKNOWN')}")
+            _log.warning(
+                f"VisionMetabolizer received non-vision particle: {getattr(vision, 'particle_type', 'UNKNOWN')}"
+            )
             return []
 
         tasks = []
@@ -58,9 +62,11 @@ class VisionMetabolizer(BaseMembrane):
                         intent=getattr(env, "description", getattr(env, "summary", str(env))),
                         parent_id=vision.id,
                         root_id=vision.root_id,
-                        particle_type="intent", # Use default
+                        particle_type="intent",  # Use default
                         stage=MetabolicStage.DIGESTING,
-                        required_capabilities=[env.capability_hint] if getattr(env, "capability_hint", None) else []
+                        required_capabilities=[env.capability_hint]
+                        if getattr(env, "capability_hint", None)
+                        else [],
                     )
                     tasks.append(task)
             except (TypeError, ValueError, AttributeError) as e:
@@ -75,17 +81,21 @@ class VisionMetabolizer(BaseMembrane):
 
             # Simulated MetaEvolve logic if task list is too flat
             if len(tasks) < 3:
-                refined_intents = ["System Architecture & Interface Definition",
-                                   "Core Logic Implementation",
-                                   "Verification & Alignment Audit"]
+                refined_intents = [
+                    "System Architecture & Interface Definition",
+                    "Core Logic Implementation",
+                    "Verification & Alignment Audit",
+                ]
                 for ri in refined_intents:
-                    tasks.append(IntentParticle(
-                        intent=ri,
-                        parent_id=vision.id,
-                        root_id=vision.root_id,
-                        particle_type="intent",
-                        stage=getattr(MetabolicStage, "PLANNING", MetabolicStage.DIGESTING)
-                    ))
+                    tasks.append(
+                        IntentParticle(
+                            intent=ri,
+                            parent_id=vision.id,
+                            root_id=vision.root_id,
+                            particle_type="intent",
+                            stage=getattr(MetabolicStage, "PLANNING", MetabolicStage.DIGESTING),
+                        )
+                    )
         except ImportError:
             pass
 
@@ -95,16 +105,21 @@ class VisionMetabolizer(BaseMembrane):
             base_intent = vision.intent
             if len(tasks) == 1:
                 base_intent = tasks[0].intent
-                tasks = [] # Clear the simplistic one
+                tasks = []  # Clear the simplistic one
 
-            phases = ["System Architecture & Interface Definition", "Implementation of Core Logic", "UI/UX Development", "Integration & Testing"]
+            phases = [
+                "System Architecture & Interface Definition",
+                "Implementation of Core Logic",
+                "UI/UX Development",
+                "Integration & Testing",
+            ]
             for phase in phases:
                 task = IntentParticle(
                     intent=f"{phase} for: {base_intent[:50]}",
                     parent_id=vision.id,
                     root_id=vision.root_id,
                     particle_type="intent",
-                    stage=getattr(MetabolicStage, "PLANNING", MetabolicStage.DIGESTING)
+                    stage=getattr(MetabolicStage, "PLANNING", MetabolicStage.DIGESTING),
                 )
                 tasks.append(task)
 

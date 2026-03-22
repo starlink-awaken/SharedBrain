@@ -195,9 +195,7 @@ class InstanceIncubator:
 
         return config
 
-    async def _provision_container(
-        self, instance_id: str, config: InstanceConfig
-    ) -> Container:
+    async def _provision_container(self, instance_id: str, config: InstanceConfig) -> Container:
         """Provision a Docker container for the instance.
 
         Parameters
@@ -228,8 +226,7 @@ class InstanceIncubator:
 
         # Prepare port mappings
         ports = {
-            f"{port}/tcp": port + random.randint(1, 1000)
-            for port in config.port_mappings.values()
+            f"{port}/tcp": port + random.randint(1, 1000) for port in config.port_mappings.values()
         }
 
         # Prepare volume mounts
@@ -255,9 +252,7 @@ class InstanceIncubator:
                 auto_remove=False,
             )
 
-            self._logger.info(
-                "Container '%s' created: %s", container_name, container.id[:12]
-            )
+            self._logger.info("Container '%s' created: %s", container_name, container.id[:12])
             return container
 
         except APIError as exc:
@@ -294,12 +289,11 @@ class InstanceIncubator:
         self._logger.warning(
             "Umbilical WebSocket not yet implemented for instance '%s' → parent '%s'. "
             "Parent-child config sync will not be available.",
-            instance_id, parent_id,
+            instance_id,
+            parent_id,
         )
 
-    async def _start_health_monitor(
-        self, container: Container, instance_id: str
-    ) -> None:
+    async def _start_health_monitor(self, container: Container, instance_id: str) -> None:
         """Start health monitoring for the instance.
 
         Parameters
@@ -313,9 +307,7 @@ class InstanceIncubator:
         asyncio.create_task(self._health_check_loop(container, instance_id))
         self._logger.info("Health monitoring started for instance '%s'", instance_id)
 
-    async def _health_check_loop(
-        self, container: Container, instance_id: str
-    ) -> None:
+    async def _health_check_loop(self, container: Container, instance_id: str) -> None:
         """Background health check loop.
 
         Parameters
@@ -341,7 +333,9 @@ class InstanceIncubator:
                         consecutive_failures += 1
                         self._logger.warning(
                             "Health check failed for '%s' (failures: %d/%d)",
-                            instance_id, consecutive_failures, max_failures,
+                            instance_id,
+                            consecutive_failures,
+                            max_failures,
                         )
                 else:
                     consecutive_failures += 1

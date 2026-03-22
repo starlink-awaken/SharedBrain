@@ -14,6 +14,7 @@ Summary: D-Monitoring owned BOS-URI registration seam.
 Authority: organs/D-Monitoring/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import importlib

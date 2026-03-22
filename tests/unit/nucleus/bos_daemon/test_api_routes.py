@@ -10,6 +10,7 @@ Keywords: [api, fastapi, rpc, health, session, routes, daemon]
 Summary: "Unit tests for B-OS Daemon FastAPI HTTP endpoints (TEST-03)"
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -24,6 +25,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parent.parent.parent.parent.parent
+
 
 # ---------------------------------------------------------------------------
 # Fixture: import app — nucleus deps degrade gracefully via try/except
@@ -53,9 +55,7 @@ def client():
     # Reload sub-modules first so they re-bind ``_api`` on the *same* object,
     # then reload api itself to get a fresh app with fresh router includes.
     for _sub in ("health_controller", "control_plane", "rpc_dispatcher"):
-        _sub_mod = sys.modules.get(
-            f"nucleus.Z_Microkernel.infrastructure.bos_daemon.{_sub}"
-        )
+        _sub_mod = sys.modules.get(f"nucleus.Z_Microkernel.infrastructure.bos_daemon.{_sub}")
         if _sub_mod is not None:
             importlib.reload(_sub_mod)
     importlib.reload(_api_mod)
@@ -68,6 +68,7 @@ def client():
 # =============================================================================
 # /health — detailed health check (TEST-03-H-01)
 # =============================================================================
+
 
 class TestHealthEndpoint:
     def test_health_returns_200(self, client):
@@ -102,13 +103,17 @@ class TestHealthEndpoint:
     def test_health_daemon_component_degrades_when_router_unavailable(self, client, monkeypatch):
         import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
-        monkeypatch.setattr(_api_mod, "_check_mcp_server", lambda: {"status": "healthy", "port": 7421})
+        monkeypatch.setattr(
+            _api_mod, "_check_mcp_server", lambda: {"status": "healthy", "port": 7421}
+        )
         monkeypatch.setattr(
             _api_mod,
             "_check_database",
             lambda: {"status": "healthy", "path": str(_api_mod._DISCOVERY_DB)},
         )
-        monkeypatch.setattr(_api_mod, "_check_workers", lambda: {"status": "healthy", "active_count": 1})
+        monkeypatch.setattr(
+            _api_mod, "_check_workers", lambda: {"status": "healthy", "active_count": 1}
+        )
         monkeypatch.setattr(_api_mod, "_get_router", lambda: None)
         monkeypatch.setattr(_api_mod, "_get_session_manager", lambda: None)
 
@@ -173,6 +178,7 @@ class TestHealthEndpoint:
 # /health/simple — lightweight liveness probe (TEST-03-H-02)
 # =============================================================================
 
+
 class TestHealthSimple:
     def test_health_simple_returns_200(self, client):
         resp = client.get("/health/simple")
@@ -186,6 +192,7 @@ class TestHealthSimple:
 # =============================================================================
 # /ready — readiness probe (TEST-03-RD-01)
 # =============================================================================
+
 
 class TestReadinessEndpoint:
     def test_ready_returns_2xx_or_503(self, client):
@@ -206,6 +213,7 @@ class TestReadinessEndpoint:
 # =============================================================================
 # /status — legacy status endpoint (TEST-03-ST-01)
 # =============================================================================
+
 
 class TestStatusEndpoint:
     def test_status_returns_200(self, client):
@@ -228,6 +236,7 @@ class TestStatusEndpoint:
 def test_api_default_mcp_port_matches_cli_contract() -> None:
     from bin.bos_cli import daemon_cmd as daemon_cmd_module
     from bin.bos_cli import status as status_module
+
     api_module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")
 
     assert daemon_cmd_module.BOS_MCP_PORT == 7421
@@ -238,6 +247,7 @@ def test_api_default_mcp_port_matches_cli_contract() -> None:
 # =============================================================================
 # /metrics — Prometheus text format (TEST-03-MT-01)
 # =============================================================================
+
 
 class TestMetricsEndpoint:
     def test_metrics_returns_200(self, client):
@@ -256,6 +266,7 @@ class TestMetricsEndpoint:
 # =============================================================================
 # POST /bos/rpc — primary RPC endpoint (TEST-03-RPC-01)
 # =============================================================================
+
 
 class TestRpcEndpoint:
     def test_rpc_valid_request_returns_200(self, client):
@@ -302,6 +313,7 @@ class TestRpcEndpoint:
 # POST /call — legacy RPC alias (TEST-03-RPC-02)
 # =============================================================================
 
+
 class TestLegacyCallEndpoint:
     def test_legacy_call_returns_200(self, client):
         resp = client.post("/call", json={"uri": "bos://test/legacy"})
@@ -315,6 +327,7 @@ class TestLegacyCallEndpoint:
 # =============================================================================
 # POST /bos/session/create — session creation (TEST-03-SS-01)
 # =============================================================================
+
 
 class TestSessionCreate:
     def test_create_session_returns_200(self, client):
@@ -341,6 +354,7 @@ class TestSessionCreate:
 # GET /bos/session/{session_id} — session retrieval (TEST-03-SS-02)
 # =============================================================================
 
+
 class TestSessionGet:
     def test_get_session_unknown_id(self, client):
         resp = client.get("/bos/session/unknown-session-id")
@@ -357,6 +371,7 @@ class TestSessionGet:
 # =============================================================================
 # GET /bos/events/status — SSE status (TEST-03-EV-01)
 # =============================================================================
+
 
 class TestSseStatusEndpoint:
     def test_sse_status_returns_200(self, client):
@@ -378,6 +393,7 @@ class TestSseStatusEndpoint:
 # 404 for unknown routes (TEST-03-404-01)
 # =============================================================================
 
+
 class TestNotFound:
     def test_unknown_get_returns_404(self, client):
         resp = client.get("/bos/does-not-exist")
@@ -395,6 +411,7 @@ class TestNotFound:
 # =============================================================================
 # Error response structure (TEST-03-ERR-01)
 # =============================================================================
+
 
 class TestErrorResponseStructure:
     def test_rpc_router_unavailable_returns_error_status(self, client):

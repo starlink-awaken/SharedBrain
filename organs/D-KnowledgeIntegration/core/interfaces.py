@@ -9,6 +9,7 @@
 定义D_KnowledgeIntegration所有服务的抽象接口。
 遵循SOLID原则 - 接口隔离原则。
 """
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -22,9 +23,11 @@ if TYPE_CHECKING:
 # 数据模型
 # ============================================================================
 
+
 @dataclass
 class KnowledgeTriple:
     """知识三元组"""
+
     subject: str
     predicate: str
     obj: str
@@ -38,6 +41,7 @@ class KnowledgeTriple:
 @dataclass
 class EvolutionPattern:
     """进化模式数据结构"""
+
     pattern_id: str
     pattern_type: str  # SUCCESS, FAILURE, TREND, CORRELATION
     facts: list[tuple[str, str, str]]
@@ -52,6 +56,7 @@ class EvolutionPattern:
 # 知识查询服务接口
 # ============================================================================
 
+
 class IKnowledgeQueryService(ABC):
     """知识查询服务接口"""
 
@@ -62,7 +67,7 @@ class IKnowledgeQueryService(ABC):
         query_type: str = "semantic",
         limit: int = 100,
         min_quality: float = 0.6,
-        time_window_hours: int | None = None
+        time_window_hours: int | None = None,
     ) -> list[KnowledgeTriple]:
         """
         查询知识
@@ -81,10 +86,7 @@ class IKnowledgeQueryService(ABC):
 
     @abstractmethod
     async def semantic_search(
-        self,
-        query_text: str,
-        limit: int = 100,
-        time_window_hours: int | None = None
+        self, query_text: str, limit: int = 100, time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """语义搜索"""
         ...
@@ -99,6 +101,7 @@ class IKnowledgeQueryService(ABC):
 # 时效性管理接口
 # ============================================================================
 
+
 class IFreshnessManager(ABC):
     """知识时效性管理接口"""
 
@@ -109,9 +112,7 @@ class IFreshnessManager(ABC):
 
     @abstractmethod
     def filter_by_time_window(
-        self,
-        triples: list[KnowledgeTriple],
-        hours: int
+        self, triples: list[KnowledgeTriple], hours: int
     ) -> list[KnowledgeTriple]:
         """按时间窗口过滤三元组"""
         ...
@@ -126,14 +127,13 @@ class IFreshnessManager(ABC):
 # 模式提取器接口
 # ============================================================================
 
+
 class IPatternExtractor(ABC):
     """模式提取器接口"""
 
     @abstractmethod
     async def extract_patterns(
-        self,
-        domain: str | None = None,
-        time_window: tuple[float, float] | None = None
+        self, domain: str | None = None, time_window: tuple[float, float] | None = None
     ) -> list[EvolutionPattern]:
         """
         提取进化模式
@@ -149,9 +149,7 @@ class IPatternExtractor(ABC):
 
     @abstractmethod
     def validate_pattern(
-        self,
-        pattern: EvolutionPattern,
-        test_data: list[tuple[str, str, str]]
+        self, pattern: EvolutionPattern, test_data: list[tuple[str, str, str]]
     ) -> bool:
         """验证模式有效性"""
         ...
@@ -161,14 +159,13 @@ class IPatternExtractor(ABC):
 # 行为优化器接口
 # ============================================================================
 
+
 class IBehaviorOptimizer(ABC):
     """行为优化器接口"""
 
     @abstractmethod
     async def generate_proposals(
-        self,
-        target_component: str,
-        patterns: list[EvolutionPattern] | None = None
+        self, target_component: str, patterns: list[EvolutionPattern] | None = None
     ) -> list[dict[str, Any]]:
         """
         生成优化提案
@@ -187,16 +184,13 @@ class IBehaviorOptimizer(ABC):
 # 上下文注入器接口
 # ============================================================================
 
+
 class IEnhancedContextInjector(ABC):
     """增强版上下文注入器接口"""
 
     @abstractmethod
     async def inject_harvest_context(
-        self,
-        persona: str,
-        task_msg: dict,
-        workspace_path: str,
-        knowledge_query: str | None = None
+        self, persona: str, task_msg: dict, workspace_path: str, knowledge_query: str | None = None
     ) -> str:
         """
         生成包含Harvest知识的高保真提示
@@ -219,9 +213,9 @@ class IEnhancedContextInjector(ABC):
 # 工厂函数
 # ============================================================================
 
+
 def get_knowledge_query_service(
-    factgraph: FactGraph,
-    freshness_manager: IFreshnessManager | None = None
+    factgraph: FactGraph, freshness_manager: IFreshnessManager | None = None
 ) -> IKnowledgeQueryService:
     """
     获取知识查询服务实例
@@ -234,6 +228,7 @@ def get_knowledge_query_service(
         知识查询服务实例
     """
     from organs.D_KnowledgeIntegration.services.knowledge_query_service import KnowledgeQueryService
+
     return KnowledgeQueryService(factgraph)
 
 
@@ -248,6 +243,7 @@ def get_freshness_manager(factgraph: FactGraph) -> IFreshnessManager:
         时效性管理器实例
     """
     from organs.D_KnowledgeIntegration.services.freshness.freshness_manager import FreshnessManager
+
     return FreshnessManager(factgraph)
 
 
@@ -262,6 +258,7 @@ def get_pattern_extractor(factgraph: FactGraph) -> IPatternExtractor:
         模式提取器实例
     """
     from organs.D_KnowledgeIntegration.services.pattern.pattern_extractor import PatternExtractor
+
     return PatternExtractor(factgraph)
 
 
@@ -276,4 +273,5 @@ def get_behavior_optimizer(factgraph: FactGraph) -> IBehaviorOptimizer:
         行为优化器实例
     """
     from organs.D_KnowledgeIntegration.services.optimize.behavior_optimizer import BehaviorOptimizer
+
     return BehaviorOptimizer(factgraph)

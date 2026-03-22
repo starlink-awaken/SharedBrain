@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -141,7 +142,6 @@ class PersistenceProvider:
             if abs_path not in PersistenceProvider._async_queues:
                 PersistenceProvider._async_queues[abs_path] = AsyncDBQueue(abs_path)
             return PersistenceProvider._async_queues[abs_path]
-
 
     @staticmethod
     def reset_queues():

@@ -10,6 +10,7 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -127,7 +128,9 @@ class PossessionMultiSession(BaseMembrane):
                 isolated=isolated,
             )
             self._sessions[session_id] = session
-            _log.debug("Created session %s (role=%s, priority=%s)", session_id, role_id, priority.name)
+            _log.debug(
+                "Created session %s (role=%s, priority=%s)", session_id, role_id, priority.name
+            )
             return session
 
     def destroy_session(self, session_id: str) -> None:

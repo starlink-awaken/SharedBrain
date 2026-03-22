@@ -16,6 +16,7 @@ Tags:
 - truncation
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -393,11 +394,7 @@ class OutputReshaper(IOrgan):
             # Character-based truncation: keep first 60% + last 20% with a separator
             head_chars = int(MAX_CHARS * 0.6)
             tail_chars = int(MAX_CHARS * 0.2)
-            truncated = (
-                output[:head_chars]
-                + "\n... [TRUNCATED] ...\n"
-                + output[-tail_chars:]
-            )
+            truncated = output[:head_chars] + "\n... [TRUNCATED] ...\n" + output[-tail_chars:]
             compressed_tokens = estimate_tokens(truncated)
             return ReshapeResult(
                 compressed_output=truncated,
@@ -421,7 +418,7 @@ class OutputReshaper(IOrgan):
         for i, line in enumerate(lines):
             lower_line = line.lower()
             if any(keyword in lower_line for keyword in ERROR_KEYWORDS):
-                error_lines.append(f"[Line {i+1}] {line}")
+                error_lines.append(f"[Line {i + 1}] {line}")
 
         # Build result
         result_parts = [

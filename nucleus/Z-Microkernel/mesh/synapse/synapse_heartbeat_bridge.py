@@ -48,7 +48,12 @@ class SynapseHeartbeatBridge:
     def probe_one(self, synapse_id: str) -> dict:
         with self._lock:
             if synapse_id not in self._synapses:
-                return {"synapse_id": synapse_id, "status": "unknown", "latency_ms": 0.0, "error": "not registered"}
+                return {
+                    "synapse_id": synapse_id,
+                    "status": "unknown",
+                    "latency_ms": 0.0,
+                    "error": "not registered",
+                }
             entry = self._synapses[synapse_id]
             check_fn = entry["check_fn"]
 
@@ -67,7 +72,12 @@ class SynapseHeartbeatBridge:
 
         with self._lock:
             if synapse_id not in self._synapses:
-                return {"synapse_id": synapse_id, "status": "unknown", "latency_ms": latency_ms, "error": "unregistered during probe"}
+                return {
+                    "synapse_id": synapse_id,
+                    "status": "unknown",
+                    "latency_ms": latency_ms,
+                    "error": "unregistered during probe",
+                }
             entry = self._synapses[synapse_id]
             entry["last_check"] = time.time()
             entry["latency_history"].append(latency_ms)
@@ -91,7 +101,12 @@ class SynapseHeartbeatBridge:
 
             status = entry["status"]
 
-        return {"synapse_id": synapse_id, "status": status, "latency_ms": latency_ms, "error": error}
+        return {
+            "synapse_id": synapse_id,
+            "status": status,
+            "latency_ms": latency_ms,
+            "error": error,
+        }
 
     def probe_all(self) -> dict[str, dict]:
         with self._lock:

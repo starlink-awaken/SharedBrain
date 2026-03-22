@@ -25,6 +25,7 @@ Fanout is modelled at the protocol level: an ``AgentBroadcaster`` helper
       twice for the same payload
     * RoutingError is raised when route_to_agent cannot find a handler
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -100,6 +101,7 @@ def test_importing_a2a_protocol_does_not_trigger_router_autoregistration_warning
     combined_output = result.stdout + result.stderr
     assert "Failed to auto-register organs" not in combined_output
 
+
 # ---------------------------------------------------------------------------
 # 1. Helper: AgentBroadcaster
 #    A thin fanout layer on top of A2AProtocol (no production code changed).
@@ -172,9 +174,7 @@ def broadcaster(proto: A2AProtocol) -> AgentBroadcaster:
 
 
 class TestFanoutDelivery:
-    def test_all_agents_receive_broadcast(
-        self, broadcaster: AgentBroadcaster
-    ) -> None:
+    def test_all_agents_receive_broadcast(self, broadcaster: AgentBroadcaster) -> None:
         """Every agent in the recipient list must receive exactly one frame."""
         agents = ["agent-alpha", "agent-beta", "agent-gamma"]
         frames = broadcaster.broadcast(agents, "task.execute", {"priority": 1})
@@ -206,9 +206,7 @@ class TestFanoutDelivery:
         frames = broadcaster.broadcast([], "noop", {})
         assert frames == []
 
-    def test_jsonrpc_version_present_in_all_frames(
-        self, broadcaster: AgentBroadcaster
-    ) -> None:
+    def test_jsonrpc_version_present_in_all_frames(self, broadcaster: AgentBroadcaster) -> None:
         agents = ["x", "y"]
         frames = broadcaster.broadcast(agents, "sync", {"ts": 0})
         for frame in frames:
@@ -242,9 +240,7 @@ class TestFanoutIdempotency:
         # The delivery ledger reflects two discrete deliveries
         assert broadcaster.delivery_count("idempotent-agent") == 2
 
-    def test_duplicate_broadcast_params_are_stable(
-        self, broadcaster: AgentBroadcaster
-    ) -> None:
+    def test_duplicate_broadcast_params_are_stable(self, broadcaster: AgentBroadcaster) -> None:
         """Params in repeated broadcasts must remain bit-identical to the input."""
         payload = {"op": "noop", "ref": str(uuid.uuid4())}
         [frame1] = broadcaster.broadcast(["a"], "verify", payload)
@@ -268,9 +264,7 @@ class TestFanoutIdempotency:
 
 
 class TestDeadLetterHandling:
-    def test_route_to_agent_raises_when_registry_unavailable(
-        self, proto: A2AProtocol
-    ) -> None:
+    def test_route_to_agent_raises_when_registry_unavailable(self, proto: A2AProtocol) -> None:
         """route_to_agent must raise RoutingError when CapabilityRegistry is absent
         and no explicit receiver is set (auto-routing mode)."""
         proto._registry = None  # ensure registry absent
@@ -282,9 +276,7 @@ class TestDeadLetterHandling:
         with pytest.raises(RoutingError):
             proto.route_to_agent(auto_frame)
 
-    def test_route_to_explicit_receiver_bypasses_registry(
-        self, proto: A2AProtocol
-    ) -> None:
+    def test_route_to_explicit_receiver_bypasses_registry(self, proto: A2AProtocol) -> None:
         """Explicit (non-'auto') receiver must be returned directly without
         consulting the CapabilityRegistry — effectively a direct-route."""
         proto._registry = None  # registry absent, should not matter
@@ -301,16 +293,12 @@ class TestDeadLetterHandling:
         with pytest.raises(A2AProtocolError, match="Invalid JSON-RPC version"):
             proto.handle_incoming_message(bad_frame)
 
-    def test_handle_incoming_message_raises_on_corrupt_json(
-        self, proto: A2AProtocol
-    ) -> None:
+    def test_handle_incoming_message_raises_on_corrupt_json(self, proto: A2AProtocol) -> None:
         """Malformed JSON strings must raise A2AProtocolError."""
         with pytest.raises(A2AProtocolError, match="Message corruption"):
             proto.handle_incoming_message("{not-valid-json::}")
 
-    def test_error_counter_increments_on_bad_message(
-        self, proto: A2AProtocol
-    ) -> None:
+    def test_error_counter_increments_on_bad_message(self, proto: A2AProtocol) -> None:
         """Protocol error counter must increment each time handle_incoming_message
         is called with corrupt input."""
         initial_errors = proto.get_stats()["total_errors"]
@@ -323,9 +311,7 @@ class TestDeadLetterHandling:
 
         assert proto.get_stats()["total_errors"] == initial_errors + 3
 
-    def test_send_response_with_error_increments_error_count(
-        self, proto: A2AProtocol
-    ) -> None:
+    def test_send_response_with_error_increments_error_count(self, proto: A2AProtocol) -> None:
         """send_response with an error dict must increment the error counter."""
         before = proto.get_stats()["total_errors"]
         proto.send_response(
@@ -344,9 +330,7 @@ class TestDeadLetterHandling:
         assert proto.get_stats()["total_errors"] == before
         assert frame["result"] == {"status": "ok"}
 
-    def test_get_stats_reflects_all_sent_requests(
-        self, proto: A2AProtocol
-    ) -> None:
+    def test_get_stats_reflects_all_sent_requests(self, proto: A2AProtocol) -> None:
         """Message counter in get_stats must equal number of send_request calls."""
         start = proto.get_stats()["total_messages"]
         for i in range(7):
@@ -471,7 +455,7 @@ def test_a2a_protocol_source_uses_package_imports_without_path_mutation() -> Non
     assert "sys.path.append" not in source
     assert "sys.path.insert" not in source
     assert "from base_membrane import BaseMembrane" not in source
-    assert 'from energy_ledger import EnergyLedger' not in source
-    assert 'from capability_registry import CapabilityRegistry' not in source
+    assert "from energy_ledger import EnergyLedger" not in source
+    assert "from capability_registry import CapabilityRegistry" not in source
     assert "from synapse_router import get_synapse_router" not in source
     assert "from nucleus.Z_Microkernel.organs.synapse_router import get_synapse_router" in source

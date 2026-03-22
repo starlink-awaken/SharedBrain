@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -201,12 +202,16 @@ class TestSelectAction:
 
 class TestExperienceAndTraining:
     def test_add_experience_grows_buffer(self, engine_with_task):
-        engine_with_task.add_experience("task1", {"health": 1}, "attack", 1.0, {"health": 0.9}, False)
+        engine_with_task.add_experience(
+            "task1", {"health": 1}, "attack", 1.0, {"health": 0.9}, False
+        )
         assert len(engine_with_task.replay_buffer) == 1
 
     def test_add_experience_increments_total(self, engine_with_task):
         for _ in range(3):
-            engine_with_task.add_experience("task1", {"health": 1}, "attack", 1.0, {"health": 0.9}, False)
+            engine_with_task.add_experience(
+                "task1", {"health": 1}, "attack", 1.0, {"health": 0.9}, False
+            )
         assert engine_with_task.total_experiences == 3
 
     def test_train_insufficient_data_returns_status(self, engine_with_task):
@@ -232,8 +237,12 @@ class TestExperienceAndTraining:
     def test_train_increments_training_steps(self, engine_with_task):
         for _i in range(15):
             engine_with_task.add_experience(
-                "task1", {"health": 1.0, "energy": 1.0}, "defend", 0.5,
-                {"health": 0.9, "energy": 0.9}, False
+                "task1",
+                {"health": 1.0, "energy": 1.0},
+                "defend",
+                0.5,
+                {"health": 0.9, "energy": 0.9},
+                False,
             )
         engine_with_task.train_from_buffer("task1")
         assert engine_with_task.total_training_steps >= 1

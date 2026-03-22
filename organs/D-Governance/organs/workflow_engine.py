@@ -41,15 +41,19 @@ try:
         start_trace,
     )
     from nucleus.Z_Microkernel.organs.traced_decorator import traced
+
     _TRACING_AVAILABLE = True
 except ImportError:
     _TRACING_AVAILABLE = False
     TraceContext = None  # type: ignore[assignment,misc]
+
     def get_current_trace():  # type: ignore[misc]
         return None
-    def start_trace(name='root'):  # type: ignore[misc]
+
+    def start_trace(name="root"):  # type: ignore[misc]
         return None
-    def traced(func=None, *, domain=''):  # type: ignore[misc]
+
+    def traced(func=None, *, domain=""):  # type: ignore[misc]
         if func is not None:
             return func
         return lambda f: f
@@ -118,10 +122,7 @@ class GateReview:
         return self.test_count - self.test_baseline
 
     def check_gate(self, min_tests_added: int = 0, max_ruff_errors: int = 0) -> bool:
-        self.passed = (
-            self.tests_added >= min_tests_added
-            and self.ruff_errors <= max_ruff_errors
-        )
+        self.passed = self.tests_added >= min_tests_added and self.ruff_errors <= max_ruff_errors
         return self.passed
 
 
@@ -212,9 +213,7 @@ class WorkflowEngine:
             trace_ctx: Optional TraceContext for distributed tracing.  Falls
                        back to self.trace_ctx then the ambient context var.
         """
-        effective_trace: TraceContext | None = (
-            trace_ctx or self.trace_ctx or get_current_trace()
-        )
+        effective_trace: TraceContext | None = trace_ctx or self.trace_ctx or get_current_trace()
         span = None
         if effective_trace is not None:
             span = effective_trace.add_span(f"workflow.{phase.value}", workflow_id=self.workflow_id)

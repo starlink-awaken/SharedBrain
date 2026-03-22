@@ -5,6 +5,7 @@ Status: ACTIVE
 Owner: "@Prime"
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -13,6 +14,7 @@ from collections import defaultdict, deque
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
 
 class TraceAnalyzer:
     """
@@ -26,7 +28,7 @@ class TraceAnalyzer:
         max_calls_per_second: int = 50,
         max_burst: int = 20,
         burst_window: float = 0.1,
-        max_depth: int = 10
+        max_depth: int = 10,
     ):
         self.window_seconds = window_seconds
         self.max_calls_per_second = max_calls_per_second
@@ -59,7 +61,9 @@ class TraceAnalyzer:
         # 2. 启发式检测: 深度检查 (RFC-004 Depth Guard)
         depth = (metadata or {}).get("depth", 0)
         if depth > self.max_depth:
-            _log.error("🚨 [Immunity] RECURSION BOMB detected for trace %s! Depth: %d", trace_id, depth)
+            _log.error(
+                "🚨 [Immunity] RECURSION BOMB detected for trace %s! Depth: %d", trace_id, depth
+            )
             self._quarantined.add(trace_id)
             return False
 
@@ -70,14 +74,23 @@ class TraceAnalyzer:
 
         # 4.1 RPS 检查
         if len(window) > self.max_calls_per_second:
-            _log.error("🚨 [Immunity] METABOLIC STORM (RPS) detected for trace %s! Calls: %d/s", trace_id, len(window))
+            _log.error(
+                "🚨 [Immunity] METABOLIC STORM (RPS) detected for trace %s! Calls: %d/s",
+                trace_id,
+                len(window),
+            )
             self._quarantined.add(trace_id)
             return False
 
         # 4.2 突发流量 (Burst) 检查
         burst_count = sum(1 for t in window if t >= now - self.burst_window)
         if burst_count > self.max_burst:
-            _log.error("🚨 [Immunity] METABOLIC STORM (BURST) detected for trace %s! Calls: %d in %.1fs", trace_id, burst_count, self.burst_window)
+            _log.error(
+                "🚨 [Immunity] METABOLIC STORM (BURST) detected for trace %s! Calls: %d in %.1fs",
+                trace_id,
+                burst_count,
+                self.burst_window,
+            )
             self._quarantined.add(trace_id)
             return False
 
@@ -90,13 +103,16 @@ class TraceAnalyzer:
         """正式将 Trace 隔离。"""
         if trace_id:
             self._quarantined.add(trace_id)
-            _log.warning("🚨 [Immunity] Trace %s formally QUARANTINED. Reason: %s", trace_id, reason)
+            _log.warning(
+                "🚨 [Immunity] Trace %s formally QUARANTINED. Reason: %s", trace_id, reason
+            )
 
     def release(self, trace_id: str):
         if trace_id in self._quarantined:
             self._quarantined.remove(trace_id)
             self._history.pop(trace_id, None)
             _log.info("🛡️ [Immunity] Trace %s released from quarantine.", trace_id)
+
 
 # 全局单例 (由 ImmunityGuard 持有)
 analyzer = TraceAnalyzer()

@@ -11,6 +11,7 @@ Covers:
 - Invalid status raises ValueError
 - Detail dict is merged into payload
 """
+
 from __future__ import annotations
 
 import time
@@ -106,9 +107,7 @@ class TestEventStructure:
 class TestDetailMerging:
     def test_detail_dict_merged_into_payload(self) -> None:
         bus = EventBus.get_instance()
-        ev = emit_step_event(
-            bus, "t-9", "plan", "step_completed", detail={"tokens": 42}
-        )
+        ev = emit_step_event(bus, "t-9", "plan", "step_completed", detail={"tokens": 42})
         assert ev.payload["tokens"] == 42
         assert ev.payload["task_id"] == "t-9"
         assert ev.payload["step"] == "plan"

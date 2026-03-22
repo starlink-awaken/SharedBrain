@@ -13,6 +13,7 @@ Maintains a live, thread-safe graph of nodes (organs, workers, peers,
 gateways) and edges (data-flow, control, federation, healing) with
 real-time pulse tracking and energy-unit (EU) flow accounting.
 """
+
 from __future__ import annotations
 
 import threading
@@ -25,6 +26,7 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub when running outside full B-OS stack."""
 
@@ -35,6 +37,7 @@ except ImportError:  # pragma: no cover
 # ---------------------------------------------------------------------------
 # Data Models
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class TopologyNode:
@@ -121,10 +124,7 @@ class TopologyGraph(BaseMembrane):
         """Remove *node_id* and every edge touching it."""
         with self._lock:
             self._nodes.pop(node_id, None)
-            stale_keys = [
-                k for k in self._edges
-                if k[0] == node_id or k[1] == node_id
-            ]
+            stale_keys = [k for k in self._edges if k[0] == node_id or k[1] == node_id]
             for k in stale_keys:
                 del self._edges[k]
 
@@ -211,11 +211,7 @@ class TopologyGraph(BaseMembrane):
                     neighbor_ids.add(tgt)
                 elif tgt == node_id:
                     neighbor_ids.add(src)
-            return [
-                self._nodes[nid]
-                for nid in neighbor_ids
-                if nid in self._nodes
-            ]
+            return [self._nodes[nid] for nid in neighbor_ids if nid in self._nodes]
 
     def get_hot_paths(self, top_n: int = 5) -> list[TopologyEdge]:
         """Return the *top_n* edges with highest weight (descending)."""
@@ -232,12 +228,8 @@ class TopologyGraph(BaseMembrane):
         with self._lock:
             flow: dict[str, float] = {}
             for pulse in self._pulse_history:
-                flow[pulse.source_node] = (
-                    flow.get(pulse.source_node, 0.0) - pulse.eu_cost
-                )
-                flow[pulse.target_node] = (
-                    flow.get(pulse.target_node, 0.0) + pulse.eu_cost
-                )
+                flow[pulse.source_node] = flow.get(pulse.source_node, 0.0) - pulse.eu_cost
+                flow[pulse.target_node] = flow.get(pulse.target_node, 0.0) + pulse.eu_cost
             return flow
 
     # -- Maintenance --------------------------------------------------------
@@ -249,17 +241,10 @@ class TopologyGraph(BaseMembrane):
         """
         cutoff = time.time() - max_age_seconds
         with self._lock:
-            stale_ids = [
-                nid
-                for nid, node in self._nodes.items()
-                if node.last_seen < cutoff
-            ]
+            stale_ids = [nid for nid, node in self._nodes.items() if node.last_seen < cutoff]
             for nid in stale_ids:
                 del self._nodes[nid]
-                edge_keys = [
-                    k for k in self._edges
-                    if k[0] == nid or k[1] == nid
-                ]
+                edge_keys = [k for k in self._edges if k[0] == nid or k[1] == nid]
                 for k in edge_keys:
                     del self._edges[k]
             return len(stale_ids)

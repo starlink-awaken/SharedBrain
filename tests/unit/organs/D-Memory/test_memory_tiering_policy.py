@@ -45,6 +45,7 @@ def _make_entry(
 
 # ---- MemoryTier enum ----
 
+
 class TestMemoryTierEnum:
     def test_all_tiers(self) -> None:
         assert set(MemoryTier) == {
@@ -56,6 +57,7 @@ class TestMemoryTierEnum:
 
 
 # ---- add_rule / remove_rule ----
+
 
 class TestRules:
     def test_add_valid_rule(self, policy: MemoryTieringPolicy) -> None:
@@ -79,6 +81,7 @@ class TestRules:
 
 # ---- add_entry ----
 
+
 class TestAddEntry:
     def test_add_entry(self, policy: MemoryTieringPolicy) -> None:
         entry = _make_entry()
@@ -88,6 +91,7 @@ class TestAddEntry:
 
 
 # ---- evaluate ----
+
 
 class TestEvaluate:
     def test_evaluate_triggers_access_count_below(self, policy: MemoryTieringPolicy) -> None:
@@ -126,6 +130,7 @@ class TestEvaluate:
 
 # ---- evaluate_all ----
 
+
 class TestEvaluateAll:
     def test_evaluate_all(self, policy: MemoryTieringPolicy) -> None:
         rule = TieringRule(MemoryTier.HOT, MemoryTier.WARM, "access_count_below", 5)
@@ -141,6 +146,7 @@ class TestEvaluateAll:
 
 
 # ---- promote / demote ----
+
 
 class TestPromoteDemote:
     def test_promote(self, policy: MemoryTieringPolicy) -> None:
@@ -178,6 +184,7 @@ class TestPromoteDemote:
 
 # ---- compress ----
 
+
 class TestCompress:
     def test_compress_halves_size(self, policy: MemoryTieringPolicy) -> None:
         policy.add_entry(_make_entry(size_bytes=1000))
@@ -198,6 +205,7 @@ class TestCompress:
 
 # ---- archive ----
 
+
 class TestArchive:
     def test_archive_moves_to_archive(self, policy: MemoryTieringPolicy) -> None:
         policy.add_entry(_make_entry(tier=MemoryTier.HOT))
@@ -211,6 +219,7 @@ class TestArchive:
 
 
 # ---- cleanup_expired ----
+
 
 class TestCleanupExpired:
     def test_cleanup_removes_old(self, policy: MemoryTieringPolicy) -> None:
@@ -226,6 +235,7 @@ class TestCleanupExpired:
 
 
 # ---- get_tier_stats ----
+
 
 class TestGetTierStats:
     def test_stats_empty(self, policy: MemoryTieringPolicy) -> None:
@@ -245,6 +255,7 @@ class TestGetTierStats:
 
 
 # ---- thread safety ----
+
 
 class TestThreadSafety:
     def test_concurrent_add_and_evaluate(self) -> None:

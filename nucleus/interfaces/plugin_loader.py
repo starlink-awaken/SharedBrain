@@ -163,9 +163,7 @@ class PluginLoader:
         plugin = self._loaded.get(name)
         return plugin.metadata.version if plugin else None
 
-    def check_update_available(
-        self, name: str, registry: list[dict]
-    ) -> tuple[bool, str]:
+    def check_update_available(self, name: str, registry: list[dict]) -> tuple[bool, str]:
         """Check whether a newer version is available for a loaded plugin.
 
         Compares the loaded plugin's version against the registry entry using
@@ -201,9 +199,7 @@ class PluginLoader:
             candidate = base / plugin_name
             if candidate.is_dir() and (candidate / "plugin.yaml").is_file():
                 return candidate
-        raise FileNotFoundError(
-            f"Plugin {plugin_name!r} not found in any of: {self._dirs}"
-        )
+        raise FileNotFoundError(f"Plugin {plugin_name!r} not found in any of: {self._dirs}")
 
     def _load_from_path(self, plugin_dir: Path) -> SynapsePlugin:
         """Load a plugin instance from *plugin_dir*.
@@ -256,15 +252,12 @@ class PluginLoader:
 
         # --- Retrieve plugin_class ---
         if not hasattr(module, "plugin_class"):
-            raise AttributeError(
-                f"Plugin module {init_path} does not expose 'plugin_class'"
-            )
+            raise AttributeError(f"Plugin module {init_path} does not expose 'plugin_class'")
 
         plugin_cls = module.plugin_class
         if not (isinstance(plugin_cls, type) and issubclass(plugin_cls, SynapsePlugin)):
             raise TypeError(
-                f"plugin_class in {init_path} must be a SynapsePlugin subclass, "
-                f"got {plugin_cls!r}"
+                f"plugin_class in {init_path} must be a SynapsePlugin subclass, got {plugin_cls!r}"
             )
 
         instance: SynapsePlugin = plugin_cls()

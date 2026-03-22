@@ -9,6 +9,7 @@ ARCH-04: Base classes belong in the genome layer (Z-Spore).  This file
 re-exports AgentDaemonBase so existing organs.D_Execution.organs.engine
 import paths continue to work without modification.
 """
+
 from __future__ import annotations
 
 from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase  # noqa: F401

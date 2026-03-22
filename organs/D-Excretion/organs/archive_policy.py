@@ -14,6 +14,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,20 +39,33 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 _log = logging.getLogger(__name__)
 
@@ -60,6 +74,7 @@ DEFAULT_DB_PATH = ProjectPaths.get_db_path("excretion", "archive_policies.db")
 
 class ArchiveTrigger(enum.Enum):
     """枚举可用的归档触发机制。"""
+
     TTL_EXPIRED = "ttl_expired"
     SIZE_THRESHOLD = "size_threshold"
     ACCESS_FREQUENCY = "access_frequency"
@@ -69,6 +84,7 @@ class ArchiveTrigger(enum.Enum):
 @dataclass
 class PolicyRule:
     """定义单个归档策略规则。"""
+
     name: str
     trigger: ArchiveTrigger
     ttl_seconds: float | None = None
@@ -178,9 +194,7 @@ class ArchivePolicy(BaseMembrane):
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_target_domain ON policy_rules(target_domain)"
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_priority ON policy_rules(priority DESC)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_priority ON policy_rules(priority DESC)")
             conn.commit()
 
     # ------------------------------------------------------------------
@@ -218,9 +232,7 @@ class ArchivePolicy(BaseMembrane):
     def remove_rule(self, rule_name: str) -> bool:
         """从数据库删除策略规则。"""
         with self._connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM policy_rules WHERE name = ?", (rule_name,)
-            )
+            cursor = conn.execute("DELETE FROM policy_rules WHERE name = ?", (rule_name,))
             conn.commit()
         removed = cursor.rowcount > 0
         if removed:
@@ -230,9 +242,7 @@ class ArchivePolicy(BaseMembrane):
     def get_rule(self, rule_name: str) -> PolicyRule | None:
         """获取指定名称的策略规则。"""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM policy_rules WHERE name = ?", (rule_name,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM policy_rules WHERE name = ?", (rule_name,)).fetchone()
         if row is None:
             return None
         return PolicyRule(
@@ -247,9 +257,7 @@ class ArchivePolicy(BaseMembrane):
             metadata=row["metadata"],
         )
 
-    def list_rules(
-        self, domain: str | None = None, enabled_only: bool = False
-    ) -> list[PolicyRule]:
+    def list_rules(self, domain: str | None = None, enabled_only: bool = False) -> list[PolicyRule]:
         """列出策略规则，可选按域和启用状态过滤。"""
         query = "SELECT * FROM policy_rules"
         params: list = []
@@ -303,8 +311,14 @@ class ArchivePolicy(BaseMembrane):
     def update_rule(self, rule_name: str, **kwargs: Any) -> bool:
         """更新现有策略规则的字段。"""
         allowed_fields = {
-            "trigger", "ttl_seconds", "max_size_bytes", "min_access_count",
-            "target_domain", "priority", "enabled", "metadata"
+            "trigger",
+            "ttl_seconds",
+            "max_size_bytes",
+            "min_access_count",
+            "target_domain",
+            "priority",
+            "enabled",
+            "metadata",
         }
         updates = {k: v for k, v in kwargs.items() if k in allowed_fields}
         if not updates:
@@ -317,7 +331,7 @@ class ArchivePolicy(BaseMembrane):
         with self._connect() as conn:
             cursor = conn.execute(
                 f"UPDATE policy_rules SET {set_clause}, updated_at = ? WHERE name = ?",
-                values + [time.time()]
+                values + [time.time()],
             )
             conn.commit()
         updated = cursor.rowcount > 0

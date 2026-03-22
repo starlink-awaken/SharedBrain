@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Tests for FederationHealer — real SQLite, real FederationTransport, no mocks."""
+
 from __future__ import annotations
 
 import threading
@@ -27,6 +28,7 @@ from organs.D_Immunity.organs.federation_healer import (
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def healer(tmp_path: Path) -> FederationHealer:
     h = FederationHealer(node_id="node-A", db_path=tmp_path / "immunity.db")
@@ -47,6 +49,7 @@ def transport_pair() -> tuple[FederationTransport, FederationTransport]:
 # ---------------------------------------------------------------------------
 # detect_failure
 # ---------------------------------------------------------------------------
+
 
 class TestDetectFailure:
     def test_detect_failure_creates_record(self, healer: FederationHealer) -> None:
@@ -71,6 +74,7 @@ class TestDetectFailure:
 # ---------------------------------------------------------------------------
 # generate_patch
 # ---------------------------------------------------------------------------
+
 
 class TestGeneratePatch:
     def test_generate_patch_config_type(self, healer: FederationHealer) -> None:
@@ -105,6 +109,7 @@ class TestGeneratePatch:
 # broadcast_patch
 # ---------------------------------------------------------------------------
 
+
 class TestBroadcastPatch:
     def test_broadcast_patch_sends_to_peers(
         self,
@@ -122,7 +127,8 @@ class TestBroadcastPatch:
         assert result.errors == []
 
     def test_broadcast_patch_handles_peer_failure(
-        self, healer: FederationHealer,
+        self,
+        healer: FederationHealer,
     ) -> None:
         transport = FederationTransport(node_id="node-A")
         # Register a peer then mark it failed so send drops the message.
@@ -145,9 +151,11 @@ class TestBroadcastPatch:
 # receive_patch
 # ---------------------------------------------------------------------------
 
+
 class TestReceivePatch:
     def test_receive_patch_stores_immune_fact(
-        self, tmp_path: Path,
+        self,
+        tmp_path: Path,
     ) -> None:
         healer_b = FederationHealer(node_id="node-B", db_path=tmp_path / "b.db")
         message = {
@@ -219,9 +227,11 @@ class TestReceivePatch:
 # immune registry
 # ---------------------------------------------------------------------------
 
+
 class TestImmuneRegistry:
     def test_immune_registry_includes_local_and_remote(
-        self, tmp_path: Path,
+        self,
+        tmp_path: Path,
     ) -> None:
         healer = FederationHealer(node_id="node-A", db_path=tmp_path / "a.db")
         # Local fact via generate_patch.
@@ -229,18 +239,20 @@ class TestImmuneRegistry:
         healer.generate_patch(rec)
 
         # Remote fact via receive_patch.
-        healer.receive_patch({
-            "type": "healing_patch",
-            "source_node": "node-B",
-            "patch": {
-                "id": "rp-1",
-                "failure_id": "rf-1",
-                "node_id": "node-B",
-                "patch_type": "restart",
-                "action": {"action": "restart_component", "component": "other"},
-                "created_at": time.time(),
-            },
-        })
+        healer.receive_patch(
+            {
+                "type": "healing_patch",
+                "source_node": "node-B",
+                "patch": {
+                    "id": "rp-1",
+                    "failure_id": "rf-1",
+                    "node_id": "node-B",
+                    "patch_type": "restart",
+                    "action": {"action": "restart_component", "component": "other"},
+                    "created_at": time.time(),
+                },
+            }
+        )
 
         facts = healer.get_immune_registry()
         sources = {f.source_node for f in facts}
@@ -253,10 +265,13 @@ class TestImmuneRegistry:
 # apply_patch_locally
 # ---------------------------------------------------------------------------
 
+
 class TestApplyPatchLocally:
     def test_apply_patch_locally_config(self, healer: FederationHealer) -> None:
         patch = HealingPatch(
-            id="lp-1", failure_id="lf-1", node_id="node-A",
+            id="lp-1",
+            failure_id="lf-1",
+            node_id="node-A",
             patch_type="config",
             action={"action": "update_config", "key": "x.y", "value": "z"},
         )
@@ -266,7 +281,9 @@ class TestApplyPatchLocally:
 
     def test_apply_patch_locally_quarantine(self, healer: FederationHealer) -> None:
         patch = HealingPatch(
-            id="lp-2", failure_id="lf-2", node_id="node-A",
+            id="lp-2",
+            failure_id="lf-2",
+            node_id="node-A",
             patch_type="quarantine",
             action={
                 "action": "quarantine_component",
@@ -284,9 +301,11 @@ class TestApplyPatchLocally:
 # Full-cycle integration
 # ---------------------------------------------------------------------------
 
+
 class TestFullCycle:
     def test_full_cycle_detect_heal_broadcast_receive(
-        self, tmp_path: Path,
+        self,
+        tmp_path: Path,
     ) -> None:
         healer_a = FederationHealer(node_id="node-A", db_path=tmp_path / "a.db")
         healer_b = FederationHealer(node_id="node-B", db_path=tmp_path / "b.db")
@@ -324,6 +343,7 @@ class TestFullCycle:
 # Concurrency
 # ---------------------------------------------------------------------------
 
+
 class TestConcurrency:
     def test_concurrent_detect_and_heal(self, tmp_path: Path) -> None:
         healer = FederationHealer(node_id="node-A", db_path=tmp_path / "c.db")
@@ -332,7 +352,9 @@ class TestConcurrency:
         def worker(idx: int) -> None:
             try:
                 rec = healer.detect_failure(
-                    f"comp-{idx}", "config_error", f"detail-{idx}",
+                    f"comp-{idx}",
+                    "config_error",
+                    f"detail-{idx}",
                 )
                 healer.generate_patch(rec)
             except Exception as exc:  # noqa: BLE001
@@ -354,6 +376,7 @@ class TestConcurrency:
 # Persistence
 # ---------------------------------------------------------------------------
 
+
 class TestPersistence:
     def test_failure_record_persistence(self, tmp_path: Path) -> None:
         db = tmp_path / "persist.db"
@@ -366,14 +389,16 @@ class TestPersistence:
         h2 = FederationHealer(node_id="node-A", db_path=db)
         with h2._lock:
             row = h2._conn.execute(
-                "SELECT * FROM failure_records WHERE id = ?", (rec.id,),
+                "SELECT * FROM failure_records WHERE id = ?",
+                (rec.id,),
             ).fetchone()
         assert row is not None
         assert row["component"] == "svc"
         h2.close()
 
     def test_immune_fact_persistence_across_instances(
-        self, tmp_path: Path,
+        self,
+        tmp_path: Path,
     ) -> None:
         db = tmp_path / "persist2.db"
         h1 = FederationHealer(node_id="node-A", db_path=db)

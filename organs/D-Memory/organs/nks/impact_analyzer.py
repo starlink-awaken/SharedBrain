@@ -144,10 +144,13 @@ class ImpactAnalyzer(BaseMembrane):
             # Default database path using standard PathResolver
             try:
                 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
                 default_db = PathResolver.resolve_db("memory", "nks_graph.db")
             except ImportError:
                 root_path = os.environ.get("BOS_ROOT", ".")
-                default_db = str(Path(root_path) / "data" / "db" / "organs" / "memory" / "nks_graph.db")
+                default_db = str(
+                    Path(root_path) / "data" / "db" / "organs" / "memory" / "nks_graph.db"
+                )
             self.graph_store = GraphStore(str(default_db))
 
         # Cache for test file discovery
@@ -158,7 +161,9 @@ class ImpactAnalyzer(BaseMembrane):
         self._deduct_metabolic_tax(amount=3.0)
 
     def analyze_impact(
-        self, changed_entity_ids: list[str], change_type: str = "modify",
+        self,
+        changed_entity_ids: list[str],
+        change_type: str = "modify",
     ) -> ImpactReport:
         """
         Main entry point for impact analysis.
@@ -239,7 +244,9 @@ class ImpactAnalyzer(BaseMembrane):
 
         for entity in changed_entities:
             # Get all relations for this entity
-            relations = self.graph_store.get_relations_for_entity(entity.entity_id, direction="both")
+            relations = self.graph_store.get_relations_for_entity(
+                entity.entity_id, direction="both"
+            )
 
             for relation in relations:
                 # Add the other entity in the relation
@@ -358,9 +365,7 @@ class ImpactAnalyzer(BaseMembrane):
         # Cap at maximum
         return min(risk, self.MAX_RISK_SCORE)
 
-    def _suggest_tests(
-        self, changed: list[Entity], impacted: list[Entity]
-    ) -> list[str]:
+    def _suggest_tests(self, changed: list[Entity], impacted: list[Entity]) -> list[str]:
         """
         Suggest test files to run based on impact analysis.
 
@@ -478,7 +483,10 @@ class ImpactAnalyzer(BaseMembrane):
             # Build chains from this changed entity
             chains.extend(
                 self._trace_dependency_chains(
-                    changed_entity.entity_id, direct_ids, transitive_ids, max_depth=self.DEFAULT_MAX_DEPTH
+                    changed_entity.entity_id,
+                    direct_ids,
+                    transitive_ids,
+                    max_depth=self.DEFAULT_MAX_DEPTH,
                 )
             )
 
@@ -597,10 +605,12 @@ class ImpactAnalyzer(BaseMembrane):
         for entity in report.changed_entities:
             lines.append(f"  - {entity.name} ({entity.entity_id})")
 
-        lines.extend([
-            "",
-            f"Direct Impacts ({len(report.direct_impacts)}):",
-        ])
+        lines.extend(
+            [
+                "",
+                f"Direct Impacts ({len(report.direct_impacts)}):",
+            ]
+        )
 
         for entity in report.direct_impacts[:10]:  # Limit display
             lines.append(f"  - {entity.name} ({entity.entity_id})")
@@ -608,10 +618,12 @@ class ImpactAnalyzer(BaseMembrane):
         if len(report.direct_impacts) > 10:
             lines.append(f"  ... and {len(report.direct_impacts) - 10} more")
 
-        lines.extend([
-            "",
-            f"Transitive Impacts ({len(report.transitive_impacts)}):",
-        ])
+        lines.extend(
+            [
+                "",
+                f"Transitive Impacts ({len(report.transitive_impacts)}):",
+            ]
+        )
 
         for entity in report.transitive_impacts[:10]:
             lines.append(f"  - {entity.name} ({entity.entity_id})")
@@ -619,10 +631,12 @@ class ImpactAnalyzer(BaseMembrane):
         if len(report.transitive_impacts) > 10:
             lines.append(f"  ... and {len(report.transitive_impacts) - 10} more")
 
-        lines.extend([
-            "",
-            f"Suggested Tests ({len(report.suggested_tests)}):",
-        ])
+        lines.extend(
+            [
+                "",
+                f"Suggested Tests ({len(report.suggested_tests)}):",
+            ]
+        )
 
         for test in report.suggested_tests[:10]:
             lines.append(f"  - {test}")
@@ -631,10 +645,12 @@ class ImpactAnalyzer(BaseMembrane):
             lines.append(f"  ... and {len(report.suggested_tests) - 10} more")
 
         if report.dependency_chains:
-            lines.extend([
-                "",
-                f"Dependency Chains ({len(report.dependency_chains)}):",
-            ])
+            lines.extend(
+                [
+                    "",
+                    f"Dependency Chains ({len(report.dependency_chains)}):",
+                ]
+            )
 
             for chain in report.dependency_chains[:5]:
                 lines.append(f"  {' -> '.join(chain)}")

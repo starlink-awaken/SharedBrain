@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import ast
@@ -20,6 +21,7 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
@@ -45,6 +47,8 @@ except (ModuleNotFoundError, ImportError):
         @status.setter
         def status(self, v):
             self._status = v
+
+
 """
 ---
 Type: Organ
@@ -92,6 +96,7 @@ Usage:
 """
 
 _log = logging.getLogger(__name__)
+
 
 @dataclass
 class ParsedEntity:

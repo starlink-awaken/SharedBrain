@@ -20,6 +20,7 @@ class TestEgoSensors:
     @pytest.fixture
     async def engine(self, tmp_path):
         import os
+
         os.environ["BOS_ROOT"] = str(tmp_path)
         reset_ledger()
         reset_graph()

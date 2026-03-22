@@ -8,6 +8,7 @@ Layer: L3
 Summary: D-Genesis owned BOS-URI registration seam.
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -17,6 +18,7 @@ from typing import Any
 from nucleus.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
+
 
 def register_genesis_routes(router: Any) -> None:
     """Attach D-Genesis-owned BOS-URI handlers to a router-like object."""
@@ -30,8 +32,7 @@ def register_genesis_routes(router: Any) -> None:
                 ego_engine = mod.ego_engine
                 if parsed.action == "spark":
                     return await ego_engine.spark(
-                        force=params.get("force", False),
-                        injected_state=params.get("state")
+                        force=params.get("force", False), injected_state=params.get("state")
                     )
             elif parsed.resource == "archetype":
                 mod = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
@@ -41,7 +42,9 @@ def register_genesis_routes(router: Any) -> None:
                 action = parsed.action or "distill"
                 if action == "distill":
                     result = forge._handle_archetype_distill(params or {})
-                    return result if isinstance(result, dict) else {"status": "ok", "result": result}
+                    return (
+                        result if isinstance(result, dict) else {"status": "ok", "result": result}
+                    )
             elif parsed.resource == "spore":
                 mod = importlib.import_module("organs.D_Genesis.organs.spore_distiller")
                 distiller = mod.SporeDistiller()
@@ -49,7 +52,10 @@ def register_genesis_routes(router: Any) -> None:
                     return await distiller.metabolic_trigger(
                         eu_threshold=params.get("eu_threshold", 1000.0)
                     )
-            return {"status": "ok", "message": f"genesis/{parsed.resource}/{parsed.action} stub handled"}
+            return {
+                "status": "ok",
+                "message": f"genesis/{parsed.resource}/{parsed.action} stub handled",
+            }
         except (ImportError, AttributeError, RuntimeError) as exc:
             return {"status": "error", "message": f"D-Genesis stub error: {exc}"}
 

@@ -34,7 +34,7 @@ async def test_api_connector_basic():
         method="GET",
         timeout=10.0,
         auth_type="none",
-        pagination_type="none"
+        pagination_type="none",
     )
     connector = ApiSourceConnector(config)
     print("✓ Connector创建成功")
@@ -52,12 +52,14 @@ async def test_api_connector_basic():
 
         # 解码并显示部分内容
         import json
-        data = json.loads(raw_content.data.decode('utf-8'))
+
+        data = json.loads(raw_content.data.decode("utf-8"))
         print(f"  Response keys: {list(data.keys())}")
         print(f"  Title: {data.get('title', 'N/A')}")
     except (ConnectionError, TimeoutError, OSError, ValueError) as e:
         print(f"✗ Fetch失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -78,6 +80,7 @@ async def test_api_connector_basic():
     except (ValueError, TypeError, KeyError) as e:
         print(f"✗ Extract失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -108,14 +111,15 @@ async def test_api_connector_pagination():
         pagination_type="query",
         pagination_param="_page",
         pagination_limit=10,
-        max_pages=2
+        max_pages=2,
     )
     connector = ApiSourceConnector(config)
 
     try:
         raw_content = await connector.fetch()
         import json
-        data = json.loads(raw_content.data.decode('utf-8'))
+
+        data = json.loads(raw_content.data.decode("utf-8"))
 
         if isinstance(data, list):
             print("✓ Query分页成功")
@@ -127,6 +131,7 @@ async def test_api_connector_pagination():
     except (ConnectionError, TimeoutError, OSError, ValueError) as e:
         print(f"✗ Query分页失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -137,13 +142,13 @@ async def test_api_connector_pagination():
         method="GET",
         timeout=10.0,
         auth_type="none",
-        pagination_type="none"
+        pagination_type="none",
     )
     connector2 = ApiSourceConnector(config2)
 
     try:
         raw_content2 = await connector2.fetch()
-        data2 = json.loads(raw_content2.data.decode('utf-8'))
+        data2 = json.loads(raw_content2.data.decode("utf-8"))
 
         if isinstance(data2, list):
             print("✓ 无分页模式成功")
@@ -154,6 +159,7 @@ async def test_api_connector_pagination():
     except (ConnectionError, TimeoutError, OSError, ValueError) as e:
         print(f"✗ 无分页模式失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -188,9 +194,7 @@ async def test_api_with_orchestrator():
     # 创建orchestrator
     print("\n[2/3] 创建orchestrator...")
     orchestrator = HarvestOrchestrator(
-        source_registry=registry,
-        content_extractor=extractor,
-        quality_gate=quality_gate
+        source_registry=registry, content_extractor=extractor, quality_gate=quality_gate
     )
     print("✓ Orchestrator创建成功")
 

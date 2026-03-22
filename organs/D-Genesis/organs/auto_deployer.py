@@ -16,6 +16,7 @@ Tags:
 - git
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -421,9 +422,7 @@ class AutoDeployer:
             }
         successes = sum(1 for r in self._history if r.success)
         failures = sum(1 for r in self._history if not r.success)
-        rollbacks = sum(
-            1 for r in self._history if r.phase == "rollback"
-        )
+        rollbacks = sum(1 for r in self._history if r.phase == "rollback")
         avg_dur = sum(r.duration_ms for r in self._history) / total
         return {
             "total": total,

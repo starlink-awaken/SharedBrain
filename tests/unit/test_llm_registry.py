@@ -380,7 +380,9 @@ class TestWorkerExecutionBounds:
         assert bounds.fallback_on_exceed is True
 
     def test_custom_values(self) -> None:
-        bounds = WorkerExecutionBounds(max_iterations=5, worker_timeout_sec=60, fallback_on_exceed=False)
+        bounds = WorkerExecutionBounds(
+            max_iterations=5, worker_timeout_sec=60, fallback_on_exceed=False
+        )
         assert bounds.max_iterations == 5
         assert bounds.worker_timeout_sec == 60
         assert bounds.fallback_on_exceed is False

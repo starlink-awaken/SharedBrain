@@ -28,6 +28,7 @@ _log = logging.getLogger(__name__)
 # Config & Response
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class LLMConfig:
     provider: str = "openai"
@@ -38,6 +39,7 @@ class LLMConfig:
     base_url: str = "http://localhost:11434"
     timeout: int = 30
     extra_params: dict[str, Any] = field(default_factory=dict)
+
 
 @dataclass
 class LLMResponse:
@@ -61,6 +63,7 @@ class LLMResponse:
             "finish_reason": self.finish_reason,
         }
 
+
 # ---------------------------------------------------------------------------
 # Base Class
 # ---------------------------------------------------------------------------
@@ -68,8 +71,11 @@ class LLMResponse:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 class LLMProvider(BaseMembrane):
     """[RFC-028] Abstract base class for all LLM providers (Async/Streaming)."""
@@ -90,9 +96,11 @@ class LLMProvider(BaseMembrane):
     def health_check(self) -> bool:
         """Check if provider is available."""
 
+
 # ---------------------------------------------------------------------------
 # Implementations
 # ---------------------------------------------------------------------------
+
 
 class LongcatProvider(LLMProvider):
     """OpenAI-compatible provider using httpx.AsyncClient."""
@@ -105,6 +113,7 @@ class LongcatProvider(LLMProvider):
 
     async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
         import httpx
+
         url = f"{self._api_base}/chat/completions"
         headers = {"Authorization": f"Bearer {self._config.api_key}"}
         payload = {
@@ -112,7 +121,7 @@ class LongcatProvider(LLMProvider):
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": max_tokens or self._config.max_tokens,
             "temperature": self._config.temperature,
-            "stream": False
+            "stream": False,
         }
 
         start = time.time()
@@ -127,7 +136,7 @@ class LongcatProvider(LLMProvider):
                     tokens_used=data.get("usage", {}).get("total_tokens", 0),
                     latency_ms=(time.time() - start) * 1000,
                     provider="longcat",
-                    model=self._config.model
+                    model=self._config.model,
                 )
         except httpx.HTTPError as e:
             _log.error(f"[Longcat] Error: {e}")
@@ -138,20 +147,22 @@ class LongcatProvider(LLMProvider):
 
     async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
         import httpx
+
         url = f"{self._api_base}/chat/completions"
         headers = {"Authorization": f"Bearer {self._config.api_key}"}
         payload = {
             "model": self._config.model,
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": max_tokens or self._config.max_tokens,
-            "stream": True
+            "stream": True,
         }
         try:
             async with httpx.AsyncClient(timeout=self._config.timeout) as client:
                 async with client.stream("POST", url, json=payload, headers=headers) as resp:
                     async for line in resp.aiter_lines():
                         if line.startswith("data: "):
-                            if line == "data: [DONE]": break
+                            if line == "data: [DONE]":
+                                break
                             try:
                                 data = json.loads(line[6:])
                                 delta = data["choices"][0].get("delta", {})
@@ -167,21 +178,28 @@ class LongcatProvider(LLMProvider):
     def health_check(self) -> bool:
         # Simple sync check for factory init
         import httpx
+
         try:
             with httpx.Client(timeout=2) as client:
-                r = client.get(f"{self._api_base}/models", headers={"Authorization": f"Bearer {self._config.api_key}"})
+                r = client.get(
+                    f"{self._api_base}/models",
+                    headers={"Authorization": f"Bearer {self._config.api_key}"},
+                )
                 return r.status_code == 200
         except (httpx.HTTPError, OSError, ValueError):
             return False
 
+
 class OllamaProvider(LLMProvider):
     """Ollama Async Provider with connection pooling. (RFC-028)"""
+
     _client: httpx.AsyncClient | None = None
     _semaphore = asyncio.Semaphore(5)  # 限制本地并发推理数为 5
 
     @classmethod
     def get_client(cls, timeout: int) -> httpx.AsyncClient:
         import httpx
+
         if cls._client is None:
             limits = httpx.Limits(max_keepalive_connections=5, max_connections=10)
             cls._client = httpx.AsyncClient(timeout=timeout, limits=limits)
@@ -195,7 +213,7 @@ class OllamaProvider(LLMProvider):
             "model": self._config.model,
             "prompt": prompt,
             "stream": False,
-            "options": {"num_predict": max_tokens, "temperature": self._config.temperature}
+            "options": {"num_predict": max_tokens, "temperature": self._config.temperature},
         }
         start = time.time()
         async with self._semaphore:
@@ -209,7 +227,7 @@ class OllamaProvider(LLMProvider):
                     tokens_used=data.get("eval_count", 0),
                     latency_ms=(time.time() - start) * 1000,
                     provider="ollama",
-                    model=self._config.model
+                    model=self._config.model,
                 )
             except httpx.HTTPError as e:
                 _log.error(f"[Ollama] Generation failed: {e}")
@@ -232,8 +250,10 @@ class OllamaProvider(LLMProvider):
                             try:
                                 data = json.loads(line)
                                 yield data.get("response", "")
-                                if data.get("done"): break
-                            except json.JSONDecodeError: continue
+                                if data.get("done"):
+                                    break
+                            except json.JSONDecodeError:
+                                continue
             except httpx.HTTPError as e:
                 yield f"Error: {e}"
             except (KeyError, TypeError, ValueError) as e:
@@ -241,11 +261,13 @@ class OllamaProvider(LLMProvider):
 
     def health_check(self) -> bool:
         import httpx
+
         try:
             with httpx.Client(timeout=2) as client:
                 return client.get(f"{self._config.base_url}/api/tags").status_code == 200
         except (httpx.HTTPError, OSError, ValueError):
             return False
+
 
 class _StubProvider(LLMProvider):
     def __init__(self, config: LLMConfig | None = None):
@@ -258,7 +280,8 @@ class _StubProvider(LLMProvider):
     async def generate(self, prompt: str, **kwargs) -> LLMResponse:
         _log.warning("[StubProvider] generate() called — no real LLM available")
         return LLMResponse(
-            text="", provider="stub",
+            text="",
+            provider="stub",
             finish_reason="unavailable",
             metadata={"error": "No LLM provider configured", "stub": True},
         )
@@ -273,9 +296,15 @@ class _StubProvider(LLMProvider):
 class LLMProviderFactory(BaseMembrane):
     def __init__(self) -> None:
         super().__init__()
-        self._providers = {"ollama": OllamaProvider, "longcat": LongcatProvider, "openai": LongcatProvider}
+        self._providers = {
+            "ollama": OllamaProvider,
+            "longcat": LongcatProvider,
+            "openai": LongcatProvider,
+        }
 
-    def create(self, name: str | None = None, config: LLMConfig | None = None, **kwargs) -> LLMProvider:
+    def create(
+        self, name: str | None = None, config: LLMConfig | None = None, **kwargs
+    ) -> LLMProvider:
         if isinstance(config, dict):
             config = LLMConfig(**config)
         config = config or LLMConfig()
@@ -284,5 +313,7 @@ class LLMProviderFactory(BaseMembrane):
         try:
             return p_cls(config)
         except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
-            _log.warning("⚠️ LLM provider '%s' init failed, falling back to StubProvider: %s", p_name, exc)
+            _log.warning(
+                "⚠️ LLM provider '%s' init failed, falling back to StubProvider: %s", p_name, exc
+            )
             return _StubProvider(config)

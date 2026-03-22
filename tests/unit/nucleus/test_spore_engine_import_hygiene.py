@@ -34,7 +34,9 @@ def test_spore_engine_shell_tests_use_canonical_imports() -> None:
     for source in (context_source, vector_source, env_source):
         assert "sys.path.insert" not in source
 
-    assert "from nucleus.Z_Spore.engine.context_compressor import ContextCompressor" in context_source
+    assert (
+        "from nucleus.Z_Spore.engine.context_compressor import ContextCompressor" in context_source
+    )
     assert "from nucleus.Z_Spore.engine.vector_indexer import VectorIndexer" in vector_source
     assert (
         '@patch("nucleus.Z_Spore.engine.vector_indexer.VectorIndexer.get_embedding")'

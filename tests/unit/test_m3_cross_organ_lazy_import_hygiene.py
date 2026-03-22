@@ -66,7 +66,9 @@ def _find_cross_domain_direct_imports() -> list[ImportFinding]:
 
         def _is_module_scope(self) -> bool:
             for parent in reversed(self.parents[:-1]):
-                if isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                if isinstance(
+                    parent, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+                ):
                     return False
             return True
 
@@ -115,7 +117,11 @@ def _find_unsafe_cross_domain_lazy_imports() -> list[ImportFinding]:
             self.parents.pop()
 
         def _call_target(self, node: ast.Call) -> str | None:
-            if isinstance(node.func, ast.Attribute) and node.func.attr == "import_module" and node.args:
+            if (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr == "import_module"
+                and node.args
+            ):
                 arg = node.args[0]
                 if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
                     return arg.value

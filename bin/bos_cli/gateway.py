@@ -28,12 +28,11 @@ from __future__ import annotations
 #
 # All operations require daemon authentication and use bos_call().
 # =============================================================================
-
 import argparse
 import json
 import sys
 
-from .api_client import bos_call, DaemonConnectionError
+from .api_client import DaemonConnectionError, bos_call
 from .bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
@@ -89,13 +88,15 @@ def handle_gateway_p2p_status(args: argparse.Namespace) -> None:
                 console.rule("[bold cyan]P2P Network Status")
                 peers = data.get("peers", [])
                 console.print(f"🌐 [bold]Connected Peers:[/] {len(peers)}")
-                console.print(f"📊 [bold]Network Status:[/] {data.get('network_status', 'unknown')}")
+                console.print(
+                    f"📊 [bold]Network Status:[/] {data.get('network_status', 'unknown')}"
+                )
 
                 if peers:
                     console.print("\n[bold cyan]Connected Peers:[/]")
                     for peer in peers[:20]:
-                        peer_id = peer.get('peer_id', '?')
-                        addr = peer.get('address', '?')
+                        peer_id = peer.get("peer_id", "?")
+                        addr = peer.get("address", "?")
                         console.print(f"  • {peer_id} @ {addr}")
             else:
                 print("\n=== P2P Network Status ===")
@@ -164,7 +165,7 @@ def handle_gateway_p2p_query(args: argparse.Namespace) -> None:
                 return
 
             if _RICH:
-                console.rule(f"[bold cyan]P2P Query Results")
+                console.rule("[bold cyan]P2P Query Results")
                 console.print(f"📊 [bold]Results:[/] {len(results)}")
 
                 if results:
@@ -172,7 +173,7 @@ def handle_gateway_p2p_query(args: argparse.Namespace) -> None:
                     for i, r in enumerate(results[:20], 1):
                         console.print(f"  [{i}] {r}")
             else:
-                print(f"\n=== Query Results ===")
+                print("\n=== Query Results ===")
                 print(f"Found {len(results)} results")
                 for r in results[:10]:
                     print(f"  • {r}")

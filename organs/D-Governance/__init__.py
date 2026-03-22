@@ -1,4 +1,5 @@
 """D-Governance: B-OS meta-governance capability domain."""
+
 from __future__ import annotations
 
 from organs.D_Governance.organs.audit_query import AuditEvent as AuditEvent

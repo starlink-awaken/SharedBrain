@@ -9,12 +9,14 @@ def test_orset_add():
     orset.add(*triple)
     assert orset.lookup(*triple) is True
 
+
 def test_orset_remove():
     orset = ORSet()
     triple = ("alice", "knows", "bob")
     orset.add(*triple)
     orset.remove(*triple)
     assert orset.lookup(*triple) is False
+
 
 def test_orset_add_after_remove():
     orset = ORSet()
@@ -23,6 +25,7 @@ def test_orset_add_after_remove():
     orset.remove(*triple)
     orset.add(*triple)
     assert orset.lookup(*triple) is True
+
 
 def test_orset_merge_concurrent_add():
     set_a = ORSet()
@@ -36,6 +39,7 @@ def test_orset_merge_concurrent_add():
     assert set_a.lookup(*triple) is True
     # Verify we have multiple tags
     assert len(set_a.add_set[triple]) >= 1
+
 
 def test_orset_merge_add_remove():
     set_a = ORSet()
@@ -51,6 +55,7 @@ def test_orset_merge_add_remove():
     # Merge back to A
     set_a.merge(set_b)
     assert set_a.lookup(*triple) is False
+
 
 def test_orset_concurrent_add_remove():
     """

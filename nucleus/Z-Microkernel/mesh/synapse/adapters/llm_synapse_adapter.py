@@ -119,7 +119,7 @@ class LLMSynapseAdapter(ISynapseWorker):
             result = {
                 "response": res.get("content"),
                 "model": res.get("model", self.model_name),
-                "usage": res.get("usage", {})
+                "usage": res.get("usage", {}),
             }
 
             return MessageEnvelope(

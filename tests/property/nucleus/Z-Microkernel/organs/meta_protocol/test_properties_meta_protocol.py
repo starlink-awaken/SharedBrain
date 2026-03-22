@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -48,7 +49,7 @@ def assumption_strategy(draw):
         assumption_id=draw(st.uuids()).hex,
         description=draw(st.text(min_size=1, max_size=200)),
         validity_condition=draw(st.text(min_size=1, max_size=100)),
-        impact_if_invalid=draw(st.text(min_size=1, max_size=200))
+        impact_if_invalid=draw(st.text(min_size=1, max_size=200)),
     )
 
 
@@ -56,13 +57,17 @@ def assumption_strategy(draw):
 def uncertainty_interval_strategy(draw):
     """Generate random UncertaintyInterval objects."""
     lower = draw(st.floats(min_value=-1000, max_value=1000, allow_nan=False, allow_infinity=False))
-    upper = draw(st.floats(min_value=lower, max_value=lower + 1000, allow_nan=False, allow_infinity=False))
+    upper = draw(
+        st.floats(min_value=lower, max_value=lower + 1000, allow_nan=False, allow_infinity=False)
+    )
 
     return UncertaintyInterval(
         metric_name=draw(st.text(min_size=1, max_size=50)),
         bounds=(lower, upper),
-        confidence=draw(st.floats(min_value=0.0, max_value=1.0, allow_nan=False, allow_infinity=False)),
-        reasoning=draw(st.text(min_size=1, max_size=200))
+        confidence=draw(
+            st.floats(min_value=0.0, max_value=1.0, allow_nan=False, allow_infinity=False)
+        ),
+        reasoning=draw(st.text(min_size=1, max_size=200)),
     )
 
 
@@ -85,9 +90,11 @@ def transparency_annotation_strategy(draw):
         perspectives_used=perspectives,
         assumptions_made=assumptions,
         uncertainty_intervals=uncertainty_intervals,
-        confidence_level=draw(st.floats(min_value=0.0, max_value=1.0, allow_nan=False, allow_infinity=False)),
+        confidence_level=draw(
+            st.floats(min_value=0.0, max_value=1.0, allow_nan=False, allow_infinity=False)
+        ),
         timestamp=datetime.now(),
-        knowledge_sources=knowledge_sources
+        knowledge_sources=knowledge_sources,
     )
 
 
@@ -97,21 +104,25 @@ def cognitive_result_strategy(draw):
     success = draw(st.booleans())
 
     # Generate output_data dictionary
-    output_data = draw(st.dictionaries(
-        keys=st.text(min_size=1, max_size=50),
-        values=st.one_of(
-            st.text(max_size=200),
-            st.integers(),
-            st.floats(allow_nan=False, allow_infinity=False),
-            st.booleans(),
-            st.lists(st.text(max_size=100), max_size=10)
-        ),
-        min_size=0,
-        max_size=10
-    ))
+    output_data = draw(
+        st.dictionaries(
+            keys=st.text(min_size=1, max_size=50),
+            values=st.one_of(
+                st.text(max_size=200),
+                st.integers(),
+                st.floats(allow_nan=False, allow_infinity=False),
+                st.booleans(),
+                st.lists(st.text(max_size=100), max_size=10),
+            ),
+            min_size=0,
+            max_size=10,
+        )
+    )
 
     transparency = draw(transparency_annotation_strategy())
-    execution_time_ms = draw(st.floats(min_value=0.0, max_value=10000.0, allow_nan=False, allow_infinity=False))
+    execution_time_ms = draw(
+        st.floats(min_value=0.0, max_value=10000.0, allow_nan=False, allow_infinity=False)
+    )
     error = draw(st.one_of(st.none(), st.text(min_size=1, max_size=200)))
 
     return CognitiveResult(
@@ -119,7 +130,7 @@ def cognitive_result_strategy(draw):
         output_data=output_data,
         transparency=transparency,
         execution_time_ms=execution_time_ms,
-        error=error
+        error=error,
     )
 
 
@@ -146,7 +157,7 @@ def test_property_2_cognitive_result_roundtrip(result):
                     "assumption_id": a.assumption_id,
                     "description": a.description,
                     "validity_condition": a.validity_condition,
-                    "impact_if_invalid": a.impact_if_invalid
+                    "impact_if_invalid": a.impact_if_invalid,
                 }
                 for a in result.transparency.assumptions_made
             ],
@@ -155,16 +166,16 @@ def test_property_2_cognitive_result_roundtrip(result):
                     "metric_name": interval.metric_name,
                     "bounds": list(interval.bounds),
                     "confidence": interval.confidence,
-                    "reasoning": interval.reasoning
+                    "reasoning": interval.reasoning,
                 }
                 for name, interval in result.transparency.uncertainty_intervals.items()
             },
             "confidence_level": result.transparency.confidence_level,
             "timestamp": result.transparency.timestamp.isoformat(),
-            "knowledge_sources": result.transparency.knowledge_sources
+            "knowledge_sources": result.transparency.knowledge_sources,
         },
         "execution_time_ms": result.execution_time_ms,
-        "error": result.error
+        "error": result.error,
     }
 
     # Convert to JSON string and back
@@ -217,7 +228,7 @@ def test_property_2_transparency_annotation_roundtrip(annotation):
                 "assumption_id": a.assumption_id,
                 "description": a.description,
                 "validity_condition": a.validity_condition,
-                "impact_if_invalid": a.impact_if_invalid
+                "impact_if_invalid": a.impact_if_invalid,
             }
             for a in annotation.assumptions_made
         ],
@@ -226,13 +237,13 @@ def test_property_2_transparency_annotation_roundtrip(annotation):
                 "metric_name": interval.metric_name,
                 "bounds": list(interval.bounds),
                 "confidence": interval.confidence,
-                "reasoning": interval.reasoning
+                "reasoning": interval.reasoning,
             }
             for name, interval in annotation.uncertainty_intervals.items()
         },
         "confidence_level": annotation.confidence_level,
         "timestamp": annotation.timestamp.isoformat(),
-        "knowledge_sources": annotation.knowledge_sources
+        "knowledge_sources": annotation.knowledge_sources,
     }
 
     # Round-trip through JSON

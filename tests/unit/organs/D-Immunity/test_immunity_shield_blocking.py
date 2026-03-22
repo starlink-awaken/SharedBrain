@@ -1,4 +1,3 @@
-
 import pytest
 
 from nucleus.interfaces.bos_uri import _TRACE_CONTEXT
@@ -12,6 +11,7 @@ class MockOrgan(BaseMembrane):
 
     def _handle_test(self, params):
         return {"status": "success"}
+
 
 def test_basemembrane_quarantine_blocking():
     # 1. Setup analyzer state
@@ -35,6 +35,7 @@ def test_basemembrane_quarantine_blocking():
 
     finally:
         _TRACE_CONTEXT.reset(token)
+
 
 def test_basemembrane_healthy_trace_allowed():
     # 1. Setup analyzer state

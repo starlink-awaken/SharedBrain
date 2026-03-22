@@ -55,6 +55,7 @@ from organs.D_Execution.organs.engine.compute_harvester import ComputeHarvester
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_cognitive_db(path: str) -> None:
     """Create the minimal cognitive_pools table required by _sync_to_gateway."""
     conn = sqlite3.connect(path)
@@ -88,8 +89,8 @@ def _harvester(cognitive_db: str) -> ComputeHarvester:
 # Tests
 # ---------------------------------------------------------------------------
 
-class TestComputeHarvesterInit(unittest.TestCase):
 
+class TestComputeHarvesterInit(unittest.TestCase):
     def test_default_init_sets_cognitive_db(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             db = os.path.join(td, "cognitive.db")
@@ -117,7 +118,6 @@ class TestComputeHarvesterInit(unittest.TestCase):
 
 
 class TestHarvestOllama(unittest.TestCase):
-
     def setUp(self) -> None:
         self.td = tempfile.TemporaryDirectory()
         db = os.path.join(self.td.name, "cognitive.db")
@@ -173,7 +173,6 @@ class TestHarvestOllama(unittest.TestCase):
 
 
 class TestHarvestCcSwitchAbsent(unittest.TestCase):
-
     def setUp(self) -> None:
         self.td = tempfile.TemporaryDirectory()
         db = os.path.join(self.td.name, "cognitive.db")
@@ -189,7 +188,6 @@ class TestHarvestCcSwitchAbsent(unittest.TestCase):
 
 
 class TestHarvestAntigravity(unittest.TestCase):
-
     def setUp(self) -> None:
         self.td = tempfile.TemporaryDirectory()
         db = os.path.join(self.td.name, "cognitive.db")
@@ -232,7 +230,6 @@ class TestHarvestAntigravity(unittest.TestCase):
 
 
 class TestHarvestTrae(unittest.TestCase):
-
     def setUp(self) -> None:
         self.td = tempfile.TemporaryDirectory()
         db = os.path.join(self.td.name, "cognitive.db")
@@ -249,7 +246,6 @@ class TestHarvestTrae(unittest.TestCase):
 
 
 class TestSyncToGateway(unittest.TestCase):
-
     def setUp(self) -> None:
         self.td = tempfile.TemporaryDirectory()
         self.db = os.path.join(self.td.name, "cognitive.db")

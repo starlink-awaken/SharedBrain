@@ -99,10 +99,13 @@ class CognitionBridge:
         ``cognition.task.received`` event followed by a
         ``cognition.decision.made`` event.
         """
-        self._emit("cognition.task.received", {
-            "task_id": task_id,
-            "intent": intent,
-        })
+        self._emit(
+            "cognition.task.received",
+            {
+                "task_id": task_id,
+                "intent": intent,
+            },
+        )
 
         analysis = self._analyze_complexity(intent)
 
@@ -121,13 +124,16 @@ class CognitionBridge:
             analysis=analysis,
         )
 
-        self._emit("cognition.decision.made", {
-            "task_id": task_id,
-            "decision": decision_str,
-            "complexity": analysis.level,
-            "requires_approval": analysis.requires_approval,
-            "trace_id": decision.trace_id,
-        })
+        self._emit(
+            "cognition.decision.made",
+            {
+                "task_id": task_id,
+                "decision": decision_str,
+                "complexity": analysis.level,
+                "requires_approval": analysis.requires_approval,
+                "trace_id": decision.trace_id,
+            },
+        )
 
         _log.info(
             "[CognitionBridge] task=%s decision=%s complexity=%s",
@@ -150,11 +156,7 @@ class CognitionBridge:
         summary = self._summarise_context(context)
         compressed_tokens = len(summary.split())
 
-        ratio = (
-            compressed_tokens / original_tokens
-            if original_tokens > 0
-            else 0.0
-        )
+        ratio = compressed_tokens / original_tokens if original_tokens > 0 else 0.0
 
         result = ContextCompressResult(
             task_id=task_id,
@@ -164,12 +166,15 @@ class CognitionBridge:
             compression_ratio=round(ratio, 4),
         )
 
-        self._emit("cognition.context.compressed", {
-            "task_id": task_id,
-            "original_tokens": original_tokens,
-            "compressed_tokens": compressed_tokens,
-            "compression_ratio": result.compression_ratio,
-        })
+        self._emit(
+            "cognition.context.compressed",
+            {
+                "task_id": task_id,
+                "original_tokens": original_tokens,
+                "compressed_tokens": compressed_tokens,
+                "compression_ratio": result.compression_ratio,
+            },
+        )
 
         _log.debug(
             "[CognitionBridge] context compressed task=%s ratio=%.2f",

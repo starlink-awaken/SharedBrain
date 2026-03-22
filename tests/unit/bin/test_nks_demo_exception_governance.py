@@ -46,7 +46,9 @@ def test_run_all_demos_propagates_external_runtime_error(
         "demo_1_extraction",
         lambda: (_ for _ in ()).throw(ExternalDemoRuntimeError("external boom")),
     )
-    monkeypatch.setattr("shutil.rmtree", lambda path, ignore_errors: cleanup_calls.append((path, ignore_errors)))
+    monkeypatch.setattr(
+        "shutil.rmtree", lambda path, ignore_errors: cleanup_calls.append((path, ignore_errors))
+    )
 
     with pytest.raises(ExternalDemoRuntimeError, match="external boom"):
         demo.run_all_demos()
@@ -70,7 +72,9 @@ def test_run_all_demos_wraps_supported_builtin_runtime_error(
         "demo_1_extraction",
         lambda: (_ for _ in ()).throw(RuntimeError("builtin boom")),
     )
-    monkeypatch.setattr("shutil.rmtree", lambda path, ignore_errors: cleanup_calls.append((path, ignore_errors)))
+    monkeypatch.setattr(
+        "shutil.rmtree", lambda path, ignore_errors: cleanup_calls.append((path, ignore_errors))
+    )
 
     demo.run_all_demos()
 
@@ -93,7 +97,9 @@ def test_run_all_demos_wraps_supported_sqlite_error(
         "demo_1_extraction",
         lambda: (_ for _ in ()).throw(sqlite3.OperationalError("db boom")),
     )
-    monkeypatch.setattr("shutil.rmtree", lambda path, ignore_errors: cleanup_calls.append((path, ignore_errors)))
+    monkeypatch.setattr(
+        "shutil.rmtree", lambda path, ignore_errors: cleanup_calls.append((path, ignore_errors))
+    )
 
     demo.run_all_demos()
 

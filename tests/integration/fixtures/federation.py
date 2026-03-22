@@ -4,6 +4,7 @@ Provides deterministic fake node identities and a lightweight handshake
 simulation that exercises :class:`~organs.D_Gateway.organs.synapse_link.SynapseLink`
 without requiring a real HTTP server.
 """
+
 from __future__ import annotations
 
 import base64

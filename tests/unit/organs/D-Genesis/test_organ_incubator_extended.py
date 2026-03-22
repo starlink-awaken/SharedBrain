@@ -37,10 +37,12 @@ from organs.D_Genesis.organs.organ_incubator import OrganIncubator, OrganState
 # Stubs
 # ---------------------------------------------------------------------------
 
+
 class _MinimalOrgan:
     """No-arg organ used for concurrency tests."""
 
     pass
+
 
 class _CounterOrgan:
     """Tracks how many times initialize() was called."""
@@ -53,6 +55,7 @@ class _CounterOrgan:
     def initialize(self) -> None:
         pass
 
+
 class _InitFailOrgan:
     """Constructor succeeds, but initialize() raises to simulate GROWING failure."""
 
@@ -62,11 +65,13 @@ class _InitFailOrgan:
     def initialize(self) -> None:
         raise RuntimeError("initialise failed — simulating rollback")
 
+
 class _ParametricOrgan:
     """Organ that stores constructor kwargs for inspection."""
 
     def __init__(self, value: int = 0) -> None:
         self.value = value
+
 
 class _DescribableOrgan:
     """Organ with a describe() method for health-check probing."""
@@ -74,17 +79,21 @@ class _DescribableOrgan:
     def describe(self) -> str:
         return "alive"
 
+
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture()
 def incubator() -> OrganIncubator:
     return OrganIncubator()
 
+
 # ---------------------------------------------------------------------------
 # 1. State-machine happy path  REGISTERED → INITIALIZING → RUNNING
 # ---------------------------------------------------------------------------
+
 
 def test_happy_path_state_transitions(incubator: OrganIncubator) -> None:
     """Full lifecycle: register → incubate → RUNNING → dispose → DISPOSED."""
@@ -102,6 +111,7 @@ def test_happy_path_state_transitions(incubator: OrganIncubator) -> None:
     assert ok is True
     assert incubator.get_status("lc") == OrganState.DISPOSED
 
+
 def test_running_organ_instance_is_accessible(incubator: OrganIncubator) -> None:
     """After successful incubation the organ instance is stored and inspectable."""
     incubator.register("p", _ParametricOrgan)
@@ -115,9 +125,11 @@ def test_running_organ_instance_is_accessible(incubator: OrganIncubator) -> None
     assert descriptor.instance is instance
     assert descriptor.state == OrganState.RUNNING
 
+
 # ---------------------------------------------------------------------------
 # 2. Invalid / impossible transitions
 # ---------------------------------------------------------------------------
+
 
 def test_skip_to_running_without_register_fails(incubator: OrganIncubator) -> None:
     """incubate() on an unknown organ_id returns None (cannot jump to RUNNING)."""
@@ -125,12 +137,14 @@ def test_skip_to_running_without_register_fails(incubator: OrganIncubator) -> No
     assert result is None
     assert incubator.get_status("never_registered") is None
 
+
 def test_cannot_re_register_running_organ(incubator: OrganIncubator) -> None:
     """Attempting to register an already-registered id raises ValueError."""
     incubator.register("x", _MinimalOrgan)
     incubator.incubate("x")
     with pytest.raises(ValueError, match="already registered"):
         incubator.register("x", _MinimalOrgan)
+
 
 def test_dispose_from_registered_state(incubator: OrganIncubator) -> None:
     """dispose() on a REGISTERED (never incubated) organ disposes cleanly."""
@@ -140,9 +154,11 @@ def test_dispose_from_registered_state(incubator: OrganIncubator) -> None:
     assert ok is True
     assert incubator.get_status("nr") == OrganState.DISPOSED
 
+
 # ---------------------------------------------------------------------------
 # 3. Failure / rollback during INITIALIZING (initialize() raises)
 # ---------------------------------------------------------------------------
+
 
 def test_rollback_on_initialize_failure(incubator: OrganIncubator) -> None:
     """When initialize() raises, state rolls back to FAILED and None is returned."""
@@ -157,6 +173,7 @@ def test_rollback_on_initialize_failure(incubator: OrganIncubator) -> None:
     assert len(descriptor.errors) >= 1
     assert "initialise failed" in descriptor.errors[0]
 
+
 def test_failed_organ_has_no_instance(incubator: OrganIncubator) -> None:
     """A FAILED organ descriptor holds instance=None after rollback."""
     incubator.register("bad", _InitFailOrgan)
@@ -167,9 +184,11 @@ def test_failed_organ_has_no_instance(incubator: OrganIncubator) -> None:
     # The key guarantee is state == FAILED and the return value was None
     assert descriptor.state == OrganState.FAILED
 
+
 # ---------------------------------------------------------------------------
 # 4. Concurrent incubation of multiple organs
 # ---------------------------------------------------------------------------
+
 
 def test_concurrent_incubation_of_multiple_organs(incubator: OrganIncubator) -> None:
     """Multiple organs can be incubated concurrently without corruption."""
@@ -203,6 +222,7 @@ def test_concurrent_incubation_of_multiple_organs(incubator: OrganIncubator) -> 
         assert incubator.get_status(oid) == OrganState.RUNNING
         assert results[oid].value == i
 
+
 def test_concurrent_registration_raises_for_duplicates() -> None:
     """Concurrent registration of the same id raises ValueError in at least one thread."""
     incubator = OrganIncubator()
@@ -225,9 +245,11 @@ def test_concurrent_registration_raises_for_duplicates() -> None:
     # At most one thread succeeds; others get ValueError
     assert len(errors) >= 3
 
+
 # ---------------------------------------------------------------------------
 # 5. Post-RUNNING accessibility
 # ---------------------------------------------------------------------------
+
 
 def test_instance_accessible_after_running(incubator: OrganIncubator) -> None:
     """get_status() returns RUNNING and health_check() reports healthy after incubation."""
@@ -245,6 +267,7 @@ def test_instance_accessible_after_running(incubator: OrganIncubator) -> None:
     descriptor = incubator._registry["alive"]
     assert descriptor.instance is instance
 
+
 def test_list_organs_shows_running_state(incubator: OrganIncubator) -> None:
     """list_organs() reflects RUNNING state after successful incubation."""
     incubator.register("ls", _MinimalOrgan)
@@ -255,9 +278,11 @@ def test_list_organs_shows_running_state(incubator: OrganIncubator) -> None:
     assert entry["state"] == OrganState.RUNNING.value
     assert entry["instance"] is not None
 
+
 # ---------------------------------------------------------------------------
 # 6. to_dict / serialisation
 # ---------------------------------------------------------------------------
+
 
 def test_organ_descriptor_to_dict_structure(incubator: OrganIncubator) -> None:
     """OrganDescriptor.to_dict() returns all expected keys with correct types."""

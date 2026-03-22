@@ -12,6 +12,7 @@ Tags:
 - orchestrator
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -71,6 +72,7 @@ from .pipeline_steps import (
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
@@ -98,7 +100,6 @@ except (ModuleNotFoundError, ImportError):
             self._status = v
 
 
-
 # ============================================================
 # Doc Governance: Mechanism 5 — Layer Authority Table
 # ============================================================
@@ -109,15 +110,15 @@ except (ModuleNotFoundError, ImportError):
 # This is a DOCUMENTED DECISION — enforcement will be automated in Phase 2
 # after conflict data has been collected.
 LAYER_AUTHORITY: dict[str, int] = {
-    "20-architecture": 1,   # Highest authority: canonical design truth
-    "60-api": 2,            # API contracts
-    "10-strategy": 3,       # Strategic direction
-    "25-implementation": 4, # Implementation details
-    "30-user-guides": 5,    # User-facing docs
-    "40-operations": 6,     # Operations
-    "50-reference": 7,      # Reference material
-    "00-overview": 8,       # Entry-point docs
-    "90-internal": 9,       # Internal only
+    "20-architecture": 1,  # Highest authority: canonical design truth
+    "60-api": 2,  # API contracts
+    "10-strategy": 3,  # Strategic direction
+    "25-implementation": 4,  # Implementation details
+    "30-user-guides": 5,  # User-facing docs
+    "40-operations": 6,  # Operations
+    "50-reference": 7,  # Reference material
+    "00-overview": 8,  # Entry-point docs
+    "90-internal": 9,  # Internal only
 }
 
 # ============================================================

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -45,11 +46,7 @@ def operation():
 
 def test_basic_execution(operation):
     """Test basic future lookback execution."""
-    result = operation.execute(
-        decision="采用微服务架构",
-        timepoint="3年后",
-        context={}
-    )
+    result = operation.execute(decision="采用微服务架构", timepoint="3年后", context={})
 
     assert result.success
     assert "future_perspective" in result.output_data
@@ -72,9 +69,7 @@ def test_with_context(operation):
     }
 
     result = operation.execute(
-        decision="Migrate to microservices",
-        timepoint="5年后",
-        context=context
+        decision="Migrate to microservices", timepoint="5年后", context=context
     )
 
     assert result.success
@@ -86,9 +81,7 @@ def test_with_context(operation):
 def test_transparency_annotation(operation):
     """Test that transparency annotation is properly created."""
     result = operation.execute(
-        decision="Implement new feature",
-        timepoint="1年后",
-        context={"current_state": "stable"}
+        decision="Implement new feature", timepoint="1年后", context={"current_state": "stable"}
     )
 
     assert result.success
@@ -106,7 +99,7 @@ def test_risk_identification(operation):
     result = operation.execute(
         decision="Adopt new technology",
         timepoint="2年后",
-        context={"characteristics": ["high_complexity"]}
+        context={"characteristics": ["high_complexity"]},
     )
 
     assert result.success
@@ -133,9 +126,7 @@ def test_long_term_value_assessment(operation):
         "adaptability": 0.85,
     }
     result = operation.execute(
-        decision="Invest in infrastructure",
-        timepoint="10年后",
-        context=high_value_context
+        decision="Invest in infrastructure", timepoint="10年后", context=high_value_context
     )
 
     assert result.success
@@ -171,7 +162,7 @@ def test_invalid_context_type(operation):
     result = operation.execute(
         decision="Some decision",
         timepoint="1年后",
-        context="invalid"  # Should be dict
+        context="invalid",  # Should be dict
     )
     assert not result.success
     assert "Context must be a dictionary" in result.error
@@ -179,21 +170,13 @@ def test_invalid_context_type(operation):
 
 def test_none_context_is_valid(operation):
     """Test that None context is valid (optional parameter)."""
-    result = operation.execute(
-        decision="Some decision",
-        timepoint="1年后",
-        context=None
-    )
+    result = operation.execute(decision="Some decision", timepoint="1年后", context=None)
     assert result.success
 
 
 def test_execution_time_recorded(operation):
     """Test that execution time is properly recorded."""
-    result = operation.execute(
-        decision="Test decision",
-        timepoint="1年后",
-        context={}
-    )
+    result = operation.execute(decision="Test decision", timepoint="1年后", context={})
 
     assert result.success
     assert result.execution_time_ms > 0
@@ -205,7 +188,7 @@ def test_error_handling(operation):
     result = operation.execute(
         decision=None,  # Invalid
         timepoint="1年后",
-        context={}
+        context={},
     )
 
     assert not result.success

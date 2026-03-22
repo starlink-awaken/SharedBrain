@@ -4,13 +4,13 @@ from enum import Enum
 from typing import Any
 
 class RoleType(Enum):
-    ARCHITECT = 'architect'
-    DEVELOPER = 'developer'
-    ANALYST = 'analyst'
-    TESTER = 'tester'
-    OPERATOR = 'operator'
-    MANAGER = 'manager'
-    CUSTOM = 'custom'
+    ARCHITECT = "architect"
+    DEVELOPER = "developer"
+    ANALYST = "analyst"
+    TESTER = "tester"
+    OPERATOR = "operator"
+    MANAGER = "manager"
+    CUSTOM = "custom"
 
 @dataclass
 class Personality:

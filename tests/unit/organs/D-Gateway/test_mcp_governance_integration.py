@@ -13,6 +13,7 @@ Covers:
 - Payload enrichment: workflow_type / domain / action are added to payload
 - The requester field defaults to 'mcp_client' when not provided
 """
+
 from __future__ import annotations
 
 import importlib.util

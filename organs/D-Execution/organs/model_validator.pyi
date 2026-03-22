@@ -8,11 +8,11 @@ from _typeshed import Incomplete
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class ValidationStatus(Enum):
-    VALID = 'valid'
-    INVALID = 'invalid'
-    UNKNOWN = 'unknown'
-    ERROR = 'error'
-    NOT_FOUND = 'not_found'
+    VALID = "valid"
+    INVALID = "invalid"
+    UNKNOWN = "unknown"
+    ERROR = "error"
+    NOT_FOUND = "not_found"
 
 @dataclass
 class ValidationResult:
@@ -33,5 +33,14 @@ class ModelValidator(BaseMembrane):
     mode: Incomplete
     cache_dir: Incomplete
     trusted_registry_url: Incomplete
-    def __init__(self, mode: str = 'strict', cache_dir: str | None = None, signature_verification: str | None = None, trusted_registry_url: str | None = None, **_: Any) -> None: ...
-    def validate(self, model_path: str, model_id: str, expected_hash: str | None = None, **_: Any) -> ValidationResult: ...
+    def __init__(
+        self,
+        mode: str = "strict",
+        cache_dir: str | None = None,
+        signature_verification: str | None = None,
+        trusted_registry_url: str | None = None,
+        **_: Any,
+    ) -> None: ...
+    def validate(
+        self, model_path: str, model_id: str, expected_hash: str | None = None, **_: Any
+    ) -> ValidationResult: ...

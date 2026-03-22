@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -36,6 +37,7 @@ Constraint: "[!!] TELEMETRY_SSOT"
 # 职责: 解析 codexbar CLI 输出，实时更新大模型集群的算力水位。
 
 _log = logging.getLogger(__name__)
+
 
 class ResourceTelemetry(BaseMembrane):
     def __init__(self):

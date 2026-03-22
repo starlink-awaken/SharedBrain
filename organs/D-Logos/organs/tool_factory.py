@@ -8,6 +8,7 @@ Layer: L3
 Summary: 'Neural Growth Circuit - Tool Factory for autonomous code generation, validation, and hot-reloading.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -20,6 +21,7 @@ from typing import Any
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+
 
 class ToolFactory(BaseMembrane):
     """
@@ -148,8 +150,10 @@ class ToolFactory(BaseMembrane):
             spec.loader.exec_module(module)
 
             # Validation: Check for required 'execute_tool' entrypoint
-            if not hasattr(module, 'execute_tool'):
-                raise AttributeError("Generated module lacks 'execute_tool(params: dict)' function.")
+            if not hasattr(module, "execute_tool"):
+                raise AttributeError(
+                    "Generated module lacks 'execute_tool(params: dict)' function."
+                )
 
             # Smoke test
             if callable(module.execute_tool):

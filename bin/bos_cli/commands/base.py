@@ -1,11 +1,16 @@
+# Type: Module
+# Status: ACTIVE
+# Layer: L4
+# Domain: CLI
 """
 Base command interface for BOS CLI commands.
 """
+
 from __future__ import annotations
 
 import argparse
 from abc import ABC, abstractmethod
-from typing import Any, Callable
+from collections.abc import Callable
 
 
 class Command(ABC):

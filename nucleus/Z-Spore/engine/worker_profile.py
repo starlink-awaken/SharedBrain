@@ -33,6 +33,7 @@ from pydantic import BaseModel, Field
 
 _log = logging.getLogger(__name__)
 
+
 class PlatformType(StrEnum):
     """平台类型"""
 

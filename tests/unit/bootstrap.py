@@ -9,6 +9,7 @@ Summary: Shared import bootstrap helpers for standalone unit-test scripts.
 Authority: tests/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import os
@@ -38,7 +39,9 @@ def _move_path_to_front(path: Path) -> Path:
     return resolved_path
 
 
-def ensure_nucleus_paths_on_sys_path(project_root: Path | str | None = None) -> tuple[Path, Path, Path]:
+def ensure_nucleus_paths_on_sys_path(
+    project_root: Path | str | None = None,
+) -> tuple[Path, Path, Path]:
     """Front-load canonical nucleus paths so tests don't shadow the real nucleus package."""
     resolved_root = ensure_project_root_on_sys_path(project_root)
     paths = (

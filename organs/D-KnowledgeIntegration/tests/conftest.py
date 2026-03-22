@@ -8,6 +8,7 @@ pytest配置和fixtures
 
 为D_KnowledgeIntegration提供测试基础设施。
 """
+
 from __future__ import annotations
 
 import logging
@@ -49,6 +50,7 @@ def temp_db(temp_dir: Path) -> Path:
 @pytest.fixture
 def mock_factgraph():
     """Mock FactGraph fixture"""
+
     class MockFactGraph:
         def __init__(self, db_path: str = None):
             self.data = []

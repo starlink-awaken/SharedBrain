@@ -11,7 +11,7 @@ class BaseMembrane:
     metadata_path: Incomplete
     organ_name: Incomplete
     organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def call(self, *a, **kw): ...
@@ -21,10 +21,10 @@ class BaseMembrane:
     def status(self, v) -> None: ...
 
 class PluginState(StrEnum):
-    REGISTERED = 'registered'
-    ACTIVE = 'active'
-    INACTIVE = 'inactive'
-    ERROR = 'error'
+    REGISTERED = "registered"
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    ERROR = "error"
 
 class BosPlugin(BaseMembrane):
     plugin_id: str

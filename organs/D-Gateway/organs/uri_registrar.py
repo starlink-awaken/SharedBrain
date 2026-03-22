@@ -9,6 +9,7 @@ Summary: D-Gateway owned BOS-URI registration seam for URIRouter gateway routes.
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -18,6 +19,7 @@ from typing import Any
 from nucleus.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
+
 
 def register_gateway_routes(router: Any) -> None:
     """Register all gateway endpoints locally to avoid direct import coupling."""

@@ -217,9 +217,7 @@ class FederationStateSyncer:
                 if key not in self._g_counters:
                     self._g_counters[key] = {}
                 for nid, count in remote_counters.items():
-                    self._g_counters[key][nid] = max(
-                        self._g_counters[key].get(nid, 0), count
-                    )
+                    self._g_counters[key][nid] = max(self._g_counters[key].get(nid, 0), count)
 
             # --- OR-Sets ---
             for key, remote_tags in remote_data.get("or_sets", {}).items():
@@ -246,9 +244,7 @@ class FederationStateSyncer:
             )
             return result
 
-    def anti_entropy(
-        self, peer_state: CRDTState
-    ) -> tuple[CRDTState, CRDTState]:
+    def anti_entropy(self, peer_state: CRDTState) -> tuple[CRDTState, CRDTState]:
         """Run a full anti-entropy round: send local state, merge peer state."""
         state_to_send = self.get_sync_state()
         self.receive_sync(peer_state)

@@ -167,7 +167,9 @@ class TestMain:
             patch.object(demo, "PROJECT_ROOT", tmp_path),
             patch.object(demo, "_check_daemon", return_value=True),
             patch.object(demo, "_post", side_effect=requests.Timeout("api offline")),
-            patch.object(demo, "_try_governance_direct", return_value=fallback_result) as direct_mock,
+            patch.object(
+                demo, "_try_governance_direct", return_value=fallback_result
+            ) as direct_mock,
             patch.object(demo, "_show_cli_workflow", return_value=None),
         ):
             assert demo.main() == 0

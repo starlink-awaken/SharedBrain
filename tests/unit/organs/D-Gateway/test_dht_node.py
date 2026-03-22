@@ -1,4 +1,3 @@
-
 import asyncio
 import socket
 
@@ -9,8 +8,9 @@ from organs.D_Gateway.organs.discovery.dht_node import DHTNode
 
 def find_free_port():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(('', 0))
+        s.bind(("", 0))
         return s.getsockname()[1]
+
 
 @pytest.mark.asyncio
 async def test_dht_rpc_ping():
@@ -19,7 +19,7 @@ async def test_dht_rpc_ping():
 
     # Start node1 in background
     task = asyncio.create_task(node1.start())
-    await asyncio.sleep(0.1) # Wait for server
+    await asyncio.sleep(0.1)  # Wait for server
 
     port2 = find_free_port()
     node2 = DHTNode("node2", "127.0.0.1", port2)
@@ -34,6 +34,7 @@ async def test_dht_rpc_ping():
 
     await node1.stop()
     task.cancel()
+
 
 @pytest.mark.asyncio
 async def test_dht_store_find_value():
@@ -56,6 +57,7 @@ async def test_dht_store_find_value():
 
     await node1.stop()
     task.cancel()
+
 
 @pytest.mark.asyncio
 async def test_dht_find_node():

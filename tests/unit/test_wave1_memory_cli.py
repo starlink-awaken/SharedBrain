@@ -175,7 +175,10 @@ class TestOfflineMemoryReader:
 
     def test_stats_total_is_sum_of_tiers(self, reader: _OfflineMemoryReader) -> None:
         stats = reader.stats()
-        assert stats["total_entries"] == stats["hot_entries"] + stats["warm_entries"] + stats["cold_entries"]
+        assert (
+            stats["total_entries"]
+            == stats["hot_entries"] + stats["warm_entries"] + stats["cold_entries"]
+        )
         assert stats["total_entries"] == 3
 
     def test_missing_db_returns_offline_status(self, tmp_path: Path) -> None:
@@ -290,7 +293,9 @@ class TestHandleMemoryStats:
 
 
 class TestHandleMemoryQuery:
-    def _make_args(self, query: str, include_private: bool = False, **kwargs: object) -> argparse.Namespace:
+    def _make_args(
+        self, query: str, include_private: bool = False, **kwargs: object
+    ) -> argparse.Namespace:
         defaults = {"json": False, "limit": 20}
         defaults.update(kwargs)
         return argparse.Namespace(query=query, include_private=include_private, **defaults)

@@ -43,8 +43,9 @@ if TYPE_CHECKING:
 
 _log = logging.getLogger(__name__)
 
-_Q_VALUE_THRESHOLD = 0.5   # only propose strategies with Q > threshold
-_TOP_K = 10                 # how many strategies to scan per cycle
+_Q_VALUE_THRESHOLD = 0.5  # only propose strategies with Q > threshold
+_TOP_K = 10  # how many strategies to scan per cycle
+
 
 class GeneStitcher:
     """
@@ -74,7 +75,7 @@ class GeneStitcher:
         self._proposer_id = proposer_id
         self._q_threshold = q_threshold
         self._applied_rfcs: set[str] = set()  # prevent double-apply
-        self._archetype_config: dict = {}     # current live archetype config
+        self._archetype_config: dict = {}  # current live archetype config
 
     # ------------------------------------------------------------------
     # Public API
@@ -98,8 +99,13 @@ class GeneStitcher:
                     body=json.dumps(proposal, indent=2),
                 )
                 rfc_ids.append(rfc_id)
-                _log.info("GeneStitcher proposed RFC %s for strategy %s→%s (Q=%.3f)",
-                          rfc_id, s["state"], s["action"], s["q_value"])
+                _log.info(
+                    "GeneStitcher proposed RFC %s for strategy %s→%s (Q=%.3f)",
+                    rfc_id,
+                    s["state"],
+                    s["action"],
+                    s["q_value"],
+                )
             except (json.JSONDecodeError, ValueError, KeyError, AttributeError) as exc:
                 _log.warning("Failed to propose RFC for %s→%s: %s", s["state"], s["action"], exc)
         return rfc_ids
@@ -133,9 +139,7 @@ class GeneStitcher:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _build_archetype_proposal(
-        self, state: str, action: str, q_value: float
-    ) -> dict:
+    def _build_archetype_proposal(self, state: str, action: str, q_value: float) -> dict:
         """Translate a (state, action) strategy into an Archetype config delta."""
         # Map state patterns to archetype domains
         domain = self._state_to_domain(state)

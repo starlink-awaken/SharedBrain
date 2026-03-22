@@ -54,6 +54,7 @@ def bridge(_patch_base_membrane):
 # 1. distill_from_knowledge — success path
 # ------------------------------------------------------------------
 
+
 class TestDistillFromKnowledgeSuccess:
     def test_success(self, bridge):
         patterns = [_make_pattern("auth.login", confidence=0.95)]
@@ -77,6 +78,7 @@ class TestDistillFromKnowledgeSuccess:
 # 2. distill_from_knowledge — low confidence skip
 # ------------------------------------------------------------------
 
+
 class TestDistillSkipsLowConfidence:
     def test_skips_low_confidence(self, bridge):
         patterns = [
@@ -97,6 +99,7 @@ class TestDistillSkipsLowConfidence:
 # 3. distill_from_knowledge — no patterns at all
 # ------------------------------------------------------------------
 
+
 class TestDistillNoPatterns:
     def test_no_patterns(self, bridge):
         bridge._distiller.recall_patterns.return_value = []
@@ -111,6 +114,7 @@ class TestDistillNoPatterns:
 # ------------------------------------------------------------------
 # 4. batch_distill — multiple keys
 # ------------------------------------------------------------------
+
 
 class TestBatchDistill:
     def test_multiple_keys(self, bridge):
@@ -129,6 +133,7 @@ class TestBatchDistill:
 # ------------------------------------------------------------------
 # 5. _patterns_to_code_samples — format verification
 # ------------------------------------------------------------------
+
 
 class TestPatternsToCodeSamples:
     def test_format(self, bridge):
@@ -150,6 +155,7 @@ class TestPatternsToCodeSamples:
 # ------------------------------------------------------------------
 # 6. distill handles import error (D-Excretion unavailable)
 # ------------------------------------------------------------------
+
 
 class TestDistillHandlesImportError:
     def test_import_error(self, bridge):
@@ -200,6 +206,7 @@ class TestKnowledgeDistillerLoaderFallback:
 # ------------------------------------------------------------------
 # 7. distill handles extraction failure (error stub)
 # ------------------------------------------------------------------
+
 
 class TestDistillHandlesExtractionFailure:
     def test_error_stub(self, bridge):

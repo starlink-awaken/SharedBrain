@@ -23,8 +23,10 @@ _log = logging.getLogger(__name__)
 SQLiteError = sqlite3.Error
 SQLiteOperationalError = sqlite3.OperationalError
 
+
 class IStorageProvider(ABC):
     """Base interface for all storage providers."""
+
     @abstractmethod
     def connect(self) -> None:
         pass
@@ -33,8 +35,10 @@ class IStorageProvider(ABC):
     def disconnect(self) -> None:
         pass
 
+
 class IRelationalProvider(IStorageProvider):
     """Interface for relational (SQL) storage."""
+
     @abstractmethod
     def execute(self, sql: str, params: tuple = ()) -> Any:
         pass
@@ -47,8 +51,10 @@ class IRelationalProvider(IStorageProvider):
     def fetch_one(self, sql: str, params: tuple = ()) -> dict[str, Any] | None:
         pass
 
+
 class IBlobProvider(IStorageProvider):
     """Interface for blob (File/Object) storage."""
+
     @abstractmethod
     def put(self, key: str, data: bytes) -> None:
         pass
@@ -61,7 +67,9 @@ class IBlobProvider(IStorageProvider):
     def delete(self, key: str) -> None:
         pass
 
+
 # ── SQLite Implementation ───────────────────────────────────────────────────
+
 
 class SQLiteRelationalProvider(IRelationalProvider):
     def __init__(self, db_path: str):
@@ -83,21 +91,23 @@ class SQLiteRelationalProvider(IRelationalProvider):
 
     def execute(self, sql: str, params: tuple = ()) -> Any:
         self.connect()
-        with self._conn: # type: ignore
-            return self._conn.execute(sql, params) # type: ignore
+        with self._conn:  # type: ignore
+            return self._conn.execute(sql, params)  # type: ignore
 
     def fetch_all(self, sql: str, params: tuple = ()) -> list[dict[str, Any]]:
         self.connect()
-        cursor = self._conn.execute(sql, params) # type: ignore
+        cursor = self._conn.execute(sql, params)  # type: ignore
         return [dict(row) for row in cursor.fetchall()]
 
     def fetch_one(self, sql: str, params: tuple = ()) -> dict[str, Any] | None:
         self.connect()
-        cursor = self._conn.execute(sql, params) # type: ignore
+        cursor = self._conn.execute(sql, params)  # type: ignore
         row = cursor.fetchone()
         return dict(row) if row else None
 
+
 # ── File Blob Implementation ────────────────────────────────────────────────
+
 
 class FileBlobProvider(IBlobProvider):
     def __init__(self, root_dir: str):

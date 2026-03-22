@@ -32,9 +32,9 @@ def test_http_rpc_relay_import_smoke() -> None:
 
 def test_http_rpc_relay_source_avoids_sys_path_hacks() -> None:
     """HttpRPCRelay must use package imports for async utilities."""
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/mesh/protocols/http_rpc_relay.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/mesh/protocols/http_rpc_relay.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
     assert re.search(r"^\s*from async_utils import run_sync$", source, re.MULTILINE) is None

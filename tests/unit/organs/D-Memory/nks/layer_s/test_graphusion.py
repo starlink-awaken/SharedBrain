@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -530,9 +531,9 @@ class TestGraphusionEngine:
         result = engine.fuse()
 
         # Should match one of them
-        assert (
-            result.entities_created == 0 or result.entities_created == 1
-        ), "Should either match or create"
+        assert result.entities_created == 0 or result.entities_created == 1, (
+            "Should either match or create"
+        )
         print("  ✓ Ambiguous matches handled")
 
     def test_15_confidence_tie(self):

@@ -64,11 +64,12 @@ class ChildClass(BaseClass):
 
 def _make_generator():
     from organs.D_Logos.organs.doc_generator import DocGenerator
+
     return DocGenerator()
 
 
 def _write_temp_file(content: str, suffix=".py") -> Path:
-    with tempfile.NamedTemporaryFile(mode='w', suffix=suffix, delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode="w", suffix=suffix, delete=False) as f:
         f.write(content)
         return Path(f.name)
 
@@ -80,6 +81,7 @@ class TestDocGeneratorInit:
 
     def test_init_with_root_dir(self):
         from organs.D_Logos.organs.doc_generator import DocGenerator
+
         dg = DocGenerator(root_dir=Path("."))
         assert dg is not None
 
@@ -198,6 +200,7 @@ class TestDocGeneratorParseDirectory:
 class TestDocGeneratorTypeAnnotations:
     def test_get_name_attribute(self):
         import ast as ast_mod
+
         dg = _make_generator()
         node = ast_mod.parse("x: int").body[0].annotation
         result = dg._get_name(node)
@@ -205,6 +208,7 @@ class TestDocGeneratorTypeAnnotations:
 
     def test_get_type_annotation_with_node(self):
         import ast as ast_mod
+
         dg = _make_generator()
         code = "def f(x: int) -> str: pass"
         tree = ast_mod.parse(code)
@@ -274,6 +278,7 @@ class TestDocGeneratorGenerateCodeStructure:
 class TestDocGeneratorFormatSignature:
     def test_format_signature_simple(self):
         from organs.D_Logos.organs.doc_generator import ParsedEntity
+
         dg = _make_generator()
         entity = ParsedEntity(
             name="my_func",
@@ -296,6 +301,7 @@ class TestDocGeneratorFormatSignature:
 
     def test_format_signature_no_params(self):
         from organs.D_Logos.organs.doc_generator import ParsedEntity
+
         dg = _make_generator()
         entity = ParsedEntity(
             name="no_params",
@@ -353,6 +359,7 @@ class TestDocGeneratorGenerateDocument:
 class TestDocGeneratorConvenienceFunction:
     def test_generate_doc_function(self):
         from organs.D_Logos.organs.doc_generator import generate_doc
+
         tmp = _write_temp_file(SAMPLE_PYTHON)
         try:
             doc = generate_doc(tmp)

@@ -56,6 +56,7 @@ from organs.D_Gateway.organs.ws_server import (
 # Shared helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_oauth2(
     valid_user: AuthenticatedUser | None = None,
     raise_error: bool = False,
@@ -65,17 +66,22 @@ def _make_oauth2(
         srv.validate_token.side_effect = AuthenticationError("bad token", code="invalid_token")
     else:
         srv.validate_token.return_value = valid_user or AuthenticatedUser(
-            user_id="u1", username="alice", email="alice@example.com",
-            roles=["user"], scopes={"read", "write"},
+            user_id="u1",
+            username="alice",
+            email="alice@example.com",
+            roles=["user"],
+            scopes={"read", "write"},
         )
     srv.list_clients.return_value = []
     return srv
+
 
 def _make_rl(allowed: bool = True) -> MagicMock:
     rl = MagicMock(spec=RateLimiter)
     rl.is_allowed.return_value = allowed
     rl._buckets = {}
     return rl
+
 
 def _make_gateway(oauth2=None, rate_limiter=None, **kw) -> APIGateway:
     return APIGateway(
@@ -84,13 +90,16 @@ def _make_gateway(oauth2=None, rate_limiter=None, **kw) -> APIGateway:
         cors_origins=kw.get("cors_origins", ["*"]),
     )
 
+
 def _rl_config() -> RateLimitConfig:
     """Return a RateLimitConfig with a per-minute limit."""
     return RateLimitConfig(requests_per_minute=100, burst=10)
 
+
 # ---------------------------------------------------------------------------
 # Fix 3 — 10 End-to-End Integration Tests
 # ---------------------------------------------------------------------------
+
 
 class TestFullRequestFlow:
     """
@@ -106,15 +115,18 @@ class TestFullRequestFlow:
         async def my_handler(req):
             return APIResponse.ok({"result": "done"})
 
-        gw.register_route(APIRoute(
-            path="/test/full",
-            methods=[HTTPMethod.GET],
-            handler=my_handler,
-            auth_required=True,
-            rate_limit=_rl_config(),
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/test/full",
+                methods=[HTTPMethod.GET],
+                handler=my_handler,
+                auth_required=True,
+                rate_limit=_rl_config(),
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -126,6 +138,7 @@ class TestFullRequestFlow:
         finally:
             await client.close()
 
+
 class TestOAuth2TokenChain:
     """Integration-2: OAuth2 token → API call → response chain."""
 
@@ -133,22 +146,28 @@ class TestOAuth2TokenChain:
     async def test_oauth2_token_accepted_end_to_end(self):
         """Valid Bearer token is validated and request reaches handler."""
         user = AuthenticatedUser(
-            user_id="u42", username="bob", email="bob@example.com",
-            roles=["admin"], scopes={"read"},
+            user_id="u42",
+            username="bob",
+            email="bob@example.com",
+            roles=["admin"],
+            scopes={"read"},
         )
         gw = _make_gateway(oauth2=_make_oauth2(valid_user=user))
 
         async def handler(req):
             return APIResponse.ok({"who": "bob"})
 
-        gw.register_route(APIRoute(
-            path="/oauth/test",
-            methods=[HTTPMethod.GET],
-            handler=handler,
-            auth_required=True,
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/oauth/test",
+                methods=[HTTPMethod.GET],
+                handler=handler,
+                auth_required=True,
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -158,6 +177,7 @@ class TestOAuth2TokenChain:
             assert body["data"]["who"] == "bob"
         finally:
             await client.close()
+
 
 class TestRateLimitExceededChain:
     """Integration-3: Rate limit exceeded → 429 response chain."""
@@ -169,15 +189,18 @@ class TestRateLimitExceededChain:
         async def handler(req):  # pragma: no cover
             return APIResponse.ok({})
 
-        gw.register_route(APIRoute(
-            path="/limited",
-            methods=[HTTPMethod.GET],
-            handler=handler,
-            auth_required=False,
-            rate_limit=_rl_config(),
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/limited",
+                methods=[HTTPMethod.GET],
+                handler=handler,
+                auth_required=False,
+                rate_limit=_rl_config(),
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -186,9 +209,13 @@ class TestRateLimitExceededChain:
             body = await resp.json()
             assert body["success"] is False
             # Error code stored in 'code' or 'error_code'
-            assert body.get("code") == "rate_limit_exceeded" or body.get("error_code") == "RATE_LIMIT_EXCEEDED"
+            assert (
+                body.get("code") == "rate_limit_exceeded"
+                or body.get("error_code") == "RATE_LIMIT_EXCEEDED"
+            )
         finally:
             await client.close()
+
 
 class TestFederationRouterFailover:
     """Integration-4: Federation router failover — primary down → fallback."""
@@ -230,6 +257,7 @@ class TestFederationRouterFailover:
         # n2 has a closed circuit — should allow execution
         assert router._breakers["n2"].can_execute() is True
 
+
 class TestHealthCheckKeys:
     """Integration-5: health_check() returns all expected top-level keys."""
 
@@ -256,6 +284,7 @@ class TestHealthCheckKeys:
         assert "oauth2_server" in result["components"]
         assert "rate_limiter" in result["components"]
 
+
 class TestMetricsIncrementLifecycle:
     """Integration-6: metrics increment correctly across full request lifecycle."""
 
@@ -266,12 +295,17 @@ class TestMetricsIncrementLifecycle:
         async def handler(req):
             return APIResponse.ok({})
 
-        gw.register_route(APIRoute(
-            path="/m/ok", methods=[HTTPMethod.GET],
-            handler=handler, auth_required=False,
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/m/ok",
+                methods=[HTTPMethod.GET],
+                handler=handler,
+                auth_required=False,
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -289,12 +323,17 @@ class TestMetricsIncrementLifecycle:
         async def exploding_handler(req):
             raise RuntimeError("boom")
 
-        gw.register_route(APIRoute(
-            path="/m/err", methods=[HTTPMethod.GET],
-            handler=exploding_handler, auth_required=False,
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/m/err",
+                methods=[HTTPMethod.GET],
+                handler=exploding_handler,
+                auth_required=False,
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -311,13 +350,18 @@ class TestMetricsIncrementLifecycle:
         async def handler(req):  # pragma: no cover
             return APIResponse.ok({})
 
-        gw.register_route(APIRoute(
-            path="/m/rl", methods=[HTTPMethod.GET],
-            handler=handler, auth_required=False,
-            rate_limit=_rl_config(),
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/m/rl",
+                methods=[HTTPMethod.GET],
+                handler=handler,
+                auth_required=False,
+                rate_limit=_rl_config(),
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -334,14 +378,17 @@ class TestMetricsIncrementLifecycle:
         assert gw._percentile(95) > 0.0
         assert gw._percentile(50) > 0.0
 
+
 class TestClusterKeyMissing:
     """Integration-7: Missing BOS_CLUSTER_KEY raises ValueError at startup."""
 
     def test_missing_cluster_key_raises(self, monkeypatch):
         monkeypatch.delenv("BOS_CLUSTER_KEY", raising=False)
         from organs.D_Gateway.organs.api_gateway import _get_cluster_key
+
         with pytest.raises(ValueError, match="BOS_CLUSTER_KEY"):
             _get_cluster_key()
+
 
 class TestSanitizePathParam:
     """Integration-8: sanitize_path_param blocks injection characters."""
@@ -365,6 +412,7 @@ class TestSanitizePathParam:
         with pytest.raises(ValueError):
             _sanitize_path_param("$(rm -rf /)")
 
+
 class TestStandardizedErrorFormat:
     """Integration-9: All error paths return standardized error envelope."""
 
@@ -375,12 +423,17 @@ class TestStandardizedErrorFormat:
         async def handler(req):  # pragma: no cover
             return APIResponse.ok({})
 
-        gw.register_route(APIRoute(
-            path="/secure", methods=[HTTPMethod.GET],
-            handler=handler, auth_required=True,
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/secure",
+                methods=[HTTPMethod.GET],
+                handler=handler,
+                auth_required=True,
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -400,12 +453,17 @@ class TestStandardizedErrorFormat:
         async def boom(req):
             raise RuntimeError("unexpected")
 
-        gw.register_route(APIRoute(
-            path="/boom", methods=[HTTPMethod.GET],
-            handler=boom, auth_required=False,
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/boom",
+                methods=[HTTPMethod.GET],
+                handler=boom,
+                auth_required=False,
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -413,7 +471,9 @@ class TestStandardizedErrorFormat:
             assert resp.status == 500
             body = await resp.json()
             assert body["success"] is False
-            assert body.get("code") == "internal_error" or body.get("error_code") == "INTERNAL_ERROR"
+            assert (
+                body.get("code") == "internal_error" or body.get("error_code") == "INTERNAL_ERROR"
+            )
         finally:
             await client.close()
 
@@ -424,12 +484,17 @@ class TestStandardizedErrorFormat:
         async def handler(req):  # pragma: no cover
             return APIResponse.ok({})
 
-        gw.register_route(APIRoute(
-            path="/badtoken", methods=[HTTPMethod.GET],
-            handler=handler, auth_required=True,
-        ))
+        gw.register_route(
+            APIRoute(
+                path="/badtoken",
+                methods=[HTTPMethod.GET],
+                handler=handler,
+                auth_required=True,
+            )
+        )
 
         from aiohttp.test_utils import TestClient, TestServer
+
         client = TestClient(TestServer(gw._app))
         await client.start_server()
         try:
@@ -440,6 +505,7 @@ class TestStandardizedErrorFormat:
             assert body.get("code") or body.get("error_code")
         finally:
             await client.close()
+
 
 class TestWebSocketLifecycle:
     """Integration-10: WebSocket connection lifecycle (connect → message → disconnect)."""
@@ -453,8 +519,11 @@ class TestWebSocketLifecycle:
         ws_mock.close = AsyncMock()
 
         user = AuthenticatedUser(
-            user_id="ws_user", username="charlie", email="",
-            roles=[], scopes=set(),
+            user_id="ws_user",
+            username="charlie",
+            email="",
+            roles=[],
+            scopes=set(),
         )
         conn = WebSocketConnection(connection_id=1, websocket=ws_mock, user=user)
         server._register_connection(conn)
@@ -468,7 +537,11 @@ class TestWebSocketLifecycle:
     def test_stats_reflect_connection_count(self):
         server = WSServer(oauth2_server=_make_oauth2())
         user = AuthenticatedUser(
-            user_id="u1", username="u1", email="", roles=[], scopes=set(),
+            user_id="u1",
+            username="u1",
+            email="",
+            roles=[],
+            scopes=set(),
         )
         ws = MagicMock()
         conn = WebSocketConnection(connection_id=10, websocket=ws, user=user)
@@ -476,9 +549,11 @@ class TestWebSocketLifecycle:
         stats = server.get_stats()
         assert stats["total_connections"] >= 1
 
+
 # ---------------------------------------------------------------------------
 # Fix 4 — 4 Retry Logic Tests
 # ---------------------------------------------------------------------------
+
 
 class TestRetryWithBackoff:
     """Tests for the _retry_with_backoff() helper in cross_node_router."""
@@ -545,16 +620,20 @@ class TestRetryWithBackoff:
                 raise ConnectionError("fail")
             return "ok"
 
-        with patch("organs.D_Gateway.organs.cross_node_router.asyncio.sleep", side_effect=mock_sleep):
+        with patch(
+            "organs.D_Gateway.organs.cross_node_router.asyncio.sleep", side_effect=mock_sleep
+        ):
             await _retry_with_backoff(fail_twice, max_retries=3, base_delay=0.1)
 
         assert len(delays) == 2
-        assert abs(delays[0] - 0.1) < 1e-9   # attempt 0: 0.1 * 2^0
-        assert abs(delays[1] - 0.2) < 1e-9   # attempt 1: 0.1 * 2^1
+        assert abs(delays[0] - 0.1) < 1e-9  # attempt 0: 0.1 * 2^0
+        assert abs(delays[1] - 0.2) < 1e-9  # attempt 1: 0.1 * 2^1
+
 
 # ---------------------------------------------------------------------------
 # Fix 5 — 3 Reliability Tests (circuit breaker + timeout propagation)
 # ---------------------------------------------------------------------------
+
 
 class TestCircuitBreakerReliability:
     """Circuit breaker opens after N failures and closes after recovery timeout."""
@@ -606,6 +685,7 @@ class TestCircuitBreakerReliability:
         assert cb.failure_count == 0
         assert cb.open_until == 0.0
         assert cb.can_execute() is True
+
 
 class TestRequestTimeoutPropagation:
     """Request timeout errors are surfaced cleanly through the routing layer."""

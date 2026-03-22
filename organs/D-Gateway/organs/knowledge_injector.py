@@ -17,6 +17,7 @@ Tags:
 KnowledgeInjector — injects NKS knowledge graph context into worker spawn payloads.
 Wraps NKSMCPBridge to extract role-relevant knowledge without requiring full NKS startup.
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -35,9 +36,11 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 logger = logging.getLogger(__name__)
 

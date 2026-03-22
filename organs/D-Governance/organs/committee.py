@@ -680,8 +680,7 @@ class CommitteeFactory:
     def from_config(cls, config: dict[str, Any]) -> Committee:
         """Build a committee from a dict config (e.g., loaded from YAML)."""
         role_types = [
-            RoleType(rt)
-            for rt in config.get("roles", ["cto", "cpo", "qa_lead", "tech_lead"])
+            RoleType(rt) for rt in config.get("roles", ["cto", "cpo", "qa_lead", "tech_lead"])
         ]
         return cls.for_domain(
             domain=config.get("domain", "software_development"),
@@ -724,9 +723,7 @@ class CommitteeFactory:
                 roles.append(
                     CommitteeRole(
                         name=f"@{role_info.get('name', role_name)}",
-                        archetype=role_info.get(
-                            "archetype", role_info.get("type", "Contributor")
-                        ),
+                        archetype=role_info.get("archetype", role_info.get("type", "Contributor")),
                         responsibilities=role_info.get("responsibilities", []),
                         decision_domains=role_info.get("domains", []),
                         authority=DecisionAuthority.ADVISORY,

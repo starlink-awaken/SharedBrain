@@ -42,9 +42,7 @@ async def test_html_extractor_orchestrator_integration():
 
         # 创建orchestrator
         orchestrator = HarvestOrchestrator(
-            source_registry=source_registry,
-            content_extractor=extractor,
-            quality_gate=quality_gate
+            source_registry=source_registry, content_extractor=extractor, quality_gate=quality_gate
         )
 
         print("  ✅ Orchestrator成功初始化，使用HtmlContentExtractor")
@@ -64,12 +62,8 @@ async def test_html_extractor_orchestrator_integration():
             connector_class="organs.D_Harvest.sources.connectors.web:WebSourceConnector",
             extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
             schedule="0 */1 * * *",
-            config={
-                "url": "https://example.com",
-                "timeout": 10.0,
-                "max_retries": 2
-            },
-            enabled=True
+            config={"url": "https://example.com", "timeout": 10.0, "max_retries": 2},
+            enabled=True,
         )
 
         # 注册数据源
@@ -93,6 +87,7 @@ async def test_html_extractor_orchestrator_integration():
     except (ConnectionError, TimeoutError, OSError, ValueError) as e:
         print(f"  ❌ HTML收割测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         results.append(("HTML数据源收割", "FAIL"))
 
@@ -101,9 +96,7 @@ async def test_html_extractor_orchestrator_integration():
     try:
         # 创建自定义配置的extractor
         custom_config = ExtractionConfig(
-            min_content_length=100,
-            max_content_length=50000,
-            strip_tags=True
+            min_content_length=100, max_content_length=50000, strip_tags=True
         )
         custom_extractor = HtmlContentExtractor(config=custom_config)
 
@@ -111,7 +104,7 @@ async def test_html_extractor_orchestrator_integration():
         custom_orchestrator = HarvestOrchestrator(  # noqa: F841
             source_registry=source_registry,
             content_extractor=custom_extractor,
-            quality_gate=quality_gate
+            quality_gate=quality_gate,
         )
 
         print("  ✅ 自定义配置Extractor集成成功")
@@ -123,7 +116,6 @@ async def test_html_extractor_orchestrator_integration():
     # Test 4: 质量门控集成
     print("\n[Test 4] 质量门控与Extractor集成")
     try:
-
         # 创建测试内容 - 增加内容长度
         test_html = """
         <!DOCTYPE html>
@@ -169,10 +161,11 @@ async def test_html_extractor_orchestrator_integration():
 
         # 模拟原始内容
         from organs.D_Harvest.sources.connectors import RawContent
+
         raw_content = RawContent(
             uri="https://test.example.com/article",
-            data=test_html.encode('utf-8'),
-            content_type="text/html"
+            data=test_html.encode("utf-8"),
+            content_type="text/html",
         )
 
         # 使用extractor提取知识 - 返回的是列表
@@ -203,6 +196,7 @@ async def test_html_extractor_orchestrator_integration():
     except Exception as e:  # noqa: BLE001
         print(f"  ❌ 质量门控测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         results.append(("质量门控集成", "FAIL"))
 
@@ -213,7 +207,7 @@ async def test_html_extractor_orchestrator_integration():
         saved = await orchestrator.save_checkpoint(
             "test-html-checkpoint",
             "html_extraction",
-            {"extractor": "HtmlContentExtractor", "status": "completed"}
+            {"extractor": "HtmlContentExtractor", "status": "completed"},
         )
         assert saved, "Failed to save checkpoint"
 
@@ -242,8 +236,8 @@ async def test_html_extractor_orchestrator_integration():
         invalid_html = "<invalid broken html"
         raw_invalid = RawContent(
             uri="https://test.example.com/invalid",
-            data=invalid_html.encode('utf-8'),
-            content_type="text/html"
+            data=invalid_html.encode("utf-8"),
+            content_type="text/html",
         )
 
         # Extractor应该能处理无效HTML

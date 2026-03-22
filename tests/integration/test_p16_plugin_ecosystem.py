@@ -11,6 +11,7 @@ Tags: [test, plugin, integration, p16, ecosystem]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -26,6 +27,7 @@ _EXAMPLES = str(_ROOT / "config" / "plugins" / "examples")
 # ---------------------------------------------------------------------------
 # Shared minimal plugins
 # ---------------------------------------------------------------------------
+
 
 class _EchoPlugin(BosPlugin):
     plugin_id = "echo"
@@ -70,6 +72,7 @@ class _CPlugin(BosPlugin):
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def registry() -> PluginRegistry:
     return PluginRegistry()
@@ -85,6 +88,7 @@ def loaded_registry() -> PluginRegistry:
 # ---------------------------------------------------------------------------
 # 1. Full lifecycle: register → activate → use → deactivate → unregister
 # ---------------------------------------------------------------------------
+
 
 class TestFullLifecycle:
     def test_register_then_get_returns_instance(self, registry):
@@ -156,6 +160,7 @@ class TestFullLifecycle:
 # 2. Multiple plugins coexisting
 # ---------------------------------------------------------------------------
 
+
 class TestMultiplePlugins:
     def test_three_plugins_coexist(self, registry):
         registry.register("alpha-int", _APlugin)
@@ -204,6 +209,7 @@ class TestMultiplePlugins:
 # 3. Plugin discovery from directory
 # ---------------------------------------------------------------------------
 
+
 class TestPluginDiscovery:
     def test_load_from_directory_returns_gte_10(self, registry):
         count = registry.load_from_directory(_EXAMPLES)
@@ -211,9 +217,16 @@ class TestPluginDiscovery:
 
     def test_all_example_plugins_registered(self, loaded_registry):
         expected = [
-            "greeting", "timestamp", "metrics", "cache",
-            "formatter", "validator", "logger", "counter",
-            "scheduler", "health",
+            "greeting",
+            "timestamp",
+            "metrics",
+            "cache",
+            "formatter",
+            "validator",
+            "logger",
+            "counter",
+            "scheduler",
+            "health",
         ]
         for pid in expected:
             assert pid in loaded_registry, f"{pid!r} not found after load_from_directory"

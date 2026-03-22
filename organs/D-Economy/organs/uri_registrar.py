@@ -8,6 +8,7 @@ Layer: L3
 Summary: D-Economy owned BOS-URI registration seam.
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -17,6 +18,7 @@ from typing import Any
 from nucleus.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
+
 
 def register_economy_routes(router: Any) -> None:
     """Attach D-Economy-owned BOS-URI handlers to a router-like object."""
@@ -40,13 +42,16 @@ def register_economy_routes(router: Any) -> None:
                     return ledger.report_outcome(
                         params.get("node_id"),
                         params.get("success", True),
-                        params.get("quality", 0.5)
+                        params.get("quality", 0.5),
                     )
                 elif parsed.action == "get":
                     return ledger.get_reputation(params.get("node_id"))
                 elif parsed.action == "top":
                     return ledger.list_top_nodes(params.get("limit", 10))
-            return {"status": "error", "message": f"Unknown economy extension: {parsed.resource}/{parsed.action}"}
+            return {
+                "status": "error",
+                "message": f"Unknown economy extension: {parsed.resource}/{parsed.action}",
+            }
         except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
             return {"status": "error", "message": f"Economy extension handler error: {exc}"}
 
@@ -90,8 +95,12 @@ def register_economy_routes(router: Any) -> None:
                 )
                 return {"status": "ok", "action": "deduct"}
             if action == "adjust_leverage" and params:
-                adjust_fn = getattr(ledger, "adjust_worker_leverage", None) or \
-                            getattr(mod, "Ledger", type("X", (), {"adjust_worker_leverage": lambda *a: None})).adjust_worker_leverage  # type: ignore[arg-type]
+                adjust_fn = (
+                    getattr(ledger, "adjust_worker_leverage", None)
+                    or getattr(
+                        mod, "Ledger", type("X", (), {"adjust_worker_leverage": lambda *a: None})
+                    ).adjust_worker_leverage
+                )  # type: ignore[arg-type]
                 if callable(adjust_fn):
                     adjust_fn(params.get("worker_id", ""), params.get("delta", 0))
                 return {"status": "ok", "action": "adjust_leverage"}

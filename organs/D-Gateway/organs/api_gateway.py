@@ -7,6 +7,7 @@ Authority: organs/D-Gateway/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -73,9 +74,11 @@ from .rate_limiter import RateLimiter
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 try:
     from nucleus.interfaces.trace_context import (
@@ -85,22 +88,29 @@ try:
         start_trace,
     )
     from nucleus.Z_Microkernel.organs.traced_decorator import traced as _traced
+
     _TRACING_AVAILABLE = True
 except ImportError:  # pragma: no cover
     _TRACING_AVAILABLE = False
     TraceContext = None  # type: ignore[assignment,misc]
+
     def get_current_trace():  # type: ignore[misc]
         return None
+
     def start_trace(name="root"):  # type: ignore[misc]
         return None
+
     def clear_trace():  # type: ignore[misc]
         pass
+
     def _traced(func=None, *, domain=""):  # type: ignore[misc]
         """No-op traced decorator fallback."""
         if func is not None:
             return func
+
         def _noop(f):
             return f
+
         return _noop
 
 # =============================================================================
@@ -219,6 +229,7 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
         # Soft Protocol conformance checks — warn rather than hard-fail for
         # backward compatibility, but surface structural mismatches early.
         import warnings
+
         if oauth2_server is not None and not isinstance(oauth2_server, IOAuth2Server):
             warnings.warn(
                 f"oauth2_server ({type(oauth2_server).__name__}) does not satisfy "
@@ -277,7 +288,7 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
                 methods=[HTTPMethod.POST],
                 handler=self.task_dispatch_handler,
                 auth_required=False,
-                description="Receive dispatched tasks from remote nodes"
+                description="Receive dispatched tasks from remote nodes",
             )
         )
 
@@ -287,7 +298,7 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
                 methods=[HTTPMethod.GET],
                 handler=self.fact_graph_query_handler,
                 auth_required=False,
-                description="Federated FactGraph Query"
+                description="Federated FactGraph Query",
             )
         )
         self.register_route(
@@ -296,7 +307,7 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
                 methods=[HTTPMethod.GET],
                 handler=self.swarm_nodes_handler,
                 auth_required=False,
-                description="Get list of active P2P swarm nodes"
+                description="Get list of active P2P swarm nodes",
             )
         )
         # Register built-in observability endpoints directly on the aiohttp
@@ -390,6 +401,7 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
         by :meth:`start` call this method when SIGTERM / SIGINT is received.
         """
         import asyncio as _asyncio
+
         _log.info("Gateway shutting down — draining connections…")
         self._shutting_down = True
         # Yield control so any in-flight coroutines can complete their current
@@ -407,6 +419,7 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
     def get_app(self) -> web.Application:
         """Return the underlying aiohttp Application."""
         return self._app
+
 
 _global_api_gateway: APIGateway | None = None
 

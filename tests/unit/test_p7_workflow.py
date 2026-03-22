@@ -1,4 +1,5 @@
 """Tests for nucleus/workflow — WorkflowEngine + PhaseManager (≥20 tests)."""
+
 from __future__ import annotations
 
 import time
@@ -91,33 +92,25 @@ class TestGateReview:
         assert gate.tests_added == 0
 
     def test_check_gate_passes(self) -> None:
-        gate = GateReview(
-            phase_name="verify", test_count=100, test_baseline=80, ruff_errors=0
-        )
+        gate = GateReview(phase_name="verify", test_count=100, test_baseline=80, ruff_errors=0)
         result = gate.check_gate(min_tests_added=10, max_ruff_errors=0)
         assert result is True
         assert gate.passed is True
 
     def test_check_gate_fails_ruff(self) -> None:
-        gate = GateReview(
-            phase_name="verify", test_count=100, test_baseline=80, ruff_errors=3
-        )
+        gate = GateReview(phase_name="verify", test_count=100, test_baseline=80, ruff_errors=3)
         result = gate.check_gate(min_tests_added=10, max_ruff_errors=0)
         assert result is False
         assert gate.passed is False
 
     def test_check_gate_fails_tests(self) -> None:
-        gate = GateReview(
-            phase_name="verify", test_count=82, test_baseline=80, ruff_errors=0
-        )
+        gate = GateReview(phase_name="verify", test_count=82, test_baseline=80, ruff_errors=0)
         result = gate.check_gate(min_tests_added=10, max_ruff_errors=0)
         assert result is False
         assert gate.passed is False
 
     def test_check_gate_default_thresholds_always_passes_zero_ruff(self) -> None:
-        gate = GateReview(
-            phase_name="verify", test_count=5, test_baseline=5, ruff_errors=0
-        )
+        gate = GateReview(phase_name="verify", test_count=5, test_baseline=5, ruff_errors=0)
         result = gate.check_gate()  # min_tests_added=0, max_ruff_errors=0
         assert result is True
 
@@ -220,9 +213,7 @@ class TestWorkflowEngine:
 
     def test_format_report_includes_gate_status(self) -> None:
         engine = WorkflowEngine(name="Beta")
-        gate = GateReview(
-            phase_name="verify", test_count=50, test_baseline=30, ruff_errors=0
-        )
+        gate = GateReview(phase_name="verify", test_count=50, test_baseline=30, ruff_errors=0)
         gate.check_gate(min_tests_added=5)
         engine.add_gate_review(gate)
         report = engine.format_report()

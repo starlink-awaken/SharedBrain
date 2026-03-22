@@ -9,6 +9,7 @@ Summary: "SessionManager handles role possession and context persistence"
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -31,6 +32,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
+
 
 class SessionManager:
     """

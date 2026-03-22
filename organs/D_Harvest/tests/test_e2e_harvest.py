@@ -122,7 +122,7 @@ async def test_successful_harvest_cycle():
             source_registry=source_registry,
             content_extractor=extractor,
             quality_gate=quality_gate,
-            knowledge_store=knowledge_store
+            knowledge_store=knowledge_store,
         )
 
         # 注册测试数据源
@@ -132,11 +132,8 @@ async def test_successful_harvest_cycle():
             connector_class="organs.D_Harvest.sources.connectors.web:WebSourceConnector",
             extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
             schedule="0 0 * * *",
-            config={
-                "url": "https://example.com/test",
-                "timeout": 10.0
-            },
-            enabled=True
+            config={"url": "https://example.com/test", "timeout": 10.0},
+            enabled=True,
         )
         source_registry.register_source(test_source)
 
@@ -148,9 +145,9 @@ async def test_successful_harvest_cycle():
         async def mock_fetch():
             return RawContent(
                 uri="https://example.com/test",
-                data=MOCK_HTML_SUCCESS.encode('utf-8'),
+                data=MOCK_HTML_SUCCESS.encode("utf-8"),
                 content_type="text/html; charset=utf-8",
-                metadata={"status_code": 200}
+                metadata={"status_code": 200},
             )
 
         connector.fetch = mock_fetch
@@ -207,7 +204,7 @@ async def test_quality_gate_rejection():
             source_registry=source_registry,
             content_extractor=extractor,
             quality_gate=quality_gate,
-            knowledge_store=knowledge_store
+            knowledge_store=knowledge_store,
         )
 
         # 注册低质量内容源
@@ -218,7 +215,7 @@ async def test_quality_gate_rejection():
             extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
             schedule="0 0 * * *",
             config={"url": "https://example.com/short", "timeout": 10.0},
-            enabled=True
+            enabled=True,
         )
         source_registry.register_source(test_source)
 
@@ -229,9 +226,9 @@ async def test_quality_gate_rejection():
         async def mock_fetch_short():
             return RawContent(
                 uri="https://example.com/short",
-                data=MOCK_HTML_SHORT.encode('utf-8'),
+                data=MOCK_HTML_SHORT.encode("utf-8"),
                 content_type="text/html; charset=utf-8",
-                metadata={"status_code": 200}
+                metadata={"status_code": 200},
             )
 
         connector.fetch = mock_fetch_short
@@ -276,7 +273,7 @@ async def test_http_error_handling():
             source_registry=source_registry,
             content_extractor=extractor,
             quality_gate=quality_gate,
-            knowledge_store=knowledge_store
+            knowledge_store=knowledge_store,
         )
 
         # 注册会失败的源
@@ -287,7 +284,7 @@ async def test_http_error_handling():
             extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
             schedule="0 0 * * *",
             config={"url": "https://example.com/404", "timeout": 10.0},
-            enabled=True
+            enabled=True,
         )
         source_registry.register_source(test_source)
 
@@ -297,10 +294,9 @@ async def test_http_error_handling():
 
         async def mock_fetch_error():
             import httpx
+
             raise httpx.HTTPStatusError(
-                "Not Found",
-                request=MagicMock(),
-                response=MagicMock(status_code=404)
+                "Not Found", request=MagicMock(), response=MagicMock(status_code=404)
             )
 
         connector.fetch = mock_fetch_error
@@ -339,7 +335,7 @@ async def test_content_deduplication():
             source_registry=source_registry,
             content_extractor=extractor,
             quality_gate=quality_gate,
-            knowledge_store=knowledge_store
+            knowledge_store=knowledge_store,
         )
 
         # 注册测试源
@@ -350,7 +346,7 @@ async def test_content_deduplication():
             extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
             schedule="0 0 * * *",
             config={"url": "https://example.com/dedup", "timeout": 10.0},
-            enabled=True
+            enabled=True,
         )
         source_registry.register_source(test_source)
 
@@ -361,9 +357,9 @@ async def test_content_deduplication():
         async def mock_fetch():
             return RawContent(
                 uri="https://example.com/dedup",
-                data=MOCK_HTML_SUCCESS.encode('utf-8'),
+                data=MOCK_HTML_SUCCESS.encode("utf-8"),
                 content_type="text/html; charset=utf-8",
-                metadata={"status_code": 200}
+                metadata={"status_code": 200},
             )
 
         connector.fetch = mock_fetch
@@ -387,7 +383,7 @@ async def test_content_deduplication():
 
         # 验证数据库中只有1条
         stats = await knowledge_store.get_stats()
-        assert stats['total_items'] == 1, "数据库中应该只有1条记录"
+        assert stats["total_items"] == 1, "数据库中应该只有1条记录"
         print(f"  - 数据库记录数: {stats['total_items']}")
 
         knowledge_store.close()
@@ -415,7 +411,7 @@ async def test_multiple_sources():
             source_registry=source_registry,
             content_extractor=extractor,
             quality_gate=quality_gate,
-            knowledge_store=knowledge_store
+            knowledge_store=knowledge_store,
         )
 
         # 注册多个数据源
@@ -427,7 +423,7 @@ async def test_multiple_sources():
                 extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
                 schedule="0 0 * * *",
                 config={"url": "https://example.com/1", "timeout": 10.0},
-                enabled=True
+                enabled=True,
             ),
             DataSource(
                 source_id="source-2",
@@ -436,7 +432,7 @@ async def test_multiple_sources():
                 extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
                 schedule="0 0 * * *",
                 config={"url": "https://example.com/2", "timeout": 10.0},
-                enabled=True
+                enabled=True,
             ),
         ]
 
@@ -446,7 +442,9 @@ async def test_multiple_sources():
         # 收割两个源
         html_contents = [MOCK_HTML_SUCCESS, MOCK_HTML_SUCCESS_2]
 
-        for i, (source_id, html_content) in enumerate(zip(["source-1", "source-2"], html_contents, strict=False), 1):
+        for i, (source_id, html_content) in enumerate(
+            zip(["source-1", "source-2"], html_contents, strict=False), 1
+        ):
             # Mock connector
             source = source_registry.get_source(source_id)
             connector = orchestrator._get_connector(source)
@@ -454,9 +452,9 @@ async def test_multiple_sources():
             async def mock_fetch(content=html_content, _i=i):
                 return RawContent(
                     uri=f"https://example.com/{_i}",
-                    data=content.encode('utf-8'),
+                    data=content.encode("utf-8"),
                     content_type="text/html; charset=utf-8",
-                    metadata={"status_code": 200}
+                    metadata={"status_code": 200},
                 )
 
             connector.fetch = mock_fetch
@@ -469,7 +467,7 @@ async def test_multiple_sources():
 
         # 验证数据库中有2条记录
         stats = await knowledge_store.get_stats()
-        assert stats['total_items'] == 2, "数据库中应该有2条记录"
+        assert stats["total_items"] == 2, "数据库中应该有2条记录"
         print(f"✅ 多源收割完成，数据库中有 {stats['total_items']} 条记录")
 
         knowledge_store.close()
@@ -499,7 +497,7 @@ async def test_version_tracking():
             content_extractor=extractor,
             quality_gate=quality_gate,
             knowledge_store=knowledge_store,
-            checkpoint_dir=version_dir
+            checkpoint_dir=version_dir,
         )
 
         # 注册测试源
@@ -510,7 +508,7 @@ async def test_version_tracking():
             extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
             schedule="0 0 * * *",
             config={"url": "https://example.com/version", "timeout": 10.0},
-            enabled=True
+            enabled=True,
         )
         source_registry.register_source(test_source)
 
@@ -521,9 +519,9 @@ async def test_version_tracking():
         async def mock_fetch():
             return RawContent(
                 uri="https://example.com/version",
-                data=MOCK_HTML_SUCCESS.encode('utf-8'),
+                data=MOCK_HTML_SUCCESS.encode("utf-8"),
                 content_type="text/html; charset=utf-8",
-                metadata={"status_code": 200}
+                metadata={"status_code": 200},
             )
 
         connector.fetch = mock_fetch

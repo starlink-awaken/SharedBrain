@@ -106,9 +106,7 @@ class BootstrapTransaction:
                 self._current_snapshot = self._make_empty_snapshot()
 
             # Capture pre-state for the specific paths we will touch
-            self._pre_state = self.capture_state(
-                [str(p) for p in link_map.keys()]
-            )
+            self._pre_state = self.capture_state([str(p) for p in link_map.keys()])
 
             created = 0
             updated = 0
@@ -121,9 +119,7 @@ class BootstrapTransaction:
 
                 if not source.exists():
                     failed += 1
-                    self._current_snapshot.errors.append(
-                        f"Source missing: {source_s}"
-                    )
+                    self._current_snapshot.errors.append(f"Source missing: {source_s}")
                     self._rollback_applied(applied, link_map)
                     duration = time.perf_counter() - start
                     self._current_snapshot.status = "rolled_back"
@@ -158,9 +154,7 @@ class BootstrapTransaction:
                     )
                 except OSError as exc:
                     failed += 1
-                    self._current_snapshot.errors.append(
-                        f"Link failed {target_s}: {exc}"
-                    )
+                    self._current_snapshot.errors.append(f"Link failed {target_s}: {exc}")
                     self._rollback_applied(applied, link_map)
                     duration = time.perf_counter() - start
                     self._current_snapshot.status = "rolled_back"
@@ -208,8 +202,7 @@ class BootstrapTransaction:
                     expected = (self._root / source_s).resolve()
                     if resolved != expected:
                         errors.append(
-                            f"Wrong target: {target_s} -> {resolved} "
-                            f"(expected {expected})"
+                            f"Wrong target: {target_s} -> {resolved} (expected {expected})"
                         )
                 except OSError as exc:
                     errors.append(f"Resolve error {target_s}: {exc}")
@@ -253,7 +246,9 @@ class BootstrapTransaction:
                     _log.warning("Rollback failed for %s: %s", target_s, exc)
             if self._current_snapshot:
                 self._current_snapshot.status = "rolled_back"
-            self.emit_event("rollback", {"snapshot_id": getattr(self._current_snapshot, "snapshot_id", "")})
+            self.emit_event(
+                "rollback", {"snapshot_id": getattr(self._current_snapshot, "snapshot_id", "")}
+            )
             return True
 
     # ------------------------------------------------------------------

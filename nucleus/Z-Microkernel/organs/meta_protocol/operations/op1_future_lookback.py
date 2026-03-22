@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -104,7 +105,9 @@ class FutureLookbackOperation(ICognitiveOperation):
             ctx = context or {}
             self.validate_input(decision, timepoint, context)
 
-            _log.info(f"Executing future lookback: decision='{decision[:50]}', timepoint='{timepoint}'")
+            _log.info(
+                f"Executing future lookback: decision='{decision[:50]}', timepoint='{timepoint}'"
+            )
 
             # Analyze decision from future perspective
             future_perspective = self._analyze_from_future(decision, timepoint, ctx)
@@ -146,14 +149,14 @@ class FutureLookbackOperation(ICognitiveOperation):
                     metric_name="risk_likelihood",
                     bounds=(0.2, 0.8),
                     confidence=0.6,
-                    reasoning="Risk likelihood estimates have inherent uncertainty over long time horizons"
+                    reasoning="Risk likelihood estimates have inherent uncertainty over long time horizons",
                 ),
                 "value_score": UncertaintyInterval(
                     metric_name="value_score",
                     bounds=(0.3, 0.9),
                     confidence=0.7,
-                    reasoning="Long-term value depends on many evolving factors"
-                )
+                    reasoning="Long-term value depends on many evolving factors",
+                ),
             }
 
             # Create transparency annotation
@@ -163,7 +166,7 @@ class FutureLookbackOperation(ICognitiveOperation):
                 uncertainty_intervals=uncertainty_intervals,
                 confidence_level=0.7,
                 timestamp=datetime.now(),
-                knowledge_sources=["temporal_analysis", "risk_assessment"]
+                knowledge_sources=["temporal_analysis", "risk_assessment"],
             )
 
             return CognitiveResult(
@@ -174,10 +177,11 @@ class FutureLookbackOperation(ICognitiveOperation):
                     "long_term_value": long_term_value,
                     "timepoint": timepoint,
                     "decision": decision,
-                    "risk_acceptable": len([r for r in risks if r.get("severity", "") == "high"]) == 0
+                    "risk_acceptable": len([r for r in risks if r.get("severity", "") == "high"])
+                    == 0,
                 },
                 transparency=transparency,
-                execution_time_ms=self._calculate_execution_time()
+                execution_time_ms=self._calculate_execution_time(),
             )
 
         except (ValueError, AttributeError, TypeError, KeyError) as e:
@@ -267,20 +271,24 @@ class FutureLookbackOperation(ICognitiveOperation):
 
         # Context-specific risks
         if "high_complexity" in context.get("characteristics", []):
-            risks.append({
-                "type": "complexity_accumulation",
-                "description": (
-                    f"High complexity in '{decision}' may compound over time, "
-                    f"making maintenance difficult by {timepoint}"
-                ),
-                "likelihood": 0.6,
-                "impact": 0.7,
-                "mitigation": "Prioritize simplicity and regular refactoring",
-            })
+            risks.append(
+                {
+                    "type": "complexity_accumulation",
+                    "description": (
+                        f"High complexity in '{decision}' may compound over time, "
+                        f"making maintenance difficult by {timepoint}"
+                    ),
+                    "likelihood": 0.6,
+                    "impact": 0.7,
+                    "mitigation": "Prioritize simplicity and regular refactoring",
+                }
+            )
 
         return risks
 
-    def _assess_long_term_value(self, decision: str, timepoint: str, context: dict) -> dict[str, Any]:
+    def _assess_long_term_value(
+        self, decision: str, timepoint: str, context: dict
+    ) -> dict[str, Any]:
         """Assess long-term value of the decision.
 
         Args:
@@ -295,11 +303,7 @@ class FutureLookbackOperation(ICognitiveOperation):
         sustainability = context.get("sustainability", 0.5)
         adaptability = context.get("adaptability", 0.5)
 
-        overall_score = (
-            strategic_alignment * 0.4 +
-            sustainability * 0.3 +
-            adaptability * 0.3
-        )
+        overall_score = strategic_alignment * 0.4 + sustainability * 0.3 + adaptability * 0.3
 
         if overall_score >= 0.7:
             assessment = (

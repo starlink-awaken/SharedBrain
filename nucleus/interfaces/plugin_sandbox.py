@@ -221,9 +221,7 @@ class PluginSandbox:
                 plugin_name,
                 self.config.timeout_seconds,
             )
-            return _error_result(
-                f"timeout after {self.config.timeout_seconds}s"
-            )
+            return _error_result(f"timeout after {self.config.timeout_seconds}s")
 
         stderr_text = stderr_bytes.decode(errors="replace").strip()
         if stderr_text:

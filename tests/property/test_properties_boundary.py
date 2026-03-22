@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -47,7 +48,7 @@ class TestProperty16AtomicModificationConsistency:
             keys=st.text(min_size=1, max_size=20),
             values=st.text(max_size=100),
             min_size=1,
-            max_size=5
+            max_size=5,
         )
     )
     @settings(max_examples=50)

@@ -55,7 +55,9 @@ class RecursiveInstantiator:
     def root_id(self) -> str:
         return self._root_id
 
-    def spawn(self, parent_id: str, domain: str, config: dict | None = None) -> DomainInstance | None:
+    def spawn(
+        self, parent_id: str, domain: str, config: dict | None = None
+    ) -> DomainInstance | None:
         """Spawn a child instance under parent. Returns None if max depth exceeded or parent invalid."""
         with self._lock:
             parent = self._instances.get(parent_id)

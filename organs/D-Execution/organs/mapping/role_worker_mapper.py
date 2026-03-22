@@ -39,12 +39,14 @@ _log = logging.getLogger(__name__)
 # Import interfaces
 try:
     from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
+
     _STRUCTURED_ERRORS_AVAILABLE = True
 except ImportError:  # pragma: no cover
     _STRUCTURED_ERRORS_AVAILABLE = False
 
 try:
     from nucleus.interfaces.structured_errors import WorkerExecutionError as _WorkerExecutionError
+
     _TD004_AVAILABLE = True
 except ImportError:  # pragma: no cover
     _TD004_AVAILABLE = False
@@ -80,20 +82,16 @@ logger = logging.getLogger(__name__)
 # Define protocols for dependencies to decouple from concrete implementations
 @runtime_checkable
 class IRoleManager(Protocol):
-    def get_role(self, role_id: str) -> Any:
-        ...
+    def get_role(self, role_id: str) -> Any: ...
 
-    def update_role(self, role_id: str, updates: dict) -> bool:
-        ...
+    def update_role(self, role_id: str, updates: dict) -> bool: ...
 
 
 @runtime_checkable
 class IRoleMemoryManager(Protocol):
-    def load_context(self, role_id: str) -> Any:
-        ...
+    def load_context(self, role_id: str) -> Any: ...
 
-    def clear_working_memory(self, role_id: str) -> None:
-        ...
+    def clear_working_memory(self, role_id: str) -> None: ...
 
 
 class MappingError(Exception):
@@ -143,20 +141,32 @@ else:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
 
 
 class RoleWorkerMapper(BaseMembrane):
@@ -189,9 +199,7 @@ class RoleWorkerMapper(BaseMembrane):
             role_profile = self.role_manager.get_role(role_id)
             if not role_profile:
                 if _STRUCTURED_ERRORS_AVAILABLE:
-                    raise _ErrorCatalog.worker_not_found(
-                        role_id, reason="role profile not found"
-                    )
+                    raise _ErrorCatalog.worker_not_found(role_id, reason="role profile not found")
                 raise RoleNotFoundError(f"Role {role_id} not found")
 
             # 2. Find available workers based on role permissions
@@ -241,7 +249,10 @@ class RoleWorkerMapper(BaseMembrane):
                     raise _WorkerExecutionError(
                         message="Failed to select worker",
                         domain="D-Execution",
-                        context={"role_id": role_id, "reason": "strategy.select_worker returned None"},
+                        context={
+                            "role_id": role_id,
+                            "reason": "strategy.select_worker returned None",
+                        },
                     )
                 raise NoAvailableWorkerError("Failed to select worker")
 

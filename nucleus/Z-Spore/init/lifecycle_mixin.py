@@ -75,9 +75,7 @@ class LifecycleMixin:
                 records = registry.discover(required_capabilities=["security.gateway"])
                 if records:
                     gw = records[0].synapse_id
-                    _log.debug(
-                        "[BaseMembrane] Security gateway discovered via registry: %s", gw
-                    )
+                    _log.debug("[BaseMembrane] Security gateway discovered via registry: %s", gw)
                     return gw
         except Exception as exc:  # noqa: BLE001 — registry discovery is non-fatal
             _log.debug("[BaseMembrane] Registry discovery failed (non-fatal): %s", exc)

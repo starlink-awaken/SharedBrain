@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,7 +39,6 @@ class TestArchetypeExtractor(unittest.TestCase):
 
         self.assertIn("class CommonPattern", archetype_code)
         mock_gateway.assert_called()
-
 
     def test_extract_pattern_empty_list(self):
         """distill_archetype with empty list raises or returns empty string"""

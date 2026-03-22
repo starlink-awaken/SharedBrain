@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import os
@@ -85,9 +86,9 @@ class TestEnergyLedger:
             # Or better, check type name
             assert "InsufficientEnergyError" in str(
                 type(e).__name__
-            ) or "InsufficientEnergyError" in str(
-                e
-            ), f"应捕获InsufficientEnergyError，实际为{type(e)}"
+            ) or "InsufficientEnergyError" in str(e), (
+                f"应捕获InsufficientEnergyError，实际为{type(e)}"
+            )
 
     def test_tax_rates(self, ledger):
         """测试税费率计算"""
@@ -156,6 +157,7 @@ class TestEnergyLedgerGetAllBalances:
     @pytest.fixture
     def db_path(self, tmp_path):
         import tempfile
+
         fd, db_file = tempfile.mkstemp(suffix=".db")
         os.close(fd)
         return db_file

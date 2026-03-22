@@ -32,10 +32,13 @@ def test_organs_llm_synapse_adapter_import_smoke() -> None:
 
 def test_organs_llm_synapse_adapter_source_avoids_path_hacks() -> None:
     """The shim must use canonical synapse interface imports."""
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/llm_synapse_adapter.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/organs/llm_synapse_adapter.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
     assert re.search(r"^\s*from synapse import", source, re.MULTILINE) is None
-    assert "from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt" in source
+    assert (
+        "from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt"
+        in source
+    )

@@ -9,6 +9,7 @@ Summary: Memory gateway with HMAC token-based access control
 Authority: AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -47,10 +48,13 @@ except ImportError:
             BaseMembrane,  # type: ignore[no-redef]
         )
     except ImportError:
+
         class BaseMembrane:  # type: ignore[no-redef]
             """Fallback stub when nucleus is not importable."""
+
             def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
                 pass
+
             def validate_internal_state(self) -> bool:
                 return True
 
@@ -60,7 +64,9 @@ _log = logging.getLogger(__name__)
 __all__ = ["MemoryGateway", "TokenIssuanceError"]
 
 # Token field separator — used when minting and when parsing tokens.
-_TOKEN_SEP = "."  # WARNING: changing this invalidates all existing tokens; requires full token rotation
+_TOKEN_SEP = (
+    "."  # WARNING: changing this invalidates all existing tokens; requires full token rotation
+)
 
 
 class TokenIssuanceError(RuntimeError):
@@ -79,12 +85,12 @@ class TokenSession(TypedDict):
     and are considered immutable after creation.
     """
 
-    worker_id: str   # Unique identifier of the requesting worker agent
-    role: str        # Normalised role name that maps to a memory partition (DB file)
-    expiry: float    # Unix timestamp (seconds) after which the token is no longer valid
-    db_path: str     # Absolute filesystem path to the backing SQLite database
-    hmac_sig: str    # HMAC-SHA256 hex-digest of ``token_id:worker_id``; used to
-                     # prevent token forgery during :meth:`MemoryGateway._verify_token`
+    worker_id: str  # Unique identifier of the requesting worker agent
+    role: str  # Normalised role name that maps to a memory partition (DB file)
+    expiry: float  # Unix timestamp (seconds) after which the token is no longer valid
+    db_path: str  # Absolute filesystem path to the backing SQLite database
+    hmac_sig: str  # HMAC-SHA256 hex-digest of ``token_id:worker_id``; used to
+    # prevent token forgery during :meth:`MemoryGateway._verify_token`
 
 
 class MemoryGateway(BaseMembrane):
@@ -375,9 +381,7 @@ class MemoryGateway(BaseMembrane):
             # Re-derive the expected HMAC and compare in constant time
             parts = token.split(_TOKEN_SEP, 1)
             if len(parts) != 2:
-                raise ValueError(
-                    f"invalid token format: expected 'uuid{_TOKEN_SEP}sig'"
-                )
+                raise ValueError(f"invalid token format: expected 'uuid{_TOKEN_SEP}sig'")
             token_id = parts[0]
             expected_sig = self._sign_token(token_id, session["worker_id"])
             if not hmac.compare_digest(session["hmac_sig"], expected_sig):
@@ -425,8 +429,7 @@ class MemoryGateway(BaseMembrane):
 
         provider = SQLiteRelationalProvider(session["db_path"])
         rows = provider.fetch_all(
-            "SELECT id, content, timestamp FROM memories"
-            " ORDER BY timestamp DESC LIMIT ?",
+            "SELECT id, content, timestamp FROM memories ORDER BY timestamp DESC LIMIT ?",
             (limit,),
         )
         return [{"id": r["id"], "content": r["content"], "timestamp": r["timestamp"]} for r in rows]

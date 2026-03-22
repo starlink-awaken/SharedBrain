@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -89,6 +90,7 @@ def test_initial_stats_are_zero(gc: GarbageCollector) -> None:
 def test_collect_updates_stats(gc: GarbageCollector, tmp_path: Path) -> None:
     """After collecting real items, stats.collected_total should update."""
     import sqlite3
+
     # Create a fake domain DB with an expired record
     db_dir = tmp_path / "organs" / "D-Excretion" / "data"
     db_dir.mkdir(parents=True, exist_ok=True)

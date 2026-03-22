@@ -22,7 +22,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Nks_Demo, Init_Nks, Validate_Demo}
 # =============================================================================
 
-
 from __future__ import annotations
 
 """
@@ -405,7 +404,7 @@ def timing_decorator(func):
         start = time.perf_counter()
         result = func(*args, **kwargs)
         elapsed = time.perf_counter() - start
-        print(f"  ⏱️  Execution time: {elapsed*1000:.2f}ms")
+        print(f"  ⏱️  Execution time: {elapsed * 1000:.2f}ms")
         return result
 
     return wrapper
@@ -872,7 +871,7 @@ class NKSDemo:
                         for j, path in enumerate(paths[:2]):
                             names = path.to_names()
                             print(
-                                f"  Path {j+1} (length={path.path_length}, weight={path.total_weight:.2f}):"
+                                f"  Path {j + 1} (length={path.path_length}, weight={path.total_weight:.2f}):"
                             )
                             print(f"    {' → '.join(names)}")
                         break

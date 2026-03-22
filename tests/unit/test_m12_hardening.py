@@ -8,6 +8,7 @@ Covers:
 - get_slo_dashboard singleton type
 - bos health handler importability
 """
+
 from __future__ import annotations
 
 import inspect

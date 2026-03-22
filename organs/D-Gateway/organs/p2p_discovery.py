@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -37,9 +38,11 @@ from .soul_handshake import SoulHandshake
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 # Constants
 _NODE_EXPIRY_SECONDS: float = 10.0  # remove nodes not seen for this long
@@ -50,7 +53,13 @@ class P2PDiscovery(BaseMembrane):
     基于 UDP 广播与 Kademlia DHT 的 P2P 节点发现机制
     """
 
-    def __init__(self, node_id: str = None, port: int = 7420, broadcast_port: int = 49152, interval: float = 3.0):
+    def __init__(
+        self,
+        node_id: str = None,
+        port: int = 7420,
+        broadcast_port: int = 49152,
+        interval: float = 3.0,
+    ):
         super().__init__(metadata_path="organs/D-Gateway/organs/p2p_discovery.py")
         self.node_id = node_id or f"node-{uuid.uuid4().hex[:8]}"
         self.port = port
@@ -64,9 +73,10 @@ class P2PDiscovery(BaseMembrane):
 
         # [RFC-028] Bootstrap configuration
         self.bootstrap_nodes: list[str] = []
-        
+
         # DHT 核心 (Phase 1 Task 2)
         from .discovery.dht_node import DHTNode
+
         self.dht = DHTNode(self.node_id, "0.0.0.0", port + 1)
 
         self.discovered_nodes: dict[str, dict[str, Any]] = {}
@@ -112,20 +122,20 @@ class P2PDiscovery(BaseMembrane):
         """[RFC-028] 指数退避的引导节点连接循环。"""
         retry_count = 0
         max_backoff = 60.0  # 最大退避 60 秒
-        
+
         while self.running:
             if not self.bootstrap_nodes:
                 break
-                
+
             logger.info(f"🌐 [P2P] Attempting bootstrap connection to: {self.bootstrap_nodes}")
-            
+
             # 将 'ip:port' 转换为 (ip, port)
             node_tuples = []
             for n in self.bootstrap_nodes:
                 if ":" in n:
                     host, p = n.split(":")
                     node_tuples.append((host, int(p)))
-            
+
             # 通过另一个线程/loop 执行异步 DHT 连接
             def _do_bootstrap():
                 try:
@@ -138,15 +148,17 @@ class P2PDiscovery(BaseMembrane):
                     return False
 
             success = _do_bootstrap()
-            
+
             if success:
                 retry_count = 0  # 重置计数
                 # 每 5 分钟刷新一次引导连接
                 time.sleep(300)
             else:
                 retry_count += 1
-                backoff = min(max_backoff, (2 ** retry_count))
-                logger.warning(f"⚠️ [P2P] Bootstrap failed. Retrying in {backoff}s (Attempt {retry_count})")
+                backoff = min(max_backoff, (2**retry_count))
+                logger.warning(
+                    f"⚠️ [P2P] Bootstrap failed. Retrying in {backoff}s (Attempt {retry_count})"
+                )
                 time.sleep(backoff)
 
     def stop(self):
@@ -187,7 +199,7 @@ class P2PDiscovery(BaseMembrane):
         try:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         except (AttributeError, OSError):
-            pass # fallback for systems without SO_REUSEPORT
+            pass  # fallback for systems without SO_REUSEPORT
 
         try:
             sock.bind(("", self.broadcast_port))
@@ -206,10 +218,16 @@ class P2PDiscovery(BaseMembrane):
                     remote_node_id = msg.get("node_id")
                     if remote_node_id and remote_node_id != self.node_id:
                         import threading
+
                         def run_handshake(node_id=remote_node_id, address=addr, message=msg):
                             loop = asyncio.new_event_loop()
-                            loop.run_until_complete(self._handle_new_node(node_id, address[0], message.get("service_port")))
+                            loop.run_until_complete(
+                                self._handle_new_node(
+                                    node_id, address[0], message.get("service_port")
+                                )
+                            )
                             loop.close()
+
                         threading.Thread(target=run_handshake, daemon=True).start()
             except TimeoutError:
                 pass
@@ -290,7 +308,7 @@ class P2PDiscovery(BaseMembrane):
             "node_id": self.node_id,
             "node_count": len(nodes),
             "nodes": nodes,
-            "dht_running": self.dht.running if hasattr(self, "dht") else False
+            "dht_running": self.dht.running if hasattr(self, "dht") else False,
         }
 
     async def _handle_swarm_heal(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -305,12 +323,14 @@ class P2PDiscovery(BaseMembrane):
             "status": "success",
             "healing_initiated": True,
             "locally_recorded": True,
-            "source": source_node
+            "source": source_node,
         }
+
 
 # ---------------------------------------------------------------------------
 # P2PDiscovery → SynapseLink bridge (M3)
 # ---------------------------------------------------------------------------
+
 
 def bridge_discovery_to_synapse(discovery: P2PDiscovery, synapse: Any) -> None:
     """Register a callback so UDP-discovered nodes are auto-added to SynapseLink."""
@@ -320,6 +340,7 @@ def bridge_discovery_to_synapse(discovery: P2PDiscovery, synapse: Any) -> None:
         await _original_handle(node_id, ip, port)
         try:
             from .synapse_link import NodeStatus, RemoteNode
+
             node = synapse.get_node(node_id)
             if node is None:
                 node = RemoteNode(

@@ -73,7 +73,7 @@ def orchestrator(mock_source_registry, mock_extractor, mock_quality_gate, tmp_pa
         source_registry=mock_source_registry,
         content_extractor=mock_extractor,
         quality_gate=mock_quality_gate,
-        checkpoint_dir=tmp_path / "checkpoints"
+        checkpoint_dir=tmp_path / "checkpoints",
     )
     return orchestrator
 
@@ -215,13 +215,13 @@ async def test_harvest_multiple_basic(orchestrator, mock_source_registry):
             extractor_class="organs.D_Harvest.extractors.html:HtmlContentExtractor",
             schedule="0 */1 * * *",
             enabled=True,
-            config={"url": f"https://example{i}.com"}
+            config={"url": f"https://example{i}.com"},
         )
 
     source_ids = ["test-source-0", "test-source-1", "test-source-2"]
 
     # 模拟 harvest_cycle 返回成功
-    with patch.object(orchestrator, 'harvest_cycle', new_callable=AsyncMock) as mock_harvest:
+    with patch.object(orchestrator, "harvest_cycle", new_callable=AsyncMock) as mock_harvest:
         mock_harvest.side_effect = [
             HarvestResult(success=True, items_count=5),
             HarvestResult(success=True, items_count=3),
@@ -250,13 +250,13 @@ async def test_harvest_multiple_with_errors(orchestrator, mock_source_registry):
             extractor_class="organs.D_Harvest.extractors.html:HtmlContentExtractor",
             schedule="0 */1 * * *",
             enabled=True,
-            config={"url": f"https://example{i}.com"}
+            config={"url": f"https://example{i}.com"},
         )
 
     source_ids = ["test-source-0", "test-source-1", "test-source-2"]
 
     # 模拟 harvest_cycle 部分失败
-    with patch.object(orchestrator, 'harvest_cycle', new_callable=AsyncMock) as mock_harvest:
+    with patch.object(orchestrator, "harvest_cycle", new_callable=AsyncMock) as mock_harvest:
         mock_harvest.side_effect = [
             HarvestResult(success=True, items_count=5),
             HarvestResult(success=False, error="Connection error", error_type="temporary"),
@@ -285,7 +285,7 @@ async def test_harvest_multiple_progress_callback(orchestrator, mock_source_regi
             extractor_class="organs.D_Harvest.extractors.html:HtmlContentExtractor",
             schedule="0 */1 * * *",
             enabled=True,
-            config={"url": f"https://example{i}.com"}
+            config={"url": f"https://example{i}.com"},
         )
 
     source_ids = ["test-source-0", "test-source-1", "test-source-2"]
@@ -293,14 +293,16 @@ async def test_harvest_multiple_progress_callback(orchestrator, mock_source_regi
     progress_calls = []
 
     def progress_callback(completed, total, source_id, result):
-        progress_calls.append({
-            "completed": completed,
-            "total": total,
-            "source_id": source_id,
-            "success": result.success
-        })
+        progress_calls.append(
+            {
+                "completed": completed,
+                "total": total,
+                "source_id": source_id,
+                "success": result.success,
+            }
+        )
 
-    with patch.object(orchestrator, 'harvest_cycle', new_callable=AsyncMock) as mock_harvest:
+    with patch.object(orchestrator, "harvest_cycle", new_callable=AsyncMock) as mock_harvest:
         mock_harvest.side_effect = [
             HarvestResult(success=True, items_count=5),
             HarvestResult(success=True, items_count=3),
@@ -308,9 +310,7 @@ async def test_harvest_multiple_progress_callback(orchestrator, mock_source_regi
         ]
 
         await orchestrator.harvest_multiple(
-            source_ids,
-            max_concurrent=2,
-            progress_callback=progress_callback
+            source_ids, max_concurrent=2, progress_callback=progress_callback
         )
 
     # 验证进度回调被调用
@@ -333,7 +333,7 @@ async def test_harvest_all_enabled(orchestrator, mock_source_registry):
             extractor_class="organs.D_Harvest.extractors.html:HtmlContentExtractor",
             schedule="0 */1 * * *",
             enabled=True,
-            config={"url": "https://example1.com"}
+            config={"url": "https://example1.com"},
         ),
         "enabled-2": DataSource(
             source_id="enabled-2",
@@ -342,7 +342,7 @@ async def test_harvest_all_enabled(orchestrator, mock_source_registry):
             extractor_class="organs.D_Harvest.extractors.json:JsonContentExtractor",
             schedule="0 */2 * * *",
             enabled=True,
-            config={"url": "https://api.example2.com"}
+            config={"url": "https://api.example2.com"},
         ),
         "disabled-1": DataSource(
             source_id="disabled-1",
@@ -351,11 +351,11 @@ async def test_harvest_all_enabled(orchestrator, mock_source_registry):
             extractor_class="organs.D_Harvest.extractors.html:HtmlContentExtractor",
             schedule="0 */1 * * *",
             enabled=False,  # 禁用
-            config={"url": "https://example3.com"}
+            config={"url": "https://example3.com"},
         ),
     }
 
-    with patch.object(orchestrator, 'harvest_cycle', new_callable=AsyncMock) as mock_harvest:
+    with patch.object(orchestrator, "harvest_cycle", new_callable=AsyncMock) as mock_harvest:
         mock_harvest.return_value = HarvestResult(success=True, items_count=5)
 
         results = await orchestrator.harvest_all_enabled(max_concurrent=2)
@@ -380,16 +380,8 @@ async def test_harvest_statistics(orchestrator):
     results = {
         "source-1": HarvestResult(success=True, items_count=10),
         "source-2": HarvestResult(success=True, items_count=5),
-        "source-3": HarvestResult(
-            success=False,
-            error="Connection error",
-            error_type="temporary"
-        ),
-        "source-4": HarvestResult(
-            success=False,
-            error="Invalid config",
-            error_type="permanent"
-        ),
+        "source-3": HarvestResult(success=False, error="Connection error", error_type="temporary"),
+        "source-4": HarvestResult(success=False, error="Invalid config", error_type="permanent"),
     }
 
     stats = orchestrator.get_harvest_statistics(results)
@@ -418,7 +410,7 @@ async def test_harvest_multiple_concurrency_safety(orchestrator, mock_source_reg
             extractor_class="organs.D_Harvest.extractors.html:HtmlContentExtractor",
             schedule="0 */1 * * *",
             enabled=True,
-            config={"url": f"https://example{i}.com"}
+            config={"url": f"https://example{i}.com"},
         )
 
     source_ids = [f"concurrent-test-{i}" for i in range(num_sources)]
@@ -441,7 +433,7 @@ async def test_harvest_multiple_concurrency_safety(orchestrator, mock_source_reg
 
         return HarvestResult(success=True, items_count=1)
 
-    with patch.object(orchestrator, 'harvest_cycle', side_effect=counting_harvest):
+    with patch.object(orchestrator, "harvest_cycle", side_effect=counting_harvest):
         results = await orchestrator.harvest_multiple(source_ids, max_concurrent=3)
 
     # 验证并发限制生效
@@ -462,7 +454,7 @@ async def test_harvest_multiple_error_isolation(orchestrator, mock_source_regist
             extractor_class="organs.D_Harvest.extractors.html:HtmlContentExtractor",
             schedule="0 */1 * * *",
             enabled=True,
-            config={"url": f"https://example{i}.com"}
+            config={"url": f"https://example{i}.com"},
         )
 
     source_ids = ["isolation-test-0", "isolation-test-1", "isolation-test-2"]
@@ -475,7 +467,7 @@ async def test_harvest_multiple_error_isolation(orchestrator, mock_source_regist
             raise ValueError("Intentional error")
         return HarvestResult(success=True, items_count=1)
 
-    with patch.object(orchestrator, 'harvest_cycle', side_effect=error_in_middle):
+    with patch.object(orchestrator, "harvest_cycle", side_effect=error_in_middle):
         results = await orchestrator.harvest_multiple(source_ids, max_concurrent=3)
 
     # 所有源都应该被处理

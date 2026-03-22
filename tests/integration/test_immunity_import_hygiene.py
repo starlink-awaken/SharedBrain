@@ -23,9 +23,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_syntax_auditor_uses_canonical_immunity_imports() -> None:
-    source = (
-        PROJECT_ROOT / "tests/integration/test_syntax_auditor.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "tests/integration/test_syntax_auditor.py").read_text(encoding="utf-8")
 
     assert "sys.path.insert" not in source
     assert "spec_from_file_location" not in source

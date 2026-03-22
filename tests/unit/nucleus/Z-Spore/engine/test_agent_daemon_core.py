@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -31,6 +32,7 @@ from nucleus.interfaces.synapse import (  # noqa: E402
 )
 
 # ── helpers: minimal concrete ISynapseWorker ──────────────────────────────────
+
 
 class _MinimalWorker(ISynapseWorker):
     """Bare-minimum concrete worker for interface contract tests."""
@@ -68,6 +70,7 @@ class _RejectionWorker(ISynapseWorker):
 
 
 # ── T3p: ISynapseWorker contract ─────────────────────────────────────────────
+
 
 class TestISynapseWorker_Contract:
     def test_abstract_class_cannot_be_instantiated(self):
@@ -135,6 +138,7 @@ class TestISynapseWorker_Contract:
 
 
 # ── T3q: AgentCard / Receipt / MessageEnvelope dataclasses ───────────────────
+
 
 class TestSynapseDataclasses:
     def test_message_envelope_auto_generates_id(self):

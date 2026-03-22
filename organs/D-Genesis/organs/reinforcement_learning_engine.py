@@ -7,6 +7,7 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -46,7 +47,6 @@ Tags:
 """
 
 _log = logging.getLogger(__name__)
-
 
 
 @dataclass
@@ -119,6 +119,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -529,6 +530,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -561,6 +563,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         import uuid
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -591,6 +594,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         if task_id not in self.q_tables:
@@ -634,6 +638,7 @@ class ReinforcementLearningEngine(BaseMembrane):
             return
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)

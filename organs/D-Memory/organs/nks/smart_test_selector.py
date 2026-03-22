@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteError
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 from .graph_store import Entity, GraphStore
 from .impact_analyzer import ImpactAnalyzer, ImpactReport
@@ -196,6 +196,7 @@ class SmartTestSelector(BaseMembrane):
             # Use standard PathResolver for data path
             try:
                 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
                 self.test_history_db = str(PathResolver.resolve_db("memory", "test_history.db"))
             except ImportError:
                 root_path = os.environ.get("BOS_ROOT", ".")

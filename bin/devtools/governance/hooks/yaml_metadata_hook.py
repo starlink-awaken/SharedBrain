@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -123,7 +124,9 @@ def main():
                 click.echo(f"    - {error}")
         if len(issues) > 10:
             click.echo(f"  ... and {len(issues) - 10} more")
-        click.echo("\n💡 Tip: Run 'python3 bin/devtools/fix_organs_metadata.py' for organs/ or 'python3 bin/devtools/fix_zcore_metadata.py' for Z-Core/")
+        click.echo(
+            "\n💡 Tip: Run 'python3 bin/devtools/fix_organs_metadata.py' for organs/ or 'python3 bin/devtools/fix_zcore_metadata.py' for Z-Core/"
+        )
         sys.exit(1)
     else:
         click.echo(f"✅ All {len(md_files)} markdown files have valid YAML metadata")

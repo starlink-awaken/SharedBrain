@@ -236,9 +236,7 @@ class HarvestIntegrationBridge:
         cur = self._harvest_conn.cursor()
         cur.execute("SELECT COUNT(*) FROM knowledge_items")
         total = cur.fetchone()[0]
-        cur.execute(
-            "SELECT COUNT(*) FROM knowledge_items WHERE synced_to_graph = 1"
-        )
+        cur.execute("SELECT COUNT(*) FROM knowledge_items WHERE synced_to_graph = 1")
         synced = cur.fetchone()[0]
         pending = total - synced
         return SyncStatus(total=total, synced=synced, pending=pending, failed=0)
@@ -319,9 +317,33 @@ class HarvestIntegrationBridge:
 
     _STOP_WORDS = frozenset(
         {
-            "a", "an", "the", "of", "in", "to", "for", "and", "or", "on",
-            "with", "by", "is", "are", "was", "were", "be", "been", "being",
-            "at", "from", "as", "into", "about", "how", "what", "which",
+            "a",
+            "an",
+            "the",
+            "of",
+            "in",
+            "to",
+            "for",
+            "and",
+            "or",
+            "on",
+            "with",
+            "by",
+            "is",
+            "are",
+            "was",
+            "were",
+            "be",
+            "been",
+            "being",
+            "at",
+            "from",
+            "as",
+            "into",
+            "about",
+            "how",
+            "what",
+            "which",
         }
     )
 

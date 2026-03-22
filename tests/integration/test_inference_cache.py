@@ -29,6 +29,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def cached_graph():
     """Create a FactGraph instance with edge caching for testing."""
@@ -48,6 +49,7 @@ def cached_graph():
 # ---------------------------------------------------------------------------
 # Cache Hit Rate Tests
 # ---------------------------------------------------------------------------
+
 
 class TestCacheHitRate:
     """Test cache hit rate increases with repeated queries."""
@@ -103,6 +105,7 @@ class TestCacheHitRate:
 # Cache Invalidation Tests
 # ---------------------------------------------------------------------------
 
+
 class TestCacheInvalidation:
     """Test cache invalidation on write operations."""
 
@@ -151,6 +154,7 @@ class TestCacheInvalidation:
 # Vector Clock Cache Invalidation Tests
 # ---------------------------------------------------------------------------
 
+
 class TestVectorClockInvalidation:
     """Test cache flush on vector clock updates."""
 
@@ -194,7 +198,7 @@ class TestVectorClockInvalidation:
                     "lamport_clock": 1,
                     "source_node_id": "remote-node",
                 }
-            ]
+            ],
         }
 
         # Merge remote snapshot (should invalidate "fact:*")
@@ -206,12 +210,15 @@ class TestVectorClockInvalidation:
         cache_size_after = stats_after_merge.get("size", 0)
 
         # Cache should be empty or smaller after "fact:*" invalidation
-        assert cache_size_after < cache_size_before, "Cache should be flushed after vector clock merge"
+        assert cache_size_after < cache_size_before, (
+            "Cache should be flushed after vector clock merge"
+        )
 
 
 # ---------------------------------------------------------------------------
 # Cache Stats Tests
 # ---------------------------------------------------------------------------
+
 
 class TestCacheStats:
     """Test cache statistics and metrics."""

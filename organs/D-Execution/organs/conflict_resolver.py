@@ -15,6 +15,7 @@ Tags:
 - fallback
 ---
 """
+
 from __future__ import annotations
 
 import ast
@@ -41,11 +42,11 @@ _log = logging.getLogger(__name__)
 
 #: Role authority weights — higher = more authority for review decisions.
 ROLE_AUTHORITY: dict[str, float] = {
-    "@Devil": 5.0,   # QA / security — highest for review decisions
-    "@Board": 4.5,   # Governance
-    "@Sage": 4.0,    # Architecture / wisdom
+    "@Devil": 5.0,  # QA / security — highest for review decisions
+    "@Board": 4.5,  # Governance
+    "@Sage": 4.0,  # Architecture / wisdom
     "@Keeper": 3.0,  # Memory / persistence guardian
-    "@Builder": 2.0, # Implementation
+    "@Builder": 2.0,  # Implementation
 }
 
 _DEFAULT_ROLE_AUTHORITY = 1.0
@@ -60,7 +61,7 @@ W_RECENCY = 0.15
 _RECENCY_HALF_LIFE = 3600.0
 
 #: Escalation threshold — if top-two scores are within this ratio, escalate.
-_ESCALATION_THRESHOLD_NORMAL = 0.10   # 10 % relative gap
+_ESCALATION_THRESHOLD_NORMAL = 0.10  # 10 % relative gap
 _ESCALATION_THRESHOLD_CRITICAL = 0.20  # 20 % for nucleus / rules files
 
 
@@ -218,8 +219,7 @@ class DeterministicConflictResolver:
         if not tasks:
             return {
                 "assessment": (
-                    f"[@Devil-Deterministic] Vision {vision_id}: "
-                    "No tasks found — unable to assess."
+                    f"[@Devil-Deterministic] Vision {vision_id}: No tasks found — unable to assess."
                 ),
                 "score": 0.0,
                 "issues": ["No tasks associated with this vision."],
@@ -238,17 +238,14 @@ class DeterministicConflictResolver:
                 )
 
         # Check for test coverage tasks
-        has_test_task = any(
-            "test" in t.get("summary", "").lower() for t in tasks
-        )
+        has_test_task = any("test" in t.get("summary", "").lower() for t in tasks)
         if not has_test_task:
             issues.append("No test-related task found — testing gap risk.")
             completion_ratio *= 0.9  # penalize slightly
 
         # Check for review tasks
         has_review = any(
-            "review" in t.get("summary", "").lower()
-            or "polish" in t.get("summary", "").lower()
+            "review" in t.get("summary", "").lower() or "polish" in t.get("summary", "").lower()
             for t in tasks
         )
         if not has_review:
@@ -316,13 +313,11 @@ class DeterministicConflictResolver:
                 return {
                     "method": "llm",
                     "assessment": assessment_text,
-                    "score": 1.0,   # LLM doesn't produce a numeric score
+                    "score": 1.0,  # LLM doesn't produce a numeric score
                     "issues": [],
                 }
             except (AttributeError, TypeError, ValueError, OSError, RuntimeError):
-                _log.warning(
-                    "⚠️ [@Devil] LLM review failed, falling back to deterministic rules."
-                )
+                _log.warning("⚠️ [@Devil] LLM review failed, falling back to deterministic rules.")
 
         # Deterministic fallback
         result = self.deterministic_review(vision_id, tasks)
@@ -413,8 +408,5 @@ class DeterministicConflictResolver:
             "winner": ranked[0][0],
             "strategy": "ACCEPT_HIGHEST",
             "scores": scores,
-            "reason": (
-                f"Clear winner with {gap:.1%} score gap "
-                f"(threshold {threshold:.0%})."
-            ),
+            "reason": (f"Clear winner with {gap:.1%} score gap (threshold {threshold:.0%})."),
         }

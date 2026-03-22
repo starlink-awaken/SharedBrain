@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -116,6 +117,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
 
         # S3 Snapshot Path
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         self._snapshot_dir = Path(PathResolver.resolve_data("memory", "snapshots"))
         self._snapshot_dir.mkdir(parents=True, exist_ok=True)
 

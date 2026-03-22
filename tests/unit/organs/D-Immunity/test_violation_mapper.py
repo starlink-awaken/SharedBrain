@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -335,9 +336,7 @@ class TestMapViolation:
         context = {"expected": "tests/", "actual": "organs/"}
 
         # Act
-        violation = mapper.map_violation(
-            file_path, violation_type, description, context=context
-        )
+        violation = mapper.map_violation(file_path, violation_type, description, context=context)
 
         # Assert
         assert violation.context == context
@@ -431,9 +430,7 @@ class TestFormatForImmunity:
         # Arrange
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
-        violation = mapper.map_violation(
-            Path("test.py"), "TEST_COLOCATION", "Test violation"
-        )
+        violation = mapper.map_violation(Path("test.py"), "TEST_COLOCATION", "Test violation")
 
         # Act
         agent_id, event, args, threat_level = mapper.format_for_immunity(violation)
@@ -450,9 +447,7 @@ class TestFormatForImmunity:
         # Arrange
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
-        violation = mapper.map_violation(
-            Path("test.py"), "TEST_COLOCATION", "Test violation"
-        )
+        violation = mapper.map_violation(Path("test.py"), "TEST_COLOCATION", "Test violation")
 
         # Act
         agent_id, event, args, threat_level = mapper.format_for_immunity(violation)
@@ -467,9 +462,7 @@ class TestFormatForImmunity:
         # Arrange
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
-        violation = mapper.map_violation(
-            Path("test.py"), "TEST_COLOCATION", "Test violation"
-        )
+        violation = mapper.map_violation(Path("test.py"), "TEST_COLOCATION", "Test violation")
 
         # Act
         agent_id, event, args, threat_level = mapper.format_for_immunity(violation)
@@ -496,9 +489,7 @@ class TestFormatForImmunity:
         # Arrange
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
-        violation = mapper.map_violation(
-            Path("test.py"), "TEST_COLOCATION", "Test", line_number=42
-        )
+        violation = mapper.map_violation(Path("test.py"), "TEST_COLOCATION", "Test", line_number=42)
 
         # Act
         agent_id, event, args, threat_level = mapper.format_for_immunity(violation)
@@ -548,9 +539,7 @@ class TestFormatForImmunity:
         # Arrange
         rules = GovernanceRules.get_defaults()
         mapper = ViolationMapper(rules)
-        violation = mapper.map_violation(
-            Path("test.py"), "TEST_COLOCATION", "Test", context={}
-        )
+        violation = mapper.map_violation(Path("test.py"), "TEST_COLOCATION", "Test", context={})
 
         # Act
         agent_id, event, args, threat_level = mapper.format_for_immunity(violation)
@@ -675,12 +664,8 @@ class TestJustificationGeneration:
         mapper = ViolationMapper(rules)
 
         # Act
-        violation1 = mapper.map_violation(
-            Path("file1.py"), "TEST_COLOCATION", "Test 1"
-        )
-        violation2 = mapper.map_violation(
-            Path("file2.py"), "TEST_COLOCATION", "Test 2"
-        )
+        violation1 = mapper.map_violation(Path("file1.py"), "TEST_COLOCATION", "Test 1")
+        violation2 = mapper.map_violation(Path("file2.py"), "TEST_COLOCATION", "Test 2")
 
         # Assert
         assert violation1.justification == violation2.justification
@@ -710,9 +695,7 @@ class TestEdgeCases:
         long_description = "A" * 10000
 
         # Act
-        violation = mapper.map_violation(
-            Path("test.py"), "TEST_COLOCATION", long_description
-        )
+        violation = mapper.map_violation(Path("test.py"), "TEST_COLOCATION", long_description)
 
         # Assert
         assert violation.description == long_description
@@ -725,9 +708,7 @@ class TestEdgeCases:
         special_path = Path("test/file-with-dashes_and_underscores.py")
 
         # Act
-        violation = mapper.map_violation(
-            special_path, "TEST_COLOCATION", "Test"
-        )
+        violation = mapper.map_violation(special_path, "TEST_COLOCATION", "Test")
 
         # Assert
         assert violation.file_path == special_path
@@ -739,9 +720,7 @@ class TestEdgeCases:
         mapper = ViolationMapper(rules)
 
         # Act
-        violation = mapper.map_violation(
-            Path("test.py"), "TEST_COLOCATION", "Test", line_number=-1
-        )
+        violation = mapper.map_violation(Path("test.py"), "TEST_COLOCATION", "Test", line_number=-1)
 
         # Assert
         assert violation.line_number == -1  # Should accept as-is
@@ -753,9 +732,7 @@ class TestEdgeCases:
         mapper = ViolationMapper(rules)
 
         # Act
-        violation = mapper.map_violation(
-            Path("test.py"), "TEST_COLOCATION", "Test", line_number=0
-        )
+        violation = mapper.map_violation(Path("test.py"), "TEST_COLOCATION", "Test", line_number=0)
 
         # Assert
         assert violation.line_number == 0
@@ -796,9 +773,7 @@ class TestIntegrationWithGovernanceRules:
         # Act & Assert
         for violation_type in rules.threat_mappings.keys():
             expected_level = rules.get_threat_level(violation_type)
-            violation = mapper.map_violation(
-                Path("test.py"), violation_type, "Test"
-            )
+            violation = mapper.map_violation(Path("test.py"), violation_type, "Test")
             assert violation.threat_level == expected_level
 
     def test_mapper_uses_rules_categories(self):
@@ -810,9 +785,7 @@ class TestIntegrationWithGovernanceRules:
         # Act & Assert
         for violation_type in rules.threat_mappings.keys():
             expected_category = rules.get_category(violation_type)
-            violation = mapper.map_violation(
-                Path("test.py"), violation_type, "Test"
-            )
+            violation = mapper.map_violation(Path("test.py"), violation_type, "Test")
             assert violation.category == expected_category
 
     def test_mapper_uses_rules_fix_instructions(self):
@@ -824,9 +797,7 @@ class TestIntegrationWithGovernanceRules:
         # Act & Assert
         for violation_type in rules.threat_mappings.keys():
             expected_instructions = rules.get_fix_instructions(violation_type)
-            violation = mapper.map_violation(
-                Path("test.py"), violation_type, "Test"
-            )
+            violation = mapper.map_violation(Path("test.py"), violation_type, "Test")
             assert violation.fix_instructions == expected_instructions
 
     def test_mapper_uses_rules_justifications(self):
@@ -838,9 +809,7 @@ class TestIntegrationWithGovernanceRules:
         # Act & Assert
         for violation_type in rules.threat_mappings.keys():
             expected_justification = rules.get_justification(violation_type)
-            violation = mapper.map_violation(
-                Path("test.py"), violation_type, "Test"
-            )
+            violation = mapper.map_violation(Path("test.py"), violation_type, "Test")
             assert violation.justification == expected_justification
 
     def test_mapper_with_custom_rules(self, tmp_path):
@@ -865,9 +834,7 @@ class TestIntegrationWithGovernanceRules:
         mapper = ViolationMapper(rules)
 
         # Act
-        violation = mapper.map_violation(
-            Path("test.py"), "CUSTOM_VIOLATION", "Custom test"
-        )
+        violation = mapper.map_violation(Path("test.py"), "CUSTOM_VIOLATION", "Custom test")
 
         # Assert
         assert violation.threat_level == 4

@@ -6,6 +6,7 @@ Layer: L3
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import sqlite3
@@ -170,9 +171,7 @@ class TestDevilAuditGateIntegration:
     def test_sacred_path_triggers_manual(self):
         """Diff touching Z-Core genome paths must force MANUAL convergence strategy."""
         diff = {
-            "modified_files": [
-                "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_axiom.md"
-            ],
+            "modified_files": ["nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_axiom.md"],
             "patch_content": "minor edit",
         }
         result = Devil.evaluate_auto_convergence(diff)
@@ -255,9 +254,7 @@ class TestCausalityResonanceEngineIntegration:
 
         # Path 2: Broken — nonexistent authority
         broken_md = tmp_path / "broken.md"
-        broken_md.write_text(
-            "---\nType: Test\nAuthority: nonexistent/ghost.md\n---\n\nContent."
-        )
+        broken_md.write_text("---\nType: Test\nAuthority: nonexistent/ghost.md\n---\n\nContent.")
 
         # Path 3: No authority field → passes
         no_auth_md = tmp_path / "no_auth.md"

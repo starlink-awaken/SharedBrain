@@ -29,6 +29,7 @@ from pathlib import Path
 # DI Container support
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer
+
     HAS_DI_CONTAINER = True
 except ImportError:
     HAS_DI_CONTAINER = False

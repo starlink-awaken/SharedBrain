@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -43,7 +44,6 @@ class _MetaVerifyMixin:
 
         return len(errors) == 0, errors
 
-
     def _verify_logic(self, report: Any) -> tuple[bool, list[str]]:
         """逻辑验证"""
         errors = []
@@ -56,7 +56,6 @@ class _MetaVerifyMixin:
             errors.append("逻辑错误: matched + unmatched > total")
 
         return len(errors) == 0, errors
-
 
     def _verify_semantic(
         self,
@@ -135,7 +134,6 @@ class _MetaVerifyMixin:
 
         return valid, false_positives, false_negatives
 
-
     def _calculate_confidence(
         self,
         syntax_valid: bool,
@@ -177,7 +175,6 @@ class _MetaVerifyMixin:
             },
         )
 
-
     def _is_likely_false_positive(self, issue: Any) -> bool:
         """判断是否可能是误报"""
         # 简单启发式规则
@@ -186,7 +183,6 @@ class _MetaVerifyMixin:
             return True
         return False
 
-
     def _is_likely_false_negative(self, entity: dict) -> bool:
         """判断是否可能是漏报"""
         # 简单启发式规则
@@ -194,7 +190,6 @@ class _MetaVerifyMixin:
         if "public" in name or "api" in name:
             return True
         return False
-
 
     def calculate_confidence(
         self,
@@ -228,5 +223,3 @@ class _MetaVerifyMixin:
                 "benchmark": benchmark_pass_rate,
             },
         )
-
-

@@ -6,6 +6,7 @@ Version: 1.0.0
 Summary: Benchmark for VectorMemoryGateway performance with large datasets.
 ---
 """
+
 import os
 import time
 
@@ -31,7 +32,9 @@ class TestVectorBenchmark:
         print("\n[Benchmark] Injecting 1100 records...")
         start_inject = time.time()
         for i in range(1100):
-            gateway.write_memory(uri, token, f"This is memory fragment number {i} for performance testing.")
+            gateway.write_memory(
+                uri, token, f"This is memory fragment number {i} for performance testing."
+            )
         inject_duration = time.time() - start_inject
         print(f"[Benchmark] Injection completed in {inject_duration:.2f}s")
 

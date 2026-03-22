@@ -9,6 +9,7 @@ Summary: Shared import bootstrap helpers for D-Harvest root scripts.
 Authority: organs/D_Harvest/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import sys

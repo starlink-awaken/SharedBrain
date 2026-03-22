@@ -95,6 +95,7 @@ class ImmunityGuard(BaseMembrane):
         # [RFC-004] Trace Analysis Integration
         try:
             from .trace_analyzer import TraceAnalyzerArchetype
+
             self.analyzer = TraceAnalyzerArchetype()
         except ImportError:
             self.analyzer = None

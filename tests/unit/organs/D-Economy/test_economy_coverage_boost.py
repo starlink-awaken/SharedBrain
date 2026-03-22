@@ -56,22 +56,26 @@ from organs.D_Economy.organs.reward_bridge import RewardBridge, RewardRecord
 # Lazy imports for organs that may have optional heavy dependencies
 def _import_eu_visualizer():
     from organs.D_Economy.organs.eu_visualizer import EUVisualizer
+
     return EUVisualizer
 
 
 def _import_federation_ledger():
     from organs.D_Economy.organs.federation_ledger import FederationLedger, FederationTransfer
+
     return FederationLedger, FederationTransfer
 
 
 def _import_metabolic_models():
     from organs.D_Economy.organs.metabolic_models import Experience, Intent, UtilityLedger
+
     return Intent, Experience, UtilityLedger
 
 
 # ============================================================================
 # RewardBridge — lifecycle
 # ============================================================================
+
 
 class TestRewardBridgeLifecycle:
     """Basic construction and BaseMembrane compliance."""
@@ -87,10 +91,7 @@ class TestRewardBridgeLifecycle:
     def test_has_metadata_path(self):
         bridge = RewardBridge()
         # BaseMembrane stores metadata_path; either attribute name is acceptable
-        has_path = (
-            hasattr(bridge, "_metadata_path")
-            or hasattr(bridge, "metadata_path")
-        )
+        has_path = hasattr(bridge, "_metadata_path") or hasattr(bridge, "metadata_path")
         assert has_path
 
     def test_empty_history_on_init(self):
@@ -109,6 +110,7 @@ class TestRewardBridgeLifecycle:
 # ============================================================================
 # RewardBridge — register_reward_source
 # ============================================================================
+
 
 class TestRewardBridgeRegisterSource:
     """Tests for register_reward_source()."""
@@ -151,6 +153,7 @@ class TestRewardBridgeRegisterSource:
 # ============================================================================
 # RewardBridge — distribute_reward
 # ============================================================================
+
 
 class TestRewardBridgeDistributeReward:
     """Tests for distribute_reward()."""
@@ -214,6 +217,7 @@ class TestRewardBridgeDistributeReward:
 # RewardBridge — get_reward_history
 # ============================================================================
 
+
 class TestRewardBridgeHistory:
     """Tests for get_reward_history()."""
 
@@ -247,6 +251,7 @@ class TestRewardBridgeHistory:
 # ============================================================================
 # EUVisualizer — sparkline and helpers
 # ============================================================================
+
 
 class TestEUVisualizerSparkline:
     """Tests for EUVisualizer ASCII chart helpers."""
@@ -314,6 +319,7 @@ class TestEUVisualizerSparkline:
 # FederationLedger
 # ============================================================================
 
+
 class TestFederationLedgerCoverage:
     """Tests for FederationLedger using an in-memory/tmp SQLite database."""
 
@@ -362,6 +368,7 @@ class TestFederationLedgerCoverage:
 # ============================================================================
 # Metabolic models (Pydantic)
 # ============================================================================
+
 
 class TestMetabolicModelsCoverage:
     """Additional tests for Intent, Experience, UtilityLedger Pydantic models."""

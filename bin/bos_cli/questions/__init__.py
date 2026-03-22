@@ -13,6 +13,7 @@ Tags:
 Authority: bin/bos_cli/tutorial.py
 ---
 """
+
 from __future__ import annotations
 
 import subprocess

@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -79,14 +80,22 @@ except ImportError:
     _HAS_WATCHDOG = False
 
 try:
-    NectarEngine = __import__("organs.D_Economy.organs.nectar_engine", fromlist=["NectarEngine"]).NectarEngine
-    CrystallizationGate = __import__("organs.D_Genesis.organs.crystallization_gate", fromlist=["CrystallizationGate"]).CrystallizationGate
+    NectarEngine = __import__(
+        "organs.D_Economy.organs.nectar_engine", fromlist=["NectarEngine"]
+    ).NectarEngine
+    CrystallizationGate = __import__(
+        "organs.D_Genesis.organs.crystallization_gate", fromlist=["CrystallizationGate"]
+    ).CrystallizationGate
 
     _HAS_REWARD_ENGINES = True
 except ImportError:
     try:
-        NectarEngine = __import__("organs.D_Economy.organs.nectar_engine", fromlist=["NectarEngine"]).NectarEngine  # type: ignore[no-redef]
-        CrystallizationGate = __import__("organs.D_Genesis.organs.crystallization_gate", fromlist=["CrystallizationGate"]).CrystallizationGate  # type: ignore[no-redef]
+        NectarEngine = __import__(
+            "organs.D_Economy.organs.nectar_engine", fromlist=["NectarEngine"]
+        ).NectarEngine  # type: ignore[no-redef]
+        CrystallizationGate = __import__(
+            "organs.D_Genesis.organs.crystallization_gate", fromlist=["CrystallizationGate"]
+        ).CrystallizationGate  # type: ignore[no-redef]
 
         _HAS_REWARD_ENGINES = True
     except (ImportError, TypeError, ValueError, AttributeError) as e:
@@ -274,6 +283,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 ConnectivityManager,
                 ConnectivityState,
             )
+
             self._connectivity = ConnectivityManager()
         except ImportError:
             logger.warning("[SwarmLifecycleManager] ConnectivityManager not available")
@@ -305,7 +315,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             # Fall back to standalone mode
             if self._connectivity:
                 self._connectivity.transition(ConnectivityState.STANDALONE)  # type: ignore[name-defined]
-            logger.warning("[SwarmLifecycleManager] No peers discovered, falling back to STANDALONE")
+            logger.warning(
+                "[SwarmLifecycleManager] No peers discovered, falling back to STANDALONE"
+            )
             return False
 
     def discover_peers(self) -> list[str]:
@@ -398,7 +410,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def _ensure_reward_engines(self) -> None:
         """Lazily resolve reward engines on the first reap path that needs them."""
-        if (self._nectar_engine is not None and self._crystal_gate is not None) or not _HAS_REWARD_ENGINES:
+        if (
+            self._nectar_engine is not None and self._crystal_gate is not None
+        ) or not _HAS_REWARD_ENGINES:
             return
         try:
             if self._nectar_engine is None:
@@ -886,13 +900,14 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         for row in candidates:
             wid = row["worker_id"]
             self._state_store.record_transition(
-                wid, row["state"], "REAPED", reason="crash_recovery",
+                wid,
+                row["state"],
+                "REAPED",
+                reason="crash_recovery",
             )
             self._state_store.mark_reaped(wid)
             recovered_ids.append(wid)
-            logger.info(
-                "[SwarmLifecycleManager] Crash recovery: marked worker '%s' as REAPED", wid
-            )
+            logger.info("[SwarmLifecycleManager] Crash recovery: marked worker '%s' as REAPED", wid)
         return recovered_ids
 
     def register_state_change_callback(
@@ -1037,9 +1052,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
         return handle
 
-    def _store_agent_metadata_via_bos(
-        self, worker_id: str, spore_id: str, pid: int
-    ) -> None:
+    def _store_agent_metadata_via_bos(self, worker_id: str, spore_id: str, pid: int) -> None:
         """Persist spawned-worker metadata via bos://D-Memory/store.
 
         Uses importlib so that D-Memory is a soft dependency; any failure is
@@ -1058,25 +1071,19 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         import json as _json  # noqa: PLC0415
 
         key = f"bos://D-Memory/agent/{worker_id}/metadata"
-        value = _json.dumps(
-            {"worker_id": worker_id, "spore_id": spore_id, "pid": pid}
-        )
+        value = _json.dumps({"worker_id": worker_id, "spore_id": spore_id, "pid": pid})
 
         try:
             loop = _asyncio.get_running_loop()
         except RuntimeError:
             try:
-                _asyncio.run(
-                    _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
-                )
+                _asyncio.run(_api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0))
             except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
                 logger.debug("[SwarmLifecycleManager] metadata persistence skipped: %s", exc)
             return
 
         try:
-            loop.create_task(
-                _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
-            )
+            loop.create_task(_api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0))
         except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             logger.debug("[SwarmLifecycleManager] metadata persistence skipped: %s", exc)
 
@@ -1123,7 +1130,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if self._state_store is not None:
             try:
                 self._state_store.record_transition(
-                    worker_id, old_state.value, new_state.value,
+                    worker_id,
+                    old_state.value,
+                    new_state.value,
                 )
                 self._state_store.save_worker(handle)
             except (AttributeError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error):

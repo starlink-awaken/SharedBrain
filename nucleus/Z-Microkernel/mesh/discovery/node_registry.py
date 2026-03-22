@@ -10,6 +10,7 @@ Summary: '分布式节点注册表 - 跟踪集群内的活跃 B-OS 节点'
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -34,6 +35,7 @@ _log = logging.getLogger(__name__)
 
 logger = logging.getLogger("bos.node_registry")
 
+
 class NodeRegistry(BaseMembrane):
     """
     分布式节点表 (Phase 1 Task 3)
@@ -43,7 +45,9 @@ class NodeRegistry(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/node_registry.py")
         root = os.environ.get("BOS_ROOT", os.getcwd())
-        self.db_path = db_path or os.path.join(root, str(ProjectPaths.get_core_db_path("discovery.db")))
+        self.db_path = db_path or os.path.join(
+            root, str(ProjectPaths.get_core_db_path("discovery.db"))
+        )
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 
@@ -62,12 +66,15 @@ class NodeRegistry(BaseMembrane):
         from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
             SQLiteRelationalPlugin,
         )
+
         db = SQLiteRelationalPlugin(self.db_path)
         db.connect()
         db.execute(schema)
         db.disconnect()
 
-    def register_node(self, node_id: str, ip: str, port: int, capabilities: dict[str, Any], verified: bool = False):
+    def register_node(
+        self, node_id: str, ip: str, port: int, capabilities: dict[str, Any], verified: bool = False
+    ):
         """
         注册或更新远程节点信息
         """
@@ -76,6 +83,7 @@ class NodeRegistry(BaseMembrane):
         from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
             SQLiteRelationalPlugin,
         )
+
         db = SQLiteRelationalPlugin(self.db_path)
         db.connect()
         db.execute(
@@ -87,7 +95,7 @@ class NodeRegistry(BaseMembrane):
                 capabilities=excluded.capabilities, last_seen=excluded.last_seen,
                 soul_verified=excluded.soul_verified
             """,
-            (node_id, ip, port, "ALIVE", caps_str, time.time(), 1 if verified else 0)
+            (node_id, ip, port, "ALIVE", caps_str, time.time(), 1 if verified else 0),
         )
         db.disconnect()
 
@@ -98,6 +106,7 @@ class NodeRegistry(BaseMembrane):
         from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
             SQLiteRelationalPlugin,
         )
+
         db = SQLiteRelationalPlugin(self.db_path)
         db.connect()
         db.execute("UPDATE cluster_nodes SET status='OFFLINE' WHERE node_id=?", (node_id,))
@@ -107,22 +116,28 @@ class NodeRegistry(BaseMembrane):
         """
         获取所有活跃且通过验证的节点
         """
-        threshold = time.time() - 60 # 1分钟超时
+        threshold = time.time() - 60  # 1分钟超时
         from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
             SQLiteRelationalPlugin,
         )
+
         db = SQLiteRelationalPlugin(self.db_path)
         db.connect()
         try:
-            return db.query("SELECT * FROM cluster_nodes WHERE status='ALIVE' AND last_seen > ? AND soul_verified=1", (threshold,))
+            return db.query(
+                "SELECT * FROM cluster_nodes WHERE status='ALIVE' AND last_seen > ? AND soul_verified=1",
+                (threshold,),
+            )
         finally:
             db.disconnect()
 
     def validate_internal_state(self) -> bool:
         return os.path.exists(self.db_path)
 
+
 # 全局单例 - 懒加载
 _registry_instance: NodeRegistry | None = None
+
 
 def get_node_registry() -> NodeRegistry:
     """获取全局 NodeRegistry 单例（懒加载）"""
@@ -131,8 +146,10 @@ def get_node_registry() -> NodeRegistry:
         _registry_instance = NodeRegistry()
     return _registry_instance
 
+
 # 向后兼容 - 但不立即实例化
 Registry = None  # 延迟到首次访问时初始化
+
 
 def __getattr__(name):
     """模块级别的懒加载属性访问"""

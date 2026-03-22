@@ -36,7 +36,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 # Mock classes for testing
 class MockEntity:
     def __init__(self, entity_id: str, name: str = "test"):

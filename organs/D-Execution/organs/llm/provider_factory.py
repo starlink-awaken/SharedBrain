@@ -24,8 +24,11 @@ from organs.D_Execution.organs.llm.provider import (
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 if TYPE_CHECKING:
     pass
@@ -102,7 +105,9 @@ class LLMProviderFactory(BaseMembrane):
         else:
             self._priority.append(name)
 
-        logger.debug("[LLMProviderFactory] registered provider=%r priority_list=%r", name, self._priority)
+        logger.debug(
+            "[LLMProviderFactory] registered provider=%r priority_list=%r", name, self._priority
+        )
 
     # ------------------------------------------------------------------
     # Retrieval
@@ -115,7 +120,9 @@ class LLMProviderFactory(BaseMembrane):
             KeyError: 如果指定名称未注册。
         """
         if name not in self._registry:
-            raise KeyError(f"LLMProvider {name!r} not registered. Available: {self.get_available_providers()}")
+            raise KeyError(
+                f"LLMProvider {name!r} not registered. Available: {self.get_available_providers()}"
+            )
         return self._registry[name]
 
     def get_available_providers(self) -> list[str]:
@@ -141,8 +148,7 @@ class LLMProviderFactory(BaseMembrane):
                 logger.debug("[LLMProviderFactory] best_available=%r", name)
                 return provider
         raise RuntimeError(
-            "No LLM providers are currently available. "
-            f"Registered: {list(self._registry.keys())}"
+            f"No LLM providers are currently available. Registered: {list(self._registry.keys())}"
         )
 
     def get_all_providers(self) -> dict[str, LLMProvider]:

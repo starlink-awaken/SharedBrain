@@ -10,11 +10,11 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 logger: Incomplete
 
 class TransactionStatus(Enum):
-    PENDING = 'pending'
-    PREPARING = 'preparing'
-    COMMITTED = 'committed'
-    ROLLED_BACK = 'rolled_back'
-    FAILED = 'failed'
+    PENDING = "pending"
+    PREPARING = "preparing"
+    COMMITTED = "committed"
+    ROLLED_BACK = "rolled_back"
+    FAILED = "failed"
 
 @dataclass
 class Transaction:
@@ -39,13 +39,24 @@ class AtomicStateManager(BaseMembrane):
     role_state_storage: Incomplete
     session_storage: Incomplete
     worker_registry: Incomplete
-    def __init__(self, role_state_storage: Any | None = None, session_storage: Any | None = None, worker_registry: Any | None = None) -> None: ...
-    def assume_role_atomic(self, role_id: str, worker_id: str, task_context: dict) -> tuple[bool, str | None]: ...
+    def __init__(
+        self,
+        role_state_storage: Any | None = None,
+        session_storage: Any | None = None,
+        worker_registry: Any | None = None,
+    ) -> None: ...
+    def assume_role_atomic(
+        self, role_id: str, worker_id: str, task_context: dict
+    ) -> tuple[bool, str | None]: ...
     def release_role_atomic(self, session_id: str) -> tuple[bool, str | None]: ...
     def check_version_conflict(self, expected_version: int, actual_version: int) -> bool: ...
-    def get_transaction_history(self, role_id: str | None = None, limit: int = 100) -> list[Transaction]: ...
+    def get_transaction_history(
+        self, role_id: str | None = None, limit: int = 100
+    ) -> list[Transaction]: ...
 
-def create_atomic_manager(use_persistent_storage: bool = False, db_path: str = '.bos_atomic_states.db') -> AtomicStateManager: ...
+def create_atomic_manager(
+    use_persistent_storage: bool = False, db_path: str = ".bos_atomic_states.db"
+) -> AtomicStateManager: ...
 
 class _SQLiteRoleStateStorage(BaseMembrane):
     def __init__(self, db_path: str) -> None: ...
@@ -54,4 +65,4 @@ class _SQLiteRoleStateStorage(BaseMembrane):
     def atomic_save(self, role_id: str, state: dict, expected_version: int): ...
 
 class _SQLiteAtomicStateManager(AtomicStateManager, BaseMembrane):
-    def __init__(self, db_path: str = '.bos_atomic_states.db') -> None: ...
+    def __init__(self, db_path: str = ".bos_atomic_states.db") -> None: ...

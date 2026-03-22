@@ -417,9 +417,7 @@ class TestFullApprovalLifecycle:
         router.route_to_committee(req.id, "finance-committee")
         assert router.get_request(req.id).status == STATUS_ROUTED
 
-        router.record_decision(
-            req.id, "rejected", "Over budget for current quarter", "@CFO"
-        )
+        router.record_decision(req.id, "rejected", "Over budget for current quarter", "@CFO")
         final = router.get_request(req.id)
         assert final.status == STATUS_REJECTED
 

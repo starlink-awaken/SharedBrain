@@ -57,12 +57,12 @@ class AggregatedReport:
     failed: int
     success_rate: float
     avg_quality: float
-    combined_output: str           # concatenated/merged output
-    markdown_report: str           # full formatted report
-    key_findings: list[str] = field(default_factory=list)   # bullet points extracted
-    errors: list[str] = field(default_factory=list)         # error messages from failed workers
-    eu_consumed: float = 0.0       # total energy units
-    duration_s: float = 0.0        # max duration across workers
+    combined_output: str  # concatenated/merged output
+    markdown_report: str  # full formatted report
+    key_findings: list[str] = field(default_factory=list)  # bullet points extracted
+    errors: list[str] = field(default_factory=list)  # error messages from failed workers
+    eu_consumed: float = 0.0  # total energy units
+    duration_s: float = 0.0  # max duration across workers
     created_at: float = field(default_factory=time.time)
 
 
@@ -70,9 +70,9 @@ class AggregatedReport:
 
 
 class ResultAggregator(BaseMembrane):
-
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/result_aggregator.py")
+
     """Converts a flat list of :class:`~nucleus.interfaces.swarm.TaskResult`
     objects into a rich :class:`AggregatedReport`.
 
@@ -105,34 +105,24 @@ class ResultAggregator(BaseMembrane):
         success_rate = (successful / total) if total > 0 else 0.0
 
         # Quality average over *all* results that have a quality score
-        quality_scores = [
-            getattr(r, "quality_score", 0.0) for r in results
-        ]
+        quality_scores = [getattr(r, "quality_score", 0.0) for r in results]
         avg_quality = (sum(quality_scores) / total) if total > 0 else 0.0
 
         # Energy & timing
         eu_consumed = sum(getattr(r, "eu_consumed", 0.0) for r in results)
-        duration_s = max(
-            (getattr(r, "duration_s", 0.0) for r in results), default=0.0
-        )
+        duration_s = max((getattr(r, "duration_s", 0.0) for r in results), default=0.0)
 
         # Outputs & errors
         outputs = [getattr(r, "output", "") for r in results if getattr(r, "output", "")]
         combined_output = "\n\n".join(outputs)
 
-        errors = [
-            getattr(r, "error", "")
-            for r in failed_items
-            if getattr(r, "error", "")
-        ]
+        errors = [getattr(r, "error", "") for r in failed_items if getattr(r, "error", "")]
 
         # Key findings extracted from all successful outputs
         key_findings = self.extract_key_findings(outputs)
 
         # Resolve task_id
-        resolved_task_id = task_id or (
-            getattr(results[0], "task_id", "") if results else ""
-        )
+        resolved_task_id = task_id or (getattr(results[0], "task_id", "") if results else "")
 
         report = AggregatedReport(
             task_id=resolved_task_id,
@@ -179,17 +169,15 @@ class ResultAggregator(BaseMembrane):
         lines.append("")
 
         # ── Success / failure badges ──────────────────────────────────
-        success_badge = f"![success](https://img.shields.io/badge/success-{report.successful}-brightgreen)"
+        success_badge = (
+            f"![success](https://img.shields.io/badge/success-{report.successful}-brightgreen)"
+        )
         failure_badge = f"![failed](https://img.shields.io/badge/failed-{report.failed}-red)"
         rate_pct = f"{report.success_rate * 100:.1f}%"
         lines.append(f"{success_badge}  {failure_badge}")
         lines.append("")
-        lines.append(
-            "| Workers | Successful | Failed | Success Rate |"
-        )
-        lines.append(
-            "|---------|------------|--------|--------------|"
-        )
+        lines.append("| Workers | Successful | Failed | Success Rate |")
+        lines.append("|---------|------------|--------|--------------|")
         lines.append(
             f"| {report.total_workers} | {report.successful} | {report.failed} | {rate_pct} |"
         )
@@ -264,9 +252,7 @@ class ResultAggregator(BaseMembrane):
                     continue
 
                 match = (
-                    _BULLET_RE.match(line)
-                    or _NUMBERED_RE.match(line)
-                    or _KEYWORD_RE.match(line)
+                    _BULLET_RE.match(line) or _NUMBERED_RE.match(line) or _KEYWORD_RE.match(line)
                 )
                 if match:
                     text = match.group(1).strip()
@@ -300,8 +286,8 @@ class ResultAggregator(BaseMembrane):
 
         # Build content
         rate_pct = f"{report.success_rate * 100:.1f}%"
-        status_color = "green" if report.failed == 0 else (
-            "yellow" if report.successful > 0 else "red"
+        status_color = (
+            "green" if report.failed == 0 else ("yellow" if report.successful > 0 else "red")
         )
 
         content_lines: list[str] = [
@@ -329,8 +315,8 @@ class ResultAggregator(BaseMembrane):
 
         text = _RichText.from_markup("\n".join(content_lines))
 
-        title_color = "green" if report.failed == 0 else (
-            "yellow" if report.successful > 0 else "red"
+        title_color = (
+            "green" if report.failed == 0 else ("yellow" if report.successful > 0 else "red")
         )
         title = f"[bold {title_color}]Swarm Execution Report[/bold {title_color}]"
 

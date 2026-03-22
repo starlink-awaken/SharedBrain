@@ -1,4 +1,5 @@
 """Tests for bos doctor diagnostics — M12 Workstream V."""
+
 from __future__ import annotations
 
 import time
@@ -231,9 +232,7 @@ class TestSystemDoctor:
         report = doctor.run()
         for r in report.results:
             if r.name in import_check_names:
-                assert r.status == CheckStatus.PASS, (
-                    f"Import check '{r.name}' failed: {r.message}"
-                )
+                assert r.status == CheckStatus.PASS, f"Import check '{r.name}' failed: {r.message}"
 
     def test_duration_ms_populated(self) -> None:
         doctor = SystemDoctor()

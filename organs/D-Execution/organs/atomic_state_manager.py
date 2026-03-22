@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -352,9 +353,7 @@ class AtomicStateManager(BaseMembrane):
             logger.error(f"Error in release_role_atomic: {e}")
             return False, str(e)
 
-    def check_version_conflict(
-        self, expected_version: int, actual_version: int
-    ) -> bool:
+    def check_version_conflict(self, expected_version: int, actual_version: int) -> bool:
         """乐观锁版本检查 – 整数版本号比较，而非字符串匹配。
 
         Returns:
@@ -501,7 +500,10 @@ class _SQLiteRoleStateStorage(BaseMembrane):
                 ).fetchone()
                 current_version = current[0] if current else 0
                 if current_version != expected_version:
-                    return False, f"Version conflict: expected {expected_version}, got {current_version}"
+                    return (
+                        False,
+                        f"Version conflict: expected {expected_version}, got {current_version}",
+                    )
                 conn.execute(
                     """INSERT INTO atomic_states(role_id, state_json, version, updated_at)
                        VALUES(?,?,?,?)

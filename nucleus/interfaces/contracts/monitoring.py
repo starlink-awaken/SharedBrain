@@ -10,6 +10,7 @@ Keywords: [monitoring, slo, alert, contract]
 ---
 D-Monitoring API Contracts — authoritative signatures for monitoring organs.
 """
+
 from __future__ import annotations
 
 # ---------------------------------------------------------------------------

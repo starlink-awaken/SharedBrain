@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -81,7 +82,9 @@ class TestSymphonyGammaFull(unittest.TestCase):
         print("🚫 [Step 2] Agent-2 尝试调用已锁定的器官...")
         mock_dispatcher = MagicMock()
         self.coordinator.tool_dispatcher = mock_dispatcher
-        res = asyncio.run(self.coordinator.agent_call_tool("agent-2", "genesis", "perform_surgery", {}))
+        res = asyncio.run(
+            self.coordinator.agent_call_tool("agent-2", "genesis", "perform_surgery", {})
+        )
         self.assertEqual(res["status"], "error")
         self.assertIn("locked", res["message"])
         mock_dispatcher.call.assert_not_called()
@@ -148,7 +151,9 @@ class TestSymphonyGammaFull(unittest.TestCase):
         self.orchestrator.decompose_vision(vision_id)
 
         with (
-            patch("nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge.agent_send_envelope") as mock_send,
+            patch(
+                "nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge.agent_send_envelope"
+            ) as mock_send,
             patch.object(self.orchestrator, "_resolve_target", return_value="worker-swarm"),
         ):
             asyncio.run(self.orchestrator.dispatch_tasks(vision_id))

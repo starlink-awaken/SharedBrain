@@ -7,6 +7,7 @@ Layer: L3
 Summary: BaseMembrane compliance tests for D-Excretion organ service classes
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -26,42 +27,49 @@ import pytest
 @pytest.fixture()
 def garbage_collector(tmp_path):
     from organs.D_Excretion.organs.garbage_collector import GarbageCollector
+
     return GarbageCollector(root=tmp_path)
 
 
 @pytest.fixture()
 def knowledge_distiller(tmp_path):
     from organs.D_Excretion.organs.knowledge_distiller import KnowledgeDistiller
+
     return KnowledgeDistiller(db_path=tmp_path / "patterns.db")
 
 
 @pytest.fixture()
 def lysosome_protocol():
     from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
+
     return LysosomeProtocol(capacity_registry={})
 
 
 @pytest.fixture()
 def archive_manager(tmp_path):
     from organs.D_Excretion.organs.archive_manager import ArchiveManager
+
     return ArchiveManager(db_path=tmp_path / "archives.db")
 
 
 @pytest.fixture()
 def lysosome(tmp_path):
     from organs.D_Excretion.organs.lysosome import Lysosome
+
     return Lysosome(root=tmp_path)
 
 
 @pytest.fixture()
 def distiller_daemon():
     from organs.D_Excretion.organs.distiller_daemon import DistillerDaemon
+
     return DistillerDaemon()
 
 
 # ---------------------------------------------------------------------------
 # Helper
 # ---------------------------------------------------------------------------
+
 
 def _assert_membrane_attrs(obj) -> None:
     cls = type(obj).__name__
@@ -80,6 +88,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 # Part A — BaseMembrane compliance (6 tests, one per class)
 # ===========================================================================
 
+
 class TestGarbageCollectorCompliance:
     """Test 1: GarbageCollector has BaseMembrane attributes."""
 
@@ -91,6 +100,7 @@ class TestGarbageCollectorCompliance:
 
     def test_status_initializing_before_init(self, tmp_path):
         from organs.D_Excretion.organs.garbage_collector import GarbageCollector
+
         gc = GarbageCollector(root=tmp_path)
         # status is INITIALIZING after construction (BaseMembrane default)
         assert gc.status in ("INITIALIZING", "ACTIVE")  # either valid
@@ -150,6 +160,7 @@ class TestLysosomeCompliance:
 
     def test_organ_id_is_valid_uuid(self, lysosome):
         import uuid
+
         parsed = uuid.UUID(lysosome.organ_id)
         assert str(parsed) == lysosome.organ_id
 
@@ -168,9 +179,9 @@ class TestDistillerDaemonCompliance:
         assert isinstance(result, dict)
 
     def test_source_uses_canonical_ledger_imports(self):
-        source = (
-            PROJECT_ROOT / "organs/D-Excretion/organs/distiller_daemon.py"
-        ).read_text(encoding="utf-8")
+        source = (PROJECT_ROOT / "organs/D-Excretion/organs/distiller_daemon.py").read_text(
+            encoding="utf-8"
+        )
         assert "sys.path.append" not in source
         assert "from energy_ledger import Ledger" not in source
         assert 'importlib.import_module("organs.D_Economy.organs.energy_ledger")' in source
@@ -207,7 +218,9 @@ class TestDistillerDaemonCompliance:
         assert calls[1][1]["amount"] == 2.0
         assert "Daemon performed background knowledge cleanup." in calls[1][1]["memo"]
 
-    def test_run_cycle_gracefully_handles_missing_ledger_module(self, distiller_daemon, monkeypatch):
+    def test_run_cycle_gracefully_handles_missing_ledger_module(
+        self, distiller_daemon, monkeypatch
+    ):
         from organs.D_Excretion.organs import distiller_daemon as daemon_mod
 
         def _raise_import(_name: str):
@@ -218,7 +231,9 @@ class TestDistillerDaemonCompliance:
 
         assert distiller_daemon.run_cycle() is False
 
-    def test_run_cycle_gracefully_handles_ledger_loader_oserror(self, distiller_daemon, monkeypatch):
+    def test_run_cycle_gracefully_handles_ledger_loader_oserror(
+        self, distiller_daemon, monkeypatch
+    ):
         from organs.D_Excretion.organs import distiller_daemon as daemon_mod
 
         def _raise_import(_name: str):
@@ -233,6 +248,7 @@ class TestDistillerDaemonCompliance:
 # ===========================================================================
 # Part B — Core D-Excretion functionality (4+ tests)
 # ===========================================================================
+
 
 class TestLysosomeProtocolFunctionality:
     """Test 7: LysosomeProtocol.digest() returns required keys."""
@@ -300,6 +316,7 @@ class TestLysosomeProtocolReclaimCapacity:
 
     def test_reclaim_updates_registry(self):
         from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
+
         registry = {}
         lp = LysosomeProtocol(capacity_registry=registry)
         lp.reclaim_capacity(512)
@@ -320,12 +337,14 @@ class TestGarbageCollectorFunctionality:
 
     def test_instantiation_with_tmp_path(self, tmp_path):
         from organs.D_Excretion.organs.garbage_collector import GarbageCollector
+
         gc = GarbageCollector(root=tmp_path)
         assert gc is not None
         assert gc.root == tmp_path
 
     def test_archive_dir_created(self, tmp_path):
         from organs.D_Excretion.organs.garbage_collector import GarbageCollector
+
         gc = GarbageCollector(root=tmp_path)
         assert gc.archive_dir.exists(), "archive_dir should be created on init"
 
@@ -338,14 +357,17 @@ class TestGarbageCollectorFunctionality:
 # Part C — UUID uniqueness across D-Excretion instances
 # ===========================================================================
 
+
 class TestExcretionUUIDUniqueness:
     def test_lysosome_protocol_unique_ids(self):
         from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
+
         a, b = LysosomeProtocol({}), LysosomeProtocol({})
         assert a.organ_id != b.organ_id
 
     def test_archive_manager_unique_ids(self, tmp_path):
         from organs.D_Excretion.organs.archive_manager import ArchiveManager
+
         a = ArchiveManager(db_path=tmp_path / "a.db")
         b = ArchiveManager(db_path=tmp_path / "b.db")
         assert a.organ_id != b.organ_id
@@ -354,6 +376,7 @@ class TestExcretionUUIDUniqueness:
 # ===========================================================================
 # Part D — isinstance checks for BaseMembrane inheritance
 # ===========================================================================
+
 
 class TestExcretionBasemembraneInheritance:
     def test_garbage_collector_is_basemembrane(self, garbage_collector):

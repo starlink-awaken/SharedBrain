@@ -7,6 +7,7 @@ Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -53,7 +54,6 @@ Information Pipeline - 信息流管道
 """
 
 _log = logging.getLogger(__name__)
-
 
 
 class InformationPipeline(BaseMembrane):
@@ -160,7 +160,9 @@ class InformationPipeline(BaseMembrane):
             self._log_acquisition(source, data_size, energy_cost)
 
             duration = time.time() - start_time
-            _log.info("✅ [Pipeline] Acquired {data_size} bytes from {source_type} ({duration:.2f}s)")
+            _log.info(
+                "✅ [Pipeline] Acquired {data_size} bytes from {source_type} ({duration:.2f}s)"
+            )
 
             return {
                 "status": "success",

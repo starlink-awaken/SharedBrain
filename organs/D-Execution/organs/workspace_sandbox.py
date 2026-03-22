@@ -10,6 +10,7 @@ Constraint: "[!] COPY_ON_WRITE_SANDBOX_PROTOCOL"
 Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独立工作空间隔离'
 ---
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -89,6 +90,7 @@ def scan_input_file_content(file_path: str) -> tuple[bool, str]:
         return True, "ok"
     except OSError as e:
         return False, f"cannot read input file: {e}"
+
 
 # 基础目录（支持环境变量覆盖）
 _BASE_WORKSPACE_DIR = Path(os.environ.get("BOS_WORKSPACE_DIR", "/tmp/sharedbrain/workspaces"))

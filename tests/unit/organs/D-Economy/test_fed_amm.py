@@ -7,10 +7,7 @@ def test_amm_controller_swap_eu_to_rep():
     controller = AMMController()
 
     # 模拟 BOS-URI 调用: bos://economy/amm/swap
-    params = {
-        "direction": "eu_to_rep",
-        "amount": 100.0
-    }
+    params = {"direction": "eu_to_rep", "amount": 100.0}
 
     result = controller.call("swap", params)
 
@@ -18,6 +15,7 @@ def test_amm_controller_swap_eu_to_rep():
     assert result["amount_in"] == 100.0
     assert result["amount_out"] > 0
     assert result["price_impact"] > 0
+
 
 def test_amm_controller_status():
     """验证 AMM 控制器返回市场状态。"""

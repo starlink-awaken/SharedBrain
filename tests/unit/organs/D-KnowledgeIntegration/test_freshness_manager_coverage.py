@@ -3,6 +3,7 @@ Coverage boost for freshness_manager.py - knowledge freshness management.
 
 Tests FreshnessManager time-based knowledge validation.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -17,6 +18,7 @@ from organs.D_KnowledgeIntegration.services.freshness.freshness_manager import (
 @dataclass
 class KnowledgeTriple:
     """知识三元组"""
+
     subject: str
     predicate: str
     obj: str
@@ -95,9 +97,7 @@ class TestIsFresh:
         # Recent timestamp (within 24 hours)
         recent_ts = (datetime.now(UTC) - timedelta(hours=12)).isoformat()
 
-        mock_fg.recursive_query = Mock(
-            return_value=[{"subject": "test", "timestamp": recent_ts}]
-        )
+        mock_fg.recursive_query = Mock(return_value=[{"subject": "test", "timestamp": recent_ts}])
 
         manager = FreshnessManager(mock_fg)
         result = manager.is_fresh("test", "news")
@@ -111,9 +111,7 @@ class TestIsFresh:
         # Old timestamp (more than 24 hours)
         stale_ts = (datetime.now(UTC) - timedelta(hours=48)).isoformat()
 
-        mock_fg.recursive_query = Mock(
-            return_value=[{"subject": "test", "timestamp": stale_ts}]
-        )
+        mock_fg.recursive_query = Mock(return_value=[{"subject": "test", "timestamp": stale_ts}])
 
         manager = FreshnessManager(mock_fg)
         result = manager.is_fresh("test", "news")
@@ -200,9 +198,7 @@ class TestFilterByTimeWindow:
 
         recent_ts = (datetime.now(UTC) - timedelta(hours=12)).isoformat()
 
-        triples = [
-            KnowledgeTriple("s1", "p1", "o1", metadata={"timestamp": recent_ts})
-        ]
+        triples = [KnowledgeTriple("s1", "p1", "o1", metadata={"timestamp": recent_ts})]
 
         result = manager.filter_by_time_window(triples, 24)
 
@@ -215,9 +211,7 @@ class TestFilterByTimeWindow:
 
         old_ts = (datetime.now(UTC) - timedelta(hours=48)).isoformat()
 
-        triples = [
-            KnowledgeTriple("s1", "p1", "o1", metadata={"timestamp": old_ts})
-        ]
+        triples = [KnowledgeTriple("s1", "p1", "o1", metadata={"timestamp": old_ts})]
 
         result = manager.filter_by_time_window(triples, 24)
 
@@ -228,9 +222,7 @@ class TestFilterByTimeWindow:
         mock_fg = Mock()
         manager = FreshnessManager(mock_fg)
 
-        triples = [
-            KnowledgeTriple("s1", "p1", "o1", metadata={"timestamp": "invalid"})
-        ]
+        triples = [KnowledgeTriple("s1", "p1", "o1", metadata={"timestamp": "invalid"})]
 
         result = manager.filter_by_time_window(triples, 24)
 
@@ -297,9 +289,7 @@ class TestGetStaleKnowledge:
 
         # Mock recursive_query for freshness check
         old_ts = (datetime.now(UTC) - timedelta(hours=48)).isoformat()
-        mock_fg.recursive_query = Mock(
-            return_value=[{"subject": "test", "timestamp": old_ts}]
-        )
+        mock_fg.recursive_query = Mock(return_value=[{"subject": "test", "timestamp": old_ts}])
 
         manager = FreshnessManager(mock_fg)
 
@@ -318,9 +308,7 @@ class TestGetStaleKnowledge:
 
         # All are stale
         old_ts = (datetime.now(UTC) - timedelta(hours=48)).isoformat()
-        mock_fg.recursive_query = Mock(
-            return_value=[{"timestamp": old_ts}]
-        )
+        mock_fg.recursive_query = Mock(return_value=[{"timestamp": old_ts}])
 
         manager = FreshnessManager(mock_fg)
 
@@ -381,9 +369,7 @@ class TestErrorHandling:
         """Test handling of empty timestamp string."""
         mock_fg = Mock()
 
-        mock_fg.recursive_query = Mock(
-            return_value=[{"subject": "test", "timestamp": ""}]
-        )
+        mock_fg.recursive_query = Mock(return_value=[{"subject": "test", "timestamp": ""}])
 
         manager = FreshnessManager(mock_fg)
         result = manager.is_fresh("test", "news")

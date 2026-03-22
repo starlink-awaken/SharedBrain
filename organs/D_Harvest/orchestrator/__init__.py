@@ -49,14 +49,13 @@ _HARVEST_ORCHESTRATOR_SUPPORTED_ERROR_MODULE_PREFIXES = (
 
 
 def _is_supported_harvest_orchestrator_error(exc: BaseException) -> bool:
-    return type(exc).__module__.startswith(
-        _HARVEST_ORCHESTRATOR_SUPPORTED_ERROR_MODULE_PREFIXES
-    )
+    return type(exc).__module__.startswith(_HARVEST_ORCHESTRATOR_SUPPORTED_ERROR_MODULE_PREFIXES)
 
 
 @dataclass
 class HarvestCheckpoint:
     """收割检查点 - 用于故障恢复"""
+
     step: str
     timestamp: str
     data: dict
@@ -68,7 +67,7 @@ class HarvestCheckpoint:
             "step": self.step,
             "timestamp": self.timestamp,
             "data": self.data,
-            "recoverable": self.recoverable
+            "recoverable": self.recoverable,
         }
 
     @classmethod
@@ -80,6 +79,7 @@ class HarvestCheckpoint:
 @dataclass
 class HarvestResult:
     """收割结果"""
+
     success: bool
     items_count: int = 0
     error: str | None = None
@@ -89,28 +89,32 @@ class HarvestResult:
 
 class TemporaryError(Exception):
     """临时错误 - 可重试"""
+
     pass
 
 
 class PermanentError(Exception):
     """永久错误 - 不可重试"""
+
     pass
 
 
 class HarvestOrchestrator:
     """知识收割编排器 - 支持故障恢复与生产级增强"""
 
-    def __init__(self,
-                 source_registry: SourceRegistry,
-                 content_extractor: IContentExtractor,
-                 quality_gate: QualityGate,
-                 knowledge_store: KnowledgeStore | None = None,
-                 checkpoint_dir: Path | None = None,
-                 retry_executor: RetryExecutor | None = None,
-                 rate_limiter: RateLimiter | None = None,
-                 deduplicator: ContentDeduplicator | None = None,
-                 error_classifier: ErrorClassifier | None = None,
-                 version_tracker: ContentVersionTracker | None = None):
+    def __init__(
+        self,
+        source_registry: SourceRegistry,
+        content_extractor: IContentExtractor,
+        quality_gate: QualityGate,
+        knowledge_store: KnowledgeStore | None = None,
+        checkpoint_dir: Path | None = None,
+        retry_executor: RetryExecutor | None = None,
+        rate_limiter: RateLimiter | None = None,
+        deduplicator: ContentDeduplicator | None = None,
+        error_classifier: ErrorClassifier | None = None,
+        version_tracker: ContentVersionTracker | None = None,
+    ):
         """
         Initialize orchestrator with production enhancements
 
@@ -160,17 +164,14 @@ class HarvestOrchestrator:
         from ..sources.connectors.api import ApiSourceConnector
         from ..sources.connectors.web import WebSourceConfig, WebSourceConnector
 
-        connector_map = {
-            'web': WebSourceConnector,
-            'api': ApiSourceConnector
-        }
+        connector_map = {"web": WebSourceConnector, "api": ApiSourceConnector}
 
         connector_class = connector_map.get(source.type)
         if not connector_class:
             raise ValueError(f"Unsupported source type: {source.type}")
 
         # 将字典配置转换为配置对象
-        if source.type == 'web' and isinstance(source.config, dict):
+        if source.type == "web" and isinstance(source.config, dict):
             config = WebSourceConfig(**source.config)
             return connector_class(config)
 
@@ -184,16 +185,14 @@ class HarvestOrchestrator:
                 return HarvestResult(
                     success=False,
                     error=f"Rate limit exceeded for {source_id}",
-                    error_type="temporary"
+                    error_type="temporary",
                 )
 
             # 2. 获取数据
             source = self.sources.get_source(source_id)
             if not source:
                 return HarvestResult(
-                    success=False,
-                    error=f"Source not found: {source_id}",
-                    error_type="permanent"
+                    success=False, error=f"Source not found: {source_id}", error_type="permanent"
                 )
 
             # 3. Fetch raw content and extract structured knowledge
@@ -206,8 +205,7 @@ class HarvestOrchestrator:
 
             try:
                 harvested = await self.retry_executor.execute_with_retry(
-                    _fetch_and_extract,
-                    source_id
+                    _fetch_and_extract, source_id
                 )
             except _HARVEST_ORCHESTRATOR_OPERATIONAL_ERRORS as retry_error:
                 if not _is_supported_harvest_orchestrator_error(retry_error):
@@ -224,7 +222,7 @@ class HarvestOrchestrator:
                 return HarvestResult(
                     success=False,
                     error=f"{category.value}: {str(retry_error)}",
-                    error_type="temporary" if should_retry else "permanent"
+                    error_type="temporary" if should_retry else "permanent",
                 )
 
             # 4. Content deduplication check (ISC-13)
@@ -233,14 +231,14 @@ class HarvestOrchestrator:
                 _log.info(f"Duplicate content skipped for {source_id}")
                 return HarvestResult(
                     success=True,
-                    items_count=0  # No new items harvested
+                    items_count=0,  # No new items harvested
                 )
 
             # 5. Record version for audit trail (ISC-14)
             await self.version_tracker.record_version(
                 source_id=source_id,
                 content=content_str,
-                metadata={"harvested_at": datetime.now(UTC).isoformat()}
+                metadata={"harvested_at": datetime.now(UTC).isoformat()},
             )
 
             # 6. Quality gate validation and storage
@@ -267,9 +265,7 @@ class HarvestOrchestrator:
                         if result is not None:
                             stored_count += 1
                     except (OSError, ValueError, RuntimeError) as store_err:
-                        _log.warning(
-                            f"Failed to store item from {source_id}: {store_err}"
-                        )
+                        _log.warning(f"Failed to store item from {source_id}: {store_err}")
 
             # 8. Clear checkpoint on success
             await self.clear_checkpoint(source_id)
@@ -280,26 +276,16 @@ class HarvestOrchestrator:
             )
 
         except TemporaryError as e:
-            return HarvestResult(
-                success=False,
-                error=str(e),
-                error_type="temporary"
-            )
+            return HarvestResult(success=False, error=str(e), error_type="temporary")
 
         except PermanentError as e:
-            return HarvestResult(
-                success=False,
-                error=str(e),
-                error_type="permanent"
-            )
+            return HarvestResult(success=False, error=str(e), error_type="permanent")
 
         except _HARVEST_ORCHESTRATOR_OPERATIONAL_ERRORS as e:
             if not _is_supported_harvest_orchestrator_error(e):
                 raise
             return HarvestResult(
-                success=False,
-                error=f"Unexpected error: {e}",
-                error_type="unknown"
+                success=False, error=f"Unexpected error: {e}", error_type="unknown"
             )
 
     def _get_checkpoint_path(self, source_id: str) -> Path:
@@ -319,10 +305,7 @@ class HarvestOrchestrator:
             True if checkpoint saved and verified, False otherwise
         """
         checkpoint = HarvestCheckpoint(
-            step=step,
-            timestamp=datetime.now(UTC).isoformat(),
-            data=data,
-            recoverable=True
+            step=step, timestamp=datetime.now(UTC).isoformat(), data=data, recoverable=True
         )
 
         checkpoint_path = self._get_checkpoint_path(source_id)
@@ -330,8 +313,8 @@ class HarvestOrchestrator:
 
         try:
             # Write to temporary file first (atomic write)
-            temp_path = checkpoint_path.with_suffix('.tmp')
-            with open(temp_path, 'w') as f:
+            temp_path = checkpoint_path.with_suffix(".tmp")
+            with open(temp_path, "w") as f:
                 json.dump(checkpoint.to_dict(), f, indent=2)
                 f.flush()
                 os.fsync(f.fileno())
@@ -340,9 +323,9 @@ class HarvestOrchestrator:
             with open(temp_path) as f:
                 loaded = json.load(f)
                 # Verify structure
-                assert loaded['step'] == step
-                assert loaded['timestamp'] == checkpoint.timestamp
-                assert loaded['data'] == data
+                assert loaded["step"] == step
+                assert loaded["timestamp"] == checkpoint.timestamp
+                assert loaded["data"] == data
 
             # Atomic rename
             temp_path.replace(checkpoint_path)
@@ -377,18 +360,18 @@ class HarvestOrchestrator:
                 data = json.load(f)
 
             # Verify required fields
-            required_fields = ['step', 'timestamp', 'data', 'recoverable']
+            required_fields = ["step", "timestamp", "data", "recoverable"]
             if not all(field in data for field in required_fields):
                 _log.error(f"Checkpoint for {source_id} missing required fields")
                 return False
 
             # Verify recoverable flag
-            if not data.get('recoverable', True):
+            if not data.get("recoverable", True):
                 _log.warning(f"Checkpoint for {source_id} marked as non-recoverable")
                 return False
 
             # Verify timestamp format
-            datetime.fromisoformat(data['timestamp'])
+            datetime.fromisoformat(data["timestamp"])
 
             _log.info(f"Checkpoint verified for {source_id} at step {data['step']}")
             return True
@@ -450,7 +433,7 @@ class HarvestOrchestrator:
         max_concurrent: int = 5,
         per_source_timeout: float | None = None,
         batch_timeout: float | None = None,
-        progress_callback: Callable | None = None
+        progress_callback: Callable | None = None,
     ) -> dict[str, HarvestResult]:
         """
         并行收割多个数据源
@@ -501,12 +484,7 @@ class HarvestOrchestrator:
             # 调用进度回调
             if progress_callback:
                 try:
-                    progress_callback(
-                        progress.completed,
-                        progress.total,
-                        source_id,
-                        result
-                    )
+                    progress_callback(progress.completed, progress.total, source_id, result)
                 except _HARVEST_ORCHESTRATOR_OPERATIONAL_ERRORS as e:
                     if not _is_supported_harvest_orchestrator_error(e):
                         raise
@@ -520,7 +498,7 @@ class HarvestOrchestrator:
                 operation=_harvest_with_progress,
                 source_ids=source_ids,
                 timeout=batch_timeout,
-                per_source_timeout=per_source_timeout
+                per_source_timeout=per_source_timeout,
             )
 
             # 处理批量结果
@@ -533,11 +511,11 @@ class HarvestOrchestrator:
                     ):
                         raise concurrent_result.error
                     # 构建错误结果
-                    error_msg = str(concurrent_result.error) if concurrent_result.error else "Unknown error"
+                    error_msg = (
+                        str(concurrent_result.error) if concurrent_result.error else "Unknown error"
+                    )
                     results[source_id] = HarvestResult(
-                        success=False,
-                        error=error_msg,
-                        error_type="concurrent_execution_error"
+                        success=False, error=error_msg, error_type="concurrent_execution_error"
                     )
 
             # 记录未处理的源（如果有）
@@ -546,7 +524,7 @@ class HarvestOrchestrator:
                     results[source_id] = HarvestResult(
                         success=False,
                         error="Source was not processed",
-                        error_type="processing_error"
+                        error_type="processing_error",
                     )
 
             _log.info(
@@ -567,7 +545,7 @@ class HarvestOrchestrator:
                     results[source_id] = HarvestResult(
                         success=False,
                         error=f"Batch timeout after {batch_timeout}s",
-                        error_type="timeout"
+                        error_type="timeout",
                     )
             return results
 
@@ -581,7 +559,7 @@ class HarvestOrchestrator:
                     results[source_id] = HarvestResult(
                         success=False,
                         error=f"Batch execution failed: {str(e)}",
-                        error_type="batch_error"
+                        error_type="batch_error",
                     )
             return results
 
@@ -590,7 +568,7 @@ class HarvestOrchestrator:
         max_concurrent: int = 5,
         per_source_timeout: float | None = None,
         batch_timeout: float | None = None,
-        progress_callback: Callable | None = None
+        progress_callback: Callable | None = None,
     ) -> dict[str, HarvestResult]:
         """
         并行收割所有启用的数据源
@@ -606,8 +584,7 @@ class HarvestOrchestrator:
         """
         # 获取所有启用的数据源
         enabled_sources = [
-            source_id for source_id, source in self.sources.sources.items()
-            if source.enabled
+            source_id for source_id, source in self.sources.sources.items() if source.enabled
         ]
 
         if not enabled_sources:
@@ -621,7 +598,7 @@ class HarvestOrchestrator:
             max_concurrent=max_concurrent,
             per_source_timeout=per_source_timeout,
             batch_timeout=batch_timeout,
-            progress_callback=progress_callback
+            progress_callback=progress_callback,
         )
 
     def get_harvest_statistics(self, results: dict[str, HarvestResult]) -> dict:
@@ -653,5 +630,5 @@ class HarvestOrchestrator:
             "failed": failed,
             "success_rate": succeeded / total if total > 0 else 0.0,
             "total_items_harvested": total_items,
-            "error_breakdown": error_types
+            "error_breakdown": error_types,
         }

@@ -32,6 +32,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
 @dataclass
 class BenchmarkResult:
     """基准测试结果"""

@@ -81,9 +81,7 @@ class TestTaskStoreTransitions:
 
     def test_transition_with_kwargs(self) -> None:
         self.store.save(TaskRecord(task_id="t-4", intent="job"))
-        self.store.transition(
-            "t-4", TaskState.failed, error="boom", retry_count=2
-        )
+        self.store.transition("t-4", TaskState.failed, error="boom", retry_count=2)
         rec = self.store.get("t-4")
         assert rec is not None
         assert rec.error == "boom"
@@ -198,20 +196,21 @@ class TestHatcherCancel:
 
     @pytest.fixture(autouse=True)
     def _setup_hatcher(self) -> None:
-        with patch(
-            "organs.D_Execution.organs.engine.hatcher.BaseMembrane.__init__",
-            return_value=None,
-        ), patch(
-            "organs.D_Execution.organs.engine.hatcher.BaseMembrane.initialize",
+        with (
+            patch(
+                "organs.D_Execution.organs.engine.hatcher.BaseMembrane.__init__",
+                return_value=None,
+            ),
+            patch(
+                "organs.D_Execution.organs.engine.hatcher.BaseMembrane.initialize",
+            ),
         ):
             from organs.D_Execution.organs.engine.hatcher import Hatcher
 
             self.store = TaskStore(":memory:")
             self.hatcher = Hatcher(task_store=self.store)
 
-    def _register_handle(
-        self, worker_id: str, *, is_thread: bool = False
-    ) -> WorkerHandle:
+    def _register_handle(self, worker_id: str, *, is_thread: bool = False) -> WorkerHandle:
         handle = WorkerHandle(
             worker_id=worker_id,
             spore_id="test",

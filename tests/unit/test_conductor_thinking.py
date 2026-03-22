@@ -9,6 +9,7 @@ Covers:
   - RetrospectiveProtocol completeness and persistence
   - PrincipleExtractionProtocol AGENTS.md injection
 """
+
 from __future__ import annotations
 
 import pytest
@@ -339,6 +340,7 @@ class TestRetrospectiveProtocol:
 
     def test_save_creates_file(self, tmp_path: object) -> None:
         import pathlib
+
         base = pathlib.Path(str(tmp_path))
         retro = self._complete_retro()
         saved = retro.save(base)
@@ -347,6 +349,7 @@ class TestRetrospectiveProtocol:
 
     def test_save_file_contents(self, tmp_path: object) -> None:
         import pathlib
+
         base = pathlib.Path(str(tmp_path))
         retro = self._complete_retro()
         saved = retro.save(base)
@@ -370,6 +373,7 @@ class TestPrincipleExtractionProtocol:
 
     def test_apply_creates_file_if_missing(self, tmp_path: object) -> None:
         import pathlib
+
         base = pathlib.Path(str(tmp_path))
         pep = PrincipleExtractionProtocol(source_retro=self._retro(), target_file="AGENTS.md")
         path = pep.apply(base_dir=base)
@@ -377,6 +381,7 @@ class TestPrincipleExtractionProtocol:
 
     def test_apply_appends_principles(self, tmp_path: object) -> None:
         import pathlib
+
         base = pathlib.Path(str(tmp_path))
         pep = PrincipleExtractionProtocol(source_retro=self._retro(), target_file="AGENTS.md")
         path = pep.apply(base_dir=base)
@@ -386,6 +391,7 @@ class TestPrincipleExtractionProtocol:
 
     def test_apply_deduplicates(self, tmp_path: object) -> None:
         import pathlib
+
         base = pathlib.Path(str(tmp_path))
         pep = PrincipleExtractionProtocol(source_retro=self._retro(), target_file="AGENTS.md")
         # Apply twice
@@ -399,6 +405,7 @@ class TestPrincipleExtractionProtocol:
 
     def test_apply_marks_applied(self, tmp_path: object) -> None:
         import pathlib
+
         base = pathlib.Path(str(tmp_path))
         pep = PrincipleExtractionProtocol(source_retro=self._retro(), target_file="AGENTS.md")
         pep.apply(base_dir=base)
@@ -406,6 +413,7 @@ class TestPrincipleExtractionProtocol:
 
     def test_apply_tracks_principles_added(self, tmp_path: object) -> None:
         import pathlib
+
         base = pathlib.Path(str(tmp_path))
         pep = PrincipleExtractionProtocol(source_retro=self._retro(), target_file="AGENTS.md")
         pep.apply(base_dir=base)
@@ -466,7 +474,10 @@ class TestWorkstreamHandshakeProtocol:
 
     def test_within_sla_true_for_fast_task(self) -> None:
         import time
-        ws = WorkstreamHandshakeProtocol(ws_id="WS-1", title="Fast", assignee="Bot", sla_seconds=3600)
+
+        ws = WorkstreamHandshakeProtocol(
+            ws_id="WS-1", title="Fast", assignee="Bot", sla_seconds=3600
+        )
         ws.start()
         time.sleep(0.01)
         ws.complete()

@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import os
@@ -58,6 +59,7 @@ def test_quarantine_trace(guard):
     trace_id = "test-manual-q"
     assert guard.quarantine_trace(trace_id, reason="Test") is True
     assert guard.analyzer.is_quarantined(trace_id) is True
+
 
 def test_handle_quarantine(guard):
     """测试通过路由处理器隔离 Trace"""
@@ -370,7 +372,9 @@ def test_audit_cache_ttl_expiry(db_path):
         guard._audit_cache_ts.pop(stale_key, None)
 
     assert stale_key not in guard._audit_cache, "Expired entry should be evicted from _audit_cache"
-    assert stale_key not in guard._audit_cache_ts, "Expired entry should be evicted from _audit_cache_ts"
+    assert stale_key not in guard._audit_cache_ts, (
+        "Expired entry should be evicted from _audit_cache_ts"
+    )
 
 
 def test_threat_level_exceeded_raises_custom_exception(db_path):
@@ -396,6 +400,7 @@ def test_threat_level_exceeded_raises_custom_exception(db_path):
 # TestCleanupQuarantine
 # ---------------------------------------------------------------------------
 
+
 class TestCleanupQuarantine:
     """Tests for ImmunityGuard.cleanup_quarantine()"""
 
@@ -413,6 +418,7 @@ class TestCleanupQuarantine:
     def test_cleanup_removes_old_files(self, db_path, tmp_path):
         """Old quarantine record + dummy file → file gone, deleted=1."""
         import uuid
+
         guard = ImmunityGuard(db_path)
         guard.quarantine_dir = str(tmp_path)
 
@@ -430,6 +436,7 @@ class TestCleanupQuarantine:
     def test_cleanup_keeps_recent_files(self, db_path, tmp_path):
         """Recent quarantine record must NOT be deleted."""
         import uuid
+
         guard = ImmunityGuard(db_path)
         guard.quarantine_dir = str(tmp_path)
 
@@ -447,6 +454,7 @@ class TestCleanupQuarantine:
     def test_cleanup_returns_correct_counts(self, db_path, tmp_path):
         """Mix of old and recent records → only old ones deleted."""
         import uuid
+
         guard = ImmunityGuard(db_path)
         guard.quarantine_dir = str(tmp_path)
 
@@ -456,7 +464,7 @@ class TestCleanupQuarantine:
         (tmp_path / recent_qid).write_text("recent")
 
         self._insert_quarantine_row(db_path, old_qid, "/a.py", 10 * 86400)  # 10 days
-        self._insert_quarantine_row(db_path, recent_qid, "/b.py", 3600)     # 1 hour
+        self._insert_quarantine_row(db_path, recent_qid, "/b.py", 3600)  # 1 hour
 
         result = guard.cleanup_quarantine(max_age_days=7)
 
@@ -468,6 +476,7 @@ class TestCleanupQuarantine:
     def test_cleanup_handles_missing_file(self, db_path, tmp_path):
         """Record exists but physical file already gone → error=1, no crash."""
         import uuid
+
         guard = ImmunityGuard(db_path)
         guard.quarantine_dir = str(tmp_path)
 
@@ -485,6 +494,7 @@ class TestCleanupQuarantine:
     def test_cleanup_default_7_days(self, db_path, tmp_path):
         """max_age_days=7 is the default: 8-day-old entry removed, 6-day-old kept."""
         import uuid
+
         guard = ImmunityGuard(db_path)
         guard.quarantine_dir = str(tmp_path)
 

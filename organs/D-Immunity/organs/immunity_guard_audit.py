@@ -11,6 +11,7 @@ Extracted from immunity_guard.py (lines 788–1081 and 1297–1516).
 ``_ImmunityGuardAuditMixin`` is mixed into ``ImmunityGuard``; all methods
 are accessible on ``self`` after inheritance.
 """
+
 from __future__ import annotations
 
 import logging
@@ -389,8 +390,6 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
                     window,
                 )
                 self.enter_safe_mode(
-                    reason=(
-                        f"Auto-escalation: {len(recent)} TL{tl} events in {window:.0f}s window"
-                    )
+                    reason=(f"Auto-escalation: {len(recent)} TL{tl} events in {window:.0f}s window")
                 )
                 return

@@ -9,6 +9,7 @@ Summary: Shared import bootstrap helpers for standalone harness scripts.
 Authority: tests/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import os

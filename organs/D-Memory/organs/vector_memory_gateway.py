@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -22,12 +23,16 @@ except ImportError:
             BaseMembrane,  # type: ignore[no-redef]
         )
     except ImportError:
+
         class BaseMembrane:  # type: ignore[no-redef]
             """Fallback stub when nucleus is not importable."""
+
             def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
                 pass
+
             def validate_internal_state(self) -> bool:
                 return True
+
 
 """
 ---
@@ -150,10 +155,7 @@ class VectorMemoryGateway(BaseMembrane):
                 # 为 384 维向量优化：num_partitions=256, num_sub_vectors=96 (384/4)
                 logger.info(f"⚡ [D-Memory-VSS] Optimizing index for {count} records...")
                 table.create_index(
-                    metric="L2",
-                    num_partitions=256,
-                    num_sub_vectors=96,
-                    replace=True
+                    metric="L2", num_partitions=256, num_sub_vectors=96, replace=True
                 )
                 logger.info("✅ [D-Memory-VSS] IVF-PQ index created/updated.")
             except Exception as e:  # noqa: BLE001 - Index creation failures should be logged but not crash the gateway

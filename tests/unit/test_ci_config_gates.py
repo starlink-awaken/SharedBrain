@@ -8,6 +8,7 @@
 Validates that pyproject.toml quality gates and CI workflow settings
 meet the minimum thresholds required for an infrastructure project.
 """
+
 from __future__ import annotations
 
 import tomllib
@@ -45,11 +46,17 @@ def test_mypy_strict_for_syscall_modules() -> None:
         ovr.get("strict") is True
         and any(
             "nucleus.Z_Microkernel.syscall" in m
-            for m in (ovr.get("module") if isinstance(ovr.get("module"), list) else [ovr.get("module", "")])
+            for m in (
+                ovr.get("module")
+                if isinstance(ovr.get("module"), list)
+                else [ovr.get("module", "")]
+            )
         )
         for ovr in overrides
     )
-    assert syscall_strict, "nucleus.Z_Microkernel.syscall.* must have strict = true in mypy overrides"
+    assert syscall_strict, (
+        "nucleus.Z_Microkernel.syscall.* must have strict = true in mypy overrides"
+    )
 
 
 def test_mypy_strict_for_interface_contracts() -> None:
@@ -59,11 +66,17 @@ def test_mypy_strict_for_interface_contracts() -> None:
         ovr.get("strict") is True
         and any(
             "nucleus.interfaces.contracts" in m
-            for m in (ovr.get("module") if isinstance(ovr.get("module"), list) else [ovr.get("module", "")])
+            for m in (
+                ovr.get("module")
+                if isinstance(ovr.get("module"), list)
+                else [ovr.get("module", "")]
+            )
         )
         for ovr in overrides
     )
-    assert contracts_strict, "nucleus.interfaces.contracts.* must have strict = true in mypy overrides"
+    assert contracts_strict, (
+        "nucleus.interfaces.contracts.* must have strict = true in mypy overrides"
+    )
 
 
 def test_mypy_warn_return_any_enabled() -> None:
@@ -73,7 +86,9 @@ def test_mypy_warn_return_any_enabled() -> None:
 
 def test_mypy_warn_unused_configs_enabled() -> None:
     cfg = _load_pyproject()
-    assert cfg["tool"]["mypy"].get("warn_unused_configs") is True, "mypy warn_unused_configs must be true"
+    assert cfg["tool"]["mypy"].get("warn_unused_configs") is True, (
+        "mypy warn_unused_configs must be true"
+    )
 
 
 # ── CI workflow: type-check must block merges ───────────────────────

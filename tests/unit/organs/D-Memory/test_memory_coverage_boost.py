@@ -35,6 +35,7 @@ from pathlib import Path
 # Shared import helpers
 # ---------------------------------------------------------------------------
 
+
 def _import_harvest_scheduler():
     """Import MemoryHarvestScheduler, skipping if unavailable."""
     try:
@@ -43,6 +44,7 @@ def _import_harvest_scheduler():
             HarvestStatus,
             MemoryHarvestScheduler,
         )
+
         return MemoryHarvestScheduler, HarvestResult, HarvestStatus
     except ImportError as exc:
         raise unittest.SkipTest(f"harvest_scheduler unavailable: {exc}") from exc
@@ -51,6 +53,7 @@ def _import_harvest_scheduler():
 # ===========================================================================
 # A) MemoryHarvestScheduler — lifecycle tests
 # ===========================================================================
+
 
 class TestMemoryHarvestSchedulerInit(unittest.TestCase):
     """Test scheduler construction and defaults."""
@@ -205,6 +208,7 @@ class TestMemoryHarvestSchedulerGetStatus(unittest.TestCase):
 # B) RoleCache — LRU semantics
 # ===========================================================================
 
+
 class TestRoleCacheBasic(unittest.TestCase):
     """Test LRU role cache get/put/eviction."""
 
@@ -226,6 +230,7 @@ class TestRoleCacheBasic(unittest.TestCase):
 
         def _make_profile(rid: str) -> RoleProfile:
             from datetime import datetime
+
             return RoleProfile(
                 role_id=rid,
                 name=f"Role {rid}",
@@ -280,7 +285,7 @@ class TestRoleCacheBasic(unittest.TestCase):
     def test_stats_tracking(self):
         cache = self.RoleCache(max_size=10)
         cache.put("r1", self._make_profile("r1"))
-        cache.get("r1")   # hit
+        cache.get("r1")  # hit
         cache.get("nope")  # miss
         stats = cache.get_stats()
         self.assertIn("hits", stats)
@@ -295,6 +300,7 @@ class TestRoleCacheBasic(unittest.TestCase):
 # ===========================================================================
 # C) ArchetypeLoader — public API
 # ===========================================================================
+
 
 class TestArchetypeLoaderPublicAPI(unittest.TestCase):
     """Test ArchetypeLoader methods with a temp archetypes directory."""
@@ -338,6 +344,7 @@ class TestArchetypeLoaderPublicAPI(unittest.TestCase):
 # ===========================================================================
 # D) SessionStorage — CRUD
 # ===========================================================================
+
 
 class TestSessionStorageCRUD(unittest.TestCase):
     """Basic CRUD operations on SessionStorage."""
@@ -412,6 +419,7 @@ class TestSessionStorageCRUD(unittest.TestCase):
 # E) MemoryGateway — token operations
 # ===========================================================================
 
+
 class TestMemoryGatewayTokens(unittest.TestCase):
     """Test MemoryGateway token issuance and revocation."""
 
@@ -445,6 +453,7 @@ class TestMemoryGatewayTokens(unittest.TestCase):
 # F) BaseMembrane inheritance sweep — all patched classes
 # ===========================================================================
 
+
 class TestBaseMembraneSweep(unittest.TestCase):
     """Verify all swept classes expose the BaseMembrane protocol."""
 
@@ -457,6 +466,7 @@ class TestBaseMembraneSweep(unittest.TestCase):
     def test_vector_memory_gateway_has_membrane(self):
         try:
             from organs.D_Memory.organs.vector_memory_gateway import VectorMemoryGateway
+
             gw = VectorMemoryGateway()
             self._check_has_membrane(gw)
         except ImportError as exc:
@@ -465,6 +475,7 @@ class TestBaseMembraneSweep(unittest.TestCase):
     def test_role_manager_has_membrane(self):
         try:
             from organs.D_Memory.organs.role_manager import RoleManager
+
             with tempfile.NamedTemporaryFile(suffix=".db") as f:
                 mgr = RoleManager(f.name)
                 self._check_has_membrane(mgr)
@@ -474,6 +485,7 @@ class TestBaseMembraneSweep(unittest.TestCase):
     def test_role_memory_manager_has_membrane(self):
         try:
             from organs.D_Memory.organs.role_memory_manager import RoleMemoryManager
+
             with tempfile.NamedTemporaryFile(suffix=".db") as f:
                 mgr = RoleMemoryManager(f.name)
                 self._check_has_membrane(mgr)
@@ -495,6 +507,7 @@ class TestBaseMembraneSweep(unittest.TestCase):
 # ===========================================================================
 # G) HarvestResult / HarvestStatus dataclass contracts
 # ===========================================================================
+
 
 class TestHarvestDataClasses(unittest.TestCase):
     """Test HarvestResult and HarvestStatus dataclass contracts."""
@@ -549,6 +562,7 @@ class TestMemoryHarvestScheduler(unittest.TestCase):
     def setUp(self):
         try:
             from organs.D_Memory.organs.harvest_scheduler import MemoryHarvestScheduler
+
             self.MemoryHarvestScheduler = MemoryHarvestScheduler
         except ImportError as e:
             self.skipTest(f"MemoryHarvestScheduler unavailable: {e}")
@@ -582,6 +596,7 @@ class TestMemoryHarvestScheduler(unittest.TestCase):
         def my_cb():
             called.append(True)
             from organs.D_Memory.organs.harvest_scheduler import HarvestResult
+
             return HarvestResult(success=True, consolidated_count=1, source="test")
 
         s.register_harvest_callback(my_cb)
@@ -600,5 +615,6 @@ class TestMemoryHarvestScheduler(unittest.TestCase):
 
     def test_basemembrane_inherited(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         s = self.MemoryHarvestScheduler()
         self.assertIsInstance(s, BaseMembrane)

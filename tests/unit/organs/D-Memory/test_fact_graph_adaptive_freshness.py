@@ -30,6 +30,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def fact_graph():
     """FactGraph instance with isolated database."""
@@ -49,6 +50,7 @@ def fact_graph():
 # ---------------------------------------------------------------------------
 # Freshness Score Computation Tests
 # ---------------------------------------------------------------------------
+
 
 class TestFreshnessScoreComputation:
     """测试新鲜度分数计算"""
@@ -71,8 +73,7 @@ class TestFreshnessScoreComputation:
         old_timestamp = time.time() - (100 * 86400)
         with fact_graph._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                (old_timestamp, fact_id)
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (old_timestamp, fact_id)
             )
 
         freshness = fact_graph.compute_freshness_score(fact_id)
@@ -103,8 +104,7 @@ class TestFreshnessScoreComputation:
         medium_timestamp = time.time() - (10 * 86400)
         with fact_graph._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                (medium_timestamp, fact_id)
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (medium_timestamp, fact_id)
             )
 
         freshness = fact_graph.compute_freshness_score(fact_id)
@@ -122,6 +122,7 @@ class TestFreshnessScoreComputation:
 # Freshness Decay Application Tests
 # ---------------------------------------------------------------------------
 
+
 class TestFreshnessDecayApplication:
     """测试新鲜度衰减应用"""
 
@@ -134,9 +135,7 @@ class TestFreshnessDecayApplication:
         # 手动设置为旧事实 (超过默认90天阈值)
         old_timestamp = time.time() - (100 * 86400)
         with fact_graph._get_connection() as conn:
-            conn.execute(
-                "UPDATE fact_triples SET timestamp = ?", (old_timestamp,)
-            )
+            conn.execute("UPDATE fact_triples SET timestamp = ?", (old_timestamp,))
 
         # 应用衰减
         result = fact_graph.apply_freshness_decay(threshold_days=90)
@@ -157,8 +156,7 @@ class TestFreshnessDecayApplication:
         old_timestamp = time.time() - (100 * 86400)
         with fact_graph._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                (old_timestamp, fact_id)
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (old_timestamp, fact_id)
             )
 
         # 应用衰减 (阈值是 access_count < 5)
@@ -191,8 +189,7 @@ class TestFreshnessDecayApplication:
         old_timestamp = time.time() - (100 * 86400)
         with fact_graph._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                (old_timestamp, fact_id)
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (old_timestamp, fact_id)
             )
 
         # 应用小衰减系数 (0.9 而不是默认 0.5)
@@ -209,6 +206,7 @@ class TestFreshnessDecayApplication:
 # ---------------------------------------------------------------------------
 # Freshness Query Tests
 # ---------------------------------------------------------------------------
+
 
 class TestFreshnessQuery:
     """测试按新鲜度查询"""
@@ -272,6 +270,7 @@ class TestFreshnessQuery:
 # Integration Tests
 # ---------------------------------------------------------------------------
 
+
 class TestAdaptiveFreshnessIntegration:
     """测试智能衰减集成场景"""
 
@@ -306,8 +305,7 @@ class TestAdaptiveFreshnessIntegration:
         medium_timestamp = time.time() - (30 * 86400)
         with fact_graph._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                (medium_timestamp, medium_id)
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (medium_timestamp, medium_id)
             )
         fact_ids.append(medium_id)
 
@@ -316,8 +314,7 @@ class TestAdaptiveFreshnessIntegration:
         old_timestamp = time.time() - (100 * 86400)
         with fact_graph._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                (old_timestamp, old_id)
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (old_timestamp, old_id)
             )
         fact_ids.append(old_id)
 
@@ -332,23 +329,17 @@ class TestAdaptiveFreshnessIntegration:
     def test_freshness_preserves_important_facts(self, fact_graph):
         """测试新鲜度保护重要事实"""
         # 创建高重要性旧事实
-        important_id = fact_graph.add_fact(
-            "CRITICAL", "must", "SURVIVE",
-            {"importance": 1.0}
-        )
+        important_id = fact_graph.add_fact("CRITICAL", "must", "SURVIVE", {"importance": 1.0})
 
         # 创建低重要性旧事实
-        trivial_id = fact_graph.add_fact(
-            "TRIVIAL", "can", "EXPIRE",
-            {"importance": 0.3}
-        )
+        trivial_id = fact_graph.add_fact("TRIVIAL", "can", "EXPIRE", {"importance": 0.3})
 
         # 设置为相同旧时间戳
         old_timestamp = time.time() - (80 * 86400)
         with fact_graph._get_connection() as conn:
             conn.execute(
                 "UPDATE fact_triples SET timestamp = ? WHERE id IN (?, ?)",
-                (old_timestamp, important_id, trivial_id)
+                (old_timestamp, important_id, trivial_id),
             )
 
         # 计算新鲜度

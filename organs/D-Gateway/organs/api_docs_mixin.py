@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -82,7 +83,6 @@ class _APIDocsMixin:
             "components": components,
         }
 
-
     def get_openapi_spec(self) -> dict:
         """
         获取 OpenAPI 3.0 规范
@@ -136,4 +136,3 @@ class _APIDocsMixin:
 
 
 # 全局单例 (可选)
-

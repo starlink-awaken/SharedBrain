@@ -11,6 +11,7 @@ Integration test: MCP server handles synapse/hello and synapse/ping. (TD-013)
 Uses the existing MCP dispatcher directly (no real HTTP server needed).
 Exercises _MCPRequestHandler methods via a zero-socket instance.
 """
+
 from __future__ import annotations
 
 import time
@@ -22,6 +23,7 @@ from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_handler() -> _MCPRequestHandler:
     """Instantiate _MCPRequestHandler without a real socket."""
@@ -46,6 +48,7 @@ def _build_dispatcher(handler: _MCPRequestHandler) -> dict:
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
+
 
 class TestSynapseMCPEndpoints:
     """Verify /synapse/hello and /synapse/ping are wired into MCP dispatcher."""

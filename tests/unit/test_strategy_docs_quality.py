@@ -18,9 +18,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_strategy_roadmap_doc_has_real_metadata() -> None:
-    content = (
-        PROJECT_ROOT / "docs/10-strategy/10-evolution-roadmap-2026.md"
-    ).read_text(encoding="utf-8")
+    content = (PROJECT_ROOT / "docs/10-strategy/10-evolution-roadmap-2026.md").read_text(
+        encoding="utf-8"
+    )
 
     assert "[待补充" not in content
     assert "Type: Unknown" not in content

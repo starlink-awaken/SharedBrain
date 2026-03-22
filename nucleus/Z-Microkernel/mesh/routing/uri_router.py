@@ -165,16 +165,16 @@ class URIRouter:
 
             self.register("agent", "orchestrator", Orchestrator)
 
-            dispatcher_module = importlib.import_module(
-                "organs.D_Execution.organs.tool_dispatcher"
-            )
+            dispatcher_module = importlib.import_module("organs.D_Execution.organs.tool_dispatcher")
             Dispatcher = dispatcher_module.Dispatcher
 
             self.register("tool", "dispatcher", Dispatcher.call)
 
             # Auto-register D-Memory (M3-T4)
             try:
-                memory_ctrl_module = importlib.import_module("organs.D_Memory.organs.main_controller")
+                memory_ctrl_module = importlib.import_module(
+                    "organs.D_Memory.organs.main_controller"
+                )
                 memory_ctrl = memory_ctrl_module.ctrl
                 self.register("memory", "write", memory_ctrl.call)
                 self.register("memory", "query", memory_ctrl.call)

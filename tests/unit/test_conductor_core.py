@@ -3,6 +3,7 @@
 Covers: Committee, CommitteeRole, CommitteeFactory, PhasePlan,
         WorkstreamSpec, GateCriteria, CycleRunner, GateReviewResult.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -296,9 +297,7 @@ class TestPhasePlan:
         plan = self._make_plan()
         plan.workstreams = [
             WorkstreamSpec(id="WS-A", title="A", description=""),
-            WorkstreamSpec(
-                id="WS-B", title="B", description="", depends_on=["WS-A"]
-            ),
+            WorkstreamSpec(id="WS-B", title="B", description="", depends_on=["WS-A"]),
         ]
         ready = plan.parallel_workstreams()
         # WS-B blocked on WS-A; only WS-A is ready
@@ -308,12 +307,8 @@ class TestPhasePlan:
     def test_parallel_workstreams_with_deps_satisfied(self) -> None:
         plan = self._make_plan()
         plan.workstreams = [
-            WorkstreamSpec(
-                id="WS-A", title="A", description="", status=WorkstreamStatus.DONE
-            ),
-            WorkstreamSpec(
-                id="WS-B", title="B", description="", depends_on=["WS-A"]
-            ),
+            WorkstreamSpec(id="WS-A", title="A", description="", status=WorkstreamStatus.DONE),
+            WorkstreamSpec(id="WS-B", title="B", description="", depends_on=["WS-A"]),
         ]
         ready = plan.parallel_workstreams()
         assert len(ready) == 1
@@ -322,21 +317,15 @@ class TestPhasePlan:
     def test_is_gate_ready_when_all_done(self) -> None:
         plan = self._make_plan()
         plan.workstreams = [
-            WorkstreamSpec(
-                id="WS-A", title="A", description="", status=WorkstreamStatus.DONE
-            ),
-            WorkstreamSpec(
-                id="WS-B", title="B", description="", status=WorkstreamStatus.DONE
-            ),
+            WorkstreamSpec(id="WS-A", title="A", description="", status=WorkstreamStatus.DONE),
+            WorkstreamSpec(id="WS-B", title="B", description="", status=WorkstreamStatus.DONE),
         ]
         assert plan.is_gate_ready() is True
 
     def test_is_gate_ready_false_when_pending(self) -> None:
         plan = self._make_plan()
         plan.workstreams = [
-            WorkstreamSpec(
-                id="WS-A", title="A", description="", status=WorkstreamStatus.DONE
-            ),
+            WorkstreamSpec(id="WS-A", title="A", description="", status=WorkstreamStatus.DONE),
             WorkstreamSpec(id="WS-B", title="B", description=""),  # still pending
         ]
         assert plan.is_gate_ready() is False
@@ -401,9 +390,7 @@ class TestCycleRunner:
     def test_mark_workstream_done(self) -> None:
         runner = CycleRunner()
         plan = runner.create_plan(phase=3, title="API", milestones=["M3"])
-        runner.add_workstream(
-            plan, WorkstreamSpec(id="WS-A", title="API Layer", description="")
-        )
+        runner.add_workstream(plan, WorkstreamSpec(id="WS-A", title="API Layer", description=""))
         runner.mark_workstream_done(plan, "WS-A", commit_sha="abc123", test_count=55)
         ws = plan.workstreams[0]
         assert ws.status == WorkstreamStatus.DONE
@@ -495,8 +482,6 @@ class TestCycleRunner:
     def test_create_plan_with_gate_criteria(self) -> None:
         runner = CycleRunner()
         gc = GateCriteria(min_tests_passed=50, min_test_delta=5)
-        plan = runner.create_plan(
-            phase=20, title="Gated", milestones=["M20"], gate_criteria=gc
-        )
+        plan = runner.create_plan(phase=20, title="Gated", milestones=["M20"], gate_criteria=gc)
         assert plan.gate_criteria.min_tests_passed == 50
         assert plan.gate_criteria.min_test_delta == 5

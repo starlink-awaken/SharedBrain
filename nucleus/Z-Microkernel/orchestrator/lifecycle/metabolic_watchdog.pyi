@@ -7,7 +7,7 @@ from nucleus.interfaces.swarm import IMetabolicMonitor as IMetabolicMonitor
 from nucleus.interfaces.swarm import MetabolicReport as MetabolicReport
 from nucleus.interfaces.swarm import WorkerHandle as WorkerHandle
 from nucleus.interfaces.swarm import WorkerState as WorkerState
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as BaseMembrane
+from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane as BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 
 logger: Incomplete

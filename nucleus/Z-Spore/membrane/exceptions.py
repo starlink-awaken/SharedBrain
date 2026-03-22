@@ -140,7 +140,7 @@ class ResourceLimitExceededError(MembraneViolationError):
 
     def __init__(self, resource_type: str, current_value: float, limit: float):
         super().__init__(
-            message=f"Resource limit exceeded: {resource_type} " f"({current_value} > {limit})",
+            message=f"Resource limit exceeded: {resource_type} ({current_value} > {limit})",
             constraint_id="RESOURCE_LIMIT",
             severity="error",
             details={

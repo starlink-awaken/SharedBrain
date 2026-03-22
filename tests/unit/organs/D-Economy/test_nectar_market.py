@@ -6,6 +6,7 @@ Layer: L3
 Summary: 'Unit tests for NectarMarket dynamic weight adjustment.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -34,11 +35,13 @@ from organs.D_Economy.organs.nectar_market import NectarMarket
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+
 def _approx_sum(weights: tuple[float, float, float, float]) -> float:
     return sum(weights)
 
 
 # ── Default state ─────────────────────────────────────────────────────────────
+
 
 def test_default_base_weights_sum_to_one():
     m = NectarMarket()
@@ -62,6 +65,7 @@ def test_default_domain_weights_empty():
 
 # ── scarcity_factor ───────────────────────────────────────────────────────────
 
+
 def test_scarcity_factor_unknown_domain_returns_one():
     m = NectarMarket()
     assert m.scarcity_factor("unknown_domain") == 1.0
@@ -78,6 +82,7 @@ def test_scarcity_factor_empty_string_domain():
 
 
 # ── set_domain_weight ─────────────────────────────────────────────────────────
+
 
 def test_set_domain_weight_persists():
     m = NectarMarket()
@@ -98,6 +103,7 @@ def test_set_domain_weight_reflected_in_scarcity_factor():
 
 
 # ── adjust_weights ────────────────────────────────────────────────────────────
+
 
 def test_adjust_weights_neutral_utilization_sums_to_one():
     m = NectarMarket()
@@ -153,6 +159,7 @@ def test_adjust_weights_returns_four_floats():
 
 
 # ── to_dict ───────────────────────────────────────────────────────────────────
+
 
 def test_to_dict_has_required_keys():
     m = NectarMarket()

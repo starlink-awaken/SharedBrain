@@ -30,6 +30,7 @@ REPUTATION_CIRCUIT_THRESHOLD = 0.3
 CIRCUIT_BREAK_DURATION = 3600  # 1 hour in seconds
 TIME_DECAY_LAMBDA = 1e-6  # Approximately 0.1% decay per day
 
+
 class ReputationLedger(BaseMembrane):
     """
     [RFC-014] 联邦节点声誉账本。
@@ -70,7 +71,9 @@ class ReputationLedger(BaseMembrane):
         if "circuit_open" not in columns:
             conn.execute("ALTER TABLE reputation_nodes ADD COLUMN circuit_open INTEGER DEFAULT 0")
         if "circuit_opened_at" not in columns:
-            conn.execute("ALTER TABLE reputation_nodes ADD COLUMN circuit_opened_at REAL DEFAULT NULL")
+            conn.execute(
+                "ALTER TABLE reputation_nodes ADD COLUMN circuit_opened_at REAL DEFAULT NULL"
+            )
         conn.commit()
 
     def _ensure_schema(self) -> None:
@@ -95,7 +98,9 @@ class ReputationLedger(BaseMembrane):
         now = time.time()
         conn = self._get_connection()
         conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM reputation_nodes WHERE node_id = ?", (node_id,)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM reputation_nodes WHERE node_id = ?", (node_id,)
+        ).fetchone()
 
         if not row:
             # 新节点初始状态
@@ -117,16 +122,22 @@ class ReputationLedger(BaseMembrane):
         new_reputation = max(0.0, min(1.0, new_reputation))
 
         # 先更新声誉（保留熔断器状态）
-        conn.execute("""
+        conn.execute(
+            """
             INSERT OR REPLACE INTO reputation_nodes
             (node_id, tasks_attempted, tasks_completed, total_quality, reputation, last_updated)
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (node_id, attempted, completed, quality_sum, new_reputation, now))
+        """,
+            (node_id, attempted, completed, quality_sum, new_reputation, now),
+        )
         conn.commit()
 
         # 自动触发熔断器（独立的电路状态管理）
         if new_reputation < REPUTATION_CIRCUIT_THRESHOLD:
-            self.trip_circuit(node_id, reason=f"Reputation {new_reputation:.3f} below threshold {REPUTATION_CIRCUIT_THRESHOLD}")
+            self.trip_circuit(
+                node_id,
+                reason=f"Reputation {new_reputation:.3f} below threshold {REPUTATION_CIRCUIT_THRESHOLD}",
+            )
 
         return new_reputation
 
@@ -137,7 +148,9 @@ class ReputationLedger(BaseMembrane):
         """
         conn = self._get_connection()
         conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM reputation_nodes WHERE node_id = ?", (node_id,)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM reputation_nodes WHERE node_id = ?", (node_id,)
+        ).fetchone()
 
         if not row:
             # 如果节点不存在，初始化一个默认偏向的声誉
@@ -154,30 +167,37 @@ class ReputationLedger(BaseMembrane):
         # Sigmoid 步长调整：反馈影响随极端值减弱 (防止被单次反馈刷爆或踩死)
         # delta = 0.1 * current_rep * (1 - current_rep)
         delta = 0.15 * current_rep * (1.0 - current_rep)
-        
+
         if is_positive:
             new_reputation = current_rep + delta
         else:
             new_reputation = current_rep - delta
 
-        new_reputation = max(0.01, min(0.99, new_reputation)) # 保留一点余地
+        new_reputation = max(0.01, min(0.99, new_reputation))  # 保留一点余地
 
         now = time.time()
-        conn.execute("""
+        conn.execute(
+            """
             INSERT OR REPLACE INTO reputation_nodes
             (node_id, tasks_attempted, tasks_completed, total_quality, reputation, last_updated)
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (node_id, attempted, completed, quality_sum, new_reputation, now))
+        """,
+            (node_id, attempted, completed, quality_sum, new_reputation, now),
+        )
         conn.commit()
 
-        logger.info(f"⚖️ [Reputation] Feedback applied to {node_id}: {current_rep:.3f} -> {new_reputation:.3f} (Positive: {is_positive})")
+        logger.info(
+            f"⚖️ [Reputation] Feedback applied to {node_id}: {current_rep:.3f} -> {new_reputation:.3f} (Positive: {is_positive})"
+        )
         return new_reputation
 
     def get_reputation(self, node_id: str) -> float:
         """获取特定节点的声誉值，应用时间衰减。"""
         conn = self._get_connection()
         conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM reputation_nodes WHERE node_id = ?", (node_id,)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM reputation_nodes WHERE node_id = ?", (node_id,)
+        ).fetchone()
         if not row:
             return 0.5  # 默认中庸分
 
@@ -199,7 +219,7 @@ class ReputationLedger(BaseMembrane):
         conn.row_factory = sqlite3.Row
         row = conn.execute(
             "SELECT circuit_open, circuit_opened_at FROM reputation_nodes WHERE node_id = ?",
-            (node_id,)
+            (node_id,),
         ).fetchone()
 
         if not row:
@@ -214,7 +234,9 @@ class ReputationLedger(BaseMembrane):
             if time_since_open >= CIRCUIT_BREAK_DURATION:
                 # 自动关闭熔断器
                 self.reset_circuit(node_id)
-                logger.info(f"[CIRCUIT] Auto-reset circuit for node {node_id} after {time_since_open:.0f}s")
+                logger.info(
+                    f"[CIRCUIT] Auto-reset circuit for node {node_id} after {time_since_open:.0f}s"
+                )
                 return False
 
         return True  # 熔断器仍然打开
@@ -226,16 +248,17 @@ class ReputationLedger(BaseMembrane):
         """
         now = time.time()
         conn = self._get_connection()
-        conn.execute("""
+        conn.execute(
+            """
             UPDATE reputation_nodes
             SET circuit_open = 1, circuit_opened_at = ?
             WHERE node_id = ?
-        """, (now, node_id))
+        """,
+            (now, node_id),
+        )
         conn.commit()
 
-        logger.warning(
-            f"[CIRCUIT] Tripped circuit for node {node_id}: {reason}"
-        )
+        logger.warning(f"[CIRCUIT] Tripped circuit for node {node_id}: {reason}")
 
     def reset_circuit(self, node_id: str) -> None:
         """手动重置节点熔断器。
@@ -243,11 +266,14 @@ class ReputationLedger(BaseMembrane):
         允许节点重新参与任务分配。
         """
         conn = self._get_connection()
-        conn.execute("""
+        conn.execute(
+            """
             UPDATE reputation_nodes
             SET circuit_open = 0, circuit_opened_at = NULL
             WHERE node_id = ?
-        """, (node_id,))
+        """,
+            (node_id,),
+        )
         conn.commit()
 
         logger.info(f"[CIRCUIT] Manually reset circuit for node {node_id}")
@@ -294,5 +320,7 @@ class ReputationLedger(BaseMembrane):
         """返回声誉最高的 N 个节点。"""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
-            cursor = conn.execute("SELECT * FROM reputation_nodes ORDER BY reputation DESC LIMIT ?", (limit,))
+            cursor = conn.execute(
+                "SELECT * FROM reputation_nodes ORDER BY reputation DESC LIMIT ?", (limit,)
+            )
             return [dict(row) for row in cursor.fetchall()]

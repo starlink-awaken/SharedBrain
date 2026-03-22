@@ -1,11 +1,16 @@
+# Type: Module
+# Status: ACTIVE
+# Layer: L4
+# Domain: CLI
 """
 Command registry for BOS CLI - manages command registration and dispatch.
 """
+
 from __future__ import annotations
 
 import argparse
 import sys
-from typing import Any, Callable
+from collections.abc import Callable
 
 from .base import Command
 

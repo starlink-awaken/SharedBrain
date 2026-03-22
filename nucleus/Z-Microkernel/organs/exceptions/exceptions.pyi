@@ -6,21 +6,21 @@ from typing import Any
 from _typeshed import Incomplete
 
 class ErrorSeverity(Enum):
-    DEBUG = 'debug'
-    INFO = 'info'
-    WARNING = 'warning'
-    ERROR = 'error'
-    CRITICAL = 'critical'
-    FATAL = 'fatal'
+    DEBUG = "debug"
+    INFO = "info"
+    WARNING = "warning"
+    ERROR = "error"
+    CRITICAL = "critical"
+    FATAL = "fatal"
 
 class ErrorCategory(Enum):
-    ARCHITECTURE = 'architecture'
-    RESOURCE = 'resource'
-    SECURITY = 'security'
-    VALIDATION = 'validation'
-    EXECUTION = 'execution'
-    COMMUNICATION = 'communication'
-    LIFECYCLE = 'lifecycle'
+    ARCHITECTURE = "architecture"
+    RESOURCE = "resource"
+    SECURITY = "security"
+    VALIDATION = "validation"
+    EXECUTION = "execution"
+    COMMUNICATION = "communication"
+    LIFECYCLE = "lifecycle"
 
 @dataclass
 class ErrorContext:
@@ -40,7 +40,9 @@ class SharedBrainException(Exception):
     message: Incomplete
     cause: Incomplete
     context: Incomplete
-    def __init__(self, message: str, context: ErrorContext = None, cause: Exception | None = None) -> None: ...
+    def __init__(
+        self, message: str, context: ErrorContext = None, cause: Exception | None = None
+    ) -> None: ...
     def with_context(self, **kwargs) -> SharedBrainException: ...
     def to_dict(self) -> dict: ...
 

@@ -15,4 +15,11 @@ from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import (
     UncertaintyInterval as UncertaintyInterval,
 )
 
-__all__ = ['Assumption', 'CognitiveResult', 'ICognitiveOperation', 'OperationContext', 'TransparencyAnnotation', 'UncertaintyInterval']
+__all__ = [
+    "Assumption",
+    "CognitiveResult",
+    "ICognitiveOperation",
+    "OperationContext",
+    "TransparencyAnnotation",
+    "UncertaintyInterval",
+]

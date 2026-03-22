@@ -25,12 +25,11 @@ from __future__ import annotations
 #
 # All operations require daemon authentication and use bos_call().
 # =============================================================================
-
 import argparse
 import json
 import sys
 
-from .api_client import bos_call, DaemonConnectionError
+from .api_client import DaemonConnectionError, bos_call
 from .bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
@@ -104,7 +103,9 @@ def handle_monitoring_topology_snapshot(args: argparse.Namespace) -> None:
                 print(f"Nodes: {data.get('nodes', 0)}")
                 print(f"Edges: {data.get('edges', 0)}")
         else:
-            print_error(f"Failed to get topology snapshot: {result.get('message', 'Unknown error')}")
+            print_error(
+                f"Failed to get topology snapshot: {result.get('message', 'Unknown error')}"
+            )
             sys.exit(1)
     except DaemonConnectionError:
         print_error("Daemon unreachable")

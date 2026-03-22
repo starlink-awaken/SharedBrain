@@ -9,6 +9,7 @@ Summary: "Unit tests for NodeIdentityManager, SynapseLink, federation config, an
 Authority: tests/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import asyncio

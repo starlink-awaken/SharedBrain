@@ -7,6 +7,7 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 """Unit tests verifying MetaLearningEngine uses REAL loss computation."""

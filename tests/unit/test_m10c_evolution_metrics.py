@@ -5,6 +5,7 @@ Status: ACTIVE
 Feature: M10C-3 EvolutionMetrics
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -28,41 +29,61 @@ from organs.D_Governance.organs.evolution_metrics import EvolutionMetrics, Evolu
 class TestEvolutionSnapshotDataclass:
     def test_snapshot_has_id(self):
         s = EvolutionSnapshot(
-            id="s1", snapshot_at="2026-01-01T00:00:00+00:00",
-            archetype_count=3, knowledge_entries=10,
-            gate_reviews_passed=4, gate_reviews_total=5,
-            success_rate=0.8, cognitive_loop_iterations=2,
-            adr_count=7, freshness_avg=0.9,
+            id="s1",
+            snapshot_at="2026-01-01T00:00:00+00:00",
+            archetype_count=3,
+            knowledge_entries=10,
+            gate_reviews_passed=4,
+            gate_reviews_total=5,
+            success_rate=0.8,
+            cognitive_loop_iterations=2,
+            adr_count=7,
+            freshness_avg=0.9,
         )
         assert s.id == "s1"
 
     def test_snapshot_has_archetype_count(self):
         s = EvolutionSnapshot(
-            id="s2", snapshot_at="2026-01-01T00:00:00+00:00",
-            archetype_count=6, knowledge_entries=0,
-            gate_reviews_passed=0, gate_reviews_total=0,
-            success_rate=0.0, cognitive_loop_iterations=0,
-            adr_count=0, freshness_avg=0.0,
+            id="s2",
+            snapshot_at="2026-01-01T00:00:00+00:00",
+            archetype_count=6,
+            knowledge_entries=0,
+            gate_reviews_passed=0,
+            gate_reviews_total=0,
+            success_rate=0.0,
+            cognitive_loop_iterations=0,
+            adr_count=0,
+            freshness_avg=0.0,
         )
         assert s.archetype_count == 6
 
     def test_snapshot_success_rate_field(self):
         s = EvolutionSnapshot(
-            id="s3", snapshot_at="2026-01-01T00:00:00+00:00",
-            archetype_count=2, knowledge_entries=5,
-            gate_reviews_passed=3, gate_reviews_total=4,
-            success_rate=0.75, cognitive_loop_iterations=1,
-            adr_count=2, freshness_avg=0.5,
+            id="s3",
+            snapshot_at="2026-01-01T00:00:00+00:00",
+            archetype_count=2,
+            knowledge_entries=5,
+            gate_reviews_passed=3,
+            gate_reviews_total=4,
+            success_rate=0.75,
+            cognitive_loop_iterations=1,
+            adr_count=2,
+            freshness_avg=0.5,
         )
         assert s.success_rate == pytest.approx(0.75)
 
     def test_to_dict_returns_dict(self):
         s = EvolutionSnapshot(
-            id="s4", snapshot_at="2026-01-01T00:00:00+00:00",
-            archetype_count=1, knowledge_entries=1,
-            gate_reviews_passed=1, gate_reviews_total=1,
-            success_rate=1.0, cognitive_loop_iterations=1,
-            adr_count=1, freshness_avg=1.0,
+            id="s4",
+            snapshot_at="2026-01-01T00:00:00+00:00",
+            archetype_count=1,
+            knowledge_entries=1,
+            gate_reviews_passed=1,
+            gate_reviews_total=1,
+            success_rate=1.0,
+            cognitive_loop_iterations=1,
+            adr_count=1,
+            freshness_avg=1.0,
         )
         d = s.to_dict()
         assert isinstance(d, dict)
@@ -71,17 +92,29 @@ class TestEvolutionSnapshotDataclass:
 
     def test_to_dict_has_all_fields(self):
         s = EvolutionSnapshot(
-            id="s5", snapshot_at="now",
-            archetype_count=0, knowledge_entries=0,
-            gate_reviews_passed=0, gate_reviews_total=0,
-            success_rate=0.0, cognitive_loop_iterations=0,
-            adr_count=0, freshness_avg=0.0,
+            id="s5",
+            snapshot_at="now",
+            archetype_count=0,
+            knowledge_entries=0,
+            gate_reviews_passed=0,
+            gate_reviews_total=0,
+            success_rate=0.0,
+            cognitive_loop_iterations=0,
+            adr_count=0,
+            freshness_avg=0.0,
         )
         d = s.to_dict()
         expected_keys = {
-            "id", "snapshot_at", "archetype_count", "knowledge_entries",
-            "gate_reviews_passed", "gate_reviews_total", "success_rate",
-            "cognitive_loop_iterations", "adr_count", "freshness_avg",
+            "id",
+            "snapshot_at",
+            "archetype_count",
+            "knowledge_entries",
+            "gate_reviews_passed",
+            "gate_reviews_total",
+            "success_rate",
+            "cognitive_loop_iterations",
+            "adr_count",
+            "freshness_avg",
         }
         assert expected_keys.issubset(d.keys())
 
@@ -337,8 +370,10 @@ class TestGracefulDegradation:
 class TestInitExports:
     def test_evolution_metrics_exported(self):
         from organs.D_Governance.organs import EvolutionMetrics as EM  # noqa: PLC0415
+
         assert EM is not None
 
     def test_evolution_snapshot_exported(self):
         from organs.D_Governance.organs import EvolutionSnapshot as ES  # noqa: PLC0415
+
         assert ES is not None

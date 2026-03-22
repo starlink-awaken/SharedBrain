@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -48,15 +49,17 @@ class TestProperty27ISynapseWorkerCapabilityRouting:
     """
 
     @given(
-        capability=st.sampled_from([
-            "meta.op1.future_lookback",
-            "meta.op2.multi_perspective",
-            "meta.op3.counterfactual",
-            "meta.op4.close_loop",
-            "meta.op5.process_audit",
-            "meta.op6.self_evolution",
-            "meta.op7.knowledge_first"
-        ])
+        capability=st.sampled_from(
+            [
+                "meta.op1.future_lookback",
+                "meta.op2.multi_perspective",
+                "meta.op3.counterfactual",
+                "meta.op4.close_loop",
+                "meta.op5.process_audit",
+                "meta.op6.self_evolution",
+                "meta.op7.knowledge_first",
+            ]
+        )
     )
     @settings(max_examples=100)
     def test_capability_routes_to_correct_handler(self, capability):
@@ -71,51 +74,48 @@ class TestProperty27ISynapseWorkerCapabilityRouting:
                 "capability": capability,
                 "decision": "test decision",
                 "timepoint": "3 years",
-                "context": {}
+                "context": {},
             },
             "meta.op2.multi_perspective": {
                 "capability": capability,
                 "problem": "test problem",
                 "perspectives": None,
-                "context": {}
+                "context": {},
             },
             "meta.op3.counterfactual": {
                 "capability": capability,
                 "decision": "test decision",
                 "scenarios": None,
-                "context": {}
+                "context": {},
             },
             "meta.op4.close_loop": {
                 "capability": capability,
                 "prediction": {},
                 "actual_result": {},
                 "assumptions": [],
-                "context": {}
+                "context": {},
             },
             "meta.op5.process_audit": {
                 "capability": capability,
                 "process_trace": {},
                 "quality_standards": None,
-                "context": {}
+                "context": {},
             },
             "meta.op6.self_evolution": {
                 "capability": capability,
                 "historical_data": {},
                 "optimization_goals": None,
-                "context": {}
+                "context": {},
             },
             "meta.op7.knowledge_first": {
                 "capability": capability,
                 "query": "test query",
                 "knowledge_sources": None,
-                "context": {}
-            }
+                "context": {},
+            },
         }
 
-        envelope = MessageEnvelope(
-            id="test-envelope",
-            payload=payloads[capability]
-        )
+        envelope = MessageEnvelope(id="test-envelope", payload=payloads[capability])
 
         receipt = worker.accept(envelope)
 
@@ -136,15 +136,17 @@ class TestProperty28ReceiptCompleteness:
     """
 
     @given(
-        capability=st.sampled_from([
-            "meta.op1.future_lookback",
-            "meta.op2.multi_perspective",
-            "meta.op3.counterfactual",
-            "meta.op4.close_loop",
-            "meta.op5.process_audit",
-            "meta.op6.self_evolution",
-            "meta.op7.knowledge_first"
-        ])
+        capability=st.sampled_from(
+            [
+                "meta.op1.future_lookback",
+                "meta.op2.multi_perspective",
+                "meta.op3.counterfactual",
+                "meta.op4.close_loop",
+                "meta.op5.process_audit",
+                "meta.op6.self_evolution",
+                "meta.op7.knowledge_first",
+            ]
+        )
     )
     @settings(max_examples=100)
     def test_receipt_has_all_required_fields(self, capability):
@@ -159,51 +161,48 @@ class TestProperty28ReceiptCompleteness:
                 "capability": capability,
                 "decision": "test",
                 "timepoint": "3 years",
-                "context": {}
+                "context": {},
             },
             "meta.op2.multi_perspective": {
                 "capability": capability,
                 "problem": "test",
                 "perspectives": None,
-                "context": {}
+                "context": {},
             },
             "meta.op3.counterfactual": {
                 "capability": capability,
                 "decision": "test",
                 "scenarios": None,
-                "context": {}
+                "context": {},
             },
             "meta.op4.close_loop": {
                 "capability": capability,
                 "prediction": {},
                 "actual_result": {},
                 "assumptions": [],
-                "context": {}
+                "context": {},
             },
             "meta.op5.process_audit": {
                 "capability": capability,
                 "process_trace": {},
                 "quality_standards": None,
-                "context": {}
+                "context": {},
             },
             "meta.op6.self_evolution": {
                 "capability": capability,
                 "historical_data": {},
                 "optimization_goals": None,
-                "context": {}
+                "context": {},
             },
             "meta.op7.knowledge_first": {
                 "capability": capability,
                 "query": "test",
                 "knowledge_sources": None,
-                "context": {}
-            }
+                "context": {},
+            },
         }
 
-        envelope = MessageEnvelope(
-            id="test-envelope",
-            payload=payloads[capability]
-        )
+        envelope = MessageEnvelope(id="test-envelope", payload=payloads[capability])
 
         receipt = worker.accept(envelope)
 
@@ -215,6 +214,5 @@ class TestProperty28ReceiptCompleteness:
 
         # Verify EU cost is included
         assert hasattr(receipt, "estimated_eu"), "Receipt should have estimated_eu"
-        assert isinstance(receipt.estimated_eu, (int, float)), \
-            "estimated_eu should be numeric"
+        assert isinstance(receipt.estimated_eu, (int, float)), "estimated_eu should be numeric"
         assert receipt.estimated_eu > 0, "EU cost should be positive"

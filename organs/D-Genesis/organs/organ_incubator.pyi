@@ -5,12 +5,12 @@ from typing import Any
 BaseMembrane = object
 
 class OrganState(Enum):
-    REGISTERED = 'registered'
-    INITIALIZING = 'initializing'
-    RUNNING = 'running'
-    STOPPED = 'stopped'
-    FAILED = 'failed'
-    DISPOSED = 'disposed'
+    REGISTERED = "registered"
+    INITIALIZING = "initializing"
+    RUNNING = "running"
+    STOPPED = "stopped"
+    FAILED = "failed"
+    DISPOSED = "disposed"
 
 @dataclass
 class OrganDescriptor:
@@ -24,7 +24,9 @@ class OrganDescriptor:
 
 class OrganIncubator:
     def __init__(self) -> None: ...
-    def register(self, organ_id: str, organ_class: type, metadata: dict[str, Any] | None = None) -> OrganDescriptor: ...
+    def register(
+        self, organ_id: str, organ_class: type, metadata: dict[str, Any] | None = None
+    ) -> OrganDescriptor: ...
     def incubate(self, organ_id: str, **kwargs: Any) -> object | None: ...
     def get_status(self, organ_id: str) -> OrganState | None: ...
     def list_organs(self) -> list[dict[str, Any]]: ...

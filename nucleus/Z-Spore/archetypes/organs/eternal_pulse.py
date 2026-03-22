@@ -5,6 +5,7 @@ Status: ACTIVE
 Owner: "@Prime"
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -43,6 +44,7 @@ class PulseMixin:
     def pulse_trace_id(self) -> str | None:
         """获取当前活跃的追踪 ID。"""
         from nucleus.Z_Spore.init.base_membrane import _TRACE_CONTEXT
+
         ctx = _TRACE_CONTEXT.get()
         return ctx.get("trace_id") if ctx else None
 

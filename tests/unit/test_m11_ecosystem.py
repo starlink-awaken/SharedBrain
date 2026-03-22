@@ -8,6 +8,7 @@ Covers:
 
 Test count: ≥ 15 (actual: 19)
 """
+
 from __future__ import annotations
 
 import zipfile

@@ -25,6 +25,7 @@ _log = logging.getLogger(__name__)
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _import(module_path: str, attr: str | None = None):
     """Import a module (and optionally an attribute) via importlib."""
     mod = importlib.import_module(module_path)
@@ -37,6 +38,7 @@ def _import(module_path: str, attr: str | None = None):
 # 1. Daemon API Tests (FastAPI TestClient — in-process, no server)
 # ---------------------------------------------------------------------------
 
+
 class TestDaemonAPI:
     """Daemon HTTP-level tests via FastAPI TestClient."""
 
@@ -44,7 +46,8 @@ class TestDaemonAPI:
     def _setup_client(self):
         httpx = pytest.importorskip("httpx", reason="httpx required for TestClient")  # noqa: F841
         starlette_tc = pytest.importorskip(
-            "starlette.testclient", reason="starlette required for TestClient",
+            "starlette.testclient",
+            reason="starlette required for TestClient",
         )
         api_mod = importlib.import_module(
             "nucleus.Z_Microkernel.infrastructure.bos_daemon.api",
@@ -87,11 +90,7 @@ class TestDaemonAPI:
         body = resp.json()
         assert isinstance(body, dict)
         # Should contain an error indicator
-        is_error = (
-            body.get("status") == "error"
-            or "error" in body
-            or "message" in body
-        )
+        is_error = body.get("status") == "error" or "error" in body or "message" in body
         assert is_error, f"Expected error frame, got: {body}"
 
     # -- metrics ------------------------------------------------------------
@@ -133,6 +132,7 @@ class TestDaemonAPI:
 # ---------------------------------------------------------------------------
 # 2. URI Router Tests
 # ---------------------------------------------------------------------------
+
 
 class TestURIRouter:
     """Verify BOS-URI resolution routes to the correct domain handler."""
@@ -187,6 +187,7 @@ class TestURIRouter:
 # ---------------------------------------------------------------------------
 # 3. Lifecycle Integration Tests
 # ---------------------------------------------------------------------------
+
 
 class TestLifecycleIntegration:
     """Run lifecycle orchestrator and harvest bridge with real objects."""
@@ -267,16 +268,20 @@ class TestLifecycleIntegration:
 
         # Create two healers (simulating two nodes)
         healer_a = FederationHealer(
-            node_id="node-alpha", db_path=tmp_path / "healer_a.db",
+            node_id="node-alpha",
+            db_path=tmp_path / "healer_a.db",
         )
         healer_b = FederationHealer(
-            node_id="node-beta", db_path=tmp_path / "healer_b.db",
+            node_id="node-beta",
+            db_path=tmp_path / "healer_b.db",
         )
 
         # Create transport for node-alpha with node-beta as peer
         transport_a = FederationTransport(node_id="node-alpha")
         peer_b = NodeEndpoint(
-            node_id="node-beta", host="localhost", port=9999,
+            node_id="node-beta",
+            host="localhost",
+            port=9999,
         )
         transport_a.register_node(peer_b)
 
@@ -305,6 +310,7 @@ class TestLifecycleIntegration:
 
             # 4) Simulate receive on node-beta
             from dataclasses import asdict
+
             message = {
                 "type": "healing_patch",
                 "source_node": "node-alpha",
@@ -328,6 +334,7 @@ class TestLifecycleIntegration:
 # ---------------------------------------------------------------------------
 # 4. Security Policy Integration Tests
 # ---------------------------------------------------------------------------
+
 
 class TestSecurityPolicy:
     """Validate rate limiting, audit logging, and privilege gating."""
@@ -353,7 +360,10 @@ class TestSecurityPolicy:
 
         for _ in range(100):
             allowed, info = limiter.check_limit(
-                source=source, target=None, eu_budget=0.0, config=config,
+                source=source,
+                target=None,
+                eu_budget=0.0,
+                config=config,
             )
             if allowed:
                 allowed_count += 1
@@ -364,7 +374,9 @@ class TestSecurityPolicy:
         assert allowed_count <= config.requests_per_window + config.burst_size
         assert denied_count > 0, "Rate limiter should have denied some requests"
         _log.info(
-            "Rate limiter: %d allowed, %d denied", allowed_count, denied_count,
+            "Rate limiter: %d allowed, %d denied",
+            allowed_count,
+            denied_count,
         )
 
     def test_audit_trail_records_all_actions(self, tmp_path):

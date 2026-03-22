@@ -10,6 +10,7 @@ Summary: 'Backward-compat re-export shim for MetabolicWatchdog'
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

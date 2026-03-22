@@ -33,6 +33,7 @@ from typing import Any
 
 # ── SLO recording (TD-015) ────────────────────────────────────────────────────
 
+
 def _get_slo_recorder() -> Any:
     """Lazy singleton factory — avoids circular imports at module load time."""
     try:
@@ -53,7 +54,9 @@ from nucleus.Z_Microkernel.mesh.routing import LRUCache
 # --- D-Monitoring AOP integration (non-invasive) ---
 def _load_trace_integrator():
     try:
-        return importlib.import_module("organs.D_Monitoring.organs.trace_integrator").TraceIntegrator
+        return importlib.import_module(
+            "organs.D_Monitoring.organs.trace_integrator"
+        ).TraceIntegrator
     except ImportError:
         return None
 
@@ -161,16 +164,21 @@ def _register_knowledge_domain_routes(router: Any) -> None:
         registrar = importlib.import_module("organs.D_KnowledgeIntegration.uri_registrar")
         registrar.register_knowledge_routes(router)
     except ImportError:
-        _log.debug("[URIRouter] D-KnowledgeIntegration registrar not available, skipping route registration")
+        _log.debug(
+            "[URIRouter] D-KnowledgeIntegration registrar not available, skipping route registration"
+        )
 
 
 def _register_meta_protocol_routes(router: Any) -> None:
     """Delegate Meta-Protocol route registration to the domain-owned registrar."""
     try:
-        registrar = importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.uri_registrar")
+        registrar = importlib.import_module(
+            "nucleus.Z_Microkernel.organs.meta_protocol.uri_registrar"
+        )
         registrar.register_meta_protocol_routes(router)
     except ImportError:
         _log.debug("[URIRouter] Meta-Protocol registrar not available, skipping route registration")
+
 
 # --- end D-Monitoring AOP ---
 
@@ -311,7 +319,9 @@ class URIRouter:
 
             self._compiled_patterns[domain] = patterns
 
-        _log.info(f"[URIRouter] Compiled {len(self._compiled_patterns)} domains with route patterns")
+        _log.info(
+            f"[URIRouter] Compiled {len(self._compiled_patterns)} domains with route patterns"
+        )
 
     def _preWarm_cache(self) -> None:
         """
@@ -367,6 +377,7 @@ class URIRouter:
 
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
+
         def _import_symbol(module_name: str, attr_name: str) -> Any:
             module = importlib.import_module(module_name)
             return getattr(module, attr_name)
@@ -399,15 +410,13 @@ class URIRouter:
     def _register_cross_domain_stubs(self) -> None:
         """Deprecated: use _register_domain_routes() which covers all domains."""
         import warnings
+
         warnings.warn(
-            "_register_cross_domain_stubs is deprecated; "
-            "use _register_domain_routes() instead",
+            "_register_cross_domain_stubs is deprecated; use _register_domain_routes() instead",
             DeprecationWarning,
             stacklevel=2,
         )
         self._register_domain_routes()
-
-
 
     async def resolve(self, uri: str) -> Callable | None:
         """(Async) 解析 BOS-URI 并返回可调用对象 (增强版)"""
@@ -451,6 +460,7 @@ class URIRouter:
 
                     async def http_proxy_handler(_uri: str, _params: dict = None) -> Any:
                         from nucleus.Z_Microkernel.mesh.protocols.http_rpc_relay import HttpRPCRelay
+
                         return await HttpRPCRelay.call_remote(endpoint, _uri, _params)
 
                     self._route_cache.put(uri, http_proxy_handler)
@@ -552,7 +562,8 @@ class URIRouter:
 
         try:
             if _token:
-                if params is None: params = {}
+                if params is None:
+                    params = {}
                 params["_auth_soul"] = "verified"
 
             # 特殊处理核心域
@@ -605,7 +616,9 @@ class URIRouter:
                         return await res
                     return res
                 except Exception as exc:
-                    _log.error(f"[URIRouter] Error executing handler for {uri}: {exc}", exc_info=True)
+                    _log.error(
+                        f"[URIRouter] Error executing handler for {uri}: {exc}", exc_info=True
+                    )
                     raise exc
 
             except (ImportError, KeyError) as e:

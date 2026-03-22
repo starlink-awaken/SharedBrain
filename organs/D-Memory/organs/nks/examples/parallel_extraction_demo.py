@@ -35,7 +35,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 def create_sample_files(directory: Path, count: int = 20) -> list[str]:
     """Create sample Python files for testing."""
     files = []

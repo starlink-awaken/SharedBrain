@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -156,6 +157,7 @@ def test_recall_patterns_result_structure(kd: KnowledgeDistiller) -> None:
 
 def test_prune_old_patterns_removes_aged_records(kd: KnowledgeDistiller, db_path: Path) -> None:
     import sqlite3
+
     # Manually insert an old pattern
     old_ts = time.time() - (40 * 86_400)  # 40 days ago
     conn = sqlite3.connect(str(db_path))

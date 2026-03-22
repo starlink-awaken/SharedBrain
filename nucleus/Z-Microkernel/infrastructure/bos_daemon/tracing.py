@@ -28,6 +28,7 @@ _log = logging.getLogger(__name__)
 # Public API
 # ---------------------------------------------------------------------------
 
+
 def init_tracer(service_name: str = "sharedbrain-bos") -> object:
     """Initialise OpenTelemetry tracer.
 
@@ -73,21 +74,15 @@ def init_tracer(service_name: str = "sharedbrain-bos") -> object:
 
                 exporter = OTLPSpanExporter(endpoint=otlp_endpoint)
                 provider.add_span_processor(BatchSpanProcessor(exporter))
-                _log.info(
-                    "OpenTelemetry OTLP exporter configured: %s", otlp_endpoint
-                )
+                _log.info("OpenTelemetry OTLP exporter configured: %s", otlp_endpoint)
             except ImportError:
-                _log.debug(
-                    "OTLP exporter not available, falling back to ConsoleSpanExporter"
-                )
+                _log.debug("OTLP exporter not available, falling back to ConsoleSpanExporter")
                 from opentelemetry.sdk.trace.export import (
                     ConsoleSpanExporter,
                     SimpleSpanProcessor,
                 )
 
-                provider.add_span_processor(
-                    SimpleSpanProcessor(ConsoleSpanExporter())
-                )
+                provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
         else:
             # No endpoint configured — use console exporter for visibility
             from opentelemetry.sdk.trace.export import (
@@ -98,15 +93,11 @@ def init_tracer(service_name: str = "sharedbrain-bos") -> object:
             provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
 
         trace.set_tracer_provider(provider)
-        _log.info(
-            "OpenTelemetry tracer initialised for service: %s", service_name
-        )
+        _log.info("OpenTelemetry tracer initialised for service: %s", service_name)
         return trace.get_tracer(service_name)
 
     except ImportError:
-        _log.debug(
-            "opentelemetry-sdk not installed — using NoOp tracer (no spans emitted)"
-        )
+        _log.debug("opentelemetry-sdk not installed — using NoOp tracer (no spans emitted)")
         return _NoOpTracer()
 
 
@@ -130,6 +121,7 @@ def get_tracer() -> object:
 # ---------------------------------------------------------------------------
 # NoOp fallback implementation
 # ---------------------------------------------------------------------------
+
 
 class _NoOpTracer:
     """API-compatible tracer used when the OTel SDK is not installed.

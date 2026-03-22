@@ -9,6 +9,7 @@
 实现IKnowledgeQueryService接口，提供统一的知识查询能力。
 直接与FactGraph交互，支持语义搜索、三元组查询、主体查询。
 """
+
 from __future__ import annotations
 
 import importlib
@@ -71,7 +72,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         query_type: str = "semantic",
         limit: int = 100,
         min_quality: float = 0.6,
-        time_window_hours: int | None = None
+        time_window_hours: int | None = None,
     ) -> list[KnowledgeTriple]:
         """
         查询知识 - 统一入口
@@ -106,10 +107,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             raise QueryError(f"Query failed: {e}", query=query) from e
 
     async def semantic_search(
-        self,
-        query_text: str,
-        limit: int = 100,
-        time_window_hours: int | None = None
+        self, query_text: str, limit: int = 100, time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """
         语义搜索 - 基于向量相似度
@@ -161,7 +159,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
                                 "source": row.get("source_node_id", "factgraph"),
                                 "timestamp": row.get("timestamp", ""),
                                 "similarity": similarity,
-                            }
+                            },
                         )
                         scored_triples.append((similarity, triple))
 
@@ -181,10 +179,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             return []
 
     async def _triple_query(
-        self,
-        query: str,
-        limit: int = 100,
-        time_window_hours: int | None = None
+        self, query: str, limit: int = 100, time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """
         精确三元组查询
@@ -201,10 +196,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         """
         parts = query.strip().split()
         if len(parts) < 2:
-            raise QueryError(
-                "Triple query requires at least subject and predicate",
-                query=query
-            )
+            raise QueryError("Triple query requires at least subject and predicate", query=query)
 
         sub = parts[0]
         pred = parts[1]
@@ -218,10 +210,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             return []
 
     async def _subject_query(
-        self,
-        subject: str,
-        limit: int = 100,
-        time_window_hours: int | None = None
+        self, subject: str, limit: int = 100, time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """
         主体查询 - 递归查询获取所有关联三元组
@@ -243,9 +232,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             return []
 
     def _parse_query_results(
-        self,
-        results: list[dict] | None,
-        time_window_hours: int | None = None
+        self, results: list[dict] | None, time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """解析FactGraph查询结果"""
         if not results:
@@ -280,22 +267,16 @@ class KnowledgeQueryService(IKnowledgeQueryService):
                             pass
 
                 if sub and pred:
-                    triples.append(KnowledgeTriple(
-                        subject=sub,
-                        predicate=pred,
-                        obj=obj,
-                        metadata=metadata
-                    ))
+                    triples.append(
+                        KnowledgeTriple(subject=sub, predicate=pred, obj=obj, metadata=metadata)
+                    )
             except (OSError, ValueError, KeyError, RuntimeError) as e:
                 _log.debug(f"Failed to parse row: {e}")
                 continue
 
         return triples
 
-    def _parse_federated_results(
-        self,
-        results: list[dict] | None
-    ) -> list[KnowledgeTriple]:
+    def _parse_federated_results(self, results: list[dict] | None) -> list[KnowledgeTriple]:
         """解析federated_query结果"""
         if not results:
             return []
@@ -304,12 +285,14 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         for row in results:
             try:
                 # FactGraph 返回字段: sub, pred, obj
-                triples.append(KnowledgeTriple(
-                    subject=row.get("sub") or row.get("subject", ""),
-                    predicate=row.get("pred") or row.get("predicate", ""),
-                    obj=row.get("obj") or row.get("object", ""),
-                    metadata={"source": row.get("source_node_id", "federated")}
-                ))
+                triples.append(
+                    KnowledgeTriple(
+                        subject=row.get("sub") or row.get("subject", ""),
+                        predicate=row.get("pred") or row.get("predicate", ""),
+                        obj=row.get("obj") or row.get("object", ""),
+                        metadata={"source": row.get("source_node_id", "federated")},
+                    )
+                )
             except (ValueError, KeyError, TypeError):
                 continue
 
@@ -353,9 +336,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             return 0.0
 
     def _filter_by_time_window(
-        self,
-        triples: list[KnowledgeTriple],
-        hours: int
+        self, triples: list[KnowledgeTriple], hours: int
     ) -> list[KnowledgeTriple]:
         """
         按时间窗口过滤三元组

@@ -96,9 +96,7 @@ class PluginRegistry(BaseMembrane):
             return False
 
         if not (isinstance(plugin_class, type) and issubclass(plugin_class, BosPlugin)):
-            raise TypeError(
-                f"plugin_class must be a subclass of BosPlugin, got {plugin_class!r}"
-            )
+            raise TypeError(f"plugin_class must be a subclass of BosPlugin, got {plugin_class!r}")
 
         merged_meta: dict[str, Any] = {
             "plugin_id": plugin_id,
@@ -251,9 +249,7 @@ class PluginRegistry(BaseMembrane):
             **self._stats,
             "current_count": len(self._entries),
             "active_count": sum(
-                1
-                for e in self._entries.values()
-                if e.instance and e.instance.is_active
+                1 for e in self._entries.values() if e.instance and e.instance.is_active
             ),
         }
 

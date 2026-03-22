@@ -21,10 +21,14 @@ from organs.D_Memory.organs.config import BosConfig
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
+
 
 class ContextSandbox(BaseMembrane):
     """
@@ -66,12 +70,12 @@ class ContextSandbox(BaseMembrane):
                     start = max(0, i - context_lines)
                     end = min(len(lines), i + context_lines + 1)
                     snippet = "\n".join(lines[start:end])
-                    matches.append(f"--- Snippet around line {i+1} ---\n{snippet}")
+                    matches.append(f"--- Snippet around line {i + 1} ---\n{snippet}")
 
             if not matches:
                 return f"No matches found for '{query}' in {path.name}"
 
-            return "\n\n".join(matches[:3]) # Limit to top 3 matches
+            return "\n\n".join(matches[:3])  # Limit to top 3 matches
         except OSError as e:
             return f"Error reading sandbox: {e}"
 

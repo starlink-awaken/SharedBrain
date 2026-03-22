@@ -8,6 +8,7 @@ Layer: L0
 Summary: Advanced TUI Dashboard for B-OS lifecycle visualization.
 ---
 """
+
 from __future__ import annotations
 
 import datetime
@@ -69,21 +70,35 @@ class Dashboard:
 
             for t in tasks[:6]:
                 status = t.get("status", "PENDING")
-                color = "green" if status == "COMPLETED" else "yellow" if status == "IN_PROGRESS" else "dim"
+                color = (
+                    "green"
+                    if status == "COMPLETED"
+                    else "yellow"
+                    if status == "IN_PROGRESS"
+                    else "dim"
+                )
                 # Simple tree-like indent for tasks
                 prefix = "🔭 " if t.get("type") == "vision" else "  ↳ ⚙️ "
                 table.add_row(
                     f"{prefix}{t.get('summary', t.get('intent', 'unknown'))[:30]}",
                     f"[{color}]{status}[/]",
-                    f"{t.get('progress', 0)}%"
+                    f"{t.get('progress', 0)}%",
                 )
 
             if not tasks:
-                return Panel(Text("(No active visions)", style="dim"), title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
+                return Panel(
+                    Text("(No active visions)", style="dim"),
+                    title="[bold magenta]VISION PIPELINE[/]",
+                    border_style="magenta",
+                )
 
             return Panel(table, title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
         except DaemonConnectionError:
-            return Panel(Text("Pipeline Unavailable", style="red"), title="[bold magenta]VISION PIPELINE[/]", border_style="magenta")
+            return Panel(
+                Text("Pipeline Unavailable", style="red"),
+                title="[bold magenta]VISION PIPELINE[/]",
+                border_style="magenta",
+            )
 
     def _panel_economics(self, eu_data: dict) -> Panel:
         """[PROD-09] Dynamic EU and Nectar Price visualization."""
@@ -92,8 +107,10 @@ class Dashboard:
 
         self._eu_history.append(balance)
         self._nectar_history.append(price)
-        if len(self._eu_history) > 40: self._eu_history.pop(0)
-        if len(self._nectar_history) > 40: self._nectar_history.pop(0)
+        if len(self._eu_history) > 40:
+            self._eu_history.pop(0)
+        if len(self._nectar_history) > 40:
+            self._nectar_history.pop(0)
 
         table = Table.grid(expand=True)
         table.add_row(f"EU Balance: [bold yellow]{balance:.2f}[/]")
@@ -101,10 +118,11 @@ class Dashboard:
 
         # Simple text-based sparkline simulation
         def get_spark(hist):
-            if not hist: return ""
+            if not hist:
+                return ""
             chars = " ▂▃▄▅▆▇█"
             m = max(hist) if max(hist) > 0 else 1
-            return "".join(chars[int((v/m)*7)] for v in hist[-20:])
+            return "".join(chars[int((v / m) * 7)] for v in hist[-20:])
 
         table.add_row(f"EU Trend: [yellow]{get_spark(self._eu_history)}[/]")
         table.add_row(f"Price Trend: [green]{get_spark(self._nectar_history)}[/]")
@@ -122,7 +140,11 @@ class Dashboard:
 
             if not peers:
                 # Fallback to local discovery check
-                return Panel(Text("Swarm Discovery Active...\n(Scanning for peers)", style="dim italic"), title="[bold blue]NETWORK MESH[/]", border_style="blue")
+                return Panel(
+                    Text("Swarm Discovery Active...\n(Scanning for peers)", style="dim italic"),
+                    title="[bold blue]NETWORK MESH[/]",
+                    border_style="blue",
+                )
 
             table = Table(box=None, expand=True)
             table.add_column("Node ID", style="bold blue")
@@ -133,12 +155,16 @@ class Dashboard:
                 table.add_row(
                     f"🌐 {p.get('node_id', 'unknown')[:12]}",
                     f"{p.get('address')}:{p.get('port')}",
-                    f"{p.get('latency', 0):.1f}ms"
+                    f"{p.get('latency', 0):.1f}ms",
                 )
 
             return Panel(table, title="[bold blue]NETWORK MESH[/]", border_style="blue")
         except (DaemonConnectionError, OSError, TypeError, ValueError):
-            return Panel(Text("Mesh Offline", style="red"), title="[bold blue]NETWORK MESH[/]", border_style="blue")
+            return Panel(
+                Text("Mesh Offline", style="red"),
+                title="[bold blue]NETWORK MESH[/]",
+                border_style="blue",
+            )
 
     def _panel_logs(self) -> Panel:
         try:
@@ -161,7 +187,11 @@ class Dashboard:
         try:
             res = bos_call("bos://memory/fact/digest")
             if not isinstance(res, dict) or res.get("status") != "success":
-                return Panel(Text("Memory Offline", style="dim"), title="[bold magenta]FEDERATED MEMORY[/]", border_style="magenta")
+                return Panel(
+                    Text("Memory Offline", style="dim"),
+                    title="[bold magenta]FEDERATED MEMORY[/]",
+                    border_style="magenta",
+                )
 
             stats = res.get("stats", {})
             table = Table.grid(expand=True)
@@ -169,13 +199,17 @@ class Dashboard:
             table.add_row(f"Max Lamport: [bold green]{stats.get('max_lamport', 0)}[/]")
 
             # Simple health check based on facts
-            status = "Synced" if stats.get('total_count', 0) > 0 else "Empty"
+            status = "Synced" if stats.get("total_count", 0) > 0 else "Empty"
             color = "green" if status == "Synced" else "yellow"
             table.add_row(f"Sync Status: [{color}]{status}[/]")
 
             return Panel(table, title="[bold magenta]FEDERATED MEMORY[/]", border_style="magenta")
         except DaemonConnectionError:
-            return Panel(Text("Memory Unavailable", style="red"), title="[bold magenta]FEDERATED MEMORY[/]", border_style="magenta")
+            return Panel(
+                Text("Memory Unavailable", style="red"),
+                title="[bold magenta]FEDERATED MEMORY[/]",
+                border_style="magenta",
+            )
 
     def build_layout(self) -> Layout:
         try:
@@ -191,7 +225,8 @@ class Dashboard:
 
         try:
             immunity_data = bos_call("bos://immunity/status")
-            if not isinstance(immunity_data, dict): immunity_data = {}
+            if not isinstance(immunity_data, dict):
+                immunity_data = {}
         except DaemonConnectionError:
             immunity_data = {}
 
@@ -219,7 +254,7 @@ class Dashboard:
         header_text = Text.assemble(
             ("🧠 SharedBrain B-OS Dashboard  ", "bold white"),
             (f"  {now}", "dim cyan"),
-            ("  [q: quit]", "dim")
+            ("  [q: quit]", "dim"),
         )
 
         layout["header"].update(Panel(header_text, border_style="bright_black"))
@@ -231,6 +266,7 @@ class Dashboard:
         layout["logs"].update(self._panel_logs())
 
         return layout
+
 
 def run_dashboard():
     db = Dashboard()

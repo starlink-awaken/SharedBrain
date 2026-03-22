@@ -18,6 +18,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -40,6 +41,7 @@ from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
 # =============================================================================
 # Helpers
 # =============================================================================
+
 
 def _make_extractor() -> ArchetypeExtractor:
     """Return a fresh ArchetypeExtractor with zeroed metrics."""
@@ -190,24 +192,29 @@ class TestAccept(unittest.TestCase):
 
     def test_accept_distill_intent_with_gateway(self) -> None:
         gw = _mock_gateway()
-        result = self.ext.accept({
-            "intent": "distill",
-            "sample_codes": ["def a(): pass"],
-            "component_name": "TestComp",
-            "gateway": gw,
-        })
+        result = self.ext.accept(
+            {
+                "intent": "distill",
+                "sample_codes": ["def a(): pass"],
+                "component_name": "TestComp",
+                "gateway": gw,
+            }
+        )
         self.assertEqual(result["status"], "ok")
         self.assertIn("result", result)
 
     def test_accept_fix_intent_with_gateway(self) -> None:
         import json as _json
+
         gw = _mock_gateway(content=_json.dumps({"added_functions": [], "modified_functions": {}}))
-        result = self.ext.accept({
-            "intent": "fix",
-            "error_context": "TypeError",
-            "source_code": "def broken(): pass",
-            "gateway": gw,
-        })
+        result = self.ext.accept(
+            {
+                "intent": "fix",
+                "error_context": "TypeError",
+                "source_code": "def broken(): pass",
+                "gateway": gw,
+            }
+        )
         self.assertEqual(result["status"], "ok")
         self.assertIn("patch", result)
 
@@ -293,6 +300,7 @@ class TestMetrics(unittest.TestCase):
 
     def test_fix_patch_increments_fix_patch_count(self) -> None:
         import json as _json
+
         gw = _mock_gateway(content=_json.dumps({"added_functions": []}))
         before = self.ext._metrics["fix_patch_count"]
         self.ext.generate_fix_patch("error", "code", gateway=gw)
@@ -400,11 +408,7 @@ class TestCommitArchetypeSecurity(unittest.TestCase):
             try:
                 code = "class MyArchetype:\n    pass\n"
                 self.ext.commit_archetype(code, "content_check")
-                written = (
-                    Path(tmp)
-                    / "nucleus/Z-Spore/archetypes/cells"
-                    / "law_content_check.py"
-                )
+                written = Path(tmp) / "nucleus/Z-Spore/archetypes/cells" / "law_content_check.py"
                 self.assertEqual(written.read_text(encoding="utf-8"), code)
             finally:
                 del os.environ["BOS_ROOT"]
@@ -511,6 +515,7 @@ class TestGenerateFixPatchExtended(unittest.TestCase):
 
     def test_success_returns_dict_with_functions(self) -> None:
         import json as _json
+
         patch_data = {"added_functions": [], "modified_functions": {"fix": "return True"}}
         gw = _mock_gateway(content=_json.dumps(patch_data))
         result = self.ext.generate_fix_patch("TypeError", "def broken(): pass", gateway=gw)
@@ -528,12 +533,14 @@ class TestGenerateFixPatchExtended(unittest.TestCase):
 
     def test_empty_inputs_does_not_crash(self) -> None:
         import json as _json
+
         gw = _mock_gateway(content=_json.dumps({"added_functions": []}))
         result = self.ext.generate_fix_patch("", "", gateway=gw)
         self.assertIsInstance(result, dict)
 
     def test_fix_patch_count_increments(self) -> None:
         import json as _json
+
         gw = _mock_gateway(content=_json.dumps({}))
         for _ in range(3):
             self.ext.generate_fix_patch("err", "code", gateway=gw)
@@ -553,22 +560,27 @@ class TestEdgeCoverage(unittest.TestCase):
 
     def test_accept_commit_invalid_name_returns_error(self) -> None:
         """accept() with invalid archetype_name catches ValueError."""
-        result = self.ext.accept({
-            "intent": "commit",
-            "archetype_code": "# code",
-            "archetype_name": "../escape",
-        })
+        result = self.ext.accept(
+            {
+                "intent": "commit",
+                "archetype_code": "# code",
+                "archetype_name": "../escape",
+            }
+        )
         self.assertEqual(result["status"], "error")
         self.assertIn("message", result)
 
     def test_generate_fix_patch_no_gateway_import_returns_error(self) -> None:
         """When gateway ImportError fires, returns error dict with error count."""
-        with patch.dict("sys.modules", {
-            "nucleus": None,
-            "nucleus.Z_Microkernel": None,
-            "nucleus.Z_Microkernel.gateways": None,
-            "nucleus.Z_Microkernel.gateways.cognitive_gateway": None,
-        }):
+        with patch.dict(
+            "sys.modules",
+            {
+                "nucleus": None,
+                "nucleus.Z_Microkernel": None,
+                "nucleus.Z_Microkernel.gateways": None,
+                "nucleus.Z_Microkernel.gateways.cognitive_gateway": None,
+            },
+        ):
             result = self.ext.generate_fix_patch("err", "code")
         self.assertEqual(result.get("status"), "error")
 
@@ -580,11 +592,7 @@ class TestEdgeCoverage(unittest.TestCase):
                 self.ext.commit_archetype("# v1", "idem_test")
                 result = self.ext.commit_archetype("# v2", "idem_test")
                 self.assertTrue(result)
-                written = (
-                    Path(tmp)
-                    / "nucleus/Z-Spore/archetypes/cells"
-                    / "law_idem_test.py"
-                )
+                written = Path(tmp) / "nucleus/Z-Spore/archetypes/cells" / "law_idem_test.py"
                 self.assertEqual(written.read_text(encoding="utf-8"), "# v2")
             finally:
                 del os.environ["BOS_ROOT"]

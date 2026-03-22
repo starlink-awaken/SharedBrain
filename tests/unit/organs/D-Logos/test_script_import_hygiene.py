@@ -56,7 +56,10 @@ def test_logos_run_tests_uses_canonical_imports() -> None:
     assert "os.chdir(" not in source
     assert "ensure_project_root_on_sys_path" in source
     assert "from organs.D_Logos.organs.req_manager import (" in source
-    assert "from organs.D_Logos.organs.meta_validate import MetaValidateEngine, ValidationStatus" in source
+    assert (
+        "from organs.D_Logos.organs.meta_validate import MetaValidateEngine, ValidationStatus"
+        in source
+    )
     assert "from organs.D_Logos.organs.meta_evolve import (" in source
     assert "import organs.D_Logos.organs.cli as logos_cli" in source
 

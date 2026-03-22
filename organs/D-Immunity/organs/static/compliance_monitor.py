@@ -7,6 +7,7 @@ Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -53,8 +54,11 @@ from time import time
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -135,9 +139,7 @@ class ComplianceMonitor(BaseMembrane):
         compliance = max(0.0, 1.0 - (total_violations / total_checkable_items))
         return compliance
 
-    def get_compliance_by_category(
-        self, violations: list[dict]
-    ) -> dict[str, float]:
+    def get_compliance_by_category(self, violations: list[dict]) -> dict[str, float]:
         """Calculate compliance percentage by category.
 
         Args:
@@ -227,7 +229,9 @@ class ComplianceMonitor(BaseMembrane):
         # For now, we'll return a placeholder
         trend_data = []
 
-        _log.debug(f"Calculated compliance trend for last {days} days: {len(trend_data)} data points")
+        _log.debug(
+            f"Calculated compliance trend for last {days} days: {len(trend_data)} data points"
+        )
         return trend_data
 
     def identify_top_violations(self, violations: list[dict], limit: int = 10) -> list[dict]:
@@ -297,9 +301,7 @@ class ComplianceMonitor(BaseMembrane):
 
         return report
 
-    def _generate_markdown_report(
-        self, metrics: ComplianceMetrics, violations: list[dict]
-    ) -> str:
+    def _generate_markdown_report(self, metrics: ComplianceMetrics, violations: list[dict]) -> str:
         """Generate Markdown format report.
 
         Args:
@@ -354,9 +356,7 @@ class ComplianceMonitor(BaseMembrane):
 
         return report
 
-    def _generate_json_report(
-        self, metrics: ComplianceMetrics, violations: list[dict]
-    ) -> str:
+    def _generate_json_report(self, metrics: ComplianceMetrics, violations: list[dict]) -> str:
         """Generate JSON format report.
 
         Args:
@@ -384,9 +384,7 @@ class ComplianceMonitor(BaseMembrane):
 
         return json.dumps(report_data, indent=2)
 
-    def _generate_html_report(
-        self, metrics: ComplianceMetrics, violations: list[dict]
-    ) -> str:
+    def _generate_html_report(self, metrics: ComplianceMetrics, violations: list[dict]) -> str:
         """Generate HTML format report.
 
         Args:
@@ -540,7 +538,7 @@ class ComplianceMonitor(BaseMembrane):
 
         for category, compliance in sorted(metrics.compliance_by_category.items()):
             report += f"""                <tr>
-                    <td>{category.replace('_', ' ').title()}</td>
+                    <td>{category.replace("_", " ").title()}</td>
                     <td>{compliance:.1%}</td>
                 </tr>
 """
@@ -565,8 +563,8 @@ class ComplianceMonitor(BaseMembrane):
         for i, violation in enumerate(top_violations, 1):
             report += f"""                <tr>
                     <td>{i}</td>
-                    <td>{violation['type']}</td>
-                    <td>{violation['count']:,}</td>
+                    <td>{violation["type"]}</td>
+                    <td>{violation["count"]:,}</td>
                 </tr>
 """
 

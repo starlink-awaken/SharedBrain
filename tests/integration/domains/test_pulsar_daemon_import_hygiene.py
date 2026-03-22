@@ -23,9 +23,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_pulsar_daemon_health_avoids_path_injection_and_file_loader() -> None:
-    source = (
-        PROJECT_ROOT / "tests/integration/domains/test_pulsar_daemon_health.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "tests/integration/domains/test_pulsar_daemon_health.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.append" not in source
     assert "spec_from_file_location" not in source

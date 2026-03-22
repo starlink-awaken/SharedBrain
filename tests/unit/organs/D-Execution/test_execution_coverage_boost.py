@@ -25,6 +25,7 @@ from unittest.mock import MagicMock
 # ---------------------------------------------------------------------------
 _STUBBED_MODULES = []
 
+
 def _safe_stub(name: str, classes: dict):
     if name not in sys.modules:
         m = types.ModuleType(name)
@@ -32,6 +33,7 @@ def _safe_stub(name: str, classes: dict):
             setattr(m, cls_name, type(cls_name, (), cls_body))
         sys.modules[name] = m
         _STUBBED_MODULES.append(name)
+
 
 # Minimal stubs used by workflow_engine_v4
 # [Evolution V4] Removed sys.modules pollution — real modules are now used
@@ -66,6 +68,7 @@ def _load_exec_module(name: str):
     except ModuleNotFoundError:
         return MagicMock()
 
+
 _reshaper_mod = _load_exec_module("output_reshaper")
 _LegacyReshaper = getattr(_reshaper_mod, "_LegacyReshaper", MagicMock)
 Reshaper = getattr(_reshaper_mod, "Reshaper", MagicMock)
@@ -99,6 +102,7 @@ from organs.D_Execution.organs.symphony.trigger_engine import TriggerEngine  # n
 # Test Classes
 # ---------------------------------------------------------------------------
 
+
 class TestWorkflowEngineV4(unittest.TestCase):
     """Tests for WorkflowEngineV4 (workflow_engine_v4.py)."""
 
@@ -110,6 +114,7 @@ class TestWorkflowEngineV4(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.engine, BaseMembrane)
 
     def test_metadata_path_set(self):
@@ -123,10 +128,9 @@ class TestWorkflowEngineV4(unittest.TestCase):
         self.engine.execute_workflow({"id": "w1", "nodes": []})
 
     def test_execute_workflow_with_nodes(self):
-        self.engine.execute_workflow({
-            "id": "w2",
-            "nodes": [{"id": "n1", "action": "nop", "semantic_need_id": "n1"}]
-        })
+        self.engine.execute_workflow(
+            {"id": "w2", "nodes": [{"id": "n1", "action": "nop", "semantic_need_id": "n1"}]}
+        )
 
     def test_execute_workflow_missing_id(self):
         # wf_def.get('id') works fine even if missing
@@ -144,6 +148,7 @@ class TestLegacyReshaper(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.reshaper, BaseMembrane)
 
     def test_metadata_path(self):
@@ -161,7 +166,13 @@ class TestLegacyReshaper(unittest.TestCase):
 
     def test_reshape_python_module_error(self):
         # In current implementation, if status is not success, it returns without affordance if data is small
-        res = self.reshaper.reshape({"data": "python://invalid.module", "stderr": "ModuleNotFoundError: No module named 'x'"}, "python test.py")
+        res = self.reshaper.reshape(
+            {
+                "data": "python://invalid.module",
+                "stderr": "ModuleNotFoundError: No module named 'x'",
+            },
+            "python test.py",
+        )
         self.assertIn("Missing Python module", res["affordance"])
 
 
@@ -170,6 +181,7 @@ class TestHarnessController(unittest.TestCase):
 
     def setUp(self):
         from organs.D_Execution.organs.harness_controller import HarnessController
+
         self.ctrl = HarnessController()
 
     def test_instantiation(self):
@@ -177,6 +189,7 @@ class TestHarnessController(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.ctrl, BaseMembrane)
 
     def test_initialize_sets_active(self):
@@ -203,6 +216,7 @@ class TestBosPlugin(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.plugin, BaseMembrane)
 
     def test_initial_state_inactive(self):
@@ -240,8 +254,7 @@ class TestSymphonyStateMachine(unittest.TestCase):
     def setUp(self):
         self.sm = SymphonyStateMachine()
         self.task = create_task_requirement(
-            task_id="task-sm",
-            required_capabilities={AgentCapability.CODE_GENERATION}
+            task_id="task-sm", required_capabilities={AgentCapability.CODE_GENERATION}
         )
 
     def test_instantiation(self):
@@ -249,6 +262,7 @@ class TestSymphonyStateMachine(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.sm, BaseMembrane)
 
     def test_initial_stage_is_none(self):
@@ -301,6 +315,7 @@ class TestStageManager(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.mgr, BaseMembrane)
 
     def test_initial_stage_is_none(self):
@@ -348,6 +363,7 @@ class TestAgentMatcher(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.matcher, BaseMembrane)
 
     def test_match_returns_agent(self):
@@ -387,9 +403,9 @@ class TestTriggerEngine(unittest.TestCase):
             name=f"Trigger {tid}",
             trigger_type=TriggerType.CONDITION_MET,
             condition=lambda ctx: ctx.get("ready", False),
-            action=lambda: {"fired": tid}, # Trigger action takes no args in implementation
+            action=lambda: {"fired": tid},  # Trigger action takes no args in implementation
             priority=0,
-            enabled=True
+            enabled=True,
         )
 
     def test_instantiation(self):
@@ -397,6 +413,7 @@ class TestTriggerEngine(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.engine, BaseMembrane)
 
     def test_register_trigger(self):
@@ -458,6 +475,7 @@ class TestSymphonyThinkingBridge(unittest.TestCase):
 
     def test_basemembrane_inheritance(self):
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
         self.assertIsInstance(self.bridge, BaseMembrane)
 
     def test_metadata_path(self):

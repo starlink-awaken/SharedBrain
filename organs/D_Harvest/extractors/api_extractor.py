@@ -20,11 +20,14 @@ from .base import IContentExtractor, StructuredKnowledge
 @dataclass
 class ApiExtractionConfig:
     """API JSON提取配置"""
+
     # JSONPath表达式配置
     title_path: str = "$.title"
     body_path: str = "$.content"
     uri_path: str | None = None  # 例如: "$.url", "$.link"
-    metadata_paths: dict[str, str] = field(default_factory=dict)  # 例如: {"author": "$.data.user.name"}
+    metadata_paths: dict[str, str] = field(
+        default_factory=dict
+    )  # 例如: {"author": "$.data.user.name"}
 
     # 内容验证
     min_body_length: int = 10
@@ -78,11 +81,11 @@ class JsonPathExtractor:
                 if bracket_end == -1:
                     raise ValueError(f"Unclosed bracket in: {expression}")
 
-                array_spec = path[path.index(char):bracket_end + 1]
+                array_spec = path[path.index(char) : bracket_end + 1]
                 parts.append(array_spec)
 
                 # 移动到]之后
-                path = path[bracket_end + 1:]
+                path = path[bracket_end + 1 :]
                 break
             else:
                 current += char
@@ -175,9 +178,9 @@ class ApiContentExtractor(IContentExtractor):
         """解析JSON数据"""
         if isinstance(raw.data, bytes):
             try:
-                json_str = raw.data.decode('utf-8')
+                json_str = raw.data.decode("utf-8")
             except UnicodeDecodeError:
-                json_str = raw.data.decode('latin-1', errors='replace')
+                json_str = raw.data.decode("latin-1", errors="replace")
         else:
             json_str = raw.data
 
@@ -223,10 +226,7 @@ class ApiContentExtractor(IContentExtractor):
         return results
 
     def _extract_single(
-        self,
-        json_data: dict,
-        raw: RawContent,
-        item_index: int | None = None
+        self, json_data: dict, raw: RawContent, item_index: int | None = None
     ) -> StructuredKnowledge | None:
         """从单个JSON对象中提取知识"""
         try:
@@ -250,7 +250,7 @@ class ApiContentExtractor(IContentExtractor):
                 )
 
             if len(body) > self.config.max_body_length:
-                body = body[:self.config.max_body_length]
+                body = body[: self.config.max_body_length]
 
             # 提取URI
             uri = self._extract_uri(json_data, raw)
@@ -259,11 +259,7 @@ class ApiContentExtractor(IContentExtractor):
             metadata = self._extract_metadata(json_data, raw, item_index)
 
             return StructuredKnowledge(
-                title=title,
-                body=body,
-                uri=uri,
-                metadata=metadata,
-                visibility="private"
+                title=title, body=body, uri=uri, metadata=metadata, visibility="private"
             )
 
         except (ValueError, KeyError, TypeError):
@@ -271,10 +267,7 @@ class ApiContentExtractor(IContentExtractor):
             return None
 
     def _extract_title(
-        self,
-        json_data: dict,
-        raw: RawContent,
-        item_index: int | None = None
+        self, json_data: dict, raw: RawContent, item_index: int | None = None
     ) -> str:
         """使用JSONPath提取标题"""
         extractor = JsonPathExtractor(self.config.title_path)
@@ -376,16 +369,13 @@ class ApiContentExtractor(IContentExtractor):
         return raw.uri
 
     def _extract_metadata(
-        self,
-        json_data: dict,
-        raw: RawContent,
-        item_index: int | None = None
+        self, json_data: dict, raw: RawContent, item_index: int | None = None
     ) -> dict:
         """使用JSONPath提取元数据"""
         metadata = {
             "content_type": raw.content_type,
             "extraction_method": "api_json_extractor",
-            "original_uri": raw.uri
+            "original_uri": raw.uri,
         }
 
         # 添加索引（如果是数组项）
@@ -404,8 +394,15 @@ class ApiContentExtractor(IContentExtractor):
 
         # 提取常见元数据字段
         common_meta_fields = [
-            "author", "created_at", "updated_at", "published_at",
-            "id", "uuid", "tags", "category", "source"
+            "author",
+            "created_at",
+            "updated_at",
+            "published_at",
+            "id",
+            "uuid",
+            "tags",
+            "category",
+            "source",
         ]
         for fld in common_meta_fields:
             if fld not in metadata:
@@ -431,11 +428,13 @@ class ApiContentExtractor(IContentExtractor):
                 # 转换连字符和下划线为空格
                 title = last_part.replace("-", " ").replace("_", " ")
                 import re
-                title = re.sub(r'\s+', ' ', title).strip().title()
+
+                title = re.sub(r"\s+", " ", title).strip().title()
                 if title:
                     return title
 
         # 最终回退：使用域名
         from urllib.parse import urlparse
+
         parsed = urlparse(uri)
         return parsed.netloc or "Untitled Content"

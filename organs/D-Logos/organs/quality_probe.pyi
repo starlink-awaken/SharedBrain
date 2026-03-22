@@ -6,10 +6,10 @@ from typing import Any
 from _typeshed import Incomplete
 
 class Severity(Enum):
-    CRITICAL = 'critical'
-    MAJOR = 'major'
-    MINOR = 'minor'
-    INFO = 'info'
+    CRITICAL = "critical"
+    MAJOR = "major"
+    MINOR = "minor"
+    INFO = "info"
 
 @dataclass
 class QualityIssue:
@@ -37,7 +37,9 @@ class QualityProbe:
     checks: Incomplete
     def __init__(self, config_path: str | None = None) -> None: ...
     def scan(self, path: Path, check_types: list[str] | None = None) -> ScanResult: ...
-    def scan_directory(self, dir_path: Path, pattern: str = '**/*.md', exclude_patterns: list[str] | None = None) -> list[ScanResult]: ...
+    def scan_directory(
+        self, dir_path: Path, pattern: str = "**/*.md", exclude_patterns: list[str] | None = None
+    ) -> list[ScanResult]: ...
     def calculate_score(self, issues: list[QualityIssue]) -> float: ...
 
 def main() -> None: ...

@@ -8,6 +8,7 @@ EvolutionLoop集成适配器
 
 将PatternExtractor和BehaviorOptimizer接入D-Genesis的EvolutionLoop。
 """
+
 from __future__ import annotations
 
 import logging
@@ -32,11 +33,7 @@ class EvolutionLoopIntegrator:
     3. FeedbackRecorder → 记录进化反馈
     """
 
-    def __init__(
-        self,
-        fact_graph: FactGraph,
-        namespace: str = "knowledge_integration"
-    ):
+    def __init__(self, fact_graph: FactGraph, namespace: str = "knowledge_integration"):
         """
         初始化集成器
 
@@ -48,26 +45,13 @@ class EvolutionLoopIntegrator:
         self.namespace = namespace
 
         # 初始化组件
-        self.pattern_extractor = PatternExtractor(
-            fact_graph,
-            min_confidence=0.7,
-            min_frequency=3
-        )
-        self.behavior_optimizer = BehaviorOptimizer(
-            fact_graph,
-            min_pattern_confidence=0.6
-        )
-        self.feedback_recorder = FeedbackRecorder(
-            fact_graph,
-            namespace=namespace
-        )
+        self.pattern_extractor = PatternExtractor(fact_graph, min_confidence=0.7, min_frequency=3)
+        self.behavior_optimizer = BehaviorOptimizer(fact_graph, min_pattern_confidence=0.6)
+        self.feedback_recorder = FeedbackRecorder(fact_graph, namespace=namespace)
 
         logger.info("EvolutionLoopIntegrator initialized")
 
-    async def extract_knowledge_patterns(
-        self,
-        domain: str | None = None
-    ) -> list[Any]:
+    async def extract_knowledge_patterns(self, domain: str | None = None) -> list[Any]:
         """
         提取知识模式
 
@@ -82,10 +66,7 @@ class EvolutionLoopIntegrator:
         logger.info(f"Extracted {len(patterns)} patterns")
         return patterns
 
-    async def generate_optimization_proposals(
-        self,
-        target_component: str
-    ) -> list[dict[str, Any]]:
+    async def generate_optimization_proposals(self, target_component: str) -> list[dict[str, Any]]:
         """
         生成优化提案
 
@@ -102,8 +83,7 @@ class EvolutionLoopIntegrator:
 
         # 生成提案
         proposals = await self.behavior_optimizer.generate_proposals(
-            target_component=target_component,
-            patterns=patterns
+            target_component=target_component, patterns=patterns
         )
 
         logger.info(f"Generated {len(proposals)} proposals")
@@ -115,7 +95,7 @@ class EvolutionLoopIntegrator:
         action: str,
         success: bool,
         details: str | None = None,
-        quality_score: float | None = None
+        quality_score: float | None = None,
     ) -> str | None:
         """
         记录进化结果
@@ -135,16 +115,13 @@ class EvolutionLoopIntegrator:
             "action": action,
             "success": success,
             "details": details,
-            "quality_score": quality_score
+            "quality_score": quality_score,
         }
 
         return await self.feedback_recorder.record_evolution_result(result)
 
     async def run_full_cycle(
-        self,
-        target_component: str,
-        domain: str | None = None,
-        dry_run: bool = True
+        self, target_component: str, domain: str | None = None, dry_run: bool = True
     ) -> dict[str, Any]:
         """
         运行完整的知识驱动进化周期
@@ -159,11 +136,7 @@ class EvolutionLoopIntegrator:
         """
         logger.info(f"Starting full evolution cycle for {target_component}")
 
-        result = {
-            "component": target_component,
-            "phase": "init",
-            "success": False
-        }
+        result = {"component": target_component, "phase": "init", "success": False}
 
         try:
             # Phase 1: 提取知识模式
@@ -185,12 +158,14 @@ class EvolutionLoopIntegrator:
                 action="full_cycle",
                 success=True,
                 details=f"Extracted {len(patterns)} patterns, generated {len(proposals)} proposals",
-                quality_score=len(proposals) / 10.0 if proposals else 0.0
+                quality_score=len(proposals) / 10.0 if proposals else 0.0,
             )
             result["feedback_id"] = feedback_id
 
             result["success"] = True
-            logger.info(f"Full cycle completed: {len(patterns)} patterns, {len(proposals)} proposals")
+            logger.info(
+                f"Full cycle completed: {len(patterns)} patterns, {len(proposals)} proposals"
+            )
 
         except (OSError, ValueError, KeyError, RuntimeError) as e:
             result["phase"] = "error"
@@ -199,10 +174,7 @@ class EvolutionLoopIntegrator:
 
             # 记录失败
             await self.record_evolution_result(
-                component=target_component,
-                action="full_cycle",
-                success=False,
-                details=str(e)
+                component=target_component, action="full_cycle", success=False, details=str(e)
             )
 
         return result
@@ -212,5 +184,5 @@ class EvolutionLoopIntegrator:
         return {
             "pattern_extractor": self.pattern_extractor.get_stats(),
             "behavior_optimizer": self.behavior_optimizer.get_stats(),
-            "feedback_recorder": self.feedback_recorder.get_stats()
+            "feedback_recorder": self.feedback_recorder.get_stats(),
         }

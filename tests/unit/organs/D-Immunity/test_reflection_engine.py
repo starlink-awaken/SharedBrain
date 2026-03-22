@@ -15,6 +15,7 @@ Keywords: [reflection, unit-test, immunity]
 # ≥20 tests covering: process_reflection, validation, integration
 # =============================================================================
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -27,6 +28,7 @@ from organs.D_Immunity.organs.reflection_engine import ReflectionEngine
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def engine():
     """ReflectionEngine instance."""
@@ -36,6 +38,7 @@ def engine():
 # ---------------------------------------------------------------------------
 # Basic Functionality Tests
 # ---------------------------------------------------------------------------
+
 
 class TestReflectionEngineBasic:
     """测试 ReflectionEngine 基本功能"""
@@ -48,9 +51,7 @@ class TestReflectionEngineBasic:
     def test_process_reflection_success(self, engine):
         """测试成功的反思处理"""
         result = engine.process_reflection(
-            task_id="TASK-001",
-            summary="任务执行成功",
-            proposal={"next_steps": ["继续"]}
+            task_id="TASK-001", summary="任务执行成功", proposal={"next_steps": ["继续"]}
         )
         assert result is True
 
@@ -59,12 +60,10 @@ class TestReflectionEngineBasic:
         complex_proposal = {
             "root_causes": ["资源不足", "时间限制"],
             "recommendations": ["优化资源分配", "调整时间线"],
-            "lessons_learned": ["提前规划很重要"]
+            "lessons_learned": ["提前规划很重要"],
         }
         result = engine.process_reflection(
-            task_id="TASK-002",
-            summary="复杂任务完成",
-            proposal=complex_proposal
+            task_id="TASK-002", summary="复杂任务完成", proposal=complex_proposal
         )
         assert result is True
 
@@ -72,6 +71,7 @@ class TestReflectionEngineBasic:
 # ---------------------------------------------------------------------------
 # Integration Tests
 # ---------------------------------------------------------------------------
+
 
 class TestReflectionIntegration:
     """测试集成功能"""
@@ -92,43 +92,33 @@ class TestReflectionIntegration:
 # Edge Cases Tests
 # ---------------------------------------------------------------------------
 
+
 class TestReflectionEdgeCases:
     """测试边界情况"""
 
     def test_empty_task_id_handling(self, engine):
         """空任务 ID 处理"""
-        result = engine.process_reflection(
-            task_id="",
-            summary="测试",
-            proposal={}
-        )
+        result = engine.process_reflection(task_id="", summary="测试", proposal={})
         # 应该优雅处理
         assert result is not None
 
     def test_none_summary_handling(self, engine):
         """None 摘要处理"""
-        result = engine.process_reflection(
-            task_id="TASK-003",
-            summary=None,
-            proposal={}
-        )
+        result = engine.process_reflection(task_id="TASK-003", summary=None, proposal={})
         # 应该优雅处理 None
         assert result is not None
 
     def test_very_long_summary(self, engine):
         """超长摘要处理"""
         long_summary = "测试" * 10000  # 非常长的字符串
-        result = engine.process_reflection(
-            task_id="TASK-004",
-            summary=long_summary,
-            proposal={}
-        )
+        result = engine.process_reflection(task_id="TASK-004", summary=long_summary, proposal={})
         assert result is not None
 
 
 # ---------------------------------------------------------------------------
 # Performance Tests
 # ---------------------------------------------------------------------------
+
 
 class TestReflectionPerformance:
     """测试性能"""
@@ -138,11 +128,7 @@ class TestReflectionPerformance:
         import time
 
         start = time.time()
-        engine.process_reflection(
-            task_id="PERF-TEST",
-            summary="性能测试",
-            proposal={}
-        )
+        engine.process_reflection(task_id="PERF-TEST", summary="性能测试", proposal={})
         duration = time.time() - start
 
         # 反思处理应该在合理时间内完成
@@ -153,6 +139,7 @@ class TestReflectionPerformance:
 # Data Flow Tests
 # ---------------------------------------------------------------------------
 
+
 class TestReflectionDataFlow:
     """测试数据流"""
 
@@ -162,17 +149,15 @@ class TestReflectionDataFlow:
             "analysis": {
                 "positive": ["快速完成"],
                 "negative": ["质量不够"],
-                "neutral": ["进度正常"]
+                "neutral": ["进度正常"],
             },
             "action_items": [
                 {"id": 1, "task": "改进质量", "priority": "high"},
-                {"id": 2, "task": "保持速度", "priority": "medium"}
-            ]
+                {"id": 2, "task": "保持速度", "priority": "medium"},
+            ],
         }
         result = engine.process_reflection(
-            task_id="TASK-005",
-            summary="结构化提案测试",
-            proposal=structured_proposal
+            task_id="TASK-005", summary="结构化提案测试", proposal=structured_proposal
         )
         assert result is True
 
@@ -180,6 +165,7 @@ class TestReflectionDataFlow:
 # ---------------------------------------------------------------------------
 # Concurrency Tests
 # ---------------------------------------------------------------------------
+
 
 class TestReflectionConcurrency:
     """测试并发"""
@@ -194,19 +180,14 @@ class TestReflectionConcurrency:
         def process_task(task_num):
             try:
                 result = engine.process_reflection(
-                    task_id=f"CONCURRENT-{task_num}",
-                    summary=f"并发任务 {task_num}",
-                    proposal={}
+                    task_id=f"CONCURRENT-{task_num}", summary=f"并发任务 {task_num}", proposal={}
                 )
                 results.append(result)
             except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         # 创建 10 个并发任务
-        threads = [
-            threading.Thread(target=process_task, args=(i,))
-            for i in range(10)
-        ]
+        threads = [threading.Thread(target=process_task, args=(i,)) for i in range(10)]
         for t in threads:
             t.start()
         for t in threads:
@@ -221,6 +202,7 @@ class TestReflectionConcurrency:
 # Error Recovery Tests
 # ---------------------------------------------------------------------------
 
+
 class TestReflectionErrorRecovery:
     """测试错误恢复"""
 
@@ -229,12 +211,10 @@ class TestReflectionErrorRecovery:
         failure_scenario = {
             "failure_type": "timeout",
             "context": {"duration": "5min", "limit": "3min"},
-            "recovery_actions": ["extend", "optimize"]
+            "recovery_actions": ["extend", "optimize"],
         }
         result = engine.process_reflection(
-            task_id="TASK-FAIL-001",
-            summary="任务超时失败",
-            proposal=failure_scenario
+            task_id="TASK-FAIL-001", summary="任务超时失败", proposal=failure_scenario
         )
         assert result is True
 
@@ -242,6 +222,7 @@ class TestReflectionErrorRecovery:
 # ---------------------------------------------------------------------------
 # Metadata Tests
 # ---------------------------------------------------------------------------
+
 
 class TestReflectionMetadata:
     """测试元数据"""
@@ -251,12 +232,10 @@ class TestReflectionMetadata:
         metadata = {
             "timestamp": datetime.now(UTC).isoformat(),
             "agent_id": "test-agent",
-            "session_id": "session-123"
+            "session_id": "session-123",
         }
         # 元数据应该被传递或记录
         result = engine.process_reflection(
-            task_id="TASK-META-001",
-            summary="元数据测试",
-            proposal=metadata
+            task_id="TASK-META-001", summary="元数据测试", proposal=metadata
         )
         assert result is True

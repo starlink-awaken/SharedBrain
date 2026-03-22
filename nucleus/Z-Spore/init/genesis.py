@@ -77,16 +77,12 @@ def _load_runtime() -> GenesisRuntime:
         ),
         role_manager_cls=_load_attr("organs.D_Memory.organs.role_manager", "RoleManager"),
         role_type_enum=_load_attr("organs.D_Memory.organs.role_profile", "RoleType"),
-        memory_type_enum=_load_attr(
-            "organs.D_Memory.organs.role_memory_model", "MemoryType"
-        ),
+        memory_type_enum=_load_attr("organs.D_Memory.organs.role_memory_model", "MemoryType"),
         role_memory_manager_cls=_load_attr(
             "organs.D_Memory.organs.role_memory_manager", "RoleMemoryManager"
         ),
         action_enum=_load_attr("organs.D_Immunity.organs.role_permissions", "Action"),
-        role_policy_cls=_load_attr(
-            "organs.D_Immunity.organs.role_permissions", "RolePolicy"
-        ),
+        role_policy_cls=_load_attr("organs.D_Immunity.organs.role_permissions", "RolePolicy"),
         role_worker_mapper_cls=_load_attr(
             "organs.D_Execution.organs.mapping.role_worker_mapper", "RoleWorkerMapper"
         ),
@@ -96,9 +92,7 @@ def _load_runtime() -> GenesisRuntime:
         worker_status_enum=_load_attr(
             "organs.D_Execution.organs.worker_abstraction", "WorkerStatus"
         ),
-        worker_type_enum=_load_attr(
-            "organs.D_Execution.organs.worker_abstraction", "WorkerType"
-        ),
+        worker_type_enum=_load_attr("organs.D_Execution.organs.worker_abstraction", "WorkerType"),
         worker_registry_cls=_load_attr(
             "organs.D_Execution.organs.worker_registry", "WorkerRegistry"
         ),

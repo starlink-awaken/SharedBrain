@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

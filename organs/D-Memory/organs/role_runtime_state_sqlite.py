@@ -28,9 +28,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
-
 from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState, RoleRuntimeStateStorage
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -129,16 +128,12 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
     def delete_state(self, role_id: str) -> bool:
         """Remove the stored state for *role_id*. Returns ``True`` if deleted."""
         with self._lock:
-            res = self._provider.execute(
-                "DELETE FROM role_states WHERE role_id = ?", (role_id,)
-            )
+            res = self._provider.execute("DELETE FROM role_states WHERE role_id = ?", (role_id,))
         return res.rowcount > 0
 
     def list_states(self) -> list[str]:
         """Return all stored role_id values in alphabetical order."""
-        rows = self._provider.fetch_all(
-            "SELECT role_id FROM role_states ORDER BY role_id"
-        )
+        rows = self._provider.fetch_all("SELECT role_id FROM role_states ORDER BY role_id")
         return [row["role_id"] for row in rows]
 
     def update_state(self, role_id: str, partial: dict[str, Any]) -> bool:

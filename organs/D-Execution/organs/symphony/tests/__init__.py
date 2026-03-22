@@ -1,4 +1,3 @@
-
 """
 ---
 Type: Organ
@@ -13,6 +12,7 @@ Tags:
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

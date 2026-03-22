@@ -15,6 +15,7 @@ MessageEnvelope protocol:
 - payload: arbitrary JSON-serializable dict
 - TTL is not enforced at interface level; workers must check timestamp
 """
+
 from __future__ import annotations
 
 __all__ = ["ISynapseWorker", "AgentCard", "MessageEnvelope", "Receipt", "VALID_TYPES"]

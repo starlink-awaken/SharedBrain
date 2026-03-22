@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -31,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
 
 class WorkspaceManager:
     """

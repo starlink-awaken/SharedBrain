@@ -44,6 +44,7 @@ from .ui import console
 # 数据获取层 - Data Fetching Layer
 # =============================================================================
 
+
 class ClusterDataFetcher:
     """集群数据获取器 - 从Daemon获取集群状态数据"""
 
@@ -111,6 +112,7 @@ class ClusterDataFetcher:
 # 面板渲染层 - Panel Rendering Layer
 # =============================================================================
 
+
 class ClusterMonitorPanels:
     """集群监控面板渲染器"""
 
@@ -172,7 +174,7 @@ class ClusterMonitorPanels:
             return Panel(
                 Text("Scanning for nodes...", style="dim italic"),
                 title="[bold blue]NODE TOPOLOGY[/]",
-                border_style="blue"
+                border_style="blue",
             )
 
         table = Table(box=None, expand=True)
@@ -185,24 +187,14 @@ class ClusterMonitorPanels:
         for node in federation_nodes[:8]:
             node_id = node.get("node_id", "unknown")[:12]
             addr = node.get("address", "N/A")
-            table.add_row(
-                f"🌐 {node_id}",
-                "Federated",
-                "[green]●[/]",
-                addr
-            )
+            table.add_row(f"🌐 {node_id}", "Federated", "[green]●[/]", addr)
 
         # 添加本地Workers
         for worker in workers[:5]:
             worker_id = worker.get("worker_id", "unknown")[:12]
             state = worker.get("state", "UNKNOWN")
             status_color = "green" if state == "ACTIVE" else "yellow"
-            table.add_row(
-                f"⚙️ {worker_id}",
-                "Worker",
-                f"[{status_color}]●[/]",
-                "local"
-            )
+            table.add_row(f"⚙️ {worker_id}", "Worker", f"[{status_color}]●[/]", "local")
 
         return Panel(table, title="[bold blue]NODE TOPOLOGY[/]", border_style="blue")
 
@@ -215,7 +207,7 @@ class ClusterMonitorPanels:
             return Panel(
                 Text("No active tasks", style="dim italic"),
                 title="[bold magenta]TASK DISTRIBUTION[/]",
-                border_style="magenta"
+                border_style="magenta",
             )
 
         table = Table(box=None, expand=True)
@@ -232,10 +224,7 @@ class ClusterMonitorPanels:
             failed = worker.get("failed_tasks", 0)
 
             table.add_row(
-                worker_id,
-                f"[yellow]{running}[/]",
-                f"[green]{completed}[/]",
-                f"[red]{failed}[/]"
+                worker_id, f"[yellow]{running}[/]", f"[green]{completed}[/]", f"[red]{failed}[/]"
             )
 
         return Panel(table, title="[bold magenta]TASK DISTRIBUTION[/]", border_style="magenta")
@@ -262,7 +251,7 @@ class ClusterMonitorPanels:
             "ONLINE": "green",
             "OFFLINE": "red",
             "RECONNECTING": "yellow",
-            "DEGRADED": "yellow"
+            "DEGRADED": "yellow",
         }
         state_color = state_colors.get(state, "white")
 
@@ -286,7 +275,7 @@ class ClusterMonitorPanels:
             return Panel(
                 Text("No workers active", style="dim italic"),
                 title="[bold green]WORKER HEALTH[/]",
-                border_style="green"
+                border_style="green",
             )
 
         table = Table(box=None, expand=True)
@@ -308,7 +297,7 @@ class ClusterMonitorPanels:
                 worker_id,
                 f"[{state_color}]{state}[/]",
                 f"{heartbeat:.0f}s ago",
-                f"[{load_color}]{load}%[/]"
+                f"[{load_color}]{load}%[/]",
             )
 
         return Panel(table, title="[bold green]WORKER HEALTH[/]", border_style="green")
@@ -316,9 +305,15 @@ class ClusterMonitorPanels:
     def panel_cluster_events(self) -> Panel:
         """集群事件日志面板"""
         try:
-            result = bos_call("bos://execution/log", {"limit": 8, "filter": "swarm,cluster,federation"})
+            result = bos_call(
+                "bos://execution/log", {"limit": 8, "filter": "swarm,cluster,federation"}
+            )
             if not isinstance(result, dict) or result.get("status") != "success":
-                return Panel(Text("No recent events", style="dim"), title="[bold white]CLUSTER EVENTS[/]", border_style="white")
+                return Panel(
+                    Text("No recent events", style="dim"),
+                    title="[bold white]CLUSTER EVENTS[/]",
+                    border_style="white",
+                )
 
             logs = result.get("logs", [])
             lines = []
@@ -328,7 +323,9 @@ class ClusterMonitorPanels:
                 color = "red" if lvl == "ERROR" else "yellow" if lvl == "WARN" else "dim"
                 lines.append(f"[{color}]{lvl:5}[/] {msg}")
 
-            return Panel("\n".join(lines), title="[bold white]CLUSTER EVENTS[/]", border_style="white")
+            return Panel(
+                "\n".join(lines), title="[bold white]CLUSTER EVENTS[/]", border_style="white"
+            )
         except (DaemonConnectionError, OSError):
             return self._error_panel("[bold white]CLUSTER EVENTS[/]")
 
@@ -336,6 +333,7 @@ class ClusterMonitorPanels:
 # =============================================================================
 # 布局构建器 - Layout Builder
 # =============================================================================
+
 
 class ClusterMonitorLayout:
     """集群监控布局构建器"""
@@ -371,11 +369,12 @@ class ClusterMonitorLayout:
 
         # 更新各面板内容
         from datetime import datetime
+
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         header = Text.assemble(
             ("🧠 B-OS Cluster Monitor  ", "bold white"),
             (f"  {now}", "dim cyan"),
-            ("  [q: quit]", "dim")
+            ("  [q: quit]", "dim"),
         )
         layout["header"].update(Panel(header, border_style="bright_black"))
         layout["overview"].update(self._panels.panel_cluster_overview())
@@ -391,6 +390,7 @@ class ClusterMonitorLayout:
 # =============================================================================
 # 命令处理 - Command Handler
 # =============================================================================
+
 
 def handle_cluster_monitor(args: argparse.Namespace) -> None:
     """处理 `bos monitor --cluster` 命令"""
@@ -428,9 +428,10 @@ def register_cluster_monitor_parser(subparsers: argparse._SubParsersAction) -> N
         description="Display cluster topology, node health, and task distribution",
     )
     cluster_parser.add_argument(
-        "--interval", "-i",
+        "--interval",
+        "-i",
         type=float,
         default=2.0,
-        help="Refresh interval in seconds (default: 2.0)"
+        help="Refresh interval in seconds (default: 2.0)",
     )
     cluster_parser.set_defaults(func=handle_cluster_monitor, monitor_type="cluster")

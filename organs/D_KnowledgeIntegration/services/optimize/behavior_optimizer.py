@@ -8,6 +8,7 @@
 
 基于提取的模式生成优化提案。
 """
+
 from __future__ import annotations
 
 import logging
@@ -29,11 +30,7 @@ class BehaviorOptimizer(IBehaviorOptimizer):
     基于提取的进化模式生成优化提案。
     """
 
-    def __init__(
-        self,
-        fact_graph: FactGraph,
-        min_pattern_confidence: float = 0.6
-    ):
+    def __init__(self, fact_graph: FactGraph, min_pattern_confidence: float = 0.6):
         """
         初始化行为优化器
 
@@ -43,16 +40,10 @@ class BehaviorOptimizer(IBehaviorOptimizer):
         """
         self.fact_graph = fact_graph
         self.min_pattern_confidence = min_pattern_confidence
-        self._stats = {
-            "total_proposals": 0,
-            "proposals_accepted": 0,
-            "last_generation": None
-        }
+        self._stats = {"total_proposals": 0, "proposals_accepted": 0, "last_generation": None}
 
     async def generate_proposals(
-        self,
-        target_component: str,
-        patterns: list[EvolutionPattern] | None = None
+        self, target_component: str, patterns: list[EvolutionPattern] | None = None
     ) -> list[dict[str, Any]]:
         """
         生成优化提案
@@ -104,19 +95,14 @@ class BehaviorOptimizer(IBehaviorOptimizer):
 
         return proposals
 
-    async def _fetch_recent_patterns(
-        self,
-        component: str
-    ) -> list[EvolutionPattern]:
+    async def _fetch_recent_patterns(self, component: str) -> list[EvolutionPattern]:
         """从FactGraph获取最近的模式"""
         # 简化实现：返回一个空列表
         # 实际实现需要从FactGraph查询
         return []
 
     def _analyze_pattern_to_proposal(
-        self,
-        pattern: EvolutionPattern,
-        target_component: str
+        self, pattern: EvolutionPattern, target_component: str
     ) -> dict[str, Any] | None:
         """分析模式并生成提案"""
 
@@ -133,9 +119,7 @@ class BehaviorOptimizer(IBehaviorOptimizer):
             return self._proposal_from_general_pattern(pattern, target_component)
 
     def _proposal_from_frequent_pattern(
-        self,
-        pattern: EvolutionPattern,
-        target_component: str
+        self, pattern: EvolutionPattern, target_component: str
     ) -> dict[str, Any]:
         """从频繁模式生成提案"""
         predicates = list({p for _, p, _ in pattern.facts})
@@ -146,24 +130,22 @@ class BehaviorOptimizer(IBehaviorOptimizer):
             "priority": "high" if pattern.confidence > 0.8 else "medium",
             "title": f"Optimize frequent patterns in {target_component}",
             "description": f"Detected frequent predicates: {predicates[:5]}. "
-                          f"Consider caching or indexing these relationships.",
+            f"Consider caching or indexing these relationships.",
             "pattern_id": pattern.pattern_id,
             "confidence": pattern.confidence,
             "frequency": pattern.frequency,
             "suggested_actions": [
                 f"Add index on predicate(s): {predicates[:3]}",
                 "Consider caching frequent query results",
-                "Analyze access patterns for optimization"
+                "Analyze access patterns for optimization",
             ],
             "target_component": target_component,
             "created_at": datetime.now().isoformat(),
-            "status": "pending"
+            "status": "pending",
         }
 
     def _proposal_from_correlation_pattern(
-        self,
-        pattern: EvolutionPattern,
-        target_component: str
+        self, pattern: EvolutionPattern, target_component: str
     ) -> dict[str, Any]:
         """从关联模式生成提案"""
         return {
@@ -172,23 +154,21 @@ class BehaviorOptimizer(IBehaviorOptimizer):
             "priority": "medium",
             "title": f"Correlation detected in {target_component}",
             "description": f"Found correlated facts (confidence: {pattern.confidence:.2f}). "
-                          f"Consider exploiting this correlation for better predictions.",
+            f"Consider exploiting this correlation for better predictions.",
             "pattern_id": pattern.pattern_id,
             "confidence": pattern.confidence,
             "suggested_actions": [
                 "Use correlation for recommendation",
                 "Add validation rules based on correlation",
-                "Consider materialized views"
+                "Consider materialized views",
             ],
             "target_component": target_component,
             "created_at": datetime.now().isoformat(),
-            "status": "pending"
+            "status": "pending",
         }
 
     def _proposal_from_success_pattern(
-        self,
-        pattern: EvolutionPattern,
-        target_component: str
+        self, pattern: EvolutionPattern, target_component: str
     ) -> dict[str, Any]:
         """从成功模式生成提案"""
         return {
@@ -197,23 +177,21 @@ class BehaviorOptimizer(IBehaviorOptimizer):
             "priority": "low",
             "title": f"Leverage success patterns in {target_component}",
             "description": "Detected successful execution pattern. "
-                          "Document and replicate this approach.",
+            "Document and replicate this approach.",
             "pattern_id": pattern.pattern_id,
             "confidence": pattern.confidence,
             "suggested_actions": [
                 "Document successful pattern",
                 "Create checklist for future similar tasks",
-                "Share pattern with team"
+                "Share pattern with team",
             ],
             "target_component": target_component,
             "created_at": datetime.now().isoformat(),
-            "status": "pending"
+            "status": "pending",
         }
 
     def _proposal_from_failure_pattern(
-        self,
-        pattern: EvolutionPattern,
-        target_component: str
+        self, pattern: EvolutionPattern, target_component: str
     ) -> dict[str, Any]:
         """从失败模式生成提案"""
         return {
@@ -222,24 +200,22 @@ class BehaviorOptimizer(IBehaviorOptimizer):
             "priority": "high",
             "title": f"Avoid failure patterns in {target_component}",
             "description": f"Detected failure pattern (confidence: {pattern.confidence:.2f}). "
-                          f"Add guards or validation to prevent similar failures.",
+            f"Add guards or validation to prevent similar failures.",
             "pattern_id": pattern.pattern_id,
             "confidence": pattern.confidence,
             "suggested_actions": [
                 "Add input validation",
                 "Implement error handling",
                 "Add retry logic with backoff",
-                "Create monitoring alerts"
+                "Create monitoring alerts",
             ],
             "target_component": target_component,
             "created_at": datetime.now().isoformat(),
-            "status": "pending"
+            "status": "pending",
         }
 
     def _proposal_from_general_pattern(
-        self,
-        pattern: EvolutionPattern,
-        target_component: str
+        self, pattern: EvolutionPattern, target_component: str
     ) -> dict[str, Any]:
         """从通用模式生成提案"""
         return {
@@ -248,17 +224,17 @@ class BehaviorOptimizer(IBehaviorOptimizer):
             "priority": "low",
             "title": f"Analysis opportunity in {target_component}",
             "description": f"Found pattern with {pattern.confidence:.2f} confidence. "
-                          f"Manual analysis recommended.",
+            f"Manual analysis recommended.",
             "pattern_id": pattern.pattern_id,
             "confidence": pattern.confidence,
             "suggested_actions": [
                 "Review pattern in detail",
                 "Consult domain experts",
-                "Update pattern if needed"
+                "Update pattern if needed",
             ],
             "target_component": target_component,
             "created_at": datetime.now().isoformat(),
-            "status": "pending"
+            "status": "pending",
         }
 
     def _generate_generic_proposal(self, target_component: str) -> dict[str, Any]:
@@ -269,17 +245,17 @@ class BehaviorOptimizer(IBehaviorOptimizer):
             "priority": "low",
             "title": f"General optimization for {target_component}",
             "description": "No specific patterns detected. "
-                          "Consider collecting more usage data for pattern analysis.",
+            "Consider collecting more usage data for pattern analysis.",
             "pattern_id": None,
             "confidence": 0.0,
             "suggested_actions": [
                 "Continue normal operations",
                 "Enable detailed logging",
-                "Collect more usage metrics"
+                "Collect more usage metrics",
             ],
             "target_component": target_component,
             "created_at": datetime.now().isoformat(),
-            "status": "pending"
+            "status": "pending",
         }
 
     def get_stats(self) -> dict[str, Any]:

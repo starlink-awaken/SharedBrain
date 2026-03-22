@@ -49,9 +49,7 @@ async def test_query_knowledge_propagates_external_runtime_error() -> None:
 @pytest.mark.asyncio
 async def test_query_knowledge_wraps_supported_domain_runtime_error() -> None:
     service = SimpleNamespace(
-        query_knowledge=AsyncMock(
-            side_effect=SupportedKnowledgeQueryError("supported boom")
-        )
+        query_knowledge=AsyncMock(side_effect=SupportedKnowledgeQueryError("supported boom"))
     )
 
     with (
@@ -112,9 +110,7 @@ async def test_check_freshness_wraps_supported_domain_runtime_error() -> None:
 @pytest.mark.asyncio
 async def test_freshness_stats_propagates_external_runtime_error() -> None:
     manager = SimpleNamespace(
-        get_freshness_stats=MagicMock(
-            side_effect=ExternalKnowledgeQueryError("stats boom")
-        )
+        get_freshness_stats=MagicMock(side_effect=ExternalKnowledgeQueryError("stats boom"))
     )
 
     with (
@@ -131,9 +127,7 @@ async def test_freshness_stats_propagates_external_runtime_error() -> None:
 @pytest.mark.asyncio
 async def test_freshness_stats_wraps_supported_domain_runtime_error() -> None:
     manager = SimpleNamespace(
-        get_freshness_stats=MagicMock(
-            side_effect=SupportedKnowledgeQueryError("stats supported")
-        )
+        get_freshness_stats=MagicMock(side_effect=SupportedKnowledgeQueryError("stats supported"))
     )
 
     with (
@@ -153,9 +147,7 @@ async def test_freshness_stats_wraps_supported_domain_runtime_error() -> None:
 @pytest.mark.asyncio
 async def test_extract_patterns_propagates_external_runtime_error() -> None:
     extractor = SimpleNamespace(
-        extract_patterns=AsyncMock(
-            side_effect=ExternalKnowledgeQueryError("pattern boom")
-        )
+        extract_patterns=AsyncMock(side_effect=ExternalKnowledgeQueryError("pattern boom"))
     )
 
     with (
@@ -172,9 +164,7 @@ async def test_extract_patterns_propagates_external_runtime_error() -> None:
 @pytest.mark.asyncio
 async def test_extract_patterns_wraps_supported_domain_runtime_error() -> None:
     extractor = SimpleNamespace(
-        extract_patterns=AsyncMock(
-            side_effect=SupportedKnowledgeQueryError("pattern supported")
-        )
+        extract_patterns=AsyncMock(side_effect=SupportedKnowledgeQueryError("pattern supported"))
     )
 
     with (

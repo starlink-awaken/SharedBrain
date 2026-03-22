@@ -48,6 +48,7 @@ from organs.D_Gateway.organs.ws_server import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_oauth2():
     server = MagicMock(spec=OAuth2Server)
     server.validate_token.return_value = AuthenticatedUser(
@@ -59,8 +60,10 @@ def _make_oauth2():
     )
     return server
 
+
 def _make_server(**kwargs):
     return WSServer(oauth2_server=_make_oauth2(), **kwargs)
+
 
 def _make_websocket(auth_token: str | None = "tok123"):
     ws = MagicMock()
@@ -70,6 +73,7 @@ def _make_websocket(auth_token: str | None = "tok123"):
     ws.send = AsyncMock()
     ws.close = AsyncMock()
     return ws
+
 
 def _add_connection(
     server: WSServer,
@@ -94,9 +98,11 @@ def _add_connection(
     server._register_connection(conn)
     return conn
 
+
 # ---------------------------------------------------------------------------
 # 1. Connection disconnect during message processing
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_handle_message_disconnect_during_processing():
@@ -106,9 +112,7 @@ async def test_handle_message_disconnect_during_processing():
     server = _make_server()
     ws = _make_websocket()
     ws.send = AsyncMock(side_effect=ConnectionClosed(None, None))
-    user = AuthenticatedUser(
-        user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set()
-    )
+    user = AuthenticatedUser(user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set())
     conn = WebSocketConnection(connection_id=1, websocket=ws, user=user)
     server._register_connection(conn)
 
@@ -118,15 +122,14 @@ async def test_handle_message_disconnect_during_processing():
     # Subscribed without error
     assert "chan1" in conn.channels
 
+
 @pytest.mark.asyncio
 async def test_handle_message_handler_raises_exception():
     """Event handler that raises must not crash WSServer._handle_message."""
     server = _make_server()
     ws = _make_websocket()
     ws.send = AsyncMock()
-    user = AuthenticatedUser(
-        user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set()
-    )
+    user = AuthenticatedUser(user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set())
     conn = WebSocketConnection(connection_id=2, websocket=ws, user=user)
     server._register_connection(conn)
 
@@ -142,15 +145,14 @@ async def test_handle_message_handler_raises_exception():
     await server._handle_message(conn, msg)
     assert explosion_count["n"] == 1
 
+
 @pytest.mark.asyncio
 async def test_handle_message_async_handler_raises_exception():
     """Async event handler that raises must not crash WSServer._handle_message."""
     server = _make_server()
     ws = _make_websocket()
     ws.send = AsyncMock()
-    user = AuthenticatedUser(
-        user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set()
-    )
+    user = AuthenticatedUser(user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set())
     conn = WebSocketConnection(connection_id=3, websocket=ws, user=user)
     server._register_connection(conn)
 
@@ -161,15 +163,14 @@ async def test_handle_message_async_handler_raises_exception():
     msg = json.dumps({"type": "async_boom"})
     await server._handle_message(conn, msg)  # must not raise
 
+
 @pytest.mark.asyncio
 async def test_handle_message_malformed_json():
     """Malformed non-JSON payload triggers error response, not a crash."""
     server = _make_server()
     ws = _make_websocket()
     ws.send = AsyncMock()
-    user = AuthenticatedUser(
-        user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set()
-    )
+    user = AuthenticatedUser(user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set())
     conn = WebSocketConnection(connection_id=4, websocket=ws, user=user)
     server._register_connection(conn)
 
@@ -179,6 +180,7 @@ async def test_handle_message_malformed_json():
     sent_payload = json.loads(ws.send.call_args[0][0])
     assert sent_payload["type"] == "error"
     assert sent_payload["data"]["code"] == "invalid_json"
+
 
 @pytest.mark.asyncio
 async def test_send_message_on_closed_connection_does_not_raise():
@@ -192,6 +194,7 @@ async def test_send_message_on_closed_connection_does_not_raise():
     # Should not raise
     await server._send_message(ws, event)
 
+
 @pytest.mark.asyncio
 async def test_send_message_oserror_does_not_raise():
     """_send_message handles OSError gracefully (no re-raise)."""
@@ -201,9 +204,11 @@ async def test_send_message_oserror_does_not_raise():
     event = WebSocketEvent(type="ping", data={})
     await server._send_message(ws, event)  # Must not raise
 
+
 # ---------------------------------------------------------------------------
 # 2. WebSocketEvent with missing fields / defaults
 # ---------------------------------------------------------------------------
+
 
 def test_websocket_event_defaults():
     """WebSocketEvent can be created with type and data only; channel is None."""
@@ -212,6 +217,7 @@ def test_websocket_event_defaults():
     assert evt.type == "test"
     assert evt.data == {"key": "val"}
     assert evt.timestamp is not None
+
 
 def test_websocket_event_to_dict():
     """WebSocketEvent.to_dict() returns all expected keys."""
@@ -222,6 +228,7 @@ def test_websocket_event_to_dict():
     assert d["data"] == {"x": 1}
     assert "timestamp" in d
 
+
 def test_websocket_event_to_json_is_valid():
     """WebSocketEvent.to_json() returns valid JSON string."""
     evt = WebSocketEvent(type="msg", data={"a": "b"})
@@ -229,9 +236,11 @@ def test_websocket_event_to_json_is_valid():
     parsed = json.loads(s)
     assert parsed["type"] == "msg"
 
+
 # ---------------------------------------------------------------------------
 # 3. Broadcast at scale (100 connections)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_broadcast_to_100_connections():
@@ -260,6 +269,7 @@ async def test_broadcast_to_100_connections():
         payload = json.loads(ws.send.call_args[0][0])
         assert payload["type"] == "notification"
 
+
 @pytest.mark.asyncio
 async def test_broadcast_cleans_up_disconnected():
     """broadcast() removes connections that are closed mid-broadcast."""
@@ -283,9 +293,11 @@ async def test_broadcast_cleans_up_disconnected():
     # Bad connection cleaned up
     assert server.get_connection_count() == 1
 
+
 # ---------------------------------------------------------------------------
 # 4. Connection cleanup (no memory leak)
 # ---------------------------------------------------------------------------
+
 
 def test_cleanup_removes_connection_from_registry():
     """_cleanup_connection fully removes the connection from all registries."""
@@ -302,17 +314,24 @@ def test_cleanup_removes_connection_from_registry():
 
     assert 99 not in server._connections
     assert "user99" not in server._user_connections
-    assert "chan_a" not in server._channel_subscribers or 99 not in server._channel_subscribers.get("chan_a", set())
-    assert "chan_b" not in server._channel_subscribers or 99 not in server._channel_subscribers.get("chan_b", set())
+    assert "chan_a" not in server._channel_subscribers or 99 not in server._channel_subscribers.get(
+        "chan_a", set()
+    )
+    assert "chan_b" not in server._channel_subscribers or 99 not in server._channel_subscribers.get(
+        "chan_b", set()
+    )
+
 
 def test_cleanup_nonexistent_connection_is_safe():
     """_cleanup_connection on an unknown id does not raise."""
     server = _make_server()
     server._cleanup_connection(99999)  # Should not raise
 
+
 # ---------------------------------------------------------------------------
 # 5. Max-connections: document behavior
 # ---------------------------------------------------------------------------
+
 
 def test_ws_server_has_no_hard_max_connections_limit():
     """WSServer does not enforce a max_connections limit — any number can register."""
@@ -322,9 +341,11 @@ def test_ws_server_has_no_hard_max_connections_limit():
     # All connections registered successfully
     assert server.get_connection_count() == 200
 
+
 # ---------------------------------------------------------------------------
 # 6. Concurrent send and disconnect race condition
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_concurrent_send_and_disconnect_no_crash():
@@ -334,9 +355,7 @@ async def test_concurrent_send_and_disconnect_no_crash():
     server = _make_server()
     for i in range(20):
         ws = _make_websocket()
-        ws.send = AsyncMock(
-            side_effect=ConnectionClosed(None, None) if i % 3 == 0 else None
-        )
+        ws.send = AsyncMock(side_effect=ConnectionClosed(None, None) if i % 3 == 0 else None)
         user = AuthenticatedUser(
             user_id=f"u{i}", username=f"u{i}", email=f"u{i}@x.com", roles=[], scopes=set()
         )
@@ -349,18 +368,18 @@ async def test_concurrent_send_and_disconnect_no_crash():
         server.broadcast("event2", {"x": 2}),
     )
 
+
 # ---------------------------------------------------------------------------
 # 7. Subscribe / unsubscribe via message
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_subscribe_message_registers_channel():
     server = _make_server()
     ws = _make_websocket()
     ws.send = AsyncMock()
-    user = AuthenticatedUser(
-        user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set()
-    )
+    user = AuthenticatedUser(user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set())
     conn = WebSocketConnection(connection_id=5, websocket=ws, user=user)
     server._register_connection(conn)
 
@@ -368,14 +387,13 @@ async def test_subscribe_message_registers_channel():
     assert "updates" in conn.channels
     assert server.get_channel_subscribers("updates") == 1
 
+
 @pytest.mark.asyncio
 async def test_unsubscribe_message_removes_channel():
     server = _make_server()
     ws = _make_websocket()
     ws.send = AsyncMock()
-    user = AuthenticatedUser(
-        user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set()
-    )
+    user = AuthenticatedUser(user_id="u1", username="u1", email="u1@x.com", roles=[], scopes=set())
     conn = WebSocketConnection(connection_id=6, websocket=ws, user=user)
     server._register_connection(conn)
     server._subscribe_to_channel(6, "ch_temp")
@@ -384,9 +402,11 @@ async def test_unsubscribe_message_removes_channel():
     assert "ch_temp" not in conn.channels
     assert server.get_channel_subscribers("ch_temp") == 0
 
+
 # ---------------------------------------------------------------------------
 # 8. Stats / get_stats()
 # ---------------------------------------------------------------------------
+
 
 def test_get_stats_reflects_connections():
     server = _make_server()
@@ -399,6 +419,7 @@ def test_get_stats_reflects_connections():
     assert stats["unique_users"] == 2
     assert stats["total_channels"] == 1
     assert stats["running"] is False  # never started
+
 
 def test_get_stats_empty_server():
     server = _make_server()

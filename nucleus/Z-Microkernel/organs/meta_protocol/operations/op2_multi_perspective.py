@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -70,7 +71,9 @@ class MultiPerspectiveOperation(ICognitiveOperation):
             _log.error("Invalid problem: must be non-empty string")
             return False
 
-        if perspectives is not None and (not isinstance(perspectives, list) or len(perspectives) == 0):
+        if perspectives is not None and (
+            not isinstance(perspectives, list) or len(perspectives) == 0
+        ):
             _log.error("Invalid perspectives: must be non-empty list")
             return False
 
@@ -92,15 +95,21 @@ class MultiPerspectiveOperation(ICognitiveOperation):
         try:
             # Use default perspectives from config when none provided
             if not perspectives:
-                config_perspectives = self.config.get("perspectives", []) if isinstance(self.config, dict) else []
-                perspectives = [p["id"] for p in config_perspectives if isinstance(p, dict) and "id" in p]
+                config_perspectives = (
+                    self.config.get("perspectives", []) if isinstance(self.config, dict) else []
+                )
+                perspectives = [
+                    p["id"] for p in config_perspectives if isinstance(p, dict) and "id" in p
+                ]
                 if not perspectives:
                     perspectives = ["default"]
 
             if not self.validate_input(problem, perspectives, context):
                 raise ValueError("Invalid input parameters")
 
-            _log.info(f"Executing multi-perspective analysis: problem='{problem[:50]}...', perspectives={perspectives}")
+            _log.info(
+                f"Executing multi-perspective analysis: problem='{problem[:50]}...', perspectives={perspectives}"
+            )
 
             # Generate analysis for each perspective
             perspective_analyses = {}
@@ -129,14 +138,14 @@ class MultiPerspectiveOperation(ICognitiveOperation):
                     assumption_id="multi_perspective_1",
                     description="All perspectives are equally valid",
                     validity_condition="No perspective has inherent priority",
-                    impact_if_invalid="Synthesis may be biased"
+                    impact_if_invalid="Synthesis may be biased",
                 ),
                 Assumption(
                     assumption_id="multi_perspective_2",
                     description="Perspectives are independent",
                     validity_condition="No collusion between perspectives",
-                    impact_if_invalid="Consensus may be artificial"
-                )
+                    impact_if_invalid="Consensus may be artificial",
+                ),
             ]
 
             # Create uncertainty intervals
@@ -145,7 +154,7 @@ class MultiPerspectiveOperation(ICognitiveOperation):
                     metric_name="consensus_strength",
                     bounds=(0.5, 0.9),
                     confidence=0.8,
-                    reasoning="Consensus depends on perspective alignment"
+                    reasoning="Consensus depends on perspective alignment",
                 )
             }
 
@@ -156,7 +165,7 @@ class MultiPerspectiveOperation(ICognitiveOperation):
                 uncertainty_intervals=uncertainty_intervals,
                 confidence_level=0.8,
                 timestamp=datetime.now(),
-                knowledge_sources=["perspective_analysis", "consensus_detection"]
+                knowledge_sources=["perspective_analysis", "consensus_detection"],
             )
 
             return CognitiveResult(
@@ -167,10 +176,10 @@ class MultiPerspectiveOperation(ICognitiveOperation):
                     "conflict_points": conflict_points,
                     "synthesis": synthesis,
                     "perspective_weights": perspective_weights,
-                    "consensus_reached": len(consensus_points) > 0
+                    "consensus_reached": len(consensus_points) > 0,
                 },
                 transparency=transparency,
-                execution_time_ms=self._calculate_execution_time()
+                execution_time_ms=self._calculate_execution_time(),
             )
 
         except (ValueError, AttributeError, TypeError, KeyError) as e:
@@ -194,12 +203,12 @@ class MultiPerspectiveOperation(ICognitiveOperation):
             "developer": f"From developer perspective: {problem} affects maintainability and code quality",
             "operator": f"From operator perspective: {problem} influences system reliability and monitoring",
             "architect": f"From architect perspective: {problem} relates to design consistency and evolution",
-            "digital_life": f"From digital life perspective: {problem} affects autonomy and distributed evolution"
+            "digital_life": f"From digital life perspective: {problem} affects autonomy and distributed evolution",
         }
 
         return analyses.get(
             perspective_id,
-            f"From {perspective_id} perspective: {problem} requires careful consideration"
+            f"From {perspective_id} perspective: {problem} requires careful consideration",
         )
 
     def _identify_consensus(self, perspective_analyses: dict[str, str]) -> list[str]:
@@ -214,7 +223,7 @@ class MultiPerspectiveOperation(ICognitiveOperation):
         # Simplified consensus detection
         consensus = [
             "All perspectives agree the problem requires attention",
-            "There is consensus on the need for systematic approach"
+            "There is consensus on the need for systematic approach",
         ]
 
         return consensus
@@ -234,7 +243,7 @@ class MultiPerspectiveOperation(ICognitiveOperation):
                 "conflict_id": "priority_mismatch",
                 "description": "Different perspectives prioritize different aspects",
                 "perspectives_involved": list(perspective_analyses.keys())[:2],
-                "resolution_needed": True
+                "resolution_needed": True,
             }
         ]
 
@@ -244,7 +253,7 @@ class MultiPerspectiveOperation(ICognitiveOperation):
         self,
         perspective_analyses: dict[str, str],
         consensus_points: list[str],
-        conflict_points: list[dict]
+        conflict_points: list[dict],
     ) -> str:
         """Synthesize recommendations from all perspectives.
 

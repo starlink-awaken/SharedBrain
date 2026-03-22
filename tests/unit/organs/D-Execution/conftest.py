@@ -5,6 +5,7 @@ Injects lightweight stubs for nucleus.Z_Microkernel.gateways.base_membrane
 to break the circular import cycle that exists between base_membrane.py and
 nucleus/Z_Microkernel/organs/__init__.py before test modules are collected.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -34,6 +35,7 @@ else:
 # Minimal BaseMembrane stub — only used if the real module is unavailable
 # ---------------------------------------------------------------------------
 
+
 class BaseMembrane:
     """
     Lightweight stub for BaseMembrane used only in unit tests.
@@ -62,6 +64,7 @@ class BaseMembrane:
 # ---------------------------------------------------------------------------
 # _ProjectPaths stub (used by base_membrane.py at import time)
 # ---------------------------------------------------------------------------
+
 
 class _ProjectPaths:
     """Stub for nucleus.Z_Microkernel.organs.paths.ProjectPaths."""
@@ -123,6 +126,7 @@ class _ProjectPaths:
 # IOrgan stub (needed by nucleus.interfaces)
 # ---------------------------------------------------------------------------
 
+
 class _IOrgan:
     """Minimal IOrgan abstract base stub."""
 
@@ -134,6 +138,7 @@ class _ISecurity:
 # ---------------------------------------------------------------------------
 # Inject stubs into sys.modules BEFORE any test module imports the organs
 # ---------------------------------------------------------------------------
+
 
 def _inject_stubs() -> None:
     """

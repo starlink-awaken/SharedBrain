@@ -3,8 +3,8 @@
 # FactGraph 高级功能测试 — 覆盖 CRDT、知识摘要、差异计算
 # 目标: 将覆盖率从 61% 提升至 75%+
 # =============================================================================
-"""
-"""
+""" """
+
 from __future__ import annotations
 
 import json
@@ -17,6 +17,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def fact_graph():
@@ -65,6 +66,7 @@ def multiple_graphs():
 # Knowledge Digest Tests
 # ---------------------------------------------------------------------------
 
+
 class TestKnowledgeDigest:
     """测试知识摘要功能"""
 
@@ -77,7 +79,7 @@ class TestKnowledgeDigest:
         """测试有数据的知识摘要"""
         # 添加数据
         for i in range(10):
-            fact_graph.add_fact(f"NODE-{i}", "connects", f"NODE-{i+1}")
+            fact_graph.add_fact(f"NODE-{i}", "connects", f"NODE-{i + 1}")
 
         digest = fact_graph.get_knowledge_digest()
         assert isinstance(digest, dict)
@@ -87,6 +89,7 @@ class TestKnowledgeDigest:
 # ---------------------------------------------------------------------------
 # Diff/Comparison Tests
 # ---------------------------------------------------------------------------
+
 
 class TestFactDiff:
     """测试事实差异计算"""
@@ -99,10 +102,7 @@ class TestFactDiff:
     def test_get_diff_with_time_range(self, fact_graph):
         """测试时间范围差异"""
         now = datetime.now(UTC)
-        params = {
-            "start_time": (now - timedelta(hours=1)).isoformat(),
-            "end_time": now.isoformat()
-        }
+        params = {"start_time": (now - timedelta(hours=1)).isoformat(), "end_time": now.isoformat()}
         diff = fact_graph.get_diff(params)
         assert isinstance(diff, dict)
 
@@ -119,6 +119,7 @@ class TestFactDiff:
 # CRDT Merge Logic Tests
 # ---------------------------------------------------------------------------
 
+
 class TestCRDTMerge:
     """测试 CRDT 合并逻辑"""
 
@@ -128,7 +129,7 @@ class TestCRDTMerge:
             "importance": 1.0,
             "lamport_clock": 1,
             "vector_clock": "{}",
-            "source_node_id": "node-1"
+            "source_node_id": "node-1",
         }
         fact_graph.add_fact("CRDT-TEST", "has", "VALUE-A", metadata_1)
 
@@ -136,7 +137,7 @@ class TestCRDTMerge:
             "importance": 1.0,
             "lamport_clock": 2,
             "vector_clock": "{}",
-            "source_node_id": "node-1"
+            "source_node_id": "node-1",
         }
         fact_graph.add_fact("CRDT-TEST", "has", "VALUE-B", metadata_2)
 
@@ -164,7 +165,7 @@ class TestCRDTMerge:
             "importance": 1.0,
             "lamport_clock": 5,
             "vector_clock": vc1,
-            "source_node_id": "node-1"
+            "source_node_id": "node-1",
         }
         fact_graph.add_fact("VC-TEST", "has", "VALUE-1", metadata_1)
 
@@ -172,7 +173,7 @@ class TestCRDTMerge:
             "importance": 1.0,
             "lamport_clock": 7,
             "vector_clock": vc2,
-            "source_node_id": "node-2"
+            "source_node_id": "node-2",
         }
         fact_graph.add_fact("VC-TEST", "has", "VALUE-2", metadata_2)
 
@@ -184,18 +185,24 @@ class TestCRDTMerge:
 # Remote Sync Tests
 # ---------------------------------------------------------------------------
 
+
 class TestRemoteSync:
     """测试远程同步功能"""
 
     def test_add_facts_with_remote_sync(self, fact_graph):
         """测试远程同步模式添加事实"""
         remote_facts = [
-            ("REMOTE-A", "knows", "REMOTE-B", {
-                "lamport_clock": 10,
-                "vector_clock": '{"remote": 5}',
-                "source_node_id": "remote-node",
-                "importance": 0.8
-            })
+            (
+                "REMOTE-A",
+                "knows",
+                "REMOTE-B",
+                {
+                    "lamport_clock": 10,
+                    "vector_clock": '{"remote": 5}',
+                    "source_node_id": "remote-node",
+                    "importance": 0.8,
+                },
+            )
         ]
 
         ids = fact_graph.add_facts(remote_facts, _remote_sync=True)
@@ -213,7 +220,7 @@ class TestRemoteSync:
             "importance": 0.7,
             "lamport_clock": 5,
             "vector_clock": '{"remote": 3}',
-            "source_node_id": "remote"
+            "source_node_id": "remote",
         }
         fact_graph.add_facts([("SYNC-TEST", "has", "REMOTE", remote_meta)], _remote_sync=True)
 
@@ -224,6 +231,7 @@ class TestRemoteSync:
 # ---------------------------------------------------------------------------
 # Import Handling Tests
 # ---------------------------------------------------------------------------
+
 
 class TestImportHandling:
     """测试重要性处理"""
@@ -252,6 +260,7 @@ class TestImportHandling:
 # Lifecycle Tests
 # ---------------------------------------------------------------------------
 
+
 class TestLifecycleManagement:
     """测试生命周期管理"""
 
@@ -271,6 +280,7 @@ class TestLifecycleManagement:
 # ---------------------------------------------------------------------------
 # Edge Cases and Error Handling
 # ---------------------------------------------------------------------------
+
 
 class TestEdgeCases:
     """测试边界情况"""
@@ -297,6 +307,7 @@ class TestEdgeCases:
 # Concurrent Access Tests
 # ---------------------------------------------------------------------------
 
+
 class TestConcurrentAccess:
     """测试并发访问"""
 
@@ -311,10 +322,12 @@ class TestConcurrentAccess:
         def add_fact(worker_id):
             try:
                 for i in range(3):
-                    fact_graph.add_facts([
-                        (f"WORKER-{worker_id}-{i}-{j}", "has", f"VALUE-{j}", None)
-                        for j in range(2)
-                    ])
+                    fact_graph.add_facts(
+                        [
+                            (f"WORKER-{worker_id}-{i}-{j}", "has", f"VALUE-{j}", None)
+                            for j in range(2)
+                        ]
+                    )
                     with lock:
                         results.append(worker_id)
             except Exception as e:  # noqa: BLE001
@@ -334,6 +347,7 @@ class TestConcurrentAccess:
 # ---------------------------------------------------------------------------
 # Complex Query Scenarios
 # ---------------------------------------------------------------------------
+
 
 class TestComplexQueries:
     """测试复杂查询场景"""
@@ -362,16 +376,13 @@ class TestComplexQueries:
 # Metadata Preservation Tests
 # ---------------------------------------------------------------------------
 
+
 class TestMetadataPreservation:
     """测试元数据保留"""
 
     def test_metadata_preservation_on_query(self, fact_graph):
         """测试查询时元数据保留"""
-        metadata = {
-            "custom_field": "custom_value",
-            "number": 42,
-            "flag": True
-        }
+        metadata = {"custom_field": "custom_value", "number": 42, "flag": True}
         fact_graph.add_fact("META-TEST", "has", "METADATA", metadata)
 
         facts = fact_graph.query(sub="META-TEST")
@@ -380,13 +391,9 @@ class TestMetadataPreservation:
     def test_complex_metadata_structure(self, fact_graph):
         """测试复杂元数据结构"""
         complex_metadata = {
-            "nested": {
-                "level2": {
-                    "level3": "deep_value"
-                }
-            },
+            "nested": {"level2": {"level3": "deep_value"}},
             "array": [1, 2, 3],
-            "mixed": ["text", 123, {"key": "value"}]
+            "mixed": ["text", 123, {"key": "value"}],
         }
         fact_id = fact_graph.add_fact("COMPLEX", "has", "METADATA", complex_metadata)
         assert fact_id is not None
@@ -396,6 +403,7 @@ class TestMetadataPreservation:
 # Performance and Scaling Tests
 # ---------------------------------------------------------------------------
 
+
 class TestPerformanceScaling:
     """测试性能和扩展"""
 
@@ -403,10 +411,7 @@ class TestPerformanceScaling:
         """测试批量插入性能"""
         import time
 
-        large_batch = [
-            (f"BATCH-{i}", "in", "GROUP", {"index": i})
-            for i in range(1000)
-        ]
+        large_batch = [(f"BATCH-{i}", "in", "GROUP", {"index": i}) for i in range(1000)]
 
         start = time.time()
         ids = fact_graph.add_facts(large_batch)

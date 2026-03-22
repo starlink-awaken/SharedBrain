@@ -14,6 +14,7 @@ Summary: Wave 1 guardrail for M4-T1 broad exception reduction.
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import ast
@@ -59,9 +60,7 @@ WAVE5_TARGETS = (
     "organs/D_Harvest/verification.py",
 )
 
-WAVE6_TARGETS = (
-    "organs/D_Harvest/cli.py",
-)
+WAVE6_TARGETS = ("organs/D_Harvest/cli.py",)
 
 WAVE7_TARGETS = (
     "organs/D-Genesis/organs/organ_incubator.py",
@@ -69,158 +68,90 @@ WAVE7_TARGETS = (
     "demos/examples/activation_demo.py",
 )
 
-WAVE8_TARGETS = (
-    "demos/examples/committee_flow_demo.py",
-)
+WAVE8_TARGETS = ("demos/examples/committee_flow_demo.py",)
 
-WAVE9_TARGETS = (
-    "nucleus/Z-Microkernel/organs/domain/di_container.py",
-)
+WAVE9_TARGETS = ("nucleus/Z-Microkernel/organs/domain/di_container.py",)
 
-WAVE10_TARGETS = (
-    "organs/D-Gateway/organs/integrations.py",
-)
+WAVE10_TARGETS = ("organs/D-Gateway/organs/integrations.py",)
 
 WAVE11_TARGETS = (
     "organs/D-Governance/organs/harvest_scheduler.py",
     "organs/D_Governance/organs/harvest_scheduler.py",
 )
 
-WAVE12_TARGETS = (
-    "organs/D-Genesis/organs/auto_healer.py",
-)
+WAVE12_TARGETS = ("organs/D-Genesis/organs/auto_healer.py",)
 
-WAVE13_TARGETS = (
-    "nucleus/Z-Microkernel/organs/unified_control_plane.py",
-)
+WAVE13_TARGETS = ("nucleus/Z-Microkernel/organs/unified_control_plane.py",)
 
-WAVE14_TARGETS = (
-    "organs/D_Harvest/integration/vector_sync.py",
-)
+WAVE14_TARGETS = ("organs/D_Harvest/integration/vector_sync.py",)
 
 WAVE15_TARGETS = (
     "organs/D-KnowledgeIntegration/api/app.py",
     "organs/D_KnowledgeIntegration/api/app.py",
 )
 
-WAVE16_TARGETS = (
-    "organs/D_Harvest/orchestrator/__init__.py",
-)
+WAVE16_TARGETS = ("organs/D_Harvest/orchestrator/__init__.py",)
 
-WAVE17_TARGETS = (
-    "organs/D_Harvest/integration/auto_patch.py",
-)
+WAVE17_TARGETS = ("organs/D_Harvest/integration/auto_patch.py",)
 
-WAVE18_TARGETS = (
-    "organs/D-Monitoring/organs/prometheus_bridge.py",
-)
+WAVE18_TARGETS = ("organs/D-Monitoring/organs/prometheus_bridge.py",)
 
-WAVE19_TARGETS = (
-    "bin/bos_cli/plugin.py",
-)
+WAVE19_TARGETS = ("bin/bos_cli/plugin.py",)
 
-WAVE20_TARGETS = (
-    "bin/bos_cli/conductor_cmd.py",
-)
+WAVE20_TARGETS = ("bin/bos_cli/conductor_cmd.py",)
 
-WAVE21_TARGETS = (
-    "bin/bos_cli/plugins.py",
-)
+WAVE21_TARGETS = ("bin/bos_cli/plugins.py",)
 
-WAVE22_TARGETS = (
-    "bin/bos_cli/immunity.py",
-)
+WAVE22_TARGETS = ("bin/bos_cli/immunity.py",)
 
-WAVE23_TARGETS = (
-    "bin/bos_cli/init_cmd.py",
-)
+WAVE23_TARGETS = ("bin/bos_cli/init_cmd.py",)
 
-WAVE24_TARGETS = (
-    "bin/bos_cli/tutorial.py",
-)
+WAVE24_TARGETS = ("bin/bos_cli/tutorial.py",)
 
-WAVE25_TARGETS = (
-    "bin/bos_cli/questions/__init__.py",
-)
+WAVE25_TARGETS = ("bin/bos_cli/questions/__init__.py",)
 
-WAVE26_TARGETS = (
-    "bin/devtools/governance/scanners/stub_scanner.py",
-)
+WAVE26_TARGETS = ("bin/devtools/governance/scanners/stub_scanner.py",)
 
-WAVE27_TARGETS = (
-    "bin/devtools/architecture/cleanup_package/test_runner.py",
-)
+WAVE27_TARGETS = ("bin/devtools/architecture/cleanup_package/test_runner.py",)
 
-WAVE28_TARGETS = (
-    "bin/devtools/architecture/cleanup_package/orchestrator.py",
-)
+WAVE28_TARGETS = ("bin/devtools/architecture/cleanup_package/orchestrator.py",)
 
-WAVE29_TARGETS = (
-    "bin/examples/nks_demo.py",
-)
+WAVE29_TARGETS = ("bin/examples/nks_demo.py",)
 
-WAVE30_TARGETS = (
-    "bin/devtools/architecture/cleanup_package/config_loader.py",
-)
+WAVE30_TARGETS = ("bin/devtools/architecture/cleanup_package/config_loader.py",)
 
-WAVE31_TARGETS = (
-    "nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py",
-)
+WAVE31_TARGETS = ("nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py",)
 
-WAVE32_TARGETS = (
-    "tests/unit/nucleus/test_meta_protocol_coverage.py",
-)
+WAVE32_TARGETS = ("tests/unit/nucleus/test_meta_protocol_coverage.py",)
 
-WAVE33_TARGETS = (
-    "tests/unit/nucleus/test_spore_capability_registry.py",
-)
+WAVE33_TARGETS = ("tests/unit/nucleus/test_spore_capability_registry.py",)
 
-WAVE34_TARGETS = (
-    "tests/unit/nucleus/test_harness_infrastructure.py",
-)
+WAVE34_TARGETS = ("tests/unit/nucleus/test_harness_infrastructure.py",)
 
-WAVE35_TARGETS = (
-    "tests/unit/nucleus/test_engine_providers.py",
-)
+WAVE35_TARGETS = ("tests/unit/nucleus/test_engine_providers.py",)
 
-WAVE36_TARGETS = (
-    "tests/unit/organs/D-Immunity/test_runtime_call_tracker.py",
-)
+WAVE36_TARGETS = ("tests/unit/organs/D-Immunity/test_runtime_call_tracker.py",)
 
-WAVE38_TARGETS = (
-    "tests/unit/organs/D-Memory/nks/layer_m/test_agentfs.py",
-)
+WAVE38_TARGETS = ("tests/unit/organs/D-Memory/nks/layer_m/test_agentfs.py",)
 
-WAVE39_TARGETS = (
-    "tests/unit/organs/D-Execution/conftest.py",
-)
+WAVE39_TARGETS = ("tests/unit/organs/D-Execution/conftest.py",)
 
-WAVE40_TARGETS = (
-    "tests/journey_r4_mega.py",
-)
+WAVE40_TARGETS = ("tests/journey_r4_mega.py",)
 
-WAVE41_TARGETS = (
-    "tests/integration/test_vision_lifecycle.py",
-)
+WAVE41_TARGETS = ("tests/integration/test_vision_lifecycle.py",)
 
-WAVE42_TARGETS = (
-    "tests/integration/test_e2e_fullchain_scenarios.py",
-)
+WAVE42_TARGETS = ("tests/integration/test_e2e_fullchain_scenarios.py",)
 
-WAVE43_TARGETS = (
-    "organs/D_Harvest/utils/concurrent.py",
-)
+WAVE43_TARGETS = ("organs/D_Harvest/utils/concurrent.py",)
 
-WAVE44_TARGETS = (
-    "organs/D_Harvest/tests/working_test.py",
-)
+WAVE44_TARGETS = ("organs/D_Harvest/tests/working_test.py",)
 
-WAVE45_TARGETS = (
-    "tests/stress/test_cognitive_cell_concurrent.py",
-)
+WAVE45_TARGETS = ("tests/stress/test_cognitive_cell_concurrent.py",)
+
+WAVE46_TARGETS = ("bin/devtools/governance/compliance_dashboard.py",)
 
 WAVE1_ALLOWED_BOUNDARIES = {
-    ("bin/bos_cli/main.py", 1832),
+    ("bin/bos_cli/main.py", 1870),
 }
 
 
@@ -414,6 +345,10 @@ def test_wave45_targets_avoid_broad_exception_handlers() -> None:
     _assert_targets_avoid_broad_handlers(WAVE45_TARGETS)
 
 
+def test_wave46_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE46_TARGETS)
+
+
 def _assert_targets_avoid_broad_handlers(
     targets: tuple[str, ...],
     allowed_boundaries: set[tuple[str, int]] | None = None,
@@ -429,10 +364,14 @@ def _assert_targets_avoid_broad_handlers(
             if not isinstance(node, ast.Try):
                 continue
             for handler in node.handlers:
-                if _is_broad_exception(handler) and (
-                    relative_path,
-                    handler.lineno,
-                ) not in allowed:
+                if (
+                    _is_broad_exception(handler)
+                    and (
+                        relative_path,
+                        handler.lineno,
+                    )
+                    not in allowed
+                ):
                     violations.append(f"{relative_path}:{handler.lineno}")
 
     assert not violations, "Broad exception handlers remain:\n" + "\n".join(violations)

@@ -59,6 +59,7 @@ except ImportError:
 # Domain presets
 # ---------------------------------------------------------------------------
 
+
 class _DomainPreset(TypedDict):
     description: str
     roles: list[str]
@@ -184,12 +185,14 @@ def handle_committee_deliberate(domain: str, topic: str) -> None:
         },
     )
     roles_str = ", ".join(preset["roles"])
-    click.echo(_DELIBERATION_TEMPLATE.format(
+    click.echo(
+        _DELIBERATION_TEMPLATE.format(
             topic=topic,
             domain=domain,
             quorum=preset["quorum"],
             roles=roles_str,
-        ))
+        )
+    )
 
 
 def handle_committee(args: argparse.Namespace) -> None:
@@ -234,7 +237,9 @@ def handle_committee_adr(args: argparse.Namespace) -> None:
     elif adr_cmd == "show":
         _adr_show(args.id)
     elif adr_cmd == "create":
-        _adr_create(title=args.title, context=args.context, author=getattr(args, "author", "@Prime"))
+        _adr_create(
+            title=args.title, context=args.context, author=getattr(args, "author", "@Prime")
+        )
     elif adr_cmd == "decide":
         _adr_decide(
             adr_id=args.id,
@@ -265,7 +270,7 @@ def _adr_show(adr_id: str) -> None:
     if adr is None:
         print_error(f"ADR '{adr_id}' not found.")
         sys.exit(1)
-    click.echo(f"\n{'='*60}")
+    click.echo(f"\n{'=' * 60}")
     click.echo(f"ID:           {adr.id}")
     click.echo(f"Title:        {adr.title}")
     click.echo(f"Status:       {adr.status}")
@@ -275,7 +280,7 @@ def _adr_show(adr_id: str) -> None:
     click.echo(f"\nContext:\n  {adr.context or '(none)'}")
     click.echo(f"\nDecision:\n  {adr.decision or '(pending)'}")
     click.echo(f"\nConsequences:\n  {adr.consequences or '(pending)'}")
-    click.echo(f"{'='*60}\n")
+    click.echo(f"{'=' * 60}\n")
 
 
 def _adr_create(title: str, context: str, author: str = "@Prime") -> None:

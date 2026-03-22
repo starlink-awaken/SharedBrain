@@ -29,7 +29,6 @@ Summary: '能量分配器 (EnergyDistributor)：负责在意图粒子 DAG 中分
 # =============================================================================
 
 
-
 class EnergyDistributor(BaseMembrane):
     """能量分配引擎 - 系统的资源正义与代谢平衡中心"""
 
@@ -68,7 +67,12 @@ class EnergyDistributor(BaseMembrane):
             return True
 
         total_budget = parent.estimated_eu
-        _log.info("🔋 [Economy] 正在执行能量分配 (%s): 总预算 %s EU -> %s 个子粒子", strategy, total_budget, len(children))
+        _log.info(
+            "🔋 [Economy] 正在执行能量分配 (%s): 总预算 %s EU -> %s 个子粒子",
+            strategy,
+            total_budget,
+            len(children),
+        )
 
         if strategy == "FIXED":
             if not explicit_shares:

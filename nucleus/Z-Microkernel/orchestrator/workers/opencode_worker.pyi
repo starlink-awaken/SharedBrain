@@ -1,5 +1,5 @@
 from nucleus.Z_Microkernel.organs.agent_daemon_base import AgentDaemonBase as AgentDaemonBase
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as BaseMembrane
+from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane as BaseMembrane
 
 class OpenCodeWorker(AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs) -> None: ...

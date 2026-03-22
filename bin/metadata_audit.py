@@ -11,6 +11,7 @@ Usage:
     python3 bin/metadata_audit.py --fix        # add skeleton frontmatter to files missing it
     python3 bin/metadata_audit.py --strict     # exit 1 if any violations
 """
+
 from __future__ import annotations
 
 import argparse
@@ -46,8 +47,7 @@ _CROSS_ORGAN_RE = re.compile(r"from\s+organs\.(D[_\-]\w+)")
 
 # Classes in organs/ that should inherit BaseMembrane
 _ORGAN_CLASS_RE = re.compile(
-    r"^class\s+(\w+(?:Gateway|Organ|Node|Manager))\s*\(([^)]*)\)"
-    , re.MULTILINE
+    r"^class\s+(\w+(?:Gateway|Organ|Node|Manager))\s*\(([^)]*)\)", re.MULTILINE
 )
 
 
@@ -104,6 +104,7 @@ def scan_root() -> list[Path]:
 # Topology checks
 # ---------------------------------------------------------------------------
 
+
 def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
     """Return violation strings for direct cross-organ imports.
 
@@ -119,7 +120,18 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
 
     # Established stable cross-organ shared services
     ALLOWED_SHARED = {
-        "dmemory": ["FactGraph", "Graph", "HoloMemory", "RoleManager", "RoleMemoryManager", "memory_gateway", "vector_memory_gateway", "nks", "get_graph", "fact_graph"],
+        "dmemory": [
+            "FactGraph",
+            "Graph",
+            "HoloMemory",
+            "RoleManager",
+            "RoleMemoryManager",
+            "memory_gateway",
+            "vector_memory_gateway",
+            "nks",
+            "get_graph",
+            "fact_graph",
+        ],
         "dgenesis": ["global_forge"],
         "dgovernance": ["ApprovalRouter"],
         "dexecution": ["execution_coordinator", "Coordinator", "LLMProviderFactory"],
@@ -217,10 +229,7 @@ def check_missing_base_membrane(scan_dirs: list[str]) -> list[str]:
             class_name = m.group(1)
             bases = m.group(2)
             # Skip Protocol, ABC-only, Exception, and Error hierarchies
-            if any(
-                excl in bases
-                for excl in ("Protocol", "Exception", "Error", "ABC", "abc.ABC")
-            ):
+            if any(excl in bases for excl in ("Protocol", "Exception", "Error", "ABC", "abc.ABC")):
                 continue
             if "BaseMembrane" not in bases and "_BaseMembrane" not in bases:
                 lineno = text[: m.start()].count("\n") + 1
@@ -233,10 +242,17 @@ def check_missing_base_membrane(scan_dirs: list[str]) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="B-OS metadata audit")
-    parser.add_argument("--fix", action="store_true", help="Add skeleton frontmatter to files missing it")
+    parser.add_argument(
+        "--fix", action="store_true", help="Add skeleton frontmatter to files missing it"
+    )
     parser.add_argument("--strict", action="store_true", help="Exit 1 if any violations found")
-    parser.add_argument("--max-violations", type=int, default=None, metavar="N",
-                        help="Exit 1 only when total topology violations exceed N (overrides --strict threshold)")
+    parser.add_argument(
+        "--max-violations",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Exit 1 only when total topology violations exceed N (overrides --strict threshold)",
+    )
     args = parser.parse_args()
 
     ok, missing = scan_files(SCAN_DIRS)
@@ -300,7 +316,9 @@ def main() -> None:
     any_violation = bool(missing or unauthorized_root or topology_violations)
     if args.max_violations is not None:
         if topology_violations > args.max_violations:
-            click.echo(f"❌ Violations ({topology_violations}) exceed --max-violations={args.max_violations}")
+            click.echo(
+                f"❌ Violations ({topology_violations}) exceed --max-violations={args.max_violations}"
+            )
             raise SystemExit(1)
     elif args.strict and any_violation:
         raise SystemExit(1)

@@ -8,6 +8,7 @@ Layer: L3
 Summary: 'Unit tests for the enhanced SelfHealer organ.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -38,6 +39,7 @@ import pytest
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def healer(tmp_path, monkeypatch):
     """Return a SelfHealer whose root is an isolated tmp_path."""
@@ -56,6 +58,7 @@ def healer(tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------
 # heal_file tests
 # ---------------------------------------------------------------------------
+
 
 def test_heal_file_fixes_missing_version(healer, tmp_path):
     """heal_file injects Version: 1.0.0 when Status: ACTIVE is present but Version is absent."""
@@ -88,6 +91,7 @@ def test_heal_file_missing_file_no_crash(healer):
 # heal_from_archetype tests
 # ---------------------------------------------------------------------------
 
+
 def test_heal_from_archetype_restores_from_archetype(healer, tmp_path):
     """heal_from_archetype copies the archetype file to the target path."""
     archetype_dir = tmp_path / "nucleus" / "Z-Spore" / "archetypes"
@@ -111,6 +115,7 @@ def test_heal_from_archetype_fails_gracefully_if_no_archetype(healer, tmp_path):
 # ---------------------------------------------------------------------------
 # scan_and_heal tests
 # ---------------------------------------------------------------------------
+
 
 def test_scan_and_heal_returns_stats(healer, tmp_path):
     """scan_and_heal returns a dict with scanned/healed/errors keys."""
@@ -137,6 +142,7 @@ def test_scan_and_heal_returns_stats(healer, tmp_path):
 # emit_repair_needed tests
 # ---------------------------------------------------------------------------
 
+
 def test_emit_repair_needed_no_crash_if_import_fails(healer):
     """emit_repair_needed silently no-ops when EventBus cannot be imported."""
     # EventBus is not on the path in unit tests — should not raise
@@ -147,7 +153,9 @@ def test_emit_repair_needed_no_crash_if_import_fails(healer):
 # BaseMembrane inheritance
 # ---------------------------------------------------------------------------
 
+
 def test_self_healer_is_base_membrane(healer):
     """SelfHealer must be a subclass of BaseMembrane."""
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
     assert isinstance(healer, BaseMembrane)

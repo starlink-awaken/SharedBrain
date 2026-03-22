@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 import inspect
@@ -56,14 +57,16 @@ def test_execution_conftest_prefers_real_base_membrane_module() -> None:
 
     assert BaseMembrane.__name__ == "BaseMembrane"
     assert BaseMembrane.__module__ == "nucleus.Z_Microkernel.gateways.base_membrane"
-    assert inspect.getsourcefile(BaseMembrane).endswith("nucleus/Z_Microkernel/gateways/base_membrane.py")
+    assert inspect.getsourcefile(BaseMembrane).endswith(
+        "nucleus/Z_Microkernel/gateways/base_membrane.py"
+    )
 
 
 def test_execution_conftest_uses_shared_bootstrap_for_project_root() -> None:
     repo_root = Path(__file__).resolve().parents[4]
-    conftest_source = (
-        repo_root / "tests/unit/organs/D-Execution/conftest.py"
-    ).read_text(encoding="utf-8")
+    conftest_source = (repo_root / "tests/unit/organs/D-Execution/conftest.py").read_text(
+        encoding="utf-8"
+    )
 
     assert 'with_name("bootstrap.py")' in conftest_source
     assert "spec_from_file_location(" in conftest_source
@@ -73,7 +76,10 @@ def test_execution_conftest_uses_shared_bootstrap_for_project_root() -> None:
 
 
 def test_legacy_role_execution_engine_shims_to_canonical_module() -> None:
-    assert LegacyRoleExecutionEngine.__module__ == "nucleus.Z_Microkernel.orchestrator.role_execution_engine"
+    assert (
+        LegacyRoleExecutionEngine.__module__
+        == "nucleus.Z_Microkernel.orchestrator.role_execution_engine"
+    )
 
 
 def test_harness_controller_imports_cleanly_via_canonical_package_path() -> None:
@@ -226,7 +232,9 @@ def test_execution_runtime_entrypoints_initialize_with_canonical_imports(
     claude_worker = ClaudeWorker()
     copilot_worker = CopilotWorker()
     gemini_worker = GeminiWorker()
-    github_sensor = GitHubSensorWorker("github-sensor", "monitor", ["github.events"], "openai/openai")
+    github_sensor = GitHubSensorWorker(
+        "github-sensor", "monitor", ["github.events"], "openai/openai"
+    )
     hitl_worker = HitlWorker("hitl", "human-review", ["approval"])
     internal_llm = InternalLlmWorker("internal-llm", "reasoning", ["llm.generate"])
     kiro_worker = KiroCLI()

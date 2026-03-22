@@ -136,7 +136,11 @@ def agent_receive(target):
                 msg = {"id": r[0], "source": r[1], "content": r[2], "phase": r[3], "summary": r[4]}
                 try:
                     msg["content"] = json.loads(r[2]) if r[2] is not None else {}
-                except (json.JSONDecodeError, ValueError, TypeError) as exc:  # non-JSON message content
+                except (
+                    json.JSONDecodeError,
+                    ValueError,
+                    TypeError,
+                ) as exc:  # non-JSON message content
                     _log.warning("message content JSON decode failed: %s", exc)
                 messages.append(msg)
                 cursor.execute("UPDATE messages SET status='read' WHERE id=?", (r[0],))
@@ -204,8 +208,7 @@ def agent_send_envelope(envelope) -> str:
             )
             if not allowed:
                 _log.info(
-                    "🚫 [Rate Limit] Source '%s' rate limited. "
-                    "Reason: %s. Retry after: %ss",
+                    "🚫 [Rate Limit] Source '%s' rate limited. Reason: %s. Retry after: %ss",
                     envelope.source,
                     info["reason"],
                     info.get("retry_after", 60),

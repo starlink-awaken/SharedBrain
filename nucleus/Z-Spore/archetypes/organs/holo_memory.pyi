@@ -6,7 +6,7 @@ from _typeshed import Incomplete
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
-__all__ = ['MNode', 'HoloMemory']
+__all__ = ["MNode", "HoloMemory"]
 
 @dataclass
 class MNode:
@@ -32,7 +32,15 @@ class HoloMemory(BaseMembrane):
     wm_store: dict[str, MNode]
     def __init__(self, db_path: str = None) -> None: ...
     def initialize(self) -> None: ...
-    def write(self, key: str, value: str, importance: float = 0.5, ttl: float = 3600.0, sacred: bool = False, tags: list[str] | None = None) -> None: ...
+    def write(
+        self,
+        key: str,
+        value: str,
+        importance: float = 0.5,
+        ttl: float = 3600.0,
+        sacred: bool = False,
+        tags: list[str] | None = None,
+    ) -> None: ...
     def read(self, key: str) -> str | None: ...
     def consolidate(self, key: str) -> bool: ...
     def forget(self, key: str) -> bool: ...

@@ -33,6 +33,7 @@ async def test_anti_storm_rate_limiting():
     assert success_count == 5
     assert limited_count == 5
 
+
 @pytest.mark.asyncio
 async def test_circuit_breaker_recovery_flow():
     """验证从熔断到恢复的完整集成流程。"""

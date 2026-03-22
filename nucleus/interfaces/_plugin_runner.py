@@ -20,6 +20,7 @@ Usage (internal — do not invoke directly):
 Stdout: JSON result dict  { success, output, error, eu_consumed }
 Exit code: 0 always (errors are encoded in the result dict).
 """
+
 from __future__ import annotations
 
 import asyncio

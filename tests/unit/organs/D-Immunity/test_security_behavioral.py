@@ -16,6 +16,7 @@ Tags:
   - rate-limiter
 ---
 """
+
 from __future__ import annotations
 
 import time
@@ -26,11 +27,13 @@ import pytest
 # 1. RBAC — unapproved tasks are actually blocked
 # ===========================================================================
 
+
 class TestRBACTaskBlocking:
     """Verify the RBAC policy correctly blocks unpermitted actions."""
 
     def setup_method(self):
         from organs.D_Immunity.organs.rbac import default_policy, is_allowed
+
         self.is_allowed = is_allowed
         self.policy = default_policy()
 
@@ -53,12 +56,11 @@ class TestRBACTaskBlocking:
     def test_admin_has_full_access(self):
         """An 'admin' must be allowed all actions on all resources."""
         from organs.D_Immunity.organs.rbac import ACTIONS, RESOURCES
+
         for resource in RESOURCES:
             for action in ACTIONS:
                 decision = self.is_allowed("admin", resource, action, self.policy)
-                assert decision.allowed is True, (
-                    f"admin should be allowed {action} on {resource}"
-                )
+                assert decision.allowed is True, f"admin should be allowed {action} on {resource}"
 
     def test_unknown_role_is_denied(self):
         """A role not in the known roles set must be denied."""
@@ -119,11 +121,13 @@ class TestRBACTaskBlocking:
 # 2. Rate limiter — fires on excess requests
 # ===========================================================================
 
+
 class TestRateLimiterEnforcement:
     """Verify the token-bucket rate limiter blocks excess traffic."""
 
     def _make_limiter_and_config(self, requests_per_second: int = 5):
         from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter
+
         limiter = RateLimiter()
         config = RateLimitConfig(requests_per_second=requests_per_second)
         return limiter, config
@@ -136,6 +140,7 @@ class TestRateLimiterEnforcement:
     def test_rate_limit_exceeded_returns_false(self):
         """After exhausting all tokens (burst=0 so capacity == limit), requests are denied."""
         from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter
+
         limiter = RateLimiter()
         # burst=0 → capacity equals requests_per_second exactly
         config = RateLimitConfig(requests_per_second=3, burst=0)
@@ -171,6 +176,7 @@ class TestRateLimiterEnforcement:
     def test_token_bucket_refills_over_time(self):
         """After waiting long enough, the bucket refills and requests are allowed again."""
         from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter
+
         # burst=0 → capacity == requests_per_second; high rate so refill is fast
         limiter = RateLimiter()
         config = RateLimitConfig(requests_per_second=100, burst=0)
@@ -191,6 +197,7 @@ class TestRateLimiterEnforcement:
     def test_zero_capacity_blocks_all(self):
         """A config with very low per-second limit and zero burst blocks quickly."""
         from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter
+
         limiter = RateLimiter()
         # burst=0 and requests_per_second=1 → capacity=1; after 1 request it's blocked
         config = RateLimitConfig(requests_per_second=1, burst=0)
@@ -203,11 +210,13 @@ class TestRateLimiterEnforcement:
 # 3. Secret shield — sensitive data detection
 # ===========================================================================
 
+
 class TestSecretShield:
     """Verify that secret_shield correctly identifies sensitive data patterns."""
 
     def _get_shield(self):
         from organs.D_Immunity.organs.secret_shield import SecretShield
+
         return SecretShield()
 
     def test_shield_importable(self):

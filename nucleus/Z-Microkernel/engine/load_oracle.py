@@ -6,6 +6,7 @@ Version: 1.0.0
 Summary: System Load Oracle for AMM dynamic pricing.
 ---
 """
+
 import logging
 
 import psutil

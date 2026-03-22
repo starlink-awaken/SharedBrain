@@ -82,6 +82,7 @@ class CapabilityRegistry(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="Z-Microkernel/organs/capability_registry.py")
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         self.db_path = db_path or os.environ.get(
             "BOS_REGISTRY_DB", PathResolver.resolve_core_db("registry.db")
         )
@@ -300,7 +301,8 @@ class CapabilityRegistry(BaseMembrane):
                         ``[a-z0-9_.*]``.
         """
         import re
-        if not re.match(r'^[a-z0-9_.\*]+$', capability):
+
+        if not re.match(r"^[a-z0-9_.\*]+$", capability):
             raise ValueError(f"Invalid capability pattern: {capability!r}")
 
     def list_agents(

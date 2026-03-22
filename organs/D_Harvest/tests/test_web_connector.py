@@ -80,23 +80,17 @@ async def test_quality_gate():
     # Create test knowledge items
     test_items = [
         {
-            'title': 'Valid Article',
-            'body': 'This is a valid article with sufficient content. ' * 10,
-            'uri': 'test://1',
-            'metadata': {'source': 'test'}
+            "title": "Valid Article",
+            "body": "This is a valid article with sufficient content. " * 10,
+            "uri": "test://1",
+            "metadata": {"source": "test"},
         },
-        {
-            'title': 'Short',
-            'body': 'Too short',
-            'uri': 'test://2',
-            'metadata': {}
-        }
+        {"title": "Short", "body": "Too short", "uri": "test://2", "metadata": {}},
     ]
 
     from organs.D_Harvest.extractors.base import StructuredKnowledge
-    knowledge_items = [
-        StructuredKnowledge(**item) for item in test_items
-    ]
+
+    knowledge_items = [StructuredKnowledge(**item) for item in test_items]
 
     validated = await gate.validate(knowledge_items)
 

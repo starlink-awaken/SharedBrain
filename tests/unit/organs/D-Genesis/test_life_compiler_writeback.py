@@ -23,7 +23,11 @@ class TestAcceptGenomeUpdate:
         lc.l0_rules = tmp_path / "Z-Core/L0-Genome/rules"
         lc.l1_rules = tmp_path / "Z-Core/L1-Intent/rules"
         lc.l2_rules = tmp_path / "Z-Core/L2-Law/rules"
-        update = GU(source="evolution", update_type="archetype", content={"domain": "D-Genesis", "patterns": []})
+        update = GU(
+            source="evolution",
+            update_type="archetype",
+            content={"domain": "D-Genesis", "patterns": []},
+        )
         result = lc.accept_genome_update(update)
         assert result.accepted is True
         assert result.genome_version != ""
@@ -65,7 +69,11 @@ class TestAcceptGenomeUpdate:
         lc.l0_rules = tmp_path / "Z-Core/L0-Genome/rules"
         lc.l1_rules = tmp_path / "Z-Core/L1-Intent/rules"
         lc.l2_rules = tmp_path / "Z-Core/L2-Law/rules"
-        update = GU(source="federation", update_type="dna_template", content={"domains": ["D-Memory", "D-Genesis"]})
+        update = GU(
+            source="federation",
+            update_type="dna_template",
+            content={"domains": ["D-Memory", "D-Genesis"]},
+        )
         result = lc.accept_genome_update(update)
         assert len(result.affected_domains) >= 1
 
@@ -92,6 +100,7 @@ class TestGenomeVersion:
         # Store v1 so bump can use it
         lc._genome_version = v1
         import time
+
         time.sleep(0.01)  # Ensure different timestamp
         update = GU(source="evolution", update_type="archetype", content={"domain": "D-Genesis"})
         lc.accept_genome_update(update)

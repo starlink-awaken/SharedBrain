@@ -7,6 +7,7 @@ Version: 1.1.0
 Summary: "Prometheus Metrics Exporter - Full Domain Mapping (RFC-035)."
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -21,37 +22,50 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
+
 class GrafanaExporter(BaseMembrane):
     """
     [RFC-034/035] 暴露 Prometheus 兼容的指标用于大屏监控。
     """
-    
+
     _instance = None
-    
+
     def __init__(self, port: int = 9090):
         super().__init__(metadata_path="organs/D-Monitoring/organs/grafana_exporter.py")
         self.port = port
         self._running = False
         self._thread = None
-        
+
         # 1. 经济脉搏 (Economic Pulse)
-        self.metric_eu_reserve = Gauge('bos_eu_reserve_total', 'Total EU reserved in AMM pool')
-        self.metric_token_reserve = Gauge('bos_token_reserve_total', 'Total Tokens reserved in AMM pool')
-        self.metric_swap_count = Counter('bos_amm_swaps_total', 'Total number of swaps executed')
-        
+        self.metric_eu_reserve = Gauge("bos_eu_reserve_total", "Total EU reserved in AMM pool")
+        self.metric_token_reserve = Gauge(
+            "bos_token_reserve_total", "Total Tokens reserved in AMM pool"
+        )
+        self.metric_swap_count = Counter("bos_amm_swaps_total", "Total number of swaps executed")
+
         # 2. 执行矩阵 (Execution Matrix)
-        self.metric_tasks_pending = Gauge('bos_tasks_pending', 'Number of pending tasks')
-        self.metric_tasks_running = Gauge('bos_tasks_running', 'Number of running tasks')
-        self.metric_tasks_completed = Counter('bos_tasks_completed_total', 'Total completed tasks')
-        
+        self.metric_tasks_pending = Gauge("bos_tasks_pending", "Number of pending tasks")
+        self.metric_tasks_running = Gauge("bos_tasks_running", "Number of running tasks")
+        self.metric_tasks_completed = Counter("bos_tasks_completed_total", "Total completed tasks")
+
         # 3. 突触活跃度 (Synapse Activity)
-        self.metric_synapse_hits = Counter('bos_synapse_cache_hits_total', 'Association engine cache hits')
-        self.metric_synapse_misses = Counter('bos_synapse_cache_misses_total', 'Association engine cache misses')
-        self.metric_rerank_duration = Histogram('bos_rerank_duration_seconds', 'Time spent on semantic reranking')
+        self.metric_synapse_hits = Counter(
+            "bos_synapse_cache_hits_total", "Association engine cache hits"
+        )
+        self.metric_synapse_misses = Counter(
+            "bos_synapse_cache_misses_total", "Association engine cache misses"
+        )
+        self.metric_rerank_duration = Histogram(
+            "bos_rerank_duration_seconds", "Time spent on semantic reranking"
+        )
 
         # 4. 全域稳态 (Domain Vitality)
-        self.metric_domain_maturity = Gauge('bos_domain_maturity_pct', 'Maturity percentage of each domain', ['domain'])
-        self.metric_domain_health = Gauge('bos_domain_health_status', '1 for healthy, 0 for degraded', ['domain'])
+        self.metric_domain_maturity = Gauge(
+            "bos_domain_maturity_pct", "Maturity percentage of each domain", ["domain"]
+        )
+        self.metric_domain_health = Gauge(
+            "bos_domain_health_status", "1 for healthy, 0 for degraded", ["domain"]
+        )
 
     @classmethod
     def get_instance(cls, port: int = 9090) -> GrafanaExporter:
@@ -63,15 +77,15 @@ class GrafanaExporter(BaseMembrane):
         """启动独立的 Prometheus HTTP Server。"""
         if self._running:
             return
-            
+
         try:
             start_http_server(self.port)
             self._running = True
-            
+
             # 启动一个后台线程定期轮询状态并更新 Gauges
             self._thread = threading.Thread(target=self._poll_metrics, daemon=True)
             self._thread.start()
-            
+
             _log.info(f"📊 [GrafanaExporter] Prometheus metrics server started on port {self.port}")
         except Exception as e:
             _log.error(f"❌ [GrafanaExporter] Failed to start metrics server: {e}")
@@ -83,11 +97,14 @@ class GrafanaExporter(BaseMembrane):
                 # 采样全域成熟度与健康度 (RFC-034/035)
                 try:
                     from bin.bos_cli.status import collect_system_status
+
                     status = collect_system_status(verbose=False)
                     for domain in status.get("domains", []):
                         name = domain["name"]
                         self.metric_domain_maturity.labels(domain=name).set(domain["maturity_pct"])
-                        self.metric_domain_health.labels(domain=name).set(1 if domain["maturity_pct"] >= 80 else 0)
+                        self.metric_domain_health.labels(domain=name).set(
+                            1 if domain["maturity_pct"] >= 80 else 0
+                        )
                 except Exception:
                     pass
 
@@ -106,9 +123,7 @@ class GrafanaExporter(BaseMembrane):
 
                 # 同步经济域指标
                 try:
-                    amm_mod = importlib.import_module(
-                        "organs.D_Economy.organs.amm_controller"
-                    )
+                    amm_mod = importlib.import_module("organs.D_Economy.organs.amm_controller")
                     AMMController = amm_mod.AMMController
                     amm = AMMController()
                     self.metric_eu_reserve.set(amm.rep_pool.reserve_eu)
@@ -118,15 +133,20 @@ class GrafanaExporter(BaseMembrane):
 
             except Exception as e:
                 _log.debug(f"[GrafanaExporter] Poll error: {e}")
-                
+
             time.sleep(5.0)
 
     def export_json(self, indent: int = 2) -> str:
         """[RFC-035] 导出供外部使用的指标快照 JSON。"""
-        return json.dumps({
-            "status": "active",
-            "port": self.port,
-            "metrics_available": [
-                "bos_eu_reserve_total", "bos_tasks_pending", "bos_domain_maturity_pct"
-            ]
-        }, indent=indent)
+        return json.dumps(
+            {
+                "status": "active",
+                "port": self.port,
+                "metrics_available": [
+                    "bos_eu_reserve_total",
+                    "bos_tasks_pending",
+                    "bos_domain_maturity_pct",
+                ],
+            },
+            indent=indent,
+        )

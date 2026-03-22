@@ -33,7 +33,9 @@ def store():
 @pytest.fixture()
 def worker(store):
     cfg = LocalWorkerConfig(
-        poll_interval=0.1, max_concurrent=4, task_timeout=5.0,
+        poll_interval=0.1,
+        max_concurrent=4,
+        task_timeout=5.0,
     )
     w = LocalWorker(config=cfg)
     w.store = store

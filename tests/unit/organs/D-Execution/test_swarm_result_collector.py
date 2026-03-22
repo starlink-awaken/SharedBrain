@@ -38,6 +38,7 @@ from organs.D_Execution.organs.engine.swarm_result_collector import SwarmResultC
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _task_result_payload(
     worker_id: str = "worker_abc",
     task_id: str = "task-001",
@@ -70,6 +71,7 @@ def _bus_message(payload: dict | str, msg_id: str = "msg-001") -> dict:
 # ===========================================================================
 # 1. Thread lifecycle — start() and stop()
 # ===========================================================================
+
 
 class TestThreadLifecycle:
     """Tests for start() and stop() daemon thread management."""
@@ -123,6 +125,7 @@ class TestThreadLifecycle:
 # ===========================================================================
 # 2. Message parsing — _handle_message()
 # ===========================================================================
+
 
 class TestMessageParsing:
     """Tests for _handle_message() — JSON parsing and TaskResult construction."""
@@ -204,6 +207,7 @@ class TestMessageParsing:
 # 3. Multiple results delivered in order
 # ===========================================================================
 
+
 class TestMultipleResults:
     """Tests for ordered multi-result delivery."""
 
@@ -213,8 +217,7 @@ class TestMultipleResults:
         collector = SwarmResultCollector(result_callback=received.append)
 
         payloads = [
-            _task_result_payload(task_id=f"task-{i:03d}", eu_consumed=float(i))
-            for i in range(5)
+            _task_result_payload(task_id=f"task-{i:03d}", eu_consumed=float(i)) for i in range(5)
         ]
         for i, payload in enumerate(payloads):
             msg = _bus_message(payload, msg_id=f"msg-{i:03d}")
@@ -230,6 +233,7 @@ class TestMultipleResults:
 # 4. Integration: poll loop invokes callback via mocked bridge
 # ===========================================================================
 
+
 class TestPollLoopIntegration:
     """Integration tests for the full poll loop with a mocked message bus bridge."""
 
@@ -243,6 +247,7 @@ class TestPollLoopIntegration:
 
         # After first poll, make receive return nothing (stop spam)
         call_count = {"n": 0}
+
         def mock_receive(target):
             call_count["n"] += 1
             if call_count["n"] == 1:

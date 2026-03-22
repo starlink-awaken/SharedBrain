@@ -32,10 +32,10 @@ __all__ = [
 
 
 class PossessionState(Enum):
-    IDLE = "IDLE"           # No active possession
-    POSSESSED = "POSSESSED" # Active possession session
-    EVICTED = "EVICTED"     # Forcibly terminated
-    EXPIRED = "EXPIRED"     # TTL exceeded
+    IDLE = "IDLE"  # No active possession
+    POSSESSED = "POSSESSED"  # Active possession session
+    EVICTED = "EVICTED"  # Forcibly terminated
+    EXPIRED = "EXPIRED"  # TTL exceeded
 
 
 @dataclass
@@ -78,7 +78,6 @@ class PossessionSession:
             ``soul_md``, ``level_system`` — safe to serialise as JSON and inject
             into worker environment variables (``BOS_ROLE_CONTEXT``).
         """
-        import json
 
         def _filter_non_json(obj: Any) -> Any:
             """Filter out non-JSON-serializable objects"""

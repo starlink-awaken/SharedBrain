@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -36,6 +37,7 @@ Layer: L3
 # 目的: 定义角色类型、人格特征、权限和状态的数据结构
 
 _log = logging.getLogger(__name__)
+
 
 class RoleType(Enum):
     """角色类型枚举"""
@@ -131,12 +133,14 @@ class LevelSystem:
         self.xp_to_next_level = int(self.xp_to_next_level * 1.5)
 
         # 记录升级历史
-        self.level_up_history.append({
-            "from_level": old_level,
-            "to_level": self.current_level,
-            "timestamp": datetime.now(UTC).isoformat(),
-            "total_xp": self.total_xp_earned
-        })
+        self.level_up_history.append(
+            {
+                "from_level": old_level,
+                "to_level": self.current_level,
+                "timestamp": datetime.now(UTC).isoformat(),
+                "total_xp": self.total_xp_earned,
+            }
+        )
 
         # 更新称号
         self.title = self._compute_title()
@@ -172,7 +176,7 @@ class LevelSystem:
             "total_xp_earned": self.total_xp_earned,
             "title": self.title,
             "badge": self.badge,
-            "level_up_history": self.level_up_history
+            "level_up_history": self.level_up_history,
         }
 
     @classmethod
@@ -184,7 +188,7 @@ class LevelSystem:
             total_xp_earned=data.get("total_xp_earned", 0),
             title=data.get("title", "新手"),
             badge=data.get("badge", ""),
-            level_up_history=data.get("level_up_history", [])
+            level_up_history=data.get("level_up_history", []),
         )
 
 

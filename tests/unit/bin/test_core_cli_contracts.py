@@ -33,9 +33,12 @@ import sys
 
 def test_bos_status_json_schema():
     """bos status --json returns consistent schema (offline mode)."""
-    result = subprocess.run([
-        sys.executable, "-m", "bin.bos_cli.main", "status", "--json"
-    ], capture_output=True, text=True, timeout=10)
+    result = subprocess.run(
+        [sys.executable, "-m", "bin.bos_cli.main", "status", "--json"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
 
     # Should succeed even when daemon is offline
     assert result.returncode == 0
@@ -60,9 +63,12 @@ def test_bos_status_json_schema():
 
 def test_bos_version_offline():
     """bos version returns local version (offline mode)."""
-    result = subprocess.run([
-        sys.executable, "-m", "bin.bos_cli.main", "version"
-    ], capture_output=True, text=True, timeout=10)
+    result = subprocess.run(
+        [sys.executable, "-m", "bin.bos_cli.main", "version"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
 
     # Should succeed even when daemon is offline
     assert result.returncode == 0
@@ -75,9 +81,12 @@ def test_bos_version_offline():
 
 def test_bos_memory_tiers_offline():
     """bos memory tiers works in offline mode."""
-    subprocess.run([
-        sys.executable, "-m", "bin.bos_cli.main", "memory", "tiers"
-    ], capture_output=True, text=True, timeout=10)
+    subprocess.run(
+        [sys.executable, "-m", "bin.bos_cli.main", "memory", "tiers"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
 
     # Should succeed even when daemon is offline
     # (reads directly from SQLite files if available, shows offline status otherwise)
@@ -89,9 +98,12 @@ def test_bos_memory_tiers_offline():
 
 def test_bos_memory_stats_offline():
     """bos memory stats works in offline mode."""
-    subprocess.run([
-        sys.executable, "-m", "bin.bos_cli.main", "memory", "stats"
-    ], capture_output=True, text=True, timeout=10)
+    subprocess.run(
+        [sys.executable, "-m", "bin.bos_cli.main", "memory", "stats"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
 
     # Should succeed even when daemon is offline
     print("✅ bos memory stats offline test passed")
@@ -99,9 +111,12 @@ def test_bos_memory_stats_offline():
 
 def test_bos_task_list_offline():
     """bos task list returns consistent schema (offline mode)."""
-    result = subprocess.run([
-        sys.executable, "-m", "bin.bos_cli.main", "task", "list"
-    ], capture_output=True, text=True, timeout=10)
+    result = subprocess.run(
+        [sys.executable, "-m", "bin.bos_cli.main", "task", "list"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
 
     # Should succeed even when daemon is offline
     # Will return "No tasks recorded yet." or a table of tasks
@@ -112,9 +127,12 @@ def test_bos_task_list_offline():
 
 def test_bos_status_command_structure():
     """bos status displays expected sections."""
-    result = subprocess.run([
-        sys.executable, "-m", "bin.bos_cli.main", "status"
-    ], capture_output=True, text=True, timeout=10)
+    result = subprocess.run(
+        [sys.executable, "-m", "bin.bos_cli.main", "status"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
 
     # Should succeed even when daemon is offline
     assert result.returncode == 0

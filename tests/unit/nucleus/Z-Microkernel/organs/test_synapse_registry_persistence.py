@@ -43,6 +43,7 @@ from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry, Synapse
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 class _MockSynapse(ISynapseWorker):
     """Minimal ISynapseWorker for testing."""
 
@@ -65,14 +66,17 @@ class _MockSynapse(ISynapseWorker):
     def heartbeat(self) -> dict:
         return {"healthy": True}
 
+
 @pytest.fixture
 def db_path(tmp_path):
     """Provide a temporary file-based DB path (not :memory:)."""
     return str(tmp_path / "test_synapse.db")
 
+
 # ---------------------------------------------------------------------------
 # 1. Offline worker tracking persisted to DB after unregister
 # ---------------------------------------------------------------------------
+
 
 def test_offline_worker_tracked_in_db_after_unregister(db_path):
     """After unregistering, the DB row should show status=offline."""
@@ -97,9 +101,11 @@ def test_offline_worker_tracked_in_db_after_unregister(db_path):
     assert row is not None
     assert row[0] == SynapseStatus.OFFLINE.value
 
+
 # ---------------------------------------------------------------------------
 # 2. Re-registration after unregister
 # ---------------------------------------------------------------------------
+
 
 def test_reregister_after_unregister(db_path):
     """
@@ -123,9 +129,11 @@ def test_reregister_after_unregister(db_path):
     assert record is not None
     assert record.status == SynapseStatus.HEALTHY
 
+
 # ---------------------------------------------------------------------------
 # 3. Persisted record survives a fresh registry initialisation
 # ---------------------------------------------------------------------------
+
 
 def test_persisted_record_logged_on_fresh_init(db_path, caplog):
     """
@@ -155,9 +163,11 @@ def test_persisted_record_logged_on_fresh_init(db_path, caplog):
         f"Expected re-registration log. Got: {[r.message for r in caplog.records]}"
     )
 
+
 # ---------------------------------------------------------------------------
 # 4. Quarantine marks synapse OFFLINE in DB
 # ---------------------------------------------------------------------------
+
 
 def test_quarantine_persists_offline_status_to_db(db_path):
     """Quarantining a synapse should update the DB row to offline."""
@@ -181,9 +191,11 @@ def test_quarantine_persists_offline_status_to_db(db_path):
     metadata = json.loads(row[1]) if row[1] else {}
     assert metadata.get("quarantined") is True
 
+
 # ---------------------------------------------------------------------------
 # 5. Metadata serialisation error handling (_persist_record)
 # ---------------------------------------------------------------------------
+
 
 def test_persist_record_handles_db_error_gracefully(db_path):
     """
@@ -204,7 +216,9 @@ def test_persist_record_handles_db_error_gracefully(db_path):
             raise sqlite3.OperationalError("simulated disk full")
         return original_connect(path, **kwargs)
 
-    with patch("nucleus.Z_Microkernel.mesh.synapse.registry.sqlite3.connect", side_effect=flaky_connect):
+    with patch(
+        "nucleus.Z_Microkernel.mesh.synapse.registry.sqlite3.connect", side_effect=flaky_connect
+    ):
         # Should not raise even though DB is failing
         try:
             registry.register(synapse)

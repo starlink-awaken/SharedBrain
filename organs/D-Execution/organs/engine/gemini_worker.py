@@ -44,7 +44,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 _log = logging.getLogger(__name__)
 
 
-
 class GeminiWorker(AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(

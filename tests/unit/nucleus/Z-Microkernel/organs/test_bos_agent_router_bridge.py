@@ -7,6 +7,7 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -20,9 +21,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
 
 def test_zspore_bridge_is_a_thin_reexport_shim() -> None:
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Spore/engine/bos_agent_router_bridge.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Spore/engine/bos_agent_router_bridge.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sqlite3.connect" not in source
     assert "from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import *" in source

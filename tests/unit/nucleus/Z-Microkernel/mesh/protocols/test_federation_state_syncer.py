@@ -8,6 +8,7 @@ Layer: tests/unit
 Summary: FederationStateSyncer unit tests — CRDT ops, vector clock, sync protocol.
 ---
 """
+
 from __future__ import annotations
 
 import time
@@ -21,6 +22,7 @@ from nucleus.Z_Microkernel.mesh.protocols.federation_state_syncer import (
 # ---------------------------------------------------------------------------
 # VectorClock tests
 # ---------------------------------------------------------------------------
+
 
 class TestVectorClock:
     def test_increment(self) -> None:
@@ -58,6 +60,7 @@ class TestVectorClock:
 # LWW-Register tests
 # ---------------------------------------------------------------------------
 
+
 class TestLWWRegister:
     def test_set_and_get(self) -> None:
         s = FederationStateSyncer("node-1")
@@ -79,6 +82,7 @@ class TestLWWRegister:
 # G-Counter tests
 # ---------------------------------------------------------------------------
 
+
 class TestGCounter:
     def test_increment_returns_total(self) -> None:
         s = FederationStateSyncer("node-1")
@@ -95,6 +99,7 @@ class TestGCounter:
 # ---------------------------------------------------------------------------
 # OR-Set tests
 # ---------------------------------------------------------------------------
+
 
 class TestORSet:
     def test_add_and_get(self) -> None:
@@ -123,6 +128,7 @@ class TestORSet:
 # ---------------------------------------------------------------------------
 # Sync protocol tests
 # ---------------------------------------------------------------------------
+
 
 class TestSync:
     def test_get_sync_state_structure(self) -> None:
@@ -177,6 +183,7 @@ class TestSync:
 # ---------------------------------------------------------------------------
 # get_all, get_clock, get_stats
 # ---------------------------------------------------------------------------
+
 
 class TestAccessors:
     def test_get_all_mixed_types(self) -> None:

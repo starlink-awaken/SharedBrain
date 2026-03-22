@@ -92,9 +92,7 @@ class DecisionStateMachine:
                 f"proposal '{proposal_id}' is in state '{current}', expected 'pending'"
             )
 
-        new_state = (
-            ProposalState.approved if decision == "approved" else ProposalState.denied
-        )
+        new_state = ProposalState.approved if decision == "approved" else ProposalState.denied
         now = datetime.now(UTC).isoformat()
 
         updated = dict(proposal)
@@ -116,7 +114,10 @@ class DecisionStateMachine:
         self._publish_decision(decision_record)
         logger.info(
             "Decision %s on proposal %s: %s by %s",
-            decision_id, proposal_id, outcome, approver,
+            decision_id,
+            proposal_id,
+            outcome,
+            approver,
         )
         return decision_record
 

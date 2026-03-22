@@ -8,6 +8,7 @@ Layer: L3
 Summary: Test suite for AgentMatcher intervention weight and task degradation.
 ---
 """
+
 from __future__ import annotations
 
 import pytest
@@ -49,7 +50,9 @@ class TestAgentMatcherInterventionWeight:
     def test_apply_task_degradation_high_intervention_complex_task(self):
         """Test COMPLEX task degradation when intervention weight > 0.7."""
         matcher = AgentMatcher(intervention_weight=0.8)
-        task = create_task_requirement("complex_task", ["CODE_GENERATION"], complexity=8, priority=5)
+        task = create_task_requirement(
+            "complex_task", ["CODE_GENERATION"], complexity=8, priority=5
+        )
 
         result = matcher.apply_task_degradation(task)
         # High intervention + high complexity = priority set to 1
@@ -88,7 +91,9 @@ class TestAgentMatcherInterventionWeight:
         matcher = AgentMatcher(intervention_weight=0.8)
 
         # Create a high-complexity task
-        task = create_task_requirement("complex_task", ["CODE_GENERATION"], complexity=8, priority=5)
+        task = create_task_requirement(
+            "complex_task", ["CODE_GENERATION"], complexity=8, priority=5
+        )
 
         # Create an agent
         agent = create_agent_profile("test_agent", {"CODE_GENERATION": 0.9})

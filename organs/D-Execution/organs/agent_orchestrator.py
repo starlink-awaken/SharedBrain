@@ -6,6 +6,7 @@ Layer: L3
 ---
 ArterialOrchestrator facade — delegates to VisionManager, TaskDecomposer, WorkerDispatcher.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -43,17 +44,24 @@ class AgentOrchestratorInterface(BaseMembrane):
 
 def _build_semantic_orchestrator():
     from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
+
     return SemanticOrchestrator()
+
 
 def _build_arena_engine():
     from bin.devtools.arena_engine import ArenaEngine
+
     return ArenaEngine(agent_id="Orchestrator-Master")
+
 
 def _load_evolver():
     try:
-        return __import__("organs.D_Genesis.organs.autonomous_evolver", fromlist=["Evolver"]).Evolver
+        return __import__(
+            "organs.D_Genesis.organs.autonomous_evolver", fromlist=["Evolver"]
+        ).Evolver
     except (ImportError, AttributeError):
         return None
+
 
 def _load_holo_memory():
     try:
@@ -84,9 +92,12 @@ class ArterialOrchestrator(BaseMembrane):
         from organs.D_Execution.organs.task_decomposer import TaskDecomposer
         from organs.D_Execution.organs.vision_manager import VisionManager
         from organs.D_Execution.organs.worker_dispatcher import WorkerDispatcher
+
         self._vision = VisionManager(self._store, self.db_path)
         self._decomposer = TaskDecomposer(self._store, self.db_path)
-        self._dispatcher = WorkerDispatcher(self._store, self._registry, self._semantic_orchestrator)
+        self._dispatcher = WorkerDispatcher(
+            self._store, self._registry, self._semantic_orchestrator
+        )
         try:
             self._arena = _build_arena_engine()
         except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
@@ -101,6 +112,7 @@ class ArterialOrchestrator(BaseMembrane):
         if hasattr(self, "_vision"):
             return self._vision
         from organs.D_Execution.organs.vision_manager import VisionManager
+
         v = VisionManager.__new__(VisionManager)
         v._store, v.db_path = getattr(self, "_store", None), getattr(self, "db_path", "")
         return v
@@ -109,6 +121,7 @@ class ArterialOrchestrator(BaseMembrane):
         if hasattr(self, "_decomposer"):
             return self._decomposer
         from organs.D_Execution.organs.task_decomposer import TaskDecomposer
+
         d = TaskDecomposer.__new__(TaskDecomposer)
         d._store, d.db_path = getattr(self, "_store", None), getattr(self, "db_path", "")
         return d
@@ -117,6 +130,7 @@ class ArterialOrchestrator(BaseMembrane):
         if hasattr(self, "_dispatcher"):
             return self._dispatcher
         from organs.D_Execution.organs.worker_dispatcher import WorkerDispatcher
+
         d = WorkerDispatcher.__new__(WorkerDispatcher)
         d._swarm_manager = getattr(self, "_swarm_manager", None)
         d._swarm_lock = getattr(self, "_swarm_lock", threading.Lock())
@@ -127,40 +141,56 @@ class ArterialOrchestrator(BaseMembrane):
     # ─── Delegation: VisionManager ───────────────────────────────────────
     def _ensure_schema(self) -> None:
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+
     def receive_vision(self, content: str) -> str:
         return self._get_vision().receive_vision(content)
+
     def checkpoint_vision(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
         self._get_vision().checkpoint_vision(vision_id, phase, context)
+
     async def perform_rollback(self, vision_id: str, to_phase: str = "Anchoring"):
         return await self._get_vision().perform_rollback(vision_id, to_phase)
+
     def get_status(self) -> dict[str, Any]:
         return self._get_vision().get_status()
+
     def validate_internal_state(self) -> bool:
         return self._get_vision().validate_internal_state()
 
     # ─── Delegation: TaskDecomposer ──────────────────────────────────────
     def decompose_vision(self, vision_id: str):
         self._get_decomposer().decompose_vision(vision_id)
-    async def _inject_harvest_knowledge(self, vision_id: str, content: str, context: dict[str, Any]) -> dict[str, Any]:
+
+    async def _inject_harvest_knowledge(
+        self, vision_id: str, content: str, context: dict[str, Any]
+    ) -> dict[str, Any]:
         return await self._get_decomposer().inject_harvest_knowledge(vision_id, content, context)
 
     # ─── Delegation: WorkerDispatcher ────────────────────────────────────
     def _recruit_symphony_master(self, vision_id: str) -> str | None:
         return self._get_dispatcher().recruit_symphony_master(vision_id)
+
     def _resolve_target(self, task_id: str, capability: str) -> str | None:
         return self._get_dispatcher().resolve_target(task_id, capability)
+
     async def _send_single_task(self, tid: str, summary: str, cap: str) -> bool:
         return await self._get_dispatcher().send_single_task(tid, summary, cap)
+
     async def dispatch_tasks(self, vision_id: str):
         await self._get_dispatcher().dispatch_tasks(vision_id)
+
     def _get_swarm_manager(self):
         return self._get_dispatcher().get_swarm_manager()
+
     def dispatch_to_swarm(self, task_prompt: str, capability: str = "*", eu_budget: float = 1.0):
         return self._get_dispatcher().dispatch_to_swarm(task_prompt, capability, eu_budget)
+
     def get_swarm_results(self, worker_id: str):
         return self._get_dispatcher().get_swarm_results(worker_id)
+
     def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0):
         return self._get_dispatcher().wait_for_swarm(worker_id, timeout_s)
+
     def aggregate_results(self, worker_ids: list[str], task_id: str = ""):
         return self._get_dispatcher().aggregate_results(worker_ids, task_id)
 
@@ -206,15 +236,24 @@ class ArterialOrchestrator(BaseMembrane):
         if self._master_worker == "W-SYSTEM-PROXY":
             logger.info("⚖️ [Orchestrator] System Proxy auto-approving %s", phase_name)
             return True
-        logger.info("⚖️ [Orchestrator] Requesting Master (%s) approval for %s...", self._master_worker, phase_name)
+        logger.info(
+            "⚖️ [Orchestrator] Requesting Master (%s) approval for %s...",
+            self._master_worker,
+            phase_name,
+        )
         payload = {"phase": phase_name, "vision_id": vision_id, "action": "REVIEW_AND_APPROVE"}
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
+
             result = await Router.call(f"bos://agent/{self._master_worker}/review", payload)
             if result.get("status") == "success" and result.get("approved"):
-                logger.info("✅ [Orchestrator] Master approved %s: %s", phase_name, result.get("reason"))
+                logger.info(
+                    "✅ [Orchestrator] Master approved %s: %s", phase_name, result.get("reason")
+                )
                 return True
-            logger.warning("❌ [Orchestrator] Master rejected %s: %s", phase_name, result.get("reason"))
+            logger.warning(
+                "❌ [Orchestrator] Master rejected %s: %s", phase_name, result.get("reason")
+            )
             return False
         except (TimeoutError, asyncio.CancelledError) as e:
             logger.error("⚠️ [Orchestrator] Error during Master approval: %s", e)
@@ -226,6 +265,7 @@ class ArterialOrchestrator(BaseMembrane):
         _log.info("🎵 [Orchestrator] Running Symphony Protocol for Vision: %s", vision_id)
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
+
             sense_res = await Router.call("bos://genesis/ego/sense")
             if sense_res.get("status") == "success":
                 state = sense_res["state"]
@@ -233,8 +273,17 @@ class ArterialOrchestrator(BaseMembrane):
                 if eval_res.get("status") == "success" and eval_res["motivation"] == "SURVIVE":
                     _log.warning("⚠️ [Orchestrator] SURVIVE mode (EU=%.2f).", state["eu_balance"])
                     await asyncio.sleep(2.0)
-        except (ImportError, ModuleNotFoundError, AttributeError, TypeError, ValueError,
-                OSError, RuntimeError, TimeoutError, ConnectionError) as e:
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            TimeoutError,
+            ConnectionError,
+        ) as e:
             _log.debug("[Orchestrator] Ego intervention skipped: %s", e)
         record = self._store.get(vision_id)
         if not record:
@@ -266,18 +315,35 @@ class ArterialOrchestrator(BaseMembrane):
         verdict = review_report.get("verdict", "FAILED")
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
-            await Router.call("bos://economy/reputation/report", {
-                "node_id": "LOCAL-NODE", "success": verdict == "PASSED",
-                "quality": 1.0 if verdict == "PASSED" else 0.2})
-        except (ImportError, ModuleNotFoundError, AttributeError, TypeError, ValueError,
-                OSError, RuntimeError, TimeoutError, ConnectionError) as e:
+
+            await Router.call(
+                "bos://economy/reputation/report",
+                {
+                    "node_id": "LOCAL-NODE",
+                    "success": verdict == "PASSED",
+                    "quality": 1.0 if verdict == "PASSED" else 0.2,
+                },
+            )
+        except (
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            TimeoutError,
+            ConnectionError,
+        ) as e:
             _log.warning("Reputation report failed: %s", e)
         if self._evolver and verdict == "PASSED":
             self._evolver.solidify_knowledge_to_archetype(review_report)
         try:
             if self._master_worker:
                 delta = 0.1 if verdict == "PASSED" else -0.05
-                Ledger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["Ledger"]).Ledger
+                Ledger = __import__(
+                    "organs.D_Economy.organs.energy_ledger", fromlist=["Ledger"]
+                ).Ledger
                 Ledger.adjust_worker_leverage(self._master_worker, delta)
         except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             logger.warning("⚠️ [Orchestrator] leverage adjustment failed: %s", e)

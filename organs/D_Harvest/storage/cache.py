@@ -25,6 +25,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class CachedEmbedding:
     """Cached vector embedding"""
+
     text_hash: str  # SHA256 hash of input text
     embedding: list[float]  # Vector embedding
     model: str  # Model name used
@@ -38,7 +39,7 @@ class CachedEmbedding:
             "embedding": self.embedding,
             "model": self.model,
             "cached_at": self.cached_at,
-            "metadata": self.metadata or {}
+            "metadata": self.metadata or {},
         }
 
     @classmethod
@@ -77,7 +78,7 @@ class EmbeddingCache:
         Returns:
             Hexadecimal hash string
         """
-        return hashlib.sha256(text.encode('utf-8')).hexdigest()
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     def _get_cache_path(self, text_hash: str) -> Path:
         """Get cache file path for a hash"""
@@ -130,8 +131,9 @@ class EmbeddingCache:
             _log.error(f"Failed to load cache for {text_hash[:16]}...: {e}")
             return None
 
-    async def set(self, text: str, embedding: list[float], model: str,
-                 metadata: dict[str, Any] | None = None) -> bool:
+    async def set(
+        self, text: str, embedding: list[float], model: str, metadata: dict[str, Any] | None = None
+    ) -> bool:
         """
         Cache embedding for text
 
@@ -151,7 +153,7 @@ class EmbeddingCache:
             embedding=embedding,
             model=model,
             cached_at=datetime.now(UTC).isoformat(),
-            metadata=metadata
+            metadata=metadata,
         )
 
         # Store in memory
@@ -163,7 +165,7 @@ class EmbeddingCache:
         try:
             cache_path.parent.mkdir(parents=True, exist_ok=True)
 
-            with open(cache_path, 'w') as f:
+            with open(cache_path, "w") as f:
                 json.dump(cached.to_dict(), f)
 
             _log.debug(f"Cached embedding for {text_hash[:16]}...")
@@ -230,5 +232,5 @@ class EmbeddingCache:
         return {
             "memory_cache_size": len(self._memory_cache),
             "disk_cache_size": disk_count,
-            "total_size": len(self._memory_cache) + disk_count
+            "total_size": len(self._memory_cache) + disk_count,
         }

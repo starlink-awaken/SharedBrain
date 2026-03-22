@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -74,8 +75,10 @@ from organs.D_Genesis.organs.performance_scorer import FAST_TRACK_THRESHOLD  # n
 
 # ── helpers ────────────────────────────────────────────────────────────────────
 
-def _make_handle(worker_id: str = "wk-1", spore_id: str = "sp-1",
-                 capabilities: list | None = None) -> WorkerHandle:
+
+def _make_handle(
+    worker_id: str = "wk-1", spore_id: str = "sp-1", capabilities: list | None = None
+) -> WorkerHandle:
     return WorkerHandle(
         worker_id=worker_id,
         spore_id=spore_id,
@@ -87,8 +90,9 @@ def _make_handle(worker_id: str = "wk-1", spore_id: str = "sp-1",
     )
 
 
-def _make_task_result(task_id: str = "t1", success: bool = True,
-                      quality: float = 0.85) -> TaskResult:
+def _make_task_result(
+    task_id: str = "t1", success: bool = True, quality: float = 0.85
+) -> TaskResult:
     return TaskResult(
         task_id=task_id,
         worker_id="wk-1",
@@ -97,8 +101,9 @@ def _make_task_result(task_id: str = "t1", success: bool = True,
     )
 
 
-def _make_bundle(worker_id: str = "wk-1", successful: int = 8,
-                 total: int = 10, eu: float = 50.0) -> WorkerBundle:
+def _make_bundle(
+    worker_id: str = "wk-1", successful: int = 8, total: int = 10, eu: float = 50.0
+) -> WorkerBundle:
     handle = _make_handle(worker_id)
     results = [_make_task_result(f"t{i}", i < successful) for i in range(total)]
     return WorkerBundle(
@@ -120,6 +125,7 @@ def _make_gate(omega: float = 0.75, meets: bool = True) -> CrystallizationGate:
 
 
 # ── Test classes ───────────────────────────────────────────────────────────────
+
 
 class TestCrystallizationGateInit(unittest.TestCase):
     def test_init_accepts_mocked_scorer_and_writer(self):
@@ -269,7 +275,7 @@ class TestCommit(unittest.TestCase):
         writer = MagicMock()
         writer.write.return_value = f"{_cgate._ARCHETYPE_BASE}/ok.yaml"
         scorer = MagicMock()
-        scorer.score.return_value = 0.50   # below fast-track
+        scorer.score.return_value = 0.50  # below fast-track
         gate = CrystallizationGate(scorer=scorer, writer=writer)
         proposal = self._approved_proposal(omega=0.50)
         guard = MagicMock()

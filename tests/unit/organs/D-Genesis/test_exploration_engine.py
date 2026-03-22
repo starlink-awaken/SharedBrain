@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -172,9 +173,9 @@ class TestEpsilonGreedy:
         engine_with_arms.arms["arm_a"].count = 5
         engine_with_arms.arms["arm_a"].reward_sum = 10.0  # avg 2.0
         engine_with_arms.arms["arm_b"].count = 5
-        engine_with_arms.arms["arm_b"].reward_sum = 2.0   # avg 0.4
+        engine_with_arms.arms["arm_b"].reward_sum = 2.0  # avg 0.4
         engine_with_arms.arms["arm_c"].count = 5
-        engine_with_arms.arms["arm_c"].reward_sum = 1.0   # avg 0.2
+        engine_with_arms.arms["arm_c"].reward_sum = 1.0  # avg 0.2
         result = engine_with_arms.select_action_epsilon_greedy(
             ["arm_a", "arm_b", "arm_c"], epsilon=0.0
         )

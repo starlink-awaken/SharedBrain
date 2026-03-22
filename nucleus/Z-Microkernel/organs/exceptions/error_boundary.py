@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -36,6 +37,7 @@ from typing import Any
 # DI container support — lazy fallback to module-level singletons
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import get_container
+
     _di_container = get_container()
     _USE_DI = True
 except ImportError:
@@ -44,8 +46,6 @@ except ImportError:
 from .exceptions import ExecutionException, SharedBrainException
 
 _log = logging.getLogger(__name__)
-
-
 
 
 @dataclass
@@ -200,6 +200,7 @@ class ErrorBoundary:
 # 全局错误边界实例
 _global_boundaries: dict[str, ErrorBoundary] = {}
 
+
 def _get_global_boundaries() -> dict[str, ErrorBoundary]:
     """获取全局边界字典 - DI容器兼容层"""
     if _USE_DI:
@@ -208,6 +209,7 @@ def _get_global_boundaries() -> dict[str, ErrorBoundary]:
         except Exception:  # noqa: BLE001
             pass
     return _global_boundaries
+
 
 def get_boundary(name: str = "default") -> ErrorBoundary:
     """获取或创建全局错误边界"""

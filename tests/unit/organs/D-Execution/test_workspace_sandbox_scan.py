@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -47,6 +48,7 @@ from organs.D_Execution.organs.workspace_sandbox import (
 # Helpers
 # ─────────────────────────────────────────────────────────────
 
+
 def _write_file(path: Path, content: bytes) -> str:
     path.write_bytes(content)
     return str(path)
@@ -55,6 +57,7 @@ def _write_file(path: Path, content: bytes) -> str:
 # ═══════════════════════════════════════════════════════════════
 # Module-level function: scan_input_file_content
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestScanInputFileContent:
     """scan_input_file_content(file_path) → (bool, str)."""
@@ -171,6 +174,7 @@ class TestScanInputFileContent:
 # Dangerous patterns list — structural assertions
 # ═══════════════════════════════════════════════════════════════
 
+
 class TestDangerousPatternsStructure:
     """_DANGEROUS_PATTERNS should contain exactly 10 byte patterns."""
 
@@ -191,6 +195,7 @@ class TestDangerousPatternsStructure:
 # ═══════════════════════════════════════════════════════════════
 # WorkspaceSandbox.enter() auto-scan integration
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestSandboxEnterAutoScan:
     """enter() must automatically scan copied (non-symlinked) files."""

@@ -67,7 +67,7 @@ async def demo_web_source_pipeline():
         url="https://jsonplaceholder.typicode.com/",
         timeout=10.0,
         max_retries=3,
-        user_agent="D-Harvest-Demo/1.0"
+        user_agent="D-Harvest-Demo/1.0",
     )
     print(f"✅ URL: {config.url}")
     print(f"✅ 超时: {config.timeout}秒")
@@ -117,6 +117,7 @@ async def demo_web_source_pipeline():
     # 步骤6: 存储到知识库
     print_step(6, "存储到知识库")
     import tempfile
+
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
         db_path = Path(f.name)
 
@@ -127,13 +128,14 @@ async def demo_web_source_pipeline():
         body=structured_knowledge.body,
         metadata=structured_knowledge.metadata,
         visibility=structured_knowledge.visibility,
-        harvested_at=structured_knowledge.harvested_at
+        harvested_at=structured_knowledge.harvested_at,
     )
     print("✅ 知识已存储到知识库！")
     print(f"   - 数据库路径: {db_path}")
 
     # 清理
     import os
+
     try:
         os.unlink(db_path)
     except OSError:
@@ -145,11 +147,11 @@ async def demo_web_source_pipeline():
         "source_type": "web",
         "source_url": config.url,
         "harvested_at": datetime.now().isoformat(),
-        "content_length": raw_content.metadata.get('content_length'),
+        "content_length": raw_content.metadata.get("content_length"),
         "facts_extracted": len(structured_knowledge.body),
         "quality_passed": result.passed,
         "quality_score": result.quality_score,
-        "stored": True
+        "stored": True,
     }
     print("✅ 报告生成完成！")
     print(json.dumps(report, indent=2, ensure_ascii=False))
@@ -167,7 +169,7 @@ async def demo_api_source_pipeline():
         url="https://jsonplaceholder.typicode.com/posts/1",
         method="GET",
         timeout=10.0,
-        max_retries=3
+        max_retries=3,
     )
     print(f"✅ URL: {config.url}")
     print(f"✅ 方法: {config.method}")
@@ -222,6 +224,7 @@ async def demo_api_source_pipeline():
     # 步骤6: 存储到知识库
     print_step(6, "存储到知识库")
     import tempfile
+
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
         db_path = Path(f.name)
 
@@ -232,13 +235,14 @@ async def demo_api_source_pipeline():
         body=structured_knowledge.body,
         metadata=structured_knowledge.metadata,
         visibility=structured_knowledge.visibility,
-        harvested_at=structured_knowledge.harvested_at
+        harvested_at=structured_knowledge.harvested_at,
     )
     print("✅ 知识已存储到知识库！")
     print(f"   - 数据库路径: {db_path}")
 
     # 清理
     import os
+
     try:
         os.unlink(db_path)
     except OSError:
@@ -250,11 +254,11 @@ async def demo_api_source_pipeline():
         "source_type": "api",
         "source_url": config.url,
         "harvested_at": datetime.now().isoformat(),
-        "content_length": raw_content.metadata.get('content_length'),
+        "content_length": raw_content.metadata.get("content_length"),
         "facts_extracted": len(structured_knowledge.body),
         "quality_passed": result.passed,
         "quality_score": result.quality_score,
-        "stored": True
+        "stored": True,
     }
     print("✅ 报告生成完成！")
     print(json.dumps(report, indent=2, ensure_ascii=False))
@@ -323,6 +327,7 @@ async def main():
     except Exception as e:  # noqa: BLE001
         print(f"\n❌ 演示过程出错: {e}")
         import traceback
+
         traceback.print_exc()
 
 

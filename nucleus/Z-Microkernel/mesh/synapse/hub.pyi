@@ -2,7 +2,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as BaseMembrane
+from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane as BaseMembrane
 
 class SynapseHub(BaseMembrane):
     root: Incomplete

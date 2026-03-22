@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -286,9 +287,7 @@ class A2AProtocol(BaseMembrane):
                 if expired:
                     self._error_count += 1
                     ttl = getattr(envelope, "ttl", 0)
-                    raise A2AProtocolError(
-                        f"Envelope {frame.get('id', '?')} expired (ttl={ttl}s)"
-                    )
+                    raise A2AProtocolError(f"Envelope {frame.get('id', '?')} expired (ttl={ttl}s)")
 
             return frame
         except (json.JSONDecodeError, OSError) as e:
@@ -419,9 +418,7 @@ class A2AProtocol(BaseMembrane):
         max_workers = min(len(targets), 16)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
             futures = {pool.submit(_send_one, t): t for t in targets}
-            for fut in concurrent.futures.as_completed(
-                futures, timeout=timeout_per_agent + 5
-            ):
+            for fut in concurrent.futures.as_completed(futures, timeout=timeout_per_agent + 5):
                 results.append(fut.result())
 
         return results

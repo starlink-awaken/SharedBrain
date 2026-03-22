@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -43,12 +44,15 @@ Summary: "Anthropic 协议突触驱动，支持 Longcat 等 Anthropic 兼容供�
 
 _log = logging.getLogger(__name__)
 
+
 class AnthropicSynapse(BaseMembrane):
     """B-OS Anthropic 协议语义算力突触"""
 
-    def __init__(self,
-                 api_key: str = os.environ.get("BOS_ANTHROPIC_KEY", ""),
-                 base_url: str = os.environ.get("BOS_ANTHROPIC_URL", "https://api.anthropic.com")):
+    def __init__(
+        self,
+        api_key: str = os.environ.get("BOS_ANTHROPIC_KEY", ""),
+        base_url: str = os.environ.get("BOS_ANTHROPIC_URL", "https://api.anthropic.com"),
+    ):
         super().__init__(metadata_path="organs/D-Execution/organs/synapse_anthropic.py")
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
@@ -73,7 +77,9 @@ class AnthropicSynapse(BaseMembrane):
             _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": str(e)}
 
-    def generate(self, model: str, prompt: str, system: str | None = None, max_tokens: int = 4096) -> dict[str, Any]:
+    def generate(
+        self, model: str, prompt: str, system: str | None = None, max_tokens: int = 4096
+    ) -> dict[str, Any]:
         """执行推理生成 (Messages API)"""
         self._constraint_check(f"generate: {model}")
 
@@ -101,7 +107,10 @@ class AnthropicSynapse(BaseMembrane):
                     "latency_ms": duration_ms,
                 },
             }
-        return {"status": "error", "message": res.get("message", "Unknown error or invalid response format")}
+        return {
+            "status": "error",
+            "message": res.get("message", "Unknown error or invalid response format"),
+        }
 
     def sync_to_gateway(self, model_list: list[str] = None):
         """将可用模型同步至 CognitiveGateway"""
@@ -119,7 +128,7 @@ class AnthropicSynapse(BaseMembrane):
                     "model_id": f"anthropic-{m}",
                     "provider": "longcat" if "longcat" in self.base_url else "anthropic",
                     "iq_score": iq,
-                    "cost_per_1k": 0.015, # 预估均价
+                    "cost_per_1k": 0.015,  # 预估均价
                     "latency_avg": 1200,
                     "quota_remains": 1.0,
                     "is_free": 0,
@@ -131,6 +140,7 @@ class AnthropicSynapse(BaseMembrane):
 
     def validate_internal_state(self) -> bool:
         return bool(self.api_key and len(self.api_key) > 10)
+
 
 if __name__ == "__main__":
     # 快捷测试

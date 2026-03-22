@@ -123,9 +123,7 @@ class EventStore:
                 )
                 """
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_event_topic        ON bus_events(topic)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_event_topic        ON bus_events(topic)")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_event_published_at ON bus_events(published_at)"
             )
@@ -194,9 +192,7 @@ class EventStore:
     def get(self, event_id: str) -> BusEvent | None:
         """Return a single event by id, or *None* if not found."""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM bus_events WHERE id = ?", (event_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM bus_events WHERE id = ?", (event_id,)).fetchone()
         return self._row_to_event(row) if row else None
 
     def list_by_topic(self, topic: str, limit: int = 50) -> list[BusEvent]:
@@ -233,9 +229,7 @@ class EventStore:
         Returns *True* if a row was updated, *False* if the event was not found.
         """
         with self._lock, self._connect() as conn:
-            cur = conn.execute(
-                "UPDATE bus_events SET processed = 1 WHERE id = ?", (event_id,)
-            )
+            cur = conn.execute("UPDATE bus_events SET processed = 1 WHERE id = ?", (event_id,))
             conn.commit()
         updated = cur.rowcount > 0
         if updated:

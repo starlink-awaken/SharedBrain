@@ -3,6 +3,7 @@ Coverage boost for HoloMemoryAPI - unified memory facade.
 
 Tests the hot/warm/cold memory tiered system.
 """
+
 from __future__ import annotations
 
 import tempfile
@@ -125,9 +126,7 @@ class TestHoloMemoryAPIRecordFact:
     def test_record_fact_with_metadata(self):
         """Test fact recording with metadata."""
         api = HoloMemoryAPI()
-        fact_id = api.record_fact(
-            "sub2", "pred2", "obj2", metadata={"key": "value"}
-        )
+        fact_id = api.record_fact("sub2", "pred2", "obj2", metadata={"key": "value"})
 
         assert fact_id is not None
 
@@ -145,10 +144,7 @@ class TestHoloMemoryAPIPromote:
 
         # Note: promote_to_warm copies to warm but hot may still have the key
         # Verify warm has the data by checking warm DB directly
-        row = api._warm_db.fetch_one(
-            "SELECT key FROM warm_entries WHERE key = ?",
-            ("promo_key",)
-        )
+        row = api._warm_db.fetch_one("SELECT key FROM warm_entries WHERE key = ?", ("promo_key",))
         assert row is not None
 
     def test_promote_nonexistent_key(self):

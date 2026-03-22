@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -269,7 +270,7 @@ class CrystallizationGate(
         abs_allowed = os.path.normpath(str(_PROJECT_ROOT / _ARCHETYPE_BASE))
         if not abs_target.startswith(abs_allowed):
             raise PermissionError(
-                f"Target path '{proposal.target_path}' is outside the " f"allowed archetypes tree."
+                f"Target path '{proposal.target_path}' is outside the allowed archetypes tree."
             )
 
         fast_track = proposal.omega_score >= FAST_TRACK_THRESHOLD

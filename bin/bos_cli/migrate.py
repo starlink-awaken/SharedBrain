@@ -103,15 +103,11 @@ def _ensure_migrations_table(conn: sqlite3.Connection) -> None:
 
 def _applied_versions(conn: sqlite3.Connection) -> set[str]:
     """Return the set of already-applied migration versions."""
-    rows = conn.execute(
-        "SELECT version FROM schema_migrations ORDER BY version"
-    ).fetchall()
+    rows = conn.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
     return {row["version"] for row in rows}
 
 
-def _record_migration(
-    conn: sqlite3.Connection, version: str, description: str
-) -> None:
+def _record_migration(conn: sqlite3.Connection, version: str, description: str) -> None:
     ts = datetime.now(tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     conn.execute(
         "INSERT INTO schema_migrations (version, applied_at, description) VALUES (?, ?, ?)",
@@ -290,18 +286,14 @@ def register_migrate_parser(
     subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
 ) -> None:
     """Register the `migrate` command into an existing argparse subparsers group."""
-    migrate_parser = subparsers.add_parser(
-        "migrate", help="SQLite schema migration manager"
-    )
+    migrate_parser = subparsers.add_parser("migrate", help="SQLite schema migration manager")
     migrate_parser.add_argument(
         "--db",
         default=None,
         metavar="PATH",
         help=f"Path to SQLite database (default: {_DEFAULT_DB})",
     )
-    migrate_subparsers = migrate_parser.add_subparsers(
-        dest="migrate_cmd", required=True
-    )
+    migrate_subparsers = migrate_parser.add_subparsers(dest="migrate_cmd", required=True)
 
     # up
     migrate_subparsers.add_parser("up", help="Apply all pending migrations")

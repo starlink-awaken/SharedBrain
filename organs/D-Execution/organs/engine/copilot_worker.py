@@ -42,7 +42,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 _log = logging.getLogger(__name__)
 
 
-
 class CopilotWorker(AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(agent_id="Copilot", persona="Auditor", capabilities=["audit.*"], **kwargs)

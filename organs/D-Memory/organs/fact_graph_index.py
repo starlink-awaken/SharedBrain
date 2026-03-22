@@ -13,6 +13,7 @@ Tags:
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -30,8 +31,11 @@ from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -133,9 +137,7 @@ class ClosureTableIndex(BaseMembrane):
     # Query API
     # ------------------------------------------------------------------
 
-    def get_ancestors(
-        self, node_id: str, max_depth: int | None = None
-    ) -> list[tuple[str, int]]:
+    def get_ancestors(self, node_id: str, max_depth: int | None = None) -> list[tuple[str, int]]:
         """
         Return [(ancestor_id, depth), ...] for all ancestors of *node_id*,
         sorted by depth ascending (closest ancestors first).
@@ -165,11 +167,9 @@ class ClosureTableIndex(BaseMembrane):
                 """,
                 (node_id, max_depth),
             )
-        return [(r['ancestor'], r['depth']) for r in rows]
+        return [(r["ancestor"], r["depth"]) for r in rows]
 
-    def get_descendants(
-        self, node_id: str, max_depth: int | None = None
-    ) -> list[tuple[str, int]]:
+    def get_descendants(self, node_id: str, max_depth: int | None = None) -> list[tuple[str, int]]:
         """
         Return [(descendant_id, depth), ...] for all descendants of *node_id*,
         sorted by depth ascending (closest descendants first).
@@ -199,7 +199,7 @@ class ClosureTableIndex(BaseMembrane):
                 """,
                 (node_id, max_depth),
             )
-        return [(r['descendant'], r['depth']) for r in rows]
+        return [(r["descendant"], r["depth"]) for r in rows]
 
     def is_ancestor(self, ancestor_id: str, descendant_id: str) -> bool:
         """O(1) check – returns True iff *ancestor_id* is an ancestor of *descendant_id*."""
@@ -234,7 +234,7 @@ class ClosureTableIndex(BaseMembrane):
             """,
             (from_id, to_id),
         )
-        return row['depth'] if row is not None else None
+        return row["depth"] if row is not None else None
 
     # ------------------------------------------------------------------
     # Introspection
@@ -245,14 +245,12 @@ class ClosureTableIndex(BaseMembrane):
         row = self._db.fetch_one(
             "SELECT COUNT(DISTINCT ancestor) FROM fact_closure WHERE depth = 0"
         )
-        return row['COUNT(DISTINCT ancestor)'] if row else 0
+        return row["COUNT(DISTINCT ancestor)"] if row else 0
 
     def edge_count(self) -> int:
         """Return the number of direct edges (depth=1 rows)."""
-        row = self._db.fetch_one(
-            "SELECT COUNT(*) FROM fact_closure WHERE depth = 1"
-        )
-        return row['COUNT(*)'] if row else 0
+        row = self._db.fetch_one("SELECT COUNT(*) FROM fact_closure WHERE depth = 1")
+        return row["COUNT(*)"] if row else 0
 
     def close(self) -> None:
         """Close the underlying SQLite connection."""

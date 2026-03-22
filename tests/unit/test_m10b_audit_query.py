@@ -3,6 +3,7 @@ tests/unit/test_m10b_audit_query.py
 
 ≥20 tests for AuditQueryEngine — Phase 10B Workstream DATA (M10B-3).
 """
+
 from __future__ import annotations
 
 import time

@@ -7,6 +7,7 @@ Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -55,7 +56,6 @@ Cross Domain Analyzer - 跨域关联分析器
 """
 
 _log = logging.getLogger(__name__)
-
 
 
 @dataclass

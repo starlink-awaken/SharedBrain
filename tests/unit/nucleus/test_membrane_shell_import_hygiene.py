@@ -36,4 +36,7 @@ def test_membrane_shell_tests_use_canonical_imports() -> None:
 
     assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in energy_source
     assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane" in persistence_source
-    assert "from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator" in validator_source
+    assert (
+        "from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator"
+        in validator_source
+    )

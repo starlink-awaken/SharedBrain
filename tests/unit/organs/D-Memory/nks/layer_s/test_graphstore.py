@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -336,7 +337,7 @@ class TestGraphStore:
                 Relation(
                     relation_id=f"stat_r{i}",
                     source_id="stat_e0",
-                    target_id=f"stat_e{i+1}",
+                    target_id=f"stat_e{i + 1}",
                     relation_type="test",
                     properties={},
                     source_files=[],

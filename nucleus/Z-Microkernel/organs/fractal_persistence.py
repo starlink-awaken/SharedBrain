@@ -142,9 +142,7 @@ class FractalPersistence:
 
     def delete_pattern(self, pattern_id: str) -> bool:
         with self._lock:
-            cur = self._conn.execute(
-                "DELETE FROM patterns WHERE pattern_id = ?", (pattern_id,)
-            )
+            cur = self._conn.execute("DELETE FROM patterns WHERE pattern_id = ?", (pattern_id,))
             self._conn.commit()
             return cur.rowcount > 0
 
@@ -207,15 +205,11 @@ class FractalPersistence:
 
     def delete_instance(self, instance_id: str) -> bool:
         with self._lock:
-            cur = self._conn.execute(
-                "DELETE FROM instances WHERE instance_id = ?", (instance_id,)
-            )
+            cur = self._conn.execute("DELETE FROM instances WHERE instance_id = ?", (instance_id,))
             self._conn.commit()
             return cur.rowcount > 0
 
-    def list_instances(
-        self, status: str | None = None, domain: str | None = None
-    ) -> list[dict]:
+    def list_instances(self, status: str | None = None, domain: str | None = None) -> list[dict]:
         clauses: list[str] = []
         params: list[str] = []
         if status is not None:
@@ -265,9 +259,7 @@ class FractalPersistence:
             return {}
         if len(roots) == 1:
             return self._build_subtree(roots[0], instances)
-        return {
-            "roots": [self._build_subtree(rid, instances) for rid in roots]
-        }
+        return {"roots": [self._build_subtree(rid, instances) for rid in roots]}
 
     # ── Export / Import ─────────────────────────────────────────────
 

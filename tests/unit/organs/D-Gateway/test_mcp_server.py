@@ -9,6 +9,7 @@ Covers:
 - Error handling (bad JSON, unknown method, missing params)
 - Concurrent requests
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -143,7 +144,9 @@ class TestMCPServerManagerLifecycle:
         mgr = MCPServerManager()
         mgr.start(port=0)
         try:
-            with urllib.request.urlopen(f"http://localhost:{mgr.actual_port}/health", timeout=3) as resp:
+            with urllib.request.urlopen(
+                f"http://localhost:{mgr.actual_port}/health", timeout=3
+            ) as resp:
                 assert resp.status == 200
         finally:
             mgr.stop()
@@ -570,6 +573,7 @@ class TestWorkerContext:
 
     def test_worker_context_is_dataclass(self):
         import dataclasses
+
         assert dataclasses.is_dataclass(WorkerContext)
 
 
@@ -615,6 +619,7 @@ class TestMemoryQueryTool:
     def _handler(self):
         """Instantiate the handler class directly (no real HTTP server needed)."""
         from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+
         handler = _MCPRequestHandler.__new__(_MCPRequestHandler)
         return handler
 
@@ -652,6 +657,7 @@ class TestExecutionSubmitTaskTool:
 
     def _handler(self):
         from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+
         return _MCPRequestHandler.__new__(_MCPRequestHandler)
 
     def test_tool_execution_submit_task_basic(self):
@@ -690,6 +696,7 @@ class TestGovernanceSubmitRequestTool:
 
     def _handler(self):
         from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+
         return _MCPRequestHandler.__new__(_MCPRequestHandler)
 
     def test_tool_governance_submit_request_basic(self):
@@ -724,6 +731,7 @@ class TestEvolutionStatusTool:
 
     def _handler(self):
         from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+
         return _MCPRequestHandler.__new__(_MCPRequestHandler)
 
     def test_tool_evolution_status_basic(self):
@@ -753,6 +761,7 @@ class TestSwarmDispatchTool:
 
     def _handler(self):
         from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: PLC0415
+
         return _MCPRequestHandler.__new__(_MCPRequestHandler)
 
     def test_tool_swarm_dispatch_basic(self):

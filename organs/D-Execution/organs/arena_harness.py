@@ -69,11 +69,15 @@ def _emit(event_type: str, payload: dict) -> None:
     except Exception:  # noqa: BLE001
         pass
 
+
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -90,16 +94,18 @@ __all__ = [
     "make_standard_scenarios",
 ]
 
+
 @dataclass
 class Scenario:
     """A single benchmark scenario."""
 
     scenario_id: str
     name: str
-    run: Callable[[], Any]                          # callable that executes the scenario
+    run: Callable[[], Any]  # callable that executes the scenario
     validator: Callable[[Any], bool] | None = None  # optional correctness check
-    eu_budget: float = 100.0                        # expected EU budget for efficiency scoring
-    autonomy_weight: float = 1.0                    # multiplier for autonomy score
+    eu_budget: float = 100.0  # expected EU budget for efficiency scoring
+    autonomy_weight: float = 1.0  # multiplier for autonomy score
+
 
 @dataclass
 class ScenarioResult:
@@ -109,17 +115,16 @@ class ScenarioResult:
     duration_s: float
     raw_result: Any
     error: str | None = None
-    accuracy: float = 0.0    # 0–1
+    accuracy: float = 0.0  # 0–1
     efficiency: float = 0.0  # 0–1 (lower EU use = higher score)
-    economy: float = 0.0     # 0–1
-    autonomy: float = 0.0    # 0–1
+    economy: float = 0.0  # 0–1
+    autonomy: float = 0.0  # 0–1
     intelligence_density: float = 0.0
 
     def compute_density(self) -> ScenarioResult:
-        self.intelligence_density = (
-            self.accuracy * self.efficiency * self.economy * self.autonomy
-        )
+        self.intelligence_density = self.accuracy * self.efficiency * self.economy * self.autonomy
         return self
+
 
 @dataclass
 class BenchmarkResult:
@@ -169,6 +174,7 @@ class BenchmarkResult:
             ],
         }
 
+
 class Arena(BaseMembrane):
     """Evaluation harness for benchmarking SharedBrain B-OS."""
 
@@ -199,9 +205,7 @@ class Arena(BaseMembrane):
             "expected_result": expected_result,
         }
 
-    def run_benchmark(
-        self, scenario_ids: list[str] | None = None
-    ) -> BenchmarkResult:
+    def run_benchmark(self, scenario_ids: list[str] | None = None) -> BenchmarkResult:
         """Run registered scenarios and return a BenchmarkResult."""
         result = BenchmarkResult()
         ids_to_run = scenario_ids or list(self._scenarios.keys())
@@ -216,7 +220,8 @@ class Arena(BaseMembrane):
         result.finished_at = time.time()
         _log.info(
             "Arena benchmark complete: %d scenarios, density=%.4f",
-            len(result.scenarios), result.overall_density(),
+            len(result.scenarios),
+            result.overall_density(),
         )
         return result
 
@@ -293,9 +298,11 @@ class Arena(BaseMembrane):
         )
         return sr
 
+
 # ---------------------------------------------------------------------------
 # Built-in standard scenarios (override run= with real implementations)
 # ---------------------------------------------------------------------------
+
 
 def make_standard_scenarios() -> list[Scenario]:
     """Return the 5 standard evaluation scenarios with placeholder runners."""
@@ -316,14 +323,34 @@ def make_standard_scenarios() -> list[Scenario]:
         return {"result": "proposed", "rfc_id": "rfc-test", "eu_used": 30, "eu_budget": 60}
 
     return [
-        Scenario("task_decomposition", "Task Decomposition", _task_decompose,
-                 validator=lambda r: r.get("result") == "decomposed"),
-        Scenario("cross_domain_routing", "Cross-Domain Routing", _cross_domain_route,
-                 validator=lambda r: r.get("result") == "routed"),
-        Scenario("memory_retrieval", "Memory Retrieval", _memory_retrieve,
-                 validator=lambda r: r.get("result") == "retrieved"),
-        Scenario("error_recovery", "Error Recovery", _error_recovery,
-                 validator=lambda r: r.get("result") == "recovered"),
-        Scenario("evolution_proposal", "Evolution Proposal", _evolution_proposal,
-                 validator=lambda r: r.get("result") == "proposed"),
+        Scenario(
+            "task_decomposition",
+            "Task Decomposition",
+            _task_decompose,
+            validator=lambda r: r.get("result") == "decomposed",
+        ),
+        Scenario(
+            "cross_domain_routing",
+            "Cross-Domain Routing",
+            _cross_domain_route,
+            validator=lambda r: r.get("result") == "routed",
+        ),
+        Scenario(
+            "memory_retrieval",
+            "Memory Retrieval",
+            _memory_retrieve,
+            validator=lambda r: r.get("result") == "retrieved",
+        ),
+        Scenario(
+            "error_recovery",
+            "Error Recovery",
+            _error_recovery,
+            validator=lambda r: r.get("result") == "recovered",
+        ),
+        Scenario(
+            "evolution_proposal",
+            "Evolution Proposal",
+            _evolution_proposal,
+            validator=lambda r: r.get("result") == "proposed",
+        ),
     ]

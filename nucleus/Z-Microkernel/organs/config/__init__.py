@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -44,7 +45,7 @@ from .hot_reload_manager import HotReloadManager, ReloadResult, ReloadStatus
 from .schema_validator import SchemaValidator, ValidationError, ValidationResult, ValidationSeverity
 
 _log = logging.getLogger(__name__)
-    # Schema 验证器
+# Schema 验证器
 
 __all__ = [
     # Schema 验证器

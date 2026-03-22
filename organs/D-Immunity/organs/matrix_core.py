@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -37,6 +38,7 @@ Summary: '利维坦矩阵引擎 (零依赖版)：使用原生 Python 实现图�
 """
 
 _log = logging.getLogger(__name__)
+
 
 class MatrixCore(BaseMembrane):
     def __init__(self):

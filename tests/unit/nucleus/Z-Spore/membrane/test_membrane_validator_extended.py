@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -45,6 +46,7 @@ from nucleus.Z_Spore.membrane.models import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_operation(
     source: str = "D_Execution/task_manager",
     target: str = "D_Memory/memory_manager",
@@ -74,6 +76,7 @@ def _minimal_spec_dict(name: str = "test_spec") -> dict:
 # Initialisation
 # ---------------------------------------------------------------------------
 
+
 def test_validator_init_empty():
     v = MembraneValidator()
     assert v._specs == {}
@@ -88,6 +91,7 @@ def test_validator_lock_is_rlock():
 # ---------------------------------------------------------------------------
 # load_membrane_spec_from_dict
 # ---------------------------------------------------------------------------
+
 
 def test_load_spec_from_dict_basic():
     v = MembraneValidator()
@@ -132,6 +136,7 @@ def test_load_spec_from_dict_with_constraints():
 # validate_operation
 # ---------------------------------------------------------------------------
 
+
 def test_validate_operation_no_specs_returns_success():
     v = MembraneValidator()
     op = _make_operation()
@@ -164,6 +169,7 @@ def test_validate_operation_with_matching_spec_no_constraints():
 # ---------------------------------------------------------------------------
 # Violations
 # ---------------------------------------------------------------------------
+
 
 def test_get_violations_initially_empty():
     v = MembraneValidator()
@@ -214,6 +220,7 @@ def test_get_violations_since_filter():
 # register_constraint_handler
 # ---------------------------------------------------------------------------
 
+
 def test_register_constraint_handler_stores_handler():
     v = MembraneValidator()
     handler = MagicMock()
@@ -235,6 +242,7 @@ def test_register_multiple_constraint_handlers():
 # register_trigger_handler
 # ---------------------------------------------------------------------------
 
+
 def test_register_trigger_handler_stores_handler():
     v = MembraneValidator()
     handler = MagicMock()
@@ -245,6 +253,7 @@ def test_register_trigger_handler_stores_handler():
 # ---------------------------------------------------------------------------
 # check_trigger_condition
 # ---------------------------------------------------------------------------
+
 
 def test_check_trigger_condition_unknown_trigger_false():
     """Unknown trigger with no matching condition expression should return False."""
@@ -281,6 +290,7 @@ def test_check_trigger_condition_disabled_trigger():
 # ---------------------------------------------------------------------------
 # Thread safety
 # ---------------------------------------------------------------------------
+
 
 def test_concurrent_spec_loading():
     """Multiple threads loading specs should not cause race conditions."""

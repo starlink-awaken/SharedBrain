@@ -8,6 +8,7 @@ Summary: Unit tests for the rbac module — Decision dataclass, is_allowed(),
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util

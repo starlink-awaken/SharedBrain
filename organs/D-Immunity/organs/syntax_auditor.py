@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import ast
@@ -41,6 +42,7 @@ Summary: '语法审计器 - 对Python、JSON、YAML进行静态语法分析，�
 
 _log = logging.getLogger(__name__)
 
+
 def _resolve_project_root() -> Path:
     """Return repository root without depending on the current working directory."""
     configured_root = os.environ.get("BOS_ROOT")
@@ -49,6 +51,7 @@ def _resolve_project_root() -> Path:
         if (candidate / "nucleus" / "Z-Spore" / "init" / "base_membrane.py").exists():
             return candidate
     return Path(__file__).resolve().parents[3]
+
 
 def _load_base_membrane():
     root = _resolve_project_root()

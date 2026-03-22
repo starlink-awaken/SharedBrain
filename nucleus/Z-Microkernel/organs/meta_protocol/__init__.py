@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -64,4 +65,5 @@ def get_service():
         MetaProtocolService: The singleton service instance
     """
     from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
+
     return MetaProtocolService.get_instance()

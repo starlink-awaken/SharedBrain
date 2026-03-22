@@ -82,9 +82,7 @@ def test_security_manager_importable():
 
 def test_security_manager_instantiable():
     """SecurityManager must instantiate with safe defaults."""
-    SecurityManager = _try_import(
-        "nucleus.Z_Microkernel.syscall.security_manager"
-    ).SecurityManager
+    SecurityManager = _try_import("nucleus.Z_Microkernel.syscall.security_manager").SecurityManager
 
     sm = SecurityManager(
         trusted_registry_url=None,
@@ -96,9 +94,7 @@ def test_security_manager_instantiable():
 
 def test_security_manager_has_expected_attrs():
     """SecurityManager instance must expose core organ attributes."""
-    SecurityManager = _try_import(
-        "nucleus.Z_Microkernel.syscall.security_manager"
-    ).SecurityManager
+    SecurityManager = _try_import("nucleus.Z_Microkernel.syscall.security_manager").SecurityManager
 
     sm = SecurityManager(signature_verification="disabled")
     assert hasattr(sm, "organ_name")
@@ -141,9 +137,11 @@ def test_sovereign_shield_importable():
 def test_sovereign_shield_instantiable():
     """SovereignShield must instantiate with empty config."""
     SovereignShield = _load_with_project_root(
-        lambda: importlib.import_module(
-            "nucleus.Z_Microkernel.syscall.sovereign_shield"
-        ).SovereignShield,
+        lambda: (
+            importlib.import_module(
+                "nucleus.Z_Microkernel.syscall.sovereign_shield"
+            ).SovereignShield
+        ),
         "SovereignShield",
     )
     shield = SovereignShield(config={})
@@ -153,9 +151,11 @@ def test_sovereign_shield_instantiable():
 def test_sovereign_shield_has_organ_attrs():
     """SovereignShield must expose standard IOrgan attributes."""
     SovereignShield = _load_with_project_root(
-        lambda: importlib.import_module(
-            "nucleus.Z_Microkernel.syscall.sovereign_shield"
-        ).SovereignShield,
+        lambda: (
+            importlib.import_module(
+                "nucleus.Z_Microkernel.syscall.sovereign_shield"
+            ).SovereignShield
+        ),
         "SovereignShield",
     )
     shield = SovereignShield(config={})
@@ -167,9 +167,11 @@ def test_sovereign_shield_has_organ_attrs():
 def test_sovereign_shield_initialize_idempotent():
     """Calling initialize() a second time must not raise."""
     SovereignShield = _load_with_project_root(
-        lambda: importlib.import_module(
-            "nucleus.Z_Microkernel.syscall.sovereign_shield"
-        ).SovereignShield,
+        lambda: (
+            importlib.import_module(
+                "nucleus.Z_Microkernel.syscall.sovereign_shield"
+            ).SovereignShield
+        ),
         "SovereignShield",
     )
     shield = SovereignShield(config={})
@@ -180,9 +182,11 @@ def test_sovereign_shield_initialize_idempotent():
 def test_rule_interceptor_importable():
     """RuleInterceptor must be importable as a standalone class."""
     RuleInterceptor = _load_with_project_root(
-        lambda: importlib.import_module(
-            "nucleus.Z_Microkernel.syscall.sovereign_shield"
-        ).RuleInterceptor,
+        lambda: (
+            importlib.import_module(
+                "nucleus.Z_Microkernel.syscall.sovereign_shield"
+            ).RuleInterceptor
+        ),
         "RuleInterceptor",
     )
     assert RuleInterceptor is not None
@@ -193,9 +197,11 @@ def test_rule_interceptor_instantiable():
     import tempfile
 
     RuleInterceptor = _load_with_project_root(
-        lambda: importlib.import_module(
-            "nucleus.Z_Microkernel.syscall.sovereign_shield"
-        ).RuleInterceptor,
+        lambda: (
+            importlib.import_module(
+                "nucleus.Z_Microkernel.syscall.sovereign_shield"
+            ).RuleInterceptor
+        ),
         "RuleInterceptor",
     )
 

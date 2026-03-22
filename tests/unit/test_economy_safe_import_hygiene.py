@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -29,6 +30,7 @@ ECONOMY_SAFE_TESTS = {
     PROJECT_ROOT / "tests/unit/organs/D-Economy/test_token_ledger.py",
     PROJECT_ROOT / "tests/unit/organs/D-Economy/test_utility_scorer.py",
 }
+
 
 def test_economy_safe_unit_tests_use_local_bootstrap_without_root_path_injection() -> None:
     for path in ECONOMY_SAFE_TESTS:

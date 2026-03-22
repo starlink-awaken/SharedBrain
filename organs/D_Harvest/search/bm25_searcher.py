@@ -33,6 +33,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class SearchResult:
     """搜索结果条目"""
+
     id: int
     title: str
     body: str
@@ -61,16 +62,92 @@ class Tokenizer:
 
     # 停用词（简化版）
     STOP_WORDS = {
-        "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for",
-        "of", "with", "by", "is", "are", "was", "were", "be", "been", "being",
-        "have", "has", "had", "do", "does", "did", "will", "would", "could",
-        "should", "may", "might", "must", "can", "this", "that", "these", "those",
-        "i", "you", "he", "she", "it", "we", "they", "me", "him", "her", "us",
-        "them", "my", "your", "his", "its", "our", "their",
+        "the",
+        "a",
+        "an",
+        "and",
+        "or",
+        "but",
+        "in",
+        "on",
+        "at",
+        "to",
+        "for",
+        "of",
+        "with",
+        "by",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "being",
+        "have",
+        "has",
+        "had",
+        "do",
+        "does",
+        "did",
+        "will",
+        "would",
+        "could",
+        "should",
+        "may",
+        "might",
+        "must",
+        "can",
+        "this",
+        "that",
+        "these",
+        "those",
+        "i",
+        "you",
+        "he",
+        "she",
+        "it",
+        "we",
+        "they",
+        "me",
+        "him",
+        "her",
+        "us",
+        "them",
+        "my",
+        "your",
+        "his",
+        "its",
+        "our",
+        "their",
         # 中文停用词
-        "的", "了", "在", "是", "我", "有", "和", "就", "不", "人", "都", "一",
-        "一个", "上", "也", "很", "到", "说", "要", "去", "你", "会", "着", "没有",
-        "看", "好", "自己", "这",
+        "的",
+        "了",
+        "在",
+        "是",
+        "我",
+        "有",
+        "和",
+        "就",
+        "不",
+        "人",
+        "都",
+        "一",
+        "一个",
+        "上",
+        "也",
+        "很",
+        "到",
+        "说",
+        "要",
+        "去",
+        "你",
+        "会",
+        "着",
+        "没有",
+        "看",
+        "好",
+        "自己",
+        "这",
     }
 
     def tokenize(self, text: str) -> list[str]:
@@ -96,7 +173,7 @@ class Tokenizer:
             char = text[i]
 
             # 跳过空白字符和标点
-            if char.isspace() or char in ".,!?;:'\"()[]{}《》【】、，。！？；：\"""（）「」":
+            if char.isspace() or char in '.,!?;:\'"()[]{}《》【】、，。！？；："（）「」':
                 i += 1
                 continue
 
@@ -277,7 +354,9 @@ class BM25Index:
         idf = np.log((n - df + 0.5) / (df + 0.5) + self.EPSILON)
         return max(0.0, idf)
 
-    def search(self, query_tokens: list[str], top_k: int = 10) -> list[tuple[int, float, list[str]]]:
+    def search(
+        self, query_tokens: list[str], top_k: int = 10
+    ) -> list[tuple[int, float, list[str]]]:
         """
         执行 BM25 搜索
 
@@ -318,15 +397,10 @@ class BM25Index:
                     matched_terms[doc_id].add(token)
 
         # 按分数排序并返回
-        sorted_results = sorted(
-            scores.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )[:top_k]
+        sorted_results = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
 
         return [
-            (doc_id, score, list(matched_terms.get(doc_id, [])))
-            for doc_id, score in sorted_results
+            (doc_id, score, list(matched_terms.get(doc_id, []))) for doc_id, score in sorted_results
         ]
 
     def get_stats(self) -> dict[str, Any]:
@@ -417,10 +491,7 @@ class BM25Searcher:
             _log.warning(f"[BM25Searcher] Failed to cache index: {e}")
 
     async def build_index(
-        self,
-        knowledge_store: Any,
-        min_quality: float = 0.0,
-        force_rebuild: bool = False
+        self, knowledge_store: Any, min_quality: float = 0.0, force_rebuild: bool = False
     ) -> dict[str, Any]:
         """
         构建 BM25 索引
@@ -442,7 +513,7 @@ class BM25Searcher:
         # 获取所有知识条目
         items = await knowledge_store.list_knowledge(
             limit=100000,  # 大量条目
-            min_quality=min_quality
+            min_quality=min_quality,
         )
 
         # 清空现有索引
@@ -495,10 +566,7 @@ class BM25Searcher:
             self._save_cached_index()
 
     async def search(
-        self,
-        query: str,
-        top_k: int = 20,
-        min_quality: float = 0.0
+        self, query: str, top_k: int = 20, min_quality: float = 0.0
     ) -> list[SearchResult]:
         """
         执行 BM25 搜索
@@ -535,17 +603,19 @@ class BM25Searcher:
             if quality < min_quality:
                 continue
 
-            results.append(SearchResult(
-                id=doc_id,
-                title=content.get("title", ""),
-                body=content.get("body", ""),
-                uri=content.get("uri", ""),
-                quality_score=quality,
-                harvested_at=content.get("harvested_at", ""),
-                metadata=content.get("metadata", {}),
-                bm25_score=score,
-                matched_terms=matched,
-            ))
+            results.append(
+                SearchResult(
+                    id=doc_id,
+                    title=content.get("title", ""),
+                    body=content.get("body", ""),
+                    uri=content.get("uri", ""),
+                    quality_score=quality,
+                    harvested_at=content.get("harvested_at", ""),
+                    metadata=content.get("metadata", {}),
+                    bm25_score=score,
+                    matched_terms=matched,
+                )
+            )
 
             if len(results) >= top_k:
                 break
@@ -554,11 +624,7 @@ class BM25Searcher:
         return results
 
     async def search_with_fallback(
-        self,
-        query: str,
-        knowledge_store: Any,
-        top_k: int = 20,
-        min_quality: float = 0.0
+        self, query: str, knowledge_store: Any, top_k: int = 20, min_quality: float = 0.0
     ) -> list[SearchResult]:
         """
         带后备的搜索（如果索引未构建，使用简单的 LIKE 查询）

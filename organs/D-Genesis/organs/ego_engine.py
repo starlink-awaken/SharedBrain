@@ -9,6 +9,7 @@ Layer: L3
 Summary: 'EgoEngine — Self-directed behavior engine for autonomous mode.'
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -65,15 +66,11 @@ class EgoEngine:
 
     def __init__(self, config: dict | None = None) -> None:
         cfg = config or {}
-        self.BOREDOM_THRESHOLD = float(
-            cfg.get("boredom_threshold", EgoEngine.BOREDOM_THRESHOLD)
-        )
+        self.BOREDOM_THRESHOLD = float(cfg.get("boredom_threshold", EgoEngine.BOREDOM_THRESHOLD))
         self.CURIOSITY_THRESHOLD = float(
             cfg.get("curiosity_threshold", EgoEngine.CURIOSITY_THRESHOLD)
         )
-        self.DOPAMINE_COOLDOWN = float(
-            cfg.get("dopamine_cooldown", EgoEngine.DOPAMINE_COOLDOWN)
-        )
+        self.DOPAMINE_COOLDOWN = float(cfg.get("dopamine_cooldown", EgoEngine.DOPAMINE_COOLDOWN))
         self.MAX_CONCURRENT_TASKS = int(
             cfg.get("max_concurrent_tasks", EgoEngine.MAX_CONCURRENT_TASKS)
         )
@@ -103,9 +100,7 @@ class EgoEngine:
             self._decay_interests_unlocked()
 
             active_count = sum(
-                1
-                for t in self._tasks.values()
-                if t.status in ("pending", "in_progress")
+                1 for t in self._tasks.values() if t.status in ("pending", "in_progress")
             )
             if active_count >= self.MAX_CONCURRENT_TASKS:
                 return new_tasks
@@ -117,10 +112,13 @@ class EgoEngine:
                 if slots == self.MAX_CONCURRENT_TASKS:
                     # [RFC-032] 熵增检测 (Entropy Detection)
                     import psutil
+
                     mem_usage_mb = psutil.Process().memory_info().rss / 1024 / 1024
 
                     if mem_usage_mb > 512.0:
-                        _log.warning(f"🔥 [EgoEngine] High Entropy Detected ({mem_usage_mb:.1f}MB). Triggering Auto-Pruning.")
+                        _log.warning(
+                            f"🔥 [EgoEngine] High Entropy Detected ({mem_usage_mb:.1f}MB). Triggering Auto-Pruning."
+                        )
                         prune_task = AutonomousTask(
                             task_id=f"ego-prune-{uuid.uuid4().hex[:8]}",
                             task_type="optimize",
@@ -128,13 +126,15 @@ class EgoEngine:
                             priority=5.0,  # 最高优先级
                             source="entropy_guard",
                             created_at=time.time(),
-                            metadata={"action": "governance.prune"}
+                            metadata={"action": "governance.prune"},
                         )
                         self._tasks[prune_task.task_id] = prune_task
                         new_tasks.append(prune_task)
                         slots -= 1
                     else:
-                        _log.info("💤 [EgoEngine] System is deeply bored. Triggering Cognitive Consolidation.")
+                        _log.info(
+                            "💤 [EgoEngine] System is deeply bored. Triggering Cognitive Consolidation."
+                        )
                         task = AutonomousTask(
                             task_id=f"ego-gc-{uuid.uuid4().hex[:8]}",
                             task_type="optimize",
@@ -142,7 +142,7 @@ class EgoEngine:
                             priority=4.0,
                             source="boredom",
                             created_at=time.time(),
-                            metadata={"action": "excretion.gc"}
+                            metadata={"action": "excretion.gc"},
                         )
                         self._tasks[task.task_id] = task
                         new_tasks.append(task)
@@ -160,9 +160,7 @@ class EgoEngine:
 
             if slots > 0:
                 curious = [
-                    ip
-                    for ip in self._interests.values()
-                    if ip.score >= self.CURIOSITY_THRESHOLD
+                    ip for ip in self._interests.values() if ip.score >= self.CURIOSITY_THRESHOLD
                 ]
                 curious.sort(key=lambda p: p.score, reverse=True)
                 for ip in curious:
@@ -193,9 +191,7 @@ class EgoEngine:
     # Interest management
     # ------------------------------------------------------------------
 
-    def register_interest(
-        self, topic: str, initial_score: float = 0.5
-    ) -> InterestProfile:
+    def register_interest(self, topic: str, initial_score: float = 0.5) -> InterestProfile:
         """Register a new interest topic or return existing one."""
         with self._lock:
             if topic in self._interests:
@@ -207,9 +203,7 @@ class EgoEngine:
                 exploration_count=0,
             )
             self._interests[topic] = profile
-            _log.debug(
-                "[EgoEngine] Registered interest: %s (%.2f)", topic, profile.score
-            )
+            _log.debug("[EgoEngine] Registered interest: %s (%.2f)", topic, profile.score)
             return profile
 
     def boost_interest(self, topic: str, amount: float = 0.1) -> float:
@@ -248,9 +242,7 @@ class EgoEngine:
             return self._get_top_interests_unlocked(n)
 
     def _get_top_interests_unlocked(self, n: int = 5) -> list[InterestProfile]:
-        ranked = sorted(
-            self._interests.values(), key=lambda p: p.score, reverse=True
-        )
+        ranked = sorted(self._interests.values(), key=lambda p: p.score, reverse=True)
         return ranked[:n]
 
     # ------------------------------------------------------------------
@@ -284,7 +276,8 @@ class EgoEngine:
         if self.ENABLE_FUTURE_LOOKBACK:
             _log.debug(
                 "[EgoEngine] Generated exploration task with future lookback: %s (priority=%.2f)",
-                task.task_id, priority
+                task.task_id,
+                priority,
             )
         else:
             _log.debug("[EgoEngine] Generated exploration task: %s", task.task_id)
@@ -297,9 +290,7 @@ class EgoEngine:
             task = AutonomousTask(
                 task_id=f"ego-{uuid.uuid4().hex[:8]}",
                 task_type="heal",
-                description=(
-                    f"Investigate and heal: {error_context.get('error', 'unknown')}"
-                ),
+                description=(f"Investigate and heal: {error_context.get('error', 'unknown')}"),
                 priority=min(10.0, 7.0 + error_context.get("severity", 0)),
                 source="anomaly",
                 created_at=time.time(),
@@ -309,9 +300,7 @@ class EgoEngine:
             _log.debug("[EgoEngine] Generated healing task: %s", task.task_id)
             return task
 
-    def generate_optimization_task(
-        self, metric: str, current_value: float
-    ) -> AutonomousTask:
+    def generate_optimization_task(self, metric: str, current_value: float) -> AutonomousTask:
         """Generate an optimization task for a given metric."""
         with self._lock:
             task = AutonomousTask(
@@ -328,9 +317,7 @@ class EgoEngine:
             return task
 
     def _calculate_priority(self, task_type: str, topic: str) -> float:
-        base = {"explore": 3.0, "learn": 4.0, "optimize": 5.0, "heal": 7.0}.get(
-            task_type, 3.0
-        )
+        base = {"explore": 3.0, "learn": 4.0, "optimize": 5.0, "heal": 7.0}.get(task_type, 3.0)
         if topic in self._interests:
             base += self._interests[topic].score * 2.0
         dopamine_boost = (self._dopamine_level - 50.0) / 50.0
@@ -338,9 +325,7 @@ class EgoEngine:
 
         # Apply future lookback evaluation if enabled
         if self.ENABLE_FUTURE_LOOKBACK and task_type == "explore":
-            priority = self._adjust_priority_by_future_lookback(
-                topic, priority
-            )
+            priority = self._adjust_priority_by_future_lookback(topic, priority)
 
         return priority
 
@@ -378,12 +363,8 @@ class EgoEngine:
 
             # Invoke op1 via BOS-URI
             result = router_instance.route(
-                f"bos://meta/op1",
-                params={
-                    "decision": decision,
-                    "timepoint": timepoint,
-                    "context": context
-                }
+                "bos://meta/op1",
+                params={"decision": decision, "timepoint": timepoint, "context": context},
             )
 
             if result and result.get("status") == "ok":
@@ -408,7 +389,11 @@ class EgoEngine:
                     _log.info(
                         "[EgoEngine] Future lookback adjusted priority for '%s': "
                         "%.2f → %.2f (long_term_value=%.2f, adjustment=%+.1f)",
-                        topic, current_priority, new_priority, overall_score, adjustment
+                        topic,
+                        current_priority,
+                        new_priority,
+                        overall_score,
+                        adjustment,
                     )
 
                 return new_priority
@@ -474,9 +459,7 @@ class EgoEngine:
                 "is_bored": self._is_bored_unlocked(),
                 "interest_count": len(self._interests),
                 "task_count": len(self._tasks),
-                "pending_tasks": sum(
-                    1 for t in self._tasks.values() if t.status == "pending"
-                ),
+                "pending_tasks": sum(1 for t in self._tasks.values() if t.status == "pending"),
                 "last_activity": self._last_activity,
                 "top_interests": [
                     {"topic": ip.topic, "score": ip.score}
@@ -526,9 +509,7 @@ class EgoEngine:
         }
 
         try:
-            ledger_mod = importlib.import_module(
-                "organs.D_Economy.organs.energy_ledger"
-            )
+            ledger_mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
             ledger = ledger_mod.get_ledger()
             state["eu_balance"] = ledger.get_balance()
         except (
@@ -543,9 +524,7 @@ class EgoEngine:
             _log.debug("[EgoEngine] Could not read EU balance")
 
         try:
-            graph_mod = importlib.import_module(
-                "organs.D_Memory.organs.fact_graph"
-            )
+            graph_mod = importlib.import_module("organs.D_Memory.organs.fact_graph")
             graph = graph_mod.get_graph()
             errors = graph.query(pred="failed_with")
             state["failed_tasks_count"] = len(errors)
@@ -561,12 +540,8 @@ class EgoEngine:
             _log.debug("[EgoEngine] Could not read error count from FactGraph")
 
         with self._lock:
-            active = sum(
-                1 for t in self._tasks.values() if t.status == "pending"
-            )
-            state["load_factor"] = min(
-                active / max(self.MAX_CONCURRENT_TASKS, 1), 1.0
-            )
+            active = sum(1 for t in self._tasks.values() if t.status == "pending")
+            state["load_factor"] = min(active / max(self.MAX_CONCURRENT_TASKS, 1), 1.0)
 
         return state
 

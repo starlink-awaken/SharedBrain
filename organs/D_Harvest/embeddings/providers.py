@@ -178,8 +178,7 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
                 import openai
             except ImportError as e:
                 raise ImportError(
-                    "openai package is required. "
-                    "Install with: pip install openai"
+                    "openai package is required. Install with: pip install openai"
                 ) from e
 
             client_kwargs = {
@@ -244,8 +243,7 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
                     embeddings[idx] = zero_vector
 
             _log.debug(
-                f"[OpenAIEmbedding] Generated {len(embeddings)} embeddings "
-                f"using {self._model}"
+                f"[OpenAIEmbedding] Generated {len(embeddings)} embeddings using {self._model}"
             )
 
             return embeddings
@@ -321,11 +319,7 @@ class LocalEmbeddingProvider(BaseEmbeddingProvider):
             if self._cache_dir:
                 model_kwargs["cache_folder"] = self._cache_dir
 
-            self._model = SentenceTransformer(
-                self._model_name,
-                device=self._device,
-                **model_kwargs
-            )
+            self._model = SentenceTransformer(self._model_name, device=self._device, **model_kwargs)
 
             # 更新维度为实际模型维度
             self._dimension = self._model.get_sentence_embedding_dimension()
@@ -367,7 +361,7 @@ class LocalEmbeddingProvider(BaseEmbeddingProvider):
                         convert_to_numpy=True,
                         normalize_embeddings=True,
                         show_progress_bar=False,
-                    ).tolist()
+                    ).tolist(),
                 )
 
             _log.debug(f"[LocalEmbedding] Generated {len(embeddings)} embeddings")

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # NOTE: ProjectPaths import intentionally deferred — see _lazy_get_db_path() below.
@@ -63,9 +64,11 @@ def _get_project_paths():
     Deferred to avoid circular-import: Z-Spore → Z-Microkernel.organs (ARCH-04).
     """
     from nucleus.Z_Microkernel.organs.paths import ProjectPaths  # noqa: PLC0415
+
     return ProjectPaths
 
-__all__ = ['AgentDaemonBase']
+
+__all__ = ["AgentDaemonBase"]
 # AgentDaemonBase: Abstract base class implementing the Template Method Pattern
 # for B-OS agent daemon processes.  Subclasses MUST override ``process_task()``.
 
@@ -186,9 +189,7 @@ class AgentDaemonBase(ISynapseWorker):
             self._mcp_receive_envelopes = agent_receive_envelopes
             self._mcp_send_envelope = agent_send_envelope
         except ImportError as e:
-            _log.warning(
-                "MCP bridge unavailable, task %s will run without polling", self.agent_id
-            )
+            _log.warning("MCP bridge unavailable, task %s will run without polling", self.agent_id)
             _log.debug("[AgentDaemon] MCP bridge import error detail: %s", e)
             self._mcp_bridge_available = False
             self._mcp_receive = lambda *a, **kw: []
@@ -478,9 +479,7 @@ class AgentDaemonBase(ISynapseWorker):
         msg_id = env.id
         payload = env.payload
         summary = (
-            payload.get("summary", "Unknown Task")
-            if isinstance(payload, dict)
-            else str(payload)
+            payload.get("summary", "Unknown Task") if isinstance(payload, dict) else str(payload)
         )
 
         _log.info("[>] %s received: %s", self.agent_id, summary)
@@ -536,9 +535,7 @@ class AgentDaemonBase(ISynapseWorker):
             _log.info("[+] Task %s done (%.1fms).", msg_id, duration)
         except OSError as e:
             _log.error("[!] Task %s error [%s]: %s", msg_id, type(e).__name__, e)
-            self._report_to_artery(
-                msg_id, {"status": "ERROR", "message": str(e)}, payload=payload
-            )
+            self._report_to_artery(msg_id, {"status": "ERROR", "message": str(e)}, payload=payload)
             traceback.print_exc()
         finally:
             self.current_load = max(0, self.current_load - 1)
@@ -596,9 +593,7 @@ class AgentDaemonBase(ISynapseWorker):
         """
         self._report_experience(task_id, result, duration, payload=payload, eu_budget=eu_budget)
 
-    def _handle_task_rejection(
-        self, msg_id: str, reason: str, payload: dict | None = None
-    ) -> None:
+    def _handle_task_rejection(self, msg_id: str, reason: str, payload: dict | None = None) -> None:
         """Log rejection, record experience, and acknowledge the MCP message.
 
         Centralises the three-step rejection flow shared by the EU-budget gate
@@ -662,14 +657,16 @@ class AgentDaemonBase(ISynapseWorker):
                     content = payload.get("content", "")
                     idx = content.find("TaskID:")
                     if idx != -1:
-                        tail = content[idx + 7:].lstrip()
+                        tail = content[idx + 7 :].lstrip()
                         candidate = tail.split()[0] if tail.split() else ""
                         if candidate:
                             validated = self._validate_task_id(candidate)
                             if validated:
                                 real_task_id = validated
 
-            db_path = os.path.join(self.root, str(_get_project_paths().get_db_path("execution", "tasks.db")))
+            db_path = os.path.join(
+                self.root, str(_get_project_paths().get_db_path("execution", "tasks.db"))
+            )
             if not os.path.exists(db_path):
                 return
 
@@ -709,7 +706,7 @@ class AgentDaemonBase(ISynapseWorker):
         Returns:
             The validated ``task_id`` unchanged, or ``""`` on validation failure.
         """
-        if re.match(r'^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$', task_id):
+        if re.match(r"^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$", task_id):
             return task_id
         _log.warning("[AgentDaemon] Suspicious TaskID format in payload: %r", task_id)
         return ""
@@ -752,6 +749,7 @@ class AgentDaemonBase(ISynapseWorker):
         if self._syntax_auditor is None:
             try:
                 import importlib
+
                 mod = importlib.import_module("organs.D_Immunity.organs.syntax_auditor")
                 self._syntax_auditor = mod.SyntaxAuditor()
             except (ImportError, AttributeError):

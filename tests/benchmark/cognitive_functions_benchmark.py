@@ -17,7 +17,7 @@ import time
 import pytest
 
 # Add project root to path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
 
 class BenchmarkResult:
@@ -70,7 +70,7 @@ class BenchmarkResult:
     def max(self) -> float:
         return max(self.durations) if self.durations else 0.0
 
-    def improvement(self, baseline: 'BenchmarkResult') -> float:
+    def improvement(self, baseline: "BenchmarkResult") -> float:
         """Calculate improvement percentage over baseline."""
         if not baseline.mean:
             return 0.0
@@ -146,10 +146,7 @@ class MockReputationLedger:
     """Mock ReputationLedger for benchmarking."""
 
     def __init__(self):
-        self._reputations = {
-            f"node-{i}": 0.5 + (i % 5) * 0.1
-            for i in range(1, 101)
-        }
+        self._reputations = {f"node-{i}": 0.5 + (i % 5) * 0.1 for i in range(1, 101)}
 
     def get_reputation(self, node_id: str) -> float:
         """Get reputation score for a node."""
@@ -175,15 +172,8 @@ class MockReputationLedger:
     def list_top_nodes(self, limit: int = 10) -> list[dict]:
         """List top nodes by reputation."""
         time.sleep(0.001)  # Simulate sorting latency
-        sorted_nodes = sorted(
-            self._reputations.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )[:limit]
-        return [
-            {"node_id": node_id, "reputation": score}
-            for node_id, score in sorted_nodes
-        ]
+        sorted_nodes = sorted(self._reputations.items(), key=lambda x: x[1], reverse=True)[:limit]
+        return [{"node_id": node_id, "reputation": score} for node_id, score in sorted_nodes]
 
 
 class MockAgentMatcher:
@@ -202,19 +192,25 @@ class MockAgentMatcher:
             return
 
         import time as _time
+
         now = _time.time()
         # 检查缓存是否仍然有效
-        if self._reputation_cache and (now - self._reputation_cache_time) < self._reputation_cache_ttl:
+        if (
+            self._reputation_cache
+            and (now - self._reputation_cache_time) < self._reputation_cache_ttl
+        ):
             return
 
         try:
             # 批量查询所有节点声誉 (优化: 一次查询代替N次)
-            if hasattr(self.reputation_source, 'list_all_nodes'):
+            if hasattr(self.reputation_source, "list_all_nodes"):
                 all_nodes = self.reputation_source.list_all_nodes(sort_by="node_id")
                 self._reputation_cache = {node["node_id"]: node["reputation"] for node in all_nodes}
             else:
                 # Fallback: 如果没有list_all_nodes，使用get_reputation逐个查询
-                self._reputation_cache = {nid: self.reputation_source.get_reputation(nid) for nid in node_ids}
+                self._reputation_cache = {
+                    nid: self.reputation_source.get_reputation(nid) for nid in node_ids
+                }
             self._reputation_cache_time = now
         except Exception:  # noqa: BLE001
             self._reputation_cache = {}
@@ -230,10 +226,10 @@ class MockAgentMatcher:
         scored = []
         for candidate in candidates:
             score = (
-                candidate.get("capability_score", 0.5) * 0.42 +
-                candidate.get("performance_score", 0.5) * 0.18 +
-                candidate.get("load_score", 0.5) * 0.15 +
-                candidate.get("specialization_score", 0.5) * 0.10
+                candidate.get("capability_score", 0.5) * 0.42
+                + candidate.get("performance_score", 0.5) * 0.18
+                + candidate.get("load_score", 0.5) * 0.15
+                + candidate.get("specialization_score", 0.5) * 0.10
             )
 
             if self.reputation_source:
@@ -273,12 +269,13 @@ def run_benchmark(func, iterations: int = 100) -> BenchmarkResult:
 # FactGraph Cache Benchmark (TRK-015)
 # ============================================================================
 
+
 def test_factgraph_cache_benchmark():
     """Benchmark FactGraph query performance with and without cache."""
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("TRK-015: FactGraph Cache Performance Benchmark")
-    print("="*60)
+    print("=" * 60)
 
     # Test without cache
     fg_no_cache = MockFactGraph(use_cache=False)
@@ -321,9 +318,9 @@ def test_factgraph_cache_benchmark():
 def test_factgraph_cache_warmup():
     """Benchmark cache warmup benefits over multiple iterations."""
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("TRK-015: Cache Warmup Analysis")
-    print("="*60)
+    print("=" * 60)
 
     fg = MockFactGraph(use_cache=True)
 
@@ -363,12 +360,13 @@ def test_factgraph_cache_warmup():
 # ReputationLedger Benchmark (TRK-014)
 # ============================================================================
 
+
 def test_reputation_ledger_benchmark():
     """Benchmark ReputationLedger query performance."""
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("TRK-014: ReputationLedger Performance Benchmark")
-    print("="*60)
+    print("=" * 60)
 
     ledger = MockReputationLedger()
 
@@ -397,12 +395,13 @@ def test_reputation_ledger_benchmark():
 # AgentMatcher Benchmark (TRK-013)
 # ============================================================================
 
+
 def test_agent_matcher_benchmark():
     """Benchmark AgentMatcher performance with reputation integration."""
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("TRK-013: AgentMatcher Performance Benchmark")
-    print("="*60)
+    print("=" * 60)
 
     # Test without reputation
     matcher_no_rep = MockAgentMatcher(reputation_source=None)
@@ -450,20 +449,21 @@ def test_agent_matcher_benchmark():
 # Comprehensive Benchmark Report
 # ============================================================================
 
+
 @pytest.fixture(scope="session", autouse=True)
 def benchmark_summary(request):
     """Generate comprehensive benchmark report at end of session."""
     yield
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("COGNITIVE FUNCTIONS BENCHMARK SUMMARY")
-    print("="*60)
+    print("=" * 60)
     print("\n📊 Performance Targets:")
     print("  TRK-015: ≥30% latency reduction with cache")
     print("  TRK-014: P95 query < 2ms (single), < 10ms (top-N)")
     print("  TRK-013: Reputation overhead < 20%")
     print("\n✅ All benchmarks completed")
-    print("="*60)
+    print("=" * 60)
 
 
 if __name__ == "__main__":

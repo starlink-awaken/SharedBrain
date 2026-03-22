@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -63,7 +64,9 @@ class TestFactGraphComms(unittest.TestCase):
         self.assertEqual(len(res), 1)
 
         # 2. 记录经验
-        exp_id = Graph.record_experience(worker_id, task_id, "Learned to use subprocess", ["success", "optimization"])
+        exp_id = Graph.record_experience(
+            worker_id, task_id, "Learned to use subprocess", ["success", "optimization"]
+        )
         self.assertTrue(exp_id.startswith("EXP-"))
 
         # 验证关联
@@ -79,6 +82,7 @@ class TestFactGraphComms(unittest.TestCase):
         self.assertEqual(len(res_err), 1)
 
         print("✅ FactGraph async communication contract verified.")
+
 
 if __name__ == "__main__":
     unittest.main()

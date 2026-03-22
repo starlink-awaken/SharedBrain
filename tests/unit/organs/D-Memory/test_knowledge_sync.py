@@ -18,8 +18,12 @@ async def test_knowledge_sync_lazy_pull(tmp_path):
 
     # 2. Mock Discovery to return a "remote" node
     with (
-        patch("nucleus.Z_Microkernel.mesh.discovery.distributed_discovery.Discovery.lookup") as mock_lookup,
-        patch("organs.D_Memory.organs.knowledge_sync.Router.call", new_callable=AsyncMock) as mock_route,
+        patch(
+            "nucleus.Z_Microkernel.mesh.discovery.distributed_discovery.Discovery.lookup"
+        ) as mock_lookup,
+        patch(
+            "organs.D_Memory.organs.knowledge_sync.Router.call", new_callable=AsyncMock
+        ) as mock_route,
         patch("organs.D_Memory.organs.fact_graph.get_graph", return_value=graph),
     ):
         mock_lookup.return_value = [{"node_id": "remote-node", "endpoint": "http://1.2.3.4"}]
@@ -45,6 +49,7 @@ async def test_knowledge_sync_lazy_pull(tmp_path):
         results = graph.query(sub="RemoteSub")
         assert len(results) == 1
         assert results[0]["obj"] == "RemoteObj"
+
 
 @pytest.mark.asyncio
 async def test_knowledge_sync_lifecycle():

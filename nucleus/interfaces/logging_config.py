@@ -85,14 +85,34 @@ class BOSJsonFormatter(logging.Formatter):
 
     RESERVED_ATTRS: frozenset[str] = frozenset(
         {
-            "name", "msg", "args", "created", "filename", "funcName",
-            "levelname", "levelno", "lineno", "module", "msecs", "message",
-            "pathname", "process", "processName", "relativeCreated",
-            "stack_info", "thread", "threadName", "exc_info", "exc_text",
+            "name",
+            "msg",
+            "args",
+            "created",
+            "filename",
+            "funcName",
+            "levelname",
+            "levelno",
+            "lineno",
+            "module",
+            "msecs",
+            "message",
+            "pathname",
+            "process",
+            "processName",
+            "relativeCreated",
+            "stack_info",
+            "thread",
+            "threadName",
+            "exc_info",
+            "exc_text",
             # Python 3.12+ asyncio task name
             "taskName",
             # injected by BOSContextFilter
-            "intent_id", "task_id", "worker_id", "session_id",
+            "intent_id",
+            "task_id",
+            "worker_id",
+            "session_id",
             # injected by BOSJsonFormatter itself
             "component",
         }
@@ -148,11 +168,11 @@ class BOSJsonFormatter(logging.Formatter):
 # ---------------------------------------------------------------------------
 
 _LEVEL_COLORS = {
-    "DEBUG": "\033[36m",      # cyan
-    "INFO": "\033[32m",       # green
-    "WARNING": "\033[33m",    # yellow
-    "ERROR": "\033[31m",      # red
-    "CRITICAL": "\033[35m",   # magenta
+    "DEBUG": "\033[36m",  # cyan
+    "INFO": "\033[32m",  # green
+    "WARNING": "\033[33m",  # yellow
+    "ERROR": "\033[31m",  # red
+    "CRITICAL": "\033[35m",  # magenta
 }
 _RESET = "\033[0m"
 
@@ -174,9 +194,7 @@ class BOSHumanFormatter(logging.Formatter):
         self._use_color = sys.stderr.isatty()
 
     def format(self, record: logging.LogRecord) -> str:
-        ts = datetime.fromtimestamp(record.created, tz=UTC).strftime(
-            "%H:%M:%S.%f"
-        )[:-3]
+        ts = datetime.fromtimestamp(record.created, tz=UTC).strftime("%H:%M:%S.%f")[:-3]
 
         level = record.levelname
         emoji = _LEVEL_EMOJI.get(level, "  ")

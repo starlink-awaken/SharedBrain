@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -237,6 +238,7 @@ class TestAnnotateTransparency:
 
         # Small delay to ensure different timestamp
         import time
+
         time.sleep(0.001)
 
         annotation2 = meta_service.annotate_transparency(

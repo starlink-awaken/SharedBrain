@@ -19,6 +19,7 @@ def test_extractor_initialization():
     else:
         assert "python" not in extractor._parsers
 
+
 def test_python_extraction():
     extractor = TreeSitterExtractor(languages=["python"])
     code = """

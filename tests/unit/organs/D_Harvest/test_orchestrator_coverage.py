@@ -3,6 +3,7 @@ Coverage boost for orchestrator/__init__.py - HarvestOrchestrator and related cl
 
 Tests HarvestOrchestrator, HarvestCheckpoint, HarvestResult, and exception classes.
 """
+
 from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
@@ -34,10 +35,7 @@ class TestHarvestCheckpoint:
         """Test initialization with data."""
         data = {"key": "value"}
         checkpoint = HarvestCheckpoint(
-            step="test_step",
-            timestamp="2024-01-01T00:00:00Z",
-            data=data,
-            recoverable=False
+            step="test_step", timestamp="2024-01-01T00:00:00Z", data=data, recoverable=False
         )
 
         assert checkpoint.data == data
@@ -49,7 +47,7 @@ class TestHarvestCheckpoint:
             step="test_step",
             timestamp="2024-01-01T00:00:00Z",
             data={"test": "data"},
-            recoverable=True
+            recoverable=True,
         )
 
         result = checkpoint.to_dict()
@@ -58,7 +56,7 @@ class TestHarvestCheckpoint:
             "step": "test_step",
             "timestamp": "2024-01-01T00:00:00Z",
             "data": {"test": "data"},
-            "recoverable": True
+            "recoverable": True,
         }
 
 
@@ -109,7 +107,7 @@ class TestHarvestOrchestratorInit:
 
         assert orchestrator is not None
 
-    @patch('organs.D_Harvest.orchestrator.KnowledgeStore')
+    @patch("organs.D_Harvest.orchestrator.KnowledgeStore")
     def test_init_with_custom_store(self, mock_store):
         """Test initialization with custom KnowledgeStore."""
         mock_store_instance = MagicMock()
@@ -123,7 +121,7 @@ class TestHarvestOrchestratorInit:
 class TestHarvestOrchestratorMethods:
     """Test HarvestOrchestrator methods."""
 
-    @patch('organs.D_Harvest.orchestrator.KnowledgeStore')
+    @patch("organs.D_Harvest.orchestrator.KnowledgeStore")
     def test_create_checkpoint(self, mock_store):
         """Test checkpoint creation."""
         orchestrator = HarvestOrchestrator()
@@ -133,7 +131,7 @@ class TestHarvestOrchestratorMethods:
         assert isinstance(checkpoint, HarvestCheckpoint)
         assert checkpoint.step == "test_step"
 
-    @patch('organs.D_Harvest.orchestrator.KnowledgeStore')
+    @patch("organs.D_Harvest.orchestrator.KnowledgeStore")
     def test_save_checkpoint(self, mock_store):
         """Test saving checkpoint."""
         orchestrator = HarvestOrchestrator()
@@ -142,7 +140,7 @@ class TestHarvestOrchestratorMethods:
         # Test that save doesn't crash
         orchestrator.save_checkpoint(checkpoint)
 
-    @patch('organs.D_Harvest.orchestrator.KnowledgeStore')
+    @patch("organs.D_Harvest.orchestrator.KnowledgeStore")
     def test_load_checkpoint(self, mock_store):
         """Test loading checkpoint."""
         orchestrator = HarvestOrchestrator()

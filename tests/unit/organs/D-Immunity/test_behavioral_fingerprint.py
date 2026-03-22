@@ -6,6 +6,7 @@ status: active
 summary: 'Unit tests for BehavioralFingerprintEngine'
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -46,6 +47,7 @@ from organs.D_Immunity.organs.behavioral_fingerprint import (
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_engine() -> BehavioralFingerprintEngine:
     """Return a fresh, isolated engine instance for each test."""
@@ -214,9 +216,7 @@ class TestWelford:
 
         # Inject 50 samples: we drive via update() which computes window-based rates.
         # To control the expected mean, we directly call _update_baseline.
-        fp = engine._fingerprints.setdefault(
-            agent_id, AgentFingerprint(agent_id=agent_id)
-        )
+        fp = engine._fingerprints.setdefault(agent_id, AgentFingerprint(agent_id=agent_id))
         expected = 5.0  # calls per minute
         for _ in range(50):
             engine._update_baseline(fp, expected)

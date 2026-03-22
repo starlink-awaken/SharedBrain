@@ -31,9 +31,9 @@ def test_adapters_package_exports_llm_adapter_from_canonical_source() -> None:
 
 
 def test_adapters_package_source_has_no_dead_local_llm_adapter_import() -> None:
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/mesh/synapse/adapters/__init__.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/mesh/synapse/adapters/__init__.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "mesh.synapse.adapters.llm_adapter" not in source
     assert "from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter" in source
@@ -44,5 +44,8 @@ def test_local_llm_adapter_module_is_thin_canonical_shim() -> None:
         PROJECT_ROOT / "nucleus/Z-Microkernel/mesh/synapse/adapters/llm_adapter.py"
     ).read_text(encoding="utf-8")
 
-    assert "from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter, StandardAdapter, get_default_adapter" in source
+    assert (
+        "from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter, StandardAdapter, get_default_adapter"
+        in source
+    )
     assert "class StandardAdapter" not in source

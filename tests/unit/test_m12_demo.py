@@ -3,6 +3,7 @@
 Covers M1-M12 integration via subprocess invocation of demos/bos_demo.py.
 Each section is exercised independently, then the full run is validated.
 """
+
 from __future__ import annotations
 
 import subprocess

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -40,7 +41,9 @@ except ImportError:
     # Fallback: create a minimal stub — ARCH-01: no D-Execution upward import
     class A2AProtocol:  # type: ignore[no-redef]
         """Stub for missing A2AProtocol"""
+
         pass
+
 
 # bos_agent_router_bridge is a module with functions, not a class
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge

@@ -50,8 +50,10 @@ class RolePolicyGate:
 
         role_id = role_state["role_id"]
         matched = [
-            policy for policy in policies
-            if policy["role_id"] == role_id and self._matches(policy, resource=resource, action=action)
+            policy
+            for policy in policies
+            if policy["role_id"] == role_id
+            and self._matches(policy, resource=resource, action=action)
         ]
         if not matched:
             return RolePolicyDecision(

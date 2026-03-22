@@ -79,6 +79,7 @@ class TestCognitiveLoopInit:
         db = str(tmp_path / "init_test.db")
         CognitiveLoop(db_path=db)
         import os
+
         assert os.path.exists(db)
 
     def test_default_phase_is_observe(self, loop: CognitiveLoop) -> None:
@@ -100,6 +101,7 @@ class TestRunIteration:
 
     def test_iteration_has_uuid_id(self, loop: CognitiveLoop) -> None:
         import uuid
+
         result = loop.run_iteration({})
         uuid.UUID(result.id)  # raises ValueError if invalid
 

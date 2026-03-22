@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -298,7 +299,9 @@ def print_report(issues: list[PathIssue], format: str = "text") -> None:
         warning_count = sum(1 for i in issues if i.severity == "warning")
         info_count = sum(1 for i in issues if i.severity == "info")
 
-        click.echo(f"Found {len(issues)} issue(s): {error_count} errors, {warning_count} warnings, {info_count} info\n")
+        click.echo(
+            f"Found {len(issues)} issue(s): {error_count} errors, {warning_count} warnings, {info_count} info\n"
+        )
 
         for issue in issues:
             severity_symbol = {
@@ -307,7 +310,9 @@ def print_report(issues: list[PathIssue], format: str = "text") -> None:
                 "info": "ℹ️ ",
             }[issue.severity]
 
-            click.echo(f"{severity_symbol} {issue.file_path}:{issue.line_number}:{issue.column_number}")
+            click.echo(
+                f"{severity_symbol} {issue.file_path}:{issue.line_number}:{issue.column_number}"
+            )
             click.echo(f"   {issue.context}")
             click.echo(f"   Path: {issue.path_string}")
             click.echo()

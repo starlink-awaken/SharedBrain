@@ -41,6 +41,7 @@ import yaml
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 class CLITestBase(unittest.TestCase):
     """Base class providing a run_cli helper that always points at a dead daemon."""
 
@@ -54,9 +55,11 @@ class CLITestBase(unittest.TestCase):
         cmd = ["python3", "-m", "bin.bos_cli.main"] + list(args)
         return subprocess.run(cmd, env=self.env, capture_output=True, text=True)
 
+
 # ---------------------------------------------------------------------------
 # --version flag
 # ---------------------------------------------------------------------------
+
 
 class TestVersionFlag(CLITestBase):
     def test_version_flag_exits_zero(self):
@@ -72,9 +75,11 @@ class TestVersionFlag(CLITestBase):
         combined = result.stdout + result.stderr
         self.assertIn("bos-cli", combined)
 
+
 # ---------------------------------------------------------------------------
 # --help
 # ---------------------------------------------------------------------------
+
 
 class TestHelpFlags(CLITestBase):
     def test_root_help_exits_zero(self):
@@ -107,9 +112,11 @@ class TestHelpFlags(CLITestBase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("query", result.stdout)
 
+
 # ---------------------------------------------------------------------------
 # health subcommand (offline — no daemon)
 # ---------------------------------------------------------------------------
+
 
 class TestHealthSubcommand(CLITestBase):
     def test_health_command_runs(self):
@@ -130,16 +137,21 @@ class TestHealthSubcommand(CLITestBase):
         # Should mention daemon reachability
         self.assertIn("Daemon", combined)
 
+
 # ---------------------------------------------------------------------------
 # possess — input validation
 # ---------------------------------------------------------------------------
+
 
 class TestPossessValidation(CLITestBase):
     def test_possess_missing_file_exits_usage(self):
         """Missing soul file → exit code 2 (usage error)."""
         result = self.run_cli("possess", "/nonexistent/path/soul.yaml")
-        self.assertEqual(result.returncode, 2,
-                         f"Expected exit 2, got {result.returncode}. stdout={result.stdout}")
+        self.assertEqual(
+            result.returncode,
+            2,
+            f"Expected exit 2, got {result.returncode}. stdout={result.stdout}",
+        )
 
     def test_possess_missing_file_shows_error(self):
         result = self.run_cli("possess", "/nonexistent/path/soul.yaml")
@@ -170,26 +182,27 @@ class TestPossessValidation(CLITestBase):
     def test_possess_daemon_down_exits_error(self):
         """Valid soul but daemon unreachable → exit code 1."""
         with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
-            yaml.dump({"identity": {"name": "Test", "role_id": "r001"},
-                       "capabilities": ["test"]}, f)
+            yaml.dump(
+                {"identity": {"name": "Test", "role_id": "r001"}, "capabilities": ["test"]}, f
+            )
             tmp_path = f.name
         try:
             result = self.run_cli("possess", tmp_path)
-            self.assertEqual(result.returncode, 1,
-                             f"Expected exit 1, got {result.returncode}")
+            self.assertEqual(result.returncode, 1, f"Expected exit 1, got {result.returncode}")
         finally:
             os.unlink(tmp_path)
+
 
 # ---------------------------------------------------------------------------
 # call — JSON payload validation
 # ---------------------------------------------------------------------------
 
+
 class TestCallValidation(CLITestBase):
     def test_call_bad_json_payload_exits_usage(self):
         """Malformed --payload → exit code 2."""
         result = self.run_cli("call", "bos://test/uri", "--payload", "{bad json}")
-        self.assertEqual(result.returncode, 2,
-                         f"Expected exit 2, got {result.returncode}")
+        self.assertEqual(result.returncode, 2, f"Expected exit 2, got {result.returncode}")
 
     def test_call_bad_json_shows_error_message(self):
         result = self.run_cli("call", "bos://test/uri", "--payload", "{bad json}")
@@ -201,9 +214,11 @@ class TestCallValidation(CLITestBase):
         result = self.run_cli("call", "bos://economy/ledger/balance")
         self.assertEqual(result.returncode, 1)
 
+
 # ---------------------------------------------------------------------------
 # status — daemon down
 # ---------------------------------------------------------------------------
+
 
 class TestStatusDaemonDown(CLITestBase):
     def test_status_prints_connection_error(self):
@@ -215,6 +230,7 @@ class TestStatusDaemonDown(CLITestBase):
         result = self.run_cli("status")
         # Must not produce an unhandled Python traceback
         self.assertNotIn("Traceback (most recent call last)", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

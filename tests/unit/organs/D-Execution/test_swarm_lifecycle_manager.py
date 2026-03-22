@@ -44,6 +44,7 @@ from organs.D_Execution.organs.swarm_lifecycle_manager import (
 # Helpers / factories
 # ---------------------------------------------------------------------------
 
+
 def _make_spore_config(
     spore_id: str = "test-spore",
     handler_type: str = "cli_subprocess",
@@ -139,6 +140,7 @@ def _make_manager_with_mocks(
 # Fixture: a manager with mocked deps (no watchdog, no synapse, no result collector)
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def mgr():
     """Return a SwarmLifecycleManager with fully-mocked sub-components."""
@@ -163,6 +165,7 @@ def mgr():
 # ===========================================================================
 # 1. hatch()
 # ===========================================================================
+
 
 class TestHatch:
     """Tests for SwarmLifecycleManager.hatch() — direct spore-id based hatching."""
@@ -212,6 +215,7 @@ class TestHatch:
 # 2. spawn()
 # ===========================================================================
 
+
 class TestSpawn:
     """Tests for SwarmLifecycleManager.spawn() — capability-based worker creation."""
 
@@ -260,13 +264,11 @@ class TestLazyOptionalIntegrations:
         with (
             patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_WATCHDOG", True),
             patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_RESULT_COLLECTOR", True),
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_REWARD_ENGINES", True),
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_CONSENSUS_MONITOR", True),
             patch(
-                "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_REWARD_ENGINES", True
-            ),
-            patch(
-                "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_CONSENSUS_MONITOR", True
-            ),
-            patch("organs.D_Execution.organs.swarm_lifecycle_manager.MetabolicWatchdog") as watchdog_cls,
+                "organs.D_Execution.organs.swarm_lifecycle_manager.MetabolicWatchdog"
+            ) as watchdog_cls,
             patch(
                 "organs.D_Execution.organs.swarm_lifecycle_manager.SwarmResultCollector"
             ) as collector_cls,
@@ -324,9 +326,7 @@ class TestLazyOptionalIntegrations:
         monitor = MagicMock()
 
         with (
-            patch(
-                "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_CONSENSUS_MONITOR", True
-            ),
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_CONSENSUS_MONITOR", True),
             patch(
                 "organs.D_Execution.organs.swarm_lifecycle_manager.ConsensusMonitor",
                 return_value=monitor,
@@ -350,9 +350,7 @@ class TestLazyOptionalIntegrations:
         crystal.propose.return_value = proposal
 
         with (
-            patch(
-                "organs.D_Execution.organs.swarm_lifecycle_manager._HAS_REWARD_ENGINES", True
-            ),
+            patch("organs.D_Execution.organs.swarm_lifecycle_manager._HAS_REWARD_ENGINES", True),
             patch(
                 "organs.D_Execution.organs.swarm_lifecycle_manager.NectarEngine",
                 return_value=nectar,
@@ -374,6 +372,7 @@ class TestLazyOptionalIntegrations:
 # ===========================================================================
 # 3. reap() and reap_by_id()
 # ===========================================================================
+
 
 class TestReap:
     """Tests for reap() and reap_by_id() — worker teardown and bundle collection."""
@@ -422,6 +421,7 @@ class TestReap:
 # 4. list_active()
 # ===========================================================================
 
+
 class TestListActive:
     """Tests for list_active() — enumeration of live workers."""
 
@@ -453,6 +453,7 @@ class TestListActive:
 # ===========================================================================
 # 5. update_state()
 # ===========================================================================
+
 
 class TestUpdateState:
     """Tests for update_state() — state machine transition enforcement."""
@@ -499,6 +500,7 @@ class TestUpdateState:
 # ===========================================================================
 # 6. record_task_result()
 # ===========================================================================
+
 
 class TestRecordTaskResult:
     """Tests for record_task_result() — result accumulation."""
@@ -595,6 +597,7 @@ class TestBestEffortPersistenceBoundaries:
 # 7. get_handle()
 # ===========================================================================
 
+
 class TestGetHandle:
     """Tests for get_handle() — handle retrieval by worker_id."""
 
@@ -613,6 +616,7 @@ class TestGetHandle:
 # ===========================================================================
 # 8. register_state_change_callback()
 # ===========================================================================
+
 
 class TestStateChangeCallback:
     """Tests for register_state_change_callback() — observer pattern."""
@@ -645,6 +649,7 @@ class TestStateChangeCallback:
 # ===========================================================================
 # 9. Multiple workers simultaneously active
 # ===========================================================================
+
 
 class TestMultipleWorkers:
     """Tests for concurrent multi-worker scenarios."""
@@ -685,6 +690,7 @@ class TestMultipleWorkers:
 # ===========================================================================
 # 10. shutdown()
 # ===========================================================================
+
 
 class TestShutdown:
     """Tests for shutdown() — clean teardown of all active workers."""

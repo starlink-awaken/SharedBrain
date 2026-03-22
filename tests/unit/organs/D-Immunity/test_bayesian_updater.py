@@ -57,6 +57,7 @@ from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_updater(tmp_path: Path) -> BayesianUpdater:
     """Create a BayesianUpdater that writes its DB to tmp_path."""
     db_file = str(tmp_path / "performance.db")
@@ -72,12 +73,16 @@ def _make_updater(tmp_path: Path) -> BayesianUpdater:
 # Tests
 # ---------------------------------------------------------------------------
 
+
 class TestBayesianUpdaterInit:
     def test_init_creates_tables(self, tmp_path: Path) -> None:
         """DB tables must exist after init."""
         updater = _make_updater(tmp_path)
         conn = sqlite3.connect(updater.perf_db)
-        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        tables = {
+            r[0]
+            for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        }
         conn.close()
         assert "performance_log" in tables
         assert "threat_weights" in tables

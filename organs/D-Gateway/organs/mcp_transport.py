@@ -9,6 +9,7 @@ HTTP transport layer for the BOS MCP server.
 Handles HTTP request/response, JSON-RPC 2.0 envelope parsing,
 and dispatches method calls through the typed :class:`MCPToolRegistry`.
 """
+
 from __future__ import annotations
 
 import json
@@ -107,16 +108,18 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         if self.path == "/":
-            self._send_json({
-                "service": "BOS MCP Server",
-                "protocol": "JSON-RPC 2.0 (Model Context Protocol)",
-                "version": "1.0.0",
-                "endpoints": {
-                    "/mcp": {"method": "POST", "description": "JSON-RPC 2.0 MCP handler"},
-                    "/health": {"method": "GET", "description": "Health check"},
-                },
-                "documentation": "https://modelcontextprotocol.io",
-            })
+            self._send_json(
+                {
+                    "service": "BOS MCP Server",
+                    "protocol": "JSON-RPC 2.0 (Model Context Protocol)",
+                    "version": "1.0.0",
+                    "endpoints": {
+                        "/mcp": {"method": "POST", "description": "JSON-RPC 2.0 MCP handler"},
+                        "/health": {"method": "GET", "description": "Health check"},
+                    },
+                    "documentation": "https://modelcontextprotocol.io",
+                }
+            )
         elif self.path == "/health":
             uptime = time.time() - self.__class__._start_time
             self._send_json({"status": "ok", "uptime": round(uptime, 3)})

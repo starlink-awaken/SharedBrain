@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 import threading
@@ -256,9 +257,7 @@ class TestTaskLifecycle:
         assert all(t.status == "pending" for t in pending)
 
     def test_max_concurrent_tasks_limit(self) -> None:
-        engine = EgoEngine(
-            config={"boredom_threshold": 0.01, "max_concurrent_tasks": 2}
-        )
+        engine = EgoEngine(config={"boredom_threshold": 0.01, "max_concurrent_tasks": 2})
         engine._last_activity = time.time() - 1.0
         engine.register_interest("t1", 0.9)
         engine.register_interest("t2", 0.8)

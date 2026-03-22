@@ -52,6 +52,7 @@ from organs.D_Immunity.organs.devil_audit_gate import DevilAuditGate
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _gate() -> DevilAuditGate:
     return DevilAuditGate()
 
@@ -59,6 +60,7 @@ def _gate() -> DevilAuditGate:
 # ---------------------------------------------------------------------------
 # TestDevilAuditGateInit
 # ---------------------------------------------------------------------------
+
 
 class TestDevilAuditGateInit:
     def test_devil_is_base_membrane(self) -> None:
@@ -71,6 +73,7 @@ class TestDevilAuditGateInit:
 # ---------------------------------------------------------------------------
 # TestDevilAuditGateConvergence
 # ---------------------------------------------------------------------------
+
 
 class TestDevilAuditGateConvergence:
     def test_evaluate_auto_convergence_manual_for_tl4(self) -> None:
@@ -164,6 +167,7 @@ class TestDevilAuditGateConvergence:
 # TestAuditChange
 # ---------------------------------------------------------------------------
 
+
 class TestAuditChange:
     def test_audit_change_rejects_hardcoded_path(self) -> None:
         """Hardcoded /Users/ path in patch should be rejected."""
@@ -207,6 +211,7 @@ class TestAuditChange:
 # TestAuditBatch
 # ---------------------------------------------------------------------------
 
+
 class TestAuditBatch:
     def test_audit_batch_processes_multiple(self) -> None:
         """audit_batch should return a list with one result per diff."""
@@ -248,7 +253,7 @@ class TestAuditBatch:
         """Results must correspond 1-to-1 in order with input diffs."""
         gate = _gate()
         diffs = [
-            {"added_files": [], "modified_files": [], "patch_content": f'/Users/bad_{i}'}
+            {"added_files": [], "modified_files": [], "patch_content": f"/Users/bad_{i}"}
             for i in range(5)
         ]
         results = gate.audit_batch("agent-order", diffs)

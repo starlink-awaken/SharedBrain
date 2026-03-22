@@ -9,6 +9,7 @@ Reverses the normal genome→behavior flow: runtime experiences are collected,
 recurring patterns extracted, genome update proposals generated, validated,
 applied, and verified.  This closes the evolutionary feedback loop.
 """
+
 from __future__ import annotations
 
 import hashlib

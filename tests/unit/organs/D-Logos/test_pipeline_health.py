@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -25,12 +26,14 @@ import time
 class TestPipelineHealthCheck:
     def test_health_check_returns_dict(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline
+
         p = Pipeline(root=tmp_path)
         result = p.health_check()
         assert isinstance(result, dict)
 
     def test_health_check_status_healthy(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline
+
         p = Pipeline(root=tmp_path)
         result = p.health_check()
         assert result["status"] == "healthy"
@@ -38,6 +41,7 @@ class TestPipelineHealthCheck:
     def test_health_check_steps_count(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline
         from organs.D_Logos.organs.pipeline_steps import ScanStep
+
         p = Pipeline(root=tmp_path)
         p.add_step(ScanStep())
         result = p.health_check()
@@ -45,18 +49,21 @@ class TestPipelineHealthCheck:
 
     def test_health_check_not_started(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline
+
         p = Pipeline(root=tmp_path)
         result = p.health_check()
         assert result["pipeline_status"] == "not_started"
 
     def test_health_check_organ_key(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline
+
         p = Pipeline(root=tmp_path)
         result = p.health_check()
         assert result["organ"] == "Pipeline"
 
     def test_health_check_checkpoint_enabled(self, tmp_path):
         from organs.D_Logos.organs.pipeline import Pipeline
+
         p = Pipeline(root=tmp_path, enable_checkpoint=False)
         result = p.health_check()
         assert result["checkpoint_enabled"] is False
@@ -67,25 +74,30 @@ class TestPipelineModelsImport:
         from organs.D_Logos.organs.pipeline_models import (
             StepStatus,
         )
+
         assert StepStatus.PENDING.value == "pending"
 
     def test_import_steps_module(self):
         from organs.D_Logos.organs.pipeline_steps import PipelineStep, ScanStep
+
         assert issubclass(ScanStep, PipelineStep)
 
     def test_step_result_to_dict(self):
         from organs.D_Logos.organs.pipeline_models import StepResult, StepStatus
+
         r = StepResult(step_name="test", status=StepStatus.COMPLETED, start_time=time.time())
         d = r.to_dict()
         assert d["step_name"] == "test"
 
     def test_pipeline_status_enum(self):
         from organs.D_Logos.organs.pipeline_models import PipelineStatus
+
         assert PipelineStatus.COMPLETED.value == "completed"
         assert PipelineStatus.FAILED.value == "failed"
 
     def test_batch_item_from_paths(self, tmp_path):
         from organs.D_Logos.organs.pipeline_models import BatchItem
+
         paths = [tmp_path / "a.py", tmp_path / "b.py"]
         items = BatchItem.from_paths(paths)
         assert len(items) == 2
@@ -93,6 +105,7 @@ class TestPipelineModelsImport:
 
     def test_batch_result_to_dict(self, tmp_path):
         from organs.D_Logos.organs.pipeline_models import BatchItem, BatchResult
+
         items = BatchItem.from_paths([tmp_path / "a.py"])
         r = BatchResult(total=1, completed=1, failed=0, skipped=0, results=items, duration=0.5)
         d = r.to_dict()
@@ -101,16 +114,19 @@ class TestPipelineModelsImport:
 
     def test_progress_info_percentage(self):
         from organs.D_Logos.organs.pipeline_models import ProgressInfo
+
         p = ProgressInfo(total=10, completed=5)
         assert p.percentage == 50.0
 
     def test_progress_info_zero_total(self):
         from organs.D_Logos.organs.pipeline_models import ProgressInfo
+
         p = ProgressInfo(total=0, completed=0)
         assert p.percentage == 0.0
 
     def test_pipeline_state_fields(self):
         from organs.D_Logos.organs.pipeline_models import PipelineState, PipelineStatus
+
         state = PipelineState(
             pipeline_id="test-id",
             status=PipelineStatus.PENDING,
@@ -133,28 +149,41 @@ class TestPipelineStepsImport:
             ScanStep,
             ValidateStep,
         )
+
         # Verify inheritance
-        for cls in [ScanStep, BatchScanStep, AlignStep, BatchAlignStep,
-                    ValidateStep, BatchValidateStep, EvolveStep, BatchEvolveStep]:
+        for cls in [
+            ScanStep,
+            BatchScanStep,
+            AlignStep,
+            BatchAlignStep,
+            ValidateStep,
+            BatchValidateStep,
+            EvolveStep,
+            BatchEvolveStep,
+        ]:
             assert issubclass(cls, PipelineStep)
 
     def test_scan_step_default_name(self):
         from organs.D_Logos.organs.pipeline_steps import ScanStep
+
         step = ScanStep()
         assert step.name == "scan"
 
     def test_align_step_default_name(self):
         from organs.D_Logos.organs.pipeline_steps import AlignStep
+
         step = AlignStep()
         assert step.name == "align"
 
     def test_validate_step_threshold(self):
         from organs.D_Logos.organs.pipeline_steps import ValidateStep
+
         step = ValidateStep(threshold=80.0)
         assert step.threshold == 80.0
 
     def test_evolve_step_auto_apply(self):
         from organs.D_Logos.organs.pipeline_steps import EvolveStep
+
         step = EvolveStep(auto_apply=True)
         assert step.auto_apply is True
 
@@ -166,12 +195,14 @@ class TestPipelineBackwardsCompat:
         from organs.D_Logos.organs.pipeline import (
             Pipeline,
         )
+
         assert Pipeline is not None
 
     def test_pipeline_exports_models(self):
         from organs.D_Logos.organs.pipeline import (
             StepStatus,
         )
+
         assert StepStatus.PENDING.value == "pending"
 
     def test_pipeline_exports_factory_functions(self):
@@ -180,6 +211,7 @@ class TestPipelineBackwardsCompat:
             create_scan_pipeline,
             process_batch,
         )
+
         assert callable(create_scan_pipeline)
         assert callable(create_full_pipeline)
         assert callable(process_batch)
@@ -188,12 +220,14 @@ class TestPipelineBackwardsCompat:
         from organs.D_Logos.organs import (
             Pipeline,
         )
+
         assert Pipeline is not None
 
 
 class TestAlignmentEngineHealthCheck:
     def test_health_check_returns_dict(self, tmp_path):
         from organs.D_Logos.organs.alignment_engine import AlignmentEngine
+
         engine = AlignmentEngine(root=tmp_path)
         result = engine.health_check()
         assert isinstance(result, dict)
@@ -201,6 +235,7 @@ class TestAlignmentEngineHealthCheck:
 
     def test_health_check_has_organ_key(self, tmp_path):
         from organs.D_Logos.organs.alignment_engine import AlignmentEngine
+
         engine = AlignmentEngine(root=tmp_path)
         result = engine.health_check()
         assert "organ" in result
@@ -208,6 +243,7 @@ class TestAlignmentEngineHealthCheck:
 
     def test_health_check_has_root(self, tmp_path):
         from organs.D_Logos.organs.alignment_engine import AlignmentEngine
+
         engine = AlignmentEngine(root=tmp_path)
         result = engine.health_check()
         assert "root" in result
@@ -215,6 +251,7 @@ class TestAlignmentEngineHealthCheck:
 
     def test_health_check_extractor_not_ready(self, tmp_path):
         from organs.D_Logos.organs.alignment_engine import AlignmentEngine
+
         engine = AlignmentEngine(root=tmp_path)
         result = engine.health_check()
         # Before scan(), lazy-loaded extractors are None
@@ -225,6 +262,7 @@ class TestAlignmentEngineHealthCheck:
 class TestMetaEvolveHealthCheck:
     def test_health_check_returns_dict(self, tmp_path):
         from organs.D_Logos.organs.meta_evolve import MetaEvolveEngine
+
         engine = MetaEvolveEngine()
         result = engine.health_check()
         assert isinstance(result, dict)
@@ -232,6 +270,7 @@ class TestMetaEvolveHealthCheck:
 
     def test_health_check_has_organ_key(self):
         from organs.D_Logos.organs.meta_evolve import MetaEvolveEngine
+
         engine = MetaEvolveEngine()
         result = engine.health_check()
         assert "organ" in result
@@ -239,6 +278,7 @@ class TestMetaEvolveHealthCheck:
 
     def test_health_check_plugins_loaded(self):
         from organs.D_Logos.organs.meta_evolve import MetaEvolveEngine
+
         engine = MetaEvolveEngine()
         result = engine.health_check()
         assert "plugins_loaded" in result

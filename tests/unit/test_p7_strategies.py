@@ -3,6 +3,7 @@
 ≥ 20 tests covering nucleus/governance/execution_strategy.py
 and nucleus/governance/thinking_paths.py.
 """
+
 from __future__ import annotations
 
 from organs.D_Governance.organs.execution_strategy import (

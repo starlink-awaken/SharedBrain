@@ -31,7 +31,10 @@ def test_package_shell_tests_use_canonical_imports() -> None:
 
     assert "sys.path.insert" not in package_source
     assert "spec_from_file_location" not in package_source
-    assert 'importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon")' in package_source
+    assert (
+        'importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon")'
+        in package_source
+    )
 
     assert "sys.path.insert" not in archetype_source
     assert "from nucleus.Z_Spore.archetypes.organs.tool_dispatcher import (" in archetype_source

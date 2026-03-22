@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -23,13 +24,16 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 try:
     from nucleus.interfaces.trace_context import TraceContext, get_current_trace
     from nucleus.Z_Microkernel.organs.traced_decorator import traced
+
     _TRACING_AVAILABLE = True
 except ImportError:
     _TRACING_AVAILABLE = False
     TraceContext = None  # type: ignore[assignment,misc]
+
     def get_current_trace():  # type: ignore[misc]
         return None
-    def traced(func=None, *, domain=''):  # type: ignore[misc]
+
+    def traced(func=None, *, domain=""):  # type: ignore[misc]
         if func is not None:
             return func
         return lambda f: f
@@ -286,9 +290,12 @@ class EvolutionForge(BaseMembrane):
     def _heuristic_roi(self, content: str) -> float:
         """Legacy heuristic ROI calculation as fallback."""
         val = 10.0
-        if "{" in content and "}" in content: val += 20.0
-        if "def " in content or "class " in content: val += 30.0
-        if "✅" in content or "success" in content.lower(): val += 40.0
+        if "{" in content and "}" in content:
+            val += 20.0
+        if "def " in content or "class " in content:
+            val += 30.0
+        if "✅" in content or "success" in content.lower():
+            val += 40.0
         return val
 
     def evaluate_and_update_roster(
@@ -315,12 +322,16 @@ class EvolutionForge(BaseMembrane):
             _effective_trace.finish_span(_span)
             logger.debug(
                 "[D-Genesis] trace=%s evaluated msg=%s roi=%.2f",
-                _effective_trace.trace_id[:8], msg_id, roi,
+                _effective_trace.trace_id[:8],
+                msg_id,
+                roi,
             )
 
     def analyze_and_propose_healing(self, health_score: float, context: dict) -> dict[str, Any]:
         """[PB-5] 调用 LLM 分析系统瓶颈并提出自愈策略。"""
-        _log.info(f"🧠 [D-Genesis] Analyzing system health (Score: {health_score*100:.1f}/100)...")
+        _log.info(
+            f"🧠 [D-Genesis] Analyzing system health (Score: {health_score * 100:.1f}/100)..."
+        )
 
         llm = self._create_llm("ollama")
         try:
@@ -334,7 +345,7 @@ class EvolutionForge(BaseMembrane):
 
             METRICS:
             - System Health Score: {health_score}
-            - SLO Violations: {context.get('slo_report', [])}
+            - SLO Violations: {context.get("slo_report", [])}
 
             STRATEGY OPTIONS:
             1. AUTO_FIX_SQL_INDEX: Use if high latency is detected on database-backed URIs.
@@ -358,6 +369,7 @@ class EvolutionForge(BaseMembrane):
                 return {}
 
             import json
+
             # Attempt to extract JSON if LLM wraps it in markdown blocks
             text = response.text
             if "```json" in text:
@@ -367,7 +379,9 @@ class EvolutionForge(BaseMembrane):
 
             try:
                 strategy = json.loads(text.strip())
-                _log.info(f"✅ [D-Genesis] LLM Strategy generated with confidence {strategy.get('confidence', 0)}")
+                _log.info(
+                    f"✅ [D-Genesis] LLM Strategy generated with confidence {strategy.get('confidence', 0)}"
+                )
                 return strategy
             except json.JSONDecodeError:
                 _log.error(f"[D-Genesis] LLM returned unparsable JSON: {response.text}")
@@ -387,7 +401,9 @@ class EvolutionForge(BaseMembrane):
 
     def synthesize_new_tool(self, tool_name: str, failure_context: str) -> dict[str, Any]:
         """[PB-6] Neural Growth Circuit: Generate a new tool implementation based on failure context."""
-        _log.info(f"🌱 [D-Genesis] Synthesizing new tool '{tool_name}' due to failures: {failure_context[:50]}...")
+        _log.info(
+            f"🌱 [D-Genesis] Synthesizing new tool '{tool_name}' due to failures: {failure_context[:50]}..."
+        )
 
         llm = self._create_llm("ollama")
         try:
@@ -417,11 +433,25 @@ class EvolutionForge(BaseMembrane):
             code = response.text.replace("```python", "").replace("```", "").strip()
 
             if not code or "def execute_tool" not in code:
-                return {"status": "error", "message": "Generated code is invalid or missing entrypoint."}
+                return {
+                    "status": "error",
+                    "message": "Generated code is invalid or missing entrypoint.",
+                }
 
             # Save the new tool to a dynamic plugins directory
             import os
-            plugin_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "D-Execution", "organs", "plugins", "dynamic"))
+
+            plugin_dir = os.path.abspath(
+                os.path.join(
+                    os.path.dirname(__file__),
+                    "..",
+                    "..",
+                    "D-Execution",
+                    "organs",
+                    "plugins",
+                    "dynamic",
+                )
+            )
             os.makedirs(plugin_dir, exist_ok=True)
 
             tool_path = os.path.join(plugin_dir, f"{tool_name.lower().replace(' ', '_')}.py")
@@ -456,10 +486,18 @@ class EvolutionForge(BaseMembrane):
             if not error_facts:
                 return {"status": "success", "message": "No recent errors found."}
 
-            error_msgs = [f.get("metadata", {}).get("message", "") for f in error_facts[-10:] if "metadata" in f]
+            error_msgs = [
+                f.get("metadata", {}).get("message", "")
+                for f in error_facts[-10:]
+                if "metadata" in f
+            ]
             context = "\\n".join(error_msgs)
 
-            if "missing tool" in context.lower() or "not found" in context.lower() or "AttributeError" in context:
+            if (
+                "missing tool" in context.lower()
+                or "not found" in context.lower()
+                or "AttributeError" in context
+            ):
                 tool_factory_module = importlib.import_module("organs.D_Logos.organs.tool_factory")
                 factory = tool_factory_module.ToolFactory()
 
@@ -480,6 +518,7 @@ class EvolutionForge(BaseMembrane):
         ) as e:
             _log.error(f"⚠️ [D-Genesis] Failure analysis error: {e}")
             return {"status": "error", "message": str(e)}
+
 
 # Singleton for use in orchestrator
 global_forge = EvolutionForge()

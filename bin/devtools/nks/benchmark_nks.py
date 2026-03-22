@@ -667,9 +667,9 @@ class NKSBenchmark:
         """
         parallel_workers = parallel_workers or [2, 4, 8]
 
-        click.echo(f"\n{'='*60}")
+        click.echo(f"\n{'=' * 60}")
         click.echo("NKS Performance Benchmark Suite")
-        click.echo(f"{'='*60}")
+        click.echo(f"{'=' * 60}")
         click.echo(f"Codebase: {self.root_dir}")
         click.echo(f"Files: {len(self.python_files)}")
         click.echo(f"Temp DB: {self.db_path}")
@@ -692,9 +692,9 @@ class NKSBenchmark:
 
         # === Extraction Benchmarks ===
         if extraction:
-            click.echo(f"\n{'='*60}")
+            click.echo(f"\n{'=' * 60}")
             click.echo("EXTRACTION BENCHMARKS")
-            click.echo(f"{'='*60}")
+            click.echo(f"{'=' * 60}")
 
             click.echo("\n[1/4] Sequential extraction...")
             seq_result = self.benchmark_sequential_extraction(sample_size)
@@ -716,9 +716,9 @@ class NKSBenchmark:
 
         # === Indexing Benchmarks ===
         if indexing:
-            click.echo(f"\n{'='*60}")
+            click.echo(f"\n{'=' * 60}")
             click.echo("INDEXING BENCHMARKS")
-            click.echo(f"{'='*60}")
+            click.echo(f"{'=' * 60}")
 
             click.echo("\n[1/2] Full index...")
             full_result = self.benchmark_full_indexing()
@@ -735,9 +735,9 @@ class NKSBenchmark:
 
         # === Query Benchmarks ===
         if queries:
-            click.echo(f"\n{'='*60}")
+            click.echo(f"\n{'=' * 60}")
             click.echo("QUERY BENCHMARKS")
-            click.echo(f"{'='*60}")
+            click.echo(f"{'=' * 60}")
 
             query_results = self.benchmark_queries()
             report.queries = query_results
@@ -750,9 +750,9 @@ class NKSBenchmark:
 
         # === Memory Benchmarks ===
         if memory:
-            click.echo(f"\n{'='*60}")
+            click.echo(f"\n{'=' * 60}")
             click.echo("MEMORY BENCHMARKS")
-            click.echo(f"{'='*60}")
+            click.echo(f"{'=' * 60}")
 
             mem_result = self.benchmark_memory()
             report.memory = mem_result
@@ -930,7 +930,7 @@ def generate_markdown_report(report: BenchmarkReport) -> str:
     if report.extraction and "sequential" in report.extraction:
         seq = report.extraction["sequential"]
         lines.append(
-            f"- Sequential extraction: **{seq.files_per_sec} files/sec** " f"({seq.time_s}s total)"
+            f"- Sequential extraction: **{seq.files_per_sec} files/sec** ({seq.time_s}s total)"
         )
 
     if report.extraction:

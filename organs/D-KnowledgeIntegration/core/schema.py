@@ -9,6 +9,7 @@
 定义D_KnowledgeIntegration所需的所有数据库表结构。
 遵循KISS原则 - 简单的表结构，清晰的字段定义。
 """
+
 from __future__ import annotations
 
 import sqlite3
@@ -76,8 +77,12 @@ class SchemaManager:
         """)
 
         # 索引
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_knowledge_category ON knowledge_metadata(category)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_knowledge_freshness ON knowledge_metadata(is_stale)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_knowledge_category ON knowledge_metadata(category)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_knowledge_freshness ON knowledge_metadata(is_stale)"
+        )
 
     def _create_pattern_storage_tables(self, conn: sqlite3.Connection) -> None:
         """创建模式存储表"""
@@ -115,9 +120,15 @@ class SchemaManager:
         """)
 
         # 索引
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_pattern_type ON evolution_patterns(pattern_type)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_pattern_confidence ON evolution_patterns(confidence)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_pattern_domain ON evolution_patterns(source_domain)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_pattern_type ON evolution_patterns(pattern_type)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_pattern_confidence ON evolution_patterns(confidence)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_pattern_domain ON evolution_patterns(source_domain)"
+        )
 
     def _create_skill_registry_tables(self, conn: sqlite3.Connection) -> None:
         """创建技能注册表"""
@@ -163,7 +174,9 @@ class SchemaManager:
         # 索引
         conn.execute("CREATE INDEX IF NOT EXISTS idx_skill_type ON skill_registry(skill_type)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_skill_status ON skill_registry(status)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_skill_quality ON skill_registry(quality_score)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_skill_quality ON skill_registry(quality_score)"
+        )
 
     def _create_audit_tables(self, conn: sqlite3.Connection) -> None:
         """创建审计日志表"""
@@ -192,7 +205,9 @@ class SchemaManager:
         conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_type ON audit_log(event_type)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_component ON audit_log(component)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_log(timestamp)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_correlation ON audit_log(correlation_id)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_audit_correlation ON audit_log(correlation_id)"
+        )
 
 
 def get_schema_manager(db_path: str | Path) -> SchemaManager:

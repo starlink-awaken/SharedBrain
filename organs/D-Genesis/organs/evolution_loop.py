@@ -15,6 +15,7 @@ Tags:
 - audit
 ---
 """
+
 from __future__ import annotations
 
 import ast
@@ -34,6 +35,7 @@ _log = logging.getLogger(__name__)
 # LLM provider protocol
 # ---------------------------------------------------------------------------
 
+
 @runtime_checkable
 class LLMProvider(Protocol):
     """Protocol for pluggable LLM provider interface."""
@@ -44,6 +46,7 @@ class LLMProvider(Protocol):
 # ---------------------------------------------------------------------------
 # Data classes
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class EvolutionCandidate:
@@ -68,6 +71,7 @@ class EvolutionResult:
 # ---------------------------------------------------------------------------
 # EvolutionLoop — the full extract → evaluate → audit → apply cycle
 # ---------------------------------------------------------------------------
+
 
 class EvolutionLoop:
     """Complete evolution cycle orchestrator.
@@ -304,9 +308,7 @@ class EvolutionLoop:
 
     # ── full cycle ───────────────────────────────────────────────────────
 
-    def run_cycle(
-        self, target_module: str, dry_run: bool = True
-    ) -> list[EvolutionResult]:
+    def run_cycle(self, target_module: str, dry_run: bool = True) -> list[EvolutionResult]:
         """Run the full evolution cycle: extract → evaluate → audit → apply."""
         _log.info("🧬 [EvolutionLoop] Starting cycle for %s", target_module)
 
@@ -367,17 +369,14 @@ class EvolutionLoop:
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 missing = [
-                    a.arg
-                    for a in node.args.args
-                    if a.annotation is None and a.arg != "self"
+                    a.arg for a in node.args.args if a.annotation is None and a.arg != "self"
                 ]
                 if missing:
                     out.append(
                         EvolutionCandidate(
                             source_file=target,
                             proposed_change=(
-                                f"Add type hints to {node.name}"
-                                f"({', '.join(missing)})"
+                                f"Add type hints to {node.name}({', '.join(missing)})"
                             ),
                             rationale=(
                                 f"Function '{node.name}' has parameters without "
@@ -401,8 +400,7 @@ class EvolutionLoop:
                             EvolutionCandidate(
                                 source_file=target,
                                 proposed_change=(
-                                    f"Refactor {node.name} ({length} lines) "
-                                    "into smaller functions"
+                                    f"Refactor {node.name} ({length} lines) into smaller functions"
                                 ),
                                 rationale=(
                                     f"Function '{node.name}' is {length} lines long, "

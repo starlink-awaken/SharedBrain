@@ -58,6 +58,7 @@ ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _import_redis_queue():
     """Fresh import of RedisMessageQueue so env vars take effect."""
     # Flush cached module so REDIS_URL is re-evaluated
@@ -68,6 +69,7 @@ def _import_redis_queue():
 
     return RedisMessageQueue
 
+
 def _import_federation_router():
     """Fresh import of federation_router module."""
     for key in list(sys.modules.keys()):
@@ -77,9 +79,11 @@ def _import_federation_router():
 
     return mod
 
+
 # ===========================================================================
 # Task 4 — RedisMessageQueue
 # ===========================================================================
+
 
 class TestRedisQueueUnavailableWithoutUrl:
     """BOS_REDIS_URL not set → queue reports unavailable, no crash."""
@@ -114,9 +118,11 @@ class TestRedisQueueUnavailableWithoutUrl:
         q = RMQ("test-queue")
         assert q.queue_length() == -1
 
+
 # ===========================================================================
 # Task 2 — _RequestTrace
 # ===========================================================================
+
 
 class TestRequestTrace:
     """_RequestTrace logs elapsed time on finish()."""
@@ -160,9 +166,11 @@ class TestRequestTrace:
         assert isinstance(elapsed, float)
         assert elapsed >= 0.0
 
+
 # ===========================================================================
 # Task 3 — Metrics integration
 # ===========================================================================
+
 
 class TestMetricsIncrementOnRoute:
     """_metrics.increment is called in routing paths."""
@@ -220,9 +228,11 @@ class TestMetricsIncrementOnRoute:
             "gateway.errors_total", labels={"type": "unknown_node"}
         )
 
+
 # ===========================================================================
 # Redis fallback: connection failure scenario
 # ===========================================================================
+
 
 class TestRedisConnectionFallback:
     """Redis URL set but server unreachable → graceful fallback with warning log."""

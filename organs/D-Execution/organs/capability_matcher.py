@@ -86,8 +86,11 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 logger = logging.getLogger("bos.capability_matcher")
 
@@ -235,10 +238,7 @@ class CapabilityMatcher(BaseMembrane):
         with self._lock:
             stats = self._worker_success[worker_id][capability]
             s, t = stats
-            self._worker_success[worker_id][capability] = (
-                s + (1 if success else 0),
-                t + 1
-            )
+            self._worker_success[worker_id][capability] = (s + (1 if success else 0), t + 1)
 
     def increment_load(self, worker_id: str) -> None:
         """Increment active task count for a worker."""
@@ -267,10 +267,10 @@ class CapabilityMatcher(BaseMembrane):
         success = self._calc_success_rate(worker.worker_id, required)
 
         composite = (
-            base_cap_score * self.CAPABILITY_MATCH_WEIGHT +
-            expertise * self.EXPERTISE_DEPTH_WEIGHT +
-            load * self.LOAD_BALANCE_WEIGHT +
-            success * self.SUCCESS_RATE_WEIGHT
+            base_cap_score * self.CAPABILITY_MATCH_WEIGHT
+            + expertise * self.EXPERTISE_DEPTH_WEIGHT
+            + load * self.LOAD_BALANCE_WEIGHT
+            + success * self.SUCCESS_RATE_WEIGHT
         )
 
         logger.debug(
@@ -351,9 +351,7 @@ class CapabilityMatcher(BaseMembrane):
             confidence = self._tier1_glob(required_capability, worker)
             if confidence is not None and confidence >= self.TIER1_CONFIDENCE_THRESHOLD:
                 # Apply multi-dimensional scoring for Tier 1
-                final_score = self._multi_dim_score(
-                    required_capability, worker, confidence
-                )
+                final_score = self._multi_dim_score(required_capability, worker, confidence)
                 logger.debug(
                     f"[CapabilityMatcher] T1-Glob → worker={worker.worker_id} "
                     f"cap='{required_capability}' base={confidence:.2f} "
@@ -367,9 +365,7 @@ class CapabilityMatcher(BaseMembrane):
         for worker in available_workers:
             base_score = self._tier2_jaccard_score(required_capability, worker)
             if base_score >= self.TIER2_SIMILARITY_THRESHOLD:
-                final_score = self._multi_dim_score(
-                    required_capability, worker, base_score
-                )
+                final_score = self._multi_dim_score(required_capability, worker, base_score)
                 candidates.append((worker, final_score))
                 logger.debug(
                     f"[CapabilityMatcher] T2-Jaccard → worker={worker.worker_id} "
@@ -387,9 +383,7 @@ class CapabilityMatcher(BaseMembrane):
         best_score: float = -1.0
         for worker in available_workers:
             base_score = self._tier2_jaccard_score(required_capability, worker)
-            final_score = self._multi_dim_score(
-                required_capability, worker, base_score
-            )
+            final_score = self._multi_dim_score(required_capability, worker, base_score)
             if final_score > best_score:
                 best_score = final_score
                 best_worker = worker
@@ -454,6 +448,7 @@ class CapabilityMatcher(BaseMembrane):
         """Fallback: match from CapabilityRegistry when SynapseRegistry is empty."""
         try:
             from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+
             registry = CapabilityRegistry()
             agents = registry.list_agents()
 
@@ -478,7 +473,9 @@ class CapabilityMatcher(BaseMembrane):
                     workers.append(handle)
 
             if workers:
-                logger.info(f"[CapabilityMatcher] Using CapabilityRegistry fallback ({len(workers)} workers)")
+                logger.info(
+                    f"[CapabilityMatcher] Using CapabilityRegistry fallback ({len(workers)} workers)"
+                )
                 return self.match(required_capability, workers)
 
             return None

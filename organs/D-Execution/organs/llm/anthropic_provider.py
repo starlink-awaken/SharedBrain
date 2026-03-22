@@ -22,6 +22,7 @@ try:
     with_llm_retry = _llm_retry_mod.with_llm_retry
 except ImportError:
     import time as _time
+
     _log_retry = logging.getLogger(__name__)
     _log_retry.info("D-Immunity llm_retry unavailable — using built-in exponential backoff")
 
@@ -33,13 +34,17 @@ except ImportError:
             except (OSError, ValueError, RuntimeError) as exc:
                 last_exc = exc
                 if attempt < max_retries:
-                    delay = base_delay * (2 ** attempt)
+                    delay = base_delay * (2**attempt)
                     _log_retry.warning(
                         "LLM call failed (attempt %d/%d): %s — retrying in %.1fs",
-                        attempt + 1, max_retries, exc, delay,
+                        attempt + 1,
+                        max_retries,
+                        exc,
+                        delay,
                     )
                     _time.sleep(delay)
         raise last_exc  # type: ignore[misc]
+
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -101,6 +106,7 @@ class AnthropicProvider(LLMProvider, BaseMembrane):
             return False
         try:
             import anthropic  # noqa: F401
+
             return True
         except ImportError:
             _log.debug("anthropic SDK not installed — AnthropicProvider unavailable")
@@ -113,6 +119,7 @@ class AnthropicProvider(LLMProvider, BaseMembrane):
     def _get_client(self) -> object:
         if self._client is None:
             import anthropic
+
             self._client = anthropic.Anthropic(api_key=self._api_key)
         return self._client
 

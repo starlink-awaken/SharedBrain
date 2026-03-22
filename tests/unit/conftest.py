@@ -1,6 +1,7 @@
 """
 Root conftest for tests/unit to ensure project root is on sys.path.
 """
+
 import sys
 from pathlib import Path
 

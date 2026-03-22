@@ -49,7 +49,9 @@ def test_committee_parser_registers_deliberate_subcommand() -> None:
 
     committee.register_committee_parser(subparsers)
 
-    args = parser.parse_args(["committee", "deliberate", "--domain", "product", "--topic", "Launch"])
+    args = parser.parse_args(
+        ["committee", "deliberate", "--domain", "product", "--topic", "Launch"]
+    )
     assert args.command == "committee"
     assert args.committee_cmd == "deliberate"
     assert args.domain == "product"

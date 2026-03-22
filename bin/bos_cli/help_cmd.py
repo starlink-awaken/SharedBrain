@@ -8,10 +8,10 @@ Layer: L0
 Summary: bos help — Contextual help system with grouped commands and quick-start guide.
 ---
 """
+
 from __future__ import annotations
 
 import argparse
-
 
 # ── ISC-7/8: Command groups for grouped help display ────────────────────────
 
@@ -78,7 +78,9 @@ QUICK_START_COMMANDS = [
 
 
 def register_help_parser(subparsers: argparse._SubParsersAction) -> None:
-    help_parser = subparsers.add_parser("help", help="Show detailed help with grouped commands and quick-start guide")
+    help_parser = subparsers.add_parser(
+        "help", help="Show detailed help with grouped commands and quick-start guide"
+    )
     help_parser.add_argument("topic", nargs="?", help="Command to show detailed help for")
     help_parser.add_argument(
         "--group",
@@ -89,10 +91,15 @@ def register_help_parser(subparsers: argparse._SubParsersAction) -> None:
     )
 
 
-def handle_help(parser: argparse.ArgumentParser, subparsers: argparse._SubParsersAction, args: argparse.Namespace) -> int:
+def handle_help(
+    parser: argparse.ArgumentParser,
+    subparsers: argparse._SubParsersAction,
+    args: argparse.Namespace,
+) -> int:
     """Show grouped help with quick-start guide or detailed help for a specific command."""
     from rich.console import Console
     from rich.table import Table
+
     from .ui import print_error
 
     console_help = Console()
@@ -124,7 +131,9 @@ def handle_help(parser: argparse.ArgumentParser, subparsers: argparse._SubParser
             console_help.print()
 
         console_help.print("[dim]Run [cyan]bos <command> --help[dim] for detailed options.[/]")
-        console_help.print("[dim]Run [cyan]bos help --group 'Getting Started'[dim] to filter by group.[/]")
+        console_help.print(
+            "[dim]Run [cyan]bos help --group 'Getting Started'[dim] to filter by group.[/]"
+        )
         return 0
 
     # Filter by group

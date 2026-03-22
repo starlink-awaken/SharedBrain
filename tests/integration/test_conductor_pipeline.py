@@ -2,6 +2,7 @@
 
 Tests the composition of: Committee + Strategy + PhasePlan + CycleRunner + ThinkingPaths + Protocols
 """
+
 from __future__ import annotations
 
 from organs.D_Governance.organs.collab_protocol import (
@@ -56,9 +57,7 @@ def sample_phase_plan():
         baseline_tests=1000,
     )
     for ws_id, title in [("WS-T1", "Task One"), ("WS-T2", "Task Two")]:
-        plan.workstreams.append(
-            WorkstreamSpec(id=ws_id, title=title, description=f"Do {title}")
-        )
+        plan.workstreams.append(WorkstreamSpec(id=ws_id, title=title, description=f"Do {title}"))
     return plan
 
 
@@ -178,9 +177,7 @@ class TestPhasePlanIntegration:
             {"id": "B", "depends_on": ["A"]},
             {"id": "C", "depends_on": ["B"]},
         ]
-        ctx = StrategyContext(
-            phase_number=1, title="t", workstreams=ws_list, committee_roles=[]
-        )
+        ctx = StrategyContext(phase_number=1, title="t", workstreams=ws_list, committee_roles=[])
         s = WaterfallStrategy()
         units = s.plan(ctx)
         stages = [u["stage"] for u in units]
@@ -189,9 +186,7 @@ class TestPhasePlanIntegration:
     @pytest.mark.skipif(not HAS_WATERFALL, reason="WaterfallStrategy not available")
     def test_waterfall_strategy_independent_items_same_stage(self):
         ws_list = [{"id": "X", "depends_on": []}, {"id": "Y", "depends_on": []}]
-        ctx = StrategyContext(
-            phase_number=1, title="t", workstreams=ws_list, committee_roles=[]
-        )
+        ctx = StrategyContext(phase_number=1, title="t", workstreams=ws_list, committee_roles=[])
         units = WaterfallStrategy().plan(ctx)
         stages = [u["stage"] for u in units]
         assert stages[0] == stages[1], "Independent items should share stage 0"
@@ -344,9 +339,7 @@ class TestCollaborationProtocolsIntegration:
             surprising=["Speed"],
             principles=["Always write tests first", "Gate review is mandatory"],
         )
-        protocol = PrincipleExtractionProtocol(
-            source_retro=retro, target_file="TEST_AGENTS.md"
-        )
+        protocol = PrincipleExtractionProtocol(source_retro=retro, target_file="TEST_AGENTS.md")
         path = protocol.apply(base_dir=tmp_path)
         content = path.read_text()
         assert "Always write tests first" in content
@@ -463,9 +456,7 @@ class TestFullPipeline:
             gate_criteria=GateCriteria(min_tests_passed=0, min_test_delta=0),
         )
         for u in units:
-            runner.add_workstream(
-                plan, WorkstreamSpec(id=u["id"], title=u["id"], description="")
-            )
+            runner.add_workstream(plan, WorkstreamSpec(id=u["id"], title=u["id"], description=""))
             runner.mark_workstream_done(plan, u["id"])
         assert plan.is_gate_ready()
 

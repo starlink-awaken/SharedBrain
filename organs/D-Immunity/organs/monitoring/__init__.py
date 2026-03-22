@@ -39,5 +39,4 @@ B-OS 监控指标系统
 
 _log = logging.getLogger(__name__)
 
-__all__ = [
-]
+__all__ = []

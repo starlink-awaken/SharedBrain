@@ -7,6 +7,7 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -58,7 +59,6 @@ _log = logging.getLogger(__name__)
 
 # Shell metacharacters that indicate injection attempts
 _SHELL_METACHARACTERS: frozenset[str] = frozenset(";|&><$`\\!()")
-
 
 
 class ToolDispatcher(BaseMembrane):

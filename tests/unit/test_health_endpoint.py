@@ -3,6 +3,7 @@ Unit tests for /health, /health/simple, and /metrics endpoints.
 
 Phase 1 Workstream B — B4
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -44,7 +45,9 @@ class _DiscoveryStub:
 
 
 class _RouterStub:
-    def __init__(self, status_side_effects: list[BaseException | dict[str, Any]] | None = None) -> None:
+    def __init__(
+        self, status_side_effects: list[BaseException | dict[str, Any]] | None = None
+    ) -> None:
         self._status_side_effects = list(status_side_effects or [])
         self.uris: list[str] = []
 
@@ -115,6 +118,7 @@ def _patch_heartbeat_dependencies(
 # /health
 # ---------------------------------------------------------------------------
 
+
 def test_health_returns_200() -> None:
     """GET /health must return HTTP 200."""
     response = client.get("/health")
@@ -133,9 +137,7 @@ def test_health_status_values() -> None:
     """Overall status must be one of healthy / degraded / unhealthy."""
     response = client.get("/health")
     body = response.json()
-    assert body["status"] in VALID_STATUSES, (
-        f"Unexpected status value: {body['status']!r}"
-    )
+    assert body["status"] in VALID_STATUSES, f"Unexpected status value: {body['status']!r}"
 
 
 def test_health_components_structure() -> None:
@@ -167,6 +169,7 @@ def test_health_has_metadata() -> None:
 # /health/simple
 # ---------------------------------------------------------------------------
 
+
 def test_health_simple_returns_ok() -> None:
     """GET /health/simple must return 200 with {status: ok}."""
     response = client.get("/health/simple")
@@ -192,6 +195,7 @@ def test_health_simple_is_fast(request: pytest.FixtureRequest) -> None:
 # ---------------------------------------------------------------------------
 # /metrics
 # ---------------------------------------------------------------------------
+
 
 def test_metrics_placeholder() -> None:
     """GET /metrics must return 200 and contain Prometheus format text."""

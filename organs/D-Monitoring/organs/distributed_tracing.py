@@ -324,7 +324,9 @@ class DistributedTracing:
 
         return carrier
 
-    def extract_trace_context(self, headers: dict[str, str]) -> tuple[Context | None, TraceContext | None]:
+    def extract_trace_context(
+        self, headers: dict[str, str]
+    ) -> tuple[Context | None, TraceContext | None]:
         """Extract trace context from HTTP headers.
 
         Args:

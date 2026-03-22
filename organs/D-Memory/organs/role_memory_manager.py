@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -13,7 +14,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteError
+from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
 from .role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
 
@@ -25,10 +26,13 @@ except ImportError:
             BaseMembrane,  # type: ignore[no-redef]
         )
     except ImportError:
+
         class BaseMembrane:  # type: ignore[no-redef]
             """Fallback stub when nucleus is not importable."""
+
             def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
                 pass
+
             def validate_internal_state(self) -> bool:
                 return True
 
@@ -103,7 +107,9 @@ class RoleMemoryManager(BaseMembrane):
                 )
             """
             )
-            self._provider.execute("CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)")
+            self._provider.execute(
+                "CREATE INDEX IF NOT EXISTS idx_mem_role ON role_memories(role_id)"
+            )
             self._provider.execute("CREATE INDEX IF NOT EXISTS idx_mem_type ON role_memories(type)")
             self._provider.execute(
                 "CREATE INDEX IF NOT EXISTS idx_mem_updated ON role_memories(updated_at)"

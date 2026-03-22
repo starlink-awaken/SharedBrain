@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -81,11 +82,8 @@ class DirectoryEvaluator:
             return True
 
         # Filter out build artifacts
-        build_artifacts = {'__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache'}
-        significant_items = [
-            item for item in items
-            if item.name not in build_artifacts
-        ]
+        build_artifacts = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+        significant_items = [item for item in items if item.name not in build_artifacts]
 
         if not significant_items:
             _log.info(f"Directory contains only build artifacts: {dir_path}")
@@ -127,8 +125,7 @@ class DirectoryEvaluator:
 
         # Filter out __init__.py and __pycache__
         code_files = [
-            f for f in py_files
-            if f.name != "__init__.py" and "__pycache__" not in f.parts
+            f for f in py_files if f.name != "__init__.py" and "__pycache__" not in f.parts
         ]
 
         if code_files:
@@ -162,7 +159,7 @@ class DirectoryEvaluator:
                 "action": "skip",
                 "reason": "Directory does not exist",
                 "has_code": False,
-                "is_empty": True
+                "is_empty": True,
             }
 
         # Check if empty or obsolete
@@ -180,12 +177,7 @@ class DirectoryEvaluator:
             action = "evaluate"
             reason = "Directory contains files but no Python code - manual review needed"
 
-        result = {
-            "action": action,
-            "reason": reason,
-            "has_code": has_code,
-            "is_empty": is_empty
-        }
+        result = {"action": action, "reason": reason, "has_code": has_code, "is_empty": is_empty}
 
         _log.info(f"Evaluation result for {dir_path}: {result}")
         return result
@@ -212,7 +204,7 @@ class DirectoryEvaluator:
                 "action": "skip",
                 "reason": "Directory does not exist",
                 "has_tests": False,
-                "is_empty": True
+                "is_empty": True,
             }
 
         # Check for test files (test_*.py or *_test.py)
@@ -234,7 +226,7 @@ class DirectoryEvaluator:
             "reason": reason,
             "has_tests": has_tests,
             "is_empty": is_empty,
-            "test_count": len(test_files)
+            "test_count": len(test_files),
         }
 
         _log.info(f"Test directory evaluation result for {dir_path}: {result}")

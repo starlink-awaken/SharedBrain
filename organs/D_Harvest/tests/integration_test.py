@@ -37,19 +37,13 @@ async def test_full_workflow():
     priority_queue = HarvestPriorityQueue()
     credential_injector = CredentialInjector()
 
-    web_config = WebSourceConfig(
-        url="https://example.com",
-        timeout=10.0,
-        max_retries=3
-    )
+    web_config = WebSourceConfig(url="https://example.com", timeout=10.0, max_retries=3)
     WebSourceConnector(web_config)
     extractor = HtmlContentExtractor()
     quality_gate = QualityGate()
 
     orchestrator = HarvestOrchestrator(
-        source_registry=source_registry,
-        content_extractor=extractor,
-        quality_gate=quality_gate
+        source_registry=source_registry, content_extractor=extractor, quality_gate=quality_gate
     )
 
     print("  ✅ All components initialized successfully")
@@ -80,8 +74,8 @@ async def test_full_workflow():
 
     # Check queue status
     status = await priority_queue.get_queue_status()
-    assert status['urgent'] == 1, "Should have 1 urgent job"
-    assert status['high'] == 1, "Should have 1 high job"
+    assert status["urgent"] == 1, "Should have 1 urgent job"
+    assert status["high"] == 1, "Should have 1 high job"
 
     # Dequeue should return urgent first
     job = await priority_queue.dequeue()
@@ -93,10 +87,7 @@ async def test_full_workflow():
 
     # Test 4: Credential injection
     print("\n[Test 4] Credential Injection")
-    credential = Credential(
-        credential_type="api_key",
-        value="test-api-key-12345"
-    )
+    credential = Credential(credential_type="api_key", value="test-api-key-12345")
 
     success = credential_injector.set_credential("test-source", credential)
     assert success, "Failed to set credential"
@@ -124,7 +115,7 @@ async def test_full_workflow():
         uri="https://example.com/test",
         title="Test Article with Enough Content",
         body="This is a test article with sufficient content to pass quality validation. " * 10,
-        metadata={}
+        metadata={},
     )
 
     validated = await quality_gate.validate([valid_item])
@@ -133,10 +124,7 @@ async def test_full_workflow():
 
     # Invalid item (too short)
     invalid_item = StructuredKnowledge(
-        uri="https://example.com/short",
-        title="Short",
-        body="Too short",
-        metadata={}
+        uri="https://example.com/short", title="Short", body="Too short", metadata={}
     )
 
     validated = await quality_gate.validate([invalid_item])
@@ -149,11 +137,7 @@ async def test_full_workflow():
     # Test 6: Checkpoint operations
     print("\n[Test 6] Checkpoint Operations")
     # Save checkpoint
-    saved = await orchestrator.save_checkpoint(
-        "test-source",
-        "test_step",
-        {"test": "data"}
-    )
+    saved = await orchestrator.save_checkpoint("test-source", "test_step", {"test": "data"})
     assert saved, "Failed to save checkpoint"
 
     # Verify checkpoint

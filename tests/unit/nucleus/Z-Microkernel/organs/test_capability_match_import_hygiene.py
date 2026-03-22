@@ -27,15 +27,18 @@ def test_capability_match_uses_canonical_imports() -> None:
     source = (
         PROJECT_ROOT / "tests/unit/nucleus/Z-Microkernel/organs/test_capability_match.py"
     ).read_text(encoding="utf-8")
-    impl_source = (
-        PROJECT_ROOT / "organs/D-Execution/organs/capability_matcher.py"
-    ).read_text(encoding="utf-8")
+    impl_source = (PROJECT_ROOT / "organs/D-Execution/organs/capability_matcher.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
     assert re.search(r"^\s*import os$", source, re.MULTILINE) is None
     assert re.search(r"^\s*import sys$", source, re.MULTILINE) is None
     assert "from nucleus.interfaces import AgentCard, MessageEnvelope" in source
-    assert "from nucleus.Z_Microkernel.organs.synapse_router import RoutingStrategy, SynapseRouter" in source
+    assert (
+        "from nucleus.Z_Microkernel.organs.synapse_router import RoutingStrategy, SynapseRouter"
+        in source
+    )
     assert re.search(r"^\s*from synapse_registry import", impl_source, re.MULTILINE) is None
     assert "from nucleus.Z_Microkernel.organs.synapse_registry import" in impl_source
     assert "SynapseRegistry" in impl_source

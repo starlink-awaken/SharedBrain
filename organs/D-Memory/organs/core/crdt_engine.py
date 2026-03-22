@@ -8,6 +8,7 @@ Layer: L3
 Summary: Advanced CRDT (Observed-Remove Set) for FactGraph synchronization.
 ---
 """
+
 from __future__ import annotations
 
 import uuid
@@ -18,6 +19,7 @@ class ORSet:
     """Observed-Remove Set (CRDT).
     支持分布式环境下的最终一致性集合操作。
     """
+
     def __init__(self):
         # 存储格式: { element: set(tags) }
         self.add_set: dict[Any, set[str]] = {}

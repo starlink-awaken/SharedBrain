@@ -12,6 +12,7 @@ Summary: >
   B-OS Economy domain.
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -249,8 +250,8 @@ class FederatedAMM(BaseMembrane):
         ``base_price`` (with the default congestion factor).
         """
         clamped_load = max(0.0, min(1.0, current_load))
-        load_multiplier = 1.0 + (clamped_load ** 2) * self.CONGESTION_FACTOR
-        surcharge = base_price * (clamped_load ** 2) * self.CONGESTION_FACTOR
+        load_multiplier = 1.0 + (clamped_load**2) * self.CONGESTION_FACTOR
+        surcharge = base_price * (clamped_load**2) * self.CONGESTION_FACTOR
         effective = base_price * load_multiplier
 
         return CongestionPricing(
@@ -315,10 +316,7 @@ class FederatedAMM(BaseMembrane):
         if cheapest.spot_price <= 0:
             return None
 
-        spread = (
-            (most_expensive.spot_price - cheapest.spot_price)
-            / cheapest.spot_price
-        )
+        spread = (most_expensive.spot_price - cheapest.spot_price) / cheapest.spot_price
 
         if spread <= self.ARBITRAGE_SPREAD_THRESHOLD:
             return None
@@ -349,15 +347,17 @@ class FederatedAMM(BaseMembrane):
                 nodes_info = []
                 for nid, r in node_map.items():
                     age = now - r.timestamp
-                    nodes_info.append({
-                        "node_id": nid,
-                        "spot_price": r.spot_price,
-                        "reserve_eu": r.reserve_eu,
-                        "reserve_token": r.reserve_token,
-                        "age_seconds": round(age, 2),
-                        "is_stale": age > self.price_staleness_threshold,
-                        "load_factor": r.load_factor,
-                    })
+                    nodes_info.append(
+                        {
+                            "node_id": nid,
+                            "spot_price": r.spot_price,
+                            "reserve_eu": r.reserve_eu,
+                            "reserve_token": r.reserve_token,
+                            "age_seconds": round(age, 2),
+                            "is_stale": age > self.price_staleness_threshold,
+                            "load_factor": r.load_factor,
+                        }
+                    )
                 status["tokens"][token_name] = {
                     "node_count": len(nodes_info),
                     "nodes": nodes_info,
@@ -381,9 +381,7 @@ class FederatedAMM(BaseMembrane):
             for token_name in list(self._price_reports):
                 node_map = self._price_reports[token_name]
                 stale_nodes = [
-                    nid
-                    for nid, r in node_map.items()
-                    if (now - r.timestamp) > threshold
+                    nid for nid, r in node_map.items() if (now - r.timestamp) > threshold
                 ]
                 for nid in stale_nodes:
                     del node_map[nid]

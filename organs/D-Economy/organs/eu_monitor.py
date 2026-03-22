@@ -7,6 +7,7 @@ Summary: Real-time EU balance monitoring with configurable alert thresholds.
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -57,12 +58,8 @@ class EUMonitor(BaseMembrane):
         monitor.stop()
     """
 
-    LOW_BALANCE_THRESHOLD: float = float(
-        os.environ.get("BOS_EU_LOW_THRESHOLD", "100")
-    )
-    CHECK_INTERVAL: float = float(
-        os.environ.get("BOS_EU_CHECK_INTERVAL", "30")
-    )
+    LOW_BALANCE_THRESHOLD: float = float(os.environ.get("BOS_EU_LOW_THRESHOLD", "100"))
+    CHECK_INTERVAL: float = float(os.environ.get("BOS_EU_CHECK_INTERVAL", "30"))
 
     def __init__(self, ledger) -> None:
         """Initialise the monitor.
@@ -96,9 +93,7 @@ class EUMonitor(BaseMembrane):
     def start(self) -> None:
         """Start the background monitoring thread (daemon, safe to leak)."""
         self._running = True
-        self._thread = threading.Thread(
-            target=self._monitor_loop, daemon=True, name="EUMonitor"
-        )
+        self._thread = threading.Thread(target=self._monitor_loop, daemon=True, name="EUMonitor")
         self._thread.start()
         _log.info(
             "EU monitor started (interval=%.0fs, threshold=%.1f EU)",

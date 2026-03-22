@@ -9,6 +9,7 @@ Updated: 2026-03-07
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -445,7 +446,9 @@ class TestBumpUpdated(TestCase):
         """Second call on unchanged file → returns False."""
         with tempfile.TemporaryDirectory() as tmp:
             doc = Path(tmp) / "test.md"
-            doc.write_text("---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\nUpdated: 2026-01-01\n---\n# Hello\n")
+            doc.write_text(
+                "---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\nUpdated: 2026-01-01\n---\n# Hello\n"
+            )
             # First call always writes (no sidecar yet)
             self.generator.bump_updated(doc)
             # Second call — nothing changed → False
@@ -455,13 +458,18 @@ class TestBumpUpdated(TestCase):
     def test_bumps_updated_when_content_changes(self):
         """After content change, bump_updated returns True and rewrites Updated."""
         from datetime import date
+
         with tempfile.TemporaryDirectory() as tmp:
             doc = Path(tmp) / "test.md"
-            doc.write_text("---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\nUpdated: 2020-01-01\n---\n# Hello\n")
+            doc.write_text(
+                "---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\nUpdated: 2020-01-01\n---\n# Hello\n"
+            )
             # Seed the sidecar with a different hash to simulate prior state
             self.generator.bump_updated(doc)
             # Now change content
-            doc.write_text("---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\nUpdated: 2020-01-01\n---\n# Hello\n\nNew paragraph.\n")
+            doc.write_text(
+                "---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\nUpdated: 2020-01-01\n---\n# Hello\n\nNew paragraph.\n"
+            )
             result = self.generator.bump_updated(doc)
             new_content = doc.read_text()
         self.assertTrue(result)
@@ -471,9 +479,12 @@ class TestBumpUpdated(TestCase):
     def test_handles_file_without_updated_field(self):
         """File with no Updated field → bump_updated inserts one."""
         from datetime import date
+
         with tempfile.TemporaryDirectory() as tmp:
             doc = Path(tmp) / "no-updated.md"
-            doc.write_text("---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\n---\n# Hello\n")
+            doc.write_text(
+                "---\nType: State\nStatus: ACTIVE\nLayer: L3\nSummary: x\n---\n# Hello\n"
+            )
             self.generator.bump_updated(doc)
             new_content = doc.read_text()
         today = date.today().isoformat()

@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -92,8 +93,7 @@ class ArchitectureConsolidator:
             dir_path = self.project_root / check_dir
             if dir_path.exists():
                 # 检查是否为空（忽略 __pycache__）
-                contents = [f for f in dir_path.iterdir()
-                           if f.name != "__pycache__"]
+                contents = [f for f in dir_path.iterdir() if f.name != "__pycache__"]
 
                 if not contents:
                     self.log(f"删除空目录: {check_dir}", "DELETE")
@@ -112,8 +112,7 @@ class ArchitectureConsolidator:
             return
 
         # 查找所有 .py/ 目录
-        py_dirs = [d for d in organs_root.iterdir()
-                   if d.is_dir() and d.name.endswith(".py")]
+        py_dirs = [d for d in organs_root.iterdir() if d.is_dir() and d.name.endswith(".py")]
 
         self.log(f"发现 {len(py_dirs)} 个 .py/ 目录", "INFO")
 
@@ -182,8 +181,8 @@ class ArchitectureConsolidator:
 
         report_content = f"""# 架构整合执行报告
 
-**执行时间**: {__import__('datetime').datetime.now().isoformat()}
-**模式**: {'DRY-RUN (预览)' if self.dry_run else 'EXECUTE (实际执行)'}
+**执行时间**: {__import__("datetime").datetime.now().isoformat()}
+**模式**: {"DRY-RUN (预览)" if self.dry_run else "EXECUTE (实际执行)"}
 
 ## 执行的操作
 
@@ -207,14 +206,14 @@ class ArchitectureConsolidator:
 ## 统计
 
 - 总操作数: {len(self.changes)}
-- 删除操作: {sum(1 for op, _ in self.changes if op == 'DELETE')}
-- 移动操作: {sum(1 for op, _ in self.changes if op == 'MOVE')}
-- 保留项目: {sum(1 for op, _ in self.changes if op == 'KEEP')}
-- 跳过项目: {sum(1 for op, _ in self.changes if op == 'SKIP')}
+- 删除操作: {sum(1 for op, _ in self.changes if op == "DELETE")}
+- 移动操作: {sum(1 for op, _ in self.changes if op == "MOVE")}
+- 保留项目: {sum(1 for op, _ in self.changes if op == "KEEP")}
+- 跳过项目: {sum(1 for op, _ in self.changes if op == "SKIP")}
 
 ## 下一步
 
-{'✅ 预览完成，使用 --execute 参数执行实际操作' if self.dry_run else '✅ 执行完成，请验证结果'}
+{"✅ 预览完成，使用 --execute 参数执行实际操作" if self.dry_run else "✅ 执行完成，请验证结果"}
 """
 
         if not self.dry_run:
@@ -247,11 +246,7 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(description="SharedBrain B-OS 架构整合")
-    parser.add_argument(
-        "--execute",
-        action="store_true",
-        help="实际执行操作（默认为预览模式）"
-    )
+    parser.add_argument("--execute", action="store_true", help="实际执行操作（默认为预览模式）")
 
     args = parser.parse_args()
 

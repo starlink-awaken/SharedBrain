@@ -1,4 +1,3 @@
-
 import asyncio
 import os
 import time
@@ -12,12 +11,14 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 PROJECT_ROOT = Path(__file__).parents[2]
 os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
 
+
 @pytest.mark.asyncio
 async def test_no_stale_huge_latency_mock_data():
     """
     [PB-5] RCA-01/02 regression: the old /api/huge 999999ms mock data must stay gone.
     """
     from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
+
     oracle = MetricsOracle()
 
     report = oracle.get_slo_report()
@@ -26,6 +27,7 @@ async def test_no_stale_huge_latency_mock_data():
 
     assert huge_entry is None, f"Stale /api/huge mock entry still present: {huge_entry}"
     assert not fake_data, f"Stale fake latency data found: {fake_data}"
+
 
 @pytest.mark.asyncio
 async def test_fact_graph_performance_large_data():
@@ -37,7 +39,7 @@ async def test_fact_graph_performance_large_data():
     # Insert 1000 triples
     start_insert = time.time()
     for i in range(1000):
-        fg.add_fact(f"node_{i}", "relates_to", f"node_{i+1}")
+        fg.add_fact(f"node_{i}", "relates_to", f"node_{i + 1}")
     insert_duration = (time.time() - start_insert) * 1000
     print(f"\n[RCA-03] Inserted 1000 triples in {insert_duration:.2f} ms")
 
@@ -47,10 +49,13 @@ async def test_fact_graph_performance_large_data():
     results = fg.recursive_query("node_0", max_depth=50)
     query_duration = (time.time() - start_query) * 1000
 
-    print(f"[RCA-03] Recursive query (depth 50) took {query_duration:.2f} ms, returned {len(results)} results")
+    print(
+        f"[RCA-03] Recursive query (depth 50) took {query_duration:.2f} ms, returned {len(results)} results"
+    )
 
     # If it takes more than 500ms, it's a bottleneck
     assert query_duration < 1000, f"Recursive query too slow: {query_duration:.2f} ms"
+
 
 if __name__ == "__main__":
     asyncio.run(test_fact_graph_performance_large_data())

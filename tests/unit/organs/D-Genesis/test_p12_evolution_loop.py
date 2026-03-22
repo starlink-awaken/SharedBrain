@@ -19,6 +19,7 @@ Tags:
 - p12
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -76,7 +77,9 @@ _RL_METADATA = "organs/D-Genesis/organs/reinforcement_learning_engine.py"
 _META_METADATA = "organs/D-Genesis/organs/meta_learning_engine.py"
 
 
-def _make_bundle(n_tasks: int = 6, quality: float = 0.9, worker_id: str = "wk-unit") -> WorkerBundle:
+def _make_bundle(
+    n_tasks: int = 6, quality: float = 0.9, worker_id: str = "wk-unit"
+) -> WorkerBundle:
     handle = WorkerHandle(
         worker_id=worker_id,
         spore_id=f"sp-{worker_id}",
@@ -107,6 +110,7 @@ def _make_bundle(n_tasks: int = 6, quality: float = 0.9, worker_id: str = "wk-un
 # =============================================================================
 # 1. AutonomousEvolver — arena case handling
 # =============================================================================
+
 
 class TestAutonomousEvolverArenaCases(unittest.TestCase):
     """Unit tests for AutonomousEvolver arena-case processing."""
@@ -164,6 +168,7 @@ class TestAutonomousEvolverArenaCases(unittest.TestCase):
 # 2. ArchetypeExtractor — ISynapseWorker contract
 # =============================================================================
 
+
 class TestArchetypeExtractorContract(unittest.TestCase):
     """Unit tests for ArchetypeExtractor ISynapseWorker interface."""
 
@@ -211,6 +216,7 @@ class TestArchetypeExtractorContract(unittest.TestCase):
 # 3. CrystallizationGate — fingerprint & proposal properties
 # =============================================================================
 
+
 class TestCrystallizationGateFingerprinting(unittest.TestCase):
     """Unit tests for CrystallizationGate fingerprint and proposal logic."""
 
@@ -253,6 +259,7 @@ class TestCrystallizationGateFingerprinting(unittest.TestCase):
 # 4. MetaLearningEngine — task lifecycle
 # =============================================================================
 
+
 class TestMetaLearningEngineUnit(unittest.TestCase):
     """Unit tests for MetaLearningEngine task creation and statistics."""
 
@@ -278,6 +285,7 @@ class TestMetaLearningEngineUnit(unittest.TestCase):
 # =============================================================================
 # 5. ReinforcementLearningEngine — Q-table initialisation
 # =============================================================================
+
 
 class TestReinforcementLearningEngineUnit(unittest.TestCase):
     """Unit tests for ReinforcementLearningEngine Q-table management."""

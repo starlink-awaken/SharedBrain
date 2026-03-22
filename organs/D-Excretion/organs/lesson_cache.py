@@ -15,6 +15,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -28,7 +29,6 @@ from __future__ import annotations
 import json
 import logging
 import threading
-import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -158,12 +158,14 @@ class LessonCache(BaseMembrane):
 
                 lesson_data = self._archive_manager.retrieve(key)
                 if lesson_data is not None:
-                    results.append({
-                        "key": key,
-                        "lesson": lesson_data,
-                        "created": meta.get("created"),
-                        "expires": meta.get("expires"),
-                    })
+                    results.append(
+                        {
+                            "key": key,
+                            "lesson": lesson_data,
+                            "created": meta.get("created"),
+                            "expires": meta.get("expires"),
+                        }
+                    )
 
         _log.debug("[LessonCache] retrieved %d lessons", len(results))
         return results

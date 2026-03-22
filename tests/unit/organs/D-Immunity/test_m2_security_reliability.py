@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -55,13 +56,14 @@ else:
 ensure_project_root_on_sys_path()
 
 
-
 # =============================================================================
 # M2-T1: AuditLedger integrity
 # =============================================================================
 
+
 def _make_ledger(tmp_dir):
     from organs.D_Immunity.organs.audit_ledger import AuditLedger
+
     db_path = os.path.join(tmp_dir, "audit.db")
     ledger = AuditLedger.__new__(AuditLedger)
     # bypass BaseMembrane.__init__; set required attrs directly
@@ -82,7 +84,7 @@ def test_audit_ledger_valid_chain():
     with tempfile.TemporaryDirectory() as tmp:
         ledger = _make_ledger(tmp)
         ledger.log_action("alice", "CREATE", "resource/x", "SUCCESS", {"k": "v"})
-        ledger.log_action("bob",   "READ",   "resource/x", "SUCCESS", {})
+        ledger.log_action("bob", "READ", "resource/x", "SUCCESS", {})
         ledger.log_action("alice", "DELETE", "resource/x", "SUCCESS", {})
         ok, errs = ledger.verify_integrity()
         assert ok is True, f"Unexpected errors: {errs}"
@@ -90,10 +92,11 @@ def test_audit_ledger_valid_chain():
 
 def test_audit_ledger_tampered_entry_detected():
     import sqlite3
+
     with tempfile.TemporaryDirectory() as tmp:
         ledger = _make_ledger(tmp)
         ledger.log_action("alice", "CREATE", "res", "SUCCESS", {})
-        ledger.log_action("bob",   "UPDATE", "res", "SUCCESS", {})
+        ledger.log_action("bob", "UPDATE", "res", "SUCCESS", {})
 
         # Tamper: overwrite actor of first row
         with closing(sqlite3.connect(str(ledger.db_path))) as conn:
@@ -109,6 +112,7 @@ def test_audit_ledger_tampered_entry_detected():
 def test_audit_ledger_cascade_tamper():
     """Tampering row 1 should cascade: rows 2+ also fail."""
     import sqlite3
+
     with tempfile.TemporaryDirectory() as tmp:
         ledger = _make_ledger(tmp)
         for i in range(5):
@@ -127,8 +131,10 @@ def test_audit_ledger_cascade_tamper():
 # M2-T2: PermissionGuard TTL cache
 # =============================================================================
 
+
 def _make_guard_with_role(role_id, perms):
     from organs.D_Immunity.organs.permission_guard import PermissionGuard
+
     role = MagicMock()
     role.permissions = perms
     rm = MagicMock()
@@ -142,6 +148,7 @@ def _make_guard_with_role(role_id, perms):
 
 def test_permission_guard_ttl_is_300():
     from organs.D_Immunity.organs.permission_guard import PermissionGuard
+
     g = PermissionGuard.__new__(PermissionGuard)
     g._permission_cache = {}
     g._cache_ttl = 300
@@ -188,8 +195,10 @@ def test_permission_guard_cache_expired_reloads():
 # M2-T3: RoleCheckpointStorage
 # =============================================================================
 
+
 def _make_state(role_id="role-test"):
     from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState
+
     return RoleRuntimeState(role_id=role_id)
 
 
@@ -198,6 +207,7 @@ def test_checkpoint_save_and_restore():
         db_path = f.name
     try:
         from organs.D_Memory.organs.role_runtime_state import RoleCheckpointStorage
+
         store = RoleCheckpointStorage(db_path=db_path)
         state = _make_state("role-xyz")
         state.current_worker = "worker-77"
@@ -219,6 +229,7 @@ def test_checkpoint_restore_nonexistent_returns_none():
         db_path = f.name
     try:
         from organs.D_Memory.organs.role_runtime_state import RoleCheckpointStorage
+
         store = RoleCheckpointStorage(db_path=db_path)
         assert store.restore_from_checkpoint("no-such-id") is None
     finally:
@@ -230,6 +241,7 @@ def test_checkpoint_list_checkpoints():
         db_path = f.name
     try:
         from organs.D_Memory.organs.role_runtime_state import RoleCheckpointStorage
+
         store = RoleCheckpointStorage(db_path=db_path)
         state = _make_state("role-list")
         cp1 = store.save_checkpoint(state)
@@ -248,6 +260,7 @@ def test_checkpoint_round_trip_data_consistency():
         db_path = f.name
     try:
         from organs.D_Memory.organs.role_runtime_state import RoleCheckpointStorage
+
         store = RoleCheckpointStorage(db_path=db_path)
         state = _make_state("role-rt")
         state.current_task_id = "task-abc"
@@ -266,6 +279,7 @@ def test_checkpoint_round_trip_data_consistency():
 # =============================================================================
 # M2-T4: BaseMembrane security gateway discovery
 # =============================================================================
+
 
 def test_base_membrane_discover_env_var():
     """Environment variable takes highest priority."""
@@ -331,6 +345,7 @@ def test_base_membrane_discover_returns_none_when_no_registry():
 # =============================================================================
 # M2-T5: MetabolicWatchdog postmortem + freeze
 # =============================================================================
+
 
 def test_metabolic_watchdog_write_postmortem():
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:

@@ -8,6 +8,7 @@ Layer: L3
 Summary: Focused regressions for HealthThresholdTrigger monitoring behavior.
 ---
 """
+
 from __future__ import annotations
 
 import pytest

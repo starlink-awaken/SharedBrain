@@ -9,6 +9,7 @@ Layer: L3
 Summary: 'Tests for ASTMerger – safe Python AST-level code merger.'
 ---
 """
+
 from __future__ import annotations
 
 import textwrap
@@ -41,6 +42,7 @@ def merger() -> ASTMerger:
 
 # ── Parse ───────────────────────────────────────────────────────────
 
+
 class TestParse:
     def test_parse_valid_source(self, merger: ASTMerger) -> None:
         tree = merger.parse("x = 1\n")
@@ -53,6 +55,7 @@ class TestParse:
 
 
 # ── Add function ────────────────────────────────────────────────────
+
 
 class TestAddFunction:
     def test_add_function_basic(self, merger: ASTMerger) -> None:
@@ -85,6 +88,7 @@ class TestAddFunction:
 
 # ── Modify function ────────────────────────────────────────────────
 
+
 class TestModifyFunction:
     def test_modify_function_body(self, merger: ASTMerger) -> None:
         result = merger.modify_function(SAMPLE_MODULE, "greet", "return 'Hi there'")
@@ -100,6 +104,7 @@ class TestModifyFunction:
 
 
 # ── Add import ──────────────────────────────────────────────────────
+
 
 class TestAddImport:
     def test_add_import_new(self, merger: ASTMerger) -> None:
@@ -119,6 +124,7 @@ class TestAddImport:
 
 
 # ── Add class method ────────────────────────────────────────────────
+
 
 class TestAddClassMethod:
     def test_add_class_method(self, merger: ASTMerger) -> None:
@@ -141,6 +147,7 @@ class TestAddClassMethod:
 
 
 # ── Merge multiple patches ──────────────────────────────────────────
+
 
 class TestMergeMultiplePatches:
     def test_merge_multiple_patches(self, merger: ASTMerger) -> None:
@@ -171,6 +178,7 @@ class TestMergeMultiplePatches:
 
 # ── Validate ────────────────────────────────────────────────────────
 
+
 class TestValidate:
     def test_validate_valid(self, merger: ASTMerger) -> None:
         ok, errors = merger.validate(SAMPLE_MODULE)
@@ -185,6 +193,7 @@ class TestValidate:
 
 # ── Rollback ────────────────────────────────────────────────────────
 
+
 class TestRollback:
     def test_rollback_restores_original(self, merger: ASTMerger) -> None:
         result = merger.add_function(SAMPLE_MODULE, "def extra():\n    pass\n")
@@ -194,6 +203,7 @@ class TestRollback:
 
 
 # ── Analysis ────────────────────────────────────────────────────────
+
 
 class TestAnalysis:
     def test_list_functions(self, merger: ASTMerger) -> None:
@@ -215,6 +225,7 @@ class TestAnalysis:
 
 # ── Diff ────────────────────────────────────────────────────────────
 
+
 class TestDiff:
     def test_diff_output(self, merger: ASTMerger) -> None:
         result = merger.add_function(SAMPLE_MODULE, "def new():\n    pass\n")
@@ -228,6 +239,7 @@ class TestDiff:
 
 
 # ── Thread safety ───────────────────────────────────────────────────
+
 
 class TestThreadSafety:
     def test_thread_safety(self, merger: ASTMerger) -> None:

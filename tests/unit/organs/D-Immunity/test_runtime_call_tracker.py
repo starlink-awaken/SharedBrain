@@ -8,6 +8,7 @@ Layer: L3
 Summary: Unit tests for RuntimeCallTracker — per-agent sliding-window call frequency tracker.
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -51,6 +52,7 @@ from organs.D_Immunity.organs.runtime_call_tracker import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _reset_singleton() -> None:
     """Reset the module-level singleton between tests."""
     rct._INSTANCE = None
@@ -91,6 +93,7 @@ def _inject_calls(
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture(autouse=True)
 def reset_singleton():
@@ -151,9 +154,7 @@ class TestCallRate:
 
         rate = t.get_call_rate("agent-w", window_seconds=30)
         # 10 calls in 30 s → 20 calls/min
-        assert rate == pytest.approx(20.0, rel=0.1), (
-            f"Expected ~20.0 calls/min, got {rate}"
-        )
+        assert rate == pytest.approx(20.0, rel=0.1), f"Expected ~20.0 calls/min, got {rate}"
 
     def test_call_rate_normalised_to_per_minute(self):
         """Rate should scale correctly with different window sizes."""
@@ -280,9 +281,7 @@ class TestMultipleAgentsIndependence:
         _inject_calls(t, "agent-A", count=int(RuntimeCallTracker.CALL_RATE_WARN))
         # agent-B has zero calls
         rate_b = t.get_call_rate("agent-B")
-        assert rate_b == 0.0, (
-            f"agent-B should have rate 0.0 but got {rate_b}"
-        )
+        assert rate_b == 0.0, f"agent-B should have rate 0.0 but got {rate_b}"
 
     def test_agents_have_separate_deques(self):
         """Two agents must use independent sliding windows."""

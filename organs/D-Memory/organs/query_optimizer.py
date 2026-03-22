@@ -54,7 +54,7 @@ class QueryOptimizer(BaseMembrane):
 
         # Base cost decreases with specificity
         base_cost = 1.0
-        cost = base_cost * (0.33 ** specificity)
+        cost = base_cost * (0.33**specificity)
 
         return max(0.0, min(1.0, cost))
 
@@ -85,7 +85,9 @@ class QueryOptimizer(BaseMembrane):
             cost = self.estimate_query_cost(query, node_id)
             _log.debug(
                 "[QueryOptimizer] Querying node=%s cost=%.3f query=%s",
-                node_id, cost, query,
+                node_id,
+                cost,
+                query,
             )
             # Each node returns its matches tagged with source node and cost
             return [{"node": node_id, "cost": cost, "query": query}]
@@ -100,7 +102,8 @@ class QueryOptimizer(BaseMembrane):
                 except Exception:  # noqa: BLE001
                     _log.warning(
                         "[QueryOptimizer] Node %s failed within timeout=%.1fs",
-                        node_id, timeout,
+                        node_id,
+                        timeout,
                     )
 
         return self.aggregate_results(results)["results"]

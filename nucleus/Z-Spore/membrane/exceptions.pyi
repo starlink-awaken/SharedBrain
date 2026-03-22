@@ -7,11 +7,15 @@ class MembraneViolationError(MembraneException):
     severity: Incomplete
     details: Incomplete
     message: Incomplete
-    def __init__(self, message: str, constraint_id: str = None, severity: str = 'error', details: dict = None) -> None: ...
+    def __init__(
+        self, message: str, constraint_id: str = None, severity: str = "error", details: dict = None
+    ) -> None: ...
 
 class ConstraintViolationError(MembraneViolationError):
     constraint_name: Incomplete
-    def __init__(self, constraint_id: str, constraint_name: str, message: str, details: dict = None) -> None: ...
+    def __init__(
+        self, constraint_id: str, constraint_name: str, message: str, details: dict = None
+    ) -> None: ...
 
 class TriggerExecutionError(MembraneException):
     trigger_id: Incomplete

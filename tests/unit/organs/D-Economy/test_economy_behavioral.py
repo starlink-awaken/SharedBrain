@@ -17,6 +17,7 @@ Tags:
   - starvation
 ---
 """
+
 from __future__ import annotations
 
 import pytest
@@ -25,9 +26,11 @@ import pytest
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_ledger(initial_balance: float = 100.0):
     """Create an in-memory EnergyLedger, bypassing ProjectPaths."""
     from organs.D_Economy.organs.energy_ledger import EnergyLedger
+
     ledger = EnergyLedger(db_path=":memory:")
     # Seed to the desired initial balance via credit/debit
     current = ledger.get_balance()
@@ -39,6 +42,7 @@ def _make_ledger(initial_balance: float = 100.0):
 # ===========================================================================
 # 1. EU deduction on task execution
 # ===========================================================================
+
 
 class TestEUDeductionOnTaskExecution:
     """Verify that EU is actually deducted when an agent runs an operation."""
@@ -74,6 +78,7 @@ class TestEUDeductionOnTaskExecution:
     def test_deduct_usage_with_token_count(self):
         """deduct_usage with explicit token count uses token-based pricing."""
         from organs.D_Economy.organs.energy_ledger import MetabolicMode
+
         ledger = _make_ledger(200.0)
         # Force advisory mode so the starvation gate doesn't interfere
         ledger.mode = MetabolicMode.ADVISORY
@@ -94,6 +99,7 @@ class TestEUDeductionOnTaskExecution:
 # 2. EU balance reaches 0 → starvation / low-balance alert
 # ===========================================================================
 
+
 class TestLowBalanceAndStarvation:
     """Verify starvation circuit-breaker fires when balance is exhausted."""
 
@@ -104,6 +110,7 @@ class TestLowBalanceAndStarvation:
             InsufficientEnergyError,
             MetabolicMode,
         )
+
         ledger = _make_ledger(1.0)
         ledger.mode = MetabolicMode.STRICT
         with pytest.raises(InsufficientEnergyError):
@@ -118,6 +125,7 @@ class TestLowBalanceAndStarvation:
         """_handle_consume returns an error dict with STARVATION error_type
         when the balance is zero and mode is STRICT."""
         from organs.D_Economy.organs.energy_ledger import MetabolicMode
+
         ledger = _make_ledger(0.0)
         # Ensure balance is truly 0 by draining it
         ledger.mode = MetabolicMode.ADVISORY
@@ -125,18 +133,21 @@ class TestLowBalanceAndStarvation:
         if current > 0:
             ledger.deduct_eu("drain", amount=current)
         ledger.mode = MetabolicMode.STRICT
-        result = ledger._handle_consume({
-            "agent_id": "agent-broke",
-            "amount": 5.0,
-            "operation": "INTRA_DOMAIN",
-            "reason": "test",
-        })
+        result = ledger._handle_consume(
+            {
+                "agent_id": "agent-broke",
+                "amount": 5.0,
+                "operation": "INTRA_DOMAIN",
+                "reason": "test",
+            }
+        )
         assert result["success"] is False
         assert result.get("error_type") == "STARVATION"
 
     def test_advisory_mode_allows_negative_balance(self):
         """In ADVISORY mode, operations succeed even when balance < 0."""
         from organs.D_Economy.organs.energy_ledger import MetabolicMode
+
         ledger = _make_ledger(1.0)
         ledger.mode = MetabolicMode.ADVISORY
         # Drain the balance completely
@@ -152,18 +163,21 @@ class TestLowBalanceAndStarvation:
             EnergyLedger,
             MetabolicMode,
         )
+
         ledger = _make_ledger(0.0)
         ledger.mode = MetabolicMode.ADVISORY
         ledger.deduct_eu("drain", amount=ledger.get_balance())
         ledger.mode = MetabolicMode.STRICT
 
         emergency_op = next(iter(EnergyLedger.EMERGENCY_ELIGIBLE_OPS))
-        result = ledger._handle_consume({
-            "agent_id": "emergency-agent",
-            "amount": 1.0,
-            "operation": emergency_op,
-            "reason": "critical path",
-        })
+        result = ledger._handle_consume(
+            {
+                "agent_id": "emergency-agent",
+                "amount": 1.0,
+                "operation": emergency_op,
+                "reason": "critical path",
+            }
+        )
         # Emergency ops must not be blocked by the starvation gate
         assert result["success"] is True
 
@@ -171,6 +185,7 @@ class TestLowBalanceAndStarvation:
 # ===========================================================================
 # 3. Leverage multiplier calculation
 # ===========================================================================
+
 
 class TestLeverageMultiplierCalculation:
     """Verify that adjust_worker_leverage correctly updates the leverage table."""
@@ -231,12 +246,14 @@ class TestLeverageMultiplierCalculation:
 # 4. LLM cost tracking
 # ===========================================================================
 
+
 class TestLLMCostTracking:
     """Verify LLM call costs are properly recorded in the ledger."""
 
     def test_record_llm_cost_deducts_eu(self):
         """record_llm_cost must debit the specified cost_eu from the balance."""
         from organs.D_Economy.organs.energy_ledger import MetabolicMode
+
         ledger = _make_ledger(500.0)
         ledger.mode = MetabolicMode.ADVISORY
         initial = ledger.get_balance()
@@ -252,6 +269,7 @@ class TestLLMCostTracking:
     def test_record_llm_cost_memo_contains_provider(self):
         """The ledger memo should capture provider and model information."""
         from organs.D_Economy.organs.energy_ledger import MetabolicMode
+
         ledger = _make_ledger(500.0)
         ledger.mode = MetabolicMode.ADVISORY
         ledger.record_llm_cost(
@@ -261,8 +279,6 @@ class TestLLMCostTracking:
             cost_eu=0.1,
         )
         with ledger._get_connection() as conn:
-            row = conn.execute(
-                "SELECT memo FROM eu_ledger ORDER BY id DESC LIMIT 1"
-            ).fetchone()
+            row = conn.execute("SELECT memo FROM eu_ledger ORDER BY id DESC LIMIT 1").fetchone()
         assert "openai" in row["memo"]
         assert "gpt-4o" in row["memo"]

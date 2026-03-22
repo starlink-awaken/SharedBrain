@@ -30,6 +30,7 @@ from organs.D_Monitoring.slo_dashboard import SLODashboard, get_slo_dashboard
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover — fallback stub for isolated environments
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path

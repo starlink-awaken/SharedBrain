@@ -37,6 +37,7 @@ try:
         CandidateRelation,
     )
 except ImportError:
+
     @dataclass
     class CandidateEntity:  # type: ignore[no-redef]
         entity_id: str
@@ -54,11 +55,14 @@ except ImportError:
         confidence: float = 1.0
         source_file: str = ""
 
+
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 
 @dataclass
@@ -129,9 +133,7 @@ _LANG_PATTERNS: dict[str, list[tuple[str, str]]] = {
 }
 
 
-def _extract_regex(
-    source_code: str, language: str, file_path: str
-) -> tuple[list, list]:
+def _extract_regex(source_code: str, language: str, file_path: str) -> tuple[list, list]:
     """Fallback regex-based entity extraction."""
     patterns = _LANG_PATTERNS.get(language, _LANG_PATTERNS["python"])
     entities: list[CandidateEntity] = []
@@ -139,12 +141,19 @@ def _extract_regex(
 
     for line in source_code.splitlines():
         for pattern, kind in patterns:
-            m = re.match(pattern, line.strip() if kind in ("struct", "enum", "trait", "impl", "module") else line)
+            m = re.match(
+                pattern,
+                line.strip() if kind in ("struct", "enum", "trait", "impl", "module") else line,
+            )
             if m is None:
                 # also try stripped line for all patterns
                 m = re.match(pattern, line.strip())
             if m:
-                name = m.group(2) if (kind == "method" and m.lastindex and m.lastindex >= 2) else m.group(1)
+                name = (
+                    m.group(2)
+                    if (kind == "method" and m.lastindex and m.lastindex >= 2)
+                    else m.group(1)
+                )
                 key = f"{kind}:{name}"
                 if key not in seen:
                     seen.add(key)
@@ -306,11 +315,13 @@ class TreeSitterExtractor(BaseMembrane):
                         else:
                             raise AttributeError(f"Module {mod_name} has no language entry point")
                     else:
-                        lang_func = getattr(mod, "language", None) or getattr(mod, f"language_{lang}", None)
+                        lang_func = getattr(mod, "language", None) or getattr(
+                            mod, f"language_{lang}", None
+                        )
 
                     if lang_func is None:
-                         _log.debug(f"Could not find language function in {mod_name}")
-                         continue
+                        _log.debug(f"Could not find language function in {mod_name}")
+                        continue
 
                     # In 0.21+, Language() might take the result of the function call
                     # or the module might already be the language object.
@@ -396,13 +407,16 @@ class TreeSitterExtractor(BaseMembrane):
                                 break
 
                         if name_node:
-                            name = source_code[name_node.start_byte:name_node.end_byte]
+                            name = source_code[name_node.start_byte : name_node.end_byte]
                             eid = uuid.uuid4().hex[:12]
                             entities.append(
                                 CandidateEntity(
                                     entity_id=eid,
                                     name=name,
-                                    properties={"type": kind, "start_line": node.start_point[0] + 1},
+                                    properties={
+                                        "type": kind,
+                                        "start_line": node.start_point[0] + 1,
+                                    },
                                     source_file=file_path,
                                 )
                             )
@@ -415,13 +429,15 @@ class TreeSitterExtractor(BaseMembrane):
                                     if child.type == "argument_list":
                                         for arg in child.children:
                                             if arg.type == "identifier":
-                                                base_name = source_code[arg.start_byte:arg.end_byte]
+                                                base_name = source_code[
+                                                    arg.start_byte : arg.end_byte
+                                                ]
                                                 relations.append(
                                                     CandidateRelation(
                                                         source_id=eid,
-                                                        target_id=base_name, # Temporary name-based ID
+                                                        target_id=base_name,  # Temporary name-based ID
                                                         relation_type="inherits_from",
-                                                        source_file=file_path
+                                                        source_file=file_path,
                                                     )
                                                 )
 
@@ -434,11 +450,7 @@ class TreeSitterExtractor(BaseMembrane):
                 entities, relations = _extract_regex(source_code, language, file_path)
                 method = "fallback_regex_after_error"
 
-        funcs_count = sum(
-            1
-            for e in entities
-            if e.properties.get("type") in ("function", "method")
-        )
+        funcs_count = sum(1 for e in entities if e.properties.get("type") in ("function", "method"))
 
         return TreeSitterExtractionResult(
             file_path=file_path,
@@ -475,9 +487,7 @@ class TreeSitterExtractor(BaseMembrane):
             )
         return self.extract_from_file(source_code, str(file_path), language)
 
-    def extract_batch(
-        self, file_paths: list[str | Path]
-    ) -> list[TreeSitterExtractionResult]:
+    def extract_batch(self, file_paths: list[str | Path]) -> list[TreeSitterExtractionResult]:
         return [self.extract_file(p) for p in file_paths]
 
     def extract_source(

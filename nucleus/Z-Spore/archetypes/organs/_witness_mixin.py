@@ -9,6 +9,7 @@ Layer: L0-L2
 Summary: 'ILS WITNESS mixin archetype for audit event construction and buffering.'
 ---
 """
+
 from __future__ import annotations
 
 import time

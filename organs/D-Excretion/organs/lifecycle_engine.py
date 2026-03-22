@@ -15,6 +15,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -40,20 +41,33 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 _log = logging.getLogger(__name__)
 
@@ -62,6 +76,7 @@ DEFAULT_DB_PATH = ProjectPaths.get_db_path("excretion", "lifecycle.db")
 
 class LifecycleState(enum.Enum):
     """生命周期状态枚举。"""
+
     ACTIVE = "active"
     EXPIRING = "expiring"
     EXPIRED = "expired"
@@ -72,6 +87,7 @@ class LifecycleState(enum.Enum):
 @dataclass
 class LifecyclePolicy:
     """生命周期策略定义。"""
+
     name: str
     ttl_seconds: float
     grace_period_seconds: float = 0
@@ -89,6 +105,7 @@ class LifecyclePolicy:
 @dataclass
 class LifecycleItem:
     """生命周期追踪项目。"""
+
     key: str
     policy_name: str
     created_at: float
@@ -185,15 +202,9 @@ class LifecycleEngine(BaseMembrane):
                 """
             )
             # 索引
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_expires_at ON lifecycle_items(expires_at)"
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_state ON lifecycle_items(state)"
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_policy ON lifecycle_items(policy_name)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_expires_at ON lifecycle_items(expires_at)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_state ON lifecycle_items(state)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_policy ON lifecycle_items(policy_name)")
             conn.commit()
 
     def _invoke_callbacks(self, event: str, item: LifecycleItem) -> None:
@@ -219,7 +230,7 @@ class LifecycleEngine(BaseMembrane):
                   AND expires_at <= ?
                 ORDER BY expires_at ASC
                 """,
-                (now, now + 3600)  # Next hour
+                (now, now + 3600),  # Next hour
             ).fetchall()
 
             for row in rows:
@@ -239,7 +250,7 @@ class LifecycleEngine(BaseMembrane):
                 # 更新状态为即将过期
                 conn.execute(
                     "UPDATE lifecycle_items SET state = ? WHERE key = ?",
-                    (LifecycleState.EXPIRING.value, item.key)
+                    (LifecycleState.EXPIRING.value, item.key),
                 )
                 processed += 1
                 _log.debug("Marked as expiring: %s (TTL=%.1fs)", item.key, item.remaining_ttl)
@@ -263,7 +274,7 @@ class LifecycleEngine(BaseMembrane):
                 WHERE li.state IN ('active', 'expiring')
                   AND li.expires_at <= ?
                 """,
-                (now,)
+                (now,),
             ).fetchall()
 
             for row in rows:
@@ -292,7 +303,7 @@ class LifecycleEngine(BaseMembrane):
                     if policy.auto_archive and item.state != LifecycleState.ARCHIVED:
                         conn.execute(
                             "UPDATE lifecycle_items SET state = ?, archived_at = ? WHERE key = ?",
-                            (LifecycleState.ARCHIVED.value, now, item.key)
+                            (LifecycleState.ARCHIVED.value, now, item.key),
                         )
                         stats["archived"] += 1
                         item.state = LifecycleState.ARCHIVED
@@ -307,7 +318,7 @@ class LifecycleEngine(BaseMembrane):
 
                         conn.execute(
                             "UPDATE lifecycle_items SET state = ?, purged_at = ? WHERE key = ?",
-                            (LifecycleState.PURGED.value, now, item.key)
+                            (LifecycleState.PURGED.value, now, item.key),
                         )
                         stats["purged"] += 1
                         item.state = LifecycleState.PURGED
@@ -317,7 +328,7 @@ class LifecycleEngine(BaseMembrane):
                         # 仅标记为过期
                         conn.execute(
                             "UPDATE lifecycle_items SET state = ? WHERE key = ?",
-                            (LifecycleState.EXPIRED.value, item.key)
+                            (LifecycleState.EXPIRED.value, item.key),
                         )
                         item.state = LifecycleState.EXPIRED
                         self._invoke_callbacks("on_expire", item)
@@ -342,7 +353,7 @@ class LifecycleEngine(BaseMembrane):
                         "Expired items: archived=%d purged=%d notified=%d",
                         expired_stats["archived"],
                         expired_stats["purged"],
-                        expired_stats["notified"]
+                        expired_stats["notified"],
                     )
 
                 # 等待下一次检查
@@ -376,7 +387,7 @@ class LifecycleEngine(BaseMembrane):
                         1 if policy.auto_purge else 0,
                         policy.notify_before_expiry,
                         policy.metadata,
-                    )
+                    ),
                 )
                 conn.commit()
         _log.info("Registered lifecycle policy: %s (TTL=%.1fs)", policy.name, policy.ttl_seconds)
@@ -427,9 +438,7 @@ class LifecycleEngine(BaseMembrane):
     def remove_policy(self, name: str) -> bool:
         """删除策略。"""
         with self._connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM lifecycle_policies WHERE name = ?", (name,)
-            )
+            cursor = conn.execute("DELETE FROM lifecycle_policies WHERE name = ?", (name,))
             conn.commit()
         removed = cursor.rowcount > 0
         if removed:
@@ -470,7 +479,7 @@ class LifecycleEngine(BaseMembrane):
                         now + policy.ttl_seconds,
                         LifecycleState.ACTIVE.value,
                         metadata or {},
-                    )
+                    ),
                 )
                 conn.commit()
                 _log.debug("Registered item %s with policy %s", key, policy_name)
@@ -482,18 +491,14 @@ class LifecycleEngine(BaseMembrane):
     def unregister_item(self, key: str) -> bool:
         """取消项目追踪。"""
         with self._connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM lifecycle_items WHERE key = ?", (key,)
-            )
+            cursor = conn.execute("DELETE FROM lifecycle_items WHERE key = ?", (key,))
             conn.commit()
         return cursor.rowcount > 0
 
     def get_item(self, key: str) -> LifecycleItem | None:
         """获取项目生命周期信息。"""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM lifecycle_items WHERE key = ?", (key,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM lifecycle_items WHERE key = ?", (key,)).fetchone()
         if row:
             return LifecycleItem(
                 key=row["key"],
@@ -515,7 +520,7 @@ class LifecycleEngine(BaseMembrane):
         with self._connect() as conn:
             conn.execute(
                 "UPDATE lifecycle_items SET last_accessed = ?, access_count = access_count + 1 WHERE key = ?",
-                (now, key)
+                (now, key),
             )
             conn.commit()
 
@@ -524,7 +529,7 @@ class LifecycleEngine(BaseMembrane):
         with self._connect() as conn:
             cursor = conn.execute(
                 "UPDATE lifecycle_items SET expires_at = expires_at + ? WHERE key = ?",
-                (additional_seconds, key)
+                (additional_seconds, key),
             )
             conn.commit()
         return cursor.rowcount > 0
@@ -545,7 +550,7 @@ class LifecycleEngine(BaseMembrane):
                   AND expires_at <= ?
                 ORDER BY expires_at ASC
                 """,
-                (now, now + within_seconds)
+                (now, now + within_seconds),
             ).fetchall()
         return [
             LifecycleItem(
@@ -572,8 +577,7 @@ class LifecycleEngine(BaseMembrane):
         with self._connect() as conn:
             placeholders = ",".join("?" * len(states))
             rows = conn.execute(
-                f"SELECT * FROM lifecycle_items WHERE state IN ({placeholders})",
-                states
+                f"SELECT * FROM lifecycle_items WHERE state IN ({placeholders})", states
             ).fetchall()
         return [
             LifecycleItem(
@@ -596,8 +600,7 @@ class LifecycleEngine(BaseMembrane):
         cutoff = time.time() - (older_than_days * 86400)
         with self._connect() as conn:
             cursor = conn.execute(
-                "DELETE FROM lifecycle_items WHERE state = 'purged' AND purged_at < ?",
-                (cutoff,)
+                "DELETE FROM lifecycle_items WHERE state = 'purged' AND purged_at < ?", (cutoff,)
             )
             conn.commit()
         _log.info("Cleaned up %d purged item records", cursor.rowcount)
@@ -615,9 +618,7 @@ class LifecycleEngine(BaseMembrane):
 
         self._stop_event.clear()
         self._scheduler_thread = threading.Thread(
-            target=self._scheduler_worker,
-            daemon=True,
-            name="LifecycleEngine-scheduler"
+            target=self._scheduler_worker, daemon=True, name="LifecycleEngine-scheduler"
         )
         self._scheduler_thread.start()
         self.status = "active"

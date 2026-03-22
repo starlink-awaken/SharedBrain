@@ -35,9 +35,12 @@ def test_sovereign_shield_package_exports_rule_interceptor_symbols() -> None:
 
 
 def test_sovereign_shield_package_source_has_no_dead_access_controller_import() -> None:
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/sovereign_shield/__init__.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/organs/sovereign_shield/__init__.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "access_controller" not in source
-    assert "from .rule_interceptor import RuleInterceptor, interceptor_instance, sovereign_audit" in source
+    assert (
+        "from .rule_interceptor import RuleInterceptor, interceptor_instance, sovereign_audit"
+        in source
+    )

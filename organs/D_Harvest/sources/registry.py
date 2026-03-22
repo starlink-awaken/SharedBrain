@@ -17,6 +17,7 @@ import yaml
 @dataclass
 class DataSource:
     """数据源配置"""
+
     source_id: str
     type: str  # "web", "api", "document", "code"
     connector_class: str  # Python 类路径
@@ -41,10 +42,10 @@ class SourceRegistry:
         """从YAML配置文件加载数据源"""
         config_file = self.config_path / "sources.yaml"
         if config_file.exists():
-            with open(config_file, encoding='utf-8') as f:
+            with open(config_file, encoding="utf-8") as f:
                 config_data = yaml.safe_load(f)
 
-            for source_data in config_data.get('sources', []):
+            for source_data in config_data.get("sources", []):
                 source = DataSource(**source_data)
                 self.sources[source.source_id] = source
         else:
@@ -54,28 +55,22 @@ class SourceRegistry:
     def _create_default_config(self, config_file: Path):
         """创建默认配置文件"""
         default_config = {
-            'sources': [
+            "sources": [
                 {
-                    'source_id': 'example-web',
-                    'type': 'web',
-                    'enabled': False,
-                    'connector_class': 'organs.D_Harvest.sources.connectors.web:WebSourceConnector',
-                    'extractor_class': 'organs.D_Harvest.extractors.html:HtmlContentExtractor',
-                    'schedule': '0 */1 * * *',
-                    'config': {
-                        'url': 'https://example.com',
-                        'max_items': 30
-                    },
-                    'metadata': {
-                        'category': 'example',
-                        'priority': 'low'
-                    }
+                    "source_id": "example-web",
+                    "type": "web",
+                    "enabled": False,
+                    "connector_class": "organs.D_Harvest.sources.connectors.web:WebSourceConnector",
+                    "extractor_class": "organs.D_Harvest.extractors.html:HtmlContentExtractor",
+                    "schedule": "0 */1 * * *",
+                    "config": {"url": "https://example.com", "max_items": 30},
+                    "metadata": {"category": "example", "priority": "low"},
                 }
             ]
         }
 
         config_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(config_file, 'w', encoding='utf-8') as f:
+        with open(config_file, "w", encoding="utf-8") as f:
             yaml.dump(default_config, f, default_flow_style=False, allow_unicode=True)
 
     def register_source(self, source: DataSource):
@@ -102,6 +97,7 @@ class SourceRegistry:
 
         try:
             import httpx
+
             async with httpx.AsyncClient(timeout=5) as client:
                 resp = await client.get(source.health_check_url)
                 return resp.status_code == 200

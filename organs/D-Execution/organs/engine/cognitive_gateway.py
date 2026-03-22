@@ -381,7 +381,7 @@ class CognitiveGateway(BaseMembrane):
         # 扫描核心目录
         search_paths = [
             os.path.join(_PROJECT_ROOT, "nucleus"),
-            os.path.join(_PROJECT_ROOT, "organs")
+            os.path.join(_PROJECT_ROOT, "organs"),
         ]
 
         for symbol in symbols:

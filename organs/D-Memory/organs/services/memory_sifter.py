@@ -30,10 +30,14 @@ from organs.D_Memory.organs.storage_dal import SQLiteError
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
+
 
 class MemorySifter(BaseMembrane):
     """
@@ -51,7 +55,9 @@ class MemorySifter(BaseMembrane):
             return []
 
         # 1. Build the prompts
-        user_prompt = build_sifter_user_prompt(query, [{"key": n.key, "value": n.value} for n in candidates])
+        user_prompt = build_sifter_user_prompt(
+            query, [{"key": n.key, "value": n.value} for n in candidates]
+        )
 
         # 2. Call Ollama API
         try:
@@ -62,15 +68,15 @@ class MemorySifter(BaseMembrane):
                         "model": self.proxy_model,
                         "messages": [
                             {"role": "system", "content": MEMORY_SIFTER_SYSTEM_PROMPT},
-                            {"role": "user", "content": user_prompt}
+                            {"role": "user", "content": user_prompt},
                         ],
-                        "stream": False
-                    }
+                        "stream": False,
+                    },
                 )
 
                 if response.status_code != 200:
                     _log.error(f"Ollama API error: {response.status_code} - {response.text}")
-                    return candidates # Fallback to original
+                    return candidates  # Fallback to original
 
                 result = response.json()
                 content = result.get("message", {}).get("content", "")
@@ -92,9 +98,13 @@ class MemorySifter(BaseMembrane):
                         node = node_map[key]
                         # Inject utility score based on position (higher is better)
                         # Score ranges from 1.0 down to 0.1
-                        utility_score = max(0.1, round(1.0 - (i / num_ranked), 2)) if num_ranked > 0 else 0.5
+                        utility_score = (
+                            max(0.1, round(1.0 - (i / num_ranked), 2)) if num_ranked > 0 else 0.5
+                        )
                         # We use metadata or a temporary attribute for the score
-                        node.importance = (node.importance + utility_score) / 2 # Blend with original importance
+                        node.importance = (
+                            node.importance + utility_score
+                        ) / 2  # Blend with original importance
                         ranked_nodes.append(node)
 
                 return ranked_nodes
@@ -137,10 +147,7 @@ class MemorySifter(BaseMembrane):
                 },
                 "source": "memory_sifter",
                 "node_count": len(nodes),
-                "node_summaries": [
-                    {"key": n.key, "importance": n.importance}
-                    for n in nodes[:10]
-                ],
+                "node_summaries": [{"key": n.key, "importance": n.importance} for n in nodes[:10]],
             }
             evolver.solidify_knowledge_to_archetype(review_report)
             _log.info(

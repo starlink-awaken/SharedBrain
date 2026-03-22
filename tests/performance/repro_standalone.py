@@ -46,7 +46,7 @@ def run_repro():
     n = 2000
     print(f"  Inserting {n} sequential nodes using batching...")
     start = time.time()
-    facts = [(f"node_{i}", "relates_to", f"node_{i+1}", None) for i in range(n)]
+    facts = [(f"node_{i}", "relates_to", f"node_{i + 1}", None) for i in range(n)]
     fg.add_facts(facts)
     print(f"  Batch insert took {(time.time() - start) * 1000:.2f}ms")
 

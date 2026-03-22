@@ -364,9 +364,7 @@ class GovernanceEngine:
     def delete_policy(self, policy_id: str) -> bool:
         """Delete a policy by ID."""
         with self._lock, self._connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM governance_policies WHERE id = ?", (policy_id,)
-            )
+            cursor = conn.execute("DELETE FROM governance_policies WHERE id = ?", (policy_id,))
             conn.commit()
 
         deleted = cursor.rowcount > 0
@@ -441,9 +439,7 @@ class GovernanceEngine:
             for action in actions:
                 action_type = action.get("type")
                 action_params = action.get("params", {})
-                result["actions_executed"].append(
-                    {"type": action_type, "params": action_params}
-                )
+                result["actions_executed"].append({"type": action_type, "params": action_params})
 
         _log.debug(
             "[GovernanceEngine] executed rule %d from policy %s: matched=%s",
@@ -477,9 +473,7 @@ class GovernanceEngine:
         reason = ""
 
         if strategy == "priority":
-            resolved_policy = max(
-                policies, key=lambda p: self._priority_order.get(p.priority, 0)
-            )
+            resolved_policy = max(policies, key=lambda p: self._priority_order.get(p.priority, 0))
             reason = f"Resolved by priority: {resolved_policy.priority.value}"
         elif strategy == "newest":
             resolved_policy = max(policies, key=lambda p: p.updated_at)

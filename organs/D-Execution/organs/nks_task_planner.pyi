@@ -8,9 +8,9 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Execution.organs.symphony.models import AgentProfile as AgentProfile
 
 class ExecutionStrategy(Enum):
-    PARALLEL = 'parallel'
-    SEQUENTIAL = 'sequential'
-    CAREFUL = 'careful'
+    PARALLEL = "parallel"
+    SEQUENTIAL = "sequential"
+    CAREFUL = "careful"
 
 @dataclass
 class TaskAnalysis:
@@ -41,10 +41,22 @@ class NKSTaskPlanner(BaseMembrane):
     organ_id: Incomplete
     impact_analyzer: Incomplete
     query_engine: Incomplete
-    def __init__(self, impact_analyzer: Any = None, query_engine: Any = None, graph_store: Any = None, db_path: str | None = None) -> None: ...
-    def analyze_task(self, task_description: str, modified_files: list[str], change_type: str = 'modify') -> TaskAnalysis: ...
-    def determine_execution_strategy(self, risk_score: float, affected_count: int) -> ExecutionStrategy: ...
-    def suggest_agents_for_task(self, affected_entities: list[Any], available_agents: list[Any]) -> list[tuple[Any, float]]: ...
+    def __init__(
+        self,
+        impact_analyzer: Any = None,
+        query_engine: Any = None,
+        graph_store: Any = None,
+        db_path: str | None = None,
+    ) -> None: ...
+    def analyze_task(
+        self, task_description: str, modified_files: list[str], change_type: str = "modify"
+    ) -> TaskAnalysis: ...
+    def determine_execution_strategy(
+        self, risk_score: float, affected_count: int
+    ) -> ExecutionStrategy: ...
+    def suggest_agents_for_task(
+        self, affected_entities: list[Any], available_agents: list[Any]
+    ) -> list[tuple[Any, float]]: ...
     def select_tests_for_task(self, modified_files: list[str], impact_report: Any) -> list[str]: ...
     def get_agent_context(self, agent_id: str, task_files: list[str]) -> AgentContext: ...
     @staticmethod

@@ -136,7 +136,9 @@ class TwoPhaseCommit:
             for p in tx.participants:
                 vote = tx.votes.get(p)
                 if vote != "yes":
-                    logger.warning("TX %s: cannot commit, participant %s voted %s", tx.tx_id, p, vote)
+                    logger.warning(
+                        "TX %s: cannot commit, participant %s voted %s", tx.tx_id, p, vote
+                    )
                     return False
             tx.phase = "committing"
         self._log_event(tx, "commit_sent")

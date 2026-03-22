@@ -9,6 +9,7 @@ Domain: D-Memory
 Summary: "Triple store — fact insertion, CRDT-aware merge, artifact/experience recording."
 ---
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -26,6 +27,7 @@ from .crdt_engine import merge_clocks, parse_vector_clock, should_apply_update
 from .storage_dal import SQLiteError
 
 _log = logging.getLogger(__name__)
+
 
 @functools.lru_cache(maxsize=1024)
 def _json_loads_cached(s: str) -> dict:
@@ -63,6 +65,7 @@ def _load_router() -> Any | None:
         _log.debug("[FactGraph] Router unavailable: missing symbol")
         return None
     return router
+
 
 class TripleStore:
     """SQLite-backed triple storage with CRDT-aware merge logic."""
@@ -112,7 +115,9 @@ class TripleStore:
                 _log.info("[FactGraph] Migrating: Adding 'source_node_id' column")
                 conn.execute("ALTER TABLE fact_triples ADD COLUMN source_node_id TEXT")
 
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_lifecycle ON fact_triples(importance, timestamp)")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_lifecycle ON fact_triples(importance, timestamp)"
+            )
             conn.commit()
 
     def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:
@@ -164,10 +169,14 @@ class TripleStore:
                                 ex_vc = {}
 
                         apply_update = should_apply_update(
-                            in_vc, ex_vc,
-                            in_lamport, existing["lamport_clock"],
-                            in_importance, existing["importance"],
-                            in_node_id, existing["source_node_id"],
+                            in_vc,
+                            ex_vc,
+                            in_lamport,
+                            existing["lamport_clock"],
+                            in_importance,
+                            existing["importance"],
+                            in_node_id,
+                            existing["source_node_id"],
                             reputation_ledger,
                         )
 
@@ -191,21 +200,35 @@ class TripleStore:
                             "INSERT INTO fact_triples "
                             "(id, sub, pred, obj, metadata, vector_clock, lamport_clock, source_node_id, importance) "
                             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                            (fact_id, sub, pred, obj, meta_str, vc_str, in_lamport or 1, in_node_id, in_importance),
+                            (
+                                fact_id,
+                                sub,
+                                pred,
+                                obj,
+                                meta_str,
+                                vc_str,
+                                in_lamport or 1,
+                                in_node_id,
+                                in_importance,
+                            ),
                         )
                         ids.append(fact_id)
                         self._vc_cache[fact_id] = in_vc
                         final_vc = in_vc
 
                     if not _remote_sync:
-                        sync_payload.append({
-                            "sub": sub, "pred": pred, "obj": obj,
-                            "metadata": metadata,
-                            "vector_clock": json.dumps(final_vc),
-                            "lamport_clock": in_lamport or 1,
-                            "source_node_id": in_node_id,
-                            "importance": in_importance,
-                        })
+                        sync_payload.append(
+                            {
+                                "sub": sub,
+                                "pred": pred,
+                                "obj": obj,
+                                "metadata": metadata,
+                                "vector_clock": json.dumps(final_vc),
+                                "lamport_clock": in_lamport or 1,
+                                "source_node_id": in_node_id,
+                                "importance": in_importance,
+                            }
+                        )
                 conn.commit()
             except (SQLiteError, TypeError, ValueError, OSError) as e:
                 conn.rollback()
@@ -224,7 +247,9 @@ class TripleStore:
             if router is not None:
                 try:
                     loop = self._loop or asyncio.get_event_loop()
-                    _log.info("[FactGraph] scheduling stimulated sync for %d facts", len(sync_payload))
+                    _log.info(
+                        "[FactGraph] scheduling stimulated sync for %d facts", len(sync_payload)
+                    )
                     result = router.call("bos://gateway/p2p/broadcast", {"facts": sync_payload})
                     if inspect.isawaitable(result):
                         asyncio.run_coroutine_threadsafe(result, loop)
@@ -254,23 +279,35 @@ class TripleStore:
             _log.error("[FactGraph] Failed to create dynamic index: %s", e)
             return False
 
-    def record_artifact(self, task_id: str, name: str, content: Any, worker_id: str = "unknown") -> str:
+    def record_artifact(
+        self, task_id: str, name: str, content: Any, worker_id: str = "unknown"
+    ) -> str:
         """记录任务产出的制品元数据。"""
         art_id = f"ART-{uuid.uuid4().hex[:8]}"
         metadata = {
-            "id": art_id, "name": name, "type": "artifact", "worker": worker_id,
-            "size": len(str(content)), "content_sample": str(content)[:100], name: True,
+            "id": art_id,
+            "name": name,
+            "type": "artifact",
+            "worker": worker_id,
+            "size": len(str(content)),
+            "content_sample": str(content)[:100],
+            name: True,
         }
         self.add_fact(task_id, "produces", art_id, metadata)
         self.add_fact(art_id, "is", str(content), metadata)
         return art_id
 
-    def record_experience(self, worker_id: str, task_id: str, experience: str, tags: list[str] = None) -> str:
+    def record_experience(
+        self, worker_id: str, task_id: str, experience: str, tags: list[str] = None
+    ) -> str:
         """将执行经验存入事实图。"""
         exp_hash = hashlib.md5(experience.encode()).hexdigest()[:8]
         exp_id = f"EXP-{exp_hash}"
         metadata: dict[str, Any] = {
-            "id": exp_id, "type": "experience", "task": task_id, "tags": tags or [],
+            "id": exp_id,
+            "type": "experience",
+            "task": task_id,
+            "tags": tags or [],
             "raw_experience": experience,
         }
         if tags:
@@ -290,17 +327,22 @@ class TripleStore:
     def record_access(self, fact_id: str) -> None:
         """更新事实的访问计数。"""
         with self._storage.execute("SELECT 1").connection as conn:
-            conn.execute("UPDATE fact_triples SET access_count = access_count + 1 WHERE id = ?", (fact_id,))
+            conn.execute(
+                "UPDATE fact_triples SET access_count = access_count + 1 WHERE id = ?", (fact_id,)
+            )
             conn.commit()
 
     def _update_embeddings_background(self, fact_ids: list[str]):
         """后台更新事实的向量嵌入。"""
         try:
             from .embedding_engine import EmbeddingEngine
+
             engine = EmbeddingEngine()
             with self._storage.execute("SELECT 1").connection as conn:
                 for fid in fact_ids:
-                    row = conn.execute("SELECT sub, pred, obj FROM fact_triples WHERE id=?", (fid,)).fetchone()
+                    row = conn.execute(
+                        "SELECT sub, pred, obj FROM fact_triples WHERE id=?", (fid,)
+                    ).fetchone()
                     if row:
                         text = f"{row['sub']} {row['pred']} {row['obj']}"
                         vector = engine.get_embedding(text)

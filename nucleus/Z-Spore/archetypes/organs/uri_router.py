@@ -69,7 +69,9 @@ class URIRouterProxy(IURIRouter):
 
     def __init__(self, synapse_registry=None):
         try:
-            bos_uri_router = importlib.import_module("organs.D_Execution.organs.uri_router").BosURIRouter
+            bos_uri_router = importlib.import_module(
+                "organs.D_Execution.organs.uri_router"
+            ).BosURIRouter
             self._inner = bos_uri_router(synapse_registry=synapse_registry)
         except (ImportError, AttributeError):
             _log.debug("D-Execution BosURIRouter unavailable — URIRouterProxy inert")

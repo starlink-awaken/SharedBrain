@@ -1,6 +1,11 @@
+# Type: Module
+# Status: ACTIVE
+# Layer: L4
+# Domain: CLI
 """
 Command adapter - wraps existing command modules for use with the new registry.
 """
+
 from __future__ import annotations
 
 import argparse

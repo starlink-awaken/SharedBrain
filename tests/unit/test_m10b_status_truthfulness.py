@@ -12,7 +12,6 @@ Summary: Truthfulness tests for bos status test inventory reporting.
 """
 
 
-
 def test_collect_system_status_reports_unverified_test_inventory() -> None:
     from bin.bos_cli.status import PROJECT_ROOT, collect_system_status
 
@@ -96,7 +95,9 @@ def test_collect_system_status_reports_current_mcp_port() -> None:
 def test_collect_system_status_degrades_when_daemon_is_offline(monkeypatch) -> None:
     from bin.bos_cli import status as status_module
 
-    monkeypatch.setattr(status_module, "_probe_daemon_health", lambda: {"online": False, "data": {}})
+    monkeypatch.setattr(
+        status_module, "_probe_daemon_health", lambda: {"online": False, "data": {}}
+    )
     monkeypatch.setattr(
         status_module,
         "_probe_ports",

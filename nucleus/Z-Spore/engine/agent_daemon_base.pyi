@@ -6,7 +6,7 @@ from _typeshed import Incomplete
 from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
 from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 
-__all__ = ['AgentDaemonBase']
+__all__ = ["AgentDaemonBase"]
 
 ISynapseWorker = object
 
@@ -21,7 +21,14 @@ class AgentDaemonBase(ISynapseWorker, metaclass=abc.ABCMeta):
     current_load: int
     current_eu: float
     root: Incomplete
-    def __init__(self, agent_id: str, persona: str, capabilities: list[str], heartbeat_interval: float = 10.0, poll_interval: float = 2.0) -> None: ...
+    def __init__(
+        self,
+        agent_id: str,
+        persona: str,
+        capabilities: list[str],
+        heartbeat_interval: float = 10.0,
+        poll_interval: float = 2.0,
+    ) -> None: ...
     @abc.abstractmethod
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]: ...
     def describe(self) -> SynapseAgentCard: ...

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -19,13 +20,17 @@ try:
         clear_trace,
         start_trace,
     )
+
     _TRACING_AVAILABLE = True
 except ImportError:
     TraceContext = None  # type: ignore[assignment,misc]
+
     def start_trace(name="root"):  # type: ignore[misc]
         return None
+
     def clear_trace():  # type: ignore[misc]
         pass
+
     _TRACING_AVAILABLE = False
 
 from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F401
@@ -56,7 +61,6 @@ class _APIRoutingMixin:
         # 为 aiohttp 注册路由处理器
         for method in route.methods:
             self._app.router.add_route(method.value, route.path, self._create_handler(route))
-
 
     def _create_handler(self, route: APIRoute) -> Callable:
         """创建 aiohttp 处理器"""
@@ -168,7 +172,6 @@ class _APIRoutingMixin:
 
         return handler
 
-
     def _setup_middleware(self):
         """设置中间件"""
 
@@ -213,6 +216,7 @@ class _APIRoutingMixin:
                 if raw_trace_header:
                     trace_ctx = TraceContext.from_header(raw_trace_header)
                     from nucleus.interfaces.trace_context import _current_trace as _tc_var
+
                     _tc_var.set(trace_ctx)
                 else:
                     trace_ctx = start_trace(name=f"D-Gateway.{request.method}")
@@ -253,7 +257,6 @@ class _APIRoutingMixin:
             [error_middleware, cors_middleware, request_logging_middleware, version_middleware]
         )
 
-
     def _find_route(self, path: str, method: str) -> APIRoute | None:
         """查找匹配的路由"""
         for route in self._routes.values():
@@ -262,5 +265,3 @@ class _APIRoutingMixin:
                 if params:
                     return route
         return None
-
-

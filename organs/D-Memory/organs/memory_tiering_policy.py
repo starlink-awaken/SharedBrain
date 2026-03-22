@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 
 class MemoryTier(enum.Enum):
     """Tier levels from hottest to coldest."""
+
     HOT = "hot"
     WARM = "warm"
     COLD = "cold"
@@ -31,6 +32,7 @@ _TIER_ORDER: list[MemoryTier] = [
 @dataclass
 class TieringRule:
     """Rule for transitioning entries between tiers."""
+
     from_tier: MemoryTier
     to_tier: MemoryTier
     condition: str  # "access_count_below" | "age_days_above" | "size_above"
@@ -40,6 +42,7 @@ class TieringRule:
 @dataclass
 class MemoryEntry:
     """A single memory entry managed by the tiering policy."""
+
     entry_id: str
     tier: MemoryTier
     data: object
@@ -57,11 +60,13 @@ class MemoryTieringPolicy:
     and archiving memory entries based on access patterns.
     """
 
-    VALID_CONDITIONS = frozenset({
-        "access_count_below",
-        "age_days_above",
-        "size_above",
-    })
+    VALID_CONDITIONS = frozenset(
+        {
+            "access_count_below",
+            "age_days_above",
+            "size_above",
+        }
+    )
 
     def __init__(self) -> None:
         self._lock = threading.Lock()

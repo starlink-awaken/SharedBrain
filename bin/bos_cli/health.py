@@ -8,6 +8,7 @@ Layer: L0
 Summary: bos health — Offline health check command.
 ---
 """
+
 from __future__ import annotations
 
 import argparse
@@ -16,6 +17,7 @@ import os
 import sys
 
 _log = logging.getLogger(__name__)
+
 
 def register_health_parser(subparsers: argparse._SubParsersAction) -> None:
     health_parser = subparsers.add_parser(
@@ -50,6 +52,7 @@ def register_health_parser(subparsers: argparse._SubParsersAction) -> None:
         default=False,
         help="Output as machine-readable JSON for scripted consumers",
     )
+
 
 def handle_health(args: argparse.Namespace) -> None:
     """Offline health check — verifies CLI dependencies and config (no daemon required)."""
@@ -100,12 +103,14 @@ def handle_health(args: argparse.Namespace) -> None:
     _elapsed_ms = (time.monotonic() - t0) * 1000
     try:
         from organs.D_Monitoring.slo_dashboard import get_slo_dashboard
+
         get_slo_dashboard().record("bos_health", _elapsed_ms)
     except (ImportError, AttributeError, RuntimeError):
         pass
 
     if getattr(args, "json", False) is True:
         import json as _json
+
         output = {
             "status": "ok" if not issues else "error",
             "issues": issues,
@@ -172,8 +177,8 @@ def handle_health(args: argparse.Namespace) -> None:
         success_rate = oracle.get_api_success_rate()
         health_score = oracle.get_system_health_score()
         console.print("\n[bold]System Performance Oracle:[/]")
-        console.print(f"  API Success Rate: [bold green]{success_rate*100:.2f}%[/]")
-        console.print(f"  System Health Score: [bold cyan]{health_score*100:.1f}/100[/]")
+        console.print(f"  API Success Rate: [bold green]{success_rate * 100:.2f}%[/]")
+        console.print(f"  System Health Score: [bold cyan]{health_score * 100:.1f}/100[/]")
 
         slo_report = oracle.get_slo_report()
         if slo_report:
@@ -186,7 +191,9 @@ def handle_health(args: argparse.Namespace) -> None:
             table.add_column("P99", justify="right")
             table.add_column("Samples", justify="right")
             for item in slo_report[:10]:
-                table.add_row(item["endpoint"], f"{item['p50']}ms", f"{item['p99']}ms", str(item["count"]))
+                table.add_row(
+                    item["endpoint"], f"{item['p50']}ms", f"{item['p99']}ms", str(item["count"])
+                )
             console.print(table)
     except ImportError as exc:
         console.print(f"[info]SLO:[/] unavailable ({exc})")

@@ -6,23 +6,32 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-__all__ = ['PhaseStatus', 'Milestone', 'ProjectPhase', 'PhaseManager', 'WorkstreamStatus', 'WorkstreamSpec', 'GateCriteria', 'PhasePlan']
+__all__ = [
+    "PhaseStatus",
+    "Milestone",
+    "ProjectPhase",
+    "PhaseManager",
+    "WorkstreamStatus",
+    "WorkstreamSpec",
+    "GateCriteria",
+    "PhasePlan",
+]
 
 class PhaseStatus(StrEnum):
-    DRAFT = 'draft'
-    PENDING = 'pending'
-    ACTIVE = 'active'
-    GATE_REVIEW = 'gate_review'
-    IN_GATE_REVIEW = 'in_gate_review'
-    DONE = 'done'
-    ARCHIVED = 'archived'
+    DRAFT = "draft"
+    PENDING = "pending"
+    ACTIVE = "active"
+    GATE_REVIEW = "gate_review"
+    IN_GATE_REVIEW = "in_gate_review"
+    DONE = "done"
+    ARCHIVED = "archived"
 
 class WorkstreamStatus(StrEnum):
-    PENDING = 'pending'
-    IN_PROGRESS = 'in_progress'
-    DONE = 'done'
-    BLOCKED = 'blocked'
-    FAILED = 'failed'
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    DONE = "done"
+    BLOCKED = "blocked"
+    FAILED = "failed"
 
 @dataclass
 class Milestone:
@@ -49,7 +58,7 @@ class ProjectPhase:
     commit: str = ...
     def start(self, test_baseline: int = 0) -> None: ...
     def enter_gate_review(self) -> None: ...
-    def complete(self, test_final: int = 0, commit: str = '') -> None: ...
+    def complete(self, test_final: int = 0, commit: str = "") -> None: ...
     def archive(self) -> None: ...
     @property
     def tests_added(self) -> int: ...
@@ -112,4 +121,4 @@ class PhasePlan:
     def is_gate_ready(self) -> bool: ...
     def test_delta(self) -> int: ...
     def to_markdown(self) -> str: ...
-    def save(self, base_dir: str | Path = 'docs/exec-plans/active') -> Path: ...
+    def save(self, base_dir: str | Path = "docs/exec-plans/active") -> Path: ...

@@ -15,6 +15,7 @@ loaded earlier in the session.
 Also clears the Microkernel uri_router so the Z-Spore proxy re-imports
 fresh each time — preventing LazyURIRouterProxy state from leaking.
 """
+
 from __future__ import annotations
 
 import sys
@@ -26,9 +27,7 @@ _FLAT_MODULES = ("uri_router", "rwlock", "metrics")
 # Package-qualified modules that must also be evicted so the Z-Spore proxy
 # always does a fresh delegation import (prevents LazyProxy being exposed
 # when nucleus is already loaded by earlier tests in the full suite).
-_PACKAGE_MODULES = (
-    "nucleus.Z_Microkernel.mesh.routing.uri_router",
-)
+_PACKAGE_MODULES = ("nucleus.Z_Microkernel.mesh.routing.uri_router",)
 
 
 @pytest.fixture(autouse=True)

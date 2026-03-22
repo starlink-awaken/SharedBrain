@@ -15,6 +15,7 @@ Tags:
 - session
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -41,6 +42,7 @@ from typing import Any
 # DI Container support - 老王我把这个SB全局单例改成DI
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import DIContainer as _DIContainer
+
     HAS_DI_CONTAINER = True
     DIContainer = _DIContainer
 except ImportError:
@@ -54,6 +56,7 @@ _log = logging.getLogger(__name__)
 
 class StorageBackend(Enum):
     """Storage backend types"""
+
     SQLITE = "sqlite"
     FILE = "file"
     MEMORY = "memory"
@@ -62,6 +65,7 @@ class StorageBackend(Enum):
 @dataclass
 class SnapshotInfo:
     """Snapshot metadata"""
+
     snapshot_id: str
     timestamp: datetime
     size_bytes: int
@@ -79,7 +83,9 @@ class OptimizedSnapshotManager:
     - Memory: In-memory storage (testing)
     """
 
-    def __init__(self, backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None):
+    def __init__(
+        self, backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None
+    ):
         self.backend = backend
         self.storage_path = storage_path or ".bos/snapshots"
         self._memory_store: dict[str, bytes] = {}
@@ -122,7 +128,9 @@ class OptimizedSnapshotManager:
                 return {}
         return parsed if isinstance(parsed, dict) else {}
 
-    def save_snapshot(self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None) -> SnapshotInfo:
+    def save_snapshot(
+        self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None
+    ) -> SnapshotInfo:
         """Save a snapshot"""
         serialized = pickle.dumps(data)
         size = len(serialized)
@@ -152,7 +160,7 @@ class OptimizedSnapshotManager:
             timestamp=timestamp,
             size_bytes=size,
             backend=self.backend,
-            metadata=metadata or {}
+            metadata=metadata or {},
         )
 
     def load_snapshot(self, snapshot_id: str) -> Any:
@@ -160,7 +168,9 @@ class OptimizedSnapshotManager:
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
             with managed_connection(sqlite3.connect(db_path)) as conn:
-                cursor = conn.execute("SELECT data FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
+                cursor = conn.execute(
+                    "SELECT data FROM snapshots WHERE snapshot_id = ?", (snapshot_id,)
+                )
                 row = cursor.fetchone()
 
             if not row:
@@ -203,34 +213,42 @@ class OptimizedSnapshotManager:
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
             with managed_connection(sqlite3.connect(db_path)) as conn:
-                cursor = conn.execute("SELECT snapshot_id, timestamp, size_bytes, metadata FROM snapshots")
+                cursor = conn.execute(
+                    "SELECT snapshot_id, timestamp, size_bytes, metadata FROM snapshots"
+                )
                 for row in cursor.fetchall():
-                    snapshots.append(SnapshotInfo(
-                        snapshot_id=row[0],
-                        timestamp=datetime.fromisoformat(row[1]),
-                        size_bytes=row[2],
-                        backend=self.backend,
-                        metadata=self._deserialize_metadata(row[3]),
-                    ))
+                    snapshots.append(
+                        SnapshotInfo(
+                            snapshot_id=row[0],
+                            timestamp=datetime.fromisoformat(row[1]),
+                            size_bytes=row[2],
+                            backend=self.backend,
+                            metadata=self._deserialize_metadata(row[3]),
+                        )
+                    )
         elif self.backend == StorageBackend.FILE:
             for file_path in Path(self.storage_path).glob("*.snapshot"):
                 stat = file_path.stat()
-                snapshots.append(SnapshotInfo(
-                    snapshot_id=file_path.stem,
-                    timestamp=datetime.fromtimestamp(stat.st_mtime),
-                    size_bytes=stat.st_size,
-                    backend=self.backend,
-                    metadata={}
-                ))
+                snapshots.append(
+                    SnapshotInfo(
+                        snapshot_id=file_path.stem,
+                        timestamp=datetime.fromtimestamp(stat.st_mtime),
+                        size_bytes=stat.st_size,
+                        backend=self.backend,
+                        metadata={},
+                    )
+                )
         else:  # MEMORY
             for snapshot_id, data in self._memory_store.items():
-                snapshots.append(SnapshotInfo(
-                    snapshot_id=snapshot_id,
-                    timestamp=datetime.now(),
-                    size_bytes=len(data),
-                    backend=self.backend,
-                    metadata={}
-                ))
+                snapshots.append(
+                    SnapshotInfo(
+                        snapshot_id=snapshot_id,
+                        timestamp=datetime.now(),
+                        size_bytes=len(data),
+                        backend=self.backend,
+                        metadata={},
+                    )
+                )
 
         return snapshots
 
@@ -242,7 +260,9 @@ SnapshotManager = OptimizedSnapshotManager
 _global_snapshot_manager: OptimizedSnapshotManager | None = None
 
 
-def get_snapshot_manager(backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None) -> OptimizedSnapshotManager:
+def get_snapshot_manager(
+    backend: StorageBackend = StorageBackend.SQLITE, storage_path: str | None = None
+) -> OptimizedSnapshotManager:
     """Get or create global snapshot manager.
 
     Uses DI container if available, otherwise falls back to global singleton.
@@ -263,9 +283,11 @@ def get_snapshot_manager(backend: StorageBackend = StorageBackend.SQLITE, storag
             # Check if already registered with custom parameters
             if container.is_registered(OptimizedSnapshotManager):
                 return container.resolve(OptimizedSnapshotManager)
+
             # Register with factory function that captures parameters
             def _create_manager() -> OptimizedSnapshotManager:
                 return OptimizedSnapshotManager(backend, storage_path)
+
             container.register_singleton(OptimizedSnapshotManager, _create_manager)
             return container.resolve(OptimizedSnapshotManager)
         except Exception:  # noqa: BLE001

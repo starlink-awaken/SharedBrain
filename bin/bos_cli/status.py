@@ -38,19 +38,27 @@ from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
 # Defer heavy imports
 def _get_hashlib():
     import hashlib
+
     return hashlib
+
 
 def _get_json():
     import json
+
     return json
+
 
 def _get_date():
     from datetime import date
+
     return date
+
 
 def _get_ui():
     from . import ui
+
     return ui
+
 
 _API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 _MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
@@ -85,8 +93,9 @@ def _daily_axiom() -> str:
         try:
             content = soul_file.read_text(encoding="utf-8")
             import re
+
             # 提取类似 "Rule-A", "(S1)", "- 必须" 的高亮条目
-            matches = re.findall(r'^(?:-|\d+\.|[A-Z0-9-]{3,}:)(.*)', content, re.MULTILINE)
+            matches = re.findall(r"^(?:-|\d+\.|[A-Z0-9-]{3,}:)(.*)", content, re.MULTILINE)
             axioms = [m.strip() for m in matches if 10 < len(m.strip()) < 100]
         except (OSError, UnicodeError):
             pass
@@ -105,28 +114,36 @@ _API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 _MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 _HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
 
+
 # ---------------------------------------------------------------------------
 # Optional rich console (lazy proxy)
 # ---------------------------------------------------------------------------
 class _UIProxy:
     def __getattr__(self, name):
         return getattr(_get_ui().console, name)
+
     def __repr__(self):
         return repr(_get_ui().console)
 
+
 console = _UIProxy()
+
 
 def _get_print_error():
     return _get_ui().print_error
 
+
 def _get_print_info():
     return _get_ui().print_info
+
 
 def _get_print_success():
     return _get_ui().print_success
 
+
 def _is_rich():
     return importlib.util.find_spec("rich.console") is not None
+
 
 def _coerce_int(value: object, default: int = 0) -> int:
     """Best-effort integer coercion for mixed probe payloads."""
@@ -333,7 +350,9 @@ def _probe_evolution() -> dict[str, object]:
 
     archetypes_dir = PROJECT_ROOT / "nucleus" / "Z-Spore" / "archetypes"
     adr_dir = PROJECT_ROOT / "docs" / "90-internal" / "governance" / "adr"
-    archetype_files = sum(1 for p in archetypes_dir.rglob("*") if p.is_file()) if archetypes_dir.exists() else 0
+    archetype_files = (
+        sum(1 for p in archetypes_dir.rglob("*") if p.is_file()) if archetypes_dir.exists() else 0
+    )
     adr_files = sum(1 for p in adr_dir.glob("*.md")) if adr_dir.exists() else 0
     return {
         "available": True,
@@ -400,28 +419,31 @@ def _count_configured_domains() -> int:
 def _probe_federation() -> dict[str, Any]:
     """[Evolution V4] Probe P2P federation status via Daemon RPC."""
     from .api_client import DaemonConnectionError, bos_call
+
     try:
         res = bos_call("bos://gateway/p2p/status", {})
         if res.get("status") == "success":
             return {
                 "online": True,
                 "node_count": res.get("node_count", 0),
-                "node_id": res.get("node_id", "?")
+                "node_id": res.get("node_id", "?"),
             }
         return {"online": False, "node_count": 0}
     except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
         return {"online": False, "node_count": 0}
 
+
 def _probe_federation() -> dict[str, object]:
     """[Evolution V4] Probe P2P federation status via Daemon RPC."""
     from .api_client import DaemonConnectionError, bos_call
+
     try:
         res = bos_call("bos://gateway/p2p/status", {})
         if res.get("status") == "success":
             return {
                 "online": True,
                 "node_count": res.get("node_count", 0),
-                "node_id": res.get("node_id", "?")
+                "node_id": res.get("node_id", "?"),
             }
         return {"online": False, "node_count": 0}
     except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
@@ -463,7 +485,9 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     )
     daemon_status = str(daemon_data.get("status", "")).upper()
     if daemon_online:
-        overall_health = daemon_status if daemon_status in {"HEALTHY", "DEGRADED", "UNHEALTHY"} else "HEALTHY"
+        overall_health = (
+            daemon_status if daemon_status in {"HEALTHY", "DEGRADED", "UNHEALTHY"} else "HEALTHY"
+        )
     else:
         # Runtime health should reflect the live system, not repository file counts.
         overall_health = "DEGRADED"
@@ -490,6 +514,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
 
     # Read version from version.json at project root
     import json as _json
+
     _version_str = "?"
     try:
         _vpath = PROJECT_ROOT / "version.json"
@@ -502,6 +527,7 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     api_success_rate = 1.0
     try:
         from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
+
         oracle = MetricsOracle()
         health_score = oracle.get_system_health_score()
         api_success_rate = oracle.get_api_success_rate()
@@ -611,6 +637,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
 
     # --- [RFC-034] Biological ASCII Art ---
     import random
+
     ascii_arts = [
         # Fractal Brain
         "[cyan]"
@@ -624,7 +651,6 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         r"      .     .    .....    .     .     " + "\n"
         r"         .        ...        .        " + "\n"
         r"                   .                  [/]",
-
         # Leviathan Node
         "[magenta]"
         r"      /\  /\  /\  /\  /\      " + "\n"
@@ -640,12 +666,12 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
         r"   \      /\      /\      /   " + "\n"
         r"    \    /  \    /  \    /    " + "\n"
         r"     \  /\  /\  /\  /\  /     " + "\n"
-        r"      \/  \/  \/  \/  \/      [/]"
+        r"      \/  \/  \/  \/  \/      [/]",
     ]
     console.print(random.choice(ascii_arts), justify="center")
     print("══════════════════════════════════════")
-    print(f"Health:      {health_icon} {health} ([bold]{health_score*100:.1f}/100[/])")
-    print(f"API Success: [bold green]{api_success*100:.2f}%[/]")
+    print(f"Health:      {health_icon} {health} ([bold]{health_score * 100:.1f}/100[/])")
+    print(f"API Success: [bold green]{api_success * 100:.2f}%[/]")
     print(f"Daemon:      {daemon_indicator}")
     print(f"Domains:     {active_domains}/{configured_domains} configured  (organs/D-* dirs)")
     print(f"API Port:    {_port_indicator(api_listening, _API_PORT)}")
@@ -656,6 +682,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     connectivity_state = "STANDALONE"
     try:
         from nucleus.Z_Microkernel.orchestrator.connectivity_state import get_connectivity_status
+
         conn_status = get_connectivity_status()
         connectivity_state = conn_status.get("state", "standalone")
     except (ImportError, AttributeError):
@@ -666,17 +693,22 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     # --- [RFC-032] Entropy Governance Metrics ---
     # Simplified calculation: high tests + low TODOs = High Order
     try:
-        todo_output = subprocess.check_output(["grep", "-r", "TODO", "organs/", "nucleus/"], text=True, stderr=subprocess.DEVNULL)
+        todo_output = subprocess.check_output(
+            ["grep", "-r", "TODO", "organs/", "nucleus/"], text=True, stderr=subprocess.DEVNULL
+        )
         todo_count = len([line for line in todo_output.splitlines() if "TODO" in line])
     except (OSError, subprocess.CalledProcessError, UnicodeError):
         todo_count = 0
 
     order_score = max(0.0, 100.0 - (todo_count * 5.0))
     entropy_color = "green" if order_score > 80 else "yellow" if order_score > 50 else "red"
-    print(f"System Order:   [{entropy_color}]● {order_score:.1f}/100[/] (Entropy debts: {todo_count})")
+    print(
+        f"System Order:   [{entropy_color}]● {order_score:.1f}/100[/] (Entropy debts: {todo_count})"
+    )
 
     # --- [RFC-033] Physical Shield (cgroups) Detection ---
     import platform
+
     shield_status = "SIMULATED"
     shield_color = "yellow"
     if os.name == "posix":
@@ -711,6 +743,7 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     domains = data.get("domains", [])
     if isinstance(domains, list):
         from rich.table import Table
+
         heatmap = Table(show_header=False, box=None, padding=(0, 2))
 
         # 将 Domain 拆分为 3 列的网格
@@ -810,7 +843,9 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
             footer.append(axiom, style="italic dim cyan")
             console.print(footer)
         except ImportError:
-            print(f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ {tests_n} tests discovered")
+            print(
+                f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ {tests_n} tests discovered"
+            )
             print(f"  ⚡ {axiom}")
     else:
         print(f"B-OS v{version_str} │ {domains_a}/{domains_t} domains │ {tests_n} tests discovered")

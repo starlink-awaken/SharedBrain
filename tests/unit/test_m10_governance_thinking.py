@@ -2,6 +2,7 @@
 
 Uses pytest.mark.parametrize for exhaustive mode coverage.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -49,6 +50,7 @@ class TestThinkingModeEnum:
 
     def test_reasoning_mode_alias(self) -> None:
         from organs.D_Governance.organs.thinking_paths import ReasoningMode
+
         assert ReasoningMode is ThinkingMode
 
 
@@ -77,15 +79,18 @@ class TestThinkingPathLibrary:
         assert isinstance(paths, list)
         assert len(paths) >= 7
 
-    @pytest.mark.parametrize("problem_type,expected_mode", [
-        ("architecture", ThinkingMode.COUNCIL),
-        ("root_cause", ThinkingMode.SOCRATIC),
-        ("security", ThinkingMode.RED_TEAM),
-        ("innovation", ThinkingMode.FIRST_PRINCIPLES),
-        ("consensus", ThinkingMode.DELPHI),
-        ("summary", ThinkingMode.SYNTHESIS),
-        ("complex_system", ThinkingMode.SYSTEMS_THINKING),
-    ])
+    @pytest.mark.parametrize(
+        "problem_type,expected_mode",
+        [
+            ("architecture", ThinkingMode.COUNCIL),
+            ("root_cause", ThinkingMode.SOCRATIC),
+            ("security", ThinkingMode.RED_TEAM),
+            ("innovation", ThinkingMode.FIRST_PRINCIPLES),
+            ("consensus", ThinkingMode.DELPHI),
+            ("summary", ThinkingMode.SYNTHESIS),
+            ("complex_system", ThinkingMode.SYSTEMS_THINKING),
+        ],
+    )
     def test_recommend_returns_correct_mode(
         self, problem_type: str, expected_mode: ThinkingMode
     ) -> None:

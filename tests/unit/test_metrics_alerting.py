@@ -49,8 +49,12 @@ class TestMetricsCollector:
 
     # T04 — observe stores most-recent value per label set
     def test_observe_stores_value(self) -> None:
-        self.collector.observe("bos_db_query_duration_seconds", 0.042, labels={"operation": "select"})
-        val = self.collector.get_value("bos_db_query_duration_seconds", labels={"operation": "select"})
+        self.collector.observe(
+            "bos_db_query_duration_seconds", 0.042, labels={"operation": "select"}
+        )
+        val = self.collector.get_value(
+            "bos_db_query_duration_seconds", labels={"operation": "select"}
+        )
         assert abs(val - 0.042) < 1e-6
 
     # T05 — render_prometheus returns non-empty string
@@ -318,13 +322,25 @@ class TestMCPMonitoringTools:
     def test_get_system_resources_returns_expected_keys(self) -> None:
         handler = self._make_handler()
         result = handler._tool_get_system_resources({})
-        for key in ("cpu_percent", "memory_used_mb", "memory_total_mb", "disk_used_gb", "uptime_seconds"):
+        for key in (
+            "cpu_percent",
+            "memory_used_mb",
+            "memory_total_mb",
+            "disk_used_gb",
+            "uptime_seconds",
+        ):
             assert key in result, f"Missing key: {key}"
 
     def test_get_metrics_snapshot_returns_expected_keys(self) -> None:
         handler = self._make_handler()
         result = handler._tool_get_metrics_snapshot({})
-        for key in ("eu_balance", "active_workers", "tasks_total", "tasks_success_rate", "p99_latency_ms"):
+        for key in (
+            "eu_balance",
+            "active_workers",
+            "tasks_total",
+            "tasks_success_rate",
+            "p99_latency_ms",
+        ):
             assert key in result, f"Missing key: {key}"
 
     def test_existing_ping_still_works(self) -> None:

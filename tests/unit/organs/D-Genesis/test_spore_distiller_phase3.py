@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 import os
 from unittest.mock import MagicMock, patch
 
@@ -18,6 +19,7 @@ from organs.D_Genesis.organs.spore_distiller import SporeDistiller
 @pytest.fixture
 def distiller():
     return SporeDistiller()
+
 
 @pytest.mark.asyncio
 async def test_assess_risk_high_complexity(distiller):
@@ -31,6 +33,7 @@ async def test_assess_risk_high_complexity(distiller):
     assert risk_report["risk_level"] == "high"
     assert risk_report["requires_deliberation"] is True
 
+
 @pytest.mark.asyncio
 async def test_assess_risk_low_complexity(distiller):
     """Verify that simple code with high utility results in low risk (auto-approve)."""
@@ -41,6 +44,7 @@ async def test_assess_risk_low_complexity(distiller):
     assert risk_report["risk_level"] == "low"
     assert risk_report["requires_deliberation"] is False
 
+
 @pytest.mark.asyncio
 async def test_genomic_persistence_commit(distiller, tmp_path):
     """Test safe file writing to Z-Spore archetypes directory."""
@@ -48,7 +52,9 @@ async def test_genomic_persistence_commit(distiller, tmp_path):
     component_name = "test_cell"
 
     # Mock get_root to use tmp_path
-    with patch("organs.D_Genesis.organs.spore_distiller.PathResolver.get_root", return_value=str(tmp_path)):
+    with patch(
+        "organs.D_Genesis.organs.spore_distiller.PathResolver.get_root", return_value=str(tmp_path)
+    ):
         file_path = distiller._commit_to_genome(distilled_code, component_name)
 
         # In implementation, it writes to {root}/nucleus/Z-Spore/archetypes/cells
@@ -57,6 +63,7 @@ async def test_genomic_persistence_commit(distiller, tmp_path):
 
         assert os.path.exists(expected_file)
         assert str(expected_file) == file_path
+
 
 @pytest.mark.asyncio
 async def test_governance_gate_integration(distiller):
@@ -69,18 +76,29 @@ async def test_governance_gate_integration(distiller):
     mock_committee = MagicMock()
     mock_committee.submit_rfc.return_value = "rfc-123"
 
-    with patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway", mock_gateway), \
-         patch("organs.D_Governance.organs.committee_hall.CommitteeHall", return_value=mock_committee), \
-         patch.object(distiller, "_commit_to_genome", return_value="/tmp/test.py"):
-
+    with (
+        patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway", mock_gateway),
+        patch(
+            "organs.D_Governance.organs.committee_hall.CommitteeHall", return_value=mock_committee
+        ),
+        patch.object(distiller, "_commit_to_genome", return_value="/tmp/test.py"),
+    ):
         # Scenario: Low risk, auto-commit
-        results = await distiller.distill_with_governance(patterns, "LowRiskCell", utility_score=0.9)
+        results = await distiller.distill_with_governance(
+            patterns, "LowRiskCell", utility_score=0.9
+        )
         assert results["governance"] == "auto-approved"
         assert results["file_path"] == "/tmp/test.py"
 
         # Scenario: High risk, deliberate
-        with patch.object(distiller, "_assess_risk", return_value={"risk_level": "high", "requires_deliberation": True}):
-            results = await distiller.distill_with_governance(patterns, "HighRiskCell", utility_score=0.3)
+        with patch.object(
+            distiller,
+            "_assess_risk",
+            return_value={"risk_level": "high", "requires_deliberation": True},
+        ):
+            results = await distiller.distill_with_governance(
+                patterns, "HighRiskCell", utility_score=0.3
+            )
             assert results["governance"] == "deliberation_initiated"
             assert results["rfc_id"] == "rfc-123"
 

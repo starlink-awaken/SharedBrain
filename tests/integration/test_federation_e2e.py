@@ -10,6 +10,7 @@ Run with::
     python3 -m pytest tests/integration/test_federation_e2e.py \\
         --override-ini="addopts=" -v
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -128,9 +129,7 @@ class TestFederationHandshake:
         identity = mgr.load_or_create()
         link = SynapseLink(local_identity=identity)
 
-        response = link.handle_hello(
-            {"node_id": "remote-xyz", "public_key": "key-xyz"}
-        )
+        response = link.handle_hello({"node_id": "remote-xyz", "public_key": "key-xyz"})
         assert response.get("node_id") == identity.node_id
         assert response.get("public_key") == identity.public_key
 

@@ -476,6 +476,7 @@ def test_alert_router_evaluate_accepts_trace_ctx(tmp_path):
 
     router = AlertRouter(db_path=str(tmp_path / "alerts.db"))
     import time as _time
+
     stats = MetricStats(
         endpoint="test-ep",
         p50_ms=10.0,
@@ -485,7 +486,15 @@ def test_alert_router_evaluate_accepts_trace_ctx(tmp_path):
         sample_count=5,
         window_start=_time.time(),
     )
-    slo = SLOStatus(endpoint="test-ep", p95_ms=20.0, availability=1.0, sample_count=5, p95_ok=True, availability_ok=True, slo_ok=True)
+    slo = SLOStatus(
+        endpoint="test-ep",
+        p95_ms=20.0,
+        availability=1.0,
+        sample_count=5,
+        p95_ok=True,
+        availability_ok=True,
+        slo_ok=True,
+    )
     ctx = _fresh_trace("alert-test")
 
     alerts = router.evaluate(stats, slo, trace_ctx=ctx)

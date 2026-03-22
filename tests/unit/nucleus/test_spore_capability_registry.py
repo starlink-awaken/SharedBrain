@@ -15,6 +15,7 @@ from unittest.mock import MagicMock
 
 def _make_card(**kwargs):
     from nucleus.Z_Spore.archetypes.organs.capability_registry import AgentCard
+
     defaults = {
         "agent_id": f"agent-{uuid.uuid4().hex[:4]}",
         "agent_instance_id": f"inst-{uuid.uuid4().hex[:4]}",
@@ -27,6 +28,7 @@ def _make_card(**kwargs):
 
 def _make_request(**kwargs):
     from nucleus.Z_Spore.archetypes.organs.capability_registry import TaskRequest
+
     defaults = {
         "task_id": f"task-{uuid.uuid4().hex[:4]}",
         "required_capabilities": ["code.python"],
@@ -38,7 +40,8 @@ def _make_request(**kwargs):
 def _make_registry():
     """Create a CapabilityRegistry with an isolated temp DB."""
     from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
-    tmp = tempfile.mktemp(suffix='.db')
+
+    tmp = tempfile.mktemp(suffix=".db")
     return CapabilityRegistry(db_path=tmp), tmp
 
 
@@ -191,7 +194,10 @@ class TestCapabilityRegistryMatchCapabilities:
 
     def test_multiple_required_all_match(self):
         cr, tmp = _make_registry()
-        assert cr._match_capabilities(["code.python", "test.unit"], ["code.python", "test.unit"]) is True
+        assert (
+            cr._match_capabilities(["code.python", "test.unit"], ["code.python", "test.unit"])
+            is True
+        )
         os.unlink(tmp) if os.path.exists(tmp) else None
 
     def test_multiple_required_partial_match(self):
@@ -243,10 +249,12 @@ class TestCapabilityRegistryPubSub:
 class TestCapabilityRegistryValidation:
     def test_validate_capability_valid(self):
         from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
+
         CapabilityRegistry._validate_capability("code.python")
 
     def test_validate_capability_empty(self):
         from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
+
         try:
             CapabilityRegistry._validate_capability("")
         except (ValueError, TypeError):
@@ -254,6 +262,7 @@ class TestCapabilityRegistryValidation:
 
     def test_validate_capability_wildcard(self):
         from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
+
         CapabilityRegistry._validate_capability("code.*")
 
 
@@ -295,12 +304,14 @@ class TestCapabilityRegistryListAndDashboard:
 class TestCapabilityRegistryDB:
     def test_default_db_path(self):
         from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
+
         cr = CapabilityRegistry()
         assert cr is not None
 
     def test_custom_db_path(self):
         from nucleus.Z_Spore.archetypes.organs.capability_registry import CapabilityRegistry
-        tmp_path = tempfile.mktemp(suffix='.db')
+
+        tmp_path = tempfile.mktemp(suffix=".db")
         try:
             cr = CapabilityRegistry(db_path=tmp_path)
             assert cr is not None

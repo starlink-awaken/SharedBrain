@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -22,8 +23,10 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -111,7 +114,9 @@ class RoleStorage(BaseMembrane):
                     )
                 """
                 )
-                self._provider.execute("CREATE INDEX IF NOT EXISTS idx_role_type ON role_profiles(type)")
+                self._provider.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_role_type ON role_profiles(type)"
+                )
                 self._provider.execute(
                     "CREATE INDEX IF NOT EXISTS idx_role_status ON role_profiles(status)"
                 )
@@ -207,9 +212,7 @@ class RoleStorage(BaseMembrane):
         Returns:
             RoleProfile object or None if not found.
         """
-        row = self._provider.fetch_one(
-            "SELECT * FROM role_profiles WHERE role_id = ?", (role_id,)
-        )
+        row = self._provider.fetch_one("SELECT * FROM role_profiles WHERE role_id = ?", (role_id,))
 
         if not row:
             return None

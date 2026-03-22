@@ -49,16 +49,16 @@ class JSONFormatter(logging.Formatter):
             "message": record.getMessage(),
             "module": record.module,
             "function": record.funcName,
-            "line": record.lineno
+            "line": record.lineno,
         }
 
         # Add context if present (via extra parameter)
-        if hasattr(record, 'context'):
-            log_entry['context'] = record.context
+        if hasattr(record, "context"):
+            log_entry["context"] = record.context
 
         # Add exception info if present
         if record.exc_info:
-            log_entry['exception'] = self.formatException(record.exc_info)
+            log_entry["exception"] = self.formatException(record.exc_info)
 
         return json.dumps(log_entry, default=str)
 
@@ -98,10 +98,9 @@ class HarvestLogger:
             file_handler.setFormatter(JSONFormatter())
             self._logger.addHandler(file_handler)
 
-    def _log_with_context(self, level: int, message: str,
-                         context: dict[str, Any] | None = None):
+    def _log_with_context(self, level: int, message: str, context: dict[str, Any] | None = None):
         """Log message with optional context"""
-        extra = {'context': context} if context else {}
+        extra = {"context": context} if context else {}
         self._logger.log(level, message, extra=extra)
 
     def debug(self, message: str, context: dict[str, Any] | None = None):
@@ -116,19 +115,25 @@ class HarvestLogger:
         """Log warning message"""
         self._log_with_context(logging.WARNING, message, context)
 
-    def error(self, message: str, context: dict[str, Any] | None = None,
-              exc_info: Any | None = None):
+    def error(
+        self, message: str, context: dict[str, Any] | None = None, exc_info: Any | None = None
+    ):
         """Log error message"""
         if exc_info:
-            self._logger.error(message, exc_info=exc_info, extra={'context': context} if context else {})
+            self._logger.error(
+                message, exc_info=exc_info, extra={"context": context} if context else {}
+            )
         else:
             self._log_with_context(logging.ERROR, message, context)
 
-    def critical(self, message: str, context: dict[str, Any] | None = None,
-                 exc_info: Any | None = None):
+    def critical(
+        self, message: str, context: dict[str, Any] | None = None, exc_info: Any | None = None
+    ):
         """Log critical message"""
         if exc_info:
-            self._logger.critical(message, exc_info=exc_info, extra={'context': context} if context else {})
+            self._logger.critical(
+                message, exc_info=exc_info, extra={"context": context} if context else {}
+            )
         else:
             self._log_with_context(logging.CRITICAL, message, context)
 
@@ -136,40 +141,62 @@ class HarvestLogger:
 
     def harvest_started(self, source_id: str, priority: str = "normal"):
         """Log harvest start"""
-        self.info(f"Harvest started for {source_id}",
-                 context={"source_id": source_id, "priority": priority, "event": "harvest_started"})
+        self.info(
+            f"Harvest started for {source_id}",
+            context={"source_id": source_id, "priority": priority, "event": "harvest_started"},
+        )
 
     def harvest_completed(self, source_id: str, items_count: int, duration_ms: float):
         """Log harvest completion"""
-        self.info(f"Harvest completed for {source_id}",
-                 context={"source_id": source_id, "items_count": items_count,
-                         "duration_ms": duration_ms, "event": "harvest_completed"})
+        self.info(
+            f"Harvest completed for {source_id}",
+            context={
+                "source_id": source_id,
+                "items_count": items_count,
+                "duration_ms": duration_ms,
+                "event": "harvest_completed",
+            },
+        )
 
     def harvest_failed(self, source_id: str, error: str, error_type: str):
         """Log harvest failure"""
-        self.error(f"Harvest failed for {source_id}: {error}",
-                  context={"source_id": source_id, "error_type": error_type, "event": "harvest_failed"})
+        self.error(
+            f"Harvest failed for {source_id}: {error}",
+            context={"source_id": source_id, "error_type": error_type, "event": "harvest_failed"},
+        )
 
     def checkpoint_saved(self, source_id: str, step: str):
         """Log checkpoint save"""
-        self.debug(f"Checkpoint saved for {source_id} at {step}",
-                  context={"source_id": source_id, "step": step, "event": "checkpoint_saved"})
+        self.debug(
+            f"Checkpoint saved for {source_id} at {step}",
+            context={"source_id": source_id, "step": step, "event": "checkpoint_saved"},
+        )
 
     def quality_gate_rejected(self, source_id: str, score: float, reason: str):
         """Log quality gate rejection"""
-        self.warning(f"Quality gate rejected {source_id}",
-                    context={"source_id": source_id, "score": score, "reason": reason,
-                            "event": "quality_rejected"})
+        self.warning(
+            f"Quality gate rejected {source_id}",
+            context={
+                "source_id": source_id,
+                "score": score,
+                "reason": reason,
+                "event": "quality_rejected",
+            },
+        )
 
     def source_locked(self, source_id: str, holder_id: str):
         """Log source lock acquisition"""
-        self.debug(f"Source locked: {source_id} by {holder_id}",
-                  context={"source_id": source_id, "holder_id": holder_id, "event": "source_locked"})
+        self.debug(
+            f"Source locked: {source_id} by {holder_id}",
+            context={"source_id": source_id, "holder_id": holder_id, "event": "source_locked"},
+        )
 
     def rate_limit_exceeded(self, source_id: str, retry_after: int | None = None):
         """Log rate limit exceeded"""
-        self.warning(f"Rate limit exceeded for {source_id}",
-                    context={"source_id": source_id, "retry_after": retry_after, "event": "rate_limited"})
+        self.warning(
+            f"Rate limit exceeded for {source_id}",
+            context={"source_id": source_id, "retry_after": retry_after, "event": "rate_limited"},
+        )
 
 
 def get_logger(name: str, log_file: Path | None = None) -> HarvestLogger:

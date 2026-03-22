@@ -7,6 +7,7 @@ Summary: Waste elimination domain — archive management, knowledge distillation
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

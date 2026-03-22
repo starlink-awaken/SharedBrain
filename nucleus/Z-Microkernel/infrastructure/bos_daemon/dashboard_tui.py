@@ -1,3 +1,7 @@
+# Type: Infrastructure
+# Status: ACTIVE
+# Layer: L1
+# Domain: Nucleus
 """
 B-OS Dashboard TUI - 终端实时监控面板
 
@@ -7,16 +11,15 @@ B-OS Dashboard TUI - 终端实时监控面板
 
 import sqlite3
 import time
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
+from rich.align import Align
 from rich.console import Console
 from rich.layout import Layout
 from rich.live import Live
 from rich.panel import Panel
 from rich.table import Table
-from rich.align import Align
-
 
 console = Console()
 
@@ -88,12 +91,14 @@ def get_workers(limit: int = 8) -> list:
                 f"SELECT agent_id, persona, status, last_seen FROM agents ORDER BY last_seen DESC LIMIT {limit}"
             )
             for row in cursor.fetchall():
-                workers.append({
-                    "id": row[0],
-                    "persona": row[1] or "Unknown",
-                    "status": row[2] or "UNKNOWN",
-                    "last_seen": row[3] or 0,
-                })
+                workers.append(
+                    {
+                        "id": row[0],
+                        "persona": row[1] or "Unknown",
+                        "status": row[2] or "UNKNOWN",
+                        "last_seen": row[3] or 0,
+                    }
+                )
             conn.close()
     except sqlite3.Error:
         pass
@@ -111,13 +116,15 @@ def get_tasks(limit: int = 10) -> list:
                 f"SELECT id, summary, status, assigned_worker, created_at FROM tasks ORDER BY created_at DESC LIMIT {limit}"
             )
             for row in cursor.fetchall():
-                tasks.append({
-                    "id": row[0] or "",
-                    "summary": row[1] or "No description",
-                    "status": row[2] or "UNKNOWN",
-                    "assigned_to": row[3] or "Unassigned",
-                    "created_at": row[4] or 0,
-                })
+                tasks.append(
+                    {
+                        "id": row[0] or "",
+                        "summary": row[1] or "No description",
+                        "status": row[2] or "UNKNOWN",
+                        "assigned_to": row[3] or "Unassigned",
+                        "created_at": row[4] or 0,
+                    }
+                )
             conn.close()
     except sqlite3.Error:
         pass
@@ -132,7 +139,7 @@ def format_time(timestamp: float) -> str:
     if diff < 60:
         return f"{int(diff)}s ago"
     if diff < 3600:
-        return f"{int(diff/60)}m ago"
+        return f"{int(diff / 60)}m ago"
     return datetime.fromtimestamp(timestamp).strftime("%H:%M:%S")
 
 
@@ -159,9 +166,9 @@ def create_stats_panel(stats: dict) -> Panel:
     v = stats["visions"]
 
     stats_text = f"""
-[bold cyan]Workers:[/bold cyan] {w['online']} online / {w['total']} total
-[bold cyan]Tasks:[/bold cyan] {t['pending']} pending | {t['dispatched']} dispatched | {t['completed']} completed
-[bold cyan]Visions:[/bold cyan] {v['total']} total ({v['decomposed']} decomposed)
+[bold cyan]Workers:[/bold cyan] {w["online"]} online / {w["total"]} total
+[bold cyan]Tasks:[/bold cyan] {t["pending"]} pending | {t["dispatched"]} dispatched | {t["completed"]} completed
+[bold cyan]Visions:[/bold cyan] {v["total"]} total ({v["decomposed"]} decomposed)
 """
     return Panel(
         Align.center(stats_text, vertical="middle"),
@@ -182,10 +189,10 @@ def create_workers_table(workers: list) -> Panel:
     for w in workers:
         status_col = f"{status_color(w['status'])}{w['status']}[/]"
         table.add_row(
-            w['id'][:20] + "..." if len(w['id']) > 20 else w['id'],
-            w['persona'][:25] + "..." if len(w['persona']) > 25 else w['persona'],
+            w["id"][:20] + "..." if len(w["id"]) > 20 else w["id"],
+            w["persona"][:25] + "..." if len(w["persona"]) > 25 else w["persona"],
             status_col,
-            format_time(w['last_seen']),
+            format_time(w["last_seen"]),
         )
 
     return Panel(
@@ -205,11 +212,11 @@ def create_tasks_table(tasks: list) -> Panel:
 
     for t in tasks:
         status_col = f"{status_color(t['status'])}{t['status']}[/]"
-        summary = t['summary'][:40] + "..." if len(t['summary']) > 40 else t['summary']
-        assigned = t['assigned_to'][:15] + "..." if len(t['assigned_to']) > 15 else t['assigned_to']
+        summary = t["summary"][:40] + "..." if len(t["summary"]) > 40 else t["summary"]
+        assigned = t["assigned_to"][:15] + "..." if len(t["assigned_to"]) > 15 else t["assigned_to"]
 
         table.add_row(
-            t['id'][:16] + "..." if len(t['id']) > 16 else t['id'],
+            t["id"][:16] + "..." if len(t["id"]) > 16 else t["id"],
             summary,
             status_col,
             assigned,

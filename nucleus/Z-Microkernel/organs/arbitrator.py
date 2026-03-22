@@ -25,9 +25,7 @@ def __getattr__(name: str) -> object:
             module = importlib.import_module("organs.D_Execution.organs.arbitrator")
             return module.ConflictArbitrator
         except ImportError:
-            raise AttributeError(
-                f"{name} requires organs.D_Execution (not installed)"
-            ) from None
+            raise AttributeError(f"{name} requires organs.D_Execution (not installed)") from None
     raise AttributeError(name)
 
 

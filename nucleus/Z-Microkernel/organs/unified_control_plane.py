@@ -14,6 +14,7 @@ Tags:
 Authority: docs/improvement_plan_unified.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -26,9 +27,11 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
+
 
 _log = logging.getLogger(__name__)
 
@@ -72,6 +75,7 @@ def _is_supported_control_plane_error(exc: BaseException) -> bool:
 
 class SystemState(Enum):
     """系统状态"""
+
     HEALTHY = "healthy"
     DEGRADED = "degraded"
     CRITICAL = "critical"
@@ -81,6 +85,7 @@ class SystemState(Enum):
 @dataclass
 class CoordinationEvent:
     """协调事件"""
+
     event_type: str
     source: str
     target: str
@@ -136,11 +141,7 @@ class UnifiedControlPlane(BaseMembrane):
             },
         ]
 
-    def coordinate_cleanup_and_monitoring(
-        self,
-        domain: str,
-        dry_run: bool = True
-    ) -> dict:
+    def coordinate_cleanup_and_monitoring(self, domain: str, dry_run: bool = True) -> dict:
         """
         协调清理和监控
 
@@ -234,7 +235,9 @@ class UnifiedControlPlane(BaseMembrane):
 
         return {
             "status": "completed",
-            "decision": "approve_cleanup" if monitoring_step.get("risk_level") == "low" else "defer",
+            "decision": "approve_cleanup"
+            if monitoring_step.get("risk_level") == "low"
+            else "defer",
         }
 
     def _run_cleanup_execution(

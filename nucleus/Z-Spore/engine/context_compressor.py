@@ -118,9 +118,7 @@ class ContextCompressor:
 
     # ─── Token-budget internals ───────────────────────────────────────────────
 
-    def _token_compress(
-        self, context: dict | list | str, budget: int
-    ) -> dict | list | str:
+    def _token_compress(self, context: dict | list | str, budget: int) -> dict | list | str:
         """Apply tiered token-budget compression to *context*."""
         text = json.dumps(context) if not isinstance(context, str) else context
 
@@ -170,11 +168,7 @@ class ContextCompressor:
             half = max_chars // 2
             tail_half = half // 2
             omitted = len(text) - max_chars
-            return (
-                text[:half]
-                + f"\n...[{omitted} chars compressed]...\n"
-                + text[-tail_half:]
-            )
+            return text[:half] + f"\n...[{omitted} chars compressed]...\n" + text[-tail_half:]
         return text
 
     # ─── Graph-walker mode (legacy) ───────────────────────────────────────────
@@ -247,4 +241,3 @@ class ContextCompressor:
             如果图谱包含节点和边则返回 True。
         """
         return bool(self.graph.get("nodes")) and "edges" in self.graph
-

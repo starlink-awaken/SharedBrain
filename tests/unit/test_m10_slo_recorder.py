@@ -25,6 +25,7 @@ def tmp_db(tmp_path: Path):
 @pytest.fixture()
 def recorder(tmp_db: Path):
     from organs.D_Monitoring.organs.slo_recorder import SLORecorder
+
     return SLORecorder(db_path=str(tmp_db))
 
 
@@ -32,9 +33,11 @@ def recorder(tmp_db: Path):
 # SLOStatus dataclass
 # ---------------------------------------------------------------------------
 
+
 class TestSLOStatusDataclass:
     def test_fields_exist(self):
         from organs.D_Monitoring.organs.slo_recorder import SLOStatus
+
         s = SLOStatus(
             endpoint="/health",
             p95_ms=120.0,
@@ -49,6 +52,7 @@ class TestSLOStatusDataclass:
 
     def test_slo_ok_false_when_p95_breach(self):
         from organs.D_Monitoring.organs.slo_recorder import SLOStatus
+
         s = SLOStatus(
             endpoint="/slow",
             p95_ms=600.0,
@@ -65,6 +69,7 @@ class TestSLOStatusDataclass:
 # ---------------------------------------------------------------------------
 # record()
 # ---------------------------------------------------------------------------
+
 
 class TestRecord:
     def test_record_persists_success(self, recorder, tmp_db):
@@ -102,6 +107,7 @@ class TestRecord:
 
     def test_db_created_automatically(self, tmp_path):
         from organs.D_Monitoring.organs.slo_recorder import SLORecorder
+
         nested = tmp_path / "x" / "y" / "slo.db"
         SLORecorder(db_path=str(nested))
         assert nested.exists()
@@ -111,8 +117,11 @@ class TestRecord:
 # get_slo_status()
 # ---------------------------------------------------------------------------
 
+
 class TestGetSloStatus:
-    def _insert_records(self, db_path: str, endpoint: str, latencies: list[float], successes: list[bool]):
+    def _insert_records(
+        self, db_path: str, endpoint: str, latencies: list[float], successes: list[bool]
+    ):
         now = time.time()
         conn = sqlite3.connect(db_path)
         for lat, ok in zip(latencies, successes, strict=False):
@@ -173,6 +182,7 @@ class TestGetSloStatus:
     def test_custom_thresholds(self, tmp_path):
         """Custom thresholds are respected."""
         from organs.D_Monitoring.organs.slo_recorder import SLORecorder
+
         rec = SLORecorder(
             db_path=str(tmp_path / "slo.db"),
             p95_threshold_ms=200.0,  # tighter threshold

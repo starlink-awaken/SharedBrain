@@ -39,8 +39,10 @@ from dataclasses import dataclass, field
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 
 @dataclass
@@ -165,9 +167,7 @@ class SLODashboard(BaseMembrane):
             "-" * 52,
         ]
         for name, w in sorted(self._windows.items()):
-            lines.append(
-                f"{name:<20} {w.p50:>7.1f}ms {w.p95:>7.1f}ms {w.p99:>7.1f}ms {w.count:>6}"
-            )
+            lines.append(f"{name:<20} {w.p50:>7.1f}ms {w.p95:>7.1f}ms {w.p99:>7.1f}ms {w.count:>6}")
         return "\n".join(lines)
 
 

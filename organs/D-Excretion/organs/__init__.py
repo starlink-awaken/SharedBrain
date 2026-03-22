@@ -7,6 +7,7 @@ Summary: D-Excretion organs — archive management, knowledge distillation, garb
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 from organs.D_Excretion.organs.archive_index import ArchiveIndex, IndexDocument, SearchResult

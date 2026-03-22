@@ -9,6 +9,7 @@ Summary: "Demo script to test Metabolism (EU Budget) and Immunity"
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 if __name__ == "__main__" and __package__ is None:
@@ -70,7 +71,9 @@ def run_metabolic_lifecycle():
     EnergyLedger = _safe_import("organs.D_Economy.organs.energy_ledger", "EnergyLedger")
     Digestor = _safe_import("organs.D_Execution.organs.intent_digestor", "Digestor")
     MetabolicStage = _safe_import("organs.D_Execution.organs.intent_particle", "MetabolicStage")
-    MetabolicMonitor = _safe_import("organs.D_Execution.organs.metabolic_monitor", "MetabolicMonitor")
+    MetabolicMonitor = _safe_import(
+        "organs.D_Execution.organs.metabolic_monitor", "MetabolicMonitor"
+    )
     CapabilityMatcher = _safe_import("organs.D_Execution.organs.role_matcher", "CapabilityMatcher")
     RoleManager = _safe_import("organs.D_Memory.organs.role_manager", "RoleManager")
 

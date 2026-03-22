@@ -19,6 +19,7 @@ WorkerContext — identity and task-context carrier for SharedBrain swarm worker
 External agents (Claude Code, CLI tools) discover their identity and MCP endpoint
 by reading a ``.bos_worker_context.json`` file written to their working directory.
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -147,6 +148,7 @@ def read_worker_context(path: str) -> WorkerContext:
 # ---------------------------------------------------------------------------
 # WorkerIdentity — lightweight env-var-based identity carrier
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class WorkerIdentity:
@@ -324,6 +326,7 @@ def generate_possession_prompt(
 # ---------------------------------------------------------------------------
 # FIX 5-STAR: Soul Possession Telemetry
 # ---------------------------------------------------------------------------
+
 
 def track_soul_read(
     worker_id: str,

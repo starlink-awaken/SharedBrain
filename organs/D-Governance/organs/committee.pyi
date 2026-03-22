@@ -7,25 +7,25 @@ from typing import Any
 from _typeshed import Incomplete
 
 class RoleType(StrEnum):
-    CTO = 'cto'
-    CPO = 'cpo'
-    CGO = 'cgo'
-    QA_LEAD = 'qa_lead'
-    TECH_LEAD = 'tech_lead'
-    SECURITY = 'security'
-    DATA_ARCHITECT = 'data_architect'
-    PLATFORM = 'platform'
-    RESEARCHER = 'researcher'
-    DOMAIN_EXPERT = 'domain_expert'
-    FACILITATOR = 'facilitator'
-    DEVIL_ADVOCATE = 'devil_advocate'
-    SYNTHESIZER = 'synthesizer'
+    CTO = "cto"
+    CPO = "cpo"
+    CGO = "cgo"
+    QA_LEAD = "qa_lead"
+    TECH_LEAD = "tech_lead"
+    SECURITY = "security"
+    DATA_ARCHITECT = "data_architect"
+    PLATFORM = "platform"
+    RESEARCHER = "researcher"
+    DOMAIN_EXPERT = "domain_expert"
+    FACILITATOR = "facilitator"
+    DEVIL_ADVOCATE = "devil_advocate"
+    SYNTHESIZER = "synthesizer"
 
 class DecisionAuthority(StrEnum):
-    UNILATERAL = 'unilateral'
-    CONSENSUS = 'consensus'
-    MAJORITY = 'majority'
-    ADVISORY = 'advisory'
+    UNILATERAL = "unilateral"
+    CONSENSUS = "consensus"
+    MAJORITY = "majority"
+    ADVISORY = "advisory"
 
 @dataclass
 class CommitteeRole:
@@ -81,7 +81,16 @@ class CommitteeCharter:
 class Committee:
     charter: Incomplete
     metadata: dict[str, Any]
-    def __init__(self, charter: CommitteeCharter | None = None, *, name: str = '', purpose: str = '', domain: str = 'general', roles: list[CommitteeRole] | None = None, metadata: dict[str, Any] | None = None) -> None: ...
+    def __init__(
+        self,
+        charter: CommitteeCharter | None = None,
+        *,
+        name: str = "",
+        purpose: str = "",
+        domain: str = "general",
+        roles: list[CommitteeRole] | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> None: ...
     @property
     def name(self) -> str: ...
     @property
@@ -93,24 +102,34 @@ class Committee:
     def decision_makers(self) -> list[CommitteeRole]: ...
     def role_names(self) -> list[str]: ...
     def add_role(self, role: CommitteeRole) -> None: ...
-    def deliberate(self, question: str, context: str = '', options: list[str] | None = None) -> DeliberationResult: ...
-    def record_decision(self, result: DeliberationResult, decision: str, rationale: str, perspectives: dict[str, str] | None = None) -> None: ...
+    def deliberate(
+        self, question: str, context: str = "", options: list[str] | None = None
+    ) -> DeliberationResult: ...
+    def record_decision(
+        self,
+        result: DeliberationResult,
+        decision: str,
+        rationale: str,
+        perspectives: dict[str, str] | None = None,
+    ) -> None: ...
     def get_decision_log(self) -> list[dict[str, Any]]: ...
     def summary(self) -> str: ...
     def to_markdown(self) -> str: ...
     @classmethod
-    def create_standard(cls, project_name: str, purpose: str = '') -> Committee: ...
+    def create_standard(cls, project_name: str, purpose: str = "") -> Committee: ...
 
 def make_product_committee() -> Committee: ...
 def make_execution_committee() -> Committee: ...
-def make_advisory_committee(domain: str = 'general') -> Committee: ...
+def make_advisory_committee(domain: str = "general") -> Committee: ...
 
 class CommitteeFactory:
     DOMAIN_PRESETS: dict[str, list[RoleType]]
     ROLE_DEFAULTS: dict[RoleType, dict[str, Any]]
     TEMPLATES: dict[str, Any]
     @classmethod
-    def for_domain(cls, domain: str, goal: str = '', custom_roles: list[RoleType] | None = None) -> Committee: ...
+    def for_domain(
+        cls, domain: str, goal: str = "", custom_roles: list[RoleType] | None = None
+    ) -> Committee: ...
     @classmethod
     def from_config(cls, config: dict[str, Any]) -> Committee: ...
     @classmethod
@@ -128,4 +147,4 @@ class CommitteeFactory:
     @classmethod
     def execution_committee(cls) -> Committee: ...
     @classmethod
-    def advisory_committee(cls, domain: str = 'general') -> Committee: ...
+    def advisory_committee(cls, domain: str = "general") -> Committee: ...

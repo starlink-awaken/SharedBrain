@@ -8,6 +8,7 @@ Layer: L3
 Summary: Test suite for D-Economy URI route registration failure scenarios.
 ---
 """
+
 from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
@@ -40,7 +41,7 @@ class TestEconomyRouteRegistrationFailure:
         mock_router = MagicMock()
 
         # Mock module to raise ImportError when importing energy_ledger
-        with patch('importlib.import_module') as mock_import:
+        with patch("importlib.import_module") as mock_import:
             mock_import.side_effect = ImportError("D-Economy unavailable")
 
             register_economy_routes(mock_router)
@@ -74,8 +75,8 @@ class TestEconomyRouteRegistrationFailure:
         mock_module.EnergyLedger = None
         mock_module.Ledger = None
 
-        with patch('importlib.import_module', return_value=mock_module):
-            with patch('organs.D_Economy.organs.uri_registrar.BOSUri') as mock_uri_cls:
+        with patch("importlib.import_module", return_value=mock_module):
+            with patch("organs.D_Economy.organs.uri_registrar.BOSUri") as mock_uri_cls:
                 mock_parsed = MagicMock()
                 mock_parsed.resource = "ledger"
                 mock_parsed.action = "deduct"
@@ -101,10 +102,12 @@ class TestEconomyRouteRegistrationFailure:
         mock_energy_module.EnergyLedger = MagicMock(return_value=mock_ledger)
 
         mock_rep_module = MagicMock()
-        mock_rep_module.ReputationLedger = MagicMock(return_value=MagicMock(
-            get_reputation=MagicMock(return_value={"reputation": 0.95}),
-            list_top_nodes=MagicMock(return_value=[{"node_id": "node1"}])
-        ))
+        mock_rep_module.ReputationLedger = MagicMock(
+            return_value=MagicMock(
+                get_reputation=MagicMock(return_value={"reputation": 0.95}),
+                list_top_nodes=MagicMock(return_value=[{"node_id": "node1"}]),
+            )
+        )
 
         def import_side_effect(module_name):
             if "energy_ledger" in module_name:
@@ -113,8 +116,8 @@ class TestEconomyRouteRegistrationFailure:
                 return mock_rep_module
             return MagicMock()
 
-        with patch('importlib.import_module', side_effect=import_side_effect):
-            with patch('organs.D_Economy.organs.uri_registrar.BOSUri') as mock_uri_cls:
+        with patch("importlib.import_module", side_effect=import_side_effect):
+            with patch("organs.D_Economy.organs.uri_registrar.BOSUri") as mock_uri_cls:
                 mock_parsed = MagicMock()
                 mock_parsed.resource = "market"
                 mock_parsed.action = "status"
@@ -130,14 +133,16 @@ class TestEconomyRouteRegistrationFailure:
         from nucleus.Z_Microkernel.organs.uri_router import URIRouter
 
         # Mock the economy domain routes to fail
-        with patch('nucleus.Z_Microkernel.organs.uri_router._register_economy_domain_routes',
-                   side_effect=ImportError("D-Economy unavailable")):
+        with patch(
+            "nucleus.Z_Microkernel.organs.uri_router._register_economy_domain_routes",
+            side_effect=ImportError("D-Economy unavailable"),
+        ):
             # Should not crash, just log warning
             router = URIRouter()
 
             # Verify router still works for other domains
             assert router is not None
-            assert hasattr(router, 'resolve')
+            assert hasattr(router, "resolve")
 
 
 if __name__ == "__main__":

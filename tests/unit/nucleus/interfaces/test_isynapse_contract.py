@@ -7,6 +7,7 @@ Summary: Contract tests for ISynapseWorker ABC — describe/accept/heartbeat met
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

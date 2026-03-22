@@ -25,7 +25,7 @@ class TestSpawnInstance:
     def test_spawn_instance_method_exists(self):
         """Verify spawn_instance method exists on OrganIncubator."""
         incubator = OrganIncubator()
-        assert hasattr(incubator, 'spawn_instance'), "spawn_instance method should exist"
+        assert hasattr(incubator, "spawn_instance"), "spawn_instance method should exist"
         assert callable(incubator.spawn_instance), "spawn_instance should be callable"
 
     def test_spawn_instance_missing_port_config(self):
@@ -33,36 +33,29 @@ class TestSpawnInstance:
         incubator = OrganIncubator()
 
         with pytest.raises(ValueError, match="Missing required config key: port"):
-            incubator.spawn_instance({
-                "memory_limit": "512M",
-                "organs": ["swarm"]
-            })
+            incubator.spawn_instance({"memory_limit": "512M", "organs": ["swarm"]})
 
     def test_spawn_instance_missing_memory_limit_config(self):
         """Test that missing 'memory_limit' in config raises ValueError."""
         incubator = OrganIncubator()
 
         with pytest.raises(ValueError, match="Missing required config key: memory_limit"):
-            incubator.spawn_instance({
-                "port": 8081,
-                "organs": ["swarm"]
-            })
+            incubator.spawn_instance({"port": 8081, "organs": ["swarm"]})
 
     def test_spawn_instance_missing_organs_config(self):
         """Test that missing 'organs' in config raises ValueError."""
         incubator = OrganIncubator()
 
         with pytest.raises(ValueError, match="Missing required config key: organs"):
-            incubator.spawn_instance({
-                "port": 8081,
-                "memory_limit": "512M"
-            })
+            incubator.spawn_instance({"port": 8081, "memory_limit": "512M"})
 
-    @patch('subprocess.Popen')
-    @patch('pathlib.Path.write_text')
-    @patch('pathlib.Path.mkdir')
-    @patch('os.getpid')
-    def test_spawn_instance_creates_process(self, mock_getpid, _mock_mkdir, _mock_write, mock_popen):
+    @patch("subprocess.Popen")
+    @patch("pathlib.Path.write_text")
+    @patch("pathlib.Path.mkdir")
+    @patch("os.getpid")
+    def test_spawn_instance_creates_process(
+        self, mock_getpid, _mock_mkdir, _mock_write, mock_popen
+    ):
         """Test that spawn_instance creates a subprocess with correct config."""
         # Setup mocks
         mock_getpid.return_value = 12345
@@ -72,11 +65,7 @@ class TestSpawnInstance:
 
         incubator = OrganIncubator()
 
-        config = {
-            "port": 8081,
-            "memory_limit": "512M",
-            "organs": ["swarm", "knowledge_graph"]
-        }
+        config = {"port": 8081, "memory_limit": "512M", "organs": ["swarm", "knowledge_graph"]}
 
         child_pid = incubator.spawn_instance(config)
 
@@ -92,16 +81,16 @@ class TestSpawnInstance:
         assert "-m" in call_args[0][0][1], "Should use -m flag"
 
         # Check environment variables
-        env = call_args[1]['env']
-        assert env['BOS_PARENT_PID'] == '12345', "Should set parent PID"
-        assert env['BOS_CHILD_PORT'] == '8081', "Should set child port"
-        assert env['BOS_MEMORY_LIMIT'] == '512M', "Should set memory limit"
-        assert env['BOS_ORGANS'] == 'swarm,knowledge_graph', "Should set organs list"
+        env = call_args[1]["env"]
+        assert env["BOS_PARENT_PID"] == "12345", "Should set parent PID"
+        assert env["BOS_CHILD_PORT"] == "8081", "Should set child port"
+        assert env["BOS_MEMORY_LIMIT"] == "512M", "Should set memory limit"
+        assert env["BOS_ORGANS"] == "swarm,knowledge_graph", "Should set organs list"
 
-    @patch('subprocess.Popen')
-    @patch('pathlib.Path.write_text')
-    @patch('pathlib.Path.mkdir')
-    @patch('os.kill')
+    @patch("subprocess.Popen")
+    @patch("pathlib.Path.write_text")
+    @patch("pathlib.Path.mkdir")
+    @patch("os.kill")
     def test_spawn_instance_tracks_child_instance(
         self,
         mock_kill,
@@ -116,25 +105,21 @@ class TestSpawnInstance:
 
         incubator = OrganIncubator()
 
-        config = {
-            "port": 8081,
-            "memory_limit": "512M",
-            "organs": ["swarm"]
-        }
+        config = {"port": 8081, "memory_limit": "512M", "organs": ["swarm"]}
 
         _child_pid = incubator.spawn_instance(config)
 
         # Verify child is tracked
         children = incubator.list_child_instances()
         assert len(children) == 1, "Should track one child"
-        assert children[0]['pid'] == 54321, "Should track correct PID"
-        assert children[0]['config'] == config, "Should track config"
-        assert children[0]['status'] == 'running', "Should show running status"
+        assert children[0]["pid"] == 54321, "Should track correct PID"
+        assert children[0]["config"] == config, "Should track config"
+        assert children[0]["status"] == "running", "Should show running status"
         mock_kill.assert_called_once_with(54321, 0)
 
-    @patch('subprocess.Popen')
-    @patch('pathlib.Path.write_text')
-    @patch('pathlib.Path.mkdir')
+    @patch("subprocess.Popen")
+    @patch("pathlib.Path.write_text")
+    @patch("pathlib.Path.mkdir")
     def test_spawn_instance_writes_metadata_file(self, _mock_mkdir, mock_write, mock_popen):
         """Test that spawn_instance writes child metadata to file."""
         mock_process = Mock()
@@ -143,11 +128,7 @@ class TestSpawnInstance:
 
         incubator = OrganIncubator()
 
-        config = {
-            "port": 8081,
-            "memory_limit": "512M",
-            "organs": ["swarm"]
-        }
+        config = {"port": 8081, "memory_limit": "512M", "organs": ["swarm"]}
 
         incubator.spawn_instance(config)
 
@@ -158,10 +139,10 @@ class TestSpawnInstance:
         written_content = mock_write.call_args[0][0]
         metadata = json.loads(written_content)
 
-        assert metadata['pid'] == 54321, "Metadata should contain PID"
-        assert metadata['config'] == config, "Metadata should contain config"
-        assert 'parent_pid' in metadata, "Metadata should contain parent PID"
-        assert 'started_at' in metadata, "Metadata should contain timestamp"
+        assert metadata["pid"] == 54321, "Metadata should contain PID"
+        assert metadata["config"] == config, "Metadata should contain config"
+        assert "parent_pid" in metadata, "Metadata should contain parent PID"
+        assert "started_at" in metadata, "Metadata should contain timestamp"
 
     def test_spawn_instance_wraps_supported_configuration_failures_in_runtime_error(self):
         """Configuration type errors after required-key validation are wrapped."""
@@ -178,7 +159,7 @@ class TestSpawnInstance:
 
         assert isinstance(exc_info.value.__cause__, TypeError)
 
-    @patch('subprocess.Popen', side_effect=OSError("spawn failed"))
+    @patch("subprocess.Popen", side_effect=OSError("spawn failed"))
     def test_spawn_instance_wraps_supported_subprocess_failures_in_runtime_error(self, mock_popen):
         """Subprocess startup failures are surfaced as RuntimeError."""
         incubator = OrganIncubator()
@@ -195,9 +176,9 @@ class TestSpawnInstance:
         assert isinstance(exc_info.value.__cause__, OSError)
         mock_popen.assert_called_once()
 
-    @patch('subprocess.Popen')
-    @patch('pathlib.Path.write_text', side_effect=OSError("disk full"))
-    @patch('pathlib.Path.mkdir')
+    @patch("subprocess.Popen")
+    @patch("pathlib.Path.write_text", side_effect=OSError("disk full"))
+    @patch("pathlib.Path.mkdir")
     def test_spawn_instance_cleans_up_child_tracking_when_metadata_write_fails(
         self,
         mock_mkdir,
@@ -236,10 +217,10 @@ class TestListChildInstances:
         children = incubator.list_child_instances()
         assert children == [], "Should return empty list when no children"
 
-    @patch('subprocess.Popen')
-    @patch('pathlib.Path.write_text')
-    @patch('pathlib.Path.mkdir')
-    @patch('os.kill')
+    @patch("subprocess.Popen")
+    @patch("pathlib.Path.write_text")
+    @patch("pathlib.Path.mkdir")
+    @patch("os.kill")
     def test_list_child_instances_returns_all(
         self,
         mock_kill,
@@ -268,8 +249,8 @@ class TestListChildInstances:
         children = incubator.list_child_instances()
 
         assert len(children) == 2, "Should return two children"
-        assert children[0]['pid'] == 54321, "Should have first child"
-        assert children[1]['pid'] == 54322, "Should have second child"
+        assert children[0]["pid"] == 54321, "Should have first child"
+        assert children[1]["pid"] == 54322, "Should have second child"
 
 
 class TestTerminateChildInstance:
@@ -281,11 +262,11 @@ class TestTerminateChildInstance:
         result = incubator.terminate_child_instance(12345)
         assert not result, "Should return False when no children"
 
-    @patch('subprocess.Popen')
-    @patch('pathlib.Path.write_text')
-    @patch('pathlib.Path.mkdir')
-    @patch('pathlib.Path.exists', return_value=False)
-    @patch('os.kill')
+    @patch("subprocess.Popen")
+    @patch("pathlib.Path.write_text")
+    @patch("pathlib.Path.mkdir")
+    @patch("pathlib.Path.exists", return_value=False)
+    @patch("os.kill")
     def test_terminate_child_instance_sends_sigterm(
         self,
         mock_kill,

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -331,9 +332,7 @@ class TestSoulConstitutionConstraints:
         truth_seeking_files = []
         for py_file in find_python_files("nucleus/Z-Core"):
             content = _read_text_or_none(py_file)
-            if content is not None and (
-                "TruthSeeking" in content or "truth" in content.lower()
-            ):
+            if content is not None and ("TruthSeeking" in content or "truth" in content.lower()):
                 truth_seeking_files.append(str(py_file))
 
         # 这是一个宽松检查

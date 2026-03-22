@@ -10,6 +10,7 @@ Constraint: "[!!] LLM_DRIVEN_DISTILLATION"
 Summary: '知识提纯器 (重构版)：利用大模型将原始任务日志与系统快照提炼为长期记忆与进化报告。'
 ---
 """
+
 from __future__ import annotations
 
 # 🧠 知识提纯器 (Knowledge Distiller - KD-01)
@@ -23,22 +24,34 @@ _log = logging.getLogger(__name__)
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
         def call(self, *a, **kw):
             _log.warning("BaseMembrane stub called — nucleus.Z_Microkernel unavailable")
             return {"status": "error", "message": "BaseMembrane not available"}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 try:
     from cognitive_gateway import Gateway

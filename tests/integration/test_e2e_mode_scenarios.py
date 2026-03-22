@@ -13,6 +13,7 @@ Run::
     python3 -m pytest tests/integration/test_e2e_mode_scenarios.py -v \
         --timeout=60 --tb=long --override-ini="addopts="
 """
+
 from __future__ import annotations
 
 import importlib
@@ -117,9 +118,9 @@ class TestPossessionMode:
 
     def test_mcp_tool_call_ping(self, mcp_mod):
         """MCP _tool_ping returns valid pong response."""
-        handler_cls = getattr(
-            mcp_mod.MCPServerManager, "_handler_class", None
-        ) or getattr(mcp_mod, "_MCPRequestHandler", None)
+        handler_cls = getattr(mcp_mod.MCPServerManager, "_handler_class", None) or getattr(
+            mcp_mod, "_MCPRequestHandler", None
+        )
         assert handler_cls is not None, "Cannot locate _MCPRequestHandler"
 
         # _tool_ping is a staticmethod / classmethod / instance method on the handler
@@ -273,9 +274,7 @@ class TestEgoMode:
 
     def test_ego_dispatch_loop_tick(self, ego_mod, bridge_mod, loop_mod):
         """EgoDispatchLoop.tick() dispatches tasks through the pipeline."""
-        engine = ego_mod.EgoEngine(
-            config={"boredom_threshold": 0.01, "dopamine_cooldown": 0.0}
-        )
+        engine = ego_mod.EgoEngine(config={"boredom_threshold": 0.01, "dopamine_cooldown": 0.0})
         engine.register_interest("ops", initial_score=0.9)
         engine._last_activity = time.time() - 600
 
@@ -285,9 +284,7 @@ class TestEgoMode:
         scheduler = MagicMock()
         scheduler.submit = MagicMock(return_value="sched-001")
 
-        loop = loop_mod.EgoDispatchLoop(
-            ego_engine=engine, task_bridge=bridge, scheduler=scheduler
-        )
+        loop = loop_mod.EgoDispatchLoop(ego_engine=engine, task_bridge=bridge, scheduler=scheduler)
         results = loop.tick()
         assert isinstance(results, list)
 
@@ -612,11 +609,13 @@ class TestDigitalTwinFlow:
         db = str(tmp_path / "facts2.db")
         fg = fact_mod.FactGraph(db_path=db)
 
-        ids = fg.add_facts([
-            ("alice", "knows", "bob", None),
-            ("bob", "knows", "charlie", None),
-            ("alice", "works_at", "acme", {"department": "eng"}),
-        ])
+        ids = fg.add_facts(
+            [
+                ("alice", "knows", "bob", None),
+                ("bob", "knows", "charlie", None),
+                ("alice", "works_at", "acme", {"department": "eng"}),
+            ]
+        )
         assert len(ids) == 3
 
         results = fg.query(sub="alice")

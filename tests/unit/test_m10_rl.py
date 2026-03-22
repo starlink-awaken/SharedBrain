@@ -1,4 +1,5 @@
 """Tests for RL optimizer (M10: autonomous evolution)."""
+
 from __future__ import annotations
 
 import random
@@ -64,9 +65,7 @@ class TestQLearningAgent:
         assert agent.epsilon < initial
 
     def test_epsilon_never_below_epsilon_min(self):
-        agent = QLearningAgent(
-            actions=ACTIONS, epsilon=0.3, epsilon_min=0.05, epsilon_decay=0.1
-        )
+        agent = QLearningAgent(actions=ACTIONS, epsilon=0.3, epsilon_min=0.05, epsilon_decay=0.1)
         # Force many decay steps
         for _ in range(100):
             agent.learn(STATE, "node_A", reward=0.0, next_state=STATE)
@@ -93,9 +92,7 @@ class TestQLearningAgent:
     def test_convergence_with_consistent_rewards(self):
         """After 100 successful steps, best Q for rewarded action is highest."""
         random.seed(42)
-        agent = QLearningAgent(
-            actions=ACTIONS, epsilon=0.0, alpha=0.1, gamma=0.9
-        )
+        agent = QLearningAgent(actions=ACTIONS, epsilon=0.0, alpha=0.1, gamma=0.9)
         for _ in range(100):
             agent.learn(STATE, "node_A", reward=1.0, next_state=STATE)
             agent.learn(STATE, "node_B", reward=-1.0, next_state=STATE)

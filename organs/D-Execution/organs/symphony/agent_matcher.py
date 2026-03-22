@@ -46,20 +46,32 @@ logger = logging.getLogger(__name__)
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
 
 
 class AgentMatcher(BaseMembrane):
@@ -151,7 +163,10 @@ class AgentMatcher(BaseMembrane):
 
         now = time.time()
         # 检查缓存是否仍然有效
-        if self._reputation_cache and (now - self._reputation_cache_time) < self._reputation_cache_ttl:
+        if (
+            self._reputation_cache
+            and (now - self._reputation_cache_time) < self._reputation_cache_ttl
+        ):
             return
 
         try:
@@ -271,9 +286,7 @@ class AgentMatcher(BaseMembrane):
             filtered_agents = agents
 
         if not filtered_agents:
-            logger.error(
-                f"[TRK-014] 所有节点均被熔断器隔离，任务 {task.task_id} 无法分配"
-            )
+            logger.error(f"[TRK-014] 所有节点均被熔断器隔离，任务 {task.task_id} 无法分配")
             raise ValueError("所有 Agent 均被熔断器隔离")
 
         scores = []

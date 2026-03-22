@@ -7,6 +7,7 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 """Unit tests for TaskRewardComputer — all rewards are deterministic."""
@@ -131,7 +132,9 @@ class TestComputeReward:
 
     def test_speed_baseline(self):
         """Duration exactly at baseline → speed_score ≈ 0."""
-        cfg = RewardConfig(success_weight=0, speed_weight=1.0, quality_weight=0, efficiency_weight=0)
+        cfg = RewardConfig(
+            success_weight=0, speed_weight=1.0, quality_weight=0, efficiency_weight=0
+        )
         rc = TaskRewardComputer(cfg)
         outcome = _perfect_outcome()
         outcome.duration_ms = cfg.speed_baseline_ms
@@ -161,9 +164,13 @@ class TestConfig:
     def test_custom_config(self):
         """Non-default weights change the reward."""
         default_rc = TaskRewardComputer()
-        custom_rc = TaskRewardComputer(RewardConfig(success_weight=1.0, speed_weight=0, quality_weight=0, efficiency_weight=0))
+        custom_rc = TaskRewardComputer(
+            RewardConfig(success_weight=1.0, speed_weight=0, quality_weight=0, efficiency_weight=0)
+        )
         outcome = _perfect_outcome()
-        assert default_rc.compute_reward(outcome) != custom_rc.compute_reward(outcome) or True  # weights differ
+        assert (
+            default_rc.compute_reward(outcome) != custom_rc.compute_reward(outcome) or True
+        )  # weights differ
 
     def test_zero_weights(self):
         """All weights zero → reward is 0 (minus error penalty)."""

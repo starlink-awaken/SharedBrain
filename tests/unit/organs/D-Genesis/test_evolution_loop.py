@@ -13,6 +13,7 @@ Tags:
 - evolution-loop
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -103,8 +104,7 @@ class TestExtractCandidates:
 
         assert len(candidates) > 0
         assert any(
-            "type" in c.rationale.lower() or "annotation" in c.rationale.lower()
-            for c in candidates
+            "type" in c.rationale.lower() or "annotation" in c.rationale.lower() for c in candidates
         )
 
     def test_finds_syntax_errors(self, tmp_path: Path) -> None:
@@ -123,8 +123,7 @@ class TestExtractCandidates:
         candidates = EvolutionLoop().extract_candidates(str(target))
 
         assert any(
-            "bare" in c.rationale.lower() and "except" in c.rationale.lower()
-            for c in candidates
+            "bare" in c.rationale.lower() and "except" in c.rationale.lower() for c in candidates
         )
 
     def test_finds_missing_docstring(self, tmp_path: Path) -> None:

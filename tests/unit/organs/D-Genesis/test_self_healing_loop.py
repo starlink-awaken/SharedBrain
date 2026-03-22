@@ -54,6 +54,7 @@ class _NoIOHealingLoop(SelfHealingLoop):
 # Detection
 # -----------------------------------------------------------------------
 
+
 class TestDetect(unittest.TestCase):
     def setUp(self) -> None:
         self.loop = _NoIOHealingLoop()
@@ -75,6 +76,7 @@ class TestDetect(unittest.TestCase):
 # -----------------------------------------------------------------------
 # Diagnosis
 # -----------------------------------------------------------------------
+
 
 class TestDiagnose(unittest.TestCase):
     def setUp(self) -> None:
@@ -106,6 +108,7 @@ class TestDiagnose(unittest.TestCase):
 # Patch generation
 # -----------------------------------------------------------------------
 
+
 class TestGeneratePatch(unittest.TestCase):
     def setUp(self) -> None:
         self.loop = _NoIOHealingLoop(
@@ -132,6 +135,7 @@ class TestGeneratePatch(unittest.TestCase):
 # -----------------------------------------------------------------------
 # Audit
 # -----------------------------------------------------------------------
+
 
 class TestAuditPatch(unittest.TestCase):
     def setUp(self) -> None:
@@ -170,6 +174,7 @@ class TestAuditPatch(unittest.TestCase):
 # -----------------------------------------------------------------------
 # Apply
 # -----------------------------------------------------------------------
+
 
 class TestApplyPatch(unittest.TestCase):
     def setUp(self) -> None:
@@ -217,6 +222,7 @@ class TestApplyPatch(unittest.TestCase):
 # Verify
 # -----------------------------------------------------------------------
 
+
 class TestVerify(unittest.TestCase):
     def setUp(self) -> None:
         self.loop = _NoIOHealingLoop()
@@ -262,6 +268,7 @@ class TestVerify(unittest.TestCase):
 # Rollback
 # -----------------------------------------------------------------------
 
+
 class TestRollback(unittest.TestCase):
     def test_rollback_restores_original(self) -> None:
         loop = _NoIOHealingLoop(
@@ -290,6 +297,7 @@ class TestRollback(unittest.TestCase):
 # -----------------------------------------------------------------------
 # Full cycle
 # -----------------------------------------------------------------------
+
 
 class TestFullCycle(unittest.TestCase):
     def test_full_heal_cycle_success(self) -> None:
@@ -322,6 +330,7 @@ class TestFullCycle(unittest.TestCase):
 # Concurrency and retries
 # -----------------------------------------------------------------------
 
+
 class TestConcurrencyAndRetries(unittest.TestCase):
     def test_max_concurrent_sessions(self) -> None:
         loop = _NoIOHealingLoop()
@@ -345,6 +354,7 @@ class TestConcurrencyAndRetries(unittest.TestCase):
 # -----------------------------------------------------------------------
 # History and stats
 # -----------------------------------------------------------------------
+
 
 class TestHistoryAndStats(unittest.TestCase):
     def test_get_history(self) -> None:
@@ -373,6 +383,7 @@ class TestHistoryAndStats(unittest.TestCase):
 # -----------------------------------------------------------------------
 # Thread safety
 # -----------------------------------------------------------------------
+
 
 class TestThreadSafety(unittest.TestCase):
     def test_thread_safety(self) -> None:
@@ -404,7 +415,8 @@ class TestThreadSafety(unittest.TestCase):
         self.assertEqual(len(results), 10)
         for s in results:
             self.assertIn(
-                s.phase, (HealingPhase.COMPLETE, HealingPhase.FAILED),
+                s.phase,
+                (HealingPhase.COMPLETE, HealingPhase.FAILED),
             )
 
 

@@ -7,10 +7,11 @@ from _typeshed import Incomplete
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
-__all__ = ['Arena', 'BenchmarkResult', 'Scenario', 'ScenarioResult', 'make_standard_scenarios']
+__all__ = ["Arena", "BenchmarkResult", "Scenario", "ScenarioResult", "make_standard_scenarios"]
 
 class BaseMembrane:
     def __init__(self, *args, **kwargs) -> None: ...
+
 ScenarioMetrics = dict[str, str | int | float | bool | None]
 ScenarioSummary = dict[str, int | float]
 BenchmarkSummary = dict[str, int | float | list[ScenarioMetrics]]
@@ -54,7 +55,9 @@ class Arena(BaseMembrane):
     STANDARD_SCENARIO_IDS: Incomplete
     def __init__(self) -> None: ...
     def register_scenario(self, scenario: Scenario) -> None: ...
-    def register_bug_replay(self, bug_id: str, scenario: Scenario, expected_result: Any) -> None: ...
+    def register_bug_replay(
+        self, bug_id: str, scenario: Scenario, expected_result: Any
+    ) -> None: ...
     def run_benchmark(self, scenario_ids: list[str] | None = None) -> BenchmarkResult: ...
     def replay_bug(self, bug_id: str) -> ScenarioResult: ...
 

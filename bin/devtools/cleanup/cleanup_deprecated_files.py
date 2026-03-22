@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -40,22 +41,17 @@ DEPRECATED_FILES = [
     "nucleus/Z-Microkernel/config/__init__.py",
     "nucleus/Z-Microkernel/config/harness_config.py",
     "nucleus/Z_Microkernel/config/__init__.py",
-
     # Logging redirects
     "nucleus/Z-Microkernel/logging/__init__.py",
     "nucleus/Z_Microkernel/logging/__init__.py",
-
     # Metrics redirects
     "nucleus/Z-Microkernel/metrics/__init__.py",
     "nucleus/Z_Microkernel/metrics/__init__.py",
-
     # Security redirects
     "nucleus/Z-Microkernel/security/__init__.py",
-
     # Shared/Router redirects
     "nucleus/Z-Microkernel/shared/__init__.py",
     "nucleus/Z-Microkernel/shared/router/__init__.py",
-
     # Interfaces redirects
     "nucleus/Z-Microkernel/interfaces/__init__.py",
     "nucleus/Z-Microkernel/interfaces/storage/__init__.py",
@@ -66,52 +62,29 @@ DEPRECATED_FILES = [
 # Import mapping: old -> new
 IMPORT_MAPPINGS = {
     # Config
-    r"from nucleus\.Z_Microkernel\.config\.harness_config import":
-        "from nucleus.Z_Microkernel.infrastructure.config.harness_config import",
-    r"from nucleus\.Z_Microkernel\.config import":
-        "from nucleus.Z_Microkernel.infrastructure.config import",
-    r"from nucleus\.Z-Microkernel\.config\.harness_config import":
-        "from nucleus.Z_Microkernel.infrastructure.config.harness_config import",
-    r"from nucleus\.Z-Microkernel\.config import":
-        "from nucleus.Z_Microkernel.infrastructure.config import",
-
+    r"from nucleus\.Z_Microkernel\.config\.harness_config import": "from nucleus.Z_Microkernel.infrastructure.config.harness_config import",
+    r"from nucleus\.Z_Microkernel\.config import": "from nucleus.Z_Microkernel.infrastructure.config import",
+    r"from nucleus\.Z-Microkernel\.config\.harness_config import": "from nucleus.Z_Microkernel.infrastructure.config.harness_config import",
+    r"from nucleus\.Z-Microkernel\.config import": "from nucleus.Z_Microkernel.infrastructure.config import",
     # Logging
-    r"from nucleus\.Z_Microkernel\.logging import":
-        "from nucleus.Z_Microkernel.infrastructure.monitoring import",
-    r"from nucleus\.Z-Microkernel\.logging import":
-        "from nucleus.Z_Microkernel.infrastructure.monitoring import",
-
+    r"from nucleus\.Z_Microkernel\.logging import": "from nucleus.Z_Microkernel.infrastructure.monitoring import",
+    r"from nucleus\.Z-Microkernel\.logging import": "from nucleus.Z_Microkernel.infrastructure.monitoring import",
     # Metrics
-    r"from nucleus\.Z_Microkernel\.metrics import":
-        "from nucleus.Z_Microkernel.infrastructure.monitoring import",
-    r"from nucleus\.Z-Microkernel\.metrics import":
-        "from nucleus.Z_Microkernel.infrastructure.monitoring import",
-
+    r"from nucleus\.Z_Microkernel\.metrics import": "from nucleus.Z_Microkernel.infrastructure.monitoring import",
+    r"from nucleus\.Z-Microkernel\.metrics import": "from nucleus.Z_Microkernel.infrastructure.monitoring import",
     # Security
-    r"from nucleus\.Z_Microkernel\.security import":
-        "from nucleus.Z_Microkernel.syscall.security import",
-    r"from nucleus\.Z-Microkernel\.security import":
-        "from nucleus.Z_Microkernel.syscall.security import",
-
+    r"from nucleus\.Z_Microkernel\.security import": "from nucleus.Z_Microkernel.syscall.security import",
+    r"from nucleus\.Z-Microkernel\.security import": "from nucleus.Z_Microkernel.syscall.security import",
     # Shared/Router
-    r"from nucleus\.Z_Microkernel\.shared\.router import":
-        "from nucleus.Z_Microkernel.mesh.routing import",
-    r"from nucleus\.Z-Microkernel\.shared\.router import":
-        "from nucleus.Z_Microkernel.mesh.routing import",
-    r"from nucleus\.Z_Microkernel\.shared import router":
-        "from nucleus.Z_Microkernel.mesh import routing as router",
-    r"from nucleus\.Z-Microkernel\.shared import router":
-        "from nucleus.Z_Microkernel.mesh import routing as router",
-
+    r"from nucleus\.Z_Microkernel\.shared\.router import": "from nucleus.Z_Microkernel.mesh.routing import",
+    r"from nucleus\.Z-Microkernel\.shared\.router import": "from nucleus.Z_Microkernel.mesh.routing import",
+    r"from nucleus\.Z_Microkernel\.shared import router": "from nucleus.Z_Microkernel.mesh import routing as router",
+    r"from nucleus\.Z-Microkernel\.shared import router": "from nucleus.Z_Microkernel.mesh import routing as router",
     # Interfaces
-    r"from nucleus\.Z_Microkernel\.interfaces\.storage import":
-        "from nucleus.Z_Microkernel.organs.microkernel.storage import",
-    r"from nucleus\.Z-Microkernel\.interfaces\.storage import":
-        "from nucleus.Z_Microkernel.organs.microkernel.storage import",
-    r"from nucleus\.Z_Microkernel\.interfaces import":
-        "from nucleus.Z_Microkernel.organs.microkernel import",
-    r"from nucleus\.Z-Microkernel\.interfaces import":
-        "from nucleus.Z_Microkernel.organs.microkernel import",
+    r"from nucleus\.Z_Microkernel\.interfaces\.storage import": "from nucleus.Z_Microkernel.organs.microkernel.storage import",
+    r"from nucleus\.Z-Microkernel\.interfaces\.storage import": "from nucleus.Z_Microkernel.organs.microkernel.storage import",
+    r"from nucleus\.Z_Microkernel\.interfaces import": "from nucleus.Z_Microkernel.organs.microkernel import",
+    r"from nucleus\.Z-Microkernel\.interfaces import": "from nucleus.Z_Microkernel.organs.microkernel import",
 }
 
 
@@ -153,7 +126,7 @@ class DeprecatedFileCleaner:
                 continue
 
             try:
-                content = py_file.read_text(encoding='utf-8')
+                content = py_file.read_text(encoding="utf-8")
 
                 # Check for deprecated imports
                 for old_pattern, new_import in IMPORT_MAPPINGS.items():
@@ -174,7 +147,7 @@ class DeprecatedFileCleaner:
 
         for py_file, old_pattern, new_import in self.import_updates:
             try:
-                content = py_file.read_text(encoding='utf-8')
+                content = py_file.read_text(encoding="utf-8")
                 original_content = content
 
                 # Replace the import
@@ -182,7 +155,7 @@ class DeprecatedFileCleaner:
 
                 if content != original_content:
                     if not self.dry_run:
-                        py_file.write_text(content, encoding='utf-8')
+                        py_file.write_text(content, encoding="utf-8")
 
                     updated_count += 1
                     click.echo(f"  ✓ Updated: {py_file.relative_to(ROOT)}")
@@ -246,6 +219,7 @@ class DeprecatedFileCleaner:
                         pycache = dir_path / "__pycache__"
                         if pycache.exists():
                             import shutil
+
                             if not self.dry_run:
                                 shutil.rmtree(pycache)
 
@@ -304,9 +278,7 @@ def main():
 
     parser = argparse.ArgumentParser(description="Clean up deprecated files")
     parser.add_argument(
-        "--execute",
-        action="store_true",
-        help="Execute the cleanup (default is dry-run)"
+        "--execute", action="store_true", help="Execute the cleanup (default is dry-run)"
     )
 
     args = parser.parse_args()

@@ -101,9 +101,7 @@ class ReflectionReport:
     """Output of a single Rule-S reflection cycle."""
 
     report_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    cycle_at: str = field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    cycle_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     interval_s: int = DEFAULT_INTERVAL_SECONDS
     stats: SystemStats = field(default_factory=SystemStats)
     insights: dict[str, Any] = field(default_factory=dict)
@@ -309,9 +307,7 @@ class MetacognitionScheduler:
 
     def _gather_stats(self) -> SystemStats:
         """Collect metrics from SLORecorder and AuditQueryEngine."""
-        stats = SystemStats(
-            cycle_timestamp=datetime.now(UTC).isoformat()
-        )
+        stats = SystemStats(cycle_timestamp=datetime.now(UTC).isoformat())
 
         # --- SLO stats ---
         try:
@@ -329,16 +325,10 @@ class MetacognitionScheduler:
             stats.audit_event_count = audit.count()
             # Query recent warn/error events (last 100)
             recent = audit.query(limit=100)
-            stats.audit_warn_count = sum(
-                1 for e in recent if e.severity == "WARN"
-            )
-            stats.audit_error_count = sum(
-                1 for e in recent if e.severity == "ERROR"
-            )
+            stats.audit_warn_count = sum(1 for e in recent if e.severity == "WARN")
+            stats.audit_error_count = sum(1 for e in recent if e.severity == "ERROR")
         except (sqlite3.Error, ValueError, AttributeError):
-            _log.debug(
-                "[MetacognitionScheduler] Audit stats unavailable", exc_info=True
-            )
+            _log.debug("[MetacognitionScheduler] Audit stats unavailable", exc_info=True)
 
         return stats
 
@@ -359,9 +349,9 @@ class MetacognitionScheduler:
                 "endpoints_passing": stats.slo_passing,
                 "endpoints_failing": stats.slo_failing,
                 "health_pct": round(slo_health_pct, 1),
-                "status": "healthy" if slo_health_pct >= 90 else (
-                    "degraded" if slo_health_pct >= 50 else "critical"
-                ),
+                "status": "healthy"
+                if slo_health_pct >= 90
+                else ("degraded" if slo_health_pct >= 50 else "critical"),
             }
         else:
             insights["slo_health"] = {
@@ -381,9 +371,7 @@ class MetacognitionScheduler:
             "error_count": stats.audit_error_count,
             "error_ratio": round(error_ratio, 4),
             "signal_quality": (
-                "clean" if error_ratio == 0
-                else "noisy" if error_ratio < 0.05
-                else "alarming"
+                "clean" if error_ratio == 0 else "noisy" if error_ratio < 0.05 else "alarming"
             ),
         }
 
@@ -396,9 +384,12 @@ class MetacognitionScheduler:
         insights["system_maturity"] = {
             "score": round(maturity_score, 4),
             "level": (
-                "nascent" if maturity_score < 0.25
-                else "developing" if maturity_score < 0.60
-                else "mature" if maturity_score < 0.90
+                "nascent"
+                if maturity_score < 0.25
+                else "developing"
+                if maturity_score < 0.60
+                else "mature"
+                if maturity_score < 0.90
                 else "crystallised"
             ),
         }
@@ -408,9 +399,12 @@ class MetacognitionScheduler:
             "interval_s": self._interval_s,
             "cycle_at": stats.cycle_timestamp,
             "assessment": (
-                "real_time" if self._interval_s < 300
-                else "frequent" if self._interval_s < 1800
-                else "standard" if self._interval_s <= 3600
+                "real_time"
+                if self._interval_s < 300
+                else "frequent"
+                if self._interval_s < 1800
+                else "standard"
+                if self._interval_s <= 3600
                 else "infrequent"
             ),
         }

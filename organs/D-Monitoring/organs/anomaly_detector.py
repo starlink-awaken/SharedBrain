@@ -247,7 +247,7 @@ class AnomalyDetector(BaseMembrane):
                 baseline=baseline,
                 observed=latency_ms,
                 detected_at=time.time(),
-                context={"metric": "latency_p95", "spike_ratio": f"{latency_ms/baseline:.2f}"},
+                context={"metric": "latency_p95", "spike_ratio": f"{latency_ms / baseline:.2f}"},
             )
 
         # Drop detection (unexpectedly low latency)
@@ -260,7 +260,7 @@ class AnomalyDetector(BaseMembrane):
                 baseline=baseline,
                 observed=latency_ms,
                 detected_at=time.time(),
-                context={"metric": "latency_p95", "drop_ratio": f"{latency_ms/baseline:.2f}"},
+                context={"metric": "latency_p95", "drop_ratio": f"{latency_ms / baseline:.2f}"},
             )
 
         return None

@@ -70,6 +70,7 @@ from organs.D_Gateway.organs.possession_manager import (
 # Shared helpers / factories
 # ===========================================================================
 
+
 def _soul_data(
     role_id: str = "role-guardian-001",
     persona: str = "You are the Guardian — sentinel of system integrity.",
@@ -173,6 +174,7 @@ def _swarm_manager_with_mocks(
 # Module-level autouse fixtures — run for every test in this file
 # ===========================================================================
 
+
 @pytest.fixture(autouse=True)
 def _reset_soul_callbacks():
     """
@@ -200,6 +202,7 @@ def _reset_result_bus():
 # ===========================================================================
 # TestClass 1: PossessionToSoulContextFlow
 # ===========================================================================
+
 
 class TestPossessionToSoulContextFlow:
     """
@@ -317,9 +320,7 @@ class TestPossessionToSoulContextFlow:
         for label, received in [("a", received_a), ("b", received_b), ("c", received_c)]:
             assert len(received) >= 1, f"Callback {label} must be called on enter"
             assert received[-1] is not None, f"Callback {label} must receive role_context dict"
-            assert received[-1]["role_id"] == "role-multi-cb", (
-                f"Callback {label} role_id mismatch"
-            )
+            assert received[-1]["role_id"] == "role-multi-cb", f"Callback {label} role_id mismatch"
 
         pm.exit_possession(session.session_id)
 
@@ -375,6 +376,7 @@ class TestPossessionToSoulContextFlow:
 # ===========================================================================
 # TestClass 2: SwarmDispatchFromPossession
 # ===========================================================================
+
 
 class TestSwarmDispatchFromPossession:
     """
@@ -579,6 +581,7 @@ class TestSwarmDispatchFromPossession:
 # TestClass 3: FullPipelineIntegration
 # ===========================================================================
 
+
 class TestFullPipelineIntegration:
     """
     End-to-end tests for the complete possession → swarm dispatch → result
@@ -762,9 +765,7 @@ class TestFullPipelineIntegration:
 
         # No BOS_SOUL_* variables should be present post-eviction
         soul_vars = [k for k in captured_env_after if k.startswith("BOS_SOUL_")]
-        assert soul_vars == [], (
-            f"No BOS_SOUL_* vars expected after eviction; found: {soul_vars}"
-        )
+        assert soul_vars == [], f"No BOS_SOUL_* vars expected after eviction; found: {soul_vars}"
 
         manager.shutdown()
 
@@ -793,16 +794,14 @@ class TestFullPipelineIntegration:
         # Backdating started_at causes the very short TTL to appear exceeded
         with pm._lock:
             if pm._session is not None:
-                pm._session.ttl_seconds = 0.01       # 10 ms TTL
+                pm._session.ttl_seconds = 0.01  # 10 ms TTL
                 pm._session.started_at = time.time() - 1.0  # pretend 1 s elapsed
 
         # A brief sleep ensures monotonic time advances past the 10 ms TTL
         time.sleep(0.05)
 
         # is_possessed() must detect expiry and return False
-        assert not pm.is_possessed(), (
-            "is_possessed() must return False after TTL expiry"
-        )
+        assert not pm.is_possessed(), "is_possessed() must return False after TTL expiry"
 
         # get_current_session() must return None (session auto-expired)
         assert pm.get_current_session() is None, (

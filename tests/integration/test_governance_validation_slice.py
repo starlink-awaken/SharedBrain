@@ -98,7 +98,9 @@ def test_governance_validation_slice(tmp_path) -> None:
     with workflow.phase(WorkflowPhase.VERIFY) as ctx:
         ctx.record("reverified", reverified.to_dict())
     with workflow.phase(WorkflowPhase.LEARN) as ctx:
-        ctx.record("principle", "validator failures must route through governance and re-verification")
+        ctx.record(
+            "principle", "validator failures must route through governance and re-verification"
+        )
 
     workflow_gate = GateReview(
         phase_name="verify",

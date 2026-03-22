@@ -148,7 +148,9 @@ class TestCircuitBreakerReset:
 class TestCircuitBreakerExclusion:
     """Test that circuit-open nodes are excluded from matching."""
 
-    def test_circuit_breaker_exclusion(self, agent_matcher, reputation_ledger, sample_agents, sample_task):
+    def test_circuit_breaker_exclusion(
+        self, agent_matcher, reputation_ledger, sample_agents, sample_task
+    ):
         """Nodes with open circuits should be excluded from candidate list."""
         # Identify first node to trip
         bad_node = sample_agents[0].agent_id
@@ -158,7 +160,9 @@ class TestCircuitBreakerExclusion:
             reputation_ledger.report_outcome(bad_node, success=False, quality=0.1)
 
         # Verify circuit is open
-        assert reputation_ledger.is_node_circuit_open(bad_node), "Circuit should be open for bad node"
+        assert reputation_ledger.is_node_circuit_open(bad_node), (
+            "Circuit should be open for bad node"
+        )
 
         # Match should succeed but exclude bad_node
         best_agent, result = agent_matcher.match(sample_task, sample_agents)
@@ -167,7 +171,9 @@ class TestCircuitBreakerExclusion:
         assert best_agent.agent_id != bad_node, "Bad node should be excluded from matching"
         assert result.score > 0, "Should have a valid match score"
 
-    def test_all_nodes_isolated_raises_error(self, agent_matcher, reputation_ledger, sample_agents, sample_task):
+    def test_all_nodes_isolated_raises_error(
+        self, agent_matcher, reputation_ledger, sample_agents, sample_task
+    ):
         """Should raise ValueError when all nodes are isolated."""
         # Trip circuits for ALL nodes
         for agent in sample_agents:
@@ -271,4 +277,6 @@ class TestManualCircuitReset:
         reputation_ledger.reset_circuit(node_id)
 
         # Verify circuit is now closed
-        assert not reputation_ledger.is_node_circuit_open(node_id), "Circuit should be closed after manual reset"
+        assert not reputation_ledger.is_node_circuit_open(node_id), (
+            "Circuit should be closed after manual reset"
+        )

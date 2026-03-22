@@ -39,10 +39,12 @@ _log = logging.getLogger(__name__)
 # DI container support — lazy fallback to module-level singletons
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import get_container
+
     _di_container = get_container()
     _USE_DI = True
 except ImportError:
     _USE_DI = False
+
 
 class _NoopQueue:
     """A no-op async queue — writes are synchronous in the stub Tracer."""
@@ -57,9 +59,11 @@ class _NoopQueue:
     def join(self) -> None:
         pass
 
+
 # Module-level singletons (fallback when DI container unavailable)
 _queues: dict[str, _NoopQueue] = {}
 _MEMORY_CONNECTIONS: dict[str, sqlite3.Connection] = {}
+
 
 def _get_queues() -> dict[str, _NoopQueue]:
     """Queue dict accessor with DI fallback."""
@@ -70,6 +74,7 @@ def _get_queues() -> dict[str, _NoopQueue]:
             pass
     return _queues
 
+
 def _get_memory_connections() -> dict[str, sqlite3.Connection]:
     """Memory connection dict accessor with DI fallback."""
     if _USE_DI:
@@ -78,6 +83,7 @@ def _get_memory_connections() -> dict[str, sqlite3.Connection]:
         except Exception:  # noqa: BLE001
             pass
     return _MEMORY_CONNECTIONS
+
 
 class PersistenceProvider:
     """Minimal stub persistence provider."""
@@ -100,7 +106,9 @@ class PersistenceProvider:
             conn.executescript(schema_sql)
             memory_conns = _get_memory_connections()
             memory_conns[db_path] = conn
-            _log.debug("[PersistenceProvider] initialize_db(:memory:) — persistent connection retained")
+            _log.debug(
+                "[PersistenceProvider] initialize_db(:memory:) — persistent connection retained"
+            )
             return
         with sqlite3.connect(db_path) as conn:
             conn.executescript(schema_sql)

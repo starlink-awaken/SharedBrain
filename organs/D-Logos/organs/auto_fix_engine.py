@@ -46,6 +46,7 @@ _log = logging.getLogger(__name__)
 
 class FixType(Enum):
     """修复类型"""
+
     NAMING = "naming"
     FRONTMATTER = "frontmatter"
     FORMAL_SUMMARY = "formal_summary"
@@ -56,6 +57,7 @@ class FixType(Enum):
 @dataclass
 class AutoFixResult:
     """自动修复结果"""
+
     file_path: Path
     fix_type: FixType
     success: bool
@@ -69,13 +71,13 @@ class AutoFixResult:
     def to_dict(self) -> dict:
         """转换为字典"""
         return {
-            'file_path': str(self.file_path),
-            'fix_type': self.fix_type.value,
-            'success': self.success,
-            'confidence': self.confidence,
-            'requires_review': self.requires_review,
-            'duration_ms': self.duration_ms,
-            'error_message': self.error_message
+            "file_path": str(self.file_path),
+            "fix_type": self.fix_type.value,
+            "success": self.success,
+            "confidence": self.confidence,
+            "requires_review": self.requires_review,
+            "duration_ms": self.duration_ms,
+            "error_message": self.error_message,
         }
 
 
@@ -96,29 +98,31 @@ class AutoFixEngine:
 
         _log.info("Auto-Fix Engine initialized")
 
-    def fix_metadata(self, path: Path, suggested_metadata: dict[str, Any], dry_run: bool = True) -> AutoFixResult:
+    def fix_metadata(
+        self, path: Path, suggested_metadata: dict[str, Any], dry_run: bool = True
+    ) -> AutoFixResult:
         """[PB-5] 专项修复元数据逻辑"""
         start_time = time.time()
-        content = path.read_text(encoding='utf-8')
+        content = path.read_text(encoding="utf-8")
         before_content = content
 
         # 增强型 frontmatter 修复：直接合并建议的元数据
         if yaml is None:
             raise ImportError("PyYAML required for metadata fix")
 
-        match = re.search(r'^---\s*\n(.*?)\n---\s*$', content, re.DOTALL)
+        match = re.search(r"^---\s*\n(.*?)\n---\s*$", content, re.DOTALL)
         fm = yaml.safe_load(match.group(1)) if match else {}
         fm.update(suggested_metadata)
-        fm['Updated'] = datetime.now().strftime('%Y-%m-%d')
+        fm["Updated"] = datetime.now().strftime("%Y-%m-%d")
 
         fm_yaml = yaml.dump(fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
         if match:
-            after_content = content.replace(match.group(0), f'---\n{fm_yaml}---')
+            after_content = content.replace(match.group(0), f"---\n{fm_yaml}---")
         else:
-            after_content = f'---\n{fm_yaml}---\n\n{content}'
+            after_content = f"---\n{fm_yaml}---\n\n{content}"
 
         if not dry_run and after_content != before_content:
-            path.write_text(after_content, encoding='utf-8')
+            path.write_text(after_content, encoding="utf-8")
 
         return AutoFixResult(
             file_path=path,
@@ -128,29 +132,30 @@ class AutoFixEngine:
             after=after_content,
             confidence=1.0,
             requires_review=False,
-            duration_ms=(time.time() - start_time) * 1000
+            duration_ms=(time.time() - start_time) * 1000,
         )
 
     def _fix_authority(self, path: Path, issue: QualityIssue, content: str) -> str:
         """修复 Authority 字段错误"""
-        suggested_auth = issue.context.get('suggested_authority', 'docs/AGENTS.md')
-        return self._update_frontmatter_field(content, 'Authority', suggested_auth)
+        suggested_auth = issue.context.get("suggested_authority", "docs/AGENTS.md")
+        return self._update_frontmatter_field(content, "Authority", suggested_auth)
 
     def _update_frontmatter_field(self, content: str, field: str, value: Any) -> str:
         """更新 frontmatter 中的单个字段"""
-        if yaml is None: return content
-        match = re.search(r'^---\s*\n(.*?)\n---\s*$', content, re.DOTALL)
-        if not match: return content
+        if yaml is None:
+            return content
+        match = re.search(r"^---\s*\n(.*?)\n---\s*$", content, re.DOTALL)
+        if not match:
+            return content
 
         fm = yaml.safe_load(match.group(1))
         fm[field] = value
-        fm['Updated'] = datetime.now().strftime('%Y-%m-%d')
+        fm["Updated"] = datetime.now().strftime("%Y-%m-%d")
 
         fm_yaml = yaml.dump(fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
-        return content.replace(match.group(0), f'---\n{fm_yaml}---')
+        return content.replace(match.group(0), f"---\n{fm_yaml}---")
 
-    def auto_fix(self, issue: QualityIssue,
-                 content: str | None = None) -> AutoFixResult:
+    def auto_fix(self, issue: QualityIssue, content: str | None = None) -> AutoFixResult:
         """自动修复单个问题"""
         start_time = time.time()
 
@@ -164,12 +169,12 @@ class AutoFixEngine:
                 confidence=0.0,
                 requires_review=True,
                 duration_ms=0,
-                error_message="Issue is not auto-fixable"
+                error_message="Issue is not auto-fixable",
             )
 
         # 读取内容
         if content is None:
-            content = issue.file_path.read_text(encoding='utf-8')
+            content = issue.file_path.read_text(encoding="utf-8")
 
         before_content = content
 
@@ -187,7 +192,7 @@ class AutoFixEngine:
                     confidence=0.0,
                     requires_review=True,
                     duration_ms=(time.time() - start_time) * 1000,
-                    error_message=f"No strategy for {issue.check_type}"
+                    error_message=f"No strategy for {issue.check_type}",
                 )
 
             # 执行修复
@@ -199,7 +204,7 @@ class AutoFixEngine:
             # 判断是否需要人工审查
             requires_review = self._requires_human_review(issue, before_content, content)
 
-            success = (before_content != content)
+            success = before_content != content
 
             result = AutoFixResult(
                 file_path=issue.file_path,
@@ -209,7 +214,7 @@ class AutoFixEngine:
                 after=content,
                 confidence=confidence,
                 requires_review=requires_review,
-                duration_ms=(time.time() - start_time) * 1000
+                duration_ms=(time.time() - start_time) * 1000,
             )
 
             _log.info(f"Fixed {issue.check_type} in {issue.file_path}: {success}")
@@ -226,11 +231,10 @@ class AutoFixEngine:
                 confidence=0.0,
                 requires_review=True,
                 duration_ms=(time.time() - start_time) * 1000,
-                error_message=str(e)
+                error_message=str(e),
             )
 
-    def fix_all(self, issues: list[QualityIssue],
-                dry_run: bool = True) -> list[AutoFixResult]:
+    def fix_all(self, issues: list[QualityIssue], dry_run: bool = True) -> list[AutoFixResult]:
         """批量自动修复"""
         results = []
 
@@ -247,7 +251,7 @@ class AutoFixEngine:
         # 逐个文件修复
         for file_path, file_issues in issues_by_file.items():
             try:
-                original_content = file_path.read_text(encoding='utf-8')
+                original_content = file_path.read_text(encoding="utf-8")
                 new_content = original_content
 
                 file_results = []
@@ -259,7 +263,7 @@ class AutoFixEngine:
 
                 # 如果内容有变化且不是 dry-run，写入文件
                 if new_content != original_content and not dry_run:
-                    file_path.write_text(new_content, encoding='utf-8')
+                    file_path.write_text(new_content, encoding="utf-8")
                     _log.info(f"Updated {file_path}")
 
                 results.extend(file_results)
@@ -277,24 +281,24 @@ class AutoFixEngine:
 
         # 策略 1: 全大写转小写
         if filename.isupper():
-            new_filename = filename.lower().replace('_', '-')
-            issue.context['suggested_name'] = new_filename
+            new_filename = filename.lower().replace("_", "-")
+            issue.context["suggested_name"] = new_filename
             _log.warning(f"Suggest rename: {filename} → {new_filename}")
             # 注意：实际重命名需要文件系统操作，这里只返回建议
             return content
 
         # 策略 2: 下划线转连字符
-        if '_' in filename and not filename.startswith('__'):
-            new_filename = filename.replace('_', '-').lower()
-            issue.context['suggested_name'] = new_filename
+        if "_" in filename and not filename.startswith("__"):
+            new_filename = filename.replace("_", "-").lower()
+            issue.context["suggested_name"] = new_filename
             _log.warning(f"Suggest rename: {filename} → {new_filename}")
             return content
 
         # 策略 3: 添加日期前缀（针对 Process 文档）
-        if issue.context.get('needs_date_prefix'):
-            today = datetime.now().strftime('%Y%m%d')
+        if issue.context.get("needs_date_prefix"):
+            today = datetime.now().strftime("%Y%m%d")
             new_filename = f"{today}-{filename.lower()}"
-            issue.context['suggested_name'] = new_filename
+            issue.context["suggested_name"] = new_filename
             _log.warning(f"Suggest rename: {filename} → {new_filename}")
             return content
 
@@ -307,7 +311,7 @@ class AutoFixEngine:
             return content
 
         # 解析现有 frontmatter
-        match = re.search(r'^---\s*\n(.*?)\n---\s*$', content, re.DOTALL)
+        match = re.search(r"^---\s*\n(.*?)\n---\s*$", content, re.DOTALL)
 
         if match:
             fm = yaml.safe_load(match.group(1))
@@ -316,20 +320,20 @@ class AutoFixEngine:
 
         # 补充缺失字段
         required_fields = {
-            'Type': issue.context.get('suggested_type', 'Unknown'),
-            'Status': 'ACTIVE',
-            'Version': '1.0.0',
-            'Owner': '@Unassigned',  # 需要人工确认
-            'Authority': 'docs/AGENTS.md',
-            'Updated': datetime.now().strftime('%Y-%m-%d')
+            "Type": issue.context.get("suggested_type", "Unknown"),
+            "Status": "ACTIVE",
+            "Version": "1.0.0",
+            "Owner": "@Unassigned",  # 需要人工确认
+            "Authority": "docs/AGENTS.md",
+            "Updated": datetime.now().strftime("%Y-%m-%d"),
         }
 
-        missing_field = issue.context.get('missing_field')
+        missing_field = issue.context.get("missing_field")
         if missing_field and missing_field not in fm:
             fm[missing_field] = required_fields[missing_field]
 
         # 如果是整个 frontmatter 缺失
-        if issue.context.get('missing') == 'entire_frontmatter':
+        if issue.context.get("missing") == "entire_frontmatter":
             for key, value in required_fields.items():
                 if key not in fm:
                     fm[key] = value
@@ -338,9 +342,9 @@ class AutoFixEngine:
         fm_yaml = yaml.dump(fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
 
         if match:
-            content = content.replace(match.group(0), f'---\n{fm_yaml}---')
+            content = content.replace(match.group(0), f"---\n{fm_yaml}---")
         else:
-            content = f'---\n{fm_yaml}---\n\n{content}'
+            content = f"---\n{fm_yaml}---\n\n{content}"
 
         return content
 
@@ -359,9 +363,9 @@ Constraint: "[!!]" (关键约束)
 
 """
         # 插入到第一个一级标题之前
-        match = re.search(r'\n# ', content)
+        match = re.search(r"\n# ", content)
         if match:
-            content = content[:match.start()] + stub + content[match.start():]
+            content = content[: match.start()] + stub + content[match.start() :]
         else:
             # 如果没有一级标题，添加到开头
             content = stub + content
@@ -384,11 +388,11 @@ Constraint: "[!!]" (关键约束)
 
 """
         # 插入到形式化摘要之后
-        match = re.search(r'## 0\. 形式化摘要.*?\n```', content, re.DOTALL)
+        match = re.search(r"## 0\. 形式化摘要.*?\n```", content, re.DOTALL)
         if match:
             end_pos = match.end()
             # 找到代码块结束位置
-            code_block_end = content.find('```\n', end_pos) + 4
+            code_block_end = content.find("```\n", end_pos) + 4
             if code_block_end > 3:
                 content = content[:code_block_end] + stub + content[code_block_end:]
             else:
@@ -401,26 +405,24 @@ Constraint: "[!!]" (关键约束)
 
     # ========== 辅助方法 ==========
 
-    def _calculate_confidence(self, issue: QualityIssue,
-                              before: str, after: str) -> float:
+    def _calculate_confidence(self, issue: QualityIssue, before: str, after: str) -> float:
         """计算修复置信度"""
         base_confidence = 0.85
 
         # 根据修复类型调整
-        if issue.check_type == 'naming':
+        if issue.check_type == "naming":
             return 0.95  # 命名修复很可靠
-        elif issue.check_type == 'frontmatter':
+        elif issue.check_type == "frontmatter":
             return 0.80  # frontmatter 修复需要人工确认 Owner
-        elif issue.check_type in ['formal_summary', 'ai_context']:
+        elif issue.check_type in ["formal_summary", "ai_context"]:
             return 0.75  # 模板插入较可靠，但内容需要填充
 
         return base_confidence
 
-    def _requires_human_review(self, issue: QualityIssue,
-                                 before: str, after: str) -> bool:
+    def _requires_human_review(self, issue: QualityIssue, before: str, after: str) -> bool:
         """判断是否需要人工审查"""
         # Owner 修改、Authority 修改等需要人工确认
-        if issue.check_type == 'frontmatter':
+        if issue.check_type == "frontmatter":
             return True
 
         # 低置信度修复需要审查
@@ -433,9 +435,9 @@ Constraint: "[!!]" (关键约束)
     def _load_config(self, config_path: str | None) -> dict:
         """加载配置文件"""
         default_config = {
-            'auto_fix_enabled': True,
-            'require_review_for': ['authority_change', 'owner_change'],
-            'min_confidence': 0.7,
+            "auto_fix_enabled": True,
+            "require_review_for": ["authority_change", "owner_change"],
+            "min_confidence": 0.7,
         }
 
         if config_path and Path(config_path).exists():
@@ -447,14 +449,20 @@ Constraint: "[!!]" (关键约束)
 
 def main():
     """CLI 入口"""
-    parser = argparse.ArgumentParser(description='Auto-Fix Engine - Document Issue Fixer')
-    parser.add_argument('path', type=str, help='File or directory to fix')
-    parser.add_argument('--fix-type', choices=['naming', 'frontmatter', 'formal_summary', 'ai_context'],
-                        nargs='+', help='Types of fixes to apply')
-    parser.add_argument('--batch', action='store_true', help='Batch mode for directories')
-    parser.add_argument('--dry-run', action='store_true', help='Show what would be fixed without making changes')
-    parser.add_argument('--output', type=str, help='Output JSON report file')
-    parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
+    parser = argparse.ArgumentParser(description="Auto-Fix Engine - Document Issue Fixer")
+    parser.add_argument("path", type=str, help="File or directory to fix")
+    parser.add_argument(
+        "--fix-type",
+        choices=["naming", "frontmatter", "formal_summary", "ai_context"],
+        nargs="+",
+        help="Types of fixes to apply",
+    )
+    parser.add_argument("--batch", action="store_true", help="Batch mode for directories")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Show what would be fixed without making changes"
+    )
+    parser.add_argument("--output", type=str, help="Output JSON report file")
+    parser.add_argument("--verbose", "-v", action="store_true", help="Verbose output")
 
     args = parser.parse_args()
 
@@ -463,9 +471,9 @@ def main():
 
     path = Path(args.path)
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("AUTO-FIX ENGINE")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     print(f"Target: {path}")
     print(f"Dry run: {args.dry_run}")
 
@@ -481,12 +489,10 @@ def main():
     elif path.is_dir():
         scan_results = probe.scan_directory(path)
         issues = [issue for result in scan_results for issue in result.issues]
-        avg_score = (
-            sum(r.score for r in scan_results) / len(scan_results)
-            if scan_results
-            else 0.0
+        avg_score = sum(r.score for r in scan_results) / len(scan_results) if scan_results else 0.0
+        print(
+            f"\nScanned {len(scan_results)} file(s) — found {len(issues)} issue(s) (avg score: {avg_score:.1f})"
         )
-        print(f"\nScanned {len(scan_results)} file(s) — found {len(issues)} issue(s) (avg score: {avg_score:.1f})")
     else:
         print(f"\nError: {path} is not a valid file or directory")
         return
@@ -505,7 +511,7 @@ def main():
     # Print results summary
     applied = [r for r in results if r.applied]
     skipped = [r for r in results if not r.applied]
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Results: {len(applied)} applied, {len(skipped)} skipped")
     for r in applied:
         print(f"  ✅ {r.fix_type.value}: {r.file_path}")
@@ -538,5 +544,5 @@ def main():
         print(f"\nReport saved to: {output_path}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

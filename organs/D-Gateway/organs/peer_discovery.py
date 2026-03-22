@@ -9,6 +9,7 @@ Summary: "Kademlia-inspired peer discovery — replaces UDP broadcast with subne
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -31,8 +32,11 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -138,8 +142,6 @@ class PeerDiscovery(BaseMembrane):
         """Serialize state for debugging / persistence."""
         return {
             "local_node_id": self._local_node_id,
-            "bootstrap_nodes": [
-                {"host": h, "port": p} for h, p in self._bootstrap_nodes
-            ],
+            "bootstrap_nodes": [{"host": h, "port": p} for h, p in self._bootstrap_nodes],
             "routing_table": self._routing_table.to_dict(),
         }

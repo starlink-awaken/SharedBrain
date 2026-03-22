@@ -3,6 +3,7 @@ tests/unit/test_m10b_harvest_scheduler.py
 
 ≥20 tests for HarvestScheduler and KnowledgeFreshness — Phase 10B (M10B-4).
 """
+
 from __future__ import annotations
 
 import json
@@ -140,9 +141,19 @@ def _make_mock_adr(adr_id: str, title: str, status: str = "DECIDED") -> MagicMoc
 def test_harvest_adrs_returns_list(scheduler):
     mock_storage = MagicMock()
     mock_storage.list.return_value = [_make_mock_adr("adr-1", "Use Python")]
-    with patch("organs.D_Governance.organs.harvest_scheduler.SQLiteADRStorage" if False else "organs.D_Governance.organs.harvest_scheduler.SQLiteADRStorage", mock_storage, create=True):
+    with patch(
+        "organs.D_Governance.organs.harvest_scheduler.SQLiteADRStorage"
+        if False
+        else "organs.D_Governance.organs.harvest_scheduler.SQLiteADRStorage",
+        mock_storage,
+        create=True,
+    ):
         # Direct injection: monkeypatch the import inside harvest_adrs
-        with patch("organs.D_Governance.organs.harvest_scheduler.SQLiteADRStorage", mock_storage, create=True):
+        with patch(
+            "organs.D_Governance.organs.harvest_scheduler.SQLiteADRStorage",
+            mock_storage,
+            create=True,
+        ):
             results = scheduler.harvest_adrs()
     # May be empty if import fails gracefully — just verify it's a list
     assert isinstance(results, list)
@@ -154,9 +165,14 @@ def test_harvest_adrs_deduplicates(scheduler):
     adr = _make_mock_adr("adr-1", "Use Python")
     mock_storage.list.return_value = [adr]
 
-    with patch.dict("sys.modules", {
-        "organs.D_Governance.organs.adr_storage": MagicMock(SQLiteADRStorage=lambda: mock_storage),
-    }):
+    with patch.dict(
+        "sys.modules",
+        {
+            "organs.D_Governance.organs.adr_storage": MagicMock(
+                SQLiteADRStorage=lambda: mock_storage
+            ),
+        },
+    ):
         r1 = scheduler.harvest_adrs()
         r2 = scheduler.harvest_adrs()
     # r1+r2 total of entries with same content_hash is at most 1 combined
@@ -180,7 +196,9 @@ def test_harvest_adrs_graceful_on_import_error(scheduler):
 # ---------------------------------------------------------------------------
 
 
-def _insert_entry(scheduler: HarvestScheduler, *, freshness_score: float, source_type: str = "adr") -> HarvestEntry:
+def _insert_entry(
+    scheduler: HarvestScheduler, *, freshness_score: float, source_type: str = "adr"
+) -> HarvestEntry:
     """Directly insert a HarvestEntry with an arbitrary freshness_score."""
     import uuid
     from datetime import UTC, datetime
@@ -202,8 +220,16 @@ def _insert_entry(scheduler: HarvestScheduler, *, freshness_score: float, source
                 (id, source_type, source_id, content_hash, extracted_at, freshness_score, tags, summary)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (entry.id, entry.source_type, entry.source_id, entry.content_hash,
-             entry.extracted_at, entry.freshness_score, json.dumps(entry.tags), entry.summary),
+            (
+                entry.id,
+                entry.source_type,
+                entry.source_id,
+                entry.content_hash,
+                entry.extracted_at,
+                entry.freshness_score,
+                json.dumps(entry.tags),
+                entry.summary,
+            ),
         )
         conn.commit()
     return entry

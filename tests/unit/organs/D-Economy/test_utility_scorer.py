@@ -6,6 +6,7 @@ Layer: L3
 Summary: 'Unit tests for UtilityScorer marginal utility functions.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -35,6 +36,7 @@ ensure_project_root_on_sys_path()
 from organs.D_Economy.organs.utility_scorer import UtilityScorer
 
 # ── score_task ────────────────────────────────────────────────────────────────
+
 
 def test_score_task_returns_float():
     s = UtilityScorer()
@@ -83,6 +85,7 @@ def test_score_task_capped_at_one():
 
 # ── score_worker ──────────────────────────────────────────────────────────────
 
+
 def test_score_worker_returns_float():
     s = UtilityScorer()
     result = s.score_worker(0.9, 0.85, 5)
@@ -123,6 +126,7 @@ def test_score_worker_capped_at_one():
 
 
 # ── marginal_system_utility ───────────────────────────────────────────────────
+
 
 def test_marginal_system_utility_returns_float():
     s = UtilityScorer()

@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 
 class HealthStatus(enum.Enum):
     """Status of a synapse health check."""
+
     HEALTHY = "healthy"
     DEGRADED = "degraded"
     UNHEALTHY = "unhealthy"
@@ -25,6 +26,7 @@ class HealthStatus(enum.Enum):
 @dataclass
 class ProbeResult:
     """Result of a single health probe."""
+
     synapse_id: str
     status: HealthStatus
     latency_ms: float
@@ -163,9 +165,7 @@ class SynapseHealthProbe:
                     error_msg=None,
                 )
 
-    def get_health_history(
-        self, synapse_id: str, limit: int = 10
-    ) -> list[ProbeResult]:
+    def get_health_history(self, synapse_id: str, limit: int = 10) -> list[ProbeResult]:
         """Return recent probe history for a synapse."""
         with self._lock:
             if synapse_id not in self._synapses:

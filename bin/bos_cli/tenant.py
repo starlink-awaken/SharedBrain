@@ -105,13 +105,17 @@ def handle_tenant_list(args: argparse.Namespace) -> None:
             )
         console.print(table)
     else:
-        header = f"{'ID':<20} {'Name':<20} {'Quota':>10} {'Used':>10} {'Available':>10} {'Util%':>8}"
+        header = (
+            f"{'ID':<20} {'Name':<20} {'Quota':>10} {'Used':>10} {'Available':>10} {'Util%':>8}"
+        )
         click.echo(header)
         click.echo("-" * len(header))
         for row in report:
-            click.echo(f"{row['tenant_id']:<20} {row['name']:<20} "
+            click.echo(
+                f"{row['tenant_id']:<20} {row['name']:<20} "
                 f"{row['eu_quota']:>10.2f} {row['eu_used']:>10.4f} "
-                f"{row['eu_available']:>10.4f} {row['utilization_pct']:>7.2f}%")
+                f"{row['eu_available']:>10.4f} {row['utilization_pct']:>7.2f}%"
+            )
 
 
 def handle_tenant_create(args: argparse.Namespace) -> None:

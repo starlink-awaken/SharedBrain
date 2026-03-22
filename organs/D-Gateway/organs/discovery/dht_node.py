@@ -19,6 +19,7 @@ from .dht_routing import DHTRoutingTable
 
 _log = logging.getLogger(__name__)
 
+
 class DHTNode:
     """
     [PB-5] Kademlia DHT Node implementation for decentralized discovery.
@@ -100,14 +101,17 @@ class DHTNode:
                 for fact in facts:
                     try:
                         # Convert back to triple format for add_fact
-                        await Router.call("bos://memory/fact/write", {
-                            "sub": fact.get("sub"),
-                            "pred": fact.get("pred"),
-                            "obj": fact.get("obj"),
-                            "metadata": fact.get("metadata"),
-                            "vector_clock": fact.get("vector_clock"),
-                            "_remote_sync": True # Avoid recursive broadcast
-                        })
+                        await Router.call(
+                            "bos://memory/fact/write",
+                            {
+                                "sub": fact.get("sub"),
+                                "pred": fact.get("pred"),
+                                "obj": fact.get("obj"),
+                                "metadata": fact.get("metadata"),
+                                "vector_clock": fact.get("vector_clock"),
+                                "_remote_sync": True,  # Avoid recursive broadcast
+                            },
+                        )
                         success_count += 1
                     except (
                         AttributeError,
@@ -125,6 +129,7 @@ class DHTNode:
             elif rpc_type == "QUERY_FACTS":
                 params = request.get("query", {})
                 from nucleus.Z_Microkernel.organs.uri_router import Router
+
                 try:
                     params["_local_only"] = True
                     # Retrieve local results to serve back to requester
@@ -219,17 +224,20 @@ class DHTNode:
             tasks = []
             for node in to_query:
                 visited.add(node["peer_id"])
-                tasks.append(self.call_rpc(node["address"], node["port"], {
-                    "rpc": "FIND_NODE",
-                    "target_id": target_id
-                }))
+                tasks.append(
+                    self.call_rpc(
+                        node["address"], node["port"], {"rpc": "FIND_NODE", "target_id": target_id}
+                    )
+                )
 
             responses = await asyncio.gather(*tasks)
             for res in responses:
                 if res and res.get("status") == "success":
                     for new_node in res.get("nodes", []):
                         if new_node["peer_id"] != self.node_id:
-                            self.routing_table.add_peer(new_node["peer_id"], new_node["address"], new_node["port"])
+                            self.routing_table.add_peer(
+                                new_node["peer_id"], new_node["address"], new_node["port"]
+                            )
                             added_any = True
 
             if not added_any:
@@ -247,10 +255,9 @@ class DHTNode:
 
         tasks = []
         for peer in peers:
-            tasks.append(self.call_rpc(peer["address"], peer["port"], {
-                "rpc": "SYNC_FACTS",
-                "facts": facts
-            }))
+            tasks.append(
+                self.call_rpc(peer["address"], peer["port"], {"rpc": "SYNC_FACTS", "facts": facts})
+            )
 
         if tasks:
             await asyncio.gather(*tasks)
@@ -264,10 +271,11 @@ class DHTNode:
 
         tasks = []
         for peer in peers:
-            tasks.append(self.call_rpc(peer["address"], peer["port"], {
-                "rpc": "QUERY_FACTS",
-                "query": query_params
-            }))
+            tasks.append(
+                self.call_rpc(
+                    peer["address"], peer["port"], {"rpc": "QUERY_FACTS", "query": query_params}
+                )
+            )
 
         responses = await asyncio.gather(*tasks, return_exceptions=True)
         all_facts = []

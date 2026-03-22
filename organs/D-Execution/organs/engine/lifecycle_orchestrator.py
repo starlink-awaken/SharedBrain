@@ -118,7 +118,8 @@ class LifecycleOrchestrator:
     # ------------------------------------------------------------------
 
     def run_lifecycle(
-        self, seed_context: dict[str, Any] | None = None,
+        self,
+        seed_context: dict[str, Any] | None = None,
     ) -> LifecycleResult:
         """Run all enabled stages sequentially, fail-fast on error."""
         with self._lock:
@@ -146,7 +147,10 @@ class LifecycleOrchestrator:
             output = self._run_with_timeout(runner, input_data or {}, timeout)
             elapsed_ms = (time.perf_counter() - start) * 1000
             return StageResult(
-                stage=stage, status="success", output=output, duration_ms=elapsed_ms,
+                stage=stage,
+                status="success",
+                output=output,
+                duration_ms=elapsed_ms,
             )
         except TimeoutError:
             elapsed_ms = (time.perf_counter() - start) * 1000
@@ -182,7 +186,10 @@ class LifecycleOrchestrator:
             if not self._config.enabled_stages.get(stage, True):
                 results.append(
                     StageResult(
-                        stage=stage, status="skipped", output={}, duration_ms=0.0,
+                        stage=stage,
+                        status="skipped",
+                        output={},
+                        duration_ms=0.0,
                     ),
                 )
                 continue
@@ -330,7 +337,8 @@ class LifecycleOrchestrator:
         loop = ev_cls()
 
         target = self._config.evolution_target or input_data.get(
-            "evolution_target", "",
+            "evolution_target",
+            "",
         )
         if not target:
             return {
@@ -346,15 +354,11 @@ class LifecycleOrchestrator:
             "evolution_results": [
                 {
                     "source_file": (
-                        getattr(r.candidate, "source_file", "")
-                        if hasattr(r, "candidate")
-                        else ""
+                        getattr(r.candidate, "source_file", "") if hasattr(r, "candidate") else ""
                     ),
                     "accepted": getattr(r, "accepted", False),
                     "rationale": (
-                        getattr(r.candidate, "rationale", "")
-                        if hasattr(r, "candidate")
-                        else ""
+                        getattr(r.candidate, "rationale", "") if hasattr(r, "candidate") else ""
                     ),
                     "fitness": (
                         getattr(r.candidate, "fitness_score", 0.0)
@@ -375,7 +379,11 @@ class LifecycleOrchestrator:
             )
         except ImportError:
             _log.debug("[LifecycleOrchestrator] D-Genesis retrotranscription_pipeline unavailable")
-            return {"ingested_count": 0, "patterns": [], "feedback_to_dna": {"patterns_found": 0, "ingested": 0}}
+            return {
+                "ingested_count": 0,
+                "patterns": [],
+                "feedback_to_dna": {"patterns_found": 0, "ingested": 0},
+            }
         rt_cls = getattr(mod, "RetrotranscriptionPipeline")  # noqa: B009
         er_cls = getattr(mod, "ExperienceRecord")  # noqa: B009
 
@@ -461,11 +469,14 @@ class LifecycleOrchestrator:
         actual_result = input_data.get("actual_result", input_data)
 
         # Assumptions to validate - extract from lifecycle context
-        assumptions = input_data.get("assumptions", [
-            "Evolution produces improvements",
-            "Harvested knowledge is accurate",
-            "Retrotranscription preserves patterns",
-        ])
+        assumptions = input_data.get(
+            "assumptions",
+            [
+                "Evolution produces improvements",
+                "Harvested knowledge is accurate",
+                "Retrotranscription preserves patterns",
+            ],
+        )
 
         context = {
             "lifecycle_id": input_data.get("identity", ""),
@@ -553,4 +564,3 @@ class LifecycleOrchestrator:
                 "error": str(exc),
                 "reputation_adjustment": 0.0,
             }
-

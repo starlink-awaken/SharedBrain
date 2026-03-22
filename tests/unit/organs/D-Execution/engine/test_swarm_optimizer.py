@@ -8,6 +8,7 @@ Layer: tests/unit
 Summary: SwarmOptimizer unit tests — topology optimization, detection strategies, evaluation.
 ---
 """
+
 from __future__ import annotations
 
 import time
@@ -23,6 +24,7 @@ from organs.D_Execution.organs.engine.swarm_optimizer import (
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _balanced_topology() -> SwarmTopology:
     """Three nodes with equal load across one cluster."""
@@ -54,12 +56,16 @@ def _imbalanced_topology() -> SwarmTopology:
 # Tests — Dataclass basics
 # ---------------------------------------------------------------------------
 
+
 class TestDataclasses:
     def test_optimization_action_defaults(self) -> None:
         a = OptimizationAction(
-            action_id="x", action_type="rebalance",
-            target_nodes=["n1"], parameters={},
-            reason="test", confidence=0.8,
+            action_id="x",
+            action_type="rebalance",
+            target_nodes=["n1"],
+            parameters={},
+            reason="test",
+            confidence=0.8,
         )
         assert a.applied is False
         assert a.result is None
@@ -73,6 +79,7 @@ class TestDataclasses:
 # ---------------------------------------------------------------------------
 # Tests — detect_imbalance
 # ---------------------------------------------------------------------------
+
 
 class TestDetectImbalance:
     def test_balanced_returns_none(self) -> None:
@@ -89,7 +96,9 @@ class TestDetectImbalance:
     def test_single_node_returns_none(self) -> None:
         opt = SwarmOptimizer()
         topo = SwarmTopology(
-            nodes={"n1": {"load": 0.9}}, clusters={}, connections=[],
+            nodes={"n1": {"load": 0.9}},
+            clusters={},
+            connections=[],
         )
         assert opt.detect_imbalance(topo) is None
 
@@ -98,15 +107,20 @@ class TestDetectImbalance:
 # Tests — detect_specialization
 # ---------------------------------------------------------------------------
 
+
 class TestDetectSpecialization:
     def test_high_capability_triggers_specialize(self) -> None:
         opt = SwarmOptimizer()
         topo = SwarmTopology(
             nodes={
-                "n1": {"role": "general", "load": 0.5,
-                       "capabilities": {"coding": 0.95, "math": 0.4}},
+                "n1": {
+                    "role": "general",
+                    "load": 0.5,
+                    "capabilities": {"coding": 0.95, "math": 0.4},
+                },
             },
-            clusters={}, connections=[],
+            clusters={},
+            connections=[],
         )
         actions = opt.detect_specialization(topo)
         assert len(actions) == 1
@@ -116,18 +130,18 @@ class TestDetectSpecialization:
     def test_low_capability_skipped(self) -> None:
         opt = SwarmOptimizer()
         topo = SwarmTopology(
-            nodes={"n1": {"role": "general", "load": 0.5,
-                          "capabilities": {"coding": 0.5}}},
-            clusters={}, connections=[],
+            nodes={"n1": {"role": "general", "load": 0.5, "capabilities": {"coding": 0.5}}},
+            clusters={},
+            connections=[],
         )
         assert opt.detect_specialization(topo) == []
 
     def test_already_specialized_skipped(self) -> None:
         opt = SwarmOptimizer()
         topo = SwarmTopology(
-            nodes={"n1": {"role": "coder", "load": 0.5,
-                          "capabilities": {"coding": 0.99}}},
-            clusters={}, connections=[],
+            nodes={"n1": {"role": "coder", "load": 0.5, "capabilities": {"coding": 0.99}}},
+            clusters={},
+            connections=[],
         )
         assert opt.detect_specialization(topo) == []
 
@@ -135,6 +149,7 @@ class TestDetectSpecialization:
 # ---------------------------------------------------------------------------
 # Tests — merge & split detection
 # ---------------------------------------------------------------------------
+
 
 class TestMergeSplit:
     def test_merge_underutilized_clusters(self) -> None:
@@ -171,6 +186,7 @@ class TestMergeSplit:
 # Tests — apply_action
 # ---------------------------------------------------------------------------
 
+
 class TestApplyAction:
     def test_apply_rebalance(self) -> None:
         opt = SwarmOptimizer()
@@ -185,9 +201,12 @@ class TestApplyAction:
     def test_apply_specialize(self) -> None:
         opt = SwarmOptimizer()
         action = OptimizationAction(
-            action_id="sp1", action_type="specialize",
-            target_nodes=["n1"], parameters={"role": "analyst"},
-            reason="test", confidence=0.9,
+            action_id="sp1",
+            action_type="specialize",
+            target_nodes=["n1"],
+            parameters={"role": "analyst"},
+            reason="test",
+            confidence=0.9,
         )
         topo = _balanced_topology()
         new_topo = opt.apply_action(topo, action)
@@ -208,10 +227,12 @@ class TestApplyAction:
             connections=[],
         )
         action = OptimizationAction(
-            action_id="sp2", action_type="split",
+            action_id="sp2",
+            action_type="split",
             target_nodes=["c1"],
             parameters={"new_cluster_id": "c1_split"},
-            reason="overloaded", confidence=0.9,
+            reason="overloaded",
+            confidence=0.9,
         )
         new_topo = opt.apply_action(topo, action)
         assert "c1" in new_topo.clusters
@@ -222,9 +243,12 @@ class TestApplyAction:
         opt = SwarmOptimizer()
         topo = _balanced_topology()
         action = OptimizationAction(
-            action_id="mig1", action_type="migrate",
-            target_nodes=["n1", "n2"], parameters={},
-            reason="locality", confidence=0.6,
+            action_id="mig1",
+            action_type="migrate",
+            target_nodes=["n1", "n2"],
+            parameters={},
+            reason="locality",
+            confidence=0.6,
         )
         new_topo = opt.apply_action(topo, action)
         assert new_topo.nodes["n1"]["load"] == pytest.approx(0.4)
@@ -234,6 +258,7 @@ class TestApplyAction:
 # ---------------------------------------------------------------------------
 # Tests — optimize (integration) & evaluation
 # ---------------------------------------------------------------------------
+
 
 class TestOptimizeIntegration:
     def test_optimize_returns_actions(self) -> None:

@@ -19,6 +19,7 @@ Summary: "FaultTolerancePolicy - adaptive fault-tolerance decisions for B-OS org
 Authority: organs/D-Logos/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -179,7 +180,8 @@ class FaultTolerancePolicy(BaseMembrane):
 
         # 2. SOUL override for this operation
         effective_mode = self._config.soul_overrides.get(
-            context.operation, self._config.default_mode,
+            context.operation,
+            self._config.default_mode,
         )
 
         # 3. Delegate to mode-specific evaluator
@@ -243,7 +245,7 @@ class FaultTolerancePolicy(BaseMembrane):
 
     def get_retry_delay(self, context: FaultContext) -> float:
         """Exponential back-off: ``base * 2^retry_count`` capped at 60 s."""
-        delay = self._config.base_retry_delay * (2 ** context.retry_count)
+        delay = self._config.base_retry_delay * (2**context.retry_count)
         return min(delay, 60.0)
 
     def register_critical_operation(self, operation: str) -> None:
@@ -259,9 +261,7 @@ class FaultTolerancePolicy(BaseMembrane):
             "max_retries": self._config.max_retries,
             "base_retry_delay": self._config.base_retry_delay,
             "critical_operations": list(self._config.critical_operations),
-            "soul_overrides": {
-                k: v.value for k, v in self._config.soul_overrides.items()
-            },
+            "soul_overrides": {k: v.value for k, v in self._config.soul_overrides.items()},
             "system_health": self._system_health,
             "stats": dict(self._stats),
         }

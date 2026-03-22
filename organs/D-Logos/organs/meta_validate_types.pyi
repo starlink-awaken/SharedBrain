@@ -6,23 +6,23 @@ from pathlib import Path
 from typing import Any
 
 class ValidationStatus(Enum):
-    UNVALIDATED = 'unvalidated'
-    VALIDATING = 'validating'
-    VALID = 'valid'
-    INVALID = 'invalid'
-    PARTIAL = 'partial'
+    UNVALIDATED = "unvalidated"
+    VALIDATING = "validating"
+    VALID = "valid"
+    INVALID = "invalid"
+    PARTIAL = "partial"
 
 class FalsePositiveType(Enum):
-    OVER_STRICT = 'over_strict'
-    PATTERN_MISMATCH = 'pattern_mismatch'
-    CONTEXT_MISSING = 'context_missing'
-    FALSE_ALARM = 'false_alarm'
+    OVER_STRICT = "over_strict"
+    PATTERN_MISMATCH = "pattern_mismatch"
+    CONTEXT_MISSING = "context_missing"
+    FALSE_ALARM = "false_alarm"
 
 class FalseNegativeType(Enum):
-    OVER_LENIENT = 'over_lenient'
-    PATTERN_MISSING = 'pattern_missing'
-    EDGE_CASE = 'edge_case'
-    SILENT_FAILURE = 'silent_failure'
+    OVER_LENIENT = "over_lenient"
+    PATTERN_MISSING = "pattern_missing"
+    EDGE_CASE = "edge_case"
+    SILENT_FAILURE = "silent_failure"
 
 @dataclass
 class ConfidenceScore:
@@ -65,7 +65,9 @@ class GroundTruth:
     expected_alignment: dict[str, Any]
     source: str
     @classmethod
-    def create_from_audit(cls, project: str, version: str, files: dict[str, Any], expected_alignment: dict[str, Any]) -> GroundTruth: ...
+    def create_from_audit(
+        cls, project: str, version: str, files: dict[str, Any], expected_alignment: dict[str, Any]
+    ) -> GroundTruth: ...
 
 @dataclass
 class BenchmarkResult:
@@ -89,19 +91,19 @@ class ValidationVerification:
     notes: str = ...
 
 class DocType(enum.Enum):
-    STATE = 'State'
-    REFERENCE = 'Reference'
-    PROCESS = 'Process'
-    INTERNAL = 'Internal'
-    INDEX = 'Index'
-    LAW = 'Law'
-    CONTEXT = 'context'
+    STATE = "State"
+    REFERENCE = "Reference"
+    PROCESS = "Process"
+    INTERNAL = "Internal"
+    INDEX = "Index"
+    LAW = "Law"
+    CONTEXT = "context"
 
 class ValidationIssueSeverity(Enum):
-    CRITICAL = 'critical'
-    HIGH = 'high'
-    MEDIUM = 'medium'
-    LOW = 'low'
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
 
 @dataclass
 class ValidationIssue:

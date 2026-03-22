@@ -4,18 +4,18 @@ from enum import Enum
 from typing import Any
 
 class ConstraintType(Enum):
-    NAMING = 'naming'
-    DEPENDENCY = 'dependency'
-    ACCESS_CONTROL = 'access'
-    RESOURCE_LIMIT = 'resource'
-    TEMPORAL = 'temporal'
-    CUSTOM = 'custom'
+    NAMING = "naming"
+    DEPENDENCY = "dependency"
+    ACCESS_CONTROL = "access"
+    RESOURCE_LIMIT = "resource"
+    TEMPORAL = "temporal"
+    CUSTOM = "custom"
 
 class TriggerType(Enum):
-    ON_ACCESS = 'on_access'
-    PRE_WRITE = 'pre_write'
-    POST_WRITE = 'post_write'
-    ON_DEMAND = 'on_demand'
+    ON_ACCESS = "on_access"
+    PRE_WRITE = "pre_write"
+    POST_WRITE = "post_write"
+    ON_DEMAND = "on_demand"
 
 @dataclass
 class Constraint:

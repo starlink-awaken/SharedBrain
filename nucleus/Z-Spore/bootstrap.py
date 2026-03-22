@@ -239,7 +239,9 @@ class LinkManager:
         try:
             os.makedirs(dst_abs.parent, exist_ok=True)
         except OSError as e:
-            _log.info(f"  ❌ [Error] Failed to create directory {dst_abs.parent}: {e}", file=sys.stderr)
+            _log.info(
+                f"  ❌ [Error] Failed to create directory {dst_abs.parent}: {e}", file=sys.stderr
+            )
             self.stats["failed"] += 1
             self._link_failures.inc()
             duration = (time.perf_counter() - start_time) * 1000
@@ -282,7 +284,9 @@ class LinkManager:
                 try:
                     dst_abs.unlink()
                 except OSError as e:
-                    _log.info(f"  ❌ [Error] Failed to remove regular file {dst}: {e}", file=sys.stderr)
+                    _log.info(
+                        f"  ❌ [Error] Failed to remove regular file {dst}: {e}", file=sys.stderr
+                    )
                     self.stats["failed"] += 1
                     self._link_failures.inc()
                     duration = (time.perf_counter() - start_time) * 1000

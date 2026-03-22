@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -19,7 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ImmunityExceptions)}
 # 功能 ⊢ {Immunity_Exceptions, Init_Immunity, Validate_Exceptions}
 # =============================================================================
-
 
 
 class ThreatLevelExceededError(PermissionError):

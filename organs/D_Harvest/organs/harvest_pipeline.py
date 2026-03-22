@@ -34,7 +34,9 @@ class HarvestPipeline:
                 try:
                     return extractor.extract(file_path)
                 except Exception:
-                    logger.exception("Extractor %s failed on %s", type(extractor).__name__, file_path)
+                    logger.exception(
+                        "Extractor %s failed on %s", type(extractor).__name__, file_path
+                    )
         return []
 
     def harvest_path(self, path: str | Path) -> list[KnowledgeFact]:

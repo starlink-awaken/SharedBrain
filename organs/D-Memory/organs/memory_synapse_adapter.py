@@ -45,16 +45,16 @@ _log = logging.getLogger(__name__)
 
 # ── Supported capabilities ────────────────────────────────────────────────────
 _CAPABILITIES = [
-    "memory.write",             # store a memory node
-    "memory.read",              # retrieve by key
-    "memory.keyword_search",    # BM25/keyword search
-    "memory.semantic_search",   # vector/semantic search
+    "memory.write",  # store a memory node
+    "memory.read",  # retrieve by key
+    "memory.keyword_search",  # BM25/keyword search
+    "memory.semantic_search",  # vector/semantic search
 ]
 
 _ACTION_MAP = {
-    "memory.write":           "_do_write",
-    "memory.read":            "_do_read",
-    "memory.keyword_search":  "_do_keyword_search",
+    "memory.write": "_do_write",
+    "memory.read": "_do_read",
+    "memory.keyword_search": "_do_keyword_search",
     "memory.semantic_search": "_do_semantic_search",
 }
 
@@ -113,8 +113,7 @@ class MemorySynapseAdapter(ISynapseWorker, BaseMembrane):
         action = envelope.payload.get("action", "")
         if action not in _ACTION_MAP:
             raise ValueError(
-                f"MemorySynapseAdapter: unknown action '{action}'. "
-                f"Supported: {list(_ACTION_MAP)}"
+                f"MemorySynapseAdapter: unknown action '{action}'. Supported: {list(_ACTION_MAP)}"
             )
         if envelope.eu_budget > self._eu_budget:
             raise ValueError(

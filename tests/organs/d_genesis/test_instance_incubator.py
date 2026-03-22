@@ -47,9 +47,7 @@ class TestSpawnInstance:
         """Test successful instance spawning."""
         # Arrange
         with patch("docker.from_env", return_value=mock_docker_client):
-            with patch.object(
-                ConfigLoader, "load_template", return_value=mock_config
-            ):
+            with patch.object(ConfigLoader, "load_template", return_value=mock_config):
                 incubator = InstanceIncubator()
 
                 # Act
@@ -88,9 +86,7 @@ class TestSpawnInstance:
         mock_docker_client.containers.run.side_effect = APIError("Docker error")
 
         with patch("docker.from_env", return_value=mock_docker_client):
-            with patch.object(
-                ConfigLoader, "load_template", return_value=mock_config
-            ):
+            with patch.object(ConfigLoader, "load_template", return_value=mock_config):
                 incubator = InstanceIncubator()
 
                 # Act
@@ -108,9 +104,7 @@ class TestSpawnInstance:
         """Test configuration inheritance from parent."""
         # Arrange
         with patch("docker.from_env", return_value=mock_docker_client):
-            with patch.object(
-                ConfigLoader, "load_template", return_value=mock_config
-            ):
+            with patch.object(ConfigLoader, "load_template", return_value=mock_config):
                 incubator = InstanceIncubator()
 
                 # Act
@@ -129,12 +123,8 @@ class TestSpawnInstance:
         """Test configuration override."""
         # Arrange
         with patch("docker.from_env", return_value=mock_docker_client):
-            with patch.object(
-                ConfigLoader, "load_template", return_value=mock_config
-            ):
-                with patch.object(
-                    ConfigLoader, "apply_overrides", return_value=mock_config
-                ):
+            with patch.object(ConfigLoader, "load_template", return_value=mock_config):
+                with patch.object(ConfigLoader, "apply_overrides", return_value=mock_config):
                     incubator = InstanceIncubator()
 
                     # Act
@@ -161,15 +151,11 @@ class TestCleanupOnFailure:
         mock_docker_client.containers.get.return_value = mock_container
 
         with patch("docker.from_env", return_value=mock_docker_client):
-            with patch.object(
-                ConfigLoader, "load_template", return_value=mock_config
-            ):
+            with patch.object(ConfigLoader, "load_template", return_value=mock_config):
                 incubator = InstanceIncubator()
 
                 # Mock the provision to return a container ID before failing
-                with patch.object(
-                    incubator, "_provision_container", return_value=mock_container
-                ):
+                with patch.object(incubator, "_provision_container", return_value=mock_container):
                     with patch.object(
                         incubator, "_establish_umbilical", side_effect=Exception("Umbilical failed")
                     ):

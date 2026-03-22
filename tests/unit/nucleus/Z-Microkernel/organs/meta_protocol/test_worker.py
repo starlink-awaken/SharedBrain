@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -59,11 +60,7 @@ class TestMetaProtocolWorker:
     def test_accept_handles_unknown_capability(self, worker):
         """Test accept() handles unknown capabilities gracefully."""
         envelope = MessageEnvelope(
-            id="test-envelope",
-            payload={
-                "capability": "meta.unknown.operation",
-                "data": "test"
-            }
+            id="test-envelope", payload={"capability": "meta.unknown.operation", "data": "test"}
         )
 
         receipt = worker.accept(envelope)
@@ -103,8 +100,8 @@ class TestMetaProtocolWorker:
                 "capability": "meta.op7.knowledge_first",
                 "query": "test query",
                 "knowledge_sources": None,
-                "context": {}
-            }
+                "context": {},
+            },
         )
 
         receipt = worker.accept(envelope)
@@ -121,8 +118,8 @@ class TestMetaProtocolWorker:
                 "capability": "meta.op7.knowledge_first",
                 "query": "test query",
                 "knowledge_sources": None,
-                "context": {}
-            }
+                "context": {},
+            },
         )
 
         receipt = worker.accept(envelope)
@@ -148,8 +145,8 @@ class TestMetaProtocolWorkerRouting:
                 "capability": "meta.op1.future_lookback",
                 "decision": "test decision",
                 "timepoint": "3 years",
-                "context": {}
-            }
+                "context": {},
+            },
         )
 
         receipt = worker.accept(envelope)
@@ -163,8 +160,8 @@ class TestMetaProtocolWorkerRouting:
                 "capability": "meta.op2.multi_perspective",
                 "problem": "test problem",
                 "perspectives": None,
-                "context": {}
-            }
+                "context": {},
+            },
         )
 
         receipt = worker.accept(envelope)
@@ -178,8 +175,8 @@ class TestMetaProtocolWorkerRouting:
                 "capability": "meta.op7.knowledge_first",
                 "query": "test query",
                 "knowledge_sources": None,
-                "context": {}
-            }
+                "context": {},
+            },
         )
 
         receipt = worker.accept(envelope)

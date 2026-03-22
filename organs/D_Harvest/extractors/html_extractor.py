@@ -19,6 +19,7 @@ from .base import IContentExtractor, StructuredKnowledge
 @dataclass
 class ExtractionConfig:
     """HTML extraction configuration"""
+
     min_content_length: int = 50
     max_content_length: int = 100000
     strip_tags: bool = True
@@ -28,7 +29,7 @@ class ExtractionConfig:
 class TextExtractor(HTMLParser):
     """Extracts visible text from HTML"""
 
-    SKIP_TAGS = frozenset({'script', 'style', 'noscript', 'iframe', 'svg'})
+    SKIP_TAGS = frozenset({"script", "style", "noscript", "iframe", "svg"})
 
     def __init__(self):
         super().__init__()
@@ -51,9 +52,9 @@ class TextExtractor(HTMLParser):
 
     def get_text(self) -> str:
         """Return extracted text"""
-        text = ' '.join(self.text_parts)
+        text = " ".join(self.text_parts)
         # Normalize whitespace
-        text = re.sub(r'\s+', ' ', text)
+        text = re.sub(r"\s+", " ", text)
         return text.strip()
 
 
@@ -68,10 +69,10 @@ class HtmlContentExtractor(IContentExtractor):
         # Decode bytes if needed
         if isinstance(raw.data, bytes):
             try:
-                html = raw.data.decode('utf-8')
+                html = raw.data.decode("utf-8")
             except UnicodeDecodeError:
                 # Fallback to latin-1
-                html = raw.data.decode('latin-1', errors='replace')
+                html = raw.data.decode("latin-1", errors="replace")
         else:
             html = raw.data
 
@@ -82,13 +83,11 @@ class HtmlContentExtractor(IContentExtractor):
 
         # Validate content length
         if len(body) < self.config.min_content_length:
-            raise ValueError(
-                f"Content too short: {len(body)} < {self.config.min_content_length}"
-            )
+            raise ValueError(f"Content too short: {len(body)} < {self.config.min_content_length}")
 
         if len(body) > self.config.max_content_length:
             # Truncate if too long
-            body = body[:self.config.max_content_length]
+            body = body[: self.config.max_content_length]
 
         # Extract title from HTML or use URL
         title = self._extract_title(html, raw.uri)
@@ -98,31 +97,31 @@ class HtmlContentExtractor(IContentExtractor):
             body=body,
             uri=raw.uri,
             metadata={
-                'content_type': raw.content_type,
-                'original_length': len(html),
-                'extracted_length': len(body),
-                'extraction_method': 'html_text_extractor'
-            }
+                "content_type": raw.content_type,
+                "original_length": len(html),
+                "extracted_length": len(body),
+                "extraction_method": "html_text_extractor",
+            },
         )
 
     def _extract_title(self, html: str, fallback_uri: str) -> str:
         """Extract title from HTML or generate from URI"""
         # Try to extract from <title> tag
-        title_match = re.search(r'<title[^>]*>(.*?)</title>', html, re.IGNORECASE | re.DOTALL)
+        title_match = re.search(r"<title[^>]*>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
         if title_match:
             title = title_match.group(1).strip()
             # Decode HTML entities
-            title = re.sub(r'<[^>]+>', '', title)
-            title = re.sub(r'\s+', ' ', title).strip()
+            title = re.sub(r"<[^>]+>", "", title)
+            title = re.sub(r"\s+", " ", title).strip()
             if title and len(title) > 3:
                 return title
 
         # Try to extract from <h1> tag
-        h1_match = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.IGNORECASE | re.DOTALL)
+        h1_match = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.IGNORECASE | re.DOTALL)
         if h1_match:
             title = h1_match.group(1).strip()
-            title = re.sub(r'<[^>]+>', '', title)
-            title = re.sub(r'\s+', ' ', title).strip()
+            title = re.sub(r"<[^>]+>", "", title)
+            title = re.sub(r"\s+", " ", title).strip()
             if title and len(title) > 3:
                 return title
 
@@ -132,19 +131,20 @@ class HtmlContentExtractor(IContentExtractor):
     def _title_from_uri(self, uri: str) -> str:
         """Generate a title from URI"""
         # Remove protocol and path
-        parts = uri.split('/')
+        parts = uri.split("/")
         if len(parts) > 1:
             last_part = parts[-1]
             # Remove file extension and query params
-            last_part = last_part.split('.')[0].split('?')[0]
+            last_part = last_part.split(".")[0].split("?")[0]
             if last_part:
                 # Convert hyphens and underscores to spaces
-                title = last_part.replace('-', ' ').replace('_', ' ')
-                title = re.sub(r'\s+', ' ', title).strip().title()
+                title = last_part.replace("-", " ").replace("_", " ")
+                title = re.sub(r"\s+", " ", title).strip().title()
                 if title:
                     return title
 
         # Final fallback: use domain
         from urllib.parse import urlparse
+
         parsed = urlparse(uri)
         return parsed.netloc or "Untitled Content"

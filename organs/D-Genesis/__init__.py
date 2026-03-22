@@ -13,6 +13,7 @@ Tags:
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

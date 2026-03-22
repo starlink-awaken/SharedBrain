@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -51,7 +52,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 def format_size(size: int) -> str:
     """Format size in human-readable format."""
-    for unit in ['B', 'KB', 'MB', 'GB']:
+    for unit in ["B", "KB", "MB", "GB"]:
         if size < 1024:
             return f"{size:.1f} {unit}"
         size /= 1024
@@ -62,7 +63,7 @@ def get_directory_size(path: Path) -> int:
     """Get total size of directory."""
     total = 0
     try:
-        for item in path.rglob('*'):
+        for item in path.rglob("*"):
             if item.is_file():
                 try:
                     total += item.stat().st_size
@@ -73,7 +74,7 @@ def get_directory_size(path: Path) -> int:
     return total
 
 
-def count_files(path: Path, pattern: str = '**/*') -> int:
+def count_files(path: Path, pattern: str = "**/*") -> int:
     """Count files in directory."""
     try:
         return len([f for f in path.glob(pattern) if f.is_file()])
@@ -112,7 +113,12 @@ def generate_report():
         ("Phase 2", "Migrate Existing Files", "✅ COMPLETE", "2026-03-07 13:55"),
         ("Phase 3", "Update Code References", "✅ COMPLETE", "2026-03-07 14:05"),
         ("Phase 4", "Implement Automated Governance", "✅ COMPLETE", "2026-03-07 14:10"),
-        ("Phase 5", "Validation and Optimization", "✅ COMPLETE", datetime.now().strftime('%Y-%m-%d %H:%M')),
+        (
+            "Phase 5",
+            "Validation and Optimization",
+            "✅ COMPLETE",
+            datetime.now().strftime("%Y-%m-%d %H:%M"),
+        ),
     ]
 
     for phase, description, status, completed in phases:
@@ -126,7 +132,7 @@ def generate_report():
     report_lines.append("=" * 80)
 
     # Database statistics
-    db_count = count_files(db_root, '**/*.db')
+    db_count = count_files(db_root, "**/*.db")
     db_size = get_directory_size(db_root)
     report_lines.append("\nDatabases:")
     report_lines.append(f"  Total files: {db_count}")
@@ -134,7 +140,7 @@ def generate_report():
     report_lines.append(f"  Location: {format_location(db_root)}")
 
     # Core databases
-    core_db_count = count_files(ProjectPaths.DB_CORE, '*.db')
+    core_db_count = count_files(ProjectPaths.DB_CORE, "*.db")
     core_db_size = get_directory_size(ProjectPaths.DB_CORE)
     report_lines.append(f"\n  Core databases: {core_db_count} files ({format_size(core_db_size)})")
 
@@ -143,12 +149,14 @@ def generate_report():
     if organs_db.exists():
         for organ_dir in sorted(organs_db.iterdir()):
             if organ_dir.is_dir():
-                organ_count = count_files(organ_dir, '*.db')
+                organ_count = count_files(organ_dir, "*.db")
                 organ_size = get_directory_size(organ_dir)
-                report_lines.append(f"  {organ_dir.name}: {organ_count} files ({format_size(organ_size)})")
+                report_lines.append(
+                    f"  {organ_dir.name}: {organ_count} files ({format_size(organ_size)})"
+                )
 
     # Log statistics
-    log_count = count_files(logs_root, '**/*.log')
+    log_count = count_files(logs_root, "**/*.log")
     log_size = get_directory_size(logs_root)
     report_lines.append("\nLogs:")
     report_lines.append(f"  Total files: {log_count}")
@@ -229,7 +237,9 @@ def generate_report():
 
     report_lines.append("\n2. Configure Cron Job:")
     report_lines.append("   crontab -e")
-    report_lines.append("   # Add: 0 2 * * * cd /path/to/SharedBrain && bin/devtools/cron/daily_cleanup.sh")
+    report_lines.append(
+        "   # Add: 0 2 * * * cd /path/to/SharedBrain && bin/devtools/cron/daily_cleanup.sh"
+    )
 
     report_lines.append("\n3. Remove Old Database Files:")
     report_lines.append("   After verifying the system works correctly, remove old database files:")
@@ -290,7 +300,7 @@ Tags:
 
 """
 
-    with open(report_path, 'w', encoding='utf-8') as f:
+    with open(report_path, "w", encoding="utf-8") as f:
         f.write(frontmatter)
         f.write("# File Management Architecture - Final Migration Report\n\n")
         f.write(report)

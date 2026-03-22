@@ -35,9 +35,7 @@ class TestScheduling:
         assert job.interval_seconds is None
 
     def test_schedule_interval(self, scheduler: HarvestScheduler) -> None:
-        job = scheduler.schedule(
-            "directory", "/data/", schedule="interval", interval=120.0
-        )
+        job = scheduler.schedule("directory", "/data/", schedule="interval", interval=120.0)
         assert job.schedule == "interval"
         assert job.interval_seconds == 120.0
         assert job.next_run is not None
@@ -97,17 +95,13 @@ class TestIsDue:
         assert scheduler.is_due(job) is False
 
     def test_is_due_interval_elapsed(self, scheduler: HarvestScheduler) -> None:
-        job = scheduler.schedule(
-            "directory", "/data/", schedule="interval", interval=1.0
-        )
+        job = scheduler.schedule("directory", "/data/", schedule="interval", interval=1.0)
         job.last_run = time.time() - 2.0
         job.next_run = job.last_run + 1.0  # already in the past
         assert scheduler.is_due(job) is True
 
     def test_is_due_not_yet(self, scheduler: HarvestScheduler) -> None:
-        job = scheduler.schedule(
-            "directory", "/data/", schedule="interval", interval=9999.0
-        )
+        job = scheduler.schedule("directory", "/data/", schedule="interval", interval=9999.0)
         job.last_run = time.time()
         job.next_run = time.time() + 9999.0
         assert scheduler.is_due(job) is False

@@ -13,6 +13,7 @@ Layer: L3
 Summary: Computes real RL rewards from task execution outcomes.
 ---
 """
+
 from __future__ import annotations
 
 import logging

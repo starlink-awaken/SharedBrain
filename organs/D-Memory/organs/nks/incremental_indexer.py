@@ -52,16 +52,18 @@ except ImportError:
 @dataclass
 class FileSignature:
     """Represents a file's signature for change detection."""
+
     file_path: str  # Relative file path
     file_hash: str  # SHA256 hash of content
-    mtime: float    # Modification time (seconds since epoch)
-    size: int       # File size in bytes
+    mtime: float  # Modification time (seconds since epoch)
+    size: int  # File size in bytes
     last_indexed: float  # Timestamp when last indexed
 
 
 @dataclass
 class IndexingResult:
     """Result of incremental indexing operation."""
+
     files_processed: int = 0
     files_skipped: int = 0
     files_deleted: int = 0
@@ -170,9 +172,9 @@ class IncrementalIndexer(BaseMembrane):
         # Compute SHA256 hash
         sha256_hash = hashlib.sha256()
         try:
-            with open(path, 'rb') as f:
+            with open(path, "rb") as f:
                 # Read in chunks for large files
-                for chunk in iter(lambda: f.read(8192), b''):
+                for chunk in iter(lambda: f.read(8192), b""):
                     sha256_hash.update(chunk)
         except OSError:
             if os.environ.get("BOS_DEBUG"):
@@ -184,7 +186,7 @@ class IncrementalIndexer(BaseMembrane):
             file_hash=sha256_hash.hexdigest(),
             mtime=mtime,
             size=size,
-            last_indexed=time.time()
+            last_indexed=time.time(),
         )
 
     def get_stored_signature(self, file_path: str) -> FileSignature | None:
@@ -199,17 +201,16 @@ class IncrementalIndexer(BaseMembrane):
         """
         with self._get_connection() as conn:
             row = conn.execute(
-                "SELECT * FROM file_signatures WHERE file_path = ?",
-                (file_path,)
+                "SELECT * FROM file_signatures WHERE file_path = ?", (file_path,)
             ).fetchone()
 
             if row:
                 return FileSignature(
-                    file_path=row['file_path'],
-                    file_hash=row['file_hash'],
-                    mtime=row['mtime'],
-                    size=row['size'],
-                    last_indexed=row['last_indexed']
+                    file_path=row["file_path"],
+                    file_hash=row["file_hash"],
+                    mtime=row["mtime"],
+                    size=row["size"],
+                    last_indexed=row["last_indexed"],
                 )
             return None
 
@@ -224,17 +225,20 @@ class IncrementalIndexer(BaseMembrane):
             True if successful
         """
         with self._get_connection() as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO file_signatures
                 (file_path, file_hash, mtime, size, last_indexed)
                 VALUES (?, ?, ?, ?, ?)
-            """, (
-                signature.file_path,
-                signature.file_hash,
-                signature.mtime,
-                signature.size,
-                signature.last_indexed
-            ))
+            """,
+                (
+                    signature.file_path,
+                    signature.file_hash,
+                    signature.mtime,
+                    signature.size,
+                    signature.last_indexed,
+                ),
+            )
             conn.commit()
         return True
 
@@ -299,10 +303,7 @@ class IncrementalIndexer(BaseMembrane):
         return dirty
 
     def index_files(
-        self,
-        file_paths: list[str],
-        extractor: TreeSitterExtractor,
-        force_full: bool = False
+        self, file_paths: list[str], extractor: TreeSitterExtractor, force_full: bool = False
     ) -> IndexingResult:
         """
         Index files incrementally, only processing changed files.
@@ -343,12 +344,11 @@ class IncrementalIndexer(BaseMembrane):
                     result.errors.append(f"File not found: {file_path}")
                     continue
 
-                content = path.read_text(encoding='utf-8', errors='replace')
+                content = path.read_text(encoding="utf-8", errors="replace")
 
                 # Extract entities and relations
                 extraction_result = extractor.extract_from_file(
-                    content=content,
-                    source_file=file_path
+                    content=content, source_file=file_path
                 )
 
                 # Clear old candidates for this file before adding new ones
@@ -397,17 +397,14 @@ class IncrementalIndexer(BaseMembrane):
         # Get all tracked files
         with self._get_connection() as conn:
             cursor = conn.execute("SELECT file_path FROM file_signatures")
-            tracked_files = [row['file_path'] for row in cursor.fetchall()]
+            tracked_files = [row["file_path"] for row in cursor.fetchall()]
 
         # Find and clean up deleted files
         for tracked_path in tracked_files:
             if tracked_path not in existing_set:
                 # Delete signature
                 with self._get_connection() as conn:
-                    conn.execute(
-                        "DELETE FROM file_signatures WHERE file_path = ?",
-                        (tracked_path,)
-                    )
+                    conn.execute("DELETE FROM file_signatures WHERE file_path = ?", (tracked_path,))
                     conn.commit()
 
                 # Clear candidates for this file
@@ -429,9 +426,7 @@ class IncrementalIndexer(BaseMembrane):
         """
         with self._get_connection() as conn:
             # Total tracked files
-            total_files = conn.execute(
-                "SELECT COUNT(*) FROM file_signatures"
-            ).fetchone()[0]
+            total_files = conn.execute("SELECT COUNT(*) FROM file_signatures").fetchone()[0]
 
             # Last indexed timestamp
             last_indexed_row = conn.execute(
@@ -440,9 +435,7 @@ class IncrementalIndexer(BaseMembrane):
             last_indexed = last_indexed_row[0] if last_indexed_row else None
 
             # Oldest indexed file
-            oldest_row = conn.execute(
-                "SELECT MIN(last_indexed) FROM file_signatures"
-            ).fetchone()
+            oldest_row = conn.execute("SELECT MIN(last_indexed) FROM file_signatures").fetchone()
             oldest_indexed = oldest_row[0] if oldest_row else None
 
             # Total size tracked
@@ -524,7 +517,7 @@ class IncrementalIndexer(BaseMembrane):
 
     def _human_readable_size(self, size_bytes: int) -> str:
         """Convert bytes to human readable format."""
-        for unit in ['B', 'KB', 'MB', 'GB']:
+        for unit in ["B", "KB", "MB", "GB"]:
             if size_bytes < 1024:
                 return f"{size_bytes:.1f} {unit}"
             size_bytes /= 1024
@@ -536,7 +529,7 @@ class IncrementalIndexer(BaseMembrane):
         extractor: TreeSitterExtractor,
         batch_size: int = 100,
         progress_callback: callable | None = None,
-        force_full: bool = False
+        force_full: bool = False,
     ) -> IndexingResult:
         """
         Index files in batches with progress reporting.

@@ -32,9 +32,9 @@ class TestRouterDecoupling:
         assert result["source"] == "dynamic"
 
     def test_router_static_imports_cleanliness(self):
-        """[Decoupling Check] 验证 uri_router.py 源码中不包含具体的 domain 静态导入。
-        """
+        """[Decoupling Check] 验证 uri_router.py 源码中不包含具体的 domain 静态导入。"""
         import re
+
         router_path = "nucleus/Z-Microkernel/organs/uri_router.py"
         with open(router_path, encoding="utf-8") as f:
             content = f.read()

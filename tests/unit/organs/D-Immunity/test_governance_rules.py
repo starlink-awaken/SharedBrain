@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -60,15 +61,15 @@ class TestGovernanceRulesLoading:
                     "threat_level": 3,
                     "category": "test_category",
                     "justification": "Test justification",
-                    "fix_instructions": "Test fix"
+                    "fix_instructions": "Test fix",
                 }
             },
             "sacred_paths": ["test/path/"],
             "compliance_thresholds": {"overall_minimum": 0.90},
             "performance": {"max_validation_time_seconds": 10},
-            "automated_responses": {"TL3": {"action": "warn"}}
+            "automated_responses": {"TL3": {"action": "warn"}},
         }
-        with open(config_file, 'w') as f:
+        with open(config_file, "w") as f:
             yaml.dump(config_data, f)
 
         # Act
@@ -97,7 +98,7 @@ class TestGovernanceRulesLoading:
         """Test that malformed YAML falls back to defaults."""
         # Arrange
         config_file = tmp_path / "malformed.yaml"
-        with open(config_file, 'w') as f:
+        with open(config_file, "w") as f:
             f.write("invalid: yaml: content: [unclosed")
 
         # Act
@@ -149,14 +150,15 @@ class TestThreatLevelMapping:
             "NAMING_VIOLATION": 3,
             "DOC_MISPLACEMENT": 2,
             "SUBOPTIMAL_ORGANIZATION": 2,
-            "STYLE_INCONSISTENCY": 1
+            "STYLE_INCONSISTENCY": 1,
         }
 
         # Act & Assert
         for violation_type, expected_level in expected_mappings.items():
             actual_level = rules.get_threat_level(violation_type)
-            assert actual_level == expected_level, \
+            assert actual_level == expected_level, (
                 f"{violation_type} should be TL{expected_level}, got TL{actual_level}"
+            )
 
     def test_get_threat_level_consistency(self):
         """Test that threat level is consistent across multiple calls."""
@@ -251,14 +253,15 @@ class TestThreatLevelMapping:
             "NAMING_VIOLATION": "naming_conventions",
             "DOC_MISPLACEMENT": "documentation_organization",
             "SUBOPTIMAL_ORGANIZATION": "organization",
-            "STYLE_INCONSISTENCY": "style"
+            "STYLE_INCONSISTENCY": "style",
         }
 
         # Act & Assert
         for violation_type, expected_category in expected_categories.items():
             actual_category = rules.get_category(violation_type)
-            assert actual_category == expected_category, \
+            assert actual_category == expected_category, (
                 f"{violation_type} should be in category {expected_category}, got {actual_category}"
+            )
 
     def test_get_category_for_unknown_violation(self):
         """Test category for unknown violation type."""
@@ -282,7 +285,7 @@ class TestSacredPathDetection:
         sacred_paths = [
             "nucleus/interfaces/",
             "nucleus/Z-Microkernel/organs/",
-            ".agent/workflows/multi_agent_synergy_protocol.md"
+            ".agent/workflows/multi_agent_synergy_protocol.md",
         ]
 
         # Act & Assert
@@ -297,13 +300,14 @@ class TestSacredPathDetection:
             "nucleus/interfaces/base_membrane.py",
             "nucleus/interfaces/subdir/file.py",
             "nucleus/Z-Microkernel/organs/immunity_guard.py",
-            "nucleus/Z-Microkernel/organs/static/validator.py"
+            "nucleus/Z-Microkernel/organs/static/validator.py",
         ]
 
         # Act & Assert
         for path in test_paths:
-            assert rules.is_sacred_path(Path(path)), \
+            assert rules.is_sacred_path(Path(path)), (
                 f"{path} should be SACRED (within SACRED directory)"
+            )
 
     def test_is_sacred_path_for_non_sacred_paths(self):
         """Test that non-SACRED paths are correctly identified."""
@@ -314,13 +318,12 @@ class TestSacredPathDetection:
             "tests/unit/test_something.py",
             "bin/devtools/script.py",
             "docs/README.md",
-            "nucleus/Z-Core/core_file.py"  # Not in SACRED subdirectory
+            "nucleus/Z-Core/core_file.py",  # Not in SACRED subdirectory
         ]
 
         # Act & Assert
         for path in non_sacred_paths:
-            assert not rules.is_sacred_path(Path(path)), \
-                f"{path} should NOT be SACRED"
+            assert not rules.is_sacred_path(Path(path)), f"{path} should NOT be SACRED"
 
     def test_is_sacred_path_with_absolute_paths(self):
         """Test SACRED path detection with absolute paths."""
@@ -348,9 +351,9 @@ class TestSacredPathDetection:
         config_data = {
             "version": "1.0",
             "threat_mappings": {},
-            "sacred_paths": []  # Empty list
+            "sacred_paths": [],  # Empty list
         }
-        with open(config_file, 'w') as f:
+        with open(config_file, "w") as f:
             yaml.dump(config_data, f)
         rules = GovernanceRules.load(config_file)
 
@@ -381,14 +384,15 @@ class TestComplianceThresholds:
             "nucleus_purity": 1.0,
             "microkernel_structure": 1.0,
             "test_centralization": 0.90,
-            "documentation_organization": 0.85
+            "documentation_organization": 0.85,
         }
 
         # Act & Assert
         for category, expected in expected_thresholds.items():
             actual = rules.get_compliance_threshold(category)
-            assert actual == expected, \
+            assert actual == expected, (
                 f"Category {category} should have threshold {expected}, got {actual}"
+            )
 
     def test_get_compliance_threshold_unknown_category(self):
         """Test compliance threshold for unknown category defaults to 0.90."""
@@ -531,9 +535,7 @@ class TestConfigurationErrorHandling:
     def test_initialization_with_minimal_config(self):
         """Test initialization with minimal configuration."""
         # Arrange
-        minimal_config = {
-            "version": "1.0"
-        }
+        minimal_config = {"version": "1.0"}
 
         # Act
         rules = GovernanceRules(minimal_config)
@@ -551,11 +553,7 @@ class TestConfigurationErrorHandling:
         # Arrange
         partial_config = {
             "version": "1.0",
-            "threat_mappings": {
-                "TEST_VIOLATION": {
-                    "threat_level": 3
-                }
-            }
+            "threat_mappings": {"TEST_VIOLATION": {"threat_level": 3}},
         }
 
         # Act
@@ -577,7 +575,7 @@ class TestConfigurationErrorHandling:
                 }
             }
         }
-        with open(config_file, 'w') as f:
+        with open(config_file, "w") as f:
             yaml.dump(config_data, f)
         rules = GovernanceRules.load(config_file)
 
@@ -599,7 +597,7 @@ class TestConfigurationErrorHandling:
                 }
             }
         }
-        with open(config_file, 'w') as f:
+        with open(config_file, "w") as f:
             yaml.dump(config_data, f)
         rules = GovernanceRules.load(config_file)
 
@@ -621,7 +619,7 @@ class TestConfigurationErrorHandling:
                 }
             }
         }
-        with open(config_file, 'w') as f:
+        with open(config_file, "w") as f:
             yaml.dump(config_data, f)
         rules = GovernanceRules.load(config_file)
 
@@ -644,13 +642,10 @@ class TestConfigurationIntegrity:
         # Act & Assert
         for violation_type, mapping in rules.threat_mappings.items():
             for field in required_fields:
-                assert field in mapping, \
-                    f"{violation_type} missing required field: {field}"
-                assert mapping[field] is not None, \
-                    f"{violation_type}.{field} is None"
+                assert field in mapping, f"{violation_type} missing required field: {field}"
+                assert mapping[field] is not None, f"{violation_type}.{field} is None"
                 if isinstance(mapping[field], str):
-                    assert len(mapping[field]) > 0, \
-                        f"{violation_type}.{field} is empty"
+                    assert len(mapping[field]) > 0, f"{violation_type}.{field} is empty"
 
     def test_threat_level_severity_ordering(self):
         """Test that threat levels follow expected severity ordering."""
@@ -703,11 +698,14 @@ class TestConfigurationIntegrity:
         overall = rules.get_compliance_threshold()
         assert 0.0 <= overall <= 1.0
 
-        for category in ["nucleus_purity", "microkernel_structure",
-                        "test_centralization", "documentation_organization"]:
+        for category in [
+            "nucleus_purity",
+            "microkernel_structure",
+            "test_centralization",
+            "documentation_organization",
+        ]:
             threshold = rules.get_compliance_threshold(category)
-            assert 0.0 <= threshold <= 1.0, \
-                f"Category {category} has invalid threshold {threshold}"
+            assert 0.0 <= threshold <= 1.0, f"Category {category} has invalid threshold {threshold}"
 
     def test_performance_limits_are_positive(self):
         """Test that all performance limits are positive integers."""
@@ -730,5 +728,6 @@ class TestConfigurationIntegrity:
         for level in [1, 2, 3, 4, 5]:
             response = rules.get_automated_response(level)
             assert "action" in response
-            assert response["action"] in valid_actions, \
+            assert response["action"] in valid_actions, (
                 f"TL{level} has invalid action: {response['action']}"
+            )

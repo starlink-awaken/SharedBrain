@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -418,9 +419,9 @@ class TestAgentFileSystem:
         content = agentfs.read_file("test.txt")
         metadata = agentfs.get_file_node("test.txt")
         assert content == b"updated", "File should be updated"
-        assert (
-            metadata.modified_at > original_metadata.modified_at
-        ), "Modified time should increment"
+        assert metadata.modified_at > original_metadata.modified_at, (
+            "Modified time should increment"
+        )
 
         print("  ✓ File overwrite works")
 

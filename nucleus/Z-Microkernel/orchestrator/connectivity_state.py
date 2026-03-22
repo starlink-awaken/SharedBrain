@@ -24,11 +24,11 @@ _log = logging.getLogger(__name__)
 class ConnectivityState(Enum):
     """System connectivity states for distributed operation."""
 
-    OFFLINE = "offline"           # No network connectivity
-    STANDALONE = "standalone"     # Operating without federation
-    CONNECTING = "connecting"     # Attempting to connect to federation
-    ONLINE = "online"             # Connected to federation network
-    DEGRADED = "degraded"         # Partially connected (some peers unavailable)
+    OFFLINE = "offline"  # No network connectivity
+    STANDALONE = "standalone"  # Operating without federation
+    CONNECTING = "connecting"  # Attempting to connect to federation
+    ONLINE = "online"  # Connected to federation network
+    DEGRADED = "degraded"  # Partially connected (some peers unavailable)
 
 
 class ConnectivityManager:
@@ -153,9 +153,7 @@ class ConnectivityManager:
         if new_state == ConnectivityState.CONNECTING:
             self._reconnect_attempts += 1
 
-        _log.info(
-            f"[ConnectivityManager] State transition: {old_state.value} -> {new_state.value}"
-        )
+        _log.info(f"[ConnectivityManager] State transition: {old_state.value} -> {new_state.value}")
         return True
 
     def force_state(self, new_state: ConnectivityState) -> None:

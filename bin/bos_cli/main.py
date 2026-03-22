@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -41,12 +42,13 @@ import time
 import yaml
 
 from .api_client import DaemonConnectionError, bos_call, make_request
+from .ask import handle_ask, register_ask_parser
 
 # Local imports
-from .assistant_cmd import handle_assistant_sync, register_assistant_parser  # Phase 4: LLM Assistant
-from .ask import handle_ask, register_ask_parser
-from .xai_cmd import handle_xai_sync, register_xai_parser  # Phase 4: XAI Framework
-from .heal_cmd import handle_heal_sync, register_heal_parser  # Phase 4: Self-Healing
+from .assistant_cmd import (
+    handle_assistant_sync,
+    register_assistant_parser,
+)  # Phase 4: LLM Assistant
 from .committee import handle_committee, register_committee_parser
 from .conductor_cmd import handle_conductor, register_conductor_parser
 from .daemon_cmd import register_daemon_parser  # UX-01: bos daemon subcommand
@@ -65,6 +67,7 @@ from .gateway import register_gateway_parser  # P2P network management
 from .genesis import handle_genesis, register_genesis_parser  # Genesis system commands
 from .governance import register_governance_parser  # Governance cycle commands
 from .harness import handle_harness_level, handle_harness_status, register_harness_parser
+from .heal_cmd import handle_heal_sync, register_heal_parser  # Phase 4: Self-Healing
 from .immunity import register_immunity_parser
 from .init_cmd import handle_init
 from .logos import register_logos_parser  # Fault tolerance management
@@ -104,6 +107,7 @@ from .ui import (
     print_warning,
 )
 from .workflow_cmd import handle_workflow, register_workflow_parser
+from .xai_cmd import handle_xai_sync, register_xai_parser  # Phase 4: XAI Framework
 
 __version__ = "1.2.0"
 SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
@@ -135,9 +139,6 @@ def _extract_error_hint(payload: dict[str, object]) -> str | None:
     return None
 
 
-
-
-
 def handle_version(args) -> None:  # noqa: ARG001
     """Print B-OS version information with a getting-started hint."""
     import json as _json
@@ -152,6 +153,7 @@ def handle_version(args) -> None:  # noqa: ARG001
     except (OSError, KeyError, ValueError):  # version.json absent or malformed
         try:
             import importlib.metadata as _meta
+
             print(f"bos-cli {_meta.version('sharedbrain-bos')}")
         except (ImportError, AttributeError, ValueError):  # package metadata unavailable
             print(f"bos-cli {__version__}")
@@ -168,6 +170,7 @@ def handle_status(args):
 
         if getattr(args, "json", False) is True:
             import json as _json
+
             print(_json.dumps(data, indent=2))
             return
 
@@ -182,7 +185,9 @@ def handle_status(args):
         for k, v in comps.items():
             status = v.get("status", "UNKNOWN")
             status_fmt = (
-                f"[green]{status}[/]" if status in ("ACTIVE", "healthy", "ok") else f"[red]{status}[/]"
+                f"[green]{status}[/]"
+                if status in ("ACTIVE", "healthy", "ok")
+                else f"[red]{status}[/]"
             )
             details = str(v.get("detail", v.get("details", "")))
             table.add_row(k, status_fmt, details)
@@ -232,7 +237,11 @@ def _parse_role_meta(path: str) -> dict:
     try:
         with open(path) as fh:
             data = yaml.safe_load(fh) or {}
-    except (OSError, AttributeError, yaml.YAMLError) as _ye:  # file-read or YAML parse error, return stub
+    except (
+        OSError,
+        AttributeError,
+        yaml.YAMLError,
+    ) as _ye:  # file-read or YAML parse error, return stub
         return {
             "role_id": os.path.basename(path),
             "persona": "?",
@@ -415,7 +424,6 @@ def _print_capability_guidance(
     console.print(Panel("\n".join(lines), title=f"🧠 Role Active: {role_id}", border_style="cyan"))
 
 
-
 def handle_health(args):  # noqa: C901
     """Offline health check — verifies CLI dependencies and config (no daemon required).
 
@@ -424,6 +432,7 @@ def handle_health(args):  # noqa: C901
     """
     import importlib
     import time
+
     t0 = time.monotonic()
     issues = []
 
@@ -481,6 +490,7 @@ def handle_health(args):  # noqa: C901
 
     if getattr(args, "json", False) is True:
         import json as _json
+
         output = {
             "status": "ok" if not issues else "error",
             "issues": issues,
@@ -556,20 +566,23 @@ def handle_health(args):  # noqa: C901
         success_rate = oracle.get_api_success_rate()
         health_score = oracle.get_system_health_score()
         console.print("\n[bold]System Performance Oracle:[/]")
-        console.print(f"  API Success Rate: [bold green]{success_rate*100:.2f}%[/]")
-        console.print(f"  System Health Score: [bold cyan]{health_score*100:.1f}/100[/]")
+        console.print(f"  API Success Rate: [bold green]{success_rate * 100:.2f}%[/]")
+        console.print(f"  System Health Score: [bold cyan]{health_score * 100:.1f}/100[/]")
 
         slo_report = oracle.get_slo_report()
         if slo_report:
             console.print("\n[bold]Global SLO Latency (All Endpoints):[/]")
             from rich.table import Table
+
             table = Table(box=None)
             table.add_column("Endpoint", style="dim")
             table.add_column("P50", justify="right")
             table.add_column("P99", justify="right")
             table.add_column("Samples", justify="right")
-            for item in slo_report[:10]: # Top 10
-                table.add_row(item["endpoint"], f"{item['p50']}ms", f"{item['p99']}ms", str(item["count"]))
+            for item in slo_report[:10]:  # Top 10
+                table.add_row(
+                    item["endpoint"], f"{item['p50']}ms", f"{item['p99']}ms", str(item["count"])
+                )
             console.print(table)
         else:
             console.print("[info]SLO:[/] no persistent latency data found in DB")
@@ -592,8 +605,6 @@ def handle_health(args):  # noqa: C901
 # =============================================================================
 # A1 / A2 helpers — Role Browser & Capability Guidance
 # =============================================================================
-
-
 
 
 def handle_possess(args):
@@ -672,7 +683,10 @@ def handle_possess(args):
     else:
         # Try project root
         project_root = os.path.dirname(os.path.dirname(args.soul_path))
-        for candidate in [os.path.join(project_root, "SOUL.md"), os.path.join(project_root, "..", "SOUL.md")]:
+        for candidate in [
+            os.path.join(project_root, "SOUL.md"),
+            os.path.join(project_root, "..", "SOUL.md"),
+        ]:
             if os.path.isfile(candidate):
                 try:
                     with open(candidate, encoding="utf-8") as f:
@@ -823,13 +837,31 @@ def handle_call(args):
         try:
             payload = json.loads(args.payload)
         except json.JSONDecodeError as e:
-            print_error_payload({"error": {"code": "invalid_json", "message": str(e), "hint": "Check single/double quotes in your shell command"}}, "Input Error")
+            print_error_payload(
+                {
+                    "error": {
+                        "code": "invalid_json",
+                        "message": str(e),
+                        "hint": "Check single/double quotes in your shell command",
+                    }
+                },
+                "Input Error",
+            )
             sys.exit(EXIT_USAGE)
     if getattr(args, "control_plane", None):
         try:
             control_plane = json.loads(args.control_plane)
         except json.JSONDecodeError as e:
-            print_error_payload({"error": {"code": "invalid_json", "message": str(e), "hint": "Check single/double quotes in your shell command"}}, "Input Error")
+            print_error_payload(
+                {
+                    "error": {
+                        "code": "invalid_json",
+                        "message": str(e),
+                        "hint": "Check single/double quotes in your shell command",
+                    }
+                },
+                "Input Error",
+            )
             sys.exit(EXIT_USAGE)
     try:
         result = bos_call(args.uri, payload, control_plane=control_plane)
@@ -938,9 +970,7 @@ def handle_swarm_nodes(args):
 
     except httpx.HTTPError:
         print_error(f"Could not connect to B-OS Gateway at {gateway_url}. Is it running?")
-        print_info(
-            "Set `BOS_GATEWAY_URL` if the gateway uses a non-default address or port."
-        )
+        print_info("Set `BOS_GATEWAY_URL` if the gateway uses a non-default address or port.")
         print_info("Ensure the daemon is running: bos daemon start")
         sys.exit(EXIT_ERROR)
     except (OSError, ValueError) as e:
@@ -1202,9 +1232,7 @@ def main():
                     break
 
             if unknown and self._valid_commands:
-                close = _difflib.get_close_matches(
-                    unknown, self._valid_commands, n=3, cutoff=0.55
-                )
+                close = _difflib.get_close_matches(unknown, self._valid_commands, n=3, cutoff=0.55)
                 if close:
                     suggestions = "  ".join(close)
                     sys.stderr.write(
@@ -1213,9 +1241,7 @@ def main():
                     )
                 else:
                     sys.stderr.write(f"bos: unknown command '{unknown}'.\n\n")
-                sys.stderr.write(
-                    "Run 'bos --help' to see all available commands.\n"
-                )
+                sys.stderr.write("Run 'bos --help' to see all available commands.\n")
                 sys.exit(EXIT_USAGE)
             super().error(message)
 
@@ -1419,6 +1445,7 @@ def main():
 
     # tasks
     from .task_cmd import register_task_parser
+
     register_task_parser(subparsers)
 
     # dev — TRK-018: Unified developer toolbox
@@ -1471,6 +1498,7 @@ def main():
 
     # mcp
     from .mcp_cmd import register_mcp_parser
+
     register_mcp_parser(subparsers)
 
     # migrate
@@ -1595,7 +1623,7 @@ def main():
         default=[],
         metavar="ADDR",
         help="Bootstrap node address (can be specified multiple times). "
-             "Example: --bootstrap node1:7420 --bootstrap node2:7420",
+        "Example: --bootstrap node1:7420 --bootstrap node2:7420",
     )
     init_p.add_argument(
         "--auto",
@@ -1626,14 +1654,17 @@ def main():
 
     # vision (Audit FIX-01)
     from .vision import register_vision_parser
+
     register_vision_parser(subparsers)
 
     # help (Audit FIX-01)
     from .help_cmd import register_help_parser
+
     register_help_parser(subparsers)
 
     # association [RFC-030]
     from .association import register_association_parser
+
     register_association_parser(subparsers)
 
     # Populate did-you-mean list from all registered subcommands
@@ -1681,6 +1712,7 @@ def main():
 
     if args.command == "help":
         from .help_cmd import handle_help
+
         return handle_help(parser, subparsers, args)
 
     if args.command == "status":
@@ -1692,6 +1724,7 @@ def main():
             args.func(args)
         else:
             from .daemon_cmd import handle_daemon
+
             handle_daemon([getattr(args, "daemon_cmd", None) or "status"])
     elif args.command == "possess":
         handle_possess(args)
@@ -1701,12 +1734,15 @@ def main():
         handle_call(args)
     elif args.command == "task":
         from .task_cmd import handle_task
+
         handle_task(args)
     elif args.command == "dev":
         from .dev_cmd import handle_dev
+
         handle_dev(args)
     elif args.command == "vision":
         from .vision import handle_vision
+
         handle_vision(args)
     elif args.command == "dashboard":
         handle_dashboard(args)
@@ -1729,6 +1765,7 @@ def main():
             handle_results_show(args)
     elif args.command == "mcp":
         from .mcp_cmd import handle_mcp
+
         handle_mcp(args)
     elif args.command == "migrate":
         handle_migrate(args)
@@ -1751,6 +1788,7 @@ def main():
             handle_federation_disconnect(args)
     elif args.command == "plugin":
         from .plugin import handle_plugin
+
         handle_plugin(args)
     elif args.command == "roles":
         if args.roles_cmd == "list":
@@ -1833,9 +1871,11 @@ if __name__ == "__main__":
         # ISC-2: Verbose mode shows full stack trace
         verbose = os.environ.get("BOS_VERBOSE") == "1"
         from .ui import print_error, print_info
+
         print_error(f"Fatal error: {exc}")
         if verbose:
             import traceback
+
             print_info("Full traceback:")
             traceback.print_exc()
         else:

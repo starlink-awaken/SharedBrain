@@ -14,6 +14,7 @@ Keywords: [e2e, integration, knowledge-harvest, full-pipeline]
 # 测试完整的知识流转闭环
 # =============================================================================
 """
+
 from __future__ import annotations
 
 import os
@@ -33,6 +34,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def temp_workspace(tmp_path):
@@ -89,6 +91,7 @@ def learning_orchestrator(temp_workspace):
 # E2E Pipeline Tests
 # ---------------------------------------------------------------------------
 
+
 class TestFullHarvestPipeline:
     """测试完整知识收割流程"""
 
@@ -110,7 +113,7 @@ class TestFullHarvestPipeline:
             what_worked=["快速执行", "高质量输出"],
             what_failed=["测试覆盖不足"],
             lessons=["需要更多测试用例"],
-            recommendations=["增加单元测试"]
+            recommendations=["增加单元测试"],
         )
         assert retro_entry is not None
 
@@ -120,10 +123,7 @@ class TestFullHarvestPipeline:
 
         # Step 4: 写入事实图谱
         fact_id = fact_graph.add_fact(
-            sub=task_id,
-            pred="produced",
-            obj=f"LESSON-{task_id}",
-            metadata={"content": "测试内容"}
+            sub=task_id, pred="produced", obj=f"LESSON-{task_id}", metadata={"content": "测试内容"}
         )
         assert fact_id is not None
 
@@ -143,10 +143,7 @@ class TestHarvestToGraphLoop:
         """收割应该创建事实"""
         # 添加模拟的收割条目
         fact_id = fact_graph.add_fact(
-            sub="HARVEST-TEST",
-            pred="creates",
-            obj="FACT-001",
-            metadata={"type": "test"}
+            sub="HARVEST-TEST", pred="creates", obj="FACT-001", metadata={"type": "test"}
         )
         assert fact_id is not None
 
@@ -154,12 +151,7 @@ class TestHarvestToGraphLoop:
         """事实应该可以被查询"""
         # 先添加一些事实
         for i in range(5):
-            fact_graph.add_fact(
-                sub=f"NODE-{i}",
-                pred="connects",
-                obj=f"NODE-{i+1}",
-                metadata={}
-            )
+            fact_graph.add_fact(sub=f"NODE-{i}", pred="connects", obj=f"NODE-{i + 1}", metadata={})
 
         # 查询
         facts = fact_graph.query(sub="NODE-0", pred="connects")
@@ -173,10 +165,7 @@ class TestGraphToLearnLoop:
         """图谱事实应该可用于学习"""
         # 添加经验事实
         fact_graph.add_fact(
-            sub="EXPERIENCE",
-            pred="teaches",
-            obj="LESSON-001",
-            metadata={"value": "test"}
+            sub="EXPERIENCE", pred="teaches", obj="LESSON-001", metadata={"value": "test"}
         )
 
         # 学习编排器应该能够访问这些数据
@@ -219,6 +208,7 @@ class TestKnowledgeFreshness:
 # Data Consistency Tests
 # ---------------------------------------------------------------------------
 
+
 class TestDataConsistency:
     """测试数据一致性"""
 
@@ -229,7 +219,7 @@ class TestDataConsistency:
             sub="ITER-PERSIST",
             pred="generates",
             obj="RESULT",
-            metadata={"type": "persistence_test"}
+            metadata={"type": "persistence_test"},
         )
 
         # 验证可以检索
@@ -240,6 +230,7 @@ class TestDataConsistency:
 # ---------------------------------------------------------------------------
 # Performance Tests
 # ---------------------------------------------------------------------------
+
 
 class TestE2EPerformance:
     """测试端到端性能"""
@@ -254,15 +245,10 @@ class TestE2EPerformance:
             what_worked=["快速"],
             what_failed=[],
             lessons=[],
-            recommendations=[]
+            recommendations=[],
         )
 
-        fact_graph.add_fact(
-            sub="PERF-TEST",
-            pred="produced",
-            obj=f"RETRO-{retro_id}",
-            metadata={}
-        )
+        fact_graph.add_fact(sub="PERF-TEST", pred="produced", obj=f"RETRO-{retro_id}", metadata={})
 
         duration = time.time() - start
 
@@ -273,6 +259,7 @@ class TestE2EPerformance:
 # ---------------------------------------------------------------------------
 # Real World Scenarios
 # ---------------------------------------------------------------------------
+
 
 class TestRealWorldScenarios:
     """测试真实场景"""
@@ -287,15 +274,12 @@ class TestRealWorldScenarios:
             what_worked=["代码实现完成"],
             what_failed=["测试失败", "性能不达标"],
             lessons=["需要提前考虑测试", "性能优化要前置"],
-            recommendations=["采用 TDD", "添加性能基准"]
+            recommendations=["采用 TDD", "添加性能基准"],
         )
 
         # 2. 将经验存储到图谱
         fact_graph.add_fact(
-            sub="TASK-FAIL-001",
-            pred="generates",
-            obj="LESSONS",
-            metadata={"count": 2}
+            sub="TASK-FAIL-001", pred="generates", obj="LESSONS", metadata={"count": 2}
         )
 
         # 3. 验证可以检索到经验
@@ -311,16 +295,11 @@ class TestRealWorldScenarios:
                 what_worked=[f"迭代 {i} 成功"],
                 what_failed=[],
                 lessons=[f"经验 {i}"],
-                recommendations=[]
+                recommendations=[],
             )
 
             # 添加到图谱
-            fact_graph.add_fact(
-                sub=f"ITER-{i}",
-                pred="generates",
-                obj=f"LESSON-{i}",
-                metadata={}
-            )
+            fact_graph.add_fact(sub=f"ITER-{i}", pred="generates", obj=f"LESSON-{i}", metadata={})
 
         # 验证知识累积
         all_facts = fact_graph.query(pred="generates")
@@ -330,6 +309,7 @@ class TestRealWorldScenarios:
 # ---------------------------------------------------------------------------
 # Error Handling
 # ---------------------------------------------------------------------------
+
 
 class TestErrorHandling:
     """测试错误处理"""
@@ -342,6 +322,6 @@ class TestErrorHandling:
             what_worked=[],
             what_failed=[],
             lessons=[],
-            recommendations=[]
+            recommendations=[],
         )
         assert entry_id is not None

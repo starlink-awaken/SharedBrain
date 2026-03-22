@@ -10,6 +10,7 @@ Keywords: [prometheus, metrics, bridge, counter, gauge, exposition]
 Summary: "Unit tests for D-Monitoring PrometheusBridge and TraceIntegrator stubs (TEST-02)"
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -48,7 +49,8 @@ ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 try:
     from organs.D_Monitoring.organs.prometheus_bridge import (
         PrometheusBridge,
-            )
+    )
+
     _HAS_BRIDGE = True
 except ImportError:
     _HAS_BRIDGE = False
@@ -59,6 +61,7 @@ pytestmark_bridge = pytest.mark.skipif(not _HAS_BRIDGE, reason="PrometheusBridge
 # =============================================================================
 # PrometheusBridge — initialization (TEST-02-PB-01)
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_BRIDGE, reason="PrometheusBridge not importable")
 class TestPrometheusBridgeInit:
@@ -82,6 +85,7 @@ class TestPrometheusBridgeInit:
 # =============================================================================
 # PrometheusBridge — gauge registration & mutation (TEST-02-PB-02)
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_BRIDGE, reason="PrometheusBridge not importable")
 class TestPrometheusBridgeGauge:
@@ -125,6 +129,7 @@ class TestPrometheusBridgeGauge:
 # PrometheusBridge — counter registration & mutation (TEST-02-PB-03)
 # =============================================================================
 
+
 @pytest.mark.skipif(not _HAS_BRIDGE, reason="PrometheusBridge not importable")
 class TestPrometheusBridgeCounter:
     def setup_method(self):
@@ -158,9 +163,7 @@ class TestPrometheusBridgeCounter:
             self.bridge.increment_counter("my_gauge")
 
     def test_increment_counter_with_labels(self):
-        self.bridge.register_counter(
-            "errors_total", "Errors", label_names=["type"]
-        )
+        self.bridge.register_counter("errors_total", "Errors", label_names=["type"])
         self.bridge.increment_counter("errors_total", labels={"type": "timeout"})
         self.bridge.increment_counter("errors_total", labels={"type": "timeout"})
         self.bridge.increment_counter("errors_total", labels={"type": "500"})
@@ -171,6 +174,7 @@ class TestPrometheusBridgeCounter:
 # =============================================================================
 # PrometheusBridge — exposition format (TEST-02-PB-04)
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_BRIDGE, reason="PrometheusBridge not importable")
 class TestPrometheusBridgeExposition:
@@ -210,6 +214,7 @@ class TestPrometheusBridgeExposition:
 # PrometheusBridge — list_metrics & reset (TEST-02-PB-05)
 # =============================================================================
 
+
 @pytest.mark.skipif(not _HAS_BRIDGE, reason="PrometheusBridge not importable")
 class TestPrometheusBridgeListReset:
     def test_list_metrics_sorted(self):
@@ -232,6 +237,7 @@ class TestPrometheusBridgeListReset:
 # PrometheusBridge — no-namespace path (TEST-02-PB-06)
 # =============================================================================
 
+
 @pytest.mark.skipif(not _HAS_BRIDGE, reason="PrometheusBridge not importable")
 class TestPrometheusBridgeNoNamespace:
     def test_no_namespace_metric_name_unchanged(self):
@@ -251,6 +257,7 @@ class TestPrometheusBridgeNoNamespace:
 # =============================================================================
 # TraceIntegrator — stub with mocked deps (TEST-02-TI-01)
 # =============================================================================
+
 
 class TestTraceIntegratorMocked:
     """Test TraceIntegrator with all heavy deps mocked."""
@@ -273,16 +280,24 @@ class TestTraceIntegratorMocked:
 
         try:
             with (
-                patch.dict("sys.modules", {
-                    "organs.D_Monitoring.organs.alert_router": MagicMock(AlertRouter=mock_alert),
-                    "organs.D_Monitoring.organs.metrics_collector": MagicMock(MetricsCollector=mock_metrics),
-                    "organs.D_Monitoring.organs.slo_recorder": MagicMock(SLORecorder=mock_slo),
-                }),
+                patch.dict(
+                    "sys.modules",
+                    {
+                        "organs.D_Monitoring.organs.alert_router": MagicMock(
+                            AlertRouter=mock_alert
+                        ),
+                        "organs.D_Monitoring.organs.metrics_collector": MagicMock(
+                            MetricsCollector=mock_metrics
+                        ),
+                        "organs.D_Monitoring.organs.slo_recorder": MagicMock(SLORecorder=mock_slo),
+                    },
+                ),
             ):
                 # Force re-import
                 if "organs.D_Monitoring.organs.trace_integrator" in sys.modules:
                     del sys.modules["organs.D_Monitoring.organs.trace_integrator"]
                 from organs.D_Monitoring.organs.trace_integrator import TraceIntegrator
+
                 return TraceIntegrator(
                     metrics_db=":memory:",
                     slo_db=":memory:",

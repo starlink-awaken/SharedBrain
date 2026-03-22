@@ -5,6 +5,7 @@ Status: ACTIVE
 Feature: M10C-1 SymphonyThinkingBridge
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -183,16 +184,19 @@ class TestStageManagerIntegration:
     def test_stage_manager_imports_without_error(self):
         """StageManager should always import cleanly."""
         from organs.D_Execution.organs.symphony.stage_manager import StageManager  # noqa: PLC0415
+
         assert StageManager is not None
 
     def test_stage_manager_has_thinking_bridge_attr(self):
         from organs.D_Execution.organs.symphony.stage_manager import StageManager  # noqa: PLC0415
+
         sm = StageManager()
         # _thinking_bridge is either the class or None — never raises
         assert hasattr(sm, "_thinking_bridge")
 
     def test_stage_manager_start_works(self):
         from organs.D_Execution.organs.symphony.stage_manager import StageManager  # noqa: PLC0415
+
         sm = StageManager({"context_completeness": 1.0, "truth_locked": True})
         result = sm.start({"id": "test-task"})
         assert result.success
@@ -200,6 +204,7 @@ class TestStageManagerIntegration:
     def test_thinking_bridge_non_breaking_on_none(self):
         """If _thinking_bridge is None, transition_to still works."""
         from organs.D_Execution.organs.symphony.stage_manager import StageManager  # noqa: PLC0415
+
         sm = StageManager()
         sm._thinking_bridge = None  # force None
         # start() transitions to ANCHORING

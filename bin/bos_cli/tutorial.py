@@ -14,6 +14,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 import argparse
@@ -56,6 +57,7 @@ def _is_supported_tutorial_step_error(exc: BaseException) -> bool:
         module_name == prefix or module_name.startswith(f"{prefix}.")
         for prefix in _TUTORIAL_STEP_SUPPORTED_ERROR_MODULE_PREFIXES
     )
+
 
 class ProgressTracker:
     """教程进度跟踪器"""
@@ -127,6 +129,7 @@ class ProgressTracker:
 # ============================================================================
 # Tutorial Engine - 状态机管理教程流程
 # ============================================================================
+
 
 class TutorialEngine:
     """教程引擎"""
@@ -250,6 +253,7 @@ class TutorialEngine:
 # ============================================================================
 # Command Handlers
 # ============================================================================
+
 
 def handle_tutorial(args: argparse.Namespace) -> None:
     """处理 bos learn 命令"""

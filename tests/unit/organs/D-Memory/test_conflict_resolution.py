@@ -32,4 +32,4 @@ async def test_agent_conflict_resolution_flow():
     await api.store("user_preference_rust", "The user prefers Rust.", importance=0.9)
     mock_holo.write.assert_called_once()
     args, kwargs = mock_holo.write.call_args
-    assert kwargs['key'] == "user_preference_rust"
+    assert kwargs["key"] == "user_preference_rust"

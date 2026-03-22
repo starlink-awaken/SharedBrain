@@ -34,6 +34,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
 def _load_gateway_class() -> Any:
     module = importlib.import_module("nucleus.Z_Microkernel.gateways.cognitive_gateway")
     if not hasattr(module, "Gateway"):
@@ -52,6 +53,7 @@ Gateway = _GatewayProxy()
 class RuleInterceptor:
     def __init__(self, root_dir=None):
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.matrix_path = Path(PathResolver.resolve_config("core", "rule_matrix.json"))
         self.rules = self._load_matrix()

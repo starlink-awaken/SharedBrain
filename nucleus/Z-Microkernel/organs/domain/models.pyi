@@ -6,11 +6,11 @@ from typing import Any
 from _typeshed import Incomplete
 
 class MessageType(Enum):
-    EVENT = 'event'
-    COMMAND = 'command'
-    QUERY = 'query'
-    RESPONSE = 'response'
-    ERROR = 'error'
+    EVENT = "event"
+    COMMAND = "command"
+    QUERY = "query"
+    RESPONSE = "response"
+    ERROR = "error"
 
 class MessagePriority(Enum):
     LOW = 0

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -61,7 +62,9 @@ class TestURILocking(unittest.TestCase):
         asyncio.run(self.lock_registry.acquire(uri, "agent-2"))
 
         # 模拟 Agent-1 调用已被 Agent-2 锁定的资源
-        res = asyncio.run(self.coordinator.agent_call_tool("agent-1", "docker", "run", {"image": "alpine"}))
+        res = asyncio.run(
+            self.coordinator.agent_call_tool("agent-1", "docker", "run", {"image": "alpine"})
+        )
 
         self.assertEqual(res["status"], "error")
         self.assertIn("Resource is locked", res["message"])
@@ -76,7 +79,9 @@ class TestURILocking(unittest.TestCase):
         self.mock_dispatcher.call.return_value = {"status": "success"}
 
         # 模拟 Agent-1 调用自己锁定的资源
-        res = asyncio.run(self.coordinator.agent_call_tool("agent-1", "gh", "commit", {"m": "test"}))
+        res = asyncio.run(
+            self.coordinator.agent_call_tool("agent-1", "gh", "commit", {"m": "test"})
+        )
 
         self.assertEqual(res["status"], "success")
         self.mock_dispatcher.call.assert_called()

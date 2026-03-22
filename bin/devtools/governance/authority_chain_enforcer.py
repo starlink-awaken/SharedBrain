@@ -77,9 +77,7 @@ AUTHORITY_MAP: dict[str, str] = {
     "docs": "docs/AGENTS.md",
 }
 
-DEFAULT_AUTHORITY = (
-    "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md"
-)
+DEFAULT_AUTHORITY = "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md"
 
 # Directories/patterns to always skip
 SKIP_DIRS = {"__pycache__", ".git", ".runtime", "migrations", ".agent"}
@@ -375,7 +373,7 @@ def fix_py_file(
     else:
         # No YAML block — build a new one and insert it at the top
         metadata_block = (
-            f'{quote}\n'
+            f"{quote}\n"
             f"---\n"
             f"Type: Module\n"
             f"Status: ACTIVE\n"
@@ -491,13 +489,7 @@ def fix_md_file(
         result["added_authority"] = True
     else:
         # No frontmatter — prepend one
-        frontmatter = (
-            "---\n"
-            "Type: Document\n"
-            "Status: ACTIVE\n"
-            f"Authority: {authority}\n"
-            "---\n"
-        )
+        frontmatter = f"---\nType: Document\nStatus: ACTIVE\nAuthority: {authority}\n---\n"
         text = frontmatter + text
         result["added_authority"] = True
 
@@ -740,14 +732,14 @@ def _print_audit_text(result: dict[str, Any], domain_filter: str | None) -> None
         miss_sum = [f for f in miss_sum if domain_filter in f]
         broken = [f for f in broken if domain_filter in f]
 
-    click.echo(f"\n{'='*70}")
+    click.echo(f"\n{'=' * 70}")
     click.echo("  Authority Chain Audit Report")
-    click.echo(f"{'='*70}")
+    click.echo(f"{'=' * 70}")
     click.echo(f"  Total files scanned : {total}")
     click.echo(f"  Missing Authority   : {len(miss_auth)}")
     click.echo(f"  Missing 形式化摘要  : {len(miss_sum)}")
     click.echo(f"  Broken chain links  : {len(broken)}")
-    click.echo(f"{'='*70}\n")
+    click.echo(f"{'=' * 70}\n")
 
     if miss_auth:
         click.echo(f"⚠️  Missing Authority ({len(miss_auth)} files):")
@@ -779,8 +771,7 @@ def _print_audit_text(result: dict[str, Any], domain_filter: str | None) -> None
             pct = 100 * counts["ok"] // max(counts["total"], 1)
             bar_len = counts["ok"] * 20 // max(counts["total"], 1)
             bar = "█" * bar_len + "░" * (20 - bar_len)
-            click.echo(f"   {domain:<35} [{bar}] {pct:3d}%  "
-                f"({counts['ok']}/{counts['total']})")
+            click.echo(f"   {domain:<35} [{bar}] {pct:3d}%  ({counts['ok']}/{counts['total']})")
         click.echo()
 
 

@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -44,7 +45,6 @@ from watchdog.events import (
 from watchdog.observers import Observer
 
 _log = logging.getLogger(__name__)
-
 
 
 class ChangeType(Enum):

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -108,6 +109,7 @@ class TestMAMLLearner:
 
     def test_inner_loop_returns_params(self):
         import numpy as np
+
         learner = MAMLLearner(
             policy_id="p1",
             input_dim=2,
@@ -116,14 +118,13 @@ class TestMAMLLearner:
             inner_lr=0.1,
             inner_steps=2,
         )
-        support = [
-            {"features": np.array([1.0, 0.5]), "label": np.array([0.5])}
-        ]
+        support = [{"features": np.array([1.0, 0.5]), "label": np.array([0.5])}]
         adapted = learner.inner_loop(support)
         assert "weights" in adapted
 
     def test_outer_loop_returns_loss(self):
         import numpy as np
+
         learner = MAMLLearner(
             policy_id="p1",
             input_dim=2,
@@ -132,13 +133,19 @@ class TestMAMLLearner:
             inner_lr=0.05,
             inner_steps=2,
         )
+
         # make_task creates dicts with x/y — build tasks with correct features/label keys
         def _make_np_task(support_size=2, query_size=2):
-            support = [{"features": np.random.randn(2), "label": np.random.randn(1)}
-                       for _ in range(support_size)]
-            query = [{"features": np.random.randn(2), "label": np.random.randn(1)}
-                     for _ in range(query_size)]
+            support = [
+                {"features": np.random.randn(2), "label": np.random.randn(1)}
+                for _ in range(support_size)
+            ]
+            query = [
+                {"features": np.random.randn(2), "label": np.random.randn(1)}
+                for _ in range(query_size)
+            ]
             import time
+
             return MetaTask(task_id=f"t_{time.time()}", support_set=support, query_set=query)
 
         tasks = [_make_np_task(2, 2) for _ in range(3)]
@@ -278,9 +285,14 @@ class TestAdaptation:
 
     def test_adapt_returns_params_dict(self, engine_with_policy):
         import numpy as np
-        support = [{"features": np.array([float(i), float(i * 2), 0.0, 1.0]),
-                    "label": np.array([0.5, 0.5])}
-                   for i in range(3)]
+
+        support = [
+            {
+                "features": np.array([float(i), float(i * 2), 0.0, 1.0]),
+                "label": np.array([0.5, 0.5]),
+            }
+            for i in range(3)
+        ]
         result = engine_with_policy.adapt_to_new_task("policy1", support)
         # Returns adapted params dict (numpy arrays)
         assert isinstance(result, dict)

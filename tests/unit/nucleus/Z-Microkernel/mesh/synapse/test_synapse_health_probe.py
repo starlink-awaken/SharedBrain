@@ -41,6 +41,7 @@ def _error_check() -> bool:
 
 # ---- HealthStatus enum ----
 
+
 class TestHealthStatusEnum:
     def test_all_statuses(self) -> None:
         assert set(HealthStatus) == {
@@ -52,6 +53,7 @@ class TestHealthStatusEnum:
 
 
 # ---- register / unregister ----
+
 
 class TestRegistration:
     def test_register_synapse(self, probe: SynapseHealthProbe) -> None:
@@ -81,6 +83,7 @@ class TestRegistration:
 
 
 # ---- probe ----
+
 
 class TestProbe:
     def test_probe_healthy(self, probe: SynapseHealthProbe) -> None:
@@ -113,6 +116,7 @@ class TestProbe:
 
 # ---- probe_all ----
 
+
 class TestProbeAll:
     def test_probe_all(self, probe: SynapseHealthProbe) -> None:
         probe.register_synapse("a", _ok_check)
@@ -126,6 +130,7 @@ class TestProbeAll:
 
 
 # ---- get_degraded ----
+
 
 class TestGetDegraded:
     def test_no_degraded_initially(self, probe: SynapseHealthProbe) -> None:
@@ -141,6 +146,7 @@ class TestGetDegraded:
 
 
 # ---- auto_degrade / auto_recover ----
+
 
 class TestAutoDegradeRecover:
     def test_auto_degrade_sets_status(self, probe: SynapseHealthProbe) -> None:
@@ -170,6 +176,7 @@ class TestAutoDegradeRecover:
 
 # ---- get_health_history ----
 
+
 class TestHealthHistory:
     def test_history_grows(self, probe: SynapseHealthProbe) -> None:
         probe.register_synapse("syn1", _ok_check)
@@ -190,6 +197,7 @@ class TestHealthHistory:
 
 # ---- capability_declaration ----
 
+
 class TestCapabilityDeclaration:
     def test_default_empty(self, probe: SynapseHealthProbe) -> None:
         probe.register_synapse("syn1", _ok_check)
@@ -206,6 +214,7 @@ class TestCapabilityDeclaration:
 
 
 # ---- thread safety ----
+
 
 class TestThreadSafety:
     def test_concurrent_probes(self) -> None:

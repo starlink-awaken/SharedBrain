@@ -55,7 +55,10 @@ class TestCrossDomainEvaluation:
         policies = [_allow_policy("worker", "bos://D-Memory", "read")]
         gate = CrossDomainGate(bridge=bridge, policies=policies)
         decision = gate.evaluate_cross_domain(
-            "D-Execution", "D-Memory", "read", role_state=_role_state(),
+            "D-Execution",
+            "D-Memory",
+            "read",
+            role_state=_role_state(),
         )
         assert decision.allowed is True
         assert decision.effect == "allow"
@@ -64,7 +67,10 @@ class TestCrossDomainEvaluation:
         policies = [_deny_policy("worker", "bos://D-Memory", "write")]
         gate = CrossDomainGate(bridge=bridge, policies=policies)
         decision = gate.evaluate_cross_domain(
-            "D-Execution", "D-Memory", "write", role_state=_role_state(),
+            "D-Execution",
+            "D-Memory",
+            "write",
+            role_state=_role_state(),
         )
         assert decision.allowed is False
         assert decision.effect == "deny"
@@ -72,7 +78,10 @@ class TestCrossDomainEvaluation:
     def test_missing_role_state_denied(self, bridge: DurableMessageBridge) -> None:
         gate = CrossDomainGate(bridge=bridge, policies=[])
         decision = gate.evaluate_cross_domain(
-            "D-Execution", "D-Memory", "read", role_state=None,
+            "D-Execution",
+            "D-Memory",
+            "read",
+            role_state=None,
         )
         assert decision.allowed is False
 
@@ -82,7 +91,9 @@ class TestWorkerSpawnEvaluation:
         policies = [_allow_policy("worker", "bos://workers/probe", "spawn")]
         gate = CrossDomainGate(bridge=bridge, policies=policies)
         decision = gate.evaluate_worker_spawn(
-            "task-001", "probe", role_state=_role_state(),
+            "task-001",
+            "probe",
+            role_state=_role_state(),
         )
         assert decision.allowed is True
 
@@ -90,7 +101,9 @@ class TestWorkerSpawnEvaluation:
         policies = [_deny_policy("worker", "bos://workers/probe", "spawn")]
         gate = CrossDomainGate(bridge=bridge, policies=policies)
         decision = gate.evaluate_worker_spawn(
-            "task-001", "probe", role_state=_role_state(),
+            "task-001",
+            "probe",
+            role_state=_role_state(),
         )
         assert decision.allowed is False
 
@@ -105,7 +118,10 @@ class TestAuditTrail:
         policies = [_allow_policy("worker", "bos://D-Memory", "read")]
         gate = CrossDomainGate(bridge=bridge, policies=policies)
         gate.evaluate_cross_domain(
-            "D-Execution", "D-Memory", "read", role_state=_role_state(),
+            "D-Execution",
+            "D-Memory",
+            "read",
+            role_state=_role_state(),
         )
         events = list(bridge.event_store.replay(CrossDomainGate.AUDIT_TOPIC))
         assert len(events) == 1

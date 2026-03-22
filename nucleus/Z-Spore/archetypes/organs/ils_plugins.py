@@ -9,6 +9,7 @@ Layer: L0-L2
 Summary: 'ILS archetype plugin protocols for authorization, health, and event logging.'
 ---
 """
+
 from __future__ import annotations
 
 from abc import abstractmethod

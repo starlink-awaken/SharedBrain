@@ -32,6 +32,7 @@ Authority: organs/D-Memory/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 class MemoryType(Enum):
     """Memory Types based on cognitive science"""
 

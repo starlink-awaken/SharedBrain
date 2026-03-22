@@ -9,6 +9,7 @@ Layer: L3
 Summary: Unit tests for FaultTolerancePolicy organ
 ---
 """
+
 from __future__ import annotations
 
 import textwrap
@@ -502,7 +503,9 @@ class TestCallHandler:
 
     def test_evaluate_action(self):
         policy = FaultTolerancePolicy()
-        result = policy.call("evaluate", {"operation": "test", "severity": "low", "system_health": 0.9})
+        result = policy.call(
+            "evaluate", {"operation": "test", "severity": "low", "system_health": 0.9}
+        )
         assert result["status"] == "ok"
         assert result["allow"] is True
 

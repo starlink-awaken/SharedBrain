@@ -8,6 +8,7 @@ Tests for HarvestScheduler cron-scheduling methods (M11):
   - disable_task()
   - enable_task()
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -170,7 +171,9 @@ def test_m11_get_scheduled_tasks_multiple_tasks(scheduler):
 # ---------------------------------------------------------------------------
 
 
-def _insert_due_task(scheduler: HarvestScheduler, *, target: str = "adrs", hours_overdue: float = 1.0) -> str:
+def _insert_due_task(
+    scheduler: HarvestScheduler, *, target: str = "adrs", hours_overdue: float = 1.0
+) -> str:
     """Insert a task that is already past its next_run_at."""
     import uuid
 
@@ -409,9 +412,7 @@ def test_m11_harvest_external_sources_continues_without_knowledge_store(schedule
             "organs.D_Harvest.extractors.html_extractor": SimpleNamespace(
                 HtmlContentExtractor=lambda: object()
             ),
-            "organs.D_Harvest.orchestrator": SimpleNamespace(
-                HarvestOrchestrator=FakeOrchestrator
-            ),
+            "organs.D_Harvest.orchestrator": SimpleNamespace(HarvestOrchestrator=FakeOrchestrator),
             "organs.D_Harvest.quality.gate": SimpleNamespace(QualityGate=lambda: object()),
             "organs.D_Harvest.sources.registry": SimpleNamespace(
                 SourceRegistry=lambda: fake_registry
@@ -448,9 +449,7 @@ def test_m11_harvest_external_sources_skips_failing_source_and_continues(schedul
             "organs.D_Harvest.extractors.html_extractor": SimpleNamespace(
                 HtmlContentExtractor=lambda: object()
             ),
-            "organs.D_Harvest.orchestrator": SimpleNamespace(
-                HarvestOrchestrator=FakeOrchestrator
-            ),
+            "organs.D_Harvest.orchestrator": SimpleNamespace(HarvestOrchestrator=FakeOrchestrator),
             "organs.D_Harvest.quality.gate": SimpleNamespace(QualityGate=lambda: object()),
             "organs.D_Harvest.sources.registry": SimpleNamespace(
                 SourceRegistry=lambda: fake_registry

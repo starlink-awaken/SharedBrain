@@ -10,6 +10,7 @@ Keywords: [committee, workflow, workstream, gate-review, retrospective]
 Summary: "Unit tests for D-Governance WorkflowEngine and Committee (TEST-01)"
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -53,6 +54,7 @@ try:
         WorkflowStatus,
         WorkstreamSpec,
     )
+
     _HAS_WORKFLOW = True
 except ImportError:
     _HAS_WORKFLOW = False
@@ -64,11 +66,12 @@ try:
         CommitteeFactory,
         CommitteeRole,
         DecisionAuthority,
-            DeliberationResult,
+        DeliberationResult,
         RoleType,
         make_execution_committee,
         make_product_committee,
     )
+
     _HAS_COMMITTEE = True
 except ImportError:
     _HAS_COMMITTEE = False
@@ -82,6 +85,7 @@ pytestmark = pytest.mark.skipif(
 # =============================================================================
 # WorkflowStatus enum (TEST-01-WF-01)
 # =============================================================================
+
 
 class TestWorkflowStatus:
     def test_enum_values_exist(self):
@@ -99,6 +103,7 @@ class TestWorkflowStatus:
 # =============================================================================
 # WorkflowPhase enum (TEST-01-WF-02)
 # =============================================================================
+
 
 class TestWorkflowPhase:
     def test_all_six_phases(self):
@@ -120,6 +125,7 @@ class TestWorkflowPhase:
 # =============================================================================
 # WorkstreamSpec dataclass (TEST-01-WF-03)
 # =============================================================================
+
 
 class TestWorkstreamSpec:
     def test_minimal_construction(self):
@@ -172,6 +178,7 @@ class TestWorkstreamSpec:
 # GateReview dataclass (TEST-01-WF-04)
 # =============================================================================
 
+
 class TestGateReview:
     def test_construction(self):
         gate = GateReview(phase_name="verify", test_count=50, test_baseline=30)
@@ -198,6 +205,7 @@ class TestGateReview:
 # =============================================================================
 # WorkflowEngine (TEST-01-WF-05)
 # =============================================================================
+
 
 class TestWorkflowEngine:
     def test_init_basic(self):
@@ -318,6 +326,7 @@ class TestWorkflowEngine:
 # CommitteeRole named constructors (TEST-01-CM-01)
 # =============================================================================
 
+
 class TestCommitteeRole:
     def test_prime_constructor(self):
         role = CommitteeRole.prime()
@@ -349,6 +358,7 @@ class TestCommitteeRole:
 # CommitteeCharter dataclass (TEST-01-CM-02)
 # =============================================================================
 
+
 class TestCommitteeCharter:
     def test_basic_construction(self):
         charter = CommitteeCharter(name="Arch Board", purpose="Review arch", domain="software")
@@ -365,6 +375,7 @@ class TestCommitteeCharter:
 # =============================================================================
 # Committee class (TEST-01-CM-03)
 # =============================================================================
+
 
 class TestCommittee:
     def test_init_with_kwargs(self):
@@ -470,6 +481,7 @@ class TestCommittee:
 # DecisionAuthority enum (TEST-01-CM-04)
 # =============================================================================
 
+
 class TestDecisionAuthority:
     def test_all_four_values(self):
         assert DecisionAuthority.UNILATERAL == "unilateral"
@@ -481,6 +493,7 @@ class TestDecisionAuthority:
 # =============================================================================
 # CommitteeFactory (TEST-01-CM-05)
 # =============================================================================
+
 
 class TestCommitteeFactory:
     def test_for_domain_software(self):
@@ -511,6 +524,7 @@ class TestCommitteeFactory:
 # =============================================================================
 # Module-level helpers (TEST-01-CM-06)
 # =============================================================================
+
 
 class TestModuleLevelHelpers:
     def test_make_product_committee(self):

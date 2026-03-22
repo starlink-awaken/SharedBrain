@@ -19,29 +19,64 @@ class LLMResponse:
 
 class LLMProvider(BaseMembrane, metaclass=abc.ABCMeta):
     @abstractmethod
-    async def complete(self, prompt: str, *, model: str | None = None, max_tokens: int = 1024, temperature: float = 0.7) -> LLMResponse: ...
+    async def complete(
+        self,
+        prompt: str,
+        *,
+        model: str | None = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.7,
+    ) -> LLMResponse: ...
     @abstractmethod
     def is_available(self) -> bool: ...
 
 class OllamaProvider(LLMProvider, BaseMembrane):
     def __init__(self) -> None: ...
     def is_available(self) -> bool: ...
-    async def complete(self, prompt: str, *, model: str | None = None, max_tokens: int = 1024, temperature: float = 0.7) -> LLMResponse: ...
+    async def complete(
+        self,
+        prompt: str,
+        *,
+        model: str | None = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.7,
+    ) -> LLMResponse: ...
 
 class OpenAIProvider(LLMProvider, BaseMembrane):
     def __init__(self) -> None: ...
     def is_available(self) -> bool: ...
-    async def complete(self, prompt: str, *, model: str | None = None, max_tokens: int = 1024, temperature: float = 0.7) -> LLMResponse: ...
+    async def complete(
+        self,
+        prompt: str,
+        *,
+        model: str | None = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.7,
+    ) -> LLMResponse: ...
 
 class AnthropicProvider(LLMProvider, BaseMembrane):
     def __init__(self) -> None: ...
     def is_available(self) -> bool: ...
-    async def complete(self, prompt: str, *, model: str | None = None, max_tokens: int = 1024, temperature: float = 0.7) -> LLMResponse: ...
+    async def complete(
+        self,
+        prompt: str,
+        *,
+        model: str | None = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.7,
+    ) -> LLMResponse: ...
 
 class GoogleGeminiProvider(LLMProvider, BaseMembrane):
     def __init__(self) -> None: ...
     def is_available(self) -> bool: ...
-    async def complete(self, prompt: str, *, model: str | None = None, max_tokens: int = 1024, temperature: float = 0.7) -> LLMResponse: ...
+    async def complete(
+        self,
+        prompt: str,
+        *,
+        model: str | None = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.7,
+    ) -> LLMResponse: ...
 
 class LLMProviderRegistry(BaseMembrane):
     def __init__(self) -> None: ...

@@ -162,9 +162,7 @@ class CycleRunner:
             # Parse pytest summary line
             for line in output.splitlines():
                 if "passed" in line and (
-                    "failed" in line
-                    or "error" in line
-                    or line.strip().endswith("passed")
+                    "failed" in line or "error" in line or line.strip().endswith("passed")
                 ):
                     m = re.search(r"(\d+) passed", line)
                     if m:
@@ -225,15 +223,19 @@ class CycleRunner:
         # AOP hook: record iteration in CognitiveLoop if available
         try:
             if self._cognitive_loop is not None:
-                self._cognitive_loop.run_iteration({
-                    "problem_type": "architecture",
-                    "phase": plan.phase_number,
-                    "gate_passed": passed,
-                    "tests_passed": tests_passed,
-                    "tests_failed": tests_failed,
-                })
+                self._cognitive_loop.run_iteration(
+                    {
+                        "problem_type": "architecture",
+                        "phase": plan.phase_number,
+                        "gate_passed": passed,
+                        "tests_passed": tests_passed,
+                        "tests_failed": tests_failed,
+                    }
+                )
         except (OSError, ValueError, AttributeError, RuntimeError) as e:
-            _log.warning("gate review cognitive loop failed: %s", e)  # Never break gate review due to cognitive loop errors
+            _log.warning(
+                "gate review cognitive loop failed: %s", e
+            )  # Never break gate review due to cognitive loop errors
 
         return result
 

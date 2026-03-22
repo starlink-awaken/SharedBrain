@@ -98,8 +98,12 @@ class SynapseRegistry:
         """
         self._synapses: dict[str, SynapseRecord] = {}  # 内存中的突触实例
         self._lock = RLock()
-        bos_root = os.environ.get("BOS_ROOT", str(Path(__file__).parent.parent.parent.parent.parent))
-        self.db_path = db_path or str(Path(bos_root) / "nucleus" / "Z-Microkernel" / "data" / "synapse_registry.db")
+        bos_root = os.environ.get(
+            "BOS_ROOT", str(Path(__file__).parent.parent.parent.parent.parent)
+        )
+        self.db_path = db_path or str(
+            Path(bos_root) / "nucleus" / "Z-Microkernel" / "data" / "synapse_registry.db"
+        )
 
         # ── Observability: operation counters and last-activity timestamp ──
         self._metrics: dict[str, Any] = {
@@ -120,7 +124,9 @@ class SynapseRegistry:
             self._load_from_db()
             self._db_available = True
         except RuntimeError:
-            _log.warning("Registry DB unavailable at startup; starting with empty in-memory registry")
+            _log.warning(
+                "Registry DB unavailable at startup; starting with empty in-memory registry"
+            )
             self._db_available = False
 
         _log.info("SynapseRegistry initialized with %d synapses", len(self._synapses))
@@ -198,7 +204,9 @@ class SynapseRegistry:
                     synapse_id = row["synapse_id"]
 
                     capabilities = self._parse_json_field(row["capabilities"], "capabilities", [])
-                    metadata: dict[str, Any] = self._parse_json_field(row["metadata"], "metadata", {})
+                    metadata: dict[str, Any] = self._parse_json_field(
+                        row["metadata"], "metadata", {}
+                    )
 
                     agent_card = AgentCard(
                         capabilities=capabilities,
@@ -282,7 +290,9 @@ class SynapseRegistry:
             _log.info("Synapse re-registered: %s", worker_id)
             return True
 
-    def register(self, synapse: ISynapseWorker, endpoint: str = None, worker_id: str | None = None) -> str:
+    def register(
+        self, synapse: ISynapseWorker, endpoint: str = None, worker_id: str | None = None
+    ) -> str:
         """
         注册突触实例
 
@@ -314,13 +324,10 @@ class SynapseRegistry:
 
         # --- Boundary validation ---
         if not agent_card.cost_class:
-            raise ValueError(
-                "AgentCard.cost_class must not be empty; check synapse.describe()"
-            )
+            raise ValueError("AgentCard.cost_class must not be empty; check synapse.describe()")
         if not isinstance(agent_card.capabilities, list):
             raise ValueError(
-                f"AgentCard.capabilities must be a list, got "
-                f"{type(agent_card.capabilities)!r}"
+                f"AgentCard.capabilities must be a list, got {type(agent_card.capabilities)!r}"
             )
         if worker_id is not None and len(worker_id) > 256:
             raise ValueError("worker_id exceeds 256 chars")
@@ -815,9 +822,7 @@ class SynapseRegistry:
         """
         with self._lock:
             total = len(self._synapses)
-            healthy = sum(
-                1 for r in self._synapses.values() if r.status == SynapseStatus.HEALTHY
-            )
+            healthy = sum(1 for r in self._synapses.values() if r.status == SynapseStatus.HEALTHY)
             metrics_snapshot = dict(self._metrics)
 
         db_ok = self._db_available

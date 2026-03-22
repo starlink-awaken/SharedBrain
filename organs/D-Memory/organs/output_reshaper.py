@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import concurrent.futures
@@ -434,7 +435,7 @@ class OutputReshaper(BaseMembrane):
         for i, line in enumerate(lines):
             lower_line = line.lower()
             if any(keyword in lower_line for keyword in ERROR_KEYWORDS):
-                error_lines.append(f"[Line {i+1}] {line}")
+                error_lines.append(f"[Line {i + 1}] {line}")
 
         # 构建结果
         result_parts = [

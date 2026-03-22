@@ -7,6 +7,7 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -45,7 +46,6 @@ Tags:
 - few-shot
 """
 _log = logging.getLogger(__name__)
-
 
 
 @dataclass
@@ -270,6 +270,7 @@ class MetaLearningEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -501,7 +502,9 @@ class MetaLearningEngine(BaseMembrane):
         ]
 
         if not valid_tasks:
-            _log.warning("Meta-loss returning max (1.0) — no valid tasks for learner '%s'", policy.policy_id)
+            _log.warning(
+                "Meta-loss returning max (1.0) — no valid tasks for learner '%s'", policy.policy_id
+            )
             return 1.0
 
         return float(learner.outer_loop(valid_tasks))
@@ -581,6 +584,7 @@ class MetaLearningEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -613,6 +617,7 @@ class MetaLearningEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -643,6 +648,7 @@ class MetaLearningEngine(BaseMembrane):
         import uuid
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)

@@ -23,6 +23,7 @@ Re-exported symbols
 - IBlobProvider, IRelationalProvider   — storage abstractions
 - ISynapseWorker, AgentCard, MessageEnvelope, Receipt  — synapse protocol
 """
+
 from __future__ import annotations
 
 # SharedBrain Core Interfaces
@@ -147,9 +148,7 @@ class IMemory(ABC):
         """
 
     @abstractmethod
-    def retrieve(
-        self, query: str, context: dict | None = None
-    ) -> dict | list | str | bytes | None:
+    def retrieve(self, query: str, context: dict | None = None) -> dict | list | str | bytes | None:
         """Retrieve stored data matching *query*.
 
         Args:

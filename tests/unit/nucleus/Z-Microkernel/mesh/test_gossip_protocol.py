@@ -29,6 +29,7 @@ class TestGossipJoin:
         count = gp.join(["node-2", "node-3"])
         assert count == 1  # node-2 already known
 
+
 class TestGossipPing:
     def test_ping_alive(self):
         gp = GossipProtocol("node-1")
@@ -48,6 +49,7 @@ class TestGossipPing:
         after = gp.get_members()["node-2"].last_seen
         assert after >= before
 
+
 class TestGossipPingReq:
     def test_ping_req_via_alive(self):
         gp = GossipProtocol("node-1")
@@ -60,6 +62,7 @@ class TestGossipPingReq:
         gp.confirm_dead("node-2")
         gp.confirm_dead("node-3")
         assert gp.ping_req("node-3", via=["node-2"]) is False
+
 
 class TestGossipDisseminate:
     def test_disseminate_reaches_all(self):
@@ -76,6 +79,7 @@ class TestGossipDisseminate:
         gp.confirm_dead("node-3")
         count = gp.disseminate("key", "val")
         assert count == 1
+
 
 class TestGossipSuspicion:
     def test_suspect_then_confirm(self):
@@ -102,6 +106,7 @@ class TestGossipSuspicion:
         gp.refute_suspicion("node-2")
         assert gp.get_members()["node-2"].incarnation == old_inc + 1
 
+
 class TestGossipLeave:
     def test_leave_marks_self_dead(self):
         gp = GossipProtocol("node-1")
@@ -118,6 +123,7 @@ class TestGossipLeave:
     def test_select_random_peer_none(self):
         gp = GossipProtocol("node-1")
         assert gp.select_random_peer() is None
+
 
 class TestMemberState:
     def test_defaults(self):

@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -42,6 +43,7 @@ from .config_loader import Config, FileConfigLoader, ValidationError
 from .config_watcher import ChangeType, ConfigChangedEvent
 
 _log = logging.getLogger(__name__)
+
 
 class ReloadStatus(Enum):
     """重载状态"""

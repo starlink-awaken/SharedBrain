@@ -20,7 +20,14 @@ class EvolutionForge(BaseMembrane):
     roles_dir: Incomplete
     writer_queue: Incomplete
     def __init__(self) -> None: ...
-    def evaluate_and_update_roster(self, msg_id: str, source: str, content: str, consumed_eu: float, trace_ctx: TraceContext | None = None) -> None: ...
+    def evaluate_and_update_roster(
+        self,
+        msg_id: str,
+        source: str,
+        content: str,
+        consumed_eu: float,
+        trace_ctx: TraceContext | None = None,
+    ) -> None: ...
     def analyze_and_propose_healing(self, health_score: float, context: dict) -> dict[str, Any]: ...
 
 global_forge: Incomplete

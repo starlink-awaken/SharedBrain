@@ -28,6 +28,7 @@ from organs.D_Execution.organs.engine.retry_policy import (
 # RetryPolicy defaults
 # ---------------------------------------------------------------------------
 
+
 class TestRetryPolicyDefaults:
     def test_default_max_attempts(self) -> None:
         assert DEFAULT_RETRY_POLICY.max_attempts == 3
@@ -57,6 +58,7 @@ class TestRetryPolicyDefaults:
 # Exponential backoff
 # ---------------------------------------------------------------------------
 
+
 class TestDelayForAttempt:
     def test_exponential_growth_no_jitter(self) -> None:
         p = RetryPolicy(backoff_base=2.0, max_delay=60.0, jitter=False)
@@ -82,6 +84,7 @@ class TestDelayForAttempt:
 # Jitter
 # ---------------------------------------------------------------------------
 
+
 class TestJitter:
     def test_jitter_produces_variation(self) -> None:
         """With jitter enabled, repeated calls should not all be identical."""
@@ -93,7 +96,7 @@ class TestJitter:
     def test_jitter_stays_within_bounds(self) -> None:
         """Jitter should scale the base delay by [0.5, 1.5]."""
         p = RetryPolicy(backoff_base=2.0, max_delay=60.0, jitter=True)
-        base = 2.0 ** 3  # attempt=3 → 8.0
+        base = 2.0**3  # attempt=3 → 8.0
         for _ in range(200):
             d = p.delay_for_attempt(3)
             assert base * 0.5 <= d <= base * 1.5
@@ -107,6 +110,7 @@ class TestJitter:
 # ---------------------------------------------------------------------------
 # RetryState
 # ---------------------------------------------------------------------------
+
 
 class TestRetryState:
     def test_defaults(self) -> None:
@@ -132,6 +136,7 @@ class TestRetryState:
 # RetryExhaustedError
 # ---------------------------------------------------------------------------
 
+
 class TestRetryExhaustedError:
     def test_message(self) -> None:
         err = RetryExhaustedError("w-123", 3, "connection refused")
@@ -152,6 +157,7 @@ class TestRetryExhaustedError:
 # ---------------------------------------------------------------------------
 # Hatcher retry integration (mock-based, no subprocess)
 # ---------------------------------------------------------------------------
+
 
 class TestHatcherRetryIntegration:
     """Test retry wiring in Hatcher without spawning real processes."""

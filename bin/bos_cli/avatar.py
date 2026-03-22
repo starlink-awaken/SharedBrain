@@ -8,6 +8,7 @@ Owner: '@Prime'
 Created: '2026-03-09'
 ---
 """
+
 from __future__ import annotations
 
 import click
@@ -49,8 +50,10 @@ def run_avatar_select():
             try:
                 while True:
                     user_input = click.prompt(
-                        f"[{selected}]", prompt_suffix=" > ",
-                        default="", show_default=False,
+                        f"[{selected}]",
+                        prompt_suffix=" > ",
+                        default="",
+                        show_default=False,
                     )
                     if not user_input:
                         continue

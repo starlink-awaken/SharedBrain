@@ -78,6 +78,7 @@ def _load_fact_graph_class() -> type[FactGraphLike] | None:
 @dataclass
 class ImportResult:
     """知识导入结果"""
+
     success: bool
     imported_count: int = 0
     skipped_count: int = 0
@@ -110,7 +111,7 @@ class FactGraphImporter:
         knowledge_store: KnowledgeStore,
         factgraph: FactGraphLike | None = None,
         batch_size: int = 100,
-        enable_vector_sync: bool = False
+        enable_vector_sync: bool = False,
     ):
         """
         初始化导入器
@@ -137,9 +138,7 @@ class FactGraphImporter:
                 self.fg = fact_graph_class()
 
     async def import_unsynced_knowledge(
-        self,
-        min_quality: float = 0.6,
-        limit: int = 1000
+        self, min_quality: float = 0.6, limit: int = 1000
     ) -> ImportResult:
         """
         导入未同步的知识到FactGraph
@@ -161,9 +160,7 @@ class FactGraphImporter:
         try:
             # 获取未同步的知识条目
             items = await self.store.list_knowledge(
-                limit=limit,
-                min_quality=min_quality,
-                unsynced_to_factgraph=True
+                limit=limit, min_quality=min_quality, unsynced_to_factgraph=True
             )
 
             _log.info(f"Found {len(items)} unsynced knowledge items")
@@ -175,7 +172,7 @@ class FactGraphImporter:
             # 批量导入
             imported_ids = []
             for i in range(0, len(items), self.batch_size):
-                batch = items[i:i + self.batch_size]
+                batch = items[i : i + self.batch_size]
                 batch_result = await self._import_batch(batch)
                 result.imported_count += batch_result.imported_count
                 result.skipped_count += batch_result.skipped_count
@@ -184,7 +181,7 @@ class FactGraphImporter:
                 imported_ids.extend(batch_result.imported_ids)
 
                 _log.info(
-                    f"Batch {i//self.batch_size + 1}: "
+                    f"Batch {i // self.batch_size + 1}: "
                     f"imported={batch_result.imported_count}, "
                     f"skipped={batch_result.skipped_count}, "
                     f"errors={batch_result.error_count}"
@@ -229,7 +226,7 @@ class FactGraphImporter:
                 # 导入到FactGraph
                 if await self._insert_triples(triples):
                     result.imported_count += 1
-                    result.imported_ids.append(item['id'])
+                    result.imported_ids.append(item["id"])
                 else:
                     result.skipped_count += 1
 
@@ -241,7 +238,9 @@ class FactGraphImporter:
 
         return result
 
-    def _convert_to_triples(self, item: dict[str, Any]) -> list[tuple[str, str, str, dict[str, Any] | None]]:
+    def _convert_to_triples(
+        self, item: dict[str, Any]
+    ) -> list[tuple[str, str, str, dict[str, Any] | None]]:
         """
         将知识条目转换为FactGraph三元组
 
@@ -254,11 +253,11 @@ class FactGraphImporter:
             三元组列表（包含元数据）
         """
         triples = []
-        item_id = str(item['id'])
-        uri = item['uri']
-        title = item['title']
-        body = item['body']
-        metadata_raw = item.get('metadata', '{}')
+        item_id = str(item["id"])
+        uri = item["uri"]
+        title = item["title"]
+        body = item["body"]
+        metadata_raw = item.get("metadata", "{}")
 
         # 解析元数据
         if isinstance(metadata_raw, str):
@@ -273,64 +272,45 @@ class FactGraphImporter:
         subject = self._normalize_node_id(f"knowledge_{item_id}")
 
         # 基础三元组：类型
-        triples.append((
-            subject,
-            "rdf_type",
-            "KnowledgeItem",
-            {"created_at": datetime.now(UTC).isoformat()}
-        ))
+        triples.append(
+            (subject, "rdf_type", "KnowledgeItem", {"created_at": datetime.now(UTC).isoformat()})
+        )
 
         # 标题关系
-        triples.append((
-            subject,
-            "dct_title",
-            str(title)[:500],  # 限制长度
-            {"source": "harvest"}
-        ))
+        triples.append(
+            (
+                subject,
+                "dct_title",
+                str(title)[:500],  # 限制长度
+                {"source": "harvest"},
+            )
+        )
 
         # URI关系
-        triples.append((
-            subject,
-            "dct_source",
-            str(uri)[:1000],
-            {"source": "harvest"}
-        ))
+        triples.append((subject, "dct_source", str(uri)[:1000], {"source": "harvest"}))
 
         # 正文关系（截断到合理长度）
         body_preview = str(body)[:2000]
-        triples.append((
-            subject,
-            "dct_description",
-            body_preview,
-            {"source": "harvest", "truncated": len(str(body)) > 2000}
-        ))
+        triples.append(
+            (
+                subject,
+                "dct_description",
+                body_preview,
+                {"source": "harvest", "truncated": len(str(body)) > 2000},
+            )
+        )
 
         # 质量分数
-        quality = float(item.get('quality_score', 0.0))
-        triples.append((
-            subject,
-            "bos_qualityScore",
-            str(quality),
-            {"source": "harvest"}
-        ))
+        quality = float(item.get("quality_score", 0.0))
+        triples.append((subject, "bos_qualityScore", str(quality), {"source": "harvest"}))
 
         # 收割时间
-        harvested_at = item.get('harvested_at', datetime.now(UTC).isoformat())
-        triples.append((
-            subject,
-            "bos_harvestedAt",
-            str(harvested_at),
-            {"source": "harvest"}
-        ))
+        harvested_at = item.get("harvested_at", datetime.now(UTC).isoformat())
+        triples.append((subject, "bos_harvestedAt", str(harvested_at), {"source": "harvest"}))
 
         # 可见性
-        visibility = item.get('visibility', 'private')
-        triples.append((
-            subject,
-            "bos_visibility",
-            str(visibility),
-            {"source": "harvest"}
-        ))
+        visibility = item.get("visibility", "private")
+        triples.append((subject, "bos_visibility", str(visibility), {"source": "harvest"}))
 
         # 来源域（从URI解析）
         try:
@@ -340,20 +320,10 @@ class FactGraphImporter:
                 source_node = self._normalize_node_id(f"source_{domain}")
 
                 # 创建来源节点
-                triples.append((
-                    source_node,
-                    "rdf_type",
-                    "KnowledgeSource",
-                    {"source": "harvest"}
-                ))
+                triples.append((source_node, "rdf_type", "KnowledgeSource", {"source": "harvest"}))
 
                 # 关联知识到来源
-                triples.append((
-                    subject,
-                    "dct_sourceRef",
-                    source_node,
-                    {"source": "harvest"}
-                ))
+                triples.append((subject, "dct_sourceRef", source_node, {"source": "harvest"}))
         except (ValueError, TypeError) as e:
             _log.debug(f"Failed to parse URI {uri}: {e}")
 
@@ -363,18 +333,14 @@ class FactGraphImporter:
                 # 标准化谓词
                 predicate = self._normalize_node_id(f"bos_meta_{key}")
 
-                triples.append((
-                    subject,
-                    predicate,
-                    str(value)[:500],
-                    {"source": "harvest", "meta_key": key}
-                ))
+                triples.append(
+                    (subject, predicate, str(value)[:500], {"source": "harvest", "meta_key": key})
+                )
 
         return triples
 
     async def _insert_triples(
-        self,
-        triples: list[tuple[str, str, str, dict[str, Any] | None]]
+        self, triples: list[tuple[str, str, str, dict[str, Any] | None]]
     ) -> bool:
         """
         插入三元组到FactGraph
@@ -400,8 +366,7 @@ class FactGraphImporter:
             return False
 
     def _sync_insert_triples(
-        self,
-        triples: list[tuple[str, str, str, dict[str, Any] | None]]
+        self, triples: list[tuple[str, str, str, dict[str, Any] | None]]
     ) -> None:
         """
         同步插入三元组（在线程池中执行）
@@ -456,6 +421,7 @@ class FactGraphImporter:
         # 如果为空或全部不合法，返回默认值
         if not normalized or not self._NODE_ID_PATTERN.match(normalized):
             import hashlib
+
             hash_suffix = hashlib.md5(node_id.encode()).hexdigest()[:8]
             normalized = f"node_{hash_suffix}"
 
@@ -479,17 +445,14 @@ class FactGraphImporter:
             },
             "factgraph_available": self.fg is not None,
             "batch_size": self.batch_size,
-            "vector_sync_enabled": self.enable_vector_sync
+            "vector_sync_enabled": self.enable_vector_sync,
         }
 
         # 如果FactGraph可用，获取其统计信息
         if self.fg is not None:
             try:
                 loop = asyncio.get_event_loop()
-                fg_stats = await loop.run_in_executor(
-                    None,
-                    lambda: self.fg.get_sync_status()
-                )
+                fg_stats = await loop.run_in_executor(None, lambda: self.fg.get_sync_status())
                 stats["factgraph"] = fg_stats
             except (OSError, RuntimeError, AttributeError) as e:
                 _log.warning(f"Failed to get FactGraph stats: {e}")
@@ -547,9 +510,7 @@ class FactGraphImporter:
         return result
 
     async def query_imported_knowledge(
-        self,
-        subject: str | None = None,
-        limit: int = 100
+        self, subject: str | None = None, limit: int = 100
     ) -> list[dict[str, Any]]:
         """
         查询已导入的知识
@@ -573,10 +534,8 @@ class FactGraphImporter:
                 results = await loop.run_in_executor(
                     None,
                     lambda: self.fg.recursive_query(
-                        normalized_subject,
-                        max_depth=2,
-                        direction="forward"
-                    )
+                        normalized_subject, max_depth=2, direction="forward"
+                    ),
                 )
                 return results[:limit]
             else:

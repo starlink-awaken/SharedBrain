@@ -17,9 +17,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import asdict
 
-_ft = importlib.import_module(
-    "nucleus.Z_Microkernel.mesh.protocols.federation_transport"
-)
+_ft = importlib.import_module("nucleus.Z_Microkernel.mesh.protocols.federation_transport")
 TransportMessage = _ft.TransportMessage
 NodeEndpoint = _ft.NodeEndpoint
 
@@ -45,6 +43,7 @@ def _recv_exact(sock: socket.socket, n: int) -> bytes:
 # ------------------------------------------------------------------
 # TcpServer — background TCP listener
 # ------------------------------------------------------------------
+
 
 class TcpServer:
     """Accept inbound TCP connections and deliver length-prefixed messages."""
@@ -96,7 +95,9 @@ class TcpServer:
             except OSError:
                 break
             t = threading.Thread(
-                target=self._safe_handle, args=(conn,), daemon=True,
+                target=self._safe_handle,
+                args=(conn,),
+                daemon=True,
             )
             t.start()
 
@@ -125,6 +126,7 @@ class TcpServer:
 # TcpClient — outbound connection helper
 # ------------------------------------------------------------------
 
+
 class TcpClient:
     """Send length-prefixed messages over fresh TCP connections."""
 
@@ -148,6 +150,7 @@ class TcpClient:
 # ------------------------------------------------------------------
 # TcpFederationTransport — real TCP drop-in transport
 # ------------------------------------------------------------------
+
 
 class TcpFederationTransport:
     """Drop-in replacement for ``FederationTransport`` using real TCP sockets.
@@ -222,7 +225,9 @@ class TcpFederationTransport:
             endpoint.status = "connected"
             logger.info(
                 "Registered node %s at %s:%d",
-                endpoint.node_id, endpoint.host, endpoint.port,
+                endpoint.node_id,
+                endpoint.host,
+                endpoint.port,
             )
             return True
 

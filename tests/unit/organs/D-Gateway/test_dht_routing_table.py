@@ -9,6 +9,7 @@ Summary: "Unit tests for DHTNode, KBucket, DHTRoutingTable and PeerDiscovery (15
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -51,9 +52,9 @@ from organs.D_Gateway.organs.peer_discovery import PeerDiscovery
 # Helpers
 # ---------------------------------------------------------------------------
 
-ID_A = "a" * 40   # 160-bit hex all-a
+ID_A = "a" * 40  # 160-bit hex all-a
 ID_B = "b" * 40
-ID_C = "0" * 40   # all zeros
+ID_C = "0" * 40  # all zeros
 LOCAL_ID = "f" * 40
 
 
@@ -67,7 +68,6 @@ def _node(node_id: str, host: str = "127.0.0.1", port: int = 4000) -> DHTNode:
 
 
 class TestDHTNode:
-
     def test_xor_distance_same_id_is_zero(self):
         n = _node(ID_A)
         assert n.xor_distance(ID_A) == 0
@@ -103,7 +103,6 @@ class TestDHTNode:
 
 
 class TestKBucket:
-
     def test_add_single_node(self):
         kb = KBucket()
         assert kb.add(_node(ID_A)) is True
@@ -175,7 +174,6 @@ class TestKBucket:
 
 
 class TestDHTRoutingTable:
-
     def test_add_node_persists(self):
         rt = DHTRoutingTable(LOCAL_ID)
         rt.add_node(_node(ID_A))
@@ -231,7 +229,6 @@ class TestDHTRoutingTable:
 
 
 class TestPeerDiscovery:
-
     def test_bootstrap_adds_nodes(self):
         pd = PeerDiscovery(LOCAL_ID, bootstrap_nodes=[("10.0.0.1", 4001), ("10.0.0.2", 4002)])
         count = pd.bootstrap()

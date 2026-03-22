@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 """
@@ -25,8 +26,10 @@ import yaml
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -52,6 +55,7 @@ Constraint: "[!!] ARCHETYPE_DISTILLER"
 # 职责: 物理执行“萃取”动作，将现役资产转化为符合 ST01-06 标准的无状态原型。
 
 _log = logging.getLogger(__name__)
+
 
 class ArchetypeDistiller(BaseMembrane):
     def __init__(self, root_dir=None):

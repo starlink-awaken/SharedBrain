@@ -34,8 +34,11 @@ from enum import Enum
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -43,6 +46,7 @@ _log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Enums & Data Classes
 # ---------------------------------------------------------------------------
+
 
 class ComplexityLevel(Enum):
     """Intent complexity tier used to drive execution routing."""
@@ -57,16 +61,13 @@ class ClassificationResult:
     """Full classification output returned by IntentClassifier.classify()."""
 
     level: ComplexityLevel
-    confidence: float                        # 0.0 – 1.0
-    rationale: str                           # Human-readable explanation
-    suggested_swarm_size: int                # 1 – 8 parallel workers
+    confidence: float  # 0.0 – 1.0
+    rationale: str  # Human-readable explanation
+    suggested_swarm_size: int  # 1 – 8 parallel workers
     suggested_roles: list[str] = field(default_factory=list)
 
     def __str__(self) -> str:
-        return (
-            f"{self.level.value} (confidence: {self.confidence:.2f}) — "
-            f"{self.rationale}"
-        )
+        return f"{self.level.value} (confidence: {self.confidence:.2f}) — {self.rationale}"
 
 
 # ---------------------------------------------------------------------------
@@ -74,40 +75,137 @@ class ClassificationResult:
 # ---------------------------------------------------------------------------
 
 # Keywords that strongly indicate COMPLEX work
-_COMPLEX_KEYWORDS: frozenset[str] = frozenset({
-    "analyze", "analyse", "research", "comprehensive", "all", "entire",
-    "multiple", "parallel", "coordinate", "across", "compare", "investigate",
-    "evaluate", "audit", "refactor", "redesign", "architect", "plan",
-    "strategy", "deploy", "migrate", "integrate", "orchestrate", "benchmark",
-    "review all", "full", "complete", "end-to-end", "end to end",
-    # === ENHANCED: More domain-specific complex indicators ===
-    "comprehensive", "thorough", "systematic", "cross-functional",
-    "multi-stage", "end-to-end", "production", "scalable", "enterprise",
-    "microservice", "distributed", "concurrent", "optimization",
-    "performance", "security", "vulnerability", "threat", "authentication",
-    "authorization", "encryption", "CI/CD", "pipeline", "automation",
-})
+_COMPLEX_KEYWORDS: frozenset[str] = frozenset(
+    {
+        "analyze",
+        "analyse",
+        "research",
+        "comprehensive",
+        "all",
+        "entire",
+        "multiple",
+        "parallel",
+        "coordinate",
+        "across",
+        "compare",
+        "investigate",
+        "evaluate",
+        "audit",
+        "refactor",
+        "redesign",
+        "architect",
+        "plan",
+        "strategy",
+        "deploy",
+        "migrate",
+        "integrate",
+        "orchestrate",
+        "benchmark",
+        "review all",
+        "full",
+        "complete",
+        "end-to-end",
+        "end to end",
+        # === ENHANCED: More domain-specific complex indicators ===
+        "thorough",
+        "systematic",
+        "cross-functional",
+        "multi-stage",
+        "production",
+        "scalable",
+        "enterprise",
+        "microservice",
+        "distributed",
+        "concurrent",
+        "optimization",
+        "performance",
+        "security",
+        "vulnerability",
+        "threat",
+        "authentication",
+        "authorization",
+        "encryption",
+        "CI/CD",
+        "pipeline",
+        "automation",
+    }
+)
 
 # Keywords that push toward MODERATE (step-sequencing language)
-_STEP_KEYWORDS: frozenset[str] = frozenset({
-    "then", "after", "and then", "followed by", "step", "next",
-    "first", "second", "third", "finally", "lastly", "subsequently",
-    "once", "before", "when done",
-    # === ENHANCED: Additional sequential indicators ===
-    "sequence", "consequently", "afterwards", "prior to", "subsequent",
-    "step by step", "in order", "gradually", "proceed", "continue",
-})
+_STEP_KEYWORDS: frozenset[str] = frozenset(
+    {
+        "then",
+        "after",
+        "and then",
+        "followed by",
+        "step",
+        "next",
+        "first",
+        "second",
+        "third",
+        "finally",
+        "lastly",
+        "subsequently",
+        "once",
+        "before",
+        "when done",
+        # === ENHANCED: Additional sequential indicators ===
+        "sequence",
+        "consequently",
+        "afterwards",
+        "prior to",
+        "subsequent",
+        "step by step",
+        "in order",
+        "gradually",
+        "proceed",
+        "continue",
+    }
+)
 
 # Keywords that pull toward SIMPLE (single-action verbs)
-_SIMPLE_KEYWORDS: frozenset[str] = frozenset({
-    "list", "show", "check", "get", "find", "print", "display",
-    "read", "cat", "view", "ping", "status", "version", "help",
-    "count", "echo", "whoami", "pwd", "ls", "ps",
-    # === ENHANCED: More single-action indicators ===
-    "inspect", "query", "fetch", "retrieve", "lookup", "search",
-    "validate", "verify", "test", "run", "execute", "start",
-    "stop", "restart", "reload", "refresh", "update",
-})
+_SIMPLE_KEYWORDS: frozenset[str] = frozenset(
+    {
+        "list",
+        "show",
+        "check",
+        "get",
+        "find",
+        "print",
+        "display",
+        "read",
+        "cat",
+        "view",
+        "ping",
+        "status",
+        "version",
+        "help",
+        "count",
+        "echo",
+        "whoami",
+        "pwd",
+        "ls",
+        "ps",
+        # === ENHANCED: More single-action indicators ===
+        "inspect",
+        "query",
+        "fetch",
+        "retrieve",
+        "lookup",
+        "search",
+        "validate",
+        "verify",
+        "test",
+        "run",
+        "execute",
+        "start",
+        "stop",
+        "restart",
+        "reload",
+        "refresh",
+        "update",
+    }
+)
 
 # Conjunctions that break the "single-step" assumption
 _CONJUNCTIONS: frozenset[str] = frozenset({"and", "or", "then", "while", "but", "also"})
@@ -123,6 +221,7 @@ _DEFAULT_ROLES: dict[ComplexityLevel, list[str]] = {
 # ---------------------------------------------------------------------------
 # IntentClassifier
 # ---------------------------------------------------------------------------
+
 
 class IntentClassifier(BaseMembrane):
     """
@@ -269,15 +368,11 @@ class IntentClassifier(BaseMembrane):
             return ComplexityLevel.COMPLEX, rationale, 0.80
 
         if len(complex_hits) >= 2:
-            rationale.append(
-                f"multiple COMPLEX indicators: {', '.join(complex_hits[:3])}"
-            )
+            rationale.append(f"multiple COMPLEX indicators: {', '.join(complex_hits[:3])}")
             return ComplexityLevel.COMPLEX, rationale, 0.85
 
         if len(complex_hits) == 1 and len(step_hits) >= 1:
-            rationale.append(
-                f"COMPLEX keyword '{complex_hits[0]}' + step word '{step_hits[0]}'"
-            )
+            rationale.append(f"COMPLEX keyword '{complex_hits[0]}' + step word '{step_hits[0]}'")
             return ComplexityLevel.COMPLEX, rationale, 0.78
 
         if word_count > 20 and complex_hits:
@@ -287,24 +382,54 @@ class IntentClassifier(BaseMembrane):
             return ComplexityLevel.COMPLEX, rationale, 0.75
 
         # === ENHANCED: Security/Audit fast-path ===
-        security_keywords = {"security", "vulnerability", "threat", "authentication",
-                            "authorization", "permission", "access control", "audit"}
+        security_keywords = {
+            "security",
+            "vulnerability",
+            "threat",
+            "authentication",
+            "authorization",
+            "permission",
+            "access control",
+            "audit",
+        }
         if any(kw in normalised for kw in security_keywords):
             rationale.append("security/audit context detected → COMPLEX")
             return ComplexityLevel.COMPLEX, rationale, 0.88
 
         # === ENHANCED: Multi-file/multi-module indicators ===
-        multi_indicators = {"all files", "every", "entire", "whole", "all modules",
-                           "across", "throughout", "全部", "所有文件"}
+        multi_indicators = {
+            "all files",
+            "every",
+            "entire",
+            "whole",
+            "all modules",
+            "across",
+            "throughout",
+            "全部",
+            "所有文件",
+        }
         if any(ind in normalised for ind in multi_indicators):
             rationale.append("multi-target scope detected → COMPLEX")
             return ComplexityLevel.COMPLEX, rationale, 0.85
 
         # === ENHANCED: Code generation with specifications ===
-        gen_indicators = {"generate", "create", "implement", "write code",
-                         "build", "develop", "create new"}
-        spec_indicators = {"specification", "spec", "requirement", "design",
-                          "architecture", "blueprint"}
+        gen_indicators = {
+            "generate",
+            "create",
+            "implement",
+            "write code",
+            "build",
+            "develop",
+            "create new",
+        }
+        spec_indicators = {
+            "specification",
+            "spec",
+            "requirement",
+            "design",
+            "architecture",
+            "blueprint",
+        }
         if any(ind in normalised for ind in gen_indicators):
             if any(ind in normalised for ind in spec_indicators) or word_count > 15:
                 rationale.append("code generation with specification → COMPLEX")
@@ -318,12 +443,7 @@ class IntentClassifier(BaseMembrane):
             return ComplexityLevel.SIMPLE, rationale, 0.90
 
         # Pure simple verbs with no mixing signals
-        if (
-            simple_hits
-            and not complex_hits
-            and not step_hits
-            and word_count <= 12
-        ):
+        if simple_hits and not complex_hits and not step_hits and word_count <= 12:
             rationale.append(
                 f"simple action verb(s): {', '.join(simple_hits[:2])}; "
                 "no complex or step indicators"
@@ -344,9 +464,7 @@ class IntentClassifier(BaseMembrane):
             return ComplexityLevel.MODERATE, rationale, 0.70
 
         if conjunction_hits and word_count >= 8:
-            rationale.append(
-                f"conjunctions {conjunction_hits[:2]} suggest multi-step → MODERATE"
-            )
+            rationale.append(f"conjunctions {conjunction_hits[:2]} suggest multi-step → MODERATE")
             return ComplexityLevel.MODERATE, rationale, 0.65
 
         # --- Default: MODERATE for anything ambiguous ---
@@ -460,14 +578,16 @@ class IntentClassifier(BaseMembrane):
             from organs.D_Execution.organs.engine.internal_llm_worker import (  # type: ignore
                 InternalLLMWorker,
             )
+
             worker = InternalLLMWorker()
             prompt = (
                 f"Rate the complexity of this intent as SIMPLE, MODERATE, or COMPLEX. "
-                f"Intent: \"{intent_text}\". "
-                f"Respond with JSON: {{\"level\": \"...\", \"confidence\": 0.0}}"
+                f'Intent: "{intent_text}". '
+                f'Respond with JSON: {{"level": "...", "confidence": 0.0}}'
             )
             response = worker.complete(prompt, max_tokens=64)
             import json as _json
+
             data = _json.loads(response)
             level_str = data.get("level", result.level.value).upper()
             llm_level = ComplexityLevel(level_str)

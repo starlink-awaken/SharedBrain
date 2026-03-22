@@ -42,7 +42,9 @@ def _make_orchestrator(
     monkeypatch.setattr(orchestrator_mod, "DirectoryOperations", lambda _dry_run: SimpleNamespace())
     monkeypatch.setattr(orchestrator_mod, "ValidatorEngine", lambda _root: SimpleNamespace())
     monkeypatch.setattr(orchestrator_mod, "TestRunner", lambda _root: SimpleNamespace())
-    orchestrator = orchestrator_mod.CleanupOrchestrator(CleanupConfig(dry_run=True), root_path=tmp_path)
+    orchestrator = orchestrator_mod.CleanupOrchestrator(
+        CleanupConfig(dry_run=True), root_path=tmp_path
+    )
     return orchestrator, fake_backup
 
 

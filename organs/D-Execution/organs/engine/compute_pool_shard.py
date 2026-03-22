@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 class ShardStrategy(enum.Enum):
     """Strategy for assigning workers to shards."""
+
     HASH = "hash"
     RANGE = "range"
     ROUND_ROBIN = "round_robin"
@@ -22,6 +23,7 @@ class ShardStrategy(enum.Enum):
 @dataclass
 class ComputeShard:
     """A single compute shard within a pool."""
+
     shard_id: str
     capacity: int
     used: int = 0
@@ -130,13 +132,9 @@ class ComputePoolSharding:
         with self._lock, other_pool._lock:
             my_total = sum(s.used for s in self._shards.values())
             other_total = sum(s.used for s in other_pool._shards.values())
-            my_cap = sum(
-                self._quotas.get(s, sh.capacity)
-                for s, sh in self._shards.items()
-            )
+            my_cap = sum(self._quotas.get(s, sh.capacity) for s, sh in self._shards.items())
             other_cap = sum(
-                other_pool._quotas.get(s, sh.capacity)
-                for s, sh in other_pool._shards.items()
+                other_pool._quotas.get(s, sh.capacity) for s, sh in other_pool._shards.items()
             )
             if my_cap == 0 or other_cap == 0:
                 return []
@@ -159,13 +157,9 @@ class ComputePoolSharding:
                     w = shard.workers[-1]
                     dest_shard = max(
                         dest_pool._shards.values(),
-                        key=lambda s: (
-                            dest_pool._quotas.get(s.shard_id, s.capacity) - s.used
-                        ),
+                        key=lambda s: dest_pool._quotas.get(s.shard_id, s.capacity) - s.used,
                     )
-                    dest_cap = dest_pool._quotas.get(
-                        dest_shard.shard_id, dest_shard.capacity
-                    )
+                    dest_cap = dest_pool._quotas.get(dest_shard.shard_id, dest_shard.capacity)
                     if dest_shard.used < dest_cap:
                         shard.workers.pop()
                         shard.used -= 1
@@ -173,12 +167,14 @@ class ComputePoolSharding:
                         dest_shard.workers.append(w)
                         dest_shard.used += 1
                         dest_pool._worker_shard_map[w] = dest_shard.shard_id
-                        transfers.append({
-                            "worker": w,
-                            "from_shard": sid,
-                            "to_shard": dest_shard.shard_id,
-                            "direction": direction,
-                        })
+                        transfers.append(
+                            {
+                                "worker": w,
+                                "from_shard": sid,
+                                "to_shard": dest_shard.shard_id,
+                                "direction": direction,
+                            }
+                        )
                         break
             return transfers
 
@@ -191,9 +187,7 @@ class ComputePoolSharding:
                 raise ValueError("Quota must be positive")
             self._quotas[shard_id] = max_capacity
 
-    def priority_preempt(
-        self, high_priority_worker: str, shard_id: str
-    ) -> str | None:
+    def priority_preempt(self, high_priority_worker: str, shard_id: str) -> str | None:
         """Preempt lowest-priority worker for a high-priority one. Returns evicted worker or None."""
         with self._lock:
             if shard_id not in self._shards:
@@ -215,13 +209,10 @@ class ComputePoolSharding:
 
     # ---- internal helpers ----
 
-    def _pick_shard(
-        self, worker_id: str, strategy: ShardStrategy
-    ) -> ComputeShard:
+    def _pick_shard(self, worker_id: str, strategy: ShardStrategy) -> ComputeShard:
         """Pick a shard for a worker using the given strategy (must hold lock)."""
         available = [
-            s for s in self._shards.values()
-            if s.used < self._quotas.get(s.shard_id, s.capacity)
+            s for s in self._shards.values() if s.used < self._quotas.get(s.shard_id, s.capacity)
         ]
         if not available:
             raise RuntimeError("All shards at capacity")

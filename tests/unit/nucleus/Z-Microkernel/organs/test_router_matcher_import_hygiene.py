@@ -30,9 +30,9 @@ def test_router_and_matcher_tests_use_canonical_imports() -> None:
     router_source = (
         PROJECT_ROOT / "tests/unit/nucleus/Z-Microkernel/organs/test_uri_router.py"
     ).read_text(encoding="utf-8")
-    matcher_impl_source = (
-        PROJECT_ROOT / "organs/D-Execution/organs/role_matcher.py"
-    ).read_text(encoding="utf-8")
+    matcher_impl_source = (PROJECT_ROOT / "organs/D-Execution/organs/role_matcher.py").read_text(
+        encoding="utf-8"
+    )
 
     for source in (matcher_source, router_source):
         assert "sys.path.insert" not in source
@@ -44,14 +44,17 @@ def test_router_and_matcher_tests_use_canonical_imports() -> None:
     assert "from organs.D_Execution.organs.intent_particle import IntentParticle" in matcher_source
     assert "from organs.D_Memory.organs.role_profile import " in matcher_source
     assert "from nucleus.Z_Microkernel.organs import BaseMembrane" not in matcher_impl_source
-    assert "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane" in matcher_impl_source
+    assert (
+        "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane"
+        in matcher_impl_source
+    )
 
     assert re.search(r"^\s*from uri_router import", router_source, re.MULTILINE) is None
     assert "from nucleus.Z_Microkernel.gateways.uri_router import URIRouter" in router_source
 
-    organ_router_source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/uri_router.py"
-    ).read_text(encoding="utf-8")
+    organ_router_source = (PROJECT_ROOT / "nucleus/Z-Microkernel/organs/uri_router.py").read_text(
+        encoding="utf-8"
+    )
     assert re.search(r"^\s*from metrics import", organ_router_source, re.MULTILINE) is None
     assert (
         "from nucleus.Z_Spore.engine.metrics import counter, gauge, histogram"

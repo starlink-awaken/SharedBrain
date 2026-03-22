@@ -60,9 +60,8 @@ _AUTO_PATCH_SUPPORTED_ERROR_MODULE_PREFIXES = (
 
 
 def _is_supported_auto_patch_error(exc: BaseException) -> bool:
-    return type(exc).__module__.startswith(
-        _AUTO_PATCH_SUPPORTED_ERROR_MODULE_PREFIXES
-    )
+    return type(exc).__module__.startswith(_AUTO_PATCH_SUPPORTED_ERROR_MODULE_PREFIXES)
+
 
 # 补丁版本号，用于管理补丁更新
 PATCH_VERSION = "1.0.0"
@@ -239,7 +238,11 @@ class AutoPatcher:
                 cognitive_loop_class._run_think = self._original_think
 
             # 移除添加的方法
-            for attr in ["query_knowledge", "_harvest_patch_version", "_harvest_patch_installed_at"]:
+            for attr in [
+                "query_knowledge",
+                "_harvest_patch_version",
+                "_harvest_patch_installed_at",
+            ]:
                 if hasattr(cognitive_loop_class, attr):
                     delattr(cognitive_loop_class, attr)
 
@@ -371,7 +374,10 @@ class AutoPatcher:
                     len(knowledge_context.items),
                 )
             else:
-                result["knowledge_context"] = {"error": "Async mode - knowledge not injected", "items": []}
+                result["knowledge_context"] = {
+                    "error": "Async mode - knowledge not injected",
+                    "items": [],
+                }
 
             return result
 

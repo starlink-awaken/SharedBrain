@@ -309,7 +309,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
         if handle.eu_pct_remaining < EU_STARVATION_THRESHOLD and handle.state == WorkerState.ACTIVE:
             logger.warning(
                 f"[MetabolicWatchdog] Worker='{worker_id}' EU at "
-                f"{handle.eu_pct_remaining*100:.1f}% — transitioning to STARVING."
+                f"{handle.eu_pct_remaining * 100:.1f}% — transitioning to STARVING."
             )
             self._transition(worker_id, WorkerState.STARVING)
 
@@ -384,8 +384,7 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
             logger.info(f"[MetabolicWatchdog] Unregistered '{synapse_id}' from SynapseRegistry.")
         except (OSError, ValueError, KeyError) as exc:
             logger.debug(
-                f"[MetabolicWatchdog] SynapseRegistry unregister skipped for "
-                f"'{synapse_id}': {exc}"
+                f"[MetabolicWatchdog] SynapseRegistry unregister skipped for '{synapse_id}': {exc}"
             )
 
     def _emit_post_mortem(self, handle: WorkerHandle, reason: str) -> None:
@@ -485,11 +484,15 @@ class MetabolicWatchdog(BaseMembrane, IMetabolicMonitor):
         if self._synapse_registry is not None:
             try:
                 self._synapse_registry.quarantine(agent_id)
-                logger.info("[MetabolicWatchdog] Agent %s quarantined via SynapseRegistry", agent_id)
+                logger.info(
+                    "[MetabolicWatchdog] Agent %s quarantined via SynapseRegistry", agent_id
+                )
             except (OSError, ValueError, KeyError) as exc:
                 logger.warning("[MetabolicWatchdog] quarantine(%s) failed: %s", agent_id, exc)
         else:
-            logger.warning("[MetabolicWatchdog] No SynapseRegistry — cannot quarantine %s", agent_id)
+            logger.warning(
+                "[MetabolicWatchdog] No SynapseRegistry — cannot quarantine %s", agent_id
+            )
 
     # ─── BaseMembrane.call dispatch ───────────────────────────────────────────
 

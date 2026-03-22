@@ -75,9 +75,7 @@ async def step1_harvest_from_source(db_path: Path):
     # 配置1: API数据源
     print_step(1, "收割API数据源 (JSONPlaceholder)")
     api_config = ApiSourceConfig(
-        url="https://jsonplaceholder.typicode.com/posts/1",
-        timeout=10.0,
-        max_retries=3
+        url="https://jsonplaceholder.typicode.com/posts/1", timeout=10.0, max_retries=3
     )
     api_connector = ApiSourceConnector(api_config)
 
@@ -103,9 +101,9 @@ async def step1_harvest_from_source(db_path: Path):
                 uri=structured_knowledge.uri,
                 title=structured_knowledge.title,
                 body=structured_knowledge.body,
-                metadata=getattr(structured_knowledge, 'metadata', {}) or {},
-                visibility=getattr(structured_knowledge, 'visibility', 'private'),
-                harvested_at=getattr(structured_knowledge, 'harvested_at', None)
+                metadata=getattr(structured_knowledge, "metadata", {}) or {},
+                visibility=getattr(structured_knowledge, "visibility", "private"),
+                harvested_at=getattr(structured_knowledge, "harvested_at", None),
             )
             print_status("✅", f"已存储到KnowledgeStore: {db_path.name}")
 
@@ -114,11 +112,7 @@ async def step1_harvest_from_source(db_path: Path):
 
     # 配置2: Web数据源
     print_step(2, "收割Web数据源 (example.com)")
-    web_config = WebSourceConfig(
-        url="https://example.com",
-        timeout=10.0,
-        max_retries=3
-    )
+    web_config = WebSourceConfig(url="https://example.com", timeout=10.0, max_retries=3)
     web_connector = WebSourceConnector(web_config)
 
     try:
@@ -143,9 +137,9 @@ async def step1_harvest_from_source(db_path: Path):
                 uri=structured_knowledge.uri,
                 title=structured_knowledge.title,
                 body=structured_knowledge.body,
-                metadata=getattr(structured_knowledge, 'metadata', {}) or {},
-                visibility=getattr(structured_knowledge, 'visibility', 'private'),
-                harvested_at=getattr(structured_knowledge, 'harvested_at', None)
+                metadata=getattr(structured_knowledge, "metadata", {}) or {},
+                visibility=getattr(structured_knowledge, "visibility", "private"),
+                harvested_at=getattr(structured_knowledge, "harvested_at", None),
             )
             print_status("✅", f"已存储到KnowledgeStore: {db_path.name}")
 
@@ -182,10 +176,7 @@ async def step2_import_to_factgraph(store: KnowledgeStore):
         print_step(4, "执行知识导入")
 
         # 导入知识（min_quality=0.0 导入所有）
-        result = await importer.import_unsynced_knowledge(
-            min_quality=0.0,
-            limit=100
-        )
+        result = await importer.import_unsynced_knowledge(min_quality=0.0, limit=100)
 
         # 显示导入结果
         if result.success:
@@ -195,7 +186,9 @@ async def step2_import_to_factgraph(store: KnowledgeStore):
             print(f"   错误数量: {result.error_count}")
 
             if result.imported_ids:
-                print(f"   导入ID: {result.imported_ids[:3]}{'...' if len(result.imported_ids) > 3 else ''}")
+                print(
+                    f"   导入ID: {result.imported_ids[:3]}{'...' if len(result.imported_ids) > 3 else ''}"
+                )
         else:
             print_status("❌", "导入失败!")
             for error in result.errors:
@@ -258,8 +251,8 @@ def generate_report(results: dict):
         "summary": {
             "total_steps": 3,
             "successful_steps": sum(1 for r in results.values() if r.get("success", False)),
-            "failed_steps": sum(1 for r in results.values() if not r.get("success", True))
-        }
+            "failed_steps": sum(1 for r in results.values() if not r.get("success", True)),
+        },
     }
 
     print(json.dumps(report, indent=2, ensure_ascii=False))
@@ -290,7 +283,7 @@ async def main():
         store = await step1_harvest_from_source(db_path)
         results["step1_harvest"] = {
             "success": store is not None,
-            "items_harvested": (await store.get_stats()).get("total_items", 0) if store else 0
+            "items_harvested": (await store.get_stats()).get("total_items", 0) if store else 0,
         }
 
         # 步骤2: 下游FactGraph导入
@@ -302,7 +295,7 @@ async def main():
         importer = await step2_import_to_factgraph(store)
         results["step2_import"] = {
             "success": importer is not None,
-            "factgraph_available": importer is not None and importer.fg is not None
+            "factgraph_available": importer is not None and importer.fg is not None,
         }
 
         # 步骤3: 端到端验证
@@ -312,9 +305,7 @@ async def main():
         print("└─────────────────────────────────────────────────────────────┘")
 
         await step3_verify_data_flow(importer)
-        results["step3_verify"] = {
-            "success": True
-        }
+        results["step3_verify"] = {"success": True}
 
         # 生成报告
         print("\n📊 报告生成")
@@ -342,6 +333,7 @@ async def main():
     except Exception as e:  # noqa: BLE001
         print(f"\n❌ 流程执行异常: {e}")
         import traceback
+
         traceback.print_exc()
 
     finally:

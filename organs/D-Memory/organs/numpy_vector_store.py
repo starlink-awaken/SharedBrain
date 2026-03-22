@@ -92,10 +92,7 @@ class NumpyVectorStore:
         text: str = "",
     ) -> None:
         if vector.shape != (self.dimension,):
-            msg = (
-                f"Expected vector of dimension {self.dimension}, "
-                f"got {vector.shape}"
-            )
+            msg = f"Expected vector of dimension {self.dimension}, got {vector.shape}"
             raise ValueError(msg)
 
         entry = VectorEntry(
@@ -127,6 +124,7 @@ class NumpyVectorStore:
         if self.db_path is not None:
             # 如果有持久化层，直接从 SQLite 流式读取，避免加载到 _vectors 内存
             import os
+
             if not os.path.exists(self.db_path):
                 return
 
@@ -155,7 +153,7 @@ class NumpyVectorStore:
             # 仅内存模式：按批次 yield
             entries = list(self._vectors.values())
             for i in range(0, len(entries), batch_size):
-                for entry in entries[i:i + batch_size]:
+                for entry in entries[i : i + batch_size]:
                     yield entry
 
     def remove(self, entry_id: str) -> bool:
@@ -179,10 +177,7 @@ class NumpyVectorStore:
                 return False
             if vector is not None:
                 if vector.shape != (self.dimension,):
-                    msg = (
-                        f"Expected vector of dimension {self.dimension}, "
-                        f"got {vector.shape}"
-                    )
+                    msg = f"Expected vector of dimension {self.dimension}, got {vector.shape}"
                     raise ValueError(msg)
                 entry.vector = vector
             if metadata is not None:
@@ -237,7 +232,9 @@ class NumpyVectorStore:
         top_k: int = 5,
         min_similarity: float = 0.0,
     ) -> list[tuple[str, float, dict]]:
-        return self.search(self.text_to_vector(query_text), top_k=top_k, min_similarity=min_similarity)
+        return self.search(
+            self.text_to_vector(query_text), top_k=top_k, min_similarity=min_similarity
+        )
 
     def batch_search(
         self,
@@ -256,10 +253,9 @@ class NumpyVectorStore:
             q_norm = np.linalg.norm(qv)
             sims = np.dot(matrix, qv) / (norms * q_norm + 1e-10)
             ranked = np.argsort(sims)[::-1][:top_k]
-            all_results.append([
-                (ids[i], float(sims[i]), self._vectors[ids[i]].metadata)
-                for i in ranked
-            ])
+            all_results.append(
+                [(ids[i], float(sims[i]), self._vectors[ids[i]].metadata) for i in ranked]
+            )
         return all_results
 
     # ------------------------------------------------------------------

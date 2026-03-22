@@ -17,6 +17,7 @@ Each contract defines:
 - Status/enum values that are valid
 - Error behavior
 """
+
 from __future__ import annotations
 
 from nucleus.interfaces.contracts.control_plane_events import (

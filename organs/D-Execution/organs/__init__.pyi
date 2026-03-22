@@ -9,4 +9,15 @@ from .tool_registry import ToolRegistry as ToolRegistry
 from .tool_registry import ToolResult as ToolResult
 from .tool_registry import ToolSchema as ToolSchema
 
-__all__ = ['Arena', 'BenchmarkResult', 'ParameterSchema', 'Scenario', 'ScenarioResult', 'ToolCall', 'ToolRegistry', 'ToolResult', 'ToolSchema', 'make_standard_scenarios']
+__all__ = [
+    "Arena",
+    "BenchmarkResult",
+    "ParameterSchema",
+    "Scenario",
+    "ScenarioResult",
+    "ToolCall",
+    "ToolRegistry",
+    "ToolResult",
+    "ToolSchema",
+    "make_standard_scenarios",
+]

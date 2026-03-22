@@ -92,14 +92,19 @@ class SwarmDispatcher:
     def complete_task(self, task_id: str, result: dict | None = None) -> bool:
         with self._lock:
             task = self._tasks.get(task_id)
-            if task is None or task.status not in (SwarmTaskStatus.CLAIMED, SwarmTaskStatus.RUNNING):
+            if task is None or task.status not in (
+                SwarmTaskStatus.CLAIMED,
+                SwarmTaskStatus.RUNNING,
+            ):
                 return False
             task.status = SwarmTaskStatus.COMPLETED
             task.completed_at = time.time()
             task.result = result
             # Reduce node load
             if task.claimed_by and task.claimed_by in self._nodes:
-                self._nodes[task.claimed_by].load = max(0, self._nodes[task.claimed_by].load - task.estimated_eu)
+                self._nodes[task.claimed_by].load = max(
+                    0, self._nodes[task.claimed_by].load - task.estimated_eu
+                )
             return True
 
     def fail_task(self, task_id: str, error: str = "") -> bool:
@@ -110,7 +115,9 @@ class SwarmDispatcher:
             task.status = SwarmTaskStatus.FAILED
             task.result = {"error": error}
             if task.claimed_by and task.claimed_by in self._nodes:
-                self._nodes[task.claimed_by].load = max(0, self._nodes[task.claimed_by].load - task.estimated_eu)
+                self._nodes[task.claimed_by].load = max(
+                    0, self._nodes[task.claimed_by].load - task.estimated_eu
+                )
             return True
 
     def find_best_node(self, task: SwarmTask) -> str | None:

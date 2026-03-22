@@ -58,7 +58,9 @@ _VERIFICATION_SAMPLE_HTML = """
 """
 
 
-def _normalize_extracted_items(extracted: StructuredKnowledge | list[StructuredKnowledge]) -> list[StructuredKnowledge]:
+def _normalize_extracted_items(
+    extracted: StructuredKnowledge | list[StructuredKnowledge],
+) -> list[StructuredKnowledge]:
     """Normalize extractor outputs to the quality gate list contract."""
     if isinstance(extracted, list):
         return extracted
@@ -77,9 +79,7 @@ async def collect_post_implementation_metrics():
     extractor = HtmlContentExtractor()
     quality_gate = QualityGate()
     orchestrator = HarvestOrchestrator(
-        source_registry=source_registry,
-        content_extractor=extractor,
-        quality_gate=quality_gate
+        source_registry=source_registry, content_extractor=extractor, quality_gate=quality_gate
     )
     metrics = HarvestMetrics(MetricsCollector())
     print("  ✅ Components initialized")
@@ -156,8 +156,8 @@ async def collect_post_implementation_metrics():
     print("  ✅ Metrics export contains required fields")
 
     print("\n  Sample metrics:")
-    for line in prometheus_output.split('\n')[:5]:
-        if line and not line.startswith('#'):
+    for line in prometheus_output.split("\n")[:5]:
+        if line and not line.startswith("#"):
             print(f"    {line}")
     integration_results["monitoring_metrics"] = "PASS"
 
@@ -172,9 +172,9 @@ async def collect_post_implementation_metrics():
     await queue.enqueue("high-source", Priority.HIGH)
 
     status = await queue.get_queue_status()
-    assert status['urgent'] == 1, "Should have 1 urgent job"
-    assert status['high'] == 1, "Should have 1 high job"
-    assert status['normal'] == 1, "Should have 1 normal job"
+    assert status["urgent"] == 1, "Should have 1 urgent job"
+    assert status["high"] == 1, "Should have 1 high job"
+    assert status["normal"] == 1, "Should have 1 normal job"
     print("  ✅ Priority queue status correct")
 
     job = await queue.dequeue()
@@ -242,12 +242,12 @@ async def collect_post_implementation_metrics():
         "checkpoint_recovery": "WORKING",
         "priority_queue": "WORKING",
         "quality_gate": "WORKING",
-        "metrics_export": "WORKING"
+        "metrics_export": "WORKING",
     }
 
     report_path = project_root / "docs/25-implementation/verification_report.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(report_path, 'w') as f:
+    with open(report_path, "w") as f:
         json.dump(verification_report, f, indent=2)
 
     print(f"\n📝 Verification report saved to: {report_path}")

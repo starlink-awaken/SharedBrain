@@ -5,6 +5,7 @@ Note: These tests are intentionally excluded from the default testpaths
 
     python3 -m pytest tests/integration/ --override-ini="addopts=" -v
 """
+
 from __future__ import annotations
 
 from pathlib import Path

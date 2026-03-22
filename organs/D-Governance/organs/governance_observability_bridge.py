@@ -89,7 +89,9 @@ class GovernanceObservabilityBridge:
             context=context,
             options=["remediate", "ignore"],
         )
-        decision = "remediate" if not bool(getattr(validation_result, "is_valid", False)) else "accept"
+        decision = (
+            "remediate" if not bool(getattr(validation_result, "is_valid", False)) else "accept"
+        )
         self._committee.record_decision(
             deliberation,
             decision=decision,
@@ -99,7 +101,11 @@ class GovernanceObservabilityBridge:
         gate_review = PhaseGateReview(
             phase_number=1,
             checklist=[
-                ChecklistItem("Validation failure confirmed", required=True, passed=not bool(getattr(validation_result, "is_valid", False))),
+                ChecklistItem(
+                    "Validation failure confirmed",
+                    required=True,
+                    passed=not bool(getattr(validation_result, "is_valid", False)),
+                ),
                 ChecklistItem("Governance decision recorded", required=True, passed=True),
                 ChecklistItem(
                     "Re-verification passed",
@@ -119,7 +125,9 @@ class GovernanceObservabilityBridge:
             ctx.record("question", question)
             ctx.record("decision", decision)
         with workflow.phase(WorkflowPhase.PLAN) as ctx:
-            ctx.add_workstream("ws-governance-escalation", "Escalate validation failure", owner=reviewer)
+            ctx.add_workstream(
+                "ws-governance-escalation", "Escalate validation failure", owner=reviewer
+            )
         with workflow.phase(WorkflowPhase.EXECUTE) as ctx:
             ctx.record("remediation", remediation or {"required": decision == "remediate"})
         with workflow.phase(WorkflowPhase.VERIFY) as ctx:
@@ -127,7 +135,9 @@ class GovernanceObservabilityBridge:
             if reverified_result is not None:
                 ctx.record("reverified_result", self._result_to_dict(reverified_result))
         with workflow.phase(WorkflowPhase.LEARN) as ctx:
-            ctx.record("principle", "validation failures must produce a governance-visible audit trail")
+            ctx.record(
+                "principle", "validation failures must produce a governance-visible audit trail"
+            )
 
         event_payload = {
             "trace_id": trace_id,
@@ -177,7 +187,9 @@ class GovernanceObservabilityBridge:
         return {
             "is_valid": bool(getattr(result, "is_valid", False)),
             "issues": list(getattr(result, "issues", [])),
-            "status": str(getattr(getattr(result, "status", None), "value", getattr(result, "status", ""))),
+            "status": str(
+                getattr(getattr(result, "status", None), "value", getattr(result, "status", ""))
+            ),
             "model_id": str(getattr(result, "model_id", "")),
         }
 

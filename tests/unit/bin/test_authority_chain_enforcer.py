@@ -57,6 +57,7 @@ from bin.devtools.governance.authority_chain_enforcer import (
 # Fixtures
 # ===========================================================================
 
+
 @pytest.fixture()
 def tmp_root(tmp_path: Path) -> Path:
     """Return a temporary repo root with the minimal directory skeleton."""
@@ -72,9 +73,11 @@ def tmp_root(tmp_path: Path) -> Path:
     (tmp_path / "pyproject.toml").write_text("")
     return tmp_path
 
+
 # ===========================================================================
 # 1. resolve_authority — basic mappings
 # ===========================================================================
+
 
 class TestResolveAuthority:
     """Tests for the resolve_authority() function."""
@@ -144,9 +147,11 @@ class TestResolveAuthority:
         val = resolve_authority("nucleus/Z-Spore/differentiation.py")
         assert "GN01-01_differentiation_protocol" in val
 
+
 # ===========================================================================
 # 2. read_py_metadata
 # ===========================================================================
+
 
 class TestReadPyMetadata:
     """Tests for read_py_metadata()."""
@@ -181,9 +186,11 @@ class TestReadPyMetadata:
         result = read_py_metadata(f)
         assert isinstance(result, dict)
 
+
 # ===========================================================================
 # 3. has_formal_summary
 # ===========================================================================
+
 
 class TestHasFormalSummary:
     """Tests for has_formal_summary()."""
@@ -207,9 +214,11 @@ class TestHasFormalSummary:
         f = tmp_path / "nonexistent.py"
         assert has_formal_summary(f) is False
 
+
 # ===========================================================================
 # 4. generate_formal_summary
 # ===========================================================================
+
 
 class TestGenerateFormalSummary:
     """Tests for generate_formal_summary()."""
@@ -249,9 +258,11 @@ class TestGenerateFormalSummary:
         out = generate_formal_summary("bin/x.py")
         assert "=" * 20 in out  # at least a partial bar
 
+
 # ===========================================================================
 # 5. fix_py_file — dry_run
 # ===========================================================================
+
 
 class TestFixPyFile:
     """Tests for fix_py_file() in dry_run mode."""
@@ -320,9 +331,11 @@ class TestFixPyFile:
         for key in ("file", "added_authority", "added_summary", "skipped", "reason"):
             assert key in result
 
+
 # ===========================================================================
 # 6. fix_md_file — dry_run
 # ===========================================================================
+
 
 class TestFixMdFile:
     """Tests for fix_md_file() in dry_run mode."""
@@ -372,9 +385,11 @@ class TestFixMdFile:
         for key in ("file", "added_authority", "skipped", "reason"):
             assert key in result
 
+
 # ===========================================================================
 # 7. show_chain
 # ===========================================================================
+
 
 class TestShowChain:
     """Tests for show_chain()."""
@@ -422,9 +437,11 @@ class TestShowChain:
         # Should be bounded (cycle detected)
         assert len(chain) <= 25
 
+
 # ===========================================================================
 # 8. audit
 # ===========================================================================
+
 
 class TestAudit:
     """Tests for audit()."""
@@ -452,9 +469,7 @@ class TestAudit:
 
     def test_audit_skips_l0_genome_files(self, tmp_root: Path):
         """Files inside L0-Genome are root nodes and must not appear in missing lists."""
-        l0_file = (
-            tmp_root / "nucleus" / "Z-Core" / "L0-Genome" / "no_meta_needed.py"
-        )
+        l0_file = tmp_root / "nucleus" / "Z-Core" / "L0-Genome" / "no_meta_needed.py"
         l0_file.write_text("AXIOM = True\n")
         result = audit(tmp_root, extensions=[".py"])
         for f in result["missing_authority"]:
@@ -485,9 +500,11 @@ class TestAudit:
         bin_stats = result["stats"]["by_domain"].get("bin", {})
         assert bin_stats.get("total", 0) >= 1
 
+
 # ===========================================================================
 # 9. validate_file
 # ===========================================================================
+
 
 class TestValidateFile:
     """Tests for validate_file()."""

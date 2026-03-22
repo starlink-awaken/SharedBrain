@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -181,6 +182,7 @@ class TestRegisterRoute:
     def test_get_app_returns_application(self):
         gw = _make_gateway()
         from aiohttp import web
+
         assert isinstance(gw.get_app(), web.Application)
 
 

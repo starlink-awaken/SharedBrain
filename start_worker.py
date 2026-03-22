@@ -2,6 +2,7 @@
 """
 Worker启动脚本 - 正确初始化数据库和注册表
 """
+
 import os
 import sys
 
@@ -34,6 +35,7 @@ def main():
     except KeyboardInterrupt:
         print("\n停止Worker...")
         sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

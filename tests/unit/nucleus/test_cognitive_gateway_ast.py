@@ -43,5 +43,6 @@ def global_utility_function():
     assert "global_utility_function" in context2
     assert "42" in context2
 
+
 if __name__ == "__main__":
     pytest.main([__file__])

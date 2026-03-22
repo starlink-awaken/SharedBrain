@@ -39,7 +39,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class PathNode:
     """A node in a traversal path with full context."""

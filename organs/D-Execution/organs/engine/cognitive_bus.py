@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -40,7 +41,6 @@ Constraint: "[!!] COGNITIVE_CENTER"
 
 _log = logging.getLogger(__name__)
 VALID_PERSONAS = frozenset(["@Builder", "@Devil", "@Sage", "@Keeper", "@Board"])
-
 
 
 VALID_PERSONAS = frozenset(["@Builder", "@Devil", "@Sage", "@Keeper", "@Board"])
@@ -161,8 +161,10 @@ class CognitiveBus(BaseMembrane):
             oracle = InferenceOracle.get_instance()
             # 兼容旧版参数
             kwargs = {}
-            if context: kwargs["context"] = context
-            if schema: kwargs["schema"] = schema
+            if context:
+                kwargs["context"] = context
+            if schema:
+                kwargs["schema"] = schema
 
             res = oracle.infer(prompt, **kwargs)
 
@@ -170,7 +172,7 @@ class CognitiveBus(BaseMembrane):
                 return {
                     "response": res.get("content"),
                     "status": "success",
-                    "usage": res.get("usage", {})
+                    "usage": res.get("usage", {}),
                 }
             else:
                 _log.warning(f"⚠️ [S-CPU] Oracle inference failed: {res.get('message')}")

@@ -18,24 +18,18 @@ Tags:
 """
 
 import asyncio
-import pytest
-import time
-from unittest.mock import AsyncMock, MagicMock, patch
 
-from organs.D_Memory.organs.cell_coordinator import (
-    CacheLevel,
-    CacheVersion,
-    CognitiveCell,
-    CognitiveCellCoordinator,
-    Lesson,
-    QueryResult,
-)
+import pytest
+
 from organs.D_Governance.organs.cognitive_loop import (
     CognitiveLoop,
     CognitiveLoopPhase,
-    LoopIteration,
 )
-
+from organs.D_Memory.organs.cell_coordinator import (
+    CacheLevel,
+    CognitiveCellCoordinator,
+    Lesson,
+)
 
 # =============================================================================
 # Test Class 1: Full Cognitive Loop E2E
@@ -54,7 +48,7 @@ class TestCognitiveLoopE2E:
         context = {
             "problem_type": "architecture",
             "metrics": {"cpu_usage": 75.5, "memory_usage": 60.2},
-            "alerts": ["high_latency_detected"]
+            "alerts": ["high_latency_detected"],
         }
 
         # 运行完整循环
@@ -149,10 +143,9 @@ class TestCognitiveLoopE2E:
         """测试与RetrospectiveEngine的集成（ISC-5）"""
         loop = CognitiveLoop(db_path=":memory:")
 
-        iteration = loop.run_iteration({
-            "problem_type": "optimization",
-            "action": "optimize_system"
-        })
+        iteration = loop.run_iteration(
+            {"problem_type": "optimization", "action": "optimize_system"}
+        )
 
         # 验证LEARN阶段记录了retrospective
         learn_out = iteration.outputs["learn"]
@@ -178,10 +171,7 @@ class TestTripleCacheE2E:
 
         # 写入L1应触发L3更新
         result = await coordinator.write_through_to_l3(
-            key="test_key",
-            value={"data": "test_value"},
-            level=CacheLevel.L1_QUERY,
-            ttl=300
+            key="test_key", value={"data": "test_value"}, level=CacheLevel.L1_QUERY, ttl=300
         )
 
         assert result is True
@@ -195,16 +185,12 @@ class TestTripleCacheE2E:
         # 预先设置缓存
         coordinator.l1_cache.set("query:test:key", "value1", ttl=300)
         coordinator.l2_lessons._local_cache["test:key"] = Lesson(
-            lesson_id="test",
-            query="test:key",
-            failure_pattern={},
-            solution={}
+            lesson_id="test", query="test:key", failure_pattern={}, solution={}
         )
 
         # 从L3触发级联失效
         invalidated = await coordinator.invalidate_cascading(
-            key="test:key",
-            source_level=CacheLevel.L3_FACT
+            key="test:key", source_level=CacheLevel.L3_FACT
         )
 
         # 验证L1和L2都被失效
@@ -222,11 +208,7 @@ class TestTripleCacheE2E:
         initial_v3 = coordinator._global_version.l3_version
 
         # 执行写入操作
-        await coordinator.write_through_to_l3(
-            key="test",
-            value="data",
-            level=CacheLevel.L1_QUERY
-        )
+        await coordinator.write_through_to_l3(key="test", value="data", level=CacheLevel.L1_QUERY)
 
         # 验证版本递增
         assert coordinator._global_version.l1_version > initial_v1
@@ -286,9 +268,7 @@ class TestMetaProtocolE2E:
 
         # 测试基本功能
         result = op.execute(
-            decision="test_decision",
-            timepoint="3 years later",
-            context={"value": 100}
+            decision="test_decision", timepoint="3 years later", context={"value": 100}
         )
 
         assert result is not None
@@ -305,9 +285,7 @@ class TestMetaProtocolE2E:
 
         # 测试多视角分析
         result = op.execute(
-            problem="test query",
-            perspectives=["technical", "business", "user"],
-            context={}
+            problem="test query", perspectives=["technical", "business", "user"], context={}
         )
 
         assert result is not None
@@ -323,11 +301,7 @@ class TestMetaProtocolE2E:
         op = CounterfactualTestOperation(config=config)
 
         # 测试反事实推理
-        result = op.execute(
-            decision="test_decision",
-            scenarios=["what_if_failure"],
-            context={}
-        )
+        result = op.execute(decision="test_decision", scenarios=["what_if_failure"], context={})
 
         assert result is not None
 
@@ -345,7 +319,7 @@ class TestMetaProtocolE2E:
             prediction={"start": "A"},
             actual_result={"end": "A"},
             assumptions=["loop_closed"],
-            context={}
+            context={},
         )
 
         assert result is not None
@@ -364,7 +338,7 @@ class TestMetaProtocolE2E:
         result = op.execute(
             process_trace={"process_id": "test_process", "steps": ["step1", "step2", "step3"]},
             quality_standards=None,
-            context={}
+            context={},
         )
 
         assert result is not None
@@ -381,13 +355,9 @@ class TestMetaProtocolE2E:
 
         # 测试自我进化优化
         result = op.execute(
-            historical_data={
-                "errors": [],
-                "execution_times": [100, 150, 120],
-                "total_entries": 3
-            },
+            historical_data={"errors": [], "execution_times": [100, 150, 120], "total_entries": 3},
             optimization_goals=None,
-            context={}
+            context={},
         )
 
         assert result is not None
@@ -404,9 +374,7 @@ class TestMetaProtocolE2E:
 
         # 测试知识优先处理
         result = op.execute(
-            query="test query",
-            knowledge_sources=["fact1"],
-            context={"fact1": "value1"}
+            query="test query", knowledge_sources=["fact1"], context={"fact1": "value1"}
         )
 
         assert result is not None
@@ -431,10 +399,7 @@ class TestFullIntegration:
         loop = CognitiveLoop(db_path=":memory:")
 
         # 1. 执行认知循环
-        context = {
-            "problem_type": "cache_optimization",
-            "metrics": {"hit_rate": 0.75}
-        }
+        context = {"problem_type": "cache_optimization", "metrics": {"hit_rate": 0.75}}
 
         iteration = loop.run_iteration(context)
 
@@ -464,7 +429,7 @@ class TestFullIntegration:
             # 验证路由成功
             assert result is not None
 
-        except Exception as exc:
+        except Exception:
             # 如果路由失败，至少验证coordinator正常工作
             assert coordinator is not None
 
@@ -477,9 +442,7 @@ class TestFullIntegration:
 
         # 2. 验证write-through到L3
         await coordinator.write_through_to_l3(
-            key="meta_test",
-            value="meta_value",
-            level=CacheLevel.L1_QUERY
+            key="meta_test", value="meta_value", level=CacheLevel.L1_QUERY
         )
 
         # 3. 验证版本一致性

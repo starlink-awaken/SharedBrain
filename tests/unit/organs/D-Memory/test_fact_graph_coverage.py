@@ -3,8 +3,8 @@
 # FactGraph 覆盖率补充测试 — 目标达到 75%+ 覆盖率
 # 专门针对缺失的代码行进行补充测试
 # =============================================================================
-"""
-"""
+""" """
+
 from __future__ import annotations
 
 import pytest
@@ -14,6 +14,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def fact_graph():
@@ -37,6 +38,7 @@ def fact_graph():
 # ---------------------------------------------------------------------------
 # Access Recording Tests
 # ---------------------------------------------------------------------------
+
 
 class TestAccessRecording:
     """测试访问记录功能"""
@@ -69,6 +71,7 @@ class TestAccessRecording:
 # Federated Query Tests
 # ---------------------------------------------------------------------------
 
+
 class TestFederatedQuery:
     """测试联邦查询功能"""
 
@@ -77,10 +80,7 @@ class TestFederatedQuery:
         """测试仅本地查询"""
         fact_graph.add_fact("LOCAL-ONLY", "exists", "HERE")
 
-        result = await fact_graph.federated_query({
-            "sub": "LOCAL-ONLY",
-            "_local_only": True
-        })
+        result = await fact_graph.federated_query({"sub": "LOCAL-ONLY", "_local_only": True})
 
         assert isinstance(result, dict)
 
@@ -89,10 +89,7 @@ class TestFederatedQuery:
         """测试带参数的联邦查询"""
         fact_graph.add_fact("FEDERATED", "connects", "TARGET")
 
-        result = await fact_graph.federated_query({
-            "sub": "FEDERATED",
-            "pred": "connects"
-        })
+        result = await fact_graph.federated_query({"sub": "FEDERATED", "pred": "connects"})
 
         assert isinstance(result, dict)
 
@@ -106,6 +103,7 @@ class TestFederatedQuery:
 # ---------------------------------------------------------------------------
 # CRDT Advanced Scenarios
 # ---------------------------------------------------------------------------
+
 
 class TestCRDTAdvanced:
     """测试高级 CRDT 场景"""
@@ -122,7 +120,7 @@ class TestCRDTAdvanced:
             "importance": 0.8,
             "lamport_clock": 5,
             "vector_clock": vc1,
-            "source_node_id": "node1"
+            "source_node_id": "node1",
         }
         fact_graph.add_fact("CONCURRENT", "has", "VALUE1", metadata1)
 
@@ -130,7 +128,7 @@ class TestCRDTAdvanced:
             "importance": 0.8,
             "lamport_clock": 5,
             "vector_clock": vc2,
-            "source_node_id": "node2"
+            "source_node_id": "node2",
         }
         fact_graph.add_fact("CONCURRENT", "has", "VALUE2", metadata2)
 
@@ -149,7 +147,7 @@ class TestCRDTAdvanced:
             "importance": 1.0,
             "lamport_clock": 10,
             "vector_clock": vc_dominant,
-            "source_node_id": "node1"
+            "source_node_id": "node1",
         }
         fact_graph.add_fact("VC-DOM", "has", "WINNER", metadata1)
 
@@ -157,7 +155,7 @@ class TestCRDTAdvanced:
             "importance": 1.0,
             "lamport_clock": 8,
             "vector_clock": vc_dominated,
-            "source_node_id": "node1"
+            "source_node_id": "node1",
         }
         fact_graph.add_fact("VC-DOM", "has", "LOSER", metadata2)
 
@@ -169,6 +167,7 @@ class TestCRDTAdvanced:
 # Metadata Handling Tests
 # ---------------------------------------------------------------------------
 
+
 class TestMetadataHandling:
     """测试元数据处理"""
 
@@ -176,21 +175,13 @@ class TestMetadataHandling:
         """测试 JSON 格式的向量时钟"""
         import json
 
-        metadata = {
-            "vector_clock": json.dumps({"local": 1}),
-            "lamport_clock": 1,
-            "importance": 0.9
-        }
+        metadata = {"vector_clock": json.dumps({"local": 1}), "lamport_clock": 1, "importance": 0.9}
         fact_id = fact_graph.add_fact("JSON-VC", "has", "VALUE", metadata)
         assert fact_id is not None
 
     def test_metadata_with_invalid_json_vector_clock(self, fact_graph):
         """测试无效 JSON 向量时钟的处理"""
-        metadata = {
-            "vector_clock": "invalid json{",
-            "lamport_clock": 1,
-            "importance": 0.8
-        }
+        metadata = {"vector_clock": "invalid json{", "lamport_clock": 1, "importance": 0.8}
         # 应该优雅处理或使用默认值
         fact_id = fact_graph.add_fact("BAD-JSON-VC", "has", "VALUE", metadata)
         assert fact_id is not None
@@ -200,7 +191,7 @@ class TestMetadataHandling:
         metadata = {
             "vector_clock": {"local": 1, "remote": 2},
             "lamport_clock": 3,
-            "importance": 0.7
+            "importance": 0.7,
         }
         fact_id = fact_graph.add_fact("DICT-VC", "has", "VALUE", metadata)
         assert fact_id is not None
@@ -209,6 +200,7 @@ class TestMetadataHandling:
 # ---------------------------------------------------------------------------
 # Import Value Edge Cases
 # ---------------------------------------------------------------------------
+
 
 class TestImportEdgeCases:
     """测试重要性边界情况"""
@@ -254,6 +246,7 @@ class TestImportEdgeCases:
 # Source Node ID Handling
 # ---------------------------------------------------------------------------
 
+
 class TestSourceNodeHandling:
     """测试源节点 ID 处理"""
 
@@ -294,6 +287,7 @@ class TestSourceNodeHandling:
 # Lamport Clock Handling
 # ---------------------------------------------------------------------------
 
+
 class TestLamportClock:
     """测试 Lamport 时钟处理"""
 
@@ -315,7 +309,7 @@ class TestLamportClock:
             "lamport_clock": 100,
             "vector_clock": '{"remote": 50}',
             "source_node_id": "remote-node",
-            "importance": 0.9
+            "importance": 0.9,
         }
         fact_graph.add_facts([("REMOTE-LC", "has", "VALUE", remote_metadata)], _remote_sync=True)
 
@@ -327,16 +321,14 @@ class TestLamportClock:
 # Complex Update Scenarios
 # ---------------------------------------------------------------------------
 
+
 class TestComplexUpdates:
     """测试复杂更新场景"""
 
     def test_update_same_triple_multiple_times(self, fact_graph):
         """测试多次更新同一三元组"""
         for i in range(5):
-            metadata = {
-                "importance": 0.5 + (i * 0.1),
-                "update_number": i
-            }
+            metadata = {"importance": 0.5 + (i * 0.1), "update_number": i}
             fact_graph.add_fact("MULTI-UPDATE", "has", "EVOLVING", metadata)
 
         facts = fact_graph.query(sub="MULTI-UPDATE")
@@ -360,6 +352,7 @@ class TestComplexUpdates:
 # ---------------------------------------------------------------------------
 # Error Recovery Tests
 # ---------------------------------------------------------------------------
+
 
 class TestErrorRecovery:
     """测试错误恢复"""
@@ -386,6 +379,7 @@ class TestErrorRecovery:
 # ---------------------------------------------------------------------------
 # Batch Operation Edge Cases
 # ---------------------------------------------------------------------------
+
 
 class TestBatchEdgeCases:
     """测试批量操作边界情况"""
@@ -416,6 +410,7 @@ class TestBatchEdgeCases:
 # Query Result Format Tests
 # ---------------------------------------------------------------------------
 
+
 class TestQueryResults:
     """测试查询结果格式"""
 
@@ -439,6 +434,7 @@ class TestQueryResults:
 # Database State Tests
 # ---------------------------------------------------------------------------
 
+
 class TestDatabaseState:
     """测试数据库状态"""
 
@@ -461,6 +457,7 @@ class TestDatabaseState:
 # ---------------------------------------------------------------------------
 # Cleanup Tests
 # ---------------------------------------------------------------------------
+
 
 class TestCleanup:
     """测试清理功能"""

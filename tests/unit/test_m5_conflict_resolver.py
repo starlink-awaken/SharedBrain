@@ -14,6 +14,7 @@ Covers:
   7. Multi-agent conflict resolution with scoring
   8. Escalation when scores are too close
 """
+
 from __future__ import annotations
 
 import time
@@ -25,9 +26,11 @@ import pytest
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def resolver():
     from organs.D_Execution.organs.conflict_resolver import DeterministicConflictResolver
+
     return DeterministicConflictResolver()
 
 
@@ -50,10 +53,10 @@ def greet(name: str) -> str:
 @pytest.fixture()
 def _sample_code_low_quality():
     """Low-quality code sample: no docstrings, no annotations, no error handling."""
-    return '''\
+    return """\
 def greet(name):
     return f"Hello, {name}!"
-'''
+"""
 
 
 # ===========================================================================
@@ -189,9 +192,7 @@ class TestDeterministicReview:
             {"id": "t1", "summary": "Implement feature", "status": "COMPLETED"},
             {"id": "t2", "summary": "Write tests", "status": "COMPLETED"},
         ]
-        result = resolver.deterministic_review(
-            vision_id="v-001", tasks=tasks
-        )
+        result = resolver.deterministic_review(vision_id="v-001", tasks=tasks)
         assert "assessment" in result
         assert "score" in result
         assert "issues" in result
@@ -202,11 +203,12 @@ class TestDeterministicReview:
             {"id": "t1", "summary": "Implement feature", "status": "COMPLETED"},
             {"id": "t2", "summary": "Write tests", "status": "PENDING"},
         ]
-        result = resolver.deterministic_review(
-            vision_id="v-002", tasks=tasks
-        )
+        result = resolver.deterministic_review(vision_id="v-002", tasks=tasks)
         assert result["score"] < 1.0
-        assert any("incomplete" in issue.lower() or "pending" in issue.lower() for issue in result["issues"])
+        assert any(
+            "incomplete" in issue.lower() or "pending" in issue.lower()
+            for issue in result["issues"]
+        )
 
     def test_no_tasks_produces_warning(self, resolver):
         result = resolver.deterministic_review(vision_id="v-003", tasks=[])
@@ -219,9 +221,7 @@ class TestDeterministicReview:
             {"id": "t2", "summary": "Write tests", "status": "COMPLETED"},
             {"id": "t3", "summary": "Review & Polish", "status": "COMPLETED"},
         ]
-        result = resolver.deterministic_review(
-            vision_id="v-004", tasks=tasks
-        )
+        result = resolver.deterministic_review(vision_id="v-004", tasks=tasks)
         assert result["score"] >= 0.8
 
 
@@ -293,7 +293,7 @@ class TestMultiAgentConflictResolution:
             {
                 "agent_id": "agent-devil",
                 "role": "@Devil",
-                "content": "def foo(x: int) -> int:\n    \"\"\"Return x.\"\"\"\n    return x\n",
+                "content": 'def foo(x: int) -> int:\n    """Return x."""\n    return x\n',
                 "timestamp": time.time(),
             },
         ]
@@ -311,13 +311,13 @@ class TestMultiAgentConflictResolution:
             {
                 "agent_id": "agent-a",
                 "role": "@Builder",
-                "content": "def foo(x: int) -> int:\n    \"\"\"Return x.\"\"\"\n    return x\n",
+                "content": 'def foo(x: int) -> int:\n    """Return x."""\n    return x\n',
                 "timestamp": time.time(),
             },
             {
                 "agent_id": "agent-b",
                 "role": "@Builder",
-                "content": "def foo(x: int) -> int:\n    \"\"\"Return x.\"\"\"\n    return x\n",
+                "content": 'def foo(x: int) -> int:\n    """Return x."""\n    return x\n',
                 "timestamp": time.time(),
             },
         ]
@@ -350,13 +350,13 @@ class TestMultiAgentConflictResolution:
             {
                 "agent_id": "agent-a",
                 "role": "@Builder",
-                "content": "def foo(x: int) -> int:\n    \"\"\"doc.\"\"\"\n    return x\n",
+                "content": 'def foo(x: int) -> int:\n    """doc."""\n    return x\n',
                 "timestamp": now,
             },
             {
                 "agent_id": "agent-b",
                 "role": "@Sage",
-                "content": "def foo(x: int) -> int:\n    \"\"\"doc.\"\"\"\n    return x\n",
+                "content": 'def foo(x: int) -> int:\n    """doc."""\n    return x\n',
                 "timestamp": now,
             },
         ]

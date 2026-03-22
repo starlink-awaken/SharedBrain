@@ -34,6 +34,7 @@ from organs.D_Immunity.organs.policies.session_timeout_policy import SessionTime
 
 # ── PolicyResult ─────────────────────────────────────────────────────────────
 
+
 class TestPolicyResult:
     def test_allow_result(self):
         r = PolicyResult(
@@ -70,6 +71,7 @@ class TestPolicyResult:
 
 
 # ── RateLimitPolicy ──────────────────────────────────────────────────────────
+
 
 class TestRateLimitPolicy:
     def test_allow_within_capacity(self):
@@ -125,6 +127,7 @@ class TestRateLimitPolicy:
 
 # ── InputSanitizerPolicy ────────────────────────────────────────────────────
 
+
 class TestInputSanitizerPolicy:
     def test_valid_bos_uri(self):
         policy = InputSanitizerPolicy()
@@ -171,12 +174,14 @@ class TestInputSanitizerPolicy:
 
     def test_extra_deny_pattern(self):
         import re
+
         policy = InputSanitizerPolicy(extra_deny_patterns=[re.compile(r"BLOCKED")])
         result = policy.evaluate({"payload": "this is BLOCKED content"})
         assert result.denied
 
 
 # ── PrivilegeEscalationPolicy ────────────────────────────────────────────────
+
 
 class TestPrivilegeEscalationPolicy:
     def test_same_level_allowed(self):
@@ -230,6 +235,7 @@ class TestPrivilegeEscalationPolicy:
 
 # ── SessionTimeoutPolicy ────────────────────────────────────────────────────
 
+
 class TestSessionTimeoutPolicy:
     def test_valid_session(self):
         policy = SessionTimeoutPolicy(default_ttl=60.0)
@@ -277,6 +283,7 @@ class TestSessionTimeoutPolicy:
 
 # ── ResourceQuotaPolicy ─────────────────────────────────────────────────────
 
+
 class TestResourceQuotaPolicy:
     def test_all_within_limits(self):
         # Use very generous limits — should pass on any dev machine
@@ -307,14 +314,17 @@ class TestResourceQuotaPolicy:
 
 # ── AuditTrailPolicy ────────────────────────────────────────────────────────
 
+
 class TestAuditTrailPolicy:
     def test_always_allows(self):
         policy = AuditTrailPolicy(db_path=":memory:")
-        result = policy.evaluate({
-            "actor": "admin",
-            "action": "deploy",
-            "resource": "bos://D-Execution/tasks",
-        })
+        result = policy.evaluate(
+            {
+                "actor": "admin",
+                "action": "deploy",
+                "resource": "bos://D-Execution/tasks",
+            }
+        )
         assert result.allowed
         assert "audit_id" in result.metadata
         policy.close()
@@ -358,6 +368,7 @@ class TestAuditTrailPolicy:
 
 
 # ── NetworkIsolationPolicy ──────────────────────────────────────────────────
+
 
 class TestNetworkIsolationPolicy:
     def test_default_bos_ports_allowed(self):
@@ -405,6 +416,7 @@ class TestNetworkIsolationPolicy:
 
 # ── SecretRotationPolicy ────────────────────────────────────────────────────
 
+
 class TestSecretRotationPolicy:
     def test_fresh_secret_allowed(self):
         policy = SecretRotationPolicy(max_age_seconds=3600)
@@ -449,6 +461,7 @@ class TestSecretRotationPolicy:
 
 
 # ── IntegrityCheckPolicy ────────────────────────────────────────────────────
+
 
 class TestIntegrityCheckPolicy:
     def test_verify_registered_file(self, tmp_path):
@@ -506,6 +519,7 @@ class TestIntegrityCheckPolicy:
 
 # ── AnomalyDetectionPolicy ─────────────────────────────────────────────────
 
+
 class TestAnomalyDetectionPolicy:
     def test_insufficient_data_allows(self):
         policy = AnomalyDetectionPolicy(min_samples=10)
@@ -524,8 +538,28 @@ class TestAnomalyDetectionPolicy:
     def test_anomaly_detected(self):
         policy = AnomalyDetectionPolicy(window_size=50, min_samples=5, z_threshold=3.0)
         # Values with slight variance, then a huge spike
-        for v in [10.0, 10.1, 9.9, 10.2, 9.8, 10.0, 10.1, 9.9, 10.0, 10.0,
-                  10.1, 9.9, 10.2, 9.8, 10.0, 10.1, 9.9, 10.0, 10.0, 10.1]:
+        for v in [
+            10.0,
+            10.1,
+            9.9,
+            10.2,
+            9.8,
+            10.0,
+            10.1,
+            9.9,
+            10.0,
+            10.0,
+            10.1,
+            9.9,
+            10.2,
+            9.8,
+            10.0,
+            10.1,
+            9.9,
+            10.0,
+            10.0,
+            10.1,
+        ]:
             policy.record("rps", v)
         result = policy.evaluate({"metric_key": "rps", "value": 10000.0})
         assert result.denied
@@ -542,6 +576,7 @@ class TestAnomalyDetectionPolicy:
         # Use varied data instead
         policy2 = AnomalyDetectionPolicy(window_size=50, min_samples=5, z_threshold=3.0)
         import random
+
         random.seed(42)
         for _ in range(30):
             policy2.record("m2", random.gauss(100, 10))

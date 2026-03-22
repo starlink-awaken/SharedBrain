@@ -27,11 +27,15 @@ def tmp_db(tmp_path: Path):
 @pytest.fixture()
 def router(tmp_db: Path):
     from organs.D_Monitoring.organs.alert_router import AlertRouter
+
     return AlertRouter(db_path=str(tmp_db))
 
 
-def _make_metric_stats(endpoint: str = "/api", p95_ms: float = 100.0, success_rate: float = 1.0, sample_count: int = 50):
+def _make_metric_stats(
+    endpoint: str = "/api", p95_ms: float = 100.0, success_rate: float = 1.0, sample_count: int = 50
+):
     from organs.D_Monitoring.organs.metrics_collector import MetricStats
+
     return MetricStats(
         endpoint=endpoint,
         p50_ms=p95_ms * 0.5,
@@ -43,8 +47,11 @@ def _make_metric_stats(endpoint: str = "/api", p95_ms: float = 100.0, success_ra
     )
 
 
-def _make_slo_status(endpoint: str = "/api", slo_ok: bool = True, p95_ok: bool = True, availability_ok: bool = True):
+def _make_slo_status(
+    endpoint: str = "/api", slo_ok: bool = True, p95_ok: bool = True, availability_ok: bool = True
+):
     from organs.D_Monitoring.organs.slo_recorder import SLOStatus
+
     return SLOStatus(
         endpoint=endpoint,
         p95_ms=100.0,
@@ -60,9 +67,11 @@ def _make_slo_status(endpoint: str = "/api", slo_ok: bool = True, p95_ok: bool =
 # Alert dataclass
 # ---------------------------------------------------------------------------
 
+
 class TestAlertDataclass:
     def test_fields_exist(self):
         from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
+
         a = Alert(
             level=AlertLevel.WARNING,
             domain="D-Test",
@@ -77,6 +86,7 @@ class TestAlertDataclass:
 
     def test_alert_levels_ordered(self):
         from organs.D_Monitoring.organs.alert_router import AlertLevel
+
         assert AlertLevel.INFO < AlertLevel.WARNING
         assert AlertLevel.WARNING < AlertLevel.CRITICAL
         assert AlertLevel.CRITICAL < AlertLevel.EMERGENCY
@@ -85,6 +95,7 @@ class TestAlertDataclass:
 # ---------------------------------------------------------------------------
 # evaluate()
 # ---------------------------------------------------------------------------
+
 
 class TestEvaluate:
     def test_no_alerts_when_healthy(self, router):
@@ -100,6 +111,7 @@ class TestEvaluate:
         assert len(alerts) >= 1
         levels = [a.level for a in alerts]
         from organs.D_Monitoring.organs.alert_router import AlertLevel
+
         assert any(lv >= AlertLevel.WARNING for lv in levels)
 
     def test_critical_on_high_error_rate(self, router):
@@ -107,6 +119,7 @@ class TestEvaluate:
         status = _make_slo_status(slo_ok=False, availability_ok=False)
         alerts = router.evaluate(stats, status)
         from organs.D_Monitoring.organs.alert_router import AlertLevel
+
         assert any(a.level >= AlertLevel.CRITICAL for a in alerts)
 
     def test_emergency_on_catastrophic_failure(self, router):
@@ -114,6 +127,7 @@ class TestEvaluate:
         status = _make_slo_status(slo_ok=False, p95_ok=False, availability_ok=False)
         alerts = router.evaluate(stats, status)
         from organs.D_Monitoring.organs.alert_router import AlertLevel
+
         assert any(a.level == AlertLevel.EMERGENCY for a in alerts)
 
     def test_alert_has_correct_endpoint(self, router):
@@ -135,6 +149,7 @@ class TestEvaluate:
 # ---------------------------------------------------------------------------
 # Suppression
 # ---------------------------------------------------------------------------
+
 
 class TestSuppression:
     def test_same_alert_suppressed_within_5_minutes(self, router):
@@ -161,6 +176,7 @@ class TestSuppression:
 
     def test_db_created_automatically(self, tmp_path):
         from organs.D_Monitoring.organs.alert_router import AlertRouter
+
         nested = tmp_path / "deep" / "nested" / "alerts.db"
         AlertRouter(db_path=str(nested))
         assert nested.exists()
@@ -170,9 +186,11 @@ class TestSuppression:
 # route()
 # ---------------------------------------------------------------------------
 
+
 class TestRoute:
     def test_warning_routes_to_operator(self, router):
         from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
+
         alert = Alert(
             level=AlertLevel.WARNING,
             domain="D-Test",
@@ -186,6 +204,7 @@ class TestRoute:
 
     def test_info_routes_to_operator(self, router):
         from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
+
         alert = Alert(
             level=AlertLevel.INFO,
             domain="D-Test",
@@ -199,6 +218,7 @@ class TestRoute:
 
     def test_critical_routes_to_prime(self, router):
         from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
+
         alert = Alert(
             level=AlertLevel.CRITICAL,
             domain="D-Test",
@@ -212,6 +232,7 @@ class TestRoute:
 
     def test_emergency_routes_to_prime(self, router):
         from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
+
         alert = Alert(
             level=AlertLevel.EMERGENCY,
             domain="D-Test",
@@ -227,6 +248,7 @@ class TestRoute:
 # ---------------------------------------------------------------------------
 # evaluate_batch()
 # ---------------------------------------------------------------------------
+
 
 class TestEvaluateBatch:
     def test_alert_router_evaluate_batch_multiple_endpoints(self, router):

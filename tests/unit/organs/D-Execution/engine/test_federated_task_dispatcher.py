@@ -14,21 +14,18 @@ SwarmTask = _sd.SwarmTask
 SwarmNode = _sd.SwarmNode
 SwarmTaskStatus = _sd.SwarmTaskStatus
 
-_ft = importlib.import_module(
-    "nucleus.Z_Microkernel.mesh.protocols.federation_transport"
-)
+_ft = importlib.import_module("nucleus.Z_Microkernel.mesh.protocols.federation_transport")
 NodeEndpoint = _ft.NodeEndpoint
 TransportMessage = _ft.TransportMessage
 
-_ftd = importlib.import_module(
-    "organs.D_Execution.organs.engine.federated_task_dispatcher"
-)
+_ftd = importlib.import_module("organs.D_Execution.organs.engine.federated_task_dispatcher")
 FederatedTaskDispatcher = _ftd.FederatedTaskDispatcher
 
 
 # ------------------------------------------------------------------
 # Helpers
 # ------------------------------------------------------------------
+
 
 def _make_dispatcher(
     node_id: str = "local-1",
@@ -117,9 +114,7 @@ class TestFindBestNodeSelectsRemoteWhenOverloaded:
     """3. find_best_node selects remote when local overloaded."""
 
     def test_selects_remote_when_local_overloaded(self):
-        ftd, sd, transport = _build_ftd(
-            load=9.0, max_load=10.0, capabilities=["gpu"]
-        )
+        ftd, sd, transport = _build_ftd(load=9.0, max_load=10.0, capabilities=["gpu"])
         transport.get_node.return_value = NodeEndpoint(
             "remote-1", "127.0.0.1", 9000, latency_ms=5.0
         )
@@ -150,9 +145,7 @@ class TestFindBestNodeMatchesCapabilities:
         assert node_id == "local-1"
 
     def test_picks_remote_with_matching_capability(self):
-        ftd, sd, transport = _build_ftd(
-            load=9.0, max_load=10.0, capabilities=["cpu"]
-        )
+        ftd, sd, transport = _build_ftd(load=9.0, max_load=10.0, capabilities=["cpu"])
         transport.get_node.return_value = NodeEndpoint(
             "remote-1", "127.0.0.1", 9000, latency_ms=2.0
         )
@@ -170,9 +163,7 @@ class TestDispatchRemote:
     """5. dispatch_remote sends correct payload via transport."""
 
     def test_sends_task_payload(self):
-        ftd, sd, transport = _build_ftd(
-            load=9.0, max_load=10.0, capabilities=["gpu"]
-        )
+        ftd, sd, transport = _build_ftd(load=9.0, max_load=10.0, capabilities=["gpu"])
         transport.get_node.return_value = NodeEndpoint(
             "remote-1", "127.0.0.1", 9000, latency_ms=1.0
         )
@@ -191,7 +182,8 @@ class TestDispatchRemote:
 
         # Verify transport.send was called with correct payload
         send_calls = [
-            c for c in transport.send.call_args_list
+            c
+            for c in transport.send.call_args_list
             if c.kwargs.get("msg_type") == "task_dispatch"
             or (len(c.args) >= 2 and c.args[1] == "task_dispatch")
         ]
@@ -342,9 +334,7 @@ class TestCapabilityMismatchFallback:
     """10. Capability mismatch falls back to local."""
 
     def test_fallback_to_local_on_mismatch(self):
-        ftd, sd, _ = _build_ftd(
-            load=9.0, max_load=10.0, capabilities=["gpu"]
-        )
+        ftd, sd, _ = _build_ftd(load=9.0, max_load=10.0, capabilities=["gpu"])
         # Remote doesn't have required capability
         ftd.update_remote_capabilities("remote-1", ["cpu", "io"])
         ftd.update_remote_load("remote-1", 0.1)
@@ -360,9 +350,7 @@ class TestRemoteUnreachableFallback:
     """11. Remote node unreachable falls back to local."""
 
     def test_fallback_when_no_remote_registered(self):
-        ftd, sd, _ = _build_ftd(
-            load=9.5, max_load=10.0, capabilities=["python"]
-        )
+        ftd, sd, _ = _build_ftd(load=9.5, max_load=10.0, capabilities=["python"])
         # No remote nodes registered at all
         task = _make_task(required_capabilities=["python"])
         node_id, is_remote = ftd.find_best_node(task)
@@ -371,9 +359,7 @@ class TestRemoteUnreachableFallback:
         assert node_id == "local-1"
 
     def test_fallback_when_transport_send_fails(self):
-        ftd, sd, transport = _build_ftd(
-            load=9.0, max_load=10.0, capabilities=["gpu"]
-        )
+        ftd, sd, transport = _build_ftd(load=9.0, max_load=10.0, capabilities=["gpu"])
         transport.get_node.return_value = NodeEndpoint(
             "remote-1", "127.0.0.1", 9000, latency_ms=1.0
         )
@@ -395,9 +381,7 @@ class TestLowestLoadRemoteSelection:
     """Extra: selects remote node with lowest load + latency."""
 
     def test_picks_lowest_score_remote(self):
-        ftd, sd, transport = _build_ftd(
-            load=9.0, max_load=10.0, capabilities=["cpu"]
-        )
+        ftd, sd, transport = _build_ftd(load=9.0, max_load=10.0, capabilities=["cpu"])
 
         def mock_get_node(nid):
             endpoints = {

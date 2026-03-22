@@ -9,6 +9,7 @@ Summary: "ArenaEngine - Global review and benchmarking for B-OS agent performanc
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -52,6 +53,7 @@ class ArenaEngine:
     def _get_fact_graph(self):
         """延迟导入 FactGraph 以避免循环依赖"""
         from organs.D_Memory.organs.fact_graph import Graph
+
         return Graph
 
     def perform_final_review(self, vision_id: str) -> dict[str, Any]:
@@ -75,7 +77,7 @@ class ArenaEngine:
         # 3. 计算全息评分 (Holographic Score)
         art_count = len(artifacts)
         exp_count = len(experiences)
-        score = (art_count * 10) + (exp_count * 5) + 50 # 基础分 50
+        score = (art_count * 10) + (exp_count * 5) + 50  # 基础分 50
 
         verdict = "PASSED" if score >= 60 else "FAILED"
 
@@ -85,9 +87,9 @@ class ArenaEngine:
             "metrics": {
                 "artifact_count": art_count,
                 "experience_count": exp_count,
-                "holographic_score": score
+                "holographic_score": score,
             },
-            "timestamp": time.time()
+            "timestamp": time.time(),
         }
 
         click.echo(f"⚖️ [Arena] Global Review Result: {verdict} (Score: {score})")
@@ -146,7 +148,9 @@ class ArenaEngine:
         ws_manager.remove_workspace(task_id)
         click.echo("🧹 [Arena] Arena workspace cleaned up.")
 
-    def _generate_report(self, task_id: str, model_id: str, case_id: str, success: bool, duration: float):
+    def _generate_report(
+        self, task_id: str, model_id: str, case_id: str, success: bool, duration: float
+    ):
         """生成评分报告 (保留自原有实现)"""
 
         # ... 数据库查询逻辑 (同 arena_runner) ...

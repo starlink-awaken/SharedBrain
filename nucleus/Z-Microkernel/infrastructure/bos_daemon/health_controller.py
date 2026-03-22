@@ -95,7 +95,9 @@ async def heartbeat_loop() -> None:
                 if ego_pulse_counter >= 20:
                     ego_pulse_counter = 0
                     try:
-                        asyncio.create_task(router_inst.call("bos://genesis/ego/spark", {"force": False}))
+                        asyncio.create_task(
+                            router_inst.call("bos://genesis/ego/spark", {"force": False})
+                        )
                     except _HEARTBEAT_PULSE_SCHEDULING_ERRORS as exc:
                         _api._log.warning(
                             "⚠️ EgoEngine pulse scheduling failed (%s): %s",
@@ -107,7 +109,9 @@ async def heartbeat_loop() -> None:
                 if memory_sync_counter >= 40:
                     memory_sync_counter = 0
                     try:
-                        _api._log.info("📡 [Heartbeat] Triggering background Federated Memory Sync...")
+                        _api._log.info(
+                            "📡 [Heartbeat] Triggering background Federated Memory Sync..."
+                        )
                         asyncio.create_task(router_inst.call("bos://memory/fact/sync_trigger"))
                     except _HEARTBEAT_PULSE_SCHEDULING_ERRORS as exc:
                         _api._log.warning(
@@ -122,7 +126,9 @@ async def heartbeat_loop() -> None:
                     try:
                         _api._log.info("🧬 [Heartbeat] Triggering Autonomous Spore Distillation...")
                         asyncio.create_task(
-                            router_inst.call("bos://genesis/spore/distill", {"eu_threshold": 1000.0})
+                            router_inst.call(
+                                "bos://genesis/spore/distill", {"eu_threshold": 1000.0}
+                            )
                         )
                     except _HEARTBEAT_PULSE_SCHEDULING_ERRORS as exc:
                         _api._log.warning(
@@ -163,7 +169,9 @@ def _check_database(db_path: Any = None) -> dict[str, Any]:
         return result
     try:
         result["size_bytes"] = db_path.stat().st_size
-        with managed_connection(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=2.0)) as con:
+        with managed_connection(
+            sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=2.0)
+        ) as con:
             rows = con.execute("PRAGMA integrity_check").fetchall()
         ok = len(rows) == 1 and rows[0][0].lower() == "ok"
         result["status"] = "healthy" if ok else "error"
@@ -180,8 +188,11 @@ def _check_workers() -> dict[str, Any]:
     info: dict[str, Any]
     try:
         if not _api._DISCOVERY_DB.exists():
-            info = {"status": "healthy", "active_count": 0,
-                    "detail": "standalone mode — no discovery database"}
+            info = {
+                "status": "healthy",
+                "active_count": 0,
+                "detail": "standalone mode — no discovery database",
+            }
         else:
             with managed_connection(
                 sqlite3.connect(f"file:{_api._DISCOVERY_DB}?mode=ro", uri=True, timeout=2.0)
@@ -194,8 +205,11 @@ def _check_workers() -> dict[str, Any]:
                     ).fetchone()
                 except sqlite3.OperationalError as exc:
                     if "no such table" in str(exc).lower():
-                        info = {"status": "healthy", "active_count": 0,
-                                "detail": "standalone mode — no worker registry"}
+                        info = {
+                            "status": "healthy",
+                            "active_count": 0,
+                            "detail": "standalone mode — no worker registry",
+                        }
                     else:
                         raise
                 else:
@@ -320,9 +334,7 @@ async def status_endpoint() -> dict[str, Any]:
             "version": health.get("version", "unknown"),
         },
         "components": health.get("components", {}),
-        "uptime_seconds": health.get("components", {})
-        .get("daemon", {})
-        .get("uptime_seconds", 0),
+        "uptime_seconds": health.get("components", {}).get("daemon", {}).get("uptime_seconds", 0),
         "metadata": health.get("metadata", {}),
     }
 
@@ -488,7 +500,9 @@ async def sse_events_endpoint(request: Request):
     )
 
 
-@router.get("/events/stream", summary="Real-time SSE event stream with heartbeat", tags=["Observability"])
+@router.get(
+    "/events/stream", summary="Real-time SSE event stream with heartbeat", tags=["Observability"]
+)
 async def sse_events_stream_endpoint(
     request: Request,
     filter: str | None = None,  # noqa: A002
@@ -506,7 +520,9 @@ async def sse_events_stream_endpoint(
     )
 
 
-@router.get("/bos/events/status", summary="EventBus health and listener count", tags=["Observability"])
+@router.get(
+    "/bos/events/status", summary="EventBus health and listener count", tags=["Observability"]
+)
 async def sse_status_endpoint() -> dict:
     """Return EventBus health: active listener count and availability status."""
     from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_interface import (

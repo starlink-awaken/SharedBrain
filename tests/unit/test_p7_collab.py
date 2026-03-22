@@ -7,6 +7,7 @@
   - CollabProtocolRegistry
   - CLI module imports and callable checks
 """
+
 from __future__ import annotations
 
 import time

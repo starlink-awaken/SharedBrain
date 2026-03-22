@@ -4,6 +4,7 @@ Coverage boost tests for organs/D-Execution/organs/engine/compute_harvester.py
 Tests ComputeHarvester with mocked external deps (ollama subprocess,
 cc-switch DB, antigravity config, cognitive DB).
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -102,10 +103,12 @@ class TestHarvestTrae(unittest.TestCase):
         original = "/Applications/Trae.app/Contents/Resources/app/bin/trae"
         # Patch os.path.exists to return True for the fake path
         original_exists = os.path.exists
+
         def mock_exists(p):
             if p == original:
                 return True
             return original_exists(p)
+
         with patch("os.path.exists", side_effect=mock_exists):
             nodes = self.ch._harvest_trae()
         trae_ids = [n["id"] for n in nodes]
@@ -115,10 +118,12 @@ class TestHarvestTrae(unittest.TestCase):
         """Simulate Trae CN app existing."""
         cn_path = "/Applications/Trae CN.app/Contents/Resources/app/bin/trae"
         original_exists = os.path.exists
+
         def mock_exists(p):
             if p == cn_path:
                 return True
             return original_exists(p)
+
         with patch("os.path.exists", side_effect=mock_exists):
             nodes = self.ch._harvest_trae()
         ids = {n["id"] for n in nodes}
@@ -148,7 +153,9 @@ class TestHarvestOllama(unittest.TestCase):
         self.assertEqual(nodes, [])
 
     def test_ollama_with_models(self):
-        fake_output = "NAME\nllama3.2:latest  sha256:abc  4.7 GB\ngemma2-14b:latest  sha256:def  8.1 GB"
+        fake_output = (
+            "NAME\nllama3.2:latest  sha256:abc  4.7 GB\ngemma2-14b:latest  sha256:def  8.1 GB"
+        )
         mock_result = MagicMock()
         mock_result.stdout = fake_output
         with patch("subprocess.run", return_value=mock_result):
@@ -187,9 +194,7 @@ class TestHarvestCcSwitch(unittest.TestCase):
     def test_with_cc_switch_db(self):
         cc_db = os.path.join(self.tmp, "cc-switch.db")
         conn = sqlite3.connect(cc_db)
-        conn.execute(
-            "CREATE TABLE model_pricing (model_id TEXT, display_name TEXT)"
-        )
+        conn.execute("CREATE TABLE model_pricing (model_id TEXT, display_name TEXT)")
         conn.execute("INSERT INTO model_pricing VALUES ('claude-opus-5.2', 'Claude Opus')")
         conn.execute("INSERT INTO model_pricing VALUES ('gpt-4o', 'GPT-4o')")
         conn.commit()
@@ -298,20 +303,24 @@ class TestSyncToGateway(unittest.TestCase):
 
     def test_sync_upsert(self):
         """sync should upsert (INSERT OR REPLACE) — calling twice doesn't duplicate."""
-        nodes = [{
-            "id": "model-a",
-            "synapse": "s1",
-            "provider": "p1",
-            "iq": 7.0,
-            "cost": 1.0,
-            "free": 0,
-            "specialties": '[]',
-        }]
+        nodes = [
+            {
+                "id": "model-a",
+                "synapse": "s1",
+                "provider": "p1",
+                "iq": 7.0,
+                "cost": 1.0,
+                "free": 0,
+                "specialties": "[]",
+            }
+        ]
         self.ch._sync_to_gateway(nodes)
         nodes[0]["iq"] = 9.0
         self.ch._sync_to_gateway(nodes)
         conn = sqlite3.connect(self.db)
-        rows = conn.execute("SELECT iq_level FROM cognitive_pools WHERE model_id = 'model-a'").fetchall()
+        rows = conn.execute(
+            "SELECT iq_level FROM cognitive_pools WHERE model_id = 'model-a'"
+        ).fetchall()
         conn.close()
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][0], 9.0)

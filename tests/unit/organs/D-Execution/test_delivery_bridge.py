@@ -13,6 +13,7 @@ Covers:
 - Custom event_publisher callback
 - Attempt tracking and cleanup
 """
+
 from __future__ import annotations
 
 import asyncio

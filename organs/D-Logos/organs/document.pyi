@@ -6,9 +6,9 @@ from pathlib import Path
 from typing import Any, Protocol
 
 class DocumentType(Enum):
-    MARKDOWN = 'markdown'
-    PYTHON = 'python'
-    UNKNOWN = 'unknown'
+    MARKDOWN = "markdown"
+    PYTHON = "python"
+    UNKNOWN = "unknown"
 
 @dataclass
 class DocumentMetadata:

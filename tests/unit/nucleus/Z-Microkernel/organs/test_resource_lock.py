@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -43,7 +44,9 @@ class TestResourceLock(unittest.TestCase):
 
     def test_acquire_lock_success(self):
         """测试正常获取锁"""
-        success = asyncio.run(self.registry.acquire("bos://execution/orchestrator", "agent-1", lease_seconds=10))
+        success = asyncio.run(
+            self.registry.acquire("bos://execution/orchestrator", "agent-1", lease_seconds=10)
+        )
         self.assertTrue(success)
 
         # 验证锁确实在 DB 中
@@ -55,7 +58,9 @@ class TestResourceLock(unittest.TestCase):
         asyncio.run(self.registry.acquire("bos://memory/LTM", "agent-1", lease_seconds=10))
 
         # 另一个 agent 尝试获取同一个资源的锁，应该失败
-        success = asyncio.run(self.registry.acquire("bos://memory/LTM", "agent-2", lease_seconds=10))
+        success = asyncio.run(
+            self.registry.acquire("bos://memory/LTM", "agent-2", lease_seconds=10)
+        )
         self.assertFalse(success)
 
     def test_acquire_expired_lock(self):
@@ -67,7 +72,9 @@ class TestResourceLock(unittest.TestCase):
         time.sleep(1.1)
 
         # 另一个 agent 应该能拿到锁
-        success = asyncio.run(self.registry.acquire("bos://economy/ledger", "agent-2", lease_seconds=10))
+        success = asyncio.run(
+            self.registry.acquire("bos://economy/ledger", "agent-2", lease_seconds=10)
+        )
         self.assertTrue(success)
 
         lock_info = self.registry.get_lock("bos://economy/ledger")

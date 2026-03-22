@@ -9,6 +9,7 @@ Summary: Compatibility shim for ProjectPaths, delegating to Z-Core PathResolver.
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -19,6 +20,7 @@ from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 class _classproperty(property):
     def __get__(self, obj, owner):
         return self.fget(owner)
+
 
 class ProjectPaths:
     """B-OS project path registry (Shim for PathResolver)."""

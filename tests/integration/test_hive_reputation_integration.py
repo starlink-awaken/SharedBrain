@@ -21,8 +21,8 @@ class MockReputationLedger:
     def __init__(self):
         self._reputations = {
             "node-high": 0.9,  # 高声誉节点
-            "node-low": 0.2,   # 低声誉节点
-            "node-mid": 0.5,   # 中等声誉节点
+            "node-low": 0.2,  # 低声誉节点
+            "node-mid": 0.5,  # 中等声誉节点
         }
 
     def get_reputation(self, node_id: str) -> float:
@@ -49,19 +49,13 @@ def sample_agents():
     """示例 Agent 集合"""
     return [
         create_agent_profile(
-            "node-high",
-            {"code_generation": 0.9, "code_review": 0.8},
-            specialization="backend"
+            "node-high", {"code_generation": 0.9, "code_review": 0.8}, specialization="backend"
         ),
         create_agent_profile(
-            "node-low",
-            {"code_generation": 0.9, "code_review": 0.8},
-            specialization="backend"
+            "node-low", {"code_generation": 0.9, "code_review": 0.8}, specialization="backend"
         ),
         create_agent_profile(
-            "node-mid",
-            {"code_generation": 0.7, "code_review": 0.6},
-            specialization="frontend"
+            "node-mid", {"code_generation": 0.7, "code_review": 0.6}, specialization="frontend"
         ),
     ]
 
@@ -70,10 +64,7 @@ def sample_agents():
 def sample_task():
     """示例任务"""
     return create_task_requirement(
-        "task_backend_api",
-        ["code_generation", "code_review"],
-        complexity=7,
-        priority=8
+        "task_backend_api", ["code_generation", "code_review"], complexity=7, priority=8
     )
 
 
@@ -180,11 +171,11 @@ class TestScoreWeights:
         weights = matcher_with_reputation._score_weights
 
         # 新的权重分布 (总和为 100%)
-        assert weights["capability"] == 0.42   # 从 0.50 降低
+        assert weights["capability"] == 0.42  # 从 0.50 降低
         assert weights["performance"] == 0.18  # 从 0.25 降低
-        assert weights["load"] == 0.15         # 保持不变
+        assert weights["load"] == 0.15  # 保持不变
         assert weights["specialization"] == 0.10  # 保持不变
-        assert weights["reputation"] == 0.15      # 新增
+        assert weights["reputation"] == 0.15  # 新增
 
         # 验证总权重为 1.0
         total_weight = sum(weights.values())

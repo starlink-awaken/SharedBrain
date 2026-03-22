@@ -254,9 +254,7 @@ class ConsensusMechanism:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_vote_proposal ON consensus_votes(proposal_id)"
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_vote_voter ON consensus_votes(voter_id)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_vote_voter ON consensus_votes(voter_id)")
             conn.commit()
 
     @staticmethod
@@ -492,9 +490,7 @@ class ConsensusMechanism:
     # Public API: Threshold Calculation
     # ------------------------------------------------------------------
 
-    def calculate_threshold(
-        self, total_weight: float, threshold_ratio: float
-    ) -> float:
+    def calculate_threshold(self, total_weight: float, threshold_ratio: float) -> float:
         """Calculate the absolute threshold from a ratio.
 
         Args:
@@ -532,12 +528,8 @@ class ConsensusMechanism:
                 abstain_weight += vote.weight
 
         # Calculate thresholds
-        quorum_threshold = self.calculate_threshold(
-            total_weight, proposal.quorum_threshold
-        )
-        approval_threshold = self.calculate_threshold(
-            total_weight, proposal.approval_threshold
-        )
+        quorum_threshold = self.calculate_threshold(total_weight, proposal.quorum_threshold)
+        approval_threshold = self.calculate_threshold(total_weight, proposal.approval_threshold)
 
         # Determine result
         quorum_reached = total_weight >= quorum_threshold

@@ -24,6 +24,7 @@ def pool() -> ComputePoolSharding:
 
 # ---- ShardStrategy enum ----
 
+
 class TestShardStrategyEnum:
     def test_all_strategies_exist(self) -> None:
         assert set(ShardStrategy) == {
@@ -35,6 +36,7 @@ class TestShardStrategyEnum:
 
 
 # ---- create_shard ----
+
 
 class TestCreateShard:
     def test_create_shard_basic(self, pool: ComputePoolSharding) -> None:
@@ -61,6 +63,7 @@ class TestCreateShard:
 
 # ---- remove_shard ----
 
+
 class TestRemoveShard:
     def test_remove_existing(self, pool: ComputePoolSharding) -> None:
         pool.create_shard("s1", 5)
@@ -82,6 +85,7 @@ class TestRemoveShard:
 
 
 # ---- assign_worker ----
+
 
 class TestAssignWorker:
     def test_assign_hash(self, pool: ComputePoolSharding) -> None:
@@ -131,6 +135,7 @@ class TestAssignWorker:
 
 # ---- rebalance ----
 
+
 class TestRebalance:
     def test_rebalance_moves_workers(self, pool: ComputePoolSharding) -> None:
         pool.create_shard("s1", 10)
@@ -148,6 +153,7 @@ class TestRebalance:
 
 # ---- get_shard_load ----
 
+
 class TestGetShardLoad:
     def test_empty_shard_load_zero(self, pool: ComputePoolSharding) -> None:
         pool.create_shard("s1", 10)
@@ -160,6 +166,7 @@ class TestGetShardLoad:
 
 
 # ---- set_quota ----
+
 
 class TestSetQuota:
     def test_set_quota_limits_capacity(self, pool: ComputePoolSharding) -> None:
@@ -181,6 +188,7 @@ class TestSetQuota:
 
 # ---- priority_preempt ----
 
+
 class TestPriorityPreempt:
     def test_preempt_when_space_available(self, pool: ComputePoolSharding) -> None:
         pool.create_shard("s1", 2)
@@ -200,6 +208,7 @@ class TestPriorityPreempt:
 
 
 # ---- cross_pool_balance ----
+
 
 class TestCrossPoolBalance:
     def test_cross_pool_transfers(self) -> None:
@@ -225,6 +234,7 @@ class TestCrossPoolBalance:
 
 
 # ---- thread safety ----
+
 
 class TestThreadSafety:
     def test_concurrent_assign(self) -> None:

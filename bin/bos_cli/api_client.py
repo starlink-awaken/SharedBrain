@@ -14,6 +14,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -252,6 +253,7 @@ def _build_session_control_plane(uri: str) -> dict[str, Any] | None:
         "policies": _derive_session_policies(role_id, soul),
     }
 
+
 def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
     url = f"{DAEMON_URL}{path}"
     data = None
@@ -308,12 +310,14 @@ def make_request(path: str, method: str = "GET", payload: dict = None) -> dict:
     except (OSError, ValueError) as e:
         if os.environ.get("BOS_DEBUG"):
             import traceback
+
             traceback.print_exc()
         return _error_payload(
             "daemon_client_error",
             f"Unexpected error communicating with daemon: {e}",
             component="bos_cli.api_client",
         )
+
 
 def bos_call(
     uri: str,

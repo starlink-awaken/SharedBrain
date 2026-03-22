@@ -126,6 +126,7 @@ def _notify_soul_context(soul_context: dict | None) -> None:
 # Custom exception
 # ---------------------------------------------------------------------------
 
+
 class PossessionError(Exception):
     """Raised for invalid possession lifecycle operations.
 
@@ -142,6 +143,7 @@ class PossessionError(Exception):
 # ---------------------------------------------------------------------------
 # Manager implementation
 # ---------------------------------------------------------------------------
+
 
 class PossessionManager(BaseMembrane, IPossessionManager):
     """Concrete, thread-safe implementation of :class:`IPossessionManager`.
@@ -214,13 +216,9 @@ class PossessionManager(BaseMembrane, IPossessionManager):
         """
         # --- validation (before lock to keep the critical section short) ---
         if not isinstance(soul_data, dict):
-            raise PossessionError(
-                f"soul_data must be a dict, got {type(soul_data).__name__!r}"
-            )
+            raise PossessionError(f"soul_data must be a dict, got {type(soul_data).__name__!r}")
         if "identity" not in soul_data:
-            raise PossessionError(
-                "soul_data is missing required 'identity' key"
-            )
+            raise PossessionError("soul_data is missing required 'identity' key")
 
         with self._lock:
             self._check_and_expire()
@@ -342,9 +340,7 @@ class PossessionManager(BaseMembrane, IPossessionManager):
         with self._lock:
             self._check_and_expire()
             if self._session is None or self._session.session_id != session_id:
-                raise PossessionError(
-                    f"heartbeat: no active session matching id={session_id!r}"
-                )
+                raise PossessionError(f"heartbeat: no active session matching id={session_id!r}")
             self._session.last_heartbeat = time.time()
             _log.debug(
                 "PossessionManager: heartbeat — session=%s ts=%.3f",

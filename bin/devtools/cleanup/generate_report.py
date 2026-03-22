@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -37,7 +38,7 @@ def get_directory_size(path: Path) -> int:
     """Get total size of directory."""
     total = 0
     try:
-        for item in path.rglob('*'):
+        for item in path.rglob("*"):
             if item.is_file():
                 try:
                     total += item.stat().st_size
@@ -50,14 +51,14 @@ def get_directory_size(path: Path) -> int:
 
 def format_size(size: int) -> str:
     """Format size in human-readable format."""
-    for unit in ['B', 'KB', 'MB', 'GB']:
+    for unit in ["B", "KB", "MB", "GB"]:
         if size < 1024:
             return f"{size:.1f} {unit}"
         size /= 1024
     return f"{size:.1f} TB"
 
 
-def count_files(path: Path, pattern: str = '*') -> int:
+def count_files(path: Path, pattern: str = "*") -> int:
     """Count files in directory."""
     try:
         return len(list(path.glob(pattern)))
@@ -77,12 +78,12 @@ def main():
     click.echo("-" * 80)
 
     categories = {
-        'Data (databases)': ROOT / 'data',
-        'Logs': ROOT / 'logs',
-        'Runtime': ROOT / '.runtime',
-        'Config': ROOT / 'config',
-        'Tests': ROOT / 'tests',
-        'Docs': ROOT / 'docs',
+        "Data (databases)": ROOT / "data",
+        "Logs": ROOT / "logs",
+        "Runtime": ROOT / ".runtime",
+        "Config": ROOT / "config",
+        "Tests": ROOT / "tests",
+        "Docs": ROOT / "docs",
     }
 
     total_size = 0
@@ -102,11 +103,11 @@ def main():
     click.echo("-" * 80)
 
     file_counts = {
-        'Database files': (ROOT / 'data/db', '**/*.db'),
-        'Log files': (ROOT / 'logs', '**/*.log'),
-        'Compressed logs': (ROOT / 'logs', '**/*.gz'),
-        'Temporary files': (ROOT / '.runtime/tmp', '*'),
-        'Cache files': (ROOT / '.runtime/cache', '*'),
+        "Database files": (ROOT / "data/db", "**/*.db"),
+        "Log files": (ROOT / "logs", "**/*.log"),
+        "Compressed logs": (ROOT / "logs", "**/*.gz"),
+        "Temporary files": (ROOT / ".runtime/tmp", "*"),
+        "Cache files": (ROOT / ".runtime/cache", "*"),
     }
 
     for name, (path, pattern) in file_counts.items():
@@ -120,25 +121,27 @@ def main():
     click.echo("\n💾 Database Sizes:")
     click.echo("-" * 80)
 
-    db_root = ROOT / 'data/db'
+    db_root = ROOT / "data/db"
     if db_root.exists():
         # Core databases
-        core_db = db_root / 'core'
+        core_db = db_root / "core"
         if core_db.exists():
             click.echo("  Core databases:")
-            for db_file in sorted(core_db.glob('*.db')):
+            for db_file in sorted(core_db.glob("*.db")):
                 size = db_file.stat().st_size
                 click.echo(f"    {db_file.name:30s}: {format_size(size):>12s}")
 
         # Organ databases
-        organs_db = db_root / 'organs'
+        organs_db = db_root / "organs"
         if organs_db.exists():
             click.echo("\n  Organ databases:")
             for organ_dir in sorted(organs_db.iterdir()):
                 if organ_dir.is_dir():
                     organ_size = get_directory_size(organ_dir)
-                    db_count = len(list(organ_dir.glob('*.db')))
-                    click.echo(f"    {organ_dir.name:30s}: {format_size(organ_size):>12s} ({db_count} files)")
+                    db_count = len(list(organ_dir.glob("*.db")))
+                    click.echo(
+                        f"    {organ_dir.name:30s}: {format_size(organ_size):>12s} ({db_count} files)"
+                    )
 
     # Recommendations
     click.echo("\n💡 Recommendations:")
@@ -147,12 +150,14 @@ def main():
     recommendations = []
 
     # Check for large logs
-    logs_size = get_directory_size(ROOT / 'logs') if (ROOT / 'logs').exists() else 0
+    logs_size = get_directory_size(ROOT / "logs") if (ROOT / "logs").exists() else 0
     if logs_size > 100 * 1024 * 1024:  # > 100MB
-        recommendations.append(f"  ⚠️  Logs directory is large ({format_size(logs_size)}). Consider archiving old logs.")
+        recommendations.append(
+            f"  ⚠️  Logs directory is large ({format_size(logs_size)}). Consider archiving old logs."
+        )
 
     # Check for old temporary files
-    tmp_path = ROOT / '.runtime/tmp'
+    tmp_path = ROOT / ".runtime/tmp"
     if tmp_path.exists():
         tmp_count = count_files(tmp_path)
         if tmp_count > 100:
@@ -160,10 +165,12 @@ def main():
 
     # Check for large databases
     if db_root.exists():
-        for db_file in db_root.rglob('*.db'):
+        for db_file in db_root.rglob("*.db"):
             size = db_file.stat().st_size
             if size > 100 * 1024 * 1024:  # > 100MB
-                recommendations.append(f"  ℹ️  Large database: {db_file.relative_to(ROOT)} ({format_size(size)})")
+                recommendations.append(
+                    f"  ℹ️  Large database: {db_file.relative_to(ROOT)} ({format_size(size)})"
+                )
 
     if recommendations:
         for rec in recommendations:

@@ -54,6 +54,7 @@ from .metrics import get_metrics_collector
 # 设置进程标题以便在ps中可见 (P-002 fix)
 try:
     import setproctitle
+
     setproctitle.setproctitle("bos_daemon: API server")
 except ImportError:
     pass  # setproctitle未安装，使用默认进程名
@@ -182,6 +183,7 @@ def _get_control_plane_bridge() -> DurableMessageBridge:
     _control_plane_bridge = DurableMessageBridge()
     return _control_plane_bridge
 
+
 # ---------------------------------------------------------------------------
 # Port configuration
 # ---------------------------------------------------------------------------
@@ -200,7 +202,12 @@ def _load_version() -> str:
         version_file = _REPO_ROOT / "version.json"
         data = json.loads(version_file.read_text())
         return data.get("version", "unknown")
-    except (OSError, KeyError, ValueError, json.JSONDecodeError):  # version.json absent or malformed
+    except (
+        OSError,
+        KeyError,
+        ValueError,
+        json.JSONDecodeError,
+    ):  # version.json absent or malformed
         return "unknown"
 
 
@@ -367,6 +374,7 @@ app = FastAPI(
 # ---------------------------------------------------------------------------
 try:
     from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+
     FastAPIInstrumentor.instrument_app(app)
     _log.info("OpenTelemetry FastAPI instrumentation enabled")
 except ImportError:
@@ -377,9 +385,11 @@ except ImportError:
 # ---------------------------------------------------------------------------
 try:
     from nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing import get_tracer as _get_tracer
+
     _tracer = _get_tracer()
 except (ImportError, AttributeError):  # optional OTel tracing, fall back to no-op
     from nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing import _NoOpTracer
+
     _tracer = _NoOpTracer()
 
 # ---------------------------------------------------------------------------

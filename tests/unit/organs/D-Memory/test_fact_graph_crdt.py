@@ -19,11 +19,21 @@ def test_fact_graph_crdt_vector_clock_merge(tmp_path, monkeypatch):
     lamport1 = res1["lamport_clock"]
 
     # 模拟 Node B 并发写入 (相同的 Lamport Clock，但 Node B 声誉或优先级导致它胜利或合并)
-    graph.add_facts([("A", "knows", "B", {
-        "vector_clock": '{"node_B": 1}',
-        "lamport_clock": lamport1,
-        "source_node_id": "node_B"
-    })], _remote_sync=True)
+    graph.add_facts(
+        [
+            (
+                "A",
+                "knows",
+                "B",
+                {
+                    "vector_clock": '{"node_B": 1}',
+                    "lamport_clock": lamport1,
+                    "source_node_id": "node_B",
+                },
+            )
+        ],
+        _remote_sync=True,
+    )
 
     res2 = graph.query("A", "knows", "B")[0]
     vc2 = json.loads(res2["vector_clock"])

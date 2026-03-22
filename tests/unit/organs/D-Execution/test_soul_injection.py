@@ -99,6 +99,7 @@ def _make_minimal_soul_data(
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def hatcher() -> Hatcher:
     return Hatcher()
@@ -140,6 +141,7 @@ def swarm_manager(mock_spore_registry, mock_hatcher) -> SwarmLifecycleManager:
 # ===========================================================================
 # Tests — Hatcher.hatch() soul env injection
 # ===========================================================================
+
 
 class TestHatcherSoulInjection:
     """Verify that Hatcher merges BOS_SOUL_* env vars when soul_context provided."""
@@ -217,7 +219,10 @@ class TestHatcherSoulInjection:
             captured_env = env
             return _mock_popen()
 
-        soul_ctx = {**_SAMPLE_SOUL_CONTEXT, "constraints": ["no_external_network", "read_only_production"]}
+        soul_ctx = {
+            **_SAMPLE_SOUL_CONTEXT,
+            "constraints": ["no_external_network", "read_only_production"],
+        }
 
         with patch("subprocess.Popen", side_effect=fake_popen):
             hatcher.hatch(_spore(), "task", 100.0, soul_context=soul_ctx)
@@ -281,6 +286,7 @@ class TestHatcherSoulInjection:
 # ===========================================================================
 # Tests — SwarmLifecycleManager soul context management
 # ===========================================================================
+
 
 class TestSwarmManagerSoulContext:
     """Verify soul context flows from manager state into Hatcher.hatch calls."""
@@ -404,6 +410,7 @@ class TestSwarmManagerSoulContext:
 # Tests — PossessionManager → SwarmLifecycleManager callback wiring
 # ===========================================================================
 
+
 class TestPossessionManagerSoulCallbacks:
     """Verify that enter/exit/evict possession fires soul-context callbacks."""
 
@@ -435,6 +442,7 @@ class TestPossessionManagerSoulCallbacks:
         # Remove the test callback to avoid polluting other tests
         try:
             from organs.D_Gateway.organs import possession_manager as _pm_mod
+
             with _pm_mod._soul_context_callbacks_lock:
                 _pm_mod._soul_context_callbacks.remove(received.append)
         except (ValueError, AttributeError):

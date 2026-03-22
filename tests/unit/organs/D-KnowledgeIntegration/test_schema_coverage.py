@@ -3,6 +3,7 @@ Coverage boost for core/schema.py - database schema management.
 
 Tests SchemaManager and get_schema_manager function.
 """
+
 from __future__ import annotations
 
 import sqlite3
@@ -49,9 +50,7 @@ class TestSchemaManagerInitSchemas:
             cursor = conn.cursor()
 
             # Get all tables
-            cursor.execute(
-                "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
-            )
+            cursor.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
             tables = [row[0] for row in cursor.fetchall()]
 
             # Verify all expected tables exist
@@ -83,9 +82,7 @@ class TestSchemaManagerInitSchemas:
             conn = sqlite3.connect(db_path)
             cursor = conn.cursor()
 
-            cursor.execute(
-                "SELECT COUNT(*) FROM sqlite_master WHERE type='table'"
-            )
+            cursor.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'")
             table_count = cursor.fetchone()[0]
 
             assert table_count >= 6  # At least our 6 tables
@@ -402,9 +399,7 @@ class TestSchemaIntegration:
             # Verify at least one table exists
             conn = sqlite3.connect(db_path)
             cursor = conn.cursor()
-            cursor.execute(
-                "SELECT COUNT(*) FROM sqlite_master WHERE type='table'"
-            )
+            cursor.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'")
             count = cursor.fetchone()[0]
             conn.close()
 

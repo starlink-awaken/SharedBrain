@@ -122,25 +122,43 @@ class ComputePool:
         with self._lock:
             active = self._active_count_locked()
             if active == 0:
-                return ScalingDecision(action="scale_up", current_workers=0, target_workers=1, reason="No active workers")
-            total_load = sum(w.current_load for w in self._workers.values() if w.status != WorkerStatus.TERMINATED)
-            total_capacity = sum(w.capacity for w in self._workers.values() if w.status != WorkerStatus.TERMINATED)
+                return ScalingDecision(
+                    action="scale_up",
+                    current_workers=0,
+                    target_workers=1,
+                    reason="No active workers",
+                )
+            total_load = sum(
+                w.current_load
+                for w in self._workers.values()
+                if w.status != WorkerStatus.TERMINATED
+            )
+            total_capacity = sum(
+                w.capacity for w in self._workers.values() if w.status != WorkerStatus.TERMINATED
+            )
             utilization = total_load / total_capacity if total_capacity > 0 else 0
 
             if utilization > self._scale_up_threshold and active < self._max_workers:
                 decision = ScalingDecision(
-                    action="scale_up", current_workers=active,
+                    action="scale_up",
+                    current_workers=active,
                     target_workers=min(active + 1, self._max_workers),
                     reason=f"Utilization {utilization:.0%} > {self._scale_up_threshold:.0%}",
                 )
             elif utilization < self._scale_down_threshold and active > self._min_workers:
                 decision = ScalingDecision(
-                    action="scale_down", current_workers=active,
+                    action="scale_down",
+                    current_workers=active,
                     target_workers=max(active - 1, self._min_workers),
                     reason=f"Utilization {utilization:.0%} < {self._scale_down_threshold:.0%}",
                 )
             else:
-                decision = ScalingDecision(action="none", current_workers=active, target_workers=active, reason="Within thresholds")
+                decision = ScalingDecision(
+                    action="none",
+                    current_workers=active,
+                    target_workers=active,
+                    reason="Within thresholds",
+                )
             self._scaling_history.append(decision)
             return decision
 
@@ -156,10 +174,7 @@ class ComputePool:
 
     def _find_idle_worker_to_remove(self) -> str | None:
         with self._lock:
-            idle_workers = [
-                w for w in self._workers.values()
-                if w.status == WorkerStatus.IDLE
-            ]
+            idle_workers = [w for w in self._workers.values() if w.status == WorkerStatus.IDLE]
             if not idle_workers:
                 return None
             return min(idle_workers, key=lambda w: w.last_active).worker_id
@@ -175,7 +190,8 @@ class ComputePool:
                 "idle": sum(1 for w in active if w.status == WorkerStatus.IDLE),
                 "busy": sum(1 for w in active if w.status == WorkerStatus.BUSY),
                 "total_completed": sum(w.tasks_completed for w in active),
-                "utilization": sum(w.current_load for w in active) / max(sum(w.capacity for w in active), 0.001),
+                "utilization": sum(w.current_load for w in active)
+                / max(sum(w.capacity for w in active), 0.001),
             }
 
     def get_scaling_history(self, limit: int = 20) -> list[ScalingDecision]:

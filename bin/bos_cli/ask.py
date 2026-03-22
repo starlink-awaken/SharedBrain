@@ -110,7 +110,7 @@ def handle_ask(args: object) -> None:
     as_json: bool = getattr(args, "json", False)
 
     if not query:
-        print_error("No query provided. Usage: bos ask \"What is my EU balance?\"")
+        print_error('No query provided. Usage: bos ask "What is my EU balance?"')
         sys.exit(1)
 
     # --- classify intent ------------------------------------------------
@@ -131,7 +131,9 @@ def handle_ask(args: object) -> None:
     assoc_hints = []
     if complexity_label in ("high", "complex"):
         try:
-            assoc_data = bos_call("bos://execution/association/trigger", {"intent": query, "complexity": 0.9})
+            assoc_data = bos_call(
+                "bos://execution/association/trigger", {"intent": query, "complexity": 0.9}
+            )
             if assoc_data.get("status") == "success":
                 assoc_hints = assoc_data.get("hints", [])
         except (DaemonConnectionError, OSError, ValueError):
@@ -162,9 +164,9 @@ def handle_ask(args: object) -> None:
     except DaemonConnectionError as exc:
         print_error(str(exc))
         print_info(
-            'Hint: Start the daemon with '
+            "Hint: Start the daemon with "
             '`PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" '
-            'uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`'
+            "uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`"
         )
         sys.exit(1)
     except (OSError, ValueError) as exc:

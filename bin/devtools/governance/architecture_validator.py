@@ -54,6 +54,7 @@ from organs.D_Immunity.organs.static import (
 
 _log = logging.getLogger(__name__)
 
+
 def print_report(result, detailed: bool = False):
     """Print compliance report to console.
 
@@ -110,6 +111,7 @@ def print_report(result, detailed: bool = False):
 
     click.echo("\n" + "=" * 80)
 
+
 def export_json(result, output_path: Path):
     """Export report as JSON.
 
@@ -144,6 +146,7 @@ def export_json(result, output_path: Path):
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(data, indent=2))
     _log.info(f"Report exported to {output_path}")
+
 
 def main():
     """Main entry point."""
@@ -234,16 +237,13 @@ def main():
         export_json(result, Path(args.json))
 
     # Exit with error if critical violations (TL4 or TL5)
-    critical_violations = [
-        v for v in result.violations if v.threat_level >= 4
-    ]
+    critical_violations = [v for v in result.violations if v.threat_level >= 4]
     if critical_violations:
-        _log.error(
-            f"Found {len(critical_violations)} critical violations (TL4+)"
-        )
+        _log.error(f"Found {len(critical_violations)} critical violations (TL4+)")
         sys.exit(1)
 
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

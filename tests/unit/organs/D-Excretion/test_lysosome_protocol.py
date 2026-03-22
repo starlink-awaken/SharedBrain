@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -77,6 +78,7 @@ def test_digest_json_schema_inference(lp: LysosomeProtocol) -> None:
 
 def test_digest_hash_is_sha256(lp: LysosomeProtocol) -> None:
     import hashlib
+
     data = "deterministic"
     expected = hashlib.sha256(data.encode()).hexdigest()
     result = lp.digest(data)

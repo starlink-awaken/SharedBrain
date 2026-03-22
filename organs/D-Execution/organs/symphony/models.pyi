@@ -16,10 +16,10 @@ class SymphonyStage(Enum):
     COMPLETE = ...
 
 class StageTransition(Enum):
-    S1_TO_S2 = 'ANCHORING_TO_SCAFFOLDING'
-    S2_TO_S3 = 'SCAFFOLDING_TO_IMPLEMENTATION'
-    S3_TO_S4 = 'IMPLEMENTATION_TO_POLISHING'
-    S4_TO_COMPLETE = 'POLISHING_TO_COMPLETE'
+    S1_TO_S2 = "ANCHORING_TO_SCAFFOLDING"
+    S2_TO_S3 = "SCAFFOLDING_TO_IMPLEMENTATION"
+    S3_TO_S4 = "IMPLEMENTATION_TO_POLISHING"
+    S4_TO_COMPLETE = "POLISHING_TO_COMPLETE"
 
 @dataclass
 class TransitionCondition:
@@ -60,15 +60,15 @@ class StageHistoryEntry:
     notes: str = ...
 
 class AgentCapability(Enum):
-    CODE_GENERATION = 'code_generation'
-    CODE_REVIEW = 'code_review'
-    TEST_WRITING = 'test_writing'
-    DOCUMENTATION = 'documentation'
-    ARCHITECTURE_DESIGN = 'architecture_design'
-    DEBUGGING = 'debugging'
-    REFACTORING = 'refactoring'
-    SECURITY_AUDIT = 'security_audit'
-    PERFORMANCE_OPTIMIZATION = 'performance_optimization'
+    CODE_GENERATION = "code_generation"
+    CODE_REVIEW = "code_review"
+    TEST_WRITING = "test_writing"
+    DOCUMENTATION = "documentation"
+    ARCHITECTURE_DESIGN = "architecture_design"
+    DEBUGGING = "debugging"
+    REFACTORING = "refactoring"
+    SECURITY_AUDIT = "security_audit"
+    PERFORMANCE_OPTIMIZATION = "performance_optimization"
 
 @dataclass
 class AgentProfile:
@@ -88,10 +88,10 @@ class TaskRequirement:
     estimated_effort: float = ...
 
 class TriggerType(Enum):
-    CONDITION_MET = 'condition_met'
-    TIMEOUT = 'timeout'
-    MANUAL = 'manual'
-    EXTERNAL_EVENT = 'external_event'
+    CONDITION_MET = "condition_met"
+    TIMEOUT = "timeout"
+    MANUAL = "manual"
+    EXTERNAL_EVENT = "external_event"
 
 @dataclass
 class Trigger:

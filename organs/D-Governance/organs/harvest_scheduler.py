@@ -111,10 +111,10 @@ class HarvestEntry:
     """Represents a harvested knowledge item from a B-OS organ."""
 
     id: str
-    source_type: str      # "adr", "retrospective", "committee_decision", "metric"
-    source_id: str        # ID of the original source record
-    content_hash: str     # SHA-256 of content for deduplication
-    extracted_at: str     # ISO-8601 UTC
+    source_type: str  # "adr", "retrospective", "committee_decision", "metric"
+    source_id: str  # ID of the original source record
+    content_hash: str  # SHA-256 of content for deduplication
+    extracted_at: str  # ISO-8601 UTC
     freshness_score: float  # 0.0-1.0, decays over time
     tags: list[str]
     summary: str
@@ -170,7 +170,7 @@ class KnowledgeFreshness:
                 created_dt = created_dt.replace(tzinfo=UTC)
             now = datetime.now(UTC)
             days = max(0.0, (now - created_dt).total_seconds() / 86400.0)
-            score = base_score * (decay_factor ** days)
+            score = base_score * (decay_factor**days)
             return float(min(1.0, max(0.0, score)))
         except (ValueError, OSError) as exc:
             _log.warning("[KnowledgeFreshness] could not parse timestamp '%s': %s", created_at, exc)
@@ -407,7 +407,9 @@ class HarvestScheduler:
 
         return new_entries
 
-    def harvest_external_sources(self, source_ids: list[str] | None = None, limit: int = 10) -> list[HarvestEntry]:
+    def harvest_external_sources(
+        self, source_ids: list[str] | None = None, limit: int = 10
+    ) -> list[HarvestEntry]:
         """Harvest knowledge from D_Harvest external sources and index new ones.
 
         This method integrates with D_Harvest to fetch knowledge from external
@@ -426,6 +428,7 @@ class HarvestScheduler:
         try:
             # Lazy cross-organ imports via importlib (topology compliance)
             import importlib
+
             _html_mod = importlib.import_module("organs.D_Harvest.extractors.html_extractor")
             _HtmlExtractor = _html_mod.HtmlContentExtractor
             _orch_mod = importlib.import_module("organs.D_Harvest.orchestrator")
@@ -461,7 +464,9 @@ class HarvestScheduler:
                 all_sources = list(registry.list_sources().keys())[:limit]
                 source_ids = all_sources
 
-            _log.info("[HarvestScheduler] Harvesting %d external sources: %s", len(source_ids), source_ids)
+            _log.info(
+                "[HarvestScheduler] Harvesting %d external sources: %s", len(source_ids), source_ids
+            )
 
             # Harvest each source
             for source_id in source_ids:
@@ -482,11 +487,14 @@ class HarvestScheduler:
                     if result.success and result.items_count > 0:
                         # Convert D_Harvest results to HarvestEntry format
                         # For now, create a summary entry for each successful harvest
-                        summary = f"[External Harvest] {source_id}: {result.items_count} items harvested"
+                        summary = (
+                            f"[External Harvest] {source_id}: {result.items_count} items harvested"
+                        )
                         tags = ["external_harvest", "d_harvest", source_id]
 
                         # Create a combined content hash from the source
                         import hashlib
+
                         content_hash = hashlib.sha256(f"d_harvest_{source_id}".encode()).hexdigest()
 
                         entry = HarvestEntry(
@@ -556,9 +564,7 @@ class HarvestScheduler:
     # Query methods
     # ------------------------------------------------------------------
 
-    def get_fresh_knowledge(
-        self, min_score: float = 0.5, limit: int = 20
-    ) -> list[HarvestEntry]:
+    def get_fresh_knowledge(self, min_score: float = 0.5, limit: int = 20) -> list[HarvestEntry]:
         """Return entries with freshness_score >= *min_score*, newest first."""
         with self._connect() as conn:
             rows = conn.execute(
@@ -591,9 +597,7 @@ class HarvestScheduler:
         Returns the number of updated rows.
         """
         with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT id, extracted_at FROM harvest_entries"
-            ).fetchall()
+            rows = conn.execute("SELECT id, extracted_at FROM harvest_entries").fetchall()
 
         updated = 0
         for row in rows:
@@ -645,9 +649,7 @@ class HarvestScheduler:
         """
         task_id = uuid.uuid4().hex
         now = self._now()
-        next_run_at = (
-            datetime.now(UTC) + timedelta(hours=interval_hours)
-        ).isoformat()
+        next_run_at = (datetime.now(UTC) + timedelta(hours=interval_hours)).isoformat()
 
         with self._lock, self._connect() as conn:
             conn.execute(
@@ -660,7 +662,9 @@ class HarvestScheduler:
             )
             conn.commit()
 
-        _log.debug("[HarvestScheduler] scheduled task '%s' id=%s next=%s", name, task_id, next_run_at)
+        _log.debug(
+            "[HarvestScheduler] scheduled task '%s' id=%s next=%s", name, task_id, next_run_at
+        )
         return {
             "id": task_id,
             "name": name,
@@ -752,9 +756,7 @@ class HarvestScheduler:
                 entries = []
 
             ran_at = self._now()
-            new_next_run_at = (
-                datetime.now(UTC) + timedelta(hours=interval_hours)
-            ).isoformat()
+            new_next_run_at = (datetime.now(UTC) + timedelta(hours=interval_hours)).isoformat()
 
             with self._lock, self._connect() as conn:
                 conn.execute(

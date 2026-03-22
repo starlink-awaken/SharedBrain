@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

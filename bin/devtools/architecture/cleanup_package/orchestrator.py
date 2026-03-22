@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -74,11 +75,7 @@ def _is_supported_cleanup_orchestrator_error(exc: BaseException) -> bool:
 class CleanupOrchestrator:
     """Coordinates the entire architecture cleanup workflow."""
 
-    def __init__(
-        self,
-        config: CleanupConfig,
-        root_path: Path | None = None
-    ):
+    def __init__(self, config: CleanupConfig, root_path: Path | None = None):
         """
         Initialize orchestrator with configuration.
 
@@ -113,8 +110,7 @@ class CleanupOrchestrator:
         # Create initial checkpoint
         if self.config.create_backups and not self.config.dry_run:
             initial_checkpoint = self.backup_manager.create_checkpoint(
-                Phase.P0,
-                "Initial state before cleanup"
+                Phase.P0, "Initial state before cleanup"
             )
             _log.info(f"Created initial checkpoint: {initial_checkpoint.commit_hash}")
 
@@ -151,9 +147,7 @@ class CleanupOrchestrator:
 
         # Calculate average operation duration
         if self.metrics.total_operations > 0:
-            self.metrics.average_operation_duration = (
-                total_duration / self.metrics.total_operations
-            )
+            self.metrics.average_operation_duration = total_duration / self.metrics.total_operations
 
         success = all(pr.success for pr in phase_results)
 
@@ -167,7 +161,7 @@ class CleanupOrchestrator:
             success=success,
             phases=phase_results,
             final_compliance=final_compliance,
-            total_duration=total_duration
+            total_duration=total_duration,
         )
 
     def execute_phase(self, phase: Phase) -> PhaseResult:
@@ -187,12 +181,7 @@ class CleanupOrchestrator:
         operations = self.config.get_operations(phase)
         if not operations:
             _log.warning(f"No operations defined for phase {phase.name}")
-            return PhaseResult(
-                phase=phase,
-                success=True,
-                operations=[],
-                duration=0.0
-            )
+            return PhaseResult(phase=phase, success=True, operations=[], duration=0.0)
 
         _log.info(f"Phase {phase.name} has {len(operations)} operations")
 
@@ -203,9 +192,7 @@ class CleanupOrchestrator:
         # Execute operations sequentially
         operation_results = []
         for i, operation in enumerate(operations, 1):
-            _log.info(
-                f"Operation {i}/{len(operations)}: {operation.description}"
-            )
+            _log.info(f"Operation {i}/{len(operations)}: {operation.description}")
 
             result = self._execute_operation(phase, operation)
             operation_results.append(result)
@@ -245,7 +232,7 @@ class CleanupOrchestrator:
             operations=operation_results,
             test_result=test_result,
             compliance_report=post_validation,
-            duration=duration
+            duration=duration,
         )
 
     def _execute_operation(self, phase: Phase, operation) -> OperationResult:
@@ -265,8 +252,7 @@ class CleanupOrchestrator:
         checkpoint = None
         if self.config.create_backups and not self.config.dry_run:
             checkpoint = self.backup_manager.create_checkpoint(
-                phase,
-                f"{operation.type.value}: {operation.description}"
+                phase, f"{operation.type.value}: {operation.description}"
             )
             _log.info(f"Created checkpoint: {checkpoint.commit_hash}")
         else:
@@ -276,7 +262,7 @@ class CleanupOrchestrator:
                 phase=phase,
                 operation=operation.description,
                 timestamp=datetime.now(),
-                message=f"DRY-RUN: {operation.description}"
+                message=f"DRY-RUN: {operation.description}",
             )
 
         # Step 2: Pre-operation validation
@@ -288,7 +274,7 @@ class CleanupOrchestrator:
                 success=False,
                 operation=operation,
                 checkpoint=checkpoint,
-                error=f"Pre-operation validation failed: {', '.join(pre_validation.errors)}"
+                error=f"Pre-operation validation failed: {', '.join(pre_validation.errors)}",
             )
 
         # Step 3: Execute operation
@@ -297,19 +283,15 @@ class CleanupOrchestrator:
 
             if operation.type == OperationType.MOVE:
                 op_result = self.directory_ops.move_directory(
-                    operation.source,
-                    operation.destination,
-                    update_imports=True
+                    operation.source, operation.destination, update_imports=True
                 )
             elif operation.type == OperationType.MERGE:
                 op_result = self.directory_ops.merge_directories(
-                    operation.source,
-                    operation.destination
+                    operation.source, operation.destination
                 )
             elif operation.type == OperationType.DELETE:
                 op_result = self.directory_ops.delete_directory(
-                    operation.source,
-                    create_redirect=operation.create_redirect
+                    operation.source, create_redirect=operation.create_redirect
                 )
             else:
                 raise ValueError(f"Unknown operation type: {operation.type}")
@@ -337,7 +319,7 @@ class CleanupOrchestrator:
                 success=False,
                 operation=operation,
                 checkpoint=checkpoint,
-                error=f"Operation execution failed: {str(e)}"
+                error=f"Operation execution failed: {str(e)}",
             )
 
         # Step 4: Post-operation validation
@@ -352,7 +334,7 @@ class CleanupOrchestrator:
                     success=False,
                     operation=operation,
                     checkpoint=checkpoint,
-                    error=f"Post-operation validation failed: {', '.join(post_validation.errors)}"
+                    error=f"Post-operation validation failed: {', '.join(post_validation.errors)}",
                 )
 
         # Step 5: Run tests if configured
@@ -373,7 +355,7 @@ class CleanupOrchestrator:
                     success=False,
                     operation=operation,
                     checkpoint=checkpoint,
-                    error=f"Test suite failed: {test_result.failed_tests} failures"
+                    error=f"Test suite failed: {test_result.failed_tests} failures",
                 )
 
         _log.info(f"Operation completed successfully: {operation.description}")
@@ -472,7 +454,9 @@ class CleanupOrchestrator:
         # Performance metrics
         report.append("Performance Metrics:")
         report.append(f"  Total duration: {self.metrics.total_duration:.1f}s")
-        report.append(f"  Average operation duration: {self.metrics.average_operation_duration:.1f}s")
+        report.append(
+            f"  Average operation duration: {self.metrics.average_operation_duration:.1f}s"
+        )
         report.append("")
 
         report.append("=" * 80)

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -30,6 +31,7 @@ class TestImmunityPerformance(unittest.TestCase):
 
     def setUp(self):
         import tempfile
+
         self.tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
         self.db_path = self.tmp_db.name
         self.tmp_db.close()

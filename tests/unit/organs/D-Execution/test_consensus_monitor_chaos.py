@@ -9,6 +9,7 @@ Authority: organs/D-Execution/AGENTS.md
 Summary: 'ConsensusMonitor chaos/load tests — 50+ workers, early-stopping, failure isolation, cancellation.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -44,6 +45,7 @@ ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 # Lightweight result stub — avoids importing nucleus.interfaces.swarm
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class _FakeResult:
     """Minimal TaskResult-like object for testing."""
@@ -58,6 +60,7 @@ class _FakeResult:
 # Lazy import of ConsensusMonitor — fallback to bare module name
 # ---------------------------------------------------------------------------
 
+
 def _import_cm():
     from organs.D_Execution.organs.engine.consensus_monitor import ConsensusMonitor
 
@@ -65,6 +68,7 @@ def _import_cm():
 
 
 # ─── Tests ────────────────────────────────────────────────────────────────────
+
 
 class TestConsensusMonitorChaos(unittest.TestCase):
     """Chaos and load tests for ConsensusMonitor."""

@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -44,25 +45,27 @@ def check_file(file_path: Path) -> list:
     violations = []
 
     try:
-        content = file_path.read_text(encoding='utf-8')
-        lines = content.split('\n')
+        content = file_path.read_text(encoding="utf-8")
+        lines = content.split("\n")
 
         for line_num, line in enumerate(lines, 1):
             # Skip comments
-            if line.strip().startswith('#'):
+            if line.strip().startswith("#"):
                 continue
 
             # Skip if already using proper resolvers
-            if 'ProjectPaths' in line or 'PathResolver' in line:
+            if "ProjectPaths" in line or "PathResolver" in line:
                 continue
 
             # Check for hardcoded patterns
             for pattern in HARDCODED_PATTERNS:
                 if re.search(pattern, line):
-                    violations.append({
-                        'line': line_num,
-                        'content': line.strip(),
-                    })
+                    violations.append(
+                        {
+                            "line": line_num,
+                            "content": line.strip(),
+                        }
+                    )
                     break
 
     except re.error as e:
@@ -81,7 +84,7 @@ def main():
     for file_path_str in sys.argv[1:]:
         file_path = Path(file_path_str)
 
-        if not file_path.exists() or not file_path.suffix == '.py':
+        if not file_path.exists() or not file_path.suffix == ".py":
             continue
 
         violations = check_file(file_path)
@@ -103,8 +106,8 @@ def main():
             click.echo("")
 
         click.echo("Example fix:")
-        click.echo("  OLD: db_path = \"organs/D-Economy/data/ACT-metabolic.db\"")
-        click.echo("  NEW: db_path = str(ProjectPaths.get_db_path(\"economy\", \"metabolic.db\"))")
+        click.echo('  OLD: db_path = "organs/D-Economy/data/ACT-metabolic.db"')
+        click.echo('  NEW: db_path = str(ProjectPaths.get_db_path("economy", "metabolic.db"))')
         click.echo("")
         click.echo("Add import: from nucleus.Z_Microkernel.organs.paths import ProjectPaths")
         click.echo("")

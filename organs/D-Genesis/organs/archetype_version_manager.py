@@ -14,6 +14,7 @@ Tags:
 - versioning
 ---
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -111,9 +112,7 @@ class ArchetypeVersionManager:
             )
             return version
 
-    def get_version(
-        self, archetype_id: str, version: str | None = None
-    ) -> ArchetypeVersion | None:
+    def get_version(self, archetype_id: str, version: str | None = None) -> ArchetypeVersion | None:
         """Return a specific version, or the latest if *version* is ``None``."""
         with self._lock:
             if version is None:
@@ -150,16 +149,10 @@ class ArchetypeVersionManager:
         return {
             "added": {k: c2[k] for k in k2 - k1},
             "removed": {k: c1[k] for k in k1 - k2},
-            "modified": {
-                k: {"old": c1[k], "new": c2[k]}
-                for k in k1 & k2
-                if c1[k] != c2[k]
-            },
+            "modified": {k: {"old": c1[k], "new": c2[k]} for k in k1 & k2 if c1[k] != c2[k]},
         }
 
-    def get_changelog(
-        self, archetype_id: str, since: str | None = None
-    ) -> list[dict]:
+    def get_changelog(self, archetype_id: str, since: str | None = None) -> list[dict]:
         """Return changelog entries, optionally filtered to versions after *since*."""
         with self._lock:
             versions = self._versions.get(archetype_id, [])

@@ -13,7 +13,7 @@ class BaseMembrane:
 @dataclass
 class Alert:
     name: str
-    severity: Literal['info', 'warning', 'critical']
+    severity: Literal["info", "warning", "critical"]
     message: str
     labels: dict[str, str] = field(default_factory=dict)
     fired_at: datetime = field(default_factory=Incomplete)
@@ -22,14 +22,16 @@ class Alert:
 class AlertRule:
     name: str
     condition: str
-    severity: Literal['info', 'warning', 'critical']
+    severity: Literal["info", "warning", "critical"]
     message: str = ...
     cooldown_seconds: int = ...
 
 class WebhookAlerter(BaseMembrane):
     webhook_url: Incomplete
     platform: Incomplete
-    def __init__(self, webhook_url: str, *, platform: Literal['slack', 'discord'] = 'slack') -> None: ...
+    def __init__(
+        self, webhook_url: str, *, platform: Literal["slack", "discord"] = "slack"
+    ) -> None: ...
     async def send(self, alert: Alert) -> bool: ...
 
 class AlertManager(BaseMembrane):

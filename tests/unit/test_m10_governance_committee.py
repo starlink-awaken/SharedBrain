@@ -2,6 +2,7 @@
 
 Covers CommitteeFactory, Committee, DeliberationResult, ADRRecord.
 """
+
 from __future__ import annotations
 
 from organs.D_Governance.organs.collab_protocol import ADRRecord, CollabProtocolRegistry
@@ -12,6 +13,7 @@ from organs.D_Governance.organs.committee import (
 )
 
 # ── CommitteeFactory ─────────────────────────────────────────────
+
 
 class TestCommitteeFactory:
     def test_product_committee_has_roles(self) -> None:
@@ -51,6 +53,7 @@ class TestCommitteeFactory:
 
 
 # ── Committee ────────────────────────────────────────────────────
+
 
 class TestCommittee:
     def test_create_standard(self) -> None:
@@ -104,6 +107,7 @@ class TestCommittee:
 
 
 # ── ADRRecord via CollabProtocolRegistry ────────────────────────
+
 
 class TestADRRecord:
     def test_create_adr(self) -> None:

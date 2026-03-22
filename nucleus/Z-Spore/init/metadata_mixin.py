@@ -27,7 +27,7 @@ _FRONTMATTER_RE = re.compile(
     re.DOTALL,
 )
 _BARE_FRONTMATTER_RE = re.compile(
-    r'^---\s*\n(.*?)\n---',
+    r"^---\s*\n(.*?)\n---",
     re.DOTALL | re.MULTILINE,
 )
 

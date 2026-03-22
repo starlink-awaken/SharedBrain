@@ -16,6 +16,7 @@ These tests treat the full serialise → transmit (JSON str) → deserialise
 cycle as the integration surface, matching how workers pass errors to the
 MCP server and how the orchestrator reconstructs them.
 """
+
 from __future__ import annotations
 
 import json
@@ -167,9 +168,7 @@ class TestFromExceptionFactory:
 
     def test_from_exception_component_is_set(self):
         """from_exception passes component through."""
-        bos = BOSError.from_exception(
-            OSError("disk full"), component="storage-backend"
-        )
+        bos = BOSError.from_exception(OSError("disk full"), component="storage-backend")
         assert bos.component == "storage-backend"
 
     def test_from_exception_is_still_raiseable(self):
@@ -206,9 +205,7 @@ class TestConvenienceSubclasses:
 
     def test_quota_exceeded_detail_fields(self):
         """QuotaExceededBOSError.detail has tenant_id, requested, available."""
-        err = QuotaExceededBOSError(
-            tenant_id="tenant-42", requested=200.0, available=100.0
-        )
+        err = QuotaExceededBOSError(tenant_id="tenant-42", requested=200.0, available=100.0)
         d = err.detail
         assert d["tenant_id"] == "tenant-42"
         assert d["requested"] == 200.0

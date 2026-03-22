@@ -76,7 +76,12 @@ class TestDoctorCheckCount:
     def test_new_check_names_are_present(self, doctor: SystemDoctor) -> None:
         """All four PRD-008 checks must be registered by name."""
         registered_names = {name for name, _ in doctor._checks}
-        for expected in ("holo_memory", "plugin_ecosystem", "daemon_port_config", "symphony_module"):
+        for expected in (
+            "holo_memory",
+            "plugin_ecosystem",
+            "daemon_port_config",
+            "symphony_module",
+        ):
             assert expected in registered_names, (
                 f"PRD-008 check '{expected}' not found in registered checks: {registered_names}"
             )
@@ -155,7 +160,9 @@ class TestCheckPluginEcosystem:
 
 
 class TestCheckDaemonPortConfig:
-    def test_default_port_returns_pass(self, doctor: SystemDoctor, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_default_port_returns_pass(
+        self, doctor: SystemDoctor, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         """Default port 7420 must return PASS."""
         monkeypatch.delenv("BOS_API_PORT", raising=False)
         result = doctor._check_daemon_port_config()
@@ -233,14 +240,17 @@ class TestDoctorRunIntegration:
 
     def test_run_total_checks_is_at_least_fifteen(self, doctor: SystemDoctor) -> None:
         report = doctor.run()
-        assert len(report.results) >= 15, (
-            f"Expected ≥15 results, got {len(report.results)}"
-        )
+        assert len(report.results) >= 15, f"Expected ≥15 results, got {len(report.results)}"
 
     def test_new_checks_do_not_raise_exceptions(self, doctor: SystemDoctor) -> None:
         """No new check should raise an unhandled exception."""
         report = doctor.run()
-        new_check_names = ("holo_memory", "plugin_ecosystem", "daemon_port_config", "symphony_module")
+        new_check_names = (
+            "holo_memory",
+            "plugin_ecosystem",
+            "daemon_port_config",
+            "symphony_module",
+        )
         for r in report.results:
             if r.name in new_check_names:
                 # If a check raised, status would be FAIL with "Check raised exception:"
@@ -252,6 +262,7 @@ class TestDoctorRunIntegration:
         """The global singleton (get_system_doctor) must also include new checks."""
         # Reset singleton to force re-registration
         import nucleus.interfaces.diagnostics as diag_mod
+
         diag_mod._doctor = None
         doc = get_system_doctor()
         registered_names = {name for name, _ in doc._checks}

@@ -57,23 +57,28 @@ except ImportError:
 # ---------------------------------------------------------------------------
 try:
     from nucleus.interfaces.logging_config import setup_logging as _setup_logging
+
     _bos_log_level = os.environ.get("BOS_LOG_LEVEL", "INFO")
     _log = _setup_logging("bos_daemon", level=_bos_log_level, json_output=True)
 except ImportError:
     # Fallback: structured JSON formatter (no external deps required) — OPS-03
     class _JSONFormatter(logging.Formatter):
         def format(self, record: logging.LogRecord) -> str:  # type: ignore[override]
-            return json.dumps({
-                "schema_version": "1.0",
-                "time": self.formatTime(record),
-                "level": record.levelname,
-                "name": record.name,
-                "message": record.getMessage(),
-            })
+            return json.dumps(
+                {
+                    "schema_version": "1.0",
+                    "time": self.formatTime(record),
+                    "level": record.levelname,
+                    "name": record.name,
+                    "message": record.getMessage(),
+                }
+            )
 
     _handler = logging.StreamHandler()
     _handler.setFormatter(_JSONFormatter())
-    _fallback_level = getattr(logging, os.environ.get("BOS_LOG_LEVEL", "INFO").upper(), logging.INFO)
+    _fallback_level = getattr(
+        logging, os.environ.get("BOS_LOG_LEVEL", "INFO").upper(), logging.INFO
+    )
     logging.root.setLevel(_fallback_level)
     logging.root.addHandler(_handler)
     _log = logging.getLogger("bos_daemon")
@@ -174,12 +179,14 @@ metrics = _Metrics()
 # DI container support — lazy fallback to module-level singletons
 try:
     from nucleus.Z_Microkernel.infrastructure.di_container import get_container
+
     _di_container = get_container()
     _USE_DI = True
 except ImportError:
     _USE_DI = False
 
 _health_checks: dict[str, bool] = {}
+
 
 def _get_health_checks() -> dict[str, bool]:
     """获取健康检查字典 - DI容器兼容层"""
@@ -190,10 +197,12 @@ def _get_health_checks() -> dict[str, bool]:
             pass
     return _health_checks
 
+
 def _check_registry_ready() -> bool:
     """Return True when the synapse registry subsystem is available."""
     checks = _get_health_checks()
     return checks.get("synapse_registry", True)
+
 
 def _check_config_loaded() -> bool:
     """Return True when daemon configuration has been loaded."""
@@ -342,11 +351,14 @@ class BosDaemon:
     def start(self) -> None:
         """Initialise subsystems and enter the main loop."""
         _log.info("B-OS Daemon v%s starting…", _VERSION)
-        
+
         # --- [RFC-034] 启动 Prometheus 监控暴露层 ---
         try:
             from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
-            exporter = GrafanaExporter.get_instance(port=int(os.environ.get("BOS_PROMETHEUS_PORT", "9090")))
+
+            exporter = GrafanaExporter.get_instance(
+                port=int(os.environ.get("BOS_PROMETHEUS_PORT", "9090"))
+            )
             exporter.start()
         except ImportError as e:
             _log.warning(f"⚠️ [Daemon] GrafanaExporter unavailable (monitoring skipped): {e}")
@@ -370,6 +382,7 @@ class BosDaemon:
         # Initialize swarm workers (hybrid mode: API-driven + CLI-avatar)
         try:
             from .swarm import start_swarm_standby_workers
+
             start_swarm_standby_workers()
             _log.info("✅ Swarm standby workers initialized")
         except (RuntimeError, OSError) as exc:
@@ -417,7 +430,9 @@ class BosDaemon:
                 )
                 provider = factory.create(provider_name, config)
                 oracle.register_provider("primary", provider, priority=10)
-                _log.info(f"🔮 InferenceOracle: Registered primary provider '{provider_name}' with model '{model}'")
+                _log.info(
+                    f"🔮 InferenceOracle: Registered primary provider '{provider_name}' with model '{model}'"
+                )
 
             # Register fallback provider (ollama)
             ollama_url = os.environ.get("BOS_OLLAMA_URL", "http://localhost:11434")
@@ -431,16 +446,23 @@ class BosDaemon:
             ollama_provider = factory.create("ollama", ollama_config)
             if ollama_provider.health_check():
                 oracle.register_provider("ollama", ollama_provider, priority=50)
-                _log.info(f"🔮 InferenceOracle: Registered fallback provider 'ollama' with model '{ollama_model}'")
+                _log.info(
+                    f"🔮 InferenceOracle: Registered fallback provider 'ollama' with model '{ollama_model}'"
+                )
             else:
-                _log.warning("🔮 InferenceOracle: Ollama not available, skipping fallback registration")
+                _log.warning(
+                    "🔮 InferenceOracle: Ollama not available, skipping fallback registration"
+                )
 
             # [RFC-028] Register Local Mock Provider as absolute safety net
             try:
                 from organs.D_Execution.organs.engine.mock_provider import LocalMockProvider
+
                 mock_provider = LocalMockProvider()
                 oracle.register_provider("mock", mock_provider, priority=200)
-                _log.info("🔮 InferenceOracle: Registered 'mock' provider (Priority 200) for zero-config mode")
+                _log.info(
+                    "🔮 InferenceOracle: Registered 'mock' provider (Priority 200) for zero-config mode"
+                )
             except ImportError:
                 _log.debug("LocalMockProvider not found, skipping.")
 
@@ -494,13 +516,13 @@ class BosDaemon:
 
                     # Update vision status
                     cursor.execute(
-                        "UPDATE visions SET status = 'DECOMPOSED' WHERE id = ?",
-                        (vision_id,)
+                        "UPDATE visions SET status = 'DECOMPOSED' WHERE id = ?", (vision_id,)
                     )
                     conn.commit()
 
                     # Dispatch tasks to swarm
                     import asyncio
+
                     try:
                         asyncio.run(orchestrator.dispatch_tasks(vision_id))
                         _log.info(f"✅ Dispatched tasks for vision: {vision_id}")
@@ -550,6 +572,7 @@ def main() -> None:
     # 设置进程标题以便在ps中可见 (P-002 fix)
     try:
         import setproctitle
+
         setproctitle.setproctitle("bos_daemon: health server")
     except ImportError:
         pass  # setproctitle未安装，使用默认进程名

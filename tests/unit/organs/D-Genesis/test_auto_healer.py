@@ -34,9 +34,7 @@ async def test_auto_healer_file_not_found():
     assert res["status"] == "error"
 
 
-def test_analyze_impact_scope_degrades_on_supported_file_read_failure(
-    tmp_path, monkeypatch
-):
+def test_analyze_impact_scope_degrades_on_supported_file_read_failure(tmp_path, monkeypatch):
     healer = AutoHealer()
     src_dir = tmp_path / "src"
     src_dir.mkdir()
@@ -70,9 +68,7 @@ def test_analyze_impact_scope_degrades_on_supported_walk_failure(tmp_path, monke
     assert healer._analyze_impact_scope(str(tmp_path / "target.py")) == []
 
 
-def test_analyze_impact_scope_propagates_custom_file_read_failure(
-    tmp_path, monkeypatch
-):
+def test_analyze_impact_scope_propagates_custom_file_read_failure(tmp_path, monkeypatch):
     healer = AutoHealer()
     src_dir = tmp_path / "src"
     src_dir.mkdir()

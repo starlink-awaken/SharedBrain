@@ -236,9 +236,13 @@ def _progress_bar(pct: int, width: int = 10) -> str:
 
 def _compute_dimension_scores(signals: dict[str, object]) -> dict[str, dict[str, object]]:
     """Map raw signals to named harness dimensions with scores."""
-    agents_pct = _pct(_coerce_float(signals["agents_md_count"]), _SIGNAL_CEILINGS["agents_md_count"])
+    agents_pct = _pct(
+        _coerce_float(signals["agents_md_count"]), _SIGNAL_CEILINGS["agents_md_count"]
+    )
     # Memory: combine ltm entries + fact graph + holo json files
-    mem_total = _coerce_float(signals["memory_entries"]) + _coerce_float(signals["fact_graph_entries"])
+    mem_total = _coerce_float(signals["memory_entries"]) + _coerce_float(
+        signals["fact_graph_entries"]
+    )
     memory_pct = _pct(mem_total, _SIGNAL_CEILINGS["memory_entries"])
     tests_pct = _pct(_coerce_float(signals["test_count"]), _SIGNAL_CEILINGS["test_count"])
     plugins_pct = _pct(_coerce_float(signals["plugin_count"]), _SIGNAL_CEILINGS["plugin_count"])
@@ -308,7 +312,9 @@ def _determine_harness_level(
     has_ruff = bool(signals["has_ruff"])
     has_tests = _coerce_int(signals["test_count"]) >= 10
     has_multi_domain = _coerce_int(signals["domain_count"]) >= 3
-    has_memory = (_coerce_int(signals["memory_entries"]) + _coerce_int(signals["fact_graph_entries"])) > 0
+    has_memory = (
+        _coerce_int(signals["memory_entries"]) + _coerce_int(signals["fact_graph_entries"])
+    ) > 0
     has_roles = _coerce_int(signals["roles_count"]) >= 3
 
     if not has_agents_md:
@@ -325,15 +331,15 @@ def _determine_harness_level(
     # At L3 — compute progress to L4 (autonomous feedback loop)
     # L4 proxy: high avg_pct + roles + domains + memory depth
     l4_proxy_pct = min(
-            99,
-            round(
-                _coerce_int(dims["Domain Coverage"]["pct"]) * 0.25
-                + _coerce_int(dims["Memory Depth"]["pct"]) * 0.25
-                + _coerce_int(dims["Role Catalog"]["pct"]) * 0.20
-                + _coerce_int(dims["Plugin Surface"]["pct"]) * 0.15
-                + _coerce_int(dims["CI + Ruff"]["pct"]) * 0.15
-            ),
-        )
+        99,
+        round(
+            _coerce_int(dims["Domain Coverage"]["pct"]) * 0.25
+            + _coerce_int(dims["Memory Depth"]["pct"]) * 0.25
+            + _coerce_int(dims["Role Catalog"]["pct"]) * 0.20
+            + _coerce_int(dims["Plugin Surface"]["pct"]) * 0.15
+            + _coerce_int(dims["CI + Ruff"]["pct"]) * 0.15
+        ),
+    )
 
     return "L3", l4_proxy_pct
 
@@ -376,7 +382,9 @@ def handle_harness_status(args: argparse.Namespace) -> None:
     if next_level_key in _HARNESS_LEVELS:
         next_label = _HARNESS_LEVELS[next_level_key]["label"]
         prog_bar = _progress_bar(progress_to_next)
-        click.echo(f"  Progress to {next_level_key} ({next_label}): {progress_to_next}%  [{prog_bar}]")
+        click.echo(
+            f"  Progress to {next_level_key} ({next_label}): {progress_to_next}%  [{prog_bar}]"
+        )
     click.echo()
 
 

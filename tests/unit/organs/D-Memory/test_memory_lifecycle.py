@@ -6,6 +6,7 @@ Version: 1.0.0
 Summary: Integration tests for Memory Lifecycle Engine.
 ---
 """
+
 from __future__ import annotations
 
 import os
@@ -69,6 +70,7 @@ class TestMemoryLifecycle:
         # 验证 metadata
         fact = graph.query(sub="core")[0]
         import json
+
         meta = json.loads(fact["metadata"])
         assert meta["consolidated"] is True
 
@@ -266,9 +268,7 @@ class TestFullLifecycle:
             cold_ttl_seconds=300.0,
             archive_after_seconds=600.0,
         )
-        mgr = MemoryLifecycleManager(
-            config=cfg, compressor=ContextCompressor()
-        )
+        mgr = MemoryLifecycleManager(config=cfg, compressor=ContextCompressor())
 
         # 1. add entries with varying ages
         mgr.add(_entry(content="recent", age=5.0))

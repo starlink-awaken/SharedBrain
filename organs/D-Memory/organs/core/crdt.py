@@ -8,6 +8,7 @@ Layer: L3
 Summary: CRDT (Conflict-free Replicated Data Type) implementation for FactGraph synchronization.
 ---
 """
+
 from __future__ import annotations
 
 import time
@@ -17,6 +18,7 @@ class LWWElementSet:
     """Last-Write-Wins Element Set (CRDT).
     支持事实三元组的跨节点一致性合并。
     """
+
     def __init__(self):
         # 存储格式: { (sub, pred, obj): (timestamp, is_removed) }
         self.add_set: dict[tuple[str, str, str], float] = {}

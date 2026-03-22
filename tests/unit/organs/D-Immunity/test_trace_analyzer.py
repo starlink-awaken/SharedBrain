@@ -13,6 +13,7 @@ def test_trace_analyzer_healthy_flow():
 
     assert analyzer.is_quarantined(trace_id) is False
 
+
 def test_trace_analyzer_metabolic_storm():
     analyzer = TraceAnalyzer(window_seconds=1.0, max_calls_per_second=5)
     trace_id = "storm-trace"
@@ -28,6 +29,7 @@ def test_trace_analyzer_metabolic_storm():
     # Subsequent calls should still fail
     assert analyzer.record_call(trace_id) is False
 
+
 def test_trace_analyzer_window_sliding():
     analyzer = TraceAnalyzer(window_seconds=0.1, max_calls_per_second=5)
     trace_id = "sliding-trace"
@@ -42,6 +44,7 @@ def test_trace_analyzer_window_sliding():
     # Should be able to record again
     assert analyzer.record_call(trace_id) is True
     assert analyzer.is_quarantined(trace_id) is False
+
 
 def test_trace_analyzer_release():
     analyzer = TraceAnalyzer(window_seconds=1.0, max_calls_per_second=5)
@@ -60,9 +63,12 @@ def test_trace_analyzer_release():
     # Should be able to record again
     assert analyzer.record_call(trace_id) is True
 
+
 def test_trace_analyzer_burst_limit():
     # Max 10 calls per second, but max 3 in any 100ms window
-    analyzer = TraceAnalyzer(window_seconds=1.0, max_calls_per_second=10, max_burst=3, burst_window=0.1)
+    analyzer = TraceAnalyzer(
+        window_seconds=1.0, max_calls_per_second=10, max_burst=3, burst_window=0.1
+    )
     trace_id = "burst-trace"
 
     # 3 calls in quick succession should be fine
@@ -72,6 +78,7 @@ def test_trace_analyzer_burst_limit():
     # 4th call within 100ms should trigger quarantine
     assert analyzer.record_call(trace_id) is False
     assert analyzer.is_quarantined(trace_id) is True
+
 
 def test_trace_analyzer_depth_limit():
     analyzer = TraceAnalyzer(max_depth=5)

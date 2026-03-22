@@ -22,6 +22,7 @@ COMPONENT = "d_harvest"
 @dataclass
 class Metric:
     """Prometheus metric"""
+
     name: str
     value: float
     labels: dict[str, str] = field(default_factory=dict)
@@ -135,10 +136,10 @@ class MetricsCollector:
 
         for key, value in self._metrics.items():
             # Parse key back into name and labels
-            if '{' in key:
-                name, labels_part = key.split('{', 1)
-                labels_part = labels_part.rstrip('}')
-                labels = dict(label.split('=') for label in labels_part.split(','))
+            if "{" in key:
+                name, labels_part = key.split("{", 1)
+                labels_part = labels_part.rstrip("}")
+                labels = dict(label.split("=") for label in labels_part.split(","))
                 # Remove quotes from label values
                 labels = {k: v.strip('"') for k, v in labels.items()}
             else:
@@ -153,12 +154,7 @@ class MetricsCollector:
             else:
                 metric_type = "gauge"
 
-            metric = Metric(
-                name=name,
-                value=value,
-                labels=labels,
-                metric_type=metric_type
-            )
+            metric = Metric(name=name, value=value, labels=labels, metric_type=metric_type)
 
             lines.append(metric.to_prometheus())
 
@@ -177,7 +173,7 @@ class MetricsCollector:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
 
-            with open(path, 'w') as f:
+            with open(path, "w") as f:
                 f.write(self.export_prometheus())
 
             return True
@@ -204,63 +200,36 @@ class HarvestMetrics:
 
     def harvest_started(self, source_id: str):
         """Record harvest start"""
-        self.collector.inc(
-            "harvests_started_total",
-            labels={"source_id": source_id}
-        )
+        self.collector.inc("harvests_started_total", labels={"source_id": source_id})
 
     def harvest_completed(self, source_id: str, items_count: int, duration_ms: float):
         """Record harvest completion"""
-        self.collector.inc(
-            "harvests_completed_total",
-            labels={"source_id": source_id}
-        )
+        self.collector.inc("harvests_completed_total", labels={"source_id": source_id})
 
-        self.collector.observe(
-            "harvest_duration_ms",
-            duration_ms,
-            labels={"source_id": source_id}
-        )
+        self.collector.observe("harvest_duration_ms", duration_ms, labels={"source_id": source_id})
 
-        self.collector.inc(
-            "items_harvested_total",
-            items_count,
-            labels={"source_id": source_id}
-        )
+        self.collector.inc("items_harvested_total", items_count, labels={"source_id": source_id})
 
     def harvest_failed(self, source_id: str, error_type: str):
         """Record harvest failure"""
         self.collector.inc(
-            "harvests_failed_total",
-            labels={"source_id": source_id, "error_type": error_type}
+            "harvests_failed_total", labels={"source_id": source_id, "error_type": error_type}
         )
 
     def insert_latency(self, source_id: str, latency_ms: float):
         """Record FactGraph insert latency"""
-        self.collector.observe(
-            "insert_latency_ms",
-            latency_ms,
-            labels={"source_id": source_id}
-        )
+        self.collector.observe("insert_latency_ms", latency_ms, labels={"source_id": source_id})
 
     def queue_size(self, queue_name: str, size: int):
         """Record queue size"""
-        self.collector.set(
-            f"{queue_name}_queue_size",
-            size,
-            labels={"queue": queue_name}
-        )
+        self.collector.set(f"{queue_name}_queue_size", size, labels={"queue": queue_name})
 
     def quality_gate_pass(self, source_id: str, score: float):
         """Record quality gate pass"""
-        self.collector.inc(
-            "quality_gate_passed_total",
-            labels={"source_id": source_id}
-        )
+        self.collector.inc("quality_gate_passed_total", labels={"source_id": source_id})
 
     def quality_gate_fail(self, source_id: str, score: float, reason: str):
         """Record quality gate failure"""
         self.collector.inc(
-            "quality_gate_failed_total",
-            labels={"source_id": source_id, "reason": reason}
+            "quality_gate_failed_total", labels={"source_id": source_id, "reason": reason}
         )

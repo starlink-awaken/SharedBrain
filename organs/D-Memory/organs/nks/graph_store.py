@@ -40,7 +40,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class Entity:
     """Represents a knowledge entity in the global graph."""

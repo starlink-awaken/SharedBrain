@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -93,7 +94,9 @@ class CounterfactualTestOperation(ICognitiveOperation):
         try:
             # Use default scenarios from config when none provided
             if not scenarios:
-                config_scenarios = self.config.get("scenarios", []) if isinstance(self.config, dict) else []
+                config_scenarios = (
+                    self.config.get("scenarios", []) if isinstance(self.config, dict) else []
+                )
                 scenarios = [s["id"] for s in config_scenarios if isinstance(s, dict) and "id" in s]
                 if not scenarios:
                     scenarios = ["default"]
@@ -101,7 +104,9 @@ class CounterfactualTestOperation(ICognitiveOperation):
             if not self.validate_input(decision, scenarios, context):
                 raise ValueError("Invalid input parameters")
 
-            _log.info(f"Executing counterfactual test: decision='{decision[:50]}...', scenarios={scenarios}")
+            _log.info(
+                f"Executing counterfactual test: decision='{decision[:50]}...', scenarios={scenarios}"
+            )
 
             # Evaluate decision against each scenario
             scenario_evaluations = {}
@@ -121,8 +126,7 @@ class CounterfactualTestOperation(ICognitiveOperation):
 
             # Check if all scenarios passed
             all_passed = all(
-                eval_result.get("passed", False)
-                for eval_result in scenario_evaluations.values()
+                eval_result.get("passed", False) for eval_result in scenario_evaluations.values()
             )
 
             # Create assumptions
@@ -131,14 +135,14 @@ class CounterfactualTestOperation(ICognitiveOperation):
                     assumption_id="counterfactual_1",
                     description="Scenarios represent realistic alternatives",
                     validity_condition="Scenarios are based on historical data or expert judgment",
-                    impact_if_invalid="Test may miss critical failure modes"
+                    impact_if_invalid="Test may miss critical failure modes",
                 ),
                 Assumption(
                     assumption_id="counterfactual_2",
                     description="Decision behavior in scenarios is predictable",
                     validity_condition="System behavior is deterministic or well-understood",
-                    impact_if_invalid="Evaluation may be inaccurate"
-                )
+                    impact_if_invalid="Evaluation may be inaccurate",
+                ),
             ]
 
             # Create uncertainty intervals
@@ -147,7 +151,7 @@ class CounterfactualTestOperation(ICognitiveOperation):
                     metric_name="scenario_likelihood",
                     bounds=(0.2, 0.6),
                     confidence=0.6,
-                    reasoning="Scenario probabilities are estimates"
+                    reasoning="Scenario probabilities are estimates",
                 )
             }
 
@@ -158,7 +162,7 @@ class CounterfactualTestOperation(ICognitiveOperation):
                 uncertainty_intervals=uncertainty_intervals,
                 confidence_level=0.75,
                 timestamp=datetime.now(),
-                knowledge_sources=["scenario_database", "failure_mode_analysis"]
+                knowledge_sources=["scenario_database", "failure_mode_analysis"],
             )
 
             return CognitiveResult(
@@ -169,10 +173,13 @@ class CounterfactualTestOperation(ICognitiveOperation):
                     "mitigation_strategies": mitigation_strategies,
                     "risk_ranking": risk_ranking,
                     "all_scenarios_passed": all_passed,
-                    "critical_risks_found": len([r for r in risk_ranking if r.get("risk_score", 0) > 0.7]) > 0
+                    "critical_risks_found": len(
+                        [r for r in risk_ranking if r.get("risk_score", 0) > 0.7]
+                    )
+                    > 0,
                 },
                 transparency=transparency,
-                execution_time_ms=self._calculate_execution_time()
+                execution_time_ms=self._calculate_execution_time(),
             )
 
         except (ValueError, AttributeError, TypeError, KeyError) as e:
@@ -195,26 +202,23 @@ class CounterfactualTestOperation(ICognitiveOperation):
             "high_load": {
                 "passed": True,
                 "performance_impact": 0.3,
-                "notes": "Decision handles high load reasonably well"
+                "notes": "Decision handles high load reasonably well",
             },
             "network_failure": {
                 "passed": False,
                 "failure_reason": "No fallback mechanism for network issues",
-                "notes": "Decision vulnerable to network partitions"
+                "notes": "Decision vulnerable to network partitions",
             },
             "data_corruption": {
                 "passed": True,
                 "recovery_time": "< 1 hour",
-                "notes": "Decision includes data validation"
-            }
+                "notes": "Decision includes data validation",
+            },
         }
 
         return evaluations.get(
             scenario_id,
-            {
-                "passed": True,
-                "notes": f"Decision evaluated against {scenario_id} scenario"
-            }
+            {"passed": True, "notes": f"Decision evaluated against {scenario_id} scenario"},
         )
 
     def _identify_failure_modes(self, scenario_evaluations: dict[str, dict]) -> list[dict]:
@@ -230,12 +234,16 @@ class CounterfactualTestOperation(ICognitiveOperation):
 
         for scenario_id, evaluation in scenario_evaluations.items():
             if not evaluation.get("passed", True):
-                failure_modes.append({
-                    "failure_mode_id": f"failure_{scenario_id}",
-                    "scenario": scenario_id,
-                    "description": evaluation.get("failure_reason", "Unspecified failure"),
-                    "severity": "high" if "critical" in evaluation.get("notes", "").lower() else "medium"
-                })
+                failure_modes.append(
+                    {
+                        "failure_mode_id": f"failure_{scenario_id}",
+                        "scenario": scenario_id,
+                        "description": evaluation.get("failure_reason", "Unspecified failure"),
+                        "severity": "high"
+                        if "critical" in evaluation.get("notes", "").lower()
+                        else "medium",
+                    }
+                )
 
         return failure_modes
 
@@ -251,12 +259,14 @@ class CounterfactualTestOperation(ICognitiveOperation):
         strategies = []
 
         for failure_mode in failure_modes:
-            strategies.append({
-                "strategy_id": f"mitigate_{failure_mode['failure_mode_id']}",
-                "failure_mode": failure_mode["failure_mode_id"],
-                "strategy": f"Implement fallback mechanism for {failure_mode['scenario']}",
-                "priority": "high" if failure_mode["severity"] == "high" else "medium"
-            })
+            strategies.append(
+                {
+                    "strategy_id": f"mitigate_{failure_mode['failure_mode_id']}",
+                    "failure_mode": failure_mode["failure_mode_id"],
+                    "strategy": f"Implement fallback mechanism for {failure_mode['scenario']}",
+                    "priority": "high" if failure_mode["severity"] == "high" else "medium",
+                }
+            )
 
         return strategies
 
@@ -277,12 +287,14 @@ class CounterfactualTestOperation(ICognitiveOperation):
                 impact = 0.8 if evaluation.get("severity") == "high" else 0.5
                 risk_score = likelihood * impact
 
-                risks.append({
-                    "scenario": scenario_id,
-                    "likelihood": likelihood,
-                    "impact": impact,
-                    "risk_score": risk_score
-                })
+                risks.append(
+                    {
+                        "scenario": scenario_id,
+                        "likelihood": likelihood,
+                        "impact": impact,
+                        "risk_score": risk_score,
+                    }
+                )
 
         # Sort by risk score descending
         risks.sort(key=lambda x: x["risk_score"], reverse=True)

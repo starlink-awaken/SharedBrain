@@ -7,7 +7,7 @@ from _typeshed import Incomplete
 
 from .phase_manager import GateCriteria, PhasePlan, WorkstreamSpec
 
-__all__ = ['GateReviewResult', 'CycleRunner', 'get_cycle_runner']
+__all__ = ["GateReviewResult", "CycleRunner", "get_cycle_runner"]
 
 @dataclass
 class GateReviewResult:
@@ -25,10 +25,25 @@ class CycleRunner:
     base_dir: Incomplete
     test_command: Incomplete
     ruff_command: Incomplete
-    def __init__(self, base_dir: str | Path = '.', test_command: list[str] | None = None, ruff_command: list[str] | None = None, cognitive_loop: Any = None) -> None: ...
-    def create_plan(self, phase: int, title: str, milestones: list[str], purpose: str = '', gate_criteria: GateCriteria | None = None) -> PhasePlan: ...
+    def __init__(
+        self,
+        base_dir: str | Path = ".",
+        test_command: list[str] | None = None,
+        ruff_command: list[str] | None = None,
+        cognitive_loop: Any = None,
+    ) -> None: ...
+    def create_plan(
+        self,
+        phase: int,
+        title: str,
+        milestones: list[str],
+        purpose: str = "",
+        gate_criteria: GateCriteria | None = None,
+    ) -> PhasePlan: ...
     def add_workstream(self, plan: PhasePlan, ws: WorkstreamSpec) -> PhasePlan: ...
-    def mark_workstream_done(self, plan: PhasePlan, ws_id: str, commit_sha: str = '', test_count: int = 0) -> None: ...
+    def mark_workstream_done(
+        self, plan: PhasePlan, ws_id: str, commit_sha: str = "", test_count: int = 0
+    ) -> None: ...
     def run_gate_review(self, plan: PhasePlan) -> GateReviewResult: ...
     def extract_principles(self, plan: PhasePlan, principles: list[str]) -> None: ...
     def write_retrospective(self, plan: PhasePlan, retro_text: str) -> None: ...

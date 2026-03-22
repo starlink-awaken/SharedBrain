@@ -85,6 +85,7 @@ def _mock_popen(pid: int = 42000) -> MagicMock:
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def hatcher():
     h = Hatcher()
@@ -96,8 +97,13 @@ def hatcher():
 def clean_env():
     """Remove BOS identity vars from env before / after each test."""
     bos_keys = [
-        "BOS_WORKER_ID", "BOS_ROLE_ID", "BOS_TASK_ID", "BOS_SESSION_ID",
-        "BOS_SOUL_PATH", "BOS_MCP_ENDPOINT", "BOS_CONTEXT_FILE",
+        "BOS_WORKER_ID",
+        "BOS_ROLE_ID",
+        "BOS_TASK_ID",
+        "BOS_SESSION_ID",
+        "BOS_SOUL_PATH",
+        "BOS_MCP_ENDPOINT",
+        "BOS_CONTEXT_FILE",
     ]
     saved = {k: os.environ.pop(k, None) for k in bos_keys}
     yield
@@ -112,6 +118,7 @@ def clean_env():
 # ===========================================================================
 # WorkerIdentity tests (D2)
 # ===========================================================================
+
 
 class TestWorkerIdentity:
     """Tests for the WorkerIdentity dataclass and from_env() classmethod."""
@@ -132,15 +139,21 @@ class TestWorkerIdentity:
 
     def test_mcp_endpoint_defaults_empty(self):
         identity = WorkerIdentity(
-            worker_id="w-001", role_id="r", task_id="t",
-            session_id="s", soul_path="/SOUL.md",
+            worker_id="w-001",
+            role_id="r",
+            task_id="t",
+            session_id="s",
+            soul_path="/SOUL.md",
         )
         assert identity.mcp_endpoint == ""
 
     def test_context_file_defaults_empty(self):
         identity = WorkerIdentity(
-            worker_id="w-001", role_id="r", task_id="t",
-            session_id="s", soul_path="/SOUL.md",
+            worker_id="w-001",
+            role_id="r",
+            task_id="t",
+            session_id="s",
+            soul_path="/SOUL.md",
         )
         assert identity.context_file == ""
 
@@ -180,6 +193,7 @@ class TestWorkerIdentity:
 # ===========================================================================
 # _inject_identity tests (D2)
 # ===========================================================================
+
 
 class TestInjectIdentity:
     """Tests for Hatcher._inject_identity() across all three handler types."""
@@ -251,6 +265,7 @@ class TestInjectIdentity:
 # _hatch_agent_cli tests (D1)
 # ===========================================================================
 
+
 class TestHatchAgentCli:
     """Tests for Hatcher._hatch_agent_cli() — External Agent Bootstrap Protocol."""
 
@@ -281,9 +296,7 @@ class TestHatchAgentCli:
         handle = hatcher._hatch_agent_cli(spore, "task", 10.0)
 
         assert handle.context_file != ""
-        assert Path(handle.context_file).exists(), (
-            f"Context file not found: {handle.context_file}"
-        )
+        assert Path(handle.context_file).exists(), f"Context file not found: {handle.context_file}"
         # Cleanup
         Path(handle.context_file).unlink(missing_ok=True)
 
@@ -395,9 +408,7 @@ class TestHatchAgentCli:
             return _mock_popen()
 
         mock_popen.side_effect = capture_popen
-        handle = hatcher._hatch_agent_cli(
-            _agent_spore(role_id="custom-analyst"), "task", 10.0
-        )
+        handle = hatcher._hatch_agent_cli(_agent_spore(role_id="custom-analyst"), "task", 10.0)
 
         assert captured_env.get("BOS_ROLE_ID") == "custom-analyst"
         Path(handle.context_file).unlink(missing_ok=True)
@@ -483,6 +494,7 @@ class TestHatchAgentCli:
 # hatch() dispatch for agent_cli (D1)
 # ===========================================================================
 
+
 class TestHatchDispatch:
     """Tests for hatch() routing to _hatch_agent_cli."""
 
@@ -522,9 +534,7 @@ class TestHatchDispatch:
         Path(handle2.context_file).unlink(missing_ok=True)
 
     @patch("subprocess.Popen")
-    def test_hatch_agent_cli_context_file_readable_by_bootstrap(
-        self, mock_popen, hatcher
-    ):
+    def test_hatch_agent_cli_context_file_readable_by_bootstrap(self, mock_popen, hatcher):
         """Simulate the external agent bootstrap: read ctx from BOS_CONTEXT_FILE."""
         mock_popen.return_value = _mock_popen()
         captured_env: dict = {}

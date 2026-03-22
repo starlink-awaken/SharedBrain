@@ -43,6 +43,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 class NotifierWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
     def __init__(
         self, agent_id: str, persona: str, capabilities: list[str], webhook_url: str = None

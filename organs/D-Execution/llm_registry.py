@@ -39,8 +39,11 @@ import httpx
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -276,9 +279,7 @@ class AnthropicProvider(LLMProvider, BaseMembrane):
     def __init__(self) -> None:
         super().__init__()
         self._api_key: str = os.environ.get("ANTHROPIC_API_KEY", "")
-        self._default_model: str = os.environ.get(
-            "BOS_ANTHROPIC_MODEL", "claude-3-haiku-20240307"
-        )
+        self._default_model: str = os.environ.get("BOS_ANTHROPIC_MODEL", "claude-3-haiku-20240307")
 
     def is_available(self) -> bool:
         return bool(self._api_key)

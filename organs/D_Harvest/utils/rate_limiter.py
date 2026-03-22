@@ -21,6 +21,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class TokenBucket:
     """Token bucket rate limiter"""
+
     rate: float  # tokens per second
     capacity: int  # max tokens
     tokens: float
@@ -48,10 +49,7 @@ class TokenBucket:
             elapsed = now - self.last_update
 
             # Refill tokens based on elapsed time
-            self.tokens = min(
-                self.capacity,
-                self.tokens + elapsed * self.rate
-            )
+            self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
             self.last_update = now
 
             if self.tokens >= tokens:
@@ -79,9 +77,9 @@ class RateLimiter:
         self._limiters: dict[str, TokenBucket] = {}
         self._config: dict[str, dict] = {}
 
-    def configure_source(self, source_id: str,
-                         requests_per_second: float = 1.0,
-                         burst_capacity: int = 10):
+    def configure_source(
+        self, source_id: str, requests_per_second: float = 1.0, burst_capacity: int = 10
+    ):
         """
         Configure rate limit for a specific source
 
@@ -90,23 +88,18 @@ class RateLimiter:
             requests_per_second: Token refill rate
             burst_capacity: Maximum token capacity
         """
-        self._config[source_id] = {
-            'rate': requests_per_second,
-            'capacity': burst_capacity
-        }
+        self._config[source_id] = {"rate": requests_per_second, "capacity": burst_capacity}
 
     def get_limiter(self, source_id: str) -> TokenBucket:
         """Get or create rate limiter for source"""
         if source_id not in self._limiters:
             config = self._config.get(source_id, {})
             self._limiters[source_id] = TokenBucket(
-                rate=config.get('rate', 1.0),
-                capacity=config.get('capacity', 10)
+                rate=config.get("rate", 1.0), capacity=config.get("capacity", 10)
             )
         return self._limiters[source_id]
 
-    async def check_limit(self, source_id: str,
-                         tokens: int = 1) -> bool:
+    async def check_limit(self, source_id: str, tokens: int = 1) -> bool:
         """
         Check if request is allowed under rate limit
 

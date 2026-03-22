@@ -226,9 +226,7 @@ class WaterfallStrategy(ExecutionStrategy):
         remaining = list(ctx.workstreams)
         done_ids: set[str] = set()
         while remaining:
-            batch = [
-                ws for ws in remaining if all(d in done_ids for d in ws.get("depends_on", []))
-            ]
+            batch = [ws for ws in remaining if all(d in done_ids for d in ws.get("depends_on", []))]
             if not batch:
                 batch = remaining[:1]
             stages.append(batch)
@@ -265,9 +263,7 @@ class AgileSprintStrategy(ExecutionStrategy):
         sprints: list[dict[str, Any]] = []
         for i in range(0, len(backlog), self.sprint_capacity):
             sprint_items = backlog[i : i + self.sprint_capacity]
-            sprints.extend(
-                {"sprint": i // self.sprint_capacity + 1, **ws} for ws in sprint_items
-            )
+            sprints.extend({"sprint": i // self.sprint_capacity + 1, **ws} for ws in sprint_items)
         return sprints
 
     def recommend_for(self, ctx: StrategyContext) -> float:
@@ -288,8 +284,7 @@ class SwarmStrategy(ExecutionStrategy):
 
     def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
         return [
-            {"swarm_index": i, "coordinator": i == 0, **ws}
-            for i, ws in enumerate(ctx.workstreams)
+            {"swarm_index": i, "coordinator": i == 0, **ws} for i, ws in enumerate(ctx.workstreams)
         ]
 
     def recommend_for(self, ctx: StrategyContext) -> float:

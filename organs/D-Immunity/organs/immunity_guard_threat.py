@@ -11,6 +11,7 @@ Extracted from immunity_guard.py (lines 956–1296 and 1350–1552).
 ``_ImmunityGuardThreatMixin`` is mixed into ``ImmunityGuard``; all methods
 are accessible on ``self`` after inheritance.
 """
+
 from __future__ import annotations
 
 import logging
@@ -64,7 +65,7 @@ class _ImmunityGuardThreatMixin(BaseMembrane):
 
     # ── Dynamic penalty configuration ───────────────────────────────────────
     _violation_window_s: float = 300.0
-    _freeze_threshold: int = _FREEZE_THRESHOLD    # 3 violations in 5 min → freeze
+    _freeze_threshold: int = _FREEZE_THRESHOLD  # 3 violations in 5 min → freeze
     _auto_heal_threshold: int = _AUTO_HEAL_THRESHOLD  # 5 violations in 5 min → auto-heal
 
     # ------------------------------------------------------------------
@@ -164,7 +165,9 @@ class _ImmunityGuardThreatMixin(BaseMembrane):
             )
         _log.info(
             "❄️ [Immunity] Agent %s has been FROZEN for %ds. Reason: %s",
-            agent_id, duration, reason,
+            agent_id,
+            duration,
+            reason,
         )
 
     def _trigger_auto_heal(self, agent_id: str, event: str, args: Any) -> None:
@@ -361,7 +364,9 @@ class _ImmunityGuardThreatMixin(BaseMembrane):
             errors += 1
         _log.info(
             "[D-Immunity] cleanup_quarantine(max_age_days=%d): deleted=%d errors=%d",
-            max_age_days, deleted, errors,
+            max_age_days,
+            deleted,
+            errors,
         )
         return {"deleted": deleted, "errors": errors}
 

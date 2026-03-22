@@ -29,7 +29,6 @@ from __future__ import annotations
 #
 # Security: bos governance commands work through CycleRunner and daemon RPC.
 # =============================================================================
-
 import argparse
 import json
 import subprocess
@@ -60,6 +59,7 @@ _ACTIVE_DIR = _EXEC_PLANS_DIR / "active"
 @dataclass
 class GateReviewResult:
     """门禁审查结果"""
+
     phase_number: int
     passed: bool
     tests_passed: int
@@ -82,6 +82,7 @@ class GateReviewResult:
 @dataclass
 class PhasePlan:
     """阶段计划"""
+
     phase_number: int
     title: str
     milestones: list[str] = field(default_factory=list)
@@ -147,12 +148,14 @@ def handle_governance_cycles(args: argparse.Namespace) -> None:
     # 扫描completed目录
     if _COMPLETED_DIR.exists():
         for f in _COMPLETED_DIR.glob("*.md"):
-            cycles.append({
-                "phase": f.stem.split("-")[1] if "-" in f.stem else "?",
-                "title": f.stem,
-                "status": "completed",
-                "file": str(f),
-            })
+            cycles.append(
+                {
+                    "phase": f.stem.split("-")[1] if "-" in f.stem else "?",
+                    "title": f.stem,
+                    "status": "completed",
+                    "file": str(f),
+                }
+            )
 
     if as_json:
         click.echo(json.dumps(cycles, indent=2, ensure_ascii=False))
@@ -294,7 +297,9 @@ def handle_governance_gate_review(args: argparse.Namespace) -> None:
         tests_passed = tests_failed = 0
         try:
             test_cmd = [
-                "python3", "-m", "pytest",
+                "python3",
+                "-m",
+                "pytest",
                 "tests/unit/",
                 "--continue-on-collection-errors",
                 "--override-ini=addopts=",
@@ -312,6 +317,7 @@ def handle_governance_gate_review(args: argparse.Namespace) -> None:
 
             output = proc.stdout + proc.stderr
             import re
+
             for line in output.splitlines():
                 if "passed" in line:
                     m = re.search(r"(\d+) passed", line)
@@ -390,7 +396,7 @@ def handle_governance_retrospective(args: argparse.Namespace) -> None:
         else:
             retro_content = f"""# Phase {phase} Retrospective
 
-**Date:** {time.strftime('%Y-%m-%d')}
+**Date:** {time.strftime("%Y-%m-%d")}
 
 ## What Went Well
 -

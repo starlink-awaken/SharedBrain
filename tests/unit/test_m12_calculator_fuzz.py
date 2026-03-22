@@ -7,6 +7,7 @@ The CalculatorPlugin exposes ``execute(task: dict)`` where task contains:
 Security posture: ``eval()`` is called with ``__builtins__={}`` and only
 ``math`` module names exposed, so dangerous builtins should be blocked.
 """
+
 from __future__ import annotations
 
 import asyncio

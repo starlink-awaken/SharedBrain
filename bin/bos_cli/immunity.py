@@ -14,6 +14,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -70,10 +71,14 @@ def handle_immunity_doctor(args):
             print_success("✅ Cgroup directory is WRITABLE.")
         else:
             print_error("❌ Cgroup directory exists but is NOT WRITABLE.")
-            print_info("💡 Recommendation: Run 'sudo chown -R $USER:$USER /sys/fs/cgroup/sharedbrain'")
+            print_info(
+                "💡 Recommendation: Run 'sudo chown -R $USER:$USER /sys/fs/cgroup/sharedbrain'"
+            )
     else:
         print_error("❌ Cgroup directory does NOT exist.")
-        print_info("💡 Recommendation: Run 'sudo mkdir -p /sys/fs/cgroup/sharedbrain && sudo chown -R $USER:$USER /sys/fs/cgroup/sharedbrain'")
+        print_info(
+            "💡 Recommendation: Run 'sudo mkdir -p /sys/fs/cgroup/sharedbrain && sudo chown -R $USER:$USER /sys/fs/cgroup/sharedbrain'"
+        )
 
     # Check for cgroup v2 support
     try:
@@ -122,15 +127,12 @@ def handle_immunity_status(args):
         quarantined_agents = data.get("quarantined_agents", [])
         if quarantined_agents:
             console.print("\n[bold yellow]Quarantined Agents:[/]")
-            table = create_table(
-                "",
-                ["Agent ID", "Reason", "Since"]
-            )
+            table = create_table("", ["Agent ID", "Reason", "Since"])
             for agent in quarantined_agents:
                 table.add_row(
                     agent.get("agent_id", "—"),
                     agent.get("reason", "—"),
-                    agent.get("quarantined_since", "—")
+                    agent.get("quarantined_since", "—"),
                 )
             console.print(table)
 
@@ -176,9 +178,11 @@ def handle_immunity_check_trace(args):
                     "HIGH": "red",
                     "MEDIUM": "yellow",
                     "LOW": "dim",
-                    "INFO": "dim"
+                    "INFO": "dim",
                 }.get(severity, "white")
-                console.print(f"{idx}. [{severity_color}]{severity}[/] {issue.get('description', 'Unknown issue')}")
+                console.print(
+                    f"{idx}. [{severity_color}]{severity}[/] {issue.get('description', 'Unknown issue')}"
+                )
         else:
             print_success("No security issues detected in trace")
 
@@ -199,10 +203,7 @@ def handle_immunity_quarantine(args):
     reason = args.reason or "Manual quarantine via CLI"
 
     try:
-        payload = {
-            "agent_id": agent_id,
-            "reason": reason
-        }
+        payload = {"agent_id": agent_id, "reason": reason}
         result = bos_call("bos://immunity/quarantine", payload)
 
         if result.get("status") == "error":
@@ -273,9 +274,7 @@ def register_immunity_parser(subparsers):
     )
 
     immunity_subparsers = immunity_parser.add_subparsers(
-        dest="immunity_cmd",
-        required=True,
-        help="Immunity subcommands"
+        dest="immunity_cmd", required=True, help="Immunity subcommands"
     )
 
     # immunity status
@@ -285,10 +284,7 @@ def register_immunity_parser(subparsers):
         description="Display the current security status of the Immunity system, including active quarantines and overall system health.",
     )
     status_parser.add_argument(
-        "--json",
-        action="store_true",
-        default=False,
-        help="Output as machine-readable JSON"
+        "--json", action="store_true", default=False, help="Output as machine-readable JSON"
     )
     status_parser.set_defaults(func=handle_immunity_status)
 
@@ -298,10 +294,7 @@ def register_immunity_parser(subparsers):
         help="Check execution trace for security issues",
         description="Analyze an agent's execution trace for potential security issues, anomalies, or policy violations.",
     )
-    check_trace_parser.add_argument(
-        "agent_id",
-        help="Agent ID to check"
-    )
+    check_trace_parser.add_argument("agent_id", help="Agent ID to check")
     check_trace_parser.set_defaults(func=handle_immunity_check_trace)
 
     # immunity quarantine
@@ -310,14 +303,8 @@ def register_immunity_parser(subparsers):
         help="Quarantine an agent",
         description="Place an agent into quarantine, restricting its execution capabilities due to security concerns or policy violations.",
     )
-    quarantine_parser.add_argument(
-        "agent_id",
-        help="Agent ID to quarantine"
-    )
-    quarantine_parser.add_argument(
-        "--reason",
-        help="Reason for quarantine (optional)"
-    )
+    quarantine_parser.add_argument("agent_id", help="Agent ID to quarantine")
+    quarantine_parser.add_argument("--reason", help="Reason for quarantine (optional)")
     quarantine_parser.set_defaults(func=handle_immunity_quarantine)
 
     # immunity release
@@ -326,10 +313,7 @@ def register_immunity_parser(subparsers):
         help="Release a quarantined agent",
         description="Release an agent from quarantine, restoring its normal execution capabilities after security review.",
     )
-    release_parser.add_argument(
-        "agent_id",
-        help="Agent ID to release"
-    )
+    release_parser.add_argument("agent_id", help="Agent ID to release")
     release_parser.set_defaults(func=handle_immunity_release)
 
     # immunity doctor [RFC-033]

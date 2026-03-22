@@ -29,7 +29,9 @@ class _FakeSubmitRegistry:
 def test_heartbeat_unregistered_propagates_external_runtime_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(registry_tests, "_make_registry", lambda: (_FakeRegistry(), "/tmp/nonexistent"))
+    monkeypatch.setattr(
+        registry_tests, "_make_registry", lambda: (_FakeRegistry(), "/tmp/nonexistent")
+    )
     monkeypatch.setattr(os.path, "exists", lambda _path: False)
 
     with pytest.raises(ExternalRegistryRuntimeError, match="heartbeat boom"):

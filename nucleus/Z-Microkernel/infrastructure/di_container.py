@@ -11,6 +11,7 @@ Layer: L1
 Authority: nucleus/Z_Microkernel/infrastructure/README.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -20,7 +21,7 @@ from typing import Any, TypeVar
 
 _log = logging.getLogger(__name__)
 
-T = TypeVar('T')
+T = TypeVar("T")
 
 
 class DIContainer:
@@ -41,7 +42,7 @@ class DIContainer:
 
     def __init__(self) -> None:
         """Private constructor - use get_instance() instead."""
-        if not hasattr(self, '_initialized'):
+        if not hasattr(self, "_initialized"):
             self._registry: dict[type, object] = {}
             self._factories: dict[type, Callable[[], object]] = {}
             self._lock: threading.RLock = threading.RLock()
@@ -95,11 +96,7 @@ class DIContainer:
             self._registry[interface] = implementation
             _log.debug(f"Registered {interface.__name__} implementation")
 
-    def register_singleton(
-        self,
-        interface: type[T],
-        factory: Callable[[], T]
-    ) -> None:
+    def register_singleton(self, interface: type[T], factory: Callable[[], T]) -> None:
         """
         Register a lazy singleton factory.
 
@@ -181,8 +178,9 @@ class DIContainer:
                 "factory_registrations": len(self._factories),
                 "total_registrations": len(self._registry) + len(self._factories),
                 "registered_types": [
-                    iface.__name__ for iface in list(self._registry.keys()) + list(self._factories.keys())
-                ]
+                    iface.__name__
+                    for iface in list(self._registry.keys()) + list(self._factories.keys())
+                ],
             }
 
 

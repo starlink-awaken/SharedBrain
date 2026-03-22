@@ -15,6 +15,7 @@ Tags:
 - certificates
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -41,7 +42,6 @@ from urllib.parse import urljoin, urlparse
 from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
-
 
 
 class ValidationStatus(Enum):

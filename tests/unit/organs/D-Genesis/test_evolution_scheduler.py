@@ -9,6 +9,7 @@ Summary: 'Tests for EvolutionScheduler — autonomous evolution trigger system.'
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -25,6 +26,7 @@ from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler, Evol
 # =============================================================================
 # Suite: Basic lifecycle & BaseMembrane compliance
 # =============================================================================
+
 
 class TestEvolutionSchedulerBasics:
     def test_inherits_base_membrane(self):

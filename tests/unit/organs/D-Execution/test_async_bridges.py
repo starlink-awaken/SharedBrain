@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -43,6 +44,7 @@ import pytest
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_scheduler(tmp_path):
     """Return a fresh ExecutionScheduler backed by a temp DB."""
     from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler
@@ -55,6 +57,7 @@ def _make_scheduler(tmp_path):
 # ---------------------------------------------------------------------------
 # Test class
 # ---------------------------------------------------------------------------
+
 
 class TestAsyncBridges:
     """Tests for async/sync bridge wrappers in D-Execution."""
@@ -136,9 +139,7 @@ class TestAsyncBridges:
         loop = asyncio.get_event_loop()
 
         async def submit_one(agent_id: str):
-            return await loop.run_in_executor(
-                None, sched.submit_task, agent_id, "work", {}
-            )
+            return await loop.run_in_executor(None, sched.submit_task, agent_id, "work", {})
 
         task_ids = await asyncio.gather(
             submit_one("agent-a"),

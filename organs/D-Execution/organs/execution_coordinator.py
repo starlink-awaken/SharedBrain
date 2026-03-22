@@ -7,6 +7,7 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -67,7 +68,9 @@ class _FallbackAgentOrchestrator(BaseMembrane):
 class _FallbackToolDispatcher(BaseMembrane):
     """Minimal fallback used when the full tool dispatcher import is unavailable."""
 
-    def call(self, tool_id: str, action: str, _params: dict[str, Any] | None = None) -> dict[str, Any]:
+    def call(
+        self, tool_id: str, action: str, _params: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         return {
             "status": "error",
             "message": f"Tool dispatcher unavailable for '{tool_id}/{action}'",
@@ -226,7 +229,10 @@ class ExecutionCoordinator(BaseMembrane):
             ).analyzer
 
             if not TraceAnalyzer.record_call(parsed.trace_id, metadata={"depth": depth}):
-                _log.critical("🛡️ [Coordinator] Trace %s is QUARANTINED. Physical block active.", parsed.trace_id)
+                _log.critical(
+                    "🛡️ [Coordinator] Trace %s is QUARANTINED. Physical block active.",
+                    parsed.trace_id,
+                )
                 return {
                     "status": "error",
                     "message": f"Immunity Shield: Trace {parsed.trace_id} is quarantined.",
@@ -379,6 +385,7 @@ class ExecutionCoordinator(BaseMembrane):
 
         try:
             from organs.D_Execution.organs.engine.association_engine import AssociationEngine
+
             engine = AssociationEngine.get_instance()
             complexity = params.get("complexity", 1.0)
             hints = engine.trigger_association(params["intent"], complexity=complexity)
@@ -420,13 +427,15 @@ class ExecutionCoordinator(BaseMembrane):
                 )
                 for row in cur.fetchall():
                     status = row["state"].upper()
-                    rows.append({
-                        "task_id": row["task_id"],
-                        "status": status,
-                        "phase": self._compat_phase_for_status(status),
-                        "progress": self._compat_progress_for_status(status),
-                        "intent": row["intent"],
-                    })
+                    rows.append(
+                        {
+                            "task_id": row["task_id"],
+                            "status": status,
+                            "phase": self._compat_phase_for_status(status),
+                            "progress": self._compat_progress_for_status(status),
+                            "intent": row["intent"],
+                        }
+                    )
             except (sqlite3.Error, KeyError, AttributeError, OSError):
                 pass
         return {"status": "success", "data": rows}
@@ -514,13 +523,15 @@ class ExecutionCoordinator(BaseMembrane):
             try:
                 handles = swarm.list_active()
                 for h in handles:
-                    data.append({
-                        "worker_id": h.worker_id,
-                        "state": h.state.value,
-                        "eu_budget": float(getattr(h, "eu_budget", 0.0)),
-                        "eu_consumed": float(getattr(h, "eu_consumed", 0.0)),
-                        "capabilities": list(getattr(h, "capabilities", [])),
-                    })
+                    data.append(
+                        {
+                            "worker_id": h.worker_id,
+                            "state": h.state.value,
+                            "eu_budget": float(getattr(h, "eu_budget", 0.0)),
+                            "eu_consumed": float(getattr(h, "eu_consumed", 0.0)),
+                            "capabilities": list(getattr(h, "capabilities", [])),
+                        }
+                    )
             except (ValueError, TypeError, KeyError, AttributeError):
                 pass  # Fall through to CapabilityRegistry
 
@@ -528,6 +539,7 @@ class ExecutionCoordinator(BaseMembrane):
         if not data:
             try:
                 from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+
                 registry = CapabilityRegistry()
                 agents = registry.list_agents()
 
@@ -535,13 +547,15 @@ class ExecutionCoordinator(BaseMembrane):
                     if isinstance(agent, dict):
                         agent_id = agent.get("agent_id", "unknown")
                         capabilities = agent.get("capabilities", [])
-                        data.append({
-                            "worker_id": agent_id,
-                            "state": "ACTIVE",
-                            "eu_budget": 20.0,
-                            "eu_consumed": 0.0,
-                            "capabilities": capabilities,
-                        })
+                        data.append(
+                            {
+                                "worker_id": agent_id,
+                                "state": "ACTIVE",
+                                "eu_budget": 20.0,
+                                "eu_consumed": 0.0,
+                                "capabilities": capabilities,
+                            }
+                        )
             except ImportError:
                 pass
 
@@ -587,14 +601,16 @@ class ExecutionCoordinator(BaseMembrane):
                     is_positive = (params or {}).get("is_positive", True)
                     if not node_id:
                         return {"status": "error", "message": "node_id required for feedback"}
-                    
-                    ReputationLedgerMod = __import__("organs.D_Economy.organs.reputation_ledger", fromlist=["ReputationLedger"])
+
+                    ReputationLedgerMod = __import__(
+                        "organs.D_Economy.organs.reputation_ledger", fromlist=["ReputationLedger"]
+                    )
                     rep_ledger = ReputationLedgerMod.ReputationLedger()
                     new_rep = rep_ledger.apply_feedback(node_id, is_positive)
                     return {"status": "success", "new_reputation": new_rep}
-                
+
                 return {"status": "error", "message": f"Unknown reputation action: {action}"}
-                
+
             return {"status": "error", "message": f"Unknown economy resource: {resource}"}
         except (ImportError, TypeError, ValueError, AttributeError) as e:
             _log.error("%s: %s", type(e).__name__, e)
@@ -616,7 +632,9 @@ class ExecutionCoordinator(BaseMembrane):
             # 使用单例或按需创建（这里假设 UnifiedMemoryAPI 需要初始化参数，但我们使用其类方法或内部实例）
             # 注意：实际项目中可能有一个 global_memory 实例
             try:
-                memory_ctrl = __import__("organs.D_Memory.organs.main_controller", fromlist=["ctrl"]).ctrl
+                memory_ctrl = __import__(
+                    "organs.D_Memory.organs.main_controller", fromlist=["ctrl"]
+                ).ctrl
                 return await memory_ctrl.call(handler_action, params or {})
             except (ImportError, AttributeError):
                 # Fallback to direct class call if controller not ready
@@ -716,4 +734,5 @@ Coordinator = ExecutionCoordinator()
 
 # [RFC-032] 注册到全域服务定位器，斩断微内核底层对 D-Execution 的直接导入
 from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator
+
 CoordinatorLocator.register(Coordinator)

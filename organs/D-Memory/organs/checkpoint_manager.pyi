@@ -44,7 +44,12 @@ class HybridPolicy(BaseMembrane):
     timed: Incomplete
     operation: Incomplete
     memory: Incomplete
-    def __init__(self, interval_seconds: int = 60, operation_interval: int = 10, memory_threshold_mb: float = 10.0) -> None: ...
+    def __init__(
+        self,
+        interval_seconds: int = 60,
+        operation_interval: int = 10,
+        memory_threshold_mb: float = 10.0,
+    ) -> None: ...
     def should_create_checkpoint(self, session: EnhancedSession) -> bool: ...
 
 class CheckpointStorage(Protocol):
@@ -67,7 +72,16 @@ class CheckpointManager(BaseMembrane):
     storage: Incomplete
     policy: Incomplete
     max_checkpoints: Incomplete
-    def __init__(self, storage: CheckpointStorage, policy: CheckpointPolicy | None = None, max_checkpoints: int = 10) -> None: ...
-    def maybe_create_checkpoint(self, session: EnhancedSession, force: bool = False, description: str = '') -> SessionCheckpoint | None: ...
-    def restore_checkpoint(self, session_id: str, checkpoint_id: str | None = None) -> dict | None: ...
+    def __init__(
+        self,
+        storage: CheckpointStorage,
+        policy: CheckpointPolicy | None = None,
+        max_checkpoints: int = 10,
+    ) -> None: ...
+    def maybe_create_checkpoint(
+        self, session: EnhancedSession, force: bool = False, description: str = ""
+    ) -> SessionCheckpoint | None: ...
+    def restore_checkpoint(
+        self, session_id: str, checkpoint_id: str | None = None
+    ) -> dict | None: ...
     def get_checkpoint_count(self, session_id: str) -> int: ...

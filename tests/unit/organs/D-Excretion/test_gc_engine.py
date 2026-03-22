@@ -5,6 +5,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
+
 def test_gc_engine_purges_low_importance_facts(tmp_path):
     """验证 GCEngine 能正确删除低重要性的事实。"""
     db_path = tmp_path / "test_memory.db"
@@ -17,6 +18,7 @@ def test_gc_engine_purges_low_importance_facts(tmp_path):
 
     # 手动替换全局单例以便 GCEngine 使用 (测试隔离)
     import organs.D_Memory.organs.fact_graph
+
     original_graph = organs.D_Memory.organs.fact_graph._fact_graph_singleton
     organs.D_Memory.organs.fact_graph._fact_graph_singleton = test_graph
 
@@ -35,6 +37,7 @@ def test_gc_engine_purges_low_importance_facts(tmp_path):
         # 还原单例
         organs.D_Memory.organs.fact_graph._fact_graph_singleton = original_graph
 
+
 def test_gc_engine_eu_incentive():
     """验证 GC 操作能产生 EU 激励。"""
     # 此处仅验证逻辑计算
@@ -49,9 +52,9 @@ def test_gc_engine_eu_incentive():
 
 
 def test_gc_engine_source_uses_lazy_fact_graph_import():
-    source = (
-        PROJECT_ROOT / "organs" / "D-Excretion" / "organs" / "gc_engine.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "organs" / "D-Excretion" / "organs" / "gc_engine.py").read_text(
+        encoding="utf-8"
+    )
 
-    assert 'from organs.D_Memory.organs.fact_graph import Graph' not in source
+    assert "from organs.D_Memory.organs.fact_graph import Graph" not in source
     assert 'importlib.import_module("organs.D_Memory.organs.fact_graph")' in source

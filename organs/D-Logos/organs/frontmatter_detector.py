@@ -37,8 +37,7 @@ except ImportError:
     yaml = None  # type: ignore
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 _log = logging.getLogger(__name__)
 
@@ -46,6 +45,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class FrontmatterBlock:
     """Frontmatter 块"""
+
     start_line: int
     end_line: int
     start_char: int
@@ -57,20 +57,21 @@ class FrontmatterBlock:
 
     def to_dict(self) -> dict:
         return {
-            'start_line': self.start_line,
-            'end_line': self.end_line,
-            'start_char': self.start_char,
-            'end_char': self.end_char,
-            'content_preview': self.content[:100] if len(self.content) > 100 else self.content,
-            'is_valid': self.is_valid,
-            'fields': list(self.parsed_data.keys()) if isinstance(self.parsed_data, dict) else [],
-            'error_message': self.error_message
+            "start_line": self.start_line,
+            "end_line": self.end_line,
+            "start_char": self.start_char,
+            "end_char": self.end_char,
+            "content_preview": self.content[:100] if len(self.content) > 100 else self.content,
+            "is_valid": self.is_valid,
+            "fields": list(self.parsed_data.keys()) if isinstance(self.parsed_data, dict) else [],
+            "error_message": self.error_message,
         }
 
 
 @dataclass
 class DetectionResult:
     """检测结果"""
+
     file_path: Path
     blocks: list[FrontmatterBlock]
     recommendation: str
@@ -79,25 +80,25 @@ class DetectionResult:
     @property
     def status(self) -> str:
         if len(self.blocks) == 0:
-            return 'MISSING'
+            return "MISSING"
         elif len(self.blocks) == 1 and self.blocks[0].is_valid:
-            return 'OK'
+            return "OK"
         elif len(self.blocks) == 1 and not self.blocks[0].is_valid:
-            return 'INVALID'
+            return "INVALID"
         elif len(self.blocks) > 1:
-            return 'MULTIPLE'
+            return "MULTIPLE"
         else:
-            return 'UNKNOWN'
+            return "UNKNOWN"
 
     def to_dict(self) -> dict:
         return {
-            'file_path': str(self.file_path),
-            'status': self.status,
-            'total_blocks': len(self.blocks),
-            'valid_blocks': sum(1 for b in self.blocks if b.is_valid),
-            'blocks': [b.to_dict() for b in self.blocks],
-            'recommendation': self.recommendation,
-            'scan_duration_ms': self.scan_duration_ms
+            "file_path": str(self.file_path),
+            "status": self.status,
+            "total_blocks": len(self.blocks),
+            "valid_blocks": sum(1 for b in self.blocks if b.is_valid),
+            "blocks": [b.to_dict() for b in self.blocks],
+            "recommendation": self.recommendation,
+            "scan_duration_ms": self.scan_duration_ms,
         }
 
 
@@ -108,8 +109,7 @@ class FrontmatterDetector:
         # 更宽松的正则，匹配各种变体
         # 允许 frontmatter 前后有空白行
         self.pattern = re.compile(
-            r'(?:^|\n)---\s*\n(.*?)\n---\s*(?:\n|$)',
-            re.DOTALL | re.MULTILINE
+            r"(?:^|\n)---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL | re.MULTILINE
         )
 
     def detect(self, content: str) -> list[FrontmatterBlock]:
@@ -121,8 +121,8 @@ class FrontmatterDetector:
             end_pos = match.end()
 
             # 计算行号
-            start_line = content[:start_pos].count('\n') + 1
-            end_line = content[:end_pos].count('\n') + 1
+            start_line = content[:start_pos].count("\n") + 1
+            end_line = content[:end_pos].count("\n") + 1
 
             fm_content = match.group(1)
 
@@ -144,16 +144,18 @@ class FrontmatterDetector:
                 is_valid = False
                 error_msg = "PyYAML not available"
 
-            blocks.append(FrontmatterBlock(
-                start_line=start_line,
-                end_line=end_line,
-                start_char=start_pos,
-                end_char=end_pos,
-                content=fm_content,
-                is_valid=is_valid,
-                parsed_data=parsed_data,
-                error_message=error_msg
-            ))
+            blocks.append(
+                FrontmatterBlock(
+                    start_line=start_line,
+                    end_line=end_line,
+                    start_char=start_pos,
+                    end_char=end_pos,
+                    content=fm_content,
+                    is_valid=is_valid,
+                    parsed_data=parsed_data,
+                    error_message=error_msg,
+                )
+            )
 
         return blocks
 
@@ -161,7 +163,7 @@ class FrontmatterDetector:
         """分析文档的 frontmatter 情况"""
         start_time = time.time()
 
-        content = path.read_text(encoding='utf-8')
+        content = path.read_text(encoding="utf-8")
         blocks = self.detect(content)
 
         # 生成修复建议
@@ -173,22 +175,22 @@ class FrontmatterDetector:
             file_path=path,
             blocks=blocks,
             recommendation=recommendation,
-            scan_duration_ms=duration_ms
+            scan_duration_ms=duration_ms,
         )
 
     def _generate_recommendation(self, blocks: list[FrontmatterBlock]) -> str:
         """生成修复建议"""
         if len(blocks) == 0:
-            return 'ADD_FRONTMATTER'
+            return "ADD_FRONTMATTER"
         elif len(blocks) == 1 and blocks[0].is_valid:
-            return 'OK'
+            return "OK"
         elif len(blocks) == 1 and not blocks[0].is_valid:
-            return f'FIX_YAML: {blocks[0].error_message}'
+            return f"FIX_YAML: {blocks[0].error_message}"
         elif len(blocks) > 1:
             valid_count = sum(1 for b in blocks if b.is_valid)
-            return f'MERGE_BLOCKS: Found {len(blocks)} blocks ({valid_count} valid)'
+            return f"MERGE_BLOCKS: Found {len(blocks)} blocks ({valid_count} valid)"
         else:
-            return 'UNKNOWN'
+            return "UNKNOWN"
 
     def scan_directory(self, dir_path: Path, pattern: str = "**/*.md") -> list[DetectionResult]:
         """扫描目录"""
@@ -209,11 +211,13 @@ class FrontmatterDetector:
 
 def main():
     """CLI 入口"""
-    parser = argparse.ArgumentParser(description='Frontmatter Detector - Enhanced Detection')
-    parser.add_argument('path', type=str, help='File or directory to scan')
-    parser.add_argument('--output', type=str, help='Output JSON file')
-    parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
-    parser.add_argument('--pattern', type=str, default='**/*.md', help='File pattern (for directory scan)')
+    parser = argparse.ArgumentParser(description="Frontmatter Detector - Enhanced Detection")
+    parser.add_argument("path", type=str, help="File or directory to scan")
+    parser.add_argument("--output", type=str, help="Output JSON file")
+    parser.add_argument("--verbose", "-v", action="store_true", help="Verbose output")
+    parser.add_argument(
+        "--pattern", type=str, default="**/*.md", help="File pattern (for directory scan)"
+    )
 
     args = parser.parse_args()
 
@@ -231,9 +235,9 @@ def main():
         result = detector.analyze(path)
         results = [result]
 
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"FRONTMATTER ANALYSIS: {path}")
-        print(f"{'='*60}")
+        print(f"{'=' * 60}")
         print(f"Status: {result.status}")
         print(f"Total Blocks: {len(result.blocks)}")
 
@@ -248,42 +252,42 @@ def main():
                     print(f"  Error: {block.error_message}")
 
         print(f"\nRecommendation: {result.recommendation}")
-        print(f"{'='*60}\n")
+        print(f"{'=' * 60}\n")
 
     elif path.is_dir():
         results = detector.scan_directory(path, pattern=args.pattern)
 
         # 统计
         total = len(results)
-        ok = sum(1 for r in results if r.status == 'OK')
-        missing = sum(1 for r in results if r.status == 'MISSING')
-        invalid = sum(1 for r in results if r.status == 'INVALID')
-        multiple = sum(1 for r in results if r.status == 'MULTIPLE')
+        ok = sum(1 for r in results if r.status == "OK")
+        missing = sum(1 for r in results if r.status == "MISSING")
+        invalid = sum(1 for r in results if r.status == "INVALID")
+        multiple = sum(1 for r in results if r.status == "MULTIPLE")
 
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print("DIRECTORY SCAN COMPLETE")
-        print(f"{'='*60}")
+        print(f"{'=' * 60}")
         print(f"Total Files: {total}")
-        print(f"OK: {ok} ({ok/total*100:.1f}%)")
-        print(f"Missing: {missing} ({missing/total*100:.1f}%)")
-        print(f"Invalid: {invalid} ({invalid/total*100:.1f}%)")
-        print(f"Multiple: {multiple} ({multiple/total*100:.1f}%)")
-        print(f"{'='*60}\n")
+        print(f"OK: {ok} ({ok / total * 100:.1f}%)")
+        print(f"Missing: {missing} ({missing / total * 100:.1f}%)")
+        print(f"Invalid: {invalid} ({invalid / total * 100:.1f}%)")
+        print(f"Multiple: {multiple} ({multiple / total * 100:.1f}%)")
+        print(f"{'=' * 60}\n")
 
     if args.output:
         output_data = {
-            'timestamp': datetime.now().isoformat(),
-            'scan_path': str(path),
-            'results': [r.to_dict() for r in results]
+            "timestamp": datetime.now().isoformat(),
+            "scan_path": str(path),
+            "results": [r.to_dict() for r in results],
         }
 
         output_path = Path(args.output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, 'w', encoding='utf-8') as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             json.dump(output_data, f, indent=2, ensure_ascii=False)
 
         _log.info(f"Results saved to: {output_path}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

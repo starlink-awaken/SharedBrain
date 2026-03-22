@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -56,7 +57,9 @@ class ProcessAuditOperation(ICognitiveOperation):
     lessons and improvement opportunities.
     """
 
-    def validate_input(self, process_trace: dict, quality_standards: dict | None, context: dict) -> bool:
+    def validate_input(
+        self, process_trace: dict, quality_standards: dict | None, context: dict
+    ) -> bool:
         """Validate input parameters.
 
         Args:
@@ -74,10 +77,7 @@ class ProcessAuditOperation(ICognitiveOperation):
         return True
 
     def execute(
-        self,
-        process_trace: dict,
-        quality_standards: dict | None,
-        context: dict
+        self, process_trace: dict, quality_standards: dict | None, context: dict
     ) -> CognitiveResult:
         """Execute process audit.
 
@@ -118,14 +118,14 @@ class ProcessAuditOperation(ICognitiveOperation):
                     assumption_id="process_audit_1",
                     description="Process trace is complete and accurate",
                     validity_condition="All execution steps are recorded",
-                    impact_if_invalid="Audit may miss important issues"
+                    impact_if_invalid="Audit may miss important issues",
                 ),
                 Assumption(
                     assumption_id="process_audit_2",
                     description="Quality standards are appropriate",
                     validity_condition="Standards reflect best practices",
-                    impact_if_invalid="Assessment may be misaligned"
-                )
+                    impact_if_invalid="Assessment may be misaligned",
+                ),
             ]
 
             # Create uncertainty intervals
@@ -134,7 +134,7 @@ class ProcessAuditOperation(ICognitiveOperation):
                     metric_name="quality_score",
                     bounds=(0.6, 0.9),
                     confidence=0.75,
-                    reasoning="Quality assessment involves subjective judgment"
+                    reasoning="Quality assessment involves subjective judgment",
                 )
             }
 
@@ -145,7 +145,7 @@ class ProcessAuditOperation(ICognitiveOperation):
                 uncertainty_intervals=uncertainty_intervals,
                 confidence_level=0.8,
                 timestamp=datetime.now(),
-                knowledge_sources=["process_trace", "quality_standards"]
+                knowledge_sources=["process_trace", "quality_standards"],
             )
 
             return CognitiveResult(
@@ -157,11 +157,11 @@ class ProcessAuditOperation(ICognitiveOperation):
                     "audit_summary": {
                         "overall_quality": quality_assessment.get("overall_score", 0.0),
                         "lessons_count": len(lessons_extracted),
-                        "improvements_count": len(improvement_suggestions)
-                    }
+                        "improvements_count": len(improvement_suggestions),
+                    },
                 },
                 transparency=transparency,
-                execution_time_ms=self._calculate_execution_time()
+                execution_time_ms=self._calculate_execution_time(),
             )
 
         except (ValueError, AttributeError, TypeError, KeyError) as e:
@@ -174,12 +174,7 @@ class ProcessAuditOperation(ICognitiveOperation):
         Returns:
             Dict: Default quality standards
         """
-        return {
-            "completeness": 0.9,
-            "accuracy": 0.95,
-            "efficiency": 0.8,
-            "clarity": 0.85
-        }
+        return {"completeness": 0.9, "accuracy": 0.95, "efficiency": 0.8, "clarity": 0.85}
 
     def _assess_quality(self, process_trace: dict, quality_standards: dict) -> dict[str, Any]:
         """Assess process quality against standards.
@@ -198,7 +193,7 @@ class ProcessAuditOperation(ICognitiveOperation):
         assessment["completeness"] = {
             "score": completeness,
             "standard": quality_standards.get("completeness", 0.9),
-            "meets_standard": completeness >= quality_standards.get("completeness", 0.9)
+            "meets_standard": completeness >= quality_standards.get("completeness", 0.9),
         }
 
         # Assess accuracy
@@ -206,7 +201,7 @@ class ProcessAuditOperation(ICognitiveOperation):
         assessment["accuracy"] = {
             "score": accuracy,
             "standard": quality_standards.get("accuracy", 0.95),
-            "meets_standard": accuracy >= quality_standards.get("accuracy", 0.95)
+            "meets_standard": accuracy >= quality_standards.get("accuracy", 0.95),
         }
 
         # Assess efficiency
@@ -214,14 +209,15 @@ class ProcessAuditOperation(ICognitiveOperation):
         assessment["efficiency"] = {
             "score": efficiency,
             "standard": quality_standards.get("efficiency", 0.8),
-            "meets_standard": efficiency >= quality_standards.get("efficiency", 0.8)
+            "meets_standard": efficiency >= quality_standards.get("efficiency", 0.8),
         }
 
         # Calculate overall score
         overall_score = (completeness + accuracy + efficiency) / 3
         assessment["overall_score"] = overall_score
         assessment["meets_all_standards"] = all(
-            metric["meets_standard"] for metric in assessment.values()
+            metric["meets_standard"]
+            for metric in assessment.values()
             if isinstance(metric, dict) and "meets_standard" in metric
         )
 
@@ -290,23 +286,26 @@ class ProcessAuditOperation(ICognitiveOperation):
         # Extract lessons from quality issues
         for metric_name, metric_data in quality_assessment.items():
             if isinstance(metric_data, dict) and not metric_data.get("meets_standard", True):
-                lessons.append({
-                    "lesson_id": f"lesson_{metric_name}",
-                    "domain": "process_quality",
-                    "problem": f"{metric_name.capitalize()} below standard",
-                    "cause": f"Score {metric_data['score']:.2f} < {metric_data['standard']:.2f}",
-                    "impact_scope": "process_improvement",
-                    "reproduction_steps": ["Execute similar process", "Measure quality metrics"],
-                    "correction": [f"Improve {metric_name} through targeted interventions"],
-                    "status": "identified"
-                })
+                lessons.append(
+                    {
+                        "lesson_id": f"lesson_{metric_name}",
+                        "domain": "process_quality",
+                        "problem": f"{metric_name.capitalize()} below standard",
+                        "cause": f"Score {metric_data['score']:.2f} < {metric_data['standard']:.2f}",
+                        "impact_scope": "process_improvement",
+                        "reproduction_steps": [
+                            "Execute similar process",
+                            "Measure quality metrics",
+                        ],
+                        "correction": [f"Improve {metric_name} through targeted interventions"],
+                        "status": "identified",
+                    }
+                )
 
         return lessons
 
     def _generate_improvements(
-        self,
-        quality_assessment: dict,
-        lessons_extracted: list[dict]
+        self, quality_assessment: dict, lessons_extracted: list[dict]
     ) -> list[dict]:
         """Generate improvement suggestions.
 
@@ -321,12 +320,16 @@ class ProcessAuditOperation(ICognitiveOperation):
 
         # Generate improvements for each lesson
         for lesson in lessons_extracted:
-            improvements.append({
-                "improvement_id": f"improve_{lesson['lesson_id']}",
-                "related_lesson": lesson["lesson_id"],
-                "suggestion": f"Address {lesson['problem']}",
-                "priority": "high" if quality_assessment.get("overall_score", 1.0) < 0.7 else "medium",
-                "expected_impact": "Improve overall process quality"
-            })
+            improvements.append(
+                {
+                    "improvement_id": f"improve_{lesson['lesson_id']}",
+                    "related_lesson": lesson["lesson_id"],
+                    "suggestion": f"Address {lesson['problem']}",
+                    "priority": "high"
+                    if quality_assessment.get("overall_score", 1.0) < 0.7
+                    else "medium",
+                    "expected_impact": "Improve overall process quality",
+                }
+            )
 
         return improvements

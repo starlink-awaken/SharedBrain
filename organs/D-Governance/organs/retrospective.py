@@ -11,6 +11,7 @@ Keywords: [retrospective, lessons, governance, sqlite, reflection]
 
 RetrospectiveEngine — records and queries project retrospectives.
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -187,9 +188,7 @@ class RetrospectiveEngine:
     def get(self, entry_id: str) -> RetrospectiveEntry | None:
         """Fetch a single entry by its UUID, or None if not found."""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM retrospectives WHERE id = ?", (entry_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM retrospectives WHERE id = ?", (entry_id,)).fetchone()
         return self._row_to_entry(row) if row else None
 
     def list_recent(self, limit: int = 10) -> list[RetrospectiveEntry]:

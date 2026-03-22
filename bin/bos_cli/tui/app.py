@@ -6,19 +6,19 @@ Version: 1.0.0
 Summary: Leviathan Command Center - Interactive Textual TUI.
 ---
 """
+
 from __future__ import annotations
 
-import asyncio
-from typing import Any
-
 from textual.app import App, ComposeResult
-from textual.containers import Container, Horizontal, Vertical
-from textual.widgets import Header, Footer, Static, ListView, ListItem, Label, Button, Sparkline
+from textual.containers import Container, Vertical
+from textual.widgets import Footer, Header, Label, ListView, Sparkline, Static
 
 from ..api_client import bos_call
 
+
 class MetabolicKnob(Static):
     """一个带标题的交互式数值展示组件。"""
+
     def __init__(self, label: str, value: str, color: str = "green"):
         super().__init__()
         self._label = label
@@ -29,11 +29,13 @@ class MetabolicKnob(Static):
         yield Label(f"{self._label}:", classes="title")
         yield Label(f"[{self._color}]{self._value}[/]", classes="value")
 
+
 class LeviathanApp(App):
     """
     [RFC-035] SharedBrain 终极指挥中心 TUI。
     支持鼠标交互、进程干预与经济操纵。
     """
+
     CSS = """
     Screen {
         background: #000b1e;
@@ -95,7 +97,7 @@ class LeviathanApp(App):
                 task_list = self.query_one("#task-list", ListView)
                 # 简单逻辑：如果数量变了则重绘
                 # 真实开发中应进行差异化 DOM 更新
-                pass 
+                pass
         except Exception:
             pass
 
@@ -103,6 +105,7 @@ class LeviathanApp(App):
         """物理干预：杀死选中的任务粒子。"""
         self.notify("Executing physical kill signal...", title="COMMAND ISSUED")
         # 实际逻辑将调用 bos://execution/task/kill
+
 
 if __name__ == "__main__":
     app = LeviathanApp()

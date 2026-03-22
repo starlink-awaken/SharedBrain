@@ -14,6 +14,7 @@ Summary: D-Logos owned BOS-URI registration seam.
 Authority: organs/D-Logos/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import importlib

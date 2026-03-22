@@ -10,11 +10,11 @@ from _typeshed import Incomplete
 logger: Incomplete
 
 class APIMethod(Enum):
-    GET = 'GET'
-    POST = 'POST'
-    PUT = 'PUT'
-    DELETE = 'DELETE'
-    PATCH = 'PATCH'
+    GET = "GET"
+    POST = "POST"
+    PUT = "PUT"
+    DELETE = "DELETE"
+    PATCH = "PATCH"
 
 @dataclass
 class APIParameter:

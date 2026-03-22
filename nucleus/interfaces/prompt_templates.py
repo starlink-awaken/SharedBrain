@@ -34,8 +34,8 @@ class PromptTemplate:
     """A versioned, named prompt template with variable slots."""
 
     name: str
-    version: str          # semver: "1.0.0"
-    template: str         # e.g. "You are a {role}. Task: {task}"
+    version: str  # semver: "1.0.0"
+    template: str  # e.g. "You are a {role}. Task: {task}"
     variables: list[str]  # required variable names
     tags: list[str] = field(default_factory=list)
     active: bool = True

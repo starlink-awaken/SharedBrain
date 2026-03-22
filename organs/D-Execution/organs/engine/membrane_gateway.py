@@ -18,8 +18,10 @@ import logging
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -35,6 +37,7 @@ except (ImportError, ModuleNotFoundError):
 
 _log = logging.getLogger(__name__)
 
+
 class MembraneGateway(BaseMembrane):
     def __init__(self):
         # 延迟加载依赖以确保微内核启动顺序
@@ -46,10 +49,14 @@ class MembraneGateway(BaseMembrane):
     def _get_toolkit(self):
         if self._toolkit is None:
             try:
-                module = importlib.import_module("organs.D_Execution.organs.engine.primordial_toolkit")
+                module = importlib.import_module(
+                    "organs.D_Execution.organs.engine.primordial_toolkit"
+                )
                 self._toolkit = module.Toolkit
             except ImportError:
-                _log.debug("[MembraneGateway] PrimordialToolkit not available (D-Execution not installed)")
+                _log.debug(
+                    "[MembraneGateway] PrimordialToolkit not available (D-Execution not installed)"
+                )
         return self._toolkit
 
     def _get_ledger(self):

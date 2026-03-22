@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -30,12 +31,14 @@ from nucleus.Z_Microkernel.organs.async_utils import run_sync
 
 try:
     import httpx
+
     HTTPX_AVAILABLE = True
 except ImportError:
     HTTPX_AVAILABLE = False
     httpx = None
 
 _log = logging.getLogger(__name__)
+
 
 class HttpRPCRelay:
     """
@@ -84,6 +87,7 @@ class HttpRPCRelay:
         except ImportError:
             # Fallback: safe manual detection without async_utils
             import asyncio as _asyncio
+
             try:
                 loop = _asyncio.get_running_loop()
                 if loop.is_running():

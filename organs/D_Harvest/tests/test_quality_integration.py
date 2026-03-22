@@ -25,13 +25,16 @@ from organs.D_Harvest.sources.registry import SourceRegistry
 
 class MockExtractor:
     """模拟提取器"""
+
     async def extract(self, content):
-        return [StructuredKnowledge(
-            title=content.get("title", "Mock Title"),
-            body=content.get("body", "Mock content"),
-            uri=content.get("uri", "mock://test"),
-            metadata=content.get("metadata", {})
-        )]
+        return [
+            StructuredKnowledge(
+                title=content.get("title", "Mock Title"),
+                body=content.get("body", "Mock content"),
+                uri=content.get("uri", "mock://test"),
+                metadata=content.get("metadata", {}),
+            )
+        ]
 
 
 async def test_quality_gate_integrated():
@@ -47,13 +50,11 @@ async def test_quality_gate_integrated():
 
     # 创建orchestrator
     orchestrator = HarvestOrchestrator(
-        source_registry=registry,
-        content_extractor=extractor,
-        quality_gate=gate
+        source_registry=registry, content_extractor=extractor, quality_gate=gate
     )
 
     # 验证质量门控已集成
-    assert hasattr(orchestrator, 'quality'), "Orchestrator应该有quality属性"
+    assert hasattr(orchestrator, "quality"), "Orchestrator应该有quality属性"
     assert orchestrator.quality is not None, "质量门控不应为None"
     assert isinstance(orchestrator.quality, QualityGate), "质量门控应该是QualityGate实例"
 
@@ -78,10 +79,10 @@ async def test_quality_validation_flow():
 
     # 测试高质量内容
     good_item = StructuredKnowledge(
-        title='这是一个很好的测试标题，长度足够',
-        body='这是一个包含大量有意义内容的测试文本，它应该能够通过质量门控的验证。内容足够长，包含有意义的信息，可以满足各种质量规则的要求。',
-        uri='test://good/item',
-        metadata={'source': 'test', 'author': 'test'}
+        title="这是一个很好的测试标题，长度足够",
+        body="这是一个包含大量有意义内容的测试文本，它应该能够通过质量门控的验证。内容足够长，包含有意义的信息，可以满足各种质量规则的要求。",
+        uri="test://good/item",
+        metadata={"source": "test", "author": "test"},
     )
 
     results = await gate.validate([good_item])
@@ -95,10 +96,7 @@ async def test_quality_validation_flow():
 
     # 测试低质量内容
     bad_item = StructuredKnowledge(
-        title='短标题',
-        body='短内容',
-        uri='test://bad/item',
-        metadata={}
+        title="短标题", body="短内容", uri="test://bad/item", metadata={}
     )
 
     results = await gate.validate([bad_item])
@@ -120,7 +118,7 @@ async def test_orchestrator_code_has_quality_gate():
 
     # 读取orchestrator代码
     orchestrator_file = Path(__file__).parent.parent / "orchestrator" / "__init__.py"
-    with open(orchestrator_file, encoding='utf-8') as f:
+    with open(orchestrator_file, encoding="utf-8") as f:
         code = f.read()
 
     # 检查关键质量门控集成点
@@ -163,6 +161,7 @@ async def main():
         except Exception as e:  # noqa: BLE001
             print(f"\n✗ 测试 '{name}' 失败: {e}")
             import traceback
+
             traceback.print_exc()
             results.append((name, False, str(e)))
 

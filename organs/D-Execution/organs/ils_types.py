@@ -50,7 +50,6 @@ Tags:
 _log = logging.getLogger(__name__)
 
 
-
 class DecisionEnum(StrEnum):
     PERMIT = "permit"
     DENY = "deny"

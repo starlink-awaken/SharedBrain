@@ -7,6 +7,7 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -55,7 +56,6 @@ Perception Manager - 感知管理器
 """
 
 _log = logging.getLogger(__name__)
-
 
 
 class PerceptionManager(BaseMembrane):
@@ -335,7 +335,9 @@ class PerceptionManager(BaseMembrane):
             return monitor_id
 
         except ImportError:
-            _log.info("⚠️ [Perception] watchdog not installed, falling back to synchronous monitoring")
+            _log.info(
+                "⚠️ [Perception] watchdog not installed, falling back to synchronous monitoring"
+            )
             # 回退到同步监控
             return self.monitor_filesystem(path, callback)
         except sqlite3.Error:

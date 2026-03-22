@@ -64,9 +64,7 @@ class TestStoreCreation:
         db = tmp_path / "swarm.db"
         store = SwarmStateStore(db)
         conn = sqlite3.connect(str(db))
-        cur = conn.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
-        )
+        cur = conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
         tables = {row[0] for row in cur.fetchall()}
         conn.close()
         store.close()
@@ -118,15 +116,18 @@ class TestSaveTaskResult:
 
     def test_persist_and_query(self, tmp_path: Path) -> None:
         store = SwarmStateStore(tmp_path / "swarm.db")
-        store.save_task_result("w-001", {
-            "task_id": "t-1",
-            "success": True,
-            "output": "hello",
-            "eu_consumed": 5.0,
-            "duration_s": 1.2,
-            "quality_score": 0.95,
-            "error": "",
-        })
+        store.save_task_result(
+            "w-001",
+            {
+                "task_id": "t-1",
+                "success": True,
+                "output": "hello",
+                "eu_consumed": 5.0,
+                "duration_s": 1.2,
+                "quality_score": 0.95,
+                "error": "",
+            },
+        )
         conn = sqlite3.connect(str(tmp_path / "swarm.db"))
         conn.row_factory = sqlite3.Row
         rows = conn.execute("SELECT * FROM task_results").fetchall()
@@ -148,9 +149,7 @@ class TestRecordTransition:
         store.record_transition("w-001", "ACTIVE", "REAPED", reason="done")
         conn = sqlite3.connect(str(tmp_path / "swarm.db"))
         conn.row_factory = sqlite3.Row
-        rows = conn.execute(
-            "SELECT * FROM state_transitions ORDER BY id"
-        ).fetchall()
+        rows = conn.execute("SELECT * FROM state_transitions ORDER BY id").fetchall()
         conn.close()
         store.close()
         assert len(rows) == 2

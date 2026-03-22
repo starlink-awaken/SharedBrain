@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -44,6 +45,7 @@ from typing import Any
 import yaml
 
 _log = logging.getLogger(__name__)
+
 
 class ConstraintType(Enum):
     """约束类型"""

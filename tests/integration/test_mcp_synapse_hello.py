@@ -14,6 +14,7 @@ Exercises the full JSON-RPC 2.0 request/response cycle using MCPServerManager an
 MCPClient — no mocking of transport layer.  Synapse-specific tool slots are verified
 to be present and return structurally valid responses.
 """
+
 from __future__ import annotations
 
 import json
@@ -33,9 +34,7 @@ from organs.D_Gateway.organs.mcp_server import MCPClient, MCPServerManager
 
 def _raw_call(endpoint: str, method: str, params: dict[str, Any]) -> dict[str, Any]:
     """Send a raw JSON-RPC 2.0 POST to *endpoint* and return the result dict."""
-    body = json.dumps(
-        {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
-    ).encode()
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     req = urllib.request.Request(
         endpoint,
         data=body,

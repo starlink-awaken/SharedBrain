@@ -68,7 +68,9 @@ class FactGraphImporter:
             return f"{self.NS_HARVEST}{uri}"
         return uri
 
-    def _knowledge_to_triples(self, item_id: int, item: dict[str, Any]) -> list[tuple[str, str, str, dict]]:
+    def _knowledge_to_triples(
+        self, item_id: int, item: dict[str, Any]
+    ) -> list[tuple[str, str, str, dict]]:
         """
         将知识条目转换为RDF三元组
 
@@ -79,12 +81,12 @@ class FactGraphImporter:
         Returns:
             三元组列表 [(sub, pred, obj, metadata), ...]
         """
-        uri = item['uri']
-        title = item['title']
-        body = item['body']
-        harvested_at = item.get('harvested_at', datetime.now(UTC).isoformat())
-        quality_score = item.get('quality_score', 0.0)
-        visibility = item.get('visibility', 'private')
+        uri = item["uri"]
+        title = item["title"]
+        body = item["body"]
+        harvested_at = item.get("harvested_at", datetime.now(UTC).isoformat())
+        quality_score = item.get("quality_score", 0.0)
+        visibility = item.get("visibility", "private")
 
         # 创建主资源URI
         subject_uri = self._create_uri_ref(uri)
@@ -92,65 +94,80 @@ class FactGraphImporter:
         triples = []
 
         # 1. 基本元数据三元组
-        triples.append((
-            subject_uri,
-            f"{self.NS_DC}title",
-            title,
-            {"importance": quality_score, "source": "harvest"}
-        ))
+        triples.append(
+            (
+                subject_uri,
+                f"{self.NS_DC}title",
+                title,
+                {"importance": quality_score, "source": "harvest"},
+            )
+        )
 
-        triples.append((
-            subject_uri,
-            f"{self.NS_DC}description",
-            body[:500],  # 截断过长内容
-            {"importance": quality_score * 0.8, "source": "harvest"}
-        ))
+        triples.append(
+            (
+                subject_uri,
+                f"{self.NS_DC}description",
+                body[:500],  # 截断过长内容
+                {"importance": quality_score * 0.8, "source": "harvest"},
+            )
+        )
 
         # 2. 类型三元组
-        triples.append((
-            subject_uri,
-            f"{self.NS_RDF}type",
-            f"{self.NS_HARVEST}HarvestedKnowledge",
-            {"importance": 0.5, "source": "harvest"}
-        ))
+        triples.append(
+            (
+                subject_uri,
+                f"{self.NS_RDF}type",
+                f"{self.NS_HARVEST}HarvestedKnowledge",
+                {"importance": 0.5, "source": "harvest"},
+            )
+        )
 
         # 3. 可见性三元组
-        triples.append((
-            subject_uri,
-            f"{self.NS_HARVEST}visibility",
-            visibility,
-            {"importance": 0.3, "source": "harvest"}
-        ))
+        triples.append(
+            (
+                subject_uri,
+                f"{self.NS_HARVEST}visibility",
+                visibility,
+                {"importance": 0.3, "source": "harvest"},
+            )
+        )
 
         # 4. 时间戳三元组
-        triples.append((
-            subject_uri,
-            f"{self.NS_HARVEST}harvestedAt",
-            harvested_at,
-            {"importance": 0.4, "source": "harvest"}
-        ))
+        triples.append(
+            (
+                subject_uri,
+                f"{self.NS_HARVEST}harvestedAt",
+                harvested_at,
+                {"importance": 0.4, "source": "harvest"},
+            )
+        )
 
         # 5. 质量分数三元组
-        triples.append((
-            subject_uri,
-            f"{self.NS_HARVEST}qualityScore",
-            str(quality_score),
-            {"importance": 0.5, "source": "harvest"}
-        ))
+        triples.append(
+            (
+                subject_uri,
+                f"{self.NS_HARVEST}qualityScore",
+                str(quality_score),
+                {"importance": 0.5, "source": "harvest"},
+            )
+        )
 
         # 6. 来源URI三元组（保留原始URI）
-        triples.append((
-            subject_uri,
-            f"{self.NS_HARVEST}sourceUri",
-            uri,
-            {"importance": 0.6, "source": "harvest"}
-        ))
+        triples.append(
+            (
+                subject_uri,
+                f"{self.NS_HARVEST}sourceUri",
+                uri,
+                {"importance": 0.6, "source": "harvest"},
+            )
+        )
 
         # 7. 从metadata中提取的额外三元组
-        metadata = item.get('metadata', {})
+        metadata = item.get("metadata", {})
         if isinstance(metadata, str):
             try:
                 import json
+
                 metadata = json.loads(metadata)
             except (json.JSONDecodeError, ValueError):
                 metadata = {}
@@ -160,20 +177,14 @@ class FactGraphImporter:
                 if key and value:
                     pred_uri = f"{self.NS_HARVEST}{key}"
                     obj_value = str(value)[:200]  # 限制长度
-                    triples.append((
-                        subject_uri,
-                        pred_uri,
-                        obj_value,
-                        {"importance": 0.3, "source": "harvest"}
-                    ))
+                    triples.append(
+                        (subject_uri, pred_uri, obj_value, {"importance": 0.3, "source": "harvest"})
+                    )
 
         return triples
 
     async def import_batch(
-        self,
-        limit: int = 100,
-        min_quality: float = 0.6,
-        dry_run: bool = False
+        self, limit: int = 100, min_quality: float = 0.6, dry_run: bool = False
     ) -> dict[str, Any]:
         """
         批量导入知识条目到FactGraph
@@ -186,23 +197,18 @@ class FactGraphImporter:
         Returns:
             导入结果统计
         """
-        _log.info(f"Starting FactGraph import: limit={limit}, min_quality={min_quality}, dry_run={dry_run}")
+        _log.info(
+            f"Starting FactGraph import: limit={limit}, min_quality={min_quality}, dry_run={dry_run}"
+        )
 
         # 1. 获取未同步的知识条目
         items = await self.knowledge_store.list_knowledge(
-            limit=limit,
-            min_quality=min_quality,
-            unsynced_to_factgraph=True
+            limit=limit, min_quality=min_quality, unsynced_to_factgraph=True
         )
 
         if not items:
             _log.info("No items to import")
-            return {
-                "success": True,
-                "imported": 0,
-                "skipped": 0,
-                "message": "No items to import"
-            }
+            return {"success": True, "imported": 0, "skipped": 0, "message": "No items to import"}
 
         _log.info(f"Found {len(items)} items to import")
 
@@ -211,9 +217,9 @@ class FactGraphImporter:
         item_ids = []
         for item in items:
             try:
-                triples = self._knowledge_to_triples(item['id'], item)
+                triples = self._knowledge_to_triples(item["id"], item)
                 all_triples.extend(triples)
-                item_ids.append(item['id'])
+                item_ids.append(item["id"])
             except Exception as e:  # noqa: BLE001
                 _log.error(f"Failed to convert item {item['id']}: {e}")
                 self._skipped_count += 1
@@ -223,13 +229,15 @@ class FactGraphImporter:
 
         # 3. 模拟运行或实际导入
         if dry_run:
-            _log.info(f"[DRY RUN] Would import {len(all_triples)} triples from {len(item_ids)} items")
+            _log.info(
+                f"[DRY RUN] Would import {len(all_triples)} triples from {len(item_ids)} items"
+            )
             return {
                 "success": True,
                 "imported": len(item_ids),
                 "skipped": self._skipped_count,
                 "triples": len(all_triples),
-                "message": "Dry run completed"
+                "message": "Dry run completed",
             }
 
         # 4. 实际导入到FactGraph
@@ -249,7 +257,7 @@ class FactGraphImporter:
                 "imported": self._imported_count,
                 "skipped": self._skipped_count,
                 "triples": len(fact_ids),
-                "message": f"Successfully imported {self._imported_count} items"
+                "message": f"Successfully imported {self._imported_count} items",
             }
 
         except Exception as e:  # noqa: BLE001
@@ -259,7 +267,7 @@ class FactGraphImporter:
                 "imported": 0,
                 "skipped": len(items),
                 "error": str(e),
-                "message": "Import failed"
+                "message": "Import failed",
             }
 
     async def import_single(self, item_id: int, dry_run: bool = False) -> dict[str, Any]:
@@ -275,19 +283,10 @@ class FactGraphImporter:
         """
         item = await self.knowledge_store.get_knowledge(item_id)
         if not item:
-            return {
-                "success": False,
-                "imported": 0,
-                "error": f"Item {item_id} not found"
-            }
+            return {"success": False, "imported": 0, "error": f"Item {item_id} not found"}
 
-        if item.get('factgraph_synced'):
-            return {
-                "success": True,
-                "imported": 0,
-                "skipped": 1,
-                "message": "Item already synced"
-            }
+        if item.get("factgraph_synced"):
+            return {"success": True, "imported": 0, "skipped": 1, "message": "Item already synced"}
 
         triples = self._knowledge_to_triples(item_id, item)
 
@@ -296,7 +295,7 @@ class FactGraphImporter:
                 "success": True,
                 "imported": 0,
                 "triples": len(triples),
-                "message": "Dry run completed"
+                "message": "Dry run completed",
             }
 
         try:
@@ -307,16 +306,12 @@ class FactGraphImporter:
                 "success": True,
                 "imported": 1,
                 "triples": len(fact_ids),
-                "message": "Successfully imported"
+                "message": "Successfully imported",
             }
 
         except Exception as e:  # noqa: BLE001
             _log.error(f"Failed to import item {item_id}: {e}")
-            return {
-                "success": False,
-                "imported": 0,
-                "error": str(e)
-            }
+            return {"success": False, "imported": 0, "error": str(e)}
 
     def get_stats(self) -> dict[str, int]:
         """
@@ -325,7 +320,4 @@ class FactGraphImporter:
         Returns:
             统计信息字典
         """
-        return {
-            "imported": self._imported_count,
-            "skipped": self._skipped_count
-        }
+        return {"imported": self._imported_count, "skipped": self._skipped_count}

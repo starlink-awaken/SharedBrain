@@ -67,13 +67,9 @@ class ConfigLoader:
         self._cache: dict[str, InstanceConfig] = {}
 
         if not self._templates_dir.exists():
-            _logger.warning(
-                "Templates directory does not exist: %s", self._templates_dir
-            )
+            _logger.warning("Templates directory does not exist: %s", self._templates_dir)
 
-    def load_template(
-        self, template_name: str, parent_id: str | None = None
-    ) -> InstanceConfig:
+    def load_template(self, template_name: str, parent_id: str | None = None) -> InstanceConfig:
         """Load a template configuration by name.
 
         Parameters
@@ -126,9 +122,7 @@ class ConfigLoader:
         self._cache[cache_key] = config
         return config
 
-    def _apply_parent_inheritance(
-        self, data: dict[str, Any], parent_id: str
-    ) -> dict[str, Any]:
+    def _apply_parent_inheritance(self, data: dict[str, Any], parent_id: str) -> dict[str, Any]:
         """Recursively merge parent configuration.
 
         Parameters
@@ -160,9 +154,7 @@ class ConfigLoader:
         merged = self._deep_merge(parent_data, data)
         return merged
 
-    def _deep_merge(
-        self, base: dict[str, Any], override: dict[str, Any]
-    ) -> dict[str, Any]:
+    def _deep_merge(self, base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
         """Deep merge two dictionaries.
 
         Parameters
@@ -180,9 +172,7 @@ class ConfigLoader:
         result = base.copy()
 
         for key, value in override.items():
-            if key in result and isinstance(result[key], dict) and isinstance(
-                value, dict
-            ):
+            if key in result and isinstance(result[key], dict) and isinstance(value, dict):
                 result[key] = self._deep_merge(result[key], value)
             else:
                 result[key] = value

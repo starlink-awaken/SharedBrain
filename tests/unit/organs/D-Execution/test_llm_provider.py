@@ -18,6 +18,7 @@ Coverage:
   - ABC cannot be instantiated directly
   - Priority ordering and unavailable-provider skipping
 """
+
 from __future__ import annotations
 
 import pytest
@@ -33,6 +34,7 @@ from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
 # ---------------------------------------------------------------------------
 # Test helpers / stubs
 # ---------------------------------------------------------------------------
+
 
 class _UnavailableProvider(LLMProvider):
     """Stub provider that is never available."""
@@ -80,6 +82,7 @@ class _HighPriorityProvider(LLMProvider):
 # TC-01  LLMRequest dataclass — default construction
 # =============================================================================
 
+
 def test_llm_request_default_construction():
     req = LLMRequest(prompt="Hello, world!")
     assert req.prompt == "Hello, world!"
@@ -93,6 +96,7 @@ def test_llm_request_default_construction():
 # =============================================================================
 # TC-02  LLMRequest dataclass — custom values
 # =============================================================================
+
 
 def test_llm_request_custom_values():
     req = LLMRequest(
@@ -113,6 +117,7 @@ def test_llm_request_custom_values():
 # TC-03  LLMResponse dataclass — construction and total_tokens property
 # =============================================================================
 
+
 def test_llm_response_construction():
     resp = LLMResponse(
         content="Hello",
@@ -132,6 +137,7 @@ def test_llm_response_construction():
 # TC-04  LLMResponse dataclass — defaults
 # =============================================================================
 
+
 def test_llm_response_defaults():
     resp = LLMResponse(content="x", model="m", provider="p")
     assert resp.input_tokens == 0
@@ -145,6 +151,7 @@ def test_llm_response_defaults():
 # TC-05  MockLLMProvider.is_available() is True
 # =============================================================================
 
+
 def test_mock_provider_is_available():
     mock = MockLLMProvider()
     assert mock.is_available() is True
@@ -153,6 +160,7 @@ def test_mock_provider_is_available():
 # =============================================================================
 # TC-06  MockLLMProvider.generate() returns LLMResponse with correct fields
 # =============================================================================
+
 
 def test_mock_provider_generate_returns_llm_response():
     mock = MockLLMProvider()
@@ -169,6 +177,7 @@ def test_mock_provider_generate_returns_llm_response():
 # =============================================================================
 # TC-07  MockLLMProvider.estimate_tokens() gives reasonable estimates
 # =============================================================================
+
 
 def test_mock_provider_estimate_tokens_reasonable():
     mock = MockLLMProvider()
@@ -187,6 +196,7 @@ def test_mock_provider_estimate_tokens_reasonable():
 # TC-08  LLMProvider ABC cannot be instantiated directly
 # =============================================================================
 
+
 def test_llm_provider_abc_cannot_be_instantiated():
     with pytest.raises(TypeError):
         LLMProvider()  # type: ignore[abstract]
@@ -195,6 +205,7 @@ def test_llm_provider_abc_cannot_be_instantiated():
 # =============================================================================
 # TC-09  LLMProviderFactory — register + get by name
 # =============================================================================
+
 
 def test_factory_register_and_get():
     factory = LLMProviderFactory()
@@ -209,6 +220,7 @@ def test_factory_register_and_get():
 # TC-10  LLMProviderFactory — get_best_available() returns MockLLMProvider by default
 # =============================================================================
 
+
 def test_factory_get_best_available_returns_mock_by_default():
     factory = LLMProviderFactory()
     best = factory.get_best_available()
@@ -219,6 +231,7 @@ def test_factory_get_best_available_returns_mock_by_default():
 # TC-11  LLMProviderFactory — get_available_providers() includes "mock"
 # =============================================================================
 
+
 def test_factory_get_available_providers_includes_mock():
     factory = LLMProviderFactory()
     available = factory.get_available_providers()
@@ -228,6 +241,7 @@ def test_factory_get_available_providers_includes_mock():
 # =============================================================================
 # TC-12  LLMProviderFactory — unavailable Provider is skipped in best_available
 # =============================================================================
+
 
 def test_factory_skips_unavailable_provider():
     factory = LLMProviderFactory()
@@ -244,6 +258,7 @@ def test_factory_skips_unavailable_provider():
 # TC-13  LLMProviderFactory — priority ordering (high-priority beats mock)
 # =============================================================================
 
+
 def test_factory_priority_ordering():
     factory = LLMProviderFactory()
     hp = _HighPriorityProvider()
@@ -257,6 +272,7 @@ def test_factory_priority_ordering():
 # TC-14  LLMProviderFactory — KeyError on unknown provider name
 # =============================================================================
 
+
 def test_factory_raises_key_error_on_unknown_name():
     factory = LLMProviderFactory()
     with pytest.raises(KeyError, match="not registered"):
@@ -266,6 +282,7 @@ def test_factory_raises_key_error_on_unknown_name():
 # =============================================================================
 # TC-15  LLMProviderFactory — multiple providers registered, all available listed
 # =============================================================================
+
 
 def test_factory_multiple_providers_all_listed():
     factory = LLMProviderFactory()
@@ -277,4 +294,3 @@ def test_factory_multiple_providers_all_listed():
     assert "mock" in available
     # Unavailable must NOT appear
     assert "unavail" not in available
-

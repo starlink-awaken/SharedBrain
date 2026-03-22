@@ -11,9 +11,9 @@ _REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
 def test_auto_healer_source_avoids_direct_fact_graph_import():
-    source = (
-        _REPO_ROOT / "organs" / "D-Genesis" / "organs" / "auto_healer.py"
-    ).read_text(encoding="utf-8")
+    source = (_REPO_ROOT / "organs" / "D-Genesis" / "organs" / "auto_healer.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "from organs.D_Memory.organs.fact_graph import" not in source
 
@@ -27,11 +27,13 @@ async def test_auto_healer_distills_procedural_memory(tmp_path, monkeypatch):
     # 模拟沙盒验证始终成功
     def mock_run_sandbox(*args, **kwargs):
         return True, "Mock tests passed"
+
     monkeypatch.setattr(healer, "_run_sandbox_validation", mock_run_sandbox)
 
     # 模拟广播不报错
     async def mock_broadcast(*args, **kwargs):
         return {"status": "success"}
+
     monkeypatch.setattr(healer, "_broadcast_healing_fact", mock_broadcast)
 
     # 准备模拟文件
@@ -42,7 +44,7 @@ async def test_auto_healer_distills_procedural_memory(tmp_path, monkeypatch):
     await healer.heal(
         failure_pattern="division by zero",
         target_file=str(target_file),
-        proposed_code="def x(): return 1/1"
+        proposed_code="def x(): return 1/1",
     )
 
     # 验证 FactGraph 是否存入了程序性记忆
@@ -53,6 +55,7 @@ async def test_auto_healer_distills_procedural_memory(tmp_path, monkeypatch):
     found = False
     for f in facts:
         import json
+
         meta = json.loads(f["metadata"])
         if meta.get("type") == "procedural" and "division by zero" in meta.get("full_pattern", ""):
             found = True
@@ -105,9 +108,7 @@ def test_auto_healer_distillation_propagates_custom_fact_graph_loader_failure(
     )
 
     with pytest.raises(UnexpectedFactGraphLoaderError):
-        healer._distill_procedural_memory(
-            "division by zero", "broken.py", "---patch---"
-        )
+        healer._distill_procedural_memory("division by zero", "broken.py", "---patch---")
 
 
 def test_auto_healer_distillation_handles_supported_fact_graph_getter_failure(
@@ -123,9 +124,7 @@ def test_auto_healer_distillation_handles_supported_fact_graph_getter_failure(
         lambda *_args, **_kwargs: SimpleNamespace(get_graph=failing_getter),
     )
 
-    result = healer._distill_procedural_memory(
-        "division by zero", "broken.py", "---patch---"
-    )
+    result = healer._distill_procedural_memory("division by zero", "broken.py", "---patch---")
 
     assert result is False
 
@@ -147,15 +146,11 @@ def test_auto_healer_distillation_propagates_custom_fact_graph_getter_failure(
     )
 
     with pytest.raises(UnexpectedFactGraphGetterError):
-        healer._distill_procedural_memory(
-            "division by zero", "broken.py", "---patch---"
-        )
+        healer._distill_procedural_memory("division by zero", "broken.py", "---patch---")
 
 
 @pytest.mark.asyncio
-async def test_broadcast_healing_fact_degrades_on_supported_proposal_failure(
-    monkeypatch, caplog
-):
+async def test_broadcast_healing_fact_degrades_on_supported_proposal_failure(monkeypatch, caplog):
     healer = AutoHealer()
     calls: list[str] = []
 
@@ -182,9 +177,7 @@ async def test_broadcast_healing_fact_degrades_on_supported_proposal_failure(
 
 
 @pytest.mark.asyncio
-async def test_broadcast_healing_fact_degrades_on_supported_broadcast_failure(
-    monkeypatch, caplog
-):
+async def test_broadcast_healing_fact_degrades_on_supported_broadcast_failure(monkeypatch, caplog):
     healer = AutoHealer()
     calls: list[str] = []
 

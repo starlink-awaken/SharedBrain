@@ -65,6 +65,7 @@ from organs.D_Gateway.organs.oauth2_server import OAuth2Server
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def server() -> OAuth2Server:
     """OAuth2Server with deterministic JWT secret for reproducible tests."""
@@ -74,6 +75,7 @@ def server() -> OAuth2Server:
         access_token_lifetime=3600,
         refresh_token_lifetime=86400,
     )
+
 
 @pytest.fixture()
 def client(server: OAuth2Server) -> OAuth2Client:
@@ -87,6 +89,7 @@ def client(server: OAuth2Server) -> OAuth2Client:
     server.register_client(c)
     return c
 
+
 @pytest.fixture()
 def token(server: OAuth2Server, client: OAuth2Client):
     """Issued OAuth2Token via client_credentials."""
@@ -97,9 +100,11 @@ def token(server: OAuth2Server, client: OAuth2Client):
         scope="read",
     )
 
+
 # ===========================================================================
 # 1. Token issuance
 # ===========================================================================
+
 
 class TestIssueToken:
     def test_issue_token_returns_jwt(self, server, client):
@@ -145,9 +150,11 @@ class TestIssueToken:
                 grant_type=GrantType.CLIENT_CREDENTIALS,
             )
 
+
 # ===========================================================================
 # 2. Token validation
 # ===========================================================================
+
 
 class TestValidateToken:
     def test_validate_valid_token(self, server, client, token):
@@ -225,9 +232,11 @@ class TestValidateToken:
         tampered = ".".join(parts)
         assert server.validate_token_safe(tampered) is None
 
+
 # ===========================================================================
 # 3. Revocation
 # ===========================================================================
+
 
 class TestRevokeToken:
     def test_revoke_token(self, server, client, token):
@@ -248,9 +257,11 @@ class TestRevokeToken:
         with server._lock:
             assert refresh not in server._tokens
 
+
 # ===========================================================================
 # 4. Cleanup
 # ===========================================================================
+
 
 class TestCleanupExpiredTokens:
     def test_cleanup_expired_tokens(self, server, client):
@@ -258,7 +269,7 @@ class TestCleanupExpiredTokens:
         short_server = OAuth2Server(
             jwt_secret="test-secret-key-that-is-long-enough-for-sha256-minimum",
             jwt_issuer="test-issuer",
-            access_token_lifetime=1,   # is_expired uses access_token_lifetime via expires_in
+            access_token_lifetime=1,  # is_expired uses access_token_lifetime via expires_in
             refresh_token_lifetime=86400,
         )
         short_server.register_client(client)
@@ -288,9 +299,11 @@ class TestCleanupExpiredTokens:
         removed = server.cleanup_expired_tokens()
         assert removed == 0
 
+
 # ===========================================================================
 # 5. Thread safety
 # ===========================================================================
+
 
 class TestThreadSafety:
     def test_thread_safety_concurrent_issuance(self, server, client):

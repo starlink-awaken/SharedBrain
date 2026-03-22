@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Tests for EgoDispatchLoop — wiring EgoEngine → EgoTaskBridge → ExecutionScheduler."""
+
 from __future__ import annotations
 
 import threading
@@ -149,13 +150,13 @@ class TestPriorityMapping:
         ("ego_priority", "expected"),
         [
             (10.0, 1),  # HIGH
-            (8.0, 1),   # HIGH boundary
-            (7.9, 2),   # NORMAL
-            (5.0, 2),   # NORMAL boundary
-            (4.9, 3),   # LOW
-            (3.0, 3),   # LOW boundary
-            (2.9, 4),   # IDLE
-            (0.0, 4),   # IDLE
+            (8.0, 1),  # HIGH boundary
+            (7.9, 2),  # NORMAL
+            (5.0, 2),  # NORMAL boundary
+            (4.9, 3),  # LOW
+            (3.0, 3),  # LOW boundary
+            (2.9, 4),  # IDLE
+            (0.0, 4),  # IDLE
         ],
     )
     def test_map_priority(self, ego_priority, expected):

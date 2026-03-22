@@ -49,4 +49,3 @@ class TestNLRouterCurrentProtocol:
 
     def test_unknown_falls_back_to_health(self) -> None:
         assert self.router.route("xyzzy plugh") == ("GET", "/health")
-

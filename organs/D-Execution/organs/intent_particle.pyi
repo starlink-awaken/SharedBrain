@@ -8,13 +8,13 @@ from _typeshed import Incomplete
 BaseMembrane = object
 
 class MetabolicStage(Enum):
-    INGESTED = 'ingested'
-    PLANNING = 'planning'
-    DIGESTING = 'digesting'
-    ABSORBED = 'absorbed'
-    METABOLIZING = 'metabolizing'
-    SYNTHESIZED = 'synthesized'
-    EXCRETED = 'excreted'
+    INGESTED = "ingested"
+    PLANNING = "planning"
+    DIGESTING = "digesting"
+    ABSORBED = "absorbed"
+    METABOLIZING = "metabolizing"
+    SYNTHESIZED = "synthesized"
+    EXCRETED = "excreted"
 
 @dataclass
 class IntentParticle:
@@ -23,7 +23,7 @@ class IntentParticle:
     parent_id: str | None = ...
     root_id: str | None = ...
     intent: str = ...
-    intent_hash: str = field(default='')
+    intent_hash: str = field(default="")
     stage: MetabolicStage = ...
     birth_time: float = field(default_factory=time.time)
     assignment_time: float | None = ...

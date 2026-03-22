@@ -1,6 +1,7 @@
 """
 PatternExtractor单元测试
 """
+
 from unittest.mock import Mock
 
 import pytest
@@ -16,11 +17,7 @@ class TestPatternExtractor:
         )
 
         mock_fg = Mock()
-        extractor = PatternExtractor(
-            mock_fg,
-            min_confidence=0.8,
-            min_frequency=5
-        )
+        extractor = PatternExtractor(mock_fg, min_confidence=0.8, min_frequency=5)
 
         assert extractor.fact_graph is mock_fg
         assert extractor.min_confidence == 0.8
@@ -75,7 +72,7 @@ class TestPatternExtractor:
             confidence=0.8,
             frequency=5,
             source_context={},
-            extracted_at=1234567890.0
+            extracted_at=1234567890.0,
         )
 
         # 测试数据包含模式事实
@@ -101,7 +98,7 @@ class TestPatternExtractor:
             confidence=0.8,
             frequency=5,
             source_context={},
-            extracted_at=1234567890.0
+            extracted_at=1234567890.0,
         )
 
         # 空测试数据

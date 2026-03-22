@@ -8,8 +8,10 @@ from bin.bos_cli.plugin import handle_plugin_list
 class TestHybridUXPhase3:
     def test_mcp_status_json_offline(self, capsys):
         args = MagicMock(mcp_cmd="status", json=True)
-        with patch("os.path.exists", return_value=False), \
-             patch("urllib.request.urlopen", side_effect=OSError("offline")):
+        with (
+            patch("os.path.exists", return_value=False),
+            patch("urllib.request.urlopen", side_effect=OSError("offline")),
+        ):
             handle_mcp(args)
 
         captured = capsys.readouterr()

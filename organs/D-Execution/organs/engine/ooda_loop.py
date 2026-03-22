@@ -34,8 +34,11 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -43,10 +46,10 @@ _log = logging.getLogger(__name__)
 class OODAPhase(StrEnum):
     """The four phases of the OODA decision loop."""
 
-    OBSERVE = "observe"   # Input perception
-    ORIENT = "orient"     # Context building, memory retrieval
-    DECIDE = "decide"     # Intent classification, routing decision
-    ACT = "act"           # Execution, tool calls
+    OBSERVE = "observe"  # Input perception
+    ORIENT = "orient"  # Context building, memory retrieval
+    DECIDE = "decide"  # Intent classification, routing decision
+    ACT = "act"  # Execution, tool calls
 
 
 @dataclass
@@ -55,8 +58,8 @@ class OODAEntry:
 
     phase: OODAPhase
     task_id: str
-    iteration: int           # Current loop iteration (0-indexed)
-    data: dict[str, Any]     # Phase-specific payload
+    iteration: int  # Current loop iteration (0-indexed)
+    data: dict[str, Any]  # Phase-specific payload
     timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
     duration_ms: float = 0.0
 
@@ -148,9 +151,7 @@ class OODAAuditLog(BaseMembrane):
         """Remove all in-memory entries for *task_id*."""
         with self._lock:
             self._entries.pop(task_id, None)
-            self._flush_buffer = [
-                e for e in self._flush_buffer if e.task_id != task_id
-            ]
+            self._flush_buffer = [e for e in self._flush_buffer if e.task_id != task_id]
 
     # ------------------------------------------------------------------
     # Convenience: all-phase summary for a task

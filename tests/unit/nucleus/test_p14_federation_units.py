@@ -132,6 +132,7 @@ class TestNodeIdentityManager:
         assert isinstance(pub, str) and len(pub) > 0
         # Must be valid base64
         import base64
+
         base64.b64decode(priv)
         base64.b64decode(pub)
 
@@ -289,9 +290,7 @@ class TestClusterRegistry:
         alive = reg.get_alive_nodes()
         assert not any(n.get("registered_at", 0) for n in alive if False), "just structural"
         # expired node should not be present
-        assert all(
-            time.time() - n.get("registered_at", 0) < reg.node_ttl for n in alive
-        )
+        assert all(time.time() - n.get("registered_at", 0) < reg.node_ttl for n in alive)
 
     def test_heartbeat_refreshes_registration(self):
         reg = ClusterRegistry(node_ttl=60.0)

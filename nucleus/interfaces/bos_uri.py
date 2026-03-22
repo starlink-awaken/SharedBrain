@@ -26,9 +26,11 @@ _log = logging.getLogger(__name__)
 # 必须下沉至此以确保跨进程/模块物理唯一性，避免循环导入。
 _TRACE_CONTEXT: ContextVar[dict[str, Any] | None] = ContextVar("bos_trace_context", default=None)
 
+
 @dataclass
 class ParsedBOSURI:
     """Parsed representation of bos://[node-id/]domain/resource[/action][?params]."""
+
     node_id: str | None
     domain: str
     resource: str
@@ -36,11 +38,13 @@ class ParsedBOSURI:
     params: dict[str, str] = field(default_factory=dict)
     raw: str = ""
 
+
 class BOSUri(BaseModel):
     """
     SharedBrain B-OS 统一资源标识符 (BOS-URI) 模型。
     规范: bos://{domain}/{resource}/{action}[?{query}]
     """
+
     scheme: str = Field(default="bos", pattern="^bos$")
     domain: str = Field(..., description="功能域 (e.g., economy, execution)")
     resource: str = Field(..., description="特定器官或资源 (e.g., ledger, orchestrator)")
@@ -67,7 +71,9 @@ class BOSUri(BaseModel):
 
         parts = path_part.strip("/").split("/")
         if len(parts) < 2:
-            raise ValueError(f"Invalid format. Expected bos://domain/resource/[action], got '{uri_str}'")
+            raise ValueError(
+                f"Invalid format. Expected bos://domain/resource/[action], got '{uri_str}'"
+            )
 
         trace_id = query_params.pop("trace_id", uuid.uuid4().hex)
         span_id = query_params.pop("span_id", uuid.uuid4().hex[:16])
@@ -133,7 +139,7 @@ def parse_bos_uri(uri: str) -> ParsedBOSURI:
         raise ValueError(f"Invalid BOS URI scheme — expected bos://, got: {uri!r}")
 
     raw = uri
-    path_part = uri[len("bos://"):]
+    path_part = uri[len("bos://") :]
 
     # Split off query string
     params: dict[str, str] = {}

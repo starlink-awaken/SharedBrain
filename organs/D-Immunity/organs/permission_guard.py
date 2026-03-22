@@ -7,6 +7,7 @@ Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 """
@@ -94,6 +95,7 @@ def _normalize_resource_path(resource: str) -> str | None:
         return resource  # URI format, allow as-is
     # For filesystem-like paths, check for traversal
     import posixpath
+
     normalized = posixpath.normpath(resource)
     if ".." in normalized.split("/"):
         _log.warning("Rejected path traversal attempt: %r", resource)
@@ -317,7 +319,10 @@ class PermissionGuard(BaseMembrane):
                 if role and hasattr(role, "permissions"):
                     perms = role.permissions
                     if isinstance(perms, dict):
-                        self._permission_cache[cache_key] = (perms, time.monotonic() + self._cache_ttl)
+                        self._permission_cache[cache_key] = (
+                            perms,
+                            time.monotonic() + self._cache_ttl,
+                        )
                         return perms
             except (TypeError, AttributeError, ValueError) as e:
                 _log.warning("Failed to get role permissions: %s", e)

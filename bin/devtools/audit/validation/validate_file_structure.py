@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -73,8 +74,13 @@ class FileStructureValidator:
         click.echo("\n💾 Validating Database Migration...")
 
         # Check core databases
-        core_dbs = ['sessions.db', 'registry.db', 'synapse_registry.db',
-                   'cognitive.db', 'discovery.db']
+        core_dbs = [
+            "sessions.db",
+            "registry.db",
+            "synapse_registry.db",
+            "cognitive.db",
+            "discovery.db",
+        ]
 
         for db_name in core_dbs:
             db_path = ProjectPaths.get_core_db_path(db_name)
@@ -85,10 +91,10 @@ class FileStructureValidator:
 
         # Check organ databases
         organ_dbs = {
-            'economy': ['metabolic.db'],
-            'immunity': ['audit_log.db', 'violations.db', 'traces.db'],
-            'memory': ['nks_graph.db', 'roles.db', 'fact_graph.db'],
-            'execution': ['tasks.db', 'mapping_engine.db'],
+            "economy": ["metabolic.db"],
+            "immunity": ["audit_log.db", "violations.db", "traces.db"],
+            "memory": ["nks_graph.db", "roles.db", "fact_graph.db"],
+            "execution": ["tasks.db", "mapping_engine.db"],
         }
 
         for organ, dbs in organ_dbs.items():
@@ -104,22 +110,24 @@ class FileStructureValidator:
         click.echo("\n🔍 Checking for Old Database Locations...")
 
         old_locations = [
-            ROOT / 'nucleus/Z-Microkernel/data',
-            ROOT / 'organs/D-Economy/data',
-            ROOT / 'organs/D-Immunity/data',
-            ROOT / 'organs/D-Memory/data',
-            ROOT / 'organs/D-Execution/data',
-            ROOT / 'organs/D-Logos/data',
-            ROOT / 'organs/D-Genesis/data',
-            ROOT / '05-Memory',
-            ROOT / '06-Excrete',
+            ROOT / "nucleus/Z-Microkernel/data",
+            ROOT / "organs/D-Economy/data",
+            ROOT / "organs/D-Immunity/data",
+            ROOT / "organs/D-Memory/data",
+            ROOT / "organs/D-Execution/data",
+            ROOT / "organs/D-Logos/data",
+            ROOT / "organs/D-Genesis/data",
+            ROOT / "05-Memory",
+            ROOT / "06-Excrete",
         ]
 
         for location in old_locations:
             if location.exists():
-                db_files = list(location.glob('*.db'))
+                db_files = list(location.glob("*.db"))
                 if db_files:
-                    self.warnings.append(f"⚠ Old databases still exist in: {location.relative_to(ROOT)}")
+                    self.warnings.append(
+                        f"⚠ Old databases still exist in: {location.relative_to(ROOT)}"
+                    )
                     for db_file in db_files[:3]:
                         self.warnings.append(f"  - {db_file.name}")
                 else:
@@ -129,7 +137,7 @@ class FileStructureValidator:
         """Validate .gitignore rules."""
         click.echo("\n📝 Validating .gitignore Rules...")
 
-        gitignore_path = ROOT / '.gitignore'
+        gitignore_path = ROOT / ".gitignore"
         if not gitignore_path.exists():
             self.errors.append("✗ .gitignore file not found")
             return
@@ -137,9 +145,9 @@ class FileStructureValidator:
         content = gitignore_path.read_text()
 
         required_rules = [
-            '/data/db/',
-            '/logs/',
-            '/.runtime/',
+            "/data/db/",
+            "/logs/",
+            "/.runtime/",
         ]
 
         for rule in required_rules:
@@ -156,21 +164,21 @@ class FileStructureValidator:
         try:
             # Test core database path
             core_path = ProjectPaths.get_core_db_path("test.db")
-            if 'data/db/core' in str(core_path):
+            if "data/db/core" in str(core_path):
                 self.passed.append("✓ get_core_db_path() works correctly")
             else:
                 self.errors.append("✗ get_core_db_path() returns incorrect path")
 
             # Test organ database path
             organ_path = ProjectPaths.get_db_path("test_organ", "test.db")
-            if 'data/db/organs/test_organ' in str(organ_path):
+            if "data/db/organs/test_organ" in str(organ_path):
                 self.passed.append("✓ get_db_path() works correctly")
             else:
                 self.errors.append("✗ get_db_path() returns incorrect path")
 
             # Test log path
             log_path = ProjectPaths.get_log_path("app", "test.log")
-            if 'logs/app' in str(log_path):
+            if "logs/app" in str(log_path):
                 self.passed.append("✓ get_log_path() works correctly")
             else:
                 self.errors.append("✗ get_log_path() returns incorrect path")
@@ -182,14 +190,14 @@ class FileStructureValidator:
         """Validate pre-commit hooks."""
         click.echo("\n🪝 Validating Pre-commit Hooks...")
 
-        hooks_dir = ROOT / 'bin/devtools/hooks'
+        hooks_dir = ROOT / "bin/devtools/hooks"
         required_hooks = [
-            'check_no_db.sh',
-            'check_no_logs.sh',
-            'check_no_temp.sh',
-            'check_no_wal_shm.sh',
-            'validate_config.py',
-            'check_hardcoded_paths.py',
+            "check_no_db.sh",
+            "check_no_logs.sh",
+            "check_no_temp.sh",
+            "check_no_wal_shm.sh",
+            "validate_config.py",
+            "check_hardcoded_paths.py",
         ]
 
         for hook in required_hooks:
@@ -203,7 +211,7 @@ class FileStructureValidator:
                 self.errors.append(f"✗ Hook missing: {hook}")
 
         # Check pre-commit config
-        precommit_config = ROOT / '.pre-commit-config.yaml'
+        precommit_config = ROOT / ".pre-commit-config.yaml"
         if precommit_config.exists():
             self.passed.append("✓ .pre-commit-config.yaml exists")
         else:
@@ -213,11 +221,11 @@ class FileStructureValidator:
         """Validate cleanup scripts."""
         click.echo("\n🧹 Validating Cleanup Scripts...")
 
-        cleanup_dir = ROOT / 'bin/devtools/cleanup'
+        cleanup_dir = ROOT / "bin/devtools/cleanup"
         required_scripts = [
-            'cleanup_temp.py',
-            'rotate_logs.py',
-            'generate_report.py',
+            "cleanup_temp.py",
+            "rotate_logs.py",
+            "generate_report.py",
         ]
 
         for script in required_scripts:

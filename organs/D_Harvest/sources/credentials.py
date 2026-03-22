@@ -25,6 +25,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class Credential:
     """Runtime credential with metadata"""
+
     credential_type: str  # e.g., "api_key", "oauth_token", "basic_auth"
     value: str
     expires_at: str | None = None  # ISO timestamp
@@ -50,7 +51,7 @@ class Credential:
             "credential_type": self.credential_type,
             "value": self.value,
             "expires_at": self.expires_at,
-            "metadata": self.metadata or {}
+            "metadata": self.metadata or {},
         }
 
 
@@ -95,7 +96,7 @@ class CredentialInjector:
 
             # Store to disk (encrypted in production, plaintext for now)
             credential_path = self._get_credential_path(source_id)
-            with open(credential_path, 'w') as f:
+            with open(credential_path, "w") as f:
                 json.dump(credential.to_dict(), f, indent=2)
 
             _log.info(f"Credential stored for source {source_id}")
@@ -135,10 +136,10 @@ class CredentialInjector:
                 data = json.load(f)
 
             credential = Credential(
-                credential_type=data['credential_type'],
-                value=data['value'],
-                expires_at=data.get('expires_at'),
-                metadata=data.get('metadata', {})
+                credential_type=data["credential_type"],
+                value=data["value"],
+                expires_at=data.get("expires_at"),
+                metadata=data.get("metadata", {}),
             )
 
             if credential.is_valid():
@@ -163,7 +164,7 @@ class CredentialInjector:
         Returns:
             Configuration with injected credentials (original not modified)
         """
-        source_id = source_config.get('id')
+        source_id = source_config.get("id")
 
         if not source_id:
             return source_config
@@ -179,23 +180,23 @@ class CredentialInjector:
 
         # Inject credentials based on type
         if credential.credential_type == "api_key":
-            config['headers'] = config.get('headers', {})
-            config['headers']['Authorization'] = f"Bearer {credential.value}"
+            config["headers"] = config.get("headers", {})
+            config["headers"]["Authorization"] = f"Bearer {credential.value}"
 
         elif credential.credential_type == "basic_auth":
-            config['auth'] = {
-                'username': credential.metadata.get('username', ''),
-                'password': credential.value
+            config["auth"] = {
+                "username": credential.metadata.get("username", ""),
+                "password": credential.value,
             }
 
         elif credential.credential_type == "oauth_token":
-            config['headers'] = config.get('headers', {})
-            config['headers']['Authorization'] = f"OAuth {credential.value}"
+            config["headers"] = config.get("headers", {})
+            config["headers"]["Authorization"] = f"OAuth {credential.value}"
 
         elif credential.credential_type == "custom_header":
-            header_name = credential.metadata.get('header_name', 'X-API-Key')
-            config['headers'] = config.get('headers', {})
-            config['headers'][header_name] = credential.value
+            header_name = credential.metadata.get("header_name", "X-API-Key")
+            config["headers"] = config.get("headers", {})
+            config["headers"][header_name] = credential.value
 
         _log.info(f"Credentials injected for source {source_id}")
         return config

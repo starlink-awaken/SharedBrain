@@ -3,6 +3,7 @@ tests/unit/test_m10b_event_store.py
 
 ≥15 tests for EventStore — Phase 10B Workstream DATA (M10B-7).
 """
+
 from __future__ import annotations
 
 import time
@@ -218,6 +219,7 @@ def test_prune_removes_old_processed_events(tmp_path):
 
     # Backdate published_at to 40 days ago
     import sqlite3
+
     old_ts = (datetime.now(UTC) - timedelta(days=40)).isoformat()
     conn = sqlite3.connect(db)
     conn.execute("UPDATE bus_events SET published_at = ? WHERE id = ?", (old_ts, event.id))
@@ -237,6 +239,7 @@ def test_prune_keeps_unprocessed_events(tmp_path):
     # Do NOT mark_processed
 
     import sqlite3
+
     old_ts = (datetime.now(UTC) - timedelta(days=40)).isoformat()
     conn = sqlite3.connect(db)
     conn.execute("UPDATE bus_events SET published_at = ? WHERE id = ?", (old_ts, event.id))

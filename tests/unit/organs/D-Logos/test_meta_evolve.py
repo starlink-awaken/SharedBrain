@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 #!/usr/bin/env python3
@@ -281,6 +280,7 @@ if __name__ == "__main__":
 # Additional coverage: edge cases, pattern learning, auto_update, AST diffs
 # ---------------------------------------------------------------------------
 
+
 class TestMetaEvolveEdgeCases(TestCase):
     """Edge case coverage for MetaEvolveEngine — predict_impact, learn, auto_update."""
 
@@ -335,7 +335,7 @@ class TestMetaEvolveEdgeCases(TestCase):
         )
         pred = engine.predict_impact(semantics)
         self.assertEqual(len(pred.affected_doc_sections), 50)
-        self.assertTrue(pred.review_required)    # MAJOR level always requires review
+        self.assertTrue(pred.review_required)  # MAJOR level always requires review
 
     def test_learn_update_pattern_accumulates(self):
         """learn_update_pattern stores distinct patterns for distinct change types."""
@@ -397,6 +397,7 @@ class TestChangeSemanticsAnalyzerAST(TestCase):
 
     def setUp(self):
         from organs.D_Logos.organs.meta_evolve import ChangeSemanticsAnalyzer
+
         self.analyzer = ChangeSemanticsAnalyzer()
 
     def test_api_add_detected(self):
@@ -412,9 +413,9 @@ class TestChangeSemanticsAnalyzerAST(TestCase):
         before = "def old_api():\n    pass\n\ndef keep():\n    pass\n"
         after = "def keep():\n    pass\n"
         sem = self.analyzer.analyze(before, after, "api.py")
-        self.assertIn(sem.change_type, (
-            ChangeType.API_REMOVE, ChangeType.API_RENAME, ChangeType.REFACTOR
-        ))
+        self.assertIn(
+            sem.change_type, (ChangeType.API_REMOVE, ChangeType.API_RENAME, ChangeType.REFACTOR)
+        )
         self.assertIsNotNone(sem.impact_level)
 
     def test_identical_code_is_patch(self):

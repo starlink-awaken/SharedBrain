@@ -29,16 +29,13 @@ async def test_html_parser():
 
     # 1. 获取原始HTML
     print("\n[1/3] 获取原始HTML...")
-    config = WebSourceConfig(
-        url="https://example.com",
-        timeout=10.0
-    )
+    config = WebSourceConfig(url="https://example.com", timeout=10.0)
     connector = WebSourceConnector(config)
     raw_content = await connector.fetch()
 
     # 解码HTML
     if isinstance(raw_content.data, bytes):
-        html = raw_content.data.decode('utf-8')
+        html = raw_content.data.decode("utf-8")
     else:
         html = raw_content.data
 
@@ -69,13 +66,13 @@ async def test_html_parser():
 
     # 检查example.com的实际HTML结构
     print("\n[调试] 检查example.com的HTML结构:")
-    if '<script' in html:
+    if "<script" in html:
         print("  - 包含<script>标签")
-    if '<style' in html:
+    if "<style" in html:
         print("  - 包含<style>标签")
-    if '<body' in html or '<BODY' in html:
+    if "<body" in html or "<BODY" in html:
         print("  - 包含<body>标签")
-    if '<title' in html:
+    if "<title" in html:
         print("  - 包含<title>标签")
 
     return len(text) > 0
@@ -93,6 +90,7 @@ async def main():
     except Exception as e:  # noqa: BLE001
         print(f"\n❌ 测试异常: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 

@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -43,6 +44,10 @@ def test_harness_controller_scripts_use_local_bootstrap_and_canonical_imports() 
     for path, required_snippets in targets.items():
         content = path.read_text(encoding="utf-8")
         for needle in forbidden:
-            assert needle not in content, f"{path.name} regressed to legacy harness import hack: {needle}"
+            assert needle not in content, (
+                f"{path.name} regressed to legacy harness import hack: {needle}"
+            )
         for snippet in required_snippets:
-            assert snippet in content, f"{path.name} missing expected harness import hygiene snippet: {snippet}"
+            assert snippet in content, (
+                f"{path.name} missing expected harness import hygiene snippet: {snippet}"
+            )

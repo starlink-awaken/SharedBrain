@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -62,9 +63,7 @@ def test_op1_future_lookback_basic():
     service = MetaProtocolService.get_instance()
 
     result = service.op1_future_lookback(
-        decision="Test decision",
-        timepoint="3 years later",
-        context={}
+        decision="Test decision", timepoint="3 years later", context={}
     )
 
     assert result.success, "Operation should succeed"
@@ -82,9 +81,7 @@ def test_op2_multi_perspective_basic():
     service = MetaProtocolService.get_instance()
 
     result = service.op2_multi_perspective_analysis(
-        problem="Test problem",
-        perspectives=["user", "developer"],
-        context={}
+        problem="Test problem", perspectives=["user", "developer"], context={}
     )
 
     assert result.success, "Operation should succeed"
@@ -101,9 +98,7 @@ def test_op3_counterfactual_basic():
     service = MetaProtocolService.get_instance()
 
     result = service.op3_counterfactual_test(
-        decision="Test decision",
-        scenarios=["high_load", "network_failure"],
-        context={}
+        decision="Test decision", scenarios=["high_load", "network_failure"], context={}
     )
 
     assert result.success, "Operation should succeed"
@@ -123,7 +118,7 @@ def test_transparency_annotation():
         result={"test": "data"},
         perspectives_used=["test_perspective"],
         assumptions_made=["test assumption"],
-        uncertainty_intervals=None
+        uncertainty_intervals=None,
     )
 
     assert annotation is not None
@@ -147,14 +142,14 @@ def test_cognitive_result_structure():
         assumptions_made=[],
         uncertainty_intervals={},
         confidence_level=0.8,
-        timestamp=datetime.now()
+        timestamp=datetime.now(),
     )
 
     result = CognitiveResult(
         success=True,
         output_data={"key": "value"},
         transparency=transparency,
-        execution_time_ms=100.0
+        execution_time_ms=100.0,
     )
 
     assert result.success is True

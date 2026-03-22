@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class EvolutionTrigger:
     """Trigger condition for evolution."""
+
     name: str
     min_experiences: int = 50
     min_interval_seconds: float = 3600.0  # 1 hour default
@@ -69,10 +70,18 @@ class EvolutionScheduler(BaseMembrane):
         self._thread: threading.Thread | None = None
         self._triggers: list[EvolutionTrigger] = [
             EvolutionTrigger("rl_training", min_experiences=20, min_interval_seconds=1800),
-            EvolutionTrigger("archetype_distillation", min_experiences=100, min_interval_seconds=7200),
+            EvolutionTrigger(
+                "archetype_distillation", min_experiences=100, min_interval_seconds=7200
+            ),
             EvolutionTrigger("spore_distillation", min_experiences=10, min_interval_seconds=3600),
         ]
-        self._stats = {"checks": 0, "trainings": 0, "distillations": 0, "spore_distillations": 0, "errors": 0}
+        self._stats = {
+            "checks": 0,
+            "trainings": 0,
+            "distillations": 0,
+            "spore_distillations": 0,
+            "errors": 0,
+        }
         if auto_start:
             self.start()
 
@@ -164,9 +173,7 @@ class EvolutionScheduler(BaseMembrane):
             trigger.last_triggered = now
             trigger.trigger_count += 1
             self._stats["trainings"] += 1
-            logger.info(
-                "[EvolutionScheduler] RL training triggered (#%d)", trigger.trigger_count
-            )
+            logger.info("[EvolutionScheduler] RL training triggered (#%d)", trigger.trigger_count)
         except (KeyError, AttributeError) as exc:
             logger.warning("[EvolutionScheduler] RL training failed: %s", exc)
 
@@ -193,6 +200,7 @@ class EvolutionScheduler(BaseMembrane):
             import asyncio
 
             from nucleus.Z_Microkernel.mesh.routing.uri_router import Router
+
             try:
                 loop = asyncio.get_running_loop()
                 loop.create_task(Router.call_async("bos://genesis/spore/distill"))
@@ -223,9 +231,7 @@ class EvolutionScheduler(BaseMembrane):
                         "[EvolutionScheduler] Experience threshold reached, scheduling check"
                     )
                     # Fire asynchronously
-                    threading.Thread(
-                        target=self._check_and_trigger, daemon=True
-                    ).start()
+                    threading.Thread(target=self._check_and_trigger, daemon=True).start()
                     break
 
     def get_status(self) -> dict[str, Any]:

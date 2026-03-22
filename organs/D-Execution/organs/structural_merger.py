@@ -177,9 +177,7 @@ class StructuralMerger(BaseMembrane):
                 merge_res = self._ast_merge(dst, src, meta.get("agent_id", "unknown"))
                 if merge_res["success"]:
                     # Devil 审计检查
-                    audit_result = self._devil_audit_merge(
-                        rel_path_str, merge_res["content"], meta
-                    )
+                    audit_result = self._devil_audit_merge(rel_path_str, merge_res["content"], meta)
                     if audit_result.get("approved", True):
                         dst.write_text(merge_res["content"], encoding="utf-8")
                         results["merged"].append(rel_path_str)
@@ -254,9 +252,7 @@ class StructuralMerger(BaseMembrane):
                 merged_files.append(file_path)
             else:
                 # 多 Agent 修改，需要合并
-                merge_result = self._merge_multi_agent_changes(
-                    file_path, changes, strategy
-                )
+                merge_result = self._merge_multi_agent_changes(file_path, changes, strategy)
                 if merge_result["success"]:
                     merged_files.append(file_path)
                     if merge_result.get("auto_resolved"):
@@ -446,13 +442,9 @@ class StructuralMerger(BaseMembrane):
             "patch_content": content[:1000],  # 只检查前1000字符
         }
 
-        return self._devil_gate.audit_change(
-            meta.get("agent_id", "unknown"), diff_data
-        )
+        return self._devil_gate.audit_change(meta.get("agent_id", "unknown"), diff_data)
 
-    def _analyze_agent_changes(
-        self, agent_diffs: list[AgentDiff]
-    ) -> dict[str, list[dict]]:
+    def _analyze_agent_changes(self, agent_diffs: list[AgentDiff]) -> dict[str, list[dict]]:
         """分析所有 Agent 的变更，按文件分组"""
         file_changes = {}
         for diff in agent_diffs:
@@ -548,12 +540,14 @@ class StructuralMerger(BaseMembrane):
                         content = base_file.read_text(encoding="utf-8")
                     except OSError:
                         continue
-                candidates.append({
-                    "agent_id": change.get("agent_id", "unknown"),
-                    "role": change.get("role", ""),
-                    "content": content,
-                    "timestamp": change.get("timestamp", 0),
-                })
+                candidates.append(
+                    {
+                        "agent_id": change.get("agent_id", "unknown"),
+                        "role": change.get("role", ""),
+                        "content": content,
+                        "timestamp": change.get("timestamp", 0),
+                    }
+                )
 
             if candidates:
                 result = resolver.resolve_conflict(file_path, candidates)
@@ -577,7 +571,11 @@ class StructuralMerger(BaseMembrane):
                         file_path,
                         result.get("reason", "scores too close"),
                     )
-                    return {"success": False, "auto_resolved": False, "reason": result.get("reason", "")}
+                    return {
+                        "success": False,
+                        "auto_resolved": False,
+                        "reason": result.get("reason", ""),
+                    }
         except (ImportError, ModuleNotFoundError):
             pass  # Fall through to legacy AST scoring
 
@@ -644,7 +642,7 @@ def parse_patch_file(patch_path: Path) -> AgentDiff:
     for line in content.split("\n"):
         if line.startswith("diff --git"):
             # 提取文件路径
-            match = re.search(r'b/(.+)$', line)
+            match = re.search(r"b/(.+)$", line)
             if match:
                 file_path = match.group(1)
                 if "new file" in content:
@@ -665,9 +663,7 @@ def parse_patch_file(patch_path: Path) -> AgentDiff:
 
 
 # 辅助函数：三方合并
-def three_way_merge(
-    base_content: str, left_content: str, right_content: str
-) -> tuple[bool, str]:
+def three_way_merge(base_content: str, left_content: str, right_content: str) -> tuple[bool, str]:
     """
     执行三方合并
 

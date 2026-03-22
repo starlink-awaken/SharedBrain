@@ -31,6 +31,7 @@ Authority: organs/D-Immunity/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 class Action(Enum):
     """Operation types"""
 

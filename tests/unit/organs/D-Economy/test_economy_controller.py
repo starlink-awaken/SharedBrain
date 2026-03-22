@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Tests for EconomyController resource pool manager."""
+
 from __future__ import annotations
 
 import pytest
@@ -22,6 +23,7 @@ def ctrl():
 # ------------------------------------------------------------------
 # Budget allocation
 # ------------------------------------------------------------------
+
 
 class TestAllocateBudget:
     def test_allocate_budget(self, ctrl: EconomyController):
@@ -48,6 +50,7 @@ class TestAllocateBudget:
 # ------------------------------------------------------------------
 # Task charging
 # ------------------------------------------------------------------
+
 
 class TestChargeTask:
     def test_charge_task(self, ctrl: EconomyController):
@@ -78,28 +81,23 @@ class TestChargeTask:
 # Cheapest worker selection
 # ------------------------------------------------------------------
 
+
 class TestCheapestWorker:
     def test_cheapest_worker(self, ctrl: EconomyController):
         """3 workers with different costs → select cheapest."""
         ctrl.set_worker_cost("w-alpha", 5.0)
         ctrl.set_worker_cost("w-beta", 2.0)
         ctrl.set_worker_cost("w-gamma", 8.0)
-        result = ctrl.get_cheapest_worker(
-            "code-review", ["w-alpha", "w-beta", "w-gamma"]
-        )
+        result = ctrl.get_cheapest_worker("code-review", ["w-alpha", "w-beta", "w-gamma"])
         assert result == "w-beta"
 
     def test_cheapest_worker_empty_candidates(self, ctrl: EconomyController):
         assert ctrl.get_cheapest_worker("code-review", []) is None
 
-    def test_cheapest_worker_unregistered_default_cost(
-        self, ctrl: EconomyController
-    ):
+    def test_cheapest_worker_unregistered_default_cost(self, ctrl: EconomyController):
         """Unknown workers default to cost 1.0."""
         ctrl.set_worker_cost("w-expensive", 5.0)
-        result = ctrl.get_cheapest_worker(
-            "build", ["w-expensive", "w-unknown"]
-        )
+        result = ctrl.get_cheapest_worker("build", ["w-expensive", "w-unknown"])
         assert result == "w-unknown"
 
 
@@ -107,18 +105,15 @@ class TestCheapestWorker:
 # Reputation updates
 # ------------------------------------------------------------------
 
+
 class TestReputationUpdate:
     def test_reputation_update(self, ctrl: EconomyController):
         """Success increases score, failure decreases."""
         ctrl.record_task_outcome("worker-1", success=True, eu_spent=10.0)
-        score_after_success = ctrl.get_budget_status("worker-1")[
-            "reputation_score"
-        ]
+        score_after_success = ctrl.get_budget_status("worker-1")["reputation_score"]
 
         ctrl.record_task_outcome("worker-1", success=False, eu_spent=5.0)
-        score_after_failure = ctrl.get_budget_status("worker-1")[
-            "reputation_score"
-        ]
+        score_after_failure = ctrl.get_budget_status("worker-1")["reputation_score"]
 
         assert score_after_failure < score_after_success
 
@@ -126,6 +121,7 @@ class TestReputationUpdate:
 # ------------------------------------------------------------------
 # Budget status
 # ------------------------------------------------------------------
+
 
 class TestBudgetStatus:
     def test_budget_status(self, ctrl: EconomyController):
@@ -155,6 +151,7 @@ class TestBudgetStatus:
 # ------------------------------------------------------------------
 # Health check
 # ------------------------------------------------------------------
+
 
 class TestHealthCheck:
     def test_health_check(self, ctrl: EconomyController):

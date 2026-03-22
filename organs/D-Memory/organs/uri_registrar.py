@@ -9,6 +9,7 @@ Summary: D-Memory owned BOS-URI registration seam for URIRouter memory routes.
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -48,7 +49,11 @@ def register_memory_routes(router: Any) -> None:
                     params.get("content", ""),
                 )
                 return {"status": "ok", "id": mem_id}
-            return {"status": "error", "message": f"memory/{action}: unrecognized action", "code": "UNKNOWN_ACTION"}
+            return {
+                "status": "error",
+                "message": f"memory/{action}: unrecognized action",
+                "code": "UNKNOWN_ACTION",
+            }
         except (ImportError, AttributeError, RuntimeError) as exc:
             return {"status": "error", "message": f"D-Memory stub error: {exc}"}
 
@@ -66,7 +71,11 @@ def register_memory_routes(router: Any) -> None:
                 if params.get("consolidate"):
                     memory.consolidate(params.get("key", uri))
                 return {"status": "ok", "key": params.get("key", uri)}
-            return {"status": "error", "message": f"memory/workspace/{action}: unrecognized action", "code": "UNKNOWN_ACTION"}
+            return {
+                "status": "error",
+                "message": f"memory/workspace/{action}: unrecognized action",
+                "code": "UNKNOWN_ACTION",
+            }
         except (ImportError, AttributeError, RuntimeError) as exc:
             return {"status": "error", "message": f"D-Memory workspace stub error: {exc}"}
 

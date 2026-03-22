@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -15,8 +16,10 @@ from organs.D_Execution.organs.intent_digestor import Digestor
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -51,11 +54,15 @@ class PhagocyteCore(BaseMembrane):
     def __init__(self):
         super().__init__()
         try:
-            EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger  # noqa: PLC0415 – lazy cross-domain
+            EnergyLedger = __import__(
+                "organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]
+            ).EnergyLedger  # noqa: PLC0415 – lazy cross-domain
         except (ImportError, AttributeError):
             EnergyLedger = None
         try:
-            RefactoringEngine = __import__("organs.D_Genesis.organs.refactoring_engine", fromlist=["RefactoringEngine"]).RefactoringEngine  # noqa: PLC0415 – lazy cross-domain
+            RefactoringEngine = __import__(
+                "organs.D_Genesis.organs.refactoring_engine", fromlist=["RefactoringEngine"]
+            ).RefactoringEngine  # noqa: PLC0415 – lazy cross-domain
         except (ImportError, AttributeError):
             RefactoringEngine = None
         try:
@@ -63,19 +70,25 @@ class PhagocyteCore(BaseMembrane):
             # time; temporarily pin to real project root so the import works even in
             # test environments that redirect BOS_ROOT to a temporary directory.
             import sys as _sys
+
             if "organs.D_Immunity.organs.syntax_auditor" in _sys.modules:
                 try:
-                    Auditor = __import__("organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]).Auditor  # noqa: PLC0415
+                    Auditor = __import__(
+                        "organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]
+                    ).Auditor  # noqa: PLC0415
                 except (ImportError, AttributeError):
                     Auditor = None
             else:
                 from pathlib import Path as _Path
+
                 _real_root = str(_Path(__file__).parents[4])
                 _orig = os.environ.get("BOS_ROOT")
                 os.environ["BOS_ROOT"] = _real_root
                 try:
                     try:
-                        Auditor = __import__("organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]).Auditor  # noqa: PLC0415
+                        Auditor = __import__(
+                            "organs.D_Immunity.organs.syntax_auditor", fromlist=["Auditor"]
+                        ).Auditor  # noqa: PLC0415
                     except (ImportError, AttributeError):
                         Auditor = None
                 finally:
@@ -84,7 +97,12 @@ class PhagocyteCore(BaseMembrane):
                     else:
                         os.environ.pop("BOS_ROOT", None)
             _auditor = Auditor
-        except (OSError, RuntimeError, TypeError, ValueError):  # graceful degradation if unavailable
+        except (
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ):  # graceful degradation if unavailable
             _auditor = None
         self.ledger = EnergyLedger() if EnergyLedger else None
         self.digestor = Digestor

@@ -10,6 +10,7 @@ Keywords: [committee, adr, cognitive-loop, strategy, workflow, audit, governance
 Summary: "Core unit tests for D-Governance: CommitteeFactory, ADR, CognitiveLoop, StrategySelector, WorkflowEngine, AuditQueryEngine"
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -47,21 +48,23 @@ ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 try:
     from organs.D_Governance.organs.committee import (
         Committee,
-            CommitteeFactory,
-            DecisionAuthority,
-        )
+        CommitteeFactory,
+        DecisionAuthority,
+    )
+
     _HAS_COMMITTEE = True
 except ImportError:
     _HAS_COMMITTEE = False
 
 try:
     from organs.D_Governance.organs.adr_storage import (
-                ADR_DRAFT,
+        ADR_DRAFT,
         ADR_REVIEW,
         ADR_SUPERSEDED,
         ADRRecord,
         SQLiteADRStorage,
     )
+
     _HAS_ADR = True
 except ImportError:
     _HAS_ADR = False
@@ -69,8 +72,9 @@ except ImportError:
 try:
     from organs.D_Governance.organs.cognitive_loop import (
         CognitiveLoop,
-            LoopIteration,
+        LoopIteration,
     )
+
     _HAS_LOOP = True
 except ImportError:
     _HAS_LOOP = False
@@ -78,8 +82,9 @@ except ImportError:
 try:
     from organs.D_Governance.organs.execution_strategy import (
         StrategyContext,
-            StrategySelector,
+        StrategySelector,
     )
+
     _HAS_STRATEGY = True
 except ImportError:
     _HAS_STRATEGY = False
@@ -89,17 +94,19 @@ try:
         GateReview,
         WorkflowEngine,
         WorkflowPhase,
-        )
+    )
+
     _HAS_WORKFLOW = True
 except ImportError:
     _HAS_WORKFLOW = False
 
 try:
     from organs.D_Governance.organs.audit_query import (
-            SEVERITY_INFO,
-            AuditEvent,
+        SEVERITY_INFO,
+        AuditEvent,
         AuditQueryEngine,
     )
+
     _HAS_AUDIT = True
 except ImportError:
     _HAS_AUDIT = False
@@ -108,6 +115,7 @@ except ImportError:
 # =============================================================================
 # CommitteeFactory & Committee
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_COMMITTEE, reason="committee module unavailable")
 class TestCommitteeFactory:
@@ -194,9 +202,11 @@ class TestCommitteeDeliberate:
     def test_decision_protocol_weighted_majority(self) -> None:
         """Committee charter decision_protocol defaults to weighted_majority."""
         committee = CommitteeFactory.product_committee()
-        assert "majority" in committee.charter.decision_protocol.lower() \
-               or "weight" in committee.charter.decision_protocol.lower() \
-               or committee.charter.decision_protocol != ""
+        assert (
+            "majority" in committee.charter.decision_protocol.lower()
+            or "weight" in committee.charter.decision_protocol.lower()
+            or committee.charter.decision_protocol != ""
+        )
 
     def test_committee_role_authority_types(self) -> None:
         """Roles in an execution committee include non-advisory authority."""
@@ -209,6 +219,7 @@ class TestCommitteeDeliberate:
 # =============================================================================
 # SQLiteADRStorage  (TEST-01 coverage)
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_ADR, reason="adr_storage module unavailable")
 class TestSQLiteADRStorage:
@@ -289,6 +300,7 @@ class TestSQLiteADRStorage:
 # CognitiveLoop  (TEST-01 coverage)
 # =============================================================================
 
+
 @pytest.mark.skipif(not _HAS_LOOP, reason="cognitive_loop module unavailable")
 class TestCognitiveLoop:
     """CognitiveLoop.run_iteration() and get_history()."""
@@ -343,6 +355,7 @@ class TestCognitiveLoop:
 # StrategySelector  (TEST-01 coverage)
 # =============================================================================
 
+
 @pytest.mark.skipif(not _HAS_STRATEGY, reason="execution_strategy module unavailable")
 class TestStrategySelector:
     """StrategySelector.recommend() returns a valid strategy."""
@@ -380,6 +393,7 @@ class TestStrategySelector:
 # =============================================================================
 # WorkflowEngine  (TEST-01 coverage)
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_WORKFLOW, reason="workflow_engine module unavailable")
 class TestWorkflowEngine:
@@ -428,6 +442,7 @@ class TestWorkflowEngine:
 # =============================================================================
 # AuditQueryEngine  (TEST-01 coverage)
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_AUDIT, reason="audit_query module unavailable")
 class TestAuditQueryEngine:

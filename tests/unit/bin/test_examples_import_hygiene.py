@@ -32,9 +32,7 @@ def test_run_swarm_demo_uses_canonical_bridge_imports() -> None:
 
 
 def test_run_active_avatar_demo_uses_canonical_runtime_imports() -> None:
-    source = (PROJECT_ROOT / "bin/examples/run_active_avatar_demo.py").read_text(
-        encoding="utf-8"
-    )
+    source = (PROJECT_ROOT / "bin/examples/run_active_avatar_demo.py").read_text(encoding="utf-8")
 
     assert "sys.path.insert" not in source
     assert "from nucleus.Z_Microkernel.mesh.discovery import CapabilityRegistry" in source
@@ -102,9 +100,7 @@ def test_worker_demo_scripts_use_shared_bootstrap_and_canonical_imports() -> Non
 
 def test_run_metabolism_demo_uses_shared_bootstrap_and_canonical_imports() -> None:
     """Verify merged metabolism demo uses shared bootstrap and safe imports."""
-    source = (PROJECT_ROOT / "bin/examples/run_metabolism_demo.py").read_text(
-        encoding="utf-8"
-    )
+    source = (PROJECT_ROOT / "bin/examples/run_metabolism_demo.py").read_text(encoding="utf-8")
 
     assert "sys.path.append(" not in source
     assert "from bin.examples.bootstrap import ensure_project_root_on_sys_path" in source

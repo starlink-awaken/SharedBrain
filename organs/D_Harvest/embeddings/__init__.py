@@ -136,7 +136,5 @@ def create_provider(
         _log.debug(f"[Embeddings] Local provider initialization failed: {e}")
 
     # 3. 使用 Fallback（尝试真实提供商，失败时用 Mock）
-    _log.warning(
-        "[Embeddings] No real provider available, using fallback (real -> mock)"
-    )
+    _log.warning("[Embeddings] No real provider available, using fallback (real -> mock)")
     return FallbackEmbeddingProvider(dimension=dimension)

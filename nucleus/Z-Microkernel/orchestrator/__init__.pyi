@@ -3,4 +3,4 @@ from nucleus.Z_Microkernel.orchestrator.role_execution_engine import (
     RoleExecutionEngine as RoleExecutionEngine,
 )
 
-__all__ = ['AgentDaemonBase', 'RoleExecutionEngine']
+__all__ = ["AgentDaemonBase", "RoleExecutionEngine"]

@@ -8,6 +8,7 @@ Summary: >
   swaps, plus the legacy DynamicPricingEngine for load-aware Nectar pricing.
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -23,16 +24,20 @@ _log = logging.getLogger(__name__)
 # Lazy imports — avoids hard failure when running in test isolation
 # ---------------------------------------------------------------------------
 
+
 def _load_oracle():  # noqa: ANN202
     from nucleus.Z_Microkernel.engine.load_oracle import LoadOracle
+
     return LoadOracle
 
 
 # ── Data transfer objects ─────────────────────────────────────────────────────
 
+
 @dataclass(frozen=True)
 class SwapResult:
     """Immutable result of a single swap execution."""
+
     amount_in: float
     amount_out: float
     price_impact: float
@@ -42,6 +47,7 @@ class SwapResult:
 @dataclass(frozen=True)
 class LPShare:
     """Liquidity provider share receipt."""
+
     eu_deposited: float
     reputation_deposited: float
     share_minted: float
@@ -49,6 +55,7 @@ class LPShare:
 
 
 # ── Constant-product AMM pool ────────────────────────────────────────────────
+
 
 class AMMPool:
     """Constant-product (x·y = k) automated market maker.
@@ -77,37 +84,42 @@ class AMMPool:
         reserve_token: float = 10_000.0,
         fee_rate: float = DEFAULT_FEE_RATE,
         energy_ledger: object | None = None,
-        db_path: str = "data/db/core/economy_state.db"
+        db_path: str = "data/db/core/economy_state.db",
     ) -> None:
         if reserve_eu <= 0 or reserve_token <= 0:
             raise ValueError("Initial reserves must be positive")
         self.token_name = token_name
         self.fee_rate = fee_rate
         self._energy_ledger = energy_ledger
-        
+
         # [RFC-032] AMM 物理持久化
         import os
-        import sqlite3
+
         self.db_path = db_path
         if self.db_path != ":memory:":
             os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-            
+
         self._init_db()
         loaded = self._load_state()
-        
+
         if not loaded:
             self.reserve_eu = reserve_eu
             self.reserve_token = reserve_token
             self._total_lp_shares = math.sqrt(reserve_eu * reserve_token)
             self._save_state()
-        
+
         _log.info(
             "AMMPool [%s] initialised (Loaded=%s) EU=%.2f  TOKEN=%.2f  k=%.2f",
-            token_name, loaded, self.reserve_eu, self.reserve_token, self.invariant,
+            token_name,
+            loaded,
+            self.reserve_eu,
+            self.reserve_token,
+            self.invariant,
         )
 
     def _init_db(self):
         import sqlite3
+
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS amm_pools (
@@ -122,9 +134,12 @@ class AMMPool:
 
     def _load_state(self) -> bool:
         import sqlite3
+
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
-            row = conn.execute("SELECT * FROM amm_pools WHERE token_name = ?", (self.token_name,)).fetchone()
+            row = conn.execute(
+                "SELECT * FROM amm_pools WHERE token_name = ?", (self.token_name,)
+            ).fetchone()
             if row:
                 self.reserve_eu = row["reserve_eu"]
                 self.reserve_token = row["reserve_token"]
@@ -135,11 +150,21 @@ class AMMPool:
     def _save_state(self):
         import sqlite3
         import time
+
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO amm_pools (token_name, reserve_eu, reserve_token, total_lp_shares, last_updated)
                 VALUES (?, ?, ?, ?, ?)
-            """, (self.token_name, self.reserve_eu, self.reserve_token, self._total_lp_shares, time.time()))
+            """,
+                (
+                    self.token_name,
+                    self.reserve_eu,
+                    self.reserve_token,
+                    self._total_lp_shares,
+                    time.time(),
+                ),
+            )
             conn.commit()
 
     # ── Read-only properties ──────────────────────────────────────────────
@@ -259,13 +284,16 @@ class AMMPool:
 
 # ── AMM Controller (Evolution V4) ───────────────────────────────────────────
 
+
 class AMMController(BaseMembrane):
     """[Evolution V4] Controller for AMM operations via BOS-URI."""
 
     def __init__(self, energy_ledger: Any | None = None):
         super().__init__(metadata_path="organs/D-Economy/organs/amm_controller.py")
         self.rep_pool = AMMPool("Reputation", energy_ledger=energy_ledger)
-        self.nectar_pool = AMMPool("Nectar", reserve_eu=5000.0, reserve_token=5000.0, energy_ledger=energy_ledger)
+        self.nectar_pool = AMMPool(
+            "Nectar", reserve_eu=5000.0, reserve_token=5000.0, energy_ledger=energy_ledger
+        )
 
     def call(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
         """Handle BOS-URI calls."""
@@ -298,7 +326,7 @@ class AMMController(BaseMembrane):
             "amount_in": res.amount_in,
             "amount_out": res.amount_out,
             "price_impact": res.price_impact,
-            "fee": res.fee
+            "fee": res.fee,
         }
 
     def _handle_status(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -309,13 +337,13 @@ class AMMController(BaseMembrane):
             data["reputation"] = {
                 "reserve_eu": self.rep_pool.reserve_eu,
                 "reserve_token": self.rep_pool.reserve_token,
-                "spot_price": self.rep_pool.spot_price_eu_per_token
+                "spot_price": self.rep_pool.spot_price_eu_per_token,
             }
         if token in ("nectar", "all"):
             data["nectar"] = {
                 "reserve_eu": self.nectar_pool.reserve_eu,
                 "reserve_token": self.nectar_pool.reserve_token,
-                "spot_price": self.nectar_pool.spot_price_eu_per_token
+                "spot_price": self.nectar_pool.spot_price_eu_per_token,
             }
 
         return {"status": "success", "data": data}
@@ -332,11 +360,12 @@ class AMMController(BaseMembrane):
             "status": "success",
             "token": pool.token_name,
             "shares_minted": res.share_minted,
-            "total_shares": res.total_shares
+            "total_shares": res.total_shares,
         }
 
 
 # ── Legacy load-based pricing engine (preserved for backward compat) ──────────
+
 
 class DynamicPricingEngine:
     """[PB-5] Load-aware unit pricing for Nectar operations."""

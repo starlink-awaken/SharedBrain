@@ -37,7 +37,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 # Mock EmbeddingManager for testing (no model loading)
 class MockEmbeddingManager:
     """Mock embedding manager for tests without sentence-transformers."""

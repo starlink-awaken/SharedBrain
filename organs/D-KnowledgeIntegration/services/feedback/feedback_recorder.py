@@ -8,6 +8,7 @@
 
 将EvolutionLoop的结果写回FactGraph形成增强循环。
 """
+
 from __future__ import annotations
 
 import logging
@@ -28,11 +29,7 @@ class FeedbackRecorder:
     Evolution结果 → FeedbackRecorder → FactGraph → PatternExtractor → ...
     """
 
-    def __init__(
-        self,
-        fact_graph: FactGraph,
-        namespace: str = "evolution"
-    ):
+    def __init__(self, fact_graph: FactGraph, namespace: str = "evolution"):
         """
         初始化反馈记录器
 
@@ -42,16 +39,9 @@ class FeedbackRecorder:
         """
         self.fact_graph = fact_graph
         self.namespace = namespace
-        self._stats = {
-            "total_feedback": 0,
-            "successful_writes": 0,
-            "failed_writes": 0
-        }
+        self._stats = {"total_feedback": 0, "successful_writes": 0, "failed_writes": 0}
 
-    async def record_evolution_result(
-        self,
-        result: dict[str, Any]
-    ) -> str | None:
+    async def record_evolution_result(self, result: dict[str, Any]) -> str | None:
         """
         记录进化结果到FactGraph
 
@@ -75,63 +65,34 @@ class FeedbackRecorder:
 
             # 记录主实体
             self.fact_graph.add_fact(
-                subject,
-                "rdf:type",
-                "evolution:Feedback",
-                {"namespace": self.namespace}
+                subject, "rdf:type", "evolution:Feedback", {"namespace": self.namespace}
             )
 
             # 记录组件
             self.fact_graph.add_fact(
-                subject,
-                "evolution:component",
-                component,
-                {"timestamp": timestamp}
+                subject, "evolution:component", component, {"timestamp": timestamp}
             )
 
             # 记录动作
-            self.fact_graph.add_fact(
-                subject,
-                "evolution:action",
-                action,
-                {"timestamp": timestamp}
-            )
+            self.fact_graph.add_fact(subject, "evolution:action", action, {"timestamp": timestamp})
 
             # 记录成功状态
             self.fact_graph.add_fact(
-                subject,
-                "evolution:success",
-                str(success),
-                {"timestamp": timestamp}
+                subject, "evolution:success", str(success), {"timestamp": timestamp}
             )
 
             # 记录时间戳
-            self.fact_graph.add_fact(
-                subject,
-                "dc:created",
-                timestamp,
-                {}
-            )
+            self.fact_graph.add_fact(subject, "dc:created", timestamp, {})
 
             # 记录详情（如果有）
             if "details" in result:
                 details = str(result["details"])[:500]  # 限制长度
-                self.fact_graph.add_fact(
-                    subject,
-                    "evolution:details",
-                    details,
-                    {}
-                )
+                self.fact_graph.add_fact(subject, "evolution:details", details, {})
 
             # 记录质量分数（如果有）
             if "quality_score" in result:
                 score = float(result["quality_score"])
-                self.fact_graph.add_fact(
-                    subject,
-                    "evolution:qualityScore",
-                    str(score),
-                    {}
-                )
+                self.fact_graph.add_fact(subject, "evolution:qualityScore", str(score), {})
 
             self._stats["total_feedback"] += 1
             self._stats["successful_writes"] += 1
@@ -149,7 +110,7 @@ class FeedbackRecorder:
         pattern_id: str,
         validated: bool,
         quality_score: float | None = None,
-        notes: str | None = None
+        notes: str | None = None,
     ) -> str | None:
         """
         记录模式验证反馈
@@ -170,10 +131,7 @@ class FeedbackRecorder:
 
             # 记录验证状态
             self.fact_graph.add_fact(
-                subject,
-                "evolution:validated",
-                str(validated),
-                {"feedback_id": feedback_id}
+                subject, "evolution:validated", str(validated), {"feedback_id": feedback_id}
             )
 
             # 记录质量分数
@@ -182,25 +140,17 @@ class FeedbackRecorder:
                     subject,
                     "evolution:qualityScore",
                     str(quality_score),
-                    {"feedback_id": feedback_id}
+                    {"feedback_id": feedback_id},
                 )
 
             # 记录备注
             if notes:
                 self.fact_graph.add_fact(
-                    subject,
-                    "evolution:notes",
-                    notes[:500],
-                    {"feedback_id": feedback_id}
+                    subject, "evolution:notes", notes[:500], {"feedback_id": feedback_id}
                 )
 
             # 记录反馈时间
-            self.fact_graph.add_fact(
-                subject,
-                "dc:created",
-                datetime.now().isoformat(),
-                {}
-            )
+            self.fact_graph.add_fact(subject, "dc:created", datetime.now().isoformat(), {})
 
             self._stats["total_feedback"] += 1
             self._stats["successful_writes"] += 1
@@ -218,7 +168,7 @@ class FeedbackRecorder:
         proposal_id: str,
         implemented: bool,
         impact_score: float | None = None,
-        results: dict[str, Any] | None = None
+        results: dict[str, Any] | None = None,
     ) -> str | None:
         """
         记录优化实施的影响
@@ -239,38 +189,20 @@ class FeedbackRecorder:
 
             # 记录实施状态
             self.fact_graph.add_fact(
-                subject,
-                "evolution:implemented",
-                str(implemented),
-                {"feedback_id": feedback_id}
+                subject, "evolution:implemented", str(implemented), {"feedback_id": feedback_id}
             )
 
             # 记录影响分数
             if impact_score is not None:
-                self.fact_graph.add_fact(
-                    subject,
-                    "evolution:impactScore",
-                    str(impact_score),
-                    {}
-                )
+                self.fact_graph.add_fact(subject, "evolution:impactScore", str(impact_score), {})
 
             # 记录结果详情
             if results:
                 result_str = str(results)[:500]
-                self.fact_graph.add_fact(
-                    subject,
-                    "evolution:results",
-                    result_str,
-                    {}
-                )
+                self.fact_graph.add_fact(subject, "evolution:results", result_str, {})
 
             # 记录时间
-            self.fact_graph.add_fact(
-                subject,
-                "dc:created",
-                datetime.now().isoformat(),
-                {}
-            )
+            self.fact_graph.add_fact(subject, "dc:created", datetime.now().isoformat(), {})
 
             self._stats["total_feedback"] += 1
             self._stats["successful_writes"] += 1
@@ -284,9 +216,7 @@ class FeedbackRecorder:
             return None
 
     async def get_recent_feedback(
-        self,
-        limit: int = 10,
-        namespace: str | None = None
+        self, limit: int = 10, namespace: str | None = None
     ) -> list[dict[str, Any]]:
         """
         获取最近的反馈记录
@@ -302,10 +232,7 @@ class FeedbackRecorder:
 
         try:
             # 查询所有反馈实体
-            results = self.fact_graph.query(
-                pred="rdf:type",
-                obj="evolution:Feedback"
-            )
+            results = self.fact_graph.query(pred="rdf:type", obj="evolution:Feedback")
 
             feedbacks = []
             for r in results[:limit]:
@@ -316,10 +243,7 @@ class FeedbackRecorder:
                 # 获取关联事实
                 details = self.fact_graph.query(sub=subject)
 
-                feedback = {
-                    "id": subject.replace(f"{ns}:", ""),
-                    "subject": subject
-                }
+                feedback = {"id": subject.replace(f"{ns}:", ""), "subject": subject}
 
                 for d in details:
                     pred = d.get("pred", "")
@@ -350,8 +274,4 @@ class FeedbackRecorder:
 
     def clear_stats(self) -> None:
         """清除统计信息"""
-        self._stats = {
-            "total_feedback": 0,
-            "successful_writes": 0,
-            "failed_writes": 0
-        }
+        self._stats = {"total_feedback": 0, "successful_writes": 0, "failed_writes": 0}

@@ -14,6 +14,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -42,20 +43,33 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 _log = logging.getLogger(__name__)
 
@@ -64,6 +78,7 @@ DEFAULT_DB_PATH = ProjectPaths.get_db_path("excretion", "archive_index.db")
 
 class IndexType(Enum):
     """索引类型枚举。"""
+
     FULLTEXT = "fulltext"
     METADATA = "metadata"
     TAG = "tag"
@@ -73,6 +88,7 @@ class IndexType(Enum):
 @dataclass
 class IndexDocument:
     """索引文档表示。"""
+
     doc_id: str
     content: str
     title: str = ""
@@ -91,6 +107,7 @@ class IndexDocument:
 @dataclass
 class SearchResult:
     """搜索结果表示。"""
+
     doc_id: str
     title: str
     content_snippet: str
@@ -132,7 +149,7 @@ class Tokenizer:
         """提取n-gram用于短语搜索。"""
         ngrams = []
         for i in range(len(tokens) - n + 1):
-            ngrams.append(" ".join(tokens[i:i + n]))
+            ngrams.append(" ".join(tokens[i : i + n]))
         return ngrams
 
 
@@ -177,7 +194,9 @@ class InvertedIndex:
     def _update_avg_length(self) -> None:
         """更新平均文档长度。"""
         if self._document_lengths:
-            self._avg_document_length = sum(self._document_lengths.values()) / len(self._document_lengths)
+            self._avg_document_length = sum(self._document_lengths.values()) / len(
+                self._document_lengths
+            )
         else:
             self._avg_document_length = 0.0
 
@@ -206,7 +225,9 @@ class InvertedIndex:
 
                     # BM25 分数
                     numerator = tf * (k1 + 1)
-                    denominator = tf + k1 * (1 - b + b * (doc_length / (self._avg_document_length or 1)))
+                    denominator = tf + k1 * (
+                        1 - b + b * (doc_length / (self._avg_document_length or 1))
+                    )
                     score = idf * (numerator / denominator)
 
                     scores[doc_id] = scores.get(doc_id, 0) + score
@@ -332,8 +353,12 @@ class ArchiveIndex(BaseMembrane):
             conn.execute("CREATE INDEX IF NOT EXISTS idx_metadata_key ON metadata_index(key)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_metadata_value ON metadata_index(value)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tag_name ON tag_index(tag)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_temporal_created ON temporal_index(created_at)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_temporal_archived ON temporal_index(archived_at)")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_temporal_created ON temporal_index(created_at)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_temporal_archived ON temporal_index(archived_at)"
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_documents_domain ON documents(domain)")
 
             conn.commit()
@@ -342,13 +367,12 @@ class ArchiveIndex(BaseMembrane):
         """同步FTS表。"""
         with self._connect() as conn:
             row = conn.execute(
-                "SELECT rowid, content, title, tags FROM documents WHERE doc_id = ?",
-                (doc_id,)
+                "SELECT rowid, content, title, tags FROM documents WHERE doc_id = ?", (doc_id,)
             ).fetchone()
             if row:
                 conn.execute(
                     "INSERT OR REPLACE INTO documents_fts(rowid, doc_id, content, title, tags) VALUES (?, ?, ?, ?, ?)",
-                    (row["rowid"], doc_id, row["content"], row["title"], row["tags"])
+                    (row["rowid"], doc_id, row["content"], row["title"], row["tags"]),
                 )
                 conn.commit()
 
@@ -384,7 +408,7 @@ class ArchiveIndex(BaseMembrane):
                         document.size_bytes,
                         document.checksum,
                         document.language,
-                    )
+                    ),
                 )
 
                 # 更新FTS
@@ -395,15 +419,14 @@ class ArchiveIndex(BaseMembrane):
                 for key, value in document.metadata.items():
                     conn.execute(
                         "INSERT INTO metadata_index (doc_id, key, value, value_type) VALUES (?, ?, ?, ?)",
-                        (document.doc_id, key, str(value), type(value).__name__)
+                        (document.doc_id, key, str(value), type(value).__name__),
                     )
 
                 # 更新标签索引
                 conn.execute("DELETE FROM tag_index WHERE doc_id = ?", (document.doc_id,))
                 for tag in document.tags:
                     conn.execute(
-                        "INSERT INTO tag_index (doc_id, tag) VALUES (?, ?)",
-                        (document.doc_id, tag)
+                        "INSERT INTO tag_index (doc_id, tag) VALUES (?, ?)", (document.doc_id, tag)
                     )
 
                 # 更新时间索引
@@ -422,13 +445,15 @@ class ArchiveIndex(BaseMembrane):
                         created_dt.year,
                         created_dt.month,
                         created_dt.day,
-                    )
+                    ),
                 )
 
                 conn.commit()
 
             # 更新倒排索引
-            tokens = self._tokenizer.tokenize(document.content + " " + document.title, document.language)
+            tokens = self._tokenizer.tokenize(
+                document.content + " " + document.title, document.language
+            )
             self._inverted_index.add_document(document.doc_id, tokens)
 
             _log.debug("Indexed document: %s", document.doc_id)
@@ -460,9 +485,7 @@ class ArchiveIndex(BaseMembrane):
     def get_document(self, doc_id: str) -> IndexDocument | None:
         """从索引获取文档。"""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM documents WHERE doc_id = ?", (doc_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM documents WHERE doc_id = ?", (doc_id,)).fetchone()
         if row:
             return IndexDocument(
                 doc_id=row["doc_id"],

@@ -19,6 +19,7 @@ import pytest
 def pipeline(tmp_path: Path):
     """Return an initialized TraceIntegrator with tmp DBs for full pipeline testing."""
     from organs.D_Monitoring.organs.trace_integrator import TraceIntegrator
+
     return TraceIntegrator(
         metrics_db=str(tmp_path / "metrics.db"),
         slo_db=str(tmp_path / "slo.db"),
@@ -39,6 +40,7 @@ def tmp_dbs(tmp_path: Path):
 # ---------------------------------------------------------------------------
 # Full pipeline: collect → record → alert
 # ---------------------------------------------------------------------------
+
 
 class TestMonitoringPipeline:
     def test_happy_path_request_tracked(self, pipeline, tmp_path):

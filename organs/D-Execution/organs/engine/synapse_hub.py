@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -42,6 +43,7 @@ Constraint: "[!!] SYNAPSE_HUB_PATH_FIXED"
 # 职责: 动态加载 YAML 映射规范，将 20+ 种异构 CLI 工具转化为标准的 B-OS 接口。
 
 _log = logging.getLogger(__name__)
+
 
 class SynapseHub(BaseMembrane):
     def __init__(self, archetype_dir: str = None):

@@ -31,9 +31,11 @@ from unittest.mock import MagicMock, patch
 # Minimal TaskResult stub (mirrors nucleus.interfaces.swarm.TaskResult)
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class _TR:
     """Lightweight TaskResult stub for isolation from nucleus imports."""
+
     task_id: str
     worker_id: str
     success: bool
@@ -58,6 +60,7 @@ def _make_result(worker_id: str, *, success: bool = True) -> _TR:
 # Import subject under test — patch ResultBus before import so auto-subscribe
 # in create_group() doesn't call the real bus.
 # ---------------------------------------------------------------------------
+
 
 # Build a reusable ResultBus mock factory
 def _make_result_bus_mock():

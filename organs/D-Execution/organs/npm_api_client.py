@@ -7,6 +7,7 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -52,7 +53,6 @@ NPM API Client - NPM API 客户端
 """
 
 _log = logging.getLogger(__name__)
-
 
 
 class NPMAPIClient(BaseMembrane):

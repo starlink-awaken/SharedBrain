@@ -1,4 +1,3 @@
-
 """
 ---
 Type: Infrastructure
@@ -13,6 +12,7 @@ Tags:
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

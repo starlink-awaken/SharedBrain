@@ -9,6 +9,7 @@ Layer: L0-L2
 Summary: 'ILS archetype shared enums, DTOs, and errors.'
 ---
 """
+
 from __future__ import annotations
 
 import time

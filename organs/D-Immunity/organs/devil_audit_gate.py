@@ -32,6 +32,7 @@ Authority: organs/D-Immunity/AGENTS.md
 # devil_audit_gate.py
 _log = logging.getLogger(__name__)
 
+
 class DevilAuditGate(BaseMembrane):
     """
     @Devil 人格审计网关。

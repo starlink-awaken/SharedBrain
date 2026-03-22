@@ -23,7 +23,14 @@ class RecoveryResult:
     actions_taken: Incomplete
     remaining_issues: Incomplete
     retry_after: Incomplete
-    def __init__(self, status: str, message: str, actions_taken: list = None, remaining_issues: list = None, retry_after: float | None = None) -> None: ...
+    def __init__(
+        self,
+        status: str,
+        message: str,
+        actions_taken: list = None,
+        remaining_issues: list = None,
+        retry_after: float | None = None,
+    ) -> None: ...
     @property
     def is_success(self) -> bool: ...
     @property
@@ -43,7 +50,22 @@ class ErrorResponse:
     recovery_suggestions: Incomplete
     correlation_id: Incomplete
     stack_trace: Incomplete
-    def __init__(self, error_id: str, error_code: str, error_type: str, message: str, timestamp: datetime, severity: ErrorSeverity, category: ErrorCategory, component: str, operation: str, details: dict = None, recovery_suggestions: list = None, correlation_id: str = None, stack_trace: str = None) -> None: ...
+    def __init__(
+        self,
+        error_id: str,
+        error_code: str,
+        error_type: str,
+        message: str,
+        timestamp: datetime,
+        severity: ErrorSeverity,
+        category: ErrorCategory,
+        component: str,
+        operation: str,
+        details: dict = None,
+        recovery_suggestions: list = None,
+        correlation_id: str = None,
+        stack_trace: str = None,
+    ) -> None: ...
     def to_dict(self) -> dict: ...
     def to_json(self) -> str: ...
 
@@ -52,4 +74,6 @@ class ErrorHandler:
     def handle(self, exception: SharedBrainException) -> ErrorResponse: ...
     def recover(self, exception: SharedBrainException) -> RecoveryResult: ...
     def log(self, exception: SharedBrainException, context: dict = None): ...
-    def register_recovery_strategy(self, exception_type: type, strategy: Callable[[SharedBrainException], RecoveryResult]): ...
+    def register_recovery_strategy(
+        self, exception_type: type, strategy: Callable[[SharedBrainException], RecoveryResult]
+    ): ...

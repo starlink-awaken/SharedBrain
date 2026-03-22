@@ -30,6 +30,7 @@ except ImportError:
 # HTTPClientPool - 连接池管理器
 # ---------------------------------------------------------------------------
 
+
 class HTTPClientPool:
     """
     HTTP客户端连接池管理器
@@ -73,9 +74,9 @@ class HTTPClientPool:
                     headers={"User-Agent": config.user_agent},
                     limits=httpx.Limits(
                         max_keepalive_connections=10,  # 保持10个keep-alive连接
-                        max_connections=20,              # 总共最多20个连接
-                        keepalive_expiry=5.0              # keep-alive 5秒过期
-                    )
+                        max_connections=20,  # 总共最多20个连接
+                        keepalive_expiry=5.0,  # keep-alive 5秒过期
+                    ),
                 )
                 cls._pool[config_hash] = client
 
@@ -93,6 +94,7 @@ class HTTPClientPool:
 @dataclass
 class WebSourceConfig:
     """Web source configuration"""
+
     url: str
     timeout: float = 10.0
     max_retries: int = 3
@@ -133,14 +135,14 @@ class WebSourceConnector(ISourceConnector):
                         "status_code": response.status_code,
                         "content_length": content_length,
                         "final_url": str(response.url),
-                        "attempt": attempt + 1
-                    }
+                        "attempt": attempt + 1,
+                    },
                 )
 
             except httpx.TimeoutException as e:
                 last_error = e
                 if attempt < self.config.max_retries - 1:
-                    await asyncio.sleep(self.config.retry_delay * (2 ** attempt))
+                    await asyncio.sleep(self.config.retry_delay * (2**attempt))
                 continue
 
             except httpx.HTTPStatusError as e:
@@ -149,13 +151,13 @@ class WebSourceConnector(ISourceConnector):
                     raise
                 last_error = e
                 if attempt < self.config.max_retries - 1:
-                    await asyncio.sleep(self.config.retry_delay * (2 ** attempt))
+                    await asyncio.sleep(self.config.retry_delay * (2**attempt))
                 continue
 
             except Exception as e:  # noqa: BLE001
                 last_error = e
                 if attempt < self.config.max_retries - 1:
-                    await asyncio.sleep(self.config.retry_delay * (2 ** attempt))
+                    await asyncio.sleep(self.config.retry_delay * (2**attempt))
                 continue
 
         # All retries exhausted
@@ -178,5 +180,6 @@ class WebSourceConnector(ISourceConnector):
         """Return source identifier"""
         # Generate source ID from URL
         from hashlib import sha256
+
         url_hash = sha256(self.config.url.encode()).hexdigest()[:16]
         return f"web_{url_hash}"

@@ -22,6 +22,7 @@ from nucleus.interfaces.trace_context import TraceContext, TraceSpan
 # Helpers / fixtures
 # ---------------------------------------------------------------------------
 
+
 def _make_trace(endpoint: str, latency_ms: float, success: bool = True) -> TraceContext:
     """Build a minimal TraceContext with one finished span of *latency_ms* duration."""
     ctx = TraceContext(trace_id="t-test-001", root_span=endpoint)
@@ -47,6 +48,7 @@ def tmp_db(tmp_path: Path):
 def collector(tmp_db: Path):
     """MetricsCollector backed by a tmp db."""
     from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
+
     return MetricsCollector(db_path=str(tmp_db))
 
 
@@ -54,9 +56,11 @@ def collector(tmp_db: Path):
 # MetricStats structure
 # ---------------------------------------------------------------------------
 
+
 class TestMetricStatsDataclass:
     def test_fields_exist(self):
         from organs.D_Monitoring.organs.metrics_collector import MetricStats
+
         ms = MetricStats(
             endpoint="ep",
             p50_ms=10.0,
@@ -82,12 +86,14 @@ class TestMetricStatsDataclass:
 # collect()
 # ---------------------------------------------------------------------------
 
+
 class TestCollect:
     def test_collect_persists_to_db(self, collector, tmp_db):
         trace = _make_trace("/health", 42.0)
         collector.collect(trace)
         # Direct db verification
         import sqlite3
+
         conn = sqlite3.connect(str(tmp_db))
         rows = conn.execute("SELECT endpoint, latency_ms, success FROM metrics").fetchall()
         conn.close()
@@ -101,6 +107,7 @@ class TestCollect:
         trace.spans[0].tags["success"] = "false"
         collector.collect(trace)
         import sqlite3
+
         conn = sqlite3.connect(str(tmp_db))
         rows = conn.execute("SELECT success FROM metrics").fetchall()
         conn.close()
@@ -111,6 +118,7 @@ class TestCollect:
         trace = _make_trace("/multi", 100.0)
         collector.collect(trace)
         import sqlite3
+
         conn = sqlite3.connect(str(tmp_db))
         count = conn.execute("SELECT COUNT(*) FROM metrics").fetchone()[0]
         conn.close()
@@ -121,6 +129,7 @@ class TestCollect:
         ctx = TraceContext(trace_id="t-empty", root_span="/empty")
         collector.collect(ctx)
         import sqlite3
+
         conn = sqlite3.connect(str(tmp_db))
         count = conn.execute("SELECT COUNT(*) FROM metrics").fetchone()[0]
         conn.close()
@@ -131,10 +140,12 @@ class TestCollect:
 # get_stats() percentiles
 # ---------------------------------------------------------------------------
 
+
 class TestGetStats:
     def _load_direct(self, collector, endpoint: str, latencies: list[float], success: bool = True):
         """Insert rows directly for deterministic percentile testing."""
         import sqlite3
+
         now = time.time()
         conn = sqlite3.connect(collector._db_path)
         for lat in latencies:
@@ -174,6 +185,7 @@ class TestGetStats:
 
     def test_success_rate_mixed(self, collector):
         import sqlite3
+
         now = time.time()
         conn = sqlite3.connect(collector._db_path)
         for i in range(10):
@@ -196,6 +208,7 @@ class TestGetStats:
     def test_window_filters_old_records(self, collector):
         """Records older than window_minutes should be excluded."""
         import sqlite3
+
         old_time = time.time() - 600  # 10 minutes ago
         conn = sqlite3.connect(collector._db_path)
         conn.execute(
@@ -209,6 +222,7 @@ class TestGetStats:
 
     def test_window_includes_recent_records(self, collector):
         import sqlite3
+
         recent_time = time.time() - 60  # 1 minute ago
         conn = sqlite3.connect(collector._db_path)
         conn.execute(
@@ -232,6 +246,7 @@ class TestGetStats:
     def test_db_created_automatically(self, tmp_path):
         """DB directory should be auto-created."""
         from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
+
         nested_path = tmp_path / "a" / "b" / "c" / "metrics.db"
         MetricsCollector(db_path=str(nested_path))
         assert nested_path.exists()
@@ -240,6 +255,7 @@ class TestGetStats:
 # ---------------------------------------------------------------------------
 # record() convenience wrapper
 # ---------------------------------------------------------------------------
+
 
 class TestRecord:
     def test_metrics_collector_record_convenience(self, collector):

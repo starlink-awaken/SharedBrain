@@ -27,6 +27,7 @@ from organs.D_Governance.organs.committee import Committee, CommitteeFactory
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_memory_adr_storage() -> SQLiteADRStorage:
     """Return an in-memory ADR storage for test isolation."""
     return SQLiteADRStorage(db_path=":memory:")
@@ -48,15 +49,11 @@ class TestGovernanceChain:
         """Importing D-Governance organs must not modify D-Immunity module state."""
         import sys
 
-        immunity_keys_before = {
-            k for k in sys.modules if "D_Immunity" in k or "D-Immunity" in k
-        }
+        immunity_keys_before = {k for k in sys.modules if "D_Immunity" in k or "D-Immunity" in k}
         # Re-trigger governance import (already cached; harmless)
         from organs.D_Governance.organs.committee import Committee  # noqa: F401
 
-        immunity_keys_after = {
-            k for k in sys.modules if "D_Immunity" in k or "D-Immunity" in k
-        }
+        immunity_keys_after = {k for k in sys.modules if "D_Immunity" in k or "D-Immunity" in k}
         assert immunity_keys_before == immunity_keys_after, (
             "D-Governance import introduced unexpected D-Immunity module entries"
         )

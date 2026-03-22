@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -37,6 +38,7 @@ from organs.D_Gateway.organs.rate_limiter import RateLimiter
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_gateway() -> APIGateway:
     """Return a minimal APIGateway wired to stub OAuth2/RateLimiter instances."""
     return APIGateway(
@@ -62,6 +64,7 @@ class _FakeRequest:
 # =============================================================================
 # 1. Input Sanitization — _sanitize_path_param
 # =============================================================================
+
 
 class TestSanitizePathParam(unittest.TestCase):
     """5 tests covering valid / invalid path parameter values."""
@@ -99,6 +102,7 @@ class TestSanitizePathParam(unittest.TestCase):
 # 2. HMAC Timing-Safe Comparison
 # =============================================================================
 
+
 class TestHmacCompareDigest(unittest.TestCase):
     """3 tests verifying timing-safe comparison behaviour."""
 
@@ -120,6 +124,7 @@ class TestHmacCompareDigest(unittest.TestCase):
 # 3. Standardised Error Response Format
 # =============================================================================
 
+
 class TestStandardizedErrorFormat(unittest.TestCase):
     """3 tests verifying the error envelope always has error_code + trace_id."""
 
@@ -136,9 +141,7 @@ class TestStandardizedErrorFormat(unittest.TestCase):
 
     def test_error_response_trace_id_populated_when_provided(self):
         """ISC-sec-11: trace_id is propagated when caller provides it."""
-        resp = APIResponse.error(
-            "Not found", status_code=404, code="not_found", trace_id="abc-123"
-        )
+        resp = APIResponse.error("Not found", status_code=404, code="not_found", trace_id="abc-123")
         self.assertEqual(resp.body["trace_id"], "abc-123")
         self.assertEqual(resp.body["error_code"], "NOT_FOUND")
 
@@ -151,6 +154,7 @@ class TestStandardizedErrorFormat(unittest.TestCase):
 # =============================================================================
 # 4. DEFAULT_SECRET_KEY Enforcement (no silent fallback)
 # =============================================================================
+
 
 class TestClusterKeyEnforcement(unittest.TestCase):
     """3 tests verifying the gateway rejects missing BOS_CLUSTER_KEY."""
@@ -176,6 +180,7 @@ class TestClusterKeyEnforcement(unittest.TestCase):
         os.environ["BOS_CLUSTER_KEY"] = "my-test-secret"
         key = _get_cluster_key()
         self.assertEqual(key, "my-test-secret")
+
 
 class TestClusterKeyEnforcementAsync(unittest.IsolatedAsyncioTestCase):
     """Async variant for handler-level cluster key tests."""

@@ -120,40 +120,74 @@ _ERROR_PATTERNS: dict[str, dict[str, Any]] = {
     },
     # === ENHANCED: Network & API errors ===
     "connection_error": {
-        "keywords": ["ConnectionError", "ConnectionRefusedError", "ConnectionResetError",
-                     "Max retries exceeded", "Connection timed out"],
+        "keywords": [
+            "ConnectionError",
+            "ConnectionRefusedError",
+            "ConnectionResetError",
+            "Max retries exceeded",
+            "Connection timed out",
+        ],
         "category": "connection_error",
         "strategy": "add_retry_logic",
     },
     "http_error": {
-        "keywords": ["HTTPError", "requests.exceptions", "urllib.error",
-                     "status code 4", "status code 5", "503", "502", "500"],
+        "keywords": [
+            "HTTPError",
+            "requests.exceptions",
+            "urllib.error",
+            "status code 4",
+            "status code 5",
+            "503",
+            "502",
+            "500",
+        ],
         "category": "http_error",
         "strategy": "handle_http_error",
     },
     "network_timeout": {
-        "keywords": ["NetworkError", "socket.timeout", "Read timed out",
-                     "Connection pool", "Max retries exceeded with url"],
+        "keywords": [
+            "NetworkError",
+            "socket.timeout",
+            "Read timed out",
+            "Connection pool",
+            "Max retries exceeded with url",
+        ],
         "category": "network_timeout",
         "strategy": "add_network_timeout",
     },
     # === ENHANCED: Database errors ===
     "database_error": {
-        "keywords": ["OperationalError", "ProgrammingError", "DataError",
-                     "IntegrityError", "NotNullViolation", "UniqueViolation",
-                     "FOREIGN KEY constraint", "UNIQUE constraint"],
+        "keywords": [
+            "OperationalError",
+            "ProgrammingError",
+            "DataError",
+            "IntegrityError",
+            "NotNullViolation",
+            "UniqueViolation",
+            "FOREIGN KEY constraint",
+            "UNIQUE constraint",
+        ],
         "category": "database_error",
         "strategy": "fix_database_query",
     },
     "sql_error": {
-        "keywords": ["sqlalchemy.exc", "sqlite3.Error", "psycopg2.Error",
-                     "pymysql.err", "cx_Oracle.Error"],
+        "keywords": [
+            "sqlalchemy.exc",
+            "sqlite3.Error",
+            "psycopg2.Error",
+            "pymysql.err",
+            "cx_Oracle.Error",
+        ],
         "category": "sql_error",
         "strategy": "sanitize_sql",
     },
     "database_connection": {
-        "keywords": ["could not connect to server", "Access denied",
-                     "Too many connections", "database is locked"],
+        "keywords": [
+            "could not connect to server",
+            "Access denied",
+            "Too many connections",
+            "database is locked",
+        ],
         "category": "database_connection",
         "strategy": "handle_db_connection",
     },
@@ -164,78 +198,115 @@ _ERROR_PATTERNS: dict[str, dict[str, Any]] = {
         "strategy": "add_deadlock_retry",
     },
     "race_condition": {
-        "keywords": ["RaceCondition", "concurrent.futures", "ThreadPoolExecutor",
-                     "ProcessPoolExecutor", "shared", "mutable state"],
+        "keywords": [
+            "RaceCondition",
+            "concurrent.futures",
+            "ThreadPoolExecutor",
+            "ProcessPoolExecutor",
+            "shared",
+            "mutable state",
+        ],
         "category": "race_condition",
         "strategy": "add_threading_lock",
     },
     "concurrency_error": {
-        "keywords": ["RuntimeError", "threads exited", "process exited",
-                     "multiprocessing", "Pool is not running"],
+        "keywords": [
+            "RuntimeError",
+            "threads exited",
+            "process exited",
+            "multiprocessing",
+            "Pool is not running",
+        ],
         "category": "concurrency_error",
         "strategy": "fix_concurrency_issue",
     },
     # === ENHANCED: File & IO errors ===
     "file_not_found": {
-        "keywords": ["FileNotFoundError", "No such file", "Is a directory",
-                     "directory is not empty", "Path does not exist"],
+        "keywords": [
+            "FileNotFoundError",
+            "No such file",
+            "Is a directory",
+            "directory is not empty",
+            "Path does not exist",
+        ],
         "category": "file_not_found",
         "strategy": "create_missing_path",
     },
     "permission_error": {
-        "keywords": ["PermissionError", "Permission denied", "Access denied",
-                     "cannot open", "read-only"],
+        "keywords": [
+            "PermissionError",
+            "Permission denied",
+            "Access denied",
+            "cannot open",
+            "read-only",
+        ],
         "category": "permission_error",
         "strategy": "fix_file_permissions",
     },
     "disk_full": {
-        "keywords": ["No space left", "Disk full", "Disk quota exceeded",
-                     "Device has no space"],
+        "keywords": ["No space left", "Disk full", "Disk quota exceeded", "Device has no space"],
         "category": "disk_full",
         "strategy": "handle_disk_full",
     },
     "encoding_error": {
-        "keywords": ["UnicodeDecodeError", "UnicodeEncodeError", "codec can't decode",
-                     "encoding", "ascii", "utf-8"],
+        "keywords": [
+            "UnicodeDecodeError",
+            "UnicodeEncodeError",
+            "codec can't decode",
+            "encoding",
+            "ascii",
+            "utf-8",
+        ],
         "category": "encoding_error",
         "strategy": "add_encoding_handler",
     },
     # === ENHANCED: Memory & resource errors ===
     "memory_error": {
-        "keywords": ["MemoryError", "out of memory", "Cannot allocate memory",
-                     "killed", "OOM"],
+        "keywords": ["MemoryError", "out of memory", "Cannot allocate memory", "killed", "OOM"],
         "category": "memory_error",
         "strategy": "optimize_memory_usage",
     },
     "resource_warning": {
-        "keywords": ["ResourceWarning", "unclosed", "resource leak",
-                     "socket gaierror"],
+        "keywords": ["ResourceWarning", "unclosed", "resource leak", "socket gaierror"],
         "category": "resource_warning",
         "strategy": "fix_resource_leak",
     },
     # === ENHANCED: JSON & serialization errors ===
     "json_error": {
-        "keywords": ["JSONDecodeError", "json.decoder.JSONDecodeError",
-                     "Expecting value", "Expecting property name"],
+        "keywords": [
+            "JSONDecodeError",
+            "json.decoder.JSONDecodeError",
+            "Expecting value",
+            "Expecting property name",
+        ],
         "category": "json_error",
         "strategy": "fix_json_parse",
     },
     "serialization_error": {
-        "keywords": ["PicklingError", "Can't pickle", "SerializationError",
-                     "Marshal error"],
+        "keywords": ["PicklingError", "Can't pickle", "SerializationError", "Marshal error"],
         "category": "serialization_error",
         "strategy": "fix_serialization",
     },
     # === ENHANCED: Configuration & environment errors ===
     "config_error": {
-        "keywords": ["ConfigError", "ConfigurationError", "Invalid configuration",
-                     "Missing configuration", "EnvironmentError", ".env"],
+        "keywords": [
+            "ConfigError",
+            "ConfigurationError",
+            "Invalid configuration",
+            "Missing configuration",
+            "EnvironmentError",
+            ".env",
+        ],
         "category": "config_error",
         "strategy": "fix_config",
     },
     "env_error": {
-        "keywords": ["EnvironmentError", "EnvironmentVariableNotFound",
-                     "HOME is not set", "PATH not found"],
+        "keywords": [
+            "EnvironmentError",
+            "EnvironmentVariableNotFound",
+            "HOME is not set",
+            "PATH not found",
+        ],
         "category": "env_error",
         "strategy": "handle_env_error",
     },
@@ -261,8 +332,11 @@ def _match_error_pattern(message: str, traceback: str | None) -> dict[str, Any]:
 # Patch generation helpers
 # ---------------------------------------------------------------------------
 
+
 def _generate_import_patch(
-    source: str, message: str, original: str,
+    source: str,
+    message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Try to craft an import-fix patch. Returns (patched, description, confidence)."""
     module_name = ""
@@ -283,22 +357,24 @@ def _generate_import_patch(
 
 
 def _generate_attribute_patch(
-    source: str, message: str, original: str,
+    source: str,
+    message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Wrap attribute access in getattr guard."""
     attr = ""
     if "has no attribute" in message:
         attr = message.split("has no attribute")[-1].strip().strip("'\"")
     if attr and f".{attr}" in original:
-        patched = original.replace(
-            f".{attr}", f"getattr(self, '{attr}', None)"
-        )
+        patched = original.replace(f".{attr}", f"getattr(self, '{attr}', None)")
         return patched, f"Guard attribute access: {attr}", 0.65
     return original, "attribute guard (no-op)", 0.2
 
 
 def _generate_generic_patch(
-    source: str, message: str, original: str,
+    source: str,
+    message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Wrap the entire body in a try/except as a last resort."""
     # Safely escape the original source to prevent code injection
@@ -310,48 +386,49 @@ def _generate_generic_patch(
         wrapped.append(indent + line if line.strip() else line)
     wrapped.append("except Exception as _heal_exc:\n")
     wrapped.append(f"{indent}import logging as _hl\n")
-    wrapped.append(
-        f"{indent}_hl.getLogger(__name__).warning("
-        f'"self-heal wrapped: %s", _heal_exc)\n'
-    )
+    wrapped.append(f'{indent}_hl.getLogger(__name__).warning("self-heal wrapped: %s", _heal_exc)\n')
     return "".join(wrapped), "Wrap in try/except guard", 0.4
 
 
 # === ENHANCED: Additional patch generators for new error types ===
 
+
 def _generate_key_guard_patch(
-    _source: str, message: str, original: str,
+    _source: str,
+    message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Guard dict key access with .get() to prevent KeyError."""
     key = ""
     if "KeyError" in message:
         # Extract key name from message like "KeyError: 'foo'"
         import re
+
         match = re.search(r"KeyError[:\s]+['\"]?(\w+)['\"]?", message)
         if match:
             key = match.group(1)
     if key and f'["{key}"]' in original:
-        patched = original.replace(
-            f'["{key}"]', f'.get("{key}")'
-        )
+        patched = original.replace(f'["{key}"]', f'.get("{key}")')
         return patched, f"Guard key access: {key}", 0.70
     return original, "key guard (no-op)", 0.2
 
 
 def _generate_bounds_check_patch(
-    _source: str, message: str, original: str,
+    _source: str,
+    message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Add bounds check before list/index access."""
     if "IndexError" in message or "list index out of range" in message:
-        patched = original.replace(
-            "]", ".pop() if len(] > 0 else None]"
-        )
+        patched = original.replace("]", ".pop() if len(] > 0 else None]")
         return patched, "Add bounds check", 0.60
     return original, "bounds check (no-op)", 0.2
 
 
 def _generate_timeout_retry_patch(
-    _source: str, _message: str, original: str,
+    _source: str,
+    _message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Wrap code with retry logic for timeout handling."""
     indent = "    "
@@ -366,13 +443,17 @@ def _generate_timeout_retry_patch(
 
 
 def _generate_retry_logic_patch(
-    _source: str, _message: str, original: str,
+    _source: str,
+    _message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Add exponential backoff retry for network/connection errors."""
     indent = "    "
     wrapped = [
-        "import time\n", "import logging\n",
-        "_retry_count = 3\n", "_retry_delay = 1.0\n",
+        "import time\n",
+        "import logging\n",
+        "_retry_count = 3\n",
+        "_retry_delay = 1.0\n",
         "for _attempt in range(_retry_count):\n",
     ]
     lines = original.splitlines(keepends=True)
@@ -388,14 +469,16 @@ def _generate_retry_logic_patch(
 
 
 def _generate_encoding_handler_patch(
-    _source: str, _message: str, original: str,
+    _source: str,
+    _message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Add encoding error handling to file operations."""
     if "open(" in original and "encoding=" not in original:
         # Add utf-8 encoding with error handling
         patched = original.replace(
             "open(",
-            'open(',  # Will be enhanced with fallback
+            "open(",  # Will be enhanced with fallback
         )
         # Add a try/except for encoding issues
         lines = original.splitlines(keepends=True)
@@ -415,7 +498,9 @@ def _generate_encoding_handler_patch(
 
 
 def _generate_json_fallback_patch(
-    _source: str, _message: str, original: str,
+    _source: str,
+    _message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Add JSON parse fallback for malformed JSON."""
     indent = "    "
@@ -433,7 +518,9 @@ def _generate_json_fallback_patch(
 
 
 def _generate_threading_lock_patch(
-    _source: str, _message: str, original: str,
+    _source: str,
+    _message: str,
+    original: str,
 ) -> tuple[str, str, float]:
     """Add threading lock for race condition protection."""
     if "import threading" not in original and "from threading import" not in original:
@@ -466,6 +553,7 @@ _PATCH_GENERATORS: dict[str, Any] = {
 # ---------------------------------------------------------------------------
 # SelfHealingLoop
 # ---------------------------------------------------------------------------
+
 
 class SelfHealingLoop:
     """Complete self-healing cycle for autonomous error recovery.
@@ -552,7 +640,8 @@ class SelfHealingLoop:
         """Create healing session, validate error severity."""
         with self._lock:
             active = [
-                s for s in self._sessions.values()
+                s
+                for s in self._sessions.values()
                 if s.phase not in (HealingPhase.COMPLETE, HealingPhase.FAILED)
             ]
             if len(active) >= self.MAX_CONCURRENT_SESSIONS:
@@ -585,7 +674,8 @@ class SelfHealingLoop:
 
         _log.info(
             "Healing session %s created for error %s",
-            session.session_id, error.error_id,
+            session.session_id,
+            error.error_id,
         )
         session.phase = HealingPhase.DIAGNOSE
         return session
@@ -603,13 +693,17 @@ class SelfHealingLoop:
         }
         _log.info(
             "Diagnosis for %s: category=%s strategy=%s",
-            session.session_id, diagnosis["category"], diagnosis["strategy"],
+            session.session_id,
+            diagnosis["category"],
+            diagnosis["strategy"],
         )
         session.phase = HealingPhase.GENERATE
         return diagnosis
 
     def generate_patch(
-        self, session: HealingSession, diagnosis: dict[str, Any],
+        self,
+        session: HealingSession,
+        diagnosis: dict[str, Any],
     ) -> list[HealingPatch]:
         """Generate candidate patches based on diagnosis."""
         session.phase = HealingPhase.GENERATE
@@ -620,7 +714,9 @@ class SelfHealingLoop:
 
         generator = _PATCH_GENERATORS.get(strategy, _generate_generic_patch)
         patched_content, description, confidence = generator(
-            source, session.error.message, original_content,
+            source,
+            session.error.message,
+            original_content,
         )
 
         patch = HealingPatch(
@@ -636,17 +732,21 @@ class SelfHealingLoop:
         candidates = [patch]
         if confidence < self.MIN_PATCH_CONFIDENCE:
             generic_content, g_desc, g_conf = _generate_generic_patch(
-                source, session.error.message, original_content,
+                source,
+                session.error.message,
+                original_content,
             )
-            candidates.append(HealingPatch(
-                patch_id=str(uuid.uuid4()),
-                error_id=session.error.error_id,
-                description=g_desc,
-                target_file=source,
-                original_content=original_content,
-                patched_content=generic_content,
-                confidence=g_conf,
-            ))
+            candidates.append(
+                HealingPatch(
+                    patch_id=str(uuid.uuid4()),
+                    error_id=session.error.error_id,
+                    description=g_desc,
+                    target_file=source,
+                    original_content=original_content,
+                    patched_content=generic_content,
+                    confidence=g_conf,
+                )
+            )
 
         session.patches = [p for p in candidates if p.confidence >= self.MIN_PATCH_CONFIDENCE]
         session.phase = HealingPhase.AUDIT
@@ -657,9 +757,9 @@ class SelfHealingLoop:
         orig_lines = patch.original_content.splitlines()
         new_lines = patch.patched_content.splitlines()
         diff_size = abs(len(new_lines) - len(orig_lines))
-        changed_lines = sum(
-            1 for a, b in zip(orig_lines, new_lines, strict=False) if a != b
-        ) + abs(len(new_lines) - len(orig_lines))
+        changed_lines = sum(1 for a, b in zip(orig_lines, new_lines, strict=False) if a != b) + abs(
+            len(new_lines) - len(orig_lines)
+        )
 
         threat_level = 1
         reasons: list[str] = []
@@ -700,7 +800,9 @@ class SelfHealingLoop:
         }
         _log.info(
             "Audit patch %s: approved=%s threat=%d",
-            patch.patch_id, approved, threat_level,
+            patch.patch_id,
+            approved,
+            threat_level,
         )
         return result
 
@@ -708,9 +810,9 @@ class SelfHealingLoop:
         """Apply patch with rollback snapshot. Returns success."""
         session.phase = HealingPhase.APPLY
         with self._lock:
-            self._rollback_store.setdefault(session.session_id, {})[
-                patch.target_file
-            ] = patch.original_content
+            self._rollback_store.setdefault(session.session_id, {})[patch.target_file] = (
+                patch.original_content
+            )
 
         try:
             self._write_source(patch.target_file, patch.patched_content)
@@ -769,7 +871,8 @@ class SelfHealingLoop:
     def get_active_sessions(self) -> list[HealingSession]:
         with self._lock:
             return [
-                s for s in self._sessions.values()
+                s
+                for s in self._sessions.values()
                 if s.phase not in (HealingPhase.COMPLETE, HealingPhase.FAILED)
             ]
 
@@ -806,9 +909,7 @@ class SelfHealingLoop:
         with self._lock:
             self._stats["total"] += 1
             et = session.error.error_type
-            self._stats["by_error_type"][et] = (
-                self._stats["by_error_type"].get(et, 0) + 1
-            )
+            self._stats["by_error_type"][et] = self._stats["by_error_type"].get(et, 0) + 1
             if session.phase == HealingPhase.COMPLETE:
                 self._stats["success"] += 1
             else:
@@ -829,6 +930,7 @@ class SelfHealingLoop:
     def _validate_write_path(self, path: str) -> bool:
         """Validate that the target path is within allowed project directory."""
         import os
+
         # Get project root (assuming this file is in organs/D-Genesis/organs/)
         project_root = os.path.abspath(".")
         target_path = os.path.abspath(path)

@@ -10,6 +10,7 @@ Keywords: [alerting, alert-router, slo, metrics, audit, monitoring]
 Summary: "Core unit tests for D-Monitoring: AlertRouter, alerting.py, SLORecorder, MetricsCollector (TEST-02)"
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -55,6 +56,7 @@ try:
         AlertRule,
         _evaluate_condition,
     )
+
     _HAS_ALERTING = True
 except ImportError:
     _HAS_ALERTING = False
@@ -67,18 +69,21 @@ try:
     )
     from organs.D_Monitoring.organs.metrics_collector import MetricStats
     from organs.D_Monitoring.organs.slo_recorder import SLOStatus
+
     _HAS_ALERT_ROUTER = True
 except ImportError:
     _HAS_ALERT_ROUTER = False
 
 try:
     from organs.D_Monitoring.organs.slo_recorder import SLORecorder, SLOStatus
+
     _HAS_SLO = True
 except ImportError:
     _HAS_SLO = False
 
 try:
     from organs.D_Monitoring.organs.metrics_collector import MetricsCollector, MetricStats
+
     _HAS_METRICS = True
 except ImportError:
     _HAS_METRICS = False
@@ -94,6 +99,7 @@ except ImportError:
 # =============================================================================
 # alerting.py — Alert, AlertRule, AlertManager, _evaluate_condition
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_ALERTING, reason="alerting module unavailable")
 class TestAlertCreation:
@@ -200,15 +206,14 @@ class TestAlertManager:
             AlertRule(name="mem", condition="mem > 90", severity="critical"),
         ]
         manager = AlertManager(rules=rules, alerters=[])
-        fired = asyncio.run(
-            manager.evaluate({"cpu": 95.0, "mem": 95.0})
-        )
+        fired = asyncio.run(manager.evaluate({"cpu": 95.0, "mem": 95.0}))
         assert len(fired) == 2
 
 
 # =============================================================================
 # AlertRouter  (organs/D_Monitoring/organs/alert_router.py)
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_ALERT_ROUTER, reason="alert_router module unavailable")
 class TestAlertRouter:
@@ -299,9 +304,7 @@ class TestAlertRouter:
         assert AlertLevel.WARNING < AlertLevel.CRITICAL
         assert AlertLevel.CRITICAL < AlertLevel.EMERGENCY
 
-    def test_route_critical_goes_to_prime(
-        self, router: AlertRouter
-    ) -> None:
+    def test_route_critical_goes_to_prime(self, router: AlertRouter) -> None:
         """route() maps CRITICAL alerts to @Prime."""
         alert = Alert(
             level=AlertLevel.CRITICAL,
@@ -314,9 +317,7 @@ class TestAlertRouter:
         recipient = router.route(alert)
         assert recipient == "@Prime"
 
-    def test_route_warning_goes_to_operator(
-        self, router: AlertRouter
-    ) -> None:
+    def test_route_warning_goes_to_operator(self, router: AlertRouter) -> None:
         """route() maps WARNING alerts to @Operator."""
         alert = Alert(
             level=AlertLevel.WARNING,
@@ -329,9 +330,7 @@ class TestAlertRouter:
         recipient = router.route(alert)
         assert recipient == "@Operator"
 
-    def test_route_info_goes_to_operator(
-        self, router: AlertRouter
-    ) -> None:
+    def test_route_info_goes_to_operator(self, router: AlertRouter) -> None:
         """route() maps INFO alerts to @Operator."""
         alert = Alert(
             level=AlertLevel.INFO,
@@ -343,9 +342,7 @@ class TestAlertRouter:
         )
         assert router.route(alert) == "@Operator"
 
-    def test_evaluate_emergency_exceeds_critical(
-        self, router: AlertRouter
-    ) -> None:
+    def test_evaluate_emergency_exceeds_critical(self, router: AlertRouter) -> None:
         """p95 > 3000ms triggers EMERGENCY level (higher than CRITICAL)."""
         stats = MetricStats(
             endpoint="/api/payment",
@@ -367,14 +364,13 @@ class TestAlertRouter:
         )
         alerts = router.evaluate(stats, slo)
         levels = [a.level for a in alerts]
-        assert any(lvl >= AlertLevel.EMERGENCY for lvl in levels), (
-            f"Expected EMERGENCY in {levels}"
-        )
+        assert any(lvl >= AlertLevel.EMERGENCY for lvl in levels), f"Expected EMERGENCY in {levels}"
 
 
 # =============================================================================
 # SLORecorder  (organs/D_Monitoring/organs/slo_recorder.py)
 # =============================================================================
+
 
 @pytest.mark.skipif(not _HAS_SLO, reason="slo_recorder module unavailable")
 class TestSLORecorder:
@@ -429,6 +425,7 @@ class TestSLORecorder:
 # MetricsCollector — basic record() / get_stats()
 # =============================================================================
 
+
 @pytest.mark.skipif(not _HAS_METRICS, reason="metrics_collector module unavailable")
 class TestMetricsCollector:
     """MetricsCollector.record() and get_stats() aggregation."""
@@ -452,9 +449,7 @@ class TestMetricsCollector:
         assert stats.sample_count >= 5
         assert stats.p95_ms > 0
 
-    def test_get_stats_missing_endpoint_returns_none(
-        self, collector: MetricsCollector
-    ) -> None:
+    def test_get_stats_missing_endpoint_returns_none(self, collector: MetricsCollector) -> None:
         """get_stats() for an endpoint with no records returns None."""
         stats = collector.get_stats("/no/records/here")
         assert stats is None

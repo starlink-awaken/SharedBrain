@@ -6,31 +6,48 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-__all__ = ['OrgForm', 'StrategyMode', 'StrategyType', 'ExecutionConfig', 'ExecutionPlan', 'StrategyContext', 'StrategyResult', 'AgileSprintStrategy', 'DebateCouncilStrategy', 'ExecutionStrategy', 'HarnessEvaluationStrategy', 'ParallelWorkstreamStrategy', 'StrategySelector', 'SwarmStrategy', 'WaterfallStrategy', 'ExecutionStrategyLibrary']
+__all__ = [
+    "OrgForm",
+    "StrategyMode",
+    "StrategyType",
+    "ExecutionConfig",
+    "ExecutionPlan",
+    "StrategyContext",
+    "StrategyResult",
+    "AgileSprintStrategy",
+    "DebateCouncilStrategy",
+    "ExecutionStrategy",
+    "HarnessEvaluationStrategy",
+    "ParallelWorkstreamStrategy",
+    "StrategySelector",
+    "SwarmStrategy",
+    "WaterfallStrategy",
+    "ExecutionStrategyLibrary",
+]
 
 class StrategyMode(StrEnum):
-    PARALLEL_WORKSTREAM = 'parallel_workstream'
-    WATERFALL = 'waterfall'
-    AGILE_SPRINT = 'agile_sprint'
-    SWARM = 'swarm'
-    DEBATE_COUNCIL = 'debate_council'
-    HARNESS_EVAL = 'harness_eval'
+    PARALLEL_WORKSTREAM = "parallel_workstream"
+    WATERFALL = "waterfall"
+    AGILE_SPRINT = "agile_sprint"
+    SWARM = "swarm"
+    DEBATE_COUNCIL = "debate_council"
+    HARNESS_EVAL = "harness_eval"
 
 class StrategyType(StrEnum):
-    PARALLEL_WORKSTREAM = 'parallel_workstream'
-    AGILE_SPRINT = 'agile_sprint'
-    KANBAN = 'kanban'
-    WATERFALL = 'waterfall'
-    SWARM = 'swarm'
-    ADAPTIVE = 'adaptive'
+    PARALLEL_WORKSTREAM = "parallel_workstream"
+    AGILE_SPRINT = "agile_sprint"
+    KANBAN = "kanban"
+    WATERFALL = "waterfall"
+    SWARM = "swarm"
+    ADAPTIVE = "adaptive"
 
 class OrgForm(StrEnum):
-    FLAT = 'flat'
-    HIERARCHICAL = 'hierarchical'
-    MATRIX = 'matrix'
-    POD = 'pod'
-    GUILD = 'guild'
-    TIGER_TEAM = 'tiger_team'
+    FLAT = "flat"
+    HIERARCHICAL = "hierarchical"
+    MATRIX = "matrix"
+    POD = "pod"
+    GUILD = "guild"
+    TIGER_TEAM = "tiger_team"
 
 @dataclass
 class StrategyContext:
@@ -150,7 +167,7 @@ class ExecutionStrategyLibrary:
     @staticmethod
     def waterfall() -> ExecutionPlan: ...
     @staticmethod
-    def swarm(target: str = '') -> ExecutionPlan: ...
+    def swarm(target: str = "") -> ExecutionPlan: ...
     @staticmethod
     def adaptive() -> ExecutionPlan: ...
     @classmethod

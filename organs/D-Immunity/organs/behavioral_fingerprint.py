@@ -4,6 +4,7 @@
 # status: active
 # ---
 """BehavioralFingerprintEngine — Welford online baseline + Z-score anomaly detection + metabolic freeze."""
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -31,6 +32,7 @@ except ImportError:
     try:
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
     except ImportError:
+
         class BaseMembrane:
             """Fallback stub when BaseMembrane is unavailable."""
 
@@ -60,11 +62,11 @@ class AgentFingerprint:
 
     agent_id: str
     call_history: list[float] = field(default_factory=list)  # timestamps (last 1000)
-    mean_rate: float = 0.0          # rolling mean calls/minute
-    stddev_rate: float = 0.0        # rolling stddev calls/minute
-    sample_count: int = 0           # total Welford samples seen
+    mean_rate: float = 0.0  # rolling mean calls/minute
+    stddev_rate: float = 0.0  # rolling stddev calls/minute
+    sample_count: int = 0  # total Welford samples seen
     last_updated: float = field(default_factory=time.time)
-    anomaly_strikes: int = 0        # consecutive anomalous windows
+    anomaly_strikes: int = 0  # consecutive anomalous windows
     is_frozen: bool = False
     # Cross-domain tracking
     total_calls: int = 0
@@ -153,7 +155,9 @@ class BehavioralFingerprintEngine(BaseMembrane):
                 fp.anomaly_strikes += 1
                 _log.warning(
                     "Anomaly detected for agent %s: z=%.2f strikes=%d",
-                    agent_id, z, fp.anomaly_strikes,
+                    agent_id,
+                    z,
+                    fp.anomaly_strikes,
                 )
                 if fp.anomaly_strikes >= self.ANOMALY_STRIKES_TO_FREEZE:
                     need_freeze = True
@@ -204,6 +208,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
         """
         try:
             from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
+
             guard = ImmunityGuard()
             guard._freeze_agent(agent_id, reason=reason)
         except (ImportError, AttributeError, OSError) as exc:
@@ -248,11 +253,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
                 else:
                     state = "OK"
 
-                cross_ratio = (
-                    fp.cross_domain_calls / fp.total_calls
-                    if fp.total_calls > 0
-                    else 0.0
-                )
+                cross_ratio = fp.cross_domain_calls / fp.total_calls if fp.total_calls > 0 else 0.0
 
                 result[agent_id] = {
                     "state": state,
@@ -287,9 +288,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
         delta = current_rate - fp.mean_rate
         fp.mean_rate += delta / n
         delta2 = current_rate - fp.mean_rate
-        fp.stddev_rate = sqrt(
-            (fp.stddev_rate ** 2 * (n - 1) + delta * delta2) / n
-        )
+        fp.stddev_rate = sqrt((fp.stddev_rate**2 * (n - 1) + delta * delta2) / n)
         fp.sample_count = n
 
 

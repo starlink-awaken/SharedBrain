@@ -5,12 +5,18 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-__all__ = ['StorageBackend', 'SnapshotInfo', 'OptimizedSnapshotManager', 'SnapshotManager', 'get_snapshot_manager']
+__all__ = [
+    "StorageBackend",
+    "SnapshotInfo",
+    "OptimizedSnapshotManager",
+    "SnapshotManager",
+    "get_snapshot_manager",
+]
 
 class StorageBackend(Enum):
-    SQLITE = 'sqlite'
-    FILE = 'file'
-    MEMORY = 'memory'
+    SQLITE = "sqlite"
+    FILE = "file"
+    MEMORY = "memory"
 
 @dataclass
 class SnapshotInfo:
@@ -24,10 +30,15 @@ class OptimizedSnapshotManager:
     backend: Incomplete
     storage_path: Incomplete
     def __init__(self, backend: StorageBackend = ..., storage_path: str | None = None) -> None: ...
-    def save_snapshot(self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None) -> SnapshotInfo: ...
+    def save_snapshot(
+        self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None
+    ) -> SnapshotInfo: ...
     def load_snapshot(self, snapshot_id: str) -> Any: ...
     def delete_snapshot(self, snapshot_id: str) -> bool: ...
     def list_snapshots(self) -> list[SnapshotInfo]: ...
+
 SnapshotManager = OptimizedSnapshotManager
 
-def get_snapshot_manager(backend: StorageBackend = ..., storage_path: str | None = None) -> OptimizedSnapshotManager: ...
+def get_snapshot_manager(
+    backend: StorageBackend = ..., storage_path: str | None = None
+) -> OptimizedSnapshotManager: ...

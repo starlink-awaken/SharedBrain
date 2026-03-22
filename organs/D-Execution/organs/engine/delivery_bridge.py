@@ -106,13 +106,16 @@ class DeliveryBridge:
             attempt=attempt,
         )
 
-        self._emit("delivery.task.dispatched", {
-            "task_id": task_id,
-            "worker_id": worker_id,
-            "attempt": attempt,
-            "metadata": metadata or {},
-            "trace_id": record.trace_id,
-        })
+        self._emit(
+            "delivery.task.dispatched",
+            {
+                "task_id": task_id,
+                "worker_id": worker_id,
+                "attempt": attempt,
+                "metadata": metadata or {},
+                "trace_id": record.trace_id,
+            },
+        )
 
         _log.info(
             "[DeliveryBridge] dispatched task=%s worker=%s attempt=%d",
@@ -137,12 +140,15 @@ class DeliveryBridge:
             result=result,
         )
 
-        self._emit("delivery.task.completed", {
-            "task_id": task_id,
-            "worker_id": worker_id,
-            "attempt": record.attempt,
-            "trace_id": record.trace_id,
-        })
+        self._emit(
+            "delivery.task.completed",
+            {
+                "task_id": task_id,
+                "worker_id": worker_id,
+                "attempt": record.attempt,
+                "trace_id": record.trace_id,
+            },
+        )
 
         _log.info("[DeliveryBridge] completed task=%s worker=%s", task_id, worker_id)
         return record
@@ -162,13 +168,16 @@ class DeliveryBridge:
             error=error,
         )
 
-        self._emit("delivery.task.failed", {
-            "task_id": task_id,
-            "worker_id": worker_id,
-            "error": error,
-            "attempt": record.attempt,
-            "trace_id": record.trace_id,
-        })
+        self._emit(
+            "delivery.task.failed",
+            {
+                "task_id": task_id,
+                "worker_id": worker_id,
+                "error": error,
+                "attempt": record.attempt,
+                "trace_id": record.trace_id,
+            },
+        )
 
         _log.warning(
             "[DeliveryBridge] failed task=%s worker=%s error=%s",
@@ -195,12 +204,15 @@ class DeliveryBridge:
                 task_id,
                 current,
             )
-            self._emit("delivery.retry.exhausted", {
-                "task_id": task_id,
-                "worker_id": worker_id,
-                "attempts": current,
-                "max_retries": self._max_retries,
-            })
+            self._emit(
+                "delivery.retry.exhausted",
+                {
+                    "task_id": task_id,
+                    "worker_id": worker_id,
+                    "attempts": current,
+                    "max_retries": self._max_retries,
+                },
+            )
             return None
 
         record = DeliveryRecord(
@@ -210,13 +222,16 @@ class DeliveryBridge:
             attempt=current + 1,
         )
 
-        self._emit("delivery.retry.triggered", {
-            "task_id": task_id,
-            "worker_id": worker_id,
-            "reason": reason,
-            "next_attempt": current + 1,
-            "trace_id": record.trace_id,
-        })
+        self._emit(
+            "delivery.retry.triggered",
+            {
+                "task_id": task_id,
+                "worker_id": worker_id,
+                "reason": reason,
+                "next_attempt": current + 1,
+                "trace_id": record.trace_id,
+            },
+        )
 
         _log.info(
             "[DeliveryBridge] retry task=%s attempt=%d reason=%s",
@@ -243,12 +258,15 @@ class DeliveryBridge:
             result=result,
         )
 
-        self._emit("delivery.result.delivered", {
-            "task_id": task_id,
-            "worker_id": worker_id,
-            "caller_id": caller_id,
-            "trace_id": record.trace_id,
-        })
+        self._emit(
+            "delivery.result.delivered",
+            {
+                "task_id": task_id,
+                "worker_id": worker_id,
+                "caller_id": caller_id,
+                "trace_id": record.trace_id,
+            },
+        )
 
         # Clean up attempt tracking
         self._attempts.pop(task_id, None)

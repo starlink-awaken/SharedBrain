@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -156,8 +157,9 @@ def test_memrl_select_action_greedy(memrl):
 def test_memrl_select_action_random_explore(memrl):
     memrl._q["s1"] = {"a1": 2.0}
     # With epsilon=1.0, always random from known actions
-    results = {memrl.select_action("s1", known_actions=["a1", "a2", "a3"], epsilon=1.0)
-               for _ in range(30)}
+    results = {
+        memrl.select_action("s1", known_actions=["a1", "a2", "a3"], epsilon=1.0) for _ in range(30)
+    }
     assert len(results) > 1  # should see more than 1 unique action
 
 
@@ -286,42 +288,54 @@ def arena():
 
 
 def test_arena_register_and_run(arena):
-    arena.register_scenario(Scenario(
-        "s1", "Test Scenario",
-        run=lambda: {"result": "ok", "eu_used": 10, "eu_budget": 100},
-        validator=lambda r: r.get("result") == "ok",
-    ))
+    arena.register_scenario(
+        Scenario(
+            "s1",
+            "Test Scenario",
+            run=lambda: {"result": "ok", "eu_used": 10, "eu_budget": 100},
+            validator=lambda r: r.get("result") == "ok",
+        )
+    )
     result = arena.run_benchmark()
     assert result.overall_density() > 0
     assert result.scenarios[0].success is True
 
 
 def test_arena_failed_scenario(arena):
-    arena.register_scenario(Scenario(
-        "s_fail", "Failing Scenario",
-        run=lambda: (_ for _ in ()).throw(RuntimeError("boom")),
-    ))
+    arena.register_scenario(
+        Scenario(
+            "s_fail",
+            "Failing Scenario",
+            run=lambda: (_ for _ in ()).throw(RuntimeError("boom")),
+        )
+    )
     result = arena.run_benchmark()
     assert result.scenarios[0].success is False
     assert result.scenarios[0].accuracy == 0.0
 
 
 def test_arena_validator_false(arena):
-    arena.register_scenario(Scenario(
-        "s_wrong", "Wrong Result",
-        run=lambda: {"result": "wrong"},
-        validator=lambda r: r.get("result") == "correct",
-    ))
+    arena.register_scenario(
+        Scenario(
+            "s_wrong",
+            "Wrong Result",
+            run=lambda: {"result": "wrong"},
+            validator=lambda r: r.get("result") == "correct",
+        )
+    )
     result = arena.run_benchmark()
     assert result.scenarios[0].success is False
 
 
 def test_arena_intelligence_density_range(arena):
-    arena.register_scenario(Scenario(
-        "s2", "Dense Scenario",
-        run=lambda: {"result": "ok", "eu_used": 5, "eu_budget": 100},
-        validator=lambda r: True,
-    ))
+    arena.register_scenario(
+        Scenario(
+            "s2",
+            "Dense Scenario",
+            run=lambda: {"result": "ok", "eu_used": 5, "eu_budget": 100},
+            validator=lambda r: True,
+        )
+    )
     result = arena.run_benchmark()
     density = result.scenarios[0].intelligence_density
     assert 0.0 <= density <= 1.0
@@ -347,11 +361,17 @@ def test_arena_summary_format(arena):
 
 
 def test_arena_benchmark_result_overall_density(arena):
-    arena.register_scenario(Scenario(
-        "s_a", "A", run=lambda: {"result": "ok", "eu_used": 0, "eu_budget": 100},
-        validator=lambda r: True))
-    arena.register_scenario(Scenario(
-        "s_b", "B", run=lambda: (_ for _ in ()).throw(RuntimeError("x"))))
+    arena.register_scenario(
+        Scenario(
+            "s_a",
+            "A",
+            run=lambda: {"result": "ok", "eu_used": 0, "eu_budget": 100},
+            validator=lambda r: True,
+        )
+    )
+    arena.register_scenario(
+        Scenario("s_b", "B", run=lambda: (_ for _ in ()).throw(RuntimeError("x")))
+    )
     result = arena.run_benchmark()
     # One pass, one fail — density should be between 0 and 1
     density = result.overall_density()

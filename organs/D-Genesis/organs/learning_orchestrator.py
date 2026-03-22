@@ -7,6 +7,7 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -42,7 +43,6 @@ Tags:
 - meta-learning
 """
 _log = logging.getLogger(__name__)
-
 
 
 @dataclass
@@ -315,7 +315,9 @@ class LearningOrchestrator(BaseMembrane):
 
         # Derive reward from engine signal or task state
         if hasattr(self.exploration_engine, "get_reward_signal"):
-            reward = max(0.0, min(1.0, float(self.exploration_engine.get_reward_signal(selected_arm))))
+            reward = max(
+                0.0, min(1.0, float(self.exploration_engine.get_reward_signal(selected_arm)))
+            )
         else:
             reward = self._compute_task_reward(task.state)
 

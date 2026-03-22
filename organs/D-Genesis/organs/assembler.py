@@ -10,6 +10,7 @@ Summary: 'D-Genesis Assembler — constructs RoleProfiles from Orthogonal Materi
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

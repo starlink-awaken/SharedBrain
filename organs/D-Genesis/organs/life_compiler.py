@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -61,9 +62,9 @@ _VALID_UPDATE_TYPES = {"archetype", "dna_template", "rule"}
 class GenomeUpdate:
     """Payload for a genome write-back from the evolution pipeline."""
 
-    source: str          # "evolution" | "manual" | "federation"
-    update_type: str     # "archetype" | "dna_template" | "rule"
-    content: dict        # The actual update payload
+    source: str  # "evolution" | "manual" | "federation"
+    update_type: str  # "archetype" | "dna_template" | "rule"
+    content: dict  # The actual update payload
     author: str = ""
     timestamp: float = field(default_factory=time.time)
 
@@ -207,7 +208,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
             self.spore_templates.mkdir(parents=True, exist_ok=True)
             shutil.copy(src, dest)
             self._bump_genome_version(
-                GenomeUpdate(source="manual", update_type="dna_template", content={"path": dna_path}),
+                GenomeUpdate(
+                    source="manual", update_type="dna_template", content={"path": dna_path}
+                ),
             )
             _log.info("hot_reload_dna: reloaded %s -> %s", src, dest)
             return True
@@ -258,7 +261,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
         arch_dir.mkdir(parents=True, exist_ok=True)
         name = content.get("id", "unnamed")
         (arch_dir / f"{name}.json").write_text(
-            json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8",
+            json.dumps(content, ensure_ascii=False, indent=2),
+            encoding="utf-8",
         )
 
     def _bump_genome_version(self, update: GenomeUpdate) -> None:

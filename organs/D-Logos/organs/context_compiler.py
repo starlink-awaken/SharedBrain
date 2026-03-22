@@ -56,7 +56,7 @@ VALID_LAYERS = {"L0", "L1", "L2", "L3"}
 
 # Directories that SHOULD have AGENTS.md (top-level domains and key modules)
 REQUIRED_AGENTS_DIRS = [
-    ".",          # root
+    ".",  # root
     "nucleus",
     "organs",
     "bos_daemon",
@@ -98,6 +98,7 @@ REQUIRED_AGENTS_DIRS = [
 # Data classes
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class ValidationIssue:
     """A single validation finding for an AGENTS.md file."""
@@ -105,6 +106,7 @@ class ValidationIssue:
     path: Path
     severity: str  # "error" | "warning"
     message: str
+
 
 @dataclass
 class AgentContextFile:
@@ -114,6 +116,7 @@ class AgentContextFile:
     frontmatter: dict[str, Any]
     sections: list[str]
     content_hash: str
+
 
 @dataclass
 class ValidationResult:
@@ -133,9 +136,11 @@ class ValidationResult:
     def warning_count(self) -> int:
         return sum(1 for i in self.issues if i.severity == "warning")
 
+
 # ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
+
 
 def parse_agents_file(path: Path) -> AgentContextFile | None:
     """Parse an AGENTS.md file into structured data.
@@ -170,9 +175,11 @@ def parse_agents_file(path: Path) -> AgentContextFile | None:
         content_hash=content_hash,
     )
 
+
 # ---------------------------------------------------------------------------
 # Validator
 # ---------------------------------------------------------------------------
+
 
 def validate_agents_file(path: Path) -> ValidationResult:
     """Validate a single AGENTS.md file against the schema.
@@ -197,9 +204,7 @@ def validate_agents_file(path: Path) -> ValidationResult:
     # ── Frontmatter keys ───────────────────────────────────────────────────
     for key in REQUIRED_FRONTMATTER_KEYS:
         if key not in ctx.frontmatter:
-            result.issues.append(
-                ValidationIssue(path, "error", f"Missing frontmatter key: {key}")
-            )
+            result.issues.append(ValidationIssue(path, "error", f"Missing frontmatter key: {key}"))
 
     # ── Type validity ──────────────────────────────────────────────────────
     if "Type" in ctx.frontmatter and ctx.frontmatter["Type"] not in VALID_TYPES:
@@ -232,9 +237,11 @@ def validate_agents_file(path: Path) -> ValidationResult:
 
     return result
 
+
 # ---------------------------------------------------------------------------
 # Directory helpers
 # ---------------------------------------------------------------------------
+
 
 def find_missing_contexts(root: Path) -> list[Path]:
     """Return a list of directories that should have AGENTS.md but don't.
@@ -249,6 +256,7 @@ def find_missing_contexts(root: Path) -> list[Path]:
             missing.append(dir_path)
     return missing
 
+
 def check_all_contexts(root: Path) -> dict[Path, ValidationResult]:
     """Validate every AGENTS.md found recursively under *root*.
 
@@ -257,25 +265,22 @@ def check_all_contexts(root: Path) -> dict[Path, ValidationResult]:
     results: dict[Path, ValidationResult] = {}
     for agents_file in root.rglob("AGENTS.md"):
         # Skip hidden dirs and __pycache__
-        if any(
-            p.startswith(".") or p == "__pycache__"
-            for p in agents_file.parts
-        ):
+        if any(p.startswith(".") or p == "__pycache__" for p in agents_file.parts):
             continue
         results[agents_file] = validate_agents_file(agents_file)
     return results
+
 
 # ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
 
+
 def main() -> None:
     import argparse
     import sys
 
-    parser = argparse.ArgumentParser(
-        description="AGENTS.md context compiler and validator"
-    )
+    parser = argparse.ArgumentParser(description="AGENTS.md context compiler and validator")
     parser.add_argument(
         "--validate",
         metavar="PATH",
@@ -304,9 +309,7 @@ def main() -> None:
         if result.is_valid:
             print(f"✅ {path}: valid ({result.warning_count} warnings)")
         else:
-            print(
-                f"❌ {path}: {result.error_count} errors, {result.warning_count} warnings"
-            )
+            print(f"❌ {path}: {result.error_count} errors, {result.warning_count} warnings")
             for issue in result.issues:
                 prefix = "  ❌" if issue.severity == "error" else "  ⚠️"
                 print(f"{prefix} {issue.message}")
@@ -338,6 +341,7 @@ def main() -> None:
 
     else:
         parser.print_help()
+
 
 if __name__ == "__main__":
     main()

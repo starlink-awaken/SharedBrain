@@ -7,6 +7,7 @@ Domain: D-Execution
 ---
 LifecycleOrchestrator — end-to-end lifecycle chain tests.
 """
+
 from __future__ import annotations
 
 import threading
@@ -25,6 +26,7 @@ from organs.D_Execution.organs.engine.lifecycle_orchestrator import (
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_config(tmp_path: Path, **overrides) -> LifecycleConfig:
     """Build a LifecycleConfig wired to *tmp_path* for all I/O."""
@@ -49,6 +51,7 @@ def _seed_tmp(tmp_path: Path) -> None:
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def tmp_env(tmp_path: Path):
     """Return *tmp_path* after seeding it for a lifecycle run."""
@@ -69,6 +72,7 @@ def orchestrator(config: LifecycleConfig) -> LifecycleOrchestrator:
 # ---------------------------------------------------------------------------
 # 1. Full lifecycle
 # ---------------------------------------------------------------------------
+
 
 class TestFullLifecycle:
     def test_full_lifecycle_all_stages_succeed(self, orchestrator: LifecycleOrchestrator):
@@ -93,6 +97,7 @@ class TestFullLifecycle:
 # 2. Per-stage output verification
 # ---------------------------------------------------------------------------
 
+
 class TestStageOutputs:
     def test_lifecycle_bootstrap_stage_produces_identity(self, orchestrator: LifecycleOrchestrator):
         """Bootstrap stage output contains identity keys."""
@@ -105,7 +110,9 @@ class TestStageOutputs:
         assert "verified" in sr.output
         assert "timestamp" in sr.output
 
-    def test_lifecycle_ego_sense_receives_bootstrap_output(self, orchestrator: LifecycleOrchestrator):
+    def test_lifecycle_ego_sense_receives_bootstrap_output(
+        self, orchestrator: LifecycleOrchestrator
+    ):
         """EGO_SENSE receives identity produced by bootstrap."""
         boot = orchestrator.run_stage(
             LifecycleStage.BOOTSTRAP,
@@ -132,7 +139,9 @@ class TestStageOutputs:
         assert sr.status == "success", sr.error
         assert "evolution_results" in sr.output
 
-    def test_lifecycle_retrotranscribe_receives_evolution_output(self, orchestrator: LifecycleOrchestrator):
+    def test_lifecycle_retrotranscribe_receives_evolution_output(
+        self, orchestrator: LifecycleOrchestrator
+    ):
         """RETROTRANSCRIBE ingests evolution results and extracts patterns."""
         evo_out = {
             "evolution_results": [
@@ -149,6 +158,7 @@ class TestStageOutputs:
 # ---------------------------------------------------------------------------
 # 3. Error handling
 # ---------------------------------------------------------------------------
+
 
 class TestErrorHandling:
     def test_lifecycle_fails_fast_on_stage_error(self, tmp_env: Path):
@@ -188,6 +198,7 @@ class TestErrorHandling:
 # 4. Configuration & skipping
 # ---------------------------------------------------------------------------
 
+
 class TestConfiguration:
     def test_lifecycle_config_defaults(self):
         """Default LifecycleConfig has all stages enabled with 30s timeouts."""
@@ -224,6 +235,7 @@ class TestConfiguration:
 # 5. Duration / timing
 # ---------------------------------------------------------------------------
 
+
 class TestDuration:
     def test_lifecycle_records_duration_per_stage(self, orchestrator: LifecycleOrchestrator):
         """Each StageResult has a positive duration_ms."""
@@ -248,6 +260,7 @@ class TestDuration:
 # 6. Single-stage / isolation
 # ---------------------------------------------------------------------------
 
+
 class TestSingleStage:
     def test_single_stage_execution(self, orchestrator: LifecycleOrchestrator):
         """run_stage returns a StageResult for one stage."""
@@ -269,6 +282,7 @@ class TestSingleStage:
 # ---------------------------------------------------------------------------
 # 7. Thread safety
 # ---------------------------------------------------------------------------
+
 
 class TestConcurrency:
     def test_lifecycle_thread_safety(self, tmp_env: Path):
@@ -302,6 +316,7 @@ class TestConcurrency:
 # 8. Idempotency & data-flow integrity
 # ---------------------------------------------------------------------------
 
+
 class TestDataFlow:
     def test_lifecycle_idempotent_rerun(self, orchestrator: LifecycleOrchestrator):
         """Running lifecycle twice yields consistent structure."""
@@ -326,6 +341,7 @@ class TestDataFlow:
 # ---------------------------------------------------------------------------
 # 9. Enum coverage
 # ---------------------------------------------------------------------------
+
 
 class TestEnumAndModels:
     def test_lifecycle_all_stages_enum_values(self):

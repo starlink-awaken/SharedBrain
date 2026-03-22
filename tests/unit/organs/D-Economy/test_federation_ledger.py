@@ -69,7 +69,9 @@ class TestTransactionHistory:
         fl = FederationLedger()
         fl.register_node("A", 100.0)
         fl.register_node("B", 100.0)
-        fl.transfer(FederationTransaction(tx_id="t1", from_node="A", to_node="B", amount=5.0, reason="test"))
+        fl.transfer(
+            FederationTransaction(tx_id="t1", from_node="A", to_node="B", amount=5.0, reason="test")
+        )
         tx = fl.get_transaction("t1")
         assert tx is not None
         assert tx["status"] == "committed"

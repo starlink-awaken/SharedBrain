@@ -8,6 +8,7 @@ Layer: L3
 Summary: D-Immunity owned BOS-URI registration seam.
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -18,6 +19,7 @@ from typing import Any
 from nucleus.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
+
 
 def register_immunity_routes(router: Any) -> None:
     """Attach D-Immunity-owned BOS-URI handlers to a router-like object."""
@@ -45,7 +47,7 @@ def register_immunity_routes(router: Any) -> None:
             return auditor.audit_agent(
                 agent_id=p.get("agent_id", "unknown"),
                 declared_intent=p.get("declared_intent", ""),
-                action_ledger=p.get("action_ledger", [])
+                action_ledger=p.get("action_ledger", []),
             )
         except (
             ImportError,
@@ -76,8 +78,8 @@ def register_immunity_routes(router: Any) -> None:
                 params={
                     "process_trace": p.get("process_trace", {}),
                     "quality_standards": p.get("quality_standards"),
-                    "context": p.get("context", {})
-                }
+                    "context": p.get("context", {}),
+                },
             )
 
             # Check result status
@@ -106,7 +108,7 @@ def register_immunity_routes(router: Any) -> None:
                         lessons_extracted=output_data.get("lessons_extracted", []),
                         improvement_suggestions=output_data.get("improvement_suggestions", []),
                         audit_summary=output_data.get("audit_summary", {}),
-                        transparency=result_data.get("transparency", {})
+                        transparency=result_data.get("transparency", {}),
                     )
                 except (ImportError, AttributeError) as exc:
                     _log.warning("[ProcessAudit] Failed to log to AuditLedger: %s", exc)
@@ -117,7 +119,7 @@ def register_immunity_routes(router: Any) -> None:
                 "lessons_extracted": output_data.get("lessons_extracted", []),
                 "improvement_suggestions": output_data.get("improvement_suggestions", []),
                 "audit_summary": output_data.get("audit_summary", {}),
-                "transparency": result_data.get("transparency", {})
+                "transparency": result_data.get("transparency", {}),
             }
 
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as exc:

@@ -6,6 +6,7 @@
 """
 D-Harvest URI Registrar — bos://harvest/* route registration.
 """
+
 from __future__ import annotations
 
 import importlib

@@ -8,6 +8,7 @@ Layer: L3
 Summary: Test suite for EgoEngine intervention weight computation and task degradation.
 ---
 """
+
 from __future__ import annotations
 
 import pytest
@@ -53,11 +54,13 @@ class TestEgoEngineInterventionWeight:
         engine = EgoEngine()
 
         # Extreme low EU
-        weight_low = engine.compute_intervention_weight({
-            "eu_balance": -100.0,  # Should be clamped
-            "failed_tasks_count": 100,
-            "load_factor": 2.0,  # Should be clamped
-        })
+        weight_low = engine.compute_intervention_weight(
+            {
+                "eu_balance": -100.0,  # Should be clamped
+                "failed_tasks_count": 100,
+                "load_factor": 2.0,  # Should be clamped
+            }
+        )
         assert 0.0 <= weight_low <= 1.0
 
     def test_compute_intervention_weight_none_state(self):

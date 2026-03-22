@@ -153,7 +153,10 @@ async def test_concurrent_task_pipeline() -> None:
     try:
         for i in range(5):
             final = await _wait_for_state(
-                store, f"test-conc-{i}", TaskState.completed, max_wait=10.0,
+                store,
+                f"test-conc-{i}",
+                TaskState.completed,
+                max_wait=10.0,
             )
             assert final is not None, f"task test-conc-{i} did not complete"
             assert final.state == TaskState.completed
@@ -174,18 +177,23 @@ async def test_task_timeout_pipeline() -> None:
     store.save(
         TaskRecord(
             task_id="test-timeout-1",
-            intent=json.dumps({
-                "type": "shell",
-                "command": "sleep 30",
-                "timeout": 0.5,
-            }),
+            intent=json.dumps(
+                {
+                    "type": "shell",
+                    "command": "sleep 30",
+                    "timeout": 0.5,
+                }
+            ),
         ),
     )
 
     await worker.start()
     try:
         final = await _wait_for_state(
-            store, "test-timeout-1", TaskState.failed, max_wait=10.0,
+            store,
+            "test-timeout-1",
+            TaskState.failed,
+            max_wait=10.0,
         )
     finally:
         await worker.stop()

@@ -10,6 +10,7 @@ Tests cover:
   - _NoOpSpan as direct context-manager (__enter__/__exit__)
   - re-entrant get_tracer() returns same object
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -58,6 +59,7 @@ def _load_tracing_fresh():
 # ---------------------------------------------------------------------------
 # T01 – get_tracer returns NoOp when SDK not installed
 # ---------------------------------------------------------------------------
+
 
 class TestGetTracerNoopFallback:
     def test_get_tracer_returns_noop_without_sdk(self):
@@ -120,6 +122,7 @@ class TestGetTracerNoopFallback:
 # T02 – init_tracer behaviour without endpoint
 # ---------------------------------------------------------------------------
 
+
 class TestInitTracerNoEndpoint:
     def test_init_tracer_no_endpoint_returns_noop_without_sdk(self):
         """init_tracer() without endpoint returns _NoOpTracer when SDK absent."""
@@ -140,6 +143,7 @@ class TestInitTracerNoEndpoint:
 # ---------------------------------------------------------------------------
 # T03 – get_tracer() singleton guarantee
 # ---------------------------------------------------------------------------
+
 
 class TestGetTracerSingleton:
     def test_get_tracer_returns_same_object_on_repeat_calls(self):
@@ -163,6 +167,7 @@ class TestGetTracerSingleton:
 # ---------------------------------------------------------------------------
 # T04 – _NoOpSpanContext __exit__ with exception
 # ---------------------------------------------------------------------------
+
 
 class TestNoOpSpanContextExitWithException:
     def test_noop_span_context_does_not_suppress_exceptions(self):

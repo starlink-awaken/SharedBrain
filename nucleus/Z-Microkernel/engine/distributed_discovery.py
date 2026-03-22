@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -61,7 +62,9 @@ class DistributedDiscovery:
         self.ttl_seconds = ttl_seconds
         _log.debug(f"[DistributedDiscovery] Node {node_id!r} initialized")
 
-    def register(self, bos_uri: str, endpoint: str, capabilities: dict | None = None, load_score: float = 0.0) -> None:
+    def register(
+        self, bos_uri: str, endpoint: str, capabilities: dict | None = None, load_score: float = 0.0
+    ) -> None:
         """Register a service endpoint for a BOS-URI.
 
         Args:

@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -54,23 +55,23 @@ PATH_REPLACEMENTS = [
     # Old hardcoded paths -> ProjectPaths usage
     (
         r'"nucleus/Z-Microkernel/data/microkernel\.db"',
-        'str(ProjectPaths.get_core_db_path("microkernel.db"))'
+        'str(ProjectPaths.get_core_db_path("microkernel.db"))',
     ),
     (
         r'"nucleus/Z-Microkernel/data/performance\.db"',
-        'str(ProjectPaths.get_core_db_path("performance.db"))'
+        'str(ProjectPaths.get_core_db_path("performance.db"))',
     ),
     (
         r'"nucleus/Z-Microkernel/data/resource_locks\.db"',
-        'str(ProjectPaths.get_core_db_path("resource_locks.db"))'
+        'str(ProjectPaths.get_core_db_path("resource_locks.db"))',
     ),
     (
         r'os\.path\.join\(root, "nucleus/Z-Microkernel/data/resource_locks\.db"\)',
-        'str(ProjectPaths.get_core_db_path("resource_locks.db"))'
+        'str(ProjectPaths.get_core_db_path("resource_locks.db"))',
     ),
     (
         r'self\.test_root / "nucleus/Z-Microkernel/data/resource_locks\.db"',
-        'ProjectPaths.get_core_db_path("resource_locks.db")'
+        'ProjectPaths.get_core_db_path("resource_locks.db")',
     ),
 ]
 
@@ -92,7 +93,9 @@ def add_import_if_needed(content: str, file_path: str) -> str:
             last_import_idx = i
 
     if last_import_idx >= 0:
-        lines.insert(last_import_idx + 1, "from nucleus.Z_Microkernel.organs.paths import ProjectPaths")
+        lines.insert(
+            last_import_idx + 1, "from nucleus.Z_Microkernel.organs.paths import ProjectPaths"
+        )
         return "\n".join(lines)
 
     return content

@@ -13,6 +13,7 @@ Tags:
 - phenotype
 ---
 """
+
 from __future__ import annotations
 
 import threading
@@ -31,10 +32,16 @@ from organs.D_Genesis.organs.phenotype_engine import (
 # ---------------------------------------------------------------------------
 
 
-def _make_gene(gid: str = "g1", name: str = "trait_a", value: object = 42,
-               level: float = 1.0, conditions: dict | None = None) -> Gene:
-    return Gene(gene_id=gid, name=name, value=value,
-                expression_level=level, conditions=conditions or {})
+def _make_gene(
+    gid: str = "g1",
+    name: str = "trait_a",
+    value: object = 42,
+    level: float = 1.0,
+    conditions: dict | None = None,
+) -> Gene:
+    return Gene(
+        gene_id=gid, name=name, value=value, expression_level=level, conditions=conditions or {}
+    )
 
 
 def _simple_genome() -> dict[str, Gene]:
@@ -154,8 +161,13 @@ class TestExpression:
         assert "g3" not in pheno.source_genes
 
     def test_expression_conditions_boost(self) -> None:
-        gene = Gene(gene_id="gc", name="camo", value=True,
-                    expression_level=0.25, conditions={"terrain": "forest"})
+        gene = Gene(
+            gene_id="gc",
+            name="camo",
+            value=True,
+            expression_level=0.25,
+            conditions={"terrain": "forest"},
+        )
         engine = PhenotypeEngine()
         engine.load_genome({"gc": gene})
         # Without matching condition — 0.25 * 0.7 = 0.175 (suppressed)

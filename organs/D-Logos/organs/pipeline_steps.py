@@ -12,6 +12,7 @@ Tags:
 - steps
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -851,7 +852,11 @@ class RootNamespaceStep(PipelineStep):
             start_time=start_time,
         )
         try:
-            docs_root = self.docs_root or context.get("docs_root") or context.get("root", Path(".")) / "docs"
+            docs_root = (
+                self.docs_root
+                or context.get("docs_root")
+                or context.get("root", Path(".")) / "docs"
+            )
             docs_root = Path(docs_root)
             if docs_root.exists():
                 issues = self.run(docs_root)
@@ -913,7 +918,11 @@ class SectionIndexStep(PipelineStep):
             start_time=start_time,
         )
         try:
-            docs_root = self.docs_root or context.get("docs_root") or context.get("root", Path(".")) / "docs"
+            docs_root = (
+                self.docs_root
+                or context.get("docs_root")
+                or context.get("root", Path(".")) / "docs"
+            )
             docs_root = Path(docs_root)
             if docs_root.exists():
                 issues = self.run(docs_root)

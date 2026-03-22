@@ -7,6 +7,7 @@ Owner: "@Prime"
 Summary: 'Canonical implementation of full-chain trace-based anomaly detection.'
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -15,6 +16,7 @@ from collections import defaultdict, deque
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
 
 class TraceAnalyzerArchetype:
     """
@@ -28,7 +30,7 @@ class TraceAnalyzerArchetype:
         max_calls_per_second: int = 50,
         max_burst: int = 20,
         burst_window: float = 0.1,
-        max_depth: int = 10
+        max_depth: int = 10,
     ):
         self.window_seconds = window_seconds
         self.max_calls_per_second = max_calls_per_second
@@ -58,12 +60,17 @@ class TraceAnalyzerArchetype:
         window.append(now)
 
         if len(window) > self.max_calls_per_second:
-            self.quarantine(trace_id, f"RPS {len(window)} exceeds limit {self.max_calls_per_second}")
+            self.quarantine(
+                trace_id, f"RPS {len(window)} exceeds limit {self.max_calls_per_second}"
+            )
             return False
 
         burst_count = sum(1 for t in window if t >= now - self.burst_window)
         if burst_count > self.max_burst:
-            self.quarantine(trace_id, f"Burst {burst_count} in {self.burst_window}s exceeds limit {self.max_burst}")
+            self.quarantine(
+                trace_id,
+                f"Burst {burst_count} in {self.burst_window}s exceeds limit {self.max_burst}",
+            )
             return False
 
         return True

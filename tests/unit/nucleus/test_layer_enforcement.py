@@ -10,6 +10,7 @@ layer: test
 Summary: 'Enforce B-OS layer dependency rule: nucleus must not import organs at module level.'
 ---
 """
+
 from __future__ import annotations
 
 # Wave 9 assessor finding: "No automated enforcement exists at runtime."
@@ -185,10 +186,7 @@ def _find_syspath_violations() -> list[str]:
     """Return all sys.path.insert call sites outside the ADR-010 approved list."""
     violations: list[str] = []
     for py_file in sorted(ROOT.rglob("*.py")):
-        if any(
-            p in py_file.parts
-            for p in ("__pycache__", ".venv", "node_modules", ".git")
-        ):
+        if any(p in py_file.parts for p in ("__pycache__", ".venv", "node_modules", ".git")):
             continue
         # Only scan nucleus/ — organs/ and bin/ are permitted to use sys.path for
         # bootstrapping; the layer constraint applies to nucleus files only.
@@ -209,8 +207,10 @@ def _find_syspath_violations() -> list[str]:
             for lineno, line in enumerate(py_file.read_text(errors="ignore").split("\n"), 1):
                 if re.search(r"sys\.path\.insert", line) and "# noqa" not in line:
                     fingerprint = f"{rel_resolved!s}:{lineno}"
-                    if not any(fingerprint.startswith(a) or fingerprint == a
-                               for a in _APPROVED_SYSPATH_SITES | _KNOWN_SYSPATH_VIOLATIONS):
+                    if not any(
+                        fingerprint.startswith(a) or fingerprint == a
+                        for a in _APPROVED_SYSPATH_SITES | _KNOWN_SYSPATH_VIOLATIONS
+                    ):
                         violations.append(fingerprint)
         except Exception:  # noqa: BLE001
             pass

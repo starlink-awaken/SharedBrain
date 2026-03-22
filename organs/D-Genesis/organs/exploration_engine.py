@@ -7,6 +7,7 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -44,7 +45,6 @@ Tags:
 - bandit
 """
 _log = logging.getLogger(__name__)
-
 
 
 @dataclass
@@ -104,6 +104,7 @@ class ExplorationEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -347,6 +348,7 @@ class ExplorationEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -368,6 +370,7 @@ class ExplorationEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
@@ -389,6 +392,7 @@ class ExplorationEngine(BaseMembrane):
         import sqlite3
 
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)

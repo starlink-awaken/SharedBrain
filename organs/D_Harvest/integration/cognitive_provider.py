@@ -31,6 +31,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class KnowledgeQueryResult:
     """知识查询结果"""
+
     id: int
     title: str
     body: str
@@ -45,6 +46,7 @@ class KnowledgeQueryResult:
 @dataclass
 class KnowledgeContext:
     """为 CognitiveLoop 提供的知识上下文"""
+
     query: str
     items: list[KnowledgeQueryResult]
     total_available: int
@@ -154,6 +156,7 @@ class CognitiveLoopKnowledgeProvider:
             )
             # 转换为搜索结果格式
             from ..search.bm25_searcher import SearchResult
+
             search_results = [
                 SearchResult(
                     id=item.get("id", 0),
@@ -176,14 +179,15 @@ class CognitiveLoopKnowledgeProvider:
 
             # 归一化 BM25 分数（通常在 0-20 范围，取 log 压缩）
             import math
+
             normalized_bm25 = math.log1p(r.bm25_score) / 5  # 压缩到 0-1 左右
             normalized_bm25 = min(1.0, normalized_bm25)
 
             # 综合评分：BM25 相关性 + 质量 + 新鲜度
             combined_score = (
-                normalized_bm25 * 0.4 +  # BM25 相关性权重最高
-                r.quality_score * 0.3 +
-                freshness * 0.3 * recency_bias
+                normalized_bm25 * 0.4  # BM25 相关性权重最高
+                + r.quality_score * 0.3
+                + freshness * 0.3 * recency_bias
             )
 
             results.append(
@@ -207,9 +211,7 @@ class CognitiveLoopKnowledgeProvider:
         # 缓存结果
         self._set_cached(cache_key, results)
 
-        _log.info(
-            f"[CognitiveProvider] Query '{query}' returned {len(results)} results"
-        )
+        _log.info(f"[CognitiveProvider] Query '{query}' returned {len(results)} results")
 
         return KnowledgeContext(
             query=query,
@@ -344,9 +346,7 @@ class CognitiveLoopKnowledgeProvider:
 
         return min(1.0, score)
 
-    def _generate_summary(
-        self, items: list[KnowledgeQueryResult], query: str
-    ) -> str:
+    def _generate_summary(self, items: list[KnowledgeQueryResult], query: str) -> str:
         """生成知识摘要"""
         if not items:
             return f"No relevant knowledge found for '{query}'"
@@ -388,9 +388,7 @@ class CognitiveLoopKnowledgeProvider:
         """清理过期缓存"""
         now = datetime.now(UTC)
         expired = [
-            k
-            for k, (ts, _) in self._cache.items()
-            if now - ts > timedelta(seconds=self._cache_ttl)
+            k for k, (ts, _) in self._cache.items() if now - ts > timedelta(seconds=self._cache_ttl)
         ]
         for k in expired:
             del self._cache[k]

@@ -48,9 +48,9 @@ class TestURIRouterInit(unittest.TestCase):
         self.assertIsInstance(r, URIRouter)
 
     def test_source_uses_package_imports_without_path_mutation(self) -> None:
-        source = (
-            PROJECT_ROOT / "nucleus/Z-Microkernel/gateways/uri_router.py"
-        ).read_text(encoding="utf-8")
+        source = (PROJECT_ROOT / "nucleus/Z-Microkernel/gateways/uri_router.py").read_text(
+            encoding="utf-8"
+        )
 
         self.assertNotIn("sys.path.insert", source)
         self.assertNotIn("nucleus/Z-Microkernel/core", source)
@@ -190,8 +190,14 @@ class TestURIRouterMetrics(unittest.TestCase):
         m = self.router.get_metrics()
         self.assertIn("uri_router", m)
         ur = m["uri_router"]
-        for key in ("resolve_total", "resolve_success", "resolve_error",
-                    "register_total", "active_routes", "cache"):
+        for key in (
+            "resolve_total",
+            "resolve_success",
+            "resolve_error",
+            "register_total",
+            "active_routes",
+            "cache",
+        ):
             self.assertIn(key, ur)
 
     def test_metrics_cache_has_required_fields(self) -> None:
@@ -206,9 +212,9 @@ class TestURIRouterMetrics(unittest.TestCase):
         self.assertGreater(self.router._resolve_success, before)
 
     def test_cache_hit_after_second_resolve(self) -> None:
-        self.router.resolve("bos://agent/ping")   # miss — populates cache
+        self.router.resolve("bos://agent/ping")  # miss — populates cache
         hits_before = self.router._cache_hits
-        self.router.resolve("bos://agent/ping")   # should hit cache
+        self.router.resolve("bos://agent/ping")  # should hit cache
         self.assertGreater(self.router._cache_hits, hits_before)
 
     def test_shutdown_changes_status(self) -> None:

@@ -24,9 +24,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_bos_uri_domain_tests_use_canonical_router_imports() -> None:
-    routing_source = (
-        PROJECT_ROOT / "tests/integration/domains/test_bos_uri_routing.py"
-    ).read_text(encoding="utf-8")
+    routing_source = (PROJECT_ROOT / "tests/integration/domains/test_bos_uri_routing.py").read_text(
+        encoding="utf-8"
+    )
     cross_domain_source = (
         PROJECT_ROOT / "tests/integration/domains/test_cross_domain_uri_calls.py"
     ).read_text(encoding="utf-8")

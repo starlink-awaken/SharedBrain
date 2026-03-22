@@ -46,7 +46,7 @@ Authority: docs/AGENTS.md
 
 Content here.
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -54,7 +54,7 @@ Content here.
             result = probe.scan(Path(f.name))
 
             # 应该没有 frontmatter 相关问题
-            fm_issues = [i for i in result.issues if i.check_type == 'frontmatter']
+            fm_issues = [i for i in result.issues if i.check_type == "frontmatter"]
             assert len(fm_issues) == 0, f"Unexpected frontmatter issues: {fm_issues}"
             assert result.score >= 85, f"Score too low: {result.score}"
 
@@ -64,7 +64,7 @@ Content here.
 
 Content without frontmatter.
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -72,10 +72,11 @@ Content without frontmatter.
             result = probe.scan(Path(f.name))
 
             # 应该有缺失 frontmatter 的问题
-            fm_issues = [i for i in result.issues if i.check_type == 'frontmatter']
+            fm_issues = [i for i in result.issues if i.check_type == "frontmatter"]
             assert len(fm_issues) > 0, "Expected missing frontmatter issue"
-            assert any('Missing' in i.message or 'missing' in i.message.lower()
-                      for i in fm_issues), "Should report missing frontmatter"
+            assert any(
+                "Missing" in i.message or "missing" in i.message.lower() for i in fm_issues
+            ), "Should report missing frontmatter"
 
     def test_invalid_yaml_syntax(self):
         """测试无效 YAML 语法"""
@@ -87,7 +88,7 @@ Owner: @Unassigned  # @ without quotes is invalid YAML
 
 # Title
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -95,7 +96,7 @@ Owner: @Unassigned  # @ without quotes is invalid YAML
             result = probe.scan(Path(f.name))
 
             # 应该有 YAML 语法错误
-            fm_issues = [i for i in result.issues if i.check_type == 'frontmatter']
+            fm_issues = [i for i in result.issues if i.check_type == "frontmatter"]
             assert len(fm_issues) > 0, "Should detect invalid YAML"
 
     def test_multiple_frontmatter_blocks(self):
@@ -111,7 +112,7 @@ Status: ACTIVE
 
 # Title
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -119,7 +120,7 @@ Status: ACTIVE
             result = probe.scan(Path(f.name))
 
             # 第一个 frontmatter 会被解析，但缺少必需字段
-            fm_issues = [i for i in result.issues if i.check_type == 'frontmatter']
+            fm_issues = [i for i in result.issues if i.check_type == "frontmatter"]
             assert len(fm_issues) > 0, "Should detect incomplete frontmatter"
 
     def test_alternative_field_names(self):
@@ -135,7 +136,7 @@ Authority: docs/AGENTS.md
 
 # Title
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -143,9 +144,9 @@ Authority: docs/AGENTS.md
             result = probe.scan(Path(f.name))
 
             # 不应该有 Version 和 Owner 缺失的问题
-            fm_issues = [i for i in result.issues if i.check_type == 'frontmatter']
-            version_missing = any('Version' in i.message for i in fm_issues)
-            owner_missing = any('Owner' in i.message for i in fm_issues)
+            fm_issues = [i for i in result.issues if i.check_type == "frontmatter"]
+            version_missing = any("Version" in i.message for i in fm_issues)
+            owner_missing = any("Owner" in i.message for i in fm_issues)
 
             assert not version_missing, "Should accept Updated as alternative to Version"
             assert not owner_missing, "Should accept Author as alternative to Owner"
@@ -174,7 +175,7 @@ Authority: docs/AGENTS.md
             probe = QualityProbe()
             result = probe.scan(file_path)
 
-            naming_issues = [i for i in result.issues if i.check_type == 'naming']
+            naming_issues = [i for i in result.issues if i.check_type == "naming"]
             assert len(naming_issues) == 0, f"Unexpected naming issues: {naming_issues}"
 
     def test_lowercase_filename(self):
@@ -226,14 +227,14 @@ Constraint: "[!!]" (关键约束)
 
 # Title
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
             probe = QualityProbe()
             result = probe.scan(Path(f.name))
 
-            summary_issues = [i for i in result.issues if i.check_type == 'formal_summary']
+            summary_issues = [i for i in result.issues if i.check_type == "formal_summary"]
             assert len(summary_issues) == 0, f"Unexpected formal_summary issues: {summary_issues}"
 
     def test_missing_formal_summary(self):
@@ -250,14 +251,14 @@ Authority: docs/AGENTS.md
 
 No formal summary section.
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
             probe = QualityProbe()
             result = probe.scan(Path(f.name))
 
-            summary_issues = [i for i in result.issues if i.check_type == 'formal_summary']
+            summary_issues = [i for i in result.issues if i.check_type == "formal_summary"]
             assert len(summary_issues) > 0, "Should detect missing formal summary"
 
 
@@ -280,14 +281,14 @@ Authority: docs/AGENTS.md
 
 # Title
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
             probe = QualityProbe()
             result = probe.scan(Path(f.name))
 
-            ai_issues = [i for i in result.issues if i.check_type == 'ai_context']
+            ai_issues = [i for i in result.issues if i.check_type == "ai_context"]
             assert len(ai_issues) == 0, f"Unexpected ai_context issues: {ai_issues}"
 
     def test_missing_ai_context(self):
@@ -304,14 +305,14 @@ Authority: docs/AGENTS.md
 
 No AI context section.
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
             probe = QualityProbe()
             result = probe.scan(Path(f.name))
 
-            ai_issues = [i for i in result.issues if i.check_type == 'ai_context']
+            ai_issues = [i for i in result.issues if i.check_type == "ai_context"]
             assert len(ai_issues) > 0, "Should detect missing AI context"
 
 
@@ -361,7 +362,7 @@ No formal summary
 No AI context
 bad naming
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -381,7 +382,7 @@ Status: ACTIVE
 
 # Title
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -407,23 +408,20 @@ class TestScanResult:
             check_type="frontmatter",
             severity=Severity.MAJOR,
             message="Test issue",
-            suggestion="Fix it"
+            suggestion="Fix it",
         )
 
         result = ScanResult(
-            file_path=Path("test.md"),
-            issues=[issue],
-            score=75.0,
-            scan_duration_ms=10.5
+            file_path=Path("test.md"), issues=[issue], score=75.0, scan_duration_ms=10.5
         )
 
         result_dict = result.to_dict()
 
-        assert 'file_path' in result_dict
-        assert 'issues' in result_dict
-        assert 'score' in result_dict
-        assert result_dict['score'] == 75.0
-        assert result_dict['issues_count'] == 1
+        assert "file_path" in result_dict
+        assert "issues" in result_dict
+        assert "score" in result_dict
+        assert result_dict["score"] == 75.0
+        assert result_dict["issues_count"] == 1
 
     def test_quality_issue_to_dict(self):
         """测试 QualityIssue 序列化"""
@@ -435,16 +433,16 @@ class TestScanResult:
             suggestion="Test suggestion",
             line_number=42,
             auto_fixable=True,
-            context={'key': 'value'}
+            context={"key": "value"},
         )
 
         issue_dict = issue.to_dict()
 
-        assert issue_dict['file_path'] == "test.md"
-        assert issue_dict['check_type'] == "test_check"
-        assert issue_dict['severity'] == "minor"
-        assert issue_dict['auto_fixable'] is True
-        assert issue_dict['context'] == {'key': 'value'}
+        assert issue_dict["file_path"] == "test.md"
+        assert issue_dict["check_type"] == "test_check"
+        assert issue_dict["severity"] == "minor"
+        assert issue_dict["auto_fixable"] is True
+        assert issue_dict["context"] == {"key": "value"}
 
 
 class TestEdgeCases:
@@ -452,7 +450,7 @@ class TestEdgeCases:
 
     def test_empty_file(self):
         """测试空文件"""
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write("")
             f.flush()
 
@@ -472,7 +470,7 @@ Owner: '@Prime'
 Authority: docs/AGENTS.md
 ---
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -498,7 +496,9 @@ Authority: docs/AGENTS.md
 
 # 标题
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False, encoding='utf-8') as f:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".md", delete=False, encoding="utf-8"
+        ) as f:
             f.write(content)
             f.flush()
 
@@ -510,7 +510,8 @@ Authority: docs/AGENTS.md
 
     def test_very_long_file(self):
         """测试超长文件"""
-        content = """---
+        content = (
+            """---
 Type: Architecture
 Status: ACTIVE
 Version: 1.0.0
@@ -520,9 +521,11 @@ Authority: docs/AGENTS.md
 
 # Title
 
-""" + "Lorem ipsum. " * 10000
+"""
+            + "Lorem ipsum. " * 10000
+        )
 
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -595,12 +598,12 @@ Status: ARCHIVED
             probe = QualityProbe()
             results = probe.scan_directory(
                 tmpdir_path,
-                exclude_patterns=['.*archive.*']  # Use regex pattern instead of glob
+                exclude_patterns=[".*archive.*"],  # Use regex pattern instead of glob
             )
 
             # 应该只扫描 active.md
             assert len(results) == 1
-            assert 'active.md' in str(results[0].file_path)
+            assert "active.md" in str(results[0].file_path)
 
 
 class TestAutoGeneratedMetadata:
@@ -622,7 +625,7 @@ Tags:
 
 # Title
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -630,7 +633,9 @@ Tags:
             result = probe.scan(Path(f.name))
 
             # 应该检测到自动生成元数据
-            auto_meta_issues = [i for i in result.issues if 'auto' in i.message.lower() or 'AUTO' in i.message]
+            auto_meta_issues = [
+                i for i in result.issues if "auto" in i.message.lower() or "AUTO" in i.message
+            ]
             assert len(auto_meta_issues) > 0, "Should detect auto-generated metadata"
 
     def test_invalid_status_value(self):
@@ -645,7 +650,7 @@ Authority: docs/AGENTS.md
 
 # Title
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(content)
             f.flush()
 
@@ -653,7 +658,9 @@ Authority: docs/AGENTS.md
             result = probe.scan(Path(f.name))
 
             # 应该检测到状态值不规范
-            status_issues = [i for i in result.issues if 'status' in i.message.lower() or 'Status' in i.message]
+            status_issues = [
+                i for i in result.issues if "status" in i.message.lower() or "Status" in i.message
+            ]
             assert len(status_issues) > 0, "Should detect non-standard status value"
 
 
@@ -697,5 +704,5 @@ Test : Test
             assert result.score >= 95, f"Expected high score, got {result.score}"
 
 
-if __name__ == '__main__':
-    pytest.main([__file__, '-v', '--tb=short'])
+if __name__ == "__main__":
+    pytest.main([__file__, "-v", "--tb=short"])

@@ -57,14 +57,20 @@ import unittest
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_manager():
     """Instantiate a fresh PossessionManager for each test."""
     from organs.D_Gateway.organs.possession_manager import PossessionManager
+
     return PossessionManager()
 
 
-def _make_soul(role_id: str = "test-role", persona: str = "TestAgent",
-               capabilities: list | None = None, constraints: list | None = None) -> dict:
+def _make_soul(
+    role_id: str = "test-role",
+    persona: str = "TestAgent",
+    capabilities: list | None = None,
+    constraints: list | None = None,
+) -> dict:
     """Build a minimal valid soul_data dict."""
     return {
         "identity": {
@@ -80,12 +86,14 @@ def _make_soul(role_id: str = "test-role", persona: str = "TestAgent",
 # 1. enter_possession — Happy path
 # ---------------------------------------------------------------------------
 
+
 class TestEnterPossession(unittest.TestCase):
     """enter_possession() with valid soul_data → returns PossessionSession."""
 
     def test_returns_possession_session(self):
         """A valid soul_data call returns a PossessionSession object."""
         from organs.D_Gateway.organs.possession_manager import PossessionSession
+
         pm = _make_manager()
         session = pm.enter_possession(_make_soul())
         self.assertIsInstance(session, PossessionSession)
@@ -93,6 +101,7 @@ class TestEnterPossession(unittest.TestCase):
     def test_session_state_is_possessed(self):
         """New session starts in POSSESSED state."""
         from nucleus.interfaces.possession import PossessionState
+
         pm = _make_manager()
         session = pm.enter_possession(_make_soul())
         self.assertEqual(session.state, PossessionState.POSSESSED)
@@ -122,6 +131,7 @@ class TestEnterPossession(unittest.TestCase):
     def test_env_var_bos_role_context_set(self):
         """BOS_ROLE_CONTEXT environment variable is set as JSON on enter."""
         import json
+
         pm = _make_manager()
         session = pm.enter_possession(_make_soul())
         try:
@@ -137,12 +147,14 @@ class TestEnterPossession(unittest.TestCase):
 # 2. enter_possession — Error cases
 # ---------------------------------------------------------------------------
 
+
 class TestEnterPossessionErrors(unittest.TestCase):
     """enter_possession() error guard cases."""
 
     def test_missing_identity_key_raises_possession_error(self):
         """soul_data without 'identity' raises PossessionError."""
         from organs.D_Gateway.organs.possession_manager import PossessionError
+
         pm = _make_manager()
         bad_soul = {"constraints": []}
         with self.assertRaises(PossessionError):
@@ -151,6 +163,7 @@ class TestEnterPossessionErrors(unittest.TestCase):
     def test_double_possession_raises_possession_error(self):
         """Calling enter_possession when already possessed raises PossessionError."""
         from organs.D_Gateway.organs.possession_manager import PossessionError
+
         pm = _make_manager()
         session = pm.enter_possession(_make_soul())
         try:
@@ -162,6 +175,7 @@ class TestEnterPossessionErrors(unittest.TestCase):
     def test_non_dict_soul_data_raises_possession_error(self):
         """Non-dict soul_data raises PossessionError."""
         from organs.D_Gateway.organs.possession_manager import PossessionError
+
         pm = _make_manager()
         with self.assertRaises(PossessionError):
             pm.enter_possession("not-a-dict")  # type: ignore[arg-type]
@@ -170,6 +184,7 @@ class TestEnterPossessionErrors(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # 3. exit_possession
 # ---------------------------------------------------------------------------
+
 
 class TestExitPossession(unittest.TestCase):
     """exit_possession() lifecycle transitions."""
@@ -192,6 +207,7 @@ class TestExitPossession(unittest.TestCase):
     def test_exit_invalid_session_id_raises_possession_error(self):
         """exit_possession() with unknown session_id raises PossessionError."""
         from organs.D_Gateway.organs.possession_manager import PossessionError
+
         pm = _make_manager()
         with self.assertRaises(PossessionError):
             pm.exit_possession("nonexistent-session-id")
@@ -208,12 +224,14 @@ class TestExitPossession(unittest.TestCase):
 # 4. evict_possession
 # ---------------------------------------------------------------------------
 
+
 class TestEvictPossession(unittest.TestCase):
     """evict_possession() forcibly terminates a session."""
 
     def test_evict_sets_state_to_evicted(self):
         """After eviction, session state is EVICTED."""
         from nucleus.interfaces.possession import PossessionState
+
         pm = _make_manager()
         session = pm.enter_possession(_make_soul())
         pm.evict_possession(session.session_id, reason="security-violation")
@@ -230,6 +248,7 @@ class TestEvictPossession(unittest.TestCase):
     def test_evict_nonexistent_session_raises_possession_error(self):
         """Evicting a non-existent session raises PossessionError."""
         from organs.D_Gateway.organs.possession_manager import PossessionError
+
         pm = _make_manager()
         with self.assertRaises(PossessionError):
             pm.evict_possession("ghost-session", reason="test")
@@ -239,12 +258,14 @@ class TestEvictPossession(unittest.TestCase):
 # 5. get_current_session
 # ---------------------------------------------------------------------------
 
+
 class TestGetCurrentSession(unittest.TestCase):
     """get_current_session() state queries."""
 
     def test_returns_active_session_when_possessed(self):
         """get_current_session() returns the active PossessionSession."""
         from organs.D_Gateway.organs.possession_manager import PossessionSession
+
         pm = _make_manager()
         session = pm.enter_possession(_make_soul())
         try:
@@ -264,6 +285,7 @@ class TestGetCurrentSession(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # 6. is_possessed
 # ---------------------------------------------------------------------------
+
 
 class TestIsPossessed(unittest.TestCase):
     """is_possessed() boolean queries."""
@@ -287,6 +309,7 @@ class TestIsPossessed(unittest.TestCase):
 # 7. heartbeat
 # ---------------------------------------------------------------------------
 
+
 class TestHeartbeat(unittest.TestCase):
     """heartbeat() updates last_heartbeat timestamp."""
 
@@ -305,6 +328,7 @@ class TestHeartbeat(unittest.TestCase):
     def test_heartbeat_invalid_session_raises_possession_error(self):
         """heartbeat() with unknown session_id raises PossessionError."""
         from organs.D_Gateway.organs.possession_manager import PossessionError
+
         pm = _make_manager()
         with self.assertRaises(PossessionError):
             pm.heartbeat("ghost-id")
@@ -314,12 +338,14 @@ class TestHeartbeat(unittest.TestCase):
 # 8. TTL expiry
 # ---------------------------------------------------------------------------
 
+
 class TestTTLExpiry(unittest.TestCase):
     """Auto-expiry when TTL is exceeded."""
 
     def test_expired_session_auto_transitions_on_next_call(self):
         """Session with 0.001 s TTL auto-expires when is_possessed() is called."""
         from nucleus.interfaces.possession import PossessionState
+
         pm = _make_manager()
         # Manually enter with extremely short TTL
         session = pm.enter_possession(_make_soul())
@@ -342,6 +368,7 @@ class TestTTLExpiry(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # 9. role_context
 # ---------------------------------------------------------------------------
+
 
 class TestRoleContext(unittest.TestCase):
     """PossessionSession.role_context() returns correct structured dict."""

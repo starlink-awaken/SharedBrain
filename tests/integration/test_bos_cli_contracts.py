@@ -29,7 +29,9 @@ class CLITestBase:
         self.env["PYTHONPATH"] = os.getcwd()
         self.env["BOS_NON_INTERACTIVE"] = "1"
 
-    def run_cli(self, *args: str, input_text: str | None = None) -> subprocess.CompletedProcess[str]:
+    def run_cli(
+        self, *args: str, input_text: str | None = None
+    ) -> subprocess.CompletedProcess[str]:
         cmd = ["python3", "-m", "bin.bos_cli.main", *args]
         return subprocess.run(
             cmd,
@@ -246,7 +248,8 @@ class TestBosCliLiveTaskFlow(CLITestBase):
             assert list_result.returncode == 0, list_result.stdout + list_result.stderr
             tasks = json.loads(list_result.stdout)
             assert any(
-                task.get("task_id") == task_id and task.get("intent") == "prove persistent task flow"
+                task.get("task_id") == task_id
+                and task.get("intent") == "prove persistent task flow"
                 for task in tasks
             )
 
@@ -273,11 +276,15 @@ class TestBosCliLiveTaskFlow(CLITestBase):
             assert db_path.exists(), "task DB should persist under BOS_ROOT"
 
             list_after_restart = self.run_cli_with_env(env, "task", "list", "--json", cwd=repo_root)
-            assert list_after_restart.returncode == 0, list_after_restart.stdout + list_after_restart.stderr
+            assert list_after_restart.returncode == 0, (
+                list_after_restart.stdout + list_after_restart.stderr
+            )
             tasks_after_restart = json.loads(list_after_restart.stdout)
             assert any(task.get("task_id") == task_id for task in tasks_after_restart)
 
-            status_after_restart = self.run_cli_with_env(env, "task", "status", task_id, cwd=repo_root)
+            status_after_restart = self.run_cli_with_env(
+                env, "task", "status", task_id, cwd=repo_root
+            )
             restart_output = status_after_restart.stdout + status_after_restart.stderr
             assert status_after_restart.returncode == 0, restart_output
             assert task_id in restart_output
@@ -448,7 +455,9 @@ class TestBosCliLiveResultsFlow(CLITestBase):
             assert "task-result-001" in list_output
             assert "worker-result-A" in list_output
 
-            show_result = self.run_cli_with_env(env, "results", "show", "task-result-001", cwd=repo_root)
+            show_result = self.run_cli_with_env(
+                env, "results", "show", "task-result-001", cwd=repo_root
+            )
             show_output = show_result.stdout + show_result.stderr
             assert show_result.returncode == 0, show_output
             assert "task-result-001" in show_output

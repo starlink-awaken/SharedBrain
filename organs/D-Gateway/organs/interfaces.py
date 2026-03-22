@@ -75,6 +75,7 @@ class IOAuth2Server(Protocol):
         """Return a list of registered OAuth2 client info dicts."""
         ...
 
+
 @runtime_checkable
 class IRateLimiter(Protocol):
     """Protocol for request rate limiting.
@@ -97,6 +98,7 @@ class IRateLimiter(Protocol):
         """
         ...
 
+
 @runtime_checkable
 class IFederationRouter(Protocol):
     """Protocol for inter-node federation routing.
@@ -105,9 +107,7 @@ class IFederationRouter(Protocol):
         :class:`organs.D_Gateway.organs.federation_router.FederationRouter`
     """
 
-    def register_node(
-        self, node_id: str, endpoint: str, capabilities=None
-    ) -> None:
+    def register_node(self, node_id: str, endpoint: str, capabilities=None) -> None:
         """Register or update a remote BOS node.
 
         Args:
@@ -139,5 +139,6 @@ class IFederationRouter(Protocol):
             ``True`` if the node was found and removed, ``False`` otherwise.
         """
         ...
+
 
 __all__ = ["IOAuth2Server", "IRateLimiter", "IFederationRouter"]

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -208,9 +209,7 @@ class TestSaveAndGetPolicy(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_save_and_retrieve_policy(self):
-        pol = LearningPolicy(
-            policy_id="pol-1", task_id="t-1", parameters={"lr": 0.01}
-        )
+        pol = LearningPolicy(policy_id="pol-1", task_id="t-1", parameters={"lr": 0.01})
         self.orch.save_policy(pol)
         retrieved = self.orch.get_policy("pol-1")
         self.assertIsNotNone(retrieved)
@@ -256,8 +255,15 @@ class TestGetStatistics(unittest.TestCase):
 
     def test_statistics_contains_required_keys(self):
         stats = self.orch.get_statistics()
-        for key in ("total_tasks", "active_tasks", "completed_tasks",
-                    "total_rewards", "total_steps", "policies", "active_sessions"):
+        for key in (
+            "total_tasks",
+            "active_tasks",
+            "completed_tasks",
+            "total_rewards",
+            "total_steps",
+            "policies",
+            "active_sessions",
+        ):
             self.assertIn(key, stats)
 
     def test_statistics_reflect_created_tasks(self):

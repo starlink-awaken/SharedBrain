@@ -1,3 +1,7 @@
+# Type: Infrastructure
+# Status: ACTIVE
+# Layer: L1
+# Domain: Nucleus
 """
 B-OS Dashboard - 实时监控面板
 
@@ -92,18 +96,21 @@ def _get_workers_list() -> list:
                 caps = []
                 try:
                     import json
+
                     caps = json.loads(row[2]) if row[2] else []
                 except (json.JSONDecodeError, TypeError):
                     caps = [c.strip() for c in (row[2] or "").split(",") if c.strip()]
-                workers.append({
-                    "id": row[0],
-                    "persona": row[1] or "Unknown",
-                    "capabilities": caps,
-                    "status": row[3] or "UNKNOWN",
-                    "last_heartbeat": row[4] or 0,
-                })
+                workers.append(
+                    {
+                        "id": row[0],
+                        "persona": row[1] or "Unknown",
+                        "capabilities": caps,
+                        "status": row[3] or "UNKNOWN",
+                        "last_heartbeat": row[4] or 0,
+                    }
+                )
             conn.close()
-    except sqlite3.Error as e:
+    except sqlite3.Error:
         pass
     return workers
 
@@ -119,13 +126,15 @@ def _get_tasks_list(limit: int = 50) -> list:
                 f"SELECT id, summary, status, assigned_worker, created_at FROM tasks ORDER BY created_at DESC LIMIT {limit}"
             )
             for row in cursor.fetchall():
-                tasks.append({
-                    "id": row[0] or "",
-                    "description": row[1] or "No description",
-                    "status": row[2] or "UNKNOWN",
-                    "assigned_to": row[3] or "Unassigned",
-                    "created_at": row[4] or 0,
-                })
+                tasks.append(
+                    {
+                        "id": row[0] or "",
+                        "description": row[1] or "No description",
+                        "status": row[2] or "UNKNOWN",
+                        "assigned_to": row[3] or "Unassigned",
+                        "created_at": row[4] or 0,
+                    }
+                )
             conn.close()
     except sqlite3.Error:
         pass
@@ -146,12 +155,14 @@ def _get_visions_list(limit: int = 20) -> list:
                 content = row[1] or "Untitled"
                 # Truncate long content for display
                 title = content[:60] + "..." if len(content) > 60 else content
-                visions.append({
-                    "id": row[0] or "",
-                    "title": title,
-                    "status": row[2] or "UNKNOWN",
-                    "created_at": row[3] or 0,
-                })
+                visions.append(
+                    {
+                        "id": row[0] or "",
+                        "title": title,
+                        "status": row[2] or "UNKNOWN",
+                        "created_at": row[3] or 0,
+                    }
+                )
             conn.close()
     except sqlite3.Error:
         pass
@@ -161,6 +172,7 @@ def _get_visions_list(limit: int = 20) -> list:
 # =============================================================================
 # API Endpoints
 # =============================================================================
+
 
 @router.get("/api/stats")
 async def get_stats():

@@ -14,6 +14,7 @@ Tags:
 - expression
 ---
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -146,9 +147,7 @@ class PhenotypeEngine:
                     traits[gene.name] = gene.value
                     source_genes.append(gene.gene_id)
 
-            pid = hashlib.sha256(
-                f"{sorted(traits.keys())}:{time.time()}".encode()
-            ).hexdigest()[:12]
+            pid = hashlib.sha256(f"{sorted(traits.keys())}:{time.time()}".encode()).hexdigest()[:12]
 
             phenotype = Phenotype(
                 phenotype_id=pid,
@@ -178,9 +177,7 @@ class PhenotypeEngine:
 
             dominant = self._dominant_traits_unlocked(5)
             fitness = self._last_phenotype.fitness if self._last_phenotype else 0.0
-            genome_hash = hashlib.sha256(
-                str(sorted(self._genome.keys())).encode()
-            ).hexdigest()[:8]
+            genome_hash = hashlib.sha256(str(sorted(self._genome.keys())).encode()).hexdigest()[:8]
 
             return ExpressionProfile(
                 profile_id=f"profile-{genome_hash}",
@@ -194,9 +191,7 @@ class PhenotypeEngine:
 
     # -- fitness evaluation -------------------------------------------------
 
-    def evaluate_fitness(
-        self, phenotype: Phenotype, criteria: dict | None = None
-    ) -> float:
+    def evaluate_fitness(self, phenotype: Phenotype, criteria: dict | None = None) -> float:
         """Score phenotype fitness against *criteria*.
 
         *criteria* maps trait names to target values.  A trait that matches
@@ -264,8 +259,7 @@ class PhenotypeEngine:
             return [
                 g.gene_id
                 for g in self._genome.values()
-                if self._effective_expression(g, self._environment)
-                < self.EXPRESSION_THRESHOLD
+                if self._effective_expression(g, self._environment) < self.EXPRESSION_THRESHOLD
             ]
 
     # -- internal helpers ---------------------------------------------------
@@ -290,4 +284,8 @@ class PhenotypeEngine:
             key=lambda g: self._effective_expression(g, self._environment),
             reverse=True,
         )
-        return [g.name for g in ranked[:n] if self._effective_expression(g, self._environment) >= self.EXPRESSION_THRESHOLD]
+        return [
+            g.name
+            for g in ranked[:n]
+            if self._effective_expression(g, self._environment) >= self.EXPRESSION_THRESHOLD
+        ]

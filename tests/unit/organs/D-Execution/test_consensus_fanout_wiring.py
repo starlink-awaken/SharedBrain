@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Tests for ConsensusMonitor fanout via record_task_result()."""
+
 from __future__ import annotations
 
 from unittest.mock import MagicMock

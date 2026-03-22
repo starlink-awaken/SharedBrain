@@ -67,26 +67,40 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Enumerations
 # ---------------------------------------------------------------------------
+
 
 class ChangeType(Enum):
     """Semantic type of a code change."""
@@ -108,13 +122,15 @@ class ChangeType(Enum):
     PERFORMANCE = "performance"
     DOC_UPDATE = "doc_update"
 
+
 class ImpactLevel(Enum):
     """Documentation impact level."""
 
-    BREAKING = "breaking"   # API removed / signature broken
-    MAJOR = "major"         # New API / default behaviour changed
-    MINOR = "minor"         # Optional param added / minor behaviour tweak
-    PATCH = "patch"         # Bug-fix / doc-only change
+    BREAKING = "breaking"  # API removed / signature broken
+    MAJOR = "major"  # New API / default behaviour changed
+    MINOR = "minor"  # Optional param added / minor behaviour tweak
+    PATCH = "patch"  # Bug-fix / doc-only change
+
 
 class UpdateType(Enum):
     """Type of documentation update required."""
@@ -128,9 +144,11 @@ class UpdateType(Enum):
     ADD_DEPRECATED_NOTE = "add_deprecated_note"
     NO_UPDATE_NEEDED = "no_update_needed"
 
+
 # ---------------------------------------------------------------------------
 # Data-classes
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class ChangeSemantics:
@@ -138,12 +156,13 @@ class ChangeSemantics:
 
     change_type: ChangeType
     impact_level: ImpactLevel
-    confidence: float                        # 0.0 – 1.0
+    confidence: float  # 0.0 – 1.0
     changes: list[dict[str, Any]]
     affected_entities: list[str]
     description: str
     filepath: str = ""
     breaking: bool = False
+
 
 @dataclass
 class UpdateSuggestion:
@@ -154,9 +173,10 @@ class UpdateSuggestion:
     section: str = ""
     description: str = ""
     content_hint: str = ""
-    priority: int = 5                        # 1 (highest) – 10 (lowest)
+    priority: int = 5  # 1 (highest) – 10 (lowest)
     auto_applicable: bool = False
     rationale: str = ""
+
 
 @dataclass
 class UpdatePattern:
@@ -169,15 +189,17 @@ class UpdatePattern:
     occurrences: int = 1
     last_seen: float = field(default_factory=time.time)
 
+
 @dataclass
 class ImpactPrediction:
     """Predicted downstream impact of a change."""
 
-    estimated_effort: str = "low"           # "low" | "medium" | "high"
-    priority: str = "normal"                # "low" | "normal" | "high" | "critical"
+    estimated_effort: str = "low"  # "low" | "medium" | "high"
+    priority: str = "normal"  # "low" | "normal" | "high" | "critical"
     affected_doc_sections: list[str] = field(default_factory=list)
     review_required: bool = False
     notes: str = ""
+
 
 @dataclass
 class CodeChange:
@@ -189,6 +211,7 @@ class CodeChange:
     commit_sha: str = ""
     author: str = ""
     timestamp: float = field(default_factory=time.time)
+
 
 @dataclass
 class DocumentUpdate:
@@ -202,6 +225,7 @@ class DocumentUpdate:
     applied_at: float = field(default_factory=time.time)
     author: str = ""
 
+
 @dataclass
 class UpdateResult:
     """Aggregate result after running auto_update."""
@@ -212,9 +236,11 @@ class UpdateResult:
     success: bool = True
     message: str = ""
 
+
 # ---------------------------------------------------------------------------
 # ChangeSemanticsAnalyzer
 # ---------------------------------------------------------------------------
+
 
 class ChangeSemanticsAnalyzer(BaseMembrane):
     """
@@ -285,9 +311,7 @@ class ChangeSemanticsAnalyzer(BaseMembrane):
     # "Private" helpers that tests call directly
     # ------------------------------------------------------------------
 
-    def _classify_change(
-        self, before: str, after: str
-    ) -> tuple[ChangeType, list[dict[str, Any]]]:
+    def _classify_change(self, before: str, after: str) -> tuple[ChangeType, list[dict[str, Any]]]:
         """Classify the dominant change type and enumerate individual changes."""
         before_funcs = self._extract_all_functions(before)
         after_funcs = self._extract_all_functions(after)
@@ -321,18 +345,24 @@ class ChangeSemanticsAnalyzer(BaseMembrane):
                 a_params = self._parse_params(a_sig)
                 if len(a_params) > len(b_params):
                     changes.append(
-                        {"type": "param_add", "entity": "function", "name": name,
-                         "added": list(set(a_params) - set(b_params))}
+                        {
+                            "type": "param_add",
+                            "entity": "function",
+                            "name": name,
+                            "added": list(set(a_params) - set(b_params)),
+                        }
                     )
                 elif len(a_params) < len(b_params):
                     changes.append(
-                        {"type": "param_remove", "entity": "function", "name": name,
-                         "removed": list(set(b_params) - set(a_params))}
+                        {
+                            "type": "param_remove",
+                            "entity": "function",
+                            "name": name,
+                            "removed": list(set(b_params) - set(a_params)),
+                        }
                     )
                 else:
-                    changes.append(
-                        {"type": "signature_change", "entity": "function", "name": name}
-                    )
+                    changes.append({"type": "signature_change", "entity": "function", "name": name})
 
         # ---- Pure doc-string change ----
         if not changes and before.strip() != after.strip():
@@ -368,9 +398,7 @@ class ChangeSemanticsAnalyzer(BaseMembrane):
             return ChangeType.API_SIGNATURE_CHANGE
 
         # Heuristic: if only internal lines changed → refactor / behaviour
-        diff = list(difflib.unified_diff(
-            before.splitlines(), after.splitlines(), lineterm=""
-        ))
+        diff = list(difflib.unified_diff(before.splitlines(), after.splitlines(), lineterm=""))
         added_lines = [ln for ln in diff if ln.startswith("+") and not ln.startswith("+++")]
         removed_lines = [ln for ln in diff if ln.startswith("-") and not ln.startswith("---")]
         if len(added_lines) == len(removed_lines):
@@ -401,9 +429,7 @@ class ChangeSemanticsAnalyzer(BaseMembrane):
                 params.append(p)
         return params
 
-    def _extract_affected_entities(
-        self, changes: list[dict[str, Any]]
-    ) -> list[str]:
+    def _extract_affected_entities(self, changes: list[dict[str, Any]]) -> list[str]:
         """Return ``["function:name", "class:Name", …]`` for non-empty changes."""
         seen: list[str] = []
         for c in changes:
@@ -457,16 +483,16 @@ class ChangeSemanticsAnalyzer(BaseMembrane):
         except SyntaxError:
             return re.findall(r"^class (\w+)\s*[:(]", code, re.MULTILINE)
 
-    def _build_description(
-        self, change_type: ChangeType, changes: list[dict[str, Any]]
-    ) -> str:
+    def _build_description(self, change_type: ChangeType, changes: list[dict[str, Any]]) -> str:
         names = [c.get("name", "") for c in changes if c.get("name")]
         entity_str = ", ".join(names[:3]) + ("…" if len(names) > 3 else "")
         return f"{change_type.value}: {entity_str}" if entity_str else change_type.value
 
+
 # ---------------------------------------------------------------------------
 # UpdateSuggestionGenerator
 # ---------------------------------------------------------------------------
+
 
 class UpdateSuggestionGenerator(BaseMembrane):
     """
@@ -517,7 +543,7 @@ class UpdateSuggestionGenerator(BaseMembrane):
                 priority=priority,
                 auto_applicable=auto,
                 rationale=f"Detected {semantics.change_type.value} with confidence "
-                          f"{semantics.confidence:.0%}",
+                f"{semantics.confidence:.0%}",
             )
             suggestions.append(sugg)
 
@@ -542,9 +568,7 @@ class UpdateSuggestionGenerator(BaseMembrane):
         ct = semantics.change_type.value
         return f"{ct} detected on '{name}'" if name else ct
 
-    def _content_hint(
-        self, semantics: ChangeSemantics, current_doc: str, entity: str
-    ) -> str:
+    def _content_hint(self, semantics: ChangeSemantics, current_doc: str, entity: str) -> str:
         name = entity.split(":")[-1] if ":" in entity else entity
         if semantics.change_type == ChangeType.API_ADD:
             return f"Add documentation section for `{name}`."
@@ -554,9 +578,11 @@ class UpdateSuggestionGenerator(BaseMembrane):
             return f"Update parameters section for `{name}`."
         return ""
 
+
 # ---------------------------------------------------------------------------
 # UpdatePatternLearner
 # ---------------------------------------------------------------------------
+
 
 class UpdatePatternLearner(BaseMembrane):
     """
@@ -575,8 +601,12 @@ class UpdatePatternLearner(BaseMembrane):
         semantics = analyzer.analyze(code_change.before, code_change.after, code_change.filepath)
 
         existing = next(
-            (p for p in self._patterns if p.change_type == semantics.change_type
-             and p.update_type == doc_update.update_type),
+            (
+                p
+                for p in self._patterns
+                if p.change_type == semantics.change_type
+                and p.update_type == doc_update.update_type
+            ),
             None,
         )
         if existing:
@@ -602,9 +632,11 @@ class UpdatePatternLearner(BaseMembrane):
     def patterns(self) -> list[UpdatePattern]:
         return list(self._patterns)
 
+
 # ---------------------------------------------------------------------------
 # MetaEvolveEngine  (top-level façade)
 # ---------------------------------------------------------------------------
+
 
 class MetaEvolveEngine(BaseMembrane):
     """
@@ -631,7 +663,9 @@ class MetaEvolveEngine(BaseMembrane):
         return {
             "status": "healthy",
             "organ": "MetaEvolveEngine",
-            "plugins_loaded": len(self._learner.get_patterns()) if hasattr(self._learner, 'get_patterns') else 0,
+            "plugins_loaded": len(self._learner.get_patterns())
+            if hasattr(self._learner, "get_patterns")
+            else 0,
         }
 
     # ------------------------------------------------------------------
@@ -695,8 +729,9 @@ class MetaEvolveEngine(BaseMembrane):
             notes=change_semantics.description,
         )
 
-
-    def breakdown_vision_to_symphony(self, vision_intent: str, domain: str = "general") -> list[dict]:
+    def breakdown_vision_to_symphony(
+        self, vision_intent: str, domain: str = "general"
+    ) -> list[dict]:
         """将顶层愿景拆解为 Symphony Protocol 任务流 (Anchoring, Scaffolding, Implementation, Polishing)。
 
         Args:
@@ -715,29 +750,29 @@ class MetaEvolveEngine(BaseMembrane):
                 "caps": ["architect", "theory.modeling"],
                 "eu": 0.5,
                 "phase": 1,
-                "deps": []
+                "deps": [],
             },
             {
                 "intent": f"[Scaffolding] {domain} 骨架生成: {vision_intent}",
                 "caps": ["architect", "interface.design"],
                 "eu": 0.8,
                 "phase": 2,
-                "deps": [0]
+                "deps": [0],
             },
             {
                 "intent": f"[Implementation] {domain} 核心实现: {vision_intent}",
                 "caps": ["code.implementation", "engineering"],
                 "eu": 2.5,
                 "phase": 3,
-                "deps": [1]
+                "deps": [1],
             },
             {
                 "intent": f"[Polishing] {domain} 验收打磨: {vision_intent}",
                 "caps": ["qa", "documentation", "refinement"],
                 "eu": 0.7,
                 "phase": 4,
-                "deps": [2]
-            }
+                "deps": [2],
+            },
         ]
 
         return tasks

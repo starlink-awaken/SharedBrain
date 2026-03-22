@@ -9,6 +9,7 @@ Summary: Domain Bus - Inter-Domain Communication Bus (pub/sub + RPC)
 Authority: AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -479,9 +480,7 @@ class DomainBus(IDomainBus):
                 awaitables.append(handler(event))
             else:
                 awaitables.append(
-                    loop.run_in_executor(
-                        self._executor, self._wrap_sync_handler, handler, event
-                    )
+                    loop.run_in_executor(self._executor, self._wrap_sync_handler, handler, event)
                 )
 
         # Dispatch all handlers concurrently; capture exceptions so a single
@@ -705,11 +704,9 @@ class DomainBus(IDomainBus):
             history = list(self._event_history)
             if domain is None:
                 return history[-limit:]
-            return [
-                e
-                for e in history
-                if e.target_domain == domain or e.source_domain == domain
-            ][-limit:]
+            return [e for e in history if e.target_domain == domain or e.source_domain == domain][
+                -limit:
+            ]
 
     def clear_event_history(self) -> None:
         """清空事件历史"""
@@ -766,7 +763,10 @@ class DomainBus(IDomainBus):
             domains = list(self._registered_domains)
 
         if not domains:
-            _log.debug("emit() called but no domains are registered; will only reach %r consumers", _WILDCARD)
+            _log.debug(
+                "emit() called but no domains are registered; will only reach %r consumers",
+                _WILDCARD,
+            )
             domains = [_WILDCARD]
 
         _log.info("emit() broadcasting %s to %d domain(s)", event_type.value, len(domains))
@@ -781,7 +781,9 @@ class DomainBus(IDomainBus):
             results[domain] = await self.publish(domain, event)
         return results
 
-    def consume(self, domain: str, maxsize: int = 0, timeout: float | None = None) -> queue_module.Queue:
+    def consume(
+        self, domain: str, maxsize: int = 0, timeout: float | None = None
+    ) -> queue_module.Queue:
         """
         返回一个绑定到指定域的事件队列（consumer 模式）
 
@@ -820,6 +822,7 @@ class DomainBus(IDomainBus):
         _log.info("consume() registered consumer queue for domain '%s'", domain)
 
         if timeout is not None:
+
             def _auto_release() -> None:
                 self.release_consumer(domain, q)
                 _log.debug(
@@ -925,9 +928,7 @@ class DomainBus(IDomainBus):
             ) from exc
         except KeyError as exc:
             # Handler raised KeyError internally (distinct from "not registered").
-            raise KeyError(
-                f"RPC call {target!r}.{method!r} raised KeyError: {exc}"
-            ) from exc
+            raise KeyError(f"RPC call {target!r}.{method!r} raised KeyError: {exc}") from exc
         except Exception as exc:
             raise RuntimeError(
                 f"RPC call {target!r}.{method!r} raised an exception: {exc}"
@@ -968,9 +969,7 @@ class DomainBus(IDomainBus):
             history = len(self._event_history)
             registered_domains = len(self._registered_domains)
         with self._consumer_queues_lock:
-            total_consumer_queues = sum(
-                len(qs) for qs in self._consumer_queues.values()
-            )
+            total_consumer_queues = sum(len(qs) for qs in self._consumer_queues.values())
         return {
             # --- 治理监控接口规范要求的 3 个核心键 ---
             "subscribers": total_subs,

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -54,6 +55,7 @@ from typing import Any
 from urllib.parse import urljoin, urlparse
 
 _log = logging.getLogger(__name__)
+
 
 class ValidationStatus(Enum):
     """Validation result status"""

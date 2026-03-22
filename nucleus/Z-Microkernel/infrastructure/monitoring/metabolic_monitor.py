@@ -15,6 +15,7 @@ Tags:
 - scaling
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,7 +39,6 @@ from typing import Any
 from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
-
 
 
 class ResourceType(Enum):

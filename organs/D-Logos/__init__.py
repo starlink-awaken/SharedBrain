@@ -12,6 +12,7 @@ Tags:
 Authority: organs/D-Logos/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

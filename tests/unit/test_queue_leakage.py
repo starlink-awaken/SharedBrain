@@ -8,6 +8,7 @@ def test_queue_leakage_step_1(bos_sandbox):
     PersistenceProvider.get_async_queue(db_path)
     assert len(PersistenceProvider._async_queues) > 0
 
+
 def test_queue_leakage_step_2():
     # If isolation works, this should be 0
     assert len(PersistenceProvider._async_queues) == 0

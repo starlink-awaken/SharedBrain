@@ -15,11 +15,12 @@ from pathlib import Path
 
 def _make_analyzer():
     from organs.D_Logos.organs.diff_analyzer import DiffAnalyzer
+
     return DiffAnalyzer()
 
 
 def _write_json(data: dict) -> Path:
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
         json.dump(data, f)
         return Path(f.name)
 
@@ -29,32 +30,65 @@ DOC_DATA = {
         {
             "source_file": "docs/test.md",
             "declarations": [
-                {"id": "MyClass_1", "name": "MyClass", "type": "class", "line_number": 10,
-                 "parameters": [], "return_type": None,
-                 "description": "A test class", "methods": ["compute", "setup"]},
-                {"id": "my_func_1", "name": "my_func", "type": "function", "line_number": 30,
-                 "parameters": [{"name": "x", "type": "int"}],
-                 "return_type": "str", "description": "A function"},
-                {"id": "missing_func_1", "name": "missing_func", "type": "function", "line_number": 50,
-                 "parameters": [], "return_type": None, "description": "Missing in code"},
-            ]
+                {
+                    "id": "MyClass_1",
+                    "name": "MyClass",
+                    "type": "class",
+                    "line_number": 10,
+                    "parameters": [],
+                    "return_type": None,
+                    "description": "A test class",
+                    "methods": ["compute", "setup"],
+                },
+                {
+                    "id": "my_func_1",
+                    "name": "my_func",
+                    "type": "function",
+                    "line_number": 30,
+                    "parameters": [{"name": "x", "type": "int"}],
+                    "return_type": "str",
+                    "description": "A function",
+                },
+                {
+                    "id": "missing_func_1",
+                    "name": "missing_func",
+                    "type": "function",
+                    "line_number": 50,
+                    "parameters": [],
+                    "return_type": None,
+                    "description": "Missing in code",
+                },
+            ],
         }
     ]
 }
 
 IMPL_DATA = {
     "classes": [
-        {"id": "cls_MyClass", "qualified_name": "MyClass", "name": "MyClass", "line_number": 10,
-         "source_file": "organs/test.py", "entity_type": "class",
-         "parameters": [], "return_type": None,
-         "methods": [{"name": "compute"}, {"name": "setup"}, {"name": "extra"}]},
+        {
+            "id": "cls_MyClass",
+            "qualified_name": "MyClass",
+            "name": "MyClass",
+            "line_number": 10,
+            "source_file": "organs/test.py",
+            "entity_type": "class",
+            "parameters": [],
+            "return_type": None,
+            "methods": [{"name": "compute"}, {"name": "setup"}, {"name": "extra"}],
+        },
     ],
     "functions_and_methods": [
-        {"id": "func_my_func", "qualified_name": "my_func", "name": "my_func", "line_number": 30,
-         "source_file": "organs/test.py", "entity_type": "function",
-         "parameters": [{"name": "x", "type": "int"}, {"name": "y", "type": "str"}],
-         "return_type": "bool"},
-    ]
+        {
+            "id": "func_my_func",
+            "qualified_name": "my_func",
+            "name": "my_func",
+            "line_number": 30,
+            "source_file": "organs/test.py",
+            "entity_type": "function",
+            "parameters": [{"name": "x", "type": "int"}, {"name": "y", "type": "str"}],
+            "return_type": "bool",
+        },
+    ],
 }
 
 
@@ -108,7 +142,9 @@ class TestDiffAnalyzerBuildCodeIndex:
 
     def test_build_code_index_no_classes(self):
         analyzer = _make_analyzer()
-        result = analyzer._build_code_index({"functions_and_methods": IMPL_DATA["functions_and_methods"]})
+        result = analyzer._build_code_index(
+            {"functions_and_methods": IMPL_DATA["functions_and_methods"]}
+        )
         assert "my_func" in result
 
     def test_build_code_index_no_functions(self):
@@ -120,6 +156,7 @@ class TestDiffAnalyzerBuildCodeIndex:
 class TestDiffAnalyzerFindMatch:
     def test_find_match_exact(self):
         from organs.D_Logos.organs.diff_analyzer import MatchConfidence
+
         analyzer = _make_analyzer()
         doc_index = analyzer._build_doc_index(DOC_DATA)
         code_entities = analyzer._build_code_index(IMPL_DATA)
@@ -130,6 +167,7 @@ class TestDiffAnalyzerFindMatch:
 
     def test_find_match_no_match(self):
         from organs.D_Logos.organs.diff_analyzer import MatchConfidence
+
         analyzer = _make_analyzer()
         doc_index = analyzer._build_doc_index(DOC_DATA)
         code_entities = analyzer._build_code_index(IMPL_DATA)
@@ -215,6 +253,7 @@ class TestDiffAnalyzerGenerateRecommendations:
 
     def test_generate_recommendations_with_matches(self):
         from organs.D_Logos.organs.diff_analyzer import DiffType, MatchConfidence, MatchResult
+
         analyzer = _make_analyzer()
         # Add some matches
         analyzer.matches = [
@@ -266,13 +305,21 @@ class TestDiffAnalyzerAnalyze:
     def test_export_report(self):
         analyzer = _make_analyzer()
         from organs.D_Logos.organs.diff_analyzer import DiffReport
+
         report = DiffReport(
-            total_declarations=3, total_entities=2, matched_count=2,
-            unmatched_doc_count=1, unmatched_code_count=0,
-            diff_type_a=0, diff_type_b=1, diff_type_c=0, diff_type_d=1,
-            matches=[], recommendations=[],
+            total_declarations=3,
+            total_entities=2,
+            matched_count=2,
+            unmatched_doc_count=1,
+            unmatched_code_count=0,
+            diff_type_a=0,
+            diff_type_b=1,
+            diff_type_c=0,
+            diff_type_d=1,
+            matches=[],
+            recommendations=[],
         )
-        tmp = Path(tempfile.mktemp(suffix='.json'))
+        tmp = Path(tempfile.mktemp(suffix=".json"))
         try:
             analyzer.export_report(report, tmp)
             assert tmp.exists()

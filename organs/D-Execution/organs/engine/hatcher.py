@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -88,11 +89,10 @@ def _emit_hatcher_event(event_type: str, payload: dict) -> None:
         import importlib as _il  # noqa: PLC0415
 
         _eb = _il.import_module("organs.D_Execution.organs.engine.event_bus")
-        _eb.EventBus.get_instance().publish(
-            _eb.make_event(event_type, "hatcher", payload)
-        )
+        _eb.EventBus.get_instance().publish(_eb.make_event(event_type, "hatcher", payload))
     except Exception:  # noqa: BLE001
         pass
+
 
 # ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -122,6 +122,7 @@ def register_internal_executor(spore_prefix: str, executor: Callable) -> None:
 
 
 # ─── Module-level thread worker function ─────────────────────────────────────
+
 
 def _thread_worker(
     worker_id: str,
@@ -486,9 +487,7 @@ class Hatcher(BaseMembrane):
             except KeyError:
                 pass
 
-        _emit_hatcher_event(
-            "hatcher.worker.cancelled", {"worker_id": worker_id}
-        )
+        _emit_hatcher_event("hatcher.worker.cancelled", {"worker_id": worker_id})
         return True
 
     def drain_all(self, timeout: float = 30.0) -> None:
@@ -518,9 +517,7 @@ class Hatcher(BaseMembrane):
             "hatcher.drain_all",
             {"worker_count": len(worker_ids), "timeout": timeout},
         )
-        logger.info(
-            "[Hatcher] drain_all complete — %d worker(s) cancelled.", len(worker_ids)
-        )
+        logger.info("[Hatcher] drain_all complete — %d worker(s) cancelled.", len(worker_ids))
 
     # ─── Internal helpers ─────────────────────────────────────────────────────
 
@@ -590,14 +587,14 @@ class Hatcher(BaseMembrane):
             )
         # ── HoloMemory injection ──────────────────────────────────────────────
         try:
-            HoloMemoryInjector = __import__("organs.D_Gateway.organs.holo_memory_injector", fromlist=["HoloMemoryInjector"]).HoloMemoryInjector
+            HoloMemoryInjector = __import__(
+                "organs.D_Gateway.organs.holo_memory_injector", fromlist=["HoloMemoryInjector"]
+            ).HoloMemoryInjector
 
             role_id = soul_context.get("role_id", "") if soul_context else ""
             task_intent = task_prompt[:200] if task_prompt else ""
             _mem_injector = HoloMemoryInjector()
-            _mem_slices = _mem_injector.retrieve_for_role(
-                role_id=role_id, task_intent=task_intent
-            )
+            _mem_slices = _mem_injector.retrieve_for_role(role_id=role_id, task_intent=task_intent)
             if _mem_slices:
                 env["BOS_MEMORY_CONTEXT"] = _mem_injector.serialize_for_env(_mem_slices)
                 logger.debug(
@@ -608,7 +605,9 @@ class Hatcher(BaseMembrane):
 
         # ── Knowledge graph injection ─────────────────────────────────────────
         try:
-            KnowledgeInjector = __import__("organs.D_Gateway.organs.knowledge_injector", fromlist=["KnowledgeInjector"]).KnowledgeInjector
+            KnowledgeInjector = __import__(
+                "organs.D_Gateway.organs.knowledge_injector", fromlist=["KnowledgeInjector"]
+            ).KnowledgeInjector
 
             role_id = soul_context.get("role_id", "") if soul_context else ""
             _know_injector = KnowledgeInjector()
@@ -626,7 +625,9 @@ class Hatcher(BaseMembrane):
         spore_id = spore_config.get("id", "unknown")
 
         # ── Standard identity injection ───────────────────────────────────────
-        self._inject_identity(worker_id=worker_id, spore_config=spore_config, env=env, soul_context=soul_context)
+        self._inject_identity(
+            worker_id=worker_id, spore_config=spore_config, env=env, soul_context=soul_context
+        )
 
         logger.info(f"[Hatcher] Spawning worker={worker_id} cmd={cmd[0]!r} …")
 
@@ -729,7 +730,10 @@ class Hatcher(BaseMembrane):
             f"[Hatcher] ✅ Worker '{worker_id}' hatched successfully "
             f"(pid={process.pid}, eu_budget={eu_budget})"
         )
-        _emit_hatcher_event("hatcher.worker.hatched", {"worker_id": worker_id, "pid": process.pid, "handler": "cli_subprocess"})
+        _emit_hatcher_event(
+            "hatcher.worker.hatched",
+            {"worker_id": worker_id, "pid": process.pid, "handler": "cli_subprocess"},
+        )
         return handle
 
     def _hatch_internal_thread(
@@ -772,7 +776,12 @@ class Hatcher(BaseMembrane):
 
         # ── Standard identity injection (into os.environ for thread visibility) ──
         _thread_env: dict[str, str] = {}
-        self._inject_identity(worker_id=worker_id, spore_config=spore_config, env=_thread_env, soul_context=soul_context)
+        self._inject_identity(
+            worker_id=worker_id,
+            spore_config=spore_config,
+            env=_thread_env,
+            soul_context=soul_context,
+        )
         # Internal threads share the parent process env; set vars for any thread-local reads
         for _k, _v in _thread_env.items():
             os.environ.setdefault(_k, _v)
@@ -819,7 +828,9 @@ class Hatcher(BaseMembrane):
             f"[Hatcher] ✅ Internal thread worker '{worker_id}' hatched "
             f"(thread_ident={thread.ident}, eu_budget={eu_budget})"
         )
-        _emit_hatcher_event("hatcher.worker.hatched", {"worker_id": worker_id, "handler": "internal_thread"})
+        _emit_hatcher_event(
+            "hatcher.worker.hatched", {"worker_id": worker_id, "handler": "internal_thread"}
+        )
         return handle
 
     # ─── Identity injection (all three handler types) ─────────────────────────
@@ -862,9 +873,7 @@ class Hatcher(BaseMembrane):
         """
         role_id = spore_config.get("role_id", spore_config.get("id", "unknown"))
         task_id = spore_config.get("task_id", f"task-{worker_id[:8]}")
-        session_id = spore_config.get(
-            "session_id", os.environ.get("BOS_SESSION_ID", "")
-        )
+        session_id = spore_config.get("session_id", os.environ.get("BOS_SESSION_ID", ""))
 
         env["BOS_WORKER_ID"] = worker_id
         env["BOS_ROLE_ID"] = role_id
@@ -973,7 +982,9 @@ class Hatcher(BaseMembrane):
         # ── Resolve MCP endpoint ──────────────────────────────────────────────
         mcp_endpoint = os.environ.get("BOS_MCP_ENDPOINT", "http://localhost:7421/mcp")
         try:
-            MCPServerManager = __import__("organs.D_Gateway.organs.mcp_server", fromlist=["MCPServerManager"]).MCPServerManager
+            MCPServerManager = __import__(
+                "organs.D_Gateway.organs.mcp_server", fromlist=["MCPServerManager"]
+            ).MCPServerManager
             _mgr = MCPServerManager.__new__(MCPServerManager)
             # Only call get_endpoint if the manager exposes it without requiring start()
             if hasattr(_mgr, "get_endpoint") and hasattr(_mgr, "actual_port"):
@@ -999,8 +1010,7 @@ class Hatcher(BaseMembrane):
         )
         write_worker_context(ctx, context_file)
         logger.info(
-            f"[Hatcher] agent_cli context written to '{context_file}' "
-            f"worker_id='{worker_id}'"
+            f"[Hatcher] agent_cli context written to '{context_file}' worker_id='{worker_id}'"
         )
 
         # ── Build env ─────────────────────────────────────────────────────────
@@ -1019,13 +1029,15 @@ class Hatcher(BaseMembrane):
 
         # ── Soul role context injection (optional) ────────────────────────────
         if soul_context:
-            env.update({
-                "BOS_SOUL_ROLE_ID": str(soul_context.get("role_id", "")),
-                "BOS_SOUL_PERSONA": str(soul_context.get("persona", "")),
-                "BOS_SOUL_CAPABILITIES": json.dumps(soul_context.get("capabilities", [])),
-                "BOS_SOUL_CONSTRAINTS": json.dumps(soul_context.get("constraints", [])),
-                "BOS_SOUL_CONTEXT": json.dumps(soul_context),
-            })
+            env.update(
+                {
+                    "BOS_SOUL_ROLE_ID": str(soul_context.get("role_id", "")),
+                    "BOS_SOUL_PERSONA": str(soul_context.get("persona", "")),
+                    "BOS_SOUL_CAPABILITIES": json.dumps(soul_context.get("capabilities", [])),
+                    "BOS_SOUL_CONSTRAINTS": json.dumps(soul_context.get("constraints", [])),
+                    "BOS_SOUL_CONTEXT": json.dumps(soul_context),
+                }
+            )
 
         # ── Resolve command ───────────────────────────────────────────────────
         raw_cmd = spore_config.get("command", "")
@@ -1065,8 +1077,7 @@ class Hatcher(BaseMembrane):
         except (FileNotFoundError, PermissionError) as exc:
             logger.error(f"[Hatcher] Failed to spawn agent_cli '{cmd[0]}': {exc}")
             raise HatchError(
-                f"[Hatcher] Could not spawn agent_cli '{cmd[0]}' for spore "
-                f"'{spore_id}': {exc}"
+                f"[Hatcher] Could not spawn agent_cli '{cmd[0]}' for spore '{spore_id}': {exc}"
             ) from exc
 
         now = time.time()
@@ -1091,7 +1102,10 @@ class Hatcher(BaseMembrane):
             f"[Hatcher] ✅ agent_cli worker '{worker_id}' hatched "
             f"(pid={process.pid}, eu_budget={eu_budget}, context_file='{context_file}')"
         )
-        _emit_hatcher_event("hatcher.worker.hatched", {"worker_id": worker_id, "pid": process.pid, "handler": "agent_cli"})
+        _emit_hatcher_event(
+            "hatcher.worker.hatched",
+            {"worker_id": worker_id, "pid": process.pid, "handler": "agent_cli"},
+        )
         return handle
 
     # ─── Retry logic ──────────────────────────────────────────────────────────
@@ -1122,28 +1136,39 @@ class Hatcher(BaseMembrane):
         for attempt in range(1, policy.max_attempts + 1):
             delay = policy.delay_for_attempt(attempt)
             logger.warning(
-                "[Hatcher] Worker for spore '%s' failed (attempt %d/%d). "
-                "Retrying in %.2fs — %s",
-                spore_id, attempt, policy.max_attempts, delay, last_error,
+                "[Hatcher] Worker for spore '%s' failed (attempt %d/%d). Retrying in %.2fs — %s",
+                spore_id,
+                attempt,
+                policy.max_attempts,
+                delay,
+                last_error,
             )
-            _emit_hatcher_event("hatcher.worker.retry_scheduled", {
-                "spore_id": spore_id,
-                "attempt": attempt,
-                "max_attempts": policy.max_attempts,
-                "delay_s": round(delay, 2),
-                "error": last_error,
-            })
+            _emit_hatcher_event(
+                "hatcher.worker.retry_scheduled",
+                {
+                    "spore_id": spore_id,
+                    "attempt": attempt,
+                    "max_attempts": policy.max_attempts,
+                    "delay_s": round(delay, 2),
+                    "error": last_error,
+                },
+            )
 
             time.sleep(delay)
 
             try:
                 handle = self._dispatch_hatch(
-                    handler_type, spore_config, task_prompt, eu_budget,
-                    hatch_timeout, soul_context,
+                    handler_type,
+                    spore_config,
+                    task_prompt,
+                    eu_budget,
+                    hatch_timeout,
+                    soul_context,
                 )
                 logger.info(
                     "[Hatcher] ✅ Retry succeeded for spore '%s' on attempt %d.",
-                    spore_id, attempt,
+                    spore_id,
+                    attempt,
                 )
                 # Store retry state so callers can inspect history
                 with self._lock:
@@ -1183,13 +1208,18 @@ class Hatcher(BaseMembrane):
         logger.warning(
             "[Hatcher] 💀 Retries exhausted for '%s' after %d attempts. "
             "Last error: %s — sending to dead-letter.",
-            worker_id, attempts, last_error,
+            worker_id,
+            attempts,
+            last_error,
         )
-        _emit_hatcher_event("hatcher.worker.dead_letter", {
-            "worker_id": worker_id,
-            "attempts": attempts,
-            "last_error": last_error,
-        })
+        _emit_hatcher_event(
+            "hatcher.worker.dead_letter",
+            {
+                "worker_id": worker_id,
+                "attempts": attempts,
+                "last_error": last_error,
+            },
+        )
 
     def _terminate_thread(self, worker_id: str, reason: str) -> None:
         """Signal a thread worker to stop via its cancellation Event.
@@ -1209,8 +1239,7 @@ class Hatcher(BaseMembrane):
         if cancel_event is not None:
             cancel_event.set()
             logger.info(
-                f"[Hatcher] Cancel event set for thread worker "
-                f"'{worker_id}' reason='{reason}'"
+                f"[Hatcher] Cancel event set for thread worker '{worker_id}' reason='{reason}'"
             )
 
         if thread is not None and thread.is_alive():
@@ -1229,7 +1258,10 @@ class Hatcher(BaseMembrane):
                 handle.state = WorkerState.REAPED
 
         logger.info(f"[Hatcher] Thread worker '{worker_id}' terminated (reason='{reason}').")
-        _emit_hatcher_event("hatcher.worker.terminated", {"worker_id": worker_id, "reason": reason, "handler": "internal_thread"})
+        _emit_hatcher_event(
+            "hatcher.worker.terminated",
+            {"worker_id": worker_id, "reason": reason, "handler": "internal_thread"},
+        )
 
     def _terminate_process(self, handle: WorkerHandle, reason: str) -> None:
         """SIGTERM → 5s grace period → SIGKILL sequence."""
@@ -1269,7 +1301,10 @@ class Hatcher(BaseMembrane):
         with self._lock:
             if handle.worker_id in self._handles:
                 self._handles[handle.worker_id].state = WorkerState.REAPED
-        _emit_hatcher_event("hatcher.worker.terminated", {"worker_id": handle.worker_id, "reason": reason, "handler": "cli_subprocess"})
+        _emit_hatcher_event(
+            "hatcher.worker.terminated",
+            {"worker_id": handle.worker_id, "reason": reason, "handler": "cli_subprocess"},
+        )
 
     # ─── BaseMembrane.call dispatch ───────────────────────────────────────────
 
@@ -1286,8 +1321,11 @@ class Hatcher(BaseMembrane):
             retry_policy = retry_policy_raw
         try:
             handle = self.hatch(
-                spore_config, task_prompt, eu_budget,
-                soul_context=soul_context, retry_policy=retry_policy,
+                spore_config,
+                task_prompt,
+                eu_budget,
+                soul_context=soul_context,
+                retry_policy=retry_policy,
             )
             return {
                 "status": "ok",

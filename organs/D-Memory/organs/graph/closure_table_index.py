@@ -39,8 +39,11 @@ from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -173,7 +176,7 @@ class ClosureTableIndex(BaseMembrane):
             """,
             (node_id,),
         )
-        return [r['ancestor'] for r in rows]
+        return [r["ancestor"] for r in rows]
 
     def get_descendants(self, node_id: str) -> list[str]:
         """Return all descendants of *node_id* (excluding self), sorted by depth."""
@@ -185,7 +188,7 @@ class ClosureTableIndex(BaseMembrane):
             """,
             (node_id,),
         )
-        return [r['descendant'] for r in rows]
+        return [r["descendant"] for r in rows]
 
     def is_ancestor(self, ancestor_id: str, descendant_id: str) -> bool:
         """O(1) check — True iff *ancestor_id* is a (transitive) ancestor of *descendant_id*."""
@@ -207,7 +210,7 @@ class ClosureTableIndex(BaseMembrane):
         edge_rows = self._db.fetch_all("SELECT parent, child FROM edges")
         adj: dict[str, list[str]] = {}
         for row in edge_rows:
-            adj.setdefault(row['parent'], []).append(row['child'])
+            adj.setdefault(row["parent"], []).append(row["child"])
 
         visited: set[str] = {from_id}
         queue: deque[list[str]] = deque([[from_id]])
@@ -228,11 +231,11 @@ class ClosureTableIndex(BaseMembrane):
 
     def node_count(self) -> int:
         row = self._db.fetch_one("SELECT COUNT(*) FROM nodes")
-        return row['COUNT(*)'] if row else 0
+        return row["COUNT(*)"] if row else 0
 
     def edge_count(self) -> int:
         row = self._db.fetch_one("SELECT COUNT(*) FROM edges")
-        return row['COUNT(*)'] if row else 0
+        return row["COUNT(*)"] if row else 0
 
     # ------------------------------------------------------------------
     # Maintenance
@@ -250,7 +253,7 @@ class ClosureTableIndex(BaseMembrane):
         # Re-propagate all edges in insertion order
         edge_rows = self._db.fetch_all("SELECT parent, child FROM edges")
         for row in edge_rows:
-            self._propagate_edge(row['parent'], row['child'])
+            self._propagate_edge(row["parent"], row["child"])
 
     def close(self) -> None:
         """Close the SQLite connection."""

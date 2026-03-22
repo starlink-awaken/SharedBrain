@@ -33,6 +33,7 @@ _log = logging.getLogger(__name__)
 EXIT_OK = 0
 EXIT_ERROR = 1
 
+
 def handle_mcp(args: argparse.Namespace) -> None:
     """Handle 'bos mcp start|stop|status' subcommands."""
     bos_root = os.environ.get("BOS_ROOT", os.getcwd())
@@ -48,7 +49,14 @@ def handle_mcp(args: argparse.Namespace) -> None:
                     existing_pid = int(f.read().strip())
                 os.kill(existing_pid, 0)  # Raises if not alive
                 if is_json:
-                    print(json.dumps({"status": "error", "message": f"MCP server already running (PID {existing_pid})"}))
+                    print(
+                        json.dumps(
+                            {
+                                "status": "error",
+                                "message": f"MCP server already running (PID {existing_pid})",
+                            }
+                        )
+                    )
                 else:
                     print_warning(f"MCP server already running (PID {existing_pid}) on port {port}")
                 return
@@ -81,7 +89,14 @@ def handle_mcp(args: argparse.Namespace) -> None:
     elif args.mcp_cmd == "stop":
         if not os.path.exists(pid_file):
             if is_json:
-                print(json.dumps({"status": "success", "message": "MCP server is not running (no PID file found)"}))
+                print(
+                    json.dumps(
+                        {
+                            "status": "success",
+                            "message": "MCP server is not running (no PID file found)",
+                        }
+                    )
+                )
             else:
                 print_warning("MCP server is not running (no PID file found)")
             return
@@ -91,7 +106,9 @@ def handle_mcp(args: argparse.Namespace) -> None:
             os.kill(pid, signal.SIGTERM)
             os.remove(pid_file)
             if is_json:
-                print(json.dumps({"status": "success", "message": f"MCP server (PID {pid}) stopped"}))
+                print(
+                    json.dumps({"status": "success", "message": f"MCP server (PID {pid}) stopped"})
+                )
             else:
                 print_success(f"MCP server (PID {pid}) stopped")
         except ProcessLookupError:
@@ -104,7 +121,16 @@ def handle_mcp(args: argparse.Namespace) -> None:
             if is_json:
                 print(json.dumps({"status": "error", "message": str(e)}))
             else:
-                print_error_payload({"error": {"code": "mcp_stop_failed", "message": str(e), "hint": "check file permissions or kill manually"}}, "Stop Error")
+                print_error_payload(
+                    {
+                        "error": {
+                            "code": "mcp_stop_failed",
+                            "message": str(e),
+                            "hint": "check file permissions or kill manually",
+                        }
+                    },
+                    "Stop Error",
+                )
 
     elif args.mcp_cmd == "status":
         running = False
@@ -129,25 +155,34 @@ def handle_mcp(args: argparse.Namespace) -> None:
             pass
 
         if is_json:
-            print(json.dumps({
-                "online": running,
-                "pid": pid,
-                "port": port,
-                "uptime": uptime
-            }))
+            print(json.dumps({"online": running, "pid": pid, "port": port, "uptime": uptime}))
             return
 
         if running:
             pid_str = f" (PID {pid})" if pid else ""
             uptime_str = f", uptime {uptime:.1f}s" if uptime is not None else ""
-            print_success(f"MCP server is RUNNING on http://localhost:{port}/mcp{pid_str}{uptime_str}")
+            print_success(
+                f"MCP server is RUNNING on http://localhost:{port}/mcp{pid_str}{uptime_str}"
+            )
         else:
             print_warning(f"MCP server is NOT running on port {port}")
     else:
         if is_json:
-            print(json.dumps({"status": "error", "message": f"Unknown mcp subcommand: {args.mcp_cmd}"}))
+            print(
+                json.dumps(
+                    {"status": "error", "message": f"Unknown mcp subcommand: {args.mcp_cmd}"}
+                )
+            )
         else:
-            print_error_payload({"error": {"code": "unknown_command", "message": f"Unknown mcp subcommand: {args.mcp_cmd}"}}, "Usage Error")
+            print_error_payload(
+                {
+                    "error": {
+                        "code": "unknown_command",
+                        "message": f"Unknown mcp subcommand: {args.mcp_cmd}",
+                    }
+                },
+                "Usage Error",
+            )
 
 
 def register_mcp_parser(subparsers: argparse._SubParsersAction) -> None:

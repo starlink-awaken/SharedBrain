@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -56,7 +57,9 @@ class CloseLoopValidationOperation(ICognitiveOperation):
     to improve future decision-making accuracy.
     """
 
-    def validate_input(self, prediction: dict, actual_result: dict, assumptions: list[str], context: dict) -> bool:
+    def validate_input(
+        self, prediction: dict, actual_result: dict, assumptions: list[str], context: dict
+    ) -> bool:
         """Validate input parameters.
 
         Args:
@@ -82,7 +85,9 @@ class CloseLoopValidationOperation(ICognitiveOperation):
 
         return True
 
-    def execute(self, prediction: dict, actual_result: dict, assumptions: list[str], context: dict) -> CognitiveResult:
+    def execute(
+        self, prediction: dict, actual_result: dict, assumptions: list[str], context: dict
+    ) -> CognitiveResult:
         """Execute close loop validation.
 
         Args:
@@ -100,7 +105,9 @@ class CloseLoopValidationOperation(ICognitiveOperation):
             if not self.validate_input(prediction, actual_result, assumptions, context):
                 raise ValueError("Invalid input parameters")
 
-            _log.info(f"Executing close loop validation: {len(assumptions)} assumptions to validate")
+            _log.info(
+                f"Executing close loop validation: {len(assumptions)} assumptions to validate"
+            )
 
             # Perform diff analysis
             diff_analysis = self._analyze_differences(prediction, actual_result)
@@ -111,9 +118,7 @@ class CloseLoopValidationOperation(ICognitiveOperation):
             )
 
             # Generate model update suggestions
-            model_updates = self._generate_model_updates(
-                diff_analysis, assumption_validation
-            )
+            model_updates = self._generate_model_updates(diff_analysis, assumption_validation)
 
             # Create assumption objects
             assumption_objects = [
@@ -121,7 +126,7 @@ class CloseLoopValidationOperation(ICognitiveOperation):
                     assumption_id=f"closeloop_{i}",
                     description=assumption,
                     validity_condition="Validated against actual results",
-                    impact_if_invalid="Model accuracy degraded"
+                    impact_if_invalid="Model accuracy degraded",
                 )
                 for i, assumption in enumerate(assumptions)
             ]
@@ -132,7 +137,7 @@ class CloseLoopValidationOperation(ICognitiveOperation):
                     metric_name="prediction_accuracy",
                     bounds=(0.6, 0.9),
                     confidence=0.8,
-                    reasoning="Accuracy depends on assumption validity"
+                    reasoning="Accuracy depends on assumption validity",
                 )
             }
 
@@ -143,7 +148,7 @@ class CloseLoopValidationOperation(ICognitiveOperation):
                 uncertainty_intervals=uncertainty_intervals,
                 confidence_level=0.85,
                 timestamp=datetime.now(),
-                knowledge_sources=["prediction_history", "actual_results"]
+                knowledge_sources=["prediction_history", "actual_results"],
             )
 
             return CognitiveResult(
@@ -155,11 +160,13 @@ class CloseLoopValidationOperation(ICognitiveOperation):
                     "validation_summary": {
                         "total_assumptions": len(assumptions),
                         "valid_assumptions": sum(1 for v in assumption_validation if v["valid"]),
-                        "invalid_assumptions": sum(1 for v in assumption_validation if not v["valid"])
-                    }
+                        "invalid_assumptions": sum(
+                            1 for v in assumption_validation if not v["valid"]
+                        ),
+                    },
                 },
                 transparency=transparency,
-                execution_time_ms=self._calculate_execution_time()
+                execution_time_ms=self._calculate_execution_time(),
             )
 
         except (KeyError, AttributeError) as e:
@@ -185,37 +192,43 @@ class CloseLoopValidationOperation(ICognitiveOperation):
             actual_val = actual_result[key]
 
             if pred_val != actual_val:
-                differences.append({
-                    "field": key,
-                    "predicted": pred_val,
-                    "actual": actual_val,
-                    "deviation": self._calculate_deviation(pred_val, actual_val)
-                })
+                differences.append(
+                    {
+                        "field": key,
+                        "predicted": pred_val,
+                        "actual": actual_val,
+                        "deviation": self._calculate_deviation(pred_val, actual_val),
+                    }
+                )
 
         # Keys only in prediction
         only_predicted = set(prediction.keys()) - set(actual_result.keys())
         for key in only_predicted:
-            differences.append({
-                "field": key,
-                "predicted": prediction[key],
-                "actual": None,
-                "deviation": "missing_in_actual"
-            })
+            differences.append(
+                {
+                    "field": key,
+                    "predicted": prediction[key],
+                    "actual": None,
+                    "deviation": "missing_in_actual",
+                }
+            )
 
         # Keys only in actual
         only_actual = set(actual_result.keys()) - set(prediction.keys())
         for key in only_actual:
-            differences.append({
-                "field": key,
-                "predicted": None,
-                "actual": actual_result[key],
-                "deviation": "not_predicted"
-            })
+            differences.append(
+                {
+                    "field": key,
+                    "predicted": None,
+                    "actual": actual_result[key],
+                    "deviation": "not_predicted",
+                }
+            )
 
         return {
             "differences": differences,
             "match_rate": 1.0 - (len(differences) / max(len(prediction), len(actual_result), 1)),
-            "total_fields_compared": len(common_keys)
+            "total_fields_compared": len(common_keys),
         }
 
     def _calculate_deviation(self, predicted: Any, actual: Any) -> Any:
@@ -236,11 +249,7 @@ class CloseLoopValidationOperation(ICognitiveOperation):
         return "type_mismatch" if not isinstance(predicted, type(actual)) else "value_mismatch"
 
     def _validate_assumptions(
-        self,
-        assumptions: list[str],
-        prediction: dict,
-        actual_result: dict,
-        diff_analysis: dict
+        self, assumptions: list[str], prediction: dict, actual_result: dict, diff_analysis: dict
     ) -> list[dict]:
         """Validate each assumption against actual results.
 
@@ -261,20 +270,20 @@ class CloseLoopValidationOperation(ICognitiveOperation):
         for i, assumption in enumerate(assumptions):
             valid = match_rate > 0.7  # Threshold for validity
 
-            validations.append({
-                "assumption_id": f"assumption_{i}",
-                "assumption": assumption,
-                "valid": valid,
-                "confidence": match_rate,
-                "reason": "High match rate" if valid else "Significant deviations detected"
-            })
+            validations.append(
+                {
+                    "assumption_id": f"assumption_{i}",
+                    "assumption": assumption,
+                    "valid": valid,
+                    "confidence": match_rate,
+                    "reason": "High match rate" if valid else "Significant deviations detected",
+                }
+            )
 
         return validations
 
     def _generate_model_updates(
-        self,
-        diff_analysis: dict,
-        assumption_validation: list[dict]
+        self, diff_analysis: dict, assumption_validation: list[dict]
     ) -> list[dict]:
         """Generate model update suggestions based on validation results.
 
@@ -291,20 +300,24 @@ class CloseLoopValidationOperation(ICognitiveOperation):
         invalid_assumptions = [v for v in assumption_validation if not v["valid"]]
 
         if invalid_assumptions:
-            updates.append({
-                "update_id": "revise_assumptions",
-                "type": "assumption_revision",
-                "description": f"Revise {len(invalid_assumptions)} invalid assumptions",
-                "priority": "high"
-            })
+            updates.append(
+                {
+                    "update_id": "revise_assumptions",
+                    "type": "assumption_revision",
+                    "description": f"Revise {len(invalid_assumptions)} invalid assumptions",
+                    "priority": "high",
+                }
+            )
 
         # Suggest updates based on differences
         if diff_analysis.get("match_rate", 1.0) < 0.8:
-            updates.append({
-                "update_id": "improve_prediction_model",
-                "type": "model_improvement",
-                "description": "Improve prediction model to reduce deviations",
-                "priority": "medium"
-            })
+            updates.append(
+                {
+                    "update_id": "improve_prediction_model",
+                    "type": "model_improvement",
+                    "description": "Improve prediction model to reduce deviations",
+                    "priority": "medium",
+                }
+            )
 
         return updates

@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -35,19 +36,15 @@ ROOT = Path(__file__).parent.parent.parent.parent
 # Cleanup rules
 CLEANUP_RULES = {
     # Temporary files - 1 day
-    '.runtime/tmp': {'max_age_days': 1, 'patterns': ['*']},
-
+    ".runtime/tmp": {"max_age_days": 1, "patterns": ["*"]},
     # Runtime cache - 7 days
-    '.runtime/cache': {'max_age_days': 7, 'patterns': ['*']},
-
+    ".runtime/cache": {"max_age_days": 7, "patterns": ["*"]},
     # Old workspaces - 7 days
-    '.runtime/workspaces': {'max_age_days': 7, 'patterns': ['*']},
-
+    ".runtime/workspaces": {"max_age_days": 7, "patterns": ["*"]},
     # Python cache - immediate
-    '__pycache__': {'max_age_days': 0, 'patterns': ['**/__pycache__']},
-
+    "__pycache__": {"max_age_days": 0, "patterns": ["**/__pycache__"]},
     # Pytest cache - 7 days
-    '.pytest_cache': {'max_age_days': 7, 'patterns': ['**/.pytest_cache']},
+    ".pytest_cache": {"max_age_days": 7, "patterns": ["**/.pytest_cache"]},
 }
 
 
@@ -69,10 +66,13 @@ def cleanup_directory(base_path: Path, max_age_days: int, patterns: list, dry_ru
                     size = get_size(item)
 
                     if dry_run:
-                        click.echo(f"[DRY RUN] Would remove: {item.relative_to(ROOT)} ({format_size(size)})")
+                        click.echo(
+                            f"[DRY RUN] Would remove: {item.relative_to(ROOT)} ({format_size(size)})"
+                        )
                     else:
                         if item.is_dir():
                             import shutil
+
                             shutil.rmtree(item)
                         else:
                             item.unlink()
@@ -93,7 +93,7 @@ def get_size(path: Path) -> int:
         return path.stat().st_size
     elif path.is_dir():
         total = 0
-        for item in path.rglob('*'):
+        for item in path.rglob("*"):
             if item.is_file():
                 try:
                     total += item.stat().st_size
@@ -105,7 +105,7 @@ def get_size(path: Path) -> int:
 
 def format_size(size: int) -> str:
     """Format size in human-readable format."""
-    for unit in ['B', 'KB', 'MB', 'GB']:
+    for unit in ["B", "KB", "MB", "GB"]:
         if size < 1024:
             return f"{size:.1f} {unit}"
         size /= 1024
@@ -132,8 +132,8 @@ def main():
 
     for rel_path, rules in CLEANUP_RULES.items():
         base_path = ROOT / rel_path
-        max_age = rules['max_age_days']
-        patterns = rules['patterns']
+        max_age = rules["max_age_days"]
+        patterns = rules["patterns"]
 
         click.echo(f"\n📁 Cleaning {rel_path}/ (max age: {max_age} days)")
         count, size = cleanup_directory(base_path, max_age, patterns, args.dry_run)

@@ -2,7 +2,7 @@ import abc
 from abc import ABC, abstractmethod
 from typing import Any
 
-__all__ = ['IToolDispatcher', 'ToolDispatcherProxy']
+__all__ = ["IToolDispatcher", "ToolDispatcherProxy"]
 
 class IToolDispatcher(ABC, metaclass=abc.ABCMeta):
     @abstractmethod

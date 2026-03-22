@@ -148,9 +148,7 @@ class ComplianceReport:
             "end_date": self.end_date,
             "total_entries": self.total_entries,
             "operation_counts": self.operation_counts,
-            "top_actors": [
-                {"actor": actor, "count": count} for actor, count in self.top_actors
-            ],
+            "top_actors": [{"actor": actor, "count": count} for actor, count in self.top_actors],
             "critical_events": [e.to_dict() for e in self.critical_events],
             "generated_at": self.generated_at,
         }
@@ -221,18 +219,12 @@ class AuditTrail:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_audit_operation ON audit_entries(operation_type)"
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_audit_actor    ON audit_entries(actor)"
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_audit_target   ON audit_entries(target)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_actor    ON audit_entries(actor)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_target   ON audit_entries(target)")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_entries(timestamp DESC)"
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_audit_severity ON audit_entries(severity)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_severity ON audit_entries(severity)")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_audit_correlation ON audit_entries(correlation_id)"
             )
@@ -343,9 +335,7 @@ class AuditTrail:
     def get_entry(self, entry_id: str) -> AuditEntry | None:
         """Retrieve a single audit entry by ID."""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM audit_entries WHERE id = ?", (entry_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM audit_entries WHERE id = ?", (entry_id,)).fetchone()
 
         if row is None:
             return None
@@ -428,15 +418,11 @@ class AuditTrail:
 
         return [self._row_to_entry(r) for r in rows]
 
-    def get_changes_by_actor(
-        self, actor: str, limit: int = 100
-    ) -> list[AuditEntry]:
+    def get_changes_by_actor(self, actor: str, limit: int = 100) -> list[AuditEntry]:
         """Get all changes made by a specific actor."""
         return self.search_entries(actor=actor, limit=limit)
 
-    def get_changes_by_target(
-        self, target: str, limit: int = 100
-    ) -> list[AuditEntry]:
+    def get_changes_by_target(self, target: str, limit: int = 100) -> list[AuditEntry]:
         """Get all changes to a specific target."""
         return self.search_entries(target=target, limit=limit)
 
@@ -444,9 +430,7 @@ class AuditTrail:
     # Public API: Reporting
     # ------------------------------------------------------------------
 
-    def generate_report(
-        self, start_date: str, end_date: str | None = None
-    ) -> ComplianceReport:
+    def generate_report(self, start_date: str, end_date: str | None = None) -> ComplianceReport:
         """Generate a compliance report for a date range."""
         if end_date is None:
             end_date = self._now()
@@ -465,9 +449,7 @@ class AuditTrail:
         for entry in entries:
             actor_counts[entry.actor] = actor_counts.get(entry.actor, 0) + 1
 
-        top_actors = sorted(actor_counts.items(), key=lambda x: x[1], reverse=True)[
-            :10
-        ]
+        top_actors = sorted(actor_counts.items(), key=lambda x: x[1], reverse=True)[:10]
 
         # Filter critical events
         critical_events = [
@@ -505,15 +487,11 @@ class AuditTrail:
         Returns the number of deleted entries.
         """
         with self._lock, self._connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM audit_entries WHERE timestamp < ?", (before_date,)
-            )
+            cursor = conn.execute("DELETE FROM audit_entries WHERE timestamp < ?", (before_date,))
             conn.commit()
 
         deleted = cursor.rowcount
-        _log.warning(
-            "[AuditTrail] purged %d entries before %s", deleted, before_date
-        )
+        _log.warning("[AuditTrail] purged %d entries before %s", deleted, before_date)
         return deleted
 
     def get_statistics(self) -> dict[str, Any]:
@@ -529,13 +507,9 @@ class AuditTrail:
                 "SELECT severity, COUNT(*) as count FROM audit_entries GROUP BY severity"
             ).fetchall()
 
-            oldest = conn.execute(
-                "SELECT MIN(timestamp) FROM audit_entries"
-            ).fetchone()[0]
+            oldest = conn.execute("SELECT MIN(timestamp) FROM audit_entries").fetchone()[0]
 
-            newest = conn.execute(
-                "SELECT MAX(timestamp) FROM audit_entries"
-            ).fetchone()[0]
+            newest = conn.execute("SELECT MAX(timestamp) FROM audit_entries").fetchone()[0]
 
         return {
             "total_entries": total,

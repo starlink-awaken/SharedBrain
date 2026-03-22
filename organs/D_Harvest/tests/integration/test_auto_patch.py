@@ -57,7 +57,10 @@ except ImportError:
 
 
 pytestmark = [
-    pytest.mark.skipif(not HAS_DEPS, reason=f"Auto-patch dependencies not available: {IMPORT_ERROR if not HAS_DEPS else ''}"),
+    pytest.mark.skipif(
+        not HAS_DEPS,
+        reason=f"Auto-patch dependencies not available: {IMPORT_ERROR if not HAS_DEPS else ''}",
+    ),
     pytest.mark.integration,
 ]
 
@@ -175,6 +178,7 @@ class TestPatchInstallation:
 
         # 强制重新安装
         import time
+
         time.sleep(0.01)  # 确保时间戳不同
         result = patcher.patch(force=True)
         second_installed_at = CognitiveLoop._harvest_patch_installed_at
@@ -353,7 +357,7 @@ class TestGracefulDegradation:
         patcher._reset_state()
 
         # 模拟 CognitiveLoop 不存在的情况
-        with patch.object(patcher, '_import_cognitive_loop', return_value=None):
+        with patch.object(patcher, "_import_cognitive_loop", return_value=None):
             result = patcher.patch(force=False)
             assert result is False
             assert patcher.status.error_message == "CognitiveLoop not found"
@@ -368,11 +372,11 @@ class TestGracefulDegradation:
         try:
             # 移除 CognitiveLoop 模块
             for key in list(sys.modules.keys()):
-                if 'cognitive_loop' in key:
+                if "cognitive_loop" in key:
                     del sys.modules[key]
 
             # 模拟导入失败
-            with patch('importlib.import_module', side_effect=ImportError("Module not found")):
+            with patch("importlib.import_module", side_effect=ImportError("Module not found")):
                 result = patcher._import_cognitive_loop()
                 assert result is None
         finally:

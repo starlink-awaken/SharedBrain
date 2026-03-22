@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -156,9 +157,7 @@ class AuditLogger:
             self._log_dir.mkdir(parents=True, exist_ok=True)
             self._rotate_log_file()
 
-        _log.info(
-            f"AuditLogger initialized (persistence={enable_persistence}, " f"log_dir={log_dir})"
-        )
+        _log.info(f"AuditLogger initialized (persistence={enable_persistence}, log_dir={log_dir})")
 
     def log(self, event: AuditEvent) -> None:
         """

@@ -111,7 +111,9 @@ def _patch_daemon(monkeypatch, bridge: DurableMessageBridge | None = None):
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
     if bridge is not None:
         monkeypatch.setattr(
-            daemon_api, "_get_control_plane_bridge", lambda: bridge,
+            daemon_api,
+            "_get_control_plane_bridge",
+            lambda: bridge,
         )
     _RouterStub.reset()
 
@@ -224,18 +226,14 @@ def test_m4_rpc_approval_required_flow(monkeypatch):
     outbox = bridge.list_outbox(source_id="control-plane:daemon-gate")
 
     # Gate record for approval_required
-    gate_records = [
-        r for r in outbox if r["topic"] == "control_plane.gate.approval_required"
-    ]
+    gate_records = [r for r in outbox if r["topic"] == "control_plane.gate.approval_required"]
     assert len(gate_records) == 1
     assert gate_records[0]["target_id"] == "governance:approval-router"
     assert gate_records[0]["payload"]["decision"]["requires_approval"] is True
     assert gate_records[0]["payload"]["decision"]["approval_type"] == "operations"
 
     # Proposal record
-    proposal_records = [
-        r for r in outbox if r["topic"] == "control_plane.proposals"
-    ]
+    proposal_records = [r for r in outbox if r["topic"] == "control_plane.proposals"]
     assert len(proposal_records) == 1
     assert proposal_records[0]["payload"]["proposal_id"] == payload["proposal_id"]
     assert proposal_records[0]["payload"]["approval_required"] is True

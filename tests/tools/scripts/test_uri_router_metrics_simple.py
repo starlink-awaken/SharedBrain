@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -162,7 +163,7 @@ def test_uri_router_import():
         lines = source.splitlines()
 
         checks = [
-            'from nucleus.Z_Microkernel.mesh.routing.uri_router import Router, URIRouter' in source,
+            "from nucleus.Z_Microkernel.mesh.routing.uri_router import Router, URIRouter" in source,
             "shared.router.uri_router" in source,
             not any(line.lstrip().startswith("sys.path.insert(") for line in lines),
             '__all__ = ["URIRouter", "Router"]' in source,

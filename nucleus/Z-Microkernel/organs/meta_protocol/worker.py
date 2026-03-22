@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -49,6 +50,7 @@ from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolServi
 @dataclass
 class AgentCard(_BaseAgentCard):
     """Extended AgentCard with meta-protocol metadata."""
+
     agent_id: str = ""
     agent_name: str = ""
     version: str = "2.0.0"
@@ -58,10 +60,12 @@ class AgentCard(_BaseAgentCard):
 @dataclass
 class Receipt(_BaseReceipt):
     """Extended Receipt with result payload and metadata."""
+
     receipt_id: str = ""
     result: Any = None
     error: str | None = None
     metadata: dict = field(default_factory=dict)
+
 
 _log = logging.getLogger(__name__)
 
@@ -97,7 +101,7 @@ class MetaProtocolWorker(ISynapseWorker):
                 "meta.op4.close_loop",
                 "meta.op5.process_audit",
                 "meta.op6.self_evolution",
-                "meta.op7.knowledge_first"
+                "meta.op7.knowledge_first",
             ],
             cost_class="low",
             mode="active",
@@ -106,8 +110,8 @@ class MetaProtocolWorker(ISynapseWorker):
                 "perspectives": [p.get("id") for p in self.config.get("perspectives", [])],
                 "scenarios": [s.get("id") for s in self.config.get("scenarios", [])],
                 "mode": "delegation",
-                "cost_class": "low"
-            }
+                "cost_class": "low",
+            },
         )
 
     def accept(self, envelope: MessageEnvelope) -> Receipt:
@@ -139,7 +143,7 @@ class MetaProtocolWorker(ISynapseWorker):
 
             return Receipt(
                 receipt_id=receipt_id,
-                envelope_id=envelope.id if hasattr(envelope, 'id') else receipt_id,
+                envelope_id=envelope.id if hasattr(envelope, "id") else receipt_id,
                 status="ACCEPTED",
                 result=result.output_data if result.success else None,
                 error=result.error if not result.success else None,
@@ -148,9 +152,9 @@ class MetaProtocolWorker(ISynapseWorker):
                     "execution_time_ms": execution_time,
                     "operation": capability,
                     "success": result.success,
-                    "confidence_level": result.transparency.confidence_level
+                    "confidence_level": result.transparency.confidence_level,
                 },
-                estimated_eu=eu_cost
+                estimated_eu=eu_cost,
             )
 
         except Exception as e:  # noqa: BLE001
@@ -158,12 +162,14 @@ class MetaProtocolWorker(ISynapseWorker):
             execution_time = (time.time() - start_time) * 1000
             return Receipt(
                 receipt_id=receipt_id,
-                envelope_id=envelope.id if hasattr(envelope, 'id') else receipt_id,
+                envelope_id=envelope.id if hasattr(envelope, "id") else receipt_id,
                 status="REJECTED",
                 error=str(e),
                 timestamp=time.time(),
-                metadata={"operation": envelope.payload.get("capability", "unknown"),
-                          "execution_time_ms": execution_time}
+                metadata={
+                    "operation": envelope.payload.get("capability", "unknown"),
+                    "execution_time_ms": execution_time,
+                },
             )
 
     def heartbeat(self) -> dict[str, Any]:
@@ -177,7 +183,7 @@ class MetaProtocolWorker(ISynapseWorker):
             "service_mode": "delegation",
             "operations_available": 7,
             "config_loaded": self.config is not None,
-            "version": self.config.get("version", "unknown")
+            "version": self.config.get("version", "unknown"),
         }
 
     def _route_to_operation(self, capability: str, payload: dict) -> Any:
@@ -197,7 +203,7 @@ class MetaProtocolWorker(ISynapseWorker):
             "meta.op4.close_loop": self.service.op4_close_loop_validation,
             "meta.op5.process_audit": self.service.op5_process_audit,
             "meta.op6.self_evolution": self.service.op6_self_evolution,
-            "meta.op7.knowledge_first": self.service.op7_knowledge_first
+            "meta.op7.knowledge_first": self.service.op7_knowledge_first,
         }
 
         handler = routing_map.get(capability)
@@ -229,7 +235,7 @@ class MetaProtocolWorker(ISynapseWorker):
             "meta.op4.close_loop": 8.0,
             "meta.op5.process_audit": 6.0,
             "meta.op6.self_evolution": 20.0,
-            "meta.op7.knowledge_first": 5.0
+            "meta.op7.knowledge_first": 5.0,
         }
 
         base_cost = base_costs.get(capability, 10.0)

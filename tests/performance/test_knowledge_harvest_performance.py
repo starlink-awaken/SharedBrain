@@ -20,6 +20,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def performance_workspace():
     """创建性能测试工作空间"""
@@ -31,6 +32,7 @@ def performance_workspace():
 
     # 清理
     import shutil
+
     shutil.rmtree(workspace, ignore_errors=True)
 
 
@@ -46,8 +48,7 @@ def large_fact_graph():
 
     # 预填充数据
     large_batch = [
-        (f"PERF-NODE-{i}", "connects", f"PERF-NODE-{i+1}", {"index": i})
-        for i in range(1000)
+        (f"PERF-NODE-{i}", "connects", f"PERF-NODE-{i + 1}", {"index": i}) for i in range(1000)
     ]
     graph.add_facts(large_batch)
 
@@ -62,6 +63,7 @@ def large_fact_graph():
 # ---------------------------------------------------------------------------
 # FactGraph Performance Tests
 # ---------------------------------------------------------------------------
+
 
 class TestFactGraphPerformance:
     """测试 FactGraph 性能"""
@@ -90,10 +92,7 @@ class TestFactGraphPerformance:
         graph = FactGraph(db_path=str(db_path))
 
         # 测试批量插入 1000 条
-        batch = [
-            (f"BATCH-{i}", "in", "GROUP", {"timestamp": time.time()})
-            for i in range(1000)
-        ]
+        batch = [(f"BATCH-{i}", "in", "GROUP", {"timestamp": time.time()}) for i in range(1000)]
 
         start = time.perf_counter()
         ids = graph.add_facts(batch)
@@ -118,6 +117,7 @@ class TestFactGraphPerformance:
 # HarvestScheduler Performance Tests
 # ---------------------------------------------------------------------------
 
+
 class TestHarvestSchedulerPerformance:
     """测试收割调度器性能"""
 
@@ -130,9 +130,7 @@ class TestHarvestSchedulerPerformance:
         start = time.perf_counter()
         for i in range(1000):
             scheduler.schedule(
-                name=f"PERF-ITER-{i}",
-                target="knowledge_harvest",
-                interval_hours=1.0
+                name=f"PERF-ITER-{i}", target="knowledge_harvest", interval_hours=1.0
             )
         duration = time.perf_counter() - start
 
@@ -146,11 +144,7 @@ class TestHarvestSchedulerPerformance:
 
         # 添加 100 个条目
         for i in range(100):
-            scheduler.schedule(
-                name=f"FRESH-{i}",
-                target="knowledge_harvest",
-                interval_hours=1.0
-            )
+            scheduler.schedule(name=f"FRESH-{i}", target="knowledge_harvest", interval_hours=1.0)
 
         # 测试查询性能
         start = time.perf_counter()
@@ -164,6 +158,7 @@ class TestHarvestSchedulerPerformance:
 # ---------------------------------------------------------------------------
 # Memory Usage Tests
 # ---------------------------------------------------------------------------
+
 
 class TestMemoryUsage:
     """测试内存使用"""
@@ -183,8 +178,7 @@ class TestMemoryUsage:
 
         # 添加 5000 条事实
         large_batch = [
-            (f"MEM-NODE-{i}", "has", f"MEM-VALUE-{i}", {"data": "x" * 100})
-            for i in range(5000)
+            (f"MEM-NODE-{i}", "has", f"MEM-VALUE-{i}", {"data": "x" * 100}) for i in range(5000)
         ]
         graph.add_facts(large_batch)
 
@@ -198,6 +192,7 @@ class TestMemoryUsage:
 # ---------------------------------------------------------------------------
 # Concurrent Performance Tests
 # ---------------------------------------------------------------------------
+
 
 class TestConcurrentPerformance:
     """测试并发性能"""
@@ -219,7 +214,7 @@ class TestConcurrentPerformance:
                     scheduler.schedule(
                         name=f"WORKER-{worker_id}-ITER-{i}",
                         target="concurrent_test",
-                        interval_hours=1.0
+                        interval_hours=1.0,
                     )
                 duration = time.perf_counter() - start
                 results.append((worker_id, duration))
@@ -227,10 +222,7 @@ class TestConcurrentPerformance:
                 errors.append(e)
 
         # 启动 5 个并发 workers
-        threads = [
-            threading.Thread(target=worker, args=(i,))
-            for i in range(5)
-        ]
+        threads = [threading.Thread(target=worker, args=(i,)) for i in range(5)]
         for t in threads:
             t.start()
         for t in threads:
@@ -247,6 +239,7 @@ class TestConcurrentPerformance:
 # ---------------------------------------------------------------------------
 # E2E Performance Tests
 # ---------------------------------------------------------------------------
+
 
 class TestE2EPerformance:
     """测试端到端性能"""
@@ -271,21 +264,12 @@ class TestE2EPerformance:
             what_worked=["fast_execution"],
             what_failed=[],
             lessons=["performance_matters"],
-            recommendations=[]
+            recommendations=[],
         )
 
-        scheduler.schedule(
-            name="PERF-E2E",
-            target="e2e_test",
-            interval_hours=1.0
-        )
+        scheduler.schedule(name="PERF-E2E", target="e2e_test", interval_hours=1.0)
 
-        graph.add_fact(
-            sub="PERF-E2E",
-            pred="produced",
-            obj="RETRO",
-            metadata={}
-        )
+        graph.add_fact(sub="PERF-E2E", pred="produced", obj="RETRO", metadata={})
 
         duration = time.perf_counter() - start
 
@@ -317,6 +301,7 @@ class TestE2EPerformance:
 # Performance Regression Tests
 # ---------------------------------------------------------------------------
 
+
 class TestPerformanceRegression:
     """性能回归测试"""
 
@@ -345,10 +330,7 @@ class TestPerformanceRegression:
         total_time = 0
 
         for i in range(iterations):
-            batch = [
-                (f"BASELINE-{i}-{j}", "has", f"VAL-{j}", None)
-                for j in range(10)
-            ]
+            batch = [(f"BASELINE-{i}-{j}", "has", f"VAL-{j}", None) for j in range(10)]
             start = time.perf_counter()
             graph.add_facts(batch)
             total_time += time.perf_counter() - start
@@ -363,6 +345,7 @@ class TestPerformanceRegression:
 # Performance Under Stress Tests
 # ---------------------------------------------------------------------------
 
+
 class TestPerformanceUnderStress:
     """压力测试下的性能"""
 
@@ -373,10 +356,7 @@ class TestPerformanceUnderStress:
 
         # 插入 10k 事实
         start = time.perf_counter()
-        batch = [
-            (f"STRESS-{i}", "in", "LARGE", {"index": i})
-            for i in range(10000)
-        ]
+        batch = [(f"STRESS-{i}", "in", "LARGE", {"index": i}) for i in range(10000)]
         ids = graph.add_facts(batch)
         insert_duration = time.perf_counter() - start
 

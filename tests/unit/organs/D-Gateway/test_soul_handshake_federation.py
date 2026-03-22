@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -77,6 +78,7 @@ from organs.D_Gateway.organs.soul_handshake import ClusterRegistry, SoulHandshak
 # ---------------------------------------------------------------------------
 # ClusterRegistry tests
 # ---------------------------------------------------------------------------
+
 
 class TestClusterRegistry:
     def test_register_and_get_alive_nodes(self):
@@ -167,6 +169,7 @@ class TestClusterRegistry:
 # SoulHandshake.leave_cluster()
 # ---------------------------------------------------------------------------
 
+
 class TestLeaveCluster:
     def test_leave_cluster_clears_peer_nodes(self):
         hs = SoulHandshake(node_id="node-A", cluster_key="secret")
@@ -188,6 +191,7 @@ class TestLeaveCluster:
 # SoulHandshake.route_task()
 # ---------------------------------------------------------------------------
 
+
 class TestRouteTask:
     def _handshake_with_peer(self, hs: SoulHandshake, peer_id: str, capabilities: dict):
         """Helper to inject a verified peer into handshake state."""
@@ -200,9 +204,7 @@ class TestRouteTask:
 
     def test_route_task_matches_capability(self):
         hs = SoulHandshake(node_id="node-A", cluster_key="secret")
-        self._handshake_with_peer(
-            hs, "node-B", {"execution": ["parallel_symphony", "gpu_worker"]}
-        )
+        self._handshake_with_peer(hs, "node-B", {"execution": ["parallel_symphony", "gpu_worker"]})
         result = hs.route_task({}, "gpu_worker")
         assert result["status"] == "ROUTED"
         assert result["routed_to"] == "node-B"
@@ -242,6 +244,7 @@ class TestRouteTask:
 # SoulHandshake.get_cluster_status()
 # ---------------------------------------------------------------------------
 
+
 class TestGetClusterStatus:
     def test_get_cluster_status_shape(self):
         hs = SoulHandshake(node_id="node-X", cluster_key="secret")
@@ -266,6 +269,7 @@ class TestGetClusterStatus:
 # ---------------------------------------------------------------------------
 # SoulHandshake.sync_state() — HTTP calls mocked
 # ---------------------------------------------------------------------------
+
 
 class TestSyncState:
     def _setup_hs_with_peer(self) -> SoulHandshake:
@@ -307,6 +311,7 @@ class TestSyncState:
     def test_sync_state_timeout_adds_to_failed(self):
         hs = self._setup_hs_with_peer()
         import httpx as _httpx
+
         with mock.patch(
             f"{soul_handshake_module.__name__}.httpx.post",
             side_effect=_httpx.TimeoutException("timeout"),
@@ -319,6 +324,7 @@ class TestSyncState:
     def test_sync_state_posts_correct_payload(self):
         hs = self._setup_hs_with_peer()
         captured = {}
+
         def fake_post(url, json=None, timeout=None):
             captured["url"] = url
             captured["json"] = json
@@ -351,6 +357,8 @@ class TestSyncState:
 # Helper
 # ---------------------------------------------------------------------------
 
+
 def httpx_connect_error():
     import httpx as _httpx
+
     return _httpx.ConnectError("connection refused")

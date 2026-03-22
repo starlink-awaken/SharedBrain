@@ -34,6 +34,7 @@ Authority: organs/D-Execution/AGENTS.md
 # skill_extractor.py
 _log = logging.getLogger(__name__)
 
+
 class SkillExtractor(BaseMembrane):
     """
     技能提取器 (SkillExtractor)：

@@ -21,6 +21,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def resilience_workspace():
     """创建韧性测试工作空间"""
@@ -32,6 +33,7 @@ def resilience_workspace():
 
     # 清理
     import shutil
+
     shutil.rmtree(workspace, ignore_errors=True)
 
 
@@ -56,6 +58,7 @@ def fact_graph():
 # ---------------------------------------------------------------------------
 # Database Corruption Recovery Tests
 # ---------------------------------------------------------------------------
+
 
 class TestDatabaseCorruption:
     """测试数据库损坏恢复"""
@@ -88,6 +91,7 @@ class TestDatabaseCorruption:
 # ---------------------------------------------------------------------------
 # Partial Failure Tests
 # ---------------------------------------------------------------------------
+
 
 class TestPartialFailure:
     """测试部分失败"""
@@ -130,6 +134,7 @@ class TestPartialFailure:
 # Idempotent Operation Tests
 # ---------------------------------------------------------------------------
 
+
 class TestIdempotentOperations:
     """测试幂等操作"""
 
@@ -140,11 +145,7 @@ class TestIdempotentOperations:
 
         # 多次调度同一个任务
         for _ in range(3):
-            scheduler.schedule(
-                name="duplicate_task",
-                target="test",
-                interval_hours=1.0
-            )
+            scheduler.schedule(name="duplicate_task", target="test", interval_hours=1.0)
 
         # 系统应该能够处理重复调度
         # （具体行为取决于实现）
@@ -166,6 +167,7 @@ class TestIdempotentOperations:
 # Resource Exhaustion Tests
 # ---------------------------------------------------------------------------
 
+
 class TestResourceExhaustion:
     """测试资源耗尽"""
 
@@ -186,17 +188,9 @@ class TestResourceExhaustion:
     def test_handles_large_metadata(self, fact_graph):
         """测试处理大元数据"""
         # 创建大元数据
-        large_metadata = {
-            "data": "x" * 10000,
-            "nested": {"level": "deep" * 100}
-        }
+        large_metadata = {"data": "x" * 10000, "nested": {"level": "deep" * 100}}
 
-        fact_id = fact_graph.add_fact(
-            "LARGE-META",
-            "has",
-            "METADATA",
-            large_metadata
-        )
+        fact_id = fact_graph.add_fact("LARGE-META", "has", "METADATA", large_metadata)
 
         assert fact_id is not None
 
@@ -208,6 +202,7 @@ class TestResourceExhaustion:
 # ---------------------------------------------------------------------------
 # Concurrent Stress Tests
 # ---------------------------------------------------------------------------
+
 
 class TestConcurrentStress:
     """测试并发压力"""
@@ -226,8 +221,7 @@ class TestConcurrentStress:
             try:
                 # 使用批量操作减少冲突
                 batch = [
-                    (f"STRESS-{worker_id}-{i}", "in", f"BATCH-{worker_id}", None)
-                    for i in range(5)
+                    (f"STRESS-{worker_id}-{i}", "in", f"BATCH-{worker_id}", None) for i in range(5)
                 ]
                 graph.add_facts(batch)
                 results.append(worker_id)
@@ -236,10 +230,7 @@ class TestConcurrentStress:
                 errors.append(e)
 
         # 中等并发
-        threads = [
-            threading.Thread(target=stress_worker, args=(i,))
-            for i in range(5)
-        ]
+        threads = [threading.Thread(target=stress_worker, args=(i,)) for i in range(5)]
         for t in threads:
             t.start()
         for t in threads:
@@ -252,6 +243,7 @@ class TestConcurrentStress:
 # ---------------------------------------------------------------------------
 # Data Consistency Under Chaos
 # ---------------------------------------------------------------------------
+
 
 class TestChaosConsistency:
     """测试混乱下的数据一致性"""
@@ -305,6 +297,7 @@ class TestChaosConsistency:
 # Recovery Tests
 # ---------------------------------------------------------------------------
 
+
 class TestRecovery:
     """测试恢复能力"""
 
@@ -349,6 +342,7 @@ class TestRecovery:
 # ---------------------------------------------------------------------------
 # Edge Case Handling
 # ---------------------------------------------------------------------------
+
 
 class TestEdgeCaseHandling:
     """测试边界情况处理"""
@@ -403,6 +397,7 @@ class TestEdgeCaseHandling:
 # Graceful Degradation Tests
 # ---------------------------------------------------------------------------
 
+
 class TestGracefulDegradation:
     """测试优雅降级"""
 
@@ -417,21 +412,14 @@ class TestGracefulDegradation:
             try:
                 for i in range(10):
                     # 快速操作
-                    fact_graph.add_fact(
-                        f"BUSY-{worker_id}-{i}",
-                        "test",
-                        "load"
-                    )
+                    fact_graph.add_fact(f"BUSY-{worker_id}-{i}", "test", "load")
                 results.append(worker_id)
             except (sqlite3.Error, SystemError) as e:
                 # 在高负载下，某些操作可能失败
                 errors.append((worker_id, e))
 
         # 创建负载
-        threads = [
-            threading.Thread(target=busy_worker, args=(i,))
-            for i in range(5)
-        ]
+        threads = [threading.Thread(target=busy_worker, args=(i,)) for i in range(5)]
         for t in threads:
             t.start()
         for t in threads:
@@ -471,6 +459,7 @@ class TestGracefulDegradation:
 # Validation Tests
 # ---------------------------------------------------------------------------
 
+
 class TestResilienceValidation:
     """测试韧性验证"""
 
@@ -495,10 +484,7 @@ class TestResilienceValidation:
         graph = FactGraph(db_path=str(db_path))
 
         # 添加数据
-        test_data = [
-            (f"DATA-{i}", "in", "SET", {"index": i})
-            for i in range(100)
-        ]
+        test_data = [(f"DATA-{i}", "in", "SET", {"index": i}) for i in range(100)]
         ids = graph.add_facts(test_data)
 
         # 验证数据完整性
@@ -506,6 +492,7 @@ class TestResilienceValidation:
 
         # 随机抽查一些数据
         import random
+
         for _ in range(10):
             idx = random.randint(0, 99)
             facts = graph.query(sub=f"DATA-{idx}")

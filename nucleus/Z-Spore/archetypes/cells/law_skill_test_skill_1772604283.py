@@ -1,4 +1,3 @@
-
 """
 ---
 Type: Gene
@@ -13,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -23,7 +23,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LawSkillTestSkill1772604283)}
 # 功能 ⊢ {Law_Skill, Skill_Test, Test_Init}
 # =============================================================================
-
 
 
 def generic_skill() -> None:

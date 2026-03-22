@@ -1,3 +1,7 @@
+# Type: Tool
+# Status: ACTIVE
+# Layer: L4
+# Domain: CLI
 """
 XAI (Explainable AI) CLI Module for B-OS
 
@@ -16,22 +20,19 @@ Phase: 4
 import argparse
 import asyncio
 import json
-import sys
-from typing import Optional
 from datetime import datetime, timedelta
 
+from rich import box
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
-from rich.tree import Tree
-from rich import box
 
 console = Console()
 
 
 def register_xai_parser(subparsers: argparse._SubParsersAction) -> None:
     """Register the 'explain' and 'xai' subcommand parsers"""
-    
+
     # Main xai command
     xai_parser = subparsers.add_parser(
         "xai",
@@ -50,9 +51,9 @@ def register_xai_parser(subparsers: argparse._SubParsersAction) -> None:
             "  bos xai stats                            # Show XAI statistics"
         ),
     )
-    
+
     xai_subparsers = xai_parser.add_subparsers(dest="xai_cmd", required=True)
-    
+
     # explain subcommand
     explain_parser = xai_subparsers.add_parser(
         "explain",
@@ -74,7 +75,7 @@ def register_xai_parser(subparsers: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Output in JSON format",
     )
-    
+
     # history subcommand
     history_parser = xai_subparsers.add_parser(
         "history",
@@ -97,7 +98,7 @@ def register_xai_parser(subparsers: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Output in JSON format",
     )
-    
+
     # audit subcommand
     audit_parser = xai_subparsers.add_parser(
         "audit",
@@ -117,7 +118,7 @@ def register_xai_parser(subparsers: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Output in JSON format",
     )
-    
+
     # stats subcommand
     stats_parser = xai_subparsers.add_parser(
         "stats",
@@ -133,16 +134,16 @@ def register_xai_parser(subparsers: argparse._SubParsersAction) -> None:
 
 async def handle_xai(args: argparse.Namespace) -> int:
     """Handle xai subcommands"""
-    
+
     try:
         from organs.D_Governance.organs.xai_framework import XAIFramework
     except ImportError as e:
         console.print(f"[red]Error: Could not load XAI framework: {e}[/red]")
         return 1
-    
+
     xai = XAIFramework()
     await xai.initialize()
-    
+
     if args.xai_cmd == "explain":
         return await _handle_explain(xai, args)
     elif args.xai_cmd == "history":
@@ -151,33 +152,35 @@ async def handle_xai(args: argparse.Namespace) -> int:
         return await _handle_audit(xai, args)
     elif args.xai_cmd == "stats":
         return await _handle_stats(xai, args)
-    
+
     return 0
 
 
 async def _handle_explain(xai, args) -> int:
     """Handle explain command"""
-    
+
     explanation = xai.get_explanation(args.decision_id)
-    
+
     if not explanation:
         console.print(f"[red]Decision {args.decision_id} not found[/red]")
         return 1
-    
+
     if args.json:
         print(json.dumps(explanation.to_dict(), indent=2))
         return 0
-    
+
     # Display explanation with rich formatting
-    console.print(Panel.fit(
-        f"[bold blue]{explanation.summary}[/bold blue]\n\n"
-        f"[dim]Intent:[/dim] {explanation.intent}\n"
-        f"[dim]Confidence:[/dim] [bold]{'✓' if explanation.confidence > 0.7 else '⚠'}[/bold] "
-        f"{explanation.confidence:.1%}",
-        title=f"🤖 Decision Explanation: {explanation.decision_id[:20]}...",
-        border_style="blue"
-    ))
-    
+    console.print(
+        Panel.fit(
+            f"[bold blue]{explanation.summary}[/bold blue]\n\n"
+            f"[dim]Intent:[/dim] {explanation.intent}\n"
+            f"[dim]Confidence:[/dim] [bold]{'✓' if explanation.confidence > 0.7 else '⚠'}[/bold] "
+            f"{explanation.confidence:.1%}",
+            title=f"🤖 Decision Explanation: {explanation.decision_id[:20]}...",
+            border_style="blue",
+        )
+    )
+
     # Key factors table
     if explanation.factors:
         table = Table(title="Key Factors", box=box.ROUNDED)
@@ -185,148 +188,160 @@ async def _handle_explain(xai, args) -> int:
         table.add_column("Value", style="white")
         table.add_column("Importance", justify="right")
         table.add_column("Effect", style="green")
-        
+
         for factor in explanation.factors[:10]:
-            importance_bar = "█" * int(factor.importance * 10) + "░" * (10 - int(factor.importance * 10))
-            effect = "📈" if factor.direction == "positive" else "📉" if factor.direction == "negative" else "➡️"
-            
+            importance_bar = "█" * int(factor.importance * 10) + "░" * (
+                10 - int(factor.importance * 10)
+            )
+            effect = (
+                "📈"
+                if factor.direction == "positive"
+                else "📉"
+                if factor.direction == "negative"
+                else "➡️"
+            )
+
             table.add_row(
                 factor.name,
                 str(factor.value)[:20],
                 f"{importance_bar} {factor.importance:.0%}",
-                f"{effect} {factor.contribution:+.2f}"
+                f"{effect} {factor.contribution:+.2f}",
             )
-        
+
         console.print(table)
-    
+
     # Reasoning
     if args.level in ("detailed", "technical"):
-        console.print(Panel(
-            explanation.reasoning,
-            title="Detailed Reasoning",
-            border_style="dim"
-        ))
-    
+        console.print(Panel(explanation.reasoning, title="Detailed Reasoning", border_style="dim"))
+
     # Recommendations
     if explanation.recommendations:
         console.print("\n[bold green]Recommendations:[/bold green]")
         for i, rec in enumerate(explanation.recommendations[:5], 1):
             console.print(f"  {i}. {rec}")
-    
+
     # Alternatives
     if explanation.alternatives and args.level != "brief":
         console.print("\n[bold yellow]Alternative Actions:[/bold yellow]")
         for alt in explanation.alternatives[:3]:
             console.print(f"  • {alt}")
-    
+
     # Audit info
     if args.level == "technical":
         console.print("\n[dim]Audit Information:[/dim]")
         for key, value in explanation.audit_info.items():
             console.print(f"  {key}: {value}")
-    
+
     return 0
 
 
 async def _handle_history(xai, args) -> int:
     """Handle history command"""
-    
+
     decision_type = args.type if args.type else None
     history = xai.get_decision_history(decision_type, args.limit)
-    
+
     if not history:
         console.print("[yellow]No decisions found[/yellow]")
         return 0
-    
+
     if args.json:
         print(json.dumps([e.to_dict() for e in history], indent=2))
         return 0
-    
+
     table = Table(title=f"Decision History ({len(history)} total)", box=box.ROUNDED)
     table.add_column("Time", style="dim", width=20)
     table.add_column("ID", style="cyan", width=25)
     table.add_column("Type", style="blue")
     table.add_column("Confidence", justify="right", width=12)
     table.add_column("Summary")
-    
+
     for explanation in history:
         time_str = datetime.fromtimestamp(explanation.timestamp).strftime("%Y-%m-%d %H:%M")
-        conf_color = "green" if explanation.confidence > 0.7 else "yellow" if explanation.confidence > 0.4 else "red"
-        
+        conf_color = (
+            "green"
+            if explanation.confidence > 0.7
+            else "yellow"
+            if explanation.confidence > 0.4
+            else "red"
+        )
+
         table.add_row(
             time_str,
             explanation.decision_id[:22] + "...",
             explanation.intent[:20],
             f"[{conf_color}]{explanation.confidence:.0%}[/{conf_color}]",
-            explanation.summary[:50]
+            explanation.summary[:50],
         )
-    
+
     console.print(table)
     console.print("\n[dim]Use 'bos xai explain <ID>' to see full details[/dim]")
-    
+
     return 0
 
 
 async def _handle_audit(xai, args) -> int:
     """Handle audit command"""
-    
+
     # Parse time range
     start_time = None
     if args.last:
-        if args.last.endswith('h'):
+        if args.last.endswith("h"):
             hours = int(args.last[:-1])
             start_time = (datetime.now() - timedelta(hours=hours)).timestamp()
-        elif args.last.endswith('d'):
+        elif args.last.endswith("d"):
             days = int(args.last[:-1])
             start_time = (datetime.now() - timedelta(days=days)).timestamp()
-    
+
     report = xai.export_audit_report(start_time=start_time)
-    
+
     if args.json:
         output = json.dumps(report, indent=2, default=str)
         if args.output:
-            with open(args.output, 'w') as f:
+            with open(args.output, "w") as f:
                 f.write(output)
             console.print(f"[green]Audit report saved to {args.output}[/green]")
         else:
             print(output)
     else:
-        console.print(Panel.fit(
-            f"[bold]XAI Audit Report[/bold]\n\n"
-            f"Report Generated: {datetime.fromtimestamp(report['report_generated'])}\n"
-            f"Total Decisions: {report['total_decisions']}\n"
-            f"Average Confidence: {report['avg_confidence']:.1%}",
-            border_style="green"
-        ))
-        
+        console.print(
+            Panel.fit(
+                f"[bold]XAI Audit Report[/bold]\n\n"
+                f"Report Generated: {datetime.fromtimestamp(report['report_generated'])}\n"
+                f"Total Decisions: {report['total_decisions']}\n"
+                f"Average Confidence: {report['avg_confidence']:.1%}",
+                border_style="green",
+            )
+        )
+
         if args.output:
-            with open(args.output, 'w') as f:
+            with open(args.output, "w") as f:
                 json.dump(report, f, indent=2, default=str)
             console.print(f"[green]Full report saved to {args.output}[/green]")
-    
+
     return 0
 
 
 async def _handle_stats(xai, args) -> int:
     """Handle stats command"""
-    
+
     stats = xai.get_stats()
-    
+
     if args.json:
         print(json.dumps(stats, indent=2, default=str))
         return 0
-    
+
     table = Table(title="XAI Framework Statistics", box=box.ROUNDED)
     table.add_column("Metric", style="cyan")
     table.add_column("Value", style="green", justify="right")
-    
-    table.add_row("Explanations Generated", str(stats['explanations_generated']))
-    table.add_row("Cached Explanations", str(stats['cached_explanations']))
+
+    table.add_row("Explanations Generated", str(stats["explanations_generated"]))
+    table.add_row("Cached Explanations", str(stats["cached_explanations"]))
     table.add_row("Avg Factors per Decision", f"{stats['avg_factors_per_decision']:.1f}")
-    table.add_row("Framework Initialized", "✓" if stats['initialized'] else "✗")
-    
+    table.add_row("Framework Initialized", "✓" if stats["initialized"] else "✗")
+
     console.print(table)
-    
+
     return 0
 
 

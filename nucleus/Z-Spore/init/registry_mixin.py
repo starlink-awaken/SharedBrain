@@ -59,9 +59,7 @@ class RegistryClientMixin:
 
                 CoordinatorClass = _load_coordinator_class()
                 if CoordinatorClass is None:
-                    _log.debug(
-                        "[RegistryMixin] Coordinator unavailable — skipping registration"
-                    )
+                    _log.debug("[RegistryMixin] Coordinator unavailable — skipping registration")
                     return False
                 coordinator = CoordinatorClass
 
@@ -85,7 +83,5 @@ class RegistryClientMixin:
             return True
 
         except Exception as exc:  # noqa: BLE001 — registration is best-effort; must not interrupt organ startup
-            _log.debug(
-                "[RegistryMixin] Registration failed (non-fatal): %s", exc
-            )
+            _log.debug("[RegistryMixin] Registration failed (non-fatal): %s", exc)
             return False

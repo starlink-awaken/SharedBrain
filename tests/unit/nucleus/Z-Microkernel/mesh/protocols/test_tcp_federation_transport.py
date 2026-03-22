@@ -25,6 +25,7 @@ from nucleus.Z_Microkernel.mesh.protocols.tcp_federation_transport import (
 # Helpers
 # ------------------------------------------------------------------
 
+
 def _make_pair():
     """Create two started TcpFederationTransport instances registered with each other."""
     a = TcpFederationTransport("node-a", "127.0.0.1", 0)
@@ -39,6 +40,7 @@ def _make_pair():
 # ------------------------------------------------------------------
 # TcpServer tests
 # ------------------------------------------------------------------
+
 
 class TestTcpServer:
     def test_server_starts_and_binds(self) -> None:
@@ -87,6 +89,7 @@ class TestTcpServer:
 # TcpClient tests
 # ------------------------------------------------------------------
 
+
 class TestTcpClient:
     def test_client_connect_and_send(self) -> None:
         received: list[bytes] = []
@@ -114,6 +117,7 @@ class TestTcpClient:
 # Length-prefix protocol test
 # ------------------------------------------------------------------
 
+
 class TestLengthPrefix:
     def test_length_prefix_protocol(self) -> None:
         received: list[bytes] = []
@@ -136,6 +140,7 @@ class TestLengthPrefix:
 # ------------------------------------------------------------------
 # TcpFederationTransport tests
 # ------------------------------------------------------------------
+
 
 class TestTransportNodeManagement:
     def test_transport_register_node(self) -> None:
@@ -384,15 +389,18 @@ class TestTransportTTL:
                 timestamp=time.time() - 100,
                 ttl=1,
             )
-            data = json.dumps({
-                "message_id": msg.message_id,
-                "sender": msg.sender,
-                "receiver": msg.receiver,
-                "msg_type": msg.msg_type,
-                "payload": msg.payload,
-                "timestamp": msg.timestamp,
-                "ttl": msg.ttl,
-            }, separators=(",", ":")).encode()
+            data = json.dumps(
+                {
+                    "message_id": msg.message_id,
+                    "sender": msg.sender,
+                    "receiver": msg.receiver,
+                    "msg_type": msg.msg_type,
+                    "payload": msg.payload,
+                    "timestamp": msg.timestamp,
+                    "ttl": msg.ttl,
+                },
+                separators=(",", ":"),
+            ).encode()
 
             # Send raw expired message directly over TCP
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

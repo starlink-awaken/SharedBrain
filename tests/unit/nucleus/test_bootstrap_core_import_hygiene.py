@@ -34,6 +34,9 @@ def test_bootstrap_core_tests_use_canonical_imports() -> None:
     for source in (membrane_core, bootstrap_core, daemon_core):
         assert "sys.path.insert" not in source
 
-    assert "from nucleus.Z_Spore.init.base_membrane import BaseMembrane, _SandboxManager" in membrane_core
+    assert (
+        "from nucleus.Z_Spore.init.base_membrane import BaseMembrane, _SandboxManager"
+        in membrane_core
+    )
     assert "from nucleus.Z_Spore.bootstrap import LinkManager, genesis_reboot" in bootstrap_core
     assert "from nucleus.interfaces.synapse import (" in daemon_core

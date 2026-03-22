@@ -50,12 +50,16 @@ except ImportError:
             BaseMembrane,  # type: ignore[no-redef]
         )
     except ImportError:
+
         class BaseMembrane:  # type: ignore[no-redef]
             """Fallback stub when nucleus is not importable."""
+
             def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
                 pass
+
             def validate_internal_state(self) -> bool:
                 return True
+
 
 _log = logging.getLogger(__name__)
 
@@ -64,9 +68,11 @@ _log = logging.getLogger(__name__)
 # Status data
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class HarvestStatus:
     """Current status snapshot of the harvest scheduler."""
+
     running: bool = False
     interval_seconds: float = 300.0
     total_harvests: int = 0
@@ -82,9 +88,11 @@ class HarvestStatus:
 # Harvest result
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class HarvestResult:
     """Result of a single harvest operation."""
+
     items_consolidated: int = 0
     duration_ms: float = 0.0
     success: bool = True
@@ -95,6 +103,7 @@ class HarvestResult:
 # ---------------------------------------------------------------------------
 # MemoryHarvestScheduler
 # ---------------------------------------------------------------------------
+
 
 class MemoryHarvestScheduler(BaseMembrane):
     """Daemon scheduler that periodically consolidates short-term → long-term memory.
@@ -214,7 +223,9 @@ class MemoryHarvestScheduler(BaseMembrane):
             interval_seconds: New interval in seconds (minimum: 1 second).
         """
         interval_seconds = max(1.0, float(interval_seconds))
-        _log.info("[%s] Updating interval: %.1fs → %.1fs", self._name, self._interval, interval_seconds)
+        _log.info(
+            "[%s] Updating interval: %.1fs → %.1fs", self._name, self._interval, interval_seconds
+        )
         self._interval = interval_seconds
         # Wake the loop so it picks up the new interval right away
         self._manual_trigger.set()
@@ -241,7 +252,9 @@ class MemoryHarvestScheduler(BaseMembrane):
             fn: Zero-argument callable that returns a :class:`HarvestResult`.
         """
         self._callbacks.append(fn)
-        _log.debug("[%s] Registered harvest callback: %s", self._name, getattr(fn, "__name__", repr(fn)))
+        _log.debug(
+            "[%s] Registered harvest callback: %s", self._name, getattr(fn, "__name__", repr(fn))
+        )
 
     def get_status(self) -> HarvestStatus:
         """Return a point-in-time status snapshot (thread-safe).
@@ -274,7 +287,11 @@ class MemoryHarvestScheduler(BaseMembrane):
             thread, no excessive error ratio).
         """
         with self._lock:
-            if self._thread is not None and not self._thread.is_alive() and not self._stop_event.is_set():
+            if (
+                self._thread is not None
+                and not self._thread.is_alive()
+                and not self._stop_event.is_set()
+            ):
                 _log.warning("[%s] validate_internal_state: thread died unexpectedly", self._name)
                 return False
         return True
@@ -350,7 +367,11 @@ class MemoryHarvestScheduler(BaseMembrane):
         success = first_error is None
         _log.info(
             "[%s] Harvest [%s] complete — items=%d, duration=%.1fms, success=%s",
-            self._name, source, total_items, duration_ms, success,
+            self._name,
+            source,
+            total_items,
+            duration_ms,
+            success,
         )
 
         return HarvestResult(

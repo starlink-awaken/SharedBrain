@@ -9,6 +9,7 @@ Summary: 'BaseMembrane compliance sweep — D-Genesis 20%→75% coverage.'
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -34,6 +35,7 @@ from organs.D_Genesis.organs.reinforcement_learning_engine import ReinforcementL
 # inheritance by inspecting the MRO without instantiating them.
 try:
     from organs.D_Genesis.organs.life_compiler import LifeCompiler
+
     _has_life_compiler = True
 except ImportError:
     LifeCompiler = None  # type: ignore[assignment,misc]
@@ -41,6 +43,7 @@ except ImportError:
 
 try:
     from organs.D_Genesis.organs.memrl.memrl_engine import MEMRLEngine
+
     _has_memrl = True
 except ImportError:
     MEMRLEngine = None  # type: ignore[assignment,misc]
@@ -48,6 +51,7 @@ except ImportError:
 
 try:
     from organs.D_Genesis.organs.primordial_toolkit import PrimordialSoil
+
     _has_primordial = True
 except Exception:  # noqa: BLE001
     PrimordialSoil = None  # type: ignore[assignment,misc]
@@ -55,6 +59,7 @@ except Exception:  # noqa: BLE001
 
 try:
     from organs.D_Genesis.organs.assembler import RoleAssembler
+
     _has_assembler = True
 except ImportError:
     RoleAssembler = None  # type: ignore[assignment,misc]
@@ -62,6 +67,7 @@ except ImportError:
 
 try:
     from organs.D_Genesis.organs.phagocyte import Phagocyte
+
     _has_phagocyte = True
 except ImportError:
     Phagocyte = None  # type: ignore[assignment,misc]
@@ -72,19 +78,18 @@ except ImportError:
 # Helpers
 # =============================================================================
 
+
 def _class_has_base_membrane(cls) -> bool:
     """Check if BaseMembrane appears anywhere in the MRO."""
     if cls is None:
         return False
-    return any(
-        c.__name__ == "BaseMembrane"
-        for c in cls.__mro__
-    )
+    return any(c.__name__ == "BaseMembrane" for c in cls.__mro__)
 
 
 # =============================================================================
 # Tests: already-compliant classes (should stay compliant)
 # =============================================================================
+
 
 class TestExistingBaseMembrane:
     def test_autonomous_evolver_inherits(self):
@@ -110,6 +115,7 @@ class TestExistingBaseMembrane:
 # Tests: EvolutionScheduler (new in PA-4)
 # =============================================================================
 
+
 class TestEvolutionSchedulerMembrane:
     def test_evolution_scheduler_inherits(self):
         s = EvolutionScheduler()
@@ -122,6 +128,7 @@ class TestEvolutionSchedulerMembrane:
 # =============================================================================
 # Tests: OrganIncubator (converted in PA-4)
 # =============================================================================
+
 
 class TestOrganIncubatorMembrane:
     def test_organ_incubator_inherits(self):
@@ -147,6 +154,7 @@ class TestGeneStitcherMembrane:
 # Tests: Class-level MRO checks for newly-converted classes
 # (import-guarded: pass gracefully if local deps unavailable in CI)
 # =============================================================================
+
 
 class TestNewlyConvertedMRO:
     @pytest.mark.skipif(not _has_life_compiler, reason="LifeCompiler deps not available")

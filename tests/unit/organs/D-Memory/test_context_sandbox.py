@@ -11,6 +11,7 @@ from organs.D_Memory.organs.services.context_sandbox import ContextSandbox
 def sandbox(tmp_path):
     return ContextSandbox(sandbox_root=tmp_path)
 
+
 def test_sandbox_store_and_retrieve(sandbox):
     content = """Line 1
 Line 2
@@ -28,6 +29,7 @@ Success!
     assert "Line 2" in snippet
     assert "Line 4" in snippet
     assert "Success" not in snippet
+
 
 def test_sandbox_list_artifacts(sandbox):
     sandbox.store_trace("task-A", "content A")

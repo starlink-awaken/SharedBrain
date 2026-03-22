@@ -11,16 +11,17 @@ Extracted from immunity_guard.py to reduce its LOC.  Imported back into
 that module so all existing ``from organs.D_Immunity.organs.immunity_guard
 import <CONST>`` statements continue to work unchanged.
 """
+
 from __future__ import annotations
 
 # ===========================================================================
 # Threat level response actions
 # ===========================================================================
 THREAT_RESPONSES: dict[int, str] = {
-    5: "KILL",   # 立即终止进程
+    5: "KILL",  # 立即终止进程
     4: "BLOCK",  # 阻止操作但不终止
-    3: "WARN",   # 记录警告，条件拦截
-    2: "LOG",    # 仅记录，不拦截
+    3: "WARN",  # 记录警告，条件拦截
+    2: "LOG",  # 仅记录，不拦截
     1: "LOG",
     0: "ALLOW",
 }
@@ -42,17 +43,17 @@ _DEFAULT_WHITELIST: dict[str, list[str]] = {
 # Threat level threshold constants — single source of truth for all TL logic
 # ===========================================================================
 # Audit hook trigger thresholds (events per sliding window)
-_TL5_ESCALATION_COUNT: int = 1   # Single TL5 event triggers Safe Mode immediately
-_TL4_ESCALATION_COUNT: int = 2   # 2 TL4 events within window trigger Safe Mode
-_TL3_ESCALATION_COUNT: int = 5   # 5 TL3 events within window trigger Safe Mode
+_TL5_ESCALATION_COUNT: int = 1  # Single TL5 event triggers Safe Mode immediately
+_TL4_ESCALATION_COUNT: int = 2  # 2 TL4 events within window trigger Safe Mode
+_TL3_ESCALATION_COUNT: int = 5  # 5 TL3 events within window trigger Safe Mode
 
 # Dynamic penalty thresholds (violations within _violation_window_s = 300s)
-_FREEZE_THRESHOLD: int = 3    # 3 violations in 5 min → freeze agent
+_FREEZE_THRESHOLD: int = 3  # 3 violations in 5 min → freeze agent
 _AUTO_HEAL_THRESHOLD: int = 5  # 5 violations in 5 min + code event → auto-heal
 
 # Threat level boundary sentinels used in respond_to_threat / log_threat
-_TL_FATAL: int = 4   # threat_level >= _TL_FATAL → action = PENALTY_REQUIRED
-_TL_WARN: int = 2    # threat_level >= _TL_WARN  → action = WARNED
+_TL_FATAL: int = 4  # threat_level >= _TL_FATAL → action = PENALTY_REQUIRED
+_TL_WARN: int = 2  # threat_level >= _TL_WARN  → action = WARNED
 _TL_DYNAMIC: int = 3  # threat_level >= _TL_DYNAMIC → apply dynamic strategy
 
 # ===========================================================================

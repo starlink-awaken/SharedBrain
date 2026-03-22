@@ -55,12 +55,14 @@ from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
 _log = logging.getLogger(__name__)
 
+
 class RFCState(StrEnum):
     DRAFT = "DRAFT"
     VOTING = "VOTING"
     ENFORCED = "ENFORCED"
     REJECTED = "REJECTED"
     REVOKED = "REVOKED"
+
 
 @dataclass
 class RFC:
@@ -85,8 +87,10 @@ class RFC:
             return False
         return s["yes"] / s["total"] >= self.quorum_threshold
 
+
 class RFCPipelineError(Exception):
     pass
+
 
 class RFCPipeline:
     """Thread-safe RFC lifecycle manager backed by SQLite."""
@@ -185,8 +189,7 @@ class RFCPipeline:
         """Return ordered list of audit events for an RFC."""
         with self._lock, self._connect() as conn:
             rows = conn.execute(
-                "SELECT ts, event, actor, detail FROM rfc_audit "
-                "WHERE rfc_id=? ORDER BY ts",
+                "SELECT ts, event, actor, detail FROM rfc_audit WHERE rfc_id=? ORDER BY ts",
                 (rfc_id,),
             ).fetchall()
         return [{"ts": r[0], "event": r[1], "actor": r[2], "detail": r[3]} for r in rows]
@@ -243,17 +246,19 @@ class RFCPipeline:
             )
 
     def _save(self, rfc: RFC) -> None:
-        data = json.dumps({
-            "rfc_id": rfc.rfc_id,
-            "proposer_id": rfc.proposer_id,
-            "title": rfc.title,
-            "body": rfc.body,
-            "state": rfc.state.value,
-            "votes": rfc.votes,
-            "created_at": rfc.created_at,
-            "updated_at": rfc.updated_at,
-            "quorum_threshold": rfc.quorum_threshold,
-        })
+        data = json.dumps(
+            {
+                "rfc_id": rfc.rfc_id,
+                "proposer_id": rfc.proposer_id,
+                "title": rfc.title,
+                "body": rfc.body,
+                "state": rfc.state.value,
+                "votes": rfc.votes,
+                "created_at": rfc.created_at,
+                "updated_at": rfc.updated_at,
+                "quorum_threshold": rfc.quorum_threshold,
+            }
+        )
         with self._connect() as conn:
             conn.execute(
                 "INSERT OR REPLACE INTO rfcs (rfc_id, state, rfc_json) VALUES (?,?,?)",
@@ -262,9 +267,7 @@ class RFCPipeline:
 
     def _load(self, rfc_id: str) -> RFC:
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT rfc_json FROM rfcs WHERE rfc_id=?", (rfc_id,)
-            ).fetchone()
+            row = conn.execute("SELECT rfc_json FROM rfcs WHERE rfc_id=?", (rfc_id,)).fetchone()
         if row is None:
             raise RFCPipelineError(f"RFC not found: {rfc_id}")
         return self._deserialize(row[0])

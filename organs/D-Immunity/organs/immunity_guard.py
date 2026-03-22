@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -100,6 +101,7 @@ _SAFE_MODE_DB: str = os.path.join(BOS_DATA_DIR, "safe_mode.db")
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except (SyntaxError, ImportError):
+
     class _BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
             pass
@@ -164,6 +166,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         # [RFC-004] Trace Analysis Integration
         try:
             from organs.D_Immunity.organs.trace_analyzer import analyzer
+
             self.analyzer = analyzer
         except ImportError:
             self.analyzer = None
@@ -178,7 +181,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         return {
             "status": "success",
             "is_healthy": is_healthy,
-            "is_quarantined": self.analyzer.is_quarantined(trace_id)
+            "is_quarantined": self.analyzer.is_quarantined(trace_id),
         }
 
     def _handle_status(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -190,7 +193,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         return {
             "status": "healthy" if q_count == 0 else "degraded",
             "quarantined_count": q_count,
-            "safe_mode": self._safe_mode_active
+            "safe_mode": self._safe_mode_active,
         }
 
     def _handle_quarantine(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -199,7 +202,10 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         reason = params.get("reason", "Manual trigger via URI")
         if self.quarantine_trace(trace_id, reason):
             return {"status": "success", "message": f"Trace {trace_id} quarantined."}
-        return {"status": "error", "message": "Failed to quarantine trace (analyzer unavailable or missing ID)"}
+        return {
+            "status": "error",
+            "message": "Failed to quarantine trace (analyzer unavailable or missing ID)",
+        }
 
     def quarantine_trace(self, trace_id: str | None, reason: str = "Anomaly detected") -> bool:
         """[RFC-004] 隔离特定的 Trace ID。"""
@@ -223,9 +229,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         """
         # ── Safe-Mode guard: only @Prime may act under TL5 ──────────────────
         if ImmunityGuard._safe_mode_active and subject != "@Prime":
-            _log.warning(
-                "⛔ [D-Immunity] Safe Mode: blocking %s %s %s", subject, action, resource
-            )
+            _log.warning("⛔ [D-Immunity] Safe Mode: blocking %s %s %s", subject, action, resource)
             return False
 
         # ── Sacred-path write-protect ─────────────────────────────────────

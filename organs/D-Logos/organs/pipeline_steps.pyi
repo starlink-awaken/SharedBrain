@@ -28,7 +28,13 @@ class ScanStep(PipelineStep):
     code_dir: Incomplete
     parallel: Incomplete
     max_workers: Incomplete
-    def __init__(self, docs_dir: Path | None = None, code_dir: Path | None = None, parallel: bool = True, max_workers: int = 4) -> None: ...
+    def __init__(
+        self,
+        docs_dir: Path | None = None,
+        code_dir: Path | None = None,
+        parallel: bool = True,
+        max_workers: int = 4,
+    ) -> None: ...
     def execute(self, context: dict, progress: ProgressInfo) -> StepResult: ...
 
 class BatchScanStep(PipelineStep):
@@ -36,7 +42,13 @@ class BatchScanStep(PipelineStep):
     parallel: Incomplete
     max_workers: Incomplete
     isolate_failures: Incomplete
-    def __init__(self, items: list[BatchItem], parallel: bool = True, max_workers: int = 4, isolate_failures: bool = True) -> None: ...
+    def __init__(
+        self,
+        items: list[BatchItem],
+        parallel: bool = True,
+        max_workers: int = 4,
+        isolate_failures: bool = True,
+    ) -> None: ...
     def execute(self, context: dict, progress: ProgressInfo) -> StepResult: ...
 
 class AlignStep(PipelineStep):
@@ -48,7 +60,13 @@ class BatchAlignStep(PipelineStep):
     parallel: Incomplete
     max_workers: Incomplete
     isolate_failures: Incomplete
-    def __init__(self, items: list[BatchItem], parallel: bool = True, max_workers: int = 4, isolate_failures: bool = True) -> None: ...
+    def __init__(
+        self,
+        items: list[BatchItem],
+        parallel: bool = True,
+        max_workers: int = 4,
+        isolate_failures: bool = True,
+    ) -> None: ...
     def execute(self, context: dict, progress: ProgressInfo) -> StepResult: ...
 
 class ValidateStep(PipelineStep):
@@ -62,7 +80,14 @@ class BatchValidateStep(PipelineStep):
     parallel: Incomplete
     max_workers: Incomplete
     isolate_failures: Incomplete
-    def __init__(self, items: list[BatchItem], threshold: float = 90.0, parallel: bool = True, max_workers: int = 4, isolate_failures: bool = True) -> None: ...
+    def __init__(
+        self,
+        items: list[BatchItem],
+        threshold: float = 90.0,
+        parallel: bool = True,
+        max_workers: int = 4,
+        isolate_failures: bool = True,
+    ) -> None: ...
     def execute(self, context: dict, progress: ProgressInfo) -> StepResult: ...
 
 class EvolveStep(PipelineStep):
@@ -76,7 +101,14 @@ class BatchEvolveStep(PipelineStep):
     parallel: Incomplete
     max_workers: Incomplete
     isolate_failures: Incomplete
-    def __init__(self, items: list[BatchItem], auto_apply: bool = False, parallel: bool = True, max_workers: int = 4, isolate_failures: bool = True) -> None: ...
+    def __init__(
+        self,
+        items: list[BatchItem],
+        auto_apply: bool = False,
+        parallel: bool = True,
+        max_workers: int = 4,
+        isolate_failures: bool = True,
+    ) -> None: ...
     def execute(self, context: dict, progress: ProgressInfo) -> StepResult: ...
 
 class RootNamespaceStep(PipelineStep):

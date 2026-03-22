@@ -3,17 +3,17 @@ Command registry for BOS CLI.
 
 Provides automatic command discovery and registration.
 """
+
 from __future__ import annotations
 
 import argparse
 from abc import ABC, abstractmethod
-from typing import Callable
+from collections.abc import Callable
 
 # Re-export from submodules
-from .base import Command, SimpleCommand, ParserCommand
+from .base import Command, ParserCommand, SimpleCommand
 from .registry import CommandRegistry, get_registry, register, register_handler
 from .wrapper import AdapterCommand, adapt_module
-
 
 # Legacy API for backward compatibility
 _COMMAND_REGISTRY: dict[str, type[Command]] = {}
@@ -22,6 +22,7 @@ _COMMAND_HANDLERS: dict[str, Callable] = {}
 
 class BaseCommand(Command):
     """Alias for Command - kept for backward compatibility."""
+
     pass
 
 
@@ -55,9 +56,7 @@ def discover_commands() -> dict[str, type[Command]]:
 
 
 # Re-export public API
-from .base import Command, SimpleCommand, ParserCommand
-from .registry import CommandRegistry, get_registry, register, register_handler
-from .wrapper import AdapterCommand, adapt_module
+from .base import Command
 
 __all__ = [
     "BaseCommand",

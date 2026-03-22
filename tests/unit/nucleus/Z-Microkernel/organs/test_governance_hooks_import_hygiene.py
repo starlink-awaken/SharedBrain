@@ -24,9 +24,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
 
 def _read_source(name: str) -> str:
-    return (
-        PROJECT_ROOT / f"tests/unit/nucleus/Z-Microkernel/organs/{name}"
-    ).read_text(encoding="utf-8")
+    return (PROJECT_ROOT / f"tests/unit/nucleus/Z-Microkernel/organs/{name}").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_arbitrator_related_tests_use_canonical_imports() -> None:
@@ -42,7 +42,15 @@ def test_arbitrator_related_tests_use_canonical_imports() -> None:
     assert re.search(r"^\s*from metabolic_lock import", metabolic_source, re.MULTILINE) is None
     assert re.search(r"^\s*from intent_particle import", metabolic_source, re.MULTILINE) is None
 
-    assert "from nucleus.Z_Microkernel.organs.arbitrator import ConflictArbitrator" in arbitrator_source
-    assert "from nucleus.Z_Microkernel.organs.arbitrator import ConflictArbitrator" in delegation_source
-    assert "from organs.D_Execution.organs.intent_particle import IntentParticle" in metabolic_source
+    assert (
+        "from nucleus.Z_Microkernel.organs.arbitrator import ConflictArbitrator"
+        in arbitrator_source
+    )
+    assert (
+        "from nucleus.Z_Microkernel.organs.arbitrator import ConflictArbitrator"
+        in delegation_source
+    )
+    assert (
+        "from organs.D_Execution.organs.intent_particle import IntentParticle" in metabolic_source
+    )
     assert "from organs.D_Immunity.organs.metabolic_lock import MetabolicLock" in metabolic_source

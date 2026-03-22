@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -69,6 +70,7 @@ class TestBoundaryProtocolManager:
 
     def test_escalation_protocol_for_core_modification(self, manager):
         """Test escalation protocol triggers for core principle modifications."""
+
         class MockModification:
             def __init__(self, targets_core):
                 self.targets_core_principles = targets_core
@@ -83,6 +85,7 @@ class TestBoundaryProtocolManager:
 
     def test_escalation_protocol_allows_non_core_modification(self, manager):
         """Test escalation protocol allows non-core modifications."""
+
         class MockModification:
             def __init__(self, targets_core):
                 self.targets_core_principles = targets_core
@@ -96,6 +99,7 @@ class TestBoundaryProtocolManager:
 
     def test_atomic_record_includes_audit_id(self, manager):
         """Test atomic record includes audit_id in commit."""
+
         class MockModification:
             def __init__(self):
                 self.description = "test modification"
@@ -112,16 +116,14 @@ class TestBoundaryProtocolManager:
 
     def test_explicit_assumptions_tracking(self, manager):
         """Test explicit assumptions are tracked for critical decisions."""
+
         class MockDecision:
             def __init__(self):
                 self.description = "test decision"
                 self.is_critical = True
 
         decision = MockDecision()
-        assumptions = [
-            "Assumption 1: System is stable",
-            "Assumption 2: Data is valid"
-        ]
+        assumptions = ["Assumption 1: System is stable", "Assumption 2: Data is valid"]
 
         manager.track_explicit_assumptions(decision, assumptions)
 

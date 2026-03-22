@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -37,6 +38,7 @@ from threading import RLock
 from .exceptions import RouteConflictError
 
 _log = logging.getLogger(__name__)
+
 
 @dataclass
 class RouteEntry:

@@ -85,9 +85,7 @@ class TestPriorityOrdering:
         assert second is not None and second.task_id == "mid"
         assert third is not None and third.task_id == "low"
 
-    def test_priority_ordering_returns_none_when_empty(
-        self, store: TaskStore
-    ) -> None:
+    def test_priority_ordering_returns_none_when_empty(self, store: TaskStore) -> None:
         assert store.claim_next_priority("w1") is None
 
 
@@ -165,9 +163,7 @@ class TestLocalWorkerPriorityIntegration:
     """LocalWorker picks up highest-priority task first."""
 
     @pytest.mark.asyncio
-    async def test_worker_executes_by_priority(
-        self, worker: LocalWorker, store: TaskStore
-    ) -> None:
+    async def test_worker_executes_by_priority(self, worker: LocalWorker, store: TaskStore) -> None:
         _submit(store, "low-p", priority=8)
         _submit(store, "high-p", priority=2)
 

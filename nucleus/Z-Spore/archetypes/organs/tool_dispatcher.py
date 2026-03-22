@@ -68,7 +68,9 @@ class ToolDispatcherProxy(IToolDispatcher):
     def _get_dispatcher(self):
         if self._dispatcher is None:
             try:
-                dispatcher_module = importlib.import_module("organs.D_Execution.organs.tool_dispatcher")
+                dispatcher_module = importlib.import_module(
+                    "organs.D_Execution.organs.tool_dispatcher"
+                )
                 self._dispatcher = dispatcher_module.ToolDispatcher()
             except ImportError as exc:
                 _log.warning("ToolDispatcher unavailable, using stub: %s", exc)

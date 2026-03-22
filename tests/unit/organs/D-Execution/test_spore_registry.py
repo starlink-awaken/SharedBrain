@@ -93,6 +93,7 @@ def _make_registry(tmp_path: Path, content: str = _VALID_YAML) -> SporeRegistry:
 # 1. get_spore()
 # ===========================================================================
 
+
 class TestGetSpore:
     """Tests for SporeRegistry.get_spore() — exact ID lookup."""
 
@@ -122,6 +123,7 @@ class TestGetSpore:
 # ===========================================================================
 # 2. find_spore_by_capability()
 # ===========================================================================
+
 
 class TestFindSporeByCapability:
     """Tests for find_spore_by_capability() — glob-based capability matching."""
@@ -170,6 +172,7 @@ class TestFindSporeByCapability:
 # 3. list_all_spores() / all_spores()
 # ===========================================================================
 
+
 class TestListAllSpores:
     """Tests for listing all loaded spore templates."""
 
@@ -195,6 +198,7 @@ class TestListAllSpores:
 # ===========================================================================
 # 4. YAML loading edge cases
 # ===========================================================================
+
 
 class TestYamlLoading:
     """Tests for YAML loading edge cases and error handling."""

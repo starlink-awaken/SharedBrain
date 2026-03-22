@@ -7,19 +7,23 @@ Summary: Unified LLM Inference Oracle for the whole B-OS with Fallback.
 Version: 2.1.0 (Cognitive-Evolution)
 ---
 """
+
 from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Any, AsyncIterator, Callable, Dict, List, Optional, Union
+from collections.abc import AsyncIterator
+from typing import Any
 
 _log = logging.getLogger(__name__)
+
 
 class InferenceOracle:
     """
     [RFC-019/028/029] 推理神谕 (Cognitive-Evolution)
     B-OS 核心推理控制面，支持语义重排序、流式响应、多级回退与 Tool-Calling。
     """
+
     _instance: InferenceOracle | None = None
 
     def __init__(self):
@@ -43,7 +47,9 @@ class InferenceOracle:
         if not hasattr(provider, "priority"):
             provider.priority = priority
 
-        self._priority_list.sort(key=lambda pid: int(getattr(self._providers[pid], "priority", 100)))
+        self._priority_list.sort(
+            key=lambda pid: int(getattr(self._providers[pid], "priority", 100))
+        )
         _log.info(f"🔮 [InferenceOracle] Integrated provider: {provider_id} (Priority: {priority})")
 
     def _get_reranker(self) -> Any:
@@ -51,6 +57,7 @@ class InferenceOracle:
         if self._reranker is None:
             try:
                 from organs.D_Execution.organs.engine.reranker import SemanticReranker
+
                 self._reranker = SemanticReranker()
             except ImportError:
                 _log.debug("SemanticReranker not available, context compression skipped.")
@@ -60,6 +67,7 @@ class InferenceOracle:
         """懒加载 AssociationEngine。"""
         try:
             from organs.D_Execution.organs.engine.association_engine import AssociationEngine
+
             return AssociationEngine.get_instance()
         except ImportError:
             _log.debug("AssociationEngine not available.")
@@ -75,7 +83,7 @@ class InferenceOracle:
             assoc_hints = assoc_engine.trigger_association(prompt, complexity=complexity)
 
         facts = kwargs.pop("context_facts", None)
-        
+
         # 如果既没有事实也没有联想，直接返回
         if (not facts or not isinstance(facts, list)) and not assoc_hints:
             return prompt
@@ -93,7 +101,7 @@ class InferenceOracle:
             context_str += "### DIRECT CONTEXT:\n"
             context_str += "\n".join([f"- {f['sub']} {f['pred']} {f['obj']}" for f in facts])
             context_str += "\n\n"
-            
+
         if assoc_hints:
             context_str += "### ASSOCIATIVE INSIGHTS (Cross-Domain):\n"
             context_str += "\n".join(assoc_hints)
@@ -102,7 +110,7 @@ class InferenceOracle:
         if context_str:
             enhanced_prompt = f"{context_str}### INSTRUCTION:\n{prompt}"
             return enhanced_prompt
-            
+
         return prompt
 
     async def infer(self, prompt: str, provider_id: str | None = None, **kwargs) -> dict[str, Any]:
@@ -122,12 +130,11 @@ class InferenceOracle:
                 return res
             last_error = res.get("message", "Unknown error")
 
-        return {
-            "status": "error",
-            "message": f"Oracle inference failed: {last_error}"
-        }
+        return {"status": "error", "message": f"Oracle inference failed: {last_error}"}
 
-    async def infer_stream(self, prompt: str, provider_id: str | None = None, **kwargs) -> AsyncIterator[str]:
+    async def infer_stream(
+        self, prompt: str, provider_id: str | None = None, **kwargs
+    ) -> AsyncIterator[str]:
         """
         执行流式推理，支持上下文压缩。
         """
@@ -159,23 +166,23 @@ class InferenceOracle:
         """执行单次推理（带异步转换）。"""
         try:
             provider = self._providers[pid]
-            
+
             # 检测是否为异步方法
             if hasattr(provider, "generate"):
                 if asyncio.iscoroutinefunction(provider.generate):
                     response = await provider.generate(prompt, **kwargs)
                 else:
                     response = provider.generate(prompt, **kwargs)
-                
+
                 content = response.text if hasattr(response, "text") else str(response)
                 usage = response.tokens_used if hasattr(response, "tokens_used") else {}
-            
+
             elif hasattr(provider, "complete"):
                 if asyncio.iscoroutinefunction(provider.complete):
                     response = await provider.complete(prompt, **kwargs)
                 else:
                     response = provider.complete(prompt, **kwargs)
-                
+
                 if isinstance(response, dict):
                     content = response.get("text") or response.get("content", "")
                     usage = response.get("usage", {})
@@ -185,12 +192,7 @@ class InferenceOracle:
             else:
                 return {"status": "error", "message": f"Provider {pid} has no execution method"}
 
-            return {
-                "status": "success",
-                "content": content,
-                "usage": usage,
-                "provider": pid
-            }
+            return {"status": "success", "content": content, "usage": usage, "provider": pid}
         except Exception as e:
             _log.debug(f"[InferenceOracle] Provider {pid} failed: {e}")
             return {"status": "error", "message": str(e)}

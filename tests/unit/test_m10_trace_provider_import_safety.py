@@ -27,7 +27,9 @@ def test_trace_provider_import_does_not_initialize_sqlite(monkeypatch, tmp_path:
     def _fake_initialize_db(db_path: str, schema: str) -> None:
         calls.append(db_path)
 
-    monkeypatch.setattr(persistence_provider.PersistenceProvider, "initialize_db", _fake_initialize_db)
+    monkeypatch.setattr(
+        persistence_provider.PersistenceProvider, "initialize_db", _fake_initialize_db
+    )
 
     sys.modules.pop("nucleus.Z_Microkernel.infrastructure.storage.trace_provider", None)
     module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.storage.trace_provider")

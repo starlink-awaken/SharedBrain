@@ -8,6 +8,7 @@ Layer: L0
 Summary: bos vision — Strategic goal submission.
 ---
 """
+
 from __future__ import annotations
 
 import argparse
@@ -21,6 +22,7 @@ def register_vision_parser(subparsers: argparse._SubParsersAction) -> None:
         description="Submit a strategic vision to the B-OS mesh for autonomous decomposition and execution.",
     )
     vision_parser.add_argument("objective", help="The strategic goal or objective")
+
 
 def handle_vision(args: argparse.Namespace) -> None:
     """Submit a high-level vision to the swarm."""

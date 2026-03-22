@@ -5,27 +5,27 @@ from _typeshed import Incomplete
 from pydantic import BaseModel
 
 class PlatformType(StrEnum):
-    IDE = 'IDE'
-    CLI = 'CLI'
-    PLUGIN = 'PLUGIN'
-    ASYNC = 'ASYNC'
-    CHAT = 'CHAT'
-    MOBILE = 'MOBILE'
-    ANY = 'ANY'
+    IDE = "IDE"
+    CLI = "CLI"
+    PLUGIN = "PLUGIN"
+    ASYNC = "ASYNC"
+    CHAT = "CHAT"
+    MOBILE = "MOBILE"
+    ANY = "ANY"
 
 class Layer(StrEnum):
-    L0 = 'L0'
-    L1 = 'L1'
-    L2 = 'L2'
-    L3 = 'L3'
-    L4 = 'L4'
+    L0 = "L0"
+    L1 = "L1"
+    L2 = "L2"
+    L3 = "L3"
+    L4 = "L4"
 
 class PermissionLevel(StrEnum):
-    OWN = 'OWN'
-    GRD = 'GRD'
-    OPR = 'OPR'
-    CTR = 'CTR'
-    RDR = 'RDR'
+    OWN = "OWN"
+    GRD = "GRD"
+    OPR = "OPR"
+    CTR = "CTR"
+    RDR = "RDR"
 
 class BaseWorkerProfile(BaseModel):
     model_config: Incomplete

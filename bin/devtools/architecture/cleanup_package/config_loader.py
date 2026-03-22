@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -77,22 +78,22 @@ class ConfigLoader:
             raise ValueError("Empty configuration file")
 
         config = CleanupConfig(
-            dry_run=data.get('options', {}).get('dry_run', False),
-            create_backups=data.get('options', {}).get('create_backups', True),
-            run_tests_after_each_op=data.get('options', {}).get('run_tests', True)
+            dry_run=data.get("options", {}).get("dry_run", False),
+            create_backups=data.get("options", {}).get("create_backups", True),
+            run_tests_after_each_op=data.get("options", {}).get("run_tests", True),
         )
 
         # Load phase operations
-        phases_data = data.get('phases', {})
+        phases_data = data.get("phases", {})
 
-        if 'P0' in phases_data:
-            config.p0_operations = self._parse_operations(phases_data['P0'], Phase.P0)
+        if "P0" in phases_data:
+            config.p0_operations = self._parse_operations(phases_data["P0"], Phase.P0)
 
-        if 'P1' in phases_data:
-            config.p1_operations = self._parse_operations(phases_data['P1'], Phase.P1)
+        if "P1" in phases_data:
+            config.p1_operations = self._parse_operations(phases_data["P1"], Phase.P1)
 
-        if 'P2' in phases_data:
-            config.p2_operations = self._parse_operations(phases_data['P2'], Phase.P2)
+        if "P2" in phases_data:
+            config.p2_operations = self._parse_operations(phases_data["P2"], Phase.P2)
 
         _log.info(
             f"Loaded configuration: "
@@ -109,15 +110,17 @@ class ConfigLoader:
 
         for op_data in ops_data:
             try:
-                op_type = OperationType(op_data['operation'])
+                op_type = OperationType(op_data["operation"])
 
                 operation = Operation(
                     type=op_type,
-                    source=Path(op_data['source']),
-                    destination=Path(op_data['destination']) if op_data.get('destination') else None,
-                    description=op_data.get('description', ''),
-                    create_redirect=op_data.get('create_redirect', True),
-                    deprecation_message=op_data.get('deprecation_message', '')
+                    source=Path(op_data["source"]),
+                    destination=Path(op_data["destination"])
+                    if op_data.get("destination")
+                    else None,
+                    description=op_data.get("description", ""),
+                    create_redirect=op_data.get("create_redirect", True),
+                    deprecation_message=op_data.get("deprecation_message", ""),
                 )
 
                 operations.append(operation)
@@ -142,9 +145,7 @@ class ConfigLoader:
                 # Validate source exists for MOVE and MERGE
                 if op.type in [OperationType.MOVE, OperationType.MERGE]:
                     if not op.source.exists():
-                        errors.append(
-                            f"{phase.value}: Source does not exist: {op.source}"
-                        )
+                        errors.append(f"{phase.value}: Source does not exist: {op.source}")
 
                 # Validate destination is provided for MOVE and MERGE
                 if op.type in [OperationType.MOVE, OperationType.MERGE]:

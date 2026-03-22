@@ -37,7 +37,6 @@ Authority: organs/D-Execution/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class TransferTask:
     """迁移任务"""

@@ -9,6 +9,7 @@ Summary: Shared import bootstrap helpers for repository root scripts.
 Authority: AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import sys

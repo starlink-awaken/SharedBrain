@@ -207,6 +207,7 @@ class TestURIRouterCallDispatch:
 
     def test_call_sync_handler_via_bos_uri(self):
         """T-13: Router.call invokes a sync handler and returns its result."""
+
         def sync_handler(uri, params=None):
             return {"status": "ok", "echo": params}
 
@@ -217,6 +218,7 @@ class TestURIRouterCallDispatch:
 
     def test_call_async_handler_via_bos_uri(self):
         """T-14: Router.call awaits an async handler and returns its result."""
+
         async def async_handler(uri, params=None):
             return {"status": "async_ok", "uri": uri}
 
@@ -271,6 +273,7 @@ class TestCrossDomainPatterns:
         def _stub(domain: str, resource: str):
             async def _handler(uri: str, params: dict[str, Any] | None = None):
                 return {"status": "ok", "domain": domain, "resource": resource, "params": params}
+
             return _handler
 
         for domain, resources in {
@@ -288,7 +291,11 @@ class TestCrossDomainPatterns:
     def test_d_gateway_to_d_memory_read(self):
         """T-18: D-Gateway → D-Memory read call routes via bos://memory/gateway/read."""
         router = self._make_router_with_stubs()
-        result = _run(router.call("bos://memory/gateway/read", {"uri": "bos://memory/researcher", "token": "tok"}))
+        result = _run(
+            router.call(
+                "bos://memory/gateway/read", {"uri": "bos://memory/researcher", "token": "tok"}
+            )
+        )
         assert result["status"] == "ok"
         assert result["domain"] == "memory"
 
@@ -303,27 +310,33 @@ class TestCrossDomainPatterns:
         """T-20: D-Immunity → D-Execution auto-heal via bos://execution/coordinator."""
         router = self._make_router_with_stubs()
         # execution coordinator is already registered by auto-register; just verify call works
-        result = _run(router.call(
-            "bos://genesis/archetype",
-            {"component_name": "auto_fix_agent_123", "sample_codes": ["def f(): pass"]},
-        ))
+        result = _run(
+            router.call(
+                "bos://genesis/archetype",
+                {"component_name": "auto_fix_agent_123", "sample_codes": ["def f(): pass"]},
+            )
+        )
         assert result["status"] == "ok"
         assert result["params"]["component_name"] == "auto_fix_agent_123"
 
     def test_d_immunity_to_d_economy_penalty(self):
         """T-21: D-Immunity → D-Economy penalty deduction via bos://economy/ledger."""
         router = self._make_router_with_stubs()
-        result = _run(router.call(
-            "bos://economy/ledger",
-            {"agent_id": "test_agent", "operation": "PENALTY:scan", "amount": 0.5},
-        ))
+        result = _run(
+            router.call(
+                "bos://economy/ledger",
+                {"agent_id": "test_agent", "operation": "PENALTY:scan", "amount": 0.5},
+            )
+        )
         assert result["status"] == "ok"
         assert result["domain"] == "economy"
 
     def test_d_genesis_to_d_economy_cost(self):
         """T-22: D-Genesis → D-Economy energy cost via bos://economy/governor."""
         router = self._make_router_with_stubs()
-        result = _run(router.call("bos://economy/governor", {"agent_id": "genesis_agent", "cost": 1.0}))
+        result = _run(
+            router.call("bos://economy/governor", {"agent_id": "genesis_agent", "cost": 1.0})
+        )
         assert result["status"] == "ok"
         assert result["params"]["agent_id"] == "genesis_agent"
 
@@ -365,6 +378,7 @@ class TestBOSURIErrorCases:
 
     def test_handler_exception_propagates_as_error_dict(self):
         """T-26: Handler that raises an exception causes Router.call to return error dict."""
+
         def crashing_handler(uri, params=None):
             raise RuntimeError("Deliberate test crash")
 
@@ -375,6 +389,7 @@ class TestBOSURIErrorCases:
 
     def test_none_params_handled_gracefully(self):
         """T-27: Router.call with None params does not crash."""
+
         async def safe_handler(uri, params=None):
             return {"status": "ok", "received_params": params}
 
@@ -398,6 +413,7 @@ class TestBOSURIHandlerRegistration:
 
     def test_memory_domain_can_be_registered(self):
         """T-28: 'memory' domain handlers can be registered and resolved."""
+
         async def memory_handler(uri, params=None):
             return {"status": "ok", "domain": "memory"}
 
@@ -407,6 +423,7 @@ class TestBOSURIHandlerRegistration:
 
     def test_economy_domain_can_be_registered(self):
         """T-29: 'economy' domain handlers can be registered and resolved."""
+
         async def economy_handler(uri, params=None):
             return {"status": "ok", "domain": "economy"}
 
@@ -416,6 +433,7 @@ class TestBOSURIHandlerRegistration:
 
     def test_genesis_domain_can_be_registered(self):
         """T-30: 'genesis' domain handlers can be registered and resolved."""
+
         async def genesis_handler(uri, params=None):
             return {"status": "ok", "domain": "genesis"}
 
@@ -425,6 +443,7 @@ class TestBOSURIHandlerRegistration:
 
     def test_immunity_domain_can_be_registered(self):
         """T-31: 'immunity' domain handlers can be registered and resolved."""
+
         async def immunity_handler(uri, params=None):
             return {"status": "ok", "domain": "immunity"}
 
@@ -434,6 +453,7 @@ class TestBOSURIHandlerRegistration:
 
     def test_logos_domain_can_be_registered(self):
         """T-32: 'logos' domain handlers can be registered and resolved."""
+
         async def logos_handler(uri, params=None):
             return {"status": "ok", "domain": "logos"}
 
@@ -514,6 +534,7 @@ class TestURIRouterCache:
 
     def test_cache_hit_on_repeated_resolve(self):
         """T-38: Second resolve() for same URI is served from cache."""
+
         async def handler(uri, params=None):
             return {"status": "ok"}
 
@@ -528,6 +549,7 @@ class TestURIRouterCache:
 
     def test_cache_cleared_on_register(self):
         """T-39: Registering a new handler clears the route cache."""
+
         async def handler_v1(uri, params=None):
             return {"version": 1}
 

@@ -50,6 +50,7 @@ Authority: organs/D-Immunity/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 class ViolationLogger:
     """
     违规审计日志

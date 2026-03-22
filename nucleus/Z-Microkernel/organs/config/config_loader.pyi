@@ -5,7 +5,15 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-__all__ = ['ConfigLoader', 'ConfigSchema', 'ConfigValidationError', 'Config', 'FileConfigLoader', 'ValidationError', 'ValidationResult']
+__all__ = [
+    "ConfigLoader",
+    "ConfigSchema",
+    "ConfigValidationError",
+    "Config",
+    "FileConfigLoader",
+    "ValidationError",
+    "ValidationResult",
+]
 
 class ConfigValidationError(Exception):
     errors: list[str]
@@ -25,7 +33,9 @@ class ConfigLoader:
     @classmethod
     def get_instance(cls) -> ConfigLoader: ...
     def register_schema(self, schema: ConfigSchema) -> None: ...
-    def get(self, key: str, default: Any = None, required: bool = False, cast: type | None = None) -> Any: ...
+    def get(
+        self, key: str, default: Any = None, required: bool = False, cast: type | None = None
+    ) -> Any: ...
     def validate(self) -> list[str]: ...
     def get_all(self) -> dict[str, Any]: ...
 

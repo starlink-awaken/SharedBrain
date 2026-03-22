@@ -18,7 +18,9 @@ from pathlib import Path
 
 import pytest
 
-prometheus_client = pytest.importorskip("prometheus_client", reason="prometheus_client not installed")
+prometheus_client = pytest.importorskip(
+    "prometheus_client", reason="prometheus_client not installed"
+)
 REGISTRY = prometheus_client.REGISTRY
 
 # Import the metrics and FactGraph
@@ -62,9 +64,9 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
             crdt_sync_facts_per_snapshot,
             fact_freshness_score,
         ]:
-            if hasattr(metric, '_metrics'):
+            if hasattr(metric, "_metrics"):
                 metric._metrics.clear()
-            if hasattr(metric, '_value'):
+            if hasattr(metric, "_value"):
                 metric._value.set(0)
 
         self.fg = FactGraph(db_path=self.test_db.name)
@@ -77,20 +79,20 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
         """Helper to get metric value from Prometheus registry."""
         if labels:
             sample = metric.labels(**labels)
-            if hasattr(sample, '_value'):
+            if hasattr(sample, "_value"):
                 return float(sample._value.get())
             return 0
 
         # For labeled metrics, iterate through all labels
-        if hasattr(metric, '_metrics'):
+        if hasattr(metric, "_metrics"):
             total = 0.0
             for metric_child in metric._metrics.values():
-                if hasattr(metric_child, '_value'):
+                if hasattr(metric_child, "_value"):
                     total += float(metric_child._value.get())
             return total
 
         # For simple gauges without labels
-        if hasattr(metric, '_value'):
+        if hasattr(metric, "_value"):
             return float(metric._value.get())
 
         return 0
@@ -103,7 +105,7 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
             conn.execute(
                 """INSERT INTO fact_triples (id, sub, pred, obj, timestamp, access_count)
                    VALUES (?, ?, ?, ?, ?, ?)""",
-                ("test-id-1", "old_subject", "old_predicate", "old_object", old_time, 0)
+                ("test-id-1", "old_subject", "old_predicate", "old_object", old_time, 0),
             )
             conn.commit()
 
@@ -111,10 +113,7 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
         result = self.fg.apply_freshness_decay(threshold_days=90)
 
         # Verify metric was incremented
-        value = self._get_metric_value(
-            freshness_decay_executions_total,
-            {"status": "success"}
-        )
+        value = self._get_metric_value(freshness_decay_executions_total, {"status": "success"})
         self.assertEqual(value, 1.0)
         self.assertGreater(result["updated_count"], 0)
 
@@ -131,7 +130,7 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
         for status in ["success", "error"]:
             try:
                 metric = freshness_decay_executions_total.labels(status=status)
-                self.assertTrue(hasattr(metric, 'inc'))
+                self.assertTrue(hasattr(metric, "inc"))
             except Exception as e:  # noqa: BLE001
                 self.fail(f"Status label '{status}' should be valid: {e}")
 
@@ -144,7 +143,7 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
                 conn.execute(
                     """INSERT INTO fact_triples (id, sub, pred, obj, timestamp, access_count)
                        VALUES (?, ?, ?, ?, ?, ?)""",
-                    (f"test-id-{i}", f"subject_{i}", "predicate", "object", old_time, 0)
+                    (f"test-id-{i}", f"subject_{i}", "predicate", "object", old_time, 0),
                 )
             conn.commit()
 
@@ -165,9 +164,13 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
         # Verify metric through Prometheus registry
         samples = list(crdt_sync_snapshots_generated_total.collect())[0].samples
         incremental_count = next(
-            (s.value for s in samples
-             if s.labels.get('node_id') == node_id and s.labels.get('snapshot_type') == 'incremental'),
-            0
+            (
+                s.value
+                for s in samples
+                if s.labels.get("node_id") == node_id
+                and s.labels.get("snapshot_type") == "incremental"
+            ),
+            0,
         )
         self.assertEqual(incremental_count, 1.0)
 
@@ -177,9 +180,12 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
         # Verify full snapshot metric
         samples = list(crdt_sync_snapshots_generated_total.collect())[0].samples
         full_count = next(
-            (s.value for s in samples
-             if s.labels.get('node_id') == node_id and s.labels.get('snapshot_type') == 'full'),
-            0
+            (
+                s.value
+                for s in samples
+                if s.labels.get("node_id") == node_id and s.labels.get("snapshot_type") == "full"
+            ),
+            0,
         )
         self.assertEqual(full_count, 1.0)
 
@@ -225,8 +231,7 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
 
         # Verify metric
         value = self._get_metric_value(
-            crdt_sync_snapshots_merged_total,
-            {"source_node": "remote-node-1", "status": "success"}
+            crdt_sync_snapshots_merged_total, {"source_node": "remote-node-1", "status": "success"}
         )
         self.assertEqual(value, 1.0)
         self.assertEqual(result["applied_count"], 1)
@@ -264,20 +269,14 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
         self.fg.compute_freshness_score(fact_id)
 
         # Verify metric for <1d bucket (fresh fact)
-        value = self._get_metric_value(
-            fact_freshness_score,
-            {"age_bucket": "<1d"}
-        )
+        value = self._get_metric_value(fact_freshness_score, {"age_bucket": "<1d"})
         self.assertGreater(value, 0.0)
         self.assertLessEqual(value, 1.0)
 
     def test_fact_freshness_score_age_buckets(self):
         """Test fact freshness score gauge with different age buckets."""
         # Get initial metric state
-        initial_value = self._get_metric_value(
-            fact_freshness_score,
-            {"age_bucket": "<1d"}
-        )
+        initial_value = self._get_metric_value(fact_freshness_score, {"age_bucket": "<1d"})
 
         # Add fresh fact
         fact_id = self.fg.add_fact("fresh_subject", "predicate", "object")
@@ -286,28 +285,25 @@ class TestFactGraphPrometheusMetrics(unittest.TestCase):
         self.fg.compute_freshness_score(fact_id)
 
         # Verify metric increased
-        final_value = self._get_metric_value(
-            fact_freshness_score,
-            {"age_bucket": "<1d"}
-        )
+        final_value = self._get_metric_value(fact_freshness_score, {"age_bucket": "<1d"})
         self.assertGreaterEqual(final_value, initial_value)
 
     def test_all_metrics_exist(self):
         """Verify all 6 Prometheus metrics are properly defined."""
         # Counter metrics
-        self.assertTrue(hasattr(freshness_decay_executions_total, 'inc'))
-        self.assertTrue(hasattr(crdt_sync_snapshots_generated_total, 'inc'))
-        self.assertTrue(hasattr(crdt_sync_snapshots_merged_total, 'inc'))
+        self.assertTrue(hasattr(freshness_decay_executions_total, "inc"))
+        self.assertTrue(hasattr(crdt_sync_snapshots_generated_total, "inc"))
+        self.assertTrue(hasattr(crdt_sync_snapshots_merged_total, "inc"))
 
         # Gauge metrics
-        self.assertTrue(hasattr(freshness_decay_updated_facts, 'set'))
-        self.assertTrue(hasattr(fact_freshness_score, 'set'))
+        self.assertTrue(hasattr(freshness_decay_updated_facts, "set"))
+        self.assertTrue(hasattr(fact_freshness_score, "set"))
 
         # Histogram metrics
-        self.assertTrue(hasattr(crdt_sync_facts_per_snapshot, 'observe'))
+        self.assertTrue(hasattr(crdt_sync_facts_per_snapshot, "observe"))
         # Check histogram buckets through the samples
         histogram_samples = list(crdt_sync_facts_per_snapshot.collect())[0].samples
-        bucket_names = {s.name for s in histogram_samples if 'bucket' in s.name}
+        bucket_names = {s.name for s in histogram_samples if "bucket" in s.name}
         self.assertTrue(len(bucket_names) > 0)
 
     def test_metrics_registered_in_prometheus(self):

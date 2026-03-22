@@ -23,14 +23,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_p12_dgenesis_uses_canonical_package_imports() -> None:
-    source = (
-        PROJECT_ROOT / "tests/integration/test_p12_dgenesis_evolution.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "tests/integration/test_p12_dgenesis_evolution.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
-    assert "from organs.D_Genesis.organs.exploration_engine import ExplorationEngine" in (
-        source
-    )
+    assert "from organs.D_Genesis.organs.exploration_engine import ExplorationEngine" in (source)
     assert "from organs.D_Genesis.organs.learning_orchestrator import LearningOrchestrator" in (
         source
     )

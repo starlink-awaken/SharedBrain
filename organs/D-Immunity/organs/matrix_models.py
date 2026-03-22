@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -39,6 +40,8 @@ Summary: '利维坦矩阵模型 (重构版)：使用 Pydantic 实现具备强类
 ---
 """
 _log = logging.getLogger(__name__)
+
+
 class Node(BaseModel):
     id: str
     layer: str

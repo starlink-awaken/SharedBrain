@@ -7,6 +7,7 @@ Tests:
   3. After lifespan startup the rate-limiter registry is populated
   4. A second call to _register_rate_limiter() overwrites the previous registration
 """
+
 from __future__ import annotations
 
 import importlib
@@ -16,6 +17,7 @@ from unittest.mock import MagicMock, patch
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _get_api_module():
     """Fresh import of bos_daemon.api (evict cached module first)."""
@@ -33,6 +35,7 @@ def _get_api_module():
 # ---------------------------------------------------------------------------
 # Test 1: happy-path — PersistentRateLimiter is registered
 # ---------------------------------------------------------------------------
+
 
 def test_register_rate_limiter_wires_implementation():
     """_register_rate_limiter() should call register_rate_limiter with a valid impl."""
@@ -72,6 +75,7 @@ def test_register_rate_limiter_wires_implementation():
 # Test 2: ImportError is swallowed — daemon does not crash
 # ---------------------------------------------------------------------------
 
+
 def test_register_rate_limiter_handles_import_error(caplog):
     """If organs.D_Immunity is unavailable, _register_rate_limiter must not raise."""
     import logging
@@ -88,6 +92,7 @@ def test_register_rate_limiter_handles_import_error(caplog):
 # ---------------------------------------------------------------------------
 # Test 3: registry is populated after calling _register_rate_limiter
 # ---------------------------------------------------------------------------
+
 
 def test_rate_limiter_registry_populated_after_registration():
     """get_registered_rate_limiter() should return the impl after wiring."""
@@ -106,6 +111,7 @@ def test_rate_limiter_registry_populated_after_registration():
 # ---------------------------------------------------------------------------
 # Test 4: repeated registration overwrites previous impl
 # ---------------------------------------------------------------------------
+
 
 def test_register_rate_limiter_overwrites_previous():
     """Calling _register_rate_limiter() twice replaces the first registration."""

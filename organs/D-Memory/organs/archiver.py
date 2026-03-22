@@ -8,6 +8,7 @@ Layer: L3
 Summary: Memory Archiver - migrates consolidated hot memory to cold Git-based storage.
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -19,6 +20,7 @@ from datetime import datetime
 from .fact_graph import get_graph
 
 _log = logging.getLogger(__name__)
+
 
 class MemoryArchiver:
     """记忆归档器：将已固化的热数据迁移至冷存储（本地文件 + Git）。"""
@@ -58,7 +60,7 @@ class MemoryArchiver:
             conn.commit()
 
         # Invalidate edge cache after raw-SQL deletes
-        if hasattr(self.graph, '_edge_cache'):
+        if hasattr(self.graph, "_edge_cache"):
             self.graph._edge_cache.invalidate_pattern("fact:")
 
         # 触发 Git 提交 (冷存储持久化)
@@ -72,9 +74,19 @@ class MemoryArchiver:
         try:
             # 仅在 git 仓库环境下执行
             subprocess.run(["git", "add", filepath], check=True, capture_output=True)
-            subprocess.run(["git", "commit", "-m", f"chore(memory): Archive cold memory {os.path.basename(filepath)}"], check=True, capture_output=True)
+            subprocess.run(
+                [
+                    "git",
+                    "commit",
+                    "-m",
+                    f"chore(memory): Archive cold memory {os.path.basename(filepath)}",
+                ],
+                check=True,
+                capture_output=True,
+            )
         except (OSError, subprocess.SubprocessError) as e:
             _log.warning(f"Git commit failed during archiving: {e}")
+
 
 # Global singleton
 global_archiver = MemoryArchiver()

@@ -16,12 +16,14 @@ from unittest.mock import patch
 class TestMicrokernelConfigLoad:
     def test_load_no_file_no_strict(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         cfg = MicrokernelConfig.load(config_path="/tmp/nonexistent_config_12345.yaml")
         assert cfg is not None
         assert cfg.log_level == "INFO"
 
     def test_load_with_strict_missing_file(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         with patch.dict(os.environ, {"BOS_STRICT_CONFIG": "true"}):
             try:
                 MicrokernelConfig.load(config_path="/tmp/nonexistent_strict_12345.yaml")
@@ -31,6 +33,7 @@ class TestMicrokernelConfigLoad:
 
     def test_load_from_yaml_file(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         yaml_content = """
 microkernel:
   debug: true
@@ -39,19 +42,20 @@ microkernel:
     thread_pool_size: 4
     max_workers: 8
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
             f.write(yaml_content)
             tmp_path = f.name
         try:
             cfg = MicrokernelConfig.load(config_path=tmp_path)
             # debug/log_level are scalar fields not processed by _apply_yaml_values
             # core dict IS processed
-            assert cfg.core.get('thread_pool_size') == 4
+            assert cfg.core.get("thread_pool_size") == 4
         finally:
             os.unlink(tmp_path)
 
     def test_load_uses_bos_root_env(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         with patch.dict(os.environ, {"BOS_ROOT": "/tmp/nonexistent_bos_root_xyz"}):
             cfg = MicrokernelConfig.load()
             assert cfg is not None
@@ -60,6 +64,7 @@ microkernel:
 class TestMicrokernelConfigExpandEnvVars:
     def _make_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         return MicrokernelConfig()
 
     def test_expand_default_fallback(self):
@@ -100,12 +105,13 @@ class TestMicrokernelConfigExpandEnvVars:
 class TestMicrokernelConfigApplyYamlValues:
     def _make_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         return MicrokernelConfig()
 
     def test_apply_core_section(self):
         cfg = self._make_config()
         cfg._apply_yaml_values({"core": {"thread_pool_size": 6, "max_workers": 12}})
-        assert cfg.core.get('thread_pool_size') == 6
+        assert cfg.core.get("thread_pool_size") == 6
 
     def test_apply_debug_as_section(self):
         cfg = self._make_config()
@@ -129,13 +135,16 @@ class TestMicrokernelConfigApplyYamlValues:
 class TestMicrokernelConfigRecursiveSet:
     def _make_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         return MicrokernelConfig()
 
     def test_recursive_set_bool_from_string(self):
         from dataclasses import dataclass
+
         @dataclass
         class Inner:
             flag: bool = False
+
         cfg = self._make_config()
         inner = Inner()
         cfg._recursive_set(inner, {"flag": "true"})
@@ -143,9 +152,11 @@ class TestMicrokernelConfigRecursiveSet:
 
     def test_recursive_set_int_from_string(self):
         from dataclasses import dataclass
+
         @dataclass
         class Inner:
             count: int = 0
+
         cfg = self._make_config()
         inner = Inner()
         cfg._recursive_set(inner, {"count": "42"})
@@ -153,9 +164,11 @@ class TestMicrokernelConfigRecursiveSet:
 
     def test_recursive_set_int_from_invalid_string(self):
         from dataclasses import dataclass
+
         @dataclass
         class Inner:
             count: int = 0
+
         cfg = self._make_config()
         inner = Inner()
         cfg._recursive_set(inner, {"count": "not_an_int"})
@@ -163,9 +176,11 @@ class TestMicrokernelConfigRecursiveSet:
 
     def test_recursive_set_float_from_string(self):
         from dataclasses import dataclass
+
         @dataclass
         class Inner:
             rate: float = 0.0
+
         cfg = self._make_config()
         inner = Inner()
         cfg._recursive_set(inner, {"rate": "3.14"})
@@ -173,9 +188,11 @@ class TestMicrokernelConfigRecursiveSet:
 
     def test_recursive_set_float_from_invalid_string(self):
         from dataclasses import dataclass
+
         @dataclass
         class Inner:
             rate: float = 0.0
+
         cfg = self._make_config()
         inner = Inner()
         cfg._recursive_set(inner, {"rate": "not_a_float"})
@@ -183,9 +200,11 @@ class TestMicrokernelConfigRecursiveSet:
 
     def test_recursive_set_unknown_key_ignored(self):
         from dataclasses import dataclass
+
         @dataclass
         class Inner:
             value: int = 0
+
         cfg = self._make_config()
         inner = Inner()
         cfg._recursive_set(inner, {"nonexistent_key_xyz": 42})
@@ -195,6 +214,7 @@ class TestMicrokernelConfigRecursiveSet:
 class TestMicrokernelConfigEnvOverrides:
     def _make_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         return MicrokernelConfig()
 
     def test_debug_env_override(self):
@@ -220,6 +240,7 @@ class TestMicrokernelConfigEnvOverrides:
 class TestMicrokernelConfigGenericOverrides:
     def _make_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         return MicrokernelConfig()
 
     def test_generic_single_part_ignored(self):
@@ -245,6 +266,7 @@ class TestMicrokernelConfigGenericOverrides:
 class TestMicrokernelConfigGetSet:
     def _make_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         return MicrokernelConfig()
 
     def test_get_simple_key(self):
@@ -278,6 +300,7 @@ class TestMicrokernelConfigGetSet:
 class TestMicrokernelConfigValidate:
     def _make_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import MicrokernelConfig
+
         return MicrokernelConfig()
 
     def test_validate_valid_log_levels(self):
@@ -316,45 +339,53 @@ class TestMicrokernelConfigValidate:
 class TestConfigLoader:
     def test_instantiation(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import ConfigLoader
+
         loader = ConfigLoader()
         assert loader is not None
         assert loader.status == "ACTIVE"
 
     def test_instantiation_with_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import ConfigLoader
+
         loader = ConfigLoader(config={"key": "value"})
         assert loader.config["key"] == "value"
 
     def test_initialize(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import ConfigLoader
+
         loader = ConfigLoader()
         loader.initialize()
         assert loader.status == "ACTIVE"
 
     def test_shutdown(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import ConfigLoader
+
         loader = ConfigLoader()
         loader.shutdown()
         assert loader.status == "SHUTDOWN"
 
     def test_load_config_no_path(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import ConfigLoader
+
         loader = ConfigLoader()
         cfg = loader.load_config()
         assert cfg is not None
 
     def test_load_config_with_path(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import ConfigLoader
+
         loader = ConfigLoader()
         cfg = loader.load_config(config_path="/tmp/nonexistent_loader_xyz.yaml")
         assert cfg is not None
 
     def test_get_config_loader_factory(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import get_config_loader
+
         loader = get_config_loader()
         assert loader is not None
 
     def test_get_config_loader_with_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.config_loader import get_config_loader
+
         loader = get_config_loader(config={"x": 1})
         assert loader.config["x"] == 1

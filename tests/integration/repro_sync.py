@@ -32,7 +32,7 @@ async def run_test():
 
     # 1. Setup Mock
     broadcast_called = asyncio.Event()
-    patcher = patch.object(P2PDiscovery, 'broadcast_facts', side_effect)
+    patcher = patch.object(P2PDiscovery, "broadcast_facts", side_effect)
     patcher.start()
 
     # 2. Setup System

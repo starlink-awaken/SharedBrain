@@ -69,6 +69,7 @@ from organs.D_Execution.organs.engine.swarm_result_collector import SwarmResultC
 # Test helpers
 # ===========================================================================
 
+
 def _make_worker_handle(state: WorkerState = WorkerState.ACTIVE) -> WorkerHandle:
     """Return a lightweight WorkerHandle for testing."""
     return WorkerHandle(
@@ -100,7 +101,9 @@ def _make_orchestrator() -> ArterialOrchestrator:
         return ArterialOrchestrator()
 
 
-def _register_module(monkeypatch: pytest.MonkeyPatch, name: str, **attrs: object) -> types.ModuleType:
+def _register_module(
+    monkeypatch: pytest.MonkeyPatch, name: str, **attrs: object
+) -> types.ModuleType:
     """Install a synthetic module for lazy imports used by the orchestrator."""
     module = types.ModuleType(name)
     for key, value in attrs.items():
@@ -150,10 +153,13 @@ class TestDispatchToSwarm:
         orch._swarm_manager = None  # force lazy init
 
         # Make both import paths unavailable
-        with patch.dict(sys.modules, {
-            "organs.D_Execution.organs.swarm_lifecycle_manager": None,  # type: ignore[dict-item]
-            "swarm_lifecycle_manager": None,  # type: ignore[dict-item]
-        }):
+        with patch.dict(
+            sys.modules,
+            {
+                "organs.D_Execution.organs.swarm_lifecycle_manager": None,  # type: ignore[dict-item]
+                "swarm_lifecycle_manager": None,  # type: ignore[dict-item]
+            },
+        ):
             with pytest.raises(SwarmDispatchError):
                 orch.dispatch_to_swarm("task that cannot be dispatched")
 
@@ -352,7 +358,9 @@ class TestExceptionBoundaries:
     """Unexpected programmer errors should surface instead of being silently swallowed."""
 
     @pytest.mark.asyncio
-    async def test_handle_spawn_propagates_unexpected_runtime_error(self, monkeypatch: pytest.MonkeyPatch):
+    async def test_handle_spawn_propagates_unexpected_runtime_error(
+        self, monkeypatch: pytest.MonkeyPatch
+    ):
         orch = _make_orchestrator()
         monkeypatch.setattr(orch, "receive_vision", lambda _intent: "VIS-RED")
         task_calls: list[object] = []
@@ -616,9 +624,7 @@ class TestSwarmResultCollectorPostsToResultBus:
         """When collector processes a TASK_RESULT message, it posts to ResultBus."""
         received_by_primary_cb: list[TaskResult] = []
 
-        collector = SwarmResultCollector(
-            result_callback=lambda r: received_by_primary_cb.append(r)
-        )
+        collector = SwarmResultCollector(result_callback=lambda r: received_by_primary_cb.append(r))
 
         worker_id = f"w-{uuid.uuid4().hex[:6]}"
         msg = {

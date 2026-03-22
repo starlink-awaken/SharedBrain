@@ -10,6 +10,7 @@ Keywords: [package, import, lazy, daemon]
 Summary: "Unit tests for bos_daemon package import behavior"
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -24,9 +25,7 @@ def test_bos_daemon_package_lazy_imports_main():
         ):
             del sys.modules[mod]
 
-    bos_daemon = importlib.import_module(
-        "nucleus.Z_Microkernel.infrastructure.bos_daemon"
-    )
+    bos_daemon = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon")
 
     assert "nucleus.Z_Microkernel.infrastructure.bos_daemon.main" not in sys.modules
 

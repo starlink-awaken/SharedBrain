@@ -19,7 +19,10 @@ class TestHybridUXTask:
 
     def test_task_status_json_success(self, capsys):
         args = MagicMock(json=True, task_id="VIS-123")
-        mock_res = {"status": "success", "data": {"intent": "test", "phase": "plan", "progress": 50}}
+        mock_res = {
+            "status": "success",
+            "data": {"intent": "test", "phase": "plan", "progress": 50},
+        }
         with patch("bin.bos_cli.task_cmd.bos_call", return_value=mock_res):
             handle_task_status(args)
 
@@ -33,9 +36,14 @@ class TestHybridUXTask:
         mock_res = {"status": "error", "message": "Not found"}
 
         errors = []
-        with patch("bin.bos_cli.task_cmd.bos_call", return_value=mock_res), \
-             patch("bin.bos_cli.task_cmd.print_error_payload", side_effect=lambda p, c=None: errors.append(p)), \
-             pytest.raises(SystemExit):
+        with (
+            patch("bin.bos_cli.task_cmd.bos_call", return_value=mock_res),
+            patch(
+                "bin.bos_cli.task_cmd.print_error_payload",
+                side_effect=lambda p, c=None: errors.append(p),
+            ),
+            pytest.raises(SystemExit),
+        ):
             handle_task_status(args)
 
         assert len(errors) == 1

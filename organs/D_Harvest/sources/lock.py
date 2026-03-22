@@ -24,6 +24,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class LockResult:
     """Lock acquisition result"""
+
     acquired: bool
     lock_id: str | None = None
     error: str | None = None
@@ -69,7 +70,7 @@ class SourceLock:
         """
         try:
             mtime = lock_path.stat().st_mtime
-            age_seconds = (datetime.now(UTC).timestamp() - mtime)
+            age_seconds = datetime.now(UTC).timestamp() - mtime
             return age_seconds > self.timeout_seconds
         except OSError:
             return False
@@ -99,17 +100,15 @@ class SourceLock:
                     "acquired_at": datetime.now(UTC).isoformat(),
                 }
 
-                with os.fdopen(fd, 'w') as f:
+                with os.fdopen(fd, "w") as f:
                     import json
+
                     json.dump(lock_data, f)
                     f.flush()
                     os.fsync(f.fileno())
 
                 _log.info(f"Lock acquired for source {source_id} by {holder_id}")
-                return LockResult(
-                    acquired=True,
-                    lock_id=f"{source_id}:{holder_id}"
-                )
+                return LockResult(acquired=True, lock_id=f"{source_id}:{holder_id}")
 
             except OSError:
                 os.close(fd)
@@ -130,23 +129,15 @@ class SourceLock:
             try:
                 with open(lock_path) as f:
                     import json
+
                     lock_data = json.load(f)
                     holder = lock_data.get("holder_id", "unknown")
-                return LockResult(
-                    acquired=False,
-                    error=f"Source {source_id} is locked by {holder}"
-                )
+                return LockResult(acquired=False, error=f"Source {source_id} is locked by {holder}")
             except (OSError, json.JSONDecodeError):
-                return LockResult(
-                    acquired=False,
-                    error=f"Source {source_id} is locked"
-                )
+                return LockResult(acquired=False, error=f"Source {source_id} is locked")
 
         except OSError as e:
-            return LockResult(
-                acquired=False,
-                error=f"Failed to acquire lock: {e}"
-            )
+            return LockResult(acquired=False, error=f"Failed to acquire lock: {e}")
 
     async def release(self, source_id: str, holder_id: str) -> bool:
         """
@@ -165,6 +156,7 @@ class SourceLock:
             # Verify holder matches before releasing
             with open(lock_path) as f:
                 import json
+
                 lock_data = json.load(f)
                 if lock_data.get("holder_id") != holder_id:
                     _log.warning(

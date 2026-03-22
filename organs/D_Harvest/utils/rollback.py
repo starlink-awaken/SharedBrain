@@ -27,8 +27,7 @@ class RollbackManager:
     Provides incremental rollback preserving recent checkpoints.
     """
 
-    def __init__(self, backup_dir: Path | None = None,
-                 max_backups: int = 5):
+    def __init__(self, backup_dir: Path | None = None, max_backups: int = 5):
         """
         Initialize rollback manager
 
@@ -44,9 +43,9 @@ class RollbackManager:
         """Get rollback backup path"""
         return self.backup_dir / f"{source_id}_{timestamp}.rollback.json"
 
-    async def create_rollback_point(self, source_id: str,
-                                  harvested_items: list[Any],
-                                  checkpoint_data: dict[str, Any]) -> bool:
+    async def create_rollback_point(
+        self, source_id: str, harvested_items: list[Any], checkpoint_data: dict[str, Any]
+    ) -> bool:
         """
         Create rollback point before harvest
 
@@ -67,10 +66,10 @@ class RollbackManager:
                 "timestamp": timestamp,
                 "harvested_items": len(harvested_items),
                 "items": harvested_items,
-                "checkpoint_data": checkpoint_data
+                "checkpoint_data": checkpoint_data,
             }
 
-            with open(rollback_path, 'w') as f:
+            with open(rollback_path, "w") as f:
                 json.dump(rollback_data, f, indent=2, default=str)
 
             # Clean up old backups
@@ -83,8 +82,7 @@ class RollbackManager:
             _log.error(f"Failed to create rollback point for {source_id}: {e}")
             return False
 
-    async def rollback(self, source_id: str,
-                      preserve_recent: int = 1) -> dict[str, Any]:
+    async def rollback(self, source_id: str, preserve_recent: int = 1) -> dict[str, Any]:
         """
         Rollback to previous checkpoint
 
@@ -99,15 +97,11 @@ class RollbackManager:
         rollbacks = sorted(
             self.backup_dir.glob(f"{source_id}_*.rollback.json"),
             key=lambda p: p.stat().st_mtime,
-            reverse=True
+            reverse=True,
         )
 
         if not rollbacks:
-            return {
-                "success": False,
-                "error": "No rollback points found",
-                "source_id": source_id
-            }
+            return {"success": False, "error": "No rollback points found", "source_id": source_id}
 
         # Use most recent backup
         rollback_path = rollbacks[0]
@@ -129,17 +123,13 @@ class RollbackManager:
             return {
                 "success": True,
                 "source_id": source_id,
-                "rolled_back_to": rollback_data['timestamp'],
-                "preserved_items": rollback_data['harvested_items'],
-                "checkpoint_data": rollback_data['checkpoint_data']
+                "rolled_back_to": rollback_data["timestamp"],
+                "preserved_items": rollback_data["harvested_items"],
+                "checkpoint_data": rollback_data["checkpoint_data"],
             }
 
         except (OSError, json.JSONDecodeError) as e:
-            return {
-                "success": False,
-                "error": str(e),
-                "source_id": source_id
-            }
+            return {"success": False, "error": str(e), "source_id": source_id}
 
     async def _preserve_recent_checkpoints(self, source_id: str, count: int):
         """
@@ -165,11 +155,11 @@ class RollbackManager:
         rollbacks = sorted(
             self.backup_dir.glob(f"{source_id}_*.rollback.json"),
             key=lambda p: p.stat().st_mtime,
-            reverse=True
+            reverse=True,
         )
 
         # Remove excess backups
-        for old_backup in rollbacks[self.max_backups:]:
+        for old_backup in rollbacks[self.max_backups :]:
             try:
                 old_backup.unlink()
                 _log.debug(f"Removed old rollback backup: {old_backup.name}")
@@ -189,7 +179,7 @@ class RollbackManager:
         rollbacks = sorted(
             self.backup_dir.glob(f"{source_id}_*.rollback.json"),
             key=lambda p: p.stat().st_mtime,
-            reverse=True
+            reverse=True,
         )
 
         points = []
@@ -199,11 +189,13 @@ class RollbackManager:
                 with open(rollback_path) as f:
                     data = json.load(f)
 
-                points.append({
-                    "timestamp": data['timestamp'],
-                    "items_count": data['harvested_items'],
-                    "path": str(rollback_path)
-                })
+                points.append(
+                    {
+                        "timestamp": data["timestamp"],
+                        "items_count": data["harvested_items"],
+                        "path": str(rollback_path),
+                    }
+                )
 
             except (OSError, json.JSONDecodeError) as e:
                 _log.warning(f"Failed to read rollback {rollback_path.name}: {e}")
@@ -223,10 +215,7 @@ class RollbackManager:
         points = await self.list_rollback_points(source_id)
 
         if not points:
-            return {
-                "available": False,
-                "message": "No rollback points available"
-            }
+            return {"available": False, "message": "No rollback points available"}
 
         most_recent = points[0]
 
@@ -239,15 +228,15 @@ class RollbackManager:
         return {
             "available": True,
             "source_id": source_id,
-            "rollback_to": most_recent['timestamp'],
-            "items_that_would_be_removed": most_recent['items_count'],
+            "rollback_to": most_recent["timestamp"],
+            "items_that_would_be_removed": most_recent["items_count"],
             "steps": [
                 "1. Pause harvest operations for source",
                 "2. Remove items added after rollback point",
                 "3. Restore checkpoint state",
                 "4. Verify system consistency",
-                "5. Resume harvest operations"
+                "5. Resume harvest operations",
             ],
             "estimated_duration_seconds": 30,  # Placeholder
-            "data_loss_risk": "low"  # Based on checkpoint frequency
+            "data_loss_risk": "low",  # Based on checkpoint frequency
         }

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fix nested D_Harvest/D_Harvest directory structure"""
+
 import shutil
 from pathlib import Path
 
@@ -16,7 +17,7 @@ if source.exists():
 
     # Move all contents up one level
     for item in source.iterdir():
-        if item.name in ['.', '..']:
+        if item.name in [".", ".."]:
             continue
 
         dest = target / item.name

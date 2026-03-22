@@ -8,6 +8,7 @@ Layer: Z-Microkernel
 Summary: Meta-Protocol BOS-URI registration seam.
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -46,29 +47,43 @@ def register_meta_protocol_routes(router: Any) -> None:
 
             # Determine module name based on operation
             if op_num == "1":
-                op_module_name = f"nucleus.Z_Microkernel.organs.meta_protocol.operations.op1_future_lookback"
+                op_module_name = (
+                    "nucleus.Z_Microkernel.organs.meta_protocol.operations.op1_future_lookback"
+                )
             elif op_num == "7":
-                op_module_name = f"nucleus.Z_Microkernel.organs.meta_protocol.operations.op7_knowledge_first"
+                op_module_name = (
+                    "nucleus.Z_Microkernel.organs.meta_protocol.operations.op7_knowledge_first"
+                )
             else:
                 # op2, op3, op5, op6 follow pattern: op{num}_{descriptor}
                 op_module_name = f"nucleus.Z_Microkernel.organs.meta_protocol.operations.op{op_num}_multi_perspective"
                 if op_num == "3":
-                    op_module_name = f"nucleus.Z_Microkernel.organs.meta_protocol.operations.op3_counterfactual_test"
+                    op_module_name = "nucleus.Z_Microkernel.organs.meta_protocol.operations.op3_counterfactual_test"
                 elif op_num == "5":
-                    op_module_name = f"nucleus.Z_Microkernel.organs.meta_protocol.operations.op5_process_audit"
+                    op_module_name = (
+                        "nucleus.Z_Microkernel.organs.meta_protocol.operations.op5_process_audit"
+                    )
                 elif op_num == "6":
-                    op_module_name = f"nucleus.Z_Microkernel.organs.meta_protocol.operations.op6_self_evolution"
+                    op_module_name = (
+                        "nucleus.Z_Microkernel.organs.meta_protocol.operations.op6_self_evolution"
+                    )
 
             op_module = importlib.import_module(op_module_name)
 
             # Get the operation class from mapping
             op_class_name = OP_CLASS_MAP.get(op_num)
             if not op_class_name:
-                return {"status": "error", "message": f"Operation {op_id} not found in class mapping"}
+                return {
+                    "status": "error",
+                    "message": f"Operation {op_id} not found in class mapping",
+                }
 
             op_class = getattr(op_module, op_class_name, None)
             if op_class is None:
-                return {"status": "error", "message": f"Operation class {op_class_name} not found in module"}
+                return {
+                    "status": "error",
+                    "message": f"Operation class {op_class_name} not found in module",
+                }
 
             # Execute the operation
             operation = op_class(config=None)
@@ -91,7 +106,7 @@ def register_meta_protocol_routes(router: Any) -> None:
                         "assumptions_count": len(result.transparency.assumptions_made),
                     },
                     "execution_time_ms": result.execution_time_ms,
-                }
+                },
             }
 
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as exc:

@@ -159,8 +159,6 @@ def handle_roles_info(args: argparse.Namespace) -> None:
 
 def handle_roles_create(args: argparse.Namespace) -> None:
     """Create a new role: ``bos roles create <role_id>``."""
-    import os
-    import subprocess
 
     role_id: str = args.role_id
     name: str = args.name or role_id
@@ -243,8 +241,12 @@ def handle_roles_possess(args: argparse.Namespace) -> None:
 
     # Use the possess script
     result = subprocess.run(
-        ["python3", str(PROJECT_ROOT / "bin" / "bos_cli.py"), "possess",
-         str(PROJECT_ROOT / "config" / "roles" / f"{role_id}.yaml")],
+        [
+            "python3",
+            str(PROJECT_ROOT / "bin" / "bos_cli.py"),
+            "possess",
+            str(PROJECT_ROOT / "config" / "roles" / f"{role_id}.yaml"),
+        ],
         cwd=str(PROJECT_ROOT),
     )
     sys.exit(result.returncode)

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # mypy: disable-error-code=no-redef
@@ -15,6 +16,7 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
+
     class _BaseMembrane(BaseMembrane):
         def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
             super().__init__()
@@ -47,6 +49,7 @@ Constraint: "[!!] TELEMETRY_SSOT"
 # 职责: 解析 codexbar CLI 输出，实时更新大模型集群的算力水位。
 
 _log = logging.getLogger(__name__)
+
 
 class ResourceTelemetry(_BaseMembrane):
     def __init__(self) -> None:

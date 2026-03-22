@@ -8,6 +8,7 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
+
     class _BaseMembrane(BaseMembrane):
         def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
             super().__init__()
@@ -15,6 +16,7 @@ except ImportError:
 
         def validate_internal_state(self) -> bool:
             return True
+
 
 """
 ---
@@ -39,6 +41,7 @@ Summary: '代谢锁 (MetabolicLock)：负责对意图粒子拓扑与能量预算
 
 
 _log = logging.getLogger(__name__)
+
 
 class MetabolicLock(_BaseMembrane):
     """代谢锁 - 确保系统调度不进入死循环且不发生能量破产的物理防线"""
@@ -270,9 +273,7 @@ class MetabolicLock(_BaseMembrane):
         }
 
         if sys.platform != "linux":
-            status["reason"] = (
-                f"eBPF requires Linux; current platform is {sys.platform}"
-            )
+            status["reason"] = f"eBPF requires Linux; current platform is {sys.platform}"
             return status
 
         try:
@@ -281,8 +282,6 @@ class MetabolicLock(_BaseMembrane):
             status["available"] = True
             status["reason"] = "bcc available — eBPF syscall tracing ready"
         except ImportError:
-            status["reason"] = (
-                "bcc not installed; install python3-bcc to enable eBPF tracing"
-            )
+            status["reason"] = "bcc not installed; install python3-bcc to enable eBPF tracing"
 
         return status

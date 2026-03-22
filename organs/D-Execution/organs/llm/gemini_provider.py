@@ -21,6 +21,7 @@ try:
     with_llm_retry = _llm_retry_mod.with_llm_retry
 except ImportError:
     import time as _time
+
     _log_retry = logging.getLogger(__name__)
     _log_retry.info("D-Immunity llm_retry unavailable — using built-in exponential backoff")
 
@@ -32,13 +33,17 @@ except ImportError:
             except (OSError, ValueError, RuntimeError) as exc:
                 last_exc = exc
                 if attempt < max_retries:
-                    delay = base_delay * (2 ** attempt)
+                    delay = base_delay * (2**attempt)
                     _log_retry.warning(
                         "LLM call failed (attempt %d/%d): %s — retrying in %.1fs",
-                        attempt + 1, max_retries, exc, delay,
+                        attempt + 1,
+                        max_retries,
+                        exc,
+                        delay,
                     )
                     _time.sleep(delay)
         raise last_exc  # type: ignore[misc]
+
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -94,6 +99,7 @@ class GeminiProvider(LLMProvider, BaseMembrane):
             return False
         try:
             import google.generativeai  # noqa: F401
+
             return True
         except ImportError:
             _log.debug("google-generativeai SDK not installed — GeminiProvider unavailable")
@@ -107,6 +113,7 @@ class GeminiProvider(LLMProvider, BaseMembrane):
         """Call Gemini GenerativeModel API and return a unified LLMResponse."""
         try:
             import google.generativeai as genai  # type: ignore[import]
+
             genai.configure(api_key=self._api_key)
             model_name = request.model or self.available_models[0]
             model = genai.GenerativeModel(model_name)
@@ -120,8 +127,14 @@ class GeminiProvider(LLMProvider, BaseMembrane):
                 model=model_name,
                 provider=self.provider_name,
                 # google-generativeai SDK does not always expose token counts
-                input_tokens=getattr(getattr(response, "usage_metadata", None), "prompt_token_count", 0) or 0,
-                output_tokens=getattr(getattr(response, "usage_metadata", None), "candidates_token_count", 0) or 0,
+                input_tokens=getattr(
+                    getattr(response, "usage_metadata", None), "prompt_token_count", 0
+                )
+                or 0,
+                output_tokens=getattr(
+                    getattr(response, "usage_metadata", None), "candidates_token_count", 0
+                )
+                or 0,
                 finish_reason="stop",
             )
         except Exception as exc:
@@ -141,6 +154,7 @@ class GeminiProvider(LLMProvider, BaseMembrane):
             return
         try:
             import google.generativeai as genai  # type: ignore[import]  # noqa: PLC0415
+
             genai.configure(api_key=self._api_key)
             model_name = request.model or self.available_models[0]
             model = genai.GenerativeModel(model_name)

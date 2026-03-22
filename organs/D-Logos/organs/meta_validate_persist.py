@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -39,7 +40,6 @@ class _MetaPersistenceMixin:
                     _log.info("✅ 已加载 {len(data.get('ground_truths', []))} 个基准真值")
             except (json.JSONDecodeError, OSError, ValueError):
                 _log.info("⚠️  加载基准真值失败: {e}")
-
 
     def load_ground_truth_from_file(self, file_path: Path) -> int:
         """从JSON文件加载基准真值注解
@@ -90,7 +90,6 @@ class _MetaPersistenceMixin:
         except (json.JSONDecodeError, OSError, ValueError):
             _log.info("⚠️  加载基准真值失败: {e}")
             return 0
-
 
     def validate_against_ground_truth(self, gt_id: str = None) -> dict:
         """根据基准真值进行验证
@@ -147,7 +146,6 @@ class _MetaPersistenceMixin:
 
         return results
 
-
     def _save_ground_truths(self):
         """保存基准真值"""
         gt_file = self.data_dir / "ground_truths.json"
@@ -167,7 +165,6 @@ class _MetaPersistenceMixin:
         with open(gt_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
-
     def _save_validation_history(self):
         """保存验证历史"""
         history_file = self.data_dir / "validation_history.json"
@@ -186,11 +183,8 @@ class _MetaPersistenceMixin:
         with open(history_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
-
     def add_ground_truth(self, ground_truth: GroundTruth):
         """添加基准真值"""
         self.ground_truths[ground_truth.id] = ground_truth
         self._save_ground_truths()
         _log.info("✅ 已添加基准真值: {ground_truth.id}")
-
-

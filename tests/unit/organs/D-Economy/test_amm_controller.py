@@ -6,6 +6,7 @@ Layer: L3
 Summary: 'Unit tests for AMMPool constant-product market maker.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -40,6 +41,7 @@ from organs.D_Economy.organs.amm_controller import AMMPool, LPShare, SwapResult
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
 
+
 @pytest.fixture
 def pool() -> AMMPool:
     """Balanced 10k/10k pool with default 0.3 % fee."""
@@ -50,7 +52,8 @@ def pool() -> AMMPool:
 def pool_with_ledger() -> AMMPool:
     """Pool wired to a mock EnergyLedger for debit verification."""
     ledger = MagicMock()
-    return AMMPool("Reputation",
+    return AMMPool(
+        "Reputation",
         reserve_eu=10_000.0,
         reserve_token=10_000.0,
         energy_ledger=ledger,
@@ -59,8 +62,8 @@ def pool_with_ledger() -> AMMPool:
 
 # ── Constant-product invariant ────────────────────────────────────────────────
 
-class TestInvariant:
 
+class TestInvariant:
     def test_initial_invariant(self, pool: AMMPool) -> None:
         assert pool.invariant == pytest.approx(10_000.0 * 10_000.0)
 
@@ -83,8 +86,8 @@ class TestInvariant:
 
 # ── Quote / pricing ───────────────────────────────────────────────────────────
 
-class TestQuote:
 
+class TestQuote:
     def test_quote_positive(self) -> None:
         out = AMMPool.quote(100.0, 10_000.0, 10_000.0)
         assert out > 0
@@ -112,8 +115,8 @@ class TestQuote:
 
 # ── Swap execution ────────────────────────────────────────────────────────────
 
-class TestSwap:
 
+class TestSwap:
     def test_swap_eu_returns_swap_result(self, pool: AMMPool) -> None:
         res = pool.swap_eu_for_token(100.0)
         assert isinstance(res, SwapResult)
@@ -159,8 +162,8 @@ class TestSwap:
 
 # ── Price impact ──────────────────────────────────────────────────────────────
 
-class TestPriceImpact:
 
+class TestPriceImpact:
     def test_larger_trade_higher_impact(self, pool: AMMPool) -> None:
         small = pool.swap_eu_for_token(10.0)
         # Re-create pool for a clean comparison
@@ -175,8 +178,8 @@ class TestPriceImpact:
 
 # ── Add liquidity ─────────────────────────────────────────────────────────────
 
-class TestAddLiquidity:
 
+class TestAddLiquidity:
     def test_returns_lp_share(self, pool: AMMPool) -> None:
         lp = pool.add_liquidity(1_000.0, 1_000.0)
         assert isinstance(lp, LPShare)
@@ -208,8 +211,8 @@ class TestAddLiquidity:
 
 # ── Energy ledger integration ─────────────────────────────────────────────────
 
-class TestLedgerIntegration:
 
+class TestLedgerIntegration:
     def test_swap_eu_debits_ledger(self, pool_with_ledger: AMMPool) -> None:
         pool_with_ledger.swap_eu_for_token(200.0)
         ledger = pool_with_ledger._energy_ledger
@@ -227,7 +230,8 @@ class TestLedgerIntegration:
 
         ledger = MagicMock()
         ledger.deduct_eu.side_effect = InsufficientEnergyError(current=5.0, required=200.0)
-        pool = AMMPool("Reputation",
+        pool = AMMPool(
+            "Reputation",
             reserve_eu=10_000.0,
             reserve_token=10_000.0,
             energy_ledger=ledger,
@@ -238,8 +242,8 @@ class TestLedgerIntegration:
 
 # ── Constructor validation ────────────────────────────────────────────────────
 
-class TestConstructor:
 
+class TestConstructor:
     def test_zero_reserve_raises(self) -> None:
         with pytest.raises(ValueError):
             AMMPool("Reputation", reserve_eu=0, reserve_token=10_000.0)

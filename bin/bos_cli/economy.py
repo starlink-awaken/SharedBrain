@@ -30,7 +30,6 @@ from __future__ import annotations
 # Security: bos economy operations that modify state require daemon authentication.
 # Read-only queries work offline when possible.
 # =============================================================================
-
 import argparse
 import json
 import sqlite3
@@ -115,8 +114,12 @@ class _EconomyReader:
             "eu_ledger_status": "available" if self.eu_ledger.exists() else "offline",
             "nectar_market_status": "available" if self.nectar_db.exists() else "offline",
             "reputation_ledger_status": "available" if self.reputation_db.exists() else "offline",
-            "accounts_count": self._count(self.eu_ledger, "accounts") if self.eu_ledger.exists() else 0,
-            "transactions_count": self._count(self.eu_ledger, "transactions") if self.eu_ledger.exists() else 0,
+            "accounts_count": self._count(self.eu_ledger, "accounts")
+            if self.eu_ledger.exists()
+            else 0,
+            "transactions_count": self._count(self.eu_ledger, "transactions")
+            if self.eu_ledger.exists()
+            else 0,
         }
 
     def get_recent_transactions(self, limit: int = 20) -> list[dict[str, Any]]:
@@ -140,7 +143,7 @@ class _EconomyReader:
 
         rows = self._query(
             self.nectar_db,
-            "SELECT SUM(amount) as total FROM nectar_pool"  # noqa: S608
+            "SELECT SUM(amount) as total FROM nectar_pool",  # noqa: S608
         )
         total_nectar = rows[0]["total"] if rows and rows[0]["total"] else 0
 
@@ -256,10 +259,16 @@ def handle_economy_ledger(args: argparse.Namespace) -> None:
     transactions = reader.get_recent_transactions(limit)
 
     if as_json:
-        click.echo(json.dumps({
-            "stats": stats,
-            "transactions": transactions,
-        }, indent=2, ensure_ascii=False))
+        click.echo(
+            json.dumps(
+                {
+                    "stats": stats,
+                    "transactions": transactions,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
         return
 
     # 显示统计
@@ -470,7 +479,7 @@ def handle_economy_amm(args: argparse.Namespace) -> None:
         click.echo(f"AMM Pool: {pool_id}")
         click.echo("=" * 40)
         if pool_stats.get("status") == "not_found":
-            click.echo(f"  状态:             未找到")
+            click.echo("  状态:             未找到")
             return
 
         click.echo(f"  交易对:           {pool_stats.get('token_a')} / {pool_stats.get('token_b')}")
@@ -494,7 +503,7 @@ def handle_economy_amm(args: argparse.Namespace) -> None:
         for pool in pools:
             pool_id_disp = pool.get("pool_id", "?")
             tokens = f"{pool.get('token_a', '?')}/{pool.get('token_b', '?')}"
-            apy = pool.get('apy', 0)
+            apy = pool.get("apy", 0)
             click.echo(f"  [{pool_id_disp}] {tokens} - APY: {apy}%")
 
 

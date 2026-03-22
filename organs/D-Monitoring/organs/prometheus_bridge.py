@@ -45,13 +45,13 @@ _PROMETHEUS_BRIDGE_SUPPORTED_ERROR_MODULE_PREFIXES = (
 
 
 def _is_supported_prometheus_bridge_error(exc: BaseException) -> bool:
-    return type(exc).__module__.startswith(
-        _PROMETHEUS_BRIDGE_SUPPORTED_ERROR_MODULE_PREFIXES
-    )
+    return type(exc).__module__.startswith(_PROMETHEUS_BRIDGE_SUPPORTED_ERROR_MODULE_PREFIXES)
+
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
@@ -111,11 +111,26 @@ class PrometheusBridge(BaseMembrane):
         metrics = [
             ("slo_compliance_pct", "SLO compliance percentage", "gauge", ["endpoint"]),
             ("alert_count", "Current active alert count", "gauge", ["severity"]),
-            ("alert_escalation_total", "Total alert escalations", "counter", ["severity", "source"]),
-            ("slo_violation_total", "Total SLO violations", "counter", ["endpoint", "violation_type"]),
+            (
+                "alert_escalation_total",
+                "Total alert escalations",
+                "counter",
+                ["severity", "source"],
+            ),
+            (
+                "slo_violation_total",
+                "Total SLO violations",
+                "counter",
+                ["endpoint", "violation_type"],
+            ),
             ("eu_consumption_gauge", "EU token consumption gauge", "gauge", ["agent_id"]),
             ("memory_usage_gauge", "Memory usage gauge in MB", "gauge", ["component"]),
-            ("request_latency_ms", "Request latency in milliseconds", "gauge", ["endpoint", "status"]),
+            (
+                "request_latency_ms",
+                "Request latency in milliseconds",
+                "gauge",
+                ["endpoint", "status"],
+            ),
             ("request_throughput", "Request throughput per second", "gauge", ["endpoint"]),
             ("cache_hit_ratio", "Cache hit ratio", "gauge", ["cache_name"]),
         ]
@@ -135,9 +150,8 @@ class PrometheusBridge(BaseMembrane):
             return self._daemon_collector
         try:
             import importlib
-            mod = importlib.import_module(
-                "nucleus.Z_Microkernel.infrastructure.bos_daemon.metrics"
-            )
+
+            mod = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.metrics")
             self._daemon_collector = mod.MetricsCollector()
         except _PROMETHEUS_BRIDGE_COLLECTOR_LOAD_ERRORS as exc:
             if not _is_supported_prometheus_bridge_error(exc):
@@ -330,9 +344,7 @@ class PrometheusBridge(BaseMembrane):
             else:
                 for sample in desc.samples.values():
                     if sample.labels:
-                        label_str = ",".join(
-                            f'{k}="{v}"' for k, v in sorted(sample.labels.items())
-                        )
+                        label_str = ",".join(f'{k}="{v}"' for k, v in sorted(sample.labels.items()))
                         lines.append(f"{full_name}{{{label_str}}} {sample.value}")
                     else:
                         lines.append(f"{full_name} {sample.value}")

@@ -25,7 +25,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Format_Fixer, Init_Format, Validate_Fixer}
 # =============================================================================
 
-
 from __future__ import annotations
 
 import subprocess

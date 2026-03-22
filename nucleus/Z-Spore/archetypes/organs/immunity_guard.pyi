@@ -4,7 +4,7 @@ from _typeshed import Incomplete
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
-__all__ = ['ImmunityGuard']
+__all__ = ["ImmunityGuard"]
 
 class ImmunityGuard(BaseMembrane):
     db_path: Incomplete

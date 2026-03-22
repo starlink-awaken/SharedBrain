@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -118,11 +119,15 @@ def test_sqlite_state_manager_atomic_save_version_conflict():
     storage.save({"role_id": "role-xyz", "version": 5, "data": "first"})
 
     # atomic_save with wrong expected version should fail
-    success, err = storage.atomic_save("role-xyz", {"version": 6, "data": "second"}, expected_version=3)
+    success, err = storage.atomic_save(
+        "role-xyz", {"version": 6, "data": "second"}, expected_version=3
+    )
     assert success is False
     assert err is not None
 
     # atomic_save with correct expected version should succeed
-    success, err = storage.atomic_save("role-xyz", {"version": 6, "data": "updated"}, expected_version=5)
+    success, err = storage.atomic_save(
+        "role-xyz", {"version": 6, "data": "updated"}, expected_version=5
+    )
     assert success is True
     assert err is None

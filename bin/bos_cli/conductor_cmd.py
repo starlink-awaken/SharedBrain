@@ -166,9 +166,11 @@ def _handle_phase_plan(args: argparse.Namespace) -> None:
             roadmap_data = phase_info["roadmap"]
             if isinstance(roadmap_data, list):
                 for entry in roadmap_data:
-                    click.echo(f"  {entry.get('phase_id', ''):<12}  "
+                    click.echo(
+                        f"  {entry.get('phase_id', ''):<12}  "
                         f"[{entry.get('status', ''):<10}]  "
-                        f"{entry.get('name', '')}")
+                        f"{entry.get('name', '')}"
+                    )
         else:
             console.rule("[bold cyan]Phase Plan")
             for k, v in phase_info.items():
@@ -294,10 +296,7 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
             "phase": effective_phase,
             "passed": overall_passed,
             "status": "PASS" if overall_passed else "FAIL",
-            "checks": [
-                {"name": r.name, "passed": r.passed, "message": r.message}
-                for r in results
-            ],
+            "checks": [{"name": r.name, "passed": r.passed, "message": r.message} for r in results],
         }
 
         if output_json:

@@ -68,7 +68,7 @@ class ThinkingStep:
 
     mode: ThinkingMode
     prompt: str
-    output_format: str = "free"   # free | bullet_list | scored_options | decision
+    output_format: str = "free"  # free | bullet_list | scored_options | decision
     required: bool = True
     min_depth: int = 1
     step_id: str = ""
@@ -150,10 +150,27 @@ def first_principles_path() -> ThinkingPath:
         best_for=["architectural decisions", "novel feature design", "performance problems"],
         mode=ThinkingMode.FIRST_PRINCIPLES,
         steps=[
-            ThinkingStep(ThinkingMode.OBSERVE, "List all known facts about the problem. No interpretation.", "bullet_list"),
-            ThinkingStep(ThinkingMode.FIRST_PRINCIPLES, "What are the irreducible fundamentals? Strip away inherited conventions.", "bullet_list", min_depth=3),
-            ThinkingStep(ThinkingMode.ASSUMPTION_AUDIT, "What are we assuming? Which assumptions are load-bearing vs. optional?", "bullet_list"),
-            ThinkingStep(ThinkingMode.SYNTHESIS, "Given only the fundamentals and challenged assumptions, what solution emerges?", "decision"),
+            ThinkingStep(
+                ThinkingMode.OBSERVE,
+                "List all known facts about the problem. No interpretation.",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.FIRST_PRINCIPLES,
+                "What are the irreducible fundamentals? Strip away inherited conventions.",
+                "bullet_list",
+                min_depth=3,
+            ),
+            ThinkingStep(
+                ThinkingMode.ASSUMPTION_AUDIT,
+                "What are we assuming? Which assumptions are load-bearing vs. optional?",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.SYNTHESIS,
+                "Given only the fundamentals and challenged assumptions, what solution emerges?",
+                "decision",
+            ),
         ],
     )
 
@@ -167,10 +184,27 @@ def adversarial_review_path() -> ThinkingPath:
         mode=ThinkingMode.RED_TEAM,
         steps=[
             ThinkingStep(ThinkingMode.OBSERVE, "Summarize the proposal being reviewed.", "free"),
-            ThinkingStep(ThinkingMode.ASSUMPTION_AUDIT, "List every assumption the proposal depends on.", "bullet_list"),
-            ThinkingStep(ThinkingMode.DEVILS_ADVOCATE, "Argue strongly that this will FAIL. What are the three most likely failure modes?", "bullet_list", min_depth=3),
-            ThinkingStep(ThinkingMode.RISK_DECOMPOSITION, "For each failure mode: probability (H/M/L), impact (H/M/L), mitigation.", "bullet_list"),
-            ThinkingStep(ThinkingMode.SYNTHESIS, "Given the risks, should we proceed? If yes, what safeguards?", "decision"),
+            ThinkingStep(
+                ThinkingMode.ASSUMPTION_AUDIT,
+                "List every assumption the proposal depends on.",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.DEVILS_ADVOCATE,
+                "Argue strongly that this will FAIL. What are the three most likely failure modes?",
+                "bullet_list",
+                min_depth=3,
+            ),
+            ThinkingStep(
+                ThinkingMode.RISK_DECOMPOSITION,
+                "For each failure mode: probability (H/M/L), impact (H/M/L), mitigation.",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.SYNTHESIS,
+                "Given the risks, should we proceed? If yes, what safeguards?",
+                "decision",
+            ),
         ],
     )
 
@@ -183,10 +217,27 @@ def constraint_first_path() -> ThinkingPath:
         best_for=["technical planning", "capacity planning", "compliance-heavy decisions"],
         mode=ThinkingMode.CONSTRAINT_MAPPING,
         steps=[
-            ThinkingStep(ThinkingMode.CONSTRAINT_MAPPING, "List ALL hard constraints (immovable). Then soft constraints (negotiable).", "bullet_list", min_depth=2),
-            ThinkingStep(ThinkingMode.OBSERVE, "Within the constrained space, what facts define the problem?", "bullet_list"),
-            ThinkingStep(ThinkingMode.DIVERGE, "Generate 3+ approaches that respect ALL hard constraints.", "scored_options"),
-            ThinkingStep(ThinkingMode.CONVERGE, "Which approach best satisfies soft constraints too?", "decision"),
+            ThinkingStep(
+                ThinkingMode.CONSTRAINT_MAPPING,
+                "List ALL hard constraints (immovable). Then soft constraints (negotiable).",
+                "bullet_list",
+                min_depth=2,
+            ),
+            ThinkingStep(
+                ThinkingMode.OBSERVE,
+                "Within the constrained space, what facts define the problem?",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.DIVERGE,
+                "Generate 3+ approaches that respect ALL hard constraints.",
+                "scored_options",
+            ),
+            ThinkingStep(
+                ThinkingMode.CONVERGE,
+                "Which approach best satisfies soft constraints too?",
+                "decision",
+            ),
         ],
     )
 
@@ -199,10 +250,26 @@ def multi_perspective_path() -> ThinkingPath:
         best_for=["committee decisions", "trade-off analysis", "cross-team alignment"],
         mode=ThinkingMode.COUNCIL,
         steps=[
-            ThinkingStep(ThinkingMode.OBSERVE, "Frame the decision: what exactly are we choosing between?", "free"),
-            ThinkingStep(ThinkingMode.DIVERGE, "From each stakeholder angle (user/engineer/ops/business), what would they want?", "bullet_list"),
-            ThinkingStep(ThinkingMode.DEVILS_ADVOCATE, "What would a critic of the leading option say?", "bullet_list"),
-            ThinkingStep(ThinkingMode.SYNTHESIS, "Integrate all perspectives. What solution satisfies the most stakeholders?", "decision"),
+            ThinkingStep(
+                ThinkingMode.OBSERVE,
+                "Frame the decision: what exactly are we choosing between?",
+                "free",
+            ),
+            ThinkingStep(
+                ThinkingMode.DIVERGE,
+                "From each stakeholder angle (user/engineer/ops/business), what would they want?",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.DEVILS_ADVOCATE,
+                "What would a critic of the leading option say?",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.SYNTHESIS,
+                "Integrate all perspectives. What solution satisfies the most stakeholders?",
+                "decision",
+            ),
         ],
     )
 
@@ -215,11 +282,31 @@ def scientific_validation_path() -> ThinkingPath:
         best_for=["A/B decisions", "performance claims", "architecture proposals"],
         mode=ThinkingMode.DELPHI,
         steps=[
-            ThinkingStep(ThinkingMode.FIRST_PRINCIPLES, "State the hypothesis precisely and measurably.", "free"),
-            ThinkingStep(ThinkingMode.ASSUMPTION_AUDIT, "What must be true for the hypothesis to hold? List preconditions.", "bullet_list"),
-            ThinkingStep(ThinkingMode.VALIDATE, "Design a minimal experiment that could falsify the hypothesis. What metrics?", "free"),
-            ThinkingStep(ThinkingMode.RISK_DECOMPOSITION, "What are the costs if the hypothesis is wrong?", "bullet_list"),
-            ThinkingStep(ThinkingMode.SYNTHESIS, "Given the evidence and costs, proceed or reject?", "decision"),
+            ThinkingStep(
+                ThinkingMode.FIRST_PRINCIPLES,
+                "State the hypothesis precisely and measurably.",
+                "free",
+            ),
+            ThinkingStep(
+                ThinkingMode.ASSUMPTION_AUDIT,
+                "What must be true for the hypothesis to hold? List preconditions.",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.VALIDATE,
+                "Design a minimal experiment that could falsify the hypothesis. What metrics?",
+                "free",
+            ),
+            ThinkingStep(
+                ThinkingMode.RISK_DECOMPOSITION,
+                "What are the costs if the hypothesis is wrong?",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.SYNTHESIS,
+                "Given the evidence and costs, proceed or reject?",
+                "decision",
+            ),
         ],
     )
 
@@ -232,10 +319,28 @@ def retrospective_extraction_path() -> ThinkingPath:
         best_for=["phase retrospectives", "incident reviews", "learning sessions"],
         mode=ThinkingMode.RETROSPECT,
         steps=[
-            ThinkingStep(ThinkingMode.OBSERVE, "What happened? Describe the phase/incident objectively.", "free"),
-            ThinkingStep(ThinkingMode.RETROSPECT, "What went well? What went poorly? What was surprising?", "bullet_list"),
-            ThinkingStep(ThinkingMode.FIRST_PRINCIPLES, "Beneath the surface events, what underlying patterns drove outcomes?", "bullet_list", min_depth=2),
-            ThinkingStep(ThinkingMode.SYNTHESIS, "State 3-5 durable principles that should guide future behavior.", "bullet_list", min_depth=3),
+            ThinkingStep(
+                ThinkingMode.OBSERVE,
+                "What happened? Describe the phase/incident objectively.",
+                "free",
+            ),
+            ThinkingStep(
+                ThinkingMode.RETROSPECT,
+                "What went well? What went poorly? What was surprising?",
+                "bullet_list",
+            ),
+            ThinkingStep(
+                ThinkingMode.FIRST_PRINCIPLES,
+                "Beneath the surface events, what underlying patterns drove outcomes?",
+                "bullet_list",
+                min_depth=2,
+            ),
+            ThinkingStep(
+                ThinkingMode.SYNTHESIS,
+                "State 3-5 durable principles that should guide future behavior.",
+                "bullet_list",
+                min_depth=3,
+            ),
         ],
     )
 
@@ -248,11 +353,31 @@ def creative_divergence_path() -> ThinkingPath:
         best_for=["brainstorming", "feature ideation", "novel problem solving"],
         mode=ThinkingMode.DIVERGE,
         steps=[
-            ThinkingStep(ThinkingMode.OBSERVE, "Describe the opportunity or problem without constraints.", "free"),
-            ThinkingStep(ThinkingMode.DIVERGE, "Generate 10+ ideas — wild, impractical, and conventional all welcome.", "bullet_list", min_depth=8),
-            ThinkingStep(ThinkingMode.DIVERGE, "Now generate 5 more ideas by combining pairs from above.", "bullet_list", min_depth=5),
-            ThinkingStep(ThinkingMode.CONVERGE, "Score top 5 ideas by feasibility (1-10) and novelty (1-10).", "scored_options"),
-            ThinkingStep(ThinkingMode.SYNTHESIS, "Recommend the 2 best ideas to explore further.", "decision"),
+            ThinkingStep(
+                ThinkingMode.OBSERVE,
+                "Describe the opportunity or problem without constraints.",
+                "free",
+            ),
+            ThinkingStep(
+                ThinkingMode.DIVERGE,
+                "Generate 10+ ideas — wild, impractical, and conventional all welcome.",
+                "bullet_list",
+                min_depth=8,
+            ),
+            ThinkingStep(
+                ThinkingMode.DIVERGE,
+                "Now generate 5 more ideas by combining pairs from above.",
+                "bullet_list",
+                min_depth=5,
+            ),
+            ThinkingStep(
+                ThinkingMode.CONVERGE,
+                "Score top 5 ideas by feasibility (1-10) and novelty (1-10).",
+                "scored_options",
+            ),
+            ThinkingStep(
+                ThinkingMode.SYNTHESIS, "Recommend the 2 best ideas to explore further.", "decision"
+            ),
         ],
     )
 
@@ -327,11 +452,27 @@ class ThinkingPathLibrary:
             name="First Principles Analysis",
             description="打破假设，回归本质，从基础重建答案",
             steps=[
-                ThinkingStep(ThinkingMode.OBSERVE, "当前问题是什么？用一句话表述。", step_id="fp-1"),
-                ThinkingStep(ThinkingMode.ASSUMPTION_AUDIT, "我们对此有哪些假设？列出所有假设（尤其是'理所当然'的）。", step_id="fp-2"),
-                ThinkingStep(ThinkingMode.FIRST_PRINCIPLES, "将问题分解到最基础的事实。哪些假设可以被验证？", step_id="fp-3"),
-                ThinkingStep(ThinkingMode.DIVERGE, "从这些基础事实出发，有哪些可能的解决路径？", step_id="fp-4"),
-                ThinkingStep(ThinkingMode.CONVERGE, "评估每条路径的可行性，选择最优解。", step_id="fp-5"),
+                ThinkingStep(
+                    ThinkingMode.OBSERVE, "当前问题是什么？用一句话表述。", step_id="fp-1"
+                ),
+                ThinkingStep(
+                    ThinkingMode.ASSUMPTION_AUDIT,
+                    "我们对此有哪些假设？列出所有假设（尤其是'理所当然'的）。",
+                    step_id="fp-2",
+                ),
+                ThinkingStep(
+                    ThinkingMode.FIRST_PRINCIPLES,
+                    "将问题分解到最基础的事实。哪些假设可以被验证？",
+                    step_id="fp-3",
+                ),
+                ThinkingStep(
+                    ThinkingMode.DIVERGE,
+                    "从这些基础事实出发，有哪些可能的解决路径？",
+                    step_id="fp-4",
+                ),
+                ThinkingStep(
+                    ThinkingMode.CONVERGE, "评估每条路径的可行性，选择最优解。", step_id="fp-5"
+                ),
             ],
             best_for=["颠覆性创新", "打破固有思维", "成本优化", "架构重设计"],
             avoid_when=["时间紧迫", "问题已有成熟方案", "低风险日常决策"],
@@ -345,12 +486,42 @@ class ThinkingPathLibrary:
             name="Council of Perspectives",
             description="多角色视角辩论，全面覆盖问题的不同侧面",
             steps=[
-                ThinkingStep(ThinkingMode.OBSERVE, "技术视角：这个方案的技术可行性、复杂度和风险如何？", step_id="c-1", perspective="architect"),
-                ThinkingStep(ThinkingMode.DIVERGE, "产品视角：这能解决用户真实痛点吗？MVP是什么？", step_id="c-2", perspective="product_manager"),
-                ThinkingStep(ThinkingMode.OBSERVE, "用户视角：作为最终用户，我的体验如何？", step_id="c-3", perspective="user"),
-                ThinkingStep(ThinkingMode.RISK_DECOMPOSITION, "风险视角：最坏情况是什么？如何缓解？", step_id="c-4", perspective="risk_manager"),
-                ThinkingStep(ThinkingMode.DIVERGE, "创新视角：有没有更好的方案我们没想到？", step_id="c-5", perspective="innovator"),
-                ThinkingStep(ThinkingMode.SYNTHESIS, "综合：整合以上视角，形成最优决策。", step_id="c-6", perspective="synthesizer"),
+                ThinkingStep(
+                    ThinkingMode.OBSERVE,
+                    "技术视角：这个方案的技术可行性、复杂度和风险如何？",
+                    step_id="c-1",
+                    perspective="architect",
+                ),
+                ThinkingStep(
+                    ThinkingMode.DIVERGE,
+                    "产品视角：这能解决用户真实痛点吗？MVP是什么？",
+                    step_id="c-2",
+                    perspective="product_manager",
+                ),
+                ThinkingStep(
+                    ThinkingMode.OBSERVE,
+                    "用户视角：作为最终用户，我的体验如何？",
+                    step_id="c-3",
+                    perspective="user",
+                ),
+                ThinkingStep(
+                    ThinkingMode.RISK_DECOMPOSITION,
+                    "风险视角：最坏情况是什么？如何缓解？",
+                    step_id="c-4",
+                    perspective="risk_manager",
+                ),
+                ThinkingStep(
+                    ThinkingMode.DIVERGE,
+                    "创新视角：有没有更好的方案我们没想到？",
+                    step_id="c-5",
+                    perspective="innovator",
+                ),
+                ThinkingStep(
+                    ThinkingMode.SYNTHESIS,
+                    "综合：整合以上视角，形成最优决策。",
+                    step_id="c-6",
+                    perspective="synthesizer",
+                ),
             ],
             best_for=["重要架构决策", "功能优先级排序", "技术选型", "跨团队决策"],
             avoid_when=["紧急P0问题", "已有明确答案", "纯技术实现"],
@@ -365,10 +536,29 @@ class ThinkingPathLibrary:
             description="以攻击者/挑战者视角挑战所有假设和方案",
             steps=[
                 ThinkingStep(ThinkingMode.OBSERVE, "列出我们的核心假设和方案。", step_id="rt-1"),
-                ThinkingStep(ThinkingMode.DEVILS_ADVOCATE, "作为'恶意攻击者'，如何破坏这个系统？列出攻击向量。", step_id="rt-2", perspective="attacker"),
-                ThinkingStep(ThinkingMode.DEVILS_ADVOCATE, "作为'悲观用户'，这个方案最可能在哪里让用户失望？", step_id="rt-3", perspective="pessimist"),
-                ThinkingStep(ThinkingMode.ASSUMPTION_AUDIT, "作为'竞品分析师'，竞争对手会如何应对？我们的护城河是什么？", step_id="rt-4", perspective="competitor"),
-                ThinkingStep(ThinkingMode.RISK_DECOMPOSITION, "列出所有被挑战的假设，评估哪些需要修改方案。", step_id="rt-5"),
+                ThinkingStep(
+                    ThinkingMode.DEVILS_ADVOCATE,
+                    "作为'恶意攻击者'，如何破坏这个系统？列出攻击向量。",
+                    step_id="rt-2",
+                    perspective="attacker",
+                ),
+                ThinkingStep(
+                    ThinkingMode.DEVILS_ADVOCATE,
+                    "作为'悲观用户'，这个方案最可能在哪里让用户失望？",
+                    step_id="rt-3",
+                    perspective="pessimist",
+                ),
+                ThinkingStep(
+                    ThinkingMode.ASSUMPTION_AUDIT,
+                    "作为'竞品分析师'，竞争对手会如何应对？我们的护城河是什么？",
+                    step_id="rt-4",
+                    perspective="competitor",
+                ),
+                ThinkingStep(
+                    ThinkingMode.RISK_DECOMPOSITION,
+                    "列出所有被挑战的假设，评估哪些需要修改方案。",
+                    step_id="rt-5",
+                ),
                 ThinkingStep(ThinkingMode.SYNTHESIS, "更新方案，加强薄弱环节。", step_id="rt-6"),
             ],
             best_for=["安全设计评审", "security review", "风险评估", "重要发布前", "架构设计终稿"],
@@ -384,9 +574,19 @@ class ThinkingPathLibrary:
             description="通过连续追问深挖问题本质，不接受表面答案",
             steps=[
                 ThinkingStep(ThinkingMode.OBSERVE, "核心问题是什么？", step_id="s-1"),
-                ThinkingStep(ThinkingMode.FIRST_PRINCIPLES, "为什么这是个问题？（追问至少3次'为什么'）", step_id="s-2"),
-                ThinkingStep(ThinkingMode.ASSUMPTION_AUDIT, "我们是否真的理解了问题？给出反例。", step_id="s-3"),
-                ThinkingStep(ThinkingMode.DEVILS_ADVOCATE, "如果我们的假设是错的，会怎样？", step_id="s-4"),
+                ThinkingStep(
+                    ThinkingMode.FIRST_PRINCIPLES,
+                    "为什么这是个问题？（追问至少3次'为什么'）",
+                    step_id="s-2",
+                ),
+                ThinkingStep(
+                    ThinkingMode.ASSUMPTION_AUDIT,
+                    "我们是否真的理解了问题？给出反例。",
+                    step_id="s-3",
+                ),
+                ThinkingStep(
+                    ThinkingMode.DEVILS_ADVOCATE, "如果我们的假设是错的，会怎样？", step_id="s-4"
+                ),
                 ThinkingStep(ThinkingMode.VALIDATE, "什么证据会改变我们的结论？", step_id="s-5"),
                 ThinkingStep(ThinkingMode.SYNTHESIS, "结论是什么？置信度如何？", step_id="s-6"),
             ],
@@ -402,12 +602,31 @@ class ThinkingPathLibrary:
             name="Delphi Consensus",
             description="多轮迭代汇聚专家共识，逐步收敛到最优答案",
             steps=[
-                ThinkingStep(ThinkingMode.DIVERGE, "第一轮：各角色独立给出方案/估算，不相互影响。", "list", step_id="d-1"),
+                ThinkingStep(
+                    ThinkingMode.DIVERGE,
+                    "第一轮：各角色独立给出方案/估算，不相互影响。",
+                    "list",
+                    step_id="d-1",
+                ),
                 ThinkingStep(ThinkingMode.OBSERVE, "汇总第一轮结果，识别分歧点。", step_id="d-2"),
-                ThinkingStep(ThinkingMode.DEVILS_ADVOCATE, "分歧最大的角色阐述理由。", step_id="d-3"),
-                ThinkingStep(ThinkingMode.CONVERGE, "第二轮：基于他人理由重新评估，修改或坚持。", "bullet_list", step_id="d-4"),
-                ThinkingStep(ThinkingMode.VALIDATE, "汇总第二轮，检查是否收敛（差异<20%）。", step_id="d-5"),
-                ThinkingStep(ThinkingMode.SYNTHESIS, "形成最终共识决策，记录少数意见。", "decision", step_id="d-6"),
+                ThinkingStep(
+                    ThinkingMode.DEVILS_ADVOCATE, "分歧最大的角色阐述理由。", step_id="d-3"
+                ),
+                ThinkingStep(
+                    ThinkingMode.CONVERGE,
+                    "第二轮：基于他人理由重新评估，修改或坚持。",
+                    "bullet_list",
+                    step_id="d-4",
+                ),
+                ThinkingStep(
+                    ThinkingMode.VALIDATE, "汇总第二轮，检查是否收敛（差异<20%）。", step_id="d-5"
+                ),
+                ThinkingStep(
+                    ThinkingMode.SYNTHESIS,
+                    "形成最终共识决策，记录少数意见。",
+                    "decision",
+                    step_id="d-6",
+                ),
             ],
             best_for=["估算校准", "技术选型投票", "优先级排序", "远期规划"],
             avoid_when=["紧急决策", "专家只有1人"],
@@ -421,12 +640,20 @@ class ThinkingPathLibrary:
             name="Synthesis Integration",
             description="整合多个视角和方案，形成统一洞察",
             steps=[
-                ThinkingStep(ThinkingMode.OBSERVE, "收集所有已有的分析、方案和视角。", step_id="sy-1"),
+                ThinkingStep(
+                    ThinkingMode.OBSERVE, "收集所有已有的分析、方案和视角。", step_id="sy-1"
+                ),
                 ThinkingStep(ThinkingMode.OBSERVE, "识别共同主题和模式。", step_id="sy-2"),
                 ThinkingStep(ThinkingMode.CONSTRAINT_MAPPING, "找出矛盾和张力点。", step_id="sy-3"),
-                ThinkingStep(ThinkingMode.SYNTHESIS, "提出能统一各视角的综合框架。", step_id="sy-4"),
-                ThinkingStep(ThinkingMode.VALIDATE, "验证：这个框架是否比单一视角更好？", step_id="sy-5"),
-                ThinkingStep(ThinkingMode.SYNTHESIS, "输出统一洞察和行动建议。", "decision", step_id="sy-6"),
+                ThinkingStep(
+                    ThinkingMode.SYNTHESIS, "提出能统一各视角的综合框架。", step_id="sy-4"
+                ),
+                ThinkingStep(
+                    ThinkingMode.VALIDATE, "验证：这个框架是否比单一视角更好？", step_id="sy-5"
+                ),
+                ThinkingStep(
+                    ThinkingMode.SYNTHESIS, "输出统一洞察和行动建议。", "decision", step_id="sy-6"
+                ),
             ],
             best_for=["跨Phase总结", "战略规划", "知识沉淀", "复杂决策收口"],
             avoid_when=["信息不足时", "视角相互矛盾无法调和"],
@@ -440,12 +667,30 @@ class ThinkingPathLibrary:
             name="Systems Thinking",
             description="识别系统的反馈环、涌现行为和杠杆点",
             steps=[
-                ThinkingStep(ThinkingMode.CONSTRAINT_MAPPING, "绘制系统边界：系统包含什么？不包含什么？", step_id="st-1"),
-                ThinkingStep(ThinkingMode.OBSERVE, "识别主要组件和它们之间的关系。", step_id="st-2"),
-                ThinkingStep(ThinkingMode.FIRST_PRINCIPLES, "找出正反馈环（放大）和负反馈环（稳定）。", step_id="st-3"),
-                ThinkingStep(ThinkingMode.RISK_DECOMPOSITION, "识别时滞：哪些效果是延迟显现的？", step_id="st-4"),
-                ThinkingStep(ThinkingMode.DIVERGE, "找到杠杆点：在哪里小改变能产生大影响？", step_id="st-5"),
-                ThinkingStep(ThinkingMode.SYNTHESIS, "预测系统行为，提出干预方案。", step_id="st-6"),
+                ThinkingStep(
+                    ThinkingMode.CONSTRAINT_MAPPING,
+                    "绘制系统边界：系统包含什么？不包含什么？",
+                    step_id="st-1",
+                ),
+                ThinkingStep(
+                    ThinkingMode.OBSERVE, "识别主要组件和它们之间的关系。", step_id="st-2"
+                ),
+                ThinkingStep(
+                    ThinkingMode.FIRST_PRINCIPLES,
+                    "找出正反馈环（放大）和负反馈环（稳定）。",
+                    step_id="st-3",
+                ),
+                ThinkingStep(
+                    ThinkingMode.RISK_DECOMPOSITION,
+                    "识别时滞：哪些效果是延迟显现的？",
+                    step_id="st-4",
+                ),
+                ThinkingStep(
+                    ThinkingMode.DIVERGE, "找到杠杆点：在哪里小改变能产生大影响？", step_id="st-5"
+                ),
+                ThinkingStep(
+                    ThinkingMode.SYNTHESIS, "预测系统行为，提出干预方案。", step_id="st-6"
+                ),
             ],
             best_for=["复杂系统设计", "涌现问题分析", "长期战略", "组织设计"],
             avoid_when=["简单线性问题", "局部优化"],

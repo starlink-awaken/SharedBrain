@@ -18,6 +18,7 @@ Tags:
 - resilience
 ---
 """
+
 from __future__ import annotations
 
 import random
@@ -52,7 +53,7 @@ class RetryPolicy:
         *attempt* is 1-based: attempt 1 is the first retry after the
         initial failure.
         """
-        delay = min(self.backoff_base ** attempt, self.max_delay)
+        delay = min(self.backoff_base**attempt, self.max_delay)
         if self.jitter:
             delay *= random.uniform(0.5, 1.5)
         return delay
@@ -84,8 +85,7 @@ class RetryExhaustedError(RuntimeError):
         self.attempts = attempts
         self.last_error = last_error
         super().__init__(
-            f"Worker '{worker_id}' exhausted {attempts} retry attempts. "
-            f"Last error: {last_error}"
+            f"Worker '{worker_id}' exhausted {attempts} retry attempts. Last error: {last_error}"
         )
 
 

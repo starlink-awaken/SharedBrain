@@ -18,7 +18,9 @@ import types
 import pytest
 
 
-def _install_swarm_bootstrap_fakes(monkeypatch: pytest.MonkeyPatch, *, forge_exception: Exception | None = None):
+def _install_swarm_bootstrap_fakes(
+    monkeypatch: pytest.MonkeyPatch, *, forge_exception: Exception | None = None
+):
     module = importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm")
 
     sent_messages: list[dict[str, object]] = []
@@ -135,10 +137,12 @@ def _install_swarm_bootstrap_fakes(monkeypatch: pytest.MonkeyPatch, *, forge_exc
         if name == "organs.D_Execution.organs.engine.cli_avatar_worker":
             return types.SimpleNamespace(CliAvatarWorker=_FakeCliAvatarWorker)
         if name == "nucleus.Z_Microkernel.mesh.synapse.router":
+
             def _fake_get_router():
                 return types.SimpleNamespace(
                     route=lambda envelope: (True, f"routed: {envelope.payload.get('task', '')}"),
                 )
+
             return types.SimpleNamespace(get_synapse_router=_fake_get_router)
         if name == "nucleus.Z_Microkernel.mesh.synapse.registry":
             return types.SimpleNamespace(

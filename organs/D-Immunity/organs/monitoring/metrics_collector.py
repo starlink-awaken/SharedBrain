@@ -9,8 +9,11 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 """
 ---
@@ -67,6 +70,7 @@ class MetricsCollector(BaseMembrane):
             db_path: 时序数据库路径
         """
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         self._db_path = db_path or PathResolver.resolve_db("immunity", "traces.db")
         self._init_db()
 

@@ -29,7 +29,6 @@ from __future__ import annotations
 #
 # Security: bos execution commands work primarily through daemon RPC.
 # =============================================================================
-
 import argparse
 import json
 from typing import Any
@@ -37,16 +36,12 @@ from typing import Any
 import click
 
 # Import shared utilities
-from .api_client import DaemonConnectionError, bos_call, make_request
+from .api_client import DaemonConnectionError, bos_call
 from .ui import (
     console,
     create_table,
-    print_error,
     print_info,
-    print_success,
-    print_warning,
 )
-
 
 # ---------------------------------------------------------------------------
 # Command handlers
@@ -80,7 +75,9 @@ def handle_execution_queue(args: argparse.Namespace) -> None:
             return
 
         if not tasks:
-            print_info(f"No tasks found" + (f" with status '{status_filter}'" if status_filter else ""))
+            print_info(
+                "No tasks found" + (f" with status '{status_filter}'" if status_filter else "")
+            )
             return
 
         table = create_table(
@@ -133,17 +130,17 @@ def handle_execution_workers(args: argparse.Namespace) -> None:
 
         # 应用能力过滤
         if capability_filter:
-            workers = [
-                w for w in workers
-                if capability_filter in w.get("capabilities", [])
-            ]
+            workers = [w for w in workers if capability_filter in w.get("capabilities", [])]
 
         if as_json:
             click.echo(json.dumps(workers, indent=2, ensure_ascii=False))
             return
 
         if not workers:
-            print_info("No workers found" + (f" with capability '{capability_filter}'" if capability_filter else ""))
+            print_info(
+                "No workers found"
+                + (f" with capability '{capability_filter}'" if capability_filter else "")
+            )
             return
 
         table = create_table(
@@ -233,7 +230,9 @@ def handle_execution_history(args: argparse.Namespace) -> None:
             success_fmt = "[green]✓[/]" if success else "[red]✗[/]"
             quality_str = f"{quality:.2f}" if quality > 0 else "N/A"
 
-            table.add_row(t_id, worker, success_fmt, quality_str, f"{duration:.1f}s", f"{eu:.1f}", str(ts))
+            table.add_row(
+                t_id, worker, success_fmt, quality_str, f"{duration:.1f}s", f"{eu:.1f}", str(ts)
+            )
 
         console.print(table)
 
@@ -263,9 +262,10 @@ def handle_execution_capabilities(args: argparse.Namespace) -> None:
         if search:
             search_lower = search.lower()
             capabilities = [
-                c for c in capabilities
-                if search_lower in c.get("name", "").lower() or
-                   search_lower in c.get("description", "").lower()
+                c
+                for c in capabilities
+                if search_lower in c.get("name", "").lower()
+                or search_lower in c.get("description", "").lower()
             ]
 
         if as_json:

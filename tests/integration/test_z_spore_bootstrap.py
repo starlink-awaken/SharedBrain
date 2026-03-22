@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -118,26 +119,26 @@ def test_symlinks_point_to_z_spore():
 def test_mesh_and_orchestrator_symlinks_resolve() -> None:
     """Known Z-Microkernel mesh/orchestrator symlinks must resolve correctly."""
     expected_links = {
-        ROOT / "nucleus/Z-Microkernel/infrastructure/config/env_resolver.py":
-            "../../../Z-Spore/engine/env_resolver.py",
-        ROOT / "nucleus/Z-Microkernel/mesh/bus/cognitive_bus.py":
-            "../../../Z-Spore/engine/cognitive_bus.py",
-        ROOT / "nucleus/Z-Microkernel/mesh/discovery/capability_registry.py":
-            "../../../Z-Spore/engine/capability_registry.py",
-        ROOT / "nucleus/Z-Microkernel/mesh/protocols/a2a_protocol.py":
-            "../../../Z-Spore/engine/a2a_protocol.py",
-        ROOT / "nucleus/Z-Microkernel/mesh/synapse/hub.py":
-            "../../../Z-Spore/engine/synapse_hub.py",
-        ROOT / "nucleus/Z-Microkernel/orchestrator/lifecycle/bootloader.py":
-            "../../../Z-Spore/init/bootloader.py",
-        ROOT / "nucleus/Z-Microkernel/orchestrator/workers/copilot_worker.py":
-            "../../../Z-Spore/engine/copilot_worker.py",
-        ROOT / "nucleus/Z-Microkernel/orchestrator/workers/gemini_worker.py":
-            "../../../Z-Spore/engine/gemini_worker.py",
-        ROOT / "nucleus/Z-Microkernel/orchestrator/workers/kiro_adapter.py":
-            "../../../Z-Spore/engine/kiro_adapter.py",
-        ROOT / "nucleus/Z-Microkernel/orchestrator/workers/opencode_worker.py":
-            "../../../Z-Spore/engine/opencode_worker.py",
+        ROOT
+        / "nucleus/Z-Microkernel/infrastructure/config/env_resolver.py": "../../../Z-Spore/engine/env_resolver.py",
+        ROOT
+        / "nucleus/Z-Microkernel/mesh/bus/cognitive_bus.py": "../../../Z-Spore/engine/cognitive_bus.py",
+        ROOT
+        / "nucleus/Z-Microkernel/mesh/discovery/capability_registry.py": "../../../Z-Spore/engine/capability_registry.py",
+        ROOT
+        / "nucleus/Z-Microkernel/mesh/protocols/a2a_protocol.py": "../../../Z-Spore/engine/a2a_protocol.py",
+        ROOT
+        / "nucleus/Z-Microkernel/mesh/synapse/hub.py": "../../../Z-Spore/engine/synapse_hub.py",
+        ROOT
+        / "nucleus/Z-Microkernel/orchestrator/lifecycle/bootloader.py": "../../../Z-Spore/init/bootloader.py",
+        ROOT
+        / "nucleus/Z-Microkernel/orchestrator/workers/copilot_worker.py": "../../../Z-Spore/engine/copilot_worker.py",
+        ROOT
+        / "nucleus/Z-Microkernel/orchestrator/workers/gemini_worker.py": "../../../Z-Spore/engine/gemini_worker.py",
+        ROOT
+        / "nucleus/Z-Microkernel/orchestrator/workers/kiro_adapter.py": "../../../Z-Spore/engine/kiro_adapter.py",
+        ROOT
+        / "nucleus/Z-Microkernel/orchestrator/workers/opencode_worker.py": "../../../Z-Spore/engine/opencode_worker.py",
     }
 
     broken = []
@@ -163,12 +164,12 @@ def test_d_economy_energy_ledger_not_overwritten():
     assert ledger.exists(), "D-Economy/organs/energy_ledger.py must exist"
     content = ledger.read_text()
     # Implementation uses BaseMembrane dispatcher pattern with _handle_consume / initialize
-    assert (
-        "_handle_consume" in content or "def deduct" in content or "consume" in content
-    ), "D-Economy EnergyLedger must implement consume/_handle_consume method (not economy_seed stub)"
-    assert (
-        "def initialize" in content or "def credit" in content or "get_balance" in content
-    ), "D-Economy EnergyLedger must have initialize/get_balance method"
+    assert "_handle_consume" in content or "def deduct" in content or "consume" in content, (
+        "D-Economy EnergyLedger must implement consume/_handle_consume method (not economy_seed stub)"
+    )
+    assert "def initialize" in content or "def credit" in content or "get_balance" in content, (
+        "D-Economy EnergyLedger must have initialize/get_balance method"
+    )
     assert not ledger.is_symlink(), "D-Economy/organs/energy_ledger.py should NOT be a symlink"
 
 
@@ -178,9 +179,9 @@ def test_archetype_distiller_no_hardcoded_path():
     src = (engine_dir / "archetype_distiller.py").read_text()
     # Old pattern: def __init__(self, root_dir="/Volumes/...")
     # Acceptable: root_dir=None, then os.environ.get("BOS_ROOT", fallback)
-    assert (
-        'def __init__(self, root_dir="/Volumes/' not in src
-    ), "archetype_distiller.py constructor must NOT have a hardcoded path as default parameter — use root_dir=None"
+    assert 'def __init__(self, root_dir="/Volumes/' not in src, (
+        "archetype_distiller.py constructor must NOT have a hardcoded path as default parameter — use root_dir=None"
+    )
 
 
 def test_mutation_validator_no_hardcoded_path():
@@ -188,9 +189,9 @@ def test_mutation_validator_no_hardcoded_path():
     src = (engine_dir / "mutation_validator.py").read_text()
     # Old pattern: def __init__(self, root_dir="/Volumes/...")
     # Acceptable: root_dir=None, then os.environ.get("BOS_ROOT", fallback)
-    assert (
-        'def __init__(self, root_dir="/Volumes/' not in src
-    ), "mutation_validator.py constructor must NOT have a hardcoded path as default parameter — use root_dir=None"
+    assert 'def __init__(self, root_dir="/Volumes/' not in src, (
+        "mutation_validator.py constructor must NOT have a hardcoded path as default parameter — use root_dir=None"
+    )
 
 
 def test_no_life_compiler_in_genesis_reboot_engines():
@@ -216,7 +217,9 @@ def test_llm_adapter_symlink_exists():
         ok = True
     if (DEXEC_ENGINE / "llm_adapter.py").exists():
         ok = True
-    assert ok, "Z-Microkernel/organs/llm_adapter.py should be a symlink to Z-Spore/engine or present in D-Execution engine or microkernel organs"
+    assert ok, (
+        "Z-Microkernel/organs/llm_adapter.py should be a symlink to Z-Spore/engine or present in D-Execution engine or microkernel organs"
+    )
 
 
 def test_archetype_distiller_symlink_exists():
@@ -229,7 +232,9 @@ def test_archetype_distiller_symlink_exists():
         ok = True
     if (DEXEC_ENGINE / "archetype_distiller.py").exists():
         ok = True
-    assert ok, "Z-Microkernel/organs/archetype_distiller.py should be a symlink to Z-Spore/engine or present in D-Execution engine or microkernel organs"
+    assert ok, (
+        "Z-Microkernel/organs/archetype_distiller.py should be a symlink to Z-Spore/engine or present in D-Execution engine or microkernel organs"
+    )
 
 
 def test_llm_adapter_importable():

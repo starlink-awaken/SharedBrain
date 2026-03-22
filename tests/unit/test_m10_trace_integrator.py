@@ -30,6 +30,7 @@ def tmp_dbs(tmp_path: Path):
 @pytest.fixture()
 def integrator(tmp_dbs):
     from organs.D_Monitoring.organs.trace_integrator import TraceIntegrator
+
     return TraceIntegrator(
         metrics_db=tmp_dbs["metrics"],
         slo_db=tmp_dbs["slo"],
@@ -40,6 +41,7 @@ def integrator(tmp_dbs):
 # ---------------------------------------------------------------------------
 # on_request_start()
 # ---------------------------------------------------------------------------
+
 
 class TestOnRequestStart:
     def test_returns_trace_context(self, integrator):
@@ -77,6 +79,7 @@ class TestOnRequestStart:
 # on_request_end()
 # ---------------------------------------------------------------------------
 
+
 class TestOnRequestEnd:
     def test_metrics_collected_on_success(self, integrator, tmp_dbs):
         trace = integrator.on_request_start("t-e1", "/api/test")
@@ -84,6 +87,7 @@ class TestOnRequestEnd:
         integrator.on_request_end(trace, success=True)
 
         import sqlite3
+
         conn = sqlite3.connect(tmp_dbs["metrics"])
         count = conn.execute("SELECT COUNT(*) FROM metrics").fetchone()[0]
         conn.close()
@@ -95,6 +99,7 @@ class TestOnRequestEnd:
         integrator.on_request_end(trace, success=True)
 
         import sqlite3
+
         conn = sqlite3.connect(tmp_dbs["slo"])
         count = conn.execute("SELECT COUNT(*) FROM slo_records").fetchone()[0]
         conn.close()
@@ -106,6 +111,7 @@ class TestOnRequestEnd:
         integrator.on_request_end(trace, success=False, error="TimeoutError")
 
         import sqlite3
+
         conn = sqlite3.connect(tmp_dbs["metrics"])
         rows = conn.execute("SELECT success FROM metrics").fetchall()
         conn.close()
@@ -131,6 +137,7 @@ class TestOnRequestEnd:
             integrator.on_request_end(trace, success=True)
 
         import sqlite3
+
         conn = sqlite3.connect(tmp_dbs["metrics"])
         count = conn.execute("SELECT COUNT(*) FROM metrics").fetchone()[0]
         conn.close()
@@ -148,6 +155,7 @@ class TestOnRequestEnd:
 
         # Alert router should have been triggered — check alerts.db
         import sqlite3
+
         conn = sqlite3.connect(tmp_dbs["alerts"])
         # If table exists at all, router was invoked
         tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()

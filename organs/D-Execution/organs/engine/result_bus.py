@@ -38,8 +38,11 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
@@ -170,9 +173,7 @@ class ResultBus(BaseMembrane):
 
         with self._rlock:
             snapshot = [
-                result
-                for worker_results in self._pending.values()
-                for result in worker_results
+                result for worker_results in self._pending.values() for result in worker_results
             ]
         return [self._serialize_result(result) for result in snapshot]
 

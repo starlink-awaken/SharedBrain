@@ -33,30 +33,48 @@ _log = logging.getLogger(__name__)
 try:
     from bos_daemon.main import metrics as _metrics
 except ImportError:
+
     class _MetricsFallback:
-        def increment(self, name: str, value: int = 1, labels: dict | None = None) -> None: pass
-        def gauge(self, name: str, value: float) -> None: pass
+        def increment(self, name: str, value: int = 1, labels: dict | None = None) -> None:
+            pass
+
+        def gauge(self, name: str, value: float) -> None:
+            pass
+
     _metrics = _MetricsFallback()
+
 
 class _RequestTrace(BaseMembrane):
     __slots__ = ("trace_id", "start_time", "operation", "labels")
+
     def __init__(self, operation: str, **labels: Any) -> None:
         super().__init__()
         self.trace_id = str(uuid.uuid4())[:8]
         self.start_time = time.monotonic()
         self.operation = operation
         self.labels = labels
+
     def finish(self, status: str = "ok") -> float:
         elapsed_ms = round((time.monotonic() - self.start_time) * 1000, 2)
-        _log.info("[trace:%s] %s status=%s elapsed_ms=%s %s", self.trace_id, self.operation, status, elapsed_ms, " ".join(f"{k}={v}" for k, v in self.labels.items()))
+        _log.info(
+            "[trace:%s] %s status=%s elapsed_ms=%s %s",
+            self.trace_id,
+            self.operation,
+            status,
+            elapsed_ms,
+            " ".join(f"{k}={v}" for k, v in self.labels.items()),
+        )
         return elapsed_ms
+
 
 # ---------------------------------------------------------------------------
 # Anti-Storm: Token Bucket Rate Limiter
 # ---------------------------------------------------------------------------
 
+
 class TokenBucket:
     """线程安全的令牌桶限流器。"""
+
     def __init__(self, capacity: float, fill_rate: float):
         self.capacity = capacity
         self.fill_rate = fill_rate
@@ -68,21 +86,26 @@ class TokenBucket:
         with self._lock:
             now = time.monotonic()
             # 补充令牌
-            self.tokens = min(self.capacity, self.tokens + (now - self.last_update) * self.fill_rate)
+            self.tokens = min(
+                self.capacity, self.tokens + (now - self.last_update) * self.fill_rate
+            )
             self.last_update = now
             if self.tokens >= amount:
                 self.tokens -= amount
                 return True
             return False
 
+
 # ---------------------------------------------------------------------------
 # Anti-Storm: Circuit Breaker State Machine
 # ---------------------------------------------------------------------------
+
 
 class CBState(enum.Enum):
     CLOSED = "closed"
     OPEN = "open"
     HALF_OPEN = "half-open"
+
 
 @dataclass
 class _CircuitBreaker:
@@ -126,9 +149,11 @@ class _CircuitBreaker:
                 self._probe_in_flight = False
                 _log.warning("Circuit breaker OPEN for %s seconds", self.OPEN_DURATION_S)
 
+
 # ---------------------------------------------------------------------------
 # FederationRouter
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class NodeRecord:
@@ -141,6 +166,7 @@ class NodeRecord:
 @dataclass
 class RemoteNode:
     """Lightweight representation of a remote federation peer."""
+
     node_id: str
     endpoint: str
     online: bool = True
@@ -150,18 +176,26 @@ class RemoteNode:
 @dataclass
 class RoutingDecision:
     """Outcome of a federation routing evaluation."""
+
     local: bool
     target_node: RemoteNode | NodeRecord | None
     reason: str
     estimated_latency_ms: float = 0.0
+
 
 @runtime_checkable
 class AsyncHTTPClient(Protocol):
     async def post(self, url: str, json: dict, timeout: float) -> Any: ...
     async def get(self, url: str, timeout: float) -> Any: ...
 
+
 class FederationRouter(BaseMembrane):
-    def __init__(self, http_client: AsyncHTTPClient | None = None, timeout_s: float = 10.0, max_retries: int = 3) -> None:
+    def __init__(
+        self,
+        http_client: AsyncHTTPClient | None = None,
+        timeout_s: float = 10.0,
+        max_retries: int = 3,
+    ) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/federation_router.py")
         self._nodes: dict[str, NodeRecord] = {}
         self._breakers: dict[str, _CircuitBreaker] = {}
@@ -171,8 +205,12 @@ class FederationRouter(BaseMembrane):
         self._timeout = timeout_s
         self._max_retries = max_retries
 
-    def register_node(self, node_id: str, endpoint: str, capabilities: list[str] | None = None) -> None:
-        self._nodes[node_id] = NodeRecord(node_id=node_id, endpoint=endpoint.rstrip("/"), capabilities=capabilities or [])
+    def register_node(
+        self, node_id: str, endpoint: str, capabilities: list[str] | None = None
+    ) -> None:
+        self._nodes[node_id] = NodeRecord(
+            node_id=node_id, endpoint=endpoint.rstrip("/"), capabilities=capabilities or []
+        )
         if node_id not in self._breakers:
             self._breakers[node_id] = _CircuitBreaker()
 
@@ -203,6 +241,7 @@ class FederationRouter(BaseMembrane):
                 return True
             # stdlib fallback
             import urllib.request
+
             req = urllib.request.Request(f"{record.endpoint}/health", method="GET")
             with urllib.request.urlopen(req, timeout=self._timeout) as r:  # noqa: S310
                 return r.status == 200
@@ -260,12 +299,17 @@ class FederationRouter(BaseMembrane):
 
         remote = RemoteNode(node_id=record.node_id, endpoint=record.endpoint, online=True)
         return RoutingDecision(
-            local=False, target_node=remote, reason="remote_capable",
+            local=False,
+            target_node=remote,
+            reason="remote_capable",
             estimated_latency_ms=remote.latency_ms,
         )
 
     async def execute_remote(
-        self, node: RemoteNode, uri: Any, payload: dict[str, Any],
+        self,
+        node: RemoteNode,
+        uri: Any,
+        payload: dict[str, Any],
     ) -> dict[str, Any]:
         """Forward execution to a remote node with one retry."""
         url = f"{node.endpoint}/synapse/execute"
@@ -323,8 +367,10 @@ class FederationRouter(BaseMembrane):
                 last_exc = exc
                 cb.record_failure()
                 if attempt < self._max_retries - 1:  # 如果还有重试机会
-                    wait_s = (2 ** attempt) + 0.1
-                    _log.debug(f"Retrying federation route to {node_id} in {wait_s}s (attempt {attempt+1})")
+                    wait_s = (2**attempt) + 0.1
+                    _log.debug(
+                        f"Retrying federation route to {node_id} in {wait_s}s (attempt {attempt + 1})"
+                    )
                     await asyncio.sleep(wait_s)
 
         _metrics.increment("gateway.errors_total", labels={"type": "federation_exhausted"})
@@ -335,24 +381,32 @@ class FederationRouter(BaseMembrane):
     def _serialise(envelope: Any) -> dict:
         if hasattr(envelope, "__dict__"):
             return {k: v for k, v in envelope.__dict__.items() if not k.startswith("_")}
-        if isinstance(envelope, dict): return envelope
-        if isinstance(envelope, (str, int, float, bool, list)): return {"value": envelope}
+        if isinstance(envelope, dict):
+            return envelope
+        if isinstance(envelope, (str, int, float, bool, list)):
+            return {"value": envelope}
         raise TypeError(f"cannot serialise {type(envelope).__name__}")
 
     async def _post(self, url: str, payload: dict, method: str = "POST") -> dict:
         if self._http is not None:
-            if method == "GET": resp = await self._http.get(url, timeout=self._timeout)
-            else: resp = await self._http.post(url, json=payload, timeout=self._timeout)
+            if method == "GET":
+                resp = await self._http.get(url, timeout=self._timeout)
+            else:
+                resp = await self._http.post(url, json=payload, timeout=self._timeout)
             return resp.json() if hasattr(resp, "json") else resp
 
         from concurrent.futures import ThreadPoolExecutor
+
         loop = asyncio.get_running_loop()
         with ThreadPoolExecutor(max_workers=1) as executor:
             return await loop.run_in_executor(executor, self._urllib_post, url, payload, method)
 
     def _urllib_post(self, url: str, payload: dict, method: str) -> dict:
         import urllib.request
+
         data = json.dumps(payload).encode() if method == "POST" else None
-        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method=method)
+        req = urllib.request.Request(
+            url, data=data, headers={"Content-Type": "application/json"}, method=method
+        )
         with urllib.request.urlopen(req, timeout=self._timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))

@@ -8,6 +8,7 @@ Layer: D
 Constraint: [!!] ZeroTrust_Enforcement
 ---
 """
+
 from __future__ import annotations
 
 if __name__ == "__main__":

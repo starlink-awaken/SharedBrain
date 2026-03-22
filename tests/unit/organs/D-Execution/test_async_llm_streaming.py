@@ -29,6 +29,7 @@ Coverage:
   - Hatcher.dispatch_task_async() fallback when no WorkerPool
   - Hatcher.dispatch_task_async() delegation when pool is running
 """
+
 from __future__ import annotations
 
 import asyncio

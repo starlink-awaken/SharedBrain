@@ -23,9 +23,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_z_spore_bootstrap_avoids_path_injection_and_file_loader() -> None:
-    source = (
-        PROJECT_ROOT / "tests/integration/test_z_spore_bootstrap.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "tests/integration/test_z_spore_bootstrap.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
     assert "spec_from_file_location" not in source

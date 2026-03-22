@@ -54,6 +54,7 @@ from organs.D_Memory.organs.memory_manager import MemoryManager
 # 1. MemoryGateway — health_check / describe / heartbeat
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestMemoryGatewayObservability:
     """Test the new observability surface added to MemoryGateway."""
 
@@ -134,9 +135,11 @@ class TestMemoryGatewayObservability:
         assert "memory.read" in caps
         assert "memory.write" in caps
 
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 2. MemoryManager — health_check / describe / heartbeat
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestMemoryManagerObservability:
     """Test the observability surface of MemoryManager."""
@@ -215,6 +218,7 @@ class TestMemoryManagerObservability:
     def test_memory_manager_thread_safe_health_check(self, mm):
         """health_check must not deadlock under concurrent transient writes."""
         errors = []
+
         def writer():
             try:
                 for i in range(10):
@@ -237,9 +241,11 @@ class TestMemoryManagerObservability:
             t.join(timeout=5)
         assert not errors, f"Thread-safety errors: {errors}"
 
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 3. HoloMemory — health_check coverage
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestHoloMemoryHealthCheck:
     """Test health_check on HoloMemory."""
@@ -281,9 +287,11 @@ class TestHoloMemoryHealthCheck:
         assert isinstance(result["tombstone_count"], int)
         assert result["tombstone_count"] >= 0
 
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 4. MemoryGateway — error handling
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestMemoryGatewayErrorHandling:
     """Error handling edge cases for MemoryGateway."""

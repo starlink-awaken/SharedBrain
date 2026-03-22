@@ -36,12 +36,15 @@ Summary: '资源锁注册表 (ResourceLockRegistry)：负责管理基于 BOS-URI
 
 _log = logging.getLogger(__name__)
 
+
 class ResourceLockRegistry(BaseMembrane):
     """资源锁注册表 - 系统的并发冲突控制中心 (Async 增强版)"""
 
     def __init__(self, db_path: str = None):
         root = os.environ.get("BOS_ROOT", os.getcwd())
-        self.db_path = db_path or os.path.join(root, str(ProjectPaths.get_core_db_path("resource_locks.db")))
+        self.db_path = db_path or os.path.join(
+            root, str(ProjectPaths.get_core_db_path("resource_locks.db"))
+        )
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/resource_lock.py")
 
         # 内存级协程锁 (Fast Path)

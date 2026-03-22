@@ -68,6 +68,7 @@ async def test_harvest_cycle():
     except Exception as e:  # noqa: BLE001
         print(f"❌ Extraction failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -94,7 +95,7 @@ async def test_quality_gate():
         title="Test Article",
         body="This is a test article with sufficient content to pass quality validation. " * 5,
         uri="test://example",
-        metadata={"source": "test"}
+        metadata={"source": "test"},
     )
 
     validated = await gate.validate([test_knowledge])

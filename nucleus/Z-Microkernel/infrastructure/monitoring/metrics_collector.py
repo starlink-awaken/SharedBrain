@@ -15,6 +15,7 @@ Tags:
 - collection
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -69,6 +70,7 @@ except ImportError:  # pragma: no cover
 
     class Histogram(_MockMetric):  # type: ignore[no-redef]
         pass
+
 
 _log = logging.getLogger(__name__)
 

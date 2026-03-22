@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -19,8 +20,10 @@ import urllib.request
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -118,7 +121,9 @@ class StandardAdapter(BaseMembrane):
         当 BOS_LLM_KEY == MOCK_KEY 时，优先尝试通过 LLMProvider 抽象层
         （MockLLMProvider）返回响应，回退到内置 _mock_response。
         """
-        _log.info(f"📡 [LA-01] {self.model_name} ({self.protocol}) — {'MOCK' if self.is_mock else 'LIVE'}")
+        _log.info(
+            f"📡 [LA-01] {self.model_name} ({self.protocol}) — {'MOCK' if self.is_mock else 'LIVE'}"
+        )
         if self.is_mock:
             # 尝试委托给 LLMProvider 抽象层（向后兼容：失败则 fallback）
             MockLLMProvider, LLMRequest = _try_import_mock_provider()
@@ -141,7 +146,9 @@ class StandardAdapter(BaseMembrane):
                         },
                     }
                 except (OSError, ValueError, AttributeError) as exc:
-                    _log.debug("[LA-01] LLMProvider mock delegation failed: %s — using built-in mock", exc)
+                    _log.debug(
+                        "[LA-01] LLMProvider mock delegation failed: %s — using built-in mock", exc
+                    )
             return self._mock_response(prompt)
 
         if self.protocol == "anthropic":
@@ -195,10 +202,12 @@ class StandardAdapter(BaseMembrane):
                     if isinstance(exc, urllib.error.HTTPError):
                         exc.close()
                     if attempt < _RATE_LIMIT_MAX_RETRIES:
-                        delay = _RATE_LIMIT_BASE_DELAY * (2 ** attempt) + random.uniform(0, 0.5)
+                        delay = _RATE_LIMIT_BASE_DELAY * (2**attempt) + random.uniform(0, 0.5)
                         _log.warning(
                             "[LA-01] OpenAI rate limited (attempt %d/%d), retrying in %.1fs",
-                            attempt + 1, _RATE_LIMIT_MAX_RETRIES, delay,
+                            attempt + 1,
+                            _RATE_LIMIT_MAX_RETRIES,
+                            delay,
                         )
                         time.sleep(delay)
                         continue
@@ -211,7 +220,9 @@ class StandardAdapter(BaseMembrane):
                         error_body = exc.read().decode("utf-8", errors="replace")
                     finally:
                         exc.close()
-                    raise RuntimeError(f"[LA-01] OpenAI API Error {exc.code}: {error_body}") from exc
+                    raise RuntimeError(
+                        f"[LA-01] OpenAI API Error {exc.code}: {error_body}"
+                    ) from exc
                 raise
         # Should never reach here — loop always returns or raises
         raise RuntimeError("[LA-01] Unexpected exit from retry loop")  # pragma: no cover
@@ -230,11 +241,7 @@ class StandardAdapter(BaseMembrane):
 
         messages.append({"role": "user", "content": prompt})
 
-        payload: dict = {
-            "model": self.model_name,
-            "max_tokens": 4096,
-            "messages": messages
-        }
+        payload: dict = {"model": self.model_name, "max_tokens": 4096, "messages": messages}
         if system_prompt:
             payload["system"] = system_prompt
 
@@ -261,17 +268,19 @@ class StandardAdapter(BaseMembrane):
                     "usage": {
                         "prompt_tokens": body.get("usage", {}).get("input_tokens", 0),
                         "completion_tokens": body.get("usage", {}).get("output_tokens", 0),
-                    }
+                    },
                 }
             except (json.JSONDecodeError, ValueError, OSError) as exc:
                 if _is_rate_limit_error(exc):
                     if isinstance(exc, urllib.error.HTTPError):
                         exc.close()
                     if attempt < _RATE_LIMIT_MAX_RETRIES:
-                        delay = _RATE_LIMIT_BASE_DELAY * (2 ** attempt) + random.uniform(0, 0.5)
+                        delay = _RATE_LIMIT_BASE_DELAY * (2**attempt) + random.uniform(0, 0.5)
                         _log.warning(
                             "[LA-01] Anthropic rate limited (attempt %d/%d), retrying in %.1fs",
-                            attempt + 1, _RATE_LIMIT_MAX_RETRIES, delay,
+                            attempt + 1,
+                            _RATE_LIMIT_MAX_RETRIES,
+                            delay,
                         )
                         time.sleep(delay)
                         continue
@@ -283,13 +292,16 @@ class StandardAdapter(BaseMembrane):
                         error_body = exc.read().decode("utf-8", errors="replace")
                     finally:
                         exc.close()
-                    raise RuntimeError(f"[LA-01] Anthropic API Error {exc.code}: {error_body}") from exc
+                    raise RuntimeError(
+                        f"[LA-01] Anthropic API Error {exc.code}: {error_body}"
+                    ) from exc
                 raise
         raise RuntimeError("[LA-01] Unexpected exit from retry loop")  # pragma: no cover
 
 
 def get_default_adapter() -> StandardAdapter:
     return StandardAdapter()
+
 
 # Alias for backward-compatibility
 LLMAdapter = StandardAdapter

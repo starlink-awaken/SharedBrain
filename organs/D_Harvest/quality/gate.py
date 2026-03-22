@@ -20,6 +20,7 @@ except ImportError:
 @dataclass
 class ValidatedKnowledge:
     """验证后的知识"""
+
     knowledge: StructuredKnowledge
     quality_score: float
     validation_reasons: list[str] = None
@@ -30,7 +31,7 @@ class ValidatedKnowledge:
             self.validation_reasons = []
         # 根据分数自动设置 passed 状态
         if self.quality_score >= 0.6:
-            object.__setattr__(self, 'passed', True)
+            object.__setattr__(self, "passed", True)
 
 
 class IQualityRule(ABC):
@@ -66,12 +67,7 @@ class QualityGate:
                 LengthRule,
                 StructureRule,
             )
-        self.rules.extend([
-            LengthRule(),
-            LanguageRule(),
-            StructureRule(),
-            EncodingRule()
-        ])
+        self.rules.extend([LengthRule(), LanguageRule(), StructureRule(), EncodingRule()])
 
     async def validate(self, items: list[StructuredKnowledge]) -> list[ValidatedKnowledge]:
         """验证知识条目 - 返回所有项目的验证结果"""
@@ -90,11 +86,13 @@ class QualityGate:
 
             # 通过阈值：总分 >= 0.6
             passed = total_score >= 0.6
-            validated.append(ValidatedKnowledge(
-                knowledge=item,
-                quality_score=total_score,
-                validation_reasons=reasons,
-                passed=passed
-            ))
+            validated.append(
+                ValidatedKnowledge(
+                    knowledge=item,
+                    quality_score=total_score,
+                    validation_reasons=reasons,
+                    passed=passed,
+                )
+            )
 
         return validated

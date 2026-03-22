@@ -10,9 +10,9 @@ from watchdog.events import FileSystemEvent as FileSystemEvent
 from watchdog.events import FileSystemEventHandler
 
 class ChangeType(Enum):
-    CREATED = 'created'
-    MODIFIED = 'modified'
-    DELETED = 'deleted'
+    CREATED = "created"
+    MODIFIED = "modified"
+    DELETED = "deleted"
 
 @dataclass
 class ConfigChangedEvent:
@@ -38,4 +38,9 @@ class ConfigWatcher:
     def start(self) -> None: ...
     def stop(self) -> None: ...
     def __enter__(self): ...
-    def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: types.TracebackType | None) -> None: ...
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: types.TracebackType | None,
+    ) -> None: ...

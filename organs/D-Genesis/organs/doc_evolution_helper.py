@@ -36,7 +36,9 @@ def create_doc(doc_type: str, title: str, custom_dir: str | None = None) -> None
     config = TYPES.get(doc_type, {"layer": "L4"})
     date = datetime.now().strftime("%Y-%m-%d")
 
-    filename = title.lower().replace(" ", "-").replace("(", "").replace(")", "").replace("/", "-") + ".md"
+    filename = (
+        title.lower().replace(" ", "-").replace("(", "").replace(")", "").replace("/", "-") + ".md"
+    )
     if doc_type == "index":
         filename = "README.md"
 

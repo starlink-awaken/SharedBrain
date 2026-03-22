@@ -22,6 +22,7 @@ from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_alert(level: AlertLevel, endpoint: str = "/api/test") -> Alert:
     return Alert(
         level=level,
@@ -37,9 +38,11 @@ def _make_alert(level: AlertLevel, endpoint: str = "/api/test") -> Alert:
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def trigger():
     from organs.D_Monitoring.organs.cognitive_trigger import CognitiveTrigger
+
     return CognitiveTrigger(auto_respond=True, min_level="CRITICAL")
 
 
@@ -56,12 +59,14 @@ def mock_loop():
 @pytest.fixture()
 def router(tmp_path):
     from organs.D_Monitoring.organs.alert_router import AlertRouter
+
     return AlertRouter(db_path=str(tmp_path / "alerts.db"))
 
 
 # ---------------------------------------------------------------------------
 # TestHandleAlerts — CRITICAL threshold
 # ---------------------------------------------------------------------------
+
 
 class TestHandleAlerts:
     def test_critical_alert_triggers_iteration(self, trigger, mock_loop, tmp_path):
@@ -70,8 +75,7 @@ class TestHandleAlerts:
         str(tmp_path / "cog.db")
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = trigger.handle_alerts([alert])
@@ -84,8 +88,7 @@ class TestHandleAlerts:
         alert = _make_alert(AlertLevel.EMERGENCY)
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = trigger.handle_alerts([alert])
@@ -98,8 +101,7 @@ class TestHandleAlerts:
         alert = _make_alert(AlertLevel.INFO)
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = trigger.handle_alerts([alert])
@@ -112,8 +114,7 @@ class TestHandleAlerts:
         alert = _make_alert(AlertLevel.WARNING)
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = trigger.handle_alerts([alert])
@@ -126,8 +127,7 @@ class TestHandleAlerts:
         alert = _make_alert(AlertLevel.CRITICAL, endpoint="/svc/heavy")
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             trigger.handle_alerts([alert])
@@ -146,8 +146,7 @@ class TestHandleAlerts:
         ]
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = trigger.handle_alerts(alerts)
@@ -158,8 +157,7 @@ class TestHandleAlerts:
     def test_empty_list_returns_empty(self, trigger, mock_loop):
         """No alerts → no iterations."""
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = trigger.handle_alerts([])
@@ -173,8 +171,7 @@ class TestHandleAlerts:
         alert = _make_alert(AlertLevel.CRITICAL)
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = trigger.handle_alerts([alert])
@@ -186,14 +183,14 @@ class TestHandleAlerts:
 # TestGracefulDegradation
 # ---------------------------------------------------------------------------
 
+
 class TestGracefulDegradation:
     def test_import_failure_does_not_raise(self, trigger):
         """If CognitiveLoop import fails, handle_alerts must not raise."""
         alert = _make_alert(AlertLevel.CRITICAL)
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             side_effect=ImportError("CognitiveLoop unavailable"),
         ):
             ids = trigger.handle_alerts([alert])  # must NOT raise
@@ -209,8 +206,7 @@ class TestGracefulDegradation:
         ]
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = trigger.handle_alerts(alerts)  # must NOT raise
@@ -223,12 +219,12 @@ class TestGracefulDegradation:
 # TestAttachTo — AOP monkeypatch
 # ---------------------------------------------------------------------------
 
+
 class TestAttachTo:
     def test_attach_patches_evaluate(self, trigger, router, mock_loop):
         """After attach_to, router.evaluate returns alerts AND triggers loop."""
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             trigger.attach_to(router)
@@ -240,8 +236,7 @@ class TestAttachTo:
         alert = _make_alert(AlertLevel.CRITICAL)
 
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             trigger.attach_to(router)
@@ -255,13 +250,13 @@ class TestAttachTo:
     def test_auto_respond_false_skips_trigger(self, router):
         """With auto_respond=False, no iterations are triggered."""
         from organs.D_Monitoring.organs.cognitive_trigger import CognitiveTrigger
+
         t = CognitiveTrigger(auto_respond=False)
         mock_loop = MagicMock()
 
         alert = _make_alert(AlertLevel.CRITICAL)
         with patch(
-            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger"
-            "._import_cognitive_loop",
+            "organs.D_Monitoring.organs.cognitive_trigger.CognitiveTrigger._import_cognitive_loop",
             return_value=mock_loop,
         ):
             ids = t.handle_alerts([alert])

@@ -37,7 +37,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 class AccessLevel(Enum):
     """RBAC access levels."""
 

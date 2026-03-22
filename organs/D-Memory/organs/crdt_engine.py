@@ -26,6 +26,7 @@ _log = logging.getLogger(__name__)
 # Pure functions: vector clock operations
 # ---------------------------------------------------------------------------
 
+
 def parse_vector_clock(raw: Any, cached_loader=None) -> dict:
     """Parse a vector clock from metadata value (dict, JSON string, or None)."""
     if isinstance(raw, dict):
@@ -46,13 +47,11 @@ def compare_clocks(in_vc: dict, ex_vc: dict) -> tuple[bool, bool]:
         (in_dominates, ex_dominates) — True if one strictly dominates the other.
     """
     all_keys = set(in_vc.keys()) | set(ex_vc.keys())
-    in_dominates = (
-        all(in_vc.get(k, 0) >= ex_vc.get(k, 0) for k in all_keys)
-        and any(in_vc.get(k, 0) > ex_vc.get(k, 0) for k in all_keys)
+    in_dominates = all(in_vc.get(k, 0) >= ex_vc.get(k, 0) for k in all_keys) and any(
+        in_vc.get(k, 0) > ex_vc.get(k, 0) for k in all_keys
     )
-    ex_dominates = (
-        all(ex_vc.get(k, 0) >= in_vc.get(k, 0) for k in all_keys)
-        and any(ex_vc.get(k, 0) > in_vc.get(k, 0) for k in all_keys)
+    ex_dominates = all(ex_vc.get(k, 0) >= in_vc.get(k, 0) for k in all_keys) and any(
+        ex_vc.get(k, 0) > in_vc.get(k, 0) for k in all_keys
     )
     return in_dominates, ex_dominates
 
@@ -110,6 +109,7 @@ def merge_clocks(in_vc: dict, ex_vc: dict) -> dict:
 # CRDTEngine: sync operations backed by storage
 # ---------------------------------------------------------------------------
 
+
 class CRDTEngine:
     """CRDT sync operations for distributed FactGraph replication."""
 
@@ -136,18 +136,22 @@ class CRDTEngine:
                 meta = json.loads(row["metadata"]) if row["metadata"] else {}
                 if meta.get("visibility") == "local":
                     continue
-                facts.append({
-                    "id": row["id"],
-                    "sub": row["sub"],
-                    "pred": row["pred"],
-                    "obj": row["obj"],
-                    "metadata": meta,
-                    "timestamp": row["timestamp"],
-                    "importance": row["importance"],
-                    "vector_clock": json.loads(row["vector_clock"]) if row["vector_clock"] else {},
-                    "lamport_clock": row["lamport_clock"],
-                    "source_node_id": row["source_node_id"],
-                })
+                facts.append(
+                    {
+                        "id": row["id"],
+                        "sub": row["sub"],
+                        "pred": row["pred"],
+                        "obj": row["obj"],
+                        "metadata": meta,
+                        "timestamp": row["timestamp"],
+                        "importance": row["importance"],
+                        "vector_clock": json.loads(row["vector_clock"])
+                        if row["vector_clock"]
+                        else {},
+                        "lamport_clock": row["lamport_clock"],
+                        "source_node_id": row["source_node_id"],
+                    }
+                )
 
         return {
             "status": "success",
@@ -214,24 +218,27 @@ class CRDTEngine:
 
         facts_to_sync = []
         for fact in remote_facts:
-            facts_to_sync.append((
-                fact["sub"],
-                fact["pred"],
-                fact["obj"],
-                {
-                    "vector_clock": fact.get("vector_clock", "{}"),
-                    "lamport_clock": fact.get("lamport_clock", 0),
-                    "source_node_id": fact.get("source_node_id", remote_node_id),
-                    "importance": fact.get("importance", 1.0),
-                },
-            ))
+            facts_to_sync.append(
+                (
+                    fact["sub"],
+                    fact["pred"],
+                    fact["obj"],
+                    {
+                        "vector_clock": fact.get("vector_clock", "{}"),
+                        "lamport_clock": fact.get("lamport_clock", 0),
+                        "source_node_id": fact.get("source_node_id", remote_node_id),
+                        "importance": fact.get("importance", 1.0),
+                    },
+                )
+            )
 
         try:
             merged_ids = add_facts_fn(facts_to_sync, _remote_sync=True)
             sync_log_id = str(uuid.uuid4())
             _log.info(
                 "[FactGraph] Merged remote snapshot from %s: %d facts processed",
-                remote_node_id, len(merged_ids),
+                remote_node_id,
+                len(merged_ids),
             )
             self._edge_cache.invalidate_pattern("fact:")
             return {

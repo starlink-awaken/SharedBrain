@@ -23,23 +23,23 @@ import logging
 import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from functools import lru_cache
-from typing import Callable
 
 import numpy as np
 
-from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider, SQLiteError
+from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
 from .graph_store import Entity, GraphStore
 
 try:
     from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
+
     HAS_META_PROTOCOL = True
 except ImportError:
     HAS_META_PROTOCOL = False
 
 try:
     from sentence_transformers import SentenceTransformer
+
     HAS_SENTENCE_TRANSFORMERS = True
 except ImportError:
     HAS_SENTENCE_TRANSFORMERS = False
@@ -47,8 +47,11 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -64,7 +67,7 @@ class QueryResultCache:
 
     def _hash_query(self, query: str, top_k: int, entity_types: list[str] | None) -> str:
         """Generate cache key from query parameters."""
-        import json
+
         types_str = ",".join(sorted(entity_types or []))
         return f"{query}:{top_k}:{types_str}"
 
@@ -101,11 +104,7 @@ class QueryResultCache:
 
     def get_hot_queries(self, top_n: int = 100) -> list[tuple[str, int]]:
         """Get top N most frequent queries for precomputation."""
-        sorted_queries = sorted(
-            self._query_counts.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )
+        sorted_queries = sorted(self._query_counts.items(), key=lambda x: x[1], reverse=True)
         return sorted_queries[:top_n]
 
     def get_stats(self) -> dict:
@@ -114,13 +113,14 @@ class QueryResultCache:
             "size": len(self._cache),
             "max_size": self.max_size,
             "ttl_seconds": self.ttl_seconds,
-            "tracked_queries": len(self._query_counts)
+            "tracked_queries": len(self._query_counts),
         }
 
 
 @dataclass
 class SearchResult:
     """A single semantic search result with hybrid scoring."""
+
     entity: Entity
     vector_score: float
     graph_score: float = 0.0
@@ -135,7 +135,7 @@ class SearchResult:
             "graph_score": self.graph_score,
             "popularity_score": self.popularity_score,
             "final_score": self.final_score,
-            "explanation": self.explanation
+            "explanation": self.explanation,
         }
 
 
@@ -147,7 +147,7 @@ class EmbeddingCache(BaseMembrane):
         cache_path: str | None = None,
         max_memory_entries: int = 1000,
         max_memory_mb: float = 450.0,
-        **kwargs
+        **kwargs,
     ) -> None:
         super().__init__()
         self.max_memory_entries = max_memory_entries
@@ -183,7 +183,7 @@ class EmbeddingCache(BaseMembrane):
         if "signature" in entity.properties:
             parts.append(str(entity.properties["signature"]))
 
-        return hashlib.sha256(" | ".join(parts).encode('utf-8')).hexdigest()
+        return hashlib.sha256(" | ".join(parts).encode("utf-8")).hexdigest()
 
     def _estimate_embedding_size(self, embedding: np.ndarray) -> int:
         """Estimate memory size of an embedding in bytes."""
@@ -223,7 +223,7 @@ class EmbeddingCache(BaseMembrane):
         # Check persistent storage
         row = self._provider.fetch_one(
             "SELECT embedding, content_hash FROM embeddings WHERE entity_id = ?",
-            (entity.entity_id,)
+            (entity.entity_id,),
         )
 
         if row and row["content_hash"] == content_hash:
@@ -267,7 +267,7 @@ class EmbeddingCache(BaseMembrane):
             INSERT OR REPLACE INTO embeddings (entity_id, content_hash, embedding, updated_at)
             VALUES (?, ?, ?, ?)
             """,
-            (entity.entity_id, content_hash, embedding_f32.tobytes(), time.time())
+            (entity.entity_id, content_hash, embedding_f32.tobytes(), time.time()),
         )
 
     def get_stats(self) -> dict:
@@ -286,7 +286,9 @@ class EmbeddingCache(BaseMembrane):
             "hit_rate_percent": round(hit_rate, 2),
             "memory_mb": round(memory_mb, 2),
             "max_memory_mb": self.max_memory_mb,
-            "memory_utilization_percent": round((memory_mb / self.max_memory_mb * 100), 2) if self.max_memory_mb > 0 else 0
+            "memory_utilization_percent": round((memory_mb / self.max_memory_mb * 100), 2)
+            if self.max_memory_mb > 0
+            else 0,
         }
 
     def ping(self) -> bool:
@@ -300,7 +302,9 @@ class EmbeddingCache(BaseMembrane):
 class EmbeddingManager(BaseMembrane):
     """Manages text embeddings using sentence-transformers."""
 
-    def __init__(self, model_name: str = "all-MiniLM-L6-v2", cache: EmbeddingCache | None = None, **kwargs) -> None:
+    def __init__(
+        self, model_name: str = "all-MiniLM-L6-v2", cache: EmbeddingCache | None = None, **kwargs
+    ) -> None:
         super().__init__()
         self.cache = cache or EmbeddingCache()
         self.model_name = model_name
@@ -329,9 +333,9 @@ class EmbeddingManager(BaseMembrane):
         props = entity.properties
         if "type" in props:
             parts.append(f"type: {props['type']}")
-        if "docstring" in props and props['docstring']:
-            parts.append(props['docstring'])
-        if "signature" in props and props['signature']:
+        if "docstring" in props and props["docstring"]:
+            parts.append(props["docstring"])
+        if "signature" in props and props["signature"]:
             parts.append(f"signature: {props['signature']}")
         return " | ".join(parts)
 
@@ -360,7 +364,7 @@ class EmbeddingManager(BaseMembrane):
         return max(0.0, float(np.dot(a, b) / (norm_a * norm_b)))
 
     def get_stats(self):
-        return {'mock': False, 'cached_embeddings': self.cache.get_stats()['memory_entries']}
+        return {"mock": False, "cached_embeddings": self.cache.get_stats()["memory_entries"]}
 
 
 class SemanticSearchEngine(BaseMembrane):
@@ -374,14 +378,16 @@ class SemanticSearchEngine(BaseMembrane):
         meta_protocol_service=None,
         query_cache_ttl: int = 300,
         query_cache_max_size: int = 1000,
-        **kwargs
+        **kwargs,
     ) -> None:
         super().__init__()
         self.graph_store = graph_store
         self.embedding_manager = embedding_manager or EmbeddingManager()
         self.weights = weights or {"vector": 0.5, "graph": 0.3, "popularity": 0.2}
         self.meta_protocol_service = meta_protocol_service
-        self.query_cache = QueryResultCache(ttl_seconds=query_cache_ttl, max_size=query_cache_max_size)
+        self.query_cache = QueryResultCache(
+            ttl_seconds=query_cache_ttl, max_size=query_cache_max_size
+        )
 
         if self.meta_protocol_service is None and HAS_META_PROTOCOL:
             try:
@@ -395,7 +401,7 @@ class SemanticSearchEngine(BaseMembrane):
             "total_search_time_ms": 0.0,
             "op7_enhanced_searches": 0,
             "cache_hits": 0,
-            "cache_misses": 0
+            "cache_misses": 0,
         }
 
     def ping(self) -> bool:
@@ -404,11 +410,13 @@ class SemanticSearchEngine(BaseMembrane):
         return True
 
     def get_stats(self) -> dict:
-        avg_time = (self._stats["total_search_time_ms"] / self._stats["search_count"]
-                   if self._stats["search_count"] > 0 else 0)
+        avg_time = (
+            self._stats["total_search_time_ms"] / self._stats["search_count"]
+            if self._stats["search_count"] > 0
+            else 0
+        )
         total_cache_ops = self._stats["cache_hits"] + self._stats["cache_misses"]
-        cache_hit_rate = (self._stats["cache_hits"] / total_cache_ops
-                         if total_cache_ops > 0 else 0)
+        cache_hit_rate = self._stats["cache_hits"] / total_cache_ops if total_cache_ops > 0 else 0
         return {
             "search_count": self._stats["search_count"],
             "avg_search_time_ms": avg_time,
@@ -418,7 +426,7 @@ class SemanticSearchEngine(BaseMembrane):
             "cache_hits": self._stats["cache_hits"],
             "cache_misses": self._stats["cache_misses"],
             "cache_hit_rate": cache_hit_rate,
-            "query_cache_stats": self.query_cache.get_stats()
+            "query_cache_stats": self.query_cache.get_stats(),
         }
 
     def _calculate_graph_score(self, entity: Entity) -> float:
@@ -433,9 +441,7 @@ class SemanticSearchEngine(BaseMembrane):
         return 0.1
 
     def _enhance_with_op7_knowledge(
-        self,
-        query: str,
-        results: list[SearchResult]
+        self, query: str, results: list[SearchResult]
     ) -> dict[str, float]:
         """Enhance results using op7 Knowledge First operation.
 
@@ -452,9 +458,7 @@ class SemanticSearchEngine(BaseMembrane):
         try:
             # Call op7_knowledge_first to retrieve relevant knowledge
             cognitive_result = self.meta_protocol_service.op7_knowledge_first(
-                query=query,
-                knowledge_sources=None,
-                context={"search_results": len(results)}
+                query=query, knowledge_sources=None, context={"search_results": len(results)}
             )
 
             if not cognitive_result.success:
@@ -489,13 +493,13 @@ class SemanticSearchEngine(BaseMembrane):
 
                 # Combined knowledge priority score
                 knowledge_priority[entity_id] = (
-                    freshness_score * 0.3 +
-                    frequency_score * 0.3 +
-                    relevance_score * 0.4
+                    freshness_score * 0.3 + frequency_score * 0.3 + relevance_score * 0.4
                 )
 
             self._stats["op7_enhanced_searches"] = self._stats.get("op7_enhanced_searches", 0) + 1
-            _log.info(f"Enhanced {len(results)} results with op7 knowledge priority for {len(knowledge_priority)} entities")
+            _log.info(
+                f"Enhanced {len(results)} results with op7 knowledge priority for {len(knowledge_priority)} entities"
+            )
 
             return knowledge_priority
 
@@ -510,7 +514,7 @@ class SemanticSearchEngine(BaseMembrane):
         entity_types: list[str] | None = None,
         min_score: float = 0.0,
         expand_graph: bool = True,
-        **kwargs
+        **kwargs,
     ) -> list[SearchResult]:
 
         start_time = time.time()
@@ -563,20 +567,22 @@ class SemanticSearchEngine(BaseMembrane):
                 pop_score = self._calculate_popularity_score(entity)
 
                 final_score = (
-                    vec_score * self.weights["vector"] +
-                    graph_score * self.weights["graph"] +
-                    pop_score * self.weights["popularity"]
+                    vec_score * self.weights["vector"]
+                    + graph_score * self.weights["graph"]
+                    + pop_score * self.weights["popularity"]
                 )
 
                 if final_score >= min_score:
-                    results.append(SearchResult(
-                        entity=entity,
-                        vector_score=vec_score,
-                        graph_score=graph_score,
-                        popularity_score=pop_score,
-                        final_score=final_score,
-                        explanation={"v": vec_score, "g": graph_score, "p": pop_score}
-                    ))
+                    results.append(
+                        SearchResult(
+                            entity=entity,
+                            vector_score=vec_score,
+                            graph_score=graph_score,
+                            popularity_score=pop_score,
+                            final_score=final_score,
+                            explanation={"v": vec_score, "g": graph_score, "p": pop_score},
+                        )
+                    )
 
             results.sort(key=lambda x: x.final_score, reverse=True)
 
@@ -591,8 +597,7 @@ class SemanticSearchEngine(BaseMembrane):
                         if entity_id in knowledge_priority:
                             # Blend original score with knowledge priority (80/20 weight)
                             result.final_score = (
-                                result.final_score * 0.8 +
-                                knowledge_priority[entity_id] * 0.2
+                                result.final_score * 0.8 + knowledge_priority[entity_id] * 0.2
                             )
                             result.explanation["k"] = knowledge_priority[entity_id]
 
@@ -626,11 +631,7 @@ class SemanticSearchEngine(BaseMembrane):
                 self.embedding_manager.embed_entity(entity)
                 computed += 1
 
-        return {
-            "total_entities": len(entities),
-            "computed": computed,
-            "cached": cached
-        }
+        return {"total_entities": len(entities), "computed": computed, "cached": cached}
 
     def precompute_hot_queries(self, top_n: int = 100) -> dict:
         """Precompute embeddings for hot queries to reduce latency (ISC-5, ISC-7)."""
@@ -649,10 +650,7 @@ class SemanticSearchEngine(BaseMembrane):
                 except Exception as e:  # noqa: BLE001
                     _log.warning(f"Failed to precompute query '{query_text}': {e}")
 
-        return {
-            "total_hot_queries": len(hot_queries),
-            "precomputed": precomputed
-        }
+        return {"total_hot_queries": len(hot_queries), "precomputed": precomputed}
 
     def get_hot_queries(self, top_n: int = 100) -> list[tuple[str, int]]:
         """Get list of hot queries with their access counts (ISC-6)."""
@@ -670,22 +668,20 @@ class SemanticSearchEngine(BaseMembrane):
         return {
             "status": "success",
             "result_count": len(results),
-            "results": [r.to_dict() for r in results]
+            "results": [r.to_dict() for r in results],
         }
 
 
-def create_semantic_search_engine(db_path: str | None = None, cache_path: str | None = None, **kwargs) -> SemanticSearchEngine:
+def create_semantic_search_engine(
+    db_path: str | None = None, cache_path: str | None = None, **kwargs
+) -> SemanticSearchEngine:
     store = GraphStore(db_path=db_path) if db_path else None
     cache = EmbeddingCache(cache_path=cache_path)
     manager = EmbeddingManager(cache=cache)
     return SemanticSearchEngine(graph_store=store, embedding_manager=manager)
 
-def quick_search(
-    query: str,
-    documents: list[str],
-    top_k: int = 5,
-    **kwargs
-) -> list[SearchResult]:
+
+def quick_search(query: str, documents: list[str], top_k: int = 5, **kwargs) -> list[SearchResult]:
     """One-off semantic search over a list of strings."""
     engine = create_semantic_search_engine()
     for i, doc in enumerate(documents):

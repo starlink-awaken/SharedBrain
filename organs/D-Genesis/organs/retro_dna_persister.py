@@ -162,9 +162,7 @@ class RetroDNAPersister:
 
     def prune_low_fitness(self, threshold: float) -> int:
         with self._lock:
-            cur = self._conn.execute(
-                "DELETE FROM dna_archetypes WHERE fitness < ?", (threshold,)
-            )
+            cur = self._conn.execute("DELETE FROM dna_archetypes WHERE fitness < ?", (threshold,))
             self._conn.commit()
             return cur.rowcount
 

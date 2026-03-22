@@ -1,4 +1,5 @@
 """D-Governance organs — all governance and workflow primitives (SSOT)."""
+
 from __future__ import annotations
 
 from .adr_storage import ADRRecord, SQLiteADRStorage  # noqa: F401

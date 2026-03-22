@@ -15,6 +15,7 @@ Keywords: [fact-graph, extended, coverage]
 # 测试制品记录、经验记录、错误记录等高级功能
 # =============================================================================
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -27,6 +28,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def fact_graph():
     """FactGraph instance with isolated database."""
@@ -34,6 +36,7 @@ def fact_graph():
 
     fd, db_path = tempfile.mkstemp(suffix=".db")
     import os
+
     os.close(fd)
 
     graph = FactGraph(db_path=db_path)
@@ -41,6 +44,7 @@ def fact_graph():
     yield graph
 
     import os
+
     try:
         os.unlink(db_path)
     except FileNotFoundError:
@@ -51,6 +55,7 @@ def fact_graph():
 # Artifact Recording Tests
 # ---------------------------------------------------------------------------
 
+
 class TestArtifactRecording:
     """测试制品记录功能"""
 
@@ -60,7 +65,7 @@ class TestArtifactRecording:
             task_id="TASK-001",
             name="output.json",
             content={"result": "success"},
-            worker_id="worker-1"
+            worker_id="worker-1",
         )
         assert art_id is not None
         assert art_id.startswith("ART-")
@@ -68,16 +73,13 @@ class TestArtifactRecording:
     def test_record_artifact_with_complex_content(self, fact_graph):
         """测试复杂内容制品记录"""
         complex_content = {
-            "nested": {
-                "data": [1, 2, 3],
-                "metadata": {"timestamp": datetime.now(UTC).isoformat()}
-            }
+            "nested": {"data": [1, 2, 3], "metadata": {"timestamp": datetime.now(UTC).isoformat()}}
         }
         art_id = fact_graph.record_artifact(
             task_id="TASK-002",
             name="complex_result.json",
             content=complex_content,
-            worker_id="worker-2"
+            worker_id="worker-2",
         )
         assert art_id is not None
 
@@ -85,10 +87,7 @@ class TestArtifactRecording:
         """测试制品查询"""
         # 记录制品
         fact_graph.record_artifact(
-            task_id="TASK-003",
-            name="test_output.txt",
-            content="test content",
-            worker_id="worker-1"
+            task_id="TASK-003", name="test_output.txt", content="test content", worker_id="worker-1"
         )
 
         # 查询制品
@@ -100,6 +99,7 @@ class TestArtifactRecording:
 # Experience Recording Tests
 # ---------------------------------------------------------------------------
 
+
 class TestExperienceRecording:
     """测试经验记录功能"""
 
@@ -109,7 +109,7 @@ class TestExperienceRecording:
             worker_id="worker-1",
             task_id="TASK-001",
             experience="成功完成任务",
-            tags=["success", "fast"]
+            tags=["success", "fast"],
         )
         assert exp_id is not None
         assert exp_id.startswith("EXP-")
@@ -120,16 +120,14 @@ class TestExperienceRecording:
             worker_id="worker-2",
             task_id="TASK-002",
             experience="发现性能瓶颈，需要优化",
-            tags=["performance", "optimization", "learned"]
+            tags=["performance", "optimization", "learned"],
         )
         assert exp_id is not None
 
     def test_record_experience_without_tags(self, fact_graph):
         """测试不带标签的经验记录"""
         exp_id = fact_graph.record_experience(
-            worker_id="worker-3",
-            task_id="TASK-003",
-            experience="简单任务完成"
+            worker_id="worker-3", task_id="TASK-003", experience="简单任务完成"
         )
         assert exp_id is not None
 
@@ -137,10 +135,7 @@ class TestExperienceRecording:
         """测试经验查询"""
         # 记录经验
         fact_graph.record_experience(
-            worker_id="worker-1",
-            task_id="TASK-004",
-            experience="重要发现",
-            tags=["important"]
+            worker_id="worker-1", task_id="TASK-004", experience="重要发现", tags=["important"]
         )
 
         # 查询经验
@@ -152,15 +147,14 @@ class TestExperienceRecording:
 # Error Recording Tests
 # ---------------------------------------------------------------------------
 
+
 class TestErrorRecording:
     """测试错误记录功能"""
 
     def test_record_error_basic(self, fact_graph):
         """测试基本错误记录"""
         err_id = fact_graph.record_error(
-            task_id="TASK-001",
-            error_msg="Connection timeout",
-            worker_id="worker-1"
+            task_id="TASK-001", error_msg="Connection timeout", worker_id="worker-1"
         )
         assert err_id is not None
         assert err_id.startswith("ERR-")
@@ -173,20 +167,14 @@ class TestErrorRecording:
         ValueError: Invalid input
         """
         err_id = fact_graph.record_error(
-            task_id="TASK-002",
-            error_msg=detailed_error,
-            worker_id="worker-2"
+            task_id="TASK-002", error_msg=detailed_error, worker_id="worker-2"
         )
         assert err_id is not None
 
     def test_record_error_query(self, fact_graph):
         """测试错误查询"""
         # 记录错误
-        fact_graph.record_error(
-            task_id="TASK-003",
-            error_msg="Test error",
-            worker_id="worker-1"
-        )
+        fact_graph.record_error(task_id="TASK-003", error_msg="Test error", worker_id="worker-1")
 
         # 查询错误
         facts = fact_graph.query(sub="TASK-003", pred="encountered_error")
@@ -196,6 +184,7 @@ class TestErrorRecording:
 # ---------------------------------------------------------------------------
 # Index Creation Tests
 # ---------------------------------------------------------------------------
+
 
 class TestIndexCreation:
     """测试索引创建功能"""
@@ -239,6 +228,7 @@ class TestIndexCreation:
 # ---------------------------------------------------------------------------
 # Query Functionality Tests
 # ---------------------------------------------------------------------------
+
 
 class TestQueryFunctionality:
     """测试查询功能"""
@@ -290,6 +280,7 @@ class TestQueryFunctionality:
 # Recursive Query Tests
 # ---------------------------------------------------------------------------
 
+
 class TestRecursiveQuery:
     """测试递归查询功能"""
 
@@ -324,6 +315,7 @@ class TestRecursiveQuery:
 # Batch Operations Tests
 # ---------------------------------------------------------------------------
 
+
 class TestBatchOperations:
     """测试批量操作"""
 
@@ -354,6 +346,7 @@ class TestBatchOperations:
 # State Validation Tests
 # ---------------------------------------------------------------------------
 
+
 class TestStateValidation:
     """测试状态验证"""
 
@@ -367,6 +360,7 @@ class TestStateValidation:
 # Metadata Tests
 # ---------------------------------------------------------------------------
 
+
 class TestFactMetadata:
     """测试事实元数据"""
 
@@ -375,7 +369,7 @@ class TestFactMetadata:
         metadata = {
             "importance": 0.9,
             "source": "manual",
-            "timestamp": datetime.now(UTC).isoformat()
+            "timestamp": datetime.now(UTC).isoformat(),
         }
         fact_id = fact_graph.add_fact("TEST", "tagged", "ITEM", metadata)
         assert fact_id is not None
@@ -394,6 +388,7 @@ class TestFactMetadata:
 # ---------------------------------------------------------------------------
 # Special Characters Tests
 # ---------------------------------------------------------------------------
+
 
 class TestSpecialCharacters:
     """测试特殊字符处理"""
@@ -418,15 +413,13 @@ class TestSpecialCharacters:
 # Large Data Tests
 # ---------------------------------------------------------------------------
 
+
 class TestLargeData:
     """测试大数据处理"""
 
     def test_add_many_facts(self, fact_graph):
         """测试添加大量事实"""
-        facts = [
-            (f"NODE-{i}", "connects", f"NODE-{i+1}", {"index": i})
-            for i in range(100)
-        ]
+        facts = [(f"NODE-{i}", "connects", f"NODE-{i + 1}", {"index": i}) for i in range(100)]
         ids = fact_graph.add_facts(facts)
         assert len(ids) == 100
 
@@ -434,7 +427,7 @@ class TestLargeData:
         """测试大数据集查询"""
         # 添加数据
         for i in range(50):
-            fact_graph.add_fact(f"ITEM-{i}", "in_category", f"CAT-{i%5}")
+            fact_graph.add_fact(f"ITEM-{i}", "in_category", f"CAT-{i % 5}")
 
         # 查询
         facts = fact_graph.query(pred="in_category")

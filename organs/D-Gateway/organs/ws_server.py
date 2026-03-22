@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -49,6 +50,7 @@ else:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
@@ -205,7 +207,9 @@ class WSServer(BaseMembrane):
 
         logger.info("WebSocket server stopped")
 
-    async def _handle_connection(self, websocket: WebSocketServerProtocol, path: str):  # pragma: no cover
+    async def _handle_connection(
+        self, websocket: WebSocketServerProtocol, path: str
+    ):  # pragma: no cover
         """
         处理客户端连接
 

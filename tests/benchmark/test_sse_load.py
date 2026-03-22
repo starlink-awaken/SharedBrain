@@ -15,6 +15,7 @@ Tags:
 - backpressure
 ---
 """
+
 from __future__ import annotations
 
 import statistics
@@ -194,9 +195,7 @@ class TestConcurrentSSESubscribers:
             t.join()
 
         received = bus.get_events(lid, max_count=total_expected)
-        assert len(received) == total_expected, (
-            f"Expected {total_expected}, got {len(received)}"
-        )
+        assert len(received) == total_expected, f"Expected {total_expected}, got {len(received)}"
 
 
 # ---------------------------------------------------------------------------

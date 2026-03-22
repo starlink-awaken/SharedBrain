@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -104,8 +105,10 @@ class EnergyLedger(BaseMembrane):
     def __init__(self, db_path: str | None = None) -> None:
         # Use short-circuit evaluation to avoid eager filesystem calls when
         # BOS_ECONOMY_DB is explicitly set (e.g. ":memory:" in tests).
-        raw_path = db_path or os.environ.get("BOS_ECONOMY_DB") or str(
-            ProjectPaths.get_db_path("economy", "metabolic.db")
+        raw_path = (
+            db_path
+            or os.environ.get("BOS_ECONOMY_DB")
+            or str(ProjectPaths.get_db_path("economy", "metabolic.db"))
         )
         # For :memory: databases, keep one persistent connection open for the
         # entire lifetime of this instance. sqlite3 plain ":memory:" creates
@@ -288,6 +291,7 @@ class EnergyLedger(BaseMembrane):
             # [PB-5] 显式开启时接入 AMM 动态溢价，默认保持固定扣费契约。
             try:
                 from organs.D_Economy.organs.amm_controller import DynamicPricingEngine
+
                 premium = DynamicPricingEngine.get_current_unit_price()
                 amount = round(amount * premium, 4)
             except ImportError:
@@ -345,7 +349,7 @@ class EnergyLedger(BaseMembrane):
         reward = purged_count / 100.0
         if reward <= 0:
             return {"status": "skipped", "reward": 0.0}
-        
+
         return self.credit_eu(reward, memo=f"GC_INCENTIVE purged={purged_count}")
 
     # --- 权重动态杠杆 (Phase 4 Task 3) ---

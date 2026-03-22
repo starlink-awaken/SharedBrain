@@ -37,7 +37,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class CodeExtractionResult:
     """Result of code extraction."""

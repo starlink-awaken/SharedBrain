@@ -19,10 +19,7 @@ def sifter():
 
 
 def _make_nodes(count: int, importance: float = 0.9) -> list[MNode]:
-    return [
-        MNode(key=f"k{i}", value=f"value-{i}", importance=importance)
-        for i in range(count)
-    ]
+    return [MNode(key=f"k{i}", value=f"value-{i}", importance=importance) for i in range(count)]
 
 
 class TestReportOutcomeEvolution:
@@ -39,9 +36,7 @@ class TestReportOutcomeEvolution:
         with patch("importlib.import_module", return_value=mock_module) as mock_import:
             sifter.report_outcome(nodes, success=True, reward=1.0)
 
-            mock_import.assert_called_once_with(
-                "organs.D_Genesis.organs.autonomous_evolver"
-            )
+            mock_import.assert_called_once_with("organs.D_Genesis.organs.autonomous_evolver")
             mock_evolver_instance.solidify_knowledge_to_archetype.assert_called_once()
             report = mock_evolver_instance.solidify_knowledge_to_archetype.call_args[0][0]
             assert report["source"] == "memory_sifter"
@@ -69,18 +64,14 @@ class TestReportOutcomeEvolution:
         """Graceful fallback when D-Genesis is not available."""
         nodes = _make_nodes(4, importance=0.9)
 
-        with patch(
-            "importlib.import_module", side_effect=ModuleNotFoundError("no D-Genesis")
-        ):
+        with patch("importlib.import_module", side_effect=ModuleNotFoundError("no D-Genesis")):
             # Should not raise
             sifter.report_outcome(nodes, success=True, reward=1.0)
 
     def test_trigger_evolution_returns_false_when_genesis_unavailable(self, sifter: MemorySifter):
         nodes = _make_nodes(4, importance=0.9)
 
-        with patch(
-            "importlib.import_module", side_effect=ModuleNotFoundError("no D-Genesis")
-        ):
+        with patch("importlib.import_module", side_effect=ModuleNotFoundError("no D-Genesis")):
             assert sifter._trigger_evolution(nodes) is False
 
     def test_trigger_evolution_returns_false_on_loader_oserror(self, sifter: MemorySifter):

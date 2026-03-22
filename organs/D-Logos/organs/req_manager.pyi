@@ -10,7 +10,7 @@ class BaseMembrane:
     metadata_path: Incomplete
     organ_name: Incomplete
     organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def call(self, *a, **kw): ...
@@ -20,18 +20,18 @@ class BaseMembrane:
     def status(self, v) -> None: ...
 
 class RequirementStatus(Enum):
-    DRAFT = 'draft'
-    REVIEW = 'review'
-    APPROVED = 'approved'
-    IMPLEMENTING = 'implementing'
-    IMPLEMENTED = 'implemented'
-    ARCHIVED = 'archived'
+    DRAFT = "draft"
+    REVIEW = "review"
+    APPROVED = "approved"
+    IMPLEMENTING = "implementing"
+    IMPLEMENTED = "implemented"
+    ARCHIVED = "archived"
 
 class RequirementType(Enum):
-    FUNCTIONAL = 'functional'
-    NON_FUNCTIONAL = 'non_functional'
-    TECHNICAL = 'technical'
-    BUSINESS = 'business'
+    FUNCTIONAL = "functional"
+    NON_FUNCTIONAL = "non_functional"
+    TECHNICAL = "technical"
+    BUSINESS = "business"
 
 @dataclass
 class Requirement:
@@ -67,7 +67,14 @@ class RequirementManager(BaseMembrane):
     def health_check(self) -> dict: ...
     def describe(self) -> dict: ...
     def heartbeat(self) -> dict: ...
-    def create_requirement(self, title: str, req_type: RequirementType, description: str, author: str | None = None, priority: str = 'P2') -> Requirement: ...
+    def create_requirement(
+        self,
+        title: str,
+        req_type: RequirementType,
+        description: str,
+        author: str | None = None,
+        priority: str = "P2",
+    ) -> Requirement: ...
     def update_requirement(self, req_id: str, **kwargs) -> Requirement | None: ...
     def link_to_code(self, req_id: str, code_entity: str) -> bool: ...
     def link_to_test(self, req_id: str, test_id: str) -> bool: ...

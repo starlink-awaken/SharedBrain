@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -90,7 +91,9 @@ class MetabolicWatchdog:
                 "VALUES (?, ?, ?, ?, ?)",
                 (record_id, agent_id, reason, details_json, timestamp),
             )
-        _log.debug("[MetabolicWatchdog] postmortem written for agent %s reason=%s", agent_id, reason)
+        _log.debug(
+            "[MetabolicWatchdog] postmortem written for agent %s reason=%s", agent_id, reason
+        )
 
     def _freeze_agent(self, agent_id: str) -> None:
         """Quarantine an agent via the synapse registry."""

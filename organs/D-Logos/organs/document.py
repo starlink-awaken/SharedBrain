@@ -36,6 +36,7 @@ import yaml
 
 class DocumentType(Enum):
     """文档类型枚举"""
+
     MARKDOWN = "markdown"
     PYTHON = "python"
     UNKNOWN = "unknown"
@@ -48,6 +49,7 @@ class DocumentMetadata:
     所有类型的文档都共享此元数据结构。
     对于不支持的字段，使用默认值或 None。
     """
+
     path: Path
     doc_type: str = "Unknown"
     status: str = "UNKNOWN"
@@ -66,10 +68,10 @@ class DocumentMetadata:
     @classmethod
     def from_frontmatter(cls, path: Path) -> DocumentMetadata:
         """从 Markdown frontmatter 解析元数据"""
-        content = path.read_text(encoding='utf-8')
+        content = path.read_text(encoding="utf-8")
 
         # 解析 frontmatter
-        match = re.search(r'^---\s*\n(.*?)\n---\s*\n', content, re.DOTALL)
+        match = re.search(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
         if not match:
             return cls(path=path)
 
@@ -82,17 +84,17 @@ class DocumentMetadata:
 
         return cls(
             path=path,
-            doc_type=fm.get('Type', 'Unknown'),
-            status=fm.get('Status', 'UNKNOWN'),
-            version=fm.get('Version', '0.0.0'),
-            owner=fm.get('Owner', '@Unassigned'),
-            authority=fm.get('Authority', ''),
-            layer=str(fm.get('Layer', '')),
-            updated=fm.get('Updated', fm.get('Created', '')),
-            created=fm.get('Created', ''),
-            summary=fm.get('Summary', fm.get('description', '')),
-            tags=fm.get('Tags', []),
-            extra=fm  # 保留原始数据
+            doc_type=fm.get("Type", "Unknown"),
+            status=fm.get("Status", "UNKNOWN"),
+            version=fm.get("Version", "0.0.0"),
+            owner=fm.get("Owner", "@Unassigned"),
+            authority=fm.get("Authority", ""),
+            layer=str(fm.get("Layer", "")),
+            updated=fm.get("Updated", fm.get("Created", "")),
+            created=fm.get("Created", ""),
+            summary=fm.get("Summary", fm.get("description", "")),
+            tags=fm.get("Tags", []),
+            extra=fm,  # 保留原始数据
         )
 
     def to_frontmatter(self) -> str:
@@ -100,18 +102,18 @@ class DocumentMetadata:
         import yaml
 
         data = {
-            'Type': self.doc_type,
-            'Status': self.status,
-            'Version': self.version,
-            'Owner': self.owner,
-            'Authority': self.authority,
-            'Layer': self.layer,
-            'Updated': self.updated or datetime.now().strftime('%Y-%m-%d'),
-            'Summary': self.summary,
+            "Type": self.doc_type,
+            "Status": self.status,
+            "Version": self.version,
+            "Owner": self.owner,
+            "Authority": self.authority,
+            "Layer": self.layer,
+            "Updated": self.updated or datetime.now().strftime("%Y-%m-%d"),
+            "Summary": self.summary,
         }
 
         if self.tags:
-            data['Tags'] = self.tags
+            data["Tags"] = self.tags
 
         # 添加扩展字段
         for key, value in self.extra.items():
@@ -122,31 +124,32 @@ class DocumentMetadata:
 
     def is_valid(self) -> bool:
         """检查元数据是否有效"""
-        required_fields = ['doc_type', 'status', 'version', 'owner', 'authority']
+        required_fields = ["doc_type", "status", "version", "owner", "authority"]
         return all(getattr(self, f, None) for f in required_fields)
 
     def to_dict(self) -> dict:
         """转换为字典"""
         return {
-            'path': str(self.path),
-            'doc_type': self.doc_type,
-            'status': self.status,
-            'version': self.version,
-            'owner': self.owner,
-            'authority': self.authority,
-            'layer': self.layer,
-            'updated': self.updated,
-            'summary': self.summary,
-            'tags': self.tags,
-            'is_valid': self.is_valid()
+            "path": str(self.path),
+            "doc_type": self.doc_type,
+            "status": self.status,
+            "version": self.version,
+            "owner": self.owner,
+            "authority": self.authority,
+            "layer": self.layer,
+            "updated": self.updated,
+            "summary": self.summary,
+            "tags": self.tags,
+            "is_valid": self.is_valid(),
         }
 
 
 @dataclass
 class Reference:
     """文档引用"""
+
     source: Path  # 引用来源
-    target: str   # 引用目标（路径或标识符）
+    target: str  # 引用目标（路径或标识符）
     ref_type: str  # 'link', 'import', 'citation', etc.
     context: str = ""  # 引用上下文
     line_number: int | None = None
@@ -207,7 +210,7 @@ class BaseDocument(ABC):
     def content(self) -> str:
         """懒加载内容"""
         if self._content is None:
-            self._content = self._path.read_text(encoding='utf-8')
+            self._content = self._path.read_text(encoding="utf-8")
         return self._content
 
     @property
@@ -235,7 +238,7 @@ class BaseDocument(ABC):
     def save(self) -> None:
         """保存文档"""
         if self._content is not None:
-            self._path.write_text(self._content, encoding='utf-8')
+            self._path.write_text(self._content, encoding="utf-8")
 
 
 class MarkdownDocument(BaseDocument):
@@ -253,26 +256,30 @@ class MarkdownDocument(BaseDocument):
         references = []
 
         # Markdown 链接：[text](url)
-        link_pattern = r'\[([^\]]+)\]\(([^)]+)\)'
+        link_pattern = r"\[([^\]]+)\]\(([^)]+)\)"
         for match in re.finditer(link_pattern, self.content):
             text, url = match.groups()
-            if not url.startswith('http'):  # 只处理相对链接
-                references.append(Reference(
-                    source=self.path,
-                    target=url,
-                    ref_type='link',
-                    context=text,
-                    line_number=self.content[:match.start()].count('\n') + 1
-                ))
+            if not url.startswith("http"):  # 只处理相对链接
+                references.append(
+                    Reference(
+                        source=self.path,
+                        target=url,
+                        ref_type="link",
+                        context=text,
+                        line_number=self.content[: match.start()].count("\n") + 1,
+                    )
+                )
 
         # Frontmatter 中的 Authority 引用
-        if self.metadata.authority and not self.metadata.authority.startswith('http'):
-            references.append(Reference(
-                source=self.path,
-                target=self.metadata.authority,
-                ref_type='authority',
-                context='Frontmatter Authority field'
-            ))
+        if self.metadata.authority and not self.metadata.authority.startswith("http"):
+            references.append(
+                Reference(
+                    source=self.path,
+                    target=self.metadata.authority,
+                    ref_type="authority",
+                    context="Frontmatter Authority field",
+                )
+            )
 
         return references
 
@@ -281,14 +288,11 @@ class MarkdownDocument(BaseDocument):
         if self._metadata:
             # 移除旧的 frontmatter
             content_without_fm = re.sub(
-                r'^---\s*\n.*?\n---\s*\n',
-                '',
-                self.content,
-                flags=re.DOTALL
+                r"^---\s*\n.*?\n---\s*\n", "", self.content, flags=re.DOTALL
             )
 
             # 添加新的 frontmatter
-            self._content = f'---\n{self._metadata.to_frontmatter()}---\n\n{content_without_fm}'
+            self._content = f"---\n{self._metadata.to_frontmatter()}---\n\n{content_without_fm}"
 
         super().save()
 
@@ -303,48 +307,46 @@ class PythonDocument(BaseDocument):
     def _load_metadata(self) -> DocumentMetadata:
         """从 Python 文件头注释或 docstring 提取元数据"""
         # 尝试从文件头注释提取
-        match = re.search(r'^#\s*---\s*\n(.*?)#\s*---\s*\n', self.content, re.DOTALL)
+        match = re.search(r"^#\s*---\s*\n(.*?)#\s*---\s*\n", self.content, re.DOTALL)
         if match:
             try:
                 # 移除行首的 #
-                yaml_text = re.sub(r'^#\s*', '', match.group(1), flags=re.MULTILINE)
+                yaml_text = re.sub(r"^#\s*", "", match.group(1), flags=re.MULTILINE)
                 fm = yaml.safe_load(yaml_text)
                 if isinstance(fm, dict):
                     return DocumentMetadata(
                         path=self.path,
-                        doc_type=fm.get('Type', 'Python Module'),
-                        status=fm.get('Status', 'ACTIVE'),
-                        version=fm.get('Version', '0.0.0'),
-                        owner=fm.get('Owner', '@Unassigned'),
-                        authority=fm.get('Authority', ''),
-                        extra=fm
+                        doc_type=fm.get("Type", "Python Module"),
+                        status=fm.get("Status", "ACTIVE"),
+                        version=fm.get("Version", "0.0.0"),
+                        owner=fm.get("Owner", "@Unassigned"),
+                        authority=fm.get("Authority", ""),
+                        extra=fm,
                     )
             except yaml.YAMLError:
                 pass
 
         # 默认元数据
-        return DocumentMetadata(
-            path=self.path,
-            doc_type='Python Module',
-            status='ACTIVE'
-        )
+        return DocumentMetadata(path=self.path, doc_type="Python Module", status="ACTIVE")
 
     def extract_references(self) -> list[Reference]:
         """提取 Python imports 和 docstring 引用"""
         references = []
 
         # 提取 import 语句
-        import_pattern = r'^(?:from\s+(\S+)\s+)?import\s+(.+)$'
+        import_pattern = r"^(?:from\s+(\S+)\s+)?import\s+(.+)$"
         for match in re.finditer(import_pattern, self.content, re.MULTILINE):
             module, names = match.groups()
             if module:
-                references.append(Reference(
-                    source=self.path,
-                    target=module.replace('.', '/'),
-                    ref_type='import',
-                    context=f'import {names}' if names else '',
-                    line_number=self.content[:match.start()].count('\n') + 1
-                ))
+                references.append(
+                    Reference(
+                        source=self.path,
+                        target=module.replace(".", "/"),
+                        ref_type="import",
+                        context=f"import {names}" if names else "",
+                        line_number=self.content[: match.start()].count("\n") + 1,
+                    )
+                )
 
         return references
 
@@ -353,9 +355,9 @@ class DocumentFactory:
     """文档工厂 - 根据文件扩展名创建合适的文档对象"""
 
     _registry: dict[str, type[IDocument]] = {
-        '.md': MarkdownDocument,
-        '.markdown': MarkdownDocument,
-        '.py': PythonDocument,
+        ".md": MarkdownDocument,
+        ".markdown": MarkdownDocument,
+        ".py": PythonDocument,
     }
 
     @classmethod
@@ -374,9 +376,9 @@ class DocumentFactory:
     def get_document_type(cls, path: Path) -> DocumentType:
         """获取文档类型"""
         ext = path.suffix.lower()
-        if ext in ['.md', '.markdown']:
+        if ext in [".md", ".markdown"]:
             return DocumentType.MARKDOWN
-        elif ext == '.py':
+        elif ext == ".py":
             return DocumentType.PYTHON
         else:
             return DocumentType.UNKNOWN
@@ -388,7 +390,7 @@ def open_document(path: str | Path) -> IDocument:
     return DocumentFactory.create(Path(path))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # 使用示例
     import sys
 

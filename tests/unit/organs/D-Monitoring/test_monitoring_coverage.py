@@ -43,7 +43,9 @@ from organs.D_Monitoring.organs.slo_recorder import SLORecorder, SLOStatus
 class TestAlertRouterSuppression:
     """Suppression window prevents duplicate alerts."""
 
-    def test_second_evaluate_within_suppression_window_marks_suppressed(self, tmp_path: Path) -> None:
+    def test_second_evaluate_within_suppression_window_marks_suppressed(
+        self, tmp_path: Path
+    ) -> None:
         """Second evaluate within suppression window still returns alerts but marks them suppressed."""
         router = AlertRouter(db_path=str(tmp_path / "alerts.db"))
         stats = MetricStats(

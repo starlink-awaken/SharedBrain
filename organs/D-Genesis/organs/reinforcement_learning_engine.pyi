@@ -44,8 +44,25 @@ class ReinforcementLearningEngine(BaseMembrane):
     total_experiences: int
     total_training_steps: int
     def __init__(self, metadata_path: str) -> None: ...
-    def register_task(self, task_id: str, state_space: list[str], action_space: list[str], learning_rate: float = 0.1, discount_factor: float = 0.95, epsilon: float = 0.1, algorithm: str = 'q_learning'): ...
-    def add_experience(self, task_id: str, state: dict[str, Any], action: str, reward: float, next_state: dict[str, Any], done: bool): ...
+    def register_task(
+        self,
+        task_id: str,
+        state_space: list[str],
+        action_space: list[str],
+        learning_rate: float = 0.1,
+        discount_factor: float = 0.95,
+        epsilon: float = 0.1,
+        algorithm: str = "q_learning",
+    ): ...
+    def add_experience(
+        self,
+        task_id: str,
+        state: dict[str, Any],
+        action: str,
+        reward: float,
+        next_state: dict[str, Any],
+        done: bool,
+    ): ...
     def train_from_buffer(self, task_id: str) -> dict[str, Any]: ...
     def select_action(self, task_id: str, state: dict[str, Any]) -> str: ...
     def get_policy(self, task_id: str) -> dict | None: ...

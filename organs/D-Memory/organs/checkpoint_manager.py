@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import copy
@@ -57,8 +58,7 @@ except ImportError:
 class CheckpointPolicy(Protocol):
     """检查点策略接口"""
 
-    def should_create_checkpoint(self, session: EnhancedSession) -> bool:
-        ...
+    def should_create_checkpoint(self, session: EnhancedSession) -> bool: ...
 
 
 @dataclass
@@ -176,20 +176,15 @@ class HybridPolicy(BaseMembrane):
 class CheckpointStorage(Protocol):
     """检查点存储接口"""
 
-    def save(self, checkpoint: SessionCheckpoint) -> bool:
-        ...
+    def save(self, checkpoint: SessionCheckpoint) -> bool: ...
 
-    def get(self, checkpoint_id: str) -> SessionCheckpoint | None:
-        ...
+    def get(self, checkpoint_id: str) -> SessionCheckpoint | None: ...
 
-    def get_latest(self, session_id: str) -> SessionCheckpoint | None:
-        ...
+    def get_latest(self, session_id: str) -> SessionCheckpoint | None: ...
 
-    def list(self, session_id: str) -> list[SessionCheckpoint]:
-        ...
+    def list(self, session_id: str) -> list[SessionCheckpoint]: ...
 
-    def delete(self, checkpoint_id: str) -> bool:
-        ...
+    def delete(self, checkpoint_id: str) -> bool: ...
 
 
 class SQLiteCheckpointStorage(BaseMembrane):

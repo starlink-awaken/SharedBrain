@@ -167,7 +167,9 @@ class TestConcurrency:
         def register_batch() -> None:
             try:
                 for i in range(10):
-                    coord.register_bridge(f"r-{threading.current_thread().name}-{i}", _healthy_bridge)
+                    coord.register_bridge(
+                        f"r-{threading.current_thread().name}-{i}", _healthy_bridge
+                    )
             except Exception as exc:  # noqa: BLE001
                 errors.append(str(exc))
 

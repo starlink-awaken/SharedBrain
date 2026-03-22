@@ -13,6 +13,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,20 +39,32 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
 
 
 _log = logging.getLogger(__name__)
@@ -97,9 +110,7 @@ class KnowledgeDistiller(BaseMembrane):
                 )
                 """
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_pattern_key ON patterns(pattern_key)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_pattern_key ON patterns(pattern_key)")
             conn.commit()
 
     @staticmethod
@@ -147,10 +158,7 @@ class KnowledgeDistiller(BaseMembrane):
         total_unique = len(freq_map) or 1
         confidence = round(recurring / total_unique, 4)
 
-        top = [
-            {"token": tok, "count": cnt}
-            for tok, cnt in counter.most_common(20)
-        ]
+        top = [{"token": tok, "count": cnt} for tok, cnt in counter.most_common(20)]
 
         return {
             "top_patterns": top,
@@ -232,9 +240,7 @@ class KnowledgeDistiller(BaseMembrane):
         """
         cutoff = time.time() - (max_age_days * 86_400)
         with self._connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM patterns WHERE created_at < ?", (cutoff,)
-            )
+            cursor = conn.execute("DELETE FROM patterns WHERE created_at < ?", (cutoff,))
             conn.commit()
             deleted = cursor.rowcount
         _log.info("Pruned %d patterns older than %d days", deleted, max_age_days)

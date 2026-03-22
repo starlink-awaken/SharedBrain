@@ -1,26 +1,40 @@
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-__all__ = ['ReasoningMode', 'ThinkingMode', 'ThinkingPath', 'ThinkingPathLibrary', 'ThinkingStep', 'adversarial_review_path', 'constraint_first_path', 'creative_divergence_path', 'first_principles_path', 'multi_perspective_path', 'retrospective_extraction_path', 'scientific_validation_path']
+__all__ = [
+    "ReasoningMode",
+    "ThinkingMode",
+    "ThinkingPath",
+    "ThinkingPathLibrary",
+    "ThinkingStep",
+    "adversarial_review_path",
+    "constraint_first_path",
+    "creative_divergence_path",
+    "first_principles_path",
+    "multi_perspective_path",
+    "retrospective_extraction_path",
+    "scientific_validation_path",
+]
 
 class ThinkingMode(StrEnum):
-    COUNCIL = 'council'
-    RED_TEAM = 'red_team'
-    SOCRATIC = 'socratic'
-    DELPHI = 'delphi'
-    DESIGN_THINKING = 'design_thinking'
-    SYSTEMS_THINKING = 'systems_thinking'
-    OBSERVE = 'observe'
-    FIRST_PRINCIPLES = 'first_principles'
-    ASSUMPTION_AUDIT = 'assumption_audit'
-    DEVILS_ADVOCATE = 'devils_advocate'
-    CONSTRAINT_MAPPING = 'constraint_mapping'
-    RISK_DECOMPOSITION = 'risk_decomposition'
-    DIVERGE = 'diverge'
-    CONVERGE = 'converge'
-    SYNTHESIS = 'synthesis'
-    VALIDATE = 'validate'
-    RETROSPECT = 'retrospect'
+    COUNCIL = "council"
+    RED_TEAM = "red_team"
+    SOCRATIC = "socratic"
+    DELPHI = "delphi"
+    DESIGN_THINKING = "design_thinking"
+    SYSTEMS_THINKING = "systems_thinking"
+    OBSERVE = "observe"
+    FIRST_PRINCIPLES = "first_principles"
+    ASSUMPTION_AUDIT = "assumption_audit"
+    DEVILS_ADVOCATE = "devils_advocate"
+    CONSTRAINT_MAPPING = "constraint_mapping"
+    RISK_DECOMPOSITION = "risk_decomposition"
+    DIVERGE = "diverge"
+    CONVERGE = "converge"
+    SYNTHESIS = "synthesis"
+    VALIDATE = "validate"
+    RETROSPECT = "retrospect"
+
 ReasoningMode = ThinkingMode
 
 @dataclass
@@ -32,7 +46,7 @@ class ThinkingStep:
     min_depth: int = ...
     step_id: str = ...
     perspective: str = ...
-    def render_prompt(self, context: str = '') -> str: ...
+    def render_prompt(self, context: str = "") -> str: ...
 
 @dataclass
 class ThinkingPath:
@@ -45,7 +59,7 @@ class ThinkingPath:
     typical_duration_min: int = ...
     def step_names(self) -> list[str]: ...
     def required_steps(self) -> list[ThinkingStep]: ...
-    def render_full_prompt(self, context: str = '') -> str: ...
+    def render_full_prompt(self, context: str = "") -> str: ...
     def to_dict(self) -> dict: ...
     def get_step(self, step_id: str) -> ThinkingStep | None: ...
     def summary(self) -> str: ...

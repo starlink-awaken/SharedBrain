@@ -59,11 +59,11 @@ def _format_duration(seconds: float | None) -> str:
     """[RFC-027] Convert seconds to a human-readable duration (e.g., '2h 15m 3s')."""
     if seconds is None:
         return "unknown"
-    
+
     s = int(seconds)
     hours, remainder = divmod(s, 3600)
     minutes, seconds = divmod(remainder, 60)
-    
+
     parts = []
     if hours > 0:
         parts.append(f"{hours}h")
@@ -71,7 +71,7 @@ def _format_duration(seconds: float | None) -> str:
         parts.append(f"{minutes}m")
     if seconds > 0 or not parts:
         parts.append(f"{seconds}s")
-        
+
     return " ".join(parts)
 
 
@@ -97,7 +97,13 @@ def _read_pid() -> int | None:
             pid = int(payload)
         os.kill(pid, 0)
         return pid
-    except (FileNotFoundError, ValueError, ProcessLookupError, PermissionError, json.JSONDecodeError):
+    except (
+        FileNotFoundError,
+        ValueError,
+        ProcessLookupError,
+        PermissionError,
+        json.JSONDecodeError,
+    ):
         return None
 
 
@@ -122,7 +128,13 @@ def _read_pid_bundle() -> dict[str, int] | None:
         pid = int(payload)
         os.kill(pid, 0)
         return {"api_pid": pid}
-    except (FileNotFoundError, ValueError, ProcessLookupError, PermissionError, json.JSONDecodeError):
+    except (
+        FileNotFoundError,
+        ValueError,
+        ProcessLookupError,
+        PermissionError,
+        json.JSONDecodeError,
+    ):
         return None
 
 
@@ -229,7 +241,14 @@ def daemon_start(args: argparse.Namespace) -> None:
     pid = _read_pid()
     if pid is not None:
         if getattr(args, "json", False):
-            print(json.dumps({"status": "error", "message": f"Daemon already running (PID {pid}) on port {BOS_API_PORT}"}))
+            print(
+                json.dumps(
+                    {
+                        "status": "error",
+                        "message": f"Daemon already running (PID {pid}) on port {BOS_API_PORT}",
+                    }
+                )
+            )
             return
         _log.warning("Daemon already running (PID %d) on port %d", pid, BOS_API_PORT)
         return
@@ -237,21 +256,39 @@ def daemon_start(args: argparse.Namespace) -> None:
     # 2. Port collision?
     if _is_port_in_use(BOS_API_PORT):
         if getattr(args, "json", False):
-            print(json.dumps({"status": "error", "message": f"Port {BOS_API_PORT} is already in use by another process."}))
+            print(
+                json.dumps(
+                    {
+                        "status": "error",
+                        "message": f"Port {BOS_API_PORT} is already in use by another process.",
+                    }
+                )
+            )
             return
         _log.error("Port %d is already in use by another process.", BOS_API_PORT)
         _log.error("   Set BOS_API_PORT=<other_port> to use a different port.")
         return
     if _is_port_in_use(BOS_HEALTH_PORT):
         if getattr(args, "json", False):
-            print(json.dumps({"status": "error", "message": f"Health port {BOS_HEALTH_PORT} is already in use."}))
+            print(
+                json.dumps(
+                    {
+                        "status": "error",
+                        "message": f"Health port {BOS_HEALTH_PORT} is already in use.",
+                    }
+                )
+            )
             return
         _log.error("Health port %d is already in use by another process.", BOS_HEALTH_PORT)
         _log.error("   Set BOS_HEALTH_PORT=<other_port> to use a different port.")
         return
     if _is_port_in_use(BOS_MCP_PORT):
         if getattr(args, "json", False):
-            print(json.dumps({"status": "error", "message": f"MCP port {BOS_MCP_PORT} is already in use."}))
+            print(
+                json.dumps(
+                    {"status": "error", "message": f"MCP port {BOS_MCP_PORT} is already in use."}
+                )
+            )
             return
         _log.error("MCP port %d is already in use by another process.", BOS_MCP_PORT)
         _log.error("   Set BOS_MCP_PORT=<other_port> to use a different port.")
@@ -342,21 +379,29 @@ def daemon_start(args: argparse.Namespace) -> None:
     if _wait_for_health():
         log_fh.close()
         if getattr(args, "json", False):
-            print(json.dumps({
-                "status": "success",
-                "api_pid": api_proc.pid,
-                "health_pid": health_proc.pid,
-                "mcp_pid": mcp_proc.pid,
-                "api_port": BOS_API_PORT,
-                "mcp_port": BOS_MCP_PORT
-            }))
+            print(
+                json.dumps(
+                    {
+                        "status": "success",
+                        "api_pid": api_proc.pid,
+                        "health_pid": health_proc.pid,
+                        "mcp_pid": mcp_proc.pid,
+                        "api_port": BOS_API_PORT,
+                        "mcp_port": BOS_MCP_PORT,
+                    }
+                )
+            )
         else:
             _log.info("Daemon started on port %d", BOS_API_PORT)
     else:
         # Try to read tail of log for diagnostics
         log_fh.flush()
         if getattr(args, "json", False):
-            print(json.dumps({"status": "error", "message": "Daemon did not become healthy within 15 s."}))
+            print(
+                json.dumps(
+                    {"status": "error", "message": "Daemon did not become healthy within 15 s."}
+                )
+            )
         else:
             _log.error("Daemon did not become healthy within 15 s.")
             _print_log_tail(lines=20)
@@ -416,17 +461,13 @@ def daemon_stop(args: argparse.Namespace) -> None:
 def daemon_status(args: argparse.Namespace) -> None:
     """Show real daemon running status (RFC-027 Aligned)."""
     import psutil
+
     from .main import __version__ as cli_version
 
     pid = _read_pid()
     online = _health_check(timeout_s=2.0)
 
-    status_data = {
-        "online": online,
-        "pid": pid,
-        "port": BOS_API_PORT,
-        "cli_version": cli_version
-    }
+    status_data = {"online": online, "pid": pid, "port": BOS_API_PORT, "cli_version": cli_version}
 
     if online:
         # Fetch health details via RPC
@@ -457,21 +498,25 @@ def daemon_status(args: argparse.Namespace) -> None:
     if online:
         pid_info = f" (PID {pid})" if pid else ""
         _log.info("Daemon is ONLINE%s — port %d", pid_info, BOS_API_PORT)
-        
+
         # Display formatted uptime
         uptime_str = _format_duration(status_data.get("uptime"))
         _log.info("   Uptime:  [cyan]%s[/]", uptime_str)
-        
+
         # Display version and consistency check
         srv_version = status_data.get("version", "?")
         ver_info = f"[green]{srv_version}[/]"
         if srv_version != "?" and srv_version != cli_version:
             ver_info = f"[yellow]{srv_version} (Mismatch: CLI is {cli_version})[/]"
-        
+
         _log.info("   Version: %s", ver_info)
     else:
         if pid:
-            _log.warning("PID file exists (PID %d) but daemon is not responding on port %d", pid, BOS_API_PORT)
+            _log.warning(
+                "PID file exists (PID %d) but daemon is not responding on port %d",
+                pid,
+                BOS_API_PORT,
+            )
         else:
             _log.info("Daemon is OFFLINE")
         _log.info("   Run: [white]bos daemon start[/]")
@@ -533,7 +578,9 @@ def handle_daemon(args: argparse.Namespace) -> None:
         daemon_logs(args)
     else:
         if getattr(args, "json", False):
-            print(json.dumps({"status": "error", "message": f"Unknown daemon subcommand: {subcmd}"}))
+            print(
+                json.dumps({"status": "error", "message": f"Unknown daemon subcommand: {subcmd}"})
+            )
         else:
             _log.error("Unknown daemon subcommand: %r", subcmd)
             _log.error("   Valid subcommands: start | stop | status | logs")

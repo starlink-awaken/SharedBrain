@@ -9,6 +9,7 @@ Entries are added to the *hot* tier and migrate through warm → cold → archiv
 as they age (based on configurable TTL thresholds).  Frequently-accessed
 entries are promoted back to *hot* regardless of age.
 """
+
 from __future__ import annotations
 
 import logging
@@ -28,9 +29,9 @@ _TIER_ORDER: list[Tier] = ["hot", "warm", "cold", "archive"]
 class LifecycleConfig:
     """Tunable thresholds that drive tier transitions."""
 
-    hot_ttl_seconds: float = 300.0        # 5 min
-    warm_ttl_seconds: float = 1800.0      # 30 min
-    cold_ttl_seconds: float = 7200.0      # 2 hours
+    hot_ttl_seconds: float = 300.0  # 5 min
+    warm_ttl_seconds: float = 1800.0  # 30 min
+    cold_ttl_seconds: float = 7200.0  # 2 hours
     archive_after_seconds: float = 86400.0  # 24 hours
     access_count_hot_floor: int = 3
     max_entries: int = 10_000
@@ -51,9 +52,7 @@ class MemoryLifecycleManager:
     ) -> None:
         self._config = config
         self._compressor = compressor
-        self._tiers: dict[str, list[MemoryEntry]] = {
-            t: [] for t in _TIER_ORDER
-        }
+        self._tiers: dict[str, list[MemoryEntry]] = {t: [] for t in _TIER_ORDER}
 
     # -- mutators -----------------------------------------------------------
 
@@ -104,8 +103,7 @@ class MemoryLifecycleManager:
         now = time.time()
         before = len(self._tiers["archive"])
         self._tiers["archive"] = [
-            e for e in self._tiers["archive"]
-            if (now - e.timestamp) <= max_age
+            e for e in self._tiers["archive"] if (now - e.timestamp) <= max_age
         ]
         evicted = before - len(self._tiers["archive"])
         if evicted:

@@ -8,6 +8,7 @@ Layer: L3
 Summary: 'Unit tests for ClosureTableIndex – O(1) FactGraph ancestor/descendant queries'
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

@@ -38,6 +38,7 @@ Authority: organs/D-Immunity/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 class ShieldMixin(BaseMembrane):
     """
     SHIELD pillar mixin: hashing, signing, verification, and encoding helpers.

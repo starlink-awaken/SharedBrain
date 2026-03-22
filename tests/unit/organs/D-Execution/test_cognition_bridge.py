@@ -13,6 +13,7 @@ Covers:
 - EventBus integration (lazy import)
 - Custom event_publisher callback
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -70,10 +71,12 @@ class TestOnTaskReceived:
         lid = bus.add_listener()
         bridge = CognitionBridge()
 
-        decision = _run(bridge.on_task_received(
-            "t2",
-            {"steps": 10, "requires_approval": True},
-        ))
+        decision = _run(
+            bridge.on_task_received(
+                "t2",
+                {"steps": 10, "requires_approval": True},
+            )
+        )
 
         assert decision.decision == "escalate"
         assert decision.analysis.level == "high"
@@ -90,10 +93,12 @@ class TestOnTaskReceived:
         bridge = CognitionBridge()
         _fresh_bus()
 
-        decision = _run(bridge.on_task_received(
-            "t3",
-            {"steps": 10, "requires_approval": False},
-        ))
+        decision = _run(
+            bridge.on_task_received(
+                "t3",
+                {"steps": 10, "requires_approval": False},
+            )
+        )
 
         assert decision.decision == "approve"
         assert decision.analysis.level == "high"
@@ -143,18 +148,22 @@ class TestComplexityAnalysis:
 
     def test_multi_domain_bumps_low_to_medium(self) -> None:
         bridge = CognitionBridge()
-        result = bridge._analyze_complexity({
-            "steps": 2,
-            "domains": ["D-Execution", "D-Memory"],
-        })
+        result = bridge._analyze_complexity(
+            {
+                "steps": 2,
+                "domains": ["D-Execution", "D-Memory"],
+            }
+        )
         assert result.level == "medium"
 
     def test_single_domain_stays_low(self) -> None:
         bridge = CognitionBridge()
-        result = bridge._analyze_complexity({
-            "steps": 1,
-            "domains": ["D-Execution"],
-        })
+        result = bridge._analyze_complexity(
+            {
+                "steps": 1,
+                "domains": ["D-Execution"],
+            }
+        )
         assert result.level == "low"
 
     def test_reasoning_string_populated(self) -> None:
@@ -175,10 +184,15 @@ class TestOnContextCompress:
         lid = bus.add_listener()
         bridge = CognitionBridge()
 
-        result = _run(bridge.on_context_compress("t1", {
-            "history": "a long conversation " * 50,
-            "tools": ["a", "b", "c"],
-        }))
+        result = _run(
+            bridge.on_context_compress(
+                "t1",
+                {
+                    "history": "a long conversation " * 50,
+                    "tools": ["a", "b", "c"],
+                },
+            )
+        )
 
         assert isinstance(result, ContextCompressResult)
         assert result.task_id == "t1"

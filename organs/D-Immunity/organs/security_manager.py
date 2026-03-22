@@ -22,6 +22,7 @@ from .rbac import Decision, is_allowed
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
+
     class _BaseMembrane(BaseMembrane):
         def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
             super().__init__()

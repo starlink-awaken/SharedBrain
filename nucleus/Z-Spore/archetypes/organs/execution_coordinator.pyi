@@ -4,7 +4,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-__all__ = ['IExecutionCoordinator', 'ExecutionCoordinatorProxy']
+__all__ = ["IExecutionCoordinator", "ExecutionCoordinatorProxy"]
 
 class IExecutionCoordinator(ABC, metaclass=abc.ABCMeta):
     @abstractmethod

@@ -12,6 +12,7 @@ Covers:
 - Graceful handling of edge cases (unknown listener, listener removed mid-stream,
   MAX_LISTENERS enforcement)
 """
+
 from __future__ import annotations
 
 import threading

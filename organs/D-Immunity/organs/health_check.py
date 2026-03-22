@@ -12,6 +12,7 @@ Tags:
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # mypy: disable-error-code=valid-type

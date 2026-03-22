@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -37,6 +38,7 @@ from organs.D_Execution.organs.execution_scheduler import ExecutionScheduler, Ta
 
 # ── fixture ───────────────────────────────────────────────────
 
+
 @pytest.fixture
 def scheduler(tmp_path, monkeypatch):
     db = str(tmp_path / "integration.db")
@@ -50,14 +52,20 @@ def scheduler(tmp_path, monkeypatch):
 # 1. Multi-priority end-to-end: CRITICAL runs first
 # ═══════════════════════════════════════════════════════════════
 
+
 class TestMultiPriorityScheduling:
     """Submit 5 tasks across all priority levels → dequeue in strict priority order."""
 
     def test_five_tasks_dequeue_in_priority_order(self, scheduler):
         # Submit in *reverse* order to stress priority logic
         task_map: dict[str, str] = {}
-        for priority in [TaskPriority.IDLE, TaskPriority.LOW, TaskPriority.NORMAL,
-                         TaskPriority.HIGH, TaskPriority.CRITICAL]:
+        for priority in [
+            TaskPriority.IDLE,
+            TaskPriority.LOW,
+            TaskPriority.NORMAL,
+            TaskPriority.HIGH,
+            TaskPriority.CRITICAL,
+        ]:
             tid = scheduler.submit_task("worker", f"task-{priority.name}", {}, priority=priority)
             task_map[priority.name] = tid
 
@@ -79,10 +87,7 @@ class TestMultiPriorityScheduling:
         )
 
     def test_critical_task_inserted_last_still_runs_first(self, scheduler):
-        [
-            scheduler.submit_task("w", f"n{i}", {}, priority=TaskPriority.NORMAL)
-            for i in range(3)
-        ]
+        [scheduler.submit_task("w", f"n{i}", {}, priority=TaskPriority.NORMAL) for i in range(3)]
         time.sleep(0.01)
         critical_id = scheduler.submit_task("w", "critical", {}, priority=TaskPriority.CRITICAL)
 
@@ -109,6 +114,7 @@ class TestMultiPriorityScheduling:
 # ═══════════════════════════════════════════════════════════════
 # 2. Full lifecycle: QUEUED → RUNNING → COMPLETED
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestFullLifecycle:
     """Verify PENDING→RUNNING→COMPLETED state transitions and timestamps."""
@@ -165,6 +171,7 @@ class TestFullLifecycle:
 # ═══════════════════════════════════════════════════════════════
 # 3. Retry lifecycle: RUNNING → TIMEOUT → FAILED → RETRYING → RUNNING → FAILED
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestRetryLifecycle:
     """Verify complete retry path including TIMEOUT and RETRYING states."""
@@ -227,6 +234,7 @@ class TestRetryLifecycle:
 # ═══════════════════════════════════════════════════════════════
 # 4. Concurrent mixed-priority correctness
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestConcurrentMixedPriority:
     """Submit tasks from multiple threads; CRITICAL tasks must surface first."""

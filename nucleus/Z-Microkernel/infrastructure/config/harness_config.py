@@ -38,6 +38,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
 @dataclass
 class OutputReshaperConfig:
     """Output reshaper configuration"""
@@ -199,7 +200,7 @@ class HarnessConfig:
             import yaml
         except ImportError:
             raise ImportError(
-                "PyYAML is required for configuration loading. " "Install with: pip install pyyaml"
+                "PyYAML is required for configuration loading. Install with: pip install pyyaml"
             ) from None
 
         with open(config_path, encoding="utf-8") as f:

@@ -6,6 +6,7 @@ Version: 1.0.0
 Summary: Unit tests for multi-process isolation and supervisor resilience.
 ---
 """
+
 import asyncio
 import json
 import os
@@ -16,6 +17,7 @@ import pytest
 # 预期实现的类路径
 # from nucleus.Z_Microkernel.infrastructure.ipc.process_pool import WorkerProcessPool
 # from nucleus.Z_Microkernel.infrastructure.ipc.supervisor import ProcessSupervisor
+
 
 @pytest.mark.asyncio
 async def test_worker_process_crash_resilience():
@@ -45,6 +47,7 @@ async def test_worker_process_crash_resilience():
     await supervisor.stop()
     await pool.cleanup()
 
+
 @pytest.mark.asyncio
 async def test_ipc_gateway_full_communication():
     """验证 AsyncIPCGateway 的完整通信链路（注册处理器、客户端连接、消息交换）。"""
@@ -65,12 +68,7 @@ async def test_ipc_gateway_full_communication():
     reader, writer = await asyncio.open_unix_connection(socket_path)
 
     # 发送消息
-    request = {
-        "jsonrpc": "2.0",
-        "method": "echo",
-        "params": {"text": "hello_ipc"},
-        "id": 1
-    }
+    request = {"jsonrpc": "2.0", "method": "echo", "params": {"text": "hello_ipc"}, "id": 1}
     writer.write(json.dumps(request).encode())
     await writer.drain()
 
@@ -94,10 +92,12 @@ async def test_ipc_gateway_full_communication():
     await writer.wait_closed()
     await gateway.stop()
 
+
 @pytest.mark.asyncio
 async def test_worker_pool_cleanup():
     """验证进程池的清理功能。"""
     from nucleus.Z_Microkernel.infrastructure.ipc.process_pool import WorkerProcessPool
+
     pool = WorkerProcessPool()
     await pool.spawn_worker("cleanup_test")
     assert pool.is_worker_alive("cleanup_test") is True

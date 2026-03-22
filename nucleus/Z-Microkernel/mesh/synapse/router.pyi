@@ -7,19 +7,25 @@ from _typeshed import Incomplete
 from nucleus.interfaces.synapse import MessageEnvelope
 from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
 
-__all__ = ['SynapseRouter', 'RoutingStrategy', 'CircuitBreaker', 'RoutingRule', 'get_synapse_router']
+__all__ = [
+    "SynapseRouter",
+    "RoutingStrategy",
+    "CircuitBreaker",
+    "RoutingRule",
+    "get_synapse_router",
+]
 
 class RoutingStrategy(Enum):
-    COST_OPTIMIZED = 'cost_optimized'
-    PERFORMANCE = 'performance'
-    ROUND_ROBIN = 'round_robin'
-    CAPABILITY_MATCH = 'capability'
-    EU_BUDGET = 'eu_budget'
+    COST_OPTIMIZED = "cost_optimized"
+    PERFORMANCE = "performance"
+    ROUND_ROBIN = "round_robin"
+    CAPABILITY_MATCH = "capability"
+    EU_BUDGET = "eu_budget"
 
 class CircuitState(Enum):
-    CLOSED = 'closed'
-    OPEN = 'open'
-    HALF_OPEN = 'half_open'
+    CLOSED = "closed"
+    OPEN = "open"
+    HALF_OPEN = "half_open"
 
 @dataclass
 class CircuitBreaker:
@@ -50,8 +56,12 @@ class SynapseRouter:
     def __init__(self, registry: SynapseRegistry = None) -> None: ...
     def register_rule(self, rule: RoutingRule) -> None: ...
     def get_rule(self, task_type: str) -> RoutingRule | None: ...
-    def route(self, envelope: MessageEnvelope, task_type: str = None, strategy: RoutingStrategy = None) -> tuple[bool, dict[str, Any]]: ...
-    def broadcast(self, envelope: MessageEnvelope, required_capabilities: list[str] = None) -> dict[str, dict[str, Any]]: ...
+    def route(
+        self, envelope: MessageEnvelope, task_type: str = None, strategy: RoutingStrategy = None
+    ) -> tuple[bool, dict[str, Any]]: ...
+    def broadcast(
+        self, envelope: MessageEnvelope, required_capabilities: list[str] = None
+    ) -> dict[str, dict[str, Any]]: ...
     def get_routing_stats(self) -> dict[str, Any]: ...
 
 def get_synapse_router(registry: SynapseRegistry = None) -> SynapseRouter: ...

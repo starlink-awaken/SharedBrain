@@ -9,14 +9,13 @@ def test_bos_monitor_command():
     bos_path = project_root / "bin" / "bos"
 
     result = subprocess.run(
-        [sys.executable, str(bos_path), "monitor", "--help"],
-        capture_output=True,
-        text=True
+        [sys.executable, str(bos_path), "monitor", "--help"], capture_output=True, text=True
     )
 
     # 只要能解析 --help 且退出码为 0，说明注册成功
     assert result.returncode == 0
     assert "Live dashboard" in result.stdout
+
 
 def test_bos_pulse_command():
     """验证 bos pulse 命令是否正常响应。"""
@@ -24,9 +23,7 @@ def test_bos_pulse_command():
     bos_path = project_root / "bin" / "bos"
 
     result = subprocess.run(
-        [sys.executable, str(bos_path), "pulse", "--help"],
-        capture_output=True,
-        text=True
+        [sys.executable, str(bos_path), "pulse", "--help"], capture_output=True, text=True
     )
 
     assert result.returncode == 0

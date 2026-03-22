@@ -13,6 +13,7 @@ from organs.D_Memory.organs.services.memory_sifter import MemorySifter
 def sifter():
     return MemorySifter(proxy_model="qwen3.5:4b")
 
+
 @pytest.fixture
 def sample_nodes():
     return [
@@ -20,6 +21,7 @@ def sample_nodes():
         MNode(key="k2", value="The capital of France is Paris."),
         MNode(key="k3", value="The user is learning Rust."),
     ]
+
 
 @pytest.mark.asyncio
 async def test_sifter_think_and_rank_success(sifter, sample_nodes):
@@ -50,13 +52,10 @@ async def test_sifter_think_and_rank_success(sifter, sample_nodes):
         assert "Cognitive Sifter" in messages[0]["content"]
         assert "k1" in messages[1]["content"]
 
+
 @pytest.mark.asyncio
 async def test_sifter_fallback_on_malformed_response(sifter, sample_nodes):
-    mock_content = {
-        "message": {
-            "content": "No tags here."
-        }
-    }
+    mock_content = {"message": {"content": "No tags here."}}
     mock_res = MagicMock(spec=httpx.Response)
     mock_res.status_code = 200
     mock_res.json.return_value = mock_content
@@ -66,6 +65,7 @@ async def test_sifter_fallback_on_malformed_response(sifter, sample_nodes):
 
         ranked_nodes = await sifter.sift("test", sample_nodes)
         assert len(ranked_nodes) == len(sample_nodes)
+
 
 @pytest.mark.asyncio
 async def test_sifter_advanced_ranking_and_filtering(sifter, sample_nodes):
@@ -102,6 +102,7 @@ k2: Mentions Paris, unrelated. Zero utility.
         # k3 utility = 1.0 - 1/2 = 0.5 -> blended = (0.5 + 0.5)/2 = 0.5
         assert ranked_nodes[0].importance > 0.7
         assert ranked_nodes[1].importance == 0.5
+
 
 def test_sifter_report_outcome(sifter, sample_nodes):
     node = sample_nodes[0]

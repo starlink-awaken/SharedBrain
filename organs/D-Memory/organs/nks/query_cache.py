@@ -43,7 +43,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class CacheEntry:
     """
@@ -60,6 +59,7 @@ class CacheEntry:
         relation_tags: Set of relation IDs this cache entry depends on
         size_bytes: Estimated memory size of the entry
     """
+
     key: str
     result: Any
     created_at: float

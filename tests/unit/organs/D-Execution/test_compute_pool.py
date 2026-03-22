@@ -86,7 +86,9 @@ class TestScaling:
         assert decision.action == "scale_down"
 
     def test_no_scaling_within_thresholds(self):
-        pool = ComputePool(min_workers=1, max_workers=5, scale_up_threshold=0.9, scale_down_threshold=0.1)
+        pool = ComputePool(
+            min_workers=1, max_workers=5, scale_up_threshold=0.9, scale_down_threshold=0.1
+        )
         wid = pool.get_idle_worker()
         pool.assign_task(wid, 0.5)
         decision = pool.evaluate_scaling()

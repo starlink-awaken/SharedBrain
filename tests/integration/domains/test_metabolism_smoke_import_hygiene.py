@@ -23,9 +23,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_metabolism_smoke_avoids_path_append() -> None:
-    source = (
-        PROJECT_ROOT / "tests/integration/domains/test_metabolism_smoke.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "tests/integration/domains/test_metabolism_smoke.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.append" not in source
     assert "from organs.D_Execution.organs.intent_digestor import Digestor" in source

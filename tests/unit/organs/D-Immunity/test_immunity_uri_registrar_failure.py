@@ -8,6 +8,7 @@ Layer: L3
 Summary: Test suite for D-Immunity URI route registration failure scenarios.
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -49,7 +50,7 @@ class TestImmunityRouteRegistrationFailure:
         mock_module = MagicMock()
         mock_module.ImmunityGuard = None
 
-        with patch.object(importlib, 'import_module', return_value=mock_module):
+        with patch.object(importlib, "import_module", return_value=mock_module):
             register_immunity_routes(mock_router)
 
         # Verify 5 routes registered (check_trace, quarantine, release, status, audit_intent)
@@ -68,8 +69,8 @@ class TestImmunityRouteRegistrationFailure:
         mock_module = MagicMock()
         mock_module.ImmunityGuard = MagicMock(return_value=mock_guard)
 
-        with patch.object(importlib, 'import_module', return_value=mock_module):
-            with patch('organs.D_Immunity.organs.uri_registrar.BOSUri') as mock_uri_cls:
+        with patch.object(importlib, "import_module", return_value=mock_module):
+            with patch("organs.D_Immunity.organs.uri_registrar.BOSUri") as mock_uri_cls:
                 mock_parsed = MagicMock()
                 mock_parsed.resource = "check_trace"
                 mock_uri_cls.parse.return_value = mock_parsed
@@ -94,8 +95,8 @@ class TestImmunityRouteRegistrationFailure:
         mock_guard.call.side_effect = RuntimeError("Guard failed")
         mock_module.ImmunityGuard = MagicMock(return_value=mock_guard)
 
-        with patch.object(importlib, 'import_module', return_value=mock_module):
-            with patch('organs.D_Immunity.organs.uri_registrar.BOSUri') as mock_uri_cls:
+        with patch.object(importlib, "import_module", return_value=mock_module):
+            with patch("organs.D_Immunity.organs.uri_registrar.BOSUri") as mock_uri_cls:
                 mock_parsed = MagicMock()
                 mock_parsed.resource = "check_trace"
                 mock_uri_cls.parse.return_value = mock_parsed
@@ -113,7 +114,7 @@ class TestImmunityRouteRegistrationFailure:
 
         # Test with AttributeError
         mock_module = MagicMock(spec=[])  # No attributes
-        with patch.object(importlib, 'import_module', return_value=mock_module):
+        with patch.object(importlib, "import_module", return_value=mock_module):
             register_immunity_routes(mock_router)
 
         # Should handle gracefully
@@ -123,15 +124,17 @@ class TestImmunityRouteRegistrationFailure:
         from nucleus.Z_Microkernel.organs.uri_router import URIRouter
 
         # Mock the immunity domain routes to fail
-        with patch('nucleus.Z_Microkernel.organs.uri_router._register_immunity_domain_routes',
-                   side_effect=ImportError("D-Immunity unavailable")):
+        with patch(
+            "nucleus.Z_Microkernel.organs.uri_router._register_immunity_domain_routes",
+            side_effect=ImportError("D-Immunity unavailable"),
+        ):
             # Should not crash, just log warning
             router = URIRouter()
 
             # Verify router still works for other domains
             assert router is not None
             # Verify router can still resolve URIs for registered routes
-            assert hasattr(router, 'resolve')
+            assert hasattr(router, "resolve")
 
 
 if __name__ == "__main__":

@@ -57,9 +57,11 @@ from organs.D_Execution.organs.symphony.stage_manager import PolishingStageHelpe
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_polishing_helper(context: dict | None = None) -> PolishingStageHelper:
     sm = StageManager(initial_context=context or {})
     return PolishingStageHelper(sm)
+
 
 def _make_scenario_result(success: bool, density: float) -> ScenarioResult:
     sr = ScenarioResult(
@@ -76,9 +78,11 @@ def _make_scenario_result(success: bool, density: float) -> ScenarioResult:
     sr.intelligence_density = density
     return sr
 
+
 # ---------------------------------------------------------------------------
 # BenchmarkResult.overall_score()
 # ---------------------------------------------------------------------------
+
 
 class TestBenchmarkResultOverallScore:
     def test_empty_scenarios_returns_zero(self):
@@ -101,16 +105,24 @@ class TestBenchmarkResultOverallScore:
         br.scenarios.append(_make_scenario_result(True, 0.75))
         assert br.overall_score() == br.overall_density()
 
+
 # ---------------------------------------------------------------------------
 # BenchmarkResult.summary_dict()
 # ---------------------------------------------------------------------------
+
 
 class TestBenchmarkResultSummaryDict:
     def test_returns_expected_keys(self):
         br = BenchmarkResult()
         br.finished_at = br.started_at + 1.0
         sd = br.summary_dict()
-        assert set(sd.keys()) == {"total_scenarios", "passed", "failed", "overall_score", "duration_s"}
+        assert set(sd.keys()) == {
+            "total_scenarios",
+            "passed",
+            "failed",
+            "overall_score",
+            "duration_s",
+        }
 
     def test_correct_counts(self):
         br = BenchmarkResult()
@@ -132,9 +144,11 @@ class TestBenchmarkResultSummaryDict:
         # Should be rounded to 4 dp
         assert len(str(sd["overall_score"]).split(".")[-1]) <= 4
 
+
 # ---------------------------------------------------------------------------
 # PolishingStageHelper.run_arena_self_review()
 # ---------------------------------------------------------------------------
+
 
 class TestRunArenaSelfReview:
     def test_returns_dict_with_required_keys(self):
@@ -190,9 +204,11 @@ class TestRunArenaSelfReview:
         assert isinstance(result["detail"], str)
         assert len(result["detail"]) > 0
 
+
 # ---------------------------------------------------------------------------
 # PolishingStageHelper.check_exit_conditions() — arena_reviewed key
 # ---------------------------------------------------------------------------
+
 
 class TestCheckExitConditionsArenaReviewed:
     def test_arena_reviewed_key_present(self):

@@ -89,9 +89,7 @@ class TestAlertRuleFields:
         valid_severities = {"critical", "warning", "info"}
         for rule in all_rules:
             sev = rule.get("labels", {}).get("severity")
-            assert sev in valid_severities, (
-                f"Rule {rule.get('alert')} has invalid severity: {sev}"
-            )
+            assert sev in valid_severities, f"Rule {rule.get('alert')} has invalid severity: {sev}"
 
     def test_each_rule_has_annotations(self, all_rules: list[dict]):
         for rule in all_rules:
@@ -116,17 +114,17 @@ class TestAlertThresholds:
     def test_expressions_contain_numeric_thresholds(self, all_rules: list[dict]):
         """Every expr should contain at least one numeric comparison value."""
         import re
+
         number_pattern = re.compile(r"\d+\.?\d*")
         for rule in all_rules:
             expr = rule["expr"]
             matches = number_pattern.findall(expr)
-            assert len(matches) > 0, (
-                f"Rule {rule['alert']} expr has no numeric threshold: {expr}"
-            )
+            assert len(matches) > 0, f"Rule {rule['alert']} expr has no numeric threshold: {expr}"
 
     def test_for_duration_valid(self, all_rules: list[dict]):
         """'for' field should be a valid Prometheus duration."""
         import re
+
         duration_pattern = re.compile(r"^\d+[smhd]$")
         for rule in all_rules:
             if "for" in rule:
@@ -153,8 +151,7 @@ class TestExpectedAlerts:
 
     def test_all_scenarios_covered(self, all_rules: list[dict]):
         all_text = " ".join(
-            f"{r.get('alert', '')} {r.get('annotations', {}).get('summary', '')}"
-            for r in all_rules
+            f"{r.get('alert', '')} {r.get('annotations', {}).get('summary', '')}" for r in all_rules
         ).lower()
         missing = [kw for kw in self.EXPECTED_KEYWORDS if kw not in all_text]
         assert not missing, f"Alert scenarios not covered: {missing}"

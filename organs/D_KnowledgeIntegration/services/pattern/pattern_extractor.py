@@ -8,6 +8,7 @@
 
 从FactGraph中提取进化模式。
 """
+
 from __future__ import annotations
 
 import logging
@@ -32,12 +33,7 @@ class PatternExtractor(IPatternExtractor):
     - 因果关系推断
     """
 
-    def __init__(
-        self,
-        fact_graph: FactGraph,
-        min_confidence: float = 0.7,
-        min_frequency: int = 3
-    ):
+    def __init__(self, fact_graph: FactGraph, min_confidence: float = 0.7, min_frequency: int = 3):
         """
         初始化模式提取器
 
@@ -49,16 +45,10 @@ class PatternExtractor(IPatternExtractor):
         self.fact_graph = fact_graph
         self.min_confidence = min_confidence
         self.min_frequency = min_frequency
-        self._stats = {
-            "total_extractions": 0,
-            "patterns_found": 0,
-            "last_extraction": None
-        }
+        self._stats = {"total_extractions": 0, "patterns_found": 0, "last_extraction": None}
 
     async def extract_patterns(
-        self,
-        domain: str | None = None,
-        time_window: tuple[float, float] | None = None
+        self, domain: str | None = None, time_window: tuple[float, float] | None = None
     ) -> list[EvolutionPattern]:
         """
         提取进化模式
@@ -102,7 +92,7 @@ class PatternExtractor(IPatternExtractor):
                     frequency=fp["frequency"],
                     source_context={"domain": domain, "algorithm": "frequent_itemsets"},
                     extracted_at=datetime.now().timestamp(),
-                    validated=False
+                    validated=False,
                 )
                 patterns.append(pattern)
 
@@ -117,7 +107,7 @@ class PatternExtractor(IPatternExtractor):
                     frequency=ap["support"],
                     source_context={"domain": domain, "algorithm": "association_rules"},
                     extracted_at=datetime.now().timestamp(),
-                    validated=False
+                    validated=False,
                 )
                 patterns.append(pattern)
 
@@ -135,9 +125,7 @@ class PatternExtractor(IPatternExtractor):
         return patterns
 
     def validate_pattern(
-        self,
-        pattern: EvolutionPattern,
-        test_data: list[tuple[str, str, str]]
+        self, pattern: EvolutionPattern, test_data: list[tuple[str, str, str]]
     ) -> bool:
         """
         验证模式有效性
@@ -165,7 +153,9 @@ class PatternExtractor(IPatternExtractor):
         validation_confidence = match_count / len(pattern.facts)
         is_valid = validation_confidence >= self.min_confidence
 
-        logger.info(f"Pattern {pattern.pattern_id} validation: {validation_confidence:.2f} (valid={is_valid})")
+        logger.info(
+            f"Pattern {pattern.pattern_id} validation: {validation_confidence:.2f} (valid={is_valid})"
+        )
         return is_valid
 
     async def _fetch_triples(self, filters: dict[str, Any]) -> list[tuple[str, str, str]]:
@@ -184,10 +174,7 @@ class PatternExtractor(IPatternExtractor):
             logger.warning(f"Failed to fetch triples: {e}")
             return []
 
-    def _mine_frequent_patterns(
-        self,
-        triples: list[tuple[str, str, str]]
-    ) -> list[dict[str, Any]]:
+    def _mine_frequent_patterns(self, triples: list[tuple[str, str, str]]) -> list[dict[str, Any]]:
         """挖掘频繁模式 - 简化实现"""
         # 统计predicate出现频率
         pred_counts: dict[str, int] = {}
@@ -195,10 +182,7 @@ class PatternExtractor(IPatternExtractor):
             pred_counts[p] = pred_counts.get(p, 0) + 1
 
         # 过滤低频predicate
-        frequent_preds = {
-            p: c for p, c in pred_counts.items()
-            if c >= self.min_frequency
-        }
+        frequent_preds = {p: c for p, c in pred_counts.items() if c >= self.min_frequency}
 
         patterns = []
         for pred, count in frequent_preds.items():
@@ -207,18 +191,17 @@ class PatternExtractor(IPatternExtractor):
             if len(related_triples) >= self.min_frequency:
                 confidence = min(count / len(triples), 1.0)
                 if confidence >= self.min_confidence:
-                    patterns.append({
-                        "triples": related_triples[:10],  # 限制数量
-                        "confidence": confidence,
-                        "frequency": count
-                    })
+                    patterns.append(
+                        {
+                            "triples": related_triples[:10],  # 限制数量
+                            "confidence": confidence,
+                            "frequency": count,
+                        }
+                    )
 
         return patterns
 
-    def _mine_association_rules(
-        self,
-        triples: list[tuple[str, str, str]]
-    ) -> list[dict[str, Any]]:
+    def _mine_association_rules(self, triples: list[tuple[str, str, str]]) -> list[dict[str, Any]]:
         """挖掘关联规则 - 简化实现"""
         # 简化实现：查找共同主体的三元组
         subject_groups: dict[str, list[tuple[str, str, str]]] = {}
@@ -236,11 +219,9 @@ class PatternExtractor(IPatternExtractor):
                 confidence = min(support * 2, 1.0)  # 简单计算
 
                 if confidence >= self.min_confidence:
-                    patterns.append({
-                        "triples": group[:10],
-                        "confidence": confidence,
-                        "support": len(group)
-                    })
+                    patterns.append(
+                        {"triples": group[:10], "confidence": confidence, "support": len(group)}
+                    )
 
         return patterns
 

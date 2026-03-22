@@ -69,6 +69,7 @@ class TestRetrospectiveEntryDataclass:
 class TestRetrospectiveEngineInit:
     def test_init_creates_db_file(self, tmp_path) -> None:  # type: ignore[type-arg]
         import os
+
         db = str(tmp_path / "init_retro.db")
         RetrospectiveEngine(db_path=db)
         assert os.path.exists(db)
@@ -95,6 +96,7 @@ class TestRecord:
 
     def test_record_assigns_uuid(self, engine: RetrospectiveEngine) -> None:
         import uuid
+
         entry = engine.record("iter-002", ["works"], [], ["lesson"], ["rec"])
         uuid.UUID(entry.id)  # raises if invalid
 

@@ -13,10 +13,10 @@ from enum import Enum
 
 
 class FractalScale(Enum):
-    MICRO = "micro"      # Single agent / function
-    MESO = "meso"        # Domain / organ level
-    MACRO = "macro"       # System / organism level
-    META = "meta"         # Federation / multi-organism
+    MICRO = "micro"  # Single agent / function
+    MESO = "meso"  # Domain / organ level
+    MACRO = "macro"  # System / organism level
+    META = "meta"  # Federation / multi-organism
 
 
 @dataclass
@@ -49,7 +49,9 @@ class FractalEngine:
         self._patterns: dict[str, FractalPattern] = {}
         self._lock = threading.Lock()
 
-    def register_pattern(self, name: str, template: dict, scale: FractalScale = FractalScale.MESO) -> FractalPattern:
+    def register_pattern(
+        self, name: str, template: dict, scale: FractalScale = FractalScale.MESO
+    ) -> FractalPattern:
         with self._lock:
             pid = f"fp-{uuid.uuid4().hex[:8]}"
             pattern = FractalPattern(
@@ -116,7 +118,9 @@ class FractalEngine:
         elif direction == "down" and current_idx > 0:
             target = scales[current_idx - 1]
         else:
-            return ReplicationResult(success=False, errors=[f"Cannot scale {direction} from {source.scale.value}"])
+            return ReplicationResult(
+                success=False, errors=[f"Cannot scale {direction} from {source.scale.value}"]
+            )
 
         return self.replicate(source.pattern_id, target)
 

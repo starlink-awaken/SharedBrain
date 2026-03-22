@@ -41,8 +41,7 @@ else:
     from .frontmatter_detector import FrontmatterDetector
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 _log = logging.getLogger(__name__)
 
@@ -51,10 +50,18 @@ class FrontmatterMerger:
     """Frontmatter 合并器"""
 
     def __init__(self):
-        self.priority_fields = ['Type', 'Status', 'Version', 'Owner', 'Authority', 'Layer']
+        self.priority_fields = ["Type", "Status", "Version", "Owner", "Authority", "Layer"]
         self.standard_fields = [
-            'Type', 'Status', 'Version', 'Owner', 'Authority',
-            'Layer', 'Updated', 'Created', 'Summary', 'Tags'
+            "Type",
+            "Status",
+            "Version",
+            "Owner",
+            "Authority",
+            "Layer",
+            "Updated",
+            "Created",
+            "Summary",
+            "Tags",
         ]
 
     def merge(self, blocks: list[dict]) -> dict[str, Any]:
@@ -70,10 +77,10 @@ class FrontmatterMerger:
 
         # 第一轮：收集所有有效字段（按优先级顺序）
         for block_data in blocks:
-            if not block_data.get('is_valid'):
+            if not block_data.get("is_valid"):
                 continue
 
-            parsed = block_data.get('parsed_data')
+            parsed = block_data.get("parsed_data")
             if not isinstance(parsed, dict):
                 continue
 
@@ -86,7 +93,7 @@ class FrontmatterMerger:
                     pass
                 else:
                     # 其他字段：如果当前为空则覆盖
-                    if merged[key] is None or merged[key] == '':
+                    if merged[key] is None or merged[key] == "":
                         merged[key] = value
 
         # 第二轮：标准化
@@ -100,20 +107,20 @@ class FrontmatterMerger:
 
         # 确保必需字段存在并设置默认值
         defaults = {
-            'Type': 'Unknown',
-            'Status': 'ACTIVE',
-            'Version': '1.0.0',
-            'Owner': '@Unassigned',
-            'Updated': datetime.now().strftime('%Y-%m-%d')
+            "Type": "Unknown",
+            "Status": "ACTIVE",
+            "Version": "1.0.0",
+            "Owner": "@Unassigned",
+            "Updated": datetime.now().strftime("%Y-%m-%d"),
         }
 
         for key, default in defaults.items():
             value = data.get(key, default)
 
             # 特殊处理
-            if key == 'Status' and isinstance(value, str):
+            if key == "Status" and isinstance(value, str):
                 value = value.upper()
-            elif key == 'Owner' and isinstance(value, str) and '@' in value:
+            elif key == "Owner" and isinstance(value, str) and "@" in value:
                 # 不要手动加引号 - yaml.dump() 会自动处理
                 # 只需确保值是字符串
                 value = str(value).strip()
@@ -126,11 +133,11 @@ class FrontmatterMerger:
                 normalized[key] = value
 
         # 确保 Tags 是列表
-        if 'Tags' in normalized and not isinstance(normalized['Tags'], list):
-            if isinstance(normalized['Tags'], str):
-                normalized['Tags'] = [normalized['Tags']]
+        if "Tags" in normalized and not isinstance(normalized["Tags"], list):
+            if isinstance(normalized["Tags"], str):
+                normalized["Tags"] = [normalized["Tags"]]
             else:
-                del normalized['Tags']
+                del normalized["Tags"]
 
         return normalized
 
@@ -144,28 +151,27 @@ class FrontmatterMerger:
         Returns:
             新内容
         """
-        content = path.read_text(encoding='utf-8')
+        content = path.read_text(encoding="utf-8")
 
         # 移除所有现有 frontmatter - 使用 MULTILINE 确保匹配所有块
         content_no_fm = re.sub(
-            r'(?:^|\n)---\s*\n.*?\n---\s*(?:\n|$)',
-            '',
-            content,
-            flags=re.DOTALL | re.MULTILINE
+            r"(?:^|\n)---\s*\n.*?\n---\s*(?:\n|$)", "", content, flags=re.DOTALL | re.MULTILINE
         )
 
         # 去除开头的多余空行
-        content_no_fm = content_no_fm.lstrip('\n')
+        content_no_fm = content_no_fm.lstrip("\n")
 
         # 如果内容为空，添加标题占位
         if not content_no_fm.strip():
             content_no_fm = "# Document\n\nContent.\n"
 
         # 生成新 frontmatter
-        fm_yaml = yaml.dump(merged_fm, default_flow_style=False, allow_unicode=True, sort_keys=False)
+        fm_yaml = yaml.dump(
+            merged_fm, default_flow_style=False, allow_unicode=True, sort_keys=False
+        )
 
         # 组合
-        new_content = f'---\n{fm_yaml}---\n\n{content_no_fm}'
+        new_content = f"---\n{fm_yaml}---\n\n{content_no_fm}"
 
         return new_content
 
@@ -186,60 +192,57 @@ class FrontmatterMerger:
         detection = detector.analyze(path)
 
         result = {
-            'file_path': str(path),
-            'original_status': detection.status,
-            'original_blocks': len(detection.blocks),
-            'fixed': False,
-            'new_content': None,
-            'merged_frontmatter': None,
-            'duration_ms': 0
+            "file_path": str(path),
+            "original_status": detection.status,
+            "original_blocks": len(detection.blocks),
+            "fixed": False,
+            "new_content": None,
+            "merged_frontmatter": None,
+            "duration_ms": 0,
         }
 
         # 只有 multiple blocks 或 invalid 才需要修复
-        if detection.status not in ['MULTIPLE', 'INVALID']:
-            result['duration_ms'] = (time.time() - start_time) * 1000
+        if detection.status not in ["MULTIPLE", "INVALID"]:
+            result["duration_ms"] = (time.time() - start_time) * 1000
             return result
 
         # 转换为字典格式
         block_dicts = [
-            {
-                'is_valid': b.is_valid,
-                'parsed_data': b.parsed_data
-            }
-            for b in detection.blocks
+            {"is_valid": b.is_valid, "parsed_data": b.parsed_data} for b in detection.blocks
         ]
 
         # 合并
         merged = self.merge(block_dicts)
-        result['merged_frontmatter'] = merged
+        result["merged_frontmatter"] = merged
 
         # 生成新内容
         new_content = self.apply(path, merged)
-        result['new_content'] = new_content
+        result["new_content"] = new_content
 
         # 验证修复效果
-        temp_path = Path('/tmp/test_fix.md')
-        temp_path.write_text(new_content, encoding='utf-8')
+        temp_path = Path("/tmp/test_fix.md")
+        temp_path.write_text(new_content, encoding="utf-8")
         verification = detector.analyze(temp_path)
         temp_path.unlink()
 
-        result['fixed'] = verification.status == 'OK'
-        result['verification_status'] = verification.status
-        result['duration_ms'] = (time.time() - start_time) * 1000
+        result["fixed"] = verification.status == "OK"
+        result["verification_status"] = verification.status
+        result["duration_ms"] = (time.time() - start_time) * 1000
 
         # 实际应用
-        if not dry_run and result['fixed']:
-            path.write_text(new_content, encoding='utf-8')
+        if not dry_run and result["fixed"]:
+            path.write_text(new_content, encoding="utf-8")
             _log.info(f"Fixed: {path}")
-        elif not dry_run and not result['fixed']:
+        elif not dry_run and not result["fixed"]:
             # 即使验证失败也应用（用于测试）
-            path.write_text(new_content, encoding='utf-8')
+            path.write_text(new_content, encoding="utf-8")
             _log.warning(f"Applied fix despite verification failure: {path}")
 
         return result
 
-    def fix_batch(self, dir_path: Path, pattern: str = "**/*.md",
-                  dry_run: bool = True) -> list[dict[str, Any]]:
+    def fix_batch(
+        self, dir_path: Path, pattern: str = "**/*.md", dry_run: bool = True
+    ) -> list[dict[str, Any]]:
         """批量修复
 
         Args:
@@ -256,7 +259,7 @@ class FrontmatterMerger:
         results = []
 
         for i, detection in enumerate(detections, 1):
-            if detection.status in ['MULTIPLE', 'INVALID']:
+            if detection.status in ["MULTIPLE", "INVALID"]:
                 if i % 50 == 0:
                     _log.info(f"Fixing {i}/{len(detections)}: {detection.file_path}")
 
@@ -268,12 +271,14 @@ class FrontmatterMerger:
 
 def main():
     """CLI 入口"""
-    parser = argparse.ArgumentParser(description='Frontmatter Merger - Merge Multiple Blocks')
-    parser.add_argument('path', type=str, help='File or directory to fix')
-    parser.add_argument('--apply', action='store_true', help='Apply fixes (default: dry-run)')
-    parser.add_argument('--pattern', type=str, default='**/*.md', help='File pattern (for directory)')
-    parser.add_argument('--output', type=str, help='Output JSON report')
-    parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
+    parser = argparse.ArgumentParser(description="Frontmatter Merger - Merge Multiple Blocks")
+    parser.add_argument("path", type=str, help="File or directory to fix")
+    parser.add_argument("--apply", action="store_true", help="Apply fixes (default: dry-run)")
+    parser.add_argument(
+        "--pattern", type=str, default="**/*.md", help="File pattern (for directory)"
+    )
+    parser.add_argument("--output", type=str, help="Output JSON report")
+    parser.add_argument("--verbose", "-v", action="store_true", help="Verbose output")
 
     args = parser.parse_args()
 
@@ -289,12 +294,12 @@ def main():
 
     dry_run = not args.apply
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("FRONTMATTER MERGER")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     print(f"Mode: {'APPLY' if not dry_run else 'DRY-RUN'}")
     print(f"Path: {path}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     if path.is_file():
         result = merger.fix_file(path, dry_run=dry_run)
@@ -303,9 +308,9 @@ def main():
         print(f"Original Status: {result['original_status']}")
         print(f"Fixed: {result['fixed']}")
 
-        if result['merged_frontmatter']:
+        if result["merged_frontmatter"]:
             print("\nMerged Frontmatter:")
-            for key, value in result['merged_frontmatter'].items():
+            for key, value in result["merged_frontmatter"].items():
                 print(f"  {key}: {value}")
 
         print(f"\nDuration: {result['duration_ms']:.1f}ms")
@@ -316,12 +321,12 @@ def main():
         results = merger.fix_batch(path, pattern=args.pattern, dry_run=dry_run)
 
         total = len(results)
-        fixed = sum(1 for r in results if r['fixed'])
+        fixed = sum(1 for r in results if r["fixed"])
 
         print(f"Total Processed: {total}")
         if total > 0:
-            print(f"Successfully Fixed: {fixed} ({fixed/total*100:.1f}%)")
-            avg_duration = sum(r['duration_ms'] for r in results) / len(results)
+            print(f"Successfully Fixed: {fixed} ({fixed / total * 100:.1f}%)")
+            avg_duration = sum(r["duration_ms"] for r in results) / len(results)
             print(f"Avg Duration: {avg_duration:.1f}ms")
         else:
             print("No files needed fixing (all files already have valid single frontmatter)")
@@ -332,27 +337,27 @@ def main():
         for r in results:
             r_copy = r.copy()
             # Convert merged_frontmatter values to strings
-            if r_copy.get('merged_frontmatter'):
-                for k, v in r_copy['merged_frontmatter'].items():
-                    if hasattr(v, 'isoformat'):  # date/datetime object
-                        r_copy['merged_frontmatter'][k] = v.isoformat()
+            if r_copy.get("merged_frontmatter"):
+                for k, v in r_copy["merged_frontmatter"].items():
+                    if hasattr(v, "isoformat"):  # date/datetime object
+                        r_copy["merged_frontmatter"][k] = v.isoformat()
             json_results.append(r_copy)
 
         output_data = {
-            'timestamp': datetime.now().isoformat(),
-            'mode': 'apply' if not dry_run else 'dry-run',
-            'results': json_results
+            "timestamp": datetime.now().isoformat(),
+            "mode": "apply" if not dry_run else "dry-run",
+            "results": json_results,
         }
 
         output_path = Path(args.output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, 'w', encoding='utf-8') as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             json.dump(output_data, f, indent=2, ensure_ascii=False)
 
         _log.info(f"Report saved to: {output_path}")
 
-    print(f"\n{'='*60}\n")
+    print(f"\n{'=' * 60}\n")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -11,6 +11,7 @@ Ensures the real project root is at the front of sys.path so that
 symlink) is importable, and that ``tests/unit/nucleus/`` does NOT shadow the
 real ``nucleus`` package when pytest runs in prepend-import mode.
 """
+
 from __future__ import annotations
 
 import importlib

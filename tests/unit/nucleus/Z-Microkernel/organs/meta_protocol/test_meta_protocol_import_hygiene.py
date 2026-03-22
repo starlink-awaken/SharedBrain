@@ -23,16 +23,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[6]
 
 
 def test_meta_protocol_source_smoke_uses_canonical_imports() -> None:
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/organs/meta_protocol/test_basic.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
-    assert (
-        'importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.service")'
-        in source
-    )
-    assert (
-        'importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.worker")'
-        in source
-    )
+    assert 'importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.service")' in source
+    assert 'importlib.import_module("nucleus.Z_Microkernel.organs.meta_protocol.worker")' in source

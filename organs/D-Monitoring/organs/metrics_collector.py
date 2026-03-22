@@ -27,6 +27,7 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path

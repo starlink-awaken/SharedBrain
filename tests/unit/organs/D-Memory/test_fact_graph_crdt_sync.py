@@ -31,6 +31,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def local_graph():
     """本地节点图谱"""
@@ -66,6 +67,7 @@ def remote_graph():
 # ---------------------------------------------------------------------------
 # Snapshot Generation Tests
 # ---------------------------------------------------------------------------
+
 
 class TestSnapshotGeneration:
     """测试同步快照生成"""
@@ -134,6 +136,7 @@ class TestSnapshotGeneration:
 # Snapshot Merge Tests
 # ---------------------------------------------------------------------------
 
+
 class TestSnapshotMerge:
     """测试快照合并"""
 
@@ -144,7 +147,7 @@ class TestSnapshotMerge:
                 "snapshot_id": "test-empty",
                 "node_id": "remote",
             },
-            "facts": []
+            "facts": [],
         }
 
         result = local_graph.merge_remote_snapshot(empty_snapshot)
@@ -169,7 +172,7 @@ class TestSnapshotMerge:
                     "source_node_id": "remote-node",
                     "importance": 0.8,
                 }
-            ]
+            ],
         }
 
         result = local_graph.merge_remote_snapshot(remote_snapshot)
@@ -201,7 +204,7 @@ class TestSnapshotMerge:
                     "source_node_id": "remote-node",
                     "importance": 0.8,
                 }
-            ]
+            ],
         }
 
         result = local_graph.merge_remote_snapshot(remote_snapshot)
@@ -236,7 +239,7 @@ class TestSnapshotMerge:
                     "source_node_id": "remote-node",
                     "importance": 1.0,  # 高重要性
                 }
-            ]
+            ],
         }
 
         result = local_graph.merge_remote_snapshot(remote_snapshot)
@@ -262,7 +265,7 @@ class TestSnapshotMerge:
                     "source_node_id": "remote-node",
                     "importance": 0.8,
                 }
-            ]
+            ],
         }
 
         local_graph.merge_remote_snapshot(remote_snapshot)
@@ -278,6 +281,7 @@ class TestSnapshotMerge:
 # ---------------------------------------------------------------------------
 # Bidirectional Sync Tests
 # ---------------------------------------------------------------------------
+
 
 class TestBidirectionalSync:
     """测试双向同步"""
@@ -337,6 +341,7 @@ class TestBidirectionalSync:
 # Sync Status Tests
 # ---------------------------------------------------------------------------
 
+
 class TestSyncStatus:
     """测试同步状态查询"""
 
@@ -377,6 +382,7 @@ class TestSyncStatus:
 # Conflict Detection Tests
 # ---------------------------------------------------------------------------
 
+
 class TestConflictDetection:
     """测试冲突检测"""
 
@@ -408,7 +414,7 @@ class TestConflictDetection:
                     "source_node_id": "remote",
                     "importance": 0.8,
                 }
-            ]
+            ],
         }
 
         # 合并应该使用 CRDT 规则解决
@@ -419,6 +425,7 @@ class TestConflictDetection:
 # ---------------------------------------------------------------------------
 # Incremental Sync Tests
 # ---------------------------------------------------------------------------
+
 
 class TestIncrementalSync:
     """测试增量同步"""
@@ -438,9 +445,7 @@ class TestIncrementalSync:
         local_graph.add_fact("INCREMENTAL", "is", "NEW")
 
         # 增量同步 (只获取新事实)
-        incremental_snapshot = local_graph.generate_sync_snapshot(
-            since_timestamp=sync_timestamp
-        )
+        incremental_snapshot = local_graph.generate_sync_snapshot(since_timestamp=sync_timestamp)
 
         assert len(incremental_snapshot["facts"]) == 1
         assert incremental_snapshot["facts"][0]["sub"] == "INCREMENTAL"
@@ -466,9 +471,7 @@ class TestIncrementalSync:
             local_graph.add_fact(f"NEW-{i}", "is", f"FRESH-{i}")
 
         # 增量同步应该只传输新增事实 (允许时间精度误差)
-        incremental_snapshot = local_graph.generate_sync_snapshot(
-            since_timestamp=cutoff
-        )
+        incremental_snapshot = local_graph.generate_sync_snapshot(since_timestamp=cutoff)
         # 至少应该包含新增的事实 (可能因为时间精度略有差异)
         assert len(incremental_snapshot["facts"]) >= 8
 
@@ -476,6 +479,7 @@ class TestIncrementalSync:
 # ---------------------------------------------------------------------------
 # Edge Cases Tests
 # ---------------------------------------------------------------------------
+
 
 class TestSyncEdgeCases:
     """测试同步边界情况"""
@@ -489,7 +493,7 @@ class TestSyncEdgeCases:
                     # 缺少必需字段
                     "sub": "MALFORMED"
                 }
-            ]
+            ],
         }
 
         # 应该优雅处理错误
@@ -515,7 +519,7 @@ class TestSyncEdgeCases:
                     "source_node_id": "remote",
                     "importance": 0.8,
                 }
-            ]
+            ],
         }
 
         # 应该使用默认向量时钟
@@ -527,20 +531,19 @@ class TestSyncEdgeCases:
         # 创建包含1000个事实的快照
         large_facts = []
         for i in range(1000):
-            large_facts.append({
-                "sub": f"BIG-{i}",
-                "pred": "has",
-                "obj": f"VALUE-{i}",
-                "vector_clock": "{}",
-                "lamport_clock": 1,
-                "source_node_id": "remote",
-                "importance": 0.8,
-            })
+            large_facts.append(
+                {
+                    "sub": f"BIG-{i}",
+                    "pred": "has",
+                    "obj": f"VALUE-{i}",
+                    "vector_clock": "{}",
+                    "lamport_clock": 1,
+                    "source_node_id": "remote",
+                    "importance": 0.8,
+                }
+            )
 
-        large_snapshot = {
-            "snapshot_metadata": {"node_id": "remote"},
-            "facts": large_facts
-        }
+        large_snapshot = {"snapshot_metadata": {"node_id": "remote"}, "facts": large_facts}
 
         result = local_graph.merge_remote_snapshot(large_snapshot)
         assert result["applied_count"] == 1000

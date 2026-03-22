@@ -111,11 +111,7 @@ class KnowledgeStore:
     def _get_connection(self) -> sqlite3.Connection:
         """获取数据库连接（延迟连接）"""
         if not self._conn:
-            self._conn = sqlite3.connect(
-                str(self.db_path),
-                timeout=10,
-                check_same_thread=False
-            )
+            self._conn = sqlite3.connect(str(self.db_path), timeout=10, check_same_thread=False)
             self._conn.row_factory = sqlite3.Row
         return self._conn
 
@@ -134,7 +130,7 @@ class KnowledgeStore:
         import hashlib
 
         content = f"{uri}|{title}|{body[:1000]}"  # 使用前1000字符计算哈希
-        return hashlib.sha256(content.encode('utf-8')).hexdigest()
+        return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
     async def store_knowledge(
         self,
@@ -144,7 +140,7 @@ class KnowledgeStore:
         metadata: dict[str, Any] | None = None,
         visibility: str = "private",
         quality_score: float = 0.0,
-        harvested_at: str | None = None
+        harvested_at: str | None = None,
     ) -> int | None:
         """
         存储知识条目
@@ -168,10 +164,7 @@ class KnowledgeStore:
         content_hash = self._compute_content_hash(uri, title, body)
 
         # 检查是否已存在（去重）
-        cursor.execute(
-            "SELECT id FROM knowledge_items WHERE content_hash = ?",
-            (content_hash,)
-        )
+        cursor.execute("SELECT id FROM knowledge_items WHERE content_hash = ?", (content_hash,))
         if cursor.fetchone():
             _log.debug(f"Duplicate knowledge item skipped: {uri}")
             return None
@@ -181,13 +174,24 @@ class KnowledgeStore:
         metadata_json = json.dumps(metadata or {}, ensure_ascii=False)
 
         try:
-            cursor.execute("""
+            cursor.execute(
+                """
                 INSERT INTO knowledge_items
                 (uri, title, body, metadata, visibility, quality_score,
                  harvested_at, content_hash)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (uri, title, body, metadata_json, visibility,
-                  quality_score, harvested_at, content_hash))
+            """,
+                (
+                    uri,
+                    title,
+                    body,
+                    metadata_json,
+                    visibility,
+                    quality_score,
+                    harvested_at,
+                    content_hash,
+                ),
+            )
 
             conn.commit()
             item_id = cursor.lastrowid
@@ -200,11 +204,7 @@ class KnowledgeStore:
             return None
 
     async def search_knowledge(
-        self,
-        query: str,
-        limit: int = 20,
-        min_quality: float = 0.0,
-        use_bm25: bool = True
+        self, query: str, limit: int = 20, min_quality: float = 0.0, use_bm25: bool = True
     ) -> list[dict[str, Any]]:
         """
         搜索知识条目（支持 BM25 和简单文本匹配）
@@ -255,13 +255,16 @@ class KnowledgeStore:
 
         search_pattern = f"%{query}%"
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT * FROM knowledge_items
             WHERE quality_score >= ?
             AND (title LIKE ? OR body LIKE ?)
             ORDER BY quality_score DESC, harvested_at DESC
             LIMIT ?
-        """, (min_quality, search_pattern, search_pattern, limit))
+        """,
+            (min_quality, search_pattern, search_pattern, limit),
+        )
 
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
@@ -279,10 +282,7 @@ class KnowledgeStore:
         conn = self._get_connection()
         cursor = conn.cursor()
 
-        cursor.execute(
-            "SELECT * FROM knowledge_items WHERE id = ?",
-            (item_id,)
-        )
+        cursor.execute("SELECT * FROM knowledge_items WHERE id = ?", (item_id,))
         row = cursor.fetchone()
 
         if not row:
@@ -296,7 +296,7 @@ class KnowledgeStore:
         offset: int = 0,
         min_quality: float = 0.0,
         source_uri: str | None = None,
-        unsynced_to_factgraph: bool = False
+        unsynced_to_factgraph: bool = False,
     ) -> list[dict[str, Any]]:
         """
         列出知识条目
@@ -357,11 +357,14 @@ class KnowledgeStore:
         cursor = conn.cursor()
 
         placeholders = ",".join("?" * len(item_ids))
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             UPDATE knowledge_items
             SET factgraph_synced = 1
             WHERE id IN ({placeholders})
-        """, item_ids)
+        """,
+            item_ids,
+        )
 
         conn.commit()
         updated = cursor.rowcount
@@ -369,9 +372,7 @@ class KnowledgeStore:
         return updated
 
     async def export_for_embedding(
-        self,
-        limit: int = 1000,
-        unsynced_only: bool = True
+        self, limit: int = 1000, unsynced_only: bool = True
     ) -> list[dict[str, Any]]:
         """
         导出待向量嵌入的知识条目
@@ -388,13 +389,16 @@ class KnowledgeStore:
 
         condition = "vector_synced = 0" if unsynced_only else "1=1"
 
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             SELECT id, title, body, uri
             FROM knowledge_items
             WHERE {condition} AND quality_score >= 0.6
             ORDER BY quality_score DESC
             LIMIT ?
-        """, (limit,))
+        """,
+            (limit,),
+        )
 
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
@@ -416,11 +420,14 @@ class KnowledgeStore:
         cursor = conn.cursor()
 
         placeholders = ",".join("?" * len(item_ids))
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             UPDATE knowledge_items
             SET vector_synced = 1
             WHERE id IN ({placeholders})
-        """, item_ids)
+        """,
+            item_ids,
+        )
 
         conn.commit()
         updated = cursor.rowcount
@@ -428,10 +435,7 @@ class KnowledgeStore:
         return updated
 
     async def update_source_stats(
-        self,
-        source_id: str,
-        success: bool = True,
-        items_count: int = 0
+        self, source_id: str, success: bool = True, items_count: int = 0
     ) -> None:
         """
         更新来源统计信息
@@ -447,7 +451,8 @@ class KnowledgeStore:
         now = datetime.now(UTC).isoformat()
 
         # 尝试更新现有记录
-        cursor.execute("""
+        cursor.execute(
+            """
             UPDATE source_stats
             SET total_harvested = total_harvested + 1,
                 successful_harvests = successful_harvests + ?,
@@ -456,19 +461,34 @@ class KnowledgeStore:
                 last_harvest_status = ?,
                 updated_at = ?
             WHERE source_id = ?
-        """, (1 if success else 0, 0 if success else 1,
-              now, "success" if success else "failed", now, source_id))
+        """,
+            (
+                1 if success else 0,
+                0 if success else 1,
+                now,
+                "success" if success else "failed",
+                now,
+                source_id,
+            ),
+        )
 
         # 如果没有更新任何行，则插入新记录
         if cursor.rowcount == 0:
-            cursor.execute("""
+            cursor.execute(
+                """
                 INSERT INTO source_stats
                 (source_id, total_harvested, successful_harvests,
                  failed_harvests, last_harvest_at, last_harvest_status)
                 VALUES (?, 1, ?, ?, ?, ?)
-            """, (source_id, 1 if success else 0,
-                  0 if success else 1, now,
-                  "success" if success else "failed"))
+            """,
+                (
+                    source_id,
+                    1 if success else 0,
+                    0 if success else 1,
+                    now,
+                    "success" if success else "failed",
+                ),
+            )
 
         conn.commit()
 
@@ -513,14 +533,8 @@ class KnowledgeStore:
         return {
             "total_items": total_items,
             "average_quality_score": round(avg_quality, 3),
-            "factgraph": {
-                "synced": fg_synced,
-                "unsynced": fg_unsynced
-            },
-            "vector": {
-                "synced": vec_synced,
-                "unsynced": vec_unsynced
-            }
+            "factgraph": {"synced": fg_synced, "unsynced": fg_unsynced},
+            "vector": {"synced": vec_synced, "unsynced": vec_unsynced},
         }
 
     def close(self) -> None:

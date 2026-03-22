@@ -11,6 +11,7 @@ AC6  ResultAggregator.aggregate() produces non-empty markdown with sections
 AC7  HoloMemoryInjector.inject_into_context() adds "memory_slices" key
 AC8  "agent_cli" is a valid handler_type in Hatcher
 """
+
 from __future__ import annotations
 
 # ---------------------------------------------------------------------------
@@ -64,14 +65,10 @@ def test_ac1_role_browser_finds_roles():
     assert roles_dir.is_dir(), f"roles/ directory not found at {roles_dir}"
 
     yaml_files = list(roles_dir.glob("*.yaml"))
-    assert len(yaml_files) >= 1, (
-        f"Expected at least 1 .yaml file in roles/, found: {yaml_files}"
-    )
+    assert len(yaml_files) >= 1, f"Expected at least 1 .yaml file in roles/, found: {yaml_files}"
 
     role_names = [f.stem for f in yaml_files]
-    assert "analyst" in role_names, (
-        f"analyst.yaml not found in roles/. Found: {role_names}"
-    )
+    assert "analyst" in role_names, f"analyst.yaml not found in roles/. Found: {role_names}"
 
     # Verify analyst.yaml has a role_id field
     analyst_path = roles_dir / "analyst.yaml"
@@ -104,9 +101,7 @@ def test_ac2_intent_classifier_complexity():
     )
 
     # ── MODERATE ─────────────────────────────────────────────────────────────
-    moderate_result = classifier.classify(
-        "First check the status, then restart the service"
-    )
+    moderate_result = classifier.classify("First check the status, then restart the service")
     assert moderate_result.level in (ComplexityLevel.MODERATE, ComplexityLevel.COMPLEX), (
         f"moderate intent expected MODERATE or COMPLEX, got {moderate_result.level.value}"
     )
@@ -189,9 +184,7 @@ print("ACCEPTED")
     assert result.returncode == 0, (
         f"Subprocess failed:\nstdout={result.stdout}\nstderr={result.stderr[:400]}"
     )
-    assert "ACCEPTED" in result.stdout, (
-        f"Expected ACCEPTED in stdout: {result.stdout!r}"
-    )
+    assert "ACCEPTED" in result.stdout, f"Expected ACCEPTED in stdout: {result.stdout!r}"
 
 
 # ===========================================================================
@@ -265,7 +258,9 @@ def test_ac6_result_aggregator_markdown():
 
     # Must have at least 2 markdown section headers (# or |)
     section_count = sum(1 for line in md.splitlines() if line.startswith("#"))
-    assert section_count >= 1, f"Expected at least 1 '# Header' section in markdown, got {section_count}"
+    assert section_count >= 1, (
+        f"Expected at least 1 '# Header' section in markdown, got {section_count}"
+    )
 
     # Must contain the Swarm Execution Report header
     assert "Swarm Execution Report" in md, "Missing 'Swarm Execution Report' header"
@@ -312,16 +307,12 @@ def test_ac7_holo_memory_injection():
     assert isinstance(slices, list), f"memory_slices must be a list, got {type(slices)}"
 
     # Must contain the stored memories
-    assert len(slices) >= 1, (
-        "memory_slices should contain at least the analyst memories we stored"
-    )
+    assert len(slices) >= 1, "memory_slices should contain at least the analyst memories we stored"
 
     # Each slice must have required keys
     required_keys = {"key", "value", "source"}
     for s in slices:
-        assert required_keys.issubset(s.keys()), (
-            f"Memory slice missing keys. Got: {list(s.keys())}"
-        )
+        assert required_keys.issubset(s.keys()), f"Memory slice missing keys. Got: {list(s.keys())}"
 
 
 # ===========================================================================
@@ -368,9 +359,7 @@ def test_ac8_agent_cli_hatcher_registered():
     except ValueError as exc:
         # If ValueError says "Unsupported handler_type", that's a real failure
         if "Unsupported handler_type" in str(exc):
-            pytest.fail(
-                f"Hatcher does not support agent_cli handler_type: {exc}"
-            )
+            pytest.fail(f"Hatcher does not support agent_cli handler_type: {exc}")
         # Other ValueErrors (e.g. missing field) are acceptable — agent_cli IS wired
         # The important thing is we didn't get "Unsupported handler_type"
     except Exception:  # noqa: BLE001

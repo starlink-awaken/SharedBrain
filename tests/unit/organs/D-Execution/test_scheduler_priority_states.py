@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -42,6 +43,7 @@ from organs.D_Execution.organs.execution_scheduler import (
 
 # ── fixtures ──────────────────────────────────────────────────
 
+
 @pytest.fixture
 def scheduler(tmp_path, monkeypatch):
     db = str(tmp_path / "tasks.db")
@@ -54,6 +56,7 @@ def scheduler(tmp_path, monkeypatch):
 # ═══════════════════════════════════════════════════════════════
 # TaskPriority IntEnum
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestTaskPriorityEnum:
     """TaskPriority must be an IntEnum with specific values and sort order."""
@@ -94,6 +97,7 @@ class TestTaskPriorityEnum:
 # ═══════════════════════════════════════════════════════════════
 # PrioritizedTask ordering
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestPrioritizedTask:
     """PrioritizedTask must support heap ordering so CRITICAL surfaces first."""
@@ -154,6 +158,7 @@ class TestPrioritizedTask:
 # CRITICAL dequeued before NORMAL (scheduler-level)
 # ═══════════════════════════════════════════════════════════════
 
+
 class TestPriorityDequeue:
     """Verify get_next_task() respects TaskPriority ordering."""
 
@@ -168,8 +173,13 @@ class TestPriorityDequeue:
 
     def test_all_five_priorities_dequeue_in_order(self, scheduler):
         submitted = {}
-        for p in [TaskPriority.IDLE, TaskPriority.LOW, TaskPriority.HIGH,
-                  TaskPriority.NORMAL, TaskPriority.CRITICAL]:
+        for p in [
+            TaskPriority.IDLE,
+            TaskPriority.LOW,
+            TaskPriority.HIGH,
+            TaskPriority.NORMAL,
+            TaskPriority.CRITICAL,
+        ]:
             tid = scheduler.submit_task("a", f"cmd-{p.name}", {}, priority=p)
             submitted[p] = tid
 
@@ -194,6 +204,7 @@ class TestPriorityDequeue:
 # ═══════════════════════════════════════════════════════════════
 # TIMEOUT state transition
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestTimeoutStateTransition:
     """RUNNING → TIMEOUT → FAILED state machine path."""
@@ -239,6 +250,7 @@ class TestTimeoutStateTransition:
 # ═══════════════════════════════════════════════════════════════
 # RETRYING state transition
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestRetryingStateTransition:
     """FAILED → RETRYING → QUEUED retry pathway and retry count."""
@@ -311,6 +323,7 @@ class TestRetryingStateTransition:
 # ═══════════════════════════════════════════════════════════════
 # get_statistics() — queue_size_by_priority
 # ═══════════════════════════════════════════════════════════════
+
 
 class TestGetStatisticsQueueByPriority:
     """get_statistics() must return a correct queue_size_by_priority breakdown."""

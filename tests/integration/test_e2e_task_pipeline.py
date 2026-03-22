@@ -8,6 +8,7 @@
 Verifies the full lifecycle: submit → worker picks up → executes → result
 stored → retrievable.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -30,7 +31,9 @@ FAST_POLL = 0.1
 
 
 def _make_config(
-    *, task_timeout: float = 30.0, max_concurrent: int = 4,
+    *,
+    task_timeout: float = 30.0,
+    max_concurrent: int = 4,
 ) -> LocalWorkerConfig:
     return LocalWorkerConfig(
         poll_interval=FAST_POLL,
@@ -62,8 +65,7 @@ async def _wait_for_state(
     rec = store.get(task_id)
     state_label = rec.state.value if rec else "NOT_FOUND"
     msg = (
-        f"Task {task_id} did not reach {target.value} within {timeout}s "
-        f"(last state: {state_label})"
+        f"Task {task_id} did not reach {target.value} within {timeout}s (last state: {state_label})"
     )
     raise TimeoutError(msg)
 

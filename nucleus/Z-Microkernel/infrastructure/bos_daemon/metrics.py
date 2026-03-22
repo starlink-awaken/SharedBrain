@@ -51,7 +51,10 @@ _METRIC_META: dict[str, tuple[str, str]] = {
     "bos_mcp_calls_total": ("counter", "MCP tool invocations by tool name"),
     # ── Database / SQLite ─────────────────────────────────────────────────────
     "bos_db_query_duration_seconds": ("gauge", "Last database query duration by operation"),
-    "bos_sqlite_lock_wait_seconds_total": ("counter", "Total seconds spent waiting for SQLite locks"),
+    "bos_sqlite_lock_wait_seconds_total": (
+        "counter",
+        "Total seconds spent waiting for SQLite locks",
+    ),
     "bos_sqlite_wal_size_bytes": ("gauge", "SQLite WAL file size in bytes"),
     # ── Health / status ───────────────────────────────────────────────────────
     "bos_health_status": ("gauge", "BOS health status: 0=healthy 1=degraded 2=critical"),
@@ -180,6 +183,7 @@ class MetricsCollector:
                                 break
                 except OSError:
                     import resource as _resource
+
                     rss_bytes = float(_resource.getrusage(_resource.RUSAGE_SELF).ru_maxrss)
                 self._gauges["process_resident_memory_bytes"][""] = rss_bytes
             except (OSError, ImportError, ValueError, TypeError, KeyError, AttributeError):

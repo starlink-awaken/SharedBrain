@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -125,6 +126,7 @@ def test_concrete_agent_describe_returns_agent_card():
 
 def test_concrete_agent_heartbeat_structure():
     """AgentDaemonBase.heartbeat() must return dict with required keys."""
+
     class ConcreteAgent(AgentDaemonBase):
         def process_task(self, task_payload):
             return {"status": "SUCCESS"}

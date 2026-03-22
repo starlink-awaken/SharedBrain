@@ -20,15 +20,19 @@ from .base import IContentExtractor, StructuredKnowledge
 @dataclass
 class JsonPathConfig:
     """JSON路径配置，支持嵌套字段提取"""
+
     title_path: str | None = None  # 例如: "data.title", "meta.name"
-    body_path: str | None = None   # 例如: "content", "data.description"
-    uri_path: str | None = None    # 例如: "url", "link"
-    metadata_paths: dict[str, str] = field(default_factory=dict)  # 例如: {"author": "data.author", "date": "created_at"}
+    body_path: str | None = None  # 例如: "content", "data.description"
+    uri_path: str | None = None  # 例如: "url", "link"
+    metadata_paths: dict[str, str] = field(
+        default_factory=dict
+    )  # 例如: {"author": "data.author", "date": "created_at"}
 
 
 @dataclass
 class JsonExtractionConfig:
     """JSON提取配置"""
+
     # 默认字段映射
     default_title_field: str = "title"
     default_body_field: str = "content"
@@ -71,9 +75,9 @@ class JsonContentExtractor(IContentExtractor):
         """解析JSON数据"""
         if isinstance(raw.data, bytes):
             try:
-                json_str = raw.data.decode('utf-8')
+                json_str = raw.data.decode("utf-8")
             except UnicodeDecodeError:
-                json_str = raw.data.decode('latin-1', errors='replace')
+                json_str = raw.data.decode("latin-1", errors="replace")
         else:
             json_str = raw.data
 
@@ -121,10 +125,7 @@ class JsonContentExtractor(IContentExtractor):
         return results
 
     def _extract_single(
-        self,
-        json_data: dict,
-        raw: RawContent,
-        item_index: int | None = None
+        self, json_data: dict, raw: RawContent, item_index: int | None = None
     ) -> StructuredKnowledge:
         """从单个JSON对象中提取知识"""
         # 提取标题
@@ -135,12 +136,10 @@ class JsonContentExtractor(IContentExtractor):
 
         # 验证内容长度
         if len(body) < self.config.min_body_length:
-            raise ValueError(
-                f"Body content too short: {len(body)} < {self.config.min_body_length}"
-            )
+            raise ValueError(f"Body content too short: {len(body)} < {self.config.min_body_length}")
 
         if len(body) > self.config.max_body_length:
-            body = body[:self.config.max_body_length]
+            body = body[: self.config.max_body_length]
 
         # 提取URI
         uri = self._extract_uri(json_data, raw)
@@ -149,18 +148,11 @@ class JsonContentExtractor(IContentExtractor):
         metadata = self._extract_metadata(json_data, raw, item_index)
 
         return StructuredKnowledge(
-            title=title,
-            body=body,
-            uri=uri,
-            metadata=metadata,
-            visibility="private"
+            title=title, body=body, uri=uri, metadata=metadata, visibility="private"
         )
 
     def _extract_title(
-        self,
-        json_data: dict,
-        raw: RawContent,
-        item_index: int | None = None
+        self, json_data: dict, raw: RawContent, item_index: int | None = None
     ) -> str:
         """提取标题"""
         # 优先使用配置的路径
@@ -262,16 +254,13 @@ class JsonContentExtractor(IContentExtractor):
         return raw.uri
 
     def _extract_metadata(
-        self,
-        json_data: dict,
-        raw: RawContent,
-        item_index: int | None = None
+        self, json_data: dict, raw: RawContent, item_index: int | None = None
     ) -> dict:
         """提取元数据"""
         metadata = {
             "content_type": raw.content_type,
             "extraction_method": "json_extractor",
-            "original_uri": raw.uri
+            "original_uri": raw.uri,
         }
 
         # 添加索引（如果是数组项）
@@ -286,8 +275,15 @@ class JsonContentExtractor(IContentExtractor):
 
         # 提取常见元数据字段
         common_meta_fields = [
-            "author", "created_at", "updated_at", "published_at",
-            "id", "uuid", "tags", "category", "source"
+            "author",
+            "created_at",
+            "updated_at",
+            "published_at",
+            "id",
+            "uuid",
+            "tags",
+            "category",
+            "source",
         ]
         for fld in common_meta_fields:
             if fld in json_data and fld not in metadata:
@@ -322,11 +318,13 @@ class JsonContentExtractor(IContentExtractor):
                 # 转换连字符和下划线为空格
                 title = last_part.replace("-", " ").replace("_", " ")
                 import re
-                title = re.sub(r'\s+', ' ', title).strip().title()
+
+                title = re.sub(r"\s+", " ", title).strip().title()
                 if title:
                     return title
 
         # 最终回退：使用域名
         from urllib.parse import urlparse
+
         parsed = urlparse(uri)
         return parsed.netloc or "Untitled Content"

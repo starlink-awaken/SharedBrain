@@ -24,10 +24,11 @@ def test_bos_root_isolation():
         "data/organs",
         "data/archive",
         "config/core",
-        "logs"
+        "logs",
     ]
     for d in required_dirs:
         assert (root_path / d).is_dir(), f"Missing required directory: {d}"
+
 
 def test_singleton_leakage_prevention():
     """验证 tests/conftest.py 通过 shared helper 管理 legacy sys.path 合约。"""
@@ -40,9 +41,7 @@ def test_singleton_leakage_prevention():
     assert '"tests.unit.bootstrap"' in conftest_source
     assert "sys.path.insert(0" not in conftest_source
 
-    for snippet in (
-        'resolved_root / "organs" / domain / "organs"',
-    ):
+    for snippet in ('resolved_root / "organs" / domain / "organs"',):
         assert snippet in helper_source
 
     for removed_snippet in (
@@ -74,7 +73,9 @@ def test_legacy_test_path_helper_preserves_declared_domain_precedence(monkeypatc
     spec = importlib.util.find_spec("main_controller")
 
     assert spec is not None
-    assert spec.origin == str((PROJECT_ROOT / "organs" / "D-Economy" / "organs" / "main_controller.py").resolve())
+    assert spec.origin == str(
+        (PROJECT_ROOT / "organs" / "D-Economy" / "organs" / "main_controller.py").resolve()
+    )
     assert sys.path.index(economy_path) < sys.path.index(memory_path)
 
 
@@ -122,14 +123,9 @@ def test_organ_bootstrap_helpers_stay_project_root_only() -> None:
 
     for path in organ_bootstraps:
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        helper_names = [
-            node.name
-            for node in tree.body
-            if isinstance(node, ast.FunctionDef)
-        ]
+        helper_names = [node.name for node in tree.body if isinstance(node, ast.FunctionDef)]
         assert helper_names == ["ensure_project_root_on_sys_path"], (
-            f"{path.relative_to(PROJECT_ROOT)} exposes unexpected bootstrap helpers: "
-            f"{helper_names}"
+            f"{path.relative_to(PROJECT_ROOT)} exposes unexpected bootstrap helpers: {helper_names}"
         )
 
 

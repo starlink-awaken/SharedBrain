@@ -66,6 +66,7 @@ from organs.D_Economy.organs.economic_governor import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def gov() -> EconomicGovernor:
     """Fresh EconomicGovernor per test (no live DB needed)."""
@@ -87,6 +88,7 @@ def gov() -> EconomicGovernor:
 # 1. Observability: _metrics initial state
 # ---------------------------------------------------------------------------
 
+
 class TestMetricsInitialState:
     """_metrics dict is populated on creation."""
 
@@ -95,7 +97,13 @@ class TestMetricsInitialState:
         assert isinstance(gov._metrics, dict)
 
     def test_metrics_keys_present(self, gov):
-        for key in ("operations", "errors", "last_ts", "conservation_checks", "conservation_breaches"):
+        for key in (
+            "operations",
+            "errors",
+            "last_ts",
+            "conservation_checks",
+            "conservation_breaches",
+        ):
             assert key in gov._metrics, f"Expected key '{key}' in _metrics"
 
     def test_metrics_initial_values(self, gov):
@@ -109,6 +117,7 @@ class TestMetricsInitialState:
 # ---------------------------------------------------------------------------
 # 2. check_conservation increments metrics
 # ---------------------------------------------------------------------------
+
 
 class TestCheckConservationMetrics:
     """check_conservation correctly increments metrics counters."""
@@ -150,6 +159,7 @@ class TestCheckConservationMetrics:
 # 3. health_check()
 # ---------------------------------------------------------------------------
 
+
 class TestHealthCheck:
     """health_check() returns a valid, structured dict."""
 
@@ -176,8 +186,13 @@ class TestHealthCheck:
         g = EconomicGovernor.__new__(EconomicGovernor)
         g._lock = threading.Lock()
         g._warnings_issued = 0
-        g._metrics = {"operations": 0, "errors": 0, "last_ts": 0.0,
-                      "conservation_checks": 0, "conservation_breaches": 0}
+        g._metrics = {
+            "operations": 0,
+            "errors": 0,
+            "last_ts": 0.0,
+            "conservation_checks": 0,
+            "conservation_breaches": 0,
+        }
         result = g.health_check()
         assert result["ledger_available"] is False
         assert result["status"] == "degraded"
@@ -201,6 +216,7 @@ class TestHealthCheck:
 # ---------------------------------------------------------------------------
 # 4. describe()
 # ---------------------------------------------------------------------------
+
 
 class TestDescribe:
     """describe() exposes correct identity and capabilities."""
@@ -235,6 +251,7 @@ class TestDescribe:
 # 5. heartbeat()
 # ---------------------------------------------------------------------------
 
+
 class TestHeartbeat:
     """heartbeat() returns liveness dict."""
 
@@ -259,18 +276,27 @@ class TestHeartbeat:
 # 6. accept()
 # ---------------------------------------------------------------------------
 
+
 class TestAccept:
     """accept() routes particles to correct handlers."""
 
     def test_accept_conservation_check_ok(self, gov):
-        particle = {"action": "economy.conservation.check", "session_nectar": 10.0, "session_eu": 100.0}
+        particle = {
+            "action": "economy.conservation.check",
+            "session_nectar": 10.0,
+            "session_eu": 100.0,
+        }
         result = gov.accept(particle)
         assert result["status"] == "ok"
         assert "conserved" in result
         assert result["conserved"] is True
 
     def test_accept_conservation_check_breach(self, gov):
-        particle = {"action": "economy.conservation.check", "session_nectar": 80.0, "session_eu": 100.0}
+        particle = {
+            "action": "economy.conservation.check",
+            "session_nectar": 80.0,
+            "session_eu": 100.0,
+        }
         result = gov.accept(particle)
         assert result["status"] == "ok"
         assert result["conserved"] is False
@@ -312,6 +338,7 @@ class TestAccept:
 # ---------------------------------------------------------------------------
 # 7. Thread safety
 # ---------------------------------------------------------------------------
+
 
 class TestThreadSafety:
     """Governor metrics remain consistent under concurrent calls."""

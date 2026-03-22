@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -31,6 +32,7 @@ from nucleus.Z_Spore.bootstrap import LinkManager, genesis_reboot  # noqa: E402
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
+
 def _make_link_manager(tmp_path: Path) -> tuple[LinkManager, Path, Path]:
     workspace = tmp_path / "workspace"
     spore_root = tmp_path / "spore"
@@ -40,6 +42,7 @@ def _make_link_manager(tmp_path: Path) -> tuple[LinkManager, Path, Path]:
 
 
 # ── T3k: LinkManager initialisation ─────────────────────────────────────────
+
 
 class TestLinkManager_Init:
     def test_stats_all_zero_on_creation(self, tmp_path):
@@ -59,6 +62,7 @@ class TestLinkManager_Init:
 
 
 # ── T3l: verify_symlink ──────────────────────────────────────────────────────
+
 
 class TestLinkManager_VerifySymlink:
     def test_non_symlink_returns_false(self, tmp_path):
@@ -102,6 +106,7 @@ class TestLinkManager_VerifySymlink:
 
 # ── T3m: create_or_update_link ───────────────────────────────────────────────
 
+
 class TestLinkManager_CreateOrUpdate:
     def test_missing_source_returns_false(self, tmp_path):
         lm, _, _ = _make_link_manager(tmp_path)
@@ -133,6 +138,7 @@ class TestLinkManager_CreateOrUpdate:
 
 # ── T3n: batch_create_or_update_links ────────────────────────────────────────
 
+
 class TestLinkManager_Batch:
     def test_batch_returns_result_dict(self, tmp_path):
         lm, _, spore_root = _make_link_manager(tmp_path)
@@ -152,6 +158,7 @@ class TestLinkManager_Batch:
 
 
 # ── T3o: genesis_reboot ──────────────────────────────────────────────────────
+
 
 class TestGenesisReboot:
     def test_exits_nonzero_when_spore_root_missing(self, tmp_path):

@@ -15,6 +15,7 @@ Tags:
 - loader
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -37,7 +38,6 @@ from typing import Any
 from nucleus.interfaces import IOrgan
 
 _log = logging.getLogger(__name__)
-
 
 
 @dataclass
@@ -118,7 +118,7 @@ class MicrokernelConfig:
             import yaml
         except ImportError:
             raise ImportError(
-                "PyYAML is required for configuration loading. " "Install with: pip install pyyaml"
+                "PyYAML is required for configuration loading. Install with: pip install pyyaml"
             ) from None
 
         with open(config_path, encoding="utf-8") as f:

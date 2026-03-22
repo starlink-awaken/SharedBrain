@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -40,7 +41,7 @@ async def run_test():
         worker_id="worker-mock-01",
         persona="@Builder",
         capabilities=["code.refinement"],
-        cli_command=["python3", mock_cli_path]
+        cli_command=["python3", mock_cli_path],
     )
 
     # Register worker manually for the test
@@ -50,7 +51,7 @@ async def run_test():
         persona=worker.persona,
         capabilities=worker.capabilities,
         max_concurrency=1,
-        endpoint="cli_subprocess_wrapper"
+        endpoint="cli_subprocess_wrapper",
     )
     registry.register(card)
 
@@ -80,7 +81,9 @@ async def run_test():
 
     # 6. Verify Database State
     conn = sqlite3.connect(orchestrator.db_path)
-    tasks = conn.execute("SELECT id, summary, status FROM tasks WHERE parent_id = ?", (vision_id,)).fetchall()
+    tasks = conn.execute(
+        "SELECT id, summary, status FROM tasks WHERE parent_id = ?", (vision_id,)
+    ).fetchall()
     conn.close()
 
     print("\n=== Task State Verification ===")
@@ -90,6 +93,7 @@ async def run_test():
     # Cleanup
     worker.stop()
     print("=== Test Finished ===")
+
 
 if __name__ == "__main__":
     asyncio.run(run_test())

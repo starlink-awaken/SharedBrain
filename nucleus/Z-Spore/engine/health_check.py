@@ -34,6 +34,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
 class HealthStatus(Enum):
     """健康状态枚举"""
 

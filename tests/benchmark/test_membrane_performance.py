@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -376,9 +377,9 @@ class TestMembranePerformance:
         elapsed = time.perf_counter() - start
 
         print("\n并发验证性能测试 (10 线程 x100 次):")
-        print(f"  总耗时：{elapsed*1000:.2f}ms")
+        print(f"  总耗时：{elapsed * 1000:.2f}ms")
         print(f"  总验证数：{len(results)}")
-        print(f"  吞吐量：{len(results)/elapsed:.0f} ops/sec")
+        print(f"  吞吐量：{len(results) / elapsed:.0f} ops/sec")
 
         assert len(errors) == 0, f"并发错误：{errors}"
         assert len(results) == 1000

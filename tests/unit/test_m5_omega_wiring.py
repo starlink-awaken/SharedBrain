@@ -7,6 +7,7 @@ Tests for M5-Omega wiring:
   3. AutoHealer._broadcast_healing_fact() — federation proposal + p2p broadcast
   4. Federation proposal failure does NOT block p2p broadcast
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -48,9 +49,7 @@ class TestBridgeTopologyGraph:
 
         with patch("importlib.import_module", return_value=fake_module) as mock_import:
             EventBus.bridge_topology_graph()
-            mock_import.assert_called_once_with(
-                "organs.D_Monitoring.organs.topology_graph"
-            )
+            mock_import.assert_called_once_with("organs.D_Monitoring.organs.topology_graph")
 
         assert EventBus._topology_graph is fake_topo
         assert EventBus._topology_bridge is fake_bridge
@@ -82,9 +81,7 @@ class TestBridgeTopologyGraph:
 
     def test_bridge_import_error_is_silent(self):
         """When the topology module is unavailable, no exception escapes."""
-        with patch(
-            "importlib.import_module", side_effect=ImportError("no module")
-        ):
+        with patch("importlib.import_module", side_effect=ImportError("no module")):
             EventBus.bridge_topology_graph()  # must not raise
 
         assert EventBus._topology_graph is None
@@ -92,9 +89,7 @@ class TestBridgeTopologyGraph:
 
     def test_bridge_generic_exception_is_silent(self):
         """Arbitrary exceptions during wiring are caught and logged."""
-        with patch(
-            "importlib.import_module", side_effect=RuntimeError("boom")
-        ):
+        with patch("importlib.import_module", side_effect=RuntimeError("boom")):
             EventBus.bridge_topology_graph()  # must not raise
 
         assert EventBus._topology_graph is None
@@ -143,11 +138,13 @@ class TestBroadcastHealingFact:
     @pytest.fixture()
     def healer(self):
         from organs.D_Genesis.organs.auto_healer import AutoHealer
+
         return AutoHealer()
 
     @pytest.fixture()
     def sample_metrics(self):
         from organs.D_Genesis.organs.auto_healer import HealingMetrics
+
         return HealingMetrics(tests_run=10, tests_passed=9, tests_failed=1)
 
     def test_calls_federation_proposal_then_p2p_broadcast(self, healer, sample_metrics):
@@ -162,9 +159,7 @@ class TestBroadcastHealingFact:
             "nucleus.Z_Microkernel.organs.uri_router.Router.call",
             side_effect=fake_router_call,
         ):
-            asyncio.run(
-                healer._broadcast_healing_fact("test_pattern", "diff_data", sample_metrics)
-            )
+            asyncio.run(healer._broadcast_healing_fact("test_pattern", "diff_data", sample_metrics))
 
         assert len(call_order) == 2
         assert call_order[0] == "bos://gateway/healing/propose"
@@ -182,9 +177,7 @@ class TestBroadcastHealingFact:
             "nucleus.Z_Microkernel.organs.uri_router.Router.call",
             side_effect=capture_call,
         ):
-            asyncio.run(
-                healer._broadcast_healing_fact("pattern_x", "diff_x", sample_metrics)
-            )
+            asyncio.run(healer._broadcast_healing_fact("pattern_x", "diff_x", sample_metrics))
 
         # First call is the federation proposal
         proposal = captured_params[0]["params"]
@@ -206,9 +199,7 @@ class TestBroadcastHealingFact:
             "nucleus.Z_Microkernel.organs.uri_router.Router.call",
             side_effect=capture_call,
         ):
-            asyncio.run(
-                healer._broadcast_healing_fact("pat", "dif", sample_metrics)
-            )
+            asyncio.run(healer._broadcast_healing_fact("pat", "dif", sample_metrics))
 
         broadcast = captured[1]
         assert broadcast["uri"] == "bos://gateway/p2p/broadcast"
@@ -229,11 +220,13 @@ class TestFederationFailureDoesNotBlockBroadcast:
     @pytest.fixture()
     def healer(self):
         from organs.D_Genesis.organs.auto_healer import AutoHealer
+
         return AutoHealer()
 
     @pytest.fixture()
     def sample_metrics(self):
         from organs.D_Genesis.organs.auto_healer import HealingMetrics
+
         return HealingMetrics(tests_run=5, tests_passed=5)
 
     def test_p2p_broadcast_succeeds_when_federation_raises(self, healer, sample_metrics):
@@ -250,9 +243,7 @@ class TestFederationFailureDoesNotBlockBroadcast:
             "nucleus.Z_Microkernel.organs.uri_router.Router.call",
             side_effect=flaky_call,
         ):
-            asyncio.run(
-                healer._broadcast_healing_fact("p", "d", sample_metrics)
-            )
+            asyncio.run(healer._broadcast_healing_fact("p", "d", sample_metrics))
 
         assert "bos://gateway/healing/propose" in call_log
         assert "bos://gateway/p2p/broadcast" in call_log
@@ -271,15 +262,14 @@ class TestFederationFailureDoesNotBlockBroadcast:
             "nucleus.Z_Microkernel.organs.uri_router.Router.call",
             side_effect=error_call,
         ):
-            asyncio.run(
-                healer._broadcast_healing_fact("p", "d", sample_metrics)
-            )
+            asyncio.run(healer._broadcast_healing_fact("p", "d", sample_metrics))
 
         assert len(call_log) == 2
         assert call_log[1] == "bos://gateway/p2p/broadcast"
 
     def test_no_exception_when_both_calls_fail(self, healer, sample_metrics):
         """Even if both calls fail, _broadcast_healing_fact should not raise."""
+
         async def all_fail(uri, params):
             raise RuntimeError("total failure")
 
@@ -288,6 +278,4 @@ class TestFederationFailureDoesNotBlockBroadcast:
             side_effect=all_fail,
         ):
             # Must not raise
-            asyncio.run(
-                healer._broadcast_healing_fact("p", "d", sample_metrics)
-            )
+            asyncio.run(healer._broadcast_healing_fact("p", "d", sample_metrics))

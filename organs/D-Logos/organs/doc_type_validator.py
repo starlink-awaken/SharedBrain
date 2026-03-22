@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import re
@@ -31,7 +32,6 @@ class DocTypeValidator(BaseMembrane):
     def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Logos/organs/meta_validate.py")
         super().initialize()
-
 
     REQUIRED_FRONTMATTER: list[str] = ["Type", "Status", "Layer", "Summary", "Updated"]
     VALID_STATUSES: set[str] = {"ACTIVE", "DRAFT", "DEPRECATED", "ARCHIVED"}
@@ -228,5 +228,3 @@ class DocTypeValidator(BaseMembrane):
 # ============================================================
 # End Mechanism 1
 # ============================================================
-
-

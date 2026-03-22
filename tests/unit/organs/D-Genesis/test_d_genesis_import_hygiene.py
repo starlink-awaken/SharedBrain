@@ -54,10 +54,15 @@ CANONICAL_IMPORT_TARGETS = {
 
 
 def test_d_genesis_selected_tests_avoid_sys_path_injection() -> None:
-    targets = [GENESIS_ROOT / "conftest.py", *(GENESIS_ROOT / name for name in CANONICAL_IMPORT_TARGETS)]
+    targets = [
+        GENESIS_ROOT / "conftest.py",
+        *(GENESIS_ROOT / name for name in CANONICAL_IMPORT_TARGETS),
+    ]
     for path in targets:
         lines = path.read_text(encoding="utf-8").splitlines()
-        assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines), path.as_posix()
+        assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines), (
+            path.as_posix()
+        )
 
 
 def test_d_genesis_selected_tests_use_canonical_imports() -> None:

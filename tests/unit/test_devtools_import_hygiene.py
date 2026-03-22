@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -13,7 +14,9 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CONFIG_VALIDATION_SCRIPT = PROJECT_ROOT / "tests" / "tools" / "devtools" / "test_config_validation.py"
+CONFIG_VALIDATION_SCRIPT = (
+    PROJECT_ROOT / "tests" / "tools" / "devtools" / "test_config_validation.py"
+)
 RULE_VALIDATOR_SCRIPT = PROJECT_ROOT / "tests" / "tools" / "devtools" / "test_rule_validator.py"
 
 
@@ -38,9 +41,13 @@ def test_devtools_test_scripts_use_local_bootstrap_and_canonical_rule_imports() 
     for script, snippets in expected.items():
         source = script.read_text(encoding="utf-8")
         for needle in forbidden:
-            assert needle not in source, f"{script.name} regressed to legacy devtools import hack: {needle}"
+            assert needle not in source, (
+                f"{script.name} regressed to legacy devtools import hack: {needle}"
+            )
         for snippet in snippets:
-            assert snippet in source, f"{script.name} missing expected import hygiene snippet: {snippet}"
+            assert snippet in source, (
+                f"{script.name} missing expected import hygiene snippet: {snippet}"
+            )
 
 
 def test_devtools_test_scripts_import_cleanly_via_package_paths() -> None:

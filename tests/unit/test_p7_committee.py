@@ -1,4 +1,5 @@
 """Tests for dynamic committee system (Phase 7 WS-A)."""
+
 from __future__ import annotations
 
 from organs.D_Governance.organs.committee import (
@@ -114,7 +115,9 @@ class TestCommittee:
 
     def test_deliberate_with_context_and_options(self) -> None:
         c = Committee.create_standard("TestProject")
-        result = c.deliberate("Pick DB", context="We need persistence", options=["postgres", "sqlite"])
+        result = c.deliberate(
+            "Pick DB", context="We need persistence", options=["postgres", "sqlite"]
+        )
         assert result.item.context == "We need persistence"
         assert "postgres" in result.item.options
 

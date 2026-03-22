@@ -22,6 +22,7 @@ from nucleus.Z_Spore.bootstrap_transaction import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_source(tmp: Path, name: str = "src.txt") -> Path:
     """Create a real file to serve as symlink source."""
     f = tmp / name
@@ -39,6 +40,7 @@ def _make_link(tmp: Path, target_name: str, source: Path) -> Path:
 # ---------------------------------------------------------------------------
 # begin()
 # ---------------------------------------------------------------------------
+
 
 class TestBegin:
     def test_begin_creates_snapshot(self, tmp_path: Path) -> None:
@@ -61,6 +63,7 @@ class TestBegin:
 # execute()
 # ---------------------------------------------------------------------------
 
+
 class TestExecute:
     def test_execute_creates_links(self, tmp_path: Path) -> None:
         _src = _make_source(tmp_path, "origin.txt")
@@ -77,10 +80,12 @@ class TestExecute:
         _make_source(tmp_path, "good.txt")
         tx = BootstrapTransaction(tmp_path)
         tx.begin()
-        result = tx.execute({
-            "link_good.txt": "good.txt",
-            "link_bad.txt": "nonexistent.txt",
-        })
+        result = tx.execute(
+            {
+                "link_good.txt": "good.txt",
+                "link_bad.txt": "nonexistent.txt",
+            }
+        )
         assert result.success is False
         assert result.failed_links >= 1
         # The first link should have been rolled back
@@ -90,6 +95,7 @@ class TestExecute:
 # ---------------------------------------------------------------------------
 # verify()
 # ---------------------------------------------------------------------------
+
 
 class TestVerify:
     def test_verify_valid_links(self, tmp_path: Path) -> None:
@@ -116,6 +122,7 @@ class TestVerify:
 # ---------------------------------------------------------------------------
 # commit() / rollback()
 # ---------------------------------------------------------------------------
+
 
 class TestCommitRollback:
     def test_commit_clears_rollback(self, tmp_path: Path) -> None:
@@ -144,6 +151,7 @@ class TestCommitRollback:
 # save / load snapshot
 # ---------------------------------------------------------------------------
 
+
 class TestSnapshot:
     def test_save_load_snapshot(self, tmp_path: Path) -> None:
         tx = BootstrapTransaction(tmp_path)
@@ -165,6 +173,7 @@ class TestSnapshot:
 # capture_state
 # ---------------------------------------------------------------------------
 
+
 class TestCaptureState:
     def test_capture_state_with_symlinks(self, tmp_path: Path) -> None:
         src = _make_source(tmp_path, "cs.txt")
@@ -183,6 +192,7 @@ class TestCaptureState:
 # ---------------------------------------------------------------------------
 # Events
 # ---------------------------------------------------------------------------
+
 
 class TestEvents:
     def test_event_callbacks_fire(self, tmp_path: Path) -> None:
@@ -208,6 +218,7 @@ class TestEvents:
 # History / last snapshot
 # ---------------------------------------------------------------------------
 
+
 class TestHistory:
     def test_get_history(self, tmp_path: Path) -> None:
         _make_source(tmp_path, "h.txt")
@@ -228,6 +239,7 @@ class TestHistory:
 # ---------------------------------------------------------------------------
 # Full lifecycle
 # ---------------------------------------------------------------------------
+
 
 class TestLifecycle:
     def test_full_transaction_lifecycle(self, tmp_path: Path) -> None:
@@ -267,6 +279,7 @@ class TestLifecycle:
 # ---------------------------------------------------------------------------
 # Thread safety
 # ---------------------------------------------------------------------------
+
 
 class TestThreadSafety:
     def test_thread_safety(self, tmp_path: Path) -> None:

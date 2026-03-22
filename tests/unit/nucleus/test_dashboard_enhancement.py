@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import os
@@ -43,11 +44,10 @@ def test_dashboard_render_contains_soul_and_symphony(tmp_path):
         )
         conn.commit()
 
-
     # Mock rendering output
     dash = LeviathanDashboard(root_dir=str(root))
 
-    with patch('nucleus.Z_Microkernel.organs.leviathan_dashboard._log.info') as mock_log:
+    with patch("nucleus.Z_Microkernel.organs.leviathan_dashboard._log.info") as mock_log:
         dash.render()
 
         # Join all call args

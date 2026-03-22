@@ -6,6 +6,7 @@ Version: 1.0.0
 Summary: Kademlia Routing Table for structured P2P node lookup.
 ---
 """
+
 import hashlib
 
 
@@ -16,13 +17,15 @@ class KNode:
         self.port = port
         self.id_int = int(hashlib.sha1(node_id.encode()).hexdigest(), 16)
 
+
 class KademliaRoutingTable:
     """[PB-5] 实现基于 XOR 距离的 Kademlia 路由表。"""
+
     def __init__(self, local_node_id: str, k: int = 20):
         self.local_node_id = local_node_id
         self.local_id_int = int(hashlib.sha1(local_node_id.encode()).hexdigest(), 16)
         self.k = k
-        self.buckets = [[] for _ in range(160)] # SHA-1 160 bits
+        self.buckets = [[] for _ in range(160)]  # SHA-1 160 bits
 
     def _xor_distance(self, id1: int, id2: int) -> int:
         return id1 ^ id2
@@ -32,7 +35,8 @@ class KademliaRoutingTable:
             return
         distance = self._xor_distance(self.local_id_int, node.id_int)
         bucket_index = distance.bit_length() - 1
-        if bucket_index < 0: bucket_index = 0
+        if bucket_index < 0:
+            bucket_index = 0
 
         bucket = self.buckets[bucket_index]
         # 简化逻辑：如果不在桶里且桶未满，则添加

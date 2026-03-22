@@ -20,6 +20,7 @@ _log = logging.getLogger(__name__)
 
 class ErrorCategory(Enum):
     """Actionable error categories"""
+
     TRANSIENT = "transient"  # Retry will succeed
     PERMANENT = "permanent"  # Retry won't help
     RATE_LIMIT = "rate_limit"  # Back off required
@@ -62,8 +63,8 @@ class ErrorClassifier:
             return self.ERROR_MAPPING[error_type]
 
         # Check HTTP errors
-        if hasattr(error, 'status'):
-            status = getattr(error, 'status', 0)
+        if hasattr(error, "status"):
+            status = getattr(error, "status", 0)
             if status == 429:
                 return ErrorCategory.RATE_LIMIT
             elif 400 <= status < 500:
@@ -94,7 +95,7 @@ class ErrorClassifier:
             ErrorCategory.RATE_LIMIT: "Back off and retry later",
             ErrorCategory.AUTH_FAILURE: "Refresh credentials and retry",
             ErrorCategory.VALIDATION_ERROR: "Fix input content and retry",
-            ErrorCategory.SYSTEM_ERROR: "Alert operations team"
+            ErrorCategory.SYSTEM_ERROR: "Alert operations team",
         }
         return actions.get(category, "Unknown error category")
 
@@ -111,11 +112,10 @@ class ErrorClassifier:
         return category in {
             ErrorCategory.TRANSIENT,
             ErrorCategory.RATE_LIMIT,
-            ErrorCategory.AUTH_FAILURE
+            ErrorCategory.AUTH_FAILURE,
         }
 
-    def classify_with_context(self, error: Exception,
-                               source_id: str) -> dict:
+    def classify_with_context(self, error: Exception, source_id: str) -> dict:
         """
         Classify error with full context
 
@@ -135,7 +135,7 @@ class ErrorClassifier:
             "source_id": source_id,
             "error_type": type(error).__name__,
             "error_message": str(error),
-            "traceback": traceback.format_exc() if _log.level <= logging.DEBUG else None
+            "traceback": traceback.format_exc() if _log.level <= logging.DEBUG else None,
         }
 
     def log_error(self, error: Exception, source_id: str):
@@ -150,13 +150,11 @@ class ErrorClassifier:
 
         if context["retryable"]:
             _log.warning(
-                f"Retryable error for {source_id}: "
-                f"{context['category']} - {context['action']}"
+                f"Retryable error for {source_id}: {context['category']} - {context['action']}"
             )
         else:
             _log.error(
-                f"Non-retryable error for {source_id}: "
-                f"{context['category']} - {context['action']}"
+                f"Non-retryable error for {source_id}: {context['category']} - {context['action']}"
             )
 
 
@@ -181,10 +179,7 @@ class ErrorStatistics:
         if source_id not in self._counts:
             return {}
 
-        return {
-            category.value: count
-            for category, count in self._counts[source_id].items()
-        }
+        return {category.value: count for category, count in self._counts[source_id].items()}
 
     def reset_statistics(self, source_id: str):
         """Reset statistics for a source"""

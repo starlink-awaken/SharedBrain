@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -89,9 +90,7 @@ def test_operations():
 
     # Test op1
     result1 = meta.op1_future_lookback(
-        decision="Test decision",
-        timepoint="3 years later",
-        context={}
+        decision="Test decision", timepoint="3 years later", context={}
     )
     assert result1.success, "op1 failed"
     assert "future_perspective" in result1.output_data
@@ -99,9 +98,7 @@ def test_operations():
 
     # Test op2
     result2 = meta.op2_multi_perspective_analysis(
-        problem="Test problem",
-        perspectives=["user", "developer"],
-        context={}
+        problem="Test problem", perspectives=["user", "developer"], context={}
     )
     assert result2.success, "op2 failed"
     assert "perspective_analyses" in result2.output_data
@@ -109,9 +106,7 @@ def test_operations():
 
     # Test op3
     result3 = meta.op3_counterfactual_test(
-        decision="Test decision",
-        scenarios=["high_load"],
-        context={}
+        decision="Test decision", scenarios=["high_load"], context={}
     )
     assert result3.success, "op3 failed"
     assert "scenario_evaluations" in result3.output_data
@@ -122,7 +117,7 @@ def test_operations():
         prediction={"value": 10},
         actual_result={"value": 12},
         assumptions=["test assumption"],
-        context={}
+        context={},
     )
     assert result4.success, "op4 failed"
     assert "diff_analysis" in result4.output_data
@@ -130,9 +125,7 @@ def test_operations():
 
     # Test op5
     result5 = meta.op5_process_audit(
-        process_trace={"operation": "test"},
-        quality_standards=None,
-        context={}
+        process_trace={"operation": "test"}, quality_standards=None, context={}
     )
     assert result5.success, "op5 failed"
     assert "quality_assessment" in result5.output_data
@@ -140,20 +133,14 @@ def test_operations():
 
     # Test op6
     result6 = meta.op6_self_evolution(
-        historical_data={"errors": []},
-        optimization_goals=None,
-        context={}
+        historical_data={"errors": []}, optimization_goals=None, context={}
     )
     assert result6.success, "op6 failed"
     assert "optimization_suggestions" in result6.output_data
     print("✅ op6: Self Evolution works")
 
     # Test op7
-    result7 = meta.op7_knowledge_first(
-        query="Test query",
-        knowledge_sources=None,
-        context={}
-    )
+    result7 = meta.op7_knowledge_first(query="Test query", knowledge_sources=None, context={})
     assert result7.success, "op7 failed"
     assert "retrieved_knowledge" in result7.output_data
     print("✅ op7: Knowledge First works")
@@ -218,7 +205,9 @@ def main():
     results.append(("Singleton", _run_basic_check("Singleton", test_service_singleton)))
     results.append(("Operations", _run_basic_check("Operations", test_operations)))
     results.append(("Worker", _run_basic_check("Worker", test_worker)))
-    results.append(("Boundary Protocols", _run_basic_check("Boundary Protocols", test_boundary_protocols)))
+    results.append(
+        ("Boundary Protocols", _run_basic_check("Boundary Protocols", test_boundary_protocols))
+    )
 
     print("\n" + "=" * 60)
     print("Test Results Summary")

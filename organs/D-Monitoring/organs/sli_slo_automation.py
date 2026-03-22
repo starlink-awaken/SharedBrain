@@ -455,8 +455,7 @@ class SLISLOAutomation(BaseMembrane):
 
         with self._conn() as conn:
             rows = conn.execute(
-                "SELECT budget_consumed FROM slo_observations "
-                "WHERE slo_id = ? AND timestamp >= ?",
+                "SELECT budget_consumed FROM slo_observations WHERE slo_id = ? AND timestamp >= ?",
                 (slo_id, window_start),
             ).fetchall()
 
@@ -504,8 +503,7 @@ class SLISLOAutomation(BaseMembrane):
         # Check if alert already exists
         with self._conn() as conn:
             existing = conn.execute(
-                "SELECT id FROM error_budget_alerts "
-                "WHERE slo_id = ? AND acknowledged = 0",
+                "SELECT id FROM error_budget_alerts WHERE slo_id = ? AND acknowledged = 0",
                 (slo_id,),
             ).fetchall()
 
@@ -575,8 +573,7 @@ class SLISLOAutomation(BaseMembrane):
         # Get observations for period
         with self._conn() as conn:
             rows = conn.execute(
-                "SELECT success FROM slo_observations "
-                "WHERE slo_id = ? AND timestamp >= ?",
+                "SELECT success FROM slo_observations WHERE slo_id = ? AND timestamp >= ?",
                 (slo_id, period_start),
             ).fetchall()
 

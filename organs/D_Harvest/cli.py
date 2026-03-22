@@ -79,8 +79,8 @@ def cli():
 
 
 @cli.command()
-@click.option('--source', '-s', type=str, help='数据源配置文件')
-@click.option('--quality', '-q', type=str, help='质量门控配置文件')
+@click.option("--source", "-s", type=str, help="数据源配置文件")
+@click.option("--quality", "-q", type=str, help="质量门控配置文件")
 def validate(source: str | None, quality: str | None):
     """验证配置文件"""
     if source:
@@ -93,43 +93,43 @@ def validate(source: str | None, quality: str | None):
 
 
 @cli.command()
-@click.option('--source', '-s', type=str, help='数据源类型 (web/api)')
-@click.option('--url', '-u', type=str, help='数据源URL')
-@click.option('--all', '-a', is_flag=True, help='测试所有已注册的数据源')
+@click.option("--source", "-s", type=str, help="数据源类型 (web/api)")
+@click.option("--url", "-u", type=str, help="数据源URL")
+@click.option("--all", "-a", is_flag=True, help="测试所有已注册的数据源")
 def test(source: str | None, url: str | None, all: bool):
     """测试数据源连接"""
     asyncio.run(_test_sources(source, url, all))
 
 
 @cli.command()
-@click.option('--sources', '-s', is_flag=True, help='显示数据源统计')
-@click.option('--storage', '-o', is_flag=True, help='显示存储统计')
-@click.option('--health', '-h', is_flag=True, help='显示健康状态')
+@click.option("--sources", "-s", is_flag=True, help="显示数据源统计")
+@click.option("--storage", "-o", is_flag=True, help="显示存储统计")
+@click.option("--health", "-h", is_flag=True, help="显示健康状态")
 def status(sources: bool, storage: bool, health: bool):
     """查看系统状态"""
     asyncio.run(_show_status(sources, storage, health))
 
 
 @cli.command()
-@click.option('--source', '-s', type=str, help='数据源名称')
-@click.option('--limit', '-l', type=int, default=10, help='最大收割条目数')
+@click.option("--source", "-s", type=str, help="数据源名称")
+@click.option("--limit", "-l", type=int, default=10, help="最大收割条目数")
 def harvest(source: str | None, limit: int):
     """执行知识收割"""
     asyncio.run(_run_harvest(source, limit))
 
 
 @cli.command()
-@click.option('--days', '-d', type=int, default=90, help='保留天数 (默认90天)')
-@click.option('--dry-run', is_flag=True, help='模拟运行，不实际删除')
+@click.option("--days", "-d", type=int, default=90, help="保留天数 (默认90天)")
+@click.option("--dry-run", is_flag=True, help="模拟运行，不实际删除")
 def cleanup(days: int, dry_run: bool):
     """清理旧数据"""
     asyncio.run(_cleanup_old_data(days, dry_run))
 
 
 @cli.command()
-@click.option('--limit', '-l', type=int, default=100, help='最大导入条目数')
-@click.option('--quality', '-q', type=float, default=0.6, help='最低质量分数 (默认0.6)')
-@click.option('--dry-run', is_flag=True, help='模拟运行，不实际导入')
+@click.option("--limit", "-l", type=int, default=100, help="最大导入条目数")
+@click.option("--quality", "-q", type=float, default=0.6, help="最低质量分数 (默认0.6)")
+@click.option("--dry-run", is_flag=True, help="模拟运行，不实际导入")
 def import_factgraph(limit: int, quality: float, dry_run: bool):
     """导入知识到FactGraph"""
     asyncio.run(_import_to_factgraph(limit, quality, dry_run))
@@ -138,6 +138,7 @@ def import_factgraph(limit: int, quality: float, dry_run: bool):
 # =============================================================================
 # 实现函数
 # =============================================================================
+
 
 def _validate_source_config(config_path: str):
     """验证数据源配置"""
@@ -330,7 +331,7 @@ async def _run_harvest(source: str | None, limit: int):
             source_registry=registry,
             content_extractor=extractor,
             quality_gate=quality_gate,
-            knowledge_store=store
+            knowledge_store=store,
         )
 
         # 执行收割
@@ -399,19 +400,15 @@ async def _import_to_factgraph(limit: int, min_quality: float, dry_run: bool):
         importer = FactGraphImporter(store, fact_graph)
 
         # 执行导入
-        result = await importer.import_batch(
-            limit=limit,
-            min_quality=min_quality,
-            dry_run=dry_run
-        )
+        result = await importer.import_batch(limit=limit, min_quality=min_quality, dry_run=dry_run)
 
         # 显示结果
-        if result['success']:
+        if result["success"]:
             click.echo("✅ 导入成功!")
             click.echo(f"   导入条目: {result['imported']}")
             click.echo(f"   跳过条目: {result.get('skipped', 0)}")
             click.echo(f"   三元组数量: {result.get('triples', 0)}")
-            if 'message' in result:
+            if "message" in result:
                 click.echo(f"   {result['message']}")
         else:
             click.echo(f"❌ 导入失败: {result.get('error', 'Unknown error')}", err=True)
@@ -428,5 +425,5 @@ async def _import_to_factgraph(limit: int, min_quality: float, dry_run: bool):
         sys.exit(1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     cli()

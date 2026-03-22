@@ -19,6 +19,7 @@ Coverage:
   - factory.get_provider() returns correct instances
   - factory.get_best_available() returns Mock when no real keys present
 """
+
 from __future__ import annotations
 
 import os
@@ -37,6 +38,7 @@ from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
 # Helpers
 # ===========================================================================
 
+
 def _factory_no_env_keys() -> LLMProviderFactory:
     """Return a fresh factory with all real API keys stripped from environment."""
     env_patch = {
@@ -52,8 +54,8 @@ def _factory_no_env_keys() -> LLMProviderFactory:
 # AnthropicProvider — 5 tests
 # ===========================================================================
 
-class TestAnthropicProvider:
 
+class TestAnthropicProvider:
     def test_empty_api_key_not_available(self) -> None:
         """AnthropicProvider with empty key must report unavailable."""
         p = AnthropicProvider(api_key="")
@@ -88,8 +90,8 @@ class TestAnthropicProvider:
 # OpenAIProvider — 5 tests
 # ===========================================================================
 
-class TestOpenAIProvider:
 
+class TestOpenAIProvider:
     def test_empty_api_key_not_available(self) -> None:
         """OpenAIProvider with empty key must report unavailable."""
         p = OpenAIProvider(api_key="")
@@ -123,8 +125,8 @@ class TestOpenAIProvider:
 # GeminiProvider — 4 tests
 # ===========================================================================
 
-class TestGeminiProvider:
 
+class TestGeminiProvider:
     def test_empty_api_key_not_available(self) -> None:
         """GeminiProvider with empty key must report unavailable."""
         p = GeminiProvider(api_key="")
@@ -153,11 +155,13 @@ class TestGeminiProvider:
 # LLMProviderFactory — 6 tests
 # ===========================================================================
 
-class TestLLMProviderFactory:
 
+class TestLLMProviderFactory:
     def test_all_four_providers_registered(self) -> None:
         """Factory must register anthropic, openai, gemini, and mock on init."""
-        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+        with patch.dict(
+            os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
+        ):
             factory = LLMProviderFactory()
         all_providers = factory.get_all_providers()
         assert "anthropic" in all_providers
@@ -167,34 +171,44 @@ class TestLLMProviderFactory:
 
     def test_mock_always_in_available_providers(self) -> None:
         """mock must always appear in get_available_providers() (no key needed)."""
-        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+        with patch.dict(
+            os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
+        ):
             factory = LLMProviderFactory()
         assert "mock" in factory.get_available_providers()
 
     def test_get_best_available_returns_mock_when_no_keys(self) -> None:
         """When no real API keys present, best available must be MockLLMProvider."""
-        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+        with patch.dict(
+            os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
+        ):
             factory = LLMProviderFactory()
         best = factory.get_best_available()
         assert isinstance(best, MockLLMProvider)
 
     def test_get_provider_anthropic_returns_correct_type(self) -> None:
         """get_provider('anthropic') must return an AnthropicProvider instance."""
-        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+        with patch.dict(
+            os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
+        ):
             factory = LLMProviderFactory()
         provider = factory.get_provider("anthropic")
         assert isinstance(provider, AnthropicProvider)
 
     def test_get_provider_nonexistent_raises_key_error(self) -> None:
         """get_provider() must raise KeyError for an unregistered name."""
-        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+        with patch.dict(
+            os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
+        ):
             factory = LLMProviderFactory()
         with pytest.raises(KeyError):
             factory.get_provider("nonexistent_provider_xyz")
 
     def test_priority_chain_anthropic_before_openai_before_gemini_before_mock(self) -> None:
         """Priority list must follow: anthropic > openai > gemini > mock."""
-        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}):
+        with patch.dict(
+            os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
+        ):
             factory = LLMProviderFactory()
         # Inspect internal priority list order
         priority = factory._priority

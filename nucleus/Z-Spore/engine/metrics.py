@@ -30,6 +30,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
 @dataclass
 class MetricSnapshot:
     """指标快照"""

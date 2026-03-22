@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS neural_traces (
 )
 """
 
+
 class Tracer:
     """Distributed tracer with optional SQLite persistence.
 
@@ -63,7 +64,7 @@ class Tracer:
     """
 
     # Class-level config — tests set these directly
-    mode: str = "noop"          # "noop" | "sqlite"
+    mode: str = "noop"  # "noop" | "sqlite"
     db_path: str | None = None
 
     @classmethod
@@ -120,6 +121,7 @@ class Tracer:
     @classmethod
     def end_span(cls, span: Any = None, **kwargs: Any) -> None:
         pass
+
 
 class _NoopSpan:
     def __enter__(self) -> _NoopSpan:

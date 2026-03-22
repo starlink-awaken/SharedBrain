@@ -24,14 +24,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_architecture_loop_uses_canonical_imports() -> None:
-    source = (
-        PROJECT_ROOT / "tests/integration/test_architecture_loop.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "tests/integration/test_architecture_loop.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
     assert re.search(r"^\s*from energy_ledger import", source, re.MULTILINE) is None
     assert re.search(r"^\s*from synapse_hub import", source, re.MULTILINE) is None
-    assert (
-        "from organs.D_Economy.organs.energy_ledger import EnergyLedger" in source
-    )
+    assert "from organs.D_Economy.organs.energy_ledger import EnergyLedger" in source
     assert "from nucleus.Z_Microkernel.mesh.synapse.hub import SynapseHub" in source

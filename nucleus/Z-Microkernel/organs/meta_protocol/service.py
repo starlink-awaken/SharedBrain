@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -90,7 +91,9 @@ class MetaProtocolService:
         Private constructor - use get_instance() instead.
         """
         if MetaProtocolService._instance is not None:
-            raise RuntimeError("Use MetaProtocolService.get_instance() instead of direct instantiation")
+            raise RuntimeError(
+                "Use MetaProtocolService.get_instance() instead of direct instantiation"
+            )
 
         _log.info("Initializing MetaProtocolService")
 
@@ -117,13 +120,11 @@ class MetaProtocolService:
         config_path = Path("nucleus/Z-Spore/dna/meta_protocol_config.yaml")
 
         if not config_path.exists():
-            raise FileNotFoundError(
-                f"Meta-protocol configuration file not found: {config_path}"
-            )
+            raise FileNotFoundError(f"Meta-protocol configuration file not found: {config_path}")
 
         with open(config_path) as f:
             config = yaml.safe_load(f)
-            return config.get('meta_protocol', {})
+            return config.get("meta_protocol", {})
 
     def _get_default_config(self) -> dict[str, Any]:
         """Get default configuration.
@@ -132,23 +133,23 @@ class MetaProtocolService:
             Dict: Default configuration
         """
         return {
-            'version': '2.0.0',
-            'perspectives': [
-                {'id': 'user', 'name': 'User Perspective'},
-                {'id': 'developer', 'name': 'Developer Perspective'},
+            "version": "2.0.0",
+            "perspectives": [
+                {"id": "user", "name": "User Perspective"},
+                {"id": "developer", "name": "Developer Perspective"},
             ],
-            'scenarios': [
-                {'id': 'high_load', 'name': 'High Load Scenario'},
+            "scenarios": [
+                {"id": "high_load", "name": "High Load Scenario"},
             ],
-            'boundary_protocols': {
-                'dead_loop_threshold': 3,
-                'escalation_required': True,
-                'atomic_commits': True,
+            "boundary_protocols": {
+                "dead_loop_threshold": 3,
+                "escalation_required": True,
+                "atomic_commits": True,
             },
-            'performance': {
-                'max_concurrent_operations': 10,
-                'cache_enabled': True,
-            }
+            "performance": {
+                "max_concurrent_operations": 10,
+                "cache_enabled": True,
+            },
         }
 
     @property
@@ -180,6 +181,7 @@ class MetaProtocolService:
             from nucleus.Z_Microkernel.organs.meta_protocol.operations.op7_knowledge_first import (
                 KnowledgeFirstOperation,
             )
+
             self._operations = {
                 "op1": FutureLookbackOperation(self.config),
                 "op2": MultiPerspectiveOperation(self.config),
@@ -201,9 +203,7 @@ class MetaProtocolService:
         """
         if self._memory is None:
             try:
-                memory_module = importlib.import_module(
-                    "organs.D_Memory.organs.unified_memory_api"
-                )
+                memory_module = importlib.import_module("organs.D_Memory.organs.unified_memory_api")
                 self._memory = memory_module.UnifiedMemoryAPI()
                 _log.info("D-Memory integration initialized")
             except ImportError:
@@ -213,10 +213,7 @@ class MetaProtocolService:
     # === Core Cognitive Operations ===
 
     def op1_future_lookback(
-        self,
-        decision: str,
-        timepoint: str,
-        context: dict | None = None
+        self, decision: str, timepoint: str, context: dict | None = None
     ) -> CognitiveResult:
         """Evaluate current decision from a future perspective.
 
@@ -232,13 +229,10 @@ class MetaProtocolService:
             - long_term_value: Long-term value analysis
             - transparency: Transparency annotation
         """
-        return self.operations['op1'].execute(decision, timepoint, context or {})
+        return self.operations["op1"].execute(decision, timepoint, context or {})
 
     def op2_multi_perspective_analysis(
-        self,
-        problem: str,
-        perspectives: list[str] | None = None,
-        context: dict | None = None
+        self, problem: str, perspectives: list[str] | None = None, context: dict | None = None
     ) -> CognitiveResult:
         """Analyze problem from multiple stakeholder perspectives.
 
@@ -256,15 +250,12 @@ class MetaProtocolService:
             - transparency: Transparency annotation
         """
         if perspectives is None:
-            perspectives = [p['id'] for p in self.config.get('perspectives', [])]
+            perspectives = [p["id"] for p in self.config.get("perspectives", [])]
 
-        return self.operations['op2'].execute(problem, perspectives, context or {})
+        return self.operations["op2"].execute(problem, perspectives, context or {})
 
     def op3_counterfactual_test(
-        self,
-        decision: str,
-        scenarios: list[str] | None = None,
-        context: dict | None = None
+        self, decision: str, scenarios: list[str] | None = None, context: dict | None = None
     ) -> CognitiveResult:
         """Test decision robustness across alternative scenarios.
 
@@ -282,16 +273,16 @@ class MetaProtocolService:
             - transparency: Transparency annotation
         """
         if scenarios is None:
-            scenarios = [s['id'] for s in self.config.get('scenarios', [])]
+            scenarios = [s["id"] for s in self.config.get("scenarios", [])]
 
-        return self.operations['op3'].execute(decision, scenarios, context or {})
+        return self.operations["op3"].execute(decision, scenarios, context or {})
 
     def op4_close_loop_validation(
         self,
         prediction: dict,
         actual_result: dict,
         assumptions: list[str],
-        context: dict | None = None
+        context: dict | None = None,
     ) -> CognitiveResult:
         """Validate predictions against actual results and update assumptions.
 
@@ -308,13 +299,13 @@ class MetaProtocolService:
             - model_updates: Model update suggestions
             - transparency: Transparency annotation
         """
-        return self.operations['op4'].execute(prediction, actual_result, assumptions, context or {})
+        return self.operations["op4"].execute(prediction, actual_result, assumptions, context or {})
 
     def op5_process_audit(
         self,
         process_trace: dict,
         quality_standards: dict | None = None,
-        context: dict | None = None
+        context: dict | None = None,
     ) -> CognitiveResult:
         """Audit the quality of thinking and execution processes.
 
@@ -330,13 +321,13 @@ class MetaProtocolService:
             - lessons_extracted: Extracted lessons
             - transparency: Transparency annotation
         """
-        return self.operations['op5'].execute(process_trace, quality_standards, context or {})
+        return self.operations["op5"].execute(process_trace, quality_standards, context or {})
 
     def op6_self_evolution(
         self,
         historical_data: dict,
         optimization_goals: list[str] | None = None,
-        context: dict | None = None
+        context: dict | None = None,
     ) -> CognitiveResult:
         """Propose system optimizations based on historical data.
 
@@ -352,13 +343,10 @@ class MetaProtocolService:
             - priority_ranking: Priority ranking
             - transparency: Transparency annotation
         """
-        return self.operations['op6'].execute(historical_data, optimization_goals, context or {})
+        return self.operations["op6"].execute(historical_data, optimization_goals, context or {})
 
     def op7_knowledge_first(
-        self,
-        query: str,
-        knowledge_sources: list[str] | None = None,
-        context: dict | None = None
+        self, query: str, knowledge_sources: list[str] | None = None, context: dict | None = None
     ) -> CognitiveResult:
         """Retrieve knowledge before generating responses.
 
@@ -374,7 +362,7 @@ class MetaProtocolService:
             - synthesized_response: Knowledge-based response
             - transparency: Transparency annotation
         """
-        return self.operations['op7'].execute(query, knowledge_sources, context or {})
+        return self.operations["op7"].execute(query, knowledge_sources, context or {})
 
     # === Transparency Annotation ===
 
@@ -383,7 +371,7 @@ class MetaProtocolService:
         result: dict,
         perspectives_used: list[str],
         assumptions_made: list[str],
-        uncertainty_intervals: dict | None = None
+        uncertainty_intervals: dict | None = None,
     ) -> TransparencyAnnotation:
         """Add transparency annotation to any result.
 
@@ -408,7 +396,7 @@ class MetaProtocolService:
                 assumption_id=f"assumption_{i}",
                 description=assumption,
                 validity_condition="To be determined",
-                impact_if_invalid="To be assessed"
+                impact_if_invalid="To be assessed",
             )
             for i, assumption in enumerate(assumptions_made)
         ]
@@ -422,7 +410,7 @@ class MetaProtocolService:
                         metric_name=metric_name,
                         bounds=value,
                         confidence=0.7,
-                        reasoning=f"Uncertainty bounds for {metric_name}"
+                        reasoning=f"Uncertainty bounds for {metric_name}",
                     )
                 else:
                     # Already a UncertaintyInterval object or compatible type
@@ -435,7 +423,7 @@ class MetaProtocolService:
             perspectives_used=perspectives_used,
             assumptions_made=assumption_objects,
             uncertainty_intervals=converted_intervals,
-            confidence_level=confidence_level
+            confidence_level=confidence_level,
         )
 
     def _calculate_confidence(self, result: dict) -> float:

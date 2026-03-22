@@ -34,6 +34,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 class SemanticIndex(BaseMembrane):
     def __init__(self, registry_path=None):
         super().__init__(metadata_path="organs/D-Execution/organs/semantic_index.py")

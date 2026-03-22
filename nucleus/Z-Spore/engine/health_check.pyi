@@ -5,10 +5,10 @@ from enum import Enum
 from typing import Any
 
 class HealthStatus(Enum):
-    HEALTHY = 'healthy'
-    DEGRADED = 'degraded'
-    UNHEALTHY = 'unhealthy'
-    UNKNOWN = 'unknown'
+    HEALTHY = "healthy"
+    DEGRADED = "degraded"
+    UNHEALTHY = "unhealthy"
+    UNKNOWN = "unknown"
 
 @dataclass
 class HealthCheckResult:
@@ -18,6 +18,7 @@ class HealthCheckResult:
     details: dict[str, Any] = field(default_factory=dict)
     timestamp: float = field(default_factory=time.time)
     duration_ms: float = ...
+
 HealthCheck = HealthCheckResult
 
 @dataclass
@@ -43,4 +44,5 @@ def check_sandbox() -> HealthCheck: ...
 def check_database() -> HealthCheck: ...
 def register_default_checks() -> None: ...
 def print_health_report(report: HealthReport) -> None: ...
+
 get_health_check = get_health_checker

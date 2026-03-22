@@ -50,16 +50,16 @@ class ErrorSeverity(StrEnum):
 class ErrorDomain(StrEnum):
     """Ten-domain prefix map (E0xxx–E9xxx) — one entry per B-OS domain."""
 
-    KERNEL = "0"       # E0xxx — Z-Microkernel, URI Router
-    EXECUTION = "1"    # E1xxx — D-Execution, Workers, Tasks
-    MEMORY = "2"       # E2xxx — D-Memory, HoloMemory, FactGraph
-    GATEWAY = "3"      # E3xxx — D-Gateway, Federation
-    IMMUNITY = "4"     # E4xxx — D-Immunity, RBAC, Audit
-    ECONOMY = "5"      # E5xxx — D-Economy, EU, Ledger
-    GENESIS = "6"      # E6xxx — D-Genesis, Incubation
-    EXCRETION = "7"    # E7xxx — D-Excretion
-    MONITORING = "8"   # E8xxx — D-Monitoring, SLO
-    GOVERNANCE = "9"   # E9xxx — D-Governance, Committee
+    KERNEL = "0"  # E0xxx — Z-Microkernel, URI Router
+    EXECUTION = "1"  # E1xxx — D-Execution, Workers, Tasks
+    MEMORY = "2"  # E2xxx — D-Memory, HoloMemory, FactGraph
+    GATEWAY = "3"  # E3xxx — D-Gateway, Federation
+    IMMUNITY = "4"  # E4xxx — D-Immunity, RBAC, Audit
+    ECONOMY = "5"  # E5xxx — D-Economy, EU, Ledger
+    GENESIS = "6"  # E6xxx — D-Genesis, Incubation
+    EXCRETION = "7"  # E7xxx — D-Excretion
+    MONITORING = "8"  # E8xxx — D-Monitoring, SLO
+    GOVERNANCE = "9"  # E9xxx — D-Governance, Committee
 
 
 # ---------------------------------------------------------------------------

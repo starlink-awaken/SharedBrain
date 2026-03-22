@@ -17,6 +17,7 @@ from nucleus.Z_Microkernel.mesh.protocols.two_phase_commit import (
 # Fixtures
 # ------------------------------------------------------------------
 
+
 @pytest.fixture()
 def coordinator() -> TwoPhaseCommit:
     return TwoPhaseCommit("coordinator")
@@ -31,8 +32,11 @@ def participants() -> list[str]:
 # Coordinator: begin / prepare / commit / abort
 # ------------------------------------------------------------------
 
+
 class TestCoordinatorLifecycle:
-    def test_begin_creates_transaction(self, coordinator: TwoPhaseCommit, participants: list[str]) -> None:
+    def test_begin_creates_transaction(
+        self, coordinator: TwoPhaseCommit, participants: list[str]
+    ) -> None:
         tx = coordinator.begin(participants, "write", {"key": "v"})
         assert tx.coordinator == "coordinator"
         assert tx.phase == "init"
@@ -78,6 +82,7 @@ class TestCoordinatorLifecycle:
 # Execute (full cycle)
 # ------------------------------------------------------------------
 
+
 class TestExecute:
     def test_execute_commits_when_all_yes(self, coordinator: TwoPhaseCommit) -> None:
         tx = coordinator.begin(["p1", "p2"], "write", {"k": "v"})
@@ -116,6 +121,7 @@ class TestExecute:
 # Participant operations
 # ------------------------------------------------------------------
 
+
 class TestParticipantOps:
     def test_vote_yes(self, coordinator: TwoPhaseCommit) -> None:
         tx = coordinator.begin(["p1"], "op", {})
@@ -149,6 +155,7 @@ class TestParticipantOps:
 # Recovery
 # ------------------------------------------------------------------
 
+
 class TestRecovery:
     def test_recover_timed_out_preparing(self, coordinator: TwoPhaseCommit) -> None:
         tx = coordinator.begin(["p1"], "op", {}, timeout=0.0)
@@ -178,6 +185,7 @@ class TestRecovery:
 # ------------------------------------------------------------------
 # Query & stats
 # ------------------------------------------------------------------
+
 
 class TestQuery:
     def test_list_transactions(self, coordinator: TwoPhaseCommit) -> None:

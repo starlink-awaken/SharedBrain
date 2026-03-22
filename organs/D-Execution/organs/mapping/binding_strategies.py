@@ -31,6 +31,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 class BindingStrategy(ABC):
     """绑定策略抽象基类"""
 

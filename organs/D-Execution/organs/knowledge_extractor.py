@@ -48,7 +48,6 @@ Summary: '知识提取器 - 从源域提取可迁移的知识'
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class ExtractedEntity:
     """提取的实体"""

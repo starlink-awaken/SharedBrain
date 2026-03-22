@@ -27,6 +27,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class ScheduledHarvest:
     """Scheduled harvest task"""
+
     source_id: str
     scheduled_at: str
     priority: Priority = Priority.NORMAL
@@ -45,11 +46,13 @@ class HarvestScheduler:
     with deduplication and priority queue support.
     """
 
-    def __init__(self,
-                 orchestrator: HarvestOrchestrator,
-                 source_lock: SourceLock,
-                 priority_queue: HarvestPriorityQueue,
-                 holder_id: str):
+    def __init__(
+        self,
+        orchestrator: HarvestOrchestrator,
+        source_lock: SourceLock,
+        priority_queue: HarvestPriorityQueue,
+        holder_id: str,
+    ):
         """
         Initialize harvest scheduler
 
@@ -65,9 +68,12 @@ class HarvestScheduler:
         self.holder_id = holder_id
         self._running = False
 
-    async def schedule_harvest(self, source_id: str,
-                              priority: Priority = Priority.NORMAL,
-                              metadata: dict[str, Any] | None = None) -> bool:
+    async def schedule_harvest(
+        self,
+        source_id: str,
+        priority: Priority = Priority.NORMAL,
+        metadata: dict[str, Any] | None = None,
+    ) -> bool:
         """
         Schedule a harvest for a source
 
@@ -86,9 +92,7 @@ class HarvestScheduler:
 
         # Add to priority queue
         success = await self.priority_queue.enqueue(
-            source_id=source_id,
-            priority=priority,
-            data=metadata or {}
+            source_id=source_id, priority=priority, data=metadata or {}
         )
 
         if success:
@@ -135,9 +139,7 @@ class HarvestScheduler:
         if not lock_result.acquired:
             _log.warning(f"Could not acquire lock for {source_id}: {lock_result.error}")
             return HarvestResult(
-                success=False,
-                error=f"Source locked: {lock_result.error}",
-                error_type="temporary"
+                success=False, error=f"Source locked: {lock_result.error}", error_type="temporary"
             )
 
         try:
@@ -197,7 +199,7 @@ class HarvestScheduler:
         job = ScheduledHarvest(
             source_id=source_id,
             scheduled_at=datetime.now(UTC).isoformat(),
-            priority=Priority.URGENT
+            priority=Priority.URGENT,
         )
 
         # Process immediately
@@ -217,8 +219,8 @@ class HarvestScheduler:
                 "urgent": sizes[Priority.URGENT],
                 "high": sizes[Priority.HIGH],
                 "normal": sizes[Priority.NORMAL],
-                "low": sizes[Priority.LOW]
+                "low": sizes[Priority.LOW],
             },
             "total_queued": sum(sizes.values()),
-            "is_running": self._running
+            "is_running": self._running,
         }

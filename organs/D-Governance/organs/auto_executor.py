@@ -263,9 +263,7 @@ class AutoExecutor:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_trigger_type ON auto_triggers(trigger_type)"
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_trigger_enabled ON auto_triggers(enabled)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_trigger_enabled ON auto_triggers(enabled)")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS auto_executions (
@@ -285,9 +283,7 @@ class AutoExecutor:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_exec_trigger ON auto_executions(trigger_id)"
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_exec_status ON auto_executions(status)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_exec_status ON auto_executions(status)")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_exec_started ON auto_executions(started_at DESC)"
             )
@@ -299,9 +295,7 @@ class AutoExecutor:
 
     def _row_to_trigger(self, row: sqlite3.Row) -> AutoTrigger:
         condition_data = row["condition_json"]
-        condition = (
-            TriggerCondition(**json.loads(condition_data)) if condition_data else None
-        )
+        condition = TriggerCondition(**json.loads(condition_data)) if condition_data else None
 
         return AutoTrigger(
             id=row["id"],
@@ -387,9 +381,7 @@ class AutoExecutor:
     def unregister_trigger(self, trigger_id: str) -> bool:
         """Unregister a trigger."""
         with self._lock, self._connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM auto_triggers WHERE id = ?", (trigger_id,)
-            )
+            cursor = conn.execute("DELETE FROM auto_triggers WHERE id = ?", (trigger_id,))
             conn.commit()
 
         unregistered = cursor.rowcount > 0
@@ -420,9 +412,7 @@ class AutoExecutor:
     def get_trigger(self, trigger_id: str) -> AutoTrigger | None:
         """Get a trigger by ID."""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM auto_triggers WHERE id = ?", (trigger_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM auto_triggers WHERE id = ?", (trigger_id,)).fetchone()
 
         if row is None:
             return None
@@ -479,7 +469,9 @@ class AutoExecutor:
                 )
                 return None
         except (ValueError, TypeError) as exc:
-            _log.error("[AutoExecutor] failed to evaluate condition for trigger %s: %s", trigger_id, exc)
+            _log.error(
+                "[AutoExecutor] failed to evaluate condition for trigger %s: %s", trigger_id, exc
+            )
             return None
 
         # Condition met - execute
@@ -604,9 +596,7 @@ class AutoExecutor:
             return execution
 
         if not execution.rollback_state:
-            _log.warning(
-                "[AutoExecutor] no rollback state for execution %s", execution_id
-            )
+            _log.warning("[AutoExecutor] no rollback state for execution %s", execution_id)
             return execution
 
         # Perform rollback

@@ -1,4 +1,3 @@
-
 import asyncio
 import socket
 
@@ -21,6 +20,7 @@ async def test_stimulated_sync_flow():
     """
     # 1. Setup local P2P and Register Route
     from nucleus.Z_Microkernel.organs.uri_router import get_router
+
     router = get_router()
     p2p = P2PDiscovery(
         node_id="stim-sync-test",

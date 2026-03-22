@@ -20,4 +20,26 @@ from .registry import RouteRegistry as RouteRegistry
 from .registry import Target as Target
 from .validator import SchemaValidator as SchemaValidator
 
-__all__ = ['URIParser', 'IURIParser', 'ParsedURI', 'URing', 'DomainTier', 'ValidationResult', 'RouteRegistry', 'IRouteRegistry', 'RouteEntry', 'Target', 'Conflict', 'SchemaValidator', 'UnifiedURIRouter', 'get_router', 'reset_router', 'URIException', 'URIFormatError', 'URISchemaViolation', 'URIParseError', 'RouteConflictError', 'RouteNotFoundError']
+__all__ = [
+    "URIParser",
+    "IURIParser",
+    "ParsedURI",
+    "URing",
+    "DomainTier",
+    "ValidationResult",
+    "RouteRegistry",
+    "IRouteRegistry",
+    "RouteEntry",
+    "Target",
+    "Conflict",
+    "SchemaValidator",
+    "UnifiedURIRouter",
+    "get_router",
+    "reset_router",
+    "URIException",
+    "URIFormatError",
+    "URISchemaViolation",
+    "URIParseError",
+    "RouteConflictError",
+    "RouteNotFoundError",
+]

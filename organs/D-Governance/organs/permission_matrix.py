@@ -216,12 +216,8 @@ class PermissionMatrix:
                 )
                 """
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_perm_role ON permissions(role_id)"
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_perm_resource ON permissions(resource)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_perm_role ON permissions(role_id)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_perm_resource ON permissions(resource)")
             conn.execute(
                 """
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_perm_unique
@@ -336,9 +332,7 @@ class PermissionMatrix:
         )
         return permission
 
-    def revoke_permission(
-        self, role_id: str, resource: str, action: ActionType
-    ) -> bool:
+    def revoke_permission(self, role_id: str, resource: str, action: ActionType) -> bool:
         """Revoke a permission from a role (including inherited)."""
         with self._lock, self._connect() as conn:
             cursor = conn.execute(
@@ -421,9 +415,7 @@ class PermissionMatrix:
 
         return list(permissions.values())
 
-    def check_permission(
-        self, role_id: str, resource: str, action: ActionType
-    ) -> bool:
+    def check_permission(self, role_id: str, resource: str, action: ActionType) -> bool:
         """Check if a role has permission for an action on a resource.
 
         Deny always overrides allow. Returns True if allowed, False otherwise.
@@ -585,7 +577,9 @@ class PermissionMatrix:
 
         # Check for cycles starting from each role
         with self._connect() as conn:
-            all_roles = conn.execute("SELECT DISTINCT child_role_id FROM role_inheritance").fetchall()
+            all_roles = conn.execute(
+                "SELECT DISTINCT child_role_id FROM role_inheritance"
+            ).fetchall()
 
         for row in all_roles:
             start_role = row["child_role_id"]

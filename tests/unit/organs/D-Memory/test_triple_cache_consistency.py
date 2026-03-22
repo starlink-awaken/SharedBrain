@@ -17,18 +17,17 @@ Tags:
 """
 
 import asyncio
-import pytest
 import time
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import patch
+
+import pytest
 
 from organs.D_Memory.organs.cell_coordinator import (
-    CacheVersion,
     CacheLevel,
+    CacheVersion,
     CognitiveCellCoordinator,
     Lesson,
-    QueryResult,
 )
-
 
 # =============================================================================
 # ISC-29: CacheVersion方法单元测试
@@ -103,12 +102,7 @@ class TestCacheVersion:
     # ISC-3: 序列化/反序列化
     def test_to_dict(self):
         """测试序列化为字典"""
-        version = CacheVersion(
-            l1_version=1,
-            l2_version=2,
-            l3_version=3,
-            invalidated=False
-        )
+        version = CacheVersion(l1_version=1, l2_version=2, l3_version=3, invalidated=False)
 
         data = version.to_dict()
         assert data["l1_version"] == 1
@@ -124,7 +118,7 @@ class TestCacheVersion:
             "l2_version": 10,
             "l3_version": 15,
             "last_modified": time.time(),
-            "invalidated": True
+            "invalidated": True,
         }
 
         version = CacheVersion.from_dict(data)
@@ -135,12 +129,7 @@ class TestCacheVersion:
 
     def test_serialization_roundtrip(self):
         """测试序列化往返"""
-        original = CacheVersion(
-            l1_version=100,
-            l2_version=200,
-            l3_version=300,
-            invalidated=False
-        )
+        original = CacheVersion(l1_version=100, l2_version=200, l3_version=300, invalidated=False)
 
         # 序列化
         data = original.to_dict()
@@ -168,10 +157,7 @@ class TestWriteThroughStrategy:
 
         # 模拟写入
         result = await coordinator.write_through_to_l3(
-            key="test_key",
-            value={"data": "test_value"},
-            level=CacheLevel.L1_QUERY,
-            ttl=300
+            key="test_key", value={"data": "test_value"}, level=CacheLevel.L1_QUERY, ttl=300
         )
 
         assert result is True
@@ -185,12 +171,9 @@ class TestWriteThroughStrategy:
         initial_version = coordinator._global_version.l1_version
 
         # 模拟L3写入失败
-        with patch.object(coordinator.l3_fact_graph, 'add_fact', side_effect=Exception("DB error")):
+        with patch.object(coordinator.l3_fact_graph, "add_fact", side_effect=Exception("DB error")):
             result = await coordinator.write_through_to_l3(
-                key="test_key",
-                value={"data": "test_value"},
-                level=CacheLevel.L1_QUERY,
-                ttl=300
+                key="test_key", value={"data": "test_value"}, level=CacheLevel.L1_QUERY, ttl=300
             )
 
         # 验证返回False
@@ -205,9 +188,7 @@ class TestWriteThroughStrategy:
         initial_l3 = coordinator._global_version.l3_version
 
         await coordinator.write_through_to_l3(
-            key="test_key",
-            value="test_value",
-            level=CacheLevel.L1_QUERY
+            key="test_key", value="test_value", level=CacheLevel.L1_QUERY
         )
 
         # L3版本应该保持不变（因为只更新了L1）
@@ -230,16 +211,12 @@ class TestCascadingInvalidation:
         # 预先设置L1和L2缓存（L1使用"query:"前缀）
         coordinator.l1_cache.set("query:test:key", "value1", ttl=300)
         coordinator.l2_lessons._local_cache["test:key"] = Lesson(
-            lesson_id="test",
-            query="test:key",
-            failure_pattern={},
-            solution={}
+            lesson_id="test", query="test:key", failure_pattern={}, solution={}
         )
 
         # 从L3触发级联失效（注意：key参数不需要"query:"前缀，方法会自动添加）
         invalidated = await coordinator.invalidate_cascading(
-            key="test:key",
-            source_level=CacheLevel.L3_FACT
+            key="test:key", source_level=CacheLevel.L3_FACT
         )
 
         # 验证L1和L2都被失效
@@ -256,8 +233,7 @@ class TestCascadingInvalidation:
 
         # 从L2触发级联失效
         invalidated = await coordinator.invalidate_cascading(
-            key="test:key",
-            source_level=CacheLevel.L2_LESSON
+            key="test:key", source_level=CacheLevel.L2_LESSON
         )
 
         # 验证L1被失效（使用正确的键格式）
@@ -272,8 +248,7 @@ class TestCascadingInvalidation:
         async def invalidate_multiple():
             for i in range(10):
                 await coordinator.invalidate_cascading(
-                    key=f"test:{i}",
-                    source_level=CacheLevel.L3_FACT
+                    key=f"test:{i}", source_level=CacheLevel.L3_FACT
                 )
 
         # 启动多个并发任务
@@ -320,10 +295,7 @@ class TestZeroStaleReadIntegration:
 
         # 设置L2缓存（模拟新数据）
         lesson = Lesson(
-            lesson_id="test",
-            query="test:stale",
-            failure_pattern={},
-            solution={"new": "value"}
+            lesson_id="test", query="test:stale", failure_pattern={}, solution={"new": "value"}
         )
         await coordinator.l2_lessons.set(lesson)
 
@@ -387,9 +359,7 @@ class TestVersionManagement:
 
         # 验证版本已持久化到L3
         version_facts = coordinator.l3_fact_graph.query(
-            sub="cache_version",
-            pred="current",
-            obj="global"
+            sub="cache_version", pred="current", obj="global"
         )
 
         assert len(version_facts) > 0
@@ -431,7 +401,7 @@ class TestBackgroundSync:
             sub="cache_version",
             pred="current",
             obj="global",
-            metadata={"l1_version": 5, "l2_version": 0, "l3_version": 0}
+            metadata={"l1_version": 5, "l2_version": 0, "l3_version": 0},
         )
 
         # 启动后台同步

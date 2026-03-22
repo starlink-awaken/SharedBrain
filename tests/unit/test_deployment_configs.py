@@ -33,9 +33,7 @@ def test_install_script_is_executable_or_has_shebang():
     assert script.startswith("#!/usr/bin/env bash"), (
         "install-launchd.sh must start with a bash shebang"
     )
-    assert "__BOS_ROOT__" in script, (
-        "install-launchd.sh must substitute __BOS_ROOT__ placeholder"
-    )
+    assert "__BOS_ROOT__" in script, "install-launchd.sh must substitute __BOS_ROOT__ placeholder"
 
 
 def test_systemd_service_uses_correct_daemon_path():

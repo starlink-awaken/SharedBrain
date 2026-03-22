@@ -13,7 +13,9 @@ async def test_committee_request_remote_deliberation():
     rfc_id = hall.submit_rfc(rfc)
 
     # Mock Router.call 以截获跨节点调用
-    with patch("nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock) as mock_call:
+    with patch(
+        "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+    ) as mock_call:
         mock_call.return_value = {"status": "success"}
 
         # 发起远程审议

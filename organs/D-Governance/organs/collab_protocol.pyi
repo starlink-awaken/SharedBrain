@@ -6,24 +6,38 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-__all__ = ['ProtocolStatus', 'ProtocolType', 'ChecklistItem', 'PhaseGateReview', 'PhaseHandoffProtocol', 'PhaseRetrospective', 'PrincipleExtractionProtocol', 'WorkstreamHandshakeProtocol', 'ADRRecord', 'CollabArtifact', 'CollabProtocolRegistry', 'GateReviewProtocol', 'RetrospectiveProtocol']
+__all__ = [
+    "ProtocolStatus",
+    "ProtocolType",
+    "ChecklistItem",
+    "PhaseGateReview",
+    "PhaseHandoffProtocol",
+    "PhaseRetrospective",
+    "PrincipleExtractionProtocol",
+    "WorkstreamHandshakeProtocol",
+    "ADRRecord",
+    "CollabArtifact",
+    "CollabProtocolRegistry",
+    "GateReviewProtocol",
+    "RetrospectiveProtocol",
+]
 
 class ProtocolStatus(StrEnum):
-    PENDING = 'pending'
-    IN_PROGRESS = 'in_progress'
-    PASSED = 'passed'
-    FAILED = 'failed'
-    WAIVED = 'waived'
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    PASSED = "passed"
+    FAILED = "failed"
+    WAIVED = "waived"
 
 class ProtocolType(StrEnum):
-    RFC = 'rfc'
-    ADR = 'adr'
-    SPRINT_REVIEW = 'sprint_review'
-    GATE_REVIEW = 'gate_review'
-    RETROSPECTIVE = 'retrospective'
-    STANDUP = 'standup'
-    INCIDENT = 'incident'
-    OKR = 'okr'
+    RFC = "rfc"
+    ADR = "adr"
+    SPRINT_REVIEW = "sprint_review"
+    GATE_REVIEW = "gate_review"
+    RETROSPECTIVE = "retrospective"
+    STANDUP = "standup"
+    INCIDENT = "incident"
+    OKR = "okr"
 
 @dataclass
 class ChecklistItem:
@@ -31,7 +45,7 @@ class ChecklistItem:
     required: bool = ...
     passed: bool | None = ...
     notes: str = ...
-    def check(self, result: bool, notes: str = '') -> None: ...
+    def check(self, result: bool, notes: str = "") -> None: ...
     def status_icon(self) -> str: ...
 
 @dataclass
@@ -73,7 +87,7 @@ class PhaseRetrospective:
     timestamp: float = field(default_factory=time.time)
     def is_complete(self) -> bool: ...
     def to_markdown(self) -> str: ...
-    def save(self, base_dir: str | Path = 'docs/exec-plans/retros') -> Path: ...
+    def save(self, base_dir: str | Path = "docs/exec-plans/retros") -> Path: ...
 
 @dataclass
 class WorkstreamHandshakeProtocol:
@@ -87,7 +101,7 @@ class WorkstreamHandshakeProtocol:
     completed_at: float | None = ...
     result_sha: str = ...
     def start(self) -> None: ...
-    def complete(self, result_sha: str = '') -> None: ...
+    def complete(self, result_sha: str = "") -> None: ...
     def elapsed_s(self) -> float | None: ...
     def within_sla(self) -> bool: ...
     def to_brief(self) -> str: ...
@@ -99,7 +113,7 @@ class PrincipleExtractionProtocol:
     section_header: str = ...
     principles_added: list[str] = field(default_factory=list)
     applied: bool = ...
-    def apply(self, base_dir: str | Path = '.') -> Path: ...
+    def apply(self, base_dir: str | Path = ".") -> Path: ...
 
 @dataclass
 class CollabArtifact:
@@ -111,7 +125,7 @@ class CollabArtifact:
     created_at: float = field(default_factory=time.time)
     content: dict[str, Any] = field(default_factory=dict)
     def accept(self) -> None: ...
-    def reject(self, reason: str = '') -> None: ...
+    def reject(self, reason: str = "") -> None: ...
 
 @dataclass
 class GateReviewProtocol:
@@ -141,7 +155,7 @@ class RetrospectiveProtocol:
     action_items: list[dict[str, str]] = field(default_factory=list)
     created_at: float = field(default_factory=time.time)
     def add_principle(self, principle_id: str, description: str) -> None: ...
-    def add_action(self, description: str, owner: str, due: str = '') -> None: ...
+    def add_action(self, description: str, owner: str, due: str = "") -> None: ...
     def format_markdown(self) -> str: ...
 
 @dataclass
@@ -155,7 +169,7 @@ class ADRRecord:
     alternatives: list[str] = field(default_factory=list)
     author: str = ...
     created_at: float = field(default_factory=time.time)
-    def accept(self, rationale: str = '') -> None: ...
+    def accept(self, rationale: str = "") -> None: ...
     def format_markdown(self) -> str: ...
 
 class CollabProtocolRegistry:

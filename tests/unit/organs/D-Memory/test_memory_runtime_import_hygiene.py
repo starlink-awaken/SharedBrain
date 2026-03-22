@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 import ast
@@ -92,14 +93,8 @@ def test_d_memory_runtime_organs_only_storage_dal_imports_sqlite3() -> None:
 
         module = ast.parse(path.read_text(encoding="utf-8"))
         imports_sqlite3 = any(
-            (
-                isinstance(node, ast.Import)
-                and any(alias.name == "sqlite3" for alias in node.names)
-            )
-            or (
-                isinstance(node, ast.ImportFrom)
-                and node.module == "sqlite3"
-            )
+            (isinstance(node, ast.Import) and any(alias.name == "sqlite3" for alias in node.names))
+            or (isinstance(node, ast.ImportFrom) and node.module == "sqlite3")
             for node in ast.walk(module)
             if isinstance(node, ast.Import | ast.ImportFrom)
         )

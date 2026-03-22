@@ -15,6 +15,7 @@ Tags:
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -59,6 +60,7 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 _log = logging.getLogger(__name__)
+
 
 @dataclass
 class LLMResponse:
@@ -293,7 +295,7 @@ class OllamaProvider(LLMProvider):
             self._initialized = True
         except ImportError:
             raise RuntimeError(
-                "OllamaProvider requires 'requests' package. " "Install with: pip install requests"
+                "OllamaProvider requires 'requests' package. Install with: pip install requests"
             ) from None
 
     def shutdown(self) -> None:
@@ -512,7 +514,7 @@ class OpenAIProvider(LLMProvider):
 
         except ImportError:
             raise RuntimeError(
-                "OpenAIProvider requires 'openai' package. " "Install with: pip install openai"
+                "OpenAIProvider requires 'openai' package. Install with: pip install openai"
             ) from None
 
     def shutdown(self) -> None:
@@ -719,12 +721,12 @@ class LLMProviderFactory:
         """
         if not issubclass(provider_class, LLMProvider):
             raise TypeError(
-                f"Provider class must inherit from LLMProvider, " f"got {provider_class.__name__}"
+                f"Provider class must inherit from LLMProvider, got {provider_class.__name__}"
             )
 
         if name in self._providers and not allow_override:
             raise ValueError(
-                f"Provider '{name}' is already registered. " f"Use allow_override=True to replace."
+                f"Provider '{name}' is already registered. Use allow_override=True to replace."
             )
 
         self._providers[name] = provider_class
@@ -751,7 +753,7 @@ class LLMProviderFactory:
         """
         if name not in self._providers:
             available = ", ".join(self.list_providers())
-            raise KeyError(f"Unknown provider '{name}'. " f"Available providers: {available}")
+            raise KeyError(f"Unknown provider '{name}'. Available providers: {available}")
 
         provider_class = self._providers[name]
 

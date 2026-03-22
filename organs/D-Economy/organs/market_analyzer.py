@@ -8,6 +8,7 @@ Layer: L3
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -15,6 +16,7 @@ import os
 import time
 
 _log = logging.getLogger(__name__)
+
 
 class MarketAnalyzer:
     """
@@ -25,7 +27,7 @@ class MarketAnalyzer:
     def __init__(self):
         self._last_update = 0.0
         self._cached_multiplier = 1.0
-        self._update_interval = 10.0 # 10秒刷新一次
+        self._update_interval = 10.0  # 10秒刷新一次
 
     def get_current_multiplier(self) -> float:
         """获取当前的代谢扣费倍率。"""
@@ -55,16 +57,26 @@ class MarketAnalyzer:
         # 2. 任务压力影响 (Execution Load Scarcity)
         try:
             from organs.D_Execution.organs.execution_coordinator import Coordinator
-            active_tasks = len(Coordinator.list_active_sessions()) if hasattr(Coordinator, "list_active_sessions") else 0
+
+            active_tasks = (
+                len(Coordinator.list_active_sessions())
+                if hasattr(Coordinator, "list_active_sessions")
+                else 0
+            )
             # 每 5 个活跃任务增加 10% 溢价
             task_impact = (active_tasks // 5) * 0.1
             multiplier += task_impact
         except (ImportError, AttributeError):
             active_tasks = 0
 
-        _log.debug("[Market] Current EU Multiplier calculated: %.2f (Load: %.2f, ActiveTasks: %d)",
-                  multiplier, load1 if 'load1' in locals() else 0, active_tasks)
+        _log.debug(
+            "[Market] Current EU Multiplier calculated: %.2f (Load: %.2f, ActiveTasks: %d)",
+            multiplier,
+            load1 if "load1" in locals() else 0,
+            active_tasks,
+        )
         return round(multiplier, 2)
+
 
 # 全局单例
 analyzer = MarketAnalyzer()

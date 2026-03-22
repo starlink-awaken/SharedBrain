@@ -13,6 +13,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -170,7 +171,9 @@ class DiffAnalyzer:
         click.echo(f"  代码实体：{report.total_entities}")
         click.echo(f"  已匹配：{report.matched_count}")
         click.echo(f"  未匹配文档：{report.unmatched_doc_count}")
-        click.echo(f"  差异分布：A={diff_type_a}, B={diff_type_b}, C={diff_type_c}, D={diff_type_d}")
+        click.echo(
+            f"  差异分布：A={diff_type_a}, B={diff_type_b}, C={diff_type_c}, D={diff_type_d}"
+        )
 
         return report
 

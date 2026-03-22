@@ -10,6 +10,7 @@ Tests for the knowledge pipeline closure:
   - URI route registration   (uri_registrar.py)
   - Orchestrator knowledge hook (agent_orchestrator.py)
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -21,6 +22,7 @@ import pytest
 # ──────────────────────────────────────────────────────────────
 # Helpers
 # ──────────────────────────────────────────────────────────────
+
 
 def _fake_triple(subject: str, predicate: str, obj: str):
     """Return a triple‐like SimpleNamespace."""
@@ -36,8 +38,8 @@ def _run(coro):
 # 1) HarvestContextInjector
 # ──────────────────────────────────────────────────────────────
 
-class TestHarvestContextInjector:
 
+class TestHarvestContextInjector:
     @pytest.fixture(autouse=True)
     def _setup(self):
         self.fg = MagicMock()
@@ -59,6 +61,7 @@ class TestHarvestContextInjector:
             from organs.D_KnowledgeIntegration.services.context_injector import (
                 HarvestContextInjector,
             )
+
             return HarvestContextInjector(self.fg)
 
     def test_inject_with_triples(self):
@@ -67,11 +70,13 @@ class TestHarvestContextInjector:
             return_value=[_fake_triple("Python", "is_a", "Language")]
         )
         injector = self._make_injector()
-        prompt = _run(injector.inject_harvest_context(
-            persona="engineer",
-            task_msg={"content": "Build a parser"},
-            workspace_path="/tmp",
-        ))
+        prompt = _run(
+            injector.inject_harvest_context(
+                persona="engineer",
+                task_msg={"content": "Build a parser"},
+                workspace_path="/tmp",
+            )
+        )
         assert "Python" in prompt
         assert "Language" in prompt
         assert "## Relevant Knowledge" in prompt
@@ -81,11 +86,13 @@ class TestHarvestContextInjector:
         """Prompt is valid even when no triples come back."""
         self.query_svc.query_knowledge = AsyncMock(return_value=[])
         injector = self._make_injector()
-        prompt = _run(injector.inject_harvest_context(
-            persona="engineer",
-            task_msg={"content": "Hello"},
-            workspace_path="/tmp",
-        ))
+        prompt = _run(
+            injector.inject_harvest_context(
+                persona="engineer",
+                task_msg={"content": "Hello"},
+                workspace_path="/tmp",
+            )
+        )
         assert "## Task" in prompt
         assert "Relevant Knowledge" not in prompt
 
@@ -93,11 +100,13 @@ class TestHarvestContextInjector:
         """If knowledge retrieval raises, the injector returns a valid prompt."""
         self.query_svc.query_knowledge = AsyncMock(side_effect=RuntimeError("boom"))
         injector = self._make_injector()
-        prompt = _run(injector.inject_harvest_context(
-            persona="tester",
-            task_msg={"content": "Run tests"},
-            workspace_path="/tmp",
-        ))
+        prompt = _run(
+            injector.inject_harvest_context(
+                persona="tester",
+                task_msg={"content": "Run tests"},
+                workspace_path="/tmp",
+            )
+        )
         assert "## Task" in prompt
         assert "Run tests" in prompt
 
@@ -110,11 +119,13 @@ class TestHarvestContextInjector:
         self.query_svc.query_knowledge = AsyncMock(return_value=triples)
         self.fresh_mgr.is_fresh = MagicMock(side_effect=lambda s, *a, **kw: s != "Stale")
         injector = self._make_injector()
-        prompt = _run(injector.inject_harvest_context(
-            persona="dev",
-            task_msg={"content": "check"},
-            workspace_path="/tmp",
-        ))
+        prompt = _run(
+            injector.inject_harvest_context(
+                persona="dev",
+                task_msg={"content": "check"},
+                workspace_path="/tmp",
+            )
+        )
         assert "Fresh" in prompt
         assert "Stale" not in prompt
 
@@ -127,45 +138,52 @@ class TestHarvestContextInjector:
 
     def test_tuple_triple_format(self):
         """Tuple triples are formatted correctly in the prompt."""
-        self.query_svc.query_knowledge = AsyncMock(
-            return_value=[("A", "b", "C")]
-        )
+        self.query_svc.query_knowledge = AsyncMock(return_value=[("A", "b", "C")])
         injector = self._make_injector()
-        prompt = _run(injector.inject_harvest_context(
-            persona="", task_msg={"content": "x"}, workspace_path=""
-        ))
+        prompt = _run(
+            injector.inject_harvest_context(
+                persona="", task_msg={"content": "x"}, workspace_path=""
+            )
+        )
         assert "A → b → C" in prompt
 
     def test_get_stats(self):
         """Stats reflect injection count."""
         self.query_svc.query_knowledge = AsyncMock(return_value=[])
         injector = self._make_injector()
-        _run(injector.inject_harvest_context(
-            persona="x", task_msg={"content": "y"}, workspace_path="/z"
-        ))
+        _run(
+            injector.inject_harvest_context(
+                persona="x", task_msg={"content": "y"}, workspace_path="/z"
+            )
+        )
         assert injector.get_stats()["total_injections"] == 1
 
     def test_custom_knowledge_query(self):
         """Explicit knowledge_query overrides auto-derivation."""
         self.query_svc.query_knowledge = AsyncMock(return_value=[])
         injector = self._make_injector()
-        _run(injector.inject_harvest_context(
-            persona="x",
-            task_msg={"content": "y"},
-            workspace_path="",
-            knowledge_query="custom query",
-        ))
+        _run(
+            injector.inject_harvest_context(
+                persona="x",
+                task_msg={"content": "y"},
+                workspace_path="",
+                knowledge_query="custom query",
+            )
+        )
         self.query_svc.query_knowledge.assert_awaited_once()
         call_kwargs = self.query_svc.query_knowledge.call_args
-        assert call_kwargs.kwargs.get("query") == "custom query" or call_kwargs[1].get("query") == "custom query"
+        assert (
+            call_kwargs.kwargs.get("query") == "custom query"
+            or call_kwargs[1].get("query") == "custom query"
+        )
 
 
 # ──────────────────────────────────────────────────────────────
 # 2) URI Registrar — D-Harvest
 # ──────────────────────────────────────────────────────────────
 
-class TestHarvestURIRegistrar:
 
+class TestHarvestURIRegistrar:
     def test_registers_three_routes(self):
         """D-Harvest registrar registers pipeline, source, factgraph routes."""
         from organs.D_Harvest.organs.uri_registrar import register_harvest_routes
@@ -183,8 +201,8 @@ class TestHarvestURIRegistrar:
 # 3) URI Registrar — D-KnowledgeIntegration
 # ──────────────────────────────────────────────────────────────
 
-class TestKnowledgeURIRegistrar:
 
+class TestKnowledgeURIRegistrar:
     def test_registers_three_routes(self):
         """D-KnowledgeIntegration registrar registers query, freshness, context routes."""
         from organs.D_KnowledgeIntegration.uri_registrar import register_knowledge_routes
@@ -202,11 +220,12 @@ class TestKnowledgeURIRegistrar:
 # 4) URIRouter domain registration includes new domains
 # ──────────────────────────────────────────────────────────────
 
-class TestURIRouterDomainList:
 
+class TestURIRouterDomainList:
     def test_harvest_and_ki_in_domain_list(self):
         """URIRouter._register_domain_routes includes Harvest and KnowledgeIntegration."""
         import importlib
+
         mod = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
         src = open(mod.__file__).read()
         assert "Harvest" in src
@@ -219,8 +238,8 @@ class TestURIRouterDomainList:
 # 5) Orchestrator knowledge injection hook
 # ──────────────────────────────────────────────────────────────
 
-class TestOrchestratorKnowledgeHook:
 
+class TestOrchestratorKnowledgeHook:
     def test_inject_harvest_knowledge_success(self):
         """_inject_harvest_knowledge enriches context when KI is available."""
         from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
@@ -265,12 +284,13 @@ class TestOrchestratorKnowledgeHook:
 # 6) KI API endpoint wiring
 # ──────────────────────────────────────────────────────────────
 
-class TestKIAPIEndpoints:
 
+class TestKIAPIEndpoints:
     def test_app_has_knowledge_routes(self):
         """KI FastAPI app has /query, /freshness/check, /freshness/stats, /patterns endpoints."""
         try:
             from organs.D_KnowledgeIntegration.api.app import app
+
             paths = [r.path for r in app.routes]
             assert "/query" in paths or any("/query" in p for p in paths)
         except ImportError:
@@ -281,8 +301,8 @@ class TestKIAPIEndpoints:
 # 7) Factory function
 # ──────────────────────────────────────────────────────────────
 
-class TestContextInjectorFactory:
 
+class TestContextInjectorFactory:
     def test_factory_with_explicit_fg(self):
         """get_context_injector with explicit FactGraph returns injector."""
         fg = MagicMock()

@@ -3,6 +3,7 @@ Test BOS_NODE_ID validation in FactGraph
 
 Tests for node ID uniqueness and format validation.
 """
+
 from __future__ import annotations
 
 import os

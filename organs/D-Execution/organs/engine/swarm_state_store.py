@@ -4,6 +4,7 @@
 # status: active
 # ---
 """SQLite WAL-based persistence for swarm worker state."""
+
 from __future__ import annotations
 
 import json
@@ -117,9 +118,7 @@ class SwarmStateStore:
     def load_workers(self) -> list[dict]:
         """Load all non-REAPED workers."""
         with self._lock:
-            cur = self._conn.execute(
-                "SELECT * FROM workers WHERE state != 'REAPED'"
-            )
+            cur = self._conn.execute("SELECT * FROM workers WHERE state != 'REAPED'")
             rows = cur.fetchall()
         result = []
         for row in rows:
@@ -185,9 +184,7 @@ class SwarmStateStore:
     def get_recovery_candidates(self) -> list[dict]:
         """Workers that were ACTIVE or HATCHING when the system crashed."""
         with self._lock:
-            cur = self._conn.execute(
-                "SELECT * FROM workers WHERE state IN ('ACTIVE', 'HATCHING')"
-            )
+            cur = self._conn.execute("SELECT * FROM workers WHERE state IN ('ACTIVE', 'HATCHING')")
             rows = cur.fetchall()
         result = []
         for row in rows:

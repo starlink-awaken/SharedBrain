@@ -52,6 +52,7 @@ from nucleus.Z_Microkernel.organs.domain.domain_bus import (
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def bus():
     """Fresh DomainBus; shutdown after test."""
@@ -59,9 +60,11 @@ def bus():
     yield b
     b.shutdown()
 
+
 # ---------------------------------------------------------------------------
 # 1. Publish → subscriber receives event
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_publish_subscriber_receives_event(bus):
@@ -71,16 +74,20 @@ async def test_publish_subscriber_receives_event(bus):
         received.append(event)
 
     bus.subscribe("orders", handler)
-    event = Event(source_domain="checkout", event_type=EventType.DOMAIN_EVENT, payload={"order_id": "O-1"})
+    event = Event(
+        source_domain="checkout", event_type=EventType.DOMAIN_EVENT, payload={"order_id": "O-1"}
+    )
     await bus.publish("orders", event)
 
     assert len(received) == 1
     assert received[0].payload["order_id"] == "O-1"
     assert received[0].target_domain == "orders"
 
+
 # ---------------------------------------------------------------------------
 # 2. Wildcard domain — subscribing to "*" receives only "*" events
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_subscribe_wildcard_domain_only_receives_star_events(bus):
@@ -102,9 +109,11 @@ async def test_subscribe_wildcard_domain_only_receives_star_events(bus):
     # Star subscription must NOT have received the orders event
     assert star_received[0].payload.get("all") is True
 
+
 # ---------------------------------------------------------------------------
 # 3. Request/response — handler resolves future
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_request_response_handler_resolves(bus):
@@ -121,9 +130,11 @@ async def test_request_response_handler_resolves(bus):
     assert response.success is True
     assert response.data["result"] == 42
 
+
 # ---------------------------------------------------------------------------
 # 4. Request timeout raises / returns timeout response
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_request_timeout_returns_error_response(bus):
@@ -135,9 +146,11 @@ async def test_request_timeout_returns_error_response(bus):
     assert response.status_code == 504
     assert "timeout" in response.error.lower()
 
+
 # ---------------------------------------------------------------------------
 # 5. Publish broadcasts to multiple subscribers of same domain
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_publish_broadcasts_to_all_subscribers(bus):
@@ -156,9 +169,11 @@ async def test_publish_broadcasts_to_all_subscribers(bus):
     assert len(received_b) == 1
     assert len(received_c) == 1
 
+
 # ---------------------------------------------------------------------------
 # 6. Consume / event history
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_event_history_records_published_events(bus):
@@ -170,6 +185,7 @@ async def test_event_history_records_published_events(bus):
 
     history = bus.get_event_history(domain="logs")
     assert len(history) == 2
+
 
 @pytest.mark.asyncio
 async def test_event_history_filter_by_domain(bus):
@@ -183,9 +199,11 @@ async def test_event_history_filter_by_domain(bus):
     beta_history = bus.get_event_history(domain="beta")
     assert len(beta_history) == 1
 
+
 # ---------------------------------------------------------------------------
 # 7. Concurrent publish thread safety
 # ---------------------------------------------------------------------------
+
 
 def test_concurrent_publish_thread_safety(bus):
     """Multiple threads publish simultaneously without corruption."""
@@ -212,9 +230,11 @@ def test_concurrent_publish_thread_safety(bus):
     history = bus.get_event_history(domain="stream", limit=50)
     assert len(history) == publish_count
 
+
 # ---------------------------------------------------------------------------
 # 8. Unsubscribe stops event delivery
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_unsubscribe_stops_delivery(bus):
@@ -228,9 +248,11 @@ async def test_unsubscribe_stops_delivery(bus):
     await bus.publish("queue", Event(source_domain="p", payload={"n": 2}))
     assert len(received) == 1  # second event not delivered
 
+
 # ---------------------------------------------------------------------------
 # 9. Event filter — handler only called for matching EventType
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_event_filter_type_filtering(bus):
@@ -252,9 +274,11 @@ async def test_event_filter_type_filtering(bus):
     assert commands[0].event_type == EventType.COMMAND
     assert queries[0].event_type == EventType.QUERY
 
+
 # ---------------------------------------------------------------------------
 # 10. Async handler invocation
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_async_handler_is_invoked(bus):
@@ -268,9 +292,11 @@ async def test_async_handler_is_invoked(bus):
 
     assert received == ["hello"]
 
+
 # ---------------------------------------------------------------------------
 # 11. handle_response only affects the matching request
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_handle_response_does_not_affect_other_futures(bus):
@@ -280,9 +306,11 @@ async def test_handle_response_does_not_affect_other_futures(bus):
     # Bus should still be running fine
     assert bus.is_running() is True
 
+
 # ---------------------------------------------------------------------------
 # 12. Stats accuracy
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_stats_reflect_subscriptions(bus):

@@ -13,8 +13,9 @@ Authority: R1-ACT-COG-01-01 Cognitive Cell Architecture
 
 from __future__ import annotations
 
-import pytest
 from pathlib import Path
+
+import pytest
 
 
 class TestCognitiveCellCompliance:
@@ -23,8 +24,8 @@ class TestCognitiveCellCompliance:
     @pytest.fixture
     def project_root(self, request):
         """Get project root directory."""
-        root = Path(request.config.rootdir) if hasattr(request.config, 'rootdir') else Path.cwd()
-        while root != Path('/') and not (root / 'organs').exists():
+        root = Path(request.config.rootdir) if hasattr(request.config, "rootdir") else Path.cwd()
+        while root != Path("/") and not (root / "organs").exists():
             root = root.parent
         return root
 
@@ -47,7 +48,7 @@ class TestCognitiveCellCompliance:
         cell = CognitiveCell(
             knowledge={"test": "value"},
             pattern=[[1.0, 0.5], [0.3, 0.8]],
-            behavior=[{"action": "test"}]
+            behavior=[{"action": "test"}],
         )
 
         # Validate structure
@@ -58,9 +59,9 @@ class TestCognitiveCellCompliance:
         assert all(isinstance(b, dict) for b in cell.behavior), "Behavior items must be dicts"
 
         # Validate required fields
-        assert hasattr(cell, 'cell_id'), "Must have cell_id"
-        assert hasattr(cell, 'created_at'), "Must have created_at"
-        assert hasattr(cell, 'vector_clock'), "Must have vector_clock for CRDT"
+        assert hasattr(cell, "cell_id"), "Must have cell_id"
+        assert hasattr(cell, "created_at"), "Must have created_at"
+        assert hasattr(cell, "vector_clock"), "Must have vector_clock for CRDT"
 
     def test_kpb_triplet_crdt_support(self, project_root):
         """
@@ -73,11 +74,7 @@ class TestCognitiveCellCompliance:
         """
         from organs.D_Memory.organs.cell_coordinator import CognitiveCell
 
-        cell = CognitiveCell(
-            knowledge={"test": "value"},
-            pattern=[[1.0]],
-            behavior=[]
-        )
+        cell = CognitiveCell(knowledge={"test": "value"}, pattern=[[1.0]], behavior=[])
 
         # Validate CRDT fields
         assert isinstance(cell.vector_clock, dict), "Vector clock must be a dict"
@@ -104,9 +101,9 @@ class TestCognitiveCellCompliance:
         from organs.D_Memory.organs.cell_coordinator import CacheLevel
 
         # Validate enum values
-        assert hasattr(CacheLevel, 'L1_QUERY'), "Must have L1_QUERY cache level"
-        assert hasattr(CacheLevel, 'L2_LESSON'), "Must have L2_LESSON cache level"
-        assert hasattr(CacheLevel, 'L3_FACT'), "Must have L3_FACT cache level"
+        assert hasattr(CacheLevel, "L1_QUERY"), "Must have L1_QUERY cache level"
+        assert hasattr(CacheLevel, "L2_LESSON"), "Must have L2_LESSON cache level"
+        assert hasattr(CacheLevel, "L3_FACT"), "Must have L3_FACT cache level"
 
         # Validate enum values
         assert CacheLevel.L1_QUERY == "L1"
@@ -123,20 +120,19 @@ class TestCognitiveCellCompliance:
         """
         from organs.D_Memory.organs.cell_coordinator import (
             CognitiveCellCoordinator,
-            CacheLevel,
         )
 
         # Create coordinator
         coordinator = CognitiveCellCoordinator()
 
         # Validate cache management methods exist
-        assert hasattr(coordinator, 'query_with_lessons'), "Must have query method"
-        assert hasattr(coordinator, 'coordinate_cognitive_loop'), "Must have loop coordinator"
+        assert hasattr(coordinator, "query_with_lessons"), "Must have query method"
+        assert hasattr(coordinator, "coordinate_cognitive_loop"), "Must have loop coordinator"
 
         # Validate cache instances exist (L1 cache confirmed implemented)
-        assert hasattr(coordinator, 'l1_cache'), "Must have L1 cache"
+        assert hasattr(coordinator, "l1_cache"), "Must have L1 cache"
         # L2 is BOS-URI backed, L3 is FactGraph - validated through query methods
-        assert hasattr(coordinator, 'query_with_lessons'), "Must have query method for L2/L3 access"
+        assert hasattr(coordinator, "query_with_lessons"), "Must have query method for L2/L3 access"
 
     def test_smart_cache_manager_integration(self, project_root):
         """
@@ -152,9 +148,9 @@ class TestCognitiveCellCompliance:
         manager = SmartCacheManager()
 
         # Validate cache management methods (get/set are the actual methods)
-        assert hasattr(manager, 'get'), "Must have get method"
-        assert hasattr(manager, 'set'), "Must have set method"
-        assert hasattr(manager, 'get_statistics'), "Must have statistics method"
+        assert hasattr(manager, "get"), "Must have get method"
+        assert hasattr(manager, "set"), "Must have set method"
+        assert hasattr(manager, "get_statistics"), "Must have statistics method"
 
     # ========================================================================
     # 3. Meta-Protocol Wiring Validation (op1-op7)
@@ -218,8 +214,14 @@ class TestCognitiveCellCompliance:
         operations = [
             ("nucleus.Z_Microkernel.organs.meta_protocol.operations.op1_future_lookback", "op1"),
             ("nucleus.Z_Microkernel.organs.meta_protocol.operations.op2_multi_perspective", "op2"),
-            ("nucleus.Z_Microkernel.organs.meta_protocol.operations.op3_counterfactual_test", "op3"),
-            ("nucleus.Z_Microkernel.organs.meta_protocol.operations.op4_close_loop_validation", "op4"),
+            (
+                "nucleus.Z_Microkernel.organs.meta_protocol.operations.op3_counterfactual_test",
+                "op3",
+            ),
+            (
+                "nucleus.Z_Microkernel.organs.meta_protocol.operations.op4_close_loop_validation",
+                "op4",
+            ),
             ("nucleus.Z_Microkernel.organs.meta_protocol.operations.op5_process_audit", "op5"),
             ("nucleus.Z_Microkernel.organs.meta_protocol.operations.op6_self_evolution", "op6"),
             ("nucleus.Z_Microkernel.organs.meta_protocol.operations.op7_knowledge_first", "op7"),
@@ -249,9 +251,7 @@ class TestCognitiveCellCompliance:
 
         # Create cell
         cell = CognitiveCell(
-            knowledge={"test": "data"},
-            pattern=[[1.0]],
-            behavior=[{"action": "test"}]
+            knowledge={"test": "data"}, pattern=[[1.0]], behavior=[{"action": "test"}]
         )
 
         # Store in coordinator
@@ -274,11 +274,11 @@ class TestCognitiveCellCompliance:
         # If any test fails, the compliance score is < 100%
 
         # Additional structural checks
-        from organs.D_Memory.organs.cell_coordinator import CognitiveCell, CacheLevel
+        from organs.D_Memory.organs.cell_coordinator import CacheLevel, CognitiveCell
 
         # Check K-P-B structure
-        assert hasattr(CognitiveCell, '__dataclass_fields__')
-        required_fields = {'knowledge', 'pattern', 'behavior', 'cell_id', 'vector_clock'}
+        assert hasattr(CognitiveCell, "__dataclass_fields__")
+        required_fields = {"knowledge", "pattern", "behavior", "cell_id", "vector_clock"}
         actual_fields = set(CognitiveCell.__dataclass_fields__.keys())
         missing_fields = required_fields - actual_fields
         assert not missing_fields, f"Missing K-P-B fields: {missing_fields}"
@@ -289,7 +289,9 @@ class TestCognitiveCellCompliance:
         # Check meta-protocol operations count
         operations_dir = project_root / "nucleus/Z_Microkernel/organs/meta_protocol/operations"
         op_files = list(operations_dir.glob("op*.py"))
-        assert len(op_files) >= 7, f"Must have at least 7 meta-protocol operations, found {len(op_files)}. Directory: {operations_dir}"
+        assert len(op_files) >= 7, (
+            f"Must have at least 7 meta-protocol operations, found {len(op_files)}. Directory: {operations_dir}"
+        )
 
         # If we get here, 100% compliance achieved
         assert True, "Architecture compliance: 100%"

@@ -8,6 +8,7 @@ Layer: L0
 Summary: LegacyBridge — Compatibility bridge for distributed core migration with fail-soft support.
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -47,6 +48,7 @@ class LegacyBridge:
                           BOS_DISTRIBUTED_MODE environment variable.
         """
         import os
+
         self.use_distributed = (
             use_distributed
             if use_distributed is not None
@@ -66,6 +68,7 @@ class LegacyBridge:
             from nucleus.Z_Microkernel.orchestrator.connectivity_state import (
                 ConnectivityManager,
             )
+
             self._connectivity = ConnectivityManager()
             _log.info("[LegacyBridge] Connectivity manager initialized")
         except ImportError as e:
@@ -76,6 +79,7 @@ class LegacyBridge:
         """Initialize distributed pool lazily."""
         try:
             from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
+
             self._distributed_pool = SwarmLifecycleManager()
             _log.info("[LegacyBridge] Distributed pool initialized")
         except ImportError as e:
@@ -132,7 +136,7 @@ class LegacyBridge:
             try:
                 self._connectivity.transition(
                     type(self._connectivity).STANDALONE
-                    if hasattr(type(self._connectivity), 'STANDALONE')
+                    if hasattr(type(self._connectivity), "STANDALONE")
                     else type(self._connectivity).OFFLINE
                 )
             except ValueError:
@@ -155,7 +159,9 @@ class LegacyBridge:
 
         # ONLINE or DEGRADED - use distributed pool
         if state.value in ("online", "degraded"):
-            _log.debug(f"[LegacyBridge] Dispatching to distributed pool ({state.value}): {capability}")
+            _log.debug(
+                f"[LegacyBridge] Dispatching to distributed pool ({state.value}): {capability}"
+            )
 
             # Lazy init distributed pool
             if self._distributed_pool is None:
@@ -185,6 +191,7 @@ class LegacyBridge:
         try:
             # Try to route through the URI registry
             from nucleus.Z_Microkernel.organs.uri.registry import RouteRegistry
+
             registry = RouteRegistry()
 
             # Resolve the capability URI
@@ -194,6 +201,7 @@ class LegacyBridge:
                     result = handler(**params)
                     # Handle both sync and async handlers
                     import asyncio
+
                     if asyncio.iscoroutine(result):
                         return await result
                     return {"status": "success", "result": result}
@@ -239,7 +247,7 @@ class LegacyBridge:
         try:
             # Use the swarm lifecycle manager to dispatch
             # The actual implementation depends on SwarmLifecycleManager's interface
-            if hasattr(self._distributed_pool, 'dispatch_task'):
+            if hasattr(self._distributed_pool, "dispatch_task"):
                 result = await self._distributed_pool.dispatch_task(capability, params)
                 return {"status": "success", "result": result}
 
@@ -289,7 +297,9 @@ class LegacyBridge:
             try:
                 # This would need to be called from async context
                 # For now, just log that we would process it
-                _log.info(f"[LegacyBridge] Would process queued task: {task.get('capability', 'unknown')}")
+                _log.info(
+                    f"[LegacyBridge] Would process queued task: {task.get('capability', 'unknown')}"
+                )
                 processed += 1
             except Exception as e:  # noqa: BLE001
                 _log.error(f"[LegacyBridge] Failed to process queued task: {e}")

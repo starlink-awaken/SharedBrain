@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -66,12 +67,14 @@ GATEWAY_DIR = Path(__file__).parents[4] / "organs" / "D-Gateway"
 
 def _make_oauth2_server():
     from organs.D_Gateway.organs.oauth2_server import OAuth2Server
+
     return OAuth2Server()
 
 
 def _make_gateway():
     from organs.D_Gateway.organs.api_gateway import APIGateway
     from organs.D_Gateway.organs.rate_limiter import RateLimiter
+
     return APIGateway(
         oauth2_server=_make_oauth2_server(),
         rate_limiter=RateLimiter(),
@@ -81,6 +84,7 @@ def _make_gateway():
 def _make_client(grant_types=None):
     """Return a registered OAuth2Client with known credentials."""
     from organs.D_Gateway.organs.auth_models import GrantType, OAuth2Client
+
     return OAuth2Client(
         client_id="test-client",
         client_secret="super-secret",
@@ -95,11 +99,13 @@ def _make_client(grant_types=None):
 # Security: OAuth2 Auth Rate Limiting
 # ---------------------------------------------------------------------------
 
+
 class TestOAuth2RateLimiting(unittest.TestCase):
     """Verify brute-force protection in OAuth2Server.issue_token."""
 
     def setUp(self):
         from organs.D_Gateway.organs.auth_models import GrantType
+
         self.server = _make_oauth2_server()
         self.client = _make_client()
         self.server.register_client(self.client)
@@ -108,6 +114,7 @@ class TestOAuth2RateLimiting(unittest.TestCase):
     def _fail_attempt(self):
         """Trigger one authentication failure."""
         from organs.D_Gateway.organs.auth_models import AuthenticationError
+
         with self.assertRaises(AuthenticationError):
             self.server.issue_token(
                 client_id="test-client",
@@ -154,6 +161,7 @@ class TestOAuth2RateLimiting(unittest.TestCase):
 
         # 5th failure is within window — should NOT trigger rate limit yet
         from organs.D_Gateway.organs.auth_models import AuthenticationError
+
         with self.assertRaises(AuthenticationError) as ctx:
             self.server.issue_token(
                 client_id="test-client",
@@ -175,7 +183,8 @@ class TestOAuth2RateLimiting(unittest.TestCase):
                     grant_type=self.grant_type_cc,
                 )
             self.assertNotEqual(
-                ctx.exception.code, "rate_limit_exceeded",
+                ctx.exception.code,
+                "rate_limit_exceeded",
                 f"Rate limit fired too early on attempt {_ + 1}",
             )
 
@@ -200,6 +209,7 @@ class TestOAuth2RateLimiting(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # Security: BOS_CLUSTER_KEY requirement in CrossNodeRouter
 # ---------------------------------------------------------------------------
+
 
 class TestCrossNodeRouterClusterKey(unittest.TestCase):
     """BOS_CLUSTER_KEY must be set before cross-node dispatch is attempted."""
@@ -242,6 +252,7 @@ class TestCrossNodeRouterClusterKey(unittest.TestCase):
     def test_missing_cluster_key_no_fallback_secret(self):
         """Absence of BOS_CLUSTER_KEY must never silently use a default secret."""
         from organs.D_Gateway.organs import cross_node_router as cnr
+
         # The _DEFAULT_CLUSTER_KEY constant must no longer exist
         self.assertFalse(
             hasattr(cnr, "_DEFAULT_CLUSTER_KEY"),
@@ -253,21 +264,25 @@ class TestCrossNodeRouterClusterKey(unittest.TestCase):
 # Security: verify_secret constant-time comparison
 # ---------------------------------------------------------------------------
 
+
 class TestVerifySecretConstantTime(unittest.TestCase):
     """verify_secret must use secrets.compare_digest (documented security contract)."""
 
     def test_verify_secret_correct_returns_true(self):
         from organs.D_Gateway.organs.auth_models import OAuth2Client
+
         client = OAuth2Client(client_secret="my-secret")
         self.assertTrue(client.verify_secret("my-secret"))
 
     def test_verify_secret_wrong_returns_false(self):
         from organs.D_Gateway.organs.auth_models import OAuth2Client
+
         client = OAuth2Client(client_secret="my-secret")
         self.assertFalse(client.verify_secret("wrong"))
 
     def test_verify_secret_empty_string_returns_false(self):
         from organs.D_Gateway.organs.auth_models import OAuth2Client
+
         client = OAuth2Client(client_secret="my-secret")
         self.assertFalse(client.verify_secret(""))
 
@@ -276,6 +291,7 @@ class TestVerifySecretConstantTime(unittest.TestCase):
         import inspect
 
         from organs.D_Gateway.organs.auth_models import OAuth2Client
+
         src = inspect.getsource(OAuth2Client.verify_secret)
         self.assertIn("compare_digest", src, "verify_secret must use secrets.compare_digest")
 
@@ -283,6 +299,7 @@ class TestVerifySecretConstantTime(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # Operational Maturity: Prometheus /metrics endpoint
 # ---------------------------------------------------------------------------
+
 
 class TestMetricsEndpoint(unittest.IsolatedAsyncioTestCase):
     """The /metrics endpoint must return valid Prometheus exposition format."""
@@ -343,6 +360,7 @@ class TestMetricsEndpoint(unittest.IsolatedAsyncioTestCase):
 # Operational Maturity: Graceful shutdown
 # ---------------------------------------------------------------------------
 
+
 class TestGracefulShutdown(unittest.IsolatedAsyncioTestCase):
     """shutdown() must set _shutting_down and complete without error."""
 
@@ -370,6 +388,7 @@ class TestGracefulShutdown(unittest.IsolatedAsyncioTestCase):
 # ---------------------------------------------------------------------------
 # Documentation: API_REFERENCE.md structural assertions
 # ---------------------------------------------------------------------------
+
 
 class TestAPIReferenceDocumentation(unittest.TestCase):
     """API_REFERENCE.md must contain required sections added in Wave 10A."""
@@ -413,6 +432,7 @@ class TestAPIReferenceDocumentation(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # Operational Maturity: Deploy artefacts exist
 # ---------------------------------------------------------------------------
+
 
 class TestDeployArtefacts(unittest.TestCase):
     """docker-compose.yml and Dockerfile must exist and reference required vars."""

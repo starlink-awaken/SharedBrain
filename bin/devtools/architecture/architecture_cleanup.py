@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -72,15 +73,15 @@ def setup_logging(verbose: bool = False) -> None:
     # Configure root logger
     logging.basicConfig(
         level=level,
-        format='[%(asctime)s] [%(levelname)s] [%(name)s] %(message)s',
-        datefmt='%Y-%m-%d %H:%M:%S'
+        format="[%(asctime)s] [%(levelname)s] [%(name)s] %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
 
 
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description='Architecture cleanup tool for SharedBrain B-OS',
+        description="Architecture cleanup tool for SharedBrain B-OS",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -98,57 +99,44 @@ Examples:
 
   # Skip test execution (not recommended)
   %(prog)s --all --skip-tests
-        """
+        """,
     )
 
     # Execution mode
     mode_group = parser.add_mutually_exclusive_group(required=True)
     mode_group.add_argument(
-        '--phase',
-        type=str,
-        choices=['P0', 'P1', 'P2'],
-        help='Execute a single phase'
+        "--phase", type=str, choices=["P0", "P1", "P2"], help="Execute a single phase"
     )
-    mode_group.add_argument(
-        '--all',
-        action='store_true',
-        help='Execute all phases (P0 → P1 → P2)'
-    )
+    mode_group.add_argument("--all", action="store_true", help="Execute all phases (P0 → P1 → P2)")
 
     # Dry-run option (can be combined with --phase or --all)
     parser.add_argument(
-        '--dry-run',
-        action='store_true',
-        help='Preview changes without executing (no filesystem modifications)'
+        "--dry-run",
+        action="store_true",
+        help="Preview changes without executing (no filesystem modifications)",
     )
 
     # Options
     parser.add_argument(
-        '--config',
+        "--config",
         type=Path,
-        default=Path('scripts/cleanup_config.yaml'),
-        help='Path to cleanup configuration file (default: scripts/cleanup_config.yaml)'
+        default=Path("scripts/cleanup_config.yaml"),
+        help="Path to cleanup configuration file (default: scripts/cleanup_config.yaml)",
     )
     parser.add_argument(
-        '--skip-tests',
-        action='store_true',
-        help='Skip test execution after operations (not recommended)'
+        "--skip-tests",
+        action="store_true",
+        help="Skip test execution after operations (not recommended)",
     )
     parser.add_argument(
-        '--no-backup',
-        action='store_true',
-        help='Skip Git checkpoint creation (not recommended)'
+        "--no-backup", action="store_true", help="Skip Git checkpoint creation (not recommended)"
     )
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose (DEBUG) logging")
     parser.add_argument(
-        '--verbose',
-        action='store_true',
-        help='Enable verbose (DEBUG) logging'
-    )
-    parser.add_argument(
-        '--root',
+        "--root",
         type=Path,
         default=Path.cwd(),
-        help='Root path of the repository (default: current directory)'
+        help="Root path of the repository (default: current directory)",
     )
 
     return parser.parse_args()
@@ -210,10 +198,9 @@ def main() -> int:
             phase = Phase[args.phase]
             _log.info(f"Executing phase {phase.name}")
             phase_result = orchestrator.execute_phase(phase)
-            result = type('Result', (), {
-                'success': phase_result.success,
-                'phases': [phase_result]
-            })()
+            result = type(
+                "Result", (), {"success": phase_result.success, "phases": [phase_result]}
+            )()
         else:
             _log.error("Must specify either --phase or --all")
             return 1
@@ -239,5 +226,5 @@ def main() -> int:
         return 1
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())

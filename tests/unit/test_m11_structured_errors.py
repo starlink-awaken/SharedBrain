@@ -8,6 +8,7 @@ Unit tests for nucleus/interfaces/structured_errors.py — TD-004.
 
 Covers StructuredError and the four worker-level subclasses.
 """
+
 from __future__ import annotations
 
 import json
@@ -27,6 +28,7 @@ from nucleus.interfaces.structured_errors import (
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_base(**kwargs) -> StructuredError:
     defaults = dict(code="TEST_CODE", message="test message", domain="test-domain")  # noqa: C408
@@ -85,7 +87,14 @@ class TestStructuredErrorToJson:
     def test_to_json_contains_all_fields(self):
         err = _make_base()
         parsed = json.loads(err.to_json())
-        assert set(parsed.keys()) == {"code", "message", "domain", "severity", "context", "timestamp"}
+        assert set(parsed.keys()) == {
+            "code",
+            "message",
+            "domain",
+            "severity",
+            "context",
+            "timestamp",
+        }
 
     def test_to_json_round_trip_message(self):
         err = _make_base(message="round-trip check")

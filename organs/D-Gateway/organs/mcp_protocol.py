@@ -9,6 +9,7 @@ MCP resource, prompt, and tool-discovery protocol handlers.
 Implements the ``resources/*``, ``prompts/*``, and ``tools/*`` endpoints
 defined by the Model Context Protocol (MCP-01, MCP-02).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -63,9 +64,7 @@ def handle_resources_read(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG0
         return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": content}]}
     elif uri == "bos://execution/workers/status":
         return {
-            "contents": [
-                {"uri": uri, "mimeType": "application/json", "text": '{"status": "ok"}'}
-            ]
+            "contents": [{"uri": uri, "mimeType": "application/json", "text": '{"status": "ok"}'}]
         }
     else:
         return {
@@ -190,9 +189,7 @@ def handle_tools_call(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
 
         loop = asyncio.new_event_loop()
         try:
-            tool_result = loop.run_until_complete(
-                registry.invoke_async(tool_name, arguments)
-            )
+            tool_result = loop.run_until_complete(registry.invoke_async(tool_name, arguments))
         finally:
             loop.close()
 

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -52,6 +53,7 @@ class Assumption:
         impact_if_invalid: Description of impact if assumption is violated
         status: Current status of the assumption (default: "active")
     """
+
     assumption_id: str
     description: str
     validity_condition: str
@@ -69,6 +71,7 @@ class UncertaintyInterval:
         confidence: Confidence level (0.0-1.0)
         reasoning: Explanation for the uncertainty interval
     """
+
     metric_name: str
     bounds: tuple[float, float]
     confidence: float
@@ -90,6 +93,7 @@ class TransparencyAnnotation:
         timestamp: When the annotation was created
         knowledge_sources: List of knowledge sources consulted
     """
+
     perspectives_used: list[str]
     assumptions_made: list[Assumption]
     uncertainty_intervals: dict[str, UncertaintyInterval]
@@ -112,6 +116,7 @@ class CognitiveResult:
         execution_time_ms: Execution time in milliseconds
         error: Optional error message if operation failed
     """
+
     success: bool
     output_data: dict[str, Any]
     transparency: TransparencyAnnotation
@@ -159,7 +164,9 @@ class ICognitiveOperation(ABC):
         """Start execution timer."""
         self._start_time = time.time()
 
-    def _calculate_execution_time(self, start_time: float | None = None, end_time: float | None = None) -> float:
+    def _calculate_execution_time(
+        self, start_time: float | None = None, end_time: float | None = None
+    ) -> float:
         """Calculate execution time in milliseconds.
 
         Can be called with explicit start/end times, or using the internal _start_time timer.
@@ -193,10 +200,12 @@ class ICognitiveOperation(ABC):
                 perspectives_used=[],
                 assumptions_made=[],
                 uncertainty_intervals={},
-                confidence_level=0.0
+                confidence_level=0.0,
             ),
-            execution_time_ms=(time.time() - self._start_time) * 1000.0 if self._start_time else 0.0,
-            error=str(error)
+            execution_time_ms=(time.time() - self._start_time) * 1000.0
+            if self._start_time
+            else 0.0,
+            error=str(error),
         )
 
 
@@ -215,6 +224,7 @@ class OperationContext:
         execution_depth: Depth of nested operation calls
         metadata: Additional context-specific metadata
     """
+
     audit_id: str
     perspectives: list[str]
     scenarios: list[str]

@@ -89,7 +89,9 @@ async def test_fallback_polling(worker: LocalWorker, store: TaskStore) -> None:
     w.store = store
 
     # Pre-insert task before starting worker (no event will fire during wait)
-    store.save(TaskRecord(task_id="fb-1", intent=json.dumps({"type": "echo", "message": "fallback"})))
+    store.save(
+        TaskRecord(task_id="fb-1", intent=json.dumps({"type": "echo", "message": "fallback"}))
+    )
     # Clear any event that was set by save()
     if store._task_event is not None:
         store._task_event.clear()

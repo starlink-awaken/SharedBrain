@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -69,6 +70,7 @@ def test_set_persona_invalid(tmp_path, monkeypatch):
 
 def test_think_possession_mode_returns_none(tmp_path, monkeypatch, caplog):
     import logging
+
     monkeypatch.setenv("BOS_ROOT", str(tmp_path))
     bus = CognitiveBus(mode="Possession")
     with caplog.at_level(logging.INFO):

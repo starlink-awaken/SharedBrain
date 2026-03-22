@@ -24,7 +24,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Action_Auditor, Init_Action, Validate_Auditor}
 # =============================================================================
 
-
 from __future__ import annotations
 
 import json

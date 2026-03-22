@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import fnmatch
@@ -117,6 +118,7 @@ class BosURIRouter(IURIRouter, BaseMembrane):
 # bos://node-{node_id}/{domain}/{resource}/{action}
 # ---------------------------------------------------------------------------
 
+
 class CrossNodeURIRouter(BosURIRouter, BaseMembrane):
     """
     Extends BosURIRouter to handle cross-node bos:// URIs.
@@ -129,9 +131,7 @@ class CrossNodeURIRouter(BosURIRouter, BaseMembrane):
     3. Fall back to standard BosURIRouter resolution for local URIs
     """
 
-    _CROSS_NODE_PATTERN = re.compile(
-        r"^bos://node-([^/]+)/([^/]+)/([^/]+)/([^/]+)$"
-    )
+    _CROSS_NODE_PATTERN = re.compile(r"^bos://node-([^/]+)/([^/]+)/([^/]+)/([^/]+)$")
 
     def __init__(self, federation_router=None, synapse_registry=None):
         super().__init__(synapse_registry=synapse_registry)

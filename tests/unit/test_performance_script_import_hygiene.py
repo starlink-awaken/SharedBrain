@@ -9,6 +9,7 @@ Summary: Guard standalone performance scripts against legacy import bootstrappin
 Authority: tests/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path

@@ -14,12 +14,17 @@ def generate_stubs():
         if p.name.startswith("D_") and p.is_dir():
             print(f"Generating stubs for {p.name}...")
             # Use stubgen to generate .pyi files
-            subprocess.run([
-                "./.venv/bin/python3", "./.venv/bin/stubgen",
-                "-p", f"organs.{p.name}",
-                "-o", ".", # Output into current directory so organs/D_xxx gets populated
-                "--ignore-errors"
-            ])
+            subprocess.run(
+                [
+                    "./.venv/bin/python3",
+                    "./.venv/bin/stubgen",
+                    "-p",
+                    f"organs.{p.name}",
+                    "-o",
+                    ".",  # Output into current directory so organs/D_xxx gets populated
+                    "--ignore-errors",
+                ]
+            )
 
     # Also for nucleus/Z_*
     nucleus_dir = Path("nucleus")
@@ -27,12 +32,18 @@ def generate_stubs():
         for p in nucleus_dir.iterdir():
             if p.name.startswith("Z_") and p.is_dir():
                 print(f"Generating stubs for {p.name}...")
-                subprocess.run([
-                    "./.venv/bin/python3", "./.venv/bin/stubgen",
-                    "-p", f"nucleus.{p.name}",
-                    "-o", ".",
-                    "--ignore-errors"
-                ])
+                subprocess.run(
+                    [
+                        "./.venv/bin/python3",
+                        "./.venv/bin/stubgen",
+                        "-p",
+                        f"nucleus.{p.name}",
+                        "-o",
+                        ".",
+                        "--ignore-errors",
+                    ]
+                )
+
 
 if __name__ == "__main__":
     generate_stubs()

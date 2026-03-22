@@ -77,9 +77,7 @@ class TestPatternOperations(unittest.TestCase):
 
     def test_save_pattern_with_parent_and_children(self):
         self.fp.save_pattern("p1", "parent", {}, "meso")
-        self.fp.save_pattern(
-            "p2", "child", {}, "micro", depth=1, parent="p1", children=["p3"]
-        )
+        self.fp.save_pattern("p2", "child", {}, "micro", depth=1, parent="p1", children=["p3"])
         loaded = self.fp.load_pattern("p2")
         self.assertEqual(loaded["parent_pattern"], "p1")
         self.assertEqual(loaded["children"], ["p3"])
@@ -191,7 +189,13 @@ class TestExportImport(unittest.TestCase):
                 {"pattern_id": "p2", "name": "b", "template": {}, "scale": "macro"},
             ],
             "instances": [
-                {"instance_id": "i1", "domain": "exec", "depth": 0, "status": "running", "config": {}},
+                {
+                    "instance_id": "i1",
+                    "domain": "exec",
+                    "depth": 0,
+                    "status": "running",
+                    "config": {},
+                },
             ],
         }
         p, i = self.fp.import_data(data)

@@ -21,6 +21,7 @@ _log = logging.getLogger(__name__)
 # Domain types
 # ---------------------------------------------------------------------------
 
+
 class AnomalyType(Enum):
     """Categories of runtime anomalies the healer can detect."""
 
@@ -79,6 +80,7 @@ DEFAULT_THRESHOLDS: dict[str, float] = {
 # ---------------------------------------------------------------------------
 # SelfHealer – metrics-based anomaly detection & remediation
 # ---------------------------------------------------------------------------
+
 
 class MetricsSelfHealer:
     """Detect runtime anomalies from metrics and apply remediation actions.
@@ -357,6 +359,7 @@ class MetricsSelfHealer:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _uid() -> str:
     return uuid.uuid4().hex

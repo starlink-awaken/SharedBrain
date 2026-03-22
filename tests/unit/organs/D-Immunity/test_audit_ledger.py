@@ -7,6 +7,7 @@ Summary: Unit tests for AuditLedger — HMAC signing, plain SHA-256, chain integ
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -178,9 +179,7 @@ class TestHMACSignedChain:
         plain_hash = hashlib.sha256(content.encode()).hexdigest()
 
         if key:  # only assert difference when key is actually set
-            assert stored_hash != plain_hash, (
-                "HMAC hash should differ from plain SHA-256"
-            )
+            assert stored_hash != plain_hash, "HMAC hash should differ from plain SHA-256"
 
     def test_hmac_signed_verify_integrity(self, signed_ledger):
         signed_ledger.log_action("@a", "write", "/p", "SUCCESS")
@@ -249,6 +248,7 @@ class TestChainIntegrity:
 # ===========================================================================
 # Permission guard path traversal
 # ===========================================================================
+
 
 class TestPermissionGuardPathTraversal:
     """_normalize_resource_path() must reject traversal and accept safe paths."""

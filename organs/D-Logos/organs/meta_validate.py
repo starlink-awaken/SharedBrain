@@ -36,6 +36,7 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
@@ -62,6 +63,7 @@ except (ModuleNotFoundError, ImportError):
         def status(self, v):
             self._status = v
 
+
 from organs.D_Logos.organs.doc_type_validator import DocTypeValidator
 from organs.D_Logos.organs.meta_validate_benchmark import _MetaBenchmarkMixin
 from organs.D_Logos.organs.meta_validate_persist import _MetaPersistenceMixin
@@ -77,8 +79,7 @@ from organs.D_Logos.organs.meta_validate_verify import _MetaVerifyMixin
 from organs.D_Logos.organs.quality_probe import QualityProbe, ScanResult
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 _log = logging.getLogger(__name__)
 
@@ -99,6 +100,7 @@ __all__ = [
 @dataclass
 class ValidationResult:
     """验证结果"""
+
     file_path: Path
     probe_issues: int
     manual_issues: int
@@ -110,20 +112,21 @@ class ValidationResult:
 
     def to_dict(self) -> dict:
         return {
-            'file_path': str(self.file_path),
-            'probe_issues': self.probe_issues,
-            'manual_issues': self.manual_issues,
-            'false_positives': self.false_positives,
-            'false_negatives': self.false_negatives,
-            'accuracy': round(self.accuracy, 2),
-            'precision': round(self.precision, 2),
-            'recall': round(self.recall, 2)
+            "file_path": str(self.file_path),
+            "probe_issues": self.probe_issues,
+            "manual_issues": self.manual_issues,
+            "false_positives": self.false_positives,
+            "false_negatives": self.false_negatives,
+            "accuracy": round(self.accuracy, 2),
+            "precision": round(self.precision, 2),
+            "recall": round(self.recall, 2),
         }
 
 
 @dataclass
 class MetaValidationReport:
     """元验证报告"""
+
     timestamp: str
     sample_size: int
     total_results: int
@@ -137,26 +140,29 @@ class MetaValidationReport:
 
     def to_dict(self) -> dict:
         return {
-            'timestamp': self.timestamp,
-            'sample_size': self.sample_size,
-            'total_results': self.total_results,
-            'overall_metrics': {
-                'accuracy': round(self.overall_accuracy, 2),
-                'precision': round(self.overall_precision, 2),
-                'recall': round(self.overall_recall, 2),
-                'false_positive_rate': round(self.false_positive_rate, 2),
-                'false_negative_rate': round(self.false_negative_rate, 2)
+            "timestamp": self.timestamp,
+            "sample_size": self.sample_size,
+            "total_results": self.total_results,
+            "overall_metrics": {
+                "accuracy": round(self.overall_accuracy, 2),
+                "precision": round(self.overall_precision, 2),
+                "recall": round(self.overall_recall, 2),
+                "false_positive_rate": round(self.false_positive_rate, 2),
+                "false_negative_rate": round(self.false_negative_rate, 2),
             },
-            'calibration_suggestions': self.calibration_suggestions,
-            'results': [r.to_dict() for r in self.results]
+            "calibration_suggestions": self.calibration_suggestions,
+            "results": [r.to_dict() for r in self.results],
         }
 
 
-class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _MetaPersistenceMixin):
+class MetaValidateEngine(
+    BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _MetaPersistenceMixin
+):
     """元验证引擎"""
 
     def __init__(self, root: Path | str | None = None, config_path: str | None = None):
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         super().__init__(metadata_path="organs/D-Logos/organs/meta_validate.py")
         self.root = Path(root) if root is not None else Path("organs/D-Logos")
 
@@ -176,9 +182,9 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
 
         # 手动验证规则（简化版，用于对比）
         self.manual_checks = {
-            'frontmatter': self._manual_check_frontmatter,
-            'formal_summary': self._manual_check_formal_summary,
-            'ai_context': self._manual_check_ai_context,
+            "frontmatter": self._manual_check_frontmatter,
+            "formal_summary": self._manual_check_formal_summary,
+            "ai_context": self._manual_check_ai_context,
         }
         self._load_ground_truths()
 
@@ -229,24 +235,24 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
 
     def _manual_check_frontmatter(self, content: str) -> bool:
         """手动检查 frontmatter"""
-        return content.strip().startswith('---')
+        return content.strip().startswith("---")
 
     def _manual_check_formal_summary(self, content: str) -> bool:
         """手动检查形式化摘要"""
-        return '## 0. 形式化摘要' in content or '## 0.' in content
+        return "## 0. 形式化摘要" in content or "## 0." in content
 
     def _manual_check_ai_context(self, content: str) -> bool:
         """手动检查 AI Context"""
-        return '🤖 AI' in content or 'AI Semantic Context' in content
+        return "🤖 AI" in content or "AI Semantic Context" in content
 
     def _load_config(self, config_path: str | None) -> dict:
         """加载配置"""
         default_config = {
-            'accuracy_threshold': 0.85,
-            'precision_threshold': 0.80,
-            'recall_threshold': 0.80,
-            'max_false_positive_rate': 0.10,
-            'max_false_negative_rate': 0.15
+            "accuracy_threshold": 0.85,
+            "precision_threshold": 0.80,
+            "recall_threshold": 0.80,
+            "max_false_positive_rate": 0.10,
+            "max_false_negative_rate": 0.15,
         }
 
         if config_path and Path(config_path).exists():
@@ -256,9 +262,9 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
 
         return default_config
 
-    def validate_sample(self, scan_dir: Path,
-                       sample_size: int = 30,
-                       pattern: str = "**/*.md") -> MetaValidationReport:
+    def validate_sample(
+        self, scan_dir: Path, sample_size: int = 30, pattern: str = "**/*.md"
+    ) -> MetaValidationReport:
         """验证随机样本"""
 
         start_time = time.time()
@@ -296,9 +302,13 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
 
         # 计算整体指标
         total_detected = total_tp + total_fp  # 工具检测到的总数
-        total_actual = total_tp + total_fn     # 实际存在的总数
+        total_actual = total_tp + total_fn  # 实际存在的总数
 
-        overall_accuracy = total_tp / (total_tp + total_fp + total_fn) if (total_tp + total_fp + total_fn) > 0 else 0
+        overall_accuracy = (
+            total_tp / (total_tp + total_fp + total_fn)
+            if (total_tp + total_fp + total_fn) > 0
+            else 0
+        )
         overall_precision = total_tp / total_detected if total_detected > 0 else 0
         overall_recall = total_tp / total_actual if total_actual > 0 else 0
         false_positive_rate = total_fp / (total_tp + total_fp) if (total_tp + total_fp) > 0 else 0
@@ -310,7 +320,7 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
             overall_precision,
             overall_recall,
             false_positive_rate,
-            false_negative_rate
+            false_negative_rate,
         )
 
         duration = time.time() - start_time
@@ -325,11 +335,13 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
             false_positive_rate=false_positive_rate,
             false_negative_rate=false_negative_rate,
             calibration_suggestions=calibration_suggestions,
-            results=results
+            results=results,
         )
 
         _log.info(f"Meta-validation complete in {duration:.2f}s")
-        _log.info(f"Accuracy: {overall_accuracy:.2%}, Precision: {overall_precision:.2%}, Recall: {overall_recall:.2%}")
+        _log.info(
+            f"Accuracy: {overall_accuracy:.2%}, Precision: {overall_precision:.2%}, Recall: {overall_recall:.2%}"
+        )
 
         return report
 
@@ -356,7 +368,11 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
         # 4. 计算指标
         true_positives = min(probe_issues, manual_issues)
 
-        accuracy = true_positives / max(probe_issues, manual_issues) if max(probe_issues, manual_issues) > 0 else 1.0
+        accuracy = (
+            true_positives / max(probe_issues, manual_issues)
+            if max(probe_issues, manual_issues) > 0
+            else 1.0
+        )
         precision = true_positives / probe_issues if probe_issues > 0 else 1.0
         recall = true_positives / manual_issues if manual_issues > 0 else 1.0
 
@@ -368,66 +384,63 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
             false_negatives=false_negatives,
             accuracy=accuracy,
             precision=precision,
-            recall=recall
+            recall=recall,
         )
 
     def _manual_validation(self, file_path: Path) -> int:
         """手动验证（简化规则集）"""
         issues = 0
-        content = file_path.read_text(encoding='utf-8')
+        content = file_path.read_text(encoding="utf-8")
 
         # Frontmatter 检查
-        if not content.strip().startswith('---'):
+        if not content.strip().startswith("---"):
             issues += 1
 
         # 形式化摘要检查
-        if '## 0. 形式化摘要' not in content and '## 0.' not in content:
+        if "## 0. 形式化摘要" not in content and "## 0." not in content:
             issues += 1
 
         # AI Context 检查
-        if '🤖 AI' not in content and 'AI Semantic Context' not in content:
+        if "🤖 AI" not in content and "AI Semantic Context" not in content:
             issues += 1
 
         return issues
 
-    def _generate_calibration_suggestions(self,
-                                         accuracy: float,
-                                         precision: float,
-                                         recall: float,
-                                         fp_rate: float,
-                                         fn_rate: float) -> list[str]:
+    def _generate_calibration_suggestions(
+        self, accuracy: float, precision: float, recall: float, fp_rate: float, fn_rate: float
+    ) -> list[str]:
         """生成校准建议"""
         suggestions = []
 
-        if accuracy < self.config['accuracy_threshold']:
+        if accuracy < self.config["accuracy_threshold"]:
             suggestions.append(
                 f"⚠️ Overall accuracy ({accuracy:.2%}) below threshold "
                 f"({self.config['accuracy_threshold']:.2%}). "
                 "Consider reviewing detection algorithms."
             )
 
-        if precision < self.config['precision_threshold']:
+        if precision < self.config["precision_threshold"]:
             suggestions.append(
                 f"⚠️ Precision ({precision:.2%}) below threshold "
                 f"({self.config['precision_threshold']:.2%}). "
                 "Too many false positives - consider tightening detection rules."
             )
 
-        if recall < self.config['recall_threshold']:
+        if recall < self.config["recall_threshold"]:
             suggestions.append(
                 f"⚠️ Recall ({recall:.2%}) below threshold "
                 f"({self.config['recall_threshold']:.2%}). "
                 "Too many false negatives - consider adding more detection rules."
             )
 
-        if fp_rate > self.config['max_false_positive_rate']:
+        if fp_rate > self.config["max_false_positive_rate"]:
             suggestions.append(
                 f"🔴 False positive rate ({fp_rate:.2%}) exceeds maximum "
                 f"({self.config['max_false_positive_rate']:.2%}). "
                 "Review regex patterns and validation logic."
             )
 
-        if fn_rate > self.config['max_false_negative_rate']:
+        if fn_rate > self.config["max_false_negative_rate"]:
             suggestions.append(
                 f"🔴 False negative rate ({fn_rate:.2%}) exceeds maximum "
                 f"({self.config['max_false_negative_rate']:.2%}). "
@@ -435,7 +448,9 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
             )
 
         if not suggestions:
-            suggestions.append("✅ All metrics within acceptable thresholds. No calibration needed.")
+            suggestions.append(
+                "✅ All metrics within acceptable thresholds. No calibration needed."
+            )
 
         return suggestions
 
@@ -446,7 +461,7 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
         # 分析历史数据分布
         scores = [r.score for r in historical_data]
         if not scores:
-            return {'recommendation': 'Insufficient data for calibration'}
+            return {"recommendation": "Insufficient data for calibration"}
 
         avg_score = sum(scores) / len(scores)
         min_score = min(scores)
@@ -458,29 +473,29 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
         low_quality = sum(1 for s in scores if s < 70) / len(scores)
 
         calibration = {
-            'current_average': round(avg_score, 2),
-            'score_range': f"{min_score} - {max_score}",
-            'distribution': {
-                'high_quality_85_plus': round(high_quality, 2),
-                'medium_quality_70_84': round(medium_quality, 2),
-                'low_quality_below_70': round(low_quality, 2)
+            "current_average": round(avg_score, 2),
+            "score_range": f"{min_score} - {max_score}",
+            "distribution": {
+                "high_quality_85_plus": round(high_quality, 2),
+                "medium_quality_70_84": round(medium_quality, 2),
+                "low_quality_below_70": round(low_quality, 2),
             },
-            'recommendations': []
+            "recommendations": [],
         }
 
         # 生成校准建议
         if avg_score < 70:
-            calibration['recommendations'].append(
+            calibration["recommendations"].append(
                 "Average score is low. Consider if scoring is too strict or documentation quality needs improvement."
             )
 
         if high_quality < 0.3:
-            calibration['recommendations'].append(
+            calibration["recommendations"].append(
                 "Less than 30% of documents are high quality. Consider batch auto-fix campaign."
             )
 
         if low_quality > 0.3:
-            calibration['recommendations'].append(
+            calibration["recommendations"].append(
                 "More than 30% of documents are low quality. Prioritize fixing critical issues."
             )
 
@@ -590,13 +605,17 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
 
 def main():
     """CLI 入口"""
-    parser = argparse.ArgumentParser(description='Meta-Validate Engine - Verify Quality Probe Accuracy')
-    parser.add_argument('--scan', type=str, help='Directory to scan for validation')
-    parser.add_argument('--sample-size', type=int, default=30, help='Number of files to sample')
-    parser.add_argument('--output', type=str, help='Output JSON report path')
-    parser.add_argument('--calibrate', action='store_true', help='Run calibration on historical data')
-    parser.add_argument('--config', type=str, help='Config file path')
-    parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
+    parser = argparse.ArgumentParser(
+        description="Meta-Validate Engine - Verify Quality Probe Accuracy"
+    )
+    parser.add_argument("--scan", type=str, help="Directory to scan for validation")
+    parser.add_argument("--sample-size", type=int, default=30, help="Number of files to sample")
+    parser.add_argument("--output", type=str, help="Output JSON report path")
+    parser.add_argument(
+        "--calibrate", action="store_true", help="Run calibration on historical data"
+    )
+    parser.add_argument("--config", type=str, help="Config file path")
+    parser.add_argument("--verbose", "-v", action="store_true", help="Verbose output")
 
     args = parser.parse_args()
 
@@ -614,9 +633,9 @@ def main():
         report = engine.validate_sample(scan_dir, sample_size=args.sample_size)
 
         # 打印报告摘要
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("META-VALIDATION REPORT")
-        print("="*80)
+        print("=" * 80)
         print(f"Timestamp: {report.timestamp}")
         print(f"Sample Size: {report.sample_size} files")
         print(f"Total Validated: {report.total_results} files")
@@ -631,13 +650,13 @@ def main():
         print("Calibration Suggestions:")
         for suggestion in report.calibration_suggestions:
             print(f"  {suggestion}")
-        print("="*80)
+        print("=" * 80)
 
         # 保存详细报告
         if args.output:
             output_path = Path(args.output)
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(output_path, 'w', encoding='utf-8') as f:
+            with open(output_path, "w", encoding="utf-8") as f:
                 json.dump(report.to_dict(), f, indent=2, ensure_ascii=False)
             _log.info(f"Detailed report saved to: {output_path}")
 
@@ -693,9 +712,11 @@ def main():
                 for status, count in sorted(status_counts.items()):
                     print(f"  {status}: {count}")
 
-            suggestions = engine._generate_calibration_suggestions(
-                engine.validation_history
-            ) if hasattr(engine, '_generate_calibration_suggestions') else []
+            suggestions = (
+                engine._generate_calibration_suggestions(engine.validation_history)
+                if hasattr(engine, "_generate_calibration_suggestions")
+                else []
+            )
             if suggestions:
                 print("\nCalibration suggestions:")
                 for s in suggestions:
@@ -703,5 +724,5 @@ def main():
             print("=" * 80)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

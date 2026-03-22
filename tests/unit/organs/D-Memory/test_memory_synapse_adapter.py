@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,6 +39,7 @@ from organs.D_Memory.organs.memory_synapse_adapter import (
 
 # ── fixtures ──────────────────────────────────────────────────────────────────
 
+
 def _make_mock_memory():
     mem = MagicMock()
     mem.write.return_value = None
@@ -61,6 +63,7 @@ def _envelope(action: str, eu_budget: float = 5.0, **extra) -> MessageEnvelope:
 
 
 # ── T: ISynapseWorker contract ────────────────────────────────────────────────
+
 
 class TestMemorySynapseAdapter_Contract:
     def test_is_isynapse_worker_subclass(self):
@@ -113,6 +116,7 @@ class TestMemorySynapseAdapter_Contract:
 
 
 # ── T: Action routing ─────────────────────────────────────────────────────────
+
 
 class TestMemorySynapseAdapter_Routing:
     def test_process_write_calls_memory_write(self):

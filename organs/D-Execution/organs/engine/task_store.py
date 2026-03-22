@@ -6,6 +6,7 @@ status: active
 Version: 1.1.0 (Aligned)
 ---
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -185,9 +186,7 @@ class TaskStore:
         existing = {row[1] for row in cur.fetchall()}
         for col_name, col_def in _MIGRATE_COLUMNS:
             if col_name not in existing:
-                self._conn.execute(
-                    f"ALTER TABLE task_records ADD COLUMN {col_name} {col_def}"
-                )
+                self._conn.execute(f"ALTER TABLE task_records ADD COLUMN {col_name} {col_def}")
                 _log.info("[TaskStore] Migrated: added column %s", col_name)
 
     # ── CRUD ──────────────────────────────────────────────────────────────────
@@ -236,9 +235,7 @@ class TaskStore:
 
     def get(self, task_id: str) -> TaskRecord | None:
         """Fetch a single task record by ID, or ``None`` if missing."""
-        cur = self._conn.execute(
-            "SELECT * FROM task_records WHERE task_id = ?", (task_id,)
-        )
+        cur = self._conn.execute("SELECT * FROM task_records WHERE task_id = ?", (task_id,))
         row = cur.fetchone()
         if row is None:
             return None
@@ -267,10 +264,19 @@ class TaskStore:
             raise KeyError(f"TaskStore: unknown task_id={task_id!r}")
 
         # [RFC-028] Invariant Guard: Prevent movement out of terminal states
-        terminal_states = {TaskState.completed, TaskState.failed, TaskState.dead_letter, TaskState.cancelled}
+        terminal_states = {
+            TaskState.completed,
+            TaskState.failed,
+            TaskState.dead_letter,
+            TaskState.cancelled,
+        }
         if record.state in terminal_states and new_state not in terminal_states:
-            _log.warning(f"🛑 [TaskStore] Illegal transition attempt: {task_id} {record.state.value} -> {new_state.value}")
-            raise ValueError(f"Cannot transition task {task_id} from terminal state {record.state.value} to {new_state.value}")
+            _log.warning(
+                f"🛑 [TaskStore] Illegal transition attempt: {task_id} {record.state.value} -> {new_state.value}"
+            )
+            raise ValueError(
+                f"Cannot transition task {task_id} from terminal state {record.state.value} to {new_state.value}"
+            )
 
         record.state = new_state
         record.updated_at = time.time()
@@ -278,9 +284,7 @@ class TaskStore:
             if key in kwargs:
                 setattr(record, key, kwargs[key])
         self.save(record)
-        _log.debug(
-            "[TaskStore] %s → %s %s", task_id, new_state.value, kwargs or ""
-        )
+        _log.debug("[TaskStore] %s → %s %s", task_id, new_state.value, kwargs or "")
 
     def claim_next_priority(self, worker_id: str) -> TaskRecord | None:
         """Atomically claim the highest-priority pending task.
@@ -343,11 +347,13 @@ class TaskStore:
             self.save(record)
             _log.warning(
                 "[TaskStore] %s → dead_letter (retries exhausted: %d/%d)",
-                task_id, record.retry_count, record.max_retries,
+                task_id,
+                record.retry_count,
+                record.max_retries,
             )
             return False
 
-        delay = record.retry_delay * (record.backoff_factor ** record.retry_count)
+        delay = record.retry_delay * (record.backoff_factor**record.retry_count)
         record.retry_count += 1
         record.next_retry_at = time.time() + delay
         record.state = TaskState.retrying
@@ -355,7 +361,10 @@ class TaskStore:
         self.save(record)
         _log.info(
             "[TaskStore] %s → retrying (attempt %d/%d, delay=%.1fs)",
-            task_id, record.retry_count, record.max_retries, delay,
+            task_id,
+            record.retry_count,
+            record.max_retries,
+            delay,
         )
         return True
 
@@ -418,7 +427,9 @@ class TaskStore:
 
     def count_by_state(self, state: TaskState) -> int:
         """[RFC-034] 统计特定状态的任务数量。"""
-        cur = self._conn.execute("SELECT COUNT(*) FROM task_records WHERE state = ?", (state.value,))
+        cur = self._conn.execute(
+            "SELECT COUNT(*) FROM task_records WHERE state = ?", (state.value,)
+        )
         return cur.fetchone()[0]
 
     def cancel_task(self, task_id: str) -> bool:

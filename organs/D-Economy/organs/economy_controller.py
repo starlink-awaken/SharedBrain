@@ -9,6 +9,7 @@ Layer: L3
 Summary: 'EconomyController — top-level orchestrator for the D-Economy domain.'
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -26,18 +27,21 @@ _log = logging.getLogger(__name__)
 def _lazy_energy_ledger(db_path: str):  # noqa: ANN202
     """Lazy-import EnergyLedger to avoid circular dependencies."""
     from organs.D_Economy.organs.energy_ledger import EnergyLedger
+
     return EnergyLedger(db_path)
 
 
 def _lazy_reputation_ledger(db_path: str):  # noqa: ANN202
     """Lazy-import ReputationLedger to avoid circular dependencies."""
     from organs.D_Economy.organs.reputation_ledger import ReputationLedger
+
     return ReputationLedger(db_path)
 
 
 def _lazy_utility_scorer():  # noqa: ANN202
     """Lazy-import UtilityScorer to avoid circular dependencies."""
     from organs.D_Economy.organs.utility_scorer import UtilityScorer
+
     return UtilityScorer()
 
 
@@ -145,9 +149,7 @@ class EconomyController(BaseMembrane):
         )
         self._budget_conn.commit()
 
-    def get_cheapest_worker(
-        self, capability: str, candidates: list[str]
-    ) -> str | None:
+    def get_cheapest_worker(self, capability: str, candidates: list[str]) -> str | None:
         """Select cheapest capable worker based on EU cost estimates.
 
         Workers whose reputation circuit-breaker is open are excluded.
@@ -194,9 +196,7 @@ class EconomyController(BaseMembrane):
             "reputation_score": reputation_score,
         }
 
-    def record_task_outcome(
-        self, worker_id: str, success: bool, eu_spent: float
-    ) -> None:
+    def record_task_outcome(self, worker_id: str, success: bool, eu_spent: float) -> None:
         """Update reputation based on task outcome."""
         quality = 0.8 if success else 0.2
         self._reputation.report_outcome(worker_id, success, quality=quality)

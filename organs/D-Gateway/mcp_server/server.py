@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -61,6 +62,7 @@ except ImportError:
 
         def run(self, *args, **kwargs) -> None:  # type: ignore[no-untyped-def]
             raise RuntimeError("mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
+
 
 # Centralize the SQLite DB path for the entire B-OS Swarm
 DB_PATH = str(ProjectPaths.get_db_path("core", "mcp_messages.db"))
@@ -462,8 +464,10 @@ if __name__ == "__main__":
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
     parser = argparse.ArgumentParser(description="B-OS MCP Server")
     parser.add_argument(
@@ -473,7 +477,12 @@ except (ImportError, ModuleNotFoundError):
         help="Transport mode: stdio (default) or sse (HTTP/SSE)",
     )
     parser.add_argument("--host", default="0.0.0.0", help="Host for SSE mode")
-    parser.add_argument("--port", type=int, default=int(os.environ.get("BOS_MCP_SSE_PORT", 7421)), help="Port for SSE mode")
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("BOS_MCP_SSE_PORT", 7421)),
+        help="Port for SSE mode",
+    )
     args = parser.parse_args()
 
     if args.transport == "stdio":

@@ -151,9 +151,7 @@ class LocalWorker:
 
     # -- execution -----------------------------------------------------------
 
-    async def _run_task(
-        self, task_id: str, intent: str, payload: dict[str, Any]
-    ) -> None:
+    async def _run_task(self, task_id: str, intent: str, payload: dict[str, Any]) -> None:
         from organs.D_Execution.organs.engine.task_store import TaskState
 
         store = self._get_store()
@@ -161,7 +159,9 @@ class LocalWorker:
             try:
                 result = await self._execute_task(task_id, intent, payload)
                 store.transition(
-                    task_id, TaskState.completed, result=json.dumps(result),
+                    task_id,
+                    TaskState.completed,
+                    result=json.dumps(result),
                 )
             except (OSError, KeyError, ValueError, RuntimeError, TimeoutError) as exc:
                 _log.error("Task %s failed: %s", task_id, exc)
@@ -177,7 +177,8 @@ class LocalWorker:
 
         handlers: dict[str, Any] = {
             "shell": lambda: self._execute_shell(
-                payload.get("command", ""), timeout,
+                payload.get("command", ""),
+                timeout,
             ),
             "python": lambda: self._execute_python(payload.get("code", "")),
             "echo": lambda: self._execute_echo(payload.get("message", "")),
@@ -189,9 +190,7 @@ class LocalWorker:
             raise ValueError(msg)
         return await handler()
 
-    async def _execute_shell(
-        self, command: str, timeout: float
-    ) -> dict[str, Any]:
+    async def _execute_shell(self, command: str, timeout: float) -> dict[str, Any]:
         """Execute a shell command via subprocess with timeout."""
         proc = await asyncio.create_subprocess_shell(
             command,
@@ -200,7 +199,8 @@ class LocalWorker:
         )
         try:
             stdout, stderr = await asyncio.wait_for(
-                proc.communicate(), timeout=timeout,
+                proc.communicate(),
+                timeout=timeout,
             )
         except TimeoutError:
             proc.kill()

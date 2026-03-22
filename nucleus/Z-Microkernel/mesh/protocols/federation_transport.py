@@ -97,7 +97,9 @@ class FederationTransport:
             if endpoint.node_id not in self._outbox:
                 self._outbox[endpoint.node_id] = deque()
             endpoint.status = "connected"
-            logger.info("Registered node %s at %s:%d", endpoint.node_id, endpoint.host, endpoint.port)
+            logger.info(
+                "Registered node %s at %s:%d", endpoint.node_id, endpoint.host, endpoint.port
+            )
             return True
 
     def unregister_node(self, node_id: str) -> bool:

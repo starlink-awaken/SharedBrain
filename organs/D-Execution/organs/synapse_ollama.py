@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -41,6 +42,7 @@ Constraint: "[!!] OLLAMA_SYNAPSE_LOCAL_ONLY"
 # 职责: 对接本地 Ollama 服务，将本地 LLM 算力并入利维坦认知网格。
 
 _log = logging.getLogger(__name__)
+
 
 class OllamaSynapse(BaseMembrane):
     """B-OS 本地语义算力突触"""

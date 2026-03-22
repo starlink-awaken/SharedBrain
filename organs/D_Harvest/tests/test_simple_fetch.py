@@ -30,10 +30,7 @@ async def test_simple_fetch():
     # 1. 创建connector
     print("\n[1/4] 创建WebSourceConnector...")
     config = WebSourceConfig(
-        url="https://example.com",
-        timeout=10.0,
-        max_retries=2,
-        max_size=1000000
+        url="https://example.com", timeout=10.0, max_retries=2, max_size=1000000
     )
     connector = WebSourceConnector(config)
     print("✓ Connector创建成功")
@@ -51,6 +48,7 @@ async def test_simple_fetch():
     except (ConnectionError, TimeoutError, OSError) as e:
         print(f"✗ Fetch失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -72,6 +70,7 @@ async def test_simple_fetch():
     except (ValueError, TypeError, KeyError) as e:
         print(f"✗ Extract失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -90,6 +89,7 @@ async def main():
     except Exception as e:  # noqa: BLE001
         print(f"\n❌ 测试异常: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 

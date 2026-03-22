@@ -29,15 +29,18 @@ import pytest
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def sla(tmp_path: Path):
     from organs.D_Monitoring.organs.sla_calculator import SLACalculator
+
     return SLACalculator(db_path=str(tmp_path / "sla.db"))
 
 
 @pytest.fixture()
 def slo(tmp_path: Path):
     from organs.D_Monitoring.organs.slo_recorder import SLORecorder
+
     return SLORecorder(db_path=str(tmp_path / "slo.db"))
 
 
@@ -45,6 +48,7 @@ def slo(tmp_path: Path):
 def both(tmp_path: Path):
     from organs.D_Monitoring.organs.sla_calculator import SLACalculator
     from organs.D_Monitoring.organs.slo_recorder import SLORecorder
+
     sla = SLACalculator(db_path=str(tmp_path / "sla.db"))
     slo = SLORecorder(db_path=str(tmp_path / "slo.db"))
     return sla, slo
@@ -53,6 +57,7 @@ def both(tmp_path: Path):
 # ===========================================================================
 # 1. SLACalculator basic integration (self-contained)
 # ===========================================================================
+
 
 class TestSLACalculatorIntegration:
     def test_fresh_calculator_has_no_services(self, sla):
@@ -88,12 +93,20 @@ class TestSLACalculatorIntegration:
     def test_status_dict_completeness(self, sla):
         sla.record_event("svc", success=True)
         status = sla.get_sla_status("svc")
-        assert set(status.keys()) >= {"service", "availability", "target", "breaching", "total_events", "failures"}
+        assert set(status.keys()) >= {
+            "service",
+            "availability",
+            "target",
+            "breaching",
+            "total_events",
+            "failures",
+        }
 
 
 # ===========================================================================
 # 2. SLACalculator + SLORecorder side-by-side
 # ===========================================================================
+
 
 class TestSLAWithSLORecorder:
     def test_both_record_same_endpoint(self, both):
@@ -139,13 +152,14 @@ class TestSLAWithSLORecorder:
         sla_status = sla.get_sla_status(ep)
         slo_status = slo.get_slo_status()[ep]
 
-        assert sla_status["breaching"] is True        # below 99.5%
-        assert slo_status.availability_ok is True     # above 99%
+        assert sla_status["breaching"] is True  # below 99.5%
+        assert slo_status.availability_ok is True  # above 99%
 
 
 # ===========================================================================
 # 3. Multi-service tracking
 # ===========================================================================
+
 
 class TestMultiServiceTracking:
     def test_five_services_independent(self, sla):
@@ -180,6 +194,7 @@ class TestMultiServiceTracking:
 # ===========================================================================
 # 4. Breach alert end-to-end
 # ===========================================================================
+
 
 class TestBreachAlertEndToEnd:
     def test_alert_fires_when_availability_drops(self, sla):
@@ -239,6 +254,7 @@ class TestBreachAlertEndToEnd:
 # ===========================================================================
 # 5. History + status consistency
 # ===========================================================================
+
 
 class TestHistoryConsistency:
     def test_history_count_matches_total_events(self, sla):

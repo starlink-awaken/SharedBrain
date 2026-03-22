@@ -18,6 +18,7 @@ Covers:
 - QLearningAgent.with_history_tracking classmethod
 - SQLite persistence round-trip
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -30,6 +31,7 @@ from organs.D_Monitoring.rl_dashboard import RLDashboard, RLTrainingHistory, Tra
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def tmp_db(tmp_path: Path) -> str:
@@ -71,6 +73,7 @@ def _populate(history: RLTrainingHistory, n: int = 5) -> list[TrainingStep]:
 # RLTrainingHistory — init
 # ---------------------------------------------------------------------------
 
+
 class TestRLTrainingHistoryInit:
     def test_creates_db_file(self, tmp_db: str) -> None:
         RLTrainingHistory(db_path=tmp_db)
@@ -96,6 +99,7 @@ class TestRLTrainingHistoryInit:
 # ---------------------------------------------------------------------------
 # RLTrainingHistory — record_step
 # ---------------------------------------------------------------------------
+
 
 class TestRecordStep:
     def test_returns_training_step(self, history: RLTrainingHistory) -> None:
@@ -125,6 +129,7 @@ class TestRecordStep:
 # RLTrainingHistory — get_history
 # ---------------------------------------------------------------------------
 
+
 class TestGetHistory:
     def test_returns_list(self, history: RLTrainingHistory) -> None:
         result = history.get_history()
@@ -153,6 +158,7 @@ class TestGetHistory:
 # ---------------------------------------------------------------------------
 # RLTrainingHistory — get_stats
 # ---------------------------------------------------------------------------
+
 
 class TestGetStats:
     def test_returns_dict_with_required_keys(self, history: RLTrainingHistory) -> None:
@@ -194,6 +200,7 @@ class TestGetStats:
 # RLTrainingHistory — clear
 # ---------------------------------------------------------------------------
 
+
 class TestClear:
     def test_empties_history(self, history: RLTrainingHistory) -> None:
         _populate(history, 5)
@@ -216,6 +223,7 @@ class TestClear:
 # RLDashboard — q_table_summary (backward compat)
 # ---------------------------------------------------------------------------
 
+
 class TestQTableSummary:
     def test_returns_list(self, dashboard: RLDashboard) -> None:
         result = dashboard.q_table_summary()
@@ -236,9 +244,7 @@ class TestQTableSummary:
         assert "best_q" in row
         assert "worst_q" in row
 
-    def test_sorted_by_best_q_desc(
-        self, agent: QLearningAgent, dashboard: RLDashboard
-    ) -> None:
+    def test_sorted_by_best_q_desc(self, agent: QLearningAgent, dashboard: RLDashboard) -> None:
         agent.learn(("s1",), "a", 1.0, ("s2",))
         agent.learn(("s2",), "b", 5.0, ("s1",))
         rows = dashboard.q_table_summary(max_states=10)
@@ -249,6 +255,7 @@ class TestQTableSummary:
 # ---------------------------------------------------------------------------
 # RLDashboard — training_stats
 # ---------------------------------------------------------------------------
+
 
 class TestTrainingStats:
     def test_returns_dict(self, dashboard: RLDashboard) -> None:
@@ -278,6 +285,7 @@ class TestTrainingStats:
 # RLDashboard — reward_trend
 # ---------------------------------------------------------------------------
 
+
 class TestRewardTrend:
     def test_returns_list(self, dashboard: RLDashboard) -> None:
         assert isinstance(dashboard.reward_trend(), list)
@@ -285,9 +293,7 @@ class TestRewardTrend:
     def test_empty_history_returns_empty(self, dashboard: RLDashboard) -> None:
         assert dashboard.reward_trend() == []
 
-    def test_returns_floats(
-        self, history: RLTrainingHistory, dashboard: RLDashboard
-    ) -> None:
+    def test_returns_floats(self, history: RLTrainingHistory, dashboard: RLDashboard) -> None:
         _populate(history, 20)
         trend = dashboard.reward_trend(window=5)
         assert all(isinstance(v, float) for v in trend)
@@ -305,6 +311,7 @@ class TestRewardTrend:
 # RLDashboard — top_actions
 # ---------------------------------------------------------------------------
 
+
 class TestTopActions:
     def test_returns_list(self, dashboard: RLDashboard) -> None:
         assert isinstance(dashboard.top_actions(), list)
@@ -312,9 +319,7 @@ class TestTopActions:
     def test_empty_history_returns_empty(self, dashboard: RLDashboard) -> None:
         assert dashboard.top_actions() == []
 
-    def test_structure_of_items(
-        self, history: RLTrainingHistory, dashboard: RLDashboard
-    ) -> None:
+    def test_structure_of_items(self, history: RLTrainingHistory, dashboard: RLDashboard) -> None:
         _populate(history, 9)
         items = dashboard.top_actions(n=3)
         for item in items:
@@ -335,9 +340,7 @@ class TestTopActions:
         assert counts == sorted(counts, reverse=True)
         assert items[0]["action"] == "a"
 
-    def test_n_limit_respected(
-        self, history: RLTrainingHistory, dashboard: RLDashboard
-    ) -> None:
+    def test_n_limit_respected(self, history: RLTrainingHistory, dashboard: RLDashboard) -> None:
         _populate(history, 15)
         items = dashboard.top_actions(n=2)
         assert len(items) <= 2
@@ -346,6 +349,7 @@ class TestTopActions:
 # ---------------------------------------------------------------------------
 # RLDashboard — render_text
 # ---------------------------------------------------------------------------
+
 
 class TestRenderText:
     def test_returns_string(self, dashboard: RLDashboard) -> None:
@@ -358,9 +362,7 @@ class TestRenderText:
         text = dashboard.render_text()
         assert "RL Optimization Dashboard" in text
 
-    def test_contains_epsilon_info(
-        self, agent: QLearningAgent, dashboard: RLDashboard
-    ) -> None:
+    def test_contains_epsilon_info(self, agent: QLearningAgent, dashboard: RLDashboard) -> None:
         text = dashboard.render_text()
         assert "Epsilon" in text or "epsilon" in text
 
@@ -390,67 +392,53 @@ class TestRenderText:
 # QLearningAgent.with_history_tracking
 # ---------------------------------------------------------------------------
 
+
 class TestWithHistoryTracking:
     def test_returns_tuple(self, tmp_db: str) -> None:
-        result = QLearningAgent.with_history_tracking(
-            db_path=tmp_db, actions=["x", "y"]
-        )
+        result = QLearningAgent.with_history_tracking(db_path=tmp_db, actions=["x", "y"])
         assert isinstance(result, tuple)
         assert len(result) == 2
 
     def test_first_element_is_agent(self, tmp_db: str) -> None:
-        agent, _ = QLearningAgent.with_history_tracking(
-            db_path=tmp_db, actions=["x", "y"]
-        )
+        agent, _ = QLearningAgent.with_history_tracking(db_path=tmp_db, actions=["x", "y"])
         assert isinstance(agent, QLearningAgent)
 
     def test_second_element_is_history(self, tmp_db: str) -> None:
-        _, history = QLearningAgent.with_history_tracking(
-            db_path=tmp_db, actions=["x", "y"]
-        )
+        _, history = QLearningAgent.with_history_tracking(db_path=tmp_db, actions=["x", "y"])
         assert isinstance(history, RLTrainingHistory)
 
     def test_learn_auto_records(self, tmp_db: str) -> None:
-        agent, history = QLearningAgent.with_history_tracking(
-            db_path=tmp_db, actions=["x", "y"]
-        )
+        agent, history = QLearningAgent.with_history_tracking(db_path=tmp_db, actions=["x", "y"])
         agent.learn(("s",), "x", 1.0, ("t",))
         assert history.get_stats()["total_steps"] == 1
 
     def test_multiple_learn_calls_recorded(self, tmp_db: str) -> None:
-        agent, history = QLearningAgent.with_history_tracking(
-            db_path=tmp_db, actions=["x", "y"]
-        )
+        agent, history = QLearningAgent.with_history_tracking(db_path=tmp_db, actions=["x", "y"])
         for i in range(5):
             agent.learn(("s",), "x", float(i), ("t",))
         assert history.get_stats()["total_steps"] == 5
 
     def test_recorded_action_matches(self, tmp_db: str) -> None:
-        agent, history = QLearningAgent.with_history_tracking(
-            db_path=tmp_db, actions=["x", "y"]
-        )
+        agent, history = QLearningAgent.with_history_tracking(db_path=tmp_db, actions=["x", "y"])
         agent.learn(("s",), "y", 0.5, ("t",))
         steps = history.get_history(limit=1)
         assert steps[0].action == "y"
 
     def test_recorded_reward_matches(self, tmp_db: str) -> None:
-        agent, history = QLearningAgent.with_history_tracking(
-            db_path=tmp_db, actions=["x", "y"]
-        )
+        agent, history = QLearningAgent.with_history_tracking(db_path=tmp_db, actions=["x", "y"])
         agent.learn(("s",), "x", 3.14, ("t",))
         steps = history.get_history(limit=1)
         assert steps[0].reward == pytest.approx(3.14)
 
     def test_kwargs_forwarded(self, tmp_db: str) -> None:
-        agent, _ = QLearningAgent.with_history_tracking(
-            db_path=tmp_db, actions=["x"], alpha=0.5
-        )
+        agent, _ = QLearningAgent.with_history_tracking(db_path=tmp_db, actions=["x"], alpha=0.5)
         assert agent.alpha == pytest.approx(0.5)
 
 
 # ---------------------------------------------------------------------------
 # SQLite persistence round-trip
 # ---------------------------------------------------------------------------
+
 
 class TestSQLitePersistence:
     def test_data_survives_reconnect(self, tmp_db: str) -> None:
@@ -480,6 +468,7 @@ class TestSQLitePersistence:
 # Import verification
 # ---------------------------------------------------------------------------
 
+
 class TestImports:
     def test_import_from_organs_package(self) -> None:
         from organs.D_Monitoring.organs import (  # noqa: F401
@@ -491,6 +480,7 @@ class TestImports:
         from organs.D_Monitoring.organs import (
             TrainingStep as T,
         )
+
         assert D is RLDashboard
         assert H is RLTrainingHistory
         assert T is TrainingStep

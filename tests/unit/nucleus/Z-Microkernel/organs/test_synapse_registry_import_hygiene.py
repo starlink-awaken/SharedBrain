@@ -31,5 +31,8 @@ def test_synapse_registry_test_uses_canonical_imports() -> None:
     assert "sys.path.insert" not in source
     assert re.search(r"^\s*from synapse import", source, re.MULTILINE) is None
     assert re.search(r"^\s*from synapse_registry import", source, re.MULTILINE) is None
-    assert "from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt" in source
+    assert (
+        "from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt"
+        in source
+    )
     assert "from nucleus.Z_Microkernel.mesh.synapse.registry import " in source

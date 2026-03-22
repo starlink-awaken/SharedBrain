@@ -53,8 +53,9 @@ _DEDUP_KEY_MAX_LEN: int = 120
 @dataclass
 class MemoryItem:
     """Single memory result from any subsystem."""
+
     content: str
-    source: str        # "holo" | "factgraph" | "nks"
+    source: str  # "holo" | "factgraph" | "nks"
     score: float = 0.0
     metadata: dict[str, Any] = field(default_factory=dict)
 
@@ -160,6 +161,7 @@ class UnifiedMemoryAPI(BaseMembrane):
         # Lazy-init MemorySifter (P-10-01: Think-and-Rank before inference).
         try:
             from organs.D_Memory.organs.services.memory_sifter import MemorySifter  # noqa: PLC0415
+
             self._sifter: MemorySifter | None = MemorySifter()
         except ImportError:
             self._sifter = None
@@ -231,8 +233,11 @@ class UnifiedMemoryAPI(BaseMembrane):
         if self._sifter is not None and len(merged) > limit:
             try:
                 from organs.D_Memory.organs.holo_memory import MNode  # noqa: PLC0415
+
                 nodes = [
-                    MNode(key=item.dedup_key(), value=item.content or "", importance=item.score or 0.0)
+                    MNode(
+                        key=item.dedup_key(), value=item.content or "", importance=item.score or 0.0
+                    )
                     for item in merged
                 ]
                 sifted_nodes = await self._sifter.sift(q, nodes)
@@ -296,13 +301,13 @@ class UnifiedMemoryAPI(BaseMembrane):
 
     async def _query_holo(self, q: str, limit: int) -> list[MemoryItem]:
         loop = asyncio.get_running_loop()
-        raw = await loop.run_in_executor(
-            None, self._holo.keyword_search, q, limit
-        )
+        raw = await loop.run_in_executor(None, self._holo.keyword_search, q, limit)
         items = []
         for r in raw or []:
             content = r.get("content") or r.get("title") or str(r)
-            items.append(MemoryItem(content=content, source="holo", score=r.get("score", 0.5), metadata=r))
+            items.append(
+                MemoryItem(content=content, source="holo", score=r.get("score", 0.5), metadata=r)
+            )
         return items
 
     async def _query_factgraph(self, q: str, limit: int) -> list[MemoryItem]:
@@ -312,9 +317,7 @@ class UnifiedMemoryAPI(BaseMembrane):
         except AttributeError:
             # FactGraph implementation does not expose a .query() method —
             # subsystem is unavailable; skip gracefully.
-            _log.warning(
-                "[UnifiedMemory] FactGraph subsystem missing .query() method — skipping"
-            )
+            _log.warning("[UnifiedMemory] FactGraph subsystem missing .query() method — skipping")
             return []
         except (TypeError, ValueError) as exc:
             # Gracefully degrade: return empty list on query failure.
@@ -326,7 +329,11 @@ class UnifiedMemoryAPI(BaseMembrane):
         items = []
         for r in raw or []:
             content = r.get("content") or r.get("fact") or str(r)
-            items.append(MemoryItem(content=content, source="factgraph", score=r.get("score", 0.5), metadata=r))
+            items.append(
+                MemoryItem(
+                    content=content, source="factgraph", score=r.get("score", 0.5), metadata=r
+                )
+            )
         return items
 
     async def _query_nks(self, q: str, limit: int) -> list[MemoryItem]:
@@ -357,7 +364,11 @@ class UnifiedMemoryAPI(BaseMembrane):
             raw = []
         items = []
         for r in raw or []:
-            items.append(MemoryItem(content=r["content"], source="nks", score=r.get("score", 0.5), metadata=r))
+            items.append(
+                MemoryItem(
+                    content=r["content"], source="nks", score=r.get("score", 0.5), metadata=r
+                )
+            )
         return items
 
     # ── Agentic Memory Management ──────────────────────────────────────────────
@@ -392,13 +403,17 @@ class UnifiedMemoryAPI(BaseMembrane):
                             "old_value": old_value,
                             "new_value": value,
                             "timestamp": time.time(),
-                            "trace_id": _TRACE_CONTEXT.get().get("trace_id") if (_TRACE_CONTEXT and _TRACE_CONTEXT.get()) else None
+                            "trace_id": _TRACE_CONTEXT.get().get("trace_id")
+                            if (_TRACE_CONTEXT and _TRACE_CONTEXT.get())
+                            else None,
                         }
                         # 记录冲突项
                         conflict_key = f"conflict:{key}"
-                        await self.store(conflict_key, json.dumps(conflict_data), importance=1.0, sacred=True)
-                        await self.consolidate(conflict_key) # 显式持久化到 LTM 以便搜索
-                        return # 挂起写入
+                        await self.store(
+                            conflict_key, json.dumps(conflict_data), importance=1.0, sacred=True
+                        )
+                        await self.consolidate(conflict_key)  # 显式持久化到 LTM 以便搜索
+                        return  # 挂起写入
             except (AttributeError, TypeError, ValueError, OSError, RuntimeError) as e:
                 _log.debug("[Memory] Consensus check error (fail-safe to write): %s", e)
 

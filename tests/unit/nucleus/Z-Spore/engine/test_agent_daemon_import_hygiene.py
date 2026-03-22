@@ -32,9 +32,9 @@ def test_agent_daemon_base_import_smoke() -> None:
 
 def test_agent_daemon_base_source_avoids_synapse_path_hacks() -> None:
     """AgentDaemonBase must use canonical package imports without path mutation."""
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Spore/engine/agent_daemon_base.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Spore/engine/agent_daemon_base.py").read_text(
+        encoding="utf-8"
+    )
 
     assert 'sys.path.insert(0, _os.path.join(_os.getcwd(), "nucleus/interfaces"))' not in source
     assert "sys.path.append(os.path.join(_root" not in source

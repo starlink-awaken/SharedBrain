@@ -176,8 +176,8 @@ class TestIntentCache:
 
     def test_stats_hits_misses(self) -> None:
         self.cache.put("x", 99)
-        self.cache.get("x")   # hit
-        self.cache.get("y")   # miss
+        self.cache.get("x")  # hit
+        self.cache.get("y")  # miss
         s = self.cache.stats()
         assert s["hits"] >= 1
         assert s["misses"] >= 1
@@ -304,6 +304,7 @@ class TestPromptTemplateRegistry:
 
 # -- BUILTIN_TEMPLATES --
 
+
 class TestBuiltinTemplates:
     """Verify built-in templates are correctly defined."""
 
@@ -392,9 +393,7 @@ class TestOODAAuditLog:
         assert log.get_trace("t-clear") == []
 
     def test_flush_writes_jsonl_file(self) -> None:
-        with tempfile.NamedTemporaryFile(
-            suffix=".jsonl", delete=False, mode="w"
-        ) as f:
+        with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False, mode="w") as f:
             path = f.name
         try:
             log = OODAAuditLog(log_file=path)
@@ -427,7 +426,6 @@ class TestOODAAuditLog:
 # ---------------------------------------------------------------------------
 # EnergyLedger LLM cost tracking
 # ---------------------------------------------------------------------------
-
 
 
 class TestEnergyLedgerLLMCost:

@@ -17,6 +17,7 @@ from organs.D_Immunity.organs.policies import PolicyResult, PolicyVerdict
 @dataclass
 class _Bucket:
     """Per-key token bucket."""
+
     tokens: float
     last_refill: float
     request_count: int = 0

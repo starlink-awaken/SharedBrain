@@ -8,6 +8,7 @@ Layer: L3
 Summary: 'Global pytest configuration and fixtures for test isolation, singleton reset, and queue management.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -144,8 +145,7 @@ def reset_bos_singletons() -> None:
         targets = [
             module
             for module_name in target_modules
-            if (module := sys.modules.get(module_name)) is not None
-            and hasattr(module, target_attr)
+            if (module := sys.modules.get(module_name)) is not None and hasattr(module, target_attr)
         ]
         if not targets:
             return

@@ -40,6 +40,7 @@ _project_root = ensure_project_root_on_sys_path(Path(__file__).resolve().parents
 # PRD-001 (verify, not fix): roles path correctness
 # ---------------------------------------------------------------------------
 
+
 class TestRolesPathRegression:
     """Committee non-negotiable #1: config/roles/ must exist and have ≥1 role."""
 
@@ -56,8 +57,7 @@ class TestRolesPathRegression:
         roles_dir = _project_root / "config" / "roles"
         role_files = list(roles_dir.glob("*.yaml")) + list(roles_dir.glob("*.md"))
         assert len(role_files) >= 1, (
-            f"config/roles/ is empty — no role definitions found. "
-            f"Checked: {roles_dir}"
+            f"config/roles/ is empty — no role definitions found. Checked: {roles_dir}"
         )
 
     def test_role_registry_loads_from_config_roles(self) -> None:
@@ -93,6 +93,7 @@ class TestRolesPathRegression:
 # ---------------------------------------------------------------------------
 # PRD-008 (doctor coverage): _check_roles_path in SystemDoctor
 # ---------------------------------------------------------------------------
+
 
 class TestDoctorRolesCheck:
     """Committee non-negotiable #2: bos doctor must check roles path."""
@@ -137,6 +138,7 @@ class TestDoctorRolesCheck:
 # ---------------------------------------------------------------------------
 # PRD-009 (axiom footer): _daily_axiom in status.py
 # ---------------------------------------------------------------------------
+
 
 class TestAxiomFooter:
     """Committee non-negotiable #3: Axiom Footer must work in bos status."""

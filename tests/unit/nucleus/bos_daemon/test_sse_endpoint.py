@@ -14,6 +14,7 @@ Covers:
 
 Uses direct async generator testing to avoid TestClient streaming hangs.
 """
+
 from __future__ import annotations
 
 import json
@@ -84,6 +85,7 @@ def _get_sse_stream_endpoint():
     from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import (
         sse_events_stream_endpoint,
     )
+
     return sse_events_stream_endpoint
 
 
@@ -123,7 +125,7 @@ class TestSSEFormat:
             first = frames[0]
             assert first.startswith("data: ")
             assert first.endswith("\n\n")
-            payload = json.loads(first[len("data: "):-2])
+            payload = json.loads(first[len("data: ") : -2])
             assert payload["event_type"] == "connected"
             assert "listener_id" in payload
             assert "timestamp" in payload
@@ -148,7 +150,7 @@ class TestSSEFormat:
 
             second = await gen.__anext__()
             assert second.startswith("data: ")
-            body = json.loads(second[len("data: "):-2])
+            body = json.loads(second[len("data: ") : -2])
             assert body["event_type"] == "agent_completed"
             assert body["payload"]["task_id"] == "t-42"
 
@@ -162,12 +164,16 @@ class TestSSEHeartbeat:
     @pytest.mark.asyncio
     async def test_heartbeat_emitted_after_interval(self) -> None:
         """A ':heartbeat\\n\\n' comment must appear after the interval elapses."""
-        with _patch_loader(), patch(
-            "nucleus.Z_Microkernel.infrastructure.bos_daemon.api._SSE_HEARTBEAT_INTERVAL",
-            0.0,
-        ), patch(
-            "nucleus.Z_Microkernel.infrastructure.bos_daemon.api._SSE_POLL_INTERVAL",
-            0.001,
+        with (
+            _patch_loader(),
+            patch(
+                "nucleus.Z_Microkernel.infrastructure.bos_daemon.api._SSE_HEARTBEAT_INTERVAL",
+                0.0,
+            ),
+            patch(
+                "nucleus.Z_Microkernel.infrastructure.bos_daemon.api._SSE_POLL_INTERVAL",
+                0.001,
+            ),
         ):
             endpoint = _get_sse_stream_endpoint()
             request = _FakeRequest(disconnect_after=5)
@@ -222,12 +228,10 @@ class TestSSEFilter:
             first = await gen.__anext__()  # connected frame
             assert "connected" in first
 
-            bus.publish(
-                _make_bos_event("step_started", "worker", {"task_id": "t-match"})
-            )
+            bus.publish(_make_bos_event("step_started", "worker", {"task_id": "t-match"}))
 
             second = await gen.__anext__()
-            body = json.loads(second[len("data: "):-2])
+            body = json.loads(second[len("data: ") : -2])
             assert body["payload"]["task_id"] == "t-match"
 
     @pytest.mark.asyncio
@@ -235,12 +239,16 @@ class TestSSEFilter:
         """Events whose task_id does not match the filter must be dropped."""
         bus = EventBus.get_instance()
 
-        with _patch_loader(), patch(
-            "nucleus.Z_Microkernel.infrastructure.bos_daemon.api._SSE_HEARTBEAT_INTERVAL",
-            0.0,
-        ), patch(
-            "nucleus.Z_Microkernel.infrastructure.bos_daemon.api._SSE_POLL_INTERVAL",
-            0.001,
+        with (
+            _patch_loader(),
+            patch(
+                "nucleus.Z_Microkernel.infrastructure.bos_daemon.api._SSE_HEARTBEAT_INTERVAL",
+                0.0,
+            ),
+            patch(
+                "nucleus.Z_Microkernel.infrastructure.bos_daemon.api._SSE_POLL_INTERVAL",
+                0.001,
+            ),
         ):
             endpoint = _get_sse_stream_endpoint()
             request = _FakeRequest(disconnect_after=5)
@@ -250,15 +258,8 @@ class TestSSEFilter:
             first = await gen.__anext__()  # connected
             assert "connected" in first
 
-            bus.publish(
-                _make_bos_event("step_started", "worker", {"task_id": "t-other"})
-            )
+            bus.publish(_make_bos_event("step_started", "worker", {"task_id": "t-other"}))
 
             frames = await _collect_frames(gen, max_frames=5)
-            data_frames = [
-                f for f in frames
-                if f.startswith("data: ") and "step_started" in f
-            ]
-            assert len(data_frames) == 0, (
-                f"Filtered-out event leaked through: {data_frames}"
-            )
+            data_frames = [f for f in frames if f.startswith("data: ") and "step_started" in f]
+            assert len(data_frames) == 0, f"Filtered-out event leaked through: {data_frames}"

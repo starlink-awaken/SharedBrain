@@ -32,7 +32,9 @@ def test_root_nucleus_shell_tests_use_canonical_imports() -> None:
     for source in (metacognition_source, synapse_source):
         assert "sys.path.insert" not in source
 
-    assert "from nucleus.Z_Microkernel.organs.metacognition_scheduler import (" in metacognition_source
+    assert (
+        "from nucleus.Z_Microkernel.organs.metacognition_scheduler import (" in metacognition_source
+    )
     assert (
         "from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter"
         in synapse_source

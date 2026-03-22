@@ -6,7 +6,7 @@ from _typeshed import Incomplete
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
-__all__ = ['ExecutionScheduler', 'QueueFullError', 'TaskPriority', 'PrioritizedTask']
+__all__ = ["ExecutionScheduler", "QueueFullError", "TaskPriority", "PrioritizedTask"]
 
 class TaskPriority(enum.IntEnum):
     CRITICAL = 0
@@ -23,14 +23,14 @@ class PrioritizedTask:
     task_data: dict = dataclasses.field(compare=False)
 
 class TaskStatus(enum.StrEnum):
-    QUEUED = 'QUEUED'
-    RUNNING = 'RUNNING'
-    COMPLETED = 'COMPLETED'
-    FAILED = 'FAILED'
-    SUSPENDED = 'SUSPENDED'
-    CANCELLED = 'CANCELLED'
-    TIMEOUT = 'TIMEOUT'
-    RETRYING = 'RETRYING'
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    SUSPENDED = "SUSPENDED"
+    CANCELLED = "CANCELLED"
+    TIMEOUT = "TIMEOUT"
+    RETRYING = "RETRYING"
 
 class QueueFullError(Exception): ...
 
@@ -41,7 +41,14 @@ class ExecutionScheduler(BaseMembrane):
     sandbox_root: Incomplete
     def __init__(self, db_path: str | None = None, sandbox_root: str | None = None) -> None: ...
     def initialize(self) -> None: ...
-    def submit_task(self, agent_id: str, command: str, context: dict[str, Any], priority: int | TaskPriority = ..., input_files: dict[str, str] | None = None) -> str: ...
+    def submit_task(
+        self,
+        agent_id: str,
+        command: str,
+        context: dict[str, Any],
+        priority: int | TaskPriority = ...,
+        input_files: dict[str, str] | None = None,
+    ) -> str: ...
     def get_task_status(self, task_id: str) -> str | None: ...
     def get_task_info(self, task_id: str) -> dict[str, Any] | None: ...
     def cancel_task(self, task_id: str) -> bool: ...
@@ -50,7 +57,14 @@ class ExecutionScheduler(BaseMembrane):
     def retry_task(self, task_id: str) -> str: ...
     def create_sandbox(self, task_id: str, input_files: dict[str, str] | None = None) -> str: ...
     def cleanup_sandbox(self, task_id: str, archive: bool = False) -> bool: ...
-    def update_task_status(self, task_id: str, new_status: str, error_msg: str | None = None, error_log: str | None = None, output_path: str | None = None) -> bool: ...
+    def update_task_status(
+        self,
+        task_id: str,
+        new_status: str,
+        error_msg: str | None = None,
+        error_log: str | None = None,
+        output_path: str | None = None,
+    ) -> bool: ...
     def start_task(self, task_id: str) -> bool: ...
     def complete_task(self, task_id: str, output_path: str | None = None) -> bool: ...
     def fail_task(self, task_id: str, error_msg: str | None = None) -> bool: ...

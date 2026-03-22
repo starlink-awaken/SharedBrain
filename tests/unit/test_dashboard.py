@@ -9,6 +9,7 @@ Covers:
   - Dashboard handle_dashboard exists and is callable
   - Layout building with empty/offline API responses
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -156,6 +157,7 @@ def test_handle_dashboard_exists_in_main() -> None:
     """handle_dashboard should be importable from bin.bos_cli.main."""
     # We import the function attribute without calling it
     from bin.bos_cli import main as cli_main  # noqa: PLC0415
+
     assert hasattr(cli_main, "handle_dashboard"), "handle_dashboard missing from bos_cli.main"
     assert callable(cli_main.handle_dashboard)
 
@@ -163,6 +165,7 @@ def test_handle_dashboard_exists_in_main() -> None:
 def test_handle_dashboard_is_callable() -> None:
     """handle_dashboard callable object check."""
     import bin.bos_cli.main as m  # noqa: PLC0415
+
     assert callable(m.handle_dashboard)
 
 

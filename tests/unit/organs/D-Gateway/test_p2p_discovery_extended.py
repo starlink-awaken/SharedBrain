@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -113,12 +114,16 @@ class TestGetDiscoveredNodes:
     def test_mix_of_active_and_expired(self):
         d = _make_discovery()
         d.discovered_nodes["fresh"] = {
-            "ip": "10.0.0.4", "port": 9003,
-            "last_seen": time.time(), "handshake_status": "COMPLETED",
+            "ip": "10.0.0.4",
+            "port": 9003,
+            "last_seen": time.time(),
+            "handshake_status": "COMPLETED",
         }
         d.discovered_nodes["stale"] = {
-            "ip": "10.0.0.5", "port": 9004,
-            "last_seen": time.time() - 100, "handshake_status": "COMPLETED",
+            "ip": "10.0.0.5",
+            "port": 9004,
+            "last_seen": time.time() - 100,
+            "handshake_status": "COMPLETED",
         }
         nodes = d.get_discovered_nodes()
         assert "fresh" in nodes
@@ -127,11 +132,14 @@ class TestGetDiscoveredNodes:
     def test_thread_safe_access(self):
         """Concurrent reads should not crash."""
         import threading
+
         d = _make_discovery()
         for i in range(5):
             d.discovered_nodes[f"node{i}"] = {
-                "ip": f"10.0.0.{i}", "port": 9000 + i,
-                "last_seen": time.time(), "handshake_status": "COMPLETED",
+                "ip": f"10.0.0.{i}",
+                "port": 9000 + i,
+                "last_seen": time.time(),
+                "handshake_status": "COMPLETED",
             }
         errors = []
 
@@ -160,7 +168,8 @@ class TestHandleNewNode:
         d = _make_discovery()
         mock_handshaker = MagicMock()
         mock_handshaker.initiate_handshake = AsyncMock(
-            return_value={"capabilities": '{"compute": ["python_exec"]}'})
+            return_value={"capabilities": '{"compute": ["python_exec"]}'}
+        )
 
         with patch(
             "organs.D_Gateway.organs.p2p_discovery.SoulHandshake",
@@ -189,7 +198,8 @@ class TestHandleNewNode:
     async def test_already_completed_node_skipped(self):
         d = _make_discovery()
         d.discovered_nodes["nodeD"] = {
-            "ip": "10.0.0.4", "port": 9003,
+            "ip": "10.0.0.4",
+            "port": 9003,
             "last_seen": time.time(),
             "handshake_status": "COMPLETED",
         }
@@ -210,9 +220,7 @@ class TestHandleNewNode:
         """NodeRegistry import failure should not crash the node discovery."""
         d = _make_discovery()
         mock_handshaker = MagicMock()
-        mock_handshaker.initiate_handshake = AsyncMock(
-            return_value={"capabilities": "{}"}
-        )
+        mock_handshaker.initiate_handshake = AsyncMock(return_value={"capabilities": "{}"})
 
         with patch(
             "organs.D_Gateway.organs.p2p_discovery.SoulHandshake",

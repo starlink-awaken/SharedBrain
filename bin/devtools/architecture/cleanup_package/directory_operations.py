@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -55,10 +56,7 @@ class DirectoryOperations:
         _log.debug(f"DirectoryOperations initialized (dry_run={dry_run})")
 
     def move_directory(
-        self,
-        source: Path,
-        destination: Path,
-        update_imports: bool = True
+        self, source: Path, destination: Path, update_imports: bool = True
     ) -> OperationResult:
         """Move directory using shutil to update imports.
 
@@ -82,10 +80,10 @@ class DirectoryOperations:
                     type=OperationType.MOVE,
                     source=source,
                     destination=destination,
-                    description=f"Move {source} to {destination}"
+                    description=f"Move {source} to {destination}",
                 ),
                 checkpoint=None,  # type: ignore
-                error=error
+                error=error,
             )
 
         if destination.exists():
@@ -97,10 +95,10 @@ class DirectoryOperations:
                     type=OperationType.MOVE,
                     source=source,
                     destination=destination,
-                    description=f"Move {source} to {destination}"
+                    description=f"Move {source} to {destination}",
                 ),
                 checkpoint=None,  # type: ignore
-                error=error
+                error=error,
             )
 
         if self.dry_run:
@@ -111,10 +109,10 @@ class DirectoryOperations:
                     type=OperationType.MOVE,
                     source=source,
                     destination=destination,
-                    description=f"Move {source} to {destination}"
+                    description=f"Move {source} to {destination}",
                 ),
                 checkpoint=None,  # type: ignore
-                files_affected=self._count_files(source)
+                files_affected=self._count_files(source),
             )
 
         try:
@@ -138,11 +136,11 @@ class DirectoryOperations:
                     type=OperationType.MOVE,
                     source=source,
                     destination=destination,
-                    description=f"Move {source} to {destination}"
+                    description=f"Move {source} to {destination}",
                 ),
                 checkpoint=None,  # type: ignore
                 files_affected=[destination],
-                imports_updated=imports_updated
+                imports_updated=imports_updated,
             )
 
         except (OSError, ImportError) as e:
@@ -154,17 +152,13 @@ class DirectoryOperations:
                     type=OperationType.MOVE,
                     source=source,
                     destination=destination,
-                    description=f"Move {source} to {destination}"
+                    description=f"Move {source} to {destination}",
                 ),
                 checkpoint=None,  # type: ignore
-                error=error
+                error=error,
             )
 
-    def merge_directories(
-        self,
-        source: Path,
-        destination: Path
-    ) -> OperationResult:
+    def merge_directories(self, source: Path, destination: Path) -> OperationResult:
         """Merge source directory contents into destination.
 
         Args:
@@ -186,10 +180,10 @@ class DirectoryOperations:
                     type=OperationType.MERGE,
                     source=source,
                     destination=destination,
-                    description=f"Merge {source} into {destination}"
+                    description=f"Merge {source} into {destination}",
                 ),
                 checkpoint=None,  # type: ignore
-                error=error
+                error=error,
             )
 
         if self.dry_run:
@@ -200,10 +194,10 @@ class DirectoryOperations:
                     type=OperationType.MERGE,
                     source=source,
                     destination=destination,
-                    description=f"Merge {source} into {destination}"
+                    description=f"Merge {source} into {destination}",
                 ),
                 checkpoint=None,  # type: ignore
-                files_affected=self._count_files(source)
+                files_affected=self._count_files(source),
             )
 
         try:
@@ -212,7 +206,7 @@ class DirectoryOperations:
 
             # Copy all files from source to destination
             files_merged = []
-            for item in source.rglob('*'):
+            for item in source.rglob("*"):
                 if item.is_file():
                     rel_path = item.relative_to(source)
                     dest_file = destination / rel_path
@@ -227,10 +221,10 @@ class DirectoryOperations:
                                 type=OperationType.MERGE,
                                 source=source,
                                 destination=destination,
-                                description=f"Merge {source} into {destination}"
+                                description=f"Merge {source} into {destination}",
                             ),
                             checkpoint=None,  # type: ignore
-                            error=error
+                            error=error,
                         )
 
                     # Copy file
@@ -249,11 +243,11 @@ class DirectoryOperations:
                     type=OperationType.MERGE,
                     source=source,
                     destination=destination,
-                    description=f"Merge {source} into {destination}"
+                    description=f"Merge {source} into {destination}",
                 ),
                 checkpoint=None,  # type: ignore
                 files_affected=files_merged,
-                imports_updated=0
+                imports_updated=0,
             )
 
         except OSError as e:
@@ -265,17 +259,13 @@ class DirectoryOperations:
                     type=OperationType.MERGE,
                     source=source,
                     destination=destination,
-                    description=f"Merge {source} into {destination}"
+                    description=f"Merge {source} into {destination}",
                 ),
                 checkpoint=None,  # type: ignore
-                error=error
+                error=error,
             )
 
-    def delete_directory(
-        self,
-        path: Path,
-        create_redirect: bool = True
-    ) -> OperationResult:
+    def delete_directory(self, path: Path, create_redirect: bool = True) -> OperationResult:
         """Delete directory after creating backward-compatible redirect.
 
         Args:
@@ -297,10 +287,10 @@ class DirectoryOperations:
                     type=OperationType.DELETE,
                     source=path,
                     destination=None,
-                    description=f"Delete {path}"
+                    description=f"Delete {path}",
                 ),
                 checkpoint=None,  # type: ignore
-                error=error
+                error=error,
             )
 
         if self.dry_run:
@@ -311,10 +301,10 @@ class DirectoryOperations:
                     type=OperationType.DELETE,
                     source=path,
                     destination=None,
-                    description=f"Delete {path}"
+                    description=f"Delete {path}",
                 ),
                 checkpoint=None,  # type: ignore
-                files_affected=self._count_files(path)
+                files_affected=self._count_files(path),
             )
 
         try:
@@ -332,10 +322,10 @@ class DirectoryOperations:
                     type=OperationType.DELETE,
                     source=path,
                     destination=None,
-                    description=f"Delete {path}"
+                    description=f"Delete {path}",
                 ),
                 checkpoint=None,  # type: ignore
-                files_affected=[path]
+                files_affected=[path],
             )
 
         except OSError as e:
@@ -347,18 +337,13 @@ class DirectoryOperations:
                     type=OperationType.DELETE,
                     source=path,
                     destination=None,
-                    description=f"Delete {path}"
+                    description=f"Delete {path}",
                 ),
                 checkpoint=None,  # type: ignore
-                error=error
+                error=error,
             )
 
-    def create_redirect(
-        self,
-        old_path: Path,
-        new_path: Path,
-        deprecation_message: str
-    ):
+    def create_redirect(self, old_path: Path, new_path: Path, deprecation_message: str):
         """Create __init__.py redirect with DeprecationWarning.
 
         Args:
@@ -425,7 +410,7 @@ def __getattr__(name: str):
 __all__ = []
 '''
 
-        with open(init_file, 'w') as f:
+        with open(init_file, "w") as f:
             f.write(redirect_content)
 
         _log.info(f"Created redirect at {init_file}")
@@ -438,7 +423,7 @@ __all__ = []
         if path.is_file():
             return [path]
 
-        return list(path.rglob('*'))
+        return list(path.rglob("*"))
 
     def _update_imports_ast(self, old_path: Path, new_path: Path) -> int:
         """Update Python import statements from old_path to new_path using AST parsing.

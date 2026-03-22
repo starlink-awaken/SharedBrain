@@ -46,21 +46,27 @@ __all__ = [
     "ViolationMapper",
 ]
 
+
 # Lazy imports to avoid circular dependencies
 def __getattr__(name: str):
     if name == "ArchitectureValidator":
         from organs.D_Immunity.organs.static.architecture_validator import ArchitectureValidator
+
         return ArchitectureValidator
     elif name == "ArchitectureViolation":
         from organs.D_Immunity.organs.static.violation_mapper import ArchitectureViolation
+
         return ArchitectureViolation
     elif name == "ComplianceMonitor":
         from organs.D_Immunity.organs.static.compliance_monitor import ComplianceMonitor
+
         return ComplianceMonitor
     elif name == "GovernanceRules":
         from organs.D_Immunity.organs.static.governance_rules import GovernanceRules
+
         return GovernanceRules
     elif name == "ViolationMapper":
         from organs.D_Immunity.organs.static.violation_mapper import ViolationMapper
+
         return ViolationMapper
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

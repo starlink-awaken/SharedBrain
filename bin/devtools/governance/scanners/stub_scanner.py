@@ -9,6 +9,7 @@
     --fail-count N  如果 stub 数量超过 N，返回非零退出码（默认: 0，即不失败）
     --json          输出 JSON 格式
 """
+
 from __future__ import annotations
 
 import argparse
@@ -56,12 +57,14 @@ def scan_file(filepath: Path) -> list[dict]:
             context_start = max(0, i - 5)
             context = "\n".join(lines[context_start:i])
 
-            results.append({
-                "file": str(filepath.relative_to(Path.cwd())),
-                "line": i,
-                "message": message,
-                "context": context,
-            })
+            results.append(
+                {
+                    "file": str(filepath.relative_to(Path.cwd())),
+                    "line": i,
+                    "message": message,
+                    "context": context,
+                }
+            )
 
     return results
 

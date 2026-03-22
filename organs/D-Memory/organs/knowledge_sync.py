@@ -39,7 +39,9 @@ class KnowledgeSynchronizer(BaseMembrane):
             return
         self.is_running = True
         self._sync_task = asyncio.create_task(self._sync_loop())
-        _log.info(f"🚀 [KnowledgeSync] Background sync loop started (Interval: {self.sync_interval}s)")
+        _log.info(
+            f"🚀 [KnowledgeSync] Background sync loop started (Interval: {self.sync_interval}s)"
+        )
 
     async def stop(self):
         """停止后台同步循环。"""
@@ -120,7 +122,9 @@ class KnowledgeSynchronizer(BaseMembrane):
             if diff_res and isinstance(diff_res, dict) and diff_res.get("status") == "success":
                 remote_facts = diff_res.get("facts", [])
                 if remote_facts:
-                    _log.info(f"📥 [KnowledgeSync] Applying {len(remote_facts)} facts from {node['node_id']}")
+                    _log.info(
+                        f"📥 [KnowledgeSync] Applying {len(remote_facts)} facts from {node['node_id']}"
+                    )
                     graph.apply_sync({"facts": remote_facts})
                 else:
                     _log.debug(f"[KnowledgeSync] Node {node['node_id']} has no new facts.")
@@ -131,6 +135,7 @@ class KnowledgeSynchronizer(BaseMembrane):
         针对特定查询目标进行全网广播。
         """
         from .fact_graph import get_graph
+
         graph = get_graph()
         await graph.federated_query(
             {
@@ -140,6 +145,7 @@ class KnowledgeSynchronizer(BaseMembrane):
                 "_local_only": False,  # 强制触发联邦搜索
             }
         )
+
 
 # 单例
 global_sync = KnowledgeSynchronizer()

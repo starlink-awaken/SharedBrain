@@ -38,8 +38,11 @@ from .closure_table_index import ClosureTableIndex
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -111,9 +114,9 @@ class FactIndex(BaseMembrane):
             return None
         ancestors = self._graph.get_ancestors(fact_id)
         return {
-            "fact_id": row['fact_id'],
-            "content": row['content'],
-            "metadata": json.loads(row['metadata']),
+            "fact_id": row["fact_id"],
+            "content": row["content"],
+            "metadata": json.loads(row["metadata"]),
             "ancestors": ancestors,
         }
 
@@ -130,7 +133,7 @@ class FactIndex(BaseMembrane):
             """,
             (fact_id, depth),
         )
-        related_ids.update(r['descendant'] for r in desc_rows)
+        related_ids.update(r["descendant"] for r in desc_rows)
 
         # Ancestors up to depth
         anc_rows = self._db.fetch_all(
@@ -140,7 +143,7 @@ class FactIndex(BaseMembrane):
             """,
             (fact_id, depth),
         )
-        related_ids.update(r['ancestor'] for r in anc_rows)
+        related_ids.update(r["ancestor"] for r in anc_rows)
 
         if not related_ids:
             return []
@@ -155,9 +158,9 @@ class FactIndex(BaseMembrane):
         for row in fact_rows:
             results.append(
                 {
-                    "fact_id": row['fact_id'],
-                    "content": row['content'],
-                    "metadata": json.loads(row['metadata']),
+                    "fact_id": row["fact_id"],
+                    "content": row["content"],
+                    "metadata": json.loads(row["metadata"]),
                 }
             )
         return results
@@ -169,13 +172,17 @@ class FactIndex(BaseMembrane):
             (f"%{query.lower()}%",),
         )
         return [
-            {"fact_id": r['fact_id'], "content": r['content'], "metadata": json.loads(r['metadata'])}
+            {
+                "fact_id": r["fact_id"],
+                "content": r["content"],
+                "metadata": json.loads(r["metadata"]),
+            }
             for r in rows
         ]
 
     def fact_count(self) -> int:
         row = self._db.fetch_one("SELECT COUNT(*) FROM facts")
-        return row['COUNT(*)'] if row else 0
+        return row["COUNT(*)"] if row else 0
 
     def close(self) -> None:
         self._graph.close()

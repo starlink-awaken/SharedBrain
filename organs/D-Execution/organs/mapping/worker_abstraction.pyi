@@ -10,7 +10,7 @@ class BaseMembrane:
     metadata_path: Incomplete
     organ_name: Incomplete
     organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def call(self, *args: Any, **kwargs: Any) -> dict[str, Any]: ...
@@ -20,11 +20,11 @@ class BaseMembrane:
     def status(self, value: str) -> None: ...
 
 class WorkerStatus(Enum):
-    IDLE = 'idle'
-    BUSY = 'busy'
-    OFFLINE = 'offline'
-    SUSPENDED = 'suspended'
-    ERROR = 'error'
+    IDLE = "idle"
+    BUSY = "busy"
+    OFFLINE = "offline"
+    SUSPENDED = "suspended"
+    ERROR = "error"
 
 @dataclass
 class WorkerCapability:
@@ -47,7 +47,15 @@ class WorkerAbstract(BaseMembrane):
     capabilities: Incomplete
     max_concurrency: Incomplete
     endpoint: Incomplete
-    def __init__(self, worker_id: str, instance_id: str, persona: str, capabilities: list[WorkerCapability], max_concurrency: int = 1, endpoint: str = 'local') -> None: ...
+    def __init__(
+        self,
+        worker_id: str,
+        instance_id: str,
+        persona: str,
+        capabilities: list[WorkerCapability],
+        max_concurrency: int = 1,
+        endpoint: str = "local",
+    ) -> None: ...
     @property
     def status(self) -> WorkerStatus: ...
     @status.setter

@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -173,9 +174,7 @@ class TestISecurityInterfaceExists:
         from nucleus.interfaces import role as role_mod
 
         assert hasattr(role_mod, "Role"), "nucleus.interfaces.role must define Role"
-        assert hasattr(role_mod, "Permission"), (
-            "nucleus.interfaces.role must define Permission"
-        )
+        assert hasattr(role_mod, "Permission"), "nucleus.interfaces.role must define Permission"
         assert hasattr(role_mod, "ActionType"), (
             "nucleus.interfaces.role must define ActionType enum"
         )
@@ -291,9 +290,7 @@ class TestRoleInterfaceAttributes:
         soul = {
             "identity": {"role_id": "test-role"},
             "characteristics": {
-                "constraints": [
-                    {"name": "can_read", "resource": "storage/*", "actions": ["read"]}
-                ]
+                "constraints": [{"name": "can_read", "resource": "storage/*", "actions": ["read"]}]
             },
         }
         role = Role(soul)

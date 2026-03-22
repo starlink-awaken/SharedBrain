@@ -2,13 +2,13 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-__all__ = ['CognitiveLoopPhase', 'LoopIteration', 'CognitiveLoop']
+__all__ = ["CognitiveLoopPhase", "LoopIteration", "CognitiveLoop"]
 
 class CognitiveLoopPhase(StrEnum):
-    OBSERVE = 'observe'
-    THINK = 'think'
-    ACT = 'act'
-    LEARN = 'learn'
+    OBSERVE = "observe"
+    THINK = "think"
+    ACT = "act"
+    LEARN = "learn"
 
 @dataclass
 class LoopIteration:

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -70,6 +71,7 @@ def _get_guard() -> _ImmunityGuard | None:
                 _log.debug("ImmunityGuard unavailable: %s", e)
                 _guard = None
     return None if _guard is _UNSET else _guard
+
 
 # ── Bad-pattern catalogue used in Layer-1 ────────────────────────────────────
 _BAD_PATTERNS: list[re.Pattern[str]] = [
@@ -176,7 +178,9 @@ class QualityJudge(BaseMembrane):
                 snippet = output[:256]
                 guard.check_permission("quality_judge", "read", snippet)
             except (AttributeError, RuntimeError, ValueError) as e:
-                _log.debug("guard check_permission failed: %s", e)  # guard failure doesn't block scoring
+                _log.debug(
+                    "guard check_permission failed: %s", e
+                )  # guard failure doesn't block scoring
 
         # Count bad patterns
         hits = sum(1 for p in _BAD_PATTERNS if p.search(output))

@@ -45,7 +45,7 @@ class TestDopamineCooldownReduction:
         assert ego_engine.cooldown_s == 30.0
 
         # Mock time.time() to return time after dopamine duration
-        with patch('time.time', return_value=time.time() + ego_engine.DOPAMINE_DURATION + 10):
+        with patch("time.time", return_value=time.time() + ego_engine.DOPAMINE_DURATION + 10):
             ego_engine._check_dopamine_expiry()
 
         # Cooldown should be restored to base
@@ -212,9 +212,9 @@ class TestMotivationEffectivenessAnalysis:
 
         # EXPLORE should be ranked higher (0.67 > 0.33)
         assert effectiveness[0][0] == "EXPLORE"
-        assert effectiveness[0][1] == pytest.approx(2/3, abs=0.01)
+        assert effectiveness[0][1] == pytest.approx(2 / 3, abs=0.01)
         assert effectiveness[1][0] == "HEAL"
-        assert effectiveness[1][1] == pytest.approx(1/3, abs=0.01)
+        assert effectiveness[1][1] == pytest.approx(1 / 3, abs=0.01)
 
     def test_motivation_effectiveness_handles_empty_history(self, ego_engine):
         """Test that empty history returns 0.0 success rate."""
@@ -265,7 +265,9 @@ class TestTaskCompletionTracking:
         ego_engine._pending_task_motivation = "HEAL"
 
         # Mock Router.call to return completed task
-        with patch('nucleus.Z_Microkernel.organs.uri_router.Router.call', new_callable=AsyncMock) as mock_call:
+        with patch(
+            "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+        ) as mock_call:
             mock_call.return_value = {"task_id": "test-task-456", "state": "completed"}
 
             result = await ego_engine._check_task_completion()
@@ -284,7 +286,9 @@ class TestTaskCompletionTracking:
         ego_engine._pending_task_id = "test-task-789"
         ego_engine._pending_task_motivation = "EXPLORE"
 
-        with patch('nucleus.Z_Microkernel.organs.uri_router.Router.call', new_callable=AsyncMock) as mock_call:
+        with patch(
+            "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+        ) as mock_call:
             mock_call.return_value = {"task_id": "test-task-789", "state": "completed"}
 
             await ego_engine.process_pending_task_result()
@@ -305,7 +309,9 @@ class TestTaskCompletionTracking:
             ego_engine._handle_task_success("EXPLORE")
         assert ego_engine.consecutive_success_count == 3
 
-        with patch('nucleus.Z_Microkernel.organs.uri_router.Router.call', new_callable=AsyncMock) as mock_call:
+        with patch(
+            "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+        ) as mock_call:
             mock_call.return_value = {"task_id": "test-task-fail", "state": "failed"}
 
             await ego_engine.process_pending_task_result()
@@ -327,10 +333,12 @@ class TestSparkIntegration:
         assert ego_engine.cooldown_s == 30.0
 
         # Mock time to be after dopamine duration
-        with patch('time.time', return_value=time.time() + ego_engine.DOPAMINE_DURATION + 10):
+        with patch("time.time", return_value=time.time() + ego_engine.DOPAMINE_DURATION + 10):
             # Mock all the dependencies
-            with patch.object(ego_engine, '_sense_state', return_value={"eu_balance": 100.0}):
-                with patch('nucleus.Z_Microkernel.organs.uri_router.Router.call', new_callable=AsyncMock) as mock_call:
+            with patch.object(ego_engine, "_sense_state", return_value={"eu_balance": 100.0}):
+                with patch(
+                    "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+                ) as mock_call:
                     mock_call.return_value = {"task_id": "test-task", "status": "success"}
 
                     await ego_engine.spark()
@@ -345,7 +353,7 @@ class TestSparkIntegration:
             ego_engine._handle_task_success("EXPLORE")
 
         # Try to spark (should be blocked by mandatory rest)
-        with patch.object(ego_engine, '_sense_state', return_value={"eu_balance": 100.0}):
+        with patch.object(ego_engine, "_sense_state", return_value={"eu_balance": 100.0}):
             result = await ego_engine.spark()
 
         assert result["status"] == "skipped"

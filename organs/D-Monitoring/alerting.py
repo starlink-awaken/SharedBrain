@@ -69,8 +69,10 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 
 # ===========================================================================
@@ -148,8 +150,8 @@ def _evaluate_condition(condition: str, metrics: dict[str, float]) -> bool:
 # ===========================================================================
 
 _SEVERITY_COLOUR: dict[str, int] = {
-    "info": 0x36A64F,      # green
-    "warning": 0xFFA500,   # orange
+    "info": 0x36A64F,  # green
+    "warning": 0xFFA500,  # orange
     "critical": 0xFF0000,  # red
 }
 
@@ -187,9 +189,7 @@ class WebhookAlerter(BaseMembrane):
         Returns True on HTTP 2xx, False on any error.
         """
         payload = (
-            self._format_slack(alert)
-            if self.platform == "slack"
-            else self._format_discord(alert)
+            self._format_slack(alert) if self.platform == "slack" else self._format_discord(alert)
         )
         return await self._post(payload)
 
@@ -226,11 +226,7 @@ class WebhookAlerter(BaseMembrane):
                                     "type": "mrkdwn",
                                     "text": (
                                         f"Fired at: {alert.fired_at.strftime('%Y-%m-%dT%H:%M:%SZ')}"
-                                        + (
-                                            f" | Labels: {alert.labels}"
-                                            if alert.labels
-                                            else ""
-                                        )
+                                        + (f" | Labels: {alert.labels}" if alert.labels else "")
                                     ),
                                 }
                             ],
@@ -253,8 +249,7 @@ class WebhookAlerter(BaseMembrane):
         }
         if alert.labels:
             embed["fields"] = [
-                {"name": k, "value": str(v), "inline": True}
-                for k, v in alert.labels.items()
+                {"name": k, "value": str(v), "inline": True} for k, v in alert.labels.items()
             ]
 
         return {"embeds": [embed]}
@@ -393,7 +388,9 @@ def load_alert_rules(config_path: str) -> list[AlertRule]:
         ValueError: if a rule has an invalid severity.
     """
     if not _HAS_YAML or _yaml is None:
-        raise ImportError("PyYAML is required for load_alert_rules. Install with: pip install pyyaml")
+        raise ImportError(
+            "PyYAML is required for load_alert_rules. Install with: pip install pyyaml"
+        )
 
     path = Path(config_path)
     if not path.exists():

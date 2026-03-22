@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -39,14 +40,20 @@ from .models import (
 try:
     from .signature_validator import SignatureValidator
 except ImportError:
+
     class SignatureValidator:
-        def validate(self, *a, **kw): return True
+        def validate(self, *a, **kw):
+            return True
+
 
 try:
     from .violation_logger import ViolationLogger
 except ImportError:
+
     class ViolationLogger:
-        def log(self, *a, **kw): pass
+        def log(self, *a, **kw):
+            pass
+
 
 _log = logging.getLogger(__name__)
 

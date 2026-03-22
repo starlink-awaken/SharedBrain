@@ -53,12 +53,14 @@ class LayerAuthorityAudit:
                 imports = self._extract_imports(py_file)
                 for imp in imports:
                     if imp.startswith("organs.D-") or "Z_Microkernel" in imp:
-                        violations.append({
-                            "file": str(py_file.relative_to(self.root)),
-                            "rule": "No upward imports from Z-Core to organs/Z-Microkernel",
-                            "violation": f"Z-Core imports {imp}",
-                            "severity": "CRITICAL",
-                        })
+                        violations.append(
+                            {
+                                "file": str(py_file.relative_to(self.root)),
+                                "rule": "No upward imports from Z-Core to organs/Z-Microkernel",
+                                "violation": f"Z-Core imports {imp}",
+                                "severity": "CRITICAL",
+                            }
+                        )
 
         # Check Z-Spore doesn't import organs
         zspore_path = self.layers["Z-Spore"]["path"]
@@ -67,12 +69,14 @@ class LayerAuthorityAudit:
                 imports = self._extract_imports(py_file)
                 for imp in imports:
                     if imp.startswith("organs.D-"):
-                        violations.append({
-                            "file": str(py_file.relative_to(self.root)),
-                            "rule": "No upward imports from Z-Spore to organs",
-                            "violation": f"Z-Spore imports {imp}",
-                            "severity": "CRITICAL",
-                        })
+                        violations.append(
+                            {
+                                "file": str(py_file.relative_to(self.root)),
+                                "rule": "No upward imports from Z-Spore to organs",
+                                "violation": f"Z-Spore imports {imp}",
+                                "severity": "CRITICAL",
+                            }
+                        )
 
         # Check Z-Microkernel doesn't import organs
         zmicro_path = self.layers["Z-Microkernel"]["path"]
@@ -81,12 +85,14 @@ class LayerAuthorityAudit:
                 imports = self._extract_imports(py_file)
                 for imp in imports:
                     if imp.startswith("organs.D-"):
-                        violations.append({
-                            "file": str(py_file.relative_to(self.root)),
-                            "rule": "No upward imports from Z-Microkernel to organs",
-                            "violation": f"Z-Microkernel imports {imp}",
-                            "severity": "CRITICAL",
-                        })
+                        violations.append(
+                            {
+                                "file": str(py_file.relative_to(self.root)),
+                                "rule": "No upward imports from Z-Microkernel to organs",
+                                "violation": f"Z-Microkernel imports {imp}",
+                                "severity": "CRITICAL",
+                            }
+                        )
 
         return violations
 
@@ -116,13 +122,15 @@ class LayerAuthorityAudit:
                         if other_domain == domain:
                             continue
                         if f"organs.{other_domain}" in imp:
-                            violations.append({
-                                "file": str(py_file.relative_to(self.root)),
-                                "rule": "No cross-domain direct imports",
-                                "violation": f"{domain} imports {other_domain} directly instead of using BOS-URI",
-                                "severity": "HIGH",
-                                "suggestion": f"Use BOS-URI: bos://{other_domain[2:]}/resource instead",
-                            })
+                            violations.append(
+                                {
+                                    "file": str(py_file.relative_to(self.root)),
+                                    "rule": "No cross-domain direct imports",
+                                    "violation": f"{domain} imports {other_domain} directly instead of using BOS-URI",
+                                    "severity": "HIGH",
+                                    "suggestion": f"Use BOS-URI: bos://{other_domain[2:]}/resource instead",
+                                }
+                            )
 
         return violations
 
@@ -140,7 +148,7 @@ class LayerAuthorityAudit:
             return violations
 
         # Pattern for BOS-URI usage
-        bos_uri_pattern = re.compile(r'bos://[a-zA-Z0-9_\-/]+')
+        bos_uri_pattern = re.compile(r"bos://[a-zA-Z0-9_\-/]+")
 
         for py_file in organs_path.rglob("*.py"):
             content = py_file.read_text()
@@ -151,13 +159,15 @@ class LayerAuthorityAudit:
                 # Expected: bos://{ring}/{domain}/{organ}:{interface}
                 # or bos://{domain}/{resource}
                 if not self._is_valid_bos_uri(uri):
-                    violations.append({
-                        "file": str(py_file.relative_to(self.root)),
-                        "rule": "BOS-URI protocol adherence",
-                        "violation": f"Invalid BOS-URI format: {uri}",
-                        "severity": "MEDIUM",
-                        "suggestion": "Use format: bos://{domain}/{resource} or bos://{ring}/{domain}/{organ}:{interface}",
-                    })
+                    violations.append(
+                        {
+                            "file": str(py_file.relative_to(self.root)),
+                            "rule": "BOS-URI protocol adherence",
+                            "violation": f"Invalid BOS-URI format: {uri}",
+                            "severity": "MEDIUM",
+                            "suggestion": "Use format: bos://{domain}/{resource} or bos://{ring}/{domain}/{organ}:{interface}",
+                        }
+                    )
 
         return violations
 
@@ -188,10 +198,10 @@ class LayerAuthorityAudit:
         # 3. bos://{ring}/{domain}/{organ}:{interface}
         # 4. bos://node-* (dynamic node IDs)
         patterns = [
-            r'^bos://[a-zA-Z0-9_\-]+/[a-zA-Z0-9_\-/:]*$',  # bos://domain/resource or bos://domain/
-            r'^bos://R[0-5]/[a-z0-9_\-]+/[a-zA-Z0-9_\-]+:[a-zA-Z0-9_\-]+$',  # Full format
-            r'^bos://node-[a-zA-Z0-9_\-]+$',  # Dynamic node IDs
-            r'^bos://[a-zA-Z0-9_\-]+$',  # Domain-only prefix
+            r"^bos://[a-zA-Z0-9_\-]+/[a-zA-Z0-9_\-/:]*$",  # bos://domain/resource or bos://domain/
+            r"^bos://R[0-5]/[a-z0-9_\-]+/[a-zA-Z0-9_\-]+:[a-zA-Z0-9_\-]+$",  # Full format
+            r"^bos://node-[a-zA-Z0-9_\-]+$",  # Dynamic node IDs
+            r"^bos://[a-zA-Z0-9_\-]+$",  # Domain-only prefix
         ]
 
         return any(re.match(pattern, uri) for pattern in patterns)
@@ -200,9 +210,9 @@ class LayerAuthorityAudit:
 @pytest.fixture
 def auditor(request):
     """Create auditor instance for tests."""
-    root = Path(request.config.rootdir) if hasattr(request.config, 'rootdir') else Path.cwd()
+    root = Path(request.config.rootdir) if hasattr(request.config, "rootdir") else Path.cwd()
     # Navigate to project root
-    while root != Path('/') and not (root / 'nucleus').exists():
+    while root != Path("/") and not (root / "nucleus").exists():
         root = root.parent
     return LayerAuthorityAudit(root)
 

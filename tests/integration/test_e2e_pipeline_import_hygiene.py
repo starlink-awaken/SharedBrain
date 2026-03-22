@@ -23,12 +23,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_e2e_pipeline_avoids_root_path_injection() -> None:
-    source = (
-        PROJECT_ROOT / "tests/integration/test_e2e_pipeline.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "tests/integration/test_e2e_pipeline.py").read_text(encoding="utf-8")
 
     assert "sys.path.insert" not in source
-    assert "from tests.integration.conftest_wave3 import inject_base_membrane_stub" in (
-        source
-    )
+    assert "from tests.integration.conftest_wave3 import inject_base_membrane_stub" in (source)
     assert "from nucleus.interfaces.worker_context import read_worker_context" in source

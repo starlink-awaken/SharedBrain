@@ -6,6 +6,7 @@ Layer: L3
 Summary: Unit tests for RuntimeDifferentiator — dynamic organ specialization engine.
 ---
 """
+
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -22,6 +23,7 @@ from organs.D_Genesis.organs.runtime_differentiator import (
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture()
 def differ() -> RuntimeDifferentiator:
@@ -111,9 +113,7 @@ class TestEvaluate:
         assert result is not None
         assert result.name == "code_gen"
 
-    def test_priority_ordering_higher_wins(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
+    def test_priority_ordering_higher_wins(self, differ: RuntimeDifferentiator) -> None:
         low = SpecializationRule(
             name="low_pri",
             priority=1,
@@ -138,9 +138,7 @@ class TestEvaluate:
 
 
 class TestApplySpecialization:
-    def test_stores_original_config(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
+    def test_stores_original_config(self, differ: RuntimeDifferentiator) -> None:
         organ = SimpleNamespace(max_concurrent=5, timeout_s=30)
         spec = OrganSpecialization(
             name="fast",
@@ -150,9 +148,7 @@ class TestApplySpecialization:
         assert differ.apply_specialization("o1", spec, organ) is True
         assert spec.original_config == {"max_concurrent": 5, "timeout_s": 30}
 
-    def test_sets_config_overrides_on_organ(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
+    def test_sets_config_overrides_on_organ(self, differ: RuntimeDifferentiator) -> None:
         organ = SimpleNamespace(max_concurrent=5, timeout_s=30)
         spec = OrganSpecialization(
             name="fast",
@@ -163,23 +159,15 @@ class TestApplySpecialization:
         assert organ.max_concurrent == 20
         assert organ.timeout_s == 5
 
-    def test_no_double_specialization(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
-        spec1 = OrganSpecialization(
-            name="first", organ_id="o1", config_overrides={"x": 1}
-        )
-        spec2 = OrganSpecialization(
-            name="second", organ_id="o1", config_overrides={"x": 2}
-        )
+    def test_no_double_specialization(self, differ: RuntimeDifferentiator) -> None:
+        spec1 = OrganSpecialization(name="first", organ_id="o1", config_overrides={"x": 1})
+        spec2 = OrganSpecialization(name="second", organ_id="o1", config_overrides={"x": 2})
         assert differ.apply_specialization("o1", spec1) is True
         assert differ.apply_specialization("o1", spec2) is False
 
 
 class TestRollback:
-    def test_rollback_restores_original_config(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
+    def test_rollback_restores_original_config(self, differ: RuntimeDifferentiator) -> None:
         organ = SimpleNamespace(max_concurrent=5, timeout_s=30)
         spec = OrganSpecialization(
             name="fast",
@@ -192,9 +180,7 @@ class TestRollback:
         assert organ.max_concurrent == 5
         assert organ.timeout_s == 30
 
-    def test_rollback_nonexistent_returns_false(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
+    def test_rollback_nonexistent_returns_false(self, differ: RuntimeDifferentiator) -> None:
         assert differ.rollback("nonexistent") is False
 
 
@@ -221,23 +207,15 @@ class TestAutoDifferentiate:
 
 
 class TestQueries:
-    def test_get_active_specializations(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
-        spec = OrganSpecialization(
-            name="s1", organ_id="o1", config_overrides={"a": 1}
-        )
+    def test_get_active_specializations(self, differ: RuntimeDifferentiator) -> None:
+        spec = OrganSpecialization(name="s1", organ_id="o1", config_overrides={"a": 1})
         differ.apply_specialization("o1", spec)
         active = differ.get_active_specializations()
         assert "o1" in active
         assert active["o1"].name == "s1"
 
-    def test_differentiation_history_records_events(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
-        spec = OrganSpecialization(
-            name="s1", organ_id="o1", config_overrides={"a": 1}
-        )
+    def test_differentiation_history_records_events(self, differ: RuntimeDifferentiator) -> None:
+        spec = OrganSpecialization(name="s1", organ_id="o1", config_overrides={"a": 1})
         differ.apply_specialization("o1", spec)
         differ.rollback("o1")
         history = differ.get_differentiation_history()
@@ -245,9 +223,7 @@ class TestQueries:
         assert history[0]["event"] == "specialized"
         assert history[1]["event"] == "rolled_back"
 
-    def test_history_filtered_by_organ_id(
-        self, differ: RuntimeDifferentiator
-    ) -> None:
+    def test_history_filtered_by_organ_id(self, differ: RuntimeDifferentiator) -> None:
         s1 = OrganSpecialization(name="a", organ_id="o1", config_overrides={})
         s2 = OrganSpecialization(name="b", organ_id="o2", config_overrides={})
         differ.apply_specialization("o1", s1)

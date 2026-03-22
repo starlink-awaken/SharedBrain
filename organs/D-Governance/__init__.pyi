@@ -4,4 +4,10 @@ from organs.D_Governance.organs.cognitive_loop import LoopIteration as LoopItera
 from organs.D_Governance.organs.retrospective import RetrospectiveEngine as RetrospectiveEngine
 from organs.D_Governance.organs.retrospective import RetrospectiveEntry as RetrospectiveEntry
 
-__all__ = ['CognitiveLoop', 'CognitiveLoopPhase', 'LoopIteration', 'RetrospectiveEngine', 'RetrospectiveEntry']
+__all__ = [
+    "CognitiveLoop",
+    "CognitiveLoopPhase",
+    "LoopIteration",
+    "RetrospectiveEngine",
+    "RetrospectiveEntry",
+]

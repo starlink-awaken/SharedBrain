@@ -22,6 +22,7 @@ def test_sqlite_provider_basic_ops(tmp_path):
 
     provider.disconnect()
 
+
 def test_sqlite_provider_transaction(tmp_path):
     db_file = str(tmp_path / "test_tx.db")
     provider = SQLiteRelationalProvider(db_file)

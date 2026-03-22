@@ -6,4 +6,4 @@ from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import (
 )
 from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry as NodeRegistry
 
-__all__ = ['NodeRegistry', 'CapabilityRegistry', 'DistributedDiscovery']
+__all__ = ["NodeRegistry", "CapabilityRegistry", "DistributedDiscovery"]

@@ -33,9 +33,11 @@ from pathlib import Path
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -99,10 +101,10 @@ def _generate_ed25519_keypair() -> tuple[str, str]:
 class NodeIdentity:
     """Immutable identity record for a single B-OS node."""
 
-    node_id: str          # UUIDv4
-    public_key: str       # base64-encoded Ed25519 public key (or fallback)
-    created_at: str       # ISO 8601 datetime (UTC)
-    display_name: str     # BOS_NODE_NAME env var, or hostname
+    node_id: str  # UUIDv4
+    public_key: str  # base64-encoded Ed25519 public key (or fallback)
+    created_at: str  # ISO 8601 datetime (UTC)
+    display_name: str  # BOS_NODE_NAME env var, or hostname
 
     def to_dict(self) -> dict:
         return asdict(self)

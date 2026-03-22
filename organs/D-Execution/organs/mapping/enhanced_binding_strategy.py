@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -50,6 +51,7 @@ else:
     try:
         from .worker_abstraction import WorkerStatus as WorkerStatusEnum
     except ImportError:
+
         class WorkerStatusEnum(Enum):
             OFFLINE = "offline"
             ERROR = "error"

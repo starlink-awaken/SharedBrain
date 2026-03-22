@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -33,7 +34,6 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 # ─── Enumerations ─────────────────────────────────────────────────────────────
-
 
 
 # ─── Enumerations ─────────────────────────────────────────────────────────────

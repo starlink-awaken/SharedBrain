@@ -45,6 +45,7 @@ except ImportError:
     try:
         from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
     except ImportError:
+
         class BaseMembrane:  # type: ignore[no-redef]
             """Stub used when the real BaseMembrane is not importable."""
 
@@ -62,6 +63,7 @@ __all__ = ["RewardRecord", "RewardBridge"]
 # Data model
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class RewardRecord:
     """A single reward distribution event."""
@@ -76,6 +78,7 @@ class RewardRecord:
 # ---------------------------------------------------------------------------
 # RewardBridge
 # ---------------------------------------------------------------------------
+
 
 class RewardBridge(BaseMembrane):
     """Links D-Genesis RL outcomes to D-Economy EU reward distribution.
@@ -169,7 +172,10 @@ class RewardBridge(BaseMembrane):
 
         _log.debug(
             "Reward distributed: agent=%s amount=%.2f reason=%s domain=%s",
-            agent_id, amount, reason, domain,
+            agent_id,
+            amount,
+            reason,
+            domain,
         )
         return record
 

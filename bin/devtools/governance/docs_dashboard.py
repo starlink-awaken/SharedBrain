@@ -24,6 +24,7 @@ try:
     from rich.console import Console
     from rich.live import Live
     from rich.table import Table
+
     HAS_RICH = True
 except ImportError:
     HAS_RICH = False
@@ -35,6 +36,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class DocMetrics:
     """文档指标"""
+
     total_docs: int = 0
     scanned_docs: int = 0
     avg_score: float = 0.0
@@ -50,21 +52,21 @@ class DocMetrics:
     @property
     def health_score(self) -> float:
         weights = {
-            'frontmatter': 0.20,
-            'formal_summary': 0.20,
-            'ai_context': 0.15,
-            'naming': 0.15,
-            'no_orphans': 0.15,
-            'no_broken_links': 0.15
+            "frontmatter": 0.20,
+            "formal_summary": 0.20,
+            "ai_context": 0.15,
+            "naming": 0.15,
+            "no_orphans": 0.15,
+            "no_broken_links": 0.15,
         }
 
         score = (
-            weights['frontmatter'] * self.frontmatter_completeness +
-            weights['formal_summary'] * self.formal_summary_coverage +
-            weights['ai_context'] * self.ai_context_coverage +
-            weights['naming'] * self.naming_compliance +
-            weights['no_orphans'] * (1 - min(1, self.orphan_docs_count / 50)) +
-            weights['no_broken_links'] * (1 - min(1, self.broken_links_count / 20))
+            weights["frontmatter"] * self.frontmatter_completeness
+            + weights["formal_summary"] * self.formal_summary_coverage
+            + weights["ai_context"] * self.ai_context_coverage
+            + weights["naming"] * self.naming_compliance
+            + weights["no_orphans"] * (1 - min(1, self.orphan_docs_count / 50))
+            + weights["no_broken_links"] * (1 - min(1, self.broken_links_count / 20))
         )
 
         return round(score * 100, 2)
@@ -73,7 +75,7 @@ class DocMetrics:
 class DocsDashboard:
     """文档仪表盘"""
 
-    def __init__(self, docs_dir: str = 'docs/', output_dir: str = 'logs/dashboard'):
+    def __init__(self, docs_dir: str = "docs/", output_dir: str = "logs/dashboard"):
         self.docs_dir = Path(docs_dir)
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -86,7 +88,7 @@ class DocsDashboard:
         metrics = DocMetrics()
 
         # 统计文档总数
-        all_md_files = list(self.docs_dir.rglob('*.md'))
+        all_md_files = list(self.docs_dir.rglob("*.md"))
         metrics.total_docs = len(all_md_files)
 
         # Scan documents for real metrics
@@ -98,29 +100,26 @@ class DocsDashboard:
 
         for md_file in all_md_files:
             try:
-                content = md_file.read_text(encoding='utf-8')
+                content = md_file.read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError):
                 continue
 
             # Check frontmatter (YAML between --- delimiters)
-            if content.lstrip().startswith('---'):
+            if content.lstrip().startswith("---"):
                 has_frontmatter += 1
 
             # Check formal summary section
-            if '## 0. 形式化摘要' in content or '≡' in content:
+            if "## 0. 形式化摘要" in content or "≡" in content:
                 has_formal_summary += 1
 
             # Check AI context section
-            if 'AI Semantic Context' in content or '🤖 AI' in content:
+            if "AI Semantic Context" in content or "🤖 AI" in content:
                 has_ai_context += 1
 
             # Check naming compliance (UPPERCASE-with-dashes or lowercase_underscores)
             stem = md_file.stem
             is_compliant = (
-                stem == stem.upper()
-                or stem == stem.lower()
-                or '_' in stem
-                or '-' in stem
+                stem == stem.upper() or stem == stem.lower() or "_" in stem or "-" in stem
             )
             if is_compliant:
                 naming_compliant += 1
@@ -164,8 +163,11 @@ class DocsDashboard:
             return
 
         def generate_table(metrics: DocMetrics):
-            table = Table(title="📊 Documentation Health Dashboard",
-                         show_header=True, header_style="bold magenta")
+            table = Table(
+                title="📊 Documentation Health Dashboard",
+                show_header=True,
+                header_style="bold magenta",
+            )
 
             table.add_column("Metric", style="cyan")
             table.add_column("Value", justify="right")
@@ -174,22 +176,46 @@ class DocsDashboard:
             # 添加指标行
             rows = [
                 ("Total Documents", str(metrics.total_docs), "✅"),
-                ("Average Score", f"{metrics.avg_score:.1f}/100",
-                 "✅" if metrics.avg_score >= 85 else "⚠️"),
-                ("Frontmatter Completeness", f"{metrics.frontmatter_completeness*100:.1f}%",
-                 "✅" if metrics.frontmatter_completeness >= 0.8 else "⚠️"),
-                ("Formal Summary Coverage", f"{metrics.formal_summary_coverage*100:.1f}%",
-                 "✅" if metrics.formal_summary_coverage >= 0.6 else "⚠️"),
-                ("AI Context Coverage", f"{metrics.ai_context_coverage*100:.1f}%",
-                 "✅" if metrics.ai_context_coverage >= 0.5 else "⚠️"),
-                ("Naming Compliance", f"{metrics.naming_compliance*100:.1f}%",
-                 "✅" if metrics.naming_compliance >= 0.95 else "⚠️"),
-                ("Auto-Generated Metadata", f"{metrics.auto_generated_metadata_pct*100:.1f}%",
-                 "❌" if metrics.auto_generated_metadata_pct > 0.3 else "✅"),
-                ("Orphan Documents", str(metrics.orphan_docs_count),
-                 "❌" if metrics.orphan_docs_count > 5 else "✅"),
-                ("Health Score", f"{metrics.health_score:.1f}",
-                 "✅" if metrics.health_score >= 90 else "⚠️"),
+                (
+                    "Average Score",
+                    f"{metrics.avg_score:.1f}/100",
+                    "✅" if metrics.avg_score >= 85 else "⚠️",
+                ),
+                (
+                    "Frontmatter Completeness",
+                    f"{metrics.frontmatter_completeness * 100:.1f}%",
+                    "✅" if metrics.frontmatter_completeness >= 0.8 else "⚠️",
+                ),
+                (
+                    "Formal Summary Coverage",
+                    f"{metrics.formal_summary_coverage * 100:.1f}%",
+                    "✅" if metrics.formal_summary_coverage >= 0.6 else "⚠️",
+                ),
+                (
+                    "AI Context Coverage",
+                    f"{metrics.ai_context_coverage * 100:.1f}%",
+                    "✅" if metrics.ai_context_coverage >= 0.5 else "⚠️",
+                ),
+                (
+                    "Naming Compliance",
+                    f"{metrics.naming_compliance * 100:.1f}%",
+                    "✅" if metrics.naming_compliance >= 0.95 else "⚠️",
+                ),
+                (
+                    "Auto-Generated Metadata",
+                    f"{metrics.auto_generated_metadata_pct * 100:.1f}%",
+                    "❌" if metrics.auto_generated_metadata_pct > 0.3 else "✅",
+                ),
+                (
+                    "Orphan Documents",
+                    str(metrics.orphan_docs_count),
+                    "❌" if metrics.orphan_docs_count > 5 else "✅",
+                ),
+                (
+                    "Health Score",
+                    f"{metrics.health_score:.1f}",
+                    "✅" if metrics.health_score >= 90 else "⚠️",
+                ),
             ]
 
             for metric, value, status in rows:
@@ -201,10 +227,9 @@ class DocsDashboard:
         metrics = self.collect_metrics()
 
         # 保存到历史
-        self.metrics_history.append({
-            'timestamp': datetime.now().isoformat(),
-            'metrics': metrics.__dict__
-        })
+        self.metrics_history.append(
+            {"timestamp": datetime.now().isoformat(), "metrics": metrics.__dict__}
+        )
 
         # 实时显示
         with Live(generate_table(metrics), console=self.console, refresh_per_second=2) as live:
@@ -212,6 +237,7 @@ class DocsDashboard:
                 while True:
                     # 定期更新（实际应用中应该从数据库或缓存读取）
                     import time
+
                     time.sleep(30)
 
                     metrics = self.collect_metrics()
@@ -224,12 +250,12 @@ class DocsDashboard:
         """文本模式显示"""
         metrics = self.collect_metrics()
 
-        print("\n" + "="*70)
+        print("\n" + "=" * 70)
         print("📊 DOCUMENTATION HEALTH DASHBOARD")
-        print("="*70)
+        print("=" * 70)
         print(f"Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         print(f"Documents Directory: {self.docs_dir}")
-        print("-"*70)
+        print("-" * 70)
 
         print("\n📈 Core Metrics:")
         print(f"  Total Documents:      {metrics.total_docs}")
@@ -237,18 +263,18 @@ class DocsDashboard:
         print(f"  Health Score:         {metrics.health_score:.1f}/100")
 
         print("\n✅ Quality Indicators:")
-        print(f"  Frontmatter Complete: {metrics.frontmatter_completeness*100:.1f}%")
-        print(f"  Formal Summary:       {metrics.formal_summary_coverage*100:.1f}%")
-        print(f"  AI Context:           {metrics.ai_context_coverage*100:.1f}%")
-        print(f"  Naming Compliance:    {metrics.naming_compliance*100:.1f}%")
+        print(f"  Frontmatter Complete: {metrics.frontmatter_completeness * 100:.1f}%")
+        print(f"  Formal Summary:       {metrics.formal_summary_coverage * 100:.1f}%")
+        print(f"  AI Context:           {metrics.ai_context_coverage * 100:.1f}%")
+        print(f"  Naming Compliance:    {metrics.naming_compliance * 100:.1f}%")
 
         print("\n⚠️  Issues:")
-        print(f"  Auto-Generated Meta:  {metrics.auto_generated_metadata_pct*100:.1f}%")
+        print(f"  Auto-Generated Meta:  {metrics.auto_generated_metadata_pct * 100:.1f}%")
         print(f"  Orphan Documents:     {metrics.orphan_docs_count}")
         print(f"  Broken Links:         {metrics.broken_links_count}")
 
         # 状态评估
-        print(f"\n{'='*70}")
+        print(f"\n{'=' * 70}")
         if metrics.health_score >= 90:
             print("🎉 OVERALL STATUS: EXCELLENT")
         elif metrics.health_score >= 80:
@@ -257,16 +283,16 @@ class DocsDashboard:
             print("⚠️  OVERALL STATUS: NEEDS IMPROVEMENT")
         else:
             print("❌ OVERALL STATUS: CRITICAL")
-        print("="*70 + "\n")
+        print("=" * 70 + "\n")
 
-    def generate_report(self, output_format: str = 'markdown') -> str:
+    def generate_report(self, output_format: str = "markdown") -> str:
         """生成报告"""
         metrics = self.collect_metrics()
 
-        if output_format == 'markdown':
+        if output_format == "markdown":
             report = f"""# 📊 Documentation Health Report
 
-**Generated**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+**Generated**: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 ## Executive Summary
 
@@ -278,16 +304,16 @@ class DocsDashboard:
 
 | Metric | Value | Status |
 |--------|-------|--------|
-| Frontmatter Completeness | {metrics.frontmatter_completeness*100:.1f}% | {'✅' if metrics.frontmatter_completeness >= 0.8 else '⚠️'} |
-| Formal Summary Coverage | {metrics.formal_summary_coverage*100:.1f}% | {'✅' if metrics.formal_summary_coverage >= 0.6 else '⚠️'} |
-| AI Context Coverage | {metrics.ai_context_coverage*100:.1f}% | {'✅' if metrics.ai_context_coverage >= 0.5 else '⚠️'} |
-| Naming Compliance | {metrics.naming_compliance*100:.1f}% | {'✅' if metrics.naming_compliance >= 0.95 else '⚠️'} |
-| Auto-Generated Metadata | {metrics.auto_generated_metadata_pct*100:.1f}% | {'❌' if metrics.auto_generated_metadata_pct > 0.3 else '✅'} |
-| Orphan Documents | {metrics.orphan_docs_count} | {'❌' if metrics.orphan_docs_count > 5 else '✅'} |
+| Frontmatter Completeness | {metrics.frontmatter_completeness * 100:.1f}% | {"✅" if metrics.frontmatter_completeness >= 0.8 else "⚠️"} |
+| Formal Summary Coverage | {metrics.formal_summary_coverage * 100:.1f}% | {"✅" if metrics.formal_summary_coverage >= 0.6 else "⚠️"} |
+| AI Context Coverage | {metrics.ai_context_coverage * 100:.1f}% | {"✅" if metrics.ai_context_coverage >= 0.5 else "⚠️"} |
+| Naming Compliance | {metrics.naming_compliance * 100:.1f}% | {"✅" if metrics.naming_compliance >= 0.95 else "⚠️"} |
+| Auto-Generated Metadata | {metrics.auto_generated_metadata_pct * 100:.1f}% | {"❌" if metrics.auto_generated_metadata_pct > 0.3 else "✅"} |
+| Orphan Documents | {metrics.orphan_docs_count} | {"❌" if metrics.orphan_docs_count > 5 else "✅"} |
 
 ## Recommendations
 
-1. **Priority 1**: Reduce auto-generated metadata from {metrics.auto_generated_metadata_pct*100:.1f}% to <5%
+1. **Priority 1**: Reduce auto-generated metadata from {metrics.auto_generated_metadata_pct * 100:.1f}% to <5%
 2. **Priority 2**: Increase formal summary coverage to >60%
 3. **Priority 3**: Resolve {metrics.orphan_docs_count} orphan documents
 
@@ -296,29 +322,32 @@ class DocsDashboard:
 """
             return report
 
-        elif output_format == 'json':
-            return json.dumps({
-                'timestamp': datetime.now().isoformat(),
-                'total_docs': metrics.total_docs,
-                'health_score': metrics.health_score,
-                'avg_score': metrics.avg_score,
-                'metrics': metrics.__dict__
-            }, indent=2)
+        elif output_format == "json":
+            return json.dumps(
+                {
+                    "timestamp": datetime.now().isoformat(),
+                    "total_docs": metrics.total_docs,
+                    "health_score": metrics.health_score,
+                    "avg_score": metrics.avg_score,
+                    "metrics": metrics.__dict__,
+                },
+                indent=2,
+            )
 
         return ""
 
-    def save_report(self, output_format: str = 'markdown'):
+    def save_report(self, output_format: str = "markdown"):
         """保存报告"""
         report = self.generate_report(output_format)
 
-        timestamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+        timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
 
-        if output_format == 'markdown':
-            filename = f'doc-health-report-{timestamp}.md'
-        elif output_format == 'json':
-            filename = f'doc-health-report-{timestamp}.json'
+        if output_format == "markdown":
+            filename = f"doc-health-report-{timestamp}.md"
+        elif output_format == "json":
+            filename = f"doc-health-report-{timestamp}.json"
         else:
-            filename = f'doc-health-report-{timestamp}.txt'
+            filename = f"doc-health-report-{timestamp}.txt"
 
         output_path = self.output_dir / filename
         output_path.write_text(report)
@@ -328,15 +357,15 @@ class DocsDashboard:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Documentation Dashboard')
-    parser.add_argument('--live', action='store_true', help='Live dashboard mode')
-    parser.add_argument('--text', action='store_true', help='Text-only mode')
-    parser.add_argument('--report', action='store_true', help='Generate report')
-    parser.add_argument('--format', choices=['markdown', 'json', 'text'],
-                        default='markdown', help='Report format')
-    parser.add_argument('--output', type=str, help='Output file path')
-    parser.add_argument('--docs-dir', type=str, default='docs/',
-                        help='Documentation directory')
+    parser = argparse.ArgumentParser(description="Documentation Dashboard")
+    parser.add_argument("--live", action="store_true", help="Live dashboard mode")
+    parser.add_argument("--text", action="store_true", help="Text-only mode")
+    parser.add_argument("--report", action="store_true", help="Generate report")
+    parser.add_argument(
+        "--format", choices=["markdown", "json", "text"], default="markdown", help="Report format"
+    )
+    parser.add_argument("--output", type=str, help="Output file path")
+    parser.add_argument("--docs-dir", type=str, default="docs/", help="Documentation directory")
 
     args = parser.parse_args()
 
@@ -357,5 +386,5 @@ def main():
         dashboard.display_text()  # Default to text mode
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

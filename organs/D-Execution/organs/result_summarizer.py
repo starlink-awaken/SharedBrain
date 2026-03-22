@@ -48,9 +48,9 @@ class SummaryReport:
 
 
 class ResultSummarizer(BaseMembrane):
-
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/result_summarizer.py")
+
     """Aggregates TaskResult list → SummaryReport without LLM (rule-based)."""
 
     def summarize(

@@ -30,6 +30,7 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def multi_node_setup():
     """多节点测试环境"""
@@ -55,6 +56,7 @@ def multi_node_setup():
 # Adaptive Freshness Integration Tests
 # ---------------------------------------------------------------------------
 
+
 class TestAdaptiveFreshnessE2E:
     """测试智能衰减端到端场景"""
 
@@ -73,8 +75,7 @@ class TestAdaptiveFreshnessE2E:
         old_timestamp = time.time() - (60 * 86400)  # 60天前
         with node_a._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                (old_timestamp, fact_id)
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (old_timestamp, fact_id)
             )
 
         # 4. 重新计算新鲜度
@@ -88,9 +89,7 @@ class TestAdaptiveFreshnessE2E:
         # 创建混合新旧知识
         recent_ids = []
         for i in range(5):
-            recent_ids.append(
-                node.add_fact(f"RECENT-{i}", "is", "FRESH")
-            )
+            recent_ids.append(node.add_fact(f"RECENT-{i}", "is", "FRESH"))
 
         old_ids = []
         for i in range(5):
@@ -98,8 +97,7 @@ class TestAdaptiveFreshnessE2E:
             old_timestamp = time.time() - (90 * 86400)
             with node._get_connection() as conn:
                 conn.execute(
-                    "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                    (old_timestamp, old_id)
+                    "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (old_timestamp, old_id)
                 )
             old_ids.append(old_id)
 
@@ -111,10 +109,7 @@ class TestAdaptiveFreshnessE2E:
 
         # 验证排序
         if len(fresh_knowledge) >= 2:
-            assert (
-                fresh_knowledge[0]["freshness_score"]
-                >= fresh_knowledge[1]["freshness_score"]
-            )
+            assert fresh_knowledge[0]["freshness_score"] >= fresh_knowledge[1]["freshness_score"]
 
     def test_freshness_decay_job(self, multi_node_setup):
         """测试新鲜度衰减任务"""
@@ -127,8 +122,7 @@ class TestAdaptiveFreshnessE2E:
             stale_timestamp = time.time() - (100 * 86400)
             with node._get_connection() as conn:
                 conn.execute(
-                    "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                    (stale_timestamp, fact_id)
+                    "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (stale_timestamp, fact_id)
                 )
             stale_ids.append(fact_id)
 
@@ -150,6 +144,7 @@ class TestAdaptiveFreshnessE2E:
 # ---------------------------------------------------------------------------
 # CRDT Distributed Sync Integration Tests
 # ---------------------------------------------------------------------------
+
 
 class TestCRDTSyncE2E:
     """测试CRDT分布式同步端到端场景"""
@@ -236,9 +231,7 @@ class TestCRDTSyncE2E:
             node_a.add_fact(f"NEW-{i}", "is", f"FRESH-{i}")
 
         # 增量同步应该只传输新知识 (允许时间精度误差)
-        incremental_snapshot = node_a.generate_sync_snapshot(
-            since_timestamp=sync_point
-        )
+        incremental_snapshot = node_a.generate_sync_snapshot(since_timestamp=sync_point)
 
         # 至少应该传输大部分新增知识
         assert len(incremental_snapshot["facts"]) >= 9
@@ -263,6 +256,7 @@ class TestCRDTSyncE2E:
 # Performance Impact Tests
 # ---------------------------------------------------------------------------
 
+
 class TestPerformanceImpact:
     """测试Phase 3功能对性能的影响"""
 
@@ -271,10 +265,7 @@ class TestPerformanceImpact:
         node = multi_node_setup[0]
 
         # 创建1000个事实
-        batch = [
-            (f"PERF-{i}", "has", f"VAL-{i}", None)
-            for i in range(1000)
-        ]
+        batch = [(f"PERF-{i}", "has", f"VAL-{i}", None) for i in range(1000)]
         node.add_facts(batch)
 
         # 测试批量新鲜度计算性能
@@ -292,10 +283,7 @@ class TestPerformanceImpact:
         node_a, node_b = multi_node_setup[:2]
 
         # 创建大型快照 (500个事实)
-        batch = [
-            (f"SYNC-PERF-{i}", "has", f"VAL-{i}", None)
-            for i in range(500)
-        ]
+        batch = [(f"SYNC-PERF-{i}", "has", f"VAL-{i}", None) for i in range(500)]
         node_a.add_facts(batch)
 
         # 测试快照生成性能
@@ -319,10 +307,7 @@ class TestPerformanceImpact:
         node = multi_node_setup[0]
 
         # 创建大量陈旧事实
-        batch = [
-            (f"DECAY-PERF-{i}", "is", "OLD", None)
-            for i in range(1000)
-        ]
+        batch = [(f"DECAY-PERF-{i}", "is", "OLD", None) for i in range(1000)]
         node.add_facts(batch)
 
         # 设置为陈旧时间戳
@@ -343,6 +328,7 @@ class TestPerformanceImpact:
 # Real-World Scenario Tests
 # ---------------------------------------------------------------------------
 
+
 class TestRealWorldScenarios:
     """测试真实世界场景"""
 
@@ -355,9 +341,7 @@ class TestRealWorldScenarios:
 
         # 第一天: 添加100个知识点
         for i in range(100):
-            knowledge_ids.append(
-                node.add_fact(f"DAY1-{i}", "is", "LEARNED")
-            )
+            knowledge_ids.append(node.add_fact(f"DAY1-{i}", "is", "LEARNED"))
 
         # 模拟访问重要知识
         for i in range(10):
@@ -366,17 +350,14 @@ class TestRealWorldScenarios:
         # 第二天: 添加更多知识
         time.sleep(0.1)
         for i in range(100):
-            knowledge_ids.append(
-                node.add_fact(f"DAY2-{i}", "is", "LEARNED")
-            )
+            knowledge_ids.append(node.add_fact(f"DAY2-{i}", "is", "LEARNED"))
 
         # 第三十天: 运行衰减
         # (通过修改时间戳模拟)
         thirty_days_ago = time.time() - (30 * 86400)
         with node._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE sub LIKE 'DAY1-%'",
-                (thirty_days_ago,)
+                "UPDATE fact_triples SET timestamp = ? WHERE sub LIKE 'DAY1-%'", (thirty_days_ago,)
             )
 
         # 应用衰减
@@ -453,6 +434,7 @@ class TestRealWorldScenarios:
 # Error Handling Tests
 # ---------------------------------------------------------------------------
 
+
 class TestErrorHandling:
     """测试错误处理"""
 
@@ -484,8 +466,8 @@ class TestErrorHandling:
                     "lamport_clock": 1,
                     "source_node_id": "source",
                     "importance": 0.8,
-                }
-            ]
+                },
+            ],
         }
 
         # 应该优雅处理, 跳过损坏的事实
@@ -510,8 +492,7 @@ class TestErrorHandling:
         future_timestamp = time.time() + (365 * 86400)
         with node._get_connection() as conn:
             conn.execute(
-                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
-                (future_timestamp, fact_id)
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?", (future_timestamp, fact_id)
             )
 
         # 应该能处理未来时间戳

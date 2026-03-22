@@ -16,6 +16,7 @@ Tags:
 HoloMemoryInjector — selects relevant memories for a worker at spawn time.
 Works with both the local HoloMemory store and the session-level memory system.
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -36,9 +37,11 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 logger = logging.getLogger(__name__)
 
@@ -282,6 +285,7 @@ class HoloMemoryInjector(BaseMembrane):
 # ---------------------------------------------------------------------------
 # Private utilities
 # ---------------------------------------------------------------------------
+
 
 def _tokenize(text: str) -> list[str]:
     """Return lowercased alpha-numeric tokens from *text*."""

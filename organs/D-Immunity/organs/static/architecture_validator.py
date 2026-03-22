@@ -7,6 +7,7 @@ Authority: organs/D-Immunity/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -55,8 +56,11 @@ from .violation_mapper import ArchitectureViolation, ViolationMapper
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -557,7 +561,9 @@ class ArchitectureValidator(BaseMembrane):
 
                 # Check if this looks like a redirect module
                 # Redirect modules typically have imports and warnings
-                if "import" in content and ("DeprecationWarning" in content or "deprecated" in content.lower()):
+                if "import" in content and (
+                    "DeprecationWarning" in content or "deprecated" in content.lower()
+                ):
                     # This might be a redirect module
                     # Validate that it has proper deprecation warning
                     if "warnings.warn" not in content and "DeprecationWarning" not in content:
@@ -744,17 +750,29 @@ class ArchitectureValidator(BaseMembrane):
         if "bin" in parts or "devtools" in parts or "scripts" in parts:
             # Check if it's actually a test by looking for common test patterns
             try:
-                content = file_path.read_text() if file_path.is_absolute() else (self.root_path / file_path).read_text()
+                content = (
+                    file_path.read_text()
+                    if file_path.is_absolute()
+                    else (self.root_path / file_path).read_text()
+                )
                 # Real test files typically import pytest or unittest at the top level
                 # Check for actual import statements (not in comments/docstrings)
-                lines = content.split('\n')
+                lines = content.split("\n")
                 for line in lines:
                     stripped = line.strip()
                     # Skip comments and docstrings
-                    if stripped.startswith('#') or stripped.startswith('"""') or stripped.startswith("'''"):
+                    if (
+                        stripped.startswith("#")
+                        or stripped.startswith('"""')
+                        or stripped.startswith("'''")
+                    ):
                         continue
                     # Check for actual import statements
-                    if stripped.startswith('import pytest') or stripped.startswith('import unittest') or stripped.startswith('from pytest'):
+                    if (
+                        stripped.startswith("import pytest")
+                        or stripped.startswith("import unittest")
+                        or stripped.startswith("from pytest")
+                    ):
                         return True
                 # If it has "test" in name but no test imports, it's likely a tool
                 return False
@@ -880,9 +898,16 @@ class ArchitectureValidator(BaseMembrane):
         # For simplicity, we'll estimate based on violation counts
         # A more sophisticated implementation would track total checkable items per category
         compliance_by_category = {}
-        for category in ["nucleus_purity", "microkernel_structure", "test_centralization",
-                        "documentation_organization", "organization", "naming_conventions",
-                        "backward_compatibility", "style"]:
+        for category in [
+            "nucleus_purity",
+            "microkernel_structure",
+            "test_centralization",
+            "documentation_organization",
+            "organization",
+            "naming_conventions",
+            "backward_compatibility",
+            "style",
+        ]:
             category_violations = violations_by_category.get(category, 0)
             # Simple heuristic: compliance = 1 - (violations / max(files_scanned, 1))
             # This is a rough estimate; a better approach would track checkable items

@@ -18,6 +18,7 @@ logger = logging.getLogger("bos.arterial_orchestrator")
 
 try:
     from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
+
     _STRUCTURED_ERRORS_AVAILABLE = True
 except ImportError:  # pragma: no cover
     _STRUCTURED_ERRORS_AVAILABLE = False
@@ -36,9 +37,13 @@ class WorkerDispatcher:
     def recruit_symphony_master(self, vision_id: str) -> str | None:
         if self._semantic_orchestrator and hasattr(self._semantic_orchestrator, "_matcher"):
             try:
-                master = self._semantic_orchestrator._matcher.match_from_registry("symphony_master,coordination")
+                master = self._semantic_orchestrator._matcher.match_from_registry(
+                    "symphony_master,coordination"
+                )
                 if master:
-                    logger.info(f"🎭 [Orchestrator] Recruited Symphony Master: {master.worker_id} for {vision_id}")
+                    logger.info(
+                        f"🎭 [Orchestrator] Recruited Symphony Master: {master.worker_id} for {vision_id}"
+                    )
                     return master.worker_id
             except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
                 logger.error(f"⚠️ [Orchestrator] Failed to recruit Master: {e}")
@@ -47,6 +52,7 @@ class WorkerDispatcher:
 
     def resolve_target(self, task_id: str, capability: str) -> str | None:
         from organs.D_Execution.organs.engine.capability_registry import TaskRequest
+
         if self._registry is not None:
             try:
                 req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
@@ -57,8 +63,10 @@ class WorkerDispatcher:
                 _log.debug("CapabilityRegistry lookup failed: %s", exc)
         try:
             from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
+
             worker = get_synapse_registry().select_for_task(
-                task_type=capability, eu_budget=50.0, required_capabilities=[capability])
+                task_type=capability, eu_budget=50.0, required_capabilities=[capability]
+            )
             if worker:
                 return worker.synapse_id
         except ImportError:
@@ -69,15 +77,22 @@ class WorkerDispatcher:
 
     async def send_single_task(self, tid: str, summary: str, cap: str) -> bool:
         from organs.D_Execution.organs.engine.task_store import TaskState
+
         target = self.resolve_target(tid, cap)
         if target:
             _log.info("📡 [Orchestrator] 发射物理任务: %s → %s", summary, target)
             from nucleus.interfaces.synapse import MessageEnvelope
+
             envelope = MessageEnvelope(
-                source="Orchestrator", target=target, type="COMMAND",
-                payload={"task_id": tid, "summary": summary, "action": "execute"}, eu_budget=50.0)
+                source="Orchestrator",
+                target=target,
+                type="COMMAND",
+                payload={"task_id": tid, "summary": summary, "action": "execute"},
+                eu_budget=50.0,
+            )
             msg_id = await asyncio.get_running_loop().run_in_executor(
-                None, bos_agent_router_bridge.agent_send_envelope, envelope)
+                None, bos_agent_router_bridge.agent_send_envelope, envelope
+            )
             if msg_id:
                 self._store.transition(tid, TaskState.running, worker_id=target)
                 return True
@@ -89,18 +104,23 @@ class WorkerDispatcher:
                 "SELECT task_id, intent, role_id FROM task_records "
                 "WHERE parent_id=? OR parent_id IN "
                 "(SELECT task_id FROM task_records WHERE parent_id=?)",
-                (vision_id, vision_id))
+                (vision_id, vision_id),
+            )
             tasks = cur.fetchall()
         except sqlite3.Error:
             tasks = []
         coros = [self.send_single_task(t["task_id"], t["intent"], t["role_id"]) for t in tasks]
         if coros:
             results = await asyncio.gather(*coros)
-            _log.info("✅ [Orchestrator] Successfully dispatched %d/%d tasks.",
-                      sum(1 for r in results if r), len(tasks))
+            _log.info(
+                "✅ [Orchestrator] Successfully dispatched %d/%d tasks.",
+                sum(1 for r in results if r),
+                len(tasks),
+            )
 
     def get_swarm_manager(self):
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError
+
         with self._swarm_lock:
             if self._swarm_manager is None:
                 try:
@@ -116,36 +136,47 @@ class WorkerDispatcher:
                     logger.info("[Orchestrator] SwarmLifecycleManager initialised.")
                 except Exception as exc:
                     raise SwarmDispatchError(
-                        f"[Orchestrator] SwarmLifecycleManager unavailable: {exc}") from exc
+                        f"[Orchestrator] SwarmLifecycleManager unavailable: {exc}"
+                    ) from exc
         return self._swarm_manager
 
     def dispatch_to_swarm(self, task_prompt: str, capability: str = "*", eu_budget: float = 1.0):
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError
+
         try:
             swarm = self.get_swarm_manager()
         except SwarmDispatchError:
             raise
         try:
             handle = swarm.spawn(capability, eu_budget, task_prompt)
-            logger.info("[Orchestrator] Dispatched to swarm: worker='%s' capability='%s'",
-                        handle.worker_id, capability)
+            logger.info(
+                "[Orchestrator] Dispatched to swarm: worker='%s' capability='%s'",
+                handle.worker_id,
+                capability,
+            )
             return handle
         except Exception as exc:
             raise SwarmDispatchError(
-                f"[Orchestrator] Swarm dispatch failed (capability='{capability}'): {exc}") from exc
+                f"[Orchestrator] Swarm dispatch failed (capability='{capability}'): {exc}"
+            ) from exc
 
     def get_swarm_results(self, worker_id: str):
         if self._swarm_manager is None:
             return None
         try:
             from nucleus.interfaces.swarm import WorkerBundle, WorkerState
+
             handle = self._swarm_manager.get_handle(worker_id)
             if handle.state in (WorkerState.REAPED, WorkerState.CRYSTALLIZING):
                 task_results = list(getattr(handle, "_task_results", []))
                 total_eu = sum(r.eu_consumed for r in task_results)
-                return WorkerBundle(handle=handle, task_results=task_results,
-                    total_eu_consumed=total_eu, total_tasks=len(task_results),
-                    successful_tasks=sum(1 for r in task_results if r.success))
+                return WorkerBundle(
+                    handle=handle,
+                    task_results=task_results,
+                    total_eu_consumed=total_eu,
+                    total_tasks=len(task_results),
+                    successful_tasks=sum(1 for r in task_results if r.success),
+                )
             return None
         except (ImportError, KeyError, AttributeError):
             return None
@@ -178,14 +209,19 @@ class WorkerDispatcher:
                             bundle.total_eu_consumed += r.eu_consumed
                             if r.success:
                                 bundle.successful_tasks += 1
-                logger.info("[Orchestrator] Worker '%s' completed: tasks=%d eu=%.2f",
-                            worker_id, bundle.total_tasks, bundle.total_eu_consumed)
+                logger.info(
+                    "[Orchestrator] Worker '%s' completed: tasks=%d eu=%.2f",
+                    worker_id,
+                    bundle.total_tasks,
+                    bundle.total_eu_consumed,
+                )
                 return bundle
             time.sleep(0.5)
         if _STRUCTURED_ERRORS_AVAILABLE:
             raise _ErrorCatalog.task_timeout(worker_id, timeout_s=timeout_s)
         raise TimeoutError(
-            f"[Orchestrator] Swarm worker '{worker_id}' did not complete within {timeout_s:.1f}s.")
+            f"[Orchestrator] Swarm worker '{worker_id}' did not complete within {timeout_s:.1f}s."
+        )
 
     def aggregate_results(self, worker_ids: list[str], task_id: str = ""):
         try:
@@ -223,6 +259,11 @@ class WorkerDispatcher:
                     _log.warning("agent cleanup failed: %s", e)
         aggregator = ResultAggregator()
         report = aggregator.aggregate(all_results, task_id=task_id)
-        logger.info("[Orchestrator] Aggregated %d results for %d workers — success=%.1f%% eu=%.2f",
-                    len(all_results), len(worker_ids), report.success_rate * 100, report.eu_consumed)
+        logger.info(
+            "[Orchestrator] Aggregated %d results for %d workers — success=%.1f%% eu=%.2f",
+            len(all_results),
+            len(worker_ids),
+            report.success_rate * 100,
+            report.eu_consumed,
+        )
         return report

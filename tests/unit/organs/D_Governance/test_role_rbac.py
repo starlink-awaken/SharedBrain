@@ -112,9 +112,7 @@ class TestBudget(unittest.TestCase):
 
     def setUp(self):
         self.rbac = RoleRBAC()
-        self.rbac.define_permissions(
-            "worker", [Permission("bos://*", ["execute"])], max_eu=50.0
-        )
+        self.rbac.define_permissions("worker", [Permission("bos://*", ["execute"])], max_eu=50.0)
 
     def tearDown(self):
         self.rbac.close()
@@ -200,9 +198,7 @@ class TestAuditLog(unittest.TestCase):
 
     def setUp(self):
         self.rbac = RoleRBAC()
-        self.rbac.define_permissions(
-            "viewer", [Permission("bos://data/*", ["read"])]
-        )
+        self.rbac.define_permissions("viewer", [Permission("bos://data/*", ["read"])])
 
     def tearDown(self):
         self.rbac.close()

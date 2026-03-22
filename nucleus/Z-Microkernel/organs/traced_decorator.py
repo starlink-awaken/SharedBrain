@@ -82,14 +82,20 @@ def _make_async_wrapper(func: Callable, domain: str) -> Callable:
             ctx.finish_span(span)
             _log.debug(
                 "← trace[%s] %s.%s exit %.1fms",
-                ctx.trace_id[:8], domain or "?", func.__name__, span.duration_ms,
+                ctx.trace_id[:8],
+                domain or "?",
+                func.__name__,
+                span.duration_ms,
             )
             return result
         except Exception:  # noqa: BLE001
             ctx.finish_span(span)
             _log.debug(
                 "✗ trace[%s] %s.%s error after %.1fms",
-                ctx.trace_id[:8], domain or "?", func.__name__, span.duration_ms,
+                ctx.trace_id[:8],
+                domain or "?",
+                func.__name__,
+                span.duration_ms,
             )
             raise
         finally:
@@ -120,14 +126,20 @@ def _make_sync_wrapper(func: Callable, domain: str) -> Callable:
             ctx.finish_span(span)
             _log.debug(
                 "← trace[%s] %s.%s exit %.1fms",
-                ctx.trace_id[:8], domain or "?", func.__name__, span.duration_ms,
+                ctx.trace_id[:8],
+                domain or "?",
+                func.__name__,
+                span.duration_ms,
             )
             return result
         except Exception:  # noqa: BLE001
             ctx.finish_span(span)
             _log.debug(
                 "✗ trace[%s] %s.%s error after %.1fms",
-                ctx.trace_id[:8], domain or "?", func.__name__, span.duration_ms,
+                ctx.trace_id[:8],
+                domain or "?",
+                func.__name__,
+                span.duration_ms,
             )
             raise
         finally:

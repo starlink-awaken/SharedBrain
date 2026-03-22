@@ -7,6 +7,6 @@ from nucleus.interfaces.trace_context import clear_trace as clear_trace
 from nucleus.interfaces.trace_context import get_current_trace as get_current_trace
 from nucleus.interfaces.trace_context import start_trace as start_trace
 
-F = TypeVar('F', bound=Callable[..., Any])
+F = TypeVar("F", bound=Callable[..., Any])
 
-def traced(_func: Callable | None = None, *, domain: str = '') -> Callable: ...
+def traced(_func: Callable | None = None, *, domain: str = "") -> Callable: ...

@@ -7,6 +7,7 @@ Summary: Unit tests for EUMonitor — threshold detection, callbacks, start/stop
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -149,9 +150,7 @@ class TestEUMonitor:
 
     def test_only_low_balance_agents_alert(self):
         """Only agents below threshold generate alerts; others are silent."""
-        ledger = _FakeLedger(
-            {"@Rich": 10_000.0, "@Mid": 101.0, "@Poor": 50.0, "@Empty": 0.0}
-        )
+        ledger = _FakeLedger({"@Rich": 10_000.0, "@Mid": 101.0, "@Poor": 50.0, "@Empty": 0.0})
         m = EUMonitor(ledger)
         alerts = m.check_now()
 

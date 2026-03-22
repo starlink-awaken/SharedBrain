@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -190,9 +191,9 @@ Action: audit
         decision = engine.authorize(request)
 
         assert decision.allowed is False, "Guest should not write"
-        assert (
-            "insufficient" in decision.reason.lower()
-        ), "Reason should mention insufficient access"
+        assert "insufficient" in decision.reason.lower(), (
+            "Reason should mention insufficient access"
+        )
         print("  ✓ Guest write denied")
 
     def test_07_deny_rule_enforcement(self):

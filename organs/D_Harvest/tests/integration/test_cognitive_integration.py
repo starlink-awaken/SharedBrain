@@ -60,13 +60,16 @@ async def provider(knowledge_store):
         conn = knowledge_store._get_connection()
         cursor = conn.cursor()
         search_pattern = f"%{query}%"
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT * FROM knowledge_items
             WHERE quality_score >= ?
             AND (title LIKE ? OR body LIKE ?)
             ORDER BY quality_score DESC, harvested_at DESC
             LIMIT ?
-        """, (min_quality, search_pattern, search_pattern, limit))
+        """,
+            (min_quality, search_pattern, search_pattern, limit),
+        )
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
 

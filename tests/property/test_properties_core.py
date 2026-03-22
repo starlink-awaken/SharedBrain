@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,28 +39,25 @@ settings.load_profile("meta_protocol")
 @st.composite
 def operation_input_strategy(draw):
     """Generate valid operation input dictionaries."""
-    return draw(st.dictionaries(
-        keys=st.text(min_size=1, max_size=50),
-        values=st.one_of(
-            st.text(max_size=200),
-            st.integers(),
-            st.floats(allow_nan=False, allow_infinity=False),
-            st.booleans()
-        ),
-        min_size=1,
-        max_size=10
-    ))
+    return draw(
+        st.dictionaries(
+            keys=st.text(min_size=1, max_size=50),
+            values=st.one_of(
+                st.text(max_size=200),
+                st.integers(),
+                st.floats(allow_nan=False, allow_infinity=False),
+                st.booleans(),
+            ),
+            min_size=1,
+            max_size=10,
+        )
+    )
 
 
 @st.composite
 def perspective_list_strategy(draw):
     """Generate valid perspective lists."""
-    return draw(st.lists(
-        st.text(min_size=3, max_size=50),
-        min_size=2,
-        max_size=7,
-        unique=True
-    ))
+    return draw(st.lists(st.text(min_size=3, max_size=50), min_size=2, max_size=7, unique=True))
 
 
 @pytest.mark.property_test
@@ -74,10 +72,7 @@ class TestProperty21MultiPerspectiveCompleteness:
     Validates: Requirements 8.2, 8.4, 8.5, 8.6
     """
 
-    @given(
-        problem=st.text(min_size=10, max_size=500),
-        perspectives=perspective_list_strategy()
-    )
+    @given(problem=st.text(min_size=10, max_size=500), perspectives=perspective_list_strategy())
     @settings(max_examples=100)
     def test_multi_perspective_generates_all_analyses(self, problem, perspectives):
         """Each perspective should have an independent analysis."""
@@ -86,96 +81,73 @@ class TestProperty21MultiPerspectiveCompleteness:
         service = MetaProtocolService.get_instance()
 
         result = service.op2_multi_perspective_analysis(
-            problem=problem,
-            perspectives=perspectives,
-            context={}
+            problem=problem, perspectives=perspectives, context={}
         )
 
         assert result.success, "Operation should succeed"
 
         # Verify each perspective has analysis
         analyses = result.output_data.get("perspective_analyses", {})
-        assert len(analyses) == len(perspectives), \
+        assert len(analyses) == len(perspectives), (
             f"Expected {len(perspectives)} analyses, got {len(analyses)}"
+        )
 
         for perspective in perspectives:
-            assert perspective in analyses, \
-                f"Missing analysis for perspective: {perspective}"
-            assert len(analyses[perspective]) > 0, \
-                f"Empty analysis for perspective: {perspective}"
+            assert perspective in analyses, f"Missing analysis for perspective: {perspective}"
+            assert len(analyses[perspective]) > 0, f"Empty analysis for perspective: {perspective}"
 
-    @given(
-        problem=st.text(min_size=10, max_size=500),
-        perspectives=perspective_list_strategy()
-    )
+    @given(problem=st.text(min_size=10, max_size=500), perspectives=perspective_list_strategy())
     @settings(max_examples=100)
-    def test_multi_perspective_identifies_consensus_and_conflicts(
-        self, problem, perspectives
-    ):
+    def test_multi_perspective_identifies_consensus_and_conflicts(self, problem, perspectives):
         """Analysis should identify consensus points and conflict points."""
         from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
 
         service = MetaProtocolService.get_instance()
 
         result = service.op2_multi_perspective_analysis(
-            problem=problem,
-            perspectives=perspectives,
-            context={}
+            problem=problem, perspectives=perspectives, context={}
         )
 
         assert result.success, "Operation should succeed"
 
         # Verify consensus and conflict detection
-        assert "consensus_points" in result.output_data, \
-            "Missing consensus_points in output"
-        assert "conflict_points" in result.output_data, \
-            "Missing conflict_points in output"
+        assert "consensus_points" in result.output_data, "Missing consensus_points in output"
+        assert "conflict_points" in result.output_data, "Missing conflict_points in output"
 
-        assert isinstance(result.output_data["consensus_points"], list), \
+        assert isinstance(result.output_data["consensus_points"], list), (
             "consensus_points should be a list"
-        assert isinstance(result.output_data["conflict_points"], list), \
+        )
+        assert isinstance(result.output_data["conflict_points"], list), (
             "conflict_points should be a list"
+        )
 
-    @given(
-        problem=st.text(min_size=10, max_size=500),
-        perspectives=perspective_list_strategy()
-    )
+    @given(problem=st.text(min_size=10, max_size=500), perspectives=perspective_list_strategy())
     @settings(max_examples=100)
-    def test_multi_perspective_transparency_annotation(
-        self, problem, perspectives
-    ):
+    def test_multi_perspective_transparency_annotation(self, problem, perspectives):
         """Transparency annotation should include perspectives used."""
         from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
 
         service = MetaProtocolService.get_instance()
 
         result = service.op2_multi_perspective_analysis(
-            problem=problem,
-            perspectives=perspectives,
-            context={}
+            problem=problem, perspectives=perspectives, context={}
         )
 
         assert result.success, "Operation should succeed"
 
         # Verify transparency annotation
-        assert result.transparency is not None, \
-            "Missing transparency annotation"
+        assert result.transparency is not None, "Missing transparency annotation"
 
         perspectives_used = result.transparency.perspectives_used
-        assert set(perspectives_used) == set(perspectives), \
+        assert set(perspectives_used) == set(perspectives), (
             "Transparency should list all perspectives used"
-
+        )
 
 
 @st.composite
 def scenario_list_strategy(draw):
     """Generate valid scenario lists."""
-    return draw(st.lists(
-        st.text(min_size=5, max_size=50),
-        min_size=2,
-        max_size=7,
-        unique=True
-    ))
+    return draw(st.lists(st.text(min_size=5, max_size=50), min_size=2, max_size=7, unique=True))
 
 
 @pytest.mark.property_test
@@ -190,10 +162,7 @@ class TestProperty24CounterfactualScenarioCompleteness:
     Validates: Requirements 9.2, 9.4, 9.5
     """
 
-    @given(
-        decision=st.text(min_size=10, max_size=500),
-        scenarios=scenario_list_strategy()
-    )
+    @given(decision=st.text(min_size=10, max_size=500), scenarios=scenario_list_strategy())
     @settings(max_examples=100)
     def test_counterfactual_evaluates_all_scenarios(self, decision, scenarios):
         """Each scenario should have an evaluation."""
@@ -201,55 +170,42 @@ class TestProperty24CounterfactualScenarioCompleteness:
 
         service = MetaProtocolService.get_instance()
 
-        result = service.op3_counterfactual_test(
-            decision=decision,
-            scenarios=scenarios,
-            context={}
-        )
+        result = service.op3_counterfactual_test(decision=decision, scenarios=scenarios, context={})
 
         assert result.success, "Operation should succeed"
 
         # Verify each scenario has evaluation
         evaluations = result.output_data.get("scenario_evaluations", {})
-        assert len(evaluations) >= len(scenarios), \
+        assert len(evaluations) >= len(scenarios), (
             f"Expected at least {len(scenarios)} evaluations, got {len(evaluations)}"
+        )
 
-    @given(
-        decision=st.text(min_size=10, max_size=500),
-        scenarios=scenario_list_strategy()
-    )
+    @given(decision=st.text(min_size=10, max_size=500), scenarios=scenario_list_strategy())
     @settings(max_examples=100)
-    def test_counterfactual_includes_failure_modes_and_mitigation(
-        self, decision, scenarios
-    ):
+    def test_counterfactual_includes_failure_modes_and_mitigation(self, decision, scenarios):
         """Evaluation should include failure modes and mitigation strategies."""
         from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
 
         service = MetaProtocolService.get_instance()
 
-        result = service.op3_counterfactual_test(
-            decision=decision,
-            scenarios=scenarios,
-            context={}
-        )
+        result = service.op3_counterfactual_test(decision=decision, scenarios=scenarios, context={})
 
         assert result.success, "Operation should succeed"
 
         # Verify failure modes and mitigation strategies
-        assert "failure_modes" in result.output_data, \
-            "Missing failure_modes in output"
-        assert "mitigation_strategies" in result.output_data, \
+        assert "failure_modes" in result.output_data, "Missing failure_modes in output"
+        assert "mitigation_strategies" in result.output_data, (
             "Missing mitigation_strategies in output"
+        )
 
-        assert isinstance(result.output_data["failure_modes"], list), \
+        assert isinstance(result.output_data["failure_modes"], list), (
             "failure_modes should be a list"
-        assert isinstance(result.output_data["mitigation_strategies"], list), \
+        )
+        assert isinstance(result.output_data["mitigation_strategies"], list), (
             "mitigation_strategies should be a list"
+        )
 
-    @given(
-        decision=st.text(min_size=10, max_size=500),
-        scenarios=scenario_list_strategy()
-    )
+    @given(decision=st.text(min_size=10, max_size=500), scenarios=scenario_list_strategy())
     @settings(max_examples=100)
     def test_counterfactual_includes_risk_ranking(self, decision, scenarios):
         """Evaluation should include risk ranking."""
@@ -257,22 +213,15 @@ class TestProperty24CounterfactualScenarioCompleteness:
 
         service = MetaProtocolService.get_instance()
 
-        result = service.op3_counterfactual_test(
-            decision=decision,
-            scenarios=scenarios,
-            context={}
-        )
+        result = service.op3_counterfactual_test(decision=decision, scenarios=scenarios, context={})
 
         assert result.success, "Operation should succeed"
 
         # Verify risk ranking
-        assert "risk_ranking" in result.output_data, \
-            "Missing risk_ranking in output"
+        assert "risk_ranking" in result.output_data, "Missing risk_ranking in output"
 
         risk_ranking = result.output_data["risk_ranking"]
-        assert isinstance(risk_ranking, list), \
-            "risk_ranking should be a list"
-
+        assert isinstance(risk_ranking, list), "risk_ranking should be a list"
 
 
 @pytest.mark.property_test
@@ -289,7 +238,7 @@ class TestProperty1CognitiveOperationInterfaceConsistency:
 
     @given(
         operation=st.sampled_from(["op1", "op2", "op3", "op4", "op5", "op6", "op7"]),
-        input_data=operation_input_strategy()
+        input_data=operation_input_strategy(),
     )
     @settings(max_examples=100)
     def test_all_operations_return_cognitive_result(self, operation, input_data):
@@ -303,39 +252,33 @@ class TestProperty1CognitiveOperationInterfaceConsistency:
             "op1": lambda: service.op1_future_lookback(
                 decision=input_data.get("decision", "test decision"),
                 timepoint=input_data.get("timepoint", "3 years"),
-                context={}
+                context={},
             ),
             "op2": lambda: service.op2_multi_perspective_analysis(
-                problem=input_data.get("problem", "test problem"),
-                perspectives=None,
-                context={}
+                problem=input_data.get("problem", "test problem"), perspectives=None, context={}
             ),
             "op3": lambda: service.op3_counterfactual_test(
-                decision=input_data.get("decision", "test decision"),
-                scenarios=None,
-                context={}
+                decision=input_data.get("decision", "test decision"), scenarios=None, context={}
             ),
             "op4": lambda: service.op4_close_loop_validation(
                 prediction=input_data.get("prediction", {}),
                 actual_result=input_data.get("actual_result", {}),
                 assumptions=input_data.get("assumptions", []),
-                context={}
+                context={},
             ),
             "op5": lambda: service.op5_process_audit(
                 process_trace=input_data.get("process_trace", {}),
                 quality_standards=None,
-                context={}
+                context={},
             ),
             "op6": lambda: service.op6_self_evolution(
                 historical_data=input_data.get("historical_data", {}),
                 optimization_goals=None,
-                context={}
+                context={},
             ),
             "op7": lambda: service.op7_knowledge_first(
-                query=input_data.get("query", "test query"),
-                knowledge_sources=None,
-                context={}
-            )
+                query=input_data.get("query", "test query"), knowledge_sources=None, context={}
+            ),
         }
 
         result = op_map[operation]()
@@ -347,15 +290,16 @@ class TestProperty1CognitiveOperationInterfaceConsistency:
         assert hasattr(result, "execution_time_ms"), "Result should have 'execution_time_ms' field"
 
         # Verify output_data is dict
-        assert isinstance(result.output_data, dict), \
-            "output_data should be a dictionary"
+        assert isinstance(result.output_data, dict), "output_data should be a dictionary"
 
         # Verify transparency annotation exists
-        assert result.transparency is not None, \
-            "transparency annotation should exist"
-        assert hasattr(result.transparency, "perspectives_used"), \
+        assert result.transparency is not None, "transparency annotation should exist"
+        assert hasattr(result.transparency, "perspectives_used"), (
             "transparency should have perspectives_used"
-        assert hasattr(result.transparency, "assumptions_made"), \
+        )
+        assert hasattr(result.transparency, "assumptions_made"), (
             "transparency should have assumptions_made"
-        assert hasattr(result.transparency, "uncertainty_intervals"), \
+        )
+        assert hasattr(result.transparency, "uncertainty_intervals"), (
             "transparency should have uncertainty_intervals"
+        )

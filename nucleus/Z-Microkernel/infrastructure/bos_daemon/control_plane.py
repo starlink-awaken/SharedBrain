@@ -67,9 +67,7 @@ def _record_control_plane_gate_decision(
         else f"role:{role_state.get('role_id', 'unknown')}"
     )
     topic = (
-        "control_plane.gate.approval_required"
-        if requires_approval
-        else "control_plane.gate.denied"
+        "control_plane.gate.approval_required" if requires_approval else "control_plane.gate.denied"
     )
     payload = {
         "uri": uri,

@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import pytest
@@ -17,28 +16,22 @@ def test_optimized_role_search(bos_sandbox):
         "communication_style": "direct",
         "decision_making": "rational",
         "expertise_areas": ["architecture"],
-        "work_style": "organized"
+        "work_style": "organized",
     }
 
     perms = {
         "access_level": 10,
         "allowed_operations": ["*"],
         "resource_quota": {"cpu": 100},
-        "domain_access": ["*"]
+        "domain_access": ["*"],
     }
 
     # 创建一些测试角色
     manager.create_role(
-        name="Alpha Architect",
-        role_type=RoleType.ARCHITECT,
-        personality=pers,
-        permissions=perms
+        name="Alpha Architect", role_type=RoleType.ARCHITECT, personality=pers, permissions=perms
     )
     manager.create_role(
-        name="Beta Builder",
-        role_type=RoleType.DEVELOPER,
-        personality=pers,
-        permissions=perms
+        name="Beta Builder", role_type=RoleType.DEVELOPER, personality=pers, permissions=perms
     )
 
     # 搜索
@@ -52,6 +45,7 @@ def test_optimized_role_search(bos_sandbox):
 
     results3 = manager.search_roles("NotExisting")
     assert len(results3) == 0
+
 
 if __name__ == "__main__":
     pytest.main([__file__])

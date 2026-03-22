@@ -3,6 +3,7 @@ Tests for QLearningAgent in organs.D_Monitoring.rl_dashboard.
 
 Prefix: test_m12_ (to avoid collisions with existing test_m10c_rl_dashboard.py)
 """
+
 from __future__ import annotations
 
 from organs.D_Monitoring.rl_dashboard import QLearningAgent, RLTrainingHistory
@@ -11,6 +12,7 @@ from organs.D_Monitoring.rl_dashboard import QLearningAgent, RLTrainingHistory
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _fresh_agent(**kwargs) -> QLearningAgent:
     return QLearningAgent(**kwargs)
 
@@ -18,6 +20,7 @@ def _fresh_agent(**kwargs) -> QLearningAgent:
 def _in_memory_history() -> RLTrainingHistory:
     """History backed by a fresh in-memory SQLite DB (using :memory: path workaround)."""
     import tempfile
+
     tmp = tempfile.mktemp(suffix=".db")
     h = RLTrainingHistory(db_path=tmp)
     return h
@@ -27,8 +30,8 @@ def _in_memory_history() -> RLTrainingHistory:
 # Basic update
 # ---------------------------------------------------------------------------
 
-class TestQLearningAgentUpdate:
 
+class TestQLearningAgentUpdate:
     def test_m12_basic_update_returns_float(self):
         agent = _fresh_agent()
         result = agent.update("s0", "go", 1.0, "s1")
@@ -80,8 +83,8 @@ class TestQLearningAgentUpdate:
 # Epsilon decay
 # ---------------------------------------------------------------------------
 
-class TestEpsilonDecay:
 
+class TestEpsilonDecay:
     def test_m12_epsilon_decays_each_step(self):
         agent = _fresh_agent(epsilon=0.9, epsilon_decay=0.995, epsilon_min=0.01)
         eps_before = agent.epsilon
@@ -108,8 +111,8 @@ class TestEpsilonDecay:
 # best_action
 # ---------------------------------------------------------------------------
 
-class TestBestAction:
 
+class TestBestAction:
     def test_m12_best_action_unseen_state_returns_none(self):
         agent = _fresh_agent()
         assert agent.best_action("unseen") is None
@@ -130,8 +133,8 @@ class TestBestAction:
 # q_table_size
 # ---------------------------------------------------------------------------
 
-class TestQTableSize:
 
+class TestQTableSize:
     def test_m12_q_table_size_starts_zero(self):
         agent = _fresh_agent()
         assert agent.q_table_size() == 0
@@ -156,8 +159,8 @@ class TestQTableSize:
 # with_history_tracking
 # ---------------------------------------------------------------------------
 
-class TestWithHistoryTracking:
 
+class TestWithHistoryTracking:
     def test_m12_with_history_tracking_records_step(self):
         history = _in_memory_history()
         agent = QLearningAgent.with_history_tracking(history)
@@ -172,7 +175,7 @@ class TestWithHistoryTracking:
         history = _in_memory_history()
         agent = QLearningAgent.with_history_tracking(history)
         for i in range(5):
-            agent.update(f"s{i}", "act", float(i), f"s{i+1}")
+            agent.update(f"s{i}", "act", float(i), f"s{i + 1}")
         steps = history.get_history(limit=10)
         assert len(steps) == 5
 

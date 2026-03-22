@@ -5,7 +5,9 @@ from .fact_graph import get_graph as get_graph
 class DecayModel:
     halflife: Incomplete
     def __init__(self, half_life_days: float = 7.0) -> None: ...
-    def calculate_current_importance(self, initial_importance: float, elapsed_seconds: float, access_count: int) -> float: ...
+    def calculate_current_importance(
+        self, initial_importance: float, elapsed_seconds: float, access_count: int
+    ) -> float: ...
 
 class ActiveConsolidator:
     graph: Incomplete

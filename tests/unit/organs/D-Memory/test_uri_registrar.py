@@ -9,6 +9,7 @@ Summary: D-Memory URI registrar regression tests.
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 from organs.D_Memory.organs.uri_registrar import register_memory_routes

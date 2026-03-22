@@ -15,17 +15,17 @@ async def test_weighted_voting_logic():
 
     # 模拟声誉值 (D-Economy)
     # @Builder (1.0), @Devil (0.5), @Sage (2.0)
-    reputations = {
-        "@Builder": 1.0,
-        "@Devil": 0.5,
-        "@Sage": 2.0
-    }
+    reputations = {"@Builder": 1.0, "@Devil": 0.5, "@Sage": 2.0}
 
-    with patch("nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock) as mock_call:
+    with patch(
+        "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+    ) as mock_call:
+
         def side_effect(uri, params):
             if "economy/reputation/get" in uri:
                 return {"status": "success", "reputation": reputations.get(params["agent_id"], 0.5)}
             return {"status": "success"}
+
         mock_call.side_effect = side_effect
 
         # 投票情况:

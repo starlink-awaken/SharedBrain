@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -38,11 +39,14 @@ Constraint: "[!!] METABOLIC_CORE"
 
 _log = logging.getLogger(__name__)
 
+
 class EnergyLedger(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
         self.db_path = Path(
-            os.environ.get("BOS_ECONOMY_DB", str(ProjectPaths.get_db_path("economy", "metabolic.db")))
+            os.environ.get(
+                "BOS_ECONOMY_DB", str(ProjectPaths.get_db_path("economy", "metabolic.db"))
+            )
         )
         self._init_db()
 
@@ -85,6 +89,7 @@ class EnergyLedger(BaseMembrane):
         conn.close()
         _log.info("💸 [Economy] 消耗 {amount} EU -> {reason}")
         return True
+
 
 try:
     Ledger = EnergyLedger()

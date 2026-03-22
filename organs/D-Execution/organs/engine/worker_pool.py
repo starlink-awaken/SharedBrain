@@ -17,6 +17,7 @@ Tags:
 - AGENT-02
 ---
 """
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -37,8 +38,11 @@ from dataclasses import dataclass
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +57,7 @@ class WorkerPoolConfig:
 
     min_size: int = 2
     max_size: int = 10
-    scale_up_threshold: int = 3    # queue depth that triggers scale-up
+    scale_up_threshold: int = 3  # queue depth that triggers scale-up
     scale_down_delay: float = 30.0  # seconds idle before a slot is reaped
     worker_timeout: float = 120.0  # max seconds allowed per task
 
@@ -107,9 +111,7 @@ class WorkerPool(BaseMembrane):
         self._semaphore = asyncio.Semaphore(self._cfg.max_size * 2)
         for _ in range(self._cfg.min_size):
             self._spawn_slot()
-        self._scaler_task = asyncio.create_task(
-            self._scaler_loop(), name="worker-pool-scaler"
-        )
+        self._scaler_task = asyncio.create_task(self._scaler_loop(), name="worker-pool-scaler")
         logger.info(
             "WorkerPool started: min=%d max=%d",
             self._cfg.min_size,
@@ -254,7 +256,9 @@ class WorkerPool(BaseMembrane):
         task = self._slots.get(slot_id)
         if task and not task.done():
             task.cancel()
-        logger.info("Scaled DOWN → slot %d removed, active_workers=%d", slot_id, len(self._slots) - 1)
+        logger.info(
+            "Scaled DOWN → slot %d removed, active_workers=%d", slot_id, len(self._slots) - 1
+        )
 
     # ------------------------------------------------------------------
     # Internal helpers
@@ -264,9 +268,7 @@ class WorkerPool(BaseMembrane):
         slot_id = self._next_slot_id
         self._next_slot_id += 1
         self._idle_ticks[slot_id] = 0
-        task = asyncio.create_task(
-            self._worker_slot(slot_id), name=f"worker-slot-{slot_id}"
-        )
+        task = asyncio.create_task(self._worker_slot(slot_id), name=f"worker-slot-{slot_id}")
         task.add_done_callback(lambda _: self._on_slot_done(slot_id))
         self._slots[slot_id] = task
         logger.debug("Spawned slot %d", slot_id)
@@ -284,9 +286,7 @@ class WorkerPool(BaseMembrane):
             if slot_id in self._stopping_slots:
                 break
             try:
-                task_id, task = await asyncio.wait_for(
-                    self._queue.get(), timeout=5.0
-                )
+                task_id, task = await asyncio.wait_for(self._queue.get(), timeout=5.0)
                 # Reset idle counter on receiving work
                 self._idle_ticks[slot_id] = 0
                 try:
@@ -304,9 +304,7 @@ class WorkerPool(BaseMembrane):
                     # [REQ-L2] Autonomous Self-Healing Attempt
                     logger.warning("Task %s failed: %s — initiating self-healing...", task_id, exc)
                     try:
-                        Healer = importlib.import_module(
-                            "organs.D_Immunity.organs.healer"
-                        ).Healer
+                        Healer = importlib.import_module("organs.D_Immunity.organs.healer").Healer
                         healing_result = Healer.heal_task(task_id, task.get("intent", ""), str(exc))
 
                         if healing_result.get("can_heal"):
@@ -314,11 +312,15 @@ class WorkerPool(BaseMembrane):
                             # Update task intent and retry once
                             task["intent"] = healing_result["new_intent"]
                             result = await self._execute_task(task)
-                            self._results[task_id] = {"status": "done", "result": result, "healed": True}
+                            self._results[task_id] = {
+                                "status": "done",
+                                "result": result,
+                                "healed": True,
+                            }
                         else:
                             self._results[task_id] = {
                                 "status": "error",
-                                "error": f"Failed and unhealable: {exc} (Reason: {healing_result.get('reason')})"
+                                "error": f"Failed and unhealable: {exc} (Reason: {healing_result.get('reason')})",
                             }
                     except (
                         ImportError,
@@ -372,6 +374,7 @@ class WorkerPool(BaseMembrane):
                 from organs.D_Execution.organs.llm.provider_factory import (
                     LLMProviderFactory,  # noqa: PLC0415
                 )
+
                 factory = LLMProviderFactory()
                 provider = factory.get_best_available()
                 if provider:
@@ -390,11 +393,18 @@ class WorkerPool(BaseMembrane):
                 from organs.D_Execution.organs.llm.provider_factory import (
                     LLMProviderFactory,  # noqa: PLC0415
                 )
+
                 factory = LLMProviderFactory()
                 provider = factory.get_best_available()
                 if provider:
                     req_data = task.get("request", {})
-                    request = LLMRequest(**{k: v for k, v in req_data.items() if k in LLMRequest.__dataclass_fields__})
+                    request = LLMRequest(
+                        **{
+                            k: v
+                            for k, v in req_data.items()
+                            if k in LLMRequest.__dataclass_fields__
+                        }
+                    )
                     response = await provider.async_generate(request)
                     return {
                         "content": response.content,

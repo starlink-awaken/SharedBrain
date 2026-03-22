@@ -41,7 +41,13 @@ from nucleus.Z_Microkernel.mesh.synapse.registry import (
     get_synapse_registry,
 )
 
-__all__ = ["SynapseRouter", "RoutingStrategy", "CircuitBreaker", "RoutingRule", "get_synapse_router"]
+__all__ = [
+    "SynapseRouter",
+    "RoutingStrategy",
+    "CircuitBreaker",
+    "RoutingRule",
+    "get_synapse_router",
+]
 
 # ---------------------------------------------------------------------------
 # Module-level cost-ordering constants (shared across routing strategies)
@@ -91,18 +97,18 @@ class RoutingStrategy(Enum):
 #
 # Order matters: first match wins. Keyword is checked case-insensitively.
 _INFER_RULES = [
-    ("embed",       RoutingStrategy.COST_OPTIMIZED),   # embedding tasks → cheapest worker
-    ("summarize",   RoutingStrategy.COST_OPTIMIZED),   # summarise text → cost-sensitive
-    ("quick",       RoutingStrategy.COST_OPTIMIZED),   # quick queries → cost-optimised
-    ("search",      RoutingStrategy.PERFORMANCE),      # search → fastest response
-    ("query",       RoutingStrategy.PERFORMANCE),      # DB/knowledge queries → performance
-    ("code",        RoutingStrategy.PERFORMANCE),      # code generation → best model
-    ("implement",   RoutingStrategy.PERFORMANCE),      # implementation tasks → performance
-    ("function",    RoutingStrategy.PERFORMANCE),      # function writing → performance
-    ("symphony",    RoutingStrategy.PERFORMANCE),      # orchestration → performance
-    ("orchestrate", RoutingStrategy.PERFORMANCE),      # multi-agent coordination
-    ("stream",      RoutingStrategy.ROUND_ROBIN),      # streaming → distribute load evenly
-    ("watch",       RoutingStrategy.ROUND_ROBIN),      # watch/subscribe → round-robin
+    ("embed", RoutingStrategy.COST_OPTIMIZED),  # embedding tasks → cheapest worker
+    ("summarize", RoutingStrategy.COST_OPTIMIZED),  # summarise text → cost-sensitive
+    ("quick", RoutingStrategy.COST_OPTIMIZED),  # quick queries → cost-optimised
+    ("search", RoutingStrategy.PERFORMANCE),  # search → fastest response
+    ("query", RoutingStrategy.PERFORMANCE),  # DB/knowledge queries → performance
+    ("code", RoutingStrategy.PERFORMANCE),  # code generation → best model
+    ("implement", RoutingStrategy.PERFORMANCE),  # implementation tasks → performance
+    ("function", RoutingStrategy.PERFORMANCE),  # function writing → performance
+    ("symphony", RoutingStrategy.PERFORMANCE),  # orchestration → performance
+    ("orchestrate", RoutingStrategy.PERFORMANCE),  # multi-agent coordination
+    ("stream", RoutingStrategy.ROUND_ROBIN),  # streaming → distribute load evenly
+    ("watch", RoutingStrategy.ROUND_ROBIN),  # watch/subscribe → round-robin
 ]
 
 
@@ -522,12 +528,8 @@ class SynapseRouter:
                     continue
 
                 # 验证工人能力匹配 — skip workers lacking required capabilities
-                if not self._validate_worker_capabilities(
-                    record.agent_card, required_capabilities
-                ):
-                    _log.debug(
-                        "Skipping %s: missing required capabilities", record.synapse_id
-                    )
+                if not self._validate_worker_capabilities(record.agent_card, required_capabilities):
+                    _log.debug("Skipping %s: missing required capabilities", record.synapse_id)
                     continue
 
                 # 尝试分发

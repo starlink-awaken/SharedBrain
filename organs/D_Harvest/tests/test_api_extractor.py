@@ -32,7 +32,7 @@ async def test_jsonpath_basic():
         data = {
             "title": "测试标题",
             "content": "测试内容，足够长来通过验证。这里还有更多内容确保长度满足要求。",
-            "author": "老王"
+            "author": "老王",
         }
 
         # 测试基础路径提取
@@ -49,6 +49,7 @@ async def test_jsonpath_basic():
     except (AssertionError, KeyError, TypeError, ValueError) as e:
         print(f"  ❌ 测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -59,14 +60,11 @@ async def test_jsonpath_nested():
     try:
         data = {
             "data": {
-                "user": {
-                    "name": "老王",
-                    "id": 123
-                },
+                "user": {"name": "老王", "id": 123},
                 "post": {
                     "title": "嵌套标题",
-                    "body": "嵌套内容，足够长的正文内容来满足验证要求。继续增加内容。"
-                }
+                    "body": "嵌套内容，足够长的正文内容来满足验证要求。继续增加内容。",
+                },
             }
         }
 
@@ -84,6 +82,7 @@ async def test_jsonpath_nested():
     except (AssertionError, KeyError, TypeError, ValueError) as e:
         print(f"  ❌ 测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -92,21 +91,18 @@ async def test_api_extractor_basic():
     """测试基础API提取"""
     print("\n[Test 3] 基础API提取")
     try:
-        config = ApiExtractionConfig(
-            title_path="$.title",
-            body_path="$.content"
-        )
+        config = ApiExtractionConfig(title_path="$.title", body_path="$.content")
         extractor = ApiContentExtractor(config)
 
         json_data = {
             "title": "API测试文章",
-            "content": "这是一篇通过API获取的测试文章。内容足够长来通过质量验证。还有更多内容确保满足要求。"
+            "content": "这是一篇通过API获取的测试文章。内容足够长来通过质量验证。还有更多内容确保满足要求。",
         }
 
         raw = RawContent(
             uri="https://api.example.com/article/1",
-            data=json.dumps(json_data).encode('utf-8'),
-            content_type="application/json"
+            data=json.dumps(json_data).encode("utf-8"),
+            content_type="application/json",
         )
 
         result = await extractor.extract(raw)
@@ -120,6 +116,7 @@ async def test_api_extractor_basic():
     except (AssertionError, KeyError, TypeError, ValueError) as e:
         print(f"  ❌ 测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -131,30 +128,24 @@ async def test_api_extractor_complex():
         config = ApiExtractionConfig(
             title_path="$.data.post.title",
             body_path="$.data.post.body",
-            metadata_paths={
-                "author": "$.data.user.name",
-                "user_id": "$.data.user.id"
-            }
+            metadata_paths={"author": "$.data.user.name", "user_id": "$.data.user.id"},
         )
         extractor = ApiContentExtractor(config)
 
         json_data = {
             "data": {
-                "user": {
-                    "name": "老王",
-                    "id": 999
-                },
+                "user": {"name": "老王", "id": 999},
                 "post": {
                     "title": "复杂API测试",
-                    "body": "这是复杂API的测试内容，包含了嵌套的数据结构。内容足够长来通过验证。继续增加更多内容。"
-                }
+                    "body": "这是复杂API的测试内容，包含了嵌套的数据结构。内容足够长来通过验证。继续增加更多内容。",
+                },
             }
         }
 
         raw = RawContent(
             uri="https://api.example.com/complex",
-            data=json.dumps(json_data).encode('utf-8'),
-            content_type="application/json"
+            data=json.dumps(json_data).encode("utf-8"),
+            content_type="application/json",
         )
 
         result = await extractor.extract(raw)
@@ -165,11 +156,14 @@ async def test_api_extractor_complex():
         assert result[0].metadata.get("user_id") == 999, "User ID mismatch"
 
         print("  ✅ 复杂API提取工作正常")
-        print(f"     提取的元数据: author={result[0].metadata.get('author')}, user_id={result[0].metadata.get('user_id')}")
+        print(
+            f"     提取的元数据: author={result[0].metadata.get('author')}, user_id={result[0].metadata.get('user_id')}"
+        )
         return True
     except (AssertionError, KeyError, TypeError, ValueError) as e:
         print(f"  ❌ 测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -182,7 +176,7 @@ async def test_api_extractor_array():
             title_path="$.title",
             body_path="$.description",
             array_mode=True,
-            array_item_path="$.data.items[*]"
+            array_item_path="$.data.items[*]",
         )
         extractor = ApiContentExtractor(config)
 
@@ -191,24 +185,24 @@ async def test_api_extractor_array():
                 "items": [
                     {
                         "title": "数组项目1",
-                        "description": "第一个数组项目的内容，足够长来通过验证。还有更多内容。"
+                        "description": "第一个数组项目的内容，足够长来通过验证。还有更多内容。",
                     },
                     {
                         "title": "数组项目2",
-                        "description": "第二个数组项目的内容，同样足够长来通过验证要求。继续增加内容。"
+                        "description": "第二个数组项目的内容，同样足够长来通过验证要求。继续增加内容。",
                     },
                     {
                         "title": "数组项目3",
-                        "description": "第三个数组项目的内容，也是足够长的内容来满足验证。更多内容。"
-                    }
+                        "description": "第三个数组项目的内容，也是足够长的内容来满足验证。更多内容。",
+                    },
                 ]
             }
         }
 
         raw = RawContent(
             uri="https://api.example.com/items",
-            data=json.dumps(json_data).encode('utf-8'),
-            content_type="application/json"
+            data=json.dumps(json_data).encode("utf-8"),
+            content_type="application/json",
         )
 
         result = await extractor.extract(raw)
@@ -224,6 +218,7 @@ async def test_api_extractor_array():
     except (AssertionError, KeyError, TypeError, ValueError) as e:
         print(f"  ❌ 测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -235,20 +230,20 @@ async def test_required_fields_validation():
         config = ApiExtractionConfig(
             title_path="$.title",
             body_path="$.content",
-            required_fields=["$.title", "$.content", "$.author"]
+            required_fields=["$.title", "$.content", "$.author"],
         )
         extractor = ApiContentExtractor(config)
 
         # 缺少必需字段author的数据
         json_data = {
             "title": "缺少字段测试",
-            "content": "这篇文章缺少必需的author字段，但内容足够长来通过长度验证。还有更多内容。"
+            "content": "这篇文章缺少必需的author字段，但内容足够长来通过长度验证。还有更多内容。",
         }
 
         raw = RawContent(
             uri="https://api.example.com/incomplete",
-            data=json.dumps(json_data).encode('utf-8'),
-            content_type="application/json"
+            data=json.dumps(json_data).encode("utf-8"),
+            content_type="application/json",
         )
 
         result = await extractor.extract(raw)
@@ -262,6 +257,7 @@ async def test_required_fields_validation():
     except (AssertionError, KeyError, TypeError, ValueError) as e:
         print(f"  ❌ 测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -276,8 +272,8 @@ async def test_error_handling():
         invalid_json = "这不是有效的JSON数据"
         raw = RawContent(
             uri="https://api.example.com/invalid",
-            data=invalid_json.encode('utf-8'),
-            content_type="application/json"
+            data=invalid_json.encode("utf-8"),
+            content_type="application/json",
         )
 
         try:
@@ -291,6 +287,7 @@ async def test_error_handling():
     except (AssertionError, KeyError, TypeError, ValueError) as e:
         print(f"  ❌ 测试失败: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -308,7 +305,7 @@ async def run_all_tests():
         test_api_extractor_complex,
         test_api_extractor_array,
         test_required_fields_validation,
-        test_error_handling
+        test_error_handling,
     ]
 
     results = []

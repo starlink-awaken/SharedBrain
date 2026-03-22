@@ -27,6 +27,7 @@ from organs.D_Genesis.organs.ego_engine import EgoEngine
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def ego_engine():
     """Provide a fresh EgoEngine instance for each test."""
@@ -42,6 +43,7 @@ def ego_engine():
 # Boredom Detection Tests
 # ---------------------------------------------------------------------------
 
+
 class TestBoredomThreshold:
     """Test boredom detection and exploration triggering."""
 
@@ -53,7 +55,9 @@ class TestBoredomThreshold:
         ego_engine.last_active_time = past_time
 
         # Mock Router.call class method to avoid actual task spawning
-        with patch("nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock) as mock_call:
+        with patch(
+            "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+        ) as mock_call:
             mock_call.return_value = {"status": "success"}
 
             # Inject state with is_bored=True to trigger boredom path
@@ -62,17 +66,21 @@ class TestBoredomThreshold:
                 "failed_tasks_count": 0,
                 "load_factor": 0.5,
                 "idle_duration": 3601.0,
-                "is_bored": True
+                "is_bored": True,
             }
 
             result = await ego_engine.spark(injected_state=bored_state)
 
             # Verify EXPLORE motivation was triggered
             assert result["status"] == "success", f"Expected success, got {result}"
-            assert result["motivation"] == "EXPLORE", f"Expected EXPLORE motivation, got {result['motivation']}"
+            assert result["motivation"] == "EXPLORE", (
+                f"Expected EXPLORE motivation, got {result['motivation']}"
+            )
 
             # Verify last_active_time was updated
-            assert ego_engine.last_active_time > past_time, "last_active_time should be updated after successful spawn"
+            assert ego_engine.last_active_time > past_time, (
+                "last_active_time should be updated after successful spawn"
+            )
 
     @pytest.mark.asyncio
     async def test_exploration_history_limit_enforced(self, ego_engine):
@@ -85,12 +93,16 @@ class TestBoredomThreshold:
                 ego_engine.exploration_history.pop(0)
 
         # Verify only 20 entries remain
-        assert len(ego_engine.exploration_history) == 20, f"Expected 20 entries, got {len(ego_engine.exploration_history)}"
+        assert len(ego_engine.exploration_history) == 20, (
+            f"Expected 20 entries, got {len(ego_engine.exploration_history)}"
+        )
 
         # Verify oldest entry was removed (direction_0 should be gone)
         assert "direction_0" not in ego_engine.exploration_history, "Oldest entry should be removed"
         assert "direction_20" in ego_engine.exploration_history, "Newest entry should be present"
-        assert "direction_1" in ego_engine.exploration_history, "Second entry should still be present"
+        assert "direction_1" in ego_engine.exploration_history, (
+            "Second entry should still be present"
+        )
 
     @pytest.mark.asyncio
     async def test_exploration_avoids_last_3_directions(self, ego_engine):
@@ -100,7 +112,9 @@ class TestBoredomThreshold:
 
         # Get last 3 directions
         recent_directions = ego_engine.exploration_history[-3:]
-        assert recent_directions == ["south", "east", "west"], "Last 3 directions should be retrievable"
+        assert recent_directions == ["south", "east", "west"], (
+            "Last 3 directions should be retrievable"
+        )
 
         # Simulate choosing a direction that avoids recent ones
         available_directions = ["north", "northeast", "northwest"]
@@ -113,12 +127,15 @@ class TestBoredomThreshold:
 
         # Verify chosen direction is not in recent directions
         if chosen:
-            assert chosen not in recent_directions, f"Chosen direction {chosen} should not be in recent directions"
+            assert chosen not in recent_directions, (
+                f"Chosen direction {chosen} should not be in recent directions"
+            )
 
 
 # ---------------------------------------------------------------------------
 # Metacognition Tests
 # ---------------------------------------------------------------------------
+
 
 class TestMetacognition:
     """Test metacognitive decision evaluation."""
@@ -127,9 +144,19 @@ class TestMetacognition:
         """Test that evaluate_past_decisions scores decisions correctly."""
         # Create mock decision history
         ego_engine.decision_history = [
-            {"motivation": "EXPLORE", "intent": "test1", "result": "success", "timestamp": time.time()},
+            {
+                "motivation": "EXPLORE",
+                "intent": "test1",
+                "result": "success",
+                "timestamp": time.time(),
+            },
             {"motivation": "HEAL", "intent": "test2", "result": "error", "timestamp": time.time()},
-            {"motivation": "SURVIVE", "intent": "test3", "result": "success", "timestamp": time.time()},
+            {
+                "motivation": "SURVIVE",
+                "intent": "test3",
+                "result": "success",
+                "timestamp": time.time(),
+            },
             {"motivation": "IDLE", "intent": "test4", "result": "idle", "timestamp": time.time()},
         ]
 
@@ -149,18 +176,22 @@ class TestMetacognition:
         """Test that evaluate_past_decisions respects the limit parameter."""
         # Create 15 mock decisions
         for i in range(15):
-            ego_engine.decision_history.append({
-                "motivation": "EXPLORE",
-                "intent": f"test{i}",
-                "result": "success",
-                "timestamp": time.time()
-            })
+            ego_engine.decision_history.append(
+                {
+                    "motivation": "EXPLORE",
+                    "intent": f"test{i}",
+                    "result": "success",
+                    "timestamp": time.time(),
+                }
+            )
 
         # Evaluate with limit of 10
         scored_decisions = ego_engine.evaluate_past_decisions(limit=10)
 
         # Should only return last 10
-        assert len(scored_decisions) == 10, f"Expected 10 decisions with limit=10, got {len(scored_decisions)}"
+        assert len(scored_decisions) == 10, (
+            f"Expected 10 decisions with limit=10, got {len(scored_decisions)}"
+        )
 
     def test_evaluate_past_decisions_empty_history(self, ego_engine):
         """Test evaluate_past_decisions with no decision history."""
@@ -175,8 +206,18 @@ class TestMetacognition:
         """Test that generate_self_reflection_report produces structured report."""
         # Create mock decision history
         ego_engine.decision_history = [
-            {"motivation": "EXPLORE", "intent": "test1", "result": "success", "timestamp": time.time()},
-            {"motivation": "EXPLORE", "intent": "test2", "result": "success", "timestamp": time.time()},
+            {
+                "motivation": "EXPLORE",
+                "intent": "test1",
+                "result": "success",
+                "timestamp": time.time(),
+            },
+            {
+                "motivation": "EXPLORE",
+                "intent": "test2",
+                "result": "success",
+                "timestamp": time.time(),
+            },
             {"motivation": "HEAL", "intent": "test3", "result": "error", "timestamp": time.time()},
         ]
 
@@ -191,7 +232,9 @@ class TestMetacognition:
         assert report["total_decisions"] == 3, "Should report 3 total decisions"
 
         # Verify patterns
-        assert "motivation_distribution" in report["patterns"], "Should have motivation distribution"
+        assert "motivation_distribution" in report["patterns"], (
+            "Should have motivation distribution"
+        )
         assert "success_rates" in report["patterns"], "Should have success rates"
 
         # Verify motivation distribution
@@ -215,20 +258,24 @@ class TestMetacognition:
         """Test that report identifies motivational biases."""
         # Create heavily skewed history (70% EXPLORE)
         for i in range(7):
-            ego_engine.decision_history.append({
-                "motivation": "EXPLORE",
-                "intent": f"explore_test{i}",
-                "result": "success",
-                "timestamp": time.time()
-            })
+            ego_engine.decision_history.append(
+                {
+                    "motivation": "EXPLORE",
+                    "intent": f"explore_test{i}",
+                    "result": "success",
+                    "timestamp": time.time(),
+                }
+            )
 
         for i in range(3):
-            ego_engine.decision_history.append({
-                "motivation": "HEAL",
-                "intent": f"heal_test{i}",
-                "result": "success",
-                "timestamp": time.time()
-            })
+            ego_engine.decision_history.append(
+                {
+                    "motivation": "HEAL",
+                    "intent": f"heal_test{i}",
+                    "result": "success",
+                    "timestamp": time.time(),
+                }
+            )
 
         # Generate report
         report = ego_engine.generate_self_reflection_report()
@@ -242,6 +289,7 @@ class TestMetacognition:
 # Integration Tests
 # ---------------------------------------------------------------------------
 
+
 class TestBoredomIntegration:
     """Integration tests for boredom with full spark lifecycle."""
 
@@ -253,7 +301,9 @@ class TestBoredomIntegration:
         ego_engine.last_active_time = past_time
 
         # Mock Router.call class method
-        with patch("nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock) as mock_call:
+        with patch(
+            "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+        ) as mock_call:
             mock_call.return_value = {"status": "success", "task_id": "test_task_123"}
 
             # Inject bored state
@@ -262,7 +312,7 @@ class TestBoredomIntegration:
                 "failed_tasks_count": 0,
                 "load_factor": 0.5,
                 "idle_duration": 4000.0,
-                "is_bored": True
+                "is_bored": True,
             }
 
             # Trigger spark
@@ -277,5 +327,7 @@ class TestBoredomIntegration:
 
             # Verify decision was recorded correctly
             last_decision = ego_engine.decision_history[-1]
-            assert last_decision["motivation"] == "EXPLORE", "Decision should record EXPLORE motivation"
+            assert last_decision["motivation"] == "EXPLORE", (
+                "Decision should record EXPLORE motivation"
+            )
             assert last_decision["result"] == "success", "Decision should record success result"

@@ -40,6 +40,7 @@ Summary: '代谢监控器 (MetabolicMonitor)：负责追踪意图粒子的生命
 
 _log = logging.getLogger(__name__)
 
+
 class MetabolicMonitor(BaseMembrane):
     """代谢监控器 - 系统的生命体征监控与结算中心"""
 
@@ -48,7 +49,9 @@ class MetabolicMonitor(BaseMembrane):
         self.energy_ledger = energy_ledger
         self._os_type = platform.system()
 
-    def apply_shield(self, particle: IntentParticle, cpu_limit: float = 1.0, mem_limit_mb: float | None = None) -> bool:
+    def apply_shield(
+        self, particle: IntentParticle, cpu_limit: float = 1.0, mem_limit_mb: float | None = None
+    ) -> bool:
         """
         为指定的粒子进程实装物理资源盾 (Resource Shield)。 (RFC-019/031 Aligned)
 
@@ -62,7 +65,9 @@ class MetabolicMonitor(BaseMembrane):
         """
         pid = getattr(particle, "pid", None)
         if not pid:
-            _log.debug(f"[MetabolicMonitor] No PID found for particle {particle.id}, skipping shield.")
+            _log.debug(
+                f"[MetabolicMonitor] No PID found for particle {particle.id}, skipping shield."
+            )
             return False
 
         try:
@@ -76,12 +81,16 @@ class MetabolicMonitor(BaseMembrane):
                     p.nice(10)
                     _log.info(f"🛡️ [MetabolicMonitor] Applied Nice Shield to PID {pid}")
                 except psutil.AccessDenied:
-                    _log.warning(f"⚠️ [MetabolicMonitor] Insufficient permissions to set nice value for PID {pid}")
+                    _log.warning(
+                        f"⚠️ [MetabolicMonitor] Insufficient permissions to set nice value for PID {pid}"
+                    )
 
             # 2. Linux 特有：Cgroups 隔离 (RFC-019/031)
             if self._os_type == "Linux":
                 # 获取预定义的限制，如果未传入则尝试从 particle 元数据获取
-                mem_limit = mem_limit_mb or particle.metadata.get("resource_limits", {}).get("mem_mb")
+                mem_limit = mem_limit_mb or particle.metadata.get("resource_limits", {}).get(
+                    "mem_mb"
+                )
                 self._apply_linux_cgroup(pid, cpu_limit, mem_limit)
 
             return True
@@ -100,7 +109,9 @@ class MetabolicMonitor(BaseMembrane):
                 try:
                     os.makedirs(cgroup_base, exist_ok=True)
                 except (OSError, PermissionError):
-                    _log.debug(f"[MetabolicMonitor] Cannot create cgroup base {cgroup_base}. Skipping hard isolation.")
+                    _log.debug(
+                        f"[MetabolicMonitor] Cannot create cgroup base {cgroup_base}. Skipping hard isolation."
+                    )
                     return
 
             cgroup_path = os.path.join(cgroup_base, f"particle_{pid}")
@@ -114,14 +125,16 @@ class MetabolicMonitor(BaseMembrane):
             quota = int(cpu_limit * 100000)
             with open(os.path.join(cgroup_path, "cpu.max"), "w") as f:
                 f.write(f"{quota} 100000")
-                
+
             # [RFC-031] 限制内存使用率 (RSS)
             if mem_limit_mb:
                 limit_bytes = int(mem_limit_mb * 1024 * 1024)
                 with open(os.path.join(cgroup_path, "memory.max"), "w") as f:
                     f.write(str(limit_bytes))
 
-            _log.info(f"🛡️ [MetabolicMonitor] Applied cgroups hard shield to PID {pid} (cpu={cpu_limit}, mem={mem_limit_mb}MB)")
+            _log.info(
+                f"🛡️ [MetabolicMonitor] Applied cgroups hard shield to PID {pid} (cpu={cpu_limit}, mem={mem_limit_mb}MB)"
+            )
         except (OSError, PermissionError) as e:
             _log.warning(f"⚠️ [MetabolicMonitor] Failed to apply cgroup limit to PID {pid}: {e}")
 

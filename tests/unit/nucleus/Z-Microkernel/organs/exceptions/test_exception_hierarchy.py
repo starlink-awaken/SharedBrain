@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -494,9 +495,9 @@ class TestExceptionInheritance:
         ]
 
         for exc_class in all_exceptions:
-            assert issubclass(
-                exc_class, SharedBrainException
-            ), f"{exc_class.__name__} does not inherit from SharedBrainException"
+            assert issubclass(exc_class, SharedBrainException), (
+                f"{exc_class.__name__} does not inherit from SharedBrainException"
+            )
 
     def test_exception_categories_match_hierarchy(self):
         """测试异常类别与层次结构匹配"""

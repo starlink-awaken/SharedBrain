@@ -55,7 +55,6 @@ Tags:
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class SyncNode:
     """同步节点（RAFT 共识）"""

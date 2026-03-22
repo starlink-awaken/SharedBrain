@@ -2,6 +2,7 @@
 
 Creates committee → deliberates item → records decision → ADR lifecycle.
 """
+
 from __future__ import annotations
 
 from organs.D_Governance.organs.collab_protocol import CollabProtocolRegistry

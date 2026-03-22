@@ -12,10 +12,16 @@ from organs.D_Harvest.organs.evolution_bridge import (
 )
 
 
-def _finding(fid: str = "f1", confidence: float = 0.8, fact_type: str = "pattern") -> HarvestFinding:
+def _finding(
+    fid: str = "f1", confidence: float = 0.8, fact_type: str = "pattern"
+) -> HarvestFinding:
     return HarvestFinding(
-        finding_id=fid, source="test.py", fact_type=fact_type,
-        subject="Singleton", predicate="is_a", obj="DesignPattern",
+        finding_id=fid,
+        source="test.py",
+        fact_type=fact_type,
+        subject="Singleton",
+        predicate="is_a",
+        obj="DesignPattern",
         confidence=confidence,
     )
 
@@ -120,7 +126,9 @@ class TestSummary:
 
 class TestDataclasses:
     def test_finding_defaults(self):
-        f = HarvestFinding(finding_id="x", source="s", fact_type="t", subject="s", predicate="p", obj="o")
+        f = HarvestFinding(
+            finding_id="x", source="s", fact_type="t", subject="s", predicate="p", obj="o"
+        )
         assert f.confidence == 0.8
 
     def test_proposal_defaults(self):

@@ -23,6 +23,7 @@ def test_auto_healer_identify_related_tests(tmp_path):
         related = healer._identify_related_tests(str(target_file))
         assert any("test_my_module.py" in r for r in related)
 
+
 @pytest.mark.asyncio
 async def test_auto_healer_sandbox_validation_success(tmp_path):
     healer = AutoHealer()
@@ -42,13 +43,12 @@ async def test_auto_healer_sandbox_validation_success(tmp_path):
     fixed_code = "def add(a, b): return a + b"
 
     success, report = healer._run_sandbox_validation(
-        str(target_file),
-        fixed_code,
-        related_tests=[str(test_file)]
+        str(target_file), fixed_code, related_tests=[str(test_file)]
     )
 
     assert success is True
     assert "passed" in report
+
 
 @pytest.mark.asyncio
 async def test_auto_healer_sandbox_validation_failure(tmp_path):
@@ -68,9 +68,7 @@ async def test_auto_healer_sandbox_validation_failure(tmp_path):
     wrong_code = "def add(a, b): return a * b"
 
     success, report = healer._run_sandbox_validation(
-        str(target_file),
-        wrong_code,
-        related_tests=[str(test_file)]
+        str(target_file), wrong_code, related_tests=[str(test_file)]
     )
 
     assert success is False

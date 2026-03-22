@@ -183,7 +183,10 @@ class NKSTaskPlanner(BaseMembrane):
             self.impact_analyzer = impact_analyzer
         elif graph_store is not None:
             try:
-                _ia_mod = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactAnalyzer", "ImpactReport"])  # noqa: PLC0415,F401 – lazy cross-domain
+                _ia_mod = __import__(
+                    "organs.D_Memory.organs.nks.impact_analyzer",
+                    fromlist=["ImpactAnalyzer", "ImpactReport"],
+                )  # noqa: PLC0415,F401 – lazy cross-domain
                 ImpactAnalyzer = _ia_mod.ImpactAnalyzer
                 ImpactReport = _ia_mod.ImpactReport
                 self.impact_analyzer = ImpactAnalyzer(graph_store=graph_store)
@@ -191,7 +194,10 @@ class NKSTaskPlanner(BaseMembrane):
                 self.impact_analyzer = None
         else:
             try:
-                _ia_mod = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactAnalyzer", "ImpactReport"])  # noqa: PLC0415,F401 – lazy cross-domain
+                _ia_mod = __import__(
+                    "organs.D_Memory.organs.nks.impact_analyzer",
+                    fromlist=["ImpactAnalyzer", "ImpactReport"],
+                )  # noqa: PLC0415,F401 – lazy cross-domain
                 ImpactAnalyzer = _ia_mod.ImpactAnalyzer
                 ImpactReport = _ia_mod.ImpactReport  # noqa: F841 – stored for subclass use
                 self.impact_analyzer = ImpactAnalyzer(db_path=db_path)
@@ -203,7 +209,9 @@ class NKSTaskPlanner(BaseMembrane):
             self.query_engine = query_engine
         elif graph_store is not None:
             try:
-                GraphQueryEngine = __import__("organs.D_Memory.organs.nks.query_engine", fromlist=["GraphQueryEngine"]).GraphQueryEngine  # noqa: PLC0415 – lazy cross-domain
+                GraphQueryEngine = __import__(
+                    "organs.D_Memory.organs.nks.query_engine", fromlist=["GraphQueryEngine"]
+                ).GraphQueryEngine  # noqa: PLC0415 – lazy cross-domain
                 self.query_engine = GraphQueryEngine(graph_store)
             except (ImportError, KeyError, AttributeError):
                 self.query_engine = None
@@ -291,9 +299,7 @@ class NKSTaskPlanner(BaseMembrane):
                 )
                 approval_router = approval_mod.ApprovalRouter
             except (ImportError, AttributeError) as approval_exc:
-                _log.warning(
-                    "[NKSTaskPlanner] Approval gate unavailable: %s", approval_exc
-                )
+                _log.warning("[NKSTaskPlanner] Approval gate unavailable: %s", approval_exc)
             else:
                 approval_result = approval_router().request_approval(
                     task_id=task_id,
@@ -311,7 +317,8 @@ class NKSTaskPlanner(BaseMembrane):
                     )
                 _log.info(
                     "[NKSTaskPlanner] Approval granted for task '%s': %s",
-                    task_id, approval_result.reason,
+                    task_id,
+                    approval_result.reason,
                 )
 
         return TaskAnalysis(
@@ -334,7 +341,9 @@ class NKSTaskPlanner(BaseMembrane):
     def _analyze_file(self, file_path: str, change_type: str) -> Any:
         """Run impact analysis for a single file; return empty ImpactReport on error."""
         try:
-            ImpactReport = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactReport"]).ImpactReport  # noqa: PLC0415 – lazy cross-domain
+            ImpactReport = __import__(
+                "organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactReport"]
+            ).ImpactReport  # noqa: PLC0415 – lazy cross-domain
         except (ImportError, AttributeError):
             return type("_IR", (), {"risk_score": 0.0, "suggested_tests": []})()
         if self.impact_analyzer is None:
@@ -511,12 +520,13 @@ class NKSTaskPlanner(BaseMembrane):
             for file_path in task_files:
                 try:
                     component = self._extract_component(file_path)
-                    neighbors = self.query_engine.get_neighbors(
-                        entity_id=component
-                    )
+                    neighbors = self.query_engine.get_neighbors(entity_id=component)
                     if neighbors:
                         call_graphs[file_path] = [
-                            getattr(n[0], "entity_id", str(n[0])) if isinstance(n, tuple) else getattr(n, "entity_id", str(n)) for n in neighbors
+                            getattr(n[0], "entity_id", str(n[0]))
+                            if isinstance(n, tuple)
+                            else getattr(n, "entity_id", str(n))
+                            for n in neighbors
                         ]
                 except (KeyError, AttributeError, TypeError, ValueError) as e:
                     _log.warning("call graph neighbor lookup failed: %s", e)
@@ -533,9 +543,8 @@ class NKSTaskPlanner(BaseMembrane):
 
         # Build architecture overview
         components = list({self._extract_component(f) for f in task_files if f})
-        overview = (
-            f"Task touches {len(task_files)} file(s) in component(s): "
-            + ", ".join(components or ["unknown"])
+        overview = f"Task touches {len(task_files)} file(s) in component(s): " + ", ".join(
+            components or ["unknown"]
         )
 
         return AgentContext(
@@ -628,7 +637,9 @@ class NKSTaskPlanner(BaseMembrane):
 
             # Reconstruct a minimal ImpactReport-like object
             try:
-                ImpactReport = __import__("organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactReport"]).ImpactReport  # noqa: PLC0415 – lazy cross-domain
+                ImpactReport = __import__(
+                    "organs.D_Memory.organs.nks.impact_analyzer", fromlist=["ImpactReport"]
+                ).ImpactReport  # noqa: PLC0415 – lazy cross-domain
                 report = ImpactReport(
                     risk_score=raw_report.get("risk_score", 0.0),
                     suggested_tests=raw_report.get("suggested_tests", []),
@@ -675,7 +686,9 @@ class NKSTaskPlanner(BaseMembrane):
             # ----------------------------------------------------------------
             if requires_approval:
                 try:
-                    ApprovalRouter = __import__("organs.D_Governance.organs.approval_router", fromlist=["ApprovalRouter"]).ApprovalRouter  # noqa: PLC0415
+                    ApprovalRouter = __import__(
+                        "organs.D_Governance.organs.approval_router", fromlist=["ApprovalRouter"]
+                    ).ApprovalRouter  # noqa: PLC0415
                 except (ImportError, AttributeError) as approval_exc:
                     _log.warning(
                         "[NKSTaskPlanner] Approval gate unavailable (non-fatal): %s",
@@ -695,7 +708,8 @@ class NKSTaskPlanner(BaseMembrane):
                         plan["status"] = "rejected"
                         _log.warning(
                             "[NKSTaskPlanner] Task %s requires approval but was not approved: %s",
-                            task_id, approval_result.reason,
+                            task_id,
+                            approval_result.reason,
                         )
 
             return plan

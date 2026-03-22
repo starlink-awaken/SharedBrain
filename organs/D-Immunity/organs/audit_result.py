@@ -28,6 +28,7 @@ Authority: organs/D-Immunity/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 @dataclass
 class AuditResult:
     is_valid: bool

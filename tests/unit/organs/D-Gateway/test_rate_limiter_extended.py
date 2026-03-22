@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -117,6 +118,7 @@ class TestTokenBucket:
     def test_thread_safety_concurrent_consume(self):
         """Multiple threads consuming simultaneously should not exceed capacity."""
         import threading
+
         bucket = TokenBucket(capacity=100, tokens=100, refill_rate=0.1)
         results = []
 
@@ -225,6 +227,7 @@ class TestRateLimiter:
 
     def test_get_rate_limiter_singleton(self):
         from organs.D_Gateway.organs import rate_limiter as rl_mod
+
         rl_mod._global_rate_limiter = None  # reset singleton
         a = get_rate_limiter()
         b = get_rate_limiter()

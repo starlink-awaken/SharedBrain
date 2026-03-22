@@ -21,6 +21,7 @@ def test_cast_vote_and_audit_log():
     assert len(logs) >= 2
     assert "Technically sound." in str(logs)
 
+
 def test_evaluate_rfc_consensus_mode():
     """验证共识模式（全员通过）。"""
     hall = CommitteeHall()
@@ -37,6 +38,7 @@ def test_evaluate_rfc_consensus_mode():
     assert result is True
     assert hall.get_rfc(rfc_id).status == RFCStatus.APPROVED
 
+
 def test_evaluate_rfc_consensus_failure():
     """验证共识失败（一票否决）。"""
     hall = CommitteeHall()
@@ -45,7 +47,7 @@ def test_evaluate_rfc_consensus_failure():
     hall.start_deliberation(rfc_id)
 
     hall.cast_vote(rfc_id, "@Builder", "approve", "OK")
-    hall.cast_vote(rfc_id, "@Devil", "reject", "NO") # Veto
+    hall.cast_vote(rfc_id, "@Devil", "reject", "NO")  # Veto
     hall.cast_vote(rfc_id, "@Sage", "approve", "OK")
 
     result = hall.evaluate_rfc(rfc_id, mode=DecisionMode.CONSENSUS)

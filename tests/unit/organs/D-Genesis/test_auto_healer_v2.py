@@ -16,6 +16,7 @@ def test_identify_related_tests():
     # 现在支持 grep，应该能找到
     assert any("test_metabolic_shield.py" in t for t in tests)
 
+
 @pytest.mark.asyncio
 async def test_full_healing_loop_with_pytest(tmp_path):
     """验证包含 pytest 验证的完整自愈链路。"""
@@ -39,10 +40,13 @@ async def test_full_healing_loop_with_pytest(tmp_path):
     fixed_code = "def mul(a, b): return a * b"
 
     # 执行验证
-    success, report = healer._run_sandbox_validation(str(src_file), fixed_code, related_tests=[str(test_file)])
+    success, report = healer._run_sandbox_validation(
+        str(src_file), fixed_code, related_tests=[str(test_file)]
+    )
 
     assert success is True, f"Report: {report}"
     assert "passed" in report.lower()
+
 
 @pytest.mark.asyncio
 async def test_auto_healer_heal_not_found():
@@ -51,6 +55,7 @@ async def test_auto_healer_heal_not_found():
     result = await healer.heal("pattern", "non_existent_file.py")
     assert result["status"] == "error"
     assert "not found" in result["error"]
+
 
 @pytest.mark.asyncio
 async def test_auto_healer_heal_success_flow(tmp_path):
@@ -79,9 +84,7 @@ def _configure_successful_heal(monkeypatch, healer: AutoHealer) -> None:
         return None
 
     monkeypatch.setattr(healer, "_broadcast_healing_fact", _noop_broadcast)
-    monkeypatch.setattr(
-        healer, "_distill_procedural_memory", lambda *_args, **_kwargs: False
-    )
+    monkeypatch.setattr(healer, "_distill_procedural_memory", lambda *_args, **_kwargs: False)
 
 
 @pytest.mark.asyncio
@@ -107,9 +110,7 @@ async def test_auto_healer_heal_degrades_on_supported_energy_ledger_failure(
 
 
 @pytest.mark.asyncio
-async def test_auto_healer_heal_propagates_custom_energy_ledger_failure(
-    tmp_path, monkeypatch
-):
+async def test_auto_healer_heal_propagates_custom_energy_ledger_failure(tmp_path, monkeypatch):
     class UnexpectedLedgerError(RuntimeError):
         pass
 
@@ -123,6 +124,4 @@ async def test_auto_healer_heal_propagates_custom_energy_ledger_failure(
     target_file.write_text("print('hello')")
 
     with pytest.raises(UnexpectedLedgerError):
-        await healer.heal(
-            "some failure", str(target_file), proposed_code="print('healed')"
-        )
+        await healer.heal("some failure", str(target_file), proposed_code="print('healed')")

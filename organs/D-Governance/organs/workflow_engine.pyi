@@ -12,19 +12,19 @@ from nucleus.interfaces.trace_context import start_trace as start_trace
 from nucleus.Z_Microkernel.organs.traced_decorator import traced as traced
 
 class WorkflowPhase(StrEnum):
-    OBSERVE = 'observe'
-    THINK = 'think'
-    PLAN = 'plan'
-    EXECUTE = 'execute'
-    VERIFY = 'verify'
-    LEARN = 'learn'
+    OBSERVE = "observe"
+    THINK = "think"
+    PLAN = "plan"
+    EXECUTE = "execute"
+    VERIFY = "verify"
+    LEARN = "learn"
 
 class WorkflowStatus(StrEnum):
-    PENDING = 'pending'
-    IN_PROGRESS = 'in_progress'
-    DONE = 'done'
-    BLOCKED = 'blocked'
-    FAILED = 'failed'
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    DONE = "done"
+    BLOCKED = "blocked"
+    FAILED = "failed"
 
 @dataclass
 class WorkstreamSpec:
@@ -40,7 +40,7 @@ class WorkstreamSpec:
     tests_added: int = ...
     commit: str = ...
     def start(self) -> None: ...
-    def complete(self, commit: str = '', tests_added: int = 0) -> None: ...
+    def complete(self, commit: str = "", tests_added: int = 0) -> None: ...
     @property
     def duration_s(self) -> float | None: ...
 
@@ -74,7 +74,14 @@ class PhaseContext:
     workstreams: list[WorkstreamSpec] = field(default_factory=list)
     started_at: float = field(default_factory=time.time)
     def record(self, key: str, value: Any) -> None: ...
-    def add_workstream(self, ws_id: str, title: str, owner: str = '', description: str = '', tasks: list[str] | None = None) -> WorkstreamSpec: ...
+    def add_workstream(
+        self,
+        ws_id: str,
+        title: str,
+        owner: str = "",
+        description: str = "",
+        tasks: list[str] | None = None,
+    ) -> WorkstreamSpec: ...
 
 class WorkflowEngine:
     PHASE_ORDER: Incomplete
@@ -82,9 +89,13 @@ class WorkflowEngine:
     description: Incomplete
     workflow_id: Incomplete
     trace_ctx: TraceContext | None
-    def __init__(self, name: str, description: str = '', trace_ctx: TraceContext | None = None) -> None: ...
+    def __init__(
+        self, name: str, description: str = "", trace_ctx: TraceContext | None = None
+    ) -> None: ...
     @contextmanager
-    def phase(self, phase: WorkflowPhase, trace_ctx: TraceContext | None = None) -> Generator[PhaseContext]: ...
+    def phase(
+        self, phase: WorkflowPhase, trace_ctx: TraceContext | None = None
+    ) -> Generator[PhaseContext]: ...
     def get_phase(self, phase: WorkflowPhase) -> PhaseContext | None: ...
     def add_gate_review(self, gate: GateReview) -> None: ...
     def add_retrospective(self, retro: Retrospective) -> None: ...

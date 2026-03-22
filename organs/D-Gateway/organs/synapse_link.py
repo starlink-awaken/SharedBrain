@@ -38,9 +38,11 @@ from .node_identity import NodeIdentity
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -198,7 +200,9 @@ class SynapseLink(BaseMembrane):
         if sovereign_key:
             ts = time.time()
             payload["timestamp"] = ts
-            payload["signature"] = _compute_handshake_signature(self._identity.node_id, ts, sovereign_key)
+            payload["signature"] = _compute_handshake_signature(
+                self._identity.node_id, ts, sovereign_key
+            )
         url = f"{node.endpoint}/synapse/hello"
         try:
             t0 = time.monotonic()
@@ -279,16 +283,16 @@ class SynapseLink(BaseMembrane):
         Designed to be started via ``asyncio.create_task(link.start_heartbeat_loop())``.
         Runs until cancelled.
         """
-        _log.info(
-            "SynapseLink: heartbeat loop started (interval=%ds)", self._heartbeat_interval
-        )
+        _log.info("SynapseLink: heartbeat loop started (interval=%ds)", self._heartbeat_interval)
         while True:
             await asyncio.sleep(self._heartbeat_interval)
             for node in list(self._nodes.values()):
                 try:
                     await self.heartbeat(node)
                 except (OSError, ValueError) as exc:
-                    _log.error("SynapseLink: unexpected heartbeat error for %s: %s", node.node_id, exc)
+                    _log.error(
+                        "SynapseLink: unexpected heartbeat error for %s: %s", node.node_id, exc
+                    )
 
     # ------------------------------------------------------------------
     # Incoming hello handler
@@ -313,7 +317,9 @@ class SynapseLink(BaseMembrane):
             sig = payload.get("signature", "")
             ts = float(payload.get("timestamp", 0.0))
             if not _verify_handshake_signature(remote_id, ts, sig, sovereign_key):
-                _log.warning("SynapseLink: rejected hello from %s — invalid or expired signature", remote_id)
+                _log.warning(
+                    "SynapseLink: rejected hello from %s — invalid or expired signature", remote_id
+                )
                 return {
                     "error": "invalid_signature",
                     "node_id": self._identity.node_id,

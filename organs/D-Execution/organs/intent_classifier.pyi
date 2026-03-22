@@ -7,9 +7,9 @@ class BaseMembrane:
     def __init__(self, *args, **kwargs) -> None: ...
 
 class ComplexityLevel(Enum):
-    SIMPLE = 'SIMPLE'
-    MODERATE = 'MODERATE'
-    COMPLEX = 'COMPLEX'
+    SIMPLE = "SIMPLE"
+    MODERATE = "MODERATE"
+    COMPLEX = "COMPLEX"
 
 @dataclass
 class ClassificationResult:

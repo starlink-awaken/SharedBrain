@@ -39,6 +39,7 @@ _log = logging.getLogger(__name__)
 
 __all__ = ["LLMNode", "CognitiveGateway", "Gateway"]
 
+
 @dataclass
 class LLMNode:
     model_id: str
@@ -56,6 +57,7 @@ class CognitiveGateway(BaseMembrane):
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="Z-Microkernel/organs/cognitive_gateway.py")
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         self.db_path = db_path or os.environ.get(
             "BOS_COGNITIVE_DB", PathResolver.resolve_core_db("cognitive.db")
         )

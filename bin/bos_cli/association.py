@@ -6,18 +6,21 @@ Version: 1.0.0
 Summary: bos association — Cross-Context Association CLI.
 ---
 """
+
 from __future__ import annotations
 
 import argparse
 
-from .api_client import bos_call, DaemonConnectionError
+from .api_client import DaemonConnectionError, bos_call
 from .ui import console, print_error, print_success
+
 
 def handle_association(args: argparse.Namespace) -> None:
     if getattr(args, "assoc_cmd", None) == "feedback":
         handle_feedback(args)
     else:
         print_error("Missing subcommand. Try `bos association feedback --help`")
+
 
 def handle_feedback(args: argparse.Namespace) -> None:
     """Record explicit feedback for an associative insight."""
@@ -28,20 +31,32 @@ def handle_feedback(args: argparse.Namespace) -> None:
     try:
         res = bos_call(
             "bos://economy/reputation/feedback",
-            {"node_id": task_id, "is_positive": is_positive} # 这里用 task_id 作为 node_id 占位，真实中可能是被联想的那个 Agent 的 ID
+            {
+                "node_id": task_id,
+                "is_positive": is_positive,
+            },  # 这里用 task_id 作为 node_id 占位，真实中可能是被联想的那个 Agent 的 ID
         )
         if res.get("status") == "success":
             new_rep = res.get("new_reputation", 0.5)
             if is_positive:
-                print_success(f"✅ Thank you! Positive feedback recorded for {task_id}. (New Reputation: {new_rep:.3f})")
-                console.print("[dim]The system will strengthen similar latent links in the future.[/dim]")
+                print_success(
+                    f"✅ Thank you! Positive feedback recorded for {task_id}. (New Reputation: {new_rep:.3f})"
+                )
+                console.print(
+                    "[dim]The system will strengthen similar latent links in the future.[/dim]"
+                )
             else:
-                print_success(f"❌ Feedback recorded for {task_id}. (New Reputation: {new_rep:.3f})")
-                console.print("[dim]The system will reduce the weight of this associative path.[/dim]")
+                print_success(
+                    f"❌ Feedback recorded for {task_id}. (New Reputation: {new_rep:.3f})"
+                )
+                console.print(
+                    "[dim]The system will reduce the weight of this associative path.[/dim]"
+                )
         else:
             print_error(f"Failed to record feedback: {res.get('message')}")
     except DaemonConnectionError as exc:
         print_error(str(exc))
+
 
 def register_association_parser(subparsers: argparse._SubParsersAction) -> None:
     assoc_p = subparsers.add_parser(
@@ -54,6 +69,12 @@ def register_association_parser(subparsers: argparse._SubParsersAction) -> None:
     fb_p.add_argument("--task-id", required=True, help="Task ID where the association occurred")
     group = fb_p.add_mutually_exclusive_group(required=True)
     group.add_argument("--positive", "-p", action="store_true", help="Mark association as helpful")
-    group.add_argument("--negative", "-n", action="store_false", dest="positive", help="Mark association as unhelpful")
+    group.add_argument(
+        "--negative",
+        "-n",
+        action="store_false",
+        dest="positive",
+        help="Mark association as unhelpful",
+    )
 
     assoc_p.set_defaults(func=handle_association)

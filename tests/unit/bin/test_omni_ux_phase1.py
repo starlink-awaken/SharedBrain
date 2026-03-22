@@ -10,8 +10,10 @@ from bin.bos_cli.init_cmd import handle_init
 class TestHybridUXDaemon:
     def test_daemon_status_json_offline(self, capsys):
         args = MagicMock(json=True)
-        with patch("bin.bos_cli.daemon_cmd._read_pid", return_value=None), \
-             patch("bin.bos_cli.daemon_cmd._health_check", return_value=False):
+        with (
+            patch("bin.bos_cli.daemon_cmd._read_pid", return_value=None),
+            patch("bin.bos_cli.daemon_cmd._health_check", return_value=False),
+        ):
             daemon_status(args)
 
         captured = capsys.readouterr()
@@ -29,6 +31,7 @@ class TestHybridUXDaemon:
         data = json.loads(captured.out)
         assert data["status"] == "success"
         assert "not running" in data["message"]
+
 
 class TestHybridUXInit:
     def test_init_json_already_initialized(self, tmp_path, monkeypatch, capsys):

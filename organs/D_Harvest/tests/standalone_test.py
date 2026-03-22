@@ -47,8 +47,9 @@ async def test_harvest_cycle():
         web_code = f.read()
 
     # Replace relative imports with references to loaded modules
-    web_code = web_code.replace("from organs.D_Harvest.sources.connectors import",
-                                "# Imports fixed below")
+    web_code = web_code.replace(
+        "from organs.D_Harvest.sources.connectors import", "# Imports fixed below"
+    )
 
     # Execute web connector
     web_module = type(sys)("web_connector")
@@ -82,6 +83,7 @@ async def test_harvest_cycle():
     except Exception as e:  # noqa: BLE001
         print(f"❌ Fetch failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -94,8 +96,9 @@ async def test_harvest_cycle():
         extractor_code = f.read()
 
     # Fix imports
-    extractor_code = extractor_code.replace("from organs.D_Harvest.extractors.base import",
-                                            "# Imports fixed below")
+    extractor_code = extractor_code.replace(
+        "from organs.D_Harvest.extractors.base import", "# Imports fixed below"
+    )
 
     extractor_module = type(sys)("html_extractor")
     sys.modules["html_extractor"] = extractor_module
@@ -115,6 +118,7 @@ async def test_harvest_cycle():
     except Exception as e:  # noqa: BLE001
         print(f"❌ Extraction failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -139,10 +143,8 @@ async def test_quality_gate():
         gate_code = f.read()
 
     # Fix imports
-    gate_code = gate_code.replace("from ..extractors.base import StructuredKnowledge",
-                                  "")
-    gate_code = gate_code.replace("from .rules import",
-                                  "# Rules imported inline")
+    gate_code = gate_code.replace("from ..extractors.base import StructuredKnowledge", "")
+    gate_code = gate_code.replace("from .rules import", "# Rules imported inline")
 
     gate_module = type(sys)("quality_gate")
     sys.modules["quality_gate"] = gate_module
@@ -165,7 +167,7 @@ async def test_quality_gate():
         title="Test Article",
         body="This is a valid test article with sufficient content. " * 10,
         uri="test://example",
-        metadata={"source": "test"}
+        metadata={"source": "test"},
     )
 
     try:
@@ -177,6 +179,7 @@ async def test_quality_gate():
     except Exception as e:  # noqa: BLE001
         print(f"❌ Quality gate failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 

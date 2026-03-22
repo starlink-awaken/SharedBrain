@@ -12,6 +12,7 @@ def test_committee_hall_initialization():
     assert "@Devil" in role_names
     assert "@Sage" in role_names
 
+
 def test_rfc_submission():
     """验证 RFC 提交协议。"""
     hall = CommitteeHall()
@@ -21,7 +22,7 @@ def test_rfc_submission():
         description="Switch from LRU to LFU for better hit rate in Swarm mode.",
         proposer="@Builder",
         domain="architecture",
-        impact_level="medium"
+        impact_level="medium",
     )
 
     rfc_id = hall.submit_rfc(rfc)
@@ -30,6 +31,7 @@ def test_rfc_submission():
     stored_rfc = hall.get_rfc(rfc_id)
     assert stored_rfc.title == rfc.title
     assert stored_rfc.status == RFCStatus.DRAFT
+
 
 def test_committee_deliberation_trigger():
     """验证审议流程的触发。"""

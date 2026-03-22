@@ -1,4 +1,5 @@
 """Tests for Workstream U: RBAC + Audit Logging (M12)."""
+
 from __future__ import annotations
 
 import json
@@ -24,6 +25,7 @@ from nucleus.interfaces.rbac import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def fresh_rbac() -> RBACManager:
     """Return a brand-new, isolated RBACManager for each test."""
     return RBACManager()
@@ -37,6 +39,7 @@ def fresh_audit(log_path=None) -> AuditLog:
 # TestPermission
 # ===========================================================================
 
+
 class TestPermission:
     def test_permission_values_are_strings(self):
         for perm in Permission:
@@ -48,11 +51,18 @@ class TestPermission:
 
     def test_permission_enum_has_expected_members(self):
         expected = {
-            "eu:deduct", "eu:reset", "eu:view",
-            "plugin:install", "plugin:remove", "plugin:execute",
-            "federation:connect", "federation:route",
-            "tenant:create", "tenant:update",
-            "system:health", "system:admin",
+            "eu:deduct",
+            "eu:reset",
+            "eu:view",
+            "plugin:install",
+            "plugin:remove",
+            "plugin:execute",
+            "federation:connect",
+            "federation:route",
+            "tenant:create",
+            "tenant:update",
+            "system:health",
+            "system:admin",
         }
         actual = {p.value for p in Permission}
         assert expected == actual
@@ -61,6 +71,7 @@ class TestPermission:
 # ===========================================================================
 # TestBuiltInRoles
 # ===========================================================================
+
 
 class TestBuiltInRoles:
     def test_admin_has_all_permissions(self):
@@ -91,6 +102,7 @@ class TestBuiltInRoles:
 # ===========================================================================
 # TestRBACManager
 # ===========================================================================
+
 
 class TestRBACManager:
     def test_register_principal_success(self):
@@ -239,6 +251,7 @@ class TestRBACManager:
 # ===========================================================================
 # TestAuditLog
 # ===========================================================================
+
 
 class TestAuditLog:
     def test_record_creates_event(self):

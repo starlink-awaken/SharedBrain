@@ -16,6 +16,7 @@ class TestMetabolicMonitorInit:
         from nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor import (
             MetabolicMonitor,
         )
+
         mm = MetabolicMonitor()
         assert mm is not None
         assert mm.status == "ACTIVE"
@@ -24,6 +25,7 @@ class TestMetabolicMonitorInit:
         from nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor import (
             MetabolicMonitor,
         )
+
         config = {"cpu_threshold": 90.0, "memory_threshold": 85.0}
         mm = MetabolicMonitor(config=config)
         assert mm is not None
@@ -32,6 +34,7 @@ class TestMetabolicMonitorInit:
         from nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor import (
             MetabolicMonitor,
         )
+
         mm = MetabolicMonitor()
         mm.initialize()
         assert mm.status == "ACTIVE"
@@ -40,6 +43,7 @@ class TestMetabolicMonitorInit:
         from nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor import (
             MetabolicMonitor,
         )
+
         mm = MetabolicMonitor()
         mm.shutdown()
         assert mm.status == "SHUTDOWN"
@@ -50,6 +54,7 @@ class TestMetabolicMonitorEU:
         from nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor import (
             MetabolicMonitor,
         )
+
         return MetabolicMonitor()
 
     def test_register_component_with_budget(self):
@@ -139,6 +144,7 @@ class TestMetabolicMonitorResourceUsage:
             MetabolicMonitor,
             ResourceType,
         )
+
         return MetabolicMonitor(), ResourceType
 
     def test_update_resource_usage(self):
@@ -183,6 +189,7 @@ class TestMetabolicMonitorThreading:
         from nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor import (
             MetabolicMonitor,
         )
+
         mm = MetabolicMonitor()
         try:
             mm.start_monitoring()
@@ -195,6 +202,7 @@ class TestMetabolicMonitorThreading:
         from nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor import (
             MetabolicMonitor,
         )
+
         mm = MetabolicMonitor()
         try:
             mm.start_monitoring()
@@ -207,6 +215,7 @@ class TestMetabolicMonitorThreading:
         from nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor import (
             MetabolicMonitor,
         )
+
         mm = MetabolicMonitor()
         mm.start_monitoring()
         time.sleep(0.1)

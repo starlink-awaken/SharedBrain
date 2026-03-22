@@ -68,6 +68,7 @@ except ImportError:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
 
+
 # Module-level ResultBus reference — patchable in tests.
 # We try several import paths so the module works whether loaded via the
 # full package path or the sys.path-injected "bare" path used by tests.
@@ -219,9 +220,7 @@ class ConsensusMonitor(BaseMembrane):
                 try:
                     bus.subscribe(wid, self.on_result)
                 except (OSError, ValueError, RuntimeError) as exc:
-                    _log.warning(
-                        "[ConsensusMonitor] Could not subscribe worker '%s': %s", wid, exc
-                    )
+                    _log.warning("[ConsensusMonitor] Could not subscribe worker '%s': %s", wid, exc)
 
         _log.info(
             "[ConsensusMonitor] Group '%s' created with %d workers (threshold=%.2f).",
@@ -254,9 +253,7 @@ class ConsensusMonitor(BaseMembrane):
         with self._lock:
             group_id = self._worker_to_group.get(worker_id)
             if group_id is None:
-                _log.debug(
-                    "[ConsensusMonitor] Ignoring result for unknown worker '%s'.", worker_id
-                )
+                _log.debug("[ConsensusMonitor] Ignoring result for unknown worker '%s'.", worker_id)
                 return False
 
             group = self._groups.get(group_id)
@@ -295,9 +292,7 @@ class ConsensusMonitor(BaseMembrane):
                     {
                         "group_id": group_id,
                         "worker_id": worker_id,
-                        "error": str(
-                            getattr(result, "error", getattr(result, "output", ""))
-                        )[:256],
+                        "error": str(getattr(result, "error", getattr(result, "output", "")))[:256],
                     },
                 )
 
@@ -331,8 +326,7 @@ class ConsensusMonitor(BaseMembrane):
             cancelled = self._cancel_lagging_workers(group)
 
         _log.info(
-            "[ConsensusMonitor] Consensus reached for group '%s'. "
-            "Cancelled %d lagging workers.",
+            "[ConsensusMonitor] Consensus reached for group '%s'. Cancelled %d lagging workers.",
             group_id,
             cancelled,
         )
@@ -461,19 +455,13 @@ class ConsensusMonitor(BaseMembrane):
                 try:
                     hatcher.terminate(wid, "consensus_reached")
                     cancelled += 1
-                    _log.debug(
-                        "[ConsensusMonitor] Terminated lagging worker '%s'.", wid
-                    )
+                    _log.debug("[ConsensusMonitor] Terminated lagging worker '%s'.", wid)
                 except KeyError:
                     # Worker already reaped / unknown — not an error
                     cancelled += 1
-                    _log.debug(
-                        "[ConsensusMonitor] Worker '%s' already gone (KeyError).", wid
-                    )
+                    _log.debug("[ConsensusMonitor] Worker '%s' already gone (KeyError).", wid)
                 except (RuntimeError, OSError) as exc:
-                    _log.warning(
-                        "[ConsensusMonitor] Could not terminate worker '%s': %s", wid, exc
-                    )
+                    _log.warning("[ConsensusMonitor] Could not terminate worker '%s': %s", wid, exc)
 
         return cancelled
 
@@ -485,10 +473,12 @@ class ConsensusMonitor(BaseMembrane):
         # Lazy import fallback
         try:
             from organs.D_Execution.organs.engine.hatcher import Hatcher  # noqa: PLC0415
+
             self._hatcher = Hatcher()
         except ImportError:
             try:
                 from hatcher import Hatcher  # type: ignore[no-redef]  # noqa: PLC0415
+
                 self._hatcher = Hatcher()
             except ImportError:
                 _log.warning(

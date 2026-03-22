@@ -28,8 +28,31 @@ from nucleus.Z_Microkernel.orchestrator.workers import CopilotWorker as CopilotW
 from nucleus.Z_Microkernel.orchestrator.workers import GeminiWorker as GeminiWorker
 from nucleus.Z_Microkernel.orchestrator.workers import KiroAdapter as KiroAdapter
 from nucleus.Z_Microkernel.orchestrator.workers import OpenCodeWorker as OpenCodeWorker
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as BaseMembrane
+from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane as BaseMembrane
 
-__all__ = ['BaseMembrane', 'CognitiveGateway', 'MembraneGateway', 'SynapseRegistry', 'SynapseRouter', 'SynapseHub', 'LLMAdapter', 'LLMSynapseAdapter', 'CognitiveBus', 'NodeRegistry', 'CapabilityRegistry', 'A2AProtocol', 'BOSAgentRouterBridge', 'AgentDaemonBase', 'RoleExecutionEngine', 'CopilotWorker', 'GeminiWorker', 'OpenCodeWorker', 'KiroAdapter', 'Bootloader', 'MetabolicWatchdog', 'EnvResolver']
+__all__ = [
+    "BaseMembrane",
+    "CognitiveGateway",
+    "MembraneGateway",
+    "SynapseRegistry",
+    "SynapseRouter",
+    "SynapseHub",
+    "LLMAdapter",
+    "LLMSynapseAdapter",
+    "CognitiveBus",
+    "NodeRegistry",
+    "CapabilityRegistry",
+    "A2AProtocol",
+    "BOSAgentRouterBridge",
+    "AgentDaemonBase",
+    "RoleExecutionEngine",
+    "CopilotWorker",
+    "GeminiWorker",
+    "OpenCodeWorker",
+    "KiroAdapter",
+    "Bootloader",
+    "MetabolicWatchdog",
+    "EnvResolver",
+]
 
 SynapseHub: Incomplete

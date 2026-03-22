@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -44,6 +45,7 @@ Source: D-Excretion/data/worker.py (RFC-20260216-DYNAMIC-WORKER)
 # 基于: RFC-20260216-DYNAMIC-WORKER (Board 4/4 票通过)
 
 _log = logging.getLogger(__name__)
+
 
 class PlatformType(StrEnum):
     """平台类型"""

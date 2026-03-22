@@ -50,6 +50,7 @@ from organs.D_Immunity.organs.static import ArchitectureValidator
 
 _log = logging.getLogger(__name__)
 
+
 class MigrationAssistant:
     """Automated migration assistant for fixing architecture violations."""
 
@@ -220,6 +221,7 @@ class MigrationAssistant:
 
         return stats
 
+
 def main():
     """Main entry point."""
     parser = argparse.ArgumentParser(description="Migration assistant for architecture fixes")
@@ -275,6 +277,7 @@ def main():
         return
 
     parser.print_help()
+
 
 if __name__ == "__main__":
     main()

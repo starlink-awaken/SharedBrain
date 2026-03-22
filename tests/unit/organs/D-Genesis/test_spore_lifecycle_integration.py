@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -20,11 +21,11 @@ def scheduler():
     mock_orchestrator = MagicMock()
     return EvolutionScheduler(learning_orchestrator=mock_orchestrator)
 
+
 @pytest.mark.asyncio
 async def test_scheduler_fire_spore_distillation(scheduler):
     """Verify that _fire_spore_distillation dispatches the correct URI."""
     trigger = EvolutionTrigger("spore_distillation")
-
 
     # Mock Router
     with patch("nucleus.Z_Microkernel.mesh.routing.uri_router.Router") as mock_router:
@@ -38,6 +39,7 @@ async def test_scheduler_fire_spore_distillation(scheduler):
         mock_router.call_async.assert_called_with("bos://genesis/spore/distill")
         assert trigger.trigger_count == 1
         assert scheduler._stats["spore_distillations"] == 1
+
 
 @pytest.mark.asyncio
 async def test_uri_registrar_spore_routing():

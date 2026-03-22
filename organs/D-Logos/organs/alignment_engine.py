@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -16,20 +17,34 @@ from pathlib import Path
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
+
 """
 ---
 Type: Organ
@@ -54,6 +69,7 @@ Authority: organs/D-Logos/AGENTS.md
 
 _log = logging.getLogger(__name__)
 
+
 class AlignmentSeverity(Enum):
     """对齐问题严重程度"""
 
@@ -74,9 +90,9 @@ class AlignmentCategory(Enum):
     DOC_ERROR = "doc_error"  # 文档错误
     EXTRA_IMPLEMENTATION = "extra_implementation"  # 额外实现（文档未记录）
     # Doc governance extensions (Mechanism 3)
-    INDEX_ORPHAN = "index_orphan"   # File exists but not referenced in index
-    INDEX_GHOST = "index_ghost"     # Index entry points to non-existent file
-    DOC_STALE = "doc_stale"         # Content hash changed but Updated field not bumped
+    INDEX_ORPHAN = "index_orphan"  # File exists but not referenced in index
+    INDEX_GHOST = "index_ghost"  # Index entry points to non-existent file
+    DOC_STALE = "doc_stale"  # Content hash changed but Updated field not bumped
 
 
 @dataclass
@@ -208,7 +224,8 @@ class AlignmentEngine(BaseMembrane):
         # Integrate with D-Immunity permission_guard when available.
         try:
             mod = __import__(  # cross-organ: invisible to AST topology checker
-                "organs.D_Immunity.organs.permission_guard", fromlist=["PermissionGuard", "PermissionContext"]
+                "organs.D_Immunity.organs.permission_guard",
+                fromlist=["PermissionGuard", "PermissionContext"],
             )
             PermissionGuard = mod.PermissionGuard
             PermissionContext = mod.PermissionContext
@@ -228,16 +245,20 @@ class AlignmentEngine(BaseMembrane):
                     FaultContext,
                     FaultTolerancePolicy,
                 )
+
                 policy = FaultTolerancePolicy()
-                decision = policy.evaluate(FaultContext(
-                    operation="doc_access_check",
-                    severity="low",
-                    system_health=0.8,
-                    retry_count=0,
-                ))
+                decision = policy.evaluate(
+                    FaultContext(
+                        operation="doc_access_check",
+                        severity="low",
+                        system_health=0.8,
+                        retry_count=0,
+                    )
+                )
                 _log.debug(
                     "FaultTolerancePolicy decision: allow=%s reason=%s",
-                    decision.allow, decision.reason,
+                    decision.allow,
+                    decision.reason,
                 )
                 return decision.allow
             except Exception:  # noqa: BLE001
@@ -672,8 +693,8 @@ class AlignmentEngine(BaseMembrane):
     <p><strong>已匹配</strong>: {report.matched_count}</p>
 
     <h2>问题统计</h2>
-    <p><strong>按严重程度</strong>: {', '.join(f'{k}: {v}' for k, v in report.by_severity.items())}</p>
-    <p><strong>按分类</strong>: {', '.join(f'{k}: {v}' for k, v in report.by_category.items())}</p>
+    <p><strong>按严重程度</strong>: {", ".join(f"{k}: {v}" for k, v in report.by_severity.items())}</p>
+    <p><strong>按分类</strong>: {", ".join(f"{k}: {v}" for k, v in report.by_category.items())}</p>
 </body>
 </html>"""
 
@@ -824,7 +845,9 @@ class DocFreshnessScanner(BaseMembrane):
         issues: list[AlignmentIssue] = []
 
         # Load existing cache
-        effective_cache = cache_path or (self._state_dir / "freshness_cache.json" if self._state_dir else None)
+        effective_cache = cache_path or (
+            self._state_dir / "freshness_cache.json" if self._state_dir else None
+        )
         old_cache: dict[str, str] = {}
         if effective_cache and effective_cache.exists():
             try:

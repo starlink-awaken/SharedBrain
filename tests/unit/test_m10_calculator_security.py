@@ -14,6 +14,7 @@ Verifies that the AST-based ``safe_eval`` function:
 
 These tests are the authoritative security gate for TD-014.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -75,6 +76,7 @@ class TestSafeEvalValid:
 
     def test_math_sin(self) -> None:
         import math  # noqa: PLC0415
+
         assert safe_eval("sin(0)") == pytest.approx(math.sin(0))
 
     def test_integer_result_is_float(self) -> None:
@@ -235,7 +237,7 @@ class TestCalculatorPluginInterface:
         # Detect the dangerous pattern: bare eval( not prefixed with safe_
         # (i.e. the original vulnerability: eval(expr, ...) or eval(anything))
         # Match eval( that is NOT preceded by a letter/underscore (e.g. safe_eval is OK)
-        dangerous_calls = re.findall(r'(?<![a-zA-Z_])eval\(', source)
+        dangerous_calls = re.findall(r"(?<![a-zA-Z_])eval\(", source)
         assert dangerous_calls == [], (
             f"Found {len(dangerous_calls)} bare eval() call(s) in calculator source"
         )

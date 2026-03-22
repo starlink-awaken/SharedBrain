@@ -1,4 +1,3 @@
-
 """
 ---
 Type: Engine
@@ -42,7 +41,7 @@ class SelfHealer:
             score: Current health score.
             context: Dictionary with slo_report and other metrics.
         """
-        _log.info(f"🚑 [SelfHealer] Initiating recovery sequence (Score: {score*100:.1f}/100)")
+        _log.info(f"🚑 [SelfHealer] Initiating recovery sequence (Score: {score * 100:.1f}/100)")
 
         slo_report = context.get("slo_report", [])
         slow_endpoints = [r["endpoint"] for r in slo_report if r["p99"] > 1000]
@@ -62,7 +61,9 @@ class SelfHealer:
                 _log.warning("[SelfHealer] D-Genesis failed to produce a healing strategy.")
                 return
 
-            _log.info(f"🧪 [D-Genesis] Strategy generated: {strategy.get('action')} for {strategy.get('target')}")
+            _log.info(
+                f"🧪 [D-Genesis] Strategy generated: {strategy.get('action')} for {strategy.get('target')}"
+            )
 
         except (ImportError, AttributeError) as e:
             _log.warning(f"⚠️ [SelfHealer] D-Genesis interaction failed: {e}")
@@ -127,7 +128,9 @@ class SelfHealer:
                     _log.warning(f"❌ [SelfHealer] Metadata repair failed for {file_path}.")
 
             else:
-                _log.info(f"💡 [SelfHealer] Strategy '{action}' requires manual intervention or is just a suggestion.")
+                _log.info(
+                    f"💡 [SelfHealer] Strategy '{action}' requires manual intervention or is just a suggestion."
+                )
 
             _log.info("✅ [SelfHealer] Recovery sequence cycle completed.")
         except (ImportError, OSError) as e:

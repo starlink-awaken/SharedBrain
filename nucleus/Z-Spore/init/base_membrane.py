@@ -51,6 +51,8 @@ def _load_coordinator_class():
         return module.Coordinator
     except ImportError:
         return None
+
+
 # ──────────────────────────────────────────────────────────────────────────────────
 
 # Import Interface
@@ -193,11 +195,14 @@ class _SandboxManager:
 
 def _report_threat(event_type: str, source: str, detail: str, level: int = 1) -> None:
     """物理记录安全威胁"""
-    db_path = os.path.join(os.environ.get("BOS_ROOT", "."), str(ProjectPaths.get_db_path("immunity", "threats.db")))
+    db_path = os.path.join(
+        os.environ.get("BOS_ROOT", "."), str(ProjectPaths.get_db_path("immunity", "threats.db"))
+    )
     try:
         from nucleus.Z_Microkernel.infrastructure.storage.sqlite_provider import (
             SQLiteRelationalPlugin,
         )
+
         db = SQLiteRelationalPlugin(db_path)
         db.connect()
         db.execute(
@@ -369,7 +374,11 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                         ).version,
                         spec_path=spec_path,
                     )
-                except (ImportError, OSError, ValueError) as e:  # DEBT-011-fix: Specific exception types
+                except (
+                    ImportError,
+                    OSError,
+                    ValueError,
+                ) as e:  # DEBT-011-fix: Specific exception types
                     _log.warning("⚠️ [BaseMembrane] Failed to load spec %s: %s", spec_path, e)
 
         cls._validator = validator
@@ -377,7 +386,9 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         cls._audit_logger = audit_logger
         cls._membrane_system_initialized = True
 
-        _log.info("✅ [BaseMembrane] Membrane system initialized with {len(spec_paths or [])} specs")
+        _log.info(
+            "✅ [BaseMembrane] Membrane system initialized with {len(spec_paths or [])} specs"
+        )
 
     @classmethod
     def get_validator(cls) -> MembraneValidator | None:
@@ -445,7 +456,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                     return
 
                 # 确保路径中有第二个 "organs" 目录（标准格式）
-                if "organs" not in parts[first_organs_idx + 2:]:
+                if "organs" not in parts[first_organs_idx + 2 :]:
                     return
 
                 # 使用 PathResolver 获取标准数据路径
@@ -454,17 +465,21 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
 
                 try:
                     from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
                     data_path = PathResolver.get_db_dir() / "organs" / domain_name
                     data_path.mkdir(parents=True, exist_ok=True)
                 except ImportError:
                     # Fallback: 直接使用标准路径
                     from pathlib import Path
+
                     root_path = os.environ.get("BOS_ROOT", ".")
                     data_path = Path(root_path) / "data" / "db" / "organs" / domain_name
                     data_path.mkdir(parents=True, exist_ok=True)
 
         except OSError as e:
-            _log.debug(f"⚠️ [BaseMembrane] Skipped data directory creation for {self.metadata_path}: {e}")
+            _log.debug(
+                f"⚠️ [BaseMembrane] Skipped data directory creation for {self.metadata_path}: {e}"
+            )
 
     def _safe_add_column(self, conn, table_name: str, column_name: str, column_def: str) -> None:
         """安全地为表添加列（如果不存在）"""
@@ -560,7 +575,9 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                     "organs.D_Immunity.organs.trace_analyzer", fromlist=["analyzer"]
                 ).analyzer
                 if TraceAnalyzer.is_quarantined(trace_id):
-                    _log.critical("🛡️ [Immunity Shield] Blocking request from QUARANTINED trace: %s", trace_id)
+                    _log.critical(
+                        "🛡️ [Immunity Shield] Blocking request from QUARANTINED trace: %s", trace_id
+                    )
                     raise PermissionError(
                         f"Immunity Shield: Trace {trace_id} is quarantined. Operation {operation} blocked."
                     )
@@ -573,26 +590,31 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         # Runtime behavior hook (non-blocking, injected by D-Immunity)
         if _MEMBRANE_RUNTIME_HOOK is not None:
             try:
-                agent_id = getattr(self, 'organ_id', 'UNKNOWN')
+                agent_id = getattr(self, "organ_id", "UNKNOWN")
                 _MEMBRANE_RUNTIME_HOOK(self.organ_name, str(agent_id), operation)
-            except (AttributeError, TypeError) as e:  # DEBT-011-fix: Specific exception types for runtime hook
+            except (
+                AttributeError,
+                TypeError,
+            ) as e:  # DEBT-011-fix: Specific exception types for runtime hook
                 _log.debug("[BaseMembrane] Runtime hook error (non-fatal): %s", e)
 
     _reporting_energy = False
-    _load_cache = (0.0, 0.0) # (load, timestamp)
-    _energy_acc: dict[str, float] = {} # {organ_id: total_accumulated}
-    _acc_lock = threading.RLock() # [PB-6] Use RLock to prevent deadlocks on nested calls
+    _load_cache = (0.0, 0.0)  # (load, timestamp)
+    _energy_acc: dict[str, float] = {}  # {organ_id: total_accumulated}
+    _acc_lock = threading.RLock()  # [PB-6] Use RLock to prevent deadlocks on nested calls
 
     # [PB-5] 限流令牌桶 (Token Bucket)
-    _rate_limiter_buckets: dict[str, dict[str, float]] = {} # {organ_id: {"tokens": float, "last_refill": float}}
+    _rate_limiter_buckets: dict[
+        str, dict[str, float]
+    ] = {}  # {organ_id: {"tokens": float, "last_refill": float}}
     _bucket_lock = threading.Lock()
-    _DEFAULT_RATE = 10.0 # 每秒生成的令牌数 (RPS)
-    _DEFAULT_CAPACITY = 20.0 # 桶容量
+    _DEFAULT_RATE = 10.0  # 每秒生成的令牌数 (RPS)
+    _DEFAULT_CAPACITY = 20.0  # 桶容量
 
     # [PB-5] EU 熔断器 (Circuit Breaker)
-    _energy_windows: dict[str, list[tuple[float, float]]] = {} # {organ_id: [(timestamp, amount)]}
-    _MAX_EU_PER_WINDOW = 50.0 # 窗口内最大能耗
-    _WINDOW_SIZE_S = 60.0 # 窗口大小 (秒)
+    _energy_windows: dict[str, list[tuple[float, float]]] = {}  # {organ_id: [(timestamp, amount)]}
+    _MAX_EU_PER_WINDOW = 50.0  # 窗口内最大能耗
+    _WINDOW_SIZE_S = 60.0  # 窗口大小 (秒)
 
     def _check_circuit_breaker(self) -> None:
         """[PB-5] 检查是否触发能耗熔断。"""
@@ -605,8 +627,12 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             # 2. 计算当前窗口总能耗
             total_eu = sum(h[1] for h in history)
             if total_eu > self._MAX_EU_PER_WINDOW:
-                _log.critical(f"🔥 [Circuit Breaker] Tripped for {self.organ_name}! Total EU in window: {total_eu:.2f}")
-                raise PermissionError(f"Circuit breaker tripped for {self.organ_name}. Energy starvation guard active.")
+                _log.critical(
+                    f"🔥 [Circuit Breaker] Tripped for {self.organ_name}! Total EU in window: {total_eu:.2f}"
+                )
+                raise PermissionError(
+                    f"Circuit breaker tripped for {self.organ_name}. Energy starvation guard active."
+                )
 
             BaseMembrane._energy_windows[self.organ_id] = history
 
@@ -630,7 +656,9 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 bucket["tokens"] -= 1.0
             else:
                 _log.warning(f"🛑 [Membrane Shield] Rate limit exceeded for {self.organ_name}")
-                raise PermissionError(f"Rate limit exceeded for organ {self.organ_name} ({self.organ_id[:8]})")
+                raise PermissionError(
+                    f"Rate limit exceeded for organ {self.organ_name} ({self.organ_id[:8]})"
+                )
 
     def _deduct_metabolic_tax(self, amount: float = 0.1) -> None:
         """[REQ-L3] 扣除代谢能量税（微欧级精细计量）。"""
@@ -705,14 +733,21 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 except RuntimeError:
                     try:
                         asyncio.run(result)
-                    except (RuntimeError, asyncio.CancelledError) as e:  # DEBT-011-fix: Specific asyncio exceptions
+                    except (
+                        RuntimeError,
+                        asyncio.CancelledError,
+                    ) as e:  # DEBT-011-fix: Specific asyncio exceptions
                         if inspect.iscoroutine(result):
                             result.close()
                         _log.debug("[BaseMembrane] Async call cancelled: %s", e)
                 else:
                     loop.create_task(result)
 
-        except (ConnectionError, OSError, AttributeError) as e:  # DEBT-011-fix: Network + sentinel exceptions
+        except (
+            ConnectionError,
+            OSError,
+            AttributeError,
+        ) as e:  # DEBT-011-fix: Network + sentinel exceptions
             _log.warning("[BaseMembrane] Network error in energy report: %s", e)
 
     def _pre_write_check(self, operation: str, payload: dict[str, Any]) -> bool:

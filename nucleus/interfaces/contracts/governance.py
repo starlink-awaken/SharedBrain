@@ -10,6 +10,7 @@ Keywords: [governance, adr, cognitive-loop, contract]
 ---
 D-Governance API Contracts — authoritative signatures for governance organs.
 """
+
 from __future__ import annotations
 
 # ---------------------------------------------------------------------------
@@ -21,7 +22,7 @@ ADR_VALID_STATUSES = ["DRAFT", "REVIEW", "DECIDED", "ACCEPTED", "SUPERSEDED"]
 ADR_TRANSITION_MAP: dict[str, list[str]] = {
     "DRAFT": ["REVIEW"],
     "REVIEW": ["DECIDED", "ACCEPTED", "DRAFT"],
-    "DECIDED": ["SUPERSEDED", "REVIEW"],   # REVIEW = re-evaluation
+    "DECIDED": ["SUPERSEDED", "REVIEW"],  # REVIEW = re-evaluation
     "ACCEPTED": ["SUPERSEDED", "REVIEW"],
     "SUPERSEDED": [],
 }

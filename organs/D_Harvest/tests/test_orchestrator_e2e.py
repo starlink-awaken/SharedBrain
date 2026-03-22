@@ -50,10 +50,7 @@ async def test_orchestrator_harvest():
         extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
         schedule="0 */1 * * *",
         enabled=True,
-        config={
-            "url": "https://example.com",
-            "timeout": 10.0
-        }
+        config={"url": "https://example.com", "timeout": 10.0},
     )
     registry.register_source(test_source)
 
@@ -62,7 +59,7 @@ async def test_orchestrator_harvest():
         source_registry=registry,
         content_extractor=extractor,
         quality_gate=quality_gate,
-        knowledge_store=store
+        knowledge_store=store,
     )
 
     print("✅ 组件创建成功")

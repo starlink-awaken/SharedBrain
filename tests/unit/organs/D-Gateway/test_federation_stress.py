@@ -58,8 +58,10 @@ from organs.D_Gateway.organs.federation_router import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 class _FakeHTTPResponse:
     """Minimal httpx-compatible response stub."""
+
     status_code = 200
 
     def json(self) -> dict:
@@ -89,6 +91,7 @@ class _AlwaysFailClient:
 # ---------------------------------------------------------------------------
 # Circuit breaker unit tests (synchronous)
 # ---------------------------------------------------------------------------
+
 
 class TestCircuitBreaker(TestCase):
     """Unit tests for _CircuitBreaker behaviour."""
@@ -153,6 +156,7 @@ class TestCircuitBreaker(TestCase):
 # _RequestTrace tests
 # ---------------------------------------------------------------------------
 
+
 class TestRequestTrace(TestCase):
     """Verify _RequestTrace.finish() always returns a positive elapsed_ms."""
 
@@ -185,6 +189,7 @@ class TestRequestTrace(TestCase):
 # Concurrency stress tests (async)
 # ---------------------------------------------------------------------------
 
+
 class TestFederationRouterConcurrency(IsolatedAsyncioTestCase):
     """Stress tests for FederationRouter under concurrent load."""
 
@@ -198,6 +203,7 @@ class TestFederationRouterConcurrency(IsolatedAsyncioTestCase):
 
     async def test_100_concurrent_health_checks(self):
         """100 simultaneous health probes should all succeed without errors."""
+
         async def one_health() -> bool:
             return await self.router.health_check("node-stress")
 

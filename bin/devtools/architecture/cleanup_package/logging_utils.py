@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -57,20 +58,20 @@ class CleanupLogger:
         level = logging.DEBUG if verbose else logging.INFO
         logging.basicConfig(
             level=level,
-            format='[%(asctime)s] [%(levelname)s] %(message)s',
-            datefmt='%Y-%m-%d %H:%M:%S'
+            format="[%(asctime)s] [%(levelname)s] %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
         )
 
         # Open audit file if provided
         if log_file:
             log_file.parent.mkdir(parents=True, exist_ok=True)
-            self.audit_file = open(log_file, 'a')
+            self.audit_file = open(log_file, "a")
             self._audit("LOGGER_INIT", f"Cleanup logger initialized: {log_file}")
 
     def _audit(self, event_type: str, message: str):
         """Write to audit trail."""
         if self.audit_file:
-            timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             self.audit_file.write(f"{timestamp} | {event_type} | {message}\n")
             self.audit_file.flush()
 
@@ -94,20 +95,12 @@ class CleanupLogger:
         _log.debug(f"Checkpoint created: {commit_hash[:8]}")
         self._audit("CHECKPOINT", f"{commit_hash} | Before {operation_id}")
 
-    def log_operation_success(
-        self,
-        operation_id: str,
-        files_affected: int,
-        imports_updated: int
-    ):
+    def log_operation_success(self, operation_id: str, files_affected: int, imports_updated: int):
         """Log successful operation with details."""
-        _log.info(
-            f"Operation completed: {files_affected} files, "
-            f"{imports_updated} imports updated"
-        )
+        _log.info(f"Operation completed: {files_affected} files, {imports_updated} imports updated")
         self._audit(
             "OPERATION_SUCCESS",
-            f"{operation_id} | {files_affected} files, {imports_updated} imports"
+            f"{operation_id} | {files_affected} files, {imports_updated} imports",
         )
 
     def log_operation_failure(self, operation_id: str, error: str):
@@ -164,8 +157,7 @@ class CleanupLogger:
 
 
 def setup_cleanup_logging(
-    log_file: Path | str | None = None,
-    verbose: bool = False
+    log_file: Path | str | None = None, verbose: bool = False
 ) -> CleanupLogger:
     """Set up cleanup logging infrastructure.
 

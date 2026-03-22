@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -248,9 +249,9 @@ class CapabilityRegistry:
 
 def test_capability_registry_source_uses_canonical_base_membrane_import() -> None:
     """CapabilityRegistry should not rely on sys.path hacks for BaseMembrane."""
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/capability_registry.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/organs/capability_registry.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.append" not in source
     assert "from base_membrane import BaseMembrane" not in source
@@ -258,9 +259,9 @@ def test_capability_registry_source_uses_canonical_base_membrane_import() -> Non
 
 
 def test_dexecution_capability_registry_is_alias_shim() -> None:
-    source = (
-        PROJECT_ROOT / "organs/D-Execution/organs/engine/capability_registry.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "organs/D-Execution/organs/engine/capability_registry.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "_capability_models" not in source
     assert "class CapabilityRegistry(" not in source

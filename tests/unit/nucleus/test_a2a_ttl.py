@@ -10,6 +10,7 @@ Three invariants verified (Wave 22 / TD-023):
   2. ttl=60 with created_at 120s ago → is_expired True  (stale message blocked)
   3. ttl=60 with created_at 30s ago  → is_expired False (fresh message allowed)
 """
+
 from __future__ import annotations
 
 import time
@@ -49,25 +50,19 @@ def test_ttl_zero_allows():
     signal that the envelope should never be rejected on age grounds.
     """
     env = _make_envelope(ttl=0, age_seconds=9999.0)
-    assert env.is_expired is False, (
-        "ttl=0 must return is_expired=False regardless of age"
-    )
+    assert env.is_expired is False, "ttl=0 must return is_expired=False regardless of age"
 
 
 def test_ttl_expired_blocks():
     """ttl=60 with created_at 120s ago must be expired (stale message)."""
     env = _make_envelope(ttl=60, age_seconds=120.0)
-    assert env.is_expired is True, (
-        "Envelope older than its TTL must report is_expired=True"
-    )
+    assert env.is_expired is True, "Envelope older than its TTL must report is_expired=True"
 
 
 def test_ttl_valid_allows():
     """ttl=60 with created_at 30s ago must NOT be expired (fresh message)."""
     env = _make_envelope(ttl=60, age_seconds=30.0)
-    assert env.is_expired is False, (
-        "Envelope within its TTL window must report is_expired=False"
-    )
+    assert env.is_expired is False, "Envelope within its TTL window must report is_expired=False"
 
 
 def test_ttl_negative_allows():
@@ -77,9 +72,7 @@ def test_ttl_negative_allows():
     env = _make_envelope(ttl=0, age_seconds=9999.0)
     # Manually set ttl to -1 to probe the guard without going through __init__.
     object.__setattr__(env, "ttl", -1)
-    assert env.is_expired is False, (
-        "ttl <= 0 must always return is_expired=False"
-    )
+    assert env.is_expired is False, "ttl <= 0 must always return is_expired=False"
 
 
 def test_missing_created_at_allows():

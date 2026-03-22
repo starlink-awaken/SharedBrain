@@ -33,8 +33,11 @@ from dataclasses import dataclass
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -44,6 +47,7 @@ __all__ = ["DHTRoutingTable", "xor_distance"]
 # ---------------------------------------------------------------------------
 # XOR distance helper
 # ---------------------------------------------------------------------------
+
 
 def xor_distance(a: str, b: str) -> int:
     """Return XOR distance between two peer/node IDs.
@@ -61,6 +65,7 @@ def xor_distance(a: str, b: str) -> int:
 # Internal peer record
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class _PeerEntry:
     peer_id: str
@@ -71,6 +76,7 @@ class _PeerEntry:
 # ---------------------------------------------------------------------------
 # DHTRoutingTable
 # ---------------------------------------------------------------------------
+
 
 class DHTRoutingTable(BaseMembrane):
     """Simplified Kademlia routing table using a single flat k-bucket.

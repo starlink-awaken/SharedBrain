@@ -7,6 +7,7 @@ Version: 1.0.0
 Summary: "Cognitive Garbage Collection engine for physical fact cleanup."
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -44,6 +45,7 @@ def _get_fact_graph_proxy() -> Any | None:
         return None
     return graph
 
+
 class GCEngine(BaseMembrane):
     """
     [RFC-029] Spore-GC: 认知垃圾回收引擎。
@@ -76,7 +78,7 @@ class GCEngine(BaseMembrane):
                 # 找出重要性极低且很久未访问的事实
                 cursor = conn.execute(
                     "SELECT id FROM fact_triples WHERE importance < ? AND access_count < 3",
-                    (threshold,)
+                    (threshold,),
                 )
 
                 # 分批处理以防止内存爆炸
@@ -91,13 +93,13 @@ class GCEngine(BaseMembrane):
                     if not self.dry_run:
                         # 物理删除
                         conn.execute(
-                            f"DELETE FROM fact_triples WHERE id IN ({','.join(['?']*len(batch_ids))})",
-                            batch_ids
+                            f"DELETE FROM fact_triples WHERE id IN ({','.join(['?'] * len(batch_ids))})",
+                            batch_ids,
                         )
                         # 同时清理向量嵌入 (级联删除会自动处理，但我们显式确认)
                         conn.execute(
-                            f"DELETE FROM fact_embeddings WHERE fact_id IN ({','.join(['?']*len(batch_ids))})",
-                            batch_ids
+                            f"DELETE FROM fact_embeddings WHERE fact_id IN ({','.join(['?'] * len(batch_ids))})",
+                            batch_ids,
                         )
 
                     deleted_count += len(batch_ids)
@@ -124,5 +126,5 @@ class GCEngine(BaseMembrane):
             "purged_count": deleted_count,
             "elapsed_s": elapsed,
             "memory_delta_mb": final_mem - initial_mem,
-            "eu_recovery": deleted_count / 100.0  # 1 EU per 100 facts
+            "eu_recovery": deleted_count / 100.0,  # 1 EU per 100 facts
         }

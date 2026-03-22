@@ -16,6 +16,7 @@ Tags:
 Authority: organs/D_Governance/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -43,14 +44,14 @@ class EvolutionSnapshot:
 
     id: str
     snapshot_at: str
-    archetype_count: int            # number of distinct ThinkingModes used
-    knowledge_entries: int          # harvest_scheduler entries
-    gate_reviews_passed: int        # from audit_query
+    archetype_count: int  # number of distinct ThinkingModes used
+    knowledge_entries: int  # harvest_scheduler entries
+    gate_reviews_passed: int  # from audit_query
     gate_reviews_total: int
-    success_rate: float             # passed/total if total > 0 else 0.0
+    success_rate: float  # passed/total if total > 0 else 0.0
     cognitive_loop_iterations: int  # from cognitive_loop history
-    adr_count: int                  # from adr_storage
-    freshness_avg: float            # avg freshness score from harvest
+    adr_count: int  # from adr_storage
+    freshness_avg: float  # avg freshness score from harvest
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -146,6 +147,7 @@ class EvolutionMetrics:
         """Count distinct ThinkingModes from ThinkingPathLibrary."""
         try:
             from organs.D_Governance.organs.thinking_paths import ThinkingMode  # noqa: PLC0415
+
             # Count only path-level modes (not step-level reasoning modes)
             path_modes = {
                 ThinkingMode.COUNCIL,
@@ -165,11 +167,10 @@ class EvolutionMetrics:
             from organs.D_Governance.organs.harvest_scheduler import (  # noqa: PLC0415
                 HarvestScheduler,
             )
+
             hs = HarvestScheduler()
             with hs._connect() as conn:  # noqa: SLF001
-                row = conn.execute(
-                    "SELECT COUNT(*) AS cnt FROM harvest_entries"
-                ).fetchone()
+                row = conn.execute("SELECT COUNT(*) AS cnt FROM harvest_entries").fetchone()
                 return int(row["cnt"]) if row else 0
         except sqlite3.Error:
             return 0
@@ -180,11 +181,13 @@ class EvolutionMetrics:
             from organs.D_Governance.organs.audit_query import (  # noqa: PLC0415
                 AuditQueryEngine,
             )
+
             aq = AuditQueryEngine()
             all_reviews = aq.query(event_type="gate_review")
             total = len(all_reviews)
             passed = sum(
-                1 for e in all_reviews
+                1
+                for e in all_reviews
                 if isinstance(e.payload, dict) and e.payload.get("passed", False)
             )
             return passed, total
@@ -197,6 +200,7 @@ class EvolutionMetrics:
             from organs.D_Governance.organs.cognitive_loop import (  # noqa: PLC0415
                 CognitiveLoop,
             )
+
             loop = CognitiveLoop()
             history = loop.get_history(limit=10000)
             return len(history)
@@ -209,6 +213,7 @@ class EvolutionMetrics:
             from organs.D_Governance.organs.adr_storage import (  # noqa: PLC0415
                 SQLiteADRStorage,
             )
+
             storage = SQLiteADRStorage()
             return len(storage.list())
         except (ImportError, sqlite3.Error, OSError):
@@ -220,6 +225,7 @@ class EvolutionMetrics:
             from organs.D_Governance.organs.harvest_scheduler import (  # noqa: PLC0415
                 HarvestScheduler,
             )
+
             hs = HarvestScheduler()
             with hs._connect() as conn:  # noqa: SLF001
                 row = conn.execute(

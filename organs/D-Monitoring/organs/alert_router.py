@@ -38,16 +38,20 @@ logger = logging.getLogger(__name__)
 try:
     from nucleus.interfaces.trace_context import TraceContext, get_current_trace
     from nucleus.Z_Microkernel.organs.traced_decorator import traced
+
     _TRACING_AVAILABLE = True
 except ImportError:
     _TRACING_AVAILABLE = False
     TraceContext = None  # type: ignore[assignment,misc]
+
     def get_current_trace():  # type: ignore[misc]
         return None
-    def traced(func=None, *, domain=''):  # type: ignore[misc]
+
+    def traced(func=None, *, domain=""):  # type: ignore[misc]
         if func is not None:
             return func
         return lambda f: f
+
 
 from organs.D_Monitoring.organs.metrics_collector import MetricStats
 from organs.D_Monitoring.organs.slo_recorder import SLOStatus
@@ -55,6 +59,7 @@ from organs.D_Monitoring.organs.slo_recorder import SLOStatus
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
@@ -85,13 +90,13 @@ class Alert:
 _SUPPRESSION_SECONDS = 300.0
 
 # Thresholds for alert escalation
-_P95_WARNING_MS = 500.0      # p95 > 500ms → WARNING
-_P95_CRITICAL_MS = 1000.0    # p95 > 1000ms → CRITICAL
-_P95_EMERGENCY_MS = 3000.0   # p95 > 3000ms → EMERGENCY
+_P95_WARNING_MS = 500.0  # p95 > 500ms → WARNING
+_P95_CRITICAL_MS = 1000.0  # p95 > 1000ms → CRITICAL
+_P95_EMERGENCY_MS = 3000.0  # p95 > 3000ms → EMERGENCY
 
-_ERROR_WARNING = 0.05        # >5% error rate → WARNING
-_ERROR_CRITICAL = 0.15       # >15% error rate → CRITICAL
-_ERROR_EMERGENCY = 0.50      # >50% error rate → EMERGENCY
+_ERROR_WARNING = 0.05  # >5% error rate → WARNING
+_ERROR_CRITICAL = 0.15  # >15% error rate → CRITICAL
+_ERROR_EMERGENCY = 0.50  # >50% error rate → EMERGENCY
 
 
 # ---------------------------------------------------------------------------
@@ -293,10 +298,7 @@ class AutoRestartAction(AlertAction):
             return ActionResult(
                 success=False,
                 action_name="AutoRestartAction",
-                message=(
-                    f"Cooldown active: {remaining:.1f}s remaining "
-                    f"for alert {alert.id}"
-                ),
+                message=(f"Cooldown active: {remaining:.1f}s remaining for alert {alert.id}"),
             )
         self._last_restart = now
         self.restart_log.append(alert.source)
@@ -341,9 +343,7 @@ class AlertRouter(BaseMembrane):
         self._init_db()
 
         # Action handler registry: severity → list of actions
-        self._actions: dict[AlertSeverity, list[AlertAction]] = {
-            s: [] for s in AlertSeverity
-        }
+        self._actions: dict[AlertSeverity, list[AlertAction]] = {s: [] for s in AlertSeverity}
         # Active alert store (in-memory; keyed by alert ID)
         self._alerts: dict[str, AlertRecord] = {}
 
@@ -486,10 +486,7 @@ class AlertRouter(BaseMembrane):
             )
 
         # --- Combined EMERGENCY: both latency AND availability breached severely ---
-        if (
-            metric_stats.p95_ms >= _P95_EMERGENCY_MS
-            and error_rate >= _ERROR_EMERGENCY
-        ):
+        if metric_stats.p95_ms >= _P95_EMERGENCY_MS and error_rate >= _ERROR_EMERGENCY:
             key = f"emergency:{endpoint}"
             if not self._is_suppressed(key):
                 suppressed_until = self._suppress(key)

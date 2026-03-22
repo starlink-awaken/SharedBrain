@@ -7,6 +7,7 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import io
@@ -70,7 +71,9 @@ def test_eu_monitor_thread_halts_process_when_balance_is_exhausted(monkeypatch):
 def test_spawn_process_starts_eu_monitor_thread(monkeypatch):
     adapter = ClaudeCodeAdapter()
     started_threads = []
-    process = SimpleNamespace(pid=777, stdin=io.StringIO(), stdout=io.StringIO(), stderr=io.StringIO())
+    process = SimpleNamespace(
+        pid=777, stdin=io.StringIO(), stdout=io.StringIO(), stderr=io.StringIO()
+    )
 
     monkeypatch.setattr(adapter_module.subprocess, "Popen", lambda *args, **kwargs: process)
 

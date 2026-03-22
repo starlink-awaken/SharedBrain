@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Unit tests for bin/bos_cli.py."""
+
 from __future__ import annotations
 
 import importlib.util
@@ -52,7 +53,9 @@ def test_cli_version_exits_zero() -> None:
     assert "B-OS" in result.stdout
 
 
-def test_cli_redirect_import_failure_exits_one(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_redirect_import_failure_exits_one(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     module = _load_cli_module()
 
     def _boom(*_args, **_kwargs):

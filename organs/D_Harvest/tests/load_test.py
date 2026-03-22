@@ -66,11 +66,13 @@ class FactGraphLoadTest:
         # Generate test facts
         facts = []
         for i in range(batch_size):
-            facts.append({
-                "subject": f"test_entity_{i}",
-                "predicate": "test_property",
-                "object": f"test_value_{i}"
-            })
+            facts.append(
+                {
+                    "subject": f"test_entity_{i}",
+                    "predicate": "test_property",
+                    "object": f"test_value_{i}",
+                }
+            )
 
         # Measure insert time
         start_time = time.time()
@@ -89,7 +91,7 @@ class FactGraphLoadTest:
                 "batch_size": batch_size,
                 "total_time_seconds": elapsed,
                 "avg_latency_ms": (elapsed / batch_size) * 1000,
-                "throughput_per_second": batch_size / elapsed
+                "throughput_per_second": batch_size / elapsed,
             }
 
         except Exception as e:  # noqa: BLE001
@@ -98,11 +100,12 @@ class FactGraphLoadTest:
                 "success": False,
                 "error": str(e),
                 "batch_size": batch_size,
-                "completed_in": elapsed
+                "completed_in": elapsed,
             }
 
-    async def test_sustained_load(self, duration_seconds: int = 60,
-                                  target_rps: float = 10) -> dict[str, Any]:
+    async def test_sustained_load(
+        self, duration_seconds: int = 60, target_rps: float = 10
+    ) -> dict[str, Any]:
         """
         Test sustained load over time period
 
@@ -135,7 +138,7 @@ class FactGraphLoadTest:
                 {
                     "subject": f"load_test_{int(time.time() * 1000)}",
                     "predicate": "timestamp",
-                    "object": datetime.now(UTC).isoformat()
+                    "object": datetime.now(UTC).isoformat(),
                 }
 
                 # Placeholder for actual insert
@@ -172,12 +175,12 @@ class FactGraphLoadTest:
             "latency_p95_ms": latencies[int(len(latencies) * 0.95)] if latencies else 0,
             "latency_p99_ms": latencies[int(len(latencies) * 0.99)] if latencies else 0,
             "latency_max_ms": max(latencies) if latencies else 0,
-            "latency_avg_ms": sum(latencies) / len(latencies) if latencies else 0
+            "latency_avg_ms": sum(latencies) / len(latencies) if latencies else 0,
         }
 
-    async def run_load_test(self, batch_size: int = 100,
-                            duration_seconds: int = 60,
-                            target_rps: float = 10) -> dict[str, Any]:
+    async def run_load_test(
+        self, batch_size: int = 100, duration_seconds: int = 60, target_rps: float = 10
+    ) -> dict[str, Any]:
         """
         Run complete load test suite
 
@@ -191,7 +194,7 @@ class FactGraphLoadTest:
         """
         results = {
             "batch_test": await self.test_insert_batch(batch_size),
-            "sustained_load_test": await self.test_sustained_load(duration_seconds, target_rps)
+            "sustained_load_test": await self.test_sustained_load(duration_seconds, target_rps),
         }
 
         # Determine if performance is acceptable
@@ -201,16 +204,18 @@ class FactGraphLoadTest:
 
         results["summary"] = {
             "passed": (
-                batch.get("success", False) and
-                sustained.get("latency_p95_ms", float('inf')) < 500 and
-                sustained.get("error_rate", 1.0) < 0.01
+                batch.get("success", False)
+                and sustained.get("latency_p95_ms", float("inf")) < 500
+                and sustained.get("error_rate", 1.0) < 0.01
             ),
             "recommendation": (
-                "Performance acceptable for production" if
-                (sustained.get("latency_p95_ms", float('inf')) < 500 and
-                 sustained.get("error_rate", 1.0) < 0.01) else
-                "Performance below threshold - consider optimization"
-            )
+                "Performance acceptable for production"
+                if (
+                    sustained.get("latency_p95_ms", float("inf")) < 500
+                    and sustained.get("error_rate", 1.0) < 0.01
+                )
+                else "Performance below threshold - consider optimization"
+            ),
         }
 
         return results

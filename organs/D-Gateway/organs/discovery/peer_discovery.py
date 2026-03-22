@@ -38,8 +38,11 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 try:
     from nucleus.Z_Microkernel.organs.async_utils import run_sync
@@ -54,6 +57,7 @@ except (ImportError, ModuleNotFoundError):
         except RuntimeError:
             return _asyncio.run(coro)
         import concurrent.futures
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             return pool.submit(_asyncio.run, coro).result(timeout=30)
 
@@ -155,9 +159,7 @@ class PeerDiscovery(BaseMembrane):
             "timestamp": time.time(),
         }
         self._announcements.setdefault(service_name, []).append(record)
-        _log.debug(
-            "announce: service=%r id=%s", service_name, announcement_id[:8]
-        )
+        _log.debug("announce: service=%r id=%s", service_name, announcement_id[:8])
         return announcement_id
 
     def get_announcements(self, service_name: str) -> list[dict]:
@@ -185,10 +187,13 @@ class PeerDiscovery(BaseMembrane):
         # Use the global P2P instance if it exists.
         try:
             from ..p2p_discovery import get_p2p
+
             p2p = get_p2p()
             if p2p and hasattr(p2p, "dht") and p2p.dht:
                 res = await p2p.dht.call_rpc(
-                    peer["address"], peer["port"], {"rpc": "PING"},
+                    peer["address"],
+                    peer["port"],
+                    {"rpc": "PING"},
                 )
                 reachable = res is not None and res.get("status") == "success"
                 _log.debug("ping %s → %s (via global DHT)", peer_id[:8], reachable)

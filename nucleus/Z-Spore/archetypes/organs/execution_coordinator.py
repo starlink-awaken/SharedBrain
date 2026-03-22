@@ -84,7 +84,9 @@ class ExecutionCoordinatorProxy(IExecutionCoordinator):
         if phase != flow["phase"] + 1:
             _log.warning(
                 "Phase skip detected: flow=%s current=%d requested=%d",
-                flow_id, flow["phase"], phase,
+                flow_id,
+                flow["phase"],
+                phase,
             )
 
         flow["phase"] = phase
@@ -102,7 +104,9 @@ class ExecutionCoordinatorProxy(IExecutionCoordinator):
         flow["phase"] = -1
         flow["status"] = "rolled_back"
         flow["history"].append({"phase": -1, "name": "rollback"})
-        _log.info("rollback_execution: flow=%s rolled back from phase %d", flow_id, flow.get("phase", 0))
+        _log.info(
+            "rollback_execution: flow=%s rolled back from phase %d", flow_id, flow.get("phase", 0)
+        )
         return True
 
     def get_flow_state(self, flow_id: str) -> dict[str, Any]:

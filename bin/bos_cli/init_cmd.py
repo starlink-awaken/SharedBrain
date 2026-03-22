@@ -83,7 +83,9 @@ def _detect_project_context(root: Path | None = None) -> dict[str, Any]:
     # Roles: config/roles/*.md and *.yaml
     roles_dir = root / "config" / "roles"
     if roles_dir.exists():
-        roles = [p.name for p in roles_dir.glob("*.md")] + [p.name for p in roles_dir.glob("*.yaml")]
+        roles = [p.name for p in roles_dir.glob("*.md")] + [
+            p.name for p in roles_dir.glob("*.yaml")
+        ]
     else:
         roles = []
 
@@ -169,8 +171,10 @@ def _run_wizard(args: argparse.Namespace) -> None:
     click.echo()
     click.echo("  📌 Next steps (copy-paste):")
     click.echo()
-    click.echo("    " + click.style(f"export OLLAMA_BASE_URL=\"{ollama_url}\"", fg="yellow"))
-    click.echo("    " + click.style("bos daemon start", fg="green") + "        ← after finishing wizard")
+    click.echo("    " + click.style(f'export OLLAMA_BASE_URL="{ollama_url}"', fg="yellow"))
+    click.echo(
+        "    " + click.style("bos daemon start", fg="green") + "        ← after finishing wizard"
+    )
     click.echo()
     click.echo()
 
@@ -183,7 +187,9 @@ def _run_wizard(args: argparse.Namespace) -> None:
     config_file = PROJECT_ROOT / "config" / "node_identity.json"
     config_file.parent.mkdir(parents=True, exist_ok=True)
     config_file.write_text(json.dumps(config_data, indent=2))
-    click.echo(click.style("  ✅ Step 2/4 complete — saved to config/node_identity.json", fg="green"))
+    click.echo(
+        click.style("  ✅ Step 2/4 complete — saved to config/node_identity.json", fg="green")
+    )
     click.echo()
 
     # ── Step 3/4: System Health Check ───────────────────────────────────────
@@ -249,10 +255,18 @@ def _run_wizard(args: argparse.Namespace) -> None:
     click.echo()
     click.echo(click.style("  Next commands to run (copy-paste ready):", fg="yellow", bold=True))
     click.echo()
-    click.echo("    " + click.style("bos daemon start", fg="green") + "     # ← START HERE: launch the cognitive engine")
+    click.echo(
+        "    "
+        + click.style("bos daemon start", fg="green")
+        + "     # ← START HERE: launch the cognitive engine"
+    )
     click.echo("    " + click.style("bos status", fg="green") + "           # check system health")
-    click.echo("    " + click.style("bos health", fg="green") + "           # verify CLI dependencies")
-    click.echo("    " + click.style("bos help", fg="green") + "            # full command reference")
+    click.echo(
+        "    " + click.style("bos health", fg="green") + "           # verify CLI dependencies"
+    )
+    click.echo(
+        "    " + click.style("bos help", fg="green") + "            # full command reference"
+    )
     click.echo()
     click.echo("  Advanced:")
     click.echo("    " + click.style("bos task list", fg="blue") + "        # list recent tasks")
@@ -281,8 +295,13 @@ def _run_wizard(args: argparse.Namespace) -> None:
     }
     marker_file.write_text(json.dumps(marker_data, indent=2))
     click.echo()
-    click.echo(click.style("  ✅ Setup complete! B-OS initialized in ~{elapsed}s.".format(
-        elapsed="<60"), fg="green", bold=True))
+    click.echo(
+        click.style(
+            "  ✅ Setup complete! B-OS initialized in ~{elapsed}s.".format(elapsed="<60"),
+            fg="green",
+            bold=True,
+        )
+    )
     click.echo()
 
 
@@ -319,7 +338,15 @@ def handle_init(args: argparse.Namespace) -> None:
             init_date = "unknown"
             wizard_done = False
         if is_json:
-            print(json.dumps({"status": "success", "message": "Already initialized.", "initialized_at": init_date}))
+            print(
+                json.dumps(
+                    {
+                        "status": "success",
+                        "message": "Already initialized.",
+                        "initialized_at": init_date,
+                    }
+                )
+            )
             return
         click.echo("ℹ️  Already initialized. Use `bos doctor` to check health.")
         click.echo(f"   (Initialized: {init_date})")
@@ -353,7 +380,7 @@ def handle_init(args: argparse.Namespace) -> None:
     config_data = {
         "node_id": node_id,
         "ollama_url": ollama_url,
-        "configured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        "configured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
     config_file = PROJECT_ROOT / "config" / "node_identity.json"
@@ -371,9 +398,12 @@ def handle_init(args: argparse.Namespace) -> None:
                 # Simple check for critical packages
                 import fastapi  # noqa: F401
                 import uvicorn  # noqa: F401
+
                 click.echo("   ✅ Dependencies verified.")
             except ImportError:
-                click.echo("   ⚠️  Some dependencies missing. Run: [white]pip install -r requirements.txt[/]")
+                click.echo(
+                    "   ⚠️  Some dependencies missing. Run: [white]pip install -r requirements.txt[/]"
+                )
                 click.echo("   💡 Tip: bos doctor can show which dependencies are missing")
 
     if not is_json:
@@ -401,13 +431,16 @@ def handle_init(args: argparse.Namespace) -> None:
         report = doctor.run()
         if not is_json:
             status_icon = "✅" if report.overall_status.value == "pass" else "⚠️"
-            click.echo(f"   {status_icon} Overall: {report.overall_status.value.upper()} — "
-                f"{report.passed} pass, {report.warned} warn, {report.failed} fail")
+            click.echo(
+                f"   {status_icon} Overall: {report.overall_status.value.upper()} — "
+                f"{report.passed} pass, {report.warned} warn, {report.failed} fail"
+            )
     except (subprocess.SubprocessError, OSError, ImportError) as exc:
         if not is_json:
             click.echo(f"   ⚠️  Doctor check skipped: {exc}")
             if is_verbose:
                 import traceback
+
                 traceback.print_exc()
     if not is_json:
         click.echo()
@@ -416,7 +449,7 @@ def handle_init(args: argparse.Namespace) -> None:
     if not is_json:
         click.echo("🚀 [bold]B-OS IS READY TO SERVE[/bold]")
         click.echo("   • bos daemon start  — Start the cognitive engine")
-        click.echo("   • bos ask \"Hi\"      — Chat with B-OS")
+        click.echo('   • bos ask "Hi"      — Chat with B-OS')
         click.echo("   • bos status        — Monitor system state")
         click.echo("   • bos init --wizard — Guided step-by-step setup (first time)")
         click.echo()
@@ -430,6 +463,7 @@ def handle_init(args: argparse.Namespace) -> None:
             from organs.D_Execution.organs.swarm_lifecycle_manager import (
                 SwarmLifecycleManager,  # noqa: PLC0415
             )
+
             manager = SwarmLifecycleManager()
             success = manager.init_cluster(bootstrap_nodes if bootstrap_nodes else None)
             cluster_status = manager.get_cluster_status()
@@ -455,6 +489,7 @@ def handle_init(args: argparse.Namespace) -> None:
                 click.echo(f"   ⚠️  Cluster init error: {exc}")
                 if is_verbose:
                     import traceback
+
                     traceback.print_exc()
         if not is_json:
             click.echo()
@@ -478,13 +513,17 @@ def handle_init(args: argparse.Namespace) -> None:
     elapsed = time.monotonic() - t0
 
     if is_json:
-        print(json.dumps({
-            "status": "success",
-            "message": "B-OS initialized.",
-            "elapsed_s": round(elapsed, 2),
-            "config": config_data,
-            "context": ctx,
-            "doctor_status": marker_data["doctor_status"]
-        }))
+        print(
+            json.dumps(
+                {
+                    "status": "success",
+                    "message": "B-OS initialized.",
+                    "elapsed_s": round(elapsed, 2),
+                    "config": config_data,
+                    "context": ctx,
+                    "doctor_status": marker_data["doctor_status"],
+                }
+            )
+        )
     else:
         click.echo(f"✅ B-OS initialized in {elapsed:.1f}s — you're ready to go!")

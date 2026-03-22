@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -55,7 +56,7 @@ import click
 # 必需的元数据字段
 REQUIRED_FIELDS = {
     "python": ["Type:", "Status:", "Version:", "Owner:", "Authority:", "Layer:", "Summary:"],
-    "markdown": ["Type:", "Status:", "Version:", "Owner:", "Authority:", "Summary:"]
+    "markdown": ["Type:", "Status:", "Version:", "Owner:", "Authority:", "Summary:"],
 }
 
 # 排除的目录和文件
@@ -72,17 +73,11 @@ EXCLUDE_PATTERNS = [
     "*.pyc",
     "*.pyo",
     "*.pyd",
-    ".DS_Store"
+    ".DS_Store",
 ]
 
 # 排除的特殊文件
-EXCLUDE_FILES = [
-    "__init__.py",
-    "conftest.py",
-    "setup.py",
-    "__main__.py",
-    "version.py"
-]
+EXCLUDE_FILES = ["__init__.py", "conftest.py", "setup.py", "__main__.py", "version.py"]
 
 
 class MetadataAuditor:
@@ -95,7 +90,7 @@ class MetadataAuditor:
             "files_with_incomplete_metadata": [],
             "files_by_type": defaultdict(int),
             "files_by_layer": defaultdict(int),
-            "files_by_domain": defaultdict(int)
+            "files_by_domain": defaultdict(int),
         }
 
     def should_exclude(self, path: Path) -> bool:
@@ -121,7 +116,7 @@ class MetadataAuditor:
             (has_metadata, metadata_dict, missing_fields)
         """
         try:
-            with open(filepath, encoding='utf-8') as f:
+            with open(filepath, encoding="utf-8") as f:
                 content = f.read(1000)  # 只读前 1000 字符
         except OSError:
             return False, {}, []
@@ -131,7 +126,7 @@ class MetadataAuditor:
             return False, {}, []
 
         # 提取元数据块
-        metadata_match = re.search(r'---\n(.*?)\n---', content, re.DOTALL)
+        metadata_match = re.search(r"---\n(.*?)\n---", content, re.DOTALL)
         if not metadata_match:
             return False, {}, []
 
@@ -139,10 +134,10 @@ class MetadataAuditor:
         metadata_dict = {}
 
         # 解析元数据字段
-        for line in metadata_text.split('\n'):
-            if ':' in line:
-                key, value = line.split(':', 1)
-                metadata_dict[key.strip() + ':'] = value.strip()
+        for line in metadata_text.split("\n"):
+            if ":" in line:
+                key, value = line.split(":", 1)
+                metadata_dict[key.strip() + ":"] = value.strip()
 
         # 检查必需字段
         file_type = "python" if filepath.suffix == ".py" else "markdown"
@@ -174,10 +169,9 @@ class MetadataAuditor:
 
             # 检查不完整的元数据
             if missing_fields:
-                self.results["files_with_incomplete_metadata"].append({
-                    "file": str(filepath.relative_to(self.root_dir)),
-                    "missing": missing_fields
-                })
+                self.results["files_with_incomplete_metadata"].append(
+                    {"file": str(filepath.relative_to(self.root_dir)), "missing": missing_fields}
+                )
 
     def audit_directory(self, directory: Path = None):
         """审计整个目录"""
@@ -244,7 +238,9 @@ class MetadataAuditor:
                 for filepath in sorted(self.results["files_without_metadata"])[:50]:
                     report.append(f"  ❌ {filepath}")
                 if len(self.results["files_without_metadata"]) > 50:
-                    report.append(f"  ... 还有 {len(self.results['files_without_metadata']) - 50} 个文件")
+                    report.append(
+                        f"  ... 还有 {len(self.results['files_without_metadata']) - 50} 个文件"
+                    )
                 report.append("")
 
             # 元数据不完整的文件
@@ -255,7 +251,9 @@ class MetadataAuditor:
                     report.append(f"  ⚠️  {item['file']}")
                     report.append(f"      缺失字段: {', '.join(item['missing'])}")
                 if len(self.results["files_with_incomplete_metadata"]) > 30:
-                    report.append(f"  ... 还有 {len(self.results['files_with_incomplete_metadata']) - 30} 个文件")
+                    report.append(
+                        f"  ... 还有 {len(self.results['files_with_incomplete_metadata']) - 30} 个文件"
+                    )
                 report.append("")
 
         # 结论
@@ -280,7 +278,7 @@ class MetadataAuditor:
         output_path = Path(output_file)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        with open(output_path, 'w', encoding='utf-8') as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             f.write(report)
 
         click.echo(f"✅ 审计报告已保存到: {output_file}")
@@ -290,21 +288,14 @@ def main():
     parser = argparse.ArgumentParser(
         description="元数据审计工具 - 检查系统中所有文件的元数据完整性"
     )
-    parser.add_argument(
-        "--directory",
-        default=".",
-        help="要审计的目录（默认: 当前目录）"
-    )
+    parser.add_argument("--directory", default=".", help="要审计的目录（默认: 当前目录）")
     parser.add_argument(
         "--report",
         choices=["summary", "detailed", "weekly"],
         default="summary",
-        help="报告类型（summary: 摘要, detailed: 详细, weekly: 每周报告）"
+        help="报告类型（summary: 摘要, detailed: 详细, weekly: 每周报告）",
     )
-    parser.add_argument(
-        "--output",
-        help="输出文件路径（不指定则打印到标准输出）"
-    )
+    parser.add_argument("--output", help="输出文件路径（不指定则打印到标准输出）")
 
     args = parser.parse_args()
 

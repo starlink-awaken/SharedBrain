@@ -8,6 +8,7 @@ Summary: BaseMembrane compliance tests for D-Economy domain organs.
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -90,6 +91,7 @@ class TestEUMonitorBaseMembrane:
         class _FakeLedger:
             def get_balance(self):
                 return 500.0
+
         obj = EUMonitor(_FakeLedger())
         assert isinstance(obj, BaseMembrane), "EUMonitor must inherit BaseMembrane"
 
@@ -97,6 +99,7 @@ class TestEUMonitorBaseMembrane:
         class _FakeLedger:
             def get_balance(self):
                 return 500.0
+
         obj = EUMonitor(_FakeLedger())
         assert hasattr(obj, "metadata_path")
         assert "eu_monitor" in obj.metadata_path
@@ -105,6 +108,7 @@ class TestEUMonitorBaseMembrane:
         class _FakeLedger:
             def get_balance(self):
                 return 500.0
+
         obj = EUMonitor(_FakeLedger())
         assert hasattr(obj, "organ_name")
         assert obj.organ_name == "eu_monitor"
@@ -221,6 +225,7 @@ class TestExistingEconomyClassesSmoke:
 
     def test_all_new_converts_have_metadata_path(self):
         """All new PA-2 economy converts must have metadata_path set."""
+
         class _FakeLedger:
             def get_balance(self):
                 return 100.0
@@ -235,6 +240,7 @@ class TestExistingEconomyClassesSmoke:
 
     def test_all_new_converts_have_organ_name(self):
         """All new PA-2 economy converts must have organ_name set."""
+
         class _FakeLedger:
             def get_balance(self):
                 return 100.0

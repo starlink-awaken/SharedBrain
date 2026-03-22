@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -37,6 +38,7 @@ Constraint: "[!!] GITHUB_SYNAPSE_ISOLATION"
 # 职责: 封装 GitHub CLI (gh)，通过 A2A 总线向系统暴露 Git 托管能力。
 
 _log = logging.getLogger(__name__)
+
 
 class GithubSynapse(BaseMembrane):
     def __init__(self, binary_path: str = "gh"):

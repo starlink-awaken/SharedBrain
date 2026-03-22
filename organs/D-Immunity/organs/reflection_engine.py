@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # mypy: disable-error-code=no-redef
@@ -14,6 +15,7 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
+
     class _BaseMembrane(BaseMembrane):
         def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
             super().__init__()
@@ -21,6 +23,7 @@ except ImportError:
 
         def validate_internal_state(self) -> bool:
             return True
+
 
 try:
     from .env_resolver import Config
@@ -51,6 +54,7 @@ Constraint: "[!!] IMMUNE_REFLECTION"
 # 职责: 任务闭环后的逻辑审计与语义蒸馏。
 
 _log = logging.getLogger(__name__)
+
 
 class ReflectionEngine(_BaseMembrane):
     def __init__(self) -> None:

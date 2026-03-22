@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -31,18 +32,21 @@ from nucleus.Z_Spore.init.base_membrane import BaseMembrane, _SandboxManager  # 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
+
 class _ConcreteOrgan(BaseMembrane):
     """Minimal concrete subclass for testing."""
+
     def __init__(self, metadata_path: str = "organs/D-Test/organs/test_organ.py"):
         super().__init__(metadata_path=metadata_path)
 
 
 # ── T3a: Initialisation ───────────────────────────────────────────────────────
 
+
 class TestBaseMembrane_Init:
     def test_organ_id_is_valid_uuid(self):
         organ = _ConcreteOrgan()
-        val = uuid.UUID(organ.organ_id)   # raises if invalid
+        val = uuid.UUID(organ.organ_id)  # raises if invalid
         assert str(val) == organ.organ_id
 
     def test_initial_status_is_initializing(self):
@@ -85,6 +89,7 @@ class TestBaseMembrane_Init:
 
 # ── T3b: EU Budget / Metabolic Tax ───────────────────────────────────────────
 
+
 class TestBaseMembrane_MetabolicTax:
     def test_deduct_metabolic_tax_increases_energy_consumed(self):
         organ = _ConcreteOrgan()
@@ -118,6 +123,7 @@ class TestBaseMembrane_MetabolicTax:
 
 # ── T3c: Constraint Checking ─────────────────────────────────────────────────
 
+
 class TestBaseMembrane_ConstraintCheck:
     def test_constraint_check_no_validator_still_deducts(self):
         """When membrane validation is unavailable, fallback deducts 0.1 EU."""
@@ -150,6 +156,7 @@ class TestBaseMembrane_ConstraintCheck:
 
 
 # ── T3d: call() dispatch ─────────────────────────────────────────────────────
+
 
 class TestBaseMembrane_Call:
     def test_call_unknown_action_returns_error(self):
@@ -189,6 +196,7 @@ class TestBaseMembrane_Call:
 
 
 # ── T3e: SandboxManager ───────────────────────────────────────────────────────
+
 
 class TestSandboxManager:
     def test_activate_increments_ref_count(self):

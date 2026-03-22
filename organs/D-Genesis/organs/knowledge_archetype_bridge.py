@@ -103,8 +103,7 @@ class KnowledgeArchetypeBridge(BaseMembrane):
         patterns = distiller.recall_patterns(pattern_key)
 
         filtered = [
-            p for p in patterns
-            if p.get("metadata", {}).get("confidence", 0.0) >= min_confidence
+            p for p in patterns if p.get("metadata", {}).get("confidence", 0.0) >= min_confidence
         ]
 
         if not filtered:
@@ -218,7 +217,7 @@ class KnowledgeArchetypeBridge(BaseMembrane):
                 f"\n"
                 f"def apply_{sanitized.lower()}(context: dict) -> dict:\n"
                 f'    """Apply pattern {key} to the given context."""\n'
-                f"    return {{**context, \"pattern\": PATTERN_{sanitized}}}\n"
+                f'    return {{**context, "pattern": PATTERN_{sanitized}}}\n'
             )
             samples.append(snippet)
         return samples

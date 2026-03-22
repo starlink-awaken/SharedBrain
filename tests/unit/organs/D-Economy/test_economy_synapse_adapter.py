@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -38,6 +39,7 @@ from organs.D_Economy.organs.economy_synapse_adapter import (
 
 # ── fixtures ──────────────────────────────────────────────────────────────────
 
+
 def _make_mock_ledger(balance: float = 5000.0):
     ledger = MagicMock()
     ledger.get_balance.return_value = balance
@@ -59,6 +61,7 @@ def _envelope(action: str, eu_budget: float = 10.0, **extra) -> MessageEnvelope:
 
 
 # ── T: ISynapseWorker contract ────────────────────────────────────────────────
+
 
 class TestEconomySynapseAdapter_Contract:
     def test_is_isynapse_worker_subclass(self):
@@ -111,6 +114,7 @@ class TestEconomySynapseAdapter_Contract:
 
 
 # ── T: Action routing ─────────────────────────────────────────────────────────
+
 
 class TestEconomySynapseAdapter_Routing:
     def test_process_consume_calls_deduct_eu(self):

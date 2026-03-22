@@ -36,22 +36,26 @@ import pytest
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def calc(tmp_path: Path):
     """Fresh SLACalculator with isolated SQLite DB."""
     from organs.D_Monitoring.organs.sla_calculator import SLACalculator
+
     return SLACalculator(db_path=str(tmp_path / "sla.db"))
 
 
 @pytest.fixture()
 def calc_class():
     from organs.D_Monitoring.organs.sla_calculator import SLACalculator
+
     return SLACalculator
 
 
 # ===========================================================================
 # 1. Class-level constants
 # ===========================================================================
+
 
 class TestConstants:
     def test_target_sla_is_995(self, calc_class):
@@ -67,6 +71,7 @@ class TestConstants:
 # ===========================================================================
 # 2. record_event — basic persistence
 # ===========================================================================
+
 
 class TestRecordEvent:
     def test_record_success_event(self, calc):
@@ -97,6 +102,7 @@ class TestRecordEvent:
 # ===========================================================================
 # 3. get_availability
 # ===========================================================================
+
 
 class TestGetAvailability:
     def test_empty_service_returns_one(self, calc):
@@ -148,6 +154,7 @@ class TestGetAvailability:
 # ===========================================================================
 # 4. 99.5% threshold / breach detection
 # ===========================================================================
+
 
 class TestBreachDetection:
     def test_exactly_at_target_not_breaching(self, calc):
@@ -224,6 +231,7 @@ class TestConnectionLifecycle:
 # 5. get_sla_status — returned dict shape
 # ===========================================================================
 
+
 class TestGetSlaStatus:
     def test_keys_present(self, calc):
         calc.record_event("svc", success=True)
@@ -256,6 +264,7 @@ class TestGetSlaStatus:
 # ===========================================================================
 # 6. Alert callbacks
 # ===========================================================================
+
 
 class TestAlertCallbacks:
     def test_callback_fires_on_breach(self, calc):
@@ -318,6 +327,7 @@ class TestAlertCallbacks:
 # 7. History
 # ===========================================================================
 
+
 class TestHistory:
     def test_history_empty_for_unknown_service(self, calc):
         assert calc.get_history("unknown") == []
@@ -364,6 +374,7 @@ class TestHistory:
 # 8. Persistence — data survives between instances
 # ===========================================================================
 
+
 class TestPersistence:
     def test_events_survive_reinitialisation(self, tmp_path: Path):
         from organs.D_Monitoring.organs.sla_calculator import SLACalculator
@@ -393,6 +404,7 @@ class TestPersistence:
 # 9. Concurrent writes
 # ===========================================================================
 
+
 class TestConcurrentWrites:
     def test_concurrent_record_events(self, calc):
         errors: list[Exception] = []
@@ -412,7 +424,5 @@ class TestConcurrentWrites:
 
         assert errors == [], f"Concurrent errors: {errors}"
         # We have 6 threads × 50 = 300 events spread over 3 services
-        total = sum(
-            calc.get_sla_status(f"svc-{i}")["total_events"] for i in range(3)
-        )
+        total = sum(calc.get_sla_status(f"svc-{i}")["total_events"] for i in range(3))
         assert total == 300

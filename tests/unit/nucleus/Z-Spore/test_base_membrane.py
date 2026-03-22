@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -41,6 +42,7 @@ from nucleus.Z_Spore.init.base_membrane import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 class _ConcreteOrgan(BaseMembrane):
     """Minimal concrete subclass for testing."""
 
@@ -58,6 +60,7 @@ class _ConcreteOrgan(BaseMembrane):
 # BaseMembrane initialisation
 # ---------------------------------------------------------------------------
 
+
 def test_base_membrane_initial_status(tmp_path):
     os.environ["BOS_ROOT"] = str(tmp_path)
     organ = _ConcreteOrgan()
@@ -74,6 +77,7 @@ def test_base_membrane_organ_id_is_uuid_string(tmp_path):
     os.environ["BOS_ROOT"] = str(tmp_path)
     organ = _ConcreteOrgan()
     import re
+
     assert re.match(
         r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
         organ.organ_id,
@@ -97,6 +101,7 @@ def test_base_membrane_auto_creates_data_dir(tmp_path):
 # Lifecycle: initialize / shutdown
 # ---------------------------------------------------------------------------
 
+
 def test_initialize_sets_status_active(tmp_path):
     os.environ["BOS_ROOT"] = str(tmp_path)
     organ = _ConcreteOrgan()
@@ -115,6 +120,7 @@ def test_shutdown_sets_status_shutdown(tmp_path):
 # ---------------------------------------------------------------------------
 # call() dispatch
 # ---------------------------------------------------------------------------
+
 
 def test_call_dispatches_to_handler(tmp_path):
     os.environ["BOS_ROOT"] = str(tmp_path)
@@ -144,6 +150,7 @@ def test_call_returns_error_when_handler_raises(tmp_path):
 # Energy deduction
 # ---------------------------------------------------------------------------
 
+
 def test_deduct_metabolic_tax_increases_energy(tmp_path):
     os.environ["BOS_ROOT"] = str(tmp_path)
     organ = _ConcreteOrgan()
@@ -172,7 +179,10 @@ def test_report_to_economy_closes_async_call_when_no_event_loop(tmp_path):
             return {"status": "success", "uri": uri, "params": params}
 
     with (
-        patch("nucleus.Z_Spore.init.base_membrane._load_coordinator_class", return_value=_AsyncCoordinator),
+        patch(
+            "nucleus.Z_Spore.init.base_membrane._load_coordinator_class",
+            return_value=_AsyncCoordinator,
+        ),
         patch("asyncio.get_event_loop", side_effect=RuntimeError("no current event loop")),
         warnings.catch_warnings(record=True) as caught,
     ):
@@ -185,6 +195,7 @@ def test_report_to_economy_closes_async_call_when_no_event_loop(tmp_path):
 # ---------------------------------------------------------------------------
 # _AuditCacheManager
 # ---------------------------------------------------------------------------
+
 
 def test_audit_cache_miss_returns_none():
     _AuditCacheManager._cache.clear()
@@ -217,6 +228,7 @@ def test_audit_cache_evicts_when_over_limit():
 # ---------------------------------------------------------------------------
 # _SandboxManager
 # ---------------------------------------------------------------------------
+
 
 def test_sandbox_manager_activate_deactivate():
     # Reset to a clean state
@@ -262,6 +274,7 @@ def test_sandbox_manager_get_stats():
 # Membrane system class methods
 # ---------------------------------------------------------------------------
 
+
 def test_initialize_membrane_system_sets_flag(tmp_path):
     # Reset
     BaseMembrane._membrane_system_initialized = False
@@ -301,6 +314,7 @@ def test_membrane_system_accessors_before_init():
 # ---------------------------------------------------------------------------
 # membrane_audit_hook (no-op when sandbox not active)
 # ---------------------------------------------------------------------------
+
 
 def test_audit_hook_noop_when_sandbox_inactive():
     """Should return early without error when sandbox is not active."""

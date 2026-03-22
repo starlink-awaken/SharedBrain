@@ -7,6 +7,7 @@ class TestDKnowledgeIntegration:
     def test_module_import(self):
         """测试模块可以正常导入"""
         from organs.D_KnowledgeIntegration import api, core, services
+
         assert core is not None
         assert services is not None
         assert api is not None

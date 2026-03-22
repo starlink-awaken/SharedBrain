@@ -12,6 +12,7 @@ Security: expression evaluation uses a strict AST-based safe parser (TD-014).
 The built-in ``eval`` and ``exec`` builtins are never invoked.
 Only whitelisted AST node types and whitelisted ``math`` module functions are permitted.
 """
+
 from __future__ import annotations
 
 import ast

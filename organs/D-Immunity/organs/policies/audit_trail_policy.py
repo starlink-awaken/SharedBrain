@@ -108,8 +108,15 @@ class AuditTrailPolicy:
                 [*params, limit],
             ).fetchall()
         return [
-            {"id": r[0], "timestamp": r[1], "actor": r[2], "action": r[3],
-             "resource": r[4], "verdict": r[5], "detail": r[6]}
+            {
+                "id": r[0],
+                "timestamp": r[1],
+                "actor": r[2],
+                "action": r[3],
+                "resource": r[4],
+                "verdict": r[5],
+                "detail": r[6],
+            }
             for r in rows
         ]
 

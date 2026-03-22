@@ -71,14 +71,17 @@ from organs.D_Immunity.organs.security_manager import SecurityManager
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
 
+
 @pytest.fixture()
 def tmp_db(tmp_path):
     """Return path string for a fresh temporary SQLite database."""
     return str(tmp_path / "test_immunity.db")
 
+
 # =============================================================================
 # Part A: AuditLedger error paths
 # =============================================================================
+
 
 class TestAuditLedgerErrorPaths:
     """Edge cases for organs/D-Immunity/organs/audit_ledger.py."""
@@ -130,9 +133,11 @@ class TestAuditLedgerErrorPaths:
         except Exception as exc:  # noqa: BLE001
             pytest.fail(f"log_action raised unexpectedly: {exc}")
 
+
 # =============================================================================
 # Part B: RBAC error paths
 # =============================================================================
+
 
 class TestRBACErrorPaths:
     """Edge cases for organs/D-Immunity/organs/rbac.py."""
@@ -181,9 +186,11 @@ class TestRBACErrorPaths:
         assert "reviewer" in policy
         assert "executor" in policy
 
+
 # =============================================================================
 # Part C: ImmunityGuard error paths
 # =============================================================================
+
 
 class TestImmunityGuardErrorPaths:
     """Error-path tests for organs/D-Immunity/organs/immunity_guard.py."""
@@ -228,9 +235,11 @@ class TestImmunityGuardErrorPaths:
         except Exception as exc:  # noqa: BLE001
             pytest.fail(f"check_permission raised on empty inputs: {exc}")
 
+
 # =============================================================================
 # Part D: SecurityManager error paths
 # =============================================================================
+
 
 class TestSecurityManagerErrorPaths:
     """Edge cases for organs/D-Immunity/organs/security_manager.py."""
@@ -271,9 +280,11 @@ class TestSecurityManagerErrorPaths:
         filtered = mgr.filter_sensitive_info(original)
         assert "sk-abc123" not in str(filtered)
 
+
 # =============================================================================
 # Part E: RolePermissionManager error paths
 # =============================================================================
+
 
 class TestRolePermissionManagerErrorPaths:
     """Edge cases for organs/D-Immunity/organs/permission_checker.py."""

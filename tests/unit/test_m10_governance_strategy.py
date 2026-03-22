@@ -2,6 +2,7 @@
 
 Covers 6 strategy types, StrategySelector, CollabProtocolRegistry.
 """
+
 from __future__ import annotations
 
 import pytest

@@ -9,6 +9,7 @@ Layer: L0-L2
 Summary: 'ILS archetype default plugin implementations.'
 ---
 """
+
 from __future__ import annotations
 
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin

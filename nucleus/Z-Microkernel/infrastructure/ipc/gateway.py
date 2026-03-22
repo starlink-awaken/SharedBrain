@@ -8,6 +8,7 @@ Layer: L0
 Summary: AsyncIPCGateway — High-performance IPC via Unix Domain Sockets.
 ---
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -19,6 +20,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
+
 class AsyncIPCGateway:
     """[PB-5] 异步 IPC 网关，支持微内核与多进程 Worker 的双向通信。"""
 
@@ -26,19 +28,14 @@ class AsyncIPCGateway:
         self.socket_path = socket_path
         self._server: asyncio.AbstractServer | None = None
         self._connections: dict[str, asyncio.StreamWriter] = {}
-        self._handlers: dict[str, Callable] = {
-            "ping": self._handle_ping
-        }
+        self._handlers: dict[str, Callable] = {"ping": self._handle_ping}
 
     async def start(self) -> None:
         """启动 Unix Socket 服务端。"""
         if os.path.exists(self.socket_path):
             os.unlink(self.socket_path)
 
-        self._server = await asyncio.start_unix_server(
-            self._handle_client,
-            path=self.socket_path
-        )
+        self._server = await asyncio.start_unix_server(self._handle_client, path=self.socket_path)
         _log.info(f"[*] AsyncIPCGateway started on {self.socket_path}")
         asyncio.create_task(self._server.serve_forever())
 
@@ -52,7 +49,9 @@ class AsyncIPCGateway:
             os.unlink(self.socket_path)
         _log.info("[*] AsyncIPCGateway stopped")
 
-    async def _handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+    async def _handle_client(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
         """处理 Worker 的 Socket 连接。"""
         _log.debug("New connection received on IPC gateway")
         try:
@@ -71,7 +70,11 @@ class AsyncIPCGateway:
                     result = await handler(params)
                     response = {"jsonrpc": "2.0", "result": result, "id": msg_id}
                 else:
-                    response = {"jsonrpc": "2.0", "error": {"code": -32601, "message": "Method not found"}, "id": msg_id}
+                    response = {
+                        "jsonrpc": "2.0",
+                        "error": {"code": -32601, "message": "Method not found"},
+                        "id": msg_id,
+                    }
 
                 writer.write(json.dumps(response).encode())
                 await writer.drain()

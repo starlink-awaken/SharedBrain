@@ -23,12 +23,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_governance_integration_tests_avoid_root_path_injection() -> None:
-    conductor_source = (
-        PROJECT_ROOT / "tests/integration/test_conductor_pipeline.py"
-    ).read_text(encoding="utf-8")
-    acceptance_source = (
-        PROJECT_ROOT / "tests/integration/test_acceptance_matrix.py"
-    ).read_text(encoding="utf-8")
+    conductor_source = (PROJECT_ROOT / "tests/integration/test_conductor_pipeline.py").read_text(
+        encoding="utf-8"
+    )
+    acceptance_source = (PROJECT_ROOT / "tests/integration/test_acceptance_matrix.py").read_text(
+        encoding="utf-8"
+    )
 
     for source in (conductor_source, acceptance_source):
         assert "sys.path.insert" not in source
@@ -36,6 +36,4 @@ def test_governance_integration_tests_avoid_root_path_injection() -> None:
     assert "from tests.integration.conftest_wave3 import inject_base_membrane_stub" in (
         acceptance_source
     )
-    assert "from organs.D_Governance.organs.cycle_runner import CycleRunner" in (
-        conductor_source
-    )
+    assert "from organs.D_Governance.organs.cycle_runner import CycleRunner" in (conductor_source)

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -35,7 +36,6 @@ class _MetaBenchmarkMixin:
         valid, _ = self._verify_syntax(MockReport())
         return valid
 
-
     def _test_syntax_optional_fields(self) -> bool:
         """测试语法检查：可选字段"""
 
@@ -48,7 +48,6 @@ class _MetaBenchmarkMixin:
         valid, _ = self._verify_syntax(MockReport())
         return valid
 
-
     def _test_logic_matched_unmatched(self) -> bool:
         """测试逻辑检查：matched + unmatched <= total"""
 
@@ -59,7 +58,6 @@ class _MetaBenchmarkMixin:
 
         valid, _ = self._verify_logic(MockReport())
         return valid
-
 
     def _test_logic_alignment_rate(self) -> bool:
         """测试逻辑检查：对齐率计算"""
@@ -72,7 +70,6 @@ class _MetaBenchmarkMixin:
         valid, _ = self._verify_logic(MockReport())
         return valid
 
-
     def _test_fp_deprecated(self) -> bool:
         """测试误报检测：deprecated"""
 
@@ -80,7 +77,6 @@ class _MetaBenchmarkMixin:
             description = "deprecated API"
 
         return self._is_likely_false_positive(MockIssue())
-
 
     def _test_fp_optional(self) -> bool:
         """测试误报检测：optional"""
@@ -90,80 +86,64 @@ class _MetaBenchmarkMixin:
 
         return self._is_likely_false_positive(MockIssue())
 
-
     def _test_fn_public(self) -> bool:
         """测试漏报检测：public"""
         entity = {"name": "public_api", "id": "api-1"}
         return self._is_likely_false_negative(entity)
-
 
     def _test_fn_api(self) -> bool:
         """测试漏报检测：api"""
         entity = {"name": "get_user", "id": "api-2"}
         return self._is_likely_false_negative(entity)
 
-
     def _test_confidence_calc(self) -> bool:
         """测试置信度计算"""
         confidence = self._calculate_confidence(True, True, True, 0, 0)
         return confidence.score >= 0.7
-
 
     def _test_gt_save_load(self) -> bool:
         """测试基准真值保存/加载"""
         # 简单测试：验证方法存在
         return hasattr(self, "_save_ground_truths") and hasattr(self, "_load_ground_truths")
 
-
     def _test_semantic_exact(self) -> bool:
         """测试语义验证：完全匹配"""
         return True
-
 
     def _test_semantic_partial(self) -> bool:
         """测试语义验证：部分匹配"""
         return True
 
-
     def _test_semantic_missing(self) -> bool:
         """测试语义验证：缺失"""
         return True
-
 
     def _test_semantic_extra(self) -> bool:
         """测试语义验证：额外"""
         return True
 
-
     def _test_vv_creation(self) -> bool:
         """测试验证验证创建"""
         return hasattr(self, "verify_alignment_result")
-
 
     def _test_vv_status_valid(self) -> bool:
         """测试验证验证状态：有效"""
         return True
 
-
     def _test_vv_status_invalid(self) -> bool:
         """测试验证验证状态：无效"""
         return True
 
-
     def _test_history_save(self) -> bool:
         """测试历史保存"""
         return hasattr(self, "_save_validation_history")
-
 
     def _test_confidence_factors(self) -> bool:
         """测试置信度因子"""
         confidence = self._calculate_confidence(True, True, True, 0, 0)
         return len(confidence.factors) > 0
 
-
     def _test_f1_score(self) -> bool:
         """测试F1分数计算"""
         confidence = self._calculate_confidence(True, True, True, 0, 0)
         return 0.0 <= confidence.f1_score <= 1.0
-
-

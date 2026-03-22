@@ -76,8 +76,7 @@ def test_bin_python_sources_limit_active_sys_path_mutation_to_bootstrap_helpers(
         source = path.read_text(encoding="utf-8")
         lines = source.splitlines()
         has_active_sys_path_mutation = any(
-            line.lstrip().startswith(("sys.path.insert(", "sys.path.append("))
-            for line in lines
+            line.lstrip().startswith(("sys.path.insert(", "sys.path.append(")) for line in lines
         )
         if has_active_sys_path_mutation and path not in allowed_paths:
             offenders.append(str(path.relative_to(PROJECT_ROOT)))

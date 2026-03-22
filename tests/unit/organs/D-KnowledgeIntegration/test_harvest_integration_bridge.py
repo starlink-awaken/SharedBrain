@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Tests for HarvestIntegrationBridge — real SQLite, no mocks."""
+
 from __future__ import annotations
 
 import json
@@ -85,9 +86,14 @@ class TestSchemaCreation:
 class TestValidation:
     def test_validate_item_valid(self, bridge: HarvestIntegrationBridge) -> None:
         item = HarvestItem(
-            id=1, title="Good Title", content="Good content.",
-            source_url="https://example.com", quality_score=0.9,
-            content_hash="h1", created_at="2025-01-01", synced=False,
+            id=1,
+            title="Good Title",
+            content="Good content.",
+            source_url="https://example.com",
+            quality_score=0.9,
+            content_hash="h1",
+            created_at="2025-01-01",
+            synced=False,
         )
         vr = bridge.validate_item(item)
         assert vr.valid is True
@@ -95,9 +101,14 @@ class TestValidation:
 
     def test_validate_item_empty_content(self, bridge: HarvestIntegrationBridge) -> None:
         item = HarvestItem(
-            id=2, title="Title", content="",
-            source_url="", quality_score=0.9,
-            content_hash="h2", created_at="2025-01-01", synced=False,
+            id=2,
+            title="Title",
+            content="",
+            source_url="",
+            quality_score=0.9,
+            content_hash="h2",
+            created_at="2025-01-01",
+            synced=False,
         )
         vr = bridge.validate_item(item)
         assert vr.valid is False
@@ -105,9 +116,14 @@ class TestValidation:
 
     def test_validate_item_low_quality(self, bridge: HarvestIntegrationBridge) -> None:
         item = HarvestItem(
-            id=3, title="Title", content="Some content",
-            source_url="", quality_score=0.1,
-            content_hash="h3", created_at="2025-01-01", synced=False,
+            id=3,
+            title="Title",
+            content="Some content",
+            source_url="",
+            quality_score=0.1,
+            content_hash="h3",
+            created_at="2025-01-01",
+            synced=False,
         )
         vr = bridge.validate_item(item)
         assert vr.valid is False
@@ -122,9 +138,14 @@ class TestValidation:
 class TestTransform:
     def test_transform_to_triples_all_fields(self, bridge: HarvestIntegrationBridge) -> None:
         item = HarvestItem(
-            id=10, title="Machine Learning Basics", content="ML is a subset of AI.",
-            source_url="https://ml.org", quality_score=0.95,
-            content_hash="mlh", created_at="2025-06-01", synced=False,
+            id=10,
+            title="Machine Learning Basics",
+            content="ML is a subset of AI.",
+            source_url="https://ml.org",
+            quality_score=0.95,
+            content_hash="mlh",
+            created_at="2025-06-01",
+            synced=False,
         )
         triples = bridge.transform_to_triples(item)
         preds = [t.predicate for t in triples]
@@ -136,9 +157,14 @@ class TestTransform:
 
     def test_transform_to_triples_no_source(self, bridge: HarvestIntegrationBridge) -> None:
         item = HarvestItem(
-            id=11, title="Local Note", content="Some local knowledge.",
-            source_url="", quality_score=0.7,
-            content_hash="loc", created_at="2025-06-01", synced=False,
+            id=11,
+            title="Local Note",
+            content="Some local knowledge.",
+            source_url="",
+            quality_score=0.7,
+            content_hash="loc",
+            created_at="2025-06-01",
+            synced=False,
         )
         triples = bridge.transform_to_triples(item)
         preds = [t.predicate for t in triples]

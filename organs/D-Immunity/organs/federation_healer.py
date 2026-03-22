@@ -24,6 +24,7 @@ _log = logging.getLogger(__name__)
 # Data models
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class FailureRecord:
     id: str
@@ -122,6 +123,7 @@ def _failure_pattern_hash(component: str, error_type: str) -> str:
 # FederationHealer
 # ---------------------------------------------------------------------------
 
+
 class FederationHealer:
     """Cross-node healing broadcast for the D-Immunity domain.
 
@@ -185,8 +187,15 @@ class FederationHealer:
                 "INSERT INTO failure_records "
                 "(id, node_id, component, error_type, details, timestamp, healed) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (rec.id, rec.node_id, rec.component, rec.error_type,
-                 rec.details, rec.timestamp, int(rec.healed)),
+                (
+                    rec.id,
+                    rec.node_id,
+                    rec.component,
+                    rec.error_type,
+                    rec.details,
+                    rec.timestamp,
+                    int(rec.healed),
+                ),
             )
             self._conn.commit()
 
@@ -204,8 +213,14 @@ class FederationHealer:
                 "INSERT INTO healing_patches "
                 "(id, failure_id, node_id, patch_type, action, created_at) "
                 "VALUES (?, ?, ?, ?, ?, ?)",
-                (patch.id, patch.failure_id, patch.node_id, patch.patch_type,
-                 json.dumps(patch.action), patch.created_at),
+                (
+                    patch.id,
+                    patch.failure_id,
+                    patch.node_id,
+                    patch.patch_type,
+                    json.dumps(patch.action),
+                    patch.created_at,
+                ),
             )
             self._conn.commit()
 
@@ -215,8 +230,14 @@ class FederationHealer:
                 "INSERT OR IGNORE INTO immune_facts "
                 "(id, failure_pattern, patch_id, source_node, learned_at, applied_count) "
                 "VALUES (?, ?, ?, ?, ?, ?)",
-                (fact.id, fact.failure_pattern, fact.patch_id,
-                 fact.source_node, fact.learned_at, fact.applied_count),
+                (
+                    fact.id,
+                    fact.failure_pattern,
+                    fact.patch_id,
+                    fact.source_node,
+                    fact.learned_at,
+                    fact.applied_count,
+                ),
             )
             self._conn.commit()
 
@@ -264,15 +285,16 @@ class FederationHealer:
         )
 
     def _get_transport_class(self):  # noqa: ANN202
-        mod = importlib.import_module(
-            "nucleus.Z_Microkernel.mesh.protocols.federation_transport"
-        )
+        mod = importlib.import_module("nucleus.Z_Microkernel.mesh.protocols.federation_transport")
         return mod.FederationTransport
 
     # -- public API ---------------------------------------------------------
 
     def detect_failure(
-        self, component: str, error_type: str, details: str,
+        self,
+        component: str,
+        error_type: str,
+        details: str,
     ) -> FailureRecord:
         """Record a local failure.  Auto-heals if the pattern is already known."""
         rec = FailureRecord(
@@ -294,7 +316,9 @@ class FederationHealer:
                 self._increment_applied_count(pattern)
                 _log.info(
                     "Auto-healed %s:%s via immune fact %s",
-                    component, error_type, existing.id,
+                    component,
+                    error_type,
+                    existing.id,
                 )
 
         self._store_failure(rec)
@@ -389,10 +413,7 @@ class FederationHealer:
         action_name = patch.action.get("action", "unknown")
         try:
             if patch.patch_type == "config":
-                desc = (
-                    f"updated config {patch.action.get('key')} "
-                    f"= {patch.action.get('value')}"
-                )
+                desc = f"updated config {patch.action.get('key')} = {patch.action.get('value')}"
             elif patch.patch_type == "parameter":
                 desc = (
                     f"adjusted {patch.action.get('param')} "

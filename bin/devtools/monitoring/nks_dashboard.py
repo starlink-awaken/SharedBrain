@@ -80,6 +80,7 @@ try:
     from rich.table import Table
     from rich.text import Text
     from rich.tree import Tree
+
     _RICH_AVAILABLE = True
 except ImportError:  # pragma: no cover
     _RICH_AVAILABLE = False
@@ -251,7 +252,13 @@ class NKSDashboard:
     def _render_header(self) -> Panel:
         """Render dashboard header."""
         health_status = self._get_health_status()
-        health_color = "green" if health_status == "Healthy" else "yellow" if health_status == "Degraded" else "red"
+        health_color = (
+            "green"
+            if health_status == "Healthy"
+            else "yellow"
+            if health_status == "Degraded"
+            else "red"
+        )
 
         header_text = Text()
         header_text.append("🧠 B-OS NKS Dashboard", style="bold cyan")
@@ -428,7 +435,9 @@ class NKSDashboard:
             if centrality:
                 stats_text.append("\n[bold]Centrality[/]\n\n", style="underline")
                 stats_text.append(f"Degree: {centrality.total_degree}\n", style="cyan")
-                stats_text.append(f"In: {centrality.in_degree} / Out: {centrality.out_degree}\n", style="dim")
+                stats_text.append(
+                    f"In: {centrality.in_degree} / Out: {centrality.out_degree}\n", style="dim"
+                )
         except sqlite3.Error:
             pass
 
@@ -480,7 +489,9 @@ class NKSDashboard:
         for file_path in self.state.impact_files:
             impact = self._calculate_impact(file_path)
             risk_level = impact.get("risk_level", "LOW")
-            risk_color = {"HIGH": "red", "MEDIUM": "yellow", "LOW": "green"}.get(risk_level, "white")
+            risk_color = {"HIGH": "red", "MEDIUM": "yellow", "LOW": "green"}.get(
+                risk_level, "white"
+            )
             affected = impact.get("affected_count", 0)
             tests = impact.get("test_count", 0)
             score = impact.get("score", 0.0)
@@ -553,8 +564,13 @@ class NKSDashboard:
         details = Text()
         details.append("[bold]File Statistics[/]\n\n", style="underline")
         details.append(f"Total Files: {len(files)}\n", style="cyan")
-        details.append(f"Python Files: {sum(1 for f in files if f.get('path', '').endswith('.py'))}\n", style="green")
-        details.append(f"Total Entities: {sum(f.get('entity_count', 0) for f in files)}\n", style="yellow")
+        details.append(
+            f"Python Files: {sum(1 for f in files if f.get('path', '').endswith('.py'))}\n",
+            style="green",
+        )
+        details.append(
+            f"Total Entities: {sum(f.get('entity_count', 0) for f in files)}\n", style="yellow"
+        )
 
         # Combine tree and details
         content = Table.grid(expand=True)
@@ -701,11 +717,15 @@ class NKSDashboard:
         try:
             with self.store._get_connection() as conn:
                 # Entity count
-                row = conn.execute("SELECT COUNT(*) FROM entities WHERE is_canonical = 1").fetchone()
+                row = conn.execute(
+                    "SELECT COUNT(*) FROM entities WHERE is_canonical = 1"
+                ).fetchone()
                 entity_count = row[0] if row else 0
 
                 # Relation count
-                row = conn.execute("SELECT COUNT(*) FROM relations WHERE is_canonical = 1").fetchone()
+                row = conn.execute(
+                    "SELECT COUNT(*) FROM relations WHERE is_canonical = 1"
+                ).fetchone()
                 relation_count = row[0] if row else 0
 
                 # Candidate count
@@ -834,7 +854,9 @@ class NKSDashboard:
                     "WHERE r.source_id = ? AND r.relation_type = 'calls'",
                     (entity_id,),
                 ):
-                    callees.append({"id": rel_row[0], "name": rel_row[1], "type": rel_row[2] or "function"})
+                    callees.append(
+                        {"id": rel_row[0], "name": rel_row[1], "type": rel_row[2] or "function"}
+                    )
 
                 # Get incoming calls (callers)
                 callers = []
@@ -844,7 +866,9 @@ class NKSDashboard:
                     "WHERE r.target_id = ? AND r.relation_type = 'calls'",
                     (entity_id,),
                 ):
-                    callers.append({"id": rel_row[0], "name": rel_row[1], "type": rel_row[2] or "function"})
+                    callers.append(
+                        {"id": rel_row[0], "name": rel_row[1], "type": rel_row[2] or "function"}
+                    )
 
                 return {"callees": callees, "callers": callers}
         except sqlite3.Error:
@@ -1090,6 +1114,7 @@ Controls:
         if not db_path:
             # Try to find default database using Genomic Path Resolution
             from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
             possible_paths = [
                 Path(PathResolver.resolve_db("memory", "nks_graph.db")),
                 ROOT / "data" / "nks_graph.db",

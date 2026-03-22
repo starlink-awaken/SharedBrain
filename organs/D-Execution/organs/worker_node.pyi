@@ -9,10 +9,10 @@ from organs.D_Execution.organs.swarm_lifecycle_manager import (
 )
 
 class WorkerState(StrEnum):
-    IDLE = 'IDLE'
-    BUSY = 'BUSY'
-    DRAINING = 'DRAINING'
-    DEAD = 'DEAD'
+    IDLE = "IDLE"
+    BUSY = "BUSY"
+    DRAINING = "DRAINING"
+    DEAD = "DEAD"
 
 class WorkerNode(BaseMembrane):
     DEFAULT_CAPABILITIES: list[str]
@@ -20,7 +20,9 @@ class WorkerNode(BaseMembrane):
     node_id: Incomplete
     capabilities: list[str]
     persona: str
-    def __init__(self, node_id: str, capabilities: list[str] | None = None, spore_template: str | None = None) -> None: ...
+    def __init__(
+        self, node_id: str, capabilities: list[str] | None = None, spore_template: str | None = None
+    ) -> None: ...
     def declare_capabilities(self) -> dict[str, list[str]]: ...
     def can_handle(self, capability_hint: str) -> bool: ...
     def get_load_score(self) -> float: ...
@@ -30,4 +32,5 @@ class WorkerNode(BaseMembrane):
     def stop(self) -> None: ...
     def heartbeat(self) -> dict[str, Any]: ...
     def differentiate(self, spore_dna: dict[str, Any]) -> None: ...
+
 Worker_node = WorkerNode

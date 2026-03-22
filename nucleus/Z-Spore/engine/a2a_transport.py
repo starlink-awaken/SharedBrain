@@ -15,6 +15,7 @@ Tags:
   - nucleus
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -136,9 +137,7 @@ async def deliver_frame(target_id: str, frame: dict[str, Any]) -> dict[str, Any]
             result = await HttpRPCRelay.call_remote(endpoint, method, rpc_params)
 
             if result.get("status") != "error":
-                _log.debug(
-                    "A2A transport tier-2 (HTTP) → %s @ %s", target_id, endpoint
-                )
+                _log.debug("A2A transport tier-2 (HTTP) → %s @ %s", target_id, endpoint)
                 return {
                     "status": "delivered",
                     "tier": "http",
@@ -156,7 +155,5 @@ async def deliver_frame(target_id: str, frame: dict[str, Any]) -> dict[str, Any]
             _log.warning("A2A tier-2 (HTTP) failed for '%s': %s", target_id, exc)
 
     # ── Tier 3: undelivered ──────────────────────────────────────────────────
-    _log.debug(
-        "A2A transport: no delivery route for target '%s' — frame undelivered", target_id
-    )
+    _log.debug("A2A transport: no delivery route for target '%s' — frame undelivered", target_id)
     return {"status": "undelivered", "target": target_id}

@@ -23,6 +23,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class ContentVersion:
     """Track content version history"""
+
     content_hash: str
     previous_hash: str | None
     version_number: int
@@ -62,11 +63,11 @@ class ContentVersionTracker:
         Returns:
             SHA256 hash as hexadecimal string
         """
-        return hashlib.sha256(content.encode('utf-8'), usedforsecurity=False).hexdigest()
+        return hashlib.sha256(content.encode("utf-8"), usedforsecurity=False).hexdigest()
 
-    async def record_version(self, source_id: str,
-                            content: str,
-                            metadata: dict | None = None) -> ContentVersion:
+    async def record_version(
+        self, source_id: str, content: str, metadata: dict | None = None
+    ) -> ContentVersion:
         """
         Record new version of harvested content
 
@@ -93,15 +94,14 @@ class ContentVersionTracker:
             source_id=source_id,
             harvested_at=datetime.now(UTC).isoformat(),
             content_size=len(content),
-            metadata=metadata or {}
+            metadata=metadata or {},
         )
 
         # Append to version log
         await self._append_version_log(version)
 
         _log.info(
-            f"Recorded version {version_number} for {source_id} "
-            f"(hash: {content_hash[:16]}...)"
+            f"Recorded version {version_number} for {source_id} (hash: {content_hash[:16]}...)"
         )
 
         return version
@@ -132,8 +132,7 @@ class ContentVersionTracker:
 
         return None
 
-    async def get_version_history(self, source_id: str,
-                                  limit: int = 10) -> list[ContentVersion]:
+    async def get_version_history(self, source_id: str, limit: int = 10) -> list[ContentVersion]:
         """
         Get version history for source
 
@@ -170,13 +169,12 @@ class ContentVersionTracker:
         version_file = self._get_version_file(version.source_id)
 
         try:
-            with open(version_file, 'a') as f:
-                f.write(json.dumps(version.to_dict()) + '\n')
+            with open(version_file, "a") as f:
+                f.write(json.dumps(version.to_dict()) + "\n")
         except OSError as e:
             _log.error(f"Failed to write version log for {version.source_id}: {e}")
 
-    async def compare_versions(self, source_id: str,
-                             hash1: str, hash2: str) -> dict:
+    async def compare_versions(self, source_id: str, hash1: str, hash2: str) -> dict:
         """
         Compare two content versions and return diff summary
 
@@ -203,9 +201,8 @@ class ContentVersionTracker:
             "version2": v2.version_number,
             "size_delta": v2.content_size - v1.content_size,
             "time_delta": (
-                datetime.fromisoformat(v2.harvested_at) -
-                datetime.fromisoformat(v1.harvested_at)
-            ).total_seconds()
+                datetime.fromisoformat(v2.harvested_at) - datetime.fromisoformat(v1.harvested_at)
+            ).total_seconds(),
         }
 
     def get_statistics(self) -> dict:
@@ -223,7 +220,7 @@ class ContentVersionTracker:
                 with open(version_file) as f:
                     lines = f.readlines()
                     count = len(lines)
-                    source_id = version_file.stem.replace('_versions.jsonl', '')
+                    source_id = version_file.stem.replace("_versions.jsonl", "")
                     source_counts[source_id] = count
                     total_versions += count
             except (OSError, json.JSONDecodeError):
@@ -232,5 +229,5 @@ class ContentVersionTracker:
         return {
             "total_sources": len(source_counts),
             "total_versions": total_versions,
-            "sources": source_counts
+            "sources": source_counts,
         }

@@ -13,6 +13,7 @@ Tags:
 - excretion
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -31,20 +32,33 @@ from typing import Any
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 _log = logging.getLogger(__name__)
 
@@ -52,8 +66,17 @@ _log = logging.getLogger(__name__)
 # stripped or masked during neutralization.
 _TOXIC_KEYS: frozenset[str] = frozenset(
     {
-        "password", "passwd", "secret", "token", "api_key", "apikey",
-        "private_key", "credit_card", "ssn", "cvv", "auth",
+        "password",
+        "passwd",
+        "secret",
+        "token",
+        "api_key",
+        "apikey",
+        "private_key",
+        "credit_card",
+        "ssn",
+        "cvv",
+        "auth",
     }
 )
 

@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -48,49 +49,41 @@ class CompatibilityLayerCleaner:
         # 1. Remove LegacyRouterAdapter from compatibility.py
         compat_file = ROOT / "nucleus/Z-Microkernel/organs/uri/compatibility.py"
         if compat_file.exists():
-            content = compat_file.read_text(encoding='utf-8')
+            content = compat_file.read_text(encoding="utf-8")
 
             # Remove deprecated decorator
             content = re.sub(
-                r'def deprecated\(func\):.*?return wrapper\n\n',
-                '',
-                content,
-                flags=re.DOTALL
+                r"def deprecated\(func\):.*?return wrapper\n\n", "", content, flags=re.DOTALL
             )
 
             # Remove LegacyRouterAdapter class
             content = re.sub(
-                r'class LegacyRouterAdapter:.*?(?=class UnifiedURIRouter:)',
-                '',
+                r"class LegacyRouterAdapter:.*?(?=class UnifiedURIRouter:)",
+                "",
                 content,
-                flags=re.DOTALL
+                flags=re.DOTALL,
             )
 
             # Remove COMPATIBILITY_CONFIG
-            content = re.sub(
-                r'COMPATIBILITY_CONFIG = \{[^}]+\}\n\n',
-                '',
-                content,
-                flags=re.DOTALL
-            )
+            content = re.sub(r"COMPATIBILITY_CONFIG = \{[^}]+\}\n\n", "", content, flags=re.DOTALL)
 
             # Remove compatibility imports from __init__.py
             init_file = ROOT / "nucleus/Z-Microkernel/organs/uri/__init__.py"
             if init_file.exists():
-                init_content = init_file.read_text(encoding='utf-8')
-                init_content = re.sub(r'COMPATIBILITY_CONFIG,\s*', '', init_content)
-                init_content = re.sub(r'LegacyRouterAdapter,\s*', '', init_content)
-                init_content = re.sub(r'deprecated,\s*', '', init_content)
-                init_content = re.sub(r'"COMPATIBILITY_CONFIG",\s*', '', init_content)
-                init_content = re.sub(r'"LegacyRouterAdapter",\s*', '', init_content)
-                init_content = re.sub(r'"deprecated",\s*', '', init_content)
+                init_content = init_file.read_text(encoding="utf-8")
+                init_content = re.sub(r"COMPATIBILITY_CONFIG,\s*", "", init_content)
+                init_content = re.sub(r"LegacyRouterAdapter,\s*", "", init_content)
+                init_content = re.sub(r"deprecated,\s*", "", init_content)
+                init_content = re.sub(r'"COMPATIBILITY_CONFIG",\s*', "", init_content)
+                init_content = re.sub(r'"LegacyRouterAdapter",\s*', "", init_content)
+                init_content = re.sub(r'"deprecated",\s*', "", init_content)
 
                 if not self.dry_run:
-                    init_file.write_text(init_content, encoding='utf-8')
+                    init_file.write_text(init_content, encoding="utf-8")
                 click.echo(f"  ✓ Updated: {init_file.relative_to(ROOT)}")
 
             if not self.dry_run:
-                compat_file.write_text(content, encoding='utf-8')
+                compat_file.write_text(content, encoding="utf-8")
             click.echo(f"  ✓ Cleaned: {compat_file.relative_to(ROOT)}")
 
     def update_storage_provider(self):
@@ -124,34 +117,42 @@ class CompatibilityLayerCleaner:
             if not full_path.exists():
                 continue
 
-            content = full_path.read_text(encoding='utf-8')
+            content = full_path.read_text(encoding="utf-8")
             original = content
 
             # Replace PersistenceProvider.get_connection with get_relational_provider
             content = re.sub(
-                r'PersistenceProvider\.get_connection\(([^)]+)\)',
-                r'get_relational_provider(\1).connect(); provider.connection',
-                content
+                r"PersistenceProvider\.get_connection\(([^)]+)\)",
+                r"get_relational_provider(\1).connect(); provider.connection",
+                content,
             )
 
             # Simpler replacement for with statements
             content = re.sub(
-                r'with PersistenceProvider\.get_connection\(([^)]+)\) as conn:',
-                r'provider = get_relational_provider(\1)\n        provider.connect()\n        with provider.connection as conn:',
-                content
+                r"with PersistenceProvider\.get_connection\(([^)]+)\) as conn:",
+                r"provider = get_relational_provider(\1)\n        provider.connect()\n        with provider.connection as conn:",
+                content,
             )
 
             # Add import if needed
-            if 'get_relational_provider' in content and 'from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import get_relational_provider' not in content:
+            if (
+                "get_relational_provider" in content
+                and "from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import get_relational_provider"
+                not in content
+            ):
                 # Find the import section
-                import_match = re.search(r'(from nucleus\.Z_Microkernel\..*?import.*?\n)', content)
+                import_match = re.search(r"(from nucleus\.Z_Microkernel\..*?import.*?\n)", content)
                 if import_match:
                     insert_pos = import_match.end()
-                    content = content[:insert_pos] + 'from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import get_relational_provider\n' + content[insert_pos:]
+                    content = (
+                        content[:insert_pos]
+                        + "from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import get_relational_provider\n"
+                        + content[insert_pos:]
+                    )
 
             if content != original:
                 if not self.dry_run:
-                    full_path.write_text(content, encoding='utf-8')
+                    full_path.write_text(content, encoding="utf-8")
                 click.echo(f"  ✓ Updated: {full_path.relative_to(ROOT)}")
                 self.updates.append(str(full_path.relative_to(ROOT)))
 
@@ -166,18 +167,18 @@ class CompatibilityLayerCleaner:
             if not full_path.exists():
                 continue
 
-            content = full_path.read_text(encoding='utf-8')
+            content = full_path.read_text(encoding="utf-8")
 
             # Remove the deprecated get_connection method
             content = re.sub(
                 r'    @staticmethod\s+def get_connection\(.*?\):.*?""".*?""".*?provider\.connect\(\).*?return provider\.connection\n\n',
-                '',
+                "",
                 content,
-                flags=re.DOTALL
+                flags=re.DOTALL,
             )
 
             if not self.dry_run:
-                full_path.write_text(content, encoding='utf-8')
+                full_path.write_text(content, encoding="utf-8")
             click.echo(f"  ✓ Removed deprecated method from: {full_path.relative_to(ROOT)}")
 
     def update_role_permissions(self):
@@ -187,49 +188,46 @@ class CompatibilityLayerCleaner:
         # Update role.py to remove strict parameter handling
         role_file = ROOT / "nucleus/interfaces/role.py"
         if role_file.exists():
-            content = role_file.read_text(encoding='utf-8')
+            content = role_file.read_text(encoding="utf-8")
 
             # Remove the strict parameter warning
             content = re.sub(
                 r'        if kwargs\.get\("strict"\):.*?            \)\n',
-                '',
+                "",
                 content,
-                flags=re.DOTALL
+                flags=re.DOTALL,
             )
 
             # Update docstring to remove strict parameter mention
             content = re.sub(
-                r'        \.\. deprecated:: \*strict\* kwarg.*?            silently ignored\..*?\n\n',
-                '',
+                r"        \.\. deprecated:: \*strict\* kwarg.*?            silently ignored\..*?\n\n",
+                "",
                 content,
-                flags=re.DOTALL
+                flags=re.DOTALL,
             )
 
             if not self.dry_run:
-                role_file.write_text(content, encoding='utf-8')
+                role_file.write_text(content, encoding="utf-8")
             click.echo(f"  ✓ Cleaned: {role_file.relative_to(ROOT)}")
 
         # Update test file to remove strict parameter tests
         test_file = ROOT / "tests/unit/nucleus/interfaces/test_role.py"
         if test_file.exists():
-            content = test_file.read_text(encoding='utf-8')
+            content = test_file.read_text(encoding="utf-8")
 
             # Remove strict parameter from test calls
-            content = re.sub(r', strict=True', '', content)
-            content = re.sub(r', strict=False', '', content)
-            content = re.sub(r'strict=True', '', content)
-            content = re.sub(r'strict=False', '', content)
+            content = re.sub(r", strict=True", "", content)
+            content = re.sub(r", strict=False", "", content)
+            content = re.sub(r"strict=True", "", content)
+            content = re.sub(r"strict=False", "", content)
 
             # Remove test methods for strict parameter
             content = re.sub(
-                r'    def test_strict_.*?(?=    def test_|\Z)',
-                '',
-                content,
-                flags=re.DOTALL
+                r"    def test_strict_.*?(?=    def test_|\Z)", "", content, flags=re.DOTALL
             )
 
             if not self.dry_run:
-                test_file.write_text(content, encoding='utf-8')
+                test_file.write_text(content, encoding="utf-8")
             click.echo(f"  ✓ Updated: {test_file.relative_to(ROOT)}")
 
     def generate_report(self):
@@ -271,9 +269,7 @@ def main():
 
     parser = argparse.ArgumentParser(description="Clean up compatibility layers")
     parser.add_argument(
-        "--execute",
-        action="store_true",
-        help="Execute the cleanup (default is dry-run)"
+        "--execute", action="store_true", help="Execute the cleanup (default is dry-run)"
     )
 
     args = parser.parse_args()

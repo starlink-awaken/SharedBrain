@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -269,12 +270,22 @@ class TestAnalyzeAndCrystallize(unittest.TestCase):
         agents = [
             {
                 "agent_id": "a1",
-                "performance_data": {"accuracy": 0.9, "speed": 0.8, "collaboration": 0.85, "creativity": 0.75},
+                "performance_data": {
+                    "accuracy": 0.9,
+                    "speed": 0.8,
+                    "collaboration": 0.85,
+                    "creativity": 0.75,
+                },
                 "persona": "p1",
             },
             {
                 "agent_id": "a2",
-                "performance_data": {"accuracy": 0.3, "speed": 0.2, "collaboration": 0.2, "creativity": 0.1},
+                "performance_data": {
+                    "accuracy": 0.3,
+                    "speed": 0.2,
+                    "collaboration": 0.2,
+                    "creativity": 0.1,
+                },
                 "persona": "p2",
             },
         ]
@@ -319,7 +330,12 @@ class TestAnalyzeAndCrystallize(unittest.TestCase):
         agents = [
             {
                 "agent_id": "a3",
-                "performance_data": {"accuracy": 0.8, "speed": 0.7, "collaboration": 0.75, "creativity": 0.6},
+                "performance_data": {
+                    "accuracy": 0.8,
+                    "speed": 0.7,
+                    "collaboration": 0.75,
+                    "creativity": 0.6,
+                },
                 "persona": "p3",
             }
         ]

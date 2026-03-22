@@ -13,6 +13,7 @@ Thread-local storage allows implicit propagation: set the current trace
 at the entry point and downstream helpers (e.g. ``stream_worker_event``)
 pick it up automatically.
 """
+
 from __future__ import annotations
 
 import threading

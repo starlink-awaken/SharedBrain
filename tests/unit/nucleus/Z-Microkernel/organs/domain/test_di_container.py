@@ -176,7 +176,9 @@ def test_dispose_propagates_unsupported_custom_cleanup_failures() -> None:
 
 def test_unregister_propagates_unsupported_custom_cleanup_failures_after_removing_service() -> None:
     container = DIContainer()
-    failing_singleton = _DisposableService(CustomDisposeError("unsupported unregister dispose failed"))
+    failing_singleton = _DisposableService(
+        CustomDisposeError("unsupported unregister dispose failed")
+    )
 
     container.register("singleton", failing_singleton, Lifecycle.SINGLETON)
 
@@ -189,9 +191,13 @@ def test_unregister_propagates_unsupported_custom_cleanup_failures_after_removin
     assert "singleton" not in container._lifecycle
 
 
-def test_scoped_manager_exit_propagates_unsupported_custom_cleanup_failures_after_restoring_scope() -> None:
+def test_scoped_manager_exit_propagates_unsupported_custom_cleanup_failures_after_restoring_scope() -> (
+    None
+):
     container = DIContainer()
-    failing_scoped = _DisposableService(CustomDisposeError("unsupported scoped exit dispose failed"))
+    failing_scoped = _DisposableService(
+        CustomDisposeError("unsupported scoped exit dispose failed")
+    )
     healthy_scoped = _DisposableService()
     container._current_scope = "outer"
     lifecycle = container.lifecycle("request")

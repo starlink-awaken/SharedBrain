@@ -75,6 +75,7 @@ def get_staged_files() -> list[Path]:
     except subprocess.CalledProcessError:
         return []
 
+
 def main():
     """Main entry point."""
     # Find project root
@@ -95,15 +96,20 @@ def main():
         try:
             content = file_path.read_text(encoding="utf-8")
             import re
+
             debts = len(re.findall(r"TODO|FIXME|XXX", content, re.IGNORECASE))
             total_debts += debts
         except Exception:
             pass
-            
+
     if total_debts > 0:
-        click.echo(f"⚠️  [Debt Gating] Detected {total_debts} technical debts (TODO/FIXME/XXX) in staged files.")
+        click.echo(
+            f"⚠️  [Debt Gating] Detected {total_debts} technical debts (TODO/FIXME/XXX) in staged files."
+        )
         if total_debts > 5:
-            click.echo("❌ COMMIT BLOCKED: System entropy too high. Please resolve technical debts before committing new code.")
+            click.echo(
+                "❌ COMMIT BLOCKED: System entropy too high. Please resolve technical debts before committing new code."
+            )
             click.echo("💡 Hint: You are in 'Final Reality Singularity'. No new TODOs are allowed.")
             sys.exit(1)
 
@@ -191,6 +197,7 @@ def main():
 
     click.echo("\n✅ Commit allowed.")
     sys.exit(0)
+
 
 if __name__ == "__main__":
     try:

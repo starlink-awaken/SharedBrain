@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -224,10 +225,16 @@ class EconomicGovernor(BaseMembrane):
 
     def _warn(self, nectar: float, eu: float, ratio: float) -> None:
         """Emit a conservation warning to stdout."""
-        _log.warning("⚠️  [EconomicGovernor] Conservation breach: "
+        _log.warning(
+            "⚠️  [EconomicGovernor] Conservation breach: "
             "nectar=%s EU, consumed=%s EU, "
             "ratio=%s > %s. "
-            "Pause reward distribution until ratio recovers.", nectar, eu, ratio, CONSERVATION_RATIO_MAX)
+            "Pause reward distribution until ratio recovers.",
+            nectar,
+            eu,
+            ratio,
+            CONSERVATION_RATIO_MAX,
+        )
 
     def validate_internal_state(self) -> bool:  # type: ignore[override]
         return True

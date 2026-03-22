@@ -24,15 +24,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_metabolism_integration_tests_use_canonical_imports() -> None:
-    real_digestion_source = (
-        PROJECT_ROOT / "tests/integration/test_real_digestion.py"
-    ).read_text(encoding="utf-8")
+    real_digestion_source = (PROJECT_ROOT / "tests/integration/test_real_digestion.py").read_text(
+        encoding="utf-8"
+    )
     energy_lifecycle_source = (
         PROJECT_ROOT / "tests/integration/test_energy_lifecycle.py"
     ).read_text(encoding="utf-8")
-    distributor_source = (
-        PROJECT_ROOT / "organs/D-Economy/organs/energy_distributor.py"
-    ).read_text(encoding="utf-8")
+    distributor_source = (PROJECT_ROOT / "organs/D-Economy/organs/energy_distributor.py").read_text(
+        encoding="utf-8"
+    )
 
     for source in (real_digestion_source, energy_lifecycle_source):
         assert "sys.path.insert" not in source

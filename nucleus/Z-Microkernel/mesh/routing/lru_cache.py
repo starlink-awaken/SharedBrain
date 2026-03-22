@@ -52,7 +52,9 @@ class LRUCache:
         """
         self.max_size = max_size
         self.ttl = ttl
-        self._cache: OrderedDict[str, tuple[Callable, float]] = OrderedDict()  # key -> (handler, expiry_time)
+        self._cache: OrderedDict[str, tuple[Callable, float]] = (
+            OrderedDict()
+        )  # key -> (handler, expiry_time)
         self._lock = RLock()
         self._hits = 0
         self._misses = 0

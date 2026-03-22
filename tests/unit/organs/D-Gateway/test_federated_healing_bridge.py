@@ -189,16 +189,28 @@ class TestProposeHealing:
         """propose_healing rejects when max_pending_patches is reached."""
         coord = FederatedHealingCoordinator(max_pending_patches=2)
         e1 = HealingEvent(
-            node_id="n", patch_id="p-1", failure_pattern="f",
-            patch_diff="d", validation_result={}, source_node="n",
+            node_id="n",
+            patch_id="p-1",
+            failure_pattern="f",
+            patch_diff="d",
+            validation_result={},
+            source_node="n",
         )
         e2 = HealingEvent(
-            node_id="n", patch_id="p-2", failure_pattern="f",
-            patch_diff="d", validation_result={}, source_node="n",
+            node_id="n",
+            patch_id="p-2",
+            failure_pattern="f",
+            patch_diff="d",
+            validation_result={},
+            source_node="n",
         )
         e3 = HealingEvent(
-            node_id="n", patch_id="p-3", failure_pattern="f",
-            patch_diff="d", validation_result={}, source_node="n",
+            node_id="n",
+            patch_id="p-3",
+            failure_pattern="f",
+            patch_diff="d",
+            validation_result={},
+            source_node="n",
         )
         await coord.propose_healing(e1)
         await coord.propose_healing(e2)
@@ -458,8 +470,12 @@ class TestPendingAndHistory:
         """get_healing_history caps results at the requested limit."""
         for i in range(5):
             e = HealingEvent(
-                node_id="n", patch_id=f"p-{i}", failure_pattern="f",
-                patch_diff="d", validation_result={}, source_node="n",
+                node_id="n",
+                patch_id=f"p-{i}",
+                failure_pattern="f",
+                patch_diff="d",
+                validation_result={},
+                source_node="n",
             )
             await coordinator.propose_healing(e)
 
@@ -550,9 +566,14 @@ class TestCallDispatch:
             "source_node": "n1",
         }
         coordinator.call("propose", params)
-        result = coordinator.call("vote", {
-            "patch_id": "cv-1", "node_id": "voter-1", "approved": True,
-        })
+        result = coordinator.call(
+            "vote",
+            {
+                "patch_id": "cv-1",
+                "node_id": "voter-1",
+                "approved": True,
+            },
+        )
         assert result["status"] == "vote_recorded"
 
     async def test_call_unknown_action(

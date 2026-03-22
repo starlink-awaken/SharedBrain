@@ -7,16 +7,17 @@ Version: 1.0.0
 Summary: "Semantic Reranker for context optimization and token reduction."
 ---
 """
+
 from __future__ import annotations
 
 import logging
-import asyncio
-from typing import Any, Dict, List
+from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 
 _log = logging.getLogger(__name__)
+
 
 class SemanticReranker(BaseMembrane):
     """
@@ -29,8 +30,8 @@ class SemanticReranker(BaseMembrane):
         self._oracle = InferenceOracle.get_instance()
 
     async def rerank(
-        self, query: str, candidates: List[Dict[str, Any]], eu_budget: float = 1.0
-    ) -> List[Dict[str, Any]]:
+        self, query: str, candidates: list[dict[str, Any]], eu_budget: float = 1.0
+    ) -> list[dict[str, Any]]:
         """
         根据预算选择重排序策略。
         """
@@ -39,13 +40,19 @@ class SemanticReranker(BaseMembrane):
 
         # 策略阈值：超过 10 EU 则视为高价值任务，启用 LLM Reranker
         if eu_budget > 10.0:
-            _log.info(f"🧠 [Reranker] High-value task (budget={eu_budget}). Using LLM-based reranking.")
+            _log.info(
+                f"🧠 [Reranker] High-value task (budget={eu_budget}). Using LLM-based reranking."
+            )
             return await self._rerank_with_llm(query, candidates)
         else:
-            _log.debug(f"⚡ [Reranker] Standard task (budget={eu_budget}). Using local vector-based reranking.")
+            _log.debug(
+                f"⚡ [Reranker] Standard task (budget={eu_budget}). Using local vector-based reranking."
+            )
             return self._rerank_with_vector(query, candidates)
 
-    def _rerank_with_vector(self, query: str, candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def _rerank_with_vector(
+        self, query: str, candidates: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
         """
         使用本地启发式算法进行重排序。 (RFC-031 Aligned)
         算法：Score = (KeywordOverlap * 0.7) + (Importance * 0.3)
@@ -57,22 +64,24 @@ class SemanticReranker(BaseMembrane):
             # 提取事实文本
             fact_text = f"{fact['sub']} {fact['pred']} {fact['obj']}".lower()
             fact_words = set(fact_text.split())
-            
+
             # 计算关键词重叠度 (Jaccard-like)
             intersection = query_words.intersection(fact_words)
             overlap_score = len(intersection) / len(query_words) if query_words else 0.0
-            
+
             # 综合评分
             importance = fact.get("importance", 0.5)
             final_score = (overlap_score * 0.7) + (importance * 0.3)
-            
+
             scored_candidates.append((final_score, fact))
 
         # 降序排列并取 Top 10
         scored_candidates.sort(key=lambda x: x[0], reverse=True)
         return [item[1] for item in scored_candidates[:10]]
 
-    async def _rerank_with_llm(self, query: str, candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    async def _rerank_with_llm(
+        self, query: str, candidates: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
         """
         调用大模型对上下文进行精细重排序。
         """
@@ -80,8 +89,10 @@ class SemanticReranker(BaseMembrane):
         prompt = f"Given the query: '{query}', rate the relevance of each of the following facts from 0 to 10.\n"
         for i, f in enumerate(candidates):
             prompt += f"[{i}] {f['sub']} {f['pred']} {f['obj']}\n"
-        
-        prompt += "\nOutput ONLY a comma-separated list of indices sorted by relevance (e.g., 2,0,1)."
+
+        prompt += (
+            "\nOutput ONLY a comma-separated list of indices sorted by relevance (e.g., 2,0,1)."
+        )
 
         res = await self._oracle.infer(prompt, provider_id=None)
         if res["status"] == "success":
@@ -92,8 +103,10 @@ class SemanticReranker(BaseMembrane):
                 for idx in indices:
                     if 0 <= idx < len(candidates):
                         reranked.append(candidates[idx])
-                return reranked[:15] # LLM 模式可以稍微宽容一点
+                return reranked[:15]  # LLM 模式可以稍微宽容一点
             except (ValueError, AttributeError):
-                _log.warning("⚠️ [Reranker] LLM ranking parse failed. Falling back to default order.")
-        
+                _log.warning(
+                    "⚠️ [Reranker] LLM ranking parse failed. Falling back to default order."
+                )
+
         return candidates[:10]

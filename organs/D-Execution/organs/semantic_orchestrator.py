@@ -307,8 +307,7 @@ class SemanticOrchestrator(BaseMembrane):
             else:
                 # Dynamic Differentiation: Create a virtual role for this specific intent
                 virtual_role_id = (
-                    f"VIRTUAL-{particle.intent[:10].upper()}-"
-                    f"{uuid.uuid4().hex[:4].upper()}"
+                    f"VIRTUAL-{particle.intent[:10].upper()}-{uuid.uuid4().hex[:4].upper()}"
                 )
                 particle.assigned_role = virtual_role_id
                 particle.stage = MetabolicStage.ABSORBED
@@ -597,8 +596,7 @@ class SemanticOrchestrator(BaseMembrane):
                 envelope.context["assigned_worker"] = new_worker
                 envelope.context["conflict_status"] = "REASSIGNED"
                 logger.info(
-                    f"[SemanticOrchestrator] Conflict resolved: "
-                    f"{envelope.task_id} → {new_worker}"
+                    f"[SemanticOrchestrator] Conflict resolved: {envelope.task_id} → {new_worker}"
                 )
             else:
                 # No alternative — queue for later execution
@@ -631,8 +629,7 @@ class SemanticOrchestrator(BaseMembrane):
                         f"conflict_pending {envelope.task_id}: {exc}"
                     )
                 logger.warning(
-                    f"[SemanticOrchestrator] No alternative worker for "
-                    f"{envelope.task_id} — queued"
+                    f"[SemanticOrchestrator] No alternative worker for {envelope.task_id} — queued"
                 )
 
             resolved.append(envelope)
@@ -719,8 +716,7 @@ class SemanticOrchestrator(BaseMembrane):
         summary = (
             f"{len(completed)}/{total} completed, "
             f"{len(failed)}/{total} failed, "
-            f"{len(pending)}/{total} still pending"
-            + (" (timeout)" if pending else "")
+            f"{len(pending)}/{total} still pending" + (" (timeout)" if pending else "")
         )
 
         logger.info(f"[SemanticOrchestrator] consolidate_results → {summary}")
@@ -816,8 +812,7 @@ class SemanticOrchestrator(BaseMembrane):
 
         # Build a serialisable view of assignments (worker → task_ids)
         assignments_summary: dict[str, list[str]] = {
-            wid: [e.task_id for e in envs]
-            for wid, envs in assignments.items()
+            wid: [e.task_id for e in envs] for wid, envs in assignments.items()
         }
 
         result: dict[str, Any] = {

@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -54,9 +55,9 @@ def test_dexecution_cleaned_test_modules_do_not_reintroduce_legacy_import_hacks(
 
 def test_output_reshaper_shim_avoids_file_loader_hacks() -> None:
     repo_root = Path(__file__).resolve().parents[4]
-    source = (
-        repo_root / "organs/D-Execution/organs/output_reshaper.py"
-    ).read_text(encoding="utf-8")
+    source = (repo_root / "organs/D-Execution/organs/output_reshaper.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "spec_from_file_location" not in source
     assert "_output_reshaper_core" not in source

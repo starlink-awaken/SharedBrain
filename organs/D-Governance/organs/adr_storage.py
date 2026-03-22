@@ -54,7 +54,7 @@ _VALID_STATUSES: frozenset[str] = frozenset(
 _TRANSITIONS: dict[str, frozenset[str]] = {
     ADR_DRAFT: frozenset({ADR_REVIEW}),
     ADR_REVIEW: frozenset({ADR_DECIDED, ADR_ACCEPTED, ADR_DRAFT}),
-    ADR_DECIDED: frozenset({ADR_SUPERSEDED, ADR_REVIEW}),   # re-evaluation path
+    ADR_DECIDED: frozenset({ADR_SUPERSEDED, ADR_REVIEW}),  # re-evaluation path
     ADR_ACCEPTED: frozenset({ADR_SUPERSEDED, ADR_REVIEW}),  # same as DECIDED
     ADR_SUPERSEDED: frozenset(),
 }
@@ -245,9 +245,7 @@ class SQLiteADRStorage:
     def get(self, adr_id: str) -> ADRRecord | None:
         """Retrieve an ADR by ID, or *None* if not found."""
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM adrs WHERE id = ?", (adr_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM adrs WHERE id = ?", (adr_id,)).fetchone()
         return self._row_to_record(row) if row else None
 
     def list(self, status: str | None = None) -> list[ADRRecord]:
@@ -259,9 +257,7 @@ class SQLiteADRStorage:
                     (status,),
                 ).fetchall()
             else:
-                rows = conn.execute(
-                    "SELECT * FROM adrs ORDER BY created_at DESC"
-                ).fetchall()
+                rows = conn.execute("SELECT * FROM adrs ORDER BY created_at DESC").fetchall()
         return [self._row_to_record(r) for r in rows]
 
     def update(

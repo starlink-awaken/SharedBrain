@@ -9,6 +9,7 @@ Version: 1.1.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -25,9 +26,11 @@ except ImportError:
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.soul_handshake")
@@ -106,7 +109,7 @@ class SoulHandshake(BaseMembrane):
             "node_id": self.node_id,
             "cluster_key": self.cluster_key,
             "timestamp": time.time(),
-            "capabilities": self._get_local_capabilities()
+            "capabilities": self._get_local_capabilities(),
         }
 
         try:
@@ -116,20 +119,16 @@ class SoulHandshake(BaseMembrane):
                     data = response.json()
                     if data.get("success"):
                         peer_id = data["data"]["node_id"]
-                        logger.info(
-                            f"✅ [SoulHandshake] Handshake successful with {peer_id}"
-                        )
+                        logger.info(f"✅ [SoulHandshake] Handshake successful with {peer_id}")
                         return data["data"]
                     else:
                         msg = data.get("message")
                         logger.warning(
-                            f"❌ [SoulHandshake] Handshake rejected by "
-                            f"{remote_ip}: {msg}"
+                            f"❌ [SoulHandshake] Handshake rejected by {remote_ip}: {msg}"
                         )
                 else:
                     logger.warning(
-                        f"⚠️ [SoulHandshake] Handshake failed with "
-                        f"status {response.status_code}"
+                        f"⚠️ [SoulHandshake] Handshake failed with status {response.status_code}"
                     )
         except (httpx.HTTPError, OSError, ConnectionError) as e:
             logger.debug(f"Handshake initiation error: {e}")
@@ -145,8 +144,7 @@ class SoulHandshake(BaseMembrane):
 
         if received_key != self.cluster_key:
             logger.warning(
-                f"🛡️ [SoulHandshake] Unauthorized handshake attempt "
-                f"from {remote_node_id}"
+                f"🛡️ [SoulHandshake] Unauthorized handshake attempt from {remote_node_id}"
             )
             raise ValueError("Invalid cluster key")
 
@@ -157,7 +155,7 @@ class SoulHandshake(BaseMembrane):
             "node_id": self.node_id,
             "status": "ALIVE",
             "capabilities": self._get_local_capabilities(),
-            "timestamp": time.time()
+            "timestamp": time.time(),
         }
 
     def _get_local_capabilities(self) -> dict[str, Any]:
@@ -168,7 +166,7 @@ class SoulHandshake(BaseMembrane):
         return {
             "execution": ["parallel_symphony", "git_worktree"],
             "memory": ["fact_graph", "vector_index"],
-            "workers": ["cli_avatar", "internal_llm"]
+            "workers": ["cli_avatar", "internal_llm"],
         }
 
     async def join_cluster(self, seed_nodes: list[tuple[str, int]]) -> dict:

@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 """
@@ -24,8 +25,10 @@ from pathlib import Path
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
 
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -50,7 +53,6 @@ Constraint: "[!!] AUTO_EVOLUTION_DAEMON"
 # 职责: 自动从生命周期复盘中识别高价值资产，并执行“逆转录”沉淀至原型库。
 
 _log = logging.getLogger(__name__)
-
 
 
 class RefinementDaemon(BaseMembrane):

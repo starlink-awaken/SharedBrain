@@ -63,6 +63,7 @@ def _find_event_db() -> Path:
     """[REQ-L1] Resolves canonical event log path."""
     return Path(PathResolver.resolve_db("memory", "event_log.db"))
 
+
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---", re.DOTALL)
 _AUTHORITY_RE = re.compile(r"^Authority:\s*(.+)$", re.MULTILINE)
 
@@ -195,9 +196,7 @@ class _CausalityResonanceEngine(BaseMembrane):
     # P2 enhancements: chain depth verification, bulk audit, orphan scan
     # ------------------------------------------------------------------
 
-    def verify_chain_depth(
-        self, file_path: str, max_depth: int = 5
-    ) -> tuple[bool, list[str]]:
+    def verify_chain_depth(self, file_path: str, max_depth: int = 5) -> tuple[bool, list[str]]:
         """Recursively follow the Authority chain up to max_depth levels.
 
         Returns (True, [chain_path1, chain_path2, ...]) if the full chain is valid.
@@ -257,9 +256,7 @@ class _CausalityResonanceEngine(BaseMembrane):
         ok, chain = self._verify_chain_depth_rec(auth_str, depth - 1, visited)
         return ok, [file_path] + chain
 
-    def audit_authority_chains(
-        self, paths: list[str]
-    ) -> dict[str, tuple[bool, str]]:
+    def audit_authority_chains(self, paths: list[str]) -> dict[str, tuple[bool, str]]:
         """Bulk verify authority chains for multiple files.
 
         Returns dict mapping path → (ok, message).
@@ -267,9 +264,7 @@ class _CausalityResonanceEngine(BaseMembrane):
         """
         return {path: self.verify_authority_chain(path) for path in paths}
 
-    def scan_orphan_nodes(
-        self, root_dir: str, patterns: list[str] | None = None
-    ) -> list[str]:
+    def scan_orphan_nodes(self, root_dir: str, patterns: list[str] | None = None) -> list[str]:
         """Find .md files under root_dir with broken authority chains.
 
         patterns: optional glob patterns to filter (default: ["**/*.md"])

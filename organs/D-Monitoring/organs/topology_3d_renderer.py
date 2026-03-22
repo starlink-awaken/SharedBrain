@@ -15,20 +15,21 @@ Tags:
 Authority: docs/improvement_plan_unified.md
 ---
 """
+
 from __future__ import annotations
 
-import json
 import logging
 import time
 from dataclasses import dataclass, field
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
+
 
 _log = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class Node3D:
     """3D节点"""
+
     id: str
     domain: str
     x: float
@@ -50,6 +52,7 @@ class Node3D:
 @dataclass
 class Edge3D:
     """3D边"""
+
     source: str
     target: str
     traffic: float
@@ -60,7 +63,7 @@ class Edge3D:
 
 class Topology3DRenderer(BaseMembrane):
     """3D拓扑渲染器
-    
+
     核心能力:
     - 3D空间布局 (域分层)
     - 实时流量动画
@@ -68,7 +71,7 @@ class Topology3DRenderer(BaseMembrane):
     - 视角自动跟踪
     - VR/AR支持准备
     """
-    
+
     # 域的3D层级
     DOMAIN_LAYERS = {
         "Z-Spore": 0,
@@ -87,7 +90,7 @@ class Topology3DRenderer(BaseMembrane):
         "D-Logos": 5,
         "D-Excretion": 6,
     }
-    
+
     # 状态颜色
     STATUS_COLORS = {
         "healthy": "#00ff00",
@@ -95,29 +98,31 @@ class Topology3DRenderer(BaseMembrane):
         "critical": "#ff0000",
         "unknown": "#808080",
     }
-    
+
     def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Monitoring/organs/topology_3d_renderer.py")
-        
+
         self._nodes: dict[str, Node3D] = {}
         self._edges: list[Edge3D] = []
         self._traffic_history: dict[str, list[float]] = {}
-        
+
         # 动画状态
         self._animation_frame = 0
         self._last_update = 0.0
-    
-    def register_node(self, node_id: str, domain: str, status: str = "healthy", metrics: dict | None = None) -> None:
+
+    def register_node(
+        self, node_id: str, domain: str, status: str = "healthy", metrics: dict | None = None
+    ) -> None:
         """注册节点"""
         layer = self.DOMAIN_LAYERS.get(domain, 4)
-        
+
         # 计算3D位置 (螺旋布局)
         angle = hash(node_id) % 360
         radius = 50 + (layer * 30)
-        x = radius * __import__('math').cos(__import__('math').radians(angle))
+        x = radius * __import__("math").cos(__import__("math").radians(angle))
         y = layer * 40  # 垂直分层
-        z = radius * __import__('math').sin(__import__('math').radians(angle))
-        
+        z = radius * __import__("math").sin(__import__("math").radians(angle))
+
         node = Node3D(
             id=node_id,
             domain=domain,
@@ -127,12 +132,14 @@ class Topology3DRenderer(BaseMembrane):
             size=10 + (metrics.get("load", 50) / 10) if metrics else 10,
             color=self.STATUS_COLORS.get(status, "#808080"),
             status=status,
-            metrics=metrics or {}
+            metrics=metrics or {},
         )
-        
+
         self._nodes[node_id] = node
-    
-    def register_edge(self, source: str, target: str, traffic: float = 0.0, latency: float = 0.0) -> None:
+
+    def register_edge(
+        self, source: str, target: str, traffic: float = 0.0, latency: float = 0.0
+    ) -> None:
         """注册边"""
         edge = Edge3D(
             source=source,
@@ -140,10 +147,10 @@ class Topology3DRenderer(BaseMembrane):
             traffic=traffic,
             latency=latency,
             color=self._traffic_color(traffic),
-            animated=traffic > 50
+            animated=traffic > 50,
         )
         self._edges.append(edge)
-        
+
         # 记录流量历史
         key = f"{source}->{target}"
         if key not in self._traffic_history:
@@ -151,7 +158,7 @@ class Topology3DRenderer(BaseMembrane):
         self._traffic_history[key].append(traffic)
         if len(self._traffic_history[key]) > 100:
             self._traffic_history[key].pop(0)
-    
+
     def _traffic_color(self, traffic: float) -> str:
         """根据流量返回颜色"""
         if traffic > 80:
@@ -160,7 +167,7 @@ class Topology3DRenderer(BaseMembrane):
             return "#ffff00"  # 黄色 - 中流量
         else:
             return "#00ff00"  # 绿色 - 低流量
-    
+
     def update_node_status(self, node_id: str, status: str, metrics: dict | None = None) -> None:
         """更新节点状态"""
         if node_id in self._nodes:
@@ -169,7 +176,7 @@ class Topology3DRenderer(BaseMembrane):
             if metrics:
                 self._nodes[node_id].metrics.update(metrics)
                 self._nodes[node_id].size = 10 + (metrics.get("load", 50) / 10)
-    
+
     def get_scene_data(self) -> dict:
         """获取场景数据 (用于前端渲染)"""
         return {
@@ -183,7 +190,7 @@ class Topology3DRenderer(BaseMembrane):
                     "size": n.size,
                     "color": n.color,
                     "status": n.status,
-                    "metrics": n.metrics
+                    "metrics": n.metrics,
                 }
                 for n in self._nodes.values()
             ],
@@ -194,57 +201,61 @@ class Topology3DRenderer(BaseMembrane):
                     "traffic": e.traffic,
                     "latency": e.latency,
                     "color": e.color,
-                    "animated": e.animated
+                    "animated": e.animated,
                 }
                 for e in self._edges
             ],
             "timestamp": time.time(),
-            "frame": self._animation_frame
+            "frame": self._animation_frame,
         }
-    
+
     def animate_traffic(self) -> None:
         """动画帧更新"""
         self._animation_frame += 1
         self._last_update = time.time()
-        
+
         # 更新边动画状态
         for edge in self._edges:
             if edge.animated:
                 # 脉冲效果
                 pulse = (self._animation_frame % 30) / 30
-                edge.color = f"#{int(255 * pulse):02x}{int(255 * (1-pulse)):02x}00"
-    
+                edge.color = f"#{int(255 * pulse):02x}{int(255 * (1 - pulse)):02x}00"
+
     def detect_anomalies_in_topology(self) -> list[dict]:
         """在拓扑中检测异常"""
         anomalies = []
-        
+
         # 检测高延迟边
         for edge in self._edges:
             if edge.latency > 100:  # 100ms阈值
-                anomalies.append({
-                    "type": "high_latency",
-                    "edge": f"{edge.source}->{edge.target}",
-                    "latency": edge.latency,
-                    "severity": "warning" if edge.latency < 500 else "critical"
-                })
-        
+                anomalies.append(
+                    {
+                        "type": "high_latency",
+                        "edge": f"{edge.source}->{edge.target}",
+                        "latency": edge.latency,
+                        "severity": "warning" if edge.latency < 500 else "critical",
+                    }
+                )
+
         # 检测离线节点
         for node in self._nodes.values():
             if node.status == "critical":
-                anomalies.append({
-                    "type": "node_offline",
-                    "node": node.id,
-                    "domain": node.domain,
-                    "severity": "critical"
-                })
-        
+                anomalies.append(
+                    {
+                        "type": "node_offline",
+                        "node": node.id,
+                        "domain": node.domain,
+                        "severity": "critical",
+                    }
+                )
+
         return anomalies
-    
+
     def get_view_recommendation(self) -> dict:
         """获取视角推荐"""
         # 如果有异常，推荐视角聚焦异常区域
         anomalies = self.detect_anomalies_in_topology()
-        
+
         if anomalies:
             # 聚焦第一个异常
             anomaly = anomalies[0]
@@ -255,17 +266,17 @@ class Topology3DRenderer(BaseMembrane):
                         "type": "focus",
                         "target": {"x": node.x, "y": node.y, "z": node.z},
                         "distance": 100,
-                        "reason": f"Focus on critical node: {node.id}"
+                        "reason": f"Focus on critical node: {node.id}",
                     }
-        
+
         # 默认全局视角
         return {
             "type": "overview",
             "target": {"x": 0, "y": 150, "z": 0},
             "distance": 500,
-            "reason": "Overview of entire system"
+            "reason": "Overview of entire system",
         }
-    
+
     def get_renderer_stats(self) -> dict:
         """获取渲染器统计"""
         return {

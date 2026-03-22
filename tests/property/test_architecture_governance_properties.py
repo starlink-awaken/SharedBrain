@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -176,14 +177,14 @@ class TestProperty2ThreatLevelConsistency:
         tl3 = rules.get_threat_level(violation_type)
 
         # Assert: consistent across calls
-        assert (
-            tl1 == tl2 == tl3
-        ), f"Threat level for {violation_type} is inconsistent: {tl1}, {tl2}, {tl3}"
+        assert tl1 == tl2 == tl3, (
+            f"Threat level for {violation_type} is inconsistent: {tl1}, {tl2}, {tl3}"
+        )
 
         # Assert: valid range
-        assert (
-            1 <= tl1 <= 5
-        ), f"Threat level {tl1} for {violation_type} is outside valid range [1, 5]"
+        assert 1 <= tl1 <= 5, (
+            f"Threat level {tl1} for {violation_type} is outside valid range [1, 5]"
+        )
 
     @given(violation_type=violation_type_strategy(), file_path=file_path_strategy())
     @settings(max_examples=100)
@@ -281,9 +282,9 @@ class TestProperty4PreCommitBlocking:
         response_config = rules.get_automated_response(threat_level)
 
         # Assert: TL4+ should have "block" action
-        assert (
-            response_config.get("action") == "block"
-        ), f"TL{threat_level} should have 'block' action, got {response_config.get('action')}"
+        assert response_config.get("action") == "block", (
+            f"TL{threat_level} should have 'block' action, got {response_config.get('action')}"
+        )
 
     @given(threat_level=st.integers(min_value=1, max_value=3))
     @settings(max_examples=100)
@@ -293,9 +294,9 @@ class TestProperty4PreCommitBlocking:
         response_config = rules.get_automated_response(threat_level)
 
         # Assert: TL1-TL3 should not have "block" action
-        assert (
-            response_config.get("action") != "block"
-        ), f"TL{threat_level} should not have 'block' action, got {response_config.get('action')}"
+        assert response_config.get("action") != "block", (
+            f"TL{threat_level} should not have 'block' action, got {response_config.get('action')}"
+        )
 
 
 @pytest.mark.property_test
@@ -365,9 +366,9 @@ class TestProperty6ComplianceBounds:
         )
 
         # Assert: valid percentage
-        assert (
-            0.0 <= compliance <= 1.0
-        ), f"Compliance {compliance} is outside valid range [0.0, 1.0]"
+        assert 0.0 <= compliance <= 1.0, (
+            f"Compliance {compliance} is outside valid range [0.0, 1.0]"
+        )
 
         # Assert: more violations = lower compliance
         if total_violations == 0:
@@ -388,15 +389,15 @@ class TestProperty6ComplianceBounds:
             metrics = validator._calculate_compliance_metrics(violations, max(len(violations), 1))
 
             # Assert: overall compliance in valid range
-            assert (
-                0.0 <= metrics.overall_compliance <= 1.0
-            ), f"Overall compliance {metrics.overall_compliance} is outside [0.0, 1.0]"
+            assert 0.0 <= metrics.overall_compliance <= 1.0, (
+                f"Overall compliance {metrics.overall_compliance} is outside [0.0, 1.0]"
+            )
 
             # Assert: category compliance in valid range
             for category, compliance in metrics.compliance_by_category.items():
-                assert (
-                    0.0 <= compliance <= 1.0
-                ), f"Category {category} compliance {compliance} is outside [0.0, 1.0]"
+                assert 0.0 <= compliance <= 1.0, (
+                    f"Category {category} compliance {compliance} is outside [0.0, 1.0]"
+                )
 
 
 @pytest.mark.property_test
@@ -460,15 +461,15 @@ class TestProperty8SACREDPathProtection:
         rules = GovernanceRules.get_defaults()
 
         # Test with exact path
-        assert rules.is_sacred_path(
-            Path(sacred_path)
-        ), f"Path {sacred_path} should be recognized as SACRED"
+        assert rules.is_sacred_path(Path(sacred_path)), (
+            f"Path {sacred_path} should be recognized as SACRED"
+        )
 
         # Test with file inside SACRED path
         file_in_sacred = Path(sacred_path) / "some_file.py"
-        assert rules.is_sacred_path(
-            file_in_sacred
-        ), f"File {file_in_sacred} inside SACRED path should be recognized"
+        assert rules.is_sacred_path(file_in_sacred), (
+            f"File {file_in_sacred} inside SACRED path should be recognized"
+        )
 
     @given(st.text(min_size=1, max_size=100))
     @settings(max_examples=100)
@@ -538,9 +539,9 @@ class TestProperty9PerformanceBounds:
         assert limit > 0, f"Performance limit for {operation} should be positive"
 
         # Assert: limit is reasonable (between 1 and 300 seconds)
-        assert (
-            1 <= limit <= 300
-        ), f"Performance limit {limit} for {operation} is outside reasonable range"
+        assert 1 <= limit <= 300, (
+            f"Performance limit {limit} for {operation} is outside reasonable range"
+        )
 
 
 @pytest.mark.property_test

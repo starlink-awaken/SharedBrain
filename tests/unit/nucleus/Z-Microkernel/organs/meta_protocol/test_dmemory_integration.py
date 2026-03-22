@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -40,18 +41,12 @@ class TestDMemoryIntegration:
     def mock_memory_api(self):
         """Create mock UnifiedMemoryAPI."""
         mock_api = Mock()
-        mock_api.query = Mock(return_value=[
-            {
-                "content": "Test knowledge item 1",
-                "source": "test_source_1",
-                "relevance": 0.9
-            },
-            {
-                "content": "Test knowledge item 2",
-                "source": "test_source_2",
-                "relevance": 0.8
-            }
-        ])
+        mock_api.query = Mock(
+            return_value=[
+                {"content": "Test knowledge item 1", "source": "test_source_1", "relevance": 0.9},
+                {"content": "Test knowledge item 2", "source": "test_source_2", "relevance": 0.8},
+            ]
+        )
         return mock_api
 
     def test_op7_uses_dmemory_hybrid_query(self, mock_memory_api):
@@ -60,9 +55,7 @@ class TestDMemoryIntegration:
         op7 = KnowledgeFirstOperation(config, mock_memory_api)
 
         result = op7.execute(
-            query="test query",
-            knowledge_sources=["source1", "source2"],
-            context={}
+            query="test query", knowledge_sources=["source1", "source2"], context={}
         )
 
         assert result.success
@@ -79,11 +72,7 @@ class TestDMemoryIntegration:
         op7 = KnowledgeFirstOperation(config, mock_memory_api)
 
         sources = ["source1", "source2"]
-        result = op7.execute(
-            query="test query",
-            knowledge_sources=sources,
-            context={}
-        )
+        result = op7.execute(query="test query", knowledge_sources=sources, context={})
 
         assert result.success
 
@@ -96,11 +85,7 @@ class TestDMemoryIntegration:
         config = Mock()
         op7 = KnowledgeFirstOperation(config, mock_memory_api)
 
-        result = op7.execute(
-            query="test query",
-            knowledge_sources=None,
-            context={}
-        )
+        result = op7.execute(query="test query", knowledge_sources=None, context={})
 
         assert result.success
 
@@ -112,11 +97,7 @@ class TestDMemoryIntegration:
         config = Mock()
         op7 = KnowledgeFirstOperation(config, memory_api=None)
 
-        result = op7.execute(
-            query="test query",
-            knowledge_sources=None,
-            context={}
-        )
+        result = op7.execute(query="test query", knowledge_sources=None, context={})
 
         assert result.success
         assert len(result.output_data["retrieved_knowledge"]) == 0
@@ -129,11 +110,7 @@ class TestDMemoryIntegration:
 
         op7 = KnowledgeFirstOperation(config, mock_memory_api)
 
-        result = op7.execute(
-            query="test query",
-            knowledge_sources=None,
-            context={}
-        )
+        result = op7.execute(query="test query", knowledge_sources=None, context={})
 
         assert result.success
         assert len(result.output_data["retrieved_knowledge"]) == 0

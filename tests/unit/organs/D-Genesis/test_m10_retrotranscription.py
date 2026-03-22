@@ -11,6 +11,7 @@ Covers four components that close the retrotranscription loop:
   3. MEMRLEngine.export_policy_as_archetype  (RL → genome)
   4. SporeDistiller fallback distillation  (distill → genome)
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -27,6 +28,7 @@ import pytest
 # ═══════════════════════════════════════════════════════════════════════════════
 # 1. LearningEvolutionBridge
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 class TestLearningEvolutionBridge:
     """Tests for organs.D_Genesis.organs.learning_evolution_bridge."""
@@ -154,9 +156,7 @@ class TestLearningEvolutionBridge:
 
         now = time.time()
         for _ in range(4):
-            bridge._successes.append(
-                _Rec(timestamp=now, event=self._make_event())
-            )
+            bridge._successes.append(_Rec(timestamp=now, event=self._make_event()))
 
         assert bridge.check_learning_threshold([]) is True
 
@@ -293,6 +293,7 @@ class TestLearningEvolutionBridge:
 # ═══════════════════════════════════════════════════════════════════════════════
 # 2. HarvestScheduler.harvest_and_evolve
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 def _load_harvest_scheduler_module():
     """Load HarvestScheduler from D-Governance (canonical source).
@@ -458,9 +459,11 @@ class TestHarvestSchedulerEvolution:
         assert result["fresh"] == 1
         assert result["evolved"] == []
 
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # 3. MEMRLEngine.export_policy_as_archetype
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 class TestMEMRLExportArchetype:
     """Tests for MEMRLEngine archetype export."""
@@ -569,6 +572,7 @@ class TestMEMRLExportArchetype:
 # ═══════════════════════════════════════════════════════════════════════════════
 # 4. SporeDistiller fallback
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 class TestSporeDistillerFallback:
     """Tests for SporeDistiller.distill_batch_with_fallback and helpers."""

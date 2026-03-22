@@ -32,6 +32,7 @@ class HTTPClientPool:
     按配置哈希缓存httpx.AsyncClient实例，避免重复创建连接池。
     支持自定义headers和认证配置的连接池管理。
     """
+
     _pool: dict[str, httpx.AsyncClient] = {}
 
     @classmethod
@@ -57,7 +58,7 @@ class HTTPClientPool:
                 timeout=config.timeout,
                 follow_redirects=True,
                 headers=dict(config.headers) if config.headers else None,
-                limits=httpx.Limits(max_keepalive_connections=10, max_connections=20)
+                limits=httpx.Limits(max_keepalive_connections=10, max_connections=20),
             )
             cls._pool[config_hash] = client
 
@@ -74,6 +75,7 @@ class HTTPClientPool:
 @dataclass
 class ApiSourceConfig:
     """API source configuration"""
+
     url: str
     method: str = "GET"  # GET, POST, etc.
     headers: dict[str, str] | None = None
@@ -131,11 +133,7 @@ class ApiSourceConnector(ISourceConnector):
                 # 处理分页
                 if self.config.pagination_type == "none":
                     response = await self._make_request(
-                        client,
-                        self.config.url,
-                        self.config.method,
-                        params,
-                        self.config.json_body
+                        client, self.config.url, self.config.method, params, self.config.json_body
                     )
                     data = await self._process_response(response)
                 else:
@@ -144,8 +142,9 @@ class ApiSourceConnector(ISourceConnector):
 
                 # 将数据转换为字符串
                 import json
+
                 content_str = json.dumps(data, ensure_ascii=False, indent=2)
-                content_bytes = content_str.encode('utf-8')
+                content_bytes = content_str.encode("utf-8")
 
                 # Check content size
                 if len(content_bytes) > self.config.max_size:
@@ -162,14 +161,14 @@ class ApiSourceConnector(ISourceConnector):
                         "content_length": len(content_bytes),
                         "attempt": attempt + 1,
                         "pagination_type": self.config.pagination_type,
-                        "auth_type": self.config.auth_type
-                    }
+                        "auth_type": self.config.auth_type,
+                    },
                 )
 
             except httpx.TimeoutException as e:
                 last_error = e
                 if attempt < self.config.max_retries - 1:
-                    await asyncio.sleep(self.config.retry_delay * (2 ** attempt))
+                    await asyncio.sleep(self.config.retry_delay * (2**attempt))
                 continue
 
             except httpx.HTTPStatusError as e:
@@ -178,13 +177,13 @@ class ApiSourceConnector(ISourceConnector):
                     raise
                 last_error = e
                 if attempt < self.config.max_retries - 1:
-                    await asyncio.sleep(self.config.retry_delay * (2 ** attempt))
+                    await asyncio.sleep(self.config.retry_delay * (2**attempt))
                 continue
 
             except Exception as e:  # noqa: BLE001
                 last_error = e
                 if attempt < self.config.max_retries - 1:
-                    await asyncio.sleep(self.config.retry_delay * (2 ** attempt))
+                    await asyncio.sleep(self.config.retry_delay * (2**attempt))
                 continue
 
         # All retries exhausted
@@ -210,7 +209,7 @@ class ApiSourceConnector(ISourceConnector):
         url: str,
         method: str,
         params: dict | None,
-        json_body: dict | None
+        json_body: dict | None,
     ) -> httpx.Response:
         """Make a single HTTP request"""
         # Handle basic auth
@@ -243,11 +242,7 @@ class ApiSourceConnector(ISourceConnector):
             # For non-JSON responses, return text
             return {"text": response.text}
 
-    async def _fetch_paginated(
-        self,
-        client: httpx.AsyncClient,
-        initial_params: dict
-    ) -> Any:
+    async def _fetch_paginated(self, client: httpx.AsyncClient, initial_params: dict) -> Any:
         """Fetch paginated data"""
 
         if self.config.pagination_type == "query":
@@ -260,9 +255,7 @@ class ApiSourceConnector(ISourceConnector):
             raise ValueError(f"Unsupported pagination type: {self.config.pagination_type}")
 
     async def _fetch_query_pagination(
-        self,
-        client: httpx.AsyncClient,
-        initial_params: dict
+        self, client: httpx.AsyncClient, initial_params: dict
     ) -> list:
         """Fetch data using query parameter pagination (e.g., ?page=1, ?page=2)"""
         all_items = []
@@ -273,11 +266,7 @@ class ApiSourceConnector(ISourceConnector):
             params["limit"] = self.config.pagination_limit
 
             response = await self._make_request(
-                client,
-                self.config.url,
-                self.config.method,
-                params,
-                self.config.json_body
+                client, self.config.url, self.config.method, params, self.config.json_body
             )
 
             data = await self._process_response(response)
@@ -304,9 +293,7 @@ class ApiSourceConnector(ISourceConnector):
         return all_items
 
     async def _fetch_cursor_pagination(
-        self,
-        client: httpx.AsyncClient,
-        initial_params: dict
+        self, client: httpx.AsyncClient, initial_params: dict
     ) -> list:
         """Fetch data using cursor-based pagination"""
         all_items = []
@@ -319,11 +306,7 @@ class ApiSourceConnector(ISourceConnector):
             params["limit"] = self.config.pagination_limit
 
             response = await self._make_request(
-                client,
-                self.config.url,
-                self.config.method,
-                params,
-                self.config.json_body
+                client, self.config.url, self.config.method, params, self.config.json_body
             )
 
             data = await self._process_response(response)
@@ -344,11 +327,7 @@ class ApiSourceConnector(ISourceConnector):
 
         return all_items
 
-    async def _fetch_link_pagination(
-        self,
-        client: httpx.AsyncClient,
-        initial_params: dict
-    ) -> list:
+    async def _fetch_link_pagination(self, client: httpx.AsyncClient, initial_params: dict) -> list:
         """Fetch data using Link header pagination (GitHub style)"""
         all_items = []
         url = self.config.url
@@ -378,6 +357,7 @@ class ApiSourceConnector(ISourceConnector):
 
             # Extract next URL from Link header
             import re
+
             next_match = re.search(r'<([^>]+)>; rel="next"', link_header)
             if not next_match:
                 break
@@ -414,5 +394,6 @@ class ApiSourceConnector(ISourceConnector):
         """Return source identifier"""
         # Generate source ID from URL
         from hashlib import sha256
+
         url_hash = sha256(self.config.url.encode()).hexdigest()[:16]
         return f"api_{url_hash}"

@@ -23,9 +23,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_monitoring_integration_tests_avoid_path_bootstrap() -> None:
-    source = (
-        PROJECT_ROOT / "tests/integration/test_p15_sla_integration.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "tests/integration/test_p15_sla_integration.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "sys.path.insert" not in source
     assert "from organs.D_Monitoring.organs.sla_calculator import SLACalculator" in source

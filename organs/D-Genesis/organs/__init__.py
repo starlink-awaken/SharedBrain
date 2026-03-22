@@ -13,6 +13,7 @@ Tags:
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -26,4 +27,10 @@ from __future__ import annotations
 from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler, EvolutionTrigger
 from organs.D_Genesis.organs.organ_incubator import OrganDescriptor, OrganIncubator, OrganState
 
-__all__ = ["OrganIncubator", "OrganDescriptor", "OrganState", "EvolutionScheduler", "EvolutionTrigger"]
+__all__ = [
+    "OrganIncubator",
+    "OrganDescriptor",
+    "OrganState",
+    "EvolutionScheduler",
+    "EvolutionTrigger",
+]

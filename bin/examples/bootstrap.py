@@ -9,6 +9,7 @@ Summary: Shared import bootstrap helpers for BOS example scripts.
 Authority: bin/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 import sys

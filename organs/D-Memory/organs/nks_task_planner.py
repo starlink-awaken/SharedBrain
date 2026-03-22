@@ -163,9 +163,7 @@ class NKSTaskPlanner(BaseMembrane):
         early_stopped = False
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
-            future_to_task = {
-                pool.submit(worker_fn, t): t for t in normalised
-            }
+            future_to_task = {pool.submit(worker_fn, t): t for t in normalised}
 
             for future in as_completed(future_to_task):
                 task_entry = future_to_task[future]
@@ -232,9 +230,7 @@ class NKSTaskPlanner(BaseMembrane):
         consensus checks gracefully.
         """
         try:
-            _cm_mod = importlib.import_module(
-                "organs.D_Execution.organs.engine.consensus_monitor"
-            )
+            _cm_mod = importlib.import_module("organs.D_Execution.organs.engine.consensus_monitor")
             monitor_cls = _cm_mod.ConsensusMonitor
         except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
             _log.debug("[NKSTaskPlanner] ConsensusMonitor unavailable: %s", exc)

@@ -62,6 +62,7 @@ def _is_supported_vector_sync_error(exc: BaseException) -> bool:
 @dataclass
 class VectorSyncResult:
     """向量同步结果"""
+
     success: bool
     synced_count: int = 0
     failed_count: int = 0
@@ -153,9 +154,7 @@ class VectorSyncManager:
         )
 
         # 确定提供商类型
-        provider_type = self._provider_type or os.getenv(
-            "EMBEDDING_PROVIDER_TYPE", "auto"
-        ).lower()
+        provider_type = self._provider_type or os.getenv("EMBEDDING_PROVIDER_TYPE", "auto").lower()
 
         # 获取配置
         config = self.provider_config.copy()
@@ -239,7 +238,7 @@ class VectorSyncManager:
                 result.errors.extend(batch_result.errors)
 
                 _log.info(
-                    f"[VectorSync] Batch {i//self.batch_size + 1}: "
+                    f"[VectorSync] Batch {i // self.batch_size + 1}: "
                     f"synced={batch_result.synced_count}, "
                     f"failed={batch_result.failed_count}"
                 )
@@ -419,11 +418,14 @@ class VectorSyncManager:
 
         if item_ids:
             placeholders = ",".join("?" * len(item_ids))
-            cursor.execute(f"""
+            cursor.execute(
+                f"""
                 UPDATE knowledge_items
                 SET vector_synced = 0
                 WHERE id IN ({placeholders})
-            """, item_ids)
+            """,
+                item_ids,
+            )
         else:
             cursor.execute("UPDATE knowledge_items SET vector_synced = 0")
 
@@ -446,5 +448,6 @@ class MockEmbeddingProvider:
         """委托到 embeddings 模块的实现"""
         if self._provider is None:
             from ..embeddings import MockEmbeddingProvider as RealMockProvider
+
             self._provider = RealMockProvider(self.dimension)
         return await self._provider.embed(texts)

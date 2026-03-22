@@ -47,10 +47,12 @@ class HarvestSchedulerBridge:
     - 提供跨域的知识同步接口
     """
 
-    def __init__(self,
-                 d_harvest_orchestrator: HarvestOrchestrator,
-                 enable_governance_sync: bool = True,
-                 enable_memory_sync: bool = True):
+    def __init__(
+        self,
+        d_harvest_orchestrator: HarvestOrchestrator,
+        enable_governance_sync: bool = True,
+        enable_memory_sync: bool = True,
+    ):
         """
         初始化桥接器
 
@@ -77,6 +79,7 @@ class HarvestSchedulerBridge:
         """初始化Governance域的HarvestScheduler"""
         try:
             import importlib
+
             _gov_mod = importlib.import_module("organs.D_Governance.organs.harvest_scheduler")
             HarvestScheduler = _gov_mod.HarvestScheduler
             self._gov_scheduler = HarvestScheduler()
@@ -89,6 +92,7 @@ class HarvestSchedulerBridge:
         """初始化Memory域的MemoryHarvestScheduler"""
         try:
             import importlib
+
             _mem_mod = importlib.import_module("organs.D_Memory.organs.harvest_scheduler")
             MemoryHarvestScheduler = _mem_mod.MemoryHarvestScheduler
             self._mem_scheduler = MemoryHarvestScheduler()
@@ -97,9 +101,7 @@ class HarvestSchedulerBridge:
             _log.warning(f"[HarvestSchedulerBridge] 无法导入D_Memory.MemoryHarvestScheduler: {e}")
             self.enable_memory_sync = False
 
-    async def sync_harvest_result(self,
-                                  source_id: str,
-                                  result: HarvestResult) -> bool:
+    async def sync_harvest_result(self, source_id: str, result: HarvestResult) -> bool:
         """
         将harvest结果同步到现有的知识管理系统
 
@@ -134,9 +136,7 @@ class HarvestSchedulerBridge:
 
         return synced
 
-    async def _sync_to_governance(self,
-                                  source_id: str,
-                                  result: HarvestResult) -> None:
+    async def _sync_to_governance(self, source_id: str, result: HarvestResult) -> None:
         """
         同步到Governance域的HarvestScheduler
 
@@ -194,9 +194,7 @@ class HarvestSchedulerBridge:
             _log.error(f"[HarvestSchedulerBridge] Governance同步失败: {e}")
             raise
 
-    async def _sync_to_memory(self,
-                              source_id: str,
-                              result: HarvestResult) -> None:
+    async def _sync_to_memory(self, source_id: str, result: HarvestResult) -> None:
         """
         同步到Memory域的MemoryHarvestScheduler
 
@@ -260,15 +258,15 @@ class HarvestSchedulerBridge:
                     "running": status.running,
                     "total_harvests": status.total_harvests,
                     "last_harvest_at": status.last_harvest_at.isoformat()
-                    if status.last_harvest_at else None,
+                    if status.last_harvest_at
+                    else None,
                 }
             except _HARVEST_BRIDGE_ERRORS as e:
                 _log.error(f"[HarvestSchedulerBridge] Memory状态查询失败: {e}")
 
         return freshness_info
 
-    async def schedule_periodic_sync(self,
-                                     interval_hours: float = 24.0) -> str:
+    async def schedule_periodic_sync(self, interval_hours: float = 24.0) -> str:
         """
         在Governance域注册周期性同步任务
 

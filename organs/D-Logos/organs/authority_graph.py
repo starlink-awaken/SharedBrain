@@ -40,8 +40,7 @@ except ImportError:
     nx = None  # type: ignore
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 _log = logging.getLogger(__name__)
 
@@ -49,6 +48,7 @@ _log = logging.getLogger(__name__)
 @dataclass
 class DocumentNode:
     """文档节点"""
+
     file_path: Path
     doc_type: str = "unknown"
     status: str = "unknown"
@@ -65,21 +65,22 @@ class DocumentNode:
 
     def to_dict(self) -> dict:
         return {
-            'file_path': str(self.file_path),
-            'doc_type': self.doc_type,
-            'status': self.status,
-            'authority': self.authority,
-            'layer': self.layer,
-            'references_count': len(self.references),
-            'referenced_by_count': len(self.referenced_by),
-            'word_count': self.word_count,
-            'last_updated': self.last_updated
+            "file_path": str(self.file_path),
+            "doc_type": self.doc_type,
+            "status": self.status,
+            "authority": self.authority,
+            "layer": self.layer,
+            "references_count": len(self.references),
+            "referenced_by_count": len(self.referenced_by),
+            "word_count": self.word_count,
+            "last_updated": self.last_updated,
         }
 
 
 @dataclass
 class GraphAnalysis:
     """图谱分析结果"""
+
     total_nodes: int
     total_edges: int
     orphan_docs: list[str]  # 孤立文档
@@ -92,15 +93,15 @@ class GraphAnalysis:
 
     def to_dict(self) -> dict:
         return {
-            'total_nodes': self.total_nodes,
-            'total_edges': self.total_edges,
-            'orphan_docs': self.orphan_docs,
-            'broken_links': self.broken_links,
-            'circular_dependencies': self.circular_dependencies,
-            'root_documents': self.root_documents,
-            'leaf_documents': self.leaf_documents,
-            'avg_references_per_doc': round(self.avg_references_per_doc, 2),
-            'max_depth': self.max_depth
+            "total_nodes": self.total_nodes,
+            "total_edges": self.total_edges,
+            "orphan_docs": self.orphan_docs,
+            "broken_links": self.broken_links,
+            "circular_dependencies": self.circular_dependencies,
+            "root_documents": self.root_documents,
+            "leaf_documents": self.leaf_documents,
+            "avg_references_per_doc": round(self.avg_references_per_doc, 2),
+            "max_depth": self.max_depth,
         }
 
 
@@ -141,19 +142,16 @@ class AuthorityGraph:
 
     def _parse_document(self, file_path: Path, base_dir: Path) -> DocumentNode:
         """解析单个文档"""
-        content = file_path.read_text(encoding='utf-8')
-        lines = content.split('\n')
+        content = file_path.read_text(encoding="utf-8")
+        lines = content.split("\n")
 
-        node = DocumentNode(
-            file_path=file_path,
-            word_count=len(content.split())
-        )
+        node = DocumentNode(file_path=file_path, word_count=len(content.split()))
 
         # 解析 frontmatter
         in_frontmatter = False
         frontmatter_lines = []
         for line in lines:
-            if line.strip() == '---':
+            if line.strip() == "---":
                 if not in_frontmatter:
                     in_frontmatter = True
                 else:
@@ -162,32 +160,32 @@ class AuthorityGraph:
                 frontmatter_lines.append(line)
 
         # 提取字段
-        fm_text = '\n'.join(frontmatter_lines)
+        fm_text = "\n".join(frontmatter_lines)
 
         for field_pattern in [
-            (r'Type:\s*(.+)', 'doc_type'),
-            (r'Status:\s*(.+)', 'status'),
-            (r'Authority:\s*(.+)', 'authority'),
-            (r'Layer:\s*(.+)', 'layer'),
-            (r'Updated:\s*(.+)', 'last_updated'),
+            (r"Type:\s*(.+)", "doc_type"),
+            (r"Status:\s*(.+)", "status"),
+            (r"Authority:\s*(.+)", "authority"),
+            (r"Layer:\s*(.+)", "layer"),
+            (r"Updated:\s*(.+)", "last_updated"),
         ]:
             match = re.search(field_pattern[0], fm_text)
             if match:
-                value = match.group(1).strip().strip('"\'')
+                value = match.group(1).strip().strip("\"'")
                 setattr(node, field_pattern[1], value)
 
         # 提取引用（Markdown 链接和显式引用）
         # 模式 1: [text](path.md)
-        link_pattern = r'\[([^\]]+)\]\(([^)]+\.md)\)'
+        link_pattern = r"\[([^\]]+)\]\(([^)]+\.md)\)"
         for match in re.finditer(link_pattern, content):
             ref_path = match.group(2)
             # 规范化路径
-            if not ref_path.startswith('/'):
+            if not ref_path.startswith("/"):
                 ref_path = str(file_path.parent / ref_path)
             node.references.add(ref_path)
 
         # 模式 2: Authority 字段引用
-        if node.authority and not node.authority.startswith('http'):
+        if node.authority and not node.authority.startswith("http"):
             node.references.add(node.authority)
 
         return node
@@ -221,7 +219,7 @@ class AuthorityGraph:
         # 断裂链接：引用不存在的节点
         broken_links = []
         for source, data in self.graph.nodes(data=True):
-            refs = data.get('references', set())
+            refs = data.get("references", set())
             for ref in refs:
                 if ref not in self.graph.nodes:
                     broken_links.append((source, ref))
@@ -232,8 +230,8 @@ class AuthorityGraph:
         # 根文档：入度高，出度也高（影响力大）
         root_docs = sorted(
             [(n, d) for n, d in self.graph.nodes(data=True)],
-            key=lambda x: x[1].get('referenced_by_count', 0),
-            reverse=True
+            key=lambda x: x[1].get("referenced_by_count", 0),
+            reverse=True,
         )[:10]
         root_docs = [n for n, _ in root_docs]
 
@@ -264,7 +262,7 @@ class AuthorityGraph:
             root_documents=root_docs,
             leaf_documents=leaf_docs,
             avg_references_per_doc=avg_refs,
-            max_depth=max_depth
+            max_depth=max_depth,
         )
 
     def _simple_analysis(self) -> GraphAnalysis:
@@ -292,7 +290,7 @@ class AuthorityGraph:
             root_documents=list(self.nodes.keys())[:10],
             leaf_documents=[],
             avg_references_per_doc=avg_refs,
-            max_depth=-1
+            max_depth=-1,
         )
 
     def get_influence_score(self, doc_path: str) -> float:
@@ -312,14 +310,14 @@ class AuthorityGraph:
     def export_json(self, output_path: Path) -> None:
         """导出 JSON"""
         data = {
-            'timestamp': datetime.now().isoformat(),
-            'total_documents': len(self.nodes),
-            'documents': {k: v.to_dict() for k, v in self.nodes.items()},
-            'analysis': self.analyze().to_dict()
+            "timestamp": datetime.now().isoformat(),
+            "total_documents": len(self.nodes),
+            "documents": {k: v.to_dict() for k, v in self.nodes.items()},
+            "analysis": self.analyze().to_dict(),
         }
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, 'w', encoding='utf-8') as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
         _log.info(f"Exported graph to {output_path}")
@@ -327,9 +325,9 @@ class AuthorityGraph:
     def visualize_ascii(self) -> str:
         """ASCII 可视化"""
         lines = []
-        lines.append("="*80)
+        lines.append("=" * 80)
         lines.append("AUTHORITY GRAPH VISUALIZATION")
-        lines.append("="*80)
+        lines.append("=" * 80)
 
         analysis = self.analyze()
         lines.append(f"Total Documents: {analysis.total_nodes}")
@@ -355,20 +353,20 @@ class AuthorityGraph:
             if len(analysis.orphan_docs) > 10:
                 lines.append(f"  ... and {len(analysis.orphan_docs) - 10} more")
 
-        lines.append("="*80)
+        lines.append("=" * 80)
 
-        return '\n'.join(lines)
+        return "\n".join(lines)
 
 
 def main():
     """CLI 入口"""
-    parser = argparse.ArgumentParser(description='Authority Graph - Document Reference Network')
-    parser.add_argument('--scan', type=str, required=True, help='Directory to scan')
-    parser.add_argument('--output', type=str, help='Output JSON file')
-    parser.add_argument('--visualize', action='store_true', help='Show ASCII visualization')
-    parser.add_argument('--check-orphans', action='store_true', help='Check for orphan documents')
-    parser.add_argument('--check-broken-links', action='store_true', help='Check for broken links')
-    parser.add_argument('--pattern', type=str, default='**/*.md', help='File pattern')
+    parser = argparse.ArgumentParser(description="Authority Graph - Document Reference Network")
+    parser.add_argument("--scan", type=str, required=True, help="Directory to scan")
+    parser.add_argument("--output", type=str, help="Output JSON file")
+    parser.add_argument("--visualize", action="store_true", help="Show ASCII visualization")
+    parser.add_argument("--check-orphans", action="store_true", help="Check for orphan documents")
+    parser.add_argument("--check-broken-links", action="store_true", help="Check for broken links")
+    parser.add_argument("--pattern", type=str, default="**/*.md", help="File pattern")
 
     args = parser.parse_args()
 
@@ -403,17 +401,17 @@ def main():
         print(f"\nGraph exported to: {args.output}")
 
     # 打印摘要
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("GRAPH SUMMARY")
-    print("="*80)
+    print("=" * 80)
     print(f"Total Documents: {analysis.total_nodes}")
     print(f"Total References: {analysis.total_edges}")
     print(f"Average References per Doc: {analysis.avg_references_per_doc:.2f}")
     print(f"Orphan Documents: {len(analysis.orphan_docs)}")
     print(f"Broken Links: {len(analysis.broken_links)}")
     print(f"Circular Dependencies: {len(analysis.circular_dependencies)}")
-    print("="*80)
+    print("=" * 80)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

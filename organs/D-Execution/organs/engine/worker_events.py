@@ -13,6 +13,7 @@ worker step lifecycle events (``step_started``, ``step_completed``,
 Also provides :func:`stream_worker_event` for higher-level worker
 lifecycle event streaming (spawn, start, complete, fail, cancel).
 """
+
 from __future__ import annotations
 
 import enum
@@ -26,9 +27,7 @@ if TYPE_CHECKING:
 from nucleus.Z_Microkernel.syscall.trace_context import get_current_trace
 from organs.D_Execution.organs.engine.event_bus import BOSEvent
 
-VALID_STEP_EVENT_TYPES = frozenset(
-    {"step_started", "step_completed", "step_failed", "task_output"}
-)
+VALID_STEP_EVENT_TYPES = frozenset({"step_started", "step_completed", "step_failed", "task_output"})
 
 WORKER_LIFECYCLE_TOPIC = "worker.lifecycle"
 
@@ -108,9 +107,7 @@ def stream_worker_event(
         TypeError: If *event_type* is not a :class:`WorkerEventType`.
     """
     if not isinstance(event_type, WorkerEventType):
-        raise TypeError(
-            f"event_type must be a WorkerEventType, got {type(event_type).__name__}"
-        )
+        raise TypeError(f"event_type must be a WorkerEventType, got {type(event_type).__name__}")
 
     event_payload: dict[str, Any] = {
         "topic": WORKER_LIFECYCLE_TOPIC,

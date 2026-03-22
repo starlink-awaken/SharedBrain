@@ -34,9 +34,11 @@ import yaml  # type: ignore[import-untyped]
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 PLUGIN_REGISTRY_PATH = Path("config/plugin_registry.yaml")
 
@@ -140,11 +142,7 @@ class PluginMarketAPI(BaseMembrane):
         q = query.lower()
         results = []
         for p in self._plugins.values():
-            if (
-                q in p.name.lower()
-                or q in p.description.lower()
-                or any(q in tag for tag in p.tags)
-            ):
+            if q in p.name.lower() or q in p.description.lower() or any(q in tag for tag in p.tags):
                 results.append(self._to_dict(p))
         return results
 

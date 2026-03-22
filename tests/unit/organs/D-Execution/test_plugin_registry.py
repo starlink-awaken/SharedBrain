@@ -10,6 +10,7 @@ Tags: [plugin, registry, test]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 import shutil
@@ -36,6 +37,7 @@ class MockPlugin(BosPlugin):
     def _on_deactivate(self):
         self.deactivate_called = True
         return True
+
 
 class TestPluginRegistry(unittest.TestCase):
     def setUp(self):
@@ -67,6 +69,7 @@ class TestPluginRegistry(unittest.TestCase):
         plugins = self.registry.list_plugins()
         self.assertEqual(len(plugins), 1)
         self.assertEqual(plugins[0]["plugin_id"], "p1")
+
 
 if __name__ == "__main__":
     unittest.main()

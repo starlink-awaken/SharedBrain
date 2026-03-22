@@ -8,4 +8,4 @@ from nucleus.Z_Microkernel.infrastructure.monitoring.system_logger import (
     SystemLogger as SystemLogger,
 )
 
-__all__ = ['MetabolicMonitor', 'MetricsCollector', 'SystemLogger']
+__all__ = ["MetabolicMonitor", "MetricsCollector", "SystemLogger"]

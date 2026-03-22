@@ -30,10 +30,7 @@ def test_misc_nucleus_shell_tests_use_canonical_imports() -> None:
     link_manager_source = _source("tests/unit/nucleus/Z-Microkernel/engine/test_link_manager.py")
 
     assert "spec_from_file_location" not in project_paths_source
-    assert (
-        'importlib.import_module("nucleus.Z_Microkernel.organs.paths")'
-        in project_paths_source
-    )
+    assert 'importlib.import_module("nucleus.Z_Microkernel.organs.paths")' in project_paths_source
 
     assert "sys.path.insert" not in link_manager_source
     assert "except ImportError" not in link_manager_source

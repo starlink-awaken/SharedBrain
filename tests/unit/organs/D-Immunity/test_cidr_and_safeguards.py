@@ -7,6 +7,7 @@ Summary: Tests for ImmunityGuard CIDR ACL, safe-mode persistence, and whitelist 
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -233,6 +234,7 @@ class TestRestoreSafeModeFromDb:
         import importlib
 
         import organs.D_Immunity.organs.immunity_guard as ig_mod
+
         importlib.reload(ig_mod)
 
         # Reset class-level state from previous tests
@@ -248,6 +250,7 @@ class TestRestoreSafeModeFromDb:
         import importlib
 
         import organs.D_Immunity.organs.immunity_guard as ig_mod
+
         importlib.reload(ig_mod)
         ig_mod.ImmunityGuard._safe_mode_active = False
 
@@ -310,6 +313,7 @@ class TestLoadWhitelistFromDb:
         import importlib
 
         import organs.D_Immunity.organs.immunity_guard as ig_mod
+
         importlib.reload(ig_mod)
 
         result = ig_mod.ImmunityGuard(tmp_db)._whitelist
@@ -323,9 +327,7 @@ class TestLoadWhitelistFromDb:
 
         wl_db = os.path.join(data_dir, "whitelist.db")
         with closing(sqlite3.connect(wl_db)) as conn:
-            conn.execute(
-                "CREATE TABLE agent_whitelist (agent_id TEXT, allowed_calls TEXT)"
-            )
+            conn.execute("CREATE TABLE agent_whitelist (agent_id TEXT, allowed_calls TEXT)")
             conn.execute(
                 "INSERT INTO agent_whitelist (agent_id, allowed_calls) VALUES ('@TestAgent', 'socket.connect,os.getenv')"
             )
@@ -334,6 +336,7 @@ class TestLoadWhitelistFromDb:
         import importlib
 
         import organs.D_Immunity.organs.immunity_guard as ig_mod
+
         importlib.reload(ig_mod)
 
         guard = ig_mod.ImmunityGuard(tmp_db)

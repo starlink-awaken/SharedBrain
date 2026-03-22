@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -38,7 +39,6 @@ Constraint: "[!!] ARTERIAL_DB_INIT"
 
 _log = logging.getLogger(__name__)
 DB_PATH = str(ProjectPaths.get_db_path("execution", "tasks.db"))
-
 
 
 DB_PATH = str(ProjectPaths.get_db_path("execution", "tasks.db"))

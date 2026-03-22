@@ -47,7 +47,14 @@ def test_bos_call_can_include_control_plane_envelope(
 
     envelope = {
         "role_state": {"role_id": "operator"},
-        "policies": [{"role_id": "operator", "resource": "bos://execution/*", "action": "call", "effect": "allow"}],
+        "policies": [
+            {
+                "role_id": "operator",
+                "resource": "bos://execution/*",
+                "action": "call",
+                "effect": "allow",
+            }
+        ],
     }
 
     with patch.object(client, "make_request", return_value={"status": "success"}) as mock_request:
@@ -139,7 +146,12 @@ def test_explicit_control_plane_overrides_active_session(
     explicit_envelope = {
         "role_state": {"role_id": "operator"},
         "policies": [
-            {"role_id": "operator", "resource": "bos://execution/*", "action": "call", "effect": "deny"}
+            {
+                "role_id": "operator",
+                "resource": "bos://execution/*",
+                "action": "call",
+                "effect": "deny",
+            }
         ],
     }
 
@@ -189,4 +201,7 @@ def test_daemon_connection_error_exposes_structured_payload():
     assert payload["status"] == "error"
     assert payload["error"]["code"] == "daemon_unreachable"
     assert payload["error"]["retryable"] is True
-    assert 'Run `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`' in payload["error"]["hint"]
+    assert (
+        'Run `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`'
+        in payload["error"]["hint"]
+    )

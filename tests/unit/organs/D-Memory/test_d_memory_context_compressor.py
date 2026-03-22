@@ -4,6 +4,7 @@
 # status: active
 # ---
 """Tests for organs.D_Memory.organs.context_compressor."""
+
 from __future__ import annotations
 
 import pytest
@@ -229,10 +230,7 @@ class TestCompress:
 
     def test_budget_respected(self, cc: ContextCompressor) -> None:
         # 5 hot entries × 3 tokens each = 15 tokens; budget = 10
-        entries = [
-            _entry(content="aaa bbb ccc", age=float(i))
-            for i in range(5)
-        ]
+        entries = [_entry(content="aaa bbb ccc", age=float(i)) for i in range(5)]
         result = cc.compress(entries, token_budget=10, now=NOW)
         total = sum(e.token_count for e in result)
         assert total <= 10
@@ -255,9 +253,7 @@ class TestCompress:
         assert "warm beta" in contents  # summarised but present
         assert "cold gamma" not in contents
 
-    def test_preserves_hot_order_newest_first_on_trim(
-        self, cc: ContextCompressor
-    ) -> None:
+    def test_preserves_hot_order_newest_first_on_trim(self, cc: ContextCompressor) -> None:
         """When trimming over-budget hot entries, newest survive."""
         entries = [
             _entry(content="oldest " * 4, age=200.0),

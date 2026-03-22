@@ -75,6 +75,7 @@ class _DispatcherStub:
     def call(self, tool_id, action, params):
         return {"status": "success", "tool_id": tool_id, "action": action, "params": params}
 
+
 @pytest.fixture
 def coordinator(monkeypatch):
     agent_module = types.ModuleType("organs.D_Execution.organs.agent_orchestrator")
@@ -193,9 +194,7 @@ async def test_compat_swarm_radar_returns_worker_list(coordinator):
         eu_consumed=2.5,
         capabilities=["code", "review"],
     )
-    coordinator.agent_orchestrator._swarm_manager = SimpleNamespace(
-        list_active=lambda: [handle]
-    )
+    coordinator.agent_orchestrator._swarm_manager = SimpleNamespace(list_active=lambda: [handle])
 
     result = await coordinator.call("bos://execution/swarm/radar")
 

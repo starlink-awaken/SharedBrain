@@ -314,9 +314,7 @@ class HarvestScheduler:
             due.sort(key=lambda j: j.priority)
             return due
 
-    def get_results(
-        self, job_id: str | None = None, limit: int = 50
-    ) -> list[HarvestResult]:
+    def get_results(self, job_id: str | None = None, limit: int = 50) -> list[HarvestResult]:
         """Return harvest results, optionally filtered by job_id."""
         with self._lock:
             results = self._results
@@ -336,9 +334,7 @@ class HarvestScheduler:
                 "total_runs": sum(j.run_count for j in self._jobs.values()),
                 "total_facts_extracted": total_facts,
                 "total_duplicates_skipped": total_dups,
-                "average_quality": (
-                    sum(qualities) / len(qualities) if qualities else 0.0
-                ),
+                "average_quality": (sum(qualities) / len(qualities) if qualities else 0.0),
                 "known_facts": len(self._known_facts),
             }
 

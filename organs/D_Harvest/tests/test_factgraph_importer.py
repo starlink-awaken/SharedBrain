@@ -35,13 +35,15 @@ class MockFactGraph:
     def add_fact(self, sub: str, pred: str, obj: str, metadata: dict = None) -> str:
         """Mock add_fact method"""
         fact_id = f"fact_{len(self.facts)}"
-        self.facts.append({
-            "id": fact_id,
-            "subject": sub,
-            "predicate": pred,
-            "object": obj,
-            "metadata": metadata or {}
-        })
+        self.facts.append(
+            {
+                "id": fact_id,
+                "subject": sub,
+                "predicate": pred,
+                "object": obj,
+                "metadata": metadata or {},
+            }
+        )
         return fact_id
 
     def add_facts(self, facts: list, _remote_sync: bool = False) -> list:
@@ -54,23 +56,24 @@ class MockFactGraph:
 
     def get_sync_status(self) -> dict:
         """Mock get_sync_status method"""
-        return {
-            "total_facts": len(self.facts),
-            "last_sync": datetime.now(UTC).isoformat()
-        }
+        return {"total_facts": len(self.facts), "last_sync": datetime.now(UTC).isoformat()}
 
-    def recursive_query(self, start_node: str, max_depth: int = 5, direction: str = "forward") -> list:
+    def recursive_query(
+        self, start_node: str, max_depth: int = 5, direction: str = "forward"
+    ) -> list:
         """Mock recursive_query method"""
         # 简化实现：返回相关三元组
         results = []
         for fact in self.facts:
             if fact["subject"] == start_node:
-                results.append({
-                    "subject": fact["subject"],
-                    "predicate": fact["predicate"],
-                    "object": fact["object"],
-                    "depth": 1
-                })
+                results.append(
+                    {
+                        "subject": fact["subject"],
+                        "predicate": fact["predicate"],
+                        "object": fact["object"],
+                        "depth": 1,
+                    }
+                )
         return results
 
     def close(self):
@@ -94,7 +97,7 @@ class MockKnowledgeStore:
         metadata: dict = None,
         visibility: str = "private",
         quality_score: float = 0.0,
-        harvested_at: str = None
+        harvested_at: str = None,
     ) -> int | None:
         """Store a knowledge item"""
         item_id = self.next_id
@@ -112,7 +115,7 @@ class MockKnowledgeStore:
             "created_at": datetime.now(UTC).isoformat(),
             "content_hash": f"hash_{item_id}",
             "factgraph_synced": False,
-            "vector_synced": False
+            "vector_synced": False,
         }
         return item_id
 
@@ -126,7 +129,7 @@ class MockKnowledgeStore:
         offset: int = 0,
         min_quality: float = 0.0,
         source_uri: str = None,
-        unsynced_to_factgraph: bool = False
+        unsynced_to_factgraph: bool = False,
     ) -> list[dict]:
         """List knowledge items"""
         items = list(self.items.values())
@@ -143,7 +146,7 @@ class MockKnowledgeStore:
 
         # 排序和分页
         items = sorted(items, key=lambda x: x["harvested_at"], reverse=True)
-        return items[offset:offset + limit]
+        return items[offset : offset + limit]
 
     async def mark_factgraph_synced(self, item_ids: list[int]) -> int:
         """Mark items as synced to FactGraph"""
@@ -158,8 +161,8 @@ class MockKnowledgeStore:
             "average_quality_score": 0.8,
             "factgraph": {
                 "synced": len(self.synced_ids),
-                "unsynced": len(self.items) - len(self.synced_ids)
-            }
+                "unsynced": len(self.items) - len(self.synced_ids),
+            },
         }
 
 
@@ -181,9 +184,7 @@ async def test_importer_initialization(mock_store, mock_factgraph):
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
     importer = FactGraphImporter(
-        knowledge_store=mock_store,
-        factgraph=mock_factgraph,
-        batch_size=50
+        knowledge_store=mock_store, factgraph=mock_factgraph, batch_size=50
     )
 
     assert importer.store == mock_store
@@ -219,7 +220,7 @@ async def test_convert_to_triples(mock_store):
         body="This is a test article content.",
         metadata={"author": "Test Author", "tags": ["test", "example"]},
         quality_score=0.85,
-        harvested_at="2026-03-18T12:00:00Z"
+        harvested_at="2026-03-18T12:00:00Z",
     )
 
     items = await mock_store.list_knowledge(limit=1)
@@ -251,14 +252,10 @@ async def test_import_unsynced_knowledge(mock_store, mock_factgraph):
             title=f"Article {i}",
             body=f"Content {i}",
             quality_score=0.7 + (i * 0.05),
-            harvested_at=datetime.now(UTC).isoformat()
+            harvested_at=datetime.now(UTC).isoformat(),
         )
 
-    importer = FactGraphImporter(
-        mock_store,
-        mock_factgraph,
-        batch_size=2
-    )
+    importer = FactGraphImporter(mock_store, mock_factgraph, batch_size=2)
 
     result = await importer.import_unsynced_knowledge(min_quality=0.6, limit=10)
 
@@ -282,17 +279,11 @@ async def test_sync_specific_items(mock_store, mock_factgraph):
 
     # 创建测试数据
     id1 = await mock_store.store_knowledge(
-        uri="https://example.com/1",
-        title="Article 1",
-        body="Content 1",
-        quality_score=0.8
+        uri="https://example.com/1", title="Article 1", body="Content 1", quality_score=0.8
     )
 
     id2 = await mock_store.store_knowledge(
-        uri="https://example.com/2",
-        title="Article 2",
-        body="Content 2",
-        quality_score=0.9
+        uri="https://example.com/2", title="Article 2", body="Content 2", quality_score=0.9
     )
 
     importer = FactGraphImporter(mock_store, mock_factgraph)
@@ -316,7 +307,7 @@ async def test_get_import_stats(mock_store, mock_factgraph):
             uri=f"https://example.com/{i}",
             title=f"Article {i}",
             body=f"Content {i}",
-            quality_score=0.75
+            quality_score=0.75,
         )
 
     importer = FactGraphImporter(mock_store, mock_factgraph)
@@ -337,17 +328,11 @@ async def test_import_with_low_quality_filtering(mock_store, mock_factgraph):
 
     # 创建不同质量的数据
     await mock_store.store_knowledge(
-        uri="https://example.com/high",
-        title="High Quality",
-        body="Good content",
-        quality_score=0.9
+        uri="https://example.com/high", title="High Quality", body="Good content", quality_score=0.9
     )
 
     await mock_store.store_knowledge(
-        uri="https://example.com/low",
-        title="Low Quality",
-        body="Poor content",
-        quality_score=0.4
+        uri="https://example.com/low", title="Low Quality", body="Poor content", quality_score=0.4
     )
 
     importer = FactGraphImporter(mock_store, mock_factgraph)
@@ -360,7 +345,9 @@ async def test_import_with_low_quality_filtering(mock_store, mock_factgraph):
     assert len(mock_factgraph.facts) > 0
 
 
-@pytest.mark.xfail(reason="factgraph_importer中传入None时逻辑有问题，self.fg会是新实例而非None", strict=False)
+@pytest.mark.xfail(
+    reason="factgraph_importer中传入None时逻辑有问题，self.fg会是新实例而非None", strict=False
+)
 @pytest.mark.asyncio
 async def test_import_without_factgraph():
     """测试FactGraph不可用时的降级行为"""

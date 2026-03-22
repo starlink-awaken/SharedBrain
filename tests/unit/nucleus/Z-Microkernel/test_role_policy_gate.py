@@ -36,12 +36,14 @@ def test_gate_denies_without_runtime_state() -> None:
 def test_gate_allows_matching_policy() -> None:
     decision = RolePolicyGate().evaluate(
         _role_state(),
-        [{
-            "role_id": "@architect",
-            "resource": "bos://governance/approval/*",
-            "action": "submit",
-            "effect": "allow",
-        }],
+        [
+            {
+                "role_id": "@architect",
+                "resource": "bos://governance/approval/*",
+                "action": "submit",
+                "effect": "allow",
+            }
+        ],
         resource="bos://governance/approval/submit",
         action="submit",
     )
@@ -53,13 +55,15 @@ def test_gate_allows_matching_policy() -> None:
 def test_gate_returns_require_approval_for_guarded_policy() -> None:
     decision = RolePolicyGate().evaluate(
         _role_state(),
-        [{
-            "role_id": "@architect",
-            "resource": "bos://governance/approval/*",
-            "action": "submit",
-            "effect": "require_approval",
-            "required_approval_type": "architecture",
-        }],
+        [
+            {
+                "role_id": "@architect",
+                "resource": "bos://governance/approval/*",
+                "action": "submit",
+                "effect": "require_approval",
+                "required_approval_type": "architecture",
+            }
+        ],
         resource="bos://governance/approval/submit",
         action="submit",
     )

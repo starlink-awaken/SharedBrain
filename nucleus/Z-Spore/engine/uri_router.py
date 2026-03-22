@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -56,6 +57,7 @@ except ImportError:
     # Fallback for environments where nucleus package is not on sys.path
     try:
         from shared.router.uri_router import URIRouter  # type: ignore[no-redef]
+
         Router = URIRouter()  # type: ignore[assignment,misc]
     except ImportError:
         _log.warning(

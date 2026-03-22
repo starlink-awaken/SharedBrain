@@ -31,6 +31,7 @@ Usage::
     router.record_decision(req.id, "approved", "Aligns with roadmap", "@Prime")
     history = router.get_decision_history(req.id)
 """
+
 from __future__ import annotations
 
 import importlib
@@ -74,11 +75,10 @@ def _emit_governance_event(event_type: str, payload: dict) -> None:
         return
 
     try:
-        event_bus.get_instance().publish(
-            make_event(event_type, "approval_router", payload)
-        )
+        event_bus.get_instance().publish(make_event(event_type, "approval_router", payload))
     except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
         _log.debug("[ApprovalRouter] EventBus publish skipped: %s", exc)
+
 
 # ---------------------------------------------------------------------------
 # BaseMembrane — try both known import paths, fall back to plain object
@@ -398,8 +398,8 @@ class ApprovalRouter(BaseMembrane):
             )
         resolved_reason = reason if reason is not None else notes
         resolved_approver = approver if approver is not None else decided_by
-        legacy_return = reason is None and approver is None and (
-            notes is not None or decided_by is not None
+        legacy_return = (
+            reason is None and approver is None and (notes is not None or decided_by is not None)
         )
 
         if not resolved_reason or not resolved_reason.strip():
@@ -467,9 +467,7 @@ class ApprovalRouter(BaseMembrane):
                 self._db_update_request(req)
                 self._db_insert_decision(dec)
 
-        _log.debug(
-            "Decision recorded for %s: %s by %s", request_id, decision, resolved_approver
-        )
+        _log.debug("Decision recorded for %s: %s by %s", request_id, decision, resolved_approver)
         event_name = "approval.granted" if decision == STATUS_APPROVED else "approval.denied"
         _emit_governance_event(
             event_name,
@@ -499,11 +497,7 @@ class ApprovalRouter(BaseMembrane):
             time (oldest first).
         """
         with self._lock:
-            results = [
-                r
-                for r in self._requests.values()
-                if not r.is_terminal()
-            ]
+            results = [r for r in self._requests.values() if not r.is_terminal()]
 
         if domain is not None:
             domain_lower = domain.lower().strip()
@@ -580,12 +574,16 @@ class ApprovalRouter(BaseMembrane):
         )
         _log.info(
             "[ApprovalRouter] request_approval task_id=%s req_id=%s auto_approve=%s",
-            task_id, req.id, auto_approve,
+            task_id,
+            req.id,
+            auto_approve,
         )
 
         if auto_approve:
             self.route_to_committee(req.id, "auto-approval")
-            self.record_decision(req.id, STATUS_APPROVED, "auto-approved via BOS_AUTO_APPROVE", "system")
+            self.record_decision(
+                req.id, STATUS_APPROVED, "auto-approved via BOS_AUTO_APPROVE", "system"
+            )
             _log.info("[ApprovalRouter] Auto-approved request %s for task %s", req.id, task_id)
             return ApprovalResult(approved=True, reason="auto-approved", request_id=req.id)
 
@@ -593,7 +591,8 @@ class ApprovalRouter(BaseMembrane):
         self.route_to_committee(req.id, "human-review")
         _log.warning(
             "[ApprovalRouter] Manual approval required for task %s (request %s) — returning rejected",
-            task_id, req.id,
+            task_id,
+            req.id,
         )
         return ApprovalResult(
             approved=False,

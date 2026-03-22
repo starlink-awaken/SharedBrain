@@ -60,9 +60,7 @@ class WorkerBilling:
     # Worker registration
     # ------------------------------------------------------------------
 
-    def register_worker(
-        self, worker_id: str, base_cost_per_eu: float = 1.0
-    ) -> None:
+    def register_worker(self, worker_id: str, base_cost_per_eu: float = 1.0) -> None:
         """Register a worker with its base cost rate."""
         with self._lock:
             self._conn.execute(
@@ -77,9 +75,7 @@ class WorkerBilling:
     # Task lifecycle
     # ------------------------------------------------------------------
 
-    def start_task(
-        self, task_id: str, worker_id: str, estimated_eu: float
-    ) -> None:
+    def start_task(self, task_id: str, worker_id: str, estimated_eu: float) -> None:
         """Record task start with estimated EU."""
         with self._lock:
             self._conn.execute(
@@ -185,9 +181,7 @@ class WorkerBilling:
             "total_tasks": total_tasks,
             "successful_tasks": row["successful_tasks"],
             "avg_cost_per_task": (
-                (total_eu * row["base_cost_per_eu"]) / total_tasks
-                if total_tasks
-                else 0.0
+                (total_eu * row["base_cost_per_eu"]) / total_tasks if total_tasks else 0.0
             ),
         }
 

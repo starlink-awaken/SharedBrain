@@ -14,6 +14,7 @@ import tempfile
 class TestHarnessConfigComprehensive:
     def _make_config(self):
         from nucleus.Z_Microkernel.infrastructure.config.harness_config import HarnessConfig
+
         return HarnessConfig()
 
     def test_get_existing_key(self):
@@ -63,6 +64,7 @@ class TestHarnessConfigComprehensive:
 
     def test_load_no_file(self):
         from nucleus.Z_Microkernel.infrastructure.config.harness_config import HarnessConfig
+
         # Load without a config file - should use defaults
         config = HarnessConfig.load()
         assert config is not None
@@ -72,6 +74,7 @@ class TestHarnessConfigComprehensive:
         import os
 
         from nucleus.Z_Microkernel.infrastructure.config.harness_config import HarnessConfig
+
         os.environ.pop("BOS_STRICT_CONFIG", None)
         config = HarnessConfig.load(config_path="/tmp/definitely_does_not_exist.yaml")
         assert config is not None
@@ -80,7 +83,8 @@ class TestHarnessConfigComprehensive:
         import yaml
 
         from nucleus.Z_Microkernel.infrastructure.config.harness_config import HarnessConfig
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
+
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
             yaml.dump({"output_reshaper": {"token_threshold": 9000}}, f)
             fname = f.name
         try:
@@ -91,6 +95,7 @@ class TestHarnessConfigComprehensive:
 
     def test_apply_env_overrides(self):
         from nucleus.Z_Microkernel.infrastructure.config.harness_config import HarnessConfig
+
         os.environ["HARNESS_OUTPUT_RESHAPER_LLM_PROVIDER"] = "openai"
         try:
             config = HarnessConfig.load()
@@ -101,7 +106,7 @@ class TestHarnessConfigComprehensive:
 
     def test_reload(self):
         config = self._make_config()
-        if hasattr(config, 'reload'):
+        if hasattr(config, "reload"):
             try:
                 config.reload()
             except Exception:  # noqa: BLE001
@@ -110,8 +115,9 @@ class TestHarnessConfigComprehensive:
     def test_expand_env_vars_in_yaml(self):
 
         from nucleus.Z_Microkernel.infrastructure.config.harness_config import HarnessConfig
+
         os.environ["TEST_TOKEN_VAL"] = "99999"
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
             f.write("output_reshaper:\n  token_threshold: ${TEST_TOKEN_VAL}\n")
             fname = f.name
         try:
@@ -136,5 +142,5 @@ class TestHarnessConfigComprehensive:
 
     def test_all_sub_configs_accessible(self):
         config = self._make_config()
-        for attr in ['output_reshaper', 'snapshot_manager']:
+        for attr in ["output_reshaper", "snapshot_manager"]:
             assert hasattr(config, attr)

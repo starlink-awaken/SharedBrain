@@ -166,7 +166,9 @@ def handle_federation_ping(args: object) -> None:
     # otherwise look up in federation.yaml peers by node_id.
     host, port = _resolve_target(target)
     if not host:
-        print_error(f"Cannot resolve target '{target}' — not a host:port and not found in federation.yaml")
+        print_error(
+            f"Cannot resolve target '{target}' — not a host:port and not found in federation.yaml"
+        )
         sys.exit(1)
 
     console.print(f"Pinging [cyan]{host}:{port}[/cyan] …")
@@ -189,6 +191,7 @@ def handle_federation_ping(args: object) -> None:
         )
         try:
             import time
+
             t0 = time.monotonic()
             with urllib.request.urlopen(req, timeout=5) as resp:
                 elapsed_ms = (time.monotonic() - t0) * 1000
@@ -290,7 +293,8 @@ def handle_federation_connect(args: object) -> None:
 
     # De-duplicate by node_id or host+port
     peers = [
-        p for p in peers
+        p
+        for p in peers
         if p.get("node_id") != remote_node_id
         and not (p.get("host") == host and p.get("port") == port)
     ]
@@ -312,8 +316,7 @@ def handle_federation_connect(args: object) -> None:
 
     # Step 3: success
     print_success(
-        f"Peer added — node_id: [bold]{remote_node_id}[/bold]  "
-        f"({remote_display}) at {host}:{port}"
+        f"Peer added — node_id: [bold]{remote_node_id}[/bold]  ({remote_display}) at {host}:{port}"
     )
     console.print(f"📋 Config saved to [dim]{_FEDERATION_CONFIG}[/dim]")
 
@@ -365,18 +368,26 @@ def register_federation_parser(subparsers: object) -> None:
     fed_subparsers.add_parser("status", help="Show local identity and all known peer nodes")
 
     # ping
-    ping_parser = fed_subparsers.add_parser("ping", help="Ping a remote node by host:port or node_id")
+    ping_parser = fed_subparsers.add_parser(
+        "ping", help="Ping a remote node by host:port or node_id"
+    )
     ping_parser.add_argument(
         "target",
         help="Remote node address as host:port or UUIDv4 node_id (resolved from federation.yaml)",
     )
 
     # connect
-    connect_parser = fed_subparsers.add_parser("connect", help="Add a new peer node to the federation")
+    connect_parser = fed_subparsers.add_parser(
+        "connect", help="Add a new peer node to the federation"
+    )
     connect_parser.add_argument("host", help="Remote node host (e.g. 192.168.1.10)")
     connect_parser.add_argument("port", type=int, help="Remote node port (e.g. 8080)")
-    connect_parser.add_argument("--name", dest="name", default=None, help="Optional display name for the peer")
+    connect_parser.add_argument(
+        "--name", dest="name", default=None, help="Optional display name for the peer"
+    )
 
     # disconnect
-    disconnect_parser = fed_subparsers.add_parser("disconnect", help="Remove a peer node from the federation")
+    disconnect_parser = fed_subparsers.add_parser(
+        "disconnect", help="Remove a peer node from the federation"
+    )
     disconnect_parser.add_argument("node_id", help="node_id of the peer to remove")

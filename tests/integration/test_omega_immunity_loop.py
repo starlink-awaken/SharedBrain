@@ -22,7 +22,9 @@ async def test_omega_federated_healing_loop(tmp_path):
     healer = AutoHealer()
 
     # 我们 Mock Router.call 来模拟跨节点通信
-    with patch("nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock) as mock_router:
+    with patch(
+        "nucleus.Z_Microkernel.organs.uri_router.Router.call", new_callable=AsyncMock
+    ) as mock_router:
         # 模拟联邦广播成功
         mock_router.return_value = {"status": "success"}
 
@@ -31,7 +33,7 @@ async def test_omega_federated_healing_loop(tmp_path):
         {
             "source_node": "node-A",
             "failure_pattern": failure_pattern,
-            "target_file": str(target_file)
+            "target_file": str(target_file),
         }
 
         # Node B 的 CommitteeHall 介入
@@ -40,7 +42,7 @@ async def test_omega_federated_healing_loop(tmp_path):
             description="Autonomous fix triggered by federation probe.",
             proposer="node-B:@Sage",
             domain="gateway",
-            metadata={"target": str(target_file)}
+            metadata={"target": str(target_file)},
         )
         rfc_id = hall.submit_rfc(rfc)
         hall.start_deliberation(rfc_id)
@@ -64,7 +66,9 @@ async def test_omega_federated_healing_loop(tmp_path):
 
         # --- 步骤 C: 验证是否广播了“免疫事实” ---
         # 检查是否发起了对 bos://gateway/p2p/broadcast 的调用
-        broadcast_calls = [c for c in mock_router.call_args_list if "gateway/p2p/broadcast" in str(c)]
+        broadcast_calls = [
+            c for c in mock_router.call_args_list if "gateway/p2p/broadcast" in str(c)
+        ]
         assert len(broadcast_calls) > 0
 
         # 验证广播数据包含 healed_by 谓词

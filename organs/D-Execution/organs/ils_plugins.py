@@ -54,7 +54,6 @@ Tags:
 _log = logging.getLogger(__name__)
 
 
-
 class AuthorizerPlugin(BaseMembrane):
     """Abstract authorizer — decides permit/deny for an ActionIntent."""
 

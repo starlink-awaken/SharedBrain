@@ -21,13 +21,24 @@ from organs.D_Logos.organs.meta_validate_types import (
 from organs.D_Logos.organs.meta_validate_verify import _MetaVerifyMixin
 from organs.D_Logos.organs.quality_probe import ScanResult
 
-__all__ = ['BenchmarkResult', 'ConfidenceScore', 'DocTypeValidator', 'GroundTruth', 'MetaValidateEngine', 'MetaValidationReport', 'ValidationIssueSeverity', 'ValidationResult', 'ValidationStatus', 'ValidationVerification']
+__all__ = [
+    "BenchmarkResult",
+    "ConfidenceScore",
+    "DocTypeValidator",
+    "GroundTruth",
+    "MetaValidateEngine",
+    "MetaValidationReport",
+    "ValidationIssueSeverity",
+    "ValidationResult",
+    "ValidationStatus",
+    "ValidationVerification",
+]
 
 class BaseMembrane:
     metadata_path: Incomplete
     organ_name: Incomplete
     organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def call(self, *a, **kw): ...
@@ -62,7 +73,9 @@ class MetaValidationReport:
     results: list[ValidationResult] = field(default_factory=list)
     def to_dict(self) -> dict: ...
 
-class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _MetaPersistenceMixin):
+class MetaValidateEngine(
+    BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _MetaPersistenceMixin
+):
     root: Incomplete
     data_dir: Incomplete
     config: Incomplete
@@ -76,7 +89,11 @@ class MetaValidateEngine(BaseMembrane, _MetaVerifyMixin, _MetaBenchmarkMixin, _M
     def describe(self) -> dict[str, Any]: ...
     def heartbeat(self) -> dict[str, Any]: ...
     def call(self, action: str, **kwargs: Any) -> dict[str, Any]: ...
-    def validate_sample(self, scan_dir: Path, sample_size: int = 30, pattern: str = '**/*.md') -> MetaValidationReport: ...
+    def validate_sample(
+        self, scan_dir: Path, sample_size: int = 30, pattern: str = "**/*.md"
+    ) -> MetaValidationReport: ...
     def calibrate_scoring(self, historical_data: list[ScanResult]) -> dict[str, float]: ...
     def run_benchmark(self, suite_name: str) -> BenchmarkResult: ...
-    def verify_alignment_result(self, alignment_report: Any, ground_truth: GroundTruth | None = None) -> ValidationVerification: ...
+    def verify_alignment_result(
+        self, alignment_report: Any, ground_truth: GroundTruth | None = None
+    ) -> ValidationVerification: ...

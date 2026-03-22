@@ -22,7 +22,9 @@ def test_record_reshaper_request_propagates_external_runtime_error(
     monkeypatch.setattr(
         harness_metrics,
         "record_reshaper_request",
-        lambda *_args, **_kwargs: (_ for _ in ()).throw(ExternalHarnessRuntimeError("metrics boom")),
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            ExternalHarnessRuntimeError("metrics boom")
+        ),
     )
 
     with pytest.raises(ExternalHarnessRuntimeError, match="metrics boom"):

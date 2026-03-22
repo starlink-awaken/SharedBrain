@@ -6,6 +6,7 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -71,5 +72,7 @@ def test_approval_router_event_bus_import_is_guarded() -> None:
     for path in APPROVAL_ROUTER_IMPORT_GUARD_TARGETS:
         source = path.read_text(encoding="utf-8")
         for forbidden in forbidden_snippets:
-            assert forbidden not in source, f"{path} still has unguarded event_bus handling: {forbidden}"
+            assert forbidden not in source, (
+                f"{path} still has unguarded event_bus handling: {forbidden}"
+            )
         assert required in source, f"{path} missing explicit event_bus import guard helper"

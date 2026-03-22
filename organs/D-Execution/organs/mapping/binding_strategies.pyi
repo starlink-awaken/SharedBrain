@@ -8,7 +8,9 @@ from .worker_abstraction import WorkerStatus as WorkerStatus
 
 class BindingStrategy(ABC, metaclass=abc.ABCMeta):
     @abstractmethod
-    def select_worker(self, role_profile, available_workers: list[WorkerAbstract]) -> WorkerAbstract | None: ...
+    def select_worker(
+        self, role_profile, available_workers: list[WorkerAbstract]
+    ) -> WorkerAbstract | None: ...
     @abstractmethod
     def should_rebind(self, role_id: str, current_worker: WorkerAbstract) -> bool: ...
 

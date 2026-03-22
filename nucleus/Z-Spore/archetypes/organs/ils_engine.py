@@ -12,6 +12,7 @@ Tags:
 - auto-metadata
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -126,6 +127,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
 
         # S3 Snapshot Path
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         self._snapshot_dir = Path(PathResolver.resolve_data("memory", "snapshots"))
         self._snapshot_dir.mkdir(parents=True, exist_ok=True)
 

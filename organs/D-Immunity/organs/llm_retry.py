@@ -13,6 +13,7 @@ domain: D-Immunity
 Implements ADR-017: retry 3 times with 2→4→8s base delays + ±20% jitter.
 Prevents cascade failures under rate limits by distributing retry load.
 """
+
 from __future__ import annotations
 
 import functools
@@ -111,9 +112,7 @@ class ExponentialBackoff:
                             self.max_retries,
                             exc,
                         )
-            raise RuntimeError(
-                f"LLM call failed after {self.max_retries} retries"
-            ) from last_exc
+            raise RuntimeError(f"LLM call failed after {self.max_retries} retries") from last_exc
 
         return wrapper
 

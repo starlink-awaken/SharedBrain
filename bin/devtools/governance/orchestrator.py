@@ -24,7 +24,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Init_Orchestrator, Execute_Orchestrator, Validate_Orchestrator}
 # =============================================================================
 
-
 from __future__ import annotations
 
 import json
@@ -439,7 +438,9 @@ class GovernanceOrchestrator:
                     record.action_type,
                     int(record.compliance),
                     json.dumps(record.violations),
-                    record.audited_at.isoformat() if hasattr(record.audited_at, "isoformat") else str(record.audited_at),
+                    record.audited_at.isoformat()
+                    if hasattr(record.audited_at, "isoformat")
+                    else str(record.audited_at),
                     record.notes,
                 ),
             )

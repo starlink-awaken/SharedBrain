@@ -29,7 +29,4 @@ def test_daemon_contract_tests_require_canonical_imports() -> None:
 
     assert "except ImportError" not in source
     assert "pytest.skip" not in source
-    assert (
-        "from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app"
-        in source
-    )
+    assert "from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app" in source

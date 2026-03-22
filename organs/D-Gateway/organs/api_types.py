@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import re
@@ -31,7 +32,6 @@ class HTTPMethod(Enum):
 
 
 @dataclass
-
 class APIRoute:
     """
     API 路由定义
@@ -78,7 +78,6 @@ class APIRoute:
 
 
 @dataclass
-
 class APIRequest:
     """
     API 请求定义
@@ -118,7 +117,6 @@ class APIRequest:
 
 
 @dataclass
-
 class APIResponse:
     """
     API 响应定义
@@ -183,6 +181,3 @@ class APIResponse:
     def to_aiohttp_response(self) -> web.Response:
         """转换为 aiohttp 响应"""
         return web.json_response(self.body, status=self.status_code, headers=self.headers)
-
-
-

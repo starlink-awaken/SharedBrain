@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -125,7 +126,9 @@ class TestFullTransactionCycle:
         """deduct_usage with no token data falls back to TAX_RATES table."""
         start = ledger.get_balance()
         ledger.deduct_usage("@agent", "MEMBRANE_CROSS")
-        assert ledger.get_balance() == pytest.approx(start - EnergyLedger.TAX_RATES["MEMBRANE_CROSS"])
+        assert ledger.get_balance() == pytest.approx(
+            start - EnergyLedger.TAX_RATES["MEMBRANE_CROSS"]
+        )
 
     def test_deduct_usage_token_based_cost(self, ledger):
         """deduct_usage with token counts charges (prompt+completion) × rate."""

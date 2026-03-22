@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -39,6 +40,7 @@ from typing import Any
 import yaml
 
 _log = logging.getLogger(__name__)
+
 
 class ValidationSeverity(Enum):
     """验证结果严重程度"""
@@ -154,7 +156,9 @@ class SchemaValidator:
 
         return result
 
-    def _validate_field(self, field_name: str, value: Any, rules: dict, result: ValidationResult) -> None:
+    def _validate_field(
+        self, field_name: str, value: Any, rules: dict, result: ValidationResult
+    ) -> None:
         """验证单个字段"""
         # 类型检查
         expected_type = rules.get("type")
@@ -248,7 +252,9 @@ class SchemaValidator:
             return True  # 未知类型时跳过检查
         return isinstance(value, expected_python_type)
 
-    def _validate_top_level_rule(self, config: dict, rule_def: dict, result: ValidationResult) -> None:
+    def _validate_top_level_rule(
+        self, config: dict, rule_def: dict, result: ValidationResult
+    ) -> None:
         """验证顶层规则"""
         rule_name = rule_def.get("name", "unknown")
         rule_check = rule_def.get("check")

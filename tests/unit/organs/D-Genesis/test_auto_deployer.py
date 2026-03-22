@@ -14,6 +14,7 @@ Tags:
 - git
 ---
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -113,9 +114,7 @@ class TestValidation:
         deployer.policy.max_changed_files = 2
         paths = []
         for i in range(3):
-            paths.append(
-                _write_organ_file(git_repo, f"organs/f{i}.py", f"x = {i}\n")
-            )
+            paths.append(_write_organ_file(git_repo, f"organs/f{i}.py", f"x = {i}\n"))
         ok, msg = deployer.validate_changes(paths)
         assert not ok
         assert "Too many" in msg
@@ -261,9 +260,7 @@ class TestDeployPipeline:
             allowed_paths=["organs/", "tests/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        fp = _write_organ_file(
-            git_repo, "organs/bad_lint.py", "import os\nimport sys\nx = 1\n"
-        )
+        fp = _write_organ_file(git_repo, "organs/bad_lint.py", "import os\nimport sys\nx = 1\n")
         result = d.deploy("RFC-002", [fp], "lint fail")
         assert not result.success
         assert result.phase == "lint"
@@ -415,9 +412,7 @@ class TestConcurrency:
 
         def _do_deploy(idx: int) -> None:
             try:
-                fp = _write_organ_file(
-                    git_repo, f"organs/c{idx}.py", f"c = {idx}\n"
-                )
+                fp = _write_organ_file(git_repo, f"organs/c{idx}.py", f"c = {idx}\n")
                 r = deployer.deploy(f"RFC-C{idx}", [fp], f"concurrent {idx}")
                 results.append(r)
             except Exception as exc:  # noqa: BLE001

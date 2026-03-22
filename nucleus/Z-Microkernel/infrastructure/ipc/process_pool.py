@@ -8,6 +8,7 @@ Layer: L0
 Summary: WorkerProcessPool & ProcessSupervisor — Process-level isolation for agents.
 ---
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -17,6 +18,7 @@ import signal
 import subprocess
 
 _log = logging.getLogger(__name__)
+
 
 class WorkerProcessPool:
     """[PB-5] Agent 进程池，负责物理隔离的进程生命周期管理。"""
@@ -38,7 +40,7 @@ class WorkerProcessPool:
                 cmd,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                preexec_fn=os.setsid # 创建新的进程组，方便清理
+                preexec_fn=os.setsid,  # 创建新的进程组，方便清理
             )
             self._workers[agent_id] = proc
             self._statuses[agent_id] = "ALIVE"
@@ -76,6 +78,7 @@ class WorkerProcessPool:
                         pass
             self._workers.clear()
             self._statuses.clear()
+
 
 class ProcessSupervisor:
     """[PB-5] 进程监控器，负责检测异常退出的进程并标记状态。"""

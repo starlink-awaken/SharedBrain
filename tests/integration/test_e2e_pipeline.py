@@ -12,6 +12,7 @@ Tests the full SharedBrain Wave 1+2 pipeline end-to-end:
   T6  KnowledgeInjector static roles (analyst / coder / unknown)
   T7  Full pipeline: possess → classify → swarm workers → aggregate
 """
+
 from __future__ import annotations
 
 # ---------------------------------------------------------------------------
@@ -96,10 +97,7 @@ def mcp_client(mcp_server):
 def test_intent_classification_to_swarm_routing():
     """T1: Complex intent → COMPLEX level, swarm recommended, spore count ≥ 2."""
     classifier = IntentClassifier()
-    intent = (
-        "Analyze market trends and generate a comprehensive report "
-        "comparing 3 competitors"
-    )
+    intent = "Analyze market trends and generate a comprehensive report comparing 3 competitors"
     result: ClassificationResult = classifier.classify(intent)
 
     # Level must be COMPLEX
@@ -117,8 +115,16 @@ def test_intent_classification_to_swarm_routing():
 
     # Rationale must contain at least one complex-trigger keyword
     COMPLEX_TRIGGER_KEYWORDS = {
-        "analyze", "analyse", "comprehensive", "multiple", "compare",
-        "research", "investigate", "evaluate", "complex", "parallel",
+        "analyze",
+        "analyse",
+        "comprehensive",
+        "multiple",
+        "compare",
+        "research",
+        "investigate",
+        "evaluate",
+        "complex",
+        "parallel",
     }
     rationale_lower = result.rationale.lower()
     matched = [kw for kw in COMPLEX_TRIGGER_KEYWORDS if kw in rationale_lower]
@@ -201,14 +207,10 @@ print("OK")
         drained = fresh_bus.drain_results(wid)
         all_results.extend(drained)
 
-    assert len(all_results) == 3, (
-        f"Expected 3 results in ResultBus, got {len(all_results)}"
-    )
+    assert len(all_results) == 3, f"Expected 3 results in ResultBus, got {len(all_results)}"
 
     returned_worker_ids = {r.worker_id for r in all_results}
-    assert returned_worker_ids == set(worker_ids), (
-        f"Worker ID mismatch: {returned_worker_ids}"
-    )
+    assert returned_worker_ids == set(worker_ids), f"Worker ID mismatch: {returned_worker_ids}"
 
     # Assert broadcast events log exists
     events_file = Path(mcp_server._handler_class.DATA_DIR) / "events.jsonl"
@@ -287,7 +289,7 @@ def test_result_aggregator_with_real_results():
             task_id="task-agg",
             worker_id=f"worker-{i}",
             success=True,
-            output=f"- Finding {i}: market share grew by {i*5}%",
+            output=f"- Finding {i}: market share grew by {i * 5}%",
             quality_score=0.8 + i * 0.02,
             eu_consumed=10.0,
             duration_s=1.0,
@@ -378,9 +380,7 @@ def test_holo_memory_retrieval_for_analyst_role(tmp_path):
     # Must return only analyst memories (coder memories are filtered out by tag)
     returned_keys = [s.key for s in slices]
     coder_keys = [k for k in returned_keys if k.startswith("coder_")]
-    assert not coder_keys, (
-        f"Coder memories leaked into analyst results: {returned_keys}"
-    )
+    assert not coder_keys, f"Coder memories leaked into analyst results: {returned_keys}"
 
     # All 5 analyst memories should be present
     assert len(slices) == 5, f"Expected 5 analyst slices, got {len(slices)}"
@@ -394,9 +394,7 @@ def test_holo_memory_retrieval_for_analyst_role(tmp_path):
         task_intent="market analysis report",
         max_slices=3,
     )
-    assert len(slices_limited) <= 3, (
-        f"max_slices=3 not respected: got {len(slices_limited)}"
-    )
+    assert len(slices_limited) <= 3, f"max_slices=3 not respected: got {len(slices_limited)}"
 
 
 # ===========================================================================
@@ -413,11 +411,17 @@ def test_knowledge_injector_static_roles():
     assert len(analyst_slices) > 0, "analyst static knowledge must not be empty"
     concepts = [s.concept.lower() for s in analyst_slices]
     # Must contain at least one analyst-relevant concept
-    analyst_relevant = {"data_analysis", "market_research", "report_structure",
-                        "analysis", "market", "report"}
-    assert any(
-        any(rel in c for rel in analyst_relevant) for c in concepts
-    ), f"No analyst-relevant concept found in: {concepts}"
+    analyst_relevant = {
+        "data_analysis",
+        "market_research",
+        "report_structure",
+        "analysis",
+        "market",
+        "report",
+    }
+    assert any(any(rel in c for rel in analyst_relevant) for c in concepts), (
+        f"No analyst-relevant concept found in: {concepts}"
+    )
 
     # Coder knowledge
     coder_slices = injector.get_static_knowledge("coder")
@@ -425,9 +429,7 @@ def test_knowledge_injector_static_roles():
 
     # Unknown role falls back to default (non-empty)
     unknown_slices = injector.get_static_knowledge("unknown_role")
-    assert len(unknown_slices) > 0, (
-        "unknown_role should fall back to default knowledge (non-empty)"
-    )
+    assert len(unknown_slices) > 0, "unknown_role should fall back to default knowledge (non-empty)"
 
 
 # ===========================================================================
@@ -445,6 +447,7 @@ def test_full_pipeline_possess_classify_swarm_aggregate(tmp_path):
     soul_data: dict = {}
     try:
         import yaml  # type: ignore[import]
+
         with open(analyst_yaml) as fh:
             soul_data = yaml.safe_load(fh) or {}
     except ImportError:
@@ -482,9 +485,9 @@ def test_full_pipeline_possess_classify_swarm_aggregate(tmp_path):
             worker_id=f"analyst-spore-{i}",
             success=True,
             output=(
-                f"- Finding {i}: Competitor {chr(65+i)} holds "
-                f"{20 + i*5}% market share\n"
-                f"- Key metric: Revenue growth {i*3}% YoY"
+                f"- Finding {i}: Competitor {chr(65 + i)} holds "
+                f"{20 + i * 5}% market share\n"
+                f"- Key metric: Revenue growth {i * 3}% YoY"
             ),
             quality_score=0.85 + i * 0.02,
             eu_consumed=15.0,
@@ -495,9 +498,7 @@ def test_full_pipeline_possess_classify_swarm_aggregate(tmp_path):
 
     # ── Step 4: Run ResultAggregator ────────────────────────────────────────
     aggregator = ResultAggregator()
-    report: AggregatedReport = aggregator.aggregate(
-        simulated_results, task_id=swarm_task_id
-    )
+    report: AggregatedReport = aggregator.aggregate(simulated_results, task_id=swarm_task_id)
 
     # ── Step 5: Assert AggregatedReport structure ───────────────────────────
     assert report.total_workers == 3

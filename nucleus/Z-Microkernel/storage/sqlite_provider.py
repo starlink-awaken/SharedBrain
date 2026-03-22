@@ -83,9 +83,7 @@ class SQLiteRelationalProvider(IRelationalProvider):
 
     def read(self, key: str) -> Any | None:
         """Read value by key from kv_store table."""
-        cursor = self._conn.execute(
-            "SELECT value FROM kv_store WHERE key = ?", (key,)
-        )
+        cursor = self._conn.execute("SELECT value FROM kv_store WHERE key = ?", (key,))
         row = cursor.fetchone()
         if row is None:
             return None
@@ -150,9 +148,7 @@ class SQLiteRelationalProvider(IRelationalProvider):
 
     def exists(self, key: str) -> bool:
         """Check if key exists."""
-        cursor = self._conn.execute(
-            "SELECT 1 FROM kv_store WHERE key = ? LIMIT 1", (key,)
-        )
+        cursor = self._conn.execute("SELECT 1 FROM kv_store WHERE key = ? LIMIT 1", (key,))
         return cursor.fetchone() is not None
 
     def close(self) -> None:

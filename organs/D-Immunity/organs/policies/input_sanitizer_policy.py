@@ -41,7 +41,7 @@ class InputSanitizerPolicy:
             ("sql_injection", _SQL_INJECTION),
             ("path_traversal", _PATH_TRAVERSAL),
         ]
-        for pat in (extra_deny_patterns or []):
+        for pat in extra_deny_patterns or []:
             self._deny_patterns.append(("custom", pat))
 
     def evaluate(self, context: dict) -> PolicyResult:

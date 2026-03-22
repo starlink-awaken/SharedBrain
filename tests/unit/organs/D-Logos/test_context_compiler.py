@@ -95,14 +95,13 @@ python3 -m pytest tests/unit/test/ -q
 # validate_agents_file
 # ===========================================================================
 
+
 class TestValidateAgentsFile:
     def test_valid_file_passes(self, tmp_path: Path) -> None:
         agents = tmp_path / "AGENTS.md"
         agents.write_text(VALID_AGENTS_MD, encoding="utf-8")
         result = validate_agents_file(agents)
-        assert result.is_valid, (
-            f"Expected valid, got errors: {[i.message for i in result.issues]}"
-        )
+        assert result.is_valid, f"Expected valid, got errors: {[i.message for i in result.issues]}"
 
     def test_missing_file_returns_error(self, tmp_path: Path) -> None:
         result = validate_agents_file(tmp_path / "AGENTS.md")
@@ -164,9 +163,11 @@ Updated: 2026-03-07
         ]
         assert len(missing_section_errors) == len(REQUIRED_SECTIONS)
 
+
 # ===========================================================================
 # parse_agents_file
 # ===========================================================================
+
 
 class TestParseAgentsFile:
     def test_returns_none_for_missing_file(self, tmp_path: Path) -> None:
@@ -205,9 +206,11 @@ class TestParseAgentsFile:
         assert ctx1 is not None and ctx2 is not None
         assert ctx1.content_hash != ctx2.content_hash
 
+
 # ===========================================================================
 # find_missing_contexts
 # ===========================================================================
+
 
 class TestFindMissingContexts:
     def test_empty_root_reports_existing_dirs_only(self, tmp_path: Path) -> None:
@@ -254,9 +257,11 @@ class TestFindMissingContexts:
         for p in missing:
             assert p.is_dir(), f"Non-existent path reported as missing: {p}"
 
+
 # ===========================================================================
 # ValidationResult helpers
 # ===========================================================================
+
 
 class TestValidationResult:
     def test_is_valid_when_no_issues(self) -> None:
@@ -266,18 +271,14 @@ class TestValidationResult:
     def test_is_invalid_when_error_present(self) -> None:
         from organs.D_Logos.organs.context_compiler import ValidationIssue
 
-        r = ValidationResult(
-            issues=[ValidationIssue(Path("x"), "error", "bad")]
-        )
+        r = ValidationResult(issues=[ValidationIssue(Path("x"), "error", "bad")])
         assert r.is_valid is False
         assert r.error_count == 1
 
     def test_warning_does_not_invalidate(self) -> None:
         from organs.D_Logos.organs.context_compiler import ValidationIssue
 
-        r = ValidationResult(
-            issues=[ValidationIssue(Path("x"), "warning", "note")]
-        )
+        r = ValidationResult(issues=[ValidationIssue(Path("x"), "warning", "note")])
         assert r.is_valid is True
         assert r.warning_count == 1
         assert r.error_count == 0

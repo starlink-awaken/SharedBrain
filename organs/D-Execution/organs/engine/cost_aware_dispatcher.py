@@ -62,7 +62,8 @@ class CostAwareDispatcher:
 
         # 2. Select cheapest capable worker
         worker_id = self._economy.get_cheapest_worker(
-            task.task_type, candidates,
+            task.task_type,
+            candidates,
         )
         if worker_id is None:
             _log.warning(
@@ -73,7 +74,9 @@ class CostAwareDispatcher:
 
         # 3. Charge EU
         charged = self._economy.charge_task(
-            task.role_id, task.task_id, task.estimated_eu,
+            task.role_id,
+            task.task_id,
+            task.estimated_eu,
         )
         if not charged:
             _log.warning(

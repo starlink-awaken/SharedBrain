@@ -8,6 +8,7 @@ Covers:
 - prompts/get returns error for unknown prompt
 - dispatcher contains all new method keys
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -40,6 +41,7 @@ from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: E402
 # ---------------------------------------------------------------------------
 # Helper — build a handler instance with mocked socket/server (no HTTP needed)
 # ---------------------------------------------------------------------------
+
 
 def _make_handler() -> _MCPRequestHandler:
     """Instantiate handler without a real HTTP connection."""
@@ -217,9 +219,7 @@ class TestPromptsGet:
         assert "list all tasks" in text
 
     def test_messages_role_is_user(self):
-        result = self.h._handle_prompts_get(
-            {"name": "bos_query", "arguments": {"query": "status"}}
-        )
+        result = self.h._handle_prompts_get({"name": "bos_query", "arguments": {"query": "status"}})
         assert result["messages"][0]["role"] == "user"
 
     def test_returns_description_field(self):
@@ -310,9 +310,7 @@ class TestToolsList:
         """When ToolRegistry has no tools registered the list is empty."""
         from unittest.mock import patch
 
-        with patch(
-            "organs.D_Execution.organs.tool_registry.get_default_registry"
-        ) as mock_reg:
+        with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.to_anthropic_tools.return_value = []
             result = self.h._handle_tools_list({})
         assert result["tools"] == []
@@ -320,6 +318,7 @@ class TestToolsList:
     def test_tools_list_graceful_on_import_error(self):
         """When ToolRegistry is unavailable, tools/list returns empty list."""
         import builtins
+
         real_import = builtins.__import__
 
         def _block_tool_registry(name, *args, **kwargs):
@@ -328,6 +327,7 @@ class TestToolsList:
             return real_import(name, *args, **kwargs)
 
         import sys
+
         saved = sys.modules.pop("organs.D_Execution.organs.tool_registry", None)
         try:
             builtins.__import__ = _block_tool_registry
@@ -348,9 +348,7 @@ class TestToolsList:
             "description": "Simple ping",
             "input_schema": {"type": "object", "properties": {}},
         }
-        with patch(
-            "organs.D_Execution.organs.tool_registry.get_default_registry"
-        ) as mock_reg:
+        with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.to_anthropic_tools.return_value = [mock_tool]
             result = self.h._handle_tools_list({})
         assert len(result["tools"]) == 1
@@ -389,9 +387,7 @@ class TestToolsCall:
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(call_id="", tool_name="ping", content="pong", is_error=False)
-        with patch(
-            "organs.D_Execution.organs.tool_registry.get_default_registry"
-        ) as mock_reg:
+        with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.invoke_async = AsyncMock(return_value=mock_result)
             result = self.h._handle_tools_call({"name": "ping", "arguments": {}})
         assert "content" in result
@@ -404,9 +400,7 @@ class TestToolsCall:
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(call_id="", tool_name="echo", content="hello world")
-        with patch(
-            "organs.D_Execution.organs.tool_registry.get_default_registry"
-        ) as mock_reg:
+        with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.invoke_async = AsyncMock(return_value=mock_result)
             result = self.h._handle_tools_call({"name": "echo", "arguments": {"msg": "hello"}})
         text = result["content"][0]["text"]
@@ -420,9 +414,7 @@ class TestToolsCall:
         mock_result = ToolResult(
             call_id="", tool_name="bad", content=None, is_error=True, error_message="boom"
         )
-        with patch(
-            "organs.D_Execution.organs.tool_registry.get_default_registry"
-        ) as mock_reg:
+        with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.invoke_async = AsyncMock(return_value=mock_result)
             result = self.h._handle_tools_call({"name": "bad", "arguments": {}})
         assert result.get("isError") is True
@@ -435,9 +427,7 @@ class TestToolsCall:
         mock_result = ToolResult(
             call_id="", tool_name="bad", content=None, is_error=True, error_message="boom"
         )
-        with patch(
-            "organs.D_Execution.organs.tool_registry.get_default_registry"
-        ) as mock_reg:
+        with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.invoke_async = AsyncMock(return_value=mock_result)
             result = self.h._handle_tools_call({"name": "bad", "arguments": {}})
         assert "boom" in result["content"][0]["text"]
@@ -449,9 +439,7 @@ class TestToolsCall:
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(call_id="", tool_name="noop", content="ok")
-        with patch(
-            "organs.D_Execution.organs.tool_registry.get_default_registry"
-        ) as mock_reg:
+        with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.invoke_async = AsyncMock(return_value=mock_result)
             result = self.h._handle_tools_call({"name": "noop"})
         assert "content" in result
@@ -462,9 +450,7 @@ class TestToolsCall:
         from organs.D_Execution.organs.tool_registry import ToolResult
 
         mock_result = ToolResult(call_id="", tool_name="t", content="data")
-        with patch(
-            "organs.D_Execution.organs.tool_registry.get_default_registry"
-        ) as mock_reg:
+        with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.invoke_async = AsyncMock(return_value=mock_result)
             result = self.h._handle_tools_call({"name": "t", "arguments": {}})
         assert result["content"][0]["type"] == "text"

@@ -8,6 +8,7 @@ Summary: Tests for named threat constants and ImmunityGuard threshold configurat
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -157,6 +158,7 @@ def test_whitelist_has_prime_agent():
     from organs.D_Immunity.organs.immunity_guard import _DEFAULT_WHITELIST
 
     assert "@Prime" in _DEFAULT_WHITELIST
+
 
 def test_immunity_protocol_headers():
     """Verify standard BOS protocol headers are defined."""

@@ -39,7 +39,9 @@ async def test_concurrency_manager_execute_batch_propagates_external_runtime_err
 
 
 @pytest.mark.asyncio
-async def test_concurrency_manager_execute_with_taskgroup_propagates_external_runtime_error() -> None:
+async def test_concurrency_manager_execute_with_taskgroup_propagates_external_runtime_error() -> (
+    None
+):
     manager = ConcurrencyManager(max_concurrent=2)
 
     async def external_error_operation(source_id: str) -> str:
@@ -54,7 +56,6 @@ async def test_concurrency_manager_execute_with_taskgroup_propagates_external_ru
         )
 
     assert any(
-        isinstance(exc, ExternalConcurrentError)
-        and str(exc) == "external taskgroup boom"
+        isinstance(exc, ExternalConcurrentError) and str(exc) == "external taskgroup boom"
         for exc in exc_info.value.exceptions
     )

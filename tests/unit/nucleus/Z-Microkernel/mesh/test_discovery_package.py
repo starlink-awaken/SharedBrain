@@ -32,9 +32,12 @@ def test_mesh_discovery_package_exports_canonical_capability_registry() -> None:
 
 
 def test_mesh_discovery_package_source_prefers_local_capability_registry() -> None:
-    source = (
-        PROJECT_ROOT / "nucleus/Z-Microkernel/mesh/discovery/__init__.py"
-    ).read_text(encoding="utf-8")
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/mesh/discovery/__init__.py").read_text(
+        encoding="utf-8"
+    )
 
-    assert "from nucleus.Z_Microkernel.mesh.discovery.capability_registry import CapabilityRegistry" in source
+    assert (
+        "from nucleus.Z_Microkernel.mesh.discovery.capability_registry import CapabilityRegistry"
+        in source
+    )
     assert "from nucleus.Z_Spore.engine.capability_registry import CapabilityRegistry" not in source

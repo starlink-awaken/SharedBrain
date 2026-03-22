@@ -213,15 +213,15 @@ def test_no_static_domain_maturity_dict():
     source = status_path.read_text()
     # The variable must no longer be defined as a static module-level dict
     # (it was _DOMAIN_MATURITY: dict[str, dict...] = { ... })
-    assert (
-        "_DOMAIN_MATURITY: dict" not in source
-    ), "status.py still contains a static _DOMAIN_MATURITY dict — PRD-010 requires dynamic computation"
+    assert "_DOMAIN_MATURITY: dict" not in source, (
+        "status.py still contains a static _DOMAIN_MATURITY dict — PRD-010 requires dynamic computation"
+    )
 
 
 def test_status_has_dynamic_domain_function():
     """status.py must contain _compute_domain_maturity function (PRD-010 dynamic replacement)."""
     status_path = _project_root / "bin" / "bos_cli" / "status.py"
     source = status_path.read_text()
-    assert (
-        "_compute_domain_maturity" in source
-    ), "status.py must have _compute_domain_maturity() for dynamic domain data"
+    assert "_compute_domain_maturity" in source, (
+        "status.py must have _compute_domain_maturity() for dynamic domain data"
+    )

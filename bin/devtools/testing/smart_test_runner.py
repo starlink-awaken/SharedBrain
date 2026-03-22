@@ -15,6 +15,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -118,7 +119,9 @@ def cmd_select(args):
             func = f"::{test.test_function}" if test.test_function else ""
             click.echo(f"  [{test.priority}] {test.test_file}{func}")
             click.echo(f"      Reason: {test.selection_reason}")
-            click.echo(f"      Duration: {test.estimated_duration:.1f}s, Coverage: {test.coverage_score:.1%}")
+            click.echo(
+                f"      Duration: {test.estimated_duration:.1f}s, Coverage: {test.coverage_score:.1%}"
+            )
 
         if len(report.selected_tests) > 10:
             click.echo(f"  ... and {len(report.selected_tests) - 10} more")
@@ -263,9 +266,7 @@ Examples:
         "--strategies",
         help="Comma-separated list of strategies: direct,transitive,history,risk,time",
     )
-    select_parser.add_argument(
-        "--max-tests", type=int, help="Maximum number of tests to select"
-    )
+    select_parser.add_argument("--max-tests", type=int, help="Maximum number of tests to select")
     select_parser.add_argument(
         "--max-duration", type=float, help="Maximum total test duration in seconds"
     )
@@ -279,9 +280,7 @@ Examples:
 
     # history command
     history_parser = subparsers.add_parser("history", help="Update test history")
-    history_parser.add_argument(
-        "--results-file", required=True, help="JSON file with test results"
-    )
+    history_parser.add_argument("--results-file", required=True, help="JSON file with test results")
 
     # discover command
     discover_parser = subparsers.add_parser("discover", help="Discover all tests")

@@ -14,9 +14,9 @@ LLM_TIMEOUT: float
 ERROR_KEYWORDS: Incomplete
 
 class Strategy(Enum):
-    PASSTHROUGH = 'passthrough'
-    LLM_COMPRESSION = 'llm_compression'
-    SMART_TRUNCATE = 'smart_truncate'
+    PASSTHROUGH = "passthrough"
+    LLM_COMPRESSION = "llm_compression"
+    SMART_TRUNCATE = "smart_truncate"
 
 @dataclass
 class ReshapeResult:
@@ -38,7 +38,7 @@ class PerformanceMetrics:
     total_processing_time_ms: float = ...
     avg_processing_time_ms: float = ...
 
-def estimate_tokens(text: str, method: str = 'approximation') -> int: ...
+def estimate_tokens(text: str, method: str = "approximation") -> int: ...
 
 class OutputReshaper(IOrgan):
     metadata_path: str
@@ -51,13 +51,34 @@ class OutputReshaper(IOrgan):
     max_output_tokens: Incomplete
     llm_timeout: Incomplete
     enable_metrics: Incomplete
-    def __init__(self, llm_provider: Callable[[str], str] | None = None, token_threshold: int = ..., truncate_threshold: int = ..., max_output_tokens: int = ..., llm_timeout: float = ..., enable_metrics: bool = True) -> None: ...
+    def __init__(
+        self,
+        llm_provider: Callable[[str], str] | None = None,
+        token_threshold: int = ...,
+        truncate_threshold: int = ...,
+        max_output_tokens: int = ...,
+        llm_timeout: float = ...,
+        enable_metrics: bool = True,
+    ) -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
-    def reshape(self, output: str, context: dict[str, Any] | None = None, force_strategy: Strategy | None = None) -> ReshapeResult: ...
+    def reshape(
+        self,
+        output: str,
+        context: dict[str, Any] | None = None,
+        force_strategy: Strategy | None = None,
+    ) -> ReshapeResult: ...
     def get_metrics(self) -> dict[str, Any]: ...
     def reset_metrics(self) -> None: ...
     def set_llm_provider(self, provider: Callable[[str], str] | None) -> None: ...
-    def update_thresholds(self, token_threshold: int | None = None, truncate_threshold: int | None = None, max_output_tokens: int | None = None, llm_timeout: float | None = None) -> None: ...
+    def update_thresholds(
+        self,
+        token_threshold: int | None = None,
+        truncate_threshold: int | None = None,
+        max_output_tokens: int | None = None,
+        llm_timeout: float | None = None,
+    ) -> None: ...
 
-def get_output_reshaper(llm_provider: Callable[[str], str] | None = None, **kwargs) -> OutputReshaper: ...
+def get_output_reshaper(
+    llm_provider: Callable[[str], str] | None = None, **kwargs
+) -> OutputReshaper: ...

@@ -8,6 +8,7 @@ Layer: L3
 Summary: 'Immune Healer: Autonomous recovery for blocked or failed agent tasks.'
 ---
 """
+
 from __future__ import annotations
 
 import importlib
@@ -17,6 +18,7 @@ from typing import Any
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+
 
 class ImmuneHealer(BaseMembrane):
     """
@@ -37,9 +39,7 @@ class ImmuneHealer(BaseMembrane):
         _log.info(f"🩹 [ImmuneHealer] Attempting to heal task {task_id}...")
 
         try:
-            Bus = importlib.import_module(
-                "organs.D_Execution.organs.engine.cognitive_bus"
-            ).Bus
+            Bus = importlib.import_module("organs.D_Execution.organs.engine.cognitive_bus").Bus
 
             # 使用 @Devil 人格进行批判性反思
             Bus.set_persona("@Devil")
@@ -66,12 +66,15 @@ class ImmuneHealer(BaseMembrane):
                 # In real scenario we'd parse the LLM response.
                 # For this MVP, we simulate a successful recalibration if the error wasn't catastrophic.
                 if "catastrophic" in error_msg.lower():
-                    return {"can_heal": False, "reason": "Catastrophic failure - human intervention required."}
+                    return {
+                        "can_heal": False,
+                        "reason": "Catastrophic failure - human intervention required.",
+                    }
 
                 return {
                     "can_heal": True,
                     "new_intent": f"{original_intent} (Self-Healed Recovery Path)",
-                    "reason": "Minor drift/error detected and recalibrated."
+                    "reason": "Minor drift/error detected and recalibrated.",
                 }
 
             return {"can_heal": False, "reason": "Cognitive reflection failed."}
@@ -86,5 +89,6 @@ class ImmuneHealer(BaseMembrane):
         ) as e:
             _log.error(f"[ImmuneHealer] Healing failed: {e}")
             return {"can_heal": False, "reason": str(e)}
+
 
 Healer = ImmuneHealer()

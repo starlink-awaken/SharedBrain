@@ -9,6 +9,7 @@ Version: 1.0.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -54,7 +55,9 @@ class SQLiteRelationalPlugin(IRelationalProvider):
             try:
                 os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
             except OSError as e:
-                _log.warning("db directory creation failed: %s", e)  # May fail in test environments with read-only BOS_ROOT
+                _log.warning(
+                    "db directory creation failed: %s", e
+                )  # May fail in test environments with read-only BOS_ROOT
 
             # Integrity guard: detect and recover from corrupted DB files
             if self.db_path != ":memory:" and os.path.exists(self.db_path):

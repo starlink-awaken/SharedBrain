@@ -19,6 +19,7 @@ from organs.D_Harvest.organs.harvest_pipeline import HarvestPipeline
 # KnowledgeFact dataclass
 # ---------------------------------------------------------------------------
 
+
 class TestKnowledgeFact:
     def test_knowledge_fact_dataclass(self):
         before = time.time()
@@ -50,6 +51,7 @@ class TestKnowledgeFact:
 # CodeExtractor
 # ---------------------------------------------------------------------------
 
+
 class TestCodeExtractor:
     @pytest.fixture()
     def extractor(self):
@@ -63,13 +65,7 @@ class TestCodeExtractor:
 
     def test_code_extractor_classes(self, extractor: CodeExtractor, tmp_path: Path):
         src = tmp_path / "sample.py"
-        src.write_text(
-            "class Alpha:\n"
-            "    pass\n"
-            "\n"
-            "class Beta:\n"
-            "    pass\n"
-        )
+        src.write_text("class Alpha:\n    pass\n\nclass Beta:\n    pass\n")
         facts = extractor.extract(src)
         class_facts = [f for f in facts if f.predicate == "has_class"]
         names = {f.object for f in class_facts}
@@ -80,10 +76,7 @@ class TestCodeExtractor:
 
     def test_code_extractor_imports(self, extractor: CodeExtractor, tmp_path: Path):
         src = tmp_path / "importer.py"
-        src.write_text(
-            "import os\n"
-            "from pathlib import Path\n"
-        )
+        src.write_text("import os\nfrom pathlib import Path\n")
         facts = extractor.extract(src)
         import_facts = [f for f in facts if f.predicate == "imports"]
         imported = {f.object for f in import_facts}
@@ -92,10 +85,7 @@ class TestCodeExtractor:
 
     def test_code_extractor_inheritance(self, extractor: CodeExtractor, tmp_path: Path):
         src = tmp_path / "child.py"
-        src.write_text(
-            "class Child(Parent):\n"
-            "    pass\n"
-        )
+        src.write_text("class Child(Parent):\n    pass\n")
         facts = extractor.extract(src)
         inherit_facts = [f for f in facts if f.predicate == "inherits"]
         assert len(inherit_facts) == 1
@@ -104,11 +94,7 @@ class TestCodeExtractor:
 
     def test_code_extractor_methods(self, extractor: CodeExtractor, tmp_path: Path):
         src = tmp_path / "methods.py"
-        src.write_text(
-            "class Svc:\n"
-            "    def run(self): ...\n"
-            "    async def stop(self): ...\n"
-        )
+        src.write_text("class Svc:\n    def run(self): ...\n    async def stop(self): ...\n")
         facts = extractor.extract(src)
         method_facts = [f for f in facts if f.predicate == "has_method"]
         names = {f.object for f in method_facts}
@@ -129,6 +115,7 @@ class TestCodeExtractor:
 # DocExtractor
 # ---------------------------------------------------------------------------
 
+
 class TestDocExtractor:
     @pytest.fixture()
     def extractor(self):
@@ -142,12 +129,7 @@ class TestDocExtractor:
 
     def test_doc_extractor_headings(self, extractor: DocExtractor, tmp_path: Path):
         doc = tmp_path / "guide.md"
-        doc.write_text(
-            "# Introduction\n"
-            "Some text.\n"
-            "## Setup\n"
-            "More text.\n"
-        )
+        doc.write_text("# Introduction\nSome text.\n## Setup\nMore text.\n")
         facts = extractor.extract(doc)
         section_facts = [f for f in facts if f.predicate == "has_section"]
         headings = {f.object for f in section_facts}
@@ -158,8 +140,7 @@ class TestDocExtractor:
     def test_doc_extractor_links(self, extractor: DocExtractor, tmp_path: Path):
         doc = tmp_path / "links.md"
         doc.write_text(
-            "# Resources\n"
-            "See [Google](https://google.com) and [GitHub](https://github.com).\n"
+            "# Resources\nSee [Google](https://google.com) and [GitHub](https://github.com).\n"
         )
         facts = extractor.extract(doc)
         link_facts = [f for f in facts if f.predicate == "contains_link"]
@@ -173,6 +154,7 @@ class TestDocExtractor:
 # ---------------------------------------------------------------------------
 # HarvestPipeline
 # ---------------------------------------------------------------------------
+
 
 class TestHarvestPipeline:
     def test_pipeline_register(self):

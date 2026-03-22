@@ -23,28 +23,32 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_domain_integration_tests_avoid_root_path_injection() -> None:
-    bos_uri_source = (
-        PROJECT_ROOT / "tests/integration/test_bos_uri_cross_domain.py"
-    ).read_text(encoding="utf-8")
-    security_source = (
-        PROJECT_ROOT / "tests/integration/test_security_manager.py"
-    ).read_text(encoding="utf-8")
-    vision_source = (
-        PROJECT_ROOT / "tests/integration/test_vision_lifecycle.py"
-    ).read_text(encoding="utf-8")
-    growth_source = (
-        PROJECT_ROOT / "tests/integration/test_growth_and_shield.py"
-    ).read_text(encoding="utf-8")
-    repro_sync_source = (
-        PROJECT_ROOT / "tests/integration/repro_sync.py"
-    ).read_text(encoding="utf-8")
+    bos_uri_source = (PROJECT_ROOT / "tests/integration/test_bos_uri_cross_domain.py").read_text(
+        encoding="utf-8"
+    )
+    security_source = (PROJECT_ROOT / "tests/integration/test_security_manager.py").read_text(
+        encoding="utf-8"
+    )
+    vision_source = (PROJECT_ROOT / "tests/integration/test_vision_lifecycle.py").read_text(
+        encoding="utf-8"
+    )
+    growth_source = (PROJECT_ROOT / "tests/integration/test_growth_and_shield.py").read_text(
+        encoding="utf-8"
+    )
+    repro_sync_source = (PROJECT_ROOT / "tests/integration/repro_sync.py").read_text(
+        encoding="utf-8"
+    )
 
-    for source in (bos_uri_source, security_source, vision_source, growth_source, repro_sync_source):
+    for source in (
+        bos_uri_source,
+        security_source,
+        vision_source,
+        growth_source,
+        repro_sync_source,
+    ):
         assert "sys.path.insert" not in source
 
-    assert "from nucleus.Z_Microkernel.organs.uri_router import URIRouter" in (
-        bos_uri_source
-    )
+    assert "from nucleus.Z_Microkernel.organs.uri_router import URIRouter" in (bos_uri_source)
     assert "from organs.D_Immunity.organs.security_manager import SecurityManager" in (
         security_source
     )
@@ -64,9 +68,7 @@ def test_domain_integration_tests_avoid_root_path_injection() -> None:
 
 
 def test_integration_conftest_files_use_shared_bootstrap() -> None:
-    conftest_source = (PROJECT_ROOT / "tests/integration/conftest.py").read_text(
-        encoding="utf-8"
-    )
+    conftest_source = (PROJECT_ROOT / "tests/integration/conftest.py").read_text(encoding="utf-8")
     wave3_source = (PROJECT_ROOT / "tests/integration/conftest_wave3.py").read_text(
         encoding="utf-8"
     )

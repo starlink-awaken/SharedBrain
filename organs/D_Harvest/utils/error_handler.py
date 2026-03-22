@@ -45,7 +45,7 @@ class ErrorHandler:
         error: Exception,
         context: dict[str, Any] | None = None,
         source_id: str | None = None,
-        log_level: int = logging.ERROR
+        log_level: int = logging.ERROR,
     ) -> dict[str, Any]:
         """
         统一错误处理入口
@@ -75,7 +75,7 @@ class ErrorHandler:
             "error_message": str(error),
             "retryable": is_retryable,
             "recovery_action": recovery_action,
-            "timestamp": datetime.now(UTC).isoformat()
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
         if context:
@@ -88,18 +88,17 @@ class ErrorHandler:
         if category in (ErrorCategory.TRANSIENT, ErrorCategory.RATE_LIMIT):
             _logger.warning(
                 f"Retryable error in {self.component_name}: {category.value} - {recovery_action}",
-                context=log_context
+                context=log_context,
             )
         elif category == ErrorCategory.VALIDATION_ERROR:
             _logger.warning(
-                f"Validation error in {self.component_name}: {str(error)}",
-                context=log_context
+                f"Validation error in {self.component_name}: {str(error)}", context=log_context
             )
         else:
             _logger.error(
                 f"Non-retryable error in {self.component_name}: {category.value}",
                 context=log_context,
-                exc_info=error
+                exc_info=error,
             )
 
         # 返回错误处理结果
@@ -107,7 +106,7 @@ class ErrorHandler:
             "category": category,
             "retryable": is_retryable,
             "action": recovery_action,
-            "context": log_context
+            "context": log_context,
         }
 
     def log_harvest_start(self, source_id: str, priority: str = "normal"):
@@ -121,11 +120,7 @@ class ErrorHandler:
     def log_harvest_failure(self, source_id: str, error: Exception):
         """记录收割失败"""
         result = self.handle_error(error, source_id=source_id)
-        _logger.harvest_failed(
-            source_id,
-            str(error),
-            result["category"].value
-        )
+        _logger.harvest_failed(source_id, str(error), result["category"].value)
 
     def log_quality_gate_rejection(self, source_id: str, score: float, reason: str):
         """记录质量门控拒绝"""
@@ -141,10 +136,7 @@ class ErrorHandler:
 
     def get_error_statistics(self) -> dict[str, int]:
         """获取错误统计"""
-        return {
-            category.value: count
-            for category, count in self._error_counts.items()
-        }
+        return {category.value: count for category, count in self._error_counts.items()}
 
     def reset_error_statistics(self):
         """重置错误统计"""
@@ -169,7 +161,7 @@ def handle_exception(
     error: Exception,
     component: str,
     context: dict[str, Any] | None = None,
-    source_id: str | None = None
+    source_id: str | None = None,
 ) -> dict[str, Any]:
     """
     快速处理异常的便捷函数
@@ -200,7 +192,7 @@ class ErrorContext:
         component_name: str,
         context: dict[str, Any] | None = None,
         source_id: str | None = None,
-        reraise: bool = False
+        reraise: bool = False,
     ):
         """
         初始化错误上下文
@@ -231,9 +223,7 @@ class ErrorContext:
 
             # 处理错误
             self.error_result = self.handler.handle_error(
-                error,
-                context=self.context,
-                source_id=self.source_id
+                error, context=self.context, source_id=self.source_id
             )
 
             # 根据配置决定是否重新抛出

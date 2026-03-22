@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -57,6 +58,7 @@ import unittest.mock
 from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator, TaskEnvelope
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 def _make_envelope(
     task_id: str,
@@ -221,9 +223,7 @@ class TestResolveConflicts(unittest.TestCase):
 
         # Verify DB row written with conflict_pending
         conn = sqlite3.connect(self.db_path)
-        row = conn.execute(
-            "SELECT status FROM tasks WHERE id = 'T-400'"
-        ).fetchone()
+        row = conn.execute("SELECT status FROM tasks WHERE id = 'T-400'").fetchone()
         conn.close()
         self.assertIsNotNone(row, "Task should be persisted in DB")
         self.assertEqual(row[0], "conflict_pending")
@@ -384,9 +384,7 @@ class TestOrchestrateSwarm(unittest.TestCase):
         persisted = result.get("persisted_task_ids", [])
         if persisted:  # only check if tasks were actually stored
             conn = sqlite3.connect(self.db_path)
-            row = conn.execute(
-                "SELECT COUNT(*) FROM tasks WHERE status = 'assigned'"
-            ).fetchone()
+            row = conn.execute("SELECT COUNT(*) FROM tasks WHERE status = 'assigned'").fetchone()
             conn.close()
             self.assertGreater(row[0], 0)
 

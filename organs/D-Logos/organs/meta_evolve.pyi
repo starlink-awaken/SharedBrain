@@ -12,7 +12,7 @@ class BaseMembrane:
     metadata_path: Incomplete
     organ_name: Incomplete
     organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def call(self, *a, **kw): ...
@@ -22,38 +22,38 @@ class BaseMembrane:
     def status(self, v) -> None: ...
 
 class ChangeType(Enum):
-    API_ADD = 'api_add'
-    API_REMOVE = 'api_remove'
-    API_RENAME = 'api_rename'
-    API_SIGNATURE_CHANGE = 'api_signature_change'
-    API_DEPRECATED = 'api_deprecated'
-    PARAM_ADD = 'param_add'
-    PARAM_REMOVE = 'param_remove'
-    PARAM_RENAME = 'param_rename'
-    PARAM_TYPE_CHANGE = 'param_type_change'
-    PARAM_DEFAULT_CHANGE = 'param_default_change'
-    RETURN_TYPE_CHANGE = 'return_type_change'
-    BEHAVIOR_CHANGE = 'behavior_change'
-    REFACTOR = 'refactor'
-    BUGFIX = 'bugfix'
-    PERFORMANCE = 'performance'
-    DOC_UPDATE = 'doc_update'
+    API_ADD = "api_add"
+    API_REMOVE = "api_remove"
+    API_RENAME = "api_rename"
+    API_SIGNATURE_CHANGE = "api_signature_change"
+    API_DEPRECATED = "api_deprecated"
+    PARAM_ADD = "param_add"
+    PARAM_REMOVE = "param_remove"
+    PARAM_RENAME = "param_rename"
+    PARAM_TYPE_CHANGE = "param_type_change"
+    PARAM_DEFAULT_CHANGE = "param_default_change"
+    RETURN_TYPE_CHANGE = "return_type_change"
+    BEHAVIOR_CHANGE = "behavior_change"
+    REFACTOR = "refactor"
+    BUGFIX = "bugfix"
+    PERFORMANCE = "performance"
+    DOC_UPDATE = "doc_update"
 
 class ImpactLevel(Enum):
-    BREAKING = 'breaking'
-    MAJOR = 'major'
-    MINOR = 'minor'
-    PATCH = 'patch'
+    BREAKING = "breaking"
+    MAJOR = "major"
+    MINOR = "minor"
+    PATCH = "patch"
 
 class UpdateType(Enum):
-    ADD_SECTION = 'add_section'
-    UPDATE_SECTION = 'update_section'
-    REMOVE_SECTION = 'remove_section'
-    UPDATE_EXAMPLE = 'update_example'
-    UPDATE_PARAM = 'update_param'
-    UPDATE_RETURN = 'update_return'
-    ADD_DEPRECATED_NOTE = 'add_deprecated_note'
-    NO_UPDATE_NEEDED = 'no_update_needed'
+    ADD_SECTION = "add_section"
+    UPDATE_SECTION = "update_section"
+    REMOVE_SECTION = "remove_section"
+    UPDATE_EXAMPLE = "update_example"
+    UPDATE_PARAM = "update_param"
+    UPDATE_RETURN = "update_return"
+    ADD_DEPRECATED_NOTE = "add_deprecated_note"
+    NO_UPDATE_NEEDED = "no_update_needed"
 
 @dataclass
 class ChangeSemantics:
@@ -122,7 +122,7 @@ class UpdateResult:
     message: str = ...
 
 class ChangeSemanticsAnalyzer(BaseMembrane):
-    def analyze(self, before: str, after: str, filepath: str = '') -> ChangeSemantics: ...
+    def analyze(self, before: str, after: str, filepath: str = "") -> ChangeSemantics: ...
 
 class UpdateSuggestionGenerator(BaseMembrane):
     def generate(self, semantics: ChangeSemantics, current_doc: str) -> list[UpdateSuggestion]: ...
@@ -137,9 +137,21 @@ class UpdatePatternLearner(BaseMembrane):
 class MetaEvolveEngine(BaseMembrane):
     def __init__(self) -> None: ...
     def health_check(self) -> dict: ...
-    def analyze_code_changes(self, before_code: str, after_code: str, filepath: str = '') -> ChangeSemantics: ...
-    def generate_update_suggestions(self, change_semantics: ChangeSemantics, current_doc: str) -> list[UpdateSuggestion]: ...
-    def learn_update_pattern(self, code_change: CodeChange, doc_update: DocumentUpdate) -> UpdatePattern: ...
+    def analyze_code_changes(
+        self, before_code: str, after_code: str, filepath: str = ""
+    ) -> ChangeSemantics: ...
+    def generate_update_suggestions(
+        self, change_semantics: ChangeSemantics, current_doc: str
+    ) -> list[UpdateSuggestion]: ...
+    def learn_update_pattern(
+        self, code_change: CodeChange, doc_update: DocumentUpdate
+    ) -> UpdatePattern: ...
     def predict_impact(self, change_semantics: ChangeSemantics) -> ImpactPrediction: ...
-    def breakdown_vision_to_symphony(self, vision_intent: str, domain: str = 'general') -> list[dict]: ...
-    def auto_update(self, suggestions: list[UpdateSuggestion], approve_callback: Callable[[UpdateSuggestion], bool]) -> UpdateResult: ...
+    def breakdown_vision_to_symphony(
+        self, vision_intent: str, domain: str = "general"
+    ) -> list[dict]: ...
+    def auto_update(
+        self,
+        suggestions: list[UpdateSuggestion],
+        approve_callback: Callable[[UpdateSuggestion], bool],
+    ) -> UpdateResult: ...

@@ -19,7 +19,9 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage, VisionParticle
 
 try:
-    MetaEvolveEngine = __import__("organs.D_Logos.organs", fromlist=["MetaEvolveEngine"]).MetaEvolveEngine
+    MetaEvolveEngine = __import__(
+        "organs.D_Logos.organs", fromlist=["MetaEvolveEngine"]
+    ).MetaEvolveEngine
 
     _MetaEngineClass = MetaEvolveEngine
 except ImportError:
@@ -31,17 +33,23 @@ except ImportError:
     Gateway = None
 
 try:
-    MetabolicLock = __import__("organs.D_Immunity.organs.metabolic_lock", fromlist=["MetabolicLock"]).MetabolicLock
+    MetabolicLock = __import__(
+        "organs.D_Immunity.organs.metabolic_lock", fromlist=["MetabolicLock"]
+    ).MetabolicLock
 except ImportError:
     MetabolicLock = None
 
 try:
-    EnergyDistributor = __import__("organs.D_Economy.organs.energy_distributor", fromlist=["EnergyDistributor"]).EnergyDistributor
+    EnergyDistributor = __import__(
+        "organs.D_Economy.organs.energy_distributor", fromlist=["EnergyDistributor"]
+    ).EnergyDistributor
 except ImportError:
     EnergyDistributor = None
 
 try:
-    EnergyLedger = __import__("organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]).EnergyLedger
+    EnergyLedger = __import__(
+        "organs.D_Economy.organs.energy_ledger", fromlist=["EnergyLedger"]
+    ).EnergyLedger
 except ImportError:
     EnergyLedger = None
 
@@ -290,7 +298,9 @@ class IntentDigestor(BaseMembrane):
             return particles
 
         except (TypeError, ValueError, AttributeError):
-            _log.info("⚠️ [Digestor] 响应解析失败: {e}. 响应内容: {response.get('content')[:100]}...")
+            _log.info(
+                "⚠️ [Digestor] 响应解析失败: {e}. 响应内容: {response.get('content')[:100]}..."
+            )
             return self._static_decomposition(root)
 
     def _vision_decomposition(self, root: VisionParticle) -> list[IntentParticle]:
@@ -311,8 +321,8 @@ class IntentDigestor(BaseMembrane):
                     root_id=root.root_id,
                     intent=item["intent"],
                     required_capabilities=item["caps"],
-                    estimated_eu=root.estimated_eu * (item["eu"] / 4.5), # 归一化权重
-                    symphony_phase=item["phase"]
+                    estimated_eu=root.estimated_eu * (item["eu"] / 4.5),  # 归一化权重
+                    symphony_phase=item["phase"],
                 )
                 particles.append(p)
 
@@ -561,7 +571,9 @@ class IntentDigestor(BaseMembrane):
             _log.info("💀 [Digestor] 粒子 {p_id} 达到最大重试次数，已排泄。原因: {reason}")
         else:
             p.stage = MetabolicStage.ABSORBED  # 回退到已吸收状态
-            _log.info("🔄 [Digestor] 粒子 {p_id} 失败，准备重试 ({p.retry_count}/{p.max_retries})。")
+            _log.info(
+                "🔄 [Digestor] 粒子 {p_id} 失败，准备重试 ({p.retry_count}/{p.max_retries})。"
+            )
 
         conn.execute(
             "UPDATE metabolic_particles SET stage = ?, retry_count = ?, failure_reason = ? WHERE id = ?",

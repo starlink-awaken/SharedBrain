@@ -248,7 +248,9 @@ class RealtimeDashboard(BaseMembrane):
                     (client_id, endpoint, now),
                 )
 
-        logger.info("Client %s subscribed to %d endpoints", client_id, len(self._clients[client_id]))
+        logger.info(
+            "Client %s subscribed to %d endpoints", client_id, len(self._clients[client_id])
+        )
 
     async def unsubscribe(self, client_id: str) -> None:
         """Unsubscribe a client from metric updates.
@@ -307,11 +309,7 @@ class RealtimeDashboard(BaseMembrane):
 
         # Try in-memory cache first (no async lock needed for read)
         if endpoint in self._metric_cache:
-            cached = [
-                s
-                for s in self._metric_cache[endpoint]
-                if s.timestamp >= window_start
-            ]
+            cached = [s for s in self._metric_cache[endpoint] if s.timestamp >= window_start]
             if cached:
                 return cached
 
@@ -479,8 +477,7 @@ class RealtimeDashboard(BaseMembrane):
         with self._conn() as conn:
             # Query metrics from the main metrics table
             rows = conn.execute(
-                "SELECT latency_ms, success FROM metrics "
-                "WHERE endpoint = ? AND recorded_at >= ?",
+                "SELECT latency_ms, success FROM metrics WHERE endpoint = ? AND recorded_at >= ?",
                 (endpoint, window_start),
             ).fetchall()
 

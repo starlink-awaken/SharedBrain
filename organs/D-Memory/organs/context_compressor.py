@@ -12,6 +12,7 @@ Implements a hot/warm/cold temperature model:
 
 Token counting uses a simple word-split proxy (no external deps).
 """
+
 from __future__ import annotations
 
 import logging
@@ -24,9 +25,9 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Tunables
 # ---------------------------------------------------------------------------
-_HOT_AGE_SECS: float = 300.0        # ≤ 5 min → hot
-_WARM_AGE_SECS: float = 1800.0      # ≤ 30 min → warm
-_HOT_ACCESS_FLOOR: int = 3           # ≥ 3 accesses can promote to hot
+_HOT_AGE_SECS: float = 300.0  # ≤ 5 min → hot
+_WARM_AGE_SECS: float = 1800.0  # ≤ 30 min → warm
+_HOT_ACCESS_FLOOR: int = 3  # ≥ 3 accesses can promote to hot
 _SUMMARY_TAG = "compressed-summary"
 
 
@@ -151,14 +152,8 @@ class ContextCompressor:
         if len(entries) == 1:
             return entries[0]
 
-        merged_content = "[summary] " + " | ".join(
-            e.content for e in entries
-        )
-        all_tags: list[str] = list(
-            dict.fromkeys(
-                tag for e in entries for tag in e.tags
-            )
-        )
+        merged_content = "[summary] " + " | ".join(e.content for e in entries)
+        all_tags: list[str] = list(dict.fromkeys(tag for e in entries for tag in e.tags))
         if _SUMMARY_TAG not in all_tags:
             all_tags.append(_SUMMARY_TAG)
 

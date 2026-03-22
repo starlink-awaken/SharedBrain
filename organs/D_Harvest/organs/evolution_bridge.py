@@ -13,8 +13,8 @@ from dataclasses import dataclass, field
 @dataclass
 class HarvestFinding:
     finding_id: str
-    source: str        # file path or URI
-    fact_type: str     # "pattern", "dependency", "convention", "antipattern"
+    source: str  # file path or URI
+    fact_type: str  # "pattern", "dependency", "convention", "antipattern"
     subject: str
     predicate: str
     obj: str

@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -9,6 +8,7 @@ from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
 # [PB-5] Set BOS_ROOT to the real project root
 PROJECT_ROOT = Path(__file__).parents[2]
 os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
+
 
 def test_no_extreme_latencies():
     """
@@ -25,6 +25,7 @@ def test_no_extreme_latencies():
         for ep in slow_endpoints:
             msg += f"  - {ep['endpoint']}: {ep['p99']}ms\n"
         pytest.fail(msg)
+
 
 def test_no_mock_data():
     """

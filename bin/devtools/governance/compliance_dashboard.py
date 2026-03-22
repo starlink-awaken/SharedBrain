@@ -44,13 +44,27 @@ from pathlib import Path
 from flask import Flask, jsonify, render_template_string
 
 # Import D-Immunity components
-from organs.D_Immunity.organs import AuditLedger
+from organs.D_Immunity.organs.audit_ledger import AuditLedger
 from organs.D_Immunity.organs.static import (
     ArchitectureValidator,
     ComplianceMonitor,
 )
 
 _log = logging.getLogger(__name__)
+_COMPLIANCE_DASHBOARD_ROUTE_ERRORS = (
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
+_COMPLIANCE_DASHBOARD_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "builtins",
+    "flask",
+    "organs.D_Immunity",
+)
 
 app = Flask(__name__)
 
@@ -324,10 +338,25 @@ DASHBOARD_TEMPLATE = """
 </html>
 """
 
+
+def _is_supported_compliance_dashboard_error(error: BaseException) -> bool:
+    module_name = type(error).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _COMPLIANCE_DASHBOARD_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
+
+def _route_error_response(prefix: str, error: BaseException):
+    _log.error("%s: %s", prefix, error)
+    return jsonify({"error": str(error)}), 500
+
+
 @app.route("/")
 def index():
     """Render dashboard homepage."""
     return render_template_string(DASHBOARD_TEMPLATE)
+
 
 @app.route("/api/metrics")
 def get_metrics():
@@ -344,9 +373,11 @@ def get_metrics():
                 "trend_direction": result.metrics.trend_direction,
             }
         )
-    except Exception as e:  # noqa: BLE001
-        _log.error(f"Failed to get metrics: {e}")
-        return jsonify({"error": str(e)}), 500
+    except _COMPLIANCE_DASHBOARD_ROUTE_ERRORS as error:
+        if not _is_supported_compliance_dashboard_error(error):
+            raise
+        return _route_error_response("Failed to get metrics", error)
+
 
 @app.route("/api/violations")
 def get_violations():
@@ -367,9 +398,11 @@ def get_violations():
             for v in result.violations
         ]
         return jsonify(violations)
-    except Exception as e:  # noqa: BLE001
-        _log.error(f"Failed to get violations: {e}")
-        return jsonify({"error": str(e)}), 500
+    except _COMPLIANCE_DASHBOARD_ROUTE_ERRORS as error:
+        if not _is_supported_compliance_dashboard_error(error):
+            raise
+        return _route_error_response("Failed to get violations", error)
+
 
 @app.route("/api/scan")
 def run_scan():
@@ -383,9 +416,11 @@ def run_scan():
                 "violations": len(result.violations),
             }
         )
-    except Exception as e:  # noqa: BLE001
-        _log.error(f"Failed to run scan: {e}")
-        return jsonify({"error": str(e)}), 500
+    except _COMPLIANCE_DASHBOARD_ROUTE_ERRORS as error:
+        if not _is_supported_compliance_dashboard_error(error):
+            raise
+        return _route_error_response("Failed to run scan", error)
+
 
 @app.route("/api/export/<format>")
 def export_report(format):
@@ -437,6 +472,7 @@ def export_report(format):
         _log.error(f"Failed to export report: {e}")
         return jsonify({"error": str(e)}), 500
 
+
 def main():
     """Main entry point."""
     parser = argparse.ArgumentParser(description="Compliance dashboard web server")
@@ -465,6 +501,7 @@ def main():
     # Run server
     _log.info(f"Starting dashboard server on http://{args.host}:{args.port}")
     app.run(host=args.host, port=args.port, debug=args.debug)
+
 
 if __name__ == "__main__":
     main()

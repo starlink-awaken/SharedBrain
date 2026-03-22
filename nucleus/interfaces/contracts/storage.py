@@ -10,6 +10,7 @@ Keywords: [storage, contract, protocol]
 ---
 B-OS Storage Layer Contract — defines standard interface all storage organs must follow.
 """
+
 from __future__ import annotations
 
 from typing import Any, Protocol, runtime_checkable

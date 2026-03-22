@@ -68,9 +68,7 @@ def test_eventbus_to_evolution_bridge():
 
     mock_result = {"status": "solidified", "archetype_id": "test_arch"}
 
-    with patch(
-        "organs.D_Genesis.organs.autonomous_evolver.AutonomousEvolver"
-    ) as MockEvolver:
+    with patch("organs.D_Genesis.organs.autonomous_evolver.AutonomousEvolver") as MockEvolver:
         mock_instance = MockEvolver.return_value
         mock_instance.solidify_knowledge_to_archetype.return_value = mock_result
 
@@ -153,9 +151,7 @@ def test_harvest_to_evolution(tmp_path):
 
     mock_result = {"status": "success", "archetype_id": "harvest_arch"}
 
-    with patch(
-        "organs.D_Genesis.organs.autonomous_evolver.AutonomousEvolver"
-    ) as MockEvolver:
+    with patch("organs.D_Genesis.organs.autonomous_evolver.AutonomousEvolver") as MockEvolver:
         mock_instance = MockEvolver.return_value
         mock_instance.solidify_knowledge_to_archetype.return_value = mock_result
 
@@ -186,14 +182,9 @@ def test_memory_sifter_to_evolution():
     from organs.D_Memory.organs.holo_memory import MNode
 
     # importance * 1.1 (success factor) >= 0.85 → need importance >= ~0.773
-    nodes = [
-        MNode(key=f"mem_{i}", value=f'{{"data": {i}}}', importance=0.80)
-        for i in range(5)
-    ]
+    nodes = [MNode(key=f"mem_{i}", value=f'{{"data": {i}}}', importance=0.80) for i in range(5)]
 
-    with patch(
-        "organs.D_Genesis.organs.autonomous_evolver.AutonomousEvolver"
-    ) as MockEvolver:
+    with patch("organs.D_Genesis.organs.autonomous_evolver.AutonomousEvolver") as MockEvolver:
         mock_instance = MockEvolver.return_value
         mock_instance.solidify_knowledge_to_archetype.return_value = {
             "status": "success",
@@ -261,9 +252,7 @@ def test_knowledge_distiller_to_archetype():
 
     mock_extractor = MagicMock()
     mock_extractor.distill_archetype.return_value = (
-        "# Archetype: resilience_patterns\n"
-        "PATTERN_RETRY_LOGIC = {}\n"
-        "PATTERN_CIRCUIT_BREAKER = {}\n"
+        "# Archetype: resilience_patterns\nPATTERN_RETRY_LOGIC = {}\nPATTERN_CIRCUIT_BREAKER = {}\n"
     )
     mock_extractor.commit_archetype.return_value = True
 
@@ -324,13 +313,9 @@ def test_full_loop_event_to_archetype():
         captured_reports.append(review_report)
         return {"status": "solidified", "archetype_id": "full_loop_arch"}
 
-    with patch(
-        "organs.D_Genesis.organs.autonomous_evolver.AutonomousEvolver"
-    ) as MockEvolver:
+    with patch("organs.D_Genesis.organs.autonomous_evolver.AutonomousEvolver") as MockEvolver:
         mock_evolver_instance = MockEvolver.return_value
-        mock_evolver_instance.solidify_knowledge_to_archetype.side_effect = (
-            _capture_solidify
-        )
+        mock_evolver_instance.solidify_knowledge_to_archetype.side_effect = _capture_solidify
 
         from organs.D_Genesis.organs.learning_evolution_bridge import (
             LearningEvolutionBridge,
@@ -387,17 +372,14 @@ def test_full_loop_event_to_archetype():
             with tempfile.TemporaryDirectory() as tmpdir:
                 os.environ["BOS_ROOT"] = tmpdir
                 try:
-                    committed = extractor.commit_archetype(
-                        archetype_code, archetype_name
-                    )
+                    committed = extractor.commit_archetype(archetype_code, archetype_name)
                 finally:
                     os.environ.pop("BOS_ROOT", None)
 
             assert committed is True, "Archetype should be committed to Z-Spore"
 
             logger.info(
-                "Full retrotranscription loop verified: "
-                "events→bridge→evolver→archetype ✓",
+                "Full retrotranscription loop verified: events→bridge→evolver→archetype ✓",
             )
 
         finally:

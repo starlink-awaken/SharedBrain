@@ -10,10 +10,10 @@ from _typeshed import Incomplete
 from nucleus.interfaces import IOrgan as IOrgan
 
 class MessageType(Enum):
-    REQUEST = 'request'
-    RESPONSE = 'response'
-    EVENT = 'event'
-    COMMAND = 'command'
+    REQUEST = "request"
+    RESPONSE = "response"
+    EVENT = "event"
+    COMMAND = "command"
 
 @dataclass
 class BusMessage:
@@ -49,8 +49,16 @@ class DomainBusClient(IOrgan):
     def shutdown(self) -> None: ...
     def register_handler(self, operation: str, handler: Callable[[BusMessage], Any]) -> None: ...
     def unregister_handler(self, operation: str) -> None: ...
-    def send_message(self, target_domain: str, operation: str, payload: dict[str, Any]) -> BusMessage | None: ...
-    def send_request(self, target_domain: str, operation: str, payload: dict[str, Any], timeout: float | None = None) -> dict[str, Any] | None: ...
+    def send_message(
+        self, target_domain: str, operation: str, payload: dict[str, Any]
+    ) -> BusMessage | None: ...
+    def send_request(
+        self,
+        target_domain: str,
+        operation: str,
+        payload: dict[str, Any],
+        timeout: float | None = None,
+    ) -> dict[str, Any] | None: ...
     def send_event(self, target_domain: str, operation: str, payload: dict[str, Any]) -> bool: ...
     def broadcast_event(self, operation: str, payload: dict[str, Any]) -> bool: ...
     def get_status(self) -> dict[str, Any]: ...

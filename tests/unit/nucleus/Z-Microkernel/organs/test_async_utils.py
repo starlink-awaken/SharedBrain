@@ -47,37 +47,45 @@ from nucleus.Z_Microkernel.organs.async_utils import run_async, run_sync, with_t
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
+
 async def _identity(value):
     """Simple coroutine that immediately returns *value*."""
     return value
+
 
 async def _slow(delay: float = 10.0):
     """Coroutine that sleeps for *delay* seconds."""
     await asyncio.sleep(delay)
     return "done"
 
+
 # ── Tests: run_sync ───────────────────────────────────────────────────────────
+
 
 def test_run_sync_from_sync_context_returns_value():
     """run_sync from a plain sync context must return coroutine result."""
     result = run_sync(_identity(42))
     assert result == 42
 
+
 def test_run_sync_string_return():
     """run_sync works for string return values."""
     result = run_sync(_identity("hello_bos"))
     assert result == "hello_bos"
+
 
 def test_run_sync_none_return():
     """run_sync works when coroutine returns None."""
     result = run_sync(_identity(None))
     assert result is None
 
+
 def test_run_sync_dict_return():
     """run_sync works for dict return values."""
     data = {"key": "value", "count": 99}
     result = run_sync(_identity(data))
     assert result == data
+
 
 def test_run_sync_safe_in_thread():
     """run_sync from a worker thread (no event loop) must work correctly."""
@@ -100,18 +108,22 @@ def test_run_sync_safe_in_thread():
     assert not errors, f"thread raised: {errors[0]}"
     assert results == ["thread_result"]
 
+
 def test_run_sync_multiple_calls_sequential():
     """Multiple sequential run_sync calls all return correct results."""
     for i in range(5):
         result = run_sync(_identity(i))
         assert result == i
 
+
 # ── Tests: with_timeout ───────────────────────────────────────────────────────
+
 
 def test_with_timeout_completes_before_deadline():
     """with_timeout returns result when coroutine finishes in time."""
     result = run_sync(with_timeout(_identity("fast"), timeout_seconds=5.0))
     assert result == "fast"
+
 
 def test_with_timeout_raises_on_timeout_flag():
     """with_timeout(raise_on_timeout=True) raises asyncio.TimeoutError."""
@@ -124,12 +136,12 @@ def test_with_timeout_raises_on_timeout_flag():
             )
         )
 
+
 def test_with_timeout_returns_none_by_default():
     """with_timeout returns None (default timeout_result) when it times out."""
-    result = run_sync(
-        with_timeout(_slow(delay=10.0), timeout_seconds=0.05)
-    )
+    result = run_sync(with_timeout(_slow(delay=10.0), timeout_seconds=0.05))
     assert result is None
+
 
 def test_with_timeout_returns_custom_fallback():
     """with_timeout returns custom timeout_result on timeout."""
@@ -143,7 +155,9 @@ def test_with_timeout_returns_custom_fallback():
     )
     assert result == fallback
 
+
 # ── Tests: run_async ──────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_run_async_runs_blocking_function():
@@ -155,6 +169,7 @@ async def test_run_async_runs_blocking_function():
     result = await run_async(blocking_add, 3, 4)
     assert result == 7
 
+
 @pytest.mark.asyncio
 async def test_run_async_with_kwargs():
     """run_async passes keyword arguments to the sync function."""
@@ -164,6 +179,7 @@ async def test_run_async_with_kwargs():
 
     result = await run_async(greet, "BOS", greeting="Welcome")
     assert result == "Welcome, BOS!"
+
 
 @pytest.mark.asyncio
 async def test_run_async_exception_propagates():

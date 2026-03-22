@@ -79,7 +79,7 @@ class EncodingRule:
     async def evaluate(self, knowledge: StructuredKnowledge) -> float:
         # 简单检查：是否为有效的UTF-8
         try:
-            knowledge.body.encode('utf-8').decode('utf-8')
+            knowledge.body.encode("utf-8").decode("utf-8")
             return 0.2
         except UnicodeError:
             return 0.0

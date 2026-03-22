@@ -22,6 +22,7 @@ Tags:
 扫描并修复包含多个 YAML frontmatter 块的文件，
 保留最完整的元数据版本（包含 Summary 和 Tags 的版本）。
 """
+
 from __future__ import annotations
 
 import re
@@ -59,31 +60,31 @@ def score_metadata(metadata: str) -> int:
     score = 0
 
     # 必需字段
-    if 'Type:' in metadata:
+    if "Type:" in metadata:
         score += 10
-    if 'Status:' in metadata:
+    if "Status:" in metadata:
         score += 10
-    if 'Authority:' in metadata:
+    if "Authority:" in metadata:
         score += 10
 
     # 重要字段
-    if 'Summary:' in metadata:
+    if "Summary:" in metadata:
         score += 20
-    if 'Tags:' in metadata or 'Tags' in metadata:
+    if "Tags:" in metadata or "Tags" in metadata:
         score += 15
-    if 'Version:' in metadata:
+    if "Version:" in metadata:
         score += 5
-    if 'Layer:' in metadata:
+    if "Layer:" in metadata:
         score += 5
-    if 'Owner:' in metadata:
+    if "Owner:" in metadata:
         score += 5
 
     # 详细字段
-    if 'Created:' in metadata:
+    if "Created:" in metadata:
         score += 3
-    if 'Updated:' in metadata:
+    if "Updated:" in metadata:
         score += 3
-    if 'Constraint:' in metadata:
+    if "Constraint:" in metadata:
         score += 5
 
     return score
@@ -115,7 +116,7 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
         True if file was modified
     """
     try:
-        with open(filepath, encoding='utf-8') as f:
+        with open(filepath, encoding="utf-8") as f:
             content = f.read()
     except OSError as e:
         click.echo(f"❌ 无法读取 {filepath}: {e}")
@@ -153,11 +154,11 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
     remaining = content[last_block_end:]
 
     # 移除开头的空行和形式化摘要块
-    remaining = remaining.lstrip('\n')
+    remaining = remaining.lstrip("\n")
 
     # 如果有形式化摘要块，移除它
-    formal_pattern = r'^# =+\n# 0\. 形式化摘要.*?\n# =+\n'
-    remaining = re.sub(formal_pattern, '', remaining, flags=re.DOTALL)
+    formal_pattern = r"^# =+\n# 0\. 形式化摘要.*?\n# =+\n"
+    remaining = re.sub(formal_pattern, "", remaining, flags=re.DOTALL)
 
     new_content += remaining
 
@@ -167,7 +168,7 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
 
     # 写入文件
     try:
-        with open(filepath, 'w', encoding='utf-8') as f:
+        with open(filepath, "w", encoding="utf-8") as f:
             f.write(new_content)
         click.echo("   ✅ 已修复")
         return True
@@ -179,23 +180,10 @@ def fix_file(filepath: Path, dry_run: bool = False) -> bool:
 def main():
     import argparse
 
-    parser = argparse.ArgumentParser(
-        description="修复重复元数据工具"
-    )
-    parser.add_argument(
-        "--directory",
-        default=".",
-        help="要扫描的目录（默认: 当前目录）"
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="仅显示将要修复的文件，不实际修改"
-    )
-    parser.add_argument(
-        "--file",
-        help="修复单个文件"
-    )
+    parser = argparse.ArgumentParser(description="修复重复元数据工具")
+    parser.add_argument("--directory", default=".", help="要扫描的目录（默认: 当前目录）")
+    parser.add_argument("--dry-run", action="store_true", help="仅显示将要修复的文件，不实际修改")
+    parser.add_argument("--file", help="修复单个文件")
 
     args = parser.parse_args()
 
@@ -224,7 +212,7 @@ def main():
     # 扫描 Python 文件
     for py_file in root.rglob("*.py"):
         # 排除特殊目录
-        if any(part in str(py_file) for part in ['.git', '__pycache__', '.venv', 'venv']):
+        if any(part in str(py_file) for part in [".git", "__pycache__", ".venv", "venv"]):
             continue
 
         if fix_file(py_file, args.dry_run):

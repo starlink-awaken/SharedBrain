@@ -8,6 +8,7 @@ Tests:
   4. ApprovalRouter.request_approval returns approved=True when auto-approved
   5. ApprovalRouter.request_approval returns approved=False when BOS_AUTO_APPROVE=false
 """
+
 from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
@@ -18,6 +19,7 @@ from organs.D_Governance.organs.approval_router import ApprovalResult, ApprovalR
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_planner() -> NKSTaskPlanner:
     """Return a minimal NKSTaskPlanner (no real DB, no LLM)."""
@@ -31,11 +33,14 @@ def _make_planner() -> NKSTaskPlanner:
 # Test 1: CAREFUL strategy triggers approval gate
 # ---------------------------------------------------------------------------
 
+
 def test_careful_strategy_triggers_approval_gate():
     """When risk_score ≥ 0.7, strategy=CAREFUL → request_approval MUST be called."""
     planner = _make_planner()
 
-    mock_approval_result = ApprovalResult(approved=True, reason="auto-approved", request_id="req-123")
+    mock_approval_result = ApprovalResult(
+        approved=True, reason="auto-approved", request_id="req-123"
+    )
     mock_router_instance = MagicMock()
     mock_router_instance.request_approval.return_value = mock_approval_result
 
@@ -46,12 +51,14 @@ def test_careful_strategy_triggers_approval_gate():
         return_value=mock_router_instance,
     ):
         # risk_score=0.9, affected=5 → CAREFUL
-        result = planner._handle_determine_strategy({
-            "risk_score": 0.9,
-            "affected_files_count": 5,
-            "task_id": "task-abc",
-            "agent_id": "agent-42",
-        })
+        result = planner._handle_determine_strategy(
+            {
+                "risk_score": 0.9,
+                "affected_files_count": 5,
+                "task_id": "task-abc",
+                "agent_id": "agent-42",
+            }
+        )
 
     assert result["requires_approval"] is True
     assert result["strategy"] == ExecutionStrategy.CAREFUL.value
@@ -67,6 +74,7 @@ def test_careful_strategy_triggers_approval_gate():
 # Test 2: Non-CAREFUL strategy does NOT trigger approval gate
 # ---------------------------------------------------------------------------
 
+
 def test_non_careful_strategy_skips_approval_gate():
     """Low risk_score → SEQUENTIAL or PARALLEL → no approval gate called."""
     planner = _make_planner()
@@ -78,11 +86,13 @@ def test_non_careful_strategy_skips_approval_gate():
         return_value=mock_router,
     ):
         # risk_score=0.1 → PARALLEL (< 0.3)
-        result = planner._handle_determine_strategy({
-            "risk_score": 0.1,
-            "affected_files_count": 1,
-            "task_id": "task-low",
-        })
+        result = planner._handle_determine_strategy(
+            {
+                "risk_score": 0.1,
+                "affected_files_count": 1,
+                "task_id": "task-low",
+            }
+        )
 
     assert result["requires_approval"] is False
     mock_router.request_approval.assert_not_called()
@@ -91,6 +101,7 @@ def test_non_careful_strategy_skips_approval_gate():
 # ---------------------------------------------------------------------------
 # Test 3: Rejected approval marks plan status as 'rejected'
 # ---------------------------------------------------------------------------
+
 
 def test_careful_strategy_rejected_sets_status():
     """When ApprovalRouter returns approved=False, plan status becomes 'rejected'."""
@@ -108,11 +119,13 @@ def test_careful_strategy_rejected_sets_status():
         "organs.D_Governance.organs.approval_router.ApprovalRouter",
         return_value=mock_router,
     ):
-        result = planner._handle_determine_strategy({
-            "risk_score": 0.95,
-            "affected_files_count": 10,
-            "task_id": "task-risky",
-        })
+        result = planner._handle_determine_strategy(
+            {
+                "risk_score": 0.95,
+                "affected_files_count": 10,
+                "task_id": "task-risky",
+            }
+        )
 
     assert result["approval_status"] == "rejected"
     assert result["status"] == "rejected"
@@ -122,6 +135,7 @@ def test_careful_strategy_rejected_sets_status():
 # ---------------------------------------------------------------------------
 # Test 4: ApprovalRouter.request_approval auto-approves by default
 # ---------------------------------------------------------------------------
+
 
 def test_approval_router_auto_approves_by_default(monkeypatch):
     """BOS_AUTO_APPROVE defaults to true → ApprovalResult.approved is True."""
@@ -142,6 +156,7 @@ def test_approval_router_auto_approves_by_default(monkeypatch):
 # ---------------------------------------------------------------------------
 # Test 5: ApprovalRouter.request_approval respects BOS_AUTO_APPROVE=false
 # ---------------------------------------------------------------------------
+
 
 def test_approval_router_manual_gate_returns_rejected(monkeypatch):
     """BOS_AUTO_APPROVE=false → ApprovalResult.approved is False."""

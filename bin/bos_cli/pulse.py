@@ -8,6 +8,7 @@ Layer: L0
 Summary: Real-time BOS-URI pulse monitor & system dashboard with Neuro-Viz.
 ---
 """
+
 import time
 from collections import Counter
 from collections.abc import Mapping
@@ -35,9 +36,13 @@ def register_pulse_parser(subparsers):
     parser.add_argument("--limit", type=int, default=20, help="Number of recent pulses to show")
     parser.add_argument("--follow", "-f", action="store_true", help="Follow the pulse stream")
     parser.add_argument("--interval", type=float, default=2.0, help="Refresh interval in seconds")
-    parser.add_argument("--metrics", "-m", action="store_true", help="Show Prometheus metrics summary")
+    parser.add_argument(
+        "--metrics", "-m", action="store_true", help="Show Prometheus metrics summary"
+    )
     parser.add_argument("--slo", action="store_true", help="Show SLO compliance status")
-    parser.add_argument("--export-grafana", action="store_true", help="Export Grafana dashboard JSON")
+    parser.add_argument(
+        "--export-grafana", action="store_true", help="Export Grafana dashboard JSON"
+    )
     parser.set_defaults(func=handle_pulse)
 
     # bos monitor (alias/enhanced version of pulse --follow)
@@ -47,13 +52,21 @@ def register_pulse_parser(subparsers):
         description="Live dashboard showing Trace Flow, EU Consumption, and System Health.",
     )
     monitor_p.add_argument("--interval", type=float, default=1.0, help="Refresh interval")
-    monitor_p.add_argument("--cluster", "-c", action="store_true",
-                          help="Launch cluster monitoring dashboard")
+    monitor_p.add_argument(
+        "--cluster", "-c", action="store_true", help="Launch cluster monitoring dashboard"
+    )
 
     # Import cluster monitor handler
     try:
         from .cluster_monitor import handle_cluster_monitor
-        monitor_p.set_defaults(func=lambda args: handle_cluster_monitor(args) if getattr(args, 'cluster', False) else handle_pulse(args))
+
+        monitor_p.set_defaults(
+            func=lambda args: (
+                handle_cluster_monitor(args)
+                if getattr(args, "cluster", False)
+                else handle_pulse(args)
+            )
+        )
     except ImportError:
         # Fallback if cluster_monitor module is not available
         monitor_p.set_defaults(func=handle_pulse)
@@ -68,18 +81,23 @@ def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:
         return _panel_for_daemon_error("BOS-URI Pulse Stream", "Pulse Error", error), node_counter
 
     if not isinstance(result, Mapping) or result.get("status") != "success":
-        message = result.get("message", "unknown error") if isinstance(result, Mapping) else "invalid response"
-        return Panel(f"[red]Error fetching logs: {message}[/]", title="BOS-URI Pulse Stream"), node_counter
+        message = (
+            result.get("message", "unknown error")
+            if isinstance(result, Mapping)
+            else "invalid response"
+        )
+        return Panel(
+            f"[red]Error fetching logs: {message}[/]", title="BOS-URI Pulse Stream"
+        ), node_counter
 
     logs = result.get("logs", [])
     if not logs:
-        return Panel("[yellow]No pulses detected yet...[/]", title="BOS-URI Pulse Stream"), node_counter
+        return Panel(
+            "[yellow]No pulses detected yet...[/]", title="BOS-URI Pulse Stream"
+        ), node_counter
 
     logs.sort(key=lambda x: x.get("timestamp", 0))
-    table = create_table(
-        "",
-        ["Timestamp", "Trace ID", "URI", "Status", "EU Cost"]
-    )
+    table = create_table("", ["Timestamp", "Trace ID", "URI", "Status", "EU Cost"])
 
     for entry in logs:
         ts = time.strftime("%H:%M:%S", time.localtime(entry.get("timestamp", 0)))
@@ -132,9 +150,12 @@ def get_economy_panel() -> Panel:
     failed_count = data.get("failed_tasks_count", 0)
 
     mot_color = "green"
-    if motivation == "SURVIVE": mot_color = "red"
-    elif motivation == "HEAL": mot_color = "magenta"
-    elif motivation == "EXPLORE": mot_color = "cyan"
+    if motivation == "SURVIVE":
+        mot_color = "red"
+    elif motivation == "HEAL":
+        mot_color = "magenta"
+    elif motivation == "EXPLORE":
+        mot_color = "cyan"
 
     content = Group(
         f"💰 [bold]Balance:[/]  [green]{eu_balance:.2f} EU[/]",
@@ -157,12 +178,17 @@ def get_topology_panel(node_counter: Counter) -> Panel:
         count = node_counter.get(domain, 0)
         # Heatmap logic
         color = "dim white"
-        if count > 10: color = "bold red"
-        elif count > 5: color = "bold yellow"
-        elif count > 0: color = "bold green"
+        if count > 10:
+            color = "bold red"
+        elif count > 5:
+            color = "bold yellow"
+        elif count > 0:
+            color = "bold green"
 
         indicator = "◈" if count > 0 else "◇"
-        lines.append(f"   └── [{color}]{indicator} {domain.upper():<10}[/] [dim]({count} pulses)[/]")
+        lines.append(
+            f"   └── [{color}]{indicator} {domain.upper():<10}[/] [dim]({count} pulses)[/]"
+        )
 
     return Panel("\n".join(lines), title="[bold blue]Neuro-Topology Heatmap", border_style="blue")
 
@@ -239,8 +265,10 @@ def get_slo_panel() -> Panel:
 def handle_export_grafana() -> None:
     """Export Grafana dashboard JSON to stdout."""
     import sys
+
     try:
         from importlib import import_module
+
         mod = import_module("organs.D_Monitoring.organs.grafana_exporter")
         GrafanaExporter = mod.GrafanaExporter
         exporter = GrafanaExporter()

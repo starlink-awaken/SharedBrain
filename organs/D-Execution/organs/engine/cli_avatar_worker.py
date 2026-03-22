@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -203,6 +204,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
 
         # 1. Allocate Physical Sandbox (Workdir)
         from pathlib import Path
+
         master_path = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         wm = WorkspaceManager(master_path=master_path)
         # For dynamic workers, we create a layer 1/2 sandbox based on task_id

@@ -298,6 +298,8 @@ async def test_search_similar_propagates_unsupported_custom_errors(
         vector_db=_VectorDbStub(query_error=query_error),
     )
 
-    expected_error = UnsupportedVectorSyncError if failure_stage == "embed" else UnsupportedVectorDbError
+    expected_error = (
+        UnsupportedVectorSyncError if failure_stage == "embed" else UnsupportedVectorDbError
+    )
     with pytest.raises(expected_error, match="unsupported search failure"):
         await manager.search_similar("hello")

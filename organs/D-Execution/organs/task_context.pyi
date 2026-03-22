@@ -4,11 +4,11 @@ from enum import Enum
 from typing import Any
 
 class TaskType(Enum):
-    ANCHORING = 'anchoring'
-    SCAFFOLDING = 'scaffolding'
-    IMPLEMENTATION = 'implementation'
-    POLISHING = 'polishing'
-    AD_HOC = 'ad_hoc'
+    ANCHORING = "anchoring"
+    SCAFFOLDING = "scaffolding"
+    IMPLEMENTATION = "implementation"
+    POLISHING = "polishing"
+    AD_HOC = "ad_hoc"
 
 class TaskPriority(Enum):
     CRITICAL = 1
@@ -18,12 +18,12 @@ class TaskPriority(Enum):
     IDLE = 5
 
 class TaskStatus(Enum):
-    PENDING = 'pending'
-    ASSIGNED = 'assigned'
-    RUNNING = 'running'
-    COMPLETED = 'completed'
-    FAILED = 'failed'
-    CANCELLED = 'cancelled'
+    PENDING = "pending"
+    ASSIGNED = "assigned"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
 
 @dataclass
 class TaskConstraints:
@@ -60,4 +60,6 @@ class TaskContext:
     def is_expensive(self) -> bool: ...
     def is_symphony_task(self) -> bool: ...
 
-def create_symphony_task(task_id: str, phase: int, capabilities: list[str], priority: int = 3, budget_eu: float = 100.0) -> TaskContext: ...
+def create_symphony_task(
+    task_id: str, phase: int, capabilities: list[str], priority: int = 3, budget_eu: float = 100.0
+) -> TaskContext: ...

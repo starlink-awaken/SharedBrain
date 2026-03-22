@@ -7,6 +7,7 @@ Authority: organs/D-Memory/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================

@@ -23,6 +23,7 @@ Sub-modules:
 
 All public symbols are re-exported here for backward compatibility.
 """
+
 from __future__ import annotations
 
 import json
@@ -52,9 +53,11 @@ from .mcp_transport import (
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except ImportError:
+
     class BaseMembrane:  # type: ignore[no-redef]
         def __init__(self, *args, **kwargs) -> None:
             pass
+
 
 _log = logging.getLogger(__name__)
 
@@ -68,6 +71,7 @@ DEFAULT_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 # ===========================================================================
 # MCPServerManager
 # ===========================================================================
+
 
 class MCPServerManager(BaseMembrane):
     """Manages the lifecycle of the BOS MCP HTTP server.
@@ -149,6 +153,7 @@ class MCPServerManager(BaseMembrane):
 # MCPClient
 # ===========================================================================
 
+
 class MCPClient(BaseMembrane):
     """Lightweight JSON-RPC client for the BOS MCP Server.
 
@@ -203,9 +208,7 @@ class MCPClient(BaseMembrane):
         """Query the task assignment for a given worker."""
         return self._call("get_task_info", {"worker_id": worker_id})
 
-    def broadcast_event(
-        self, event_type: str, source_worker_id: str, payload: dict
-    ) -> dict:
+    def broadcast_event(self, event_type: str, source_worker_id: str, payload: dict) -> dict:
         """Broadcast an event to all subscribers."""
         return self._call(
             "broadcast_event",

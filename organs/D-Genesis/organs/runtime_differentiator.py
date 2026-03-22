@@ -15,6 +15,7 @@ Tags:
 - specialization
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -180,13 +181,15 @@ class RuntimeDifferentiator:
             spec.applied_at = time.time()
             self._specializations[organ_id] = spec
 
-            self._history.append({
-                "event": "specialized",
-                "organ_id": organ_id,
-                "spec_name": spec.name,
-                "config_overrides": dict(spec.config_overrides),
-                "timestamp": spec.applied_at,
-            })
+            self._history.append(
+                {
+                    "event": "specialized",
+                    "organ_id": organ_id,
+                    "spec_name": spec.name,
+                    "config_overrides": dict(spec.config_overrides),
+                    "timestamp": spec.applied_at,
+                }
+            )
             logger.info("Applied specialization %r to organ %s", spec.name, organ_id)
             return True
 
@@ -201,12 +204,14 @@ class RuntimeDifferentiator:
                 for key, value in spec.original_config.items():
                     setattr(organ_instance, key, value)
 
-            self._history.append({
-                "event": "rolled_back",
-                "organ_id": organ_id,
-                "spec_name": spec.name,
-                "timestamp": time.time(),
-            })
+            self._history.append(
+                {
+                    "event": "rolled_back",
+                    "organ_id": organ_id,
+                    "spec_name": spec.name,
+                    "timestamp": time.time(),
+                }
+            )
             logger.info("Rolled back specialization %r on organ %s", spec.name, organ_id)
             return True
 

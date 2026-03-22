@@ -9,8 +9,11 @@ from typing import Any, Protocol
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
+
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs): pass
+        def __init__(self, *args, **kwargs):
+            pass
+
 
 """
 ---
@@ -81,6 +84,7 @@ class ReportGenerator(BaseMembrane):
             # Use standard PathResolver for data path
             try:
                 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
                 output_dir = str(PathResolver.get_db_dir() / "organs" / "immunity" / "reports")
             except ImportError:
                 output_dir = str(Path(__file__).parent.parent / "data" / "reports")

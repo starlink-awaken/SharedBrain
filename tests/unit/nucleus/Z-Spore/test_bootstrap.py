@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -35,6 +36,7 @@ from nucleus.Z_Spore.bootstrap import LinkManager, genesis_reboot
 # LinkManager – initialisation
 # ---------------------------------------------------------------------------
 
+
 def test_link_manager_initial_stats(tmp_path):
     lm = LinkManager(workspace=tmp_path, spore_root=tmp_path)
     assert lm.stats["total"] == 0
@@ -51,6 +53,7 @@ def test_link_manager_cache_ttl_default(tmp_path):
 # ---------------------------------------------------------------------------
 # verify_symlink
 # ---------------------------------------------------------------------------
+
 
 def test_verify_symlink_true_for_correct_link(tmp_path):
     src = tmp_path / "src.py"
@@ -113,6 +116,7 @@ def test_verify_symlink_bypass_cache(tmp_path):
 # clear_cache / get_cache_stats
 # ---------------------------------------------------------------------------
 
+
 def test_clear_cache_empties_verification_cache(tmp_path):
     lm = LinkManager(workspace=tmp_path, spore_root=tmp_path)
     lm._verification_cache["dummy"] = ("x", True, 0.0)
@@ -131,6 +135,7 @@ def test_get_cache_stats_returns_dict(tmp_path):
 # ---------------------------------------------------------------------------
 # create_or_update_link
 # ---------------------------------------------------------------------------
+
 
 def test_create_link_returns_false_when_source_missing(tmp_path):
     workspace = tmp_path / "workspace"
@@ -183,6 +188,7 @@ def test_create_link_verify_existing_valid_link(tmp_path):
 # batch_create_or_update_links
 # ---------------------------------------------------------------------------
 
+
 def test_batch_empty_mappings(tmp_path):
     lm = LinkManager(workspace=tmp_path, spore_root=tmp_path)
     result = lm.batch_create_or_update_links([])
@@ -206,6 +212,7 @@ def test_batch_with_missing_sources(tmp_path):
 # ---------------------------------------------------------------------------
 # genesis_reboot
 # ---------------------------------------------------------------------------
+
 
 def test_genesis_reboot_exits_1_when_spore_root_missing(tmp_path):
     """genesis_reboot should exit(1) when SPORE_ROOT doesn't exist."""

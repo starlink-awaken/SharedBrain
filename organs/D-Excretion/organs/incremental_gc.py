@@ -14,6 +14,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -40,26 +41,40 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 _log = logging.getLogger(__name__)
 
 
 class GCPhase(enum.Enum):
     """垃圾回收的阶段枚举。"""
+
     IDLE = "idle"
     MARKING = "marking"
     SWEEPING = "sweeping"
@@ -69,6 +84,7 @@ class GCPhase(enum.Enum):
 @dataclass
 class GCStats:
     """垃圾回收统计信息。"""
+
     phase: GCPhase = GCPhase.IDLE
     marked_count: int = 0
     swept_count: int = 0
@@ -82,6 +98,7 @@ class GCStats:
 @dataclass
 class GCConfig:
     """垃圾回收配置。"""
+
     mark_batch_size: int = 1000
     sweep_batch_size: int = 500
     max_cycle_time: float = 5.0  # seconds
@@ -122,6 +139,7 @@ class IncrementalGC(BaseMembrane):
     def _get_memory_usage(self) -> dict[str, int]:
         """获取当前内存使用情况。"""
         import psutil
+
         process = psutil.Process()
         mem_info = process.memory_info()
         return {
@@ -146,7 +164,9 @@ class IncrementalGC(BaseMembrane):
         paths = []
         for domain in ["D-Memory", "D-Economy", "D-Immunity"]:
             try:
-                db_path = self.root / str(ProjectPaths.get_db_path(domain.lower(), f"{domain.lower()}.db"))
+                db_path = self.root / str(
+                    ProjectPaths.get_db_path(domain.lower(), f"{domain.lower()}.db")
+                )
                 if db_path.exists():
                     paths.append(db_path)
             except (KeyError, AttributeError):
@@ -178,7 +198,7 @@ class IncrementalGC(BaseMembrane):
                             rows = conn.execute(
                                 f"SELECT rowid, {time_col} FROM {tbl_name} "
                                 f"ORDER BY {time_col} ASC LIMIT ?",
-                                (batch_size * 2,)
+                                (batch_size * 2,),
                             ).fetchall()
                             for r in rows:
                                 self._mark_queue.append(f"{db_path}:{tbl_name}:{r[0]}")
@@ -215,9 +235,7 @@ class IncrementalGC(BaseMembrane):
                 try:
                     db_path, table, rowid = item_ref.split(":", 2)
                     conn = sqlite3.connect(db_path)
-                    cursor = conn.execute(
-                        f"DELETE FROM {table} WHERE rowid = ?", (int(rowid),)
-                    )
+                    cursor = conn.execute(f"DELETE FROM {table} WHERE rowid = ?", (int(rowid),))
                     conn.commit()
                     recovered += cursor.rowcount
                     conn.close()
@@ -290,7 +308,7 @@ class IncrementalGC(BaseMembrane):
                             "GC cycle complete: marked=%d swept=%d duration=%.2fs",
                             self._stats.marked_count,
                             self._stats.swept_count,
-                            cycle_duration
+                            cycle_duration,
                         )
 
                 # 检查是否超时
@@ -322,9 +340,7 @@ class IncrementalGC(BaseMembrane):
 
         self._stop_event.clear()
         self._worker_thread = threading.Thread(
-            target=self._gc_worker,
-            daemon=True,
-            name="IncrementalGC-worker"
+            target=self._gc_worker, daemon=True, name="IncrementalGC-worker"
         )
         self._worker_thread.start()
         self.status = "active"

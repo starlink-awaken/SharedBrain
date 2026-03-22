@@ -54,7 +54,7 @@ async def test_orchestrator_with_storage():
             source_registry=source_registry,
             content_extractor=extractor,
             quality_gate=quality_gate,
-            knowledge_store=knowledge_store
+            knowledge_store=knowledge_store,
         )
 
         # 注册测试数据源 - 使用一个简单的HTML页面
@@ -64,12 +64,8 @@ async def test_orchestrator_with_storage():
             connector_class="organs.D_Harvest.sources.connectors.web:WebSourceConnector",
             extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
             schedule="0 0 * * *",  # 每天执行
-            config={
-                "url": "https://example.com",
-                "timeout": 10.0,
-                "max_retries": 2
-            },
-            enabled=True
+            config={"url": "https://example.com", "timeout": 10.0, "max_retries": 2},
+            enabled=True,
         )
         source_registry.register_source(test_source)
 
@@ -139,7 +135,7 @@ async def test_orchestrator_without_storage():
     orchestrator = HarvestOrchestrator(
         source_registry=source_registry,
         content_extractor=extractor,
-        quality_gate=quality_gate
+        quality_gate=quality_gate,
         # knowledge_store=None - 显式不提供
     )
 
@@ -150,12 +146,8 @@ async def test_orchestrator_without_storage():
         connector_class="organs.D_Harvest.sources.connectors.web:WebSourceConnector",
         extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
         schedule="0 0 * * *",
-        config={
-            "url": "https://example.com",
-            "timeout": 10.0,
-            "max_retries": 1
-        },
-        enabled=True
+        config={"url": "https://example.com", "timeout": 10.0, "max_retries": 1},
+        enabled=True,
     )
     source_registry.register_source(test_source)
 
@@ -195,7 +187,7 @@ async def test_storage_error_handling():
         source_registry=source_registry,
         content_extractor=extractor,
         quality_gate=quality_gate,
-        knowledge_store=failing_store
+        knowledge_store=failing_store,
     )
 
     # 注册测试数据源
@@ -205,11 +197,8 @@ async def test_storage_error_handling():
         connector_class="organs.D_Harvest.sources.connectors.web:WebSourceConnector",
         extractor_class="organs.D_Harvest.extractors.html_extractor:HtmlContentExtractor",
         schedule="0 0 * * *",
-        config={
-            "url": "https://example.com",
-            "timeout": 10.0
-        },
-        enabled=True
+        config={"url": "https://example.com", "timeout": 10.0},
+        enabled=True,
     )
     source_registry.register_source(test_source)
 

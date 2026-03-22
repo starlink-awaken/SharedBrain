@@ -36,9 +36,24 @@ class WorkspaceSandbox(BaseMembrane):
     private_path: Incomplete
     staging_id: Incomplete
     staging_path: Incomplete
-    def __init__(self, agent_id: str, task_id: str, master_path: Path, writable_patterns: list[str] | None = None, base_workspace_dir: Path | None = None, base_staging_dir: Path | None = None, quota_bytes: int = ..., security_manager: Any | None = None) -> None: ...
+    def __init__(
+        self,
+        agent_id: str,
+        task_id: str,
+        master_path: Path,
+        writable_patterns: list[str] | None = None,
+        base_workspace_dir: Path | None = None,
+        base_staging_dir: Path | None = None,
+        quota_bytes: int = ...,
+        security_manager: Any | None = None,
+    ) -> None: ...
     def enter(self) -> WorkspaceSandbox: ...
     def exit(self) -> SandboxDiff: ...
     def cleanup(self) -> None: ...
     def __enter__(self): ...
-    def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: types.TracebackType | None) -> None: ...
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: types.TracebackType | None,
+    ) -> None: ...

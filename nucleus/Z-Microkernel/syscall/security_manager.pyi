@@ -8,16 +8,16 @@ from _typeshed import Incomplete
 from nucleus.interfaces import IOrgan as IOrgan
 
 class ValidationStatus(Enum):
-    VALID = 'valid'
-    INVALID = 'invalid'
-    UNKNOWN = 'unknown'
-    ERROR = 'error'
-    NOT_FOUND = 'not_found'
+    VALID = "valid"
+    INVALID = "invalid"
+    UNKNOWN = "unknown"
+    ERROR = "error"
+    NOT_FOUND = "not_found"
 
 class ValidationSeverity(Enum):
-    INFO = 'info'
-    WARNING = 'warning'
-    CRITICAL = 'critical'
+    INFO = "info"
+    WARNING = "warning"
+    CRITICAL = "critical"
 
 @dataclass
 class ValidationResult:
@@ -53,10 +53,23 @@ class SecurityManager(IOrgan):
     hash_algorithm: Incomplete
     timeout_seconds: Incomplete
     cache_dir: Incomplete
-    def __init__(self, trusted_registry_url: str | None = None, signature_verification: str = 'strict', hash_algorithm: str = 'sha256', cache_dir: str | Path | None = None, timeout_seconds: int = 30) -> None: ...
+    def __init__(
+        self,
+        trusted_registry_url: str | None = None,
+        signature_verification: str = "strict",
+        hash_algorithm: str = "sha256",
+        cache_dir: str | Path | None = None,
+        timeout_seconds: int = 30,
+    ) -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
-    def validate(self, artifact_path: str | Path, artifact_id: str, expected_hash: str | None = None, skip_cache: bool = False) -> ValidationResult: ...
+    def validate(
+        self,
+        artifact_path: str | Path,
+        artifact_id: str,
+        expected_hash: str | None = None,
+        skip_cache: bool = False,
+    ) -> ValidationResult: ...
     def batch_validate(self, artifacts: list[tuple[str | Path, str]]) -> list[ValidationResult]: ...
     def compute_hash_only(self, file_path: str | Path) -> str: ...
     def add_trusted_hash(self, artifact_id: str, hash_value: str) -> None: ...
@@ -64,4 +77,10 @@ class SecurityManager(IOrgan):
     def clear_cache(self) -> None: ...
     def get_cache_stats(self) -> dict[str, int]: ...
 
-def get_security_manager(trusted_registry_url: str | None = None, signature_verification: str = 'strict', hash_algorithm: str = 'sha256', cache_dir: str | Path | None = None, timeout_seconds: int = 30) -> SecurityManager: ...
+def get_security_manager(
+    trusted_registry_url: str | None = None,
+    signature_verification: str = "strict",
+    hash_algorithm: str = "sha256",
+    cache_dir: str | Path | None = None,
+    timeout_seconds: int = 30,
+) -> SecurityManager: ...

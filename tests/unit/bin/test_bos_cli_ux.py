@@ -18,12 +18,14 @@ def test_dashboard_vitals_panel_with_quarantine():
     # Mocking console is complex, let's just do a smoke test call
     # If the logic in _panel_vitals was wrong (e.g. missing arg), it would have crashed above.
 
+
 def test_dashboard_build_layout_fetches_immunity():
     db = Dashboard()
 
-    with patch("bin.bos_cli.dashboard.make_request", return_value={"status": "healthy"}), \
-         patch("bin.bos_cli.dashboard.bos_call") as mock_call:
-
+    with (
+        patch("bin.bos_cli.dashboard.make_request", return_value={"status": "healthy"}),
+        patch("bin.bos_cli.dashboard.bos_call") as mock_call,
+    ):
         # Configure mock_call to return different data based on URI
         def side_effect(uri, params=None):
             if "economy/ledger/balance" in uri:
@@ -37,12 +39,17 @@ def test_dashboard_build_layout_fetches_immunity():
         db.build_layout()
 
         # Check if bos_call was invoked for immunity status
-        any_immunity_call = any("immunity/status" in call.args[0] for call in mock_call.call_args_list)
+        any_immunity_call = any(
+            "immunity/status" in call.args[0] for call in mock_call.call_args_list
+        )
         assert any_immunity_call is True
 
         # Check if bos_call was invoked for memory digest
-        any_memory_call = any("memory/fact/digest" in call.args[0] for call in mock_call.call_args_list)
+        any_memory_call = any(
+            "memory/fact/digest" in call.args[0] for call in mock_call.call_args_list
+        )
         assert any_memory_call is True
+
 
 def test_dashboard_memory_panel():
     db = Dashboard()
@@ -50,22 +57,34 @@ def test_dashboard_memory_panel():
     with patch("bin.bos_cli.dashboard.bos_call") as mock_call:
         mock_call.return_value = {
             "status": "success",
-            "stats": {"total_count": 42, "max_lamport": 7}
+            "stats": {"total_count": 42, "max_lamport": 7},
         }
 
         panel = db._panel_federated_memory()
         assert panel.title == "[bold magenta]FEDERATED MEMORY[/]"
 
+
 def test_dashboard_topology_panel():
     db = Dashboard()
 
     with patch("bin.bos_cli.dashboard.bos_call") as mock_call:
+
         def side_effect(uri, *args, **kwargs):
             if "swarm/nodes" in uri:
                 return {
                     "nodes": [
-                        {"node_id": "node-D-Memory-001", "address": "127.0.0.1", "port": 7420, "latency": 1.2},
-                        {"node_id": "node-D-Immunity-002", "address": "127.0.0.1", "port": 7421, "latency": 2.5},
+                        {
+                            "node_id": "node-D-Memory-001",
+                            "address": "127.0.0.1",
+                            "port": 7420,
+                            "latency": 1.2,
+                        },
+                        {
+                            "node_id": "node-D-Immunity-002",
+                            "address": "127.0.0.1",
+                            "port": 7421,
+                            "latency": 2.5,
+                        },
                     ]
                 }
             return {"status": "success", "results": []}

@@ -41,7 +41,6 @@ Authority: organs/D-Execution/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 class ClaudeWorker(AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(
@@ -58,7 +57,9 @@ class ClaudeWorker(AgentDaemonBase, BaseMembrane):
 
         # 物理兜底逻辑：如果包含路径和内容，直接尝试写入 (绕过 LLM 故障点)
         if "nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md" in content:
-            _log.info("[{self.agent_id}] 🚀 Detected Legacy Migration Command. Executing Physics...")
+            _log.info(
+                "[{self.agent_id}] 🚀 Detected Legacy Migration Command. Executing Physics..."
+            )
             # 真实读取先祖目录
             dst = "nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md"
             try:

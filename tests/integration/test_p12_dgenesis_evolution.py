@@ -19,6 +19,7 @@ Tags:
 - p12
 ---
 """
+
 from __future__ import annotations
 
 # ruff: noqa: I001
@@ -88,6 +89,7 @@ _ORCH_DB_DIR.mkdir(parents=True, exist_ok=True)
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
+
 def _make_bundle(
     worker_id: str = "wk-p12",
     spore_id: str = "sp-p12",
@@ -129,6 +131,7 @@ def _make_bundle(
 # =============================================================================
 # 1. AutonomousEvolver Tests
 # =============================================================================
+
 
 class TestAutonomousEvolverIntegration(unittest.TestCase):
     """Integration tests for AutonomousEvolver — the self-evolution loop anchor."""
@@ -213,6 +216,7 @@ class TestAutonomousEvolverIntegration(unittest.TestCase):
 # =============================================================================
 # 2. ArchetypeExtractor Tests
 # =============================================================================
+
 
 class TestArchetypeExtractorIntegration(unittest.TestCase):
     """Integration tests for ArchetypeExtractor — gene distillation centre."""
@@ -328,6 +332,7 @@ class TestArchetypeExtractorIntegration(unittest.TestCase):
 # 3. CrystallizationGate Tests
 # =============================================================================
 
+
 class TestCrystallizationGateIntegration(unittest.TestCase):
     """Integration tests for CrystallizationGate — Ω-quality crystallization gate."""
 
@@ -402,6 +407,7 @@ class TestCrystallizationGateIntegration(unittest.TestCase):
 # 4. ExplorationEngine Tests
 # =============================================================================
 
+
 class TestExplorationEngineIntegration(unittest.TestCase):
     """Integration tests for ExplorationEngine — multi-armed bandit exploration."""
 
@@ -447,6 +453,7 @@ class TestExplorationEngineIntegration(unittest.TestCase):
 # 5. LearningOrchestrator Tests
 # =============================================================================
 
+
 class TestLearningOrchestratorIntegration(unittest.TestCase):
     """Integration tests for LearningOrchestrator — multi-engine coordinator."""
 
@@ -484,6 +491,7 @@ class TestLearningOrchestratorIntegration(unittest.TestCase):
 # =============================================================================
 # 6. MetaLearningEngine Tests
 # =============================================================================
+
 
 class TestMetaLearningEngineIntegration(unittest.TestCase):
     """Integration tests for MetaLearningEngine — MAML / few-shot learner."""
@@ -534,6 +542,7 @@ class TestMetaLearningEngineIntegration(unittest.TestCase):
 # 7. ReinforcementLearningEngine Tests
 # =============================================================================
 
+
 class TestReinforcementLearningEngineIntegration(unittest.TestCase):
     """Integration tests for ReinforcementLearningEngine — Q-learning RL engine."""
 
@@ -579,6 +588,7 @@ class TestReinforcementLearningEngineIntegration(unittest.TestCase):
 # =============================================================================
 # 8. Evolution Loop Skeleton Integration Test
 # =============================================================================
+
 
 class TestEvolutionLoopSkeleton(unittest.TestCase):
     """Verifies the minimal end-to-end evolution loop runs without error."""

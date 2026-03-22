@@ -11,9 +11,7 @@ def test_vision_decomposition_via_meta_engine(bos_sandbox):
     digestor = IntentDigestor()
 
     vision = VisionParticle(
-        intent="实现一个全新的分布式缓存器官",
-        vision_domain="Infra",
-        estimated_eu=10.0
+        intent="实现一个全新的分布式缓存器官", vision_domain="Infra", estimated_eu=10.0
     )
 
     with pytest.MonkeyPatch.context() as mp:
@@ -40,6 +38,7 @@ def test_vision_decomposition_via_meta_engine(bos_sandbox):
     for p in sub_particles:
         assert p.root_id == vision.id
         assert p.parent_id == vision.id
+
 
 if __name__ == "__main__":
     pytest.main([__file__])

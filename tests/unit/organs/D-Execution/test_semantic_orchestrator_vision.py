@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -62,9 +63,9 @@ class TestSemanticOrchestratorVision(unittest.TestCase):
 
         self.orchestrator = SemanticOrchestrator(db_path=self.db_path)
         # Disable MetabolicLock for unit tests — lock validation requires live economy context.
-        if hasattr(self.orchestrator, 'lock'):
+        if hasattr(self.orchestrator, "lock"):
             self.orchestrator.lock = None
-        if hasattr(self.orchestrator, 'digestor') and hasattr(self.orchestrator.digestor, 'lock'):
+        if hasattr(self.orchestrator, "digestor") and hasattr(self.orchestrator.digestor, "lock"):
             self.orchestrator.digestor.lock = None
 
         # Disable MetaEvolveEngine so vision decomposition uses the deterministic Symphony fallback.

@@ -14,6 +14,7 @@ Tags:
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -43,20 +44,33 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
+
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
+
         def __init__(self, metadata_path: str = "unknown"):
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
-        def initialize(self): self._status = "active"
-        def shutdown(self): self._status = "inactive"
-        def call(self, *a, **kw): return {}
+
+        def initialize(self):
+            self._status = "active"
+
+        def shutdown(self):
+            self._status = "inactive"
+
+        def call(self, *a, **kw):
+            return {}
+
         @property
-        def status(self): return getattr(self, "_status", "inactive")
+        def status(self):
+            return getattr(self, "_status", "inactive")
+
         @status.setter
-        def status(self, v): self._status = v
+        def status(self, v):
+            self._status = v
+
 
 _log = logging.getLogger(__name__)
 
@@ -66,14 +80,16 @@ DEFAULT_ARCHIVE_ROOT = ProjectPaths.DATA / "cold_storage"
 
 class StorageTier(enum.Enum):
     """存储层级枚举。"""
-    HOT = "hot"       # 内存缓存 - 最快访问
-    WARM = "warm"     # 索引数据库 - 中等速度
-    COLD = "cold"     # 归档文件 - 最慢访问
+
+    HOT = "hot"  # 内存缓存 - 最快访问
+    WARM = "warm"  # 索引数据库 - 中等速度
+    COLD = "cold"  # 归档文件 - 最慢访问
 
 
 @dataclass
 class StorageItem:
     """存储项目元数据。"""
+
     key: str
     tier: StorageTier
     size_bytes: int
@@ -206,9 +222,7 @@ class IndexedBackend(Backend):
                 )
                 """
             )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_accessed ON warm_storage(accessed)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_accessed ON warm_storage(accessed)")
             conn.commit()
 
     def put(self, key: str, value: bytes) -> None:
@@ -219,39 +233,30 @@ class IndexedBackend(Backend):
                 INSERT OR REPLACE INTO warm_storage (key, value, created, accessed, size)
                 VALUES (?, ?, ?, ?, ?)
                 """,
-                (key, value, now, now, len(value))
+                (key, value, now, now, len(value)),
             )
             conn.commit()
 
     def get(self, key: str) -> bytes | None:
         now = time.time()
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT value FROM warm_storage WHERE key = ?", (key,)
-            ).fetchone()
+            row = conn.execute("SELECT value FROM warm_storage WHERE key = ?", (key,)).fetchone()
             if row:
                 # 更新访问时间
-                conn.execute(
-                    "UPDATE warm_storage SET accessed = ? WHERE key = ?",
-                    (now, key)
-                )
+                conn.execute("UPDATE warm_storage SET accessed = ? WHERE key = ?", (now, key))
                 conn.commit()
                 return row["value"]
         return None
 
     def delete(self, key: str) -> bool:
         with self._connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM warm_storage WHERE key = ?", (key,)
-            )
+            cursor = conn.execute("DELETE FROM warm_storage WHERE key = ?", (key,))
             conn.commit()
             return cursor.rowcount > 0
 
     def exists(self, key: str) -> bool:
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT 1 FROM warm_storage WHERE key = ?", (key,)
-            ).fetchone()
+            row = conn.execute("SELECT 1 FROM warm_storage WHERE key = ?", (key,)).fetchone()
             return row is not None
 
 
@@ -368,9 +373,7 @@ class TieredStorage(BaseMembrane):
         try:
             conn = sqlite3.connect(str(meta_path))
             conn.row_factory = sqlite3.Row
-            row = conn.execute(
-                "SELECT * FROM storage_metadata WHERE key = ?", (key,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM storage_metadata WHERE key = ?", (key,)).fetchone()
             conn.close()
             if row:
                 return StorageItem(
@@ -409,7 +412,7 @@ class TieredStorage(BaseMembrane):
                 item.ttl_seconds,
                 item.checksum,
                 json.dumps(item.metadata),
-            )
+            ),
         )
         conn.commit()
         conn.close()
@@ -418,7 +421,9 @@ class TieredStorage(BaseMembrane):
     # Public API
     # ------------------------------------------------------------------
 
-    def put(self, key: str, value: Any, ttl: float | None = None, metadata: dict | None = None) -> StorageTier:
+    def put(
+        self, key: str, value: Any, ttl: float | None = None, metadata: dict | None = None
+    ) -> StorageTier:
         """存储值，自动放置到热层。"""
         serialized = pickle.dumps(value)
         checksum = hashlib.sha256(serialized).hexdigest()

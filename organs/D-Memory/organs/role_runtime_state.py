@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -301,7 +302,9 @@ class RoleCheckpointStorage:
                 created_at TEXT NOT NULL
             )"""
         )
-        self._provider.execute("CREATE INDEX IF NOT EXISTS idx_cp_role_id ON role_checkpoints(role_id)")
+        self._provider.execute(
+            "CREATE INDEX IF NOT EXISTS idx_cp_role_id ON role_checkpoints(role_id)"
+        )
 
     def save_checkpoint(self, state: RoleRuntimeState) -> str:
         """保存快照，返回 checkpoint_id（UUID）。"""
@@ -337,7 +340,9 @@ class RoleCheckpointStorage:
             "WHERE role_id=? ORDER BY created_at DESC",
             (role_id,),
         )
-        return [{"id": r["id"], "role_id": r["role_id"], "created_at": r["created_at"]} for r in rows]
+        return [
+            {"id": r["id"], "role_id": r["role_id"], "created_at": r["created_at"]} for r in rows
+        ]
 
     def delete_checkpoint(self, checkpoint_id: str) -> bool:
         """删除快照；返回是否实际删除。"""

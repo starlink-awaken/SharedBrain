@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -59,6 +60,7 @@ class TestRedisMessageQueueUnavailable:
     def test_not_available_when_no_url(self, monkeypatch):
         monkeypatch.delenv("BOS_REDIS_URL", raising=False)
         import organs.D_Gateway.organs.redis_message_queue as mod
+
         original = mod.REDIS_URL
         mod.REDIS_URL = ""
         q = RedisMessageQueue("tasks")
@@ -185,6 +187,7 @@ class TestRedisConnect:
     def test_connect_with_redis_package_missing(self, monkeypatch):
         """If redis package isn't installed, is_available should be False."""
         import organs.D_Gateway.organs.redis_message_queue as mod
+
         original_url = mod.REDIS_URL
         mod.REDIS_URL = "redis://localhost:6379/0"
 

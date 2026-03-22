@@ -7,6 +7,7 @@ Authority: organs/D-Economy/AGENTS.md
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import json
@@ -56,6 +57,7 @@ Energy Optimizer - 能量优化器
 状态: 生产就绪
 """
 
+
 @dataclass
 class EnergyRecord:
     """能量消耗记录"""
@@ -91,6 +93,7 @@ class EnergyOptimizer(BaseMembrane):
         """
         super().__init__(metadata_path="D-Economy/organs/energy_optimizer.py")
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         self.db_path = db_path or os.environ.get(
             "BOS_ECONOMY_DB", PathResolver.resolve_db("economy", "economy.db")
         )

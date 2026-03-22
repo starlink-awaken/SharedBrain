@@ -7,6 +7,7 @@ Summary: Unit tests for nucleus/interfaces/role.py — ActionType, Permission, R
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -100,9 +101,7 @@ class TestPermissionsCache:
             {
                 "identity": {"role_id": "cache_role"},
                 "characteristics": {
-                    "constraints": [
-                        {"name": "read_data", "resource": "*", "actions": ["read"]}
-                    ]
+                    "constraints": [{"name": "read_data", "resource": "*", "actions": ["read"]}]
                 },
             }
         )
@@ -147,9 +146,7 @@ class TestInvalidateCache:
             {
                 "identity": {"role_id": "inv_role"},
                 "characteristics": {
-                    "constraints": [
-                        {"name": "orig", "resource": "*", "actions": ["read"]}
-                    ]
+                    "constraints": [{"name": "orig", "resource": "*", "actions": ["read"]}]
                 },
             }
         )
@@ -162,9 +159,7 @@ class TestInvalidateCache:
             {
                 "identity": {"role_id": "reparse_role"},
                 "characteristics": {
-                    "constraints": [
-                        {"name": "orig", "resource": "*", "actions": ["read"]}
-                    ]
+                    "constraints": [{"name": "orig", "resource": "*", "actions": ["read"]}]
                 },
             }
         )
@@ -177,6 +172,3 @@ class TestInvalidateCache:
         perms = role.get_permissions()
         assert len(perms) == 1
         assert perms[0].name == "updated"
-
-
-

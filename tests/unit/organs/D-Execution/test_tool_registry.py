@@ -22,6 +22,7 @@ Coverage:
   - ParameterSchema required/enum fields
   - register_function convenience method
 """
+
 from __future__ import annotations
 
 from organs.D_Execution.organs.tool_registry import (
@@ -35,6 +36,7 @@ from organs.D_Execution.organs.tool_registry import (
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_schema(name: str = "my_tool") -> ToolSchema:
     return ToolSchema(
@@ -54,6 +56,7 @@ def _add_handler(x: int) -> int:
 # 1. Empty initialization
 # ---------------------------------------------------------------------------
 
+
 def test_empty_registry_len_zero() -> None:
     reg = ToolRegistry()
     assert len(reg) == 0
@@ -67,6 +70,7 @@ def test_empty_registry_list_tools_empty() -> None:
 # ---------------------------------------------------------------------------
 # 2. Register & basic retrieval
 # ---------------------------------------------------------------------------
+
 
 def test_register_increases_len() -> None:
     reg = ToolRegistry()
@@ -109,6 +113,7 @@ def test_not_contains_unregistered() -> None:
 # 3. Invoke — success
 # ---------------------------------------------------------------------------
 
+
 def test_invoke_success_returns_result() -> None:
     reg = ToolRegistry()
     reg.register(_make_schema(), _add_handler)
@@ -128,6 +133,7 @@ def test_invoke_passes_call_id() -> None:
 # ---------------------------------------------------------------------------
 # 4. Invoke — error cases
 # ---------------------------------------------------------------------------
+
 
 def test_invoke_missing_tool_is_error() -> None:
     reg = ToolRegistry()
@@ -164,6 +170,7 @@ def test_invoke_wrong_args_is_error() -> None:
 # 5. ToolCall.execute delegation
 # ---------------------------------------------------------------------------
 
+
 def test_toolcall_execute_delegates_to_registry() -> None:
     reg = ToolRegistry()
     reg.register(_make_schema(), _add_handler)
@@ -176,6 +183,7 @@ def test_toolcall_execute_delegates_to_registry() -> None:
 # ---------------------------------------------------------------------------
 # 6. ToolResult.to_dict
 # ---------------------------------------------------------------------------
+
 
 def test_toolresult_to_dict_structure() -> None:
     res = ToolResult(call_id="id1", tool_name="t", content=42)
@@ -190,7 +198,9 @@ def test_toolresult_to_dict_structure() -> None:
 
 
 def test_toolresult_to_dict_error_fields() -> None:
-    res = ToolResult(call_id="id2", tool_name="t2", content=None, is_error=True, error_message="oops")
+    res = ToolResult(
+        call_id="id2", tool_name="t2", content=None, is_error=True, error_message="oops"
+    )
     d = res.to_dict()
     assert d["is_error"] is True
     assert d["error_message"] == "oops"
@@ -200,13 +210,16 @@ def test_toolresult_to_dict_error_fields() -> None:
 # 7. ToolSchema format converters
 # ---------------------------------------------------------------------------
 
+
 def test_to_anthropic_format_structure() -> None:
     schema = ToolSchema(
         name="search",
         description="Search docs",
         parameters=[
             ParameterSchema(name="query", type="string", description="search query"),
-            ParameterSchema(name="limit", type="integer", description="max results", required=False),
+            ParameterSchema(
+                name="limit", type="integer", description="max results", required=False
+            ),
         ],
     )
     fmt = schema.to_anthropic_format()
@@ -252,6 +265,7 @@ def test_to_openai_format_structure() -> None:
 # 8. Registry aggregation helpers
 # ---------------------------------------------------------------------------
 
+
 def test_to_anthropic_tools_aggregation() -> None:
     reg = ToolRegistry()
     reg.register(_make_schema("t1"), _add_handler)
@@ -275,6 +289,7 @@ def test_to_openai_tools_aggregation() -> None:
 # 9. Unregister
 # ---------------------------------------------------------------------------
 
+
 def test_unregister_returns_true_and_removes() -> None:
     reg = ToolRegistry()
     reg.register(_make_schema(), _add_handler)
@@ -291,6 +306,7 @@ def test_unregister_missing_returns_false() -> None:
 # ---------------------------------------------------------------------------
 # 10. ParameterSchema fields
 # ---------------------------------------------------------------------------
+
 
 def test_parameter_schema_defaults() -> None:
     p = ParameterSchema(name="n", type="string", description="desc")
@@ -316,6 +332,7 @@ def test_parameter_schema_enum_and_default() -> None:
 # ---------------------------------------------------------------------------
 # 11. register_function convenience
 # ---------------------------------------------------------------------------
+
 
 def test_register_function_convenience() -> None:
     reg = ToolRegistry()
@@ -345,6 +362,7 @@ def test_register_function_no_params() -> None:
 # ---------------------------------------------------------------------------
 # 12. get_all_schemas
 # ---------------------------------------------------------------------------
+
 
 def test_get_all_schemas_returns_list() -> None:
     reg = ToolRegistry()

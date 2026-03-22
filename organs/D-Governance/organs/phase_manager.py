@@ -26,13 +26,13 @@ from typing import Any
 class PhaseStatus(StrEnum):
     """Unified phase status — covers both nucleus and conductor usage."""
 
-    DRAFT = "draft"          # conductor: initial draft state
-    PENDING = "pending"      # nucleus: not yet started
-    ACTIVE = "active"        # both: currently running
-    GATE_REVIEW = "gate_review"       # conductor: under gate review
-    IN_GATE_REVIEW = "in_gate_review" # nucleus: under gate review (alias)
-    DONE = "done"            # both: completed
-    ARCHIVED = "archived"    # both: archived
+    DRAFT = "draft"  # conductor: initial draft state
+    PENDING = "pending"  # nucleus: not yet started
+    ACTIVE = "active"  # both: currently running
+    GATE_REVIEW = "gate_review"  # conductor: under gate review
+    IN_GATE_REVIEW = "in_gate_review"  # nucleus: under gate review (alias)
+    DONE = "done"  # both: completed
+    ARCHIVED = "archived"  # both: archived
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -123,16 +123,10 @@ class PhaseManager:
         return next((p for p in self._phases if p.status == PhaseStatus.ACTIVE), None)
 
     def get_done_phases(self) -> list[ProjectPhase]:
-        return [
-            p
-            for p in self._phases
-            if p.status in (PhaseStatus.DONE, PhaseStatus.ARCHIVED)
-        ]
+        return [p for p in self._phases if p.status in (PhaseStatus.DONE, PhaseStatus.ARCHIVED)]
 
     def get_next_phase(self) -> ProjectPhase | None:
-        return next(
-            (p for p in self._phases if p.status == PhaseStatus.PENDING), None
-        )
+        return next((p for p in self._phases if p.status == PhaseStatus.PENDING), None)
 
     @property
     def total_tests_added(self) -> int:
@@ -292,10 +286,7 @@ class PhasePlan:
         return "\n".join(lines)
 
     def save(self, base_dir: str | Path = "docs/exec-plans/active") -> Path:
-        path = (
-            Path(base_dir)
-            / f"Phase-{self.phase_number}-{self.title.replace(' ', '-')}.md"
-        )
+        path = Path(base_dir) / f"Phase-{self.phase_number}-{self.title.replace(' ', '-')}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(self.to_markdown(), encoding="utf-8")
         return path

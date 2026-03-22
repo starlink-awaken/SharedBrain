@@ -17,6 +17,7 @@ Tags:
 - synapse
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -265,10 +266,7 @@ class ArchetypeExtractor(BaseMembrane if BaseMembrane is not object else object)
                 return {"status": "error", "message": "Gateway unavailable"}
 
         _log.info("🔧 [Genesis] Analysing fault and generating fix patch...")
-        prompt = (
-            f"{self.FIX_AXIOM}\n\nError Trace:\n{error_context}"
-            f"\n\nSource Code:\n{source_code}"
-        )
+        prompt = f"{self.FIX_AXIOM}\n\nError Trace:\n{error_context}\n\nSource Code:\n{source_code}"
 
         response = gateway.call(prompt, iq_req=8.0, spec="immunologist")
 
@@ -299,9 +297,7 @@ class ArchetypeExtractor(BaseMembrane if BaseMembrane is not object else object)
             ValueError: If ``sample_codes`` is empty.
         """
         if not sample_codes:
-            raise ValueError(
-                f"sample_codes cannot be empty for component '{component_name}'"
-            )
+            raise ValueError(f"sample_codes cannot be empty for component '{component_name}'")
 
         if not gateway:
             try:

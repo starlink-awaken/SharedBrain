@@ -7,6 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -39,31 +40,21 @@ class TestCognitiveOperationsEdgeCases:
 
     def test_op1_empty_decision(self, service):
         """Test op1 with empty decision string."""
-        result = service.op1_future_lookback(
-            decision="",
-            timepoint="3 years",
-            context={}
-        )
+        result = service.op1_future_lookback(decision="", timepoint="3 years", context={})
 
         assert not result.success, "Should fail with empty decision"
         assert result.error is not None
 
     def test_op1_invalid_timepoint(self, service):
         """Test op1 with invalid timepoint format."""
-        result = service.op1_future_lookback(
-            decision="test decision",
-            timepoint="",
-            context={}
-        )
+        result = service.op1_future_lookback(decision="test decision", timepoint="", context={})
 
         assert not result.success, "Should fail with empty timepoint"
 
     def test_op2_empty_perspectives_list(self, service):
         """Test op2 with empty perspectives list."""
         result = service.op2_multi_perspective_analysis(
-            problem="test problem",
-            perspectives=[],
-            context={}
+            problem="test problem", perspectives=[], context={}
         )
 
         # Should use default perspectives from config
@@ -71,42 +62,27 @@ class TestCognitiveOperationsEdgeCases:
 
     def test_op2_empty_problem(self, service):
         """Test op2 with empty problem string."""
-        result = service.op2_multi_perspective_analysis(
-            problem="",
-            perspectives=None,
-            context={}
-        )
+        result = service.op2_multi_perspective_analysis(problem="", perspectives=None, context={})
 
         assert not result.success, "Should fail with empty problem"
 
     def test_op3_empty_scenarios_list(self, service):
         """Test op3 with empty scenarios list."""
-        result = service.op3_counterfactual_test(
-            decision="test decision",
-            scenarios=[],
-            context={}
-        )
+        result = service.op3_counterfactual_test(decision="test decision", scenarios=[], context={})
 
         # Should use default scenarios from config
         assert result.success, "Should succeed with default scenarios"
 
     def test_op3_empty_decision(self, service):
         """Test op3 with empty decision string."""
-        result = service.op3_counterfactual_test(
-            decision="",
-            scenarios=None,
-            context={}
-        )
+        result = service.op3_counterfactual_test(decision="", scenarios=None, context={})
 
         assert not result.success, "Should fail with empty decision"
 
     def test_op4_missing_assumptions(self, service):
         """Test op4 with empty assumptions list."""
         result = service.op4_close_loop_validation(
-            prediction={"value": 10},
-            actual_result={"value": 12},
-            assumptions=[],
-            context={}
+            prediction={"value": 10}, actual_result={"value": 12}, assumptions=[], context={}
         )
 
         # Should succeed but note no assumptions to validate
@@ -116,53 +92,34 @@ class TestCognitiveOperationsEdgeCases:
     def test_op4_empty_prediction(self, service):
         """Test op4 with empty prediction dict."""
         result = service.op4_close_loop_validation(
-            prediction={},
-            actual_result={"value": 12},
-            assumptions=["test assumption"],
-            context={}
+            prediction={}, actual_result={"value": 12}, assumptions=["test assumption"], context={}
         )
 
         assert result.success, "Should succeed with empty prediction"
 
     def test_op5_empty_process_trace(self, service):
         """Test op5 with empty process trace."""
-        result = service.op5_process_audit(
-            process_trace={},
-            quality_standards=None,
-            context={}
-        )
+        result = service.op5_process_audit(process_trace={}, quality_standards=None, context={})
 
         assert result.success, "Should succeed with empty trace"
         assert "quality_assessment" in result.output_data
 
     def test_op6_empty_historical_data(self, service):
         """Test op6 with empty historical data."""
-        result = service.op6_self_evolution(
-            historical_data={},
-            optimization_goals=None,
-            context={}
-        )
+        result = service.op6_self_evolution(historical_data={}, optimization_goals=None, context={})
 
         assert result.success, "Should succeed with empty data"
         assert "optimization_suggestions" in result.output_data
 
     def test_op7_empty_query(self, service):
         """Test op7 with empty query string."""
-        result = service.op7_knowledge_first(
-            query="",
-            knowledge_sources=None,
-            context={}
-        )
+        result = service.op7_knowledge_first(query="", knowledge_sources=None, context={})
 
         assert not result.success, "Should fail with empty query"
 
     def test_op7_none_memory_api(self, service):
         """Test op7 when memory API is not available."""
-        result = service.op7_knowledge_first(
-            query="test query",
-            knowledge_sources=None,
-            context={}
-        )
+        result = service.op7_knowledge_first(query="test query", knowledge_sources=None, context={})
 
         # Should succeed but note no knowledge base
         assert result.success, "Should succeed without memory API"
@@ -180,9 +137,7 @@ class TestCognitiveOperationsNoneInputs:
     def test_op1_none_context(self, service):
         """Test op1 with None context."""
         result = service.op1_future_lookback(
-            decision="test decision",
-            timepoint="3 years",
-            context=None
+            decision="test decision", timepoint="3 years", context=None
         )
 
         assert result.success, "Should handle None context"
@@ -190,9 +145,7 @@ class TestCognitiveOperationsNoneInputs:
     def test_op2_none_perspectives(self, service):
         """Test op2 with None perspectives."""
         result = service.op2_multi_perspective_analysis(
-            problem="test problem",
-            perspectives=None,
-            context={}
+            problem="test problem", perspectives=None, context={}
         )
 
         assert result.success, "Should use default perspectives"
@@ -200,9 +153,7 @@ class TestCognitiveOperationsNoneInputs:
     def test_op3_none_scenarios(self, service):
         """Test op3 with None scenarios."""
         result = service.op3_counterfactual_test(
-            decision="test decision",
-            scenarios=None,
-            context={}
+            decision="test decision", scenarios=None, context={}
         )
 
         assert result.success, "Should use default scenarios"

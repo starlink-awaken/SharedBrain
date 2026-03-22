@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import collections
@@ -48,6 +49,7 @@ Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
 # 职责: 执行《Holo-Memory Protocol v1.0》的 WM/LTM 分级存储与 GC 遗忘机制。
 
 _log = logging.getLogger(__name__)
+
 
 class _Tombstone(NamedTuple):
     key: str
@@ -592,11 +594,10 @@ class HoloMemory(BaseMembrane):
                 return _Tombstone(key=row["key"], reason=row["reason"])
         return None
 
-
     def health_check(self) -> dict:
         """Return operational health metrics for this memory organ."""
         wm_size = len(self._wm)
-        wm_capacity = self._wm.maxsize if hasattr(self._wm, 'maxsize') else 1000
+        wm_capacity = self._wm.maxsize if hasattr(self._wm, "maxsize") else 1000
         ltm_available = False
         ltm_node_count = 0
         tombstone_count = 0

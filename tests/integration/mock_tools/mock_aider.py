@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -39,6 +40,7 @@ def main():
 
     print("[Mock Aider] Execution completed successfully.")
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

@@ -12,6 +12,7 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -155,7 +156,9 @@ def get_tracer(mode: str | None = None) -> TraceProvider:
     if _default_tracer is None:
         with _tracer_lock:
             if _default_tracer is None:
-                _default_tracer = TraceProvider(mode=mode or os.environ.get("BOS_TRACE_MODE", "sqlite"))
+                _default_tracer = TraceProvider(
+                    mode=mode or os.environ.get("BOS_TRACE_MODE", "sqlite")
+                )
     return _default_tracer
 
 

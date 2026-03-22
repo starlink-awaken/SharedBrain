@@ -6,6 +6,7 @@ Version: 1.0.0
 Summary: Gossip Protocol for node state broadcast.
 ---
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -15,9 +16,10 @@ from typing import Any
 
 class GossipProtocol:
     """[PB-5] 实现基于反熵的 Gossip 状态同步协议。"""
+
     def __init__(self, local_node_id: str):
         self.node_id = local_node_id
-        self.state: dict[str, dict] = {} # node_id -> state_dict
+        self.state: dict[str, dict] = {}  # node_id -> state_dict
         self.known_peers: set[str] = set()
 
     def update_local_state(self, key: str, value: Any):

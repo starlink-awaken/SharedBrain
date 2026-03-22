@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 @dataclass
 class Capability:
     """Universal capability descriptor for Synapse, MCP, local, and plugin tools."""
+
     id: str
     name: str
     source: str  # "synapse" | "mcp" | "local" | "plugin"
@@ -50,10 +51,7 @@ class CapabilityCatalog:
             results = [c for c in results if tag_set.intersection(c.tags)]
         if query:
             q = query.lower()
-            results = [
-                c for c in results
-                if q in c.name.lower() or q in c.description.lower()
-            ]
+            results = [c for c in results if q in c.name.lower() or q in c.description.lower()]
         return results
 
     def list_by_source(self, source: str) -> list[Capability]:

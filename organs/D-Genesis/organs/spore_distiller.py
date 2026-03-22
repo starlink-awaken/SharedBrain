@@ -22,6 +22,7 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
+
 class SporeDistiller(BaseMembrane):
     """
     [RFC-025] 孢子提炼器 (SporeDistiller)
@@ -45,7 +46,9 @@ class SporeDistiller(BaseMembrane):
             self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
             self._storage = _SQLiteRelationalProvider(self.db_path)
         except (ImportError, AttributeError) as e:
-            _log.warning(f"⚠️ [SporeDistiller] Storage DAL unavailable: {e}. Falling back to simulation mode.")
+            _log.warning(
+                f"⚠️ [SporeDistiller] Storage DAL unavailable: {e}. Falling back to simulation mode."
+            )
             self._storage = None
 
     def _load_energy_ledger_class(self) -> type[Any] | None:
@@ -74,7 +77,9 @@ class SporeDistiller(BaseMembrane):
             return None
         return committee_cls
 
-    async def harvest_patterns(self, importance_threshold: float = 0.8, access_threshold: int = 5) -> list[dict[str, Any]]:
+    async def harvest_patterns(
+        self, importance_threshold: float = 0.8, access_threshold: int = 5
+    ) -> list[dict[str, Any]]:
         """从 FactGraph 中提取高价值事实三元组。"""
         if not self._storage:
             return []
@@ -87,7 +92,9 @@ class SporeDistiller(BaseMembrane):
         params = (importance_threshold, access_threshold)
         return self._storage.fetch_all(sql, params)
 
-    async def _trace_causal_chains(self, sub: str, pred: str, obj: str, depth: int = 3) -> list[dict[str, Any]]:
+    async def _trace_causal_chains(
+        self, sub: str, pred: str, obj: str, depth: int = 3
+    ) -> list[dict[str, Any]]:
         """
         递归追溯因果链。
         寻找 metadata 中包含 'cause' 字段的事实。
@@ -111,7 +118,9 @@ class SporeDistiller(BaseMembrane):
             cause_sub = metadata.get("cause")
             if cause_sub:
                 # Find the fact where this cause is the subject
-                cause_sql = "SELECT sub, pred, obj, metadata FROM fact_triples WHERE sub = ? LIMIT 1"
+                cause_sql = (
+                    "SELECT sub, pred, obj, metadata FROM fact_triples WHERE sub = ? LIMIT 1"
+                )
                 causes = self._storage.fetch_all(cause_sql, (cause_sub,))
                 if causes:
                     cause_fact = causes[0]
@@ -124,7 +133,9 @@ class SporeDistiller(BaseMembrane):
 
         return chain
 
-    async def distill_batch(self, patterns: list[dict[str, Any]], component_name: str, gateway: Any = None) -> dict[str, Any]:
+    async def distill_batch(
+        self, patterns: list[dict[str, Any]], component_name: str, gateway: Any = None
+    ) -> dict[str, Any]:
         """
         将提取的模式批量提炼为 Archetype 代码。
         """
@@ -134,6 +145,7 @@ class SporeDistiller(BaseMembrane):
         if not gateway:
             try:
                 from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
+
                 gateway = Gateway
             except ImportError:
                 return {"status": "error", "message": "Gateway unavailable"}
@@ -141,7 +153,12 @@ class SporeDistiller(BaseMembrane):
         _log.info("🧪 [Genesis] Distilling %d patterns into '%s'...", len(patterns), component_name)
 
         # Format facts for prompt
-        facts_summary = "\n".join([f"- {p['sub']} {p['pred']} {p['obj']} (Meta: {p.get('metadata', '{}')})" for p in patterns])
+        facts_summary = "\n".join(
+            [
+                f"- {p['sub']} {p['pred']} {p['obj']} (Meta: {p.get('metadata', '{}')})"
+                for p in patterns
+            ]
+        )
 
         prompt = (
             f"{self.REVERSE_TRANSCRIPTION_AXIOM}\n\n"
@@ -154,11 +171,7 @@ class SporeDistiller(BaseMembrane):
         response = gateway.call(prompt, iq_req=9.0, spec="geneticist", seed_node_ids=seeds)
 
         if response.get("status") == "success":
-            return {
-                "status": "success",
-                "content": response["content"],
-                "count": len(patterns)
-            }
+            return {"status": "success", "content": response["content"], "count": len(patterns)}
 
         return {"status": "error", "message": response.get("message")}
 
@@ -190,7 +203,7 @@ class SporeDistiller(BaseMembrane):
         return {
             "risk_level": risk_level,
             "requires_deliberation": risk_level == "high",
-            "reasons": reasons
+            "reasons": reasons,
         }
 
     def _commit_to_genome(self, code: str, component_name: str) -> str:
@@ -206,12 +219,12 @@ class SporeDistiller(BaseMembrane):
 
         metadata = (
             '"""\n'
-            '---\n'
-            'Type: Archetype\n'
-            'Status: DRAFT\n'
-            'Origin: SporeDistiller\n'
-            f'Component: {component_name}\n'
-            '---\n'
+            "---\n"
+            "Type: Archetype\n"
+            "Status: DRAFT\n"
+            "Origin: SporeDistiller\n"
+            f"Component: {component_name}\n"
+            "---\n"
             '"""\n\n'
         )
 
@@ -239,6 +252,7 @@ class SporeDistiller(BaseMembrane):
         """
         try:
             from organs.D_Genesis.organs.auto_healer import AutoHealer
+
             healer = AutoHealer()
 
             # 解析元数据中的目标文件和模式
@@ -251,14 +265,14 @@ class SporeDistiller(BaseMembrane):
 
             failure_pattern = smell_fact.get("obj", "logic_smell")
 
-            _log.info(f"🧬 [Distiller] Triggering autonomous mutation for {target_file} (Smell: {failure_pattern})")
+            _log.info(
+                f"🧬 [Distiller] Triggering autonomous mutation for {target_file} (Smell: {failure_pattern})"
+            )
 
             # 这里的 proposed_code 设为 None，强制 AutoHealer 调用其 RefactoringEngine 生成新代码
             # (在完全体中，AutoHealer 应能自主调用 LLM 生成重构建议)
             result = await healer.heal(
-                failure_pattern=failure_pattern,
-                target_file=target_file,
-                agent_id="@Distiller"
+                failure_pattern=failure_pattern, target_file=target_file, agent_id="@Distiller"
             )
             return result
 
@@ -287,10 +301,17 @@ class SporeDistiller(BaseMembrane):
             ledger = energy_ledger_cls()
             # 获取当前全局余额
             current_eu = ledger.get_balance()
-            _log.info("🔋 [Genesis] Checking metabolic state: Current Balance: %.2f (Threshold: %.2f)", current_eu, eu_threshold)
+            _log.info(
+                "🔋 [Genesis] Checking metabolic state: Current Balance: %.2f (Threshold: %.2f)",
+                current_eu,
+                eu_threshold,
+            )
 
             if current_eu < eu_threshold:
-                return {"status": "skipped", "reason": f"Insufficient EU: {current_eu:.2f} < {eu_threshold:.2f}"}
+                return {
+                    "status": "skipped",
+                    "reason": f"Insufficient EU: {current_eu:.2f} < {eu_threshold:.2f}",
+                }
 
             # 1. Harvest
             patterns = await self.harvest_patterns()
@@ -306,7 +327,9 @@ class SporeDistiller(BaseMembrane):
             _log.error("❌ [Genesis] Metabolic trigger failed: %s", e)
             return {"status": "error", "message": str(e)}
 
-    async def distill_with_governance(self, patterns: list[dict[str, Any]], component_name: str, utility_score: float = 1.0) -> dict[str, Any]:
+    async def distill_with_governance(
+        self, patterns: list[dict[str, Any]], component_name: str, utility_score: float = 1.0
+    ) -> dict[str, Any]:
         """
         全链路带治理的提炼流程。
         """
@@ -324,25 +347,35 @@ class SporeDistiller(BaseMembrane):
         if risk_report["requires_deliberation"]:
             committee_cls = self._load_committee_hall_class()
             if committee_cls is None:
-                _log.warning("⚠️ [Genesis] CommitteeHall unavailable, blocking high-risk distillation.")
-                return {"status": "blocked", "reason": "Governance layer unavailable for high-risk component"}
+                _log.warning(
+                    "⚠️ [Genesis] CommitteeHall unavailable, blocking high-risk distillation."
+                )
+                return {
+                    "status": "blocked",
+                    "reason": "Governance layer unavailable for high-risk component",
+                }
 
             try:
                 committee = committee_cls()
                 rfc_id = committee.submit_rfc(
                     title=f"SporeDistiller: New Archetype '{component_name}'",
                     content=code,
-                    metadata={"risk_report": risk_report, "patterns_count": len(patterns)}
+                    metadata={"risk_report": risk_report, "patterns_count": len(patterns)},
                 )
                 return {
                     "status": "success",
                     "governance": "deliberation_initiated",
                     "rfc_id": rfc_id,
-                    "risk_report": risk_report
+                    "risk_report": risk_report,
                 }
             except (AttributeError, TypeError, ValueError, OSError, RuntimeError):
-                _log.warning("⚠️ [Genesis] CommitteeHall unavailable, blocking high-risk distillation.")
-                return {"status": "blocked", "reason": "Governance layer unavailable for high-risk component"}
+                _log.warning(
+                    "⚠️ [Genesis] CommitteeHall unavailable, blocking high-risk distillation."
+                )
+                return {
+                    "status": "blocked",
+                    "reason": "Governance layer unavailable for high-risk component",
+                }
 
         # 4. Commit
         file_path = self._commit_to_genome(code, component_name)
@@ -350,5 +383,5 @@ class SporeDistiller(BaseMembrane):
             "status": "success",
             "governance": "auto-approved",
             "file_path": file_path,
-            "content": code
+            "content": code,
         }

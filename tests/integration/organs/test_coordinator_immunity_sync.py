@@ -17,14 +17,18 @@ async def test_coordinator_calls_trace_analyzer():
     mock_dispatcher = MagicMock()
 
     # Initialize coordinator with mocks
-    coord = ExecutionCoordinator(agent_orchestrator=mock_orchestrator, tool_dispatcher=mock_dispatcher)
+    coord = ExecutionCoordinator(
+        agent_orchestrator=mock_orchestrator, tool_dispatcher=mock_dispatcher
+    )
 
     # Define a test URI with a trace ID
     test_trace_id = "test-subscription-trace"
     test_uri = f"bos://execution/status?trace_id={test_trace_id}"
 
     # Mock the handler
-    with patch.object(coord, "_handle_execution_call", return_value={"status": "success"}) as mock_handler:
+    with patch.object(
+        coord, "_handle_execution_call", return_value={"status": "success"}
+    ) as mock_handler:
         # Call the coordinator
         await coord.call(test_uri)
 
@@ -36,16 +40,19 @@ async def test_coordinator_calls_trace_analyzer():
         assert test_trace_id in analyzer._history
         assert len(analyzer._history[test_trace_id]) == 1
 
+
 @pytest.mark.asyncio
 async def test_coordinator_recursion_depth():
     # Reset analyzer state
     analyzer._history.clear()
     analyzer._quarantined.clear()
-    analyzer.max_depth = 3 # Set a low threshold for testing
+    analyzer.max_depth = 3  # Set a low threshold for testing
 
     mock_orchestrator = MagicMock()
     mock_dispatcher = MagicMock()
-    coord = ExecutionCoordinator(agent_orchestrator=mock_orchestrator, tool_dispatcher=mock_dispatcher)
+    coord = ExecutionCoordinator(
+        agent_orchestrator=mock_orchestrator, tool_dispatcher=mock_dispatcher
+    )
 
     trace_id = "recursion-trace"
 
@@ -73,5 +80,6 @@ async def test_coordinator_recursion_depth():
 
     await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 3})
     assert analyzer.is_quarantined(trace_id) is True
+
 
 from unittest.mock import AsyncMock

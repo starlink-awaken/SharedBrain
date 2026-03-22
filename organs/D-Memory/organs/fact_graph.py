@@ -54,6 +54,7 @@ class FactGraph(BaseMembrane):
         self._vc_cache: dict[str, dict] = {}
 
         from .storage_dal import SQLiteRelationalProvider
+
         self._storage = SQLiteRelationalProvider(self.db_path)
 
         self._edge_cache = QueryCache(default_ttl=300.0, max_size=500)
@@ -100,10 +101,14 @@ class FactGraph(BaseMembrane):
     def create_index(self, column: str) -> bool:
         return self._store.create_index(column)
 
-    def record_artifact(self, task_id: str, name: str, content: Any, worker_id: str = "unknown") -> str:
+    def record_artifact(
+        self, task_id: str, name: str, content: Any, worker_id: str = "unknown"
+    ) -> str:
         return self._store.record_artifact(task_id, name, content, worker_id)
 
-    def record_experience(self, worker_id: str, task_id: str, experience: str, tags: list[str] = None) -> str:
+    def record_experience(
+        self, worker_id: str, task_id: str, experience: str, tags: list[str] = None
+    ) -> str:
         return self._store.record_experience(worker_id, task_id, experience, tags)
 
     def record_error(self, task_id: str, error_msg: str, worker_id: str = "unknown") -> str:
@@ -214,21 +219,39 @@ class FactGraph(BaseMembrane):
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
 
-            _log.info("🔄 [FactGraph] Initiating background federated sync for (%s, %s, %s)...", sub, pred, obj)
-            response = await Router.call("bos://gateway/p2p/query_facts", {"sub": sub, "pred": pred, "obj": obj})
+            _log.info(
+                "🔄 [FactGraph] Initiating background federated sync for (%s, %s, %s)...",
+                sub,
+                pred,
+                obj,
+            )
+            response = await Router.call(
+                "bos://gateway/p2p/query_facts", {"sub": sub, "pred": pred, "obj": obj}
+            )
 
             if response and response.get("status") == "success":
                 facts = response.get("results", [])
                 if facts:
-                    _log.info("📥 [FactGraph] Merging %d remote facts from federated query.", len(facts))
+                    _log.info(
+                        "📥 [FactGraph] Merging %d remote facts from federated query.", len(facts)
+                    )
                     self.add_facts(
-                        [(f.get("sub"), f.get("pred"), f.get("obj"), f.get("metadata")) for f in facts],
+                        [
+                            (f.get("sub"), f.get("pred"), f.get("obj"), f.get("metadata"))
+                            for f in facts
+                        ],
                         _remote_sync=True,
                     )
         except (
-            ImportError, ModuleNotFoundError, AttributeError,
-            TypeError, ValueError, OSError, RuntimeError,
-            TimeoutError, ConnectionError,
+            ImportError,
+            ModuleNotFoundError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            TimeoutError,
+            ConnectionError,
         ) as e:
             _log.debug("⚠️ [FactGraph] Background sync failed: %s", e)
 

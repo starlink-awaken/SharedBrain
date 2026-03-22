@@ -8,6 +8,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 # =============================================================================
@@ -58,7 +59,7 @@ class TestPersistentRateLimiter(unittest.TestCase):
         # Should allow first 5 requests
         for i in range(5):
             allowed, info = self.limiter.check_limit(source, config=self.config)
-            self.assertTrue(allowed, f"Request {i+1} should be allowed")
+            self.assertTrue(allowed, f"Request {i + 1} should be allowed")
 
         # 6th request should be denied
         allowed, info = self.limiter.check_limit(source, config=self.config)
@@ -75,7 +76,7 @@ class TestPersistentRateLimiter(unittest.TestCase):
         # So we can only make 5 requests from same source
         for i in range(5):
             allowed, info = self.limiter.check_limit(source, target=target, config=self.config)
-            self.assertTrue(allowed, f"Request {i+1} should be allowed")
+            self.assertTrue(allowed, f"Request {i + 1} should be allowed")
 
         # 6th request should be denied due to source limit
         allowed, info = self.limiter.check_limit(source, target=target, config=self.config)

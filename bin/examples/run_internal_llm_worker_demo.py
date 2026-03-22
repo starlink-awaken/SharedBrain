@@ -9,6 +9,7 @@ Summary: "Demo script to test the InternalLlmWorker"
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+
 from __future__ import annotations
 
 if __name__ == "__main__" and __package__ is None:
@@ -17,7 +18,9 @@ if __name__ == "__main__" and __package__ is None:
     from bootstrap import ensure_project_root_on_sys_path as _ensure_project_root_on_sys_path
 
     _ensure_project_root_on_sys_path()
-    _runpy.run_module("bin.examples.run_internal_llm_worker_demo", run_name="__main__", alter_sys=True)
+    _runpy.run_module(
+        "bin.examples.run_internal_llm_worker_demo", run_name="__main__", alter_sys=True
+    )
     raise SystemExit(0)
 
 # =============================================================================

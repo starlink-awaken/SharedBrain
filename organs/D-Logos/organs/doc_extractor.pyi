@@ -10,7 +10,7 @@ class BaseMembrane:
     metadata_path: Incomplete
     organ_name: Incomplete
     organ_id: str
-    def __init__(self, metadata_path: str = 'unknown') -> None: ...
+    def __init__(self, metadata_path: str = "unknown") -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def call(self, *a, **kw): ...
@@ -20,17 +20,17 @@ class BaseMembrane:
     def status(self, v) -> None: ...
 
 class DeclarationType(Enum):
-    COMPONENT = 'component'
-    INTERFACE = 'interface'
-    PROTOCOL = 'protocol'
-    CONFIG = 'config'
-    CONSTRAINT = 'constraint'
-    EVENT = 'event'
+    COMPONENT = "component"
+    INTERFACE = "interface"
+    PROTOCOL = "protocol"
+    CONFIG = "config"
+    CONSTRAINT = "constraint"
+    EVENT = "event"
 
 class DeclarationStatus(Enum):
-    DEFINED = 'defined'
-    DEPRECATED = 'deprecated'
-    PROPOSED = 'proposed'
+    DEFINED = "defined"
+    DEPRECATED = "deprecated"
+    PROPOSED = "proposed"
 
 @dataclass
 class Declaration:

@@ -47,16 +47,20 @@ from organs.D_Gateway.organs.rate_limiter import RateLimitConfig, RateLimiter, T
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_fresh_oauth2() -> OAuth2Server:
     return OAuth2Server(jwt_secret="test-secret-key-for-chaos-tests-32!!")
+
 
 def _open_breaker(cb: _CircuitBreaker) -> None:
     for _ in range(cb.FAILURE_THRESHOLD):
         cb.record_failure()
 
+
 # ---------------------------------------------------------------------------
 # 1. Rate limiter — 429 when bucket exhausted
 # ---------------------------------------------------------------------------
+
 
 def test_rate_limiter_returns_false_when_bucket_exhausted():
     """is_allowed() returns False when the token bucket is empty."""
@@ -72,16 +76,19 @@ def test_rate_limiter_returns_false_when_bucket_exhausted():
     # At least some requests must be denied once bucket empties
     assert False in results
 
+
 def test_rate_limiter_token_bucket_consume_returns_false_when_empty():
     """TokenBucket.consume() returns False when tokens < 1."""
     bucket = TokenBucket(capacity=3, tokens=0.0, refill_rate=0.001)
     assert bucket.consume() is False
+
 
 def test_rate_limiter_token_bucket_consume_succeeds_with_tokens():
     """TokenBucket.consume() returns True when tokens are available."""
     bucket = TokenBucket(capacity=5, tokens=5.0, refill_rate=1.0)
     assert bucket.consume() is True
     assert bucket.consume() is True
+
 
 def test_rate_limiter_cleanup_expired_removes_stale_entries():
     """_cleanup_old_buckets() removes buckets idle longer than TTL."""
@@ -97,6 +104,7 @@ def test_rate_limiter_cleanup_expired_removes_stale_entries():
 
     limiter._cleanup_old_buckets()
     assert key not in limiter._buckets
+
 
 def test_rate_limiter_concurrent_requests_dont_corrupt_state():
     """Multiple concurrent threads using the same IP do not corrupt bucket state."""
@@ -124,9 +132,11 @@ def test_rate_limiter_concurrent_requests_dont_corrupt_state():
     # All results must be bool
     assert all(isinstance(r, bool) for r in results)
 
+
 # ---------------------------------------------------------------------------
 # 2. OAuth2 — expired and revoked tokens
 # ---------------------------------------------------------------------------
+
 
 def test_oauth2_validate_expired_token_raises_token_expired():
     """validate_token raises TokenExpiredError for an expired token."""
@@ -150,6 +160,7 @@ def test_oauth2_validate_expired_token_raises_token_expired():
 
     with pytest.raises(TokenExpiredError):
         server.validate_token(token)
+
 
 def test_oauth2_validate_revoked_token_raises_token_revoked():
     """validate_token raises TokenRevokedError for revoked tokens."""
@@ -176,9 +187,11 @@ def test_oauth2_validate_revoked_token_raises_token_revoked():
     with pytest.raises(TokenRevokedError):
         server.validate_token(token)
 
+
 # ---------------------------------------------------------------------------
 # 3. FederationRouter — all nodes OPEN
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_federation_router_all_nodes_open_returns_error():
@@ -199,6 +212,7 @@ async def test_federation_router_all_nodes_open_returns_error():
     # HTTP was never called
     http.post.assert_not_called()
 
+
 @pytest.mark.asyncio
 async def test_federation_router_invalid_node_id_returns_error():
     """route_to_node with an unregistered node_id returns a structured error dict."""
@@ -207,9 +221,11 @@ async def test_federation_router_invalid_node_id_returns_error():
     assert result["status"] == "error"
     assert "nonexistent_node" in result["error"]
 
+
 # ---------------------------------------------------------------------------
 # 4. CrossNodeRouter — retry exhaustion
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_retry_with_backoff_exhausts_retries_and_raises():
@@ -226,6 +242,7 @@ async def test_retry_with_backoff_exhausts_retries_and_raises():
         await _retry_with_backoff(flaky, max_retries=3, base_delay=0.001)
 
     assert call_count["n"] == 3
+
 
 @pytest.mark.asyncio
 async def test_retry_with_backoff_succeeds_on_second_attempt():
@@ -244,9 +261,11 @@ async def test_retry_with_backoff_succeeds_on_second_attempt():
     assert result == {"ok": True}
     assert call_count["n"] == 2
 
+
 # ---------------------------------------------------------------------------
 # 5. APIGateway — error handling under degraded conditions
 # ---------------------------------------------------------------------------
+
 
 def test_api_gateway_health_check_with_no_nodes_returns_valid_dict():
     """health_check() when federation router has no nodes still returns valid structure."""
@@ -267,6 +286,7 @@ def test_api_gateway_health_check_with_no_nodes_returns_valid_dict():
     assert result["status"] in ("ok", "degraded")
     assert "components" in result
     assert "version" in result
+
 
 def test_api_gateway_health_check_oauth2_raises_records_degraded():
     """health_check() when oauth2_server.list_clients raises returns degraded/error gracefully."""
@@ -296,9 +316,11 @@ def test_api_gateway_health_check_oauth2_raises_records_degraded():
     assert "status" in result
     assert result["components"]["oauth2_server"] != "ok"
 
+
 # ---------------------------------------------------------------------------
 # 6. FederationRouter health — no nodes
 # ---------------------------------------------------------------------------
+
 
 def test_federation_router_health_check_no_nodes():
     """router_health_check() with no registered nodes returns healthy dict."""
@@ -307,6 +329,7 @@ def test_federation_router_health_check_no_nodes():
     assert result["status"] == "healthy"
     assert result["nodes_registered"] == 0
     assert result["circuit_breakers"] == {}
+
 
 def test_federation_router_health_check_with_open_node_is_degraded():
     """router_health_check() with one OPEN circuit returns degraded status."""

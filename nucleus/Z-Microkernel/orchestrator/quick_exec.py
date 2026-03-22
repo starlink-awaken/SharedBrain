@@ -50,16 +50,19 @@ _log = logging.getLogger(__name__)
 # Enums & Data Classes
 # ---------------------------------------------------------------------------
 
+
 class ExecutionMode(Enum):
     """执行模式"""
-    HEADLESS = "headless"      # 无头模式，直接执行
-    DAEMON = "daemon"          # 守护进程模式
-    HYBRID = "hybrid"          # 混合模式
+
+    HEADLESS = "headless"  # 无头模式，直接执行
+    DAEMON = "daemon"  # 守护进程模式
+    HYBRID = "hybrid"  # 混合模式
 
 
 @dataclass
 class ExecutionContext:
     """执行上下文"""
+
     intent: str
     task_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     mode: ExecutionMode = ExecutionMode.HEADLESS
@@ -74,6 +77,7 @@ class ExecutionContext:
 @dataclass
 class ExecutionResult:
     """执行结果"""
+
     status: str  # "success", "error", "timeout"
     data: dict[str, Any] = field(default_factory=dict)
     error: str | None = None
@@ -93,6 +97,7 @@ class ExecutionResult:
 # ---------------------------------------------------------------------------
 # Capability Registry - 本地能力注册表
 # ---------------------------------------------------------------------------
+
 
 class LocalCapabilityRegistry:
     """
@@ -143,6 +148,7 @@ class LocalCapabilityRegistry:
                 # 简单的通配符匹配
                 regex = pattern.replace("*", ".*")
                 import re
+
                 if re.match(regex, capability_uri):
                     return handler
 
@@ -227,9 +233,11 @@ class LocalCapabilityRegistry:
                 "status": "success",
                 "analysis": {
                     "total_lines": len(lines),
-                    "code_lines": len([ln for ln in lines if ln.strip() and not ln.strip().startswith("#")]),
-                    "file": filepath
-                }
+                    "code_lines": len(
+                        [ln for ln in lines if ln.strip() and not ln.strip().startswith("#")]
+                    ),
+                    "file": filepath,
+                },
             }
         except (OSError, TypeError, UnicodeError, ValueError) as e:
             return {"status": "error", "error": str(e)}
@@ -240,6 +248,7 @@ class LocalCapabilityRegistry:
             pattern = params.get("pattern", "")
             path = params.get("path", ".")
             import os
+
             results = []
             for root, _dirs, files in os.walk(path):
                 for file in files:
@@ -248,11 +257,13 @@ class LocalCapabilityRegistry:
                             with open(os.path.join(root, file)) as f:
                                 for i, line in enumerate(f, 1):
                                     if pattern in line:
-                                        results.append({
-                                            "file": os.path.join(root, file),
-                                            "line": i,
-                                            "text": line.strip()[:100]
-                                        })
+                                        results.append(
+                                            {
+                                                "file": os.path.join(root, file),
+                                                "line": i,
+                                                "text": line.strip()[:100],
+                                            }
+                                        )
                                         if len(results) >= 10:
                                             break
                         except (OSError, UnicodeError):
@@ -266,24 +277,21 @@ class LocalCapabilityRegistry:
     def _sys_info(self, **params) -> dict:
         """系统信息处理器"""
         import platform
+
         return {
             "status": "success",
             "info": {
                 "platform": platform.platform(),
                 "python": platform.python_version(),
                 "cwd": os.getcwd(),
-            }
+            },
         }
 
     def _sys_health(self, **params) -> dict:
         """系统健康检查处理器"""
         return {
             "status": "success",
-            "health": {
-                "status": "healthy",
-                "mode": "headless",
-                "daemon_required": False
-            }
+            "health": {"status": "healthy", "mode": "headless", "daemon_required": False},
         }
 
     def _default_handler(self, **params) -> dict:
@@ -291,13 +299,14 @@ class LocalCapabilityRegistry:
         return {
             "status": "error",
             "error": "Capability not available in headless mode. Try: bos daemon start",
-            "hint": "Some capabilities require the daemon. Use --daemon flag for full features."
+            "hint": "Some capabilities require the daemon. Use --daemon flag for full features.",
         }
 
 
 # ---------------------------------------------------------------------------
 # QuickExec - 主执行器
 # ---------------------------------------------------------------------------
+
 
 class QuickExec:
     """
@@ -330,6 +339,7 @@ class QuickExec:
         if self._intent_classifier is None:
             try:
                 from organs.D_Execution.organs.intent_classifier import IntentClassifier
+
                 self._intent_classifier = IntentClassifier(llm_enhance=False)
             except ImportError as e:
                 _log.warning(f"[QuickExec] IntentClassifier unavailable: {e}")
@@ -359,7 +369,7 @@ class QuickExec:
                             confidence=0.8,
                             rationale="All tasks treated as SIMPLE in fallback mode",
                             suggested_swarm_size=1,
-                            suggested_roles=["executor"]
+                            suggested_roles=["executor"],
                         )
 
                 self._intent_classifier = SimpleClassifier()
@@ -386,18 +396,20 @@ class QuickExec:
         try:
             # 1. 意图分类
             classification = self.intent_classifier.classify(intent)
-            _log.info(f"[QuickExec] Classification: {classification.level.value} "
-                     f"(confidence: {classification.confidence})")
+            _log.info(
+                f"[QuickExec] Classification: {classification.level.value} "
+                f"(confidence: {classification.confidence})"
+            )
 
             # 2. 检查是否适合无头模式
             if classification.level.value != "SIMPLE":
                 return ExecutionResult(
                     status="error",
                     error=f"Task complexity is {classification.level.value}. "
-                          f"Headless mode only supports SIMPLE tasks. "
-                          f"Use 'bos daemon start' for complex tasks.",
+                    f"Headless mode only supports SIMPLE tasks. "
+                    f"Use 'bos daemon start' for complex tasks.",
                     execution_time=ctx.elapsed,
-                    mode=ExecutionMode.HEADLESS
+                    mode=ExecutionMode.HEADLESS,
                 )
 
             # 3. 解析能力URI
@@ -411,7 +423,7 @@ class QuickExec:
                     status="error",
                     error=f"No handler found for capability: {capability_uri}",
                     execution_time=ctx.elapsed,
-                    mode=ExecutionMode.HEADLESS
+                    mode=ExecutionMode.HEADLESS,
                 )
 
             # 5. 执行（带超时检查）
@@ -428,7 +440,7 @@ class QuickExec:
                 data=result.get("data", result),
                 error=result.get("error"),
                 execution_time=elapsed,
-                mode=ExecutionMode.HEADLESS
+                mode=ExecutionMode.HEADLESS,
             )
 
         except TimeoutError:
@@ -436,7 +448,7 @@ class QuickExec:
                 status="timeout",
                 error=f"Task exceeded {ctx.timeout}s timeout",
                 execution_time=ctx.elapsed,
-                mode=ExecutionMode.HEADLESS
+                mode=ExecutionMode.HEADLESS,
             )
         except (
             AttributeError,
@@ -452,7 +464,7 @@ class QuickExec:
                 status="error",
                 error=str(e),
                 execution_time=ctx.elapsed,
-                mode=ExecutionMode.HEADLESS
+                mode=ExecutionMode.HEADLESS,
             )
 
     def _parse_capability(self, intent: str, params: dict) -> str:
@@ -494,6 +506,7 @@ class QuickExec:
 # ---------------------------------------------------------------------------
 # Singleton management via DI container
 # ---------------------------------------------------------------------------
+
 
 def get_quick_exec() -> QuickExec:
     """Return the QuickExec singleton via DI container."""
@@ -537,10 +550,12 @@ def execute_intent(intent: str, params: dict | None = None) -> ExecutionResult:
 # CLI 集成辅助函数
 # ---------------------------------------------------------------------------
 
+
 def print_result(result: ExecutionResult, json_output: bool = False) -> None:
     """格式化输出执行结果"""
     if json_output:
         import json
+
         print(json.dumps(result.to_dict(), indent=2))
     else:
         if result.status == "success":

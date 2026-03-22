@@ -11,6 +11,7 @@ Regression tests for B-OS codebase conventions (AGENTS.md P-2-01, P-2-02, P-3-01
 These tests lock in architectural invariants so future agents cannot accidentally
 violate the conventions learned from Phase 2/3 retrospectives.
 """
+
 from __future__ import annotations
 
 import inspect

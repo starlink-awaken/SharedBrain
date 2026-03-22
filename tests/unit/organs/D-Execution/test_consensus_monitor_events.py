@@ -350,7 +350,10 @@ class TestEmitEventBusWiring(unittest.TestCase):
             # any cached reference — the function does a fresh `from … import` each call.
             sys.modules.pop(_EB_MODULE, None)
             sys.modules[_EB_MODULE] = fake_mod
-            _emit("consensus.worker_complete", {"group_id": "g1", "worker_id": "w1", "result_summary": "ok"})
+            _emit(
+                "consensus.worker_complete",
+                {"group_id": "g1", "worker_id": "w1", "result_summary": "ok"},
+            )
 
         mock_bus_cls.get_instance.assert_called_once()
         mock_make_event.assert_called_once_with(
@@ -371,7 +374,10 @@ class TestEmitEventBusWiring(unittest.TestCase):
 
         with patch.dict(sys.modules, {_EB_MODULE: fake_mod}):
             sys.modules[_EB_MODULE] = fake_mod
-            _emit("consensus.early_stop", {"group_id": "g2", "threshold": 0.5, "winner_count": 2, "cancelled_workers": 1})
+            _emit(
+                "consensus.early_stop",
+                {"group_id": "g2", "threshold": 0.5, "winner_count": 2, "cancelled_workers": 1},
+            )
 
         _, source, _ = mock_make_event.call_args.args
         self.assertEqual(source, "consensus_monitor")
@@ -398,7 +404,10 @@ class TestEmitGracefulDegradation(unittest.TestCase):
             # Make the module genuinely un-importable
             sys.modules[_EB_MODULE] = None  # type: ignore[assignment]
             # This must not raise anything
-            _emit("consensus.worker_complete", {"group_id": "g1", "worker_id": "w1", "result_summary": ""})
+            _emit(
+                "consensus.worker_complete",
+                {"group_id": "g1", "worker_id": "w1", "result_summary": ""},
+            )
         finally:
             if saved is None:
                 sys.modules.pop(_EB_MODULE, None)
@@ -424,7 +433,17 @@ class TestEmitGracefulDegradation(unittest.TestCase):
         with patch.dict(sys.modules, {_EB_MODULE: fake_mod}):
             sys.modules[_EB_MODULE] = fake_mod
             # Must not raise RuntimeError
-            _emit("consensus.group_complete", {"group_id": "g1", "total_workers": 2, "success_count": 2, "failure_count": 0, "consensus_reached": True, "threshold": 0.5})
+            _emit(
+                "consensus.group_complete",
+                {
+                    "group_id": "g1",
+                    "total_workers": 2,
+                    "success_count": 2,
+                    "failure_count": 0,
+                    "consensus_reached": True,
+                    "threshold": 0.5,
+                },
+            )
 
     def test_swallows_get_instance_exception(self) -> None:
         """If EventBus.get_instance() itself raises, _emit absorbs it."""
@@ -442,7 +461,10 @@ class TestEmitGracefulDegradation(unittest.TestCase):
 
         with patch.dict(sys.modules, {_EB_MODULE: fake_mod}):
             sys.modules[_EB_MODULE] = fake_mod
-            _emit("consensus.early_stop", {"group_id": "g1", "threshold": 0.5, "winner_count": 1, "cancelled_workers": 0})
+            _emit(
+                "consensus.early_stop",
+                {"group_id": "g1", "threshold": 0.5, "winner_count": 1, "cancelled_workers": 0},
+            )
 
 
 # =============================================================================
@@ -464,13 +486,13 @@ class TestAllFourEventsIntegration(_CMEventBase):
             emitted.append(event_type)
 
         with patch(_EMIT_PATCH, side_effect=_capture):
-            self.monitor.on_result(_ok("w1"))    # → worker_complete
+            self.monitor.on_result(_ok("w1"))  # → worker_complete
             self.monitor.on_result(_fail("w2"))  # → worker_failed
             # w1 + w2 = 2 results but no consensus (0.5 threshold = 2 successes needed)
-            self.monitor.on_result(_ok("w3"))    # → worker_complete + early_stop (2 successes of 4)
+            self.monitor.on_result(_ok("w3"))  # → worker_complete + early_stop (2 successes of 4)
             # w4 reports after consensus — group_complete fires when all 4 done
             # but w4 may have been "cancelled" by hatcher; on_result still processes it
-            self.monitor.on_result(_ok("w4"))    # → worker_complete + group_complete
+            self.monitor.on_result(_ok("w4"))  # → worker_complete + group_complete
 
         self.assertIn("consensus.worker_complete", emitted)
         self.assertIn("consensus.worker_failed", emitted)

@@ -9,6 +9,7 @@ FastAPI应用框架 - D_KnowledgeIntegration API服务
 提供知识查询、时效性管理、模式提取等RESTful API。
 遵循KISS原则 - 简单清晰的API设计。
 """
+
 from __future__ import annotations
 
 import logging
@@ -51,9 +52,7 @@ _factgraph_instance = None
 
 
 def _is_supported_knowledge_api_error(exc: BaseException) -> bool:
-    return type(exc).__module__.startswith(
-        _KNOWLEDGE_API_SUPPORTED_ERROR_MODULE_PREFIXES
-    )
+    return type(exc).__module__.startswith(_KNOWLEDGE_API_SUPPORTED_ERROR_MODULE_PREFIXES)
 
 
 def _get_factgraph():
@@ -88,6 +87,7 @@ app = FastAPI(
 # 生命周期管理
 # ============================================================================
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """应用生命周期管理"""
@@ -115,6 +115,7 @@ app.add_middleware(
 # ============================================================================
 # 中间件
 # ============================================================================
+
 
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
@@ -162,6 +163,7 @@ async def general_exception_handler(request: Request, exc: Exception):
 # 基础端点
 # ============================================================================
 
+
 @app.get("/health", response_model=HealthResponse, tags=["基础"])
 async def health_check():
     """健康检查端点"""
@@ -191,6 +193,7 @@ async def root():
 # 知识查询端点 (占位符实现)
 # ============================================================================
 
+
 @app.post("/api/v1/knowledge/query", response_model=KnowledgeQueryResponse, tags=["知识查询"])
 async def query_knowledge(request: KnowledgeQueryRequest):
     """
@@ -213,6 +216,7 @@ async def query_knowledge(request: KnowledgeQueryRequest):
         from organs.D_KnowledgeIntegration.core.interfaces import (
             get_knowledge_query_service,
         )
+
         service = get_knowledge_query_service(fg)
         results = await service.query_knowledge(
             query=request.query,
@@ -253,6 +257,7 @@ async def check_freshness(request: FreshnessCheckRequest):
         raise HTTPException(status_code=503, detail="FactGraph unavailable")
     try:
         from organs.D_KnowledgeIntegration.core.interfaces import get_freshness_manager
+
         manager = get_freshness_manager(fg)
         is_fresh = manager.is_fresh(request.subject, request.category)
         return {"subject": request.subject, "category": request.category, "is_fresh": is_fresh}
@@ -271,6 +276,7 @@ async def freshness_stats():
         raise HTTPException(status_code=503, detail="FactGraph unavailable")
     try:
         from organs.D_KnowledgeIntegration.core.interfaces import get_freshness_manager
+
         manager = get_freshness_manager(fg)
         stats = manager.get_freshness_stats()
         return FreshnessStatsResponse(**stats)
@@ -292,6 +298,7 @@ async def extract_patterns(request: PatternExtractionRequest):
         raise HTTPException(status_code=503, detail="FactGraph unavailable")
     try:
         from organs.D_KnowledgeIntegration.core.interfaces import get_pattern_extractor
+
         extractor = get_pattern_extractor(fg)
         patterns = await extractor.extract_patterns(
             domain=request.domain,

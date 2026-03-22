@@ -5,6 +5,7 @@ Status: ACTIVE
 Layer: L3
 ---
 """
+
 from __future__ import annotations
 
 import logging
@@ -48,6 +49,7 @@ _log = logging.getLogger(__name__)
 _CURRENT_MODULE = sys.modules[__name__]
 sys.modules.setdefault("intent_particle", _CURRENT_MODULE)
 sys.modules.setdefault("organs.D_Execution.organs.intent_particle", _CURRENT_MODULE)
+
 
 class MetabolicStage(Enum):
     """意图代谢的生命周期阶段"""

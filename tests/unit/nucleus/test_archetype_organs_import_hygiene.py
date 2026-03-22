@@ -67,16 +67,16 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
     for rel_path in TARGETS:
         source = (PROJECT_ROOT / rel_path).read_text(encoding="utf-8")
         assert "from base_membrane import BaseMembrane" not in source
-        assert 'sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))' not in source
+        assert (
+            'sys.path.append(os.path.join(os.getcwd(), "nucleus/Z-Microkernel/organs"))'
+            not in source
+        )
 
         if rel_path.endswith("kiro_adapter.py"):
             continue
 
         if rel_path.endswith("agent_daemon_base.py"):
-            assert (
-                "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase"
-                in source
-            )
+            assert "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase" in source
             continue
 
         if rel_path.endswith("task_manager.py"):
@@ -91,23 +91,14 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
             continue
 
         if rel_path.endswith("ils_engine.py"):
-            assert (
-                'importlib.import_module("organs.D_Economy.organs.energy_ledger")'
-                in source
-            )
-            assert (
-                'importlib.import_module("organs.D_Economy.organs.taste_scanner")'
-                in source
-            )
+            assert 'importlib.import_module("organs.D_Economy.organs.energy_ledger")' in source
+            assert 'importlib.import_module("organs.D_Economy.organs.taste_scanner")' in source
             assert "from energy_ledger import" not in source
             assert "from taste_scanner import" not in source
             assert "sys.path.append(" not in source
             continue
 
-        assert (
-            "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane"
-            in source
-        )
+        assert "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane" in source
 
     synapse_ollama_source = (
         PROJECT_ROOT / "nucleus/Z-Spore/archetypes/organs/synapse_ollama.py"

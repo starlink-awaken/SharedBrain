@@ -41,10 +41,16 @@ _log = logging.getLogger(__name__)
 # Data Models
 # ---------------------------------------------------------------------------
 
-_REQUIRED_EVENT_FIELDS = frozenset({
-    "node_id", "patch_id", "failure_pattern", "patch_diff",
-    "validation_result", "source_node",
-})
+_REQUIRED_EVENT_FIELDS = frozenset(
+    {
+        "node_id",
+        "patch_id",
+        "failure_pattern",
+        "patch_diff",
+        "validation_result",
+        "source_node",
+    }
+)
 
 
 @dataclass
@@ -144,8 +150,7 @@ class FederatedHealingCoordinator(BaseMembrane):
         self._healing_history: deque[dict[str, Any]] = deque(maxlen=500)
 
         _log.info(
-            "FederatedHealingCoordinator initialised "
-            "(quorum=%.1f%%, max_pending=%d, timeout=%ds)",
+            "FederatedHealingCoordinator initialised (quorum=%.1f%%, max_pending=%d, timeout=%ds)",
             quorum_threshold * 100,
             max_pending_patches,
             int(patch_timeout_s),
@@ -328,14 +333,16 @@ class FederatedHealingCoordinator(BaseMembrane):
         results: list[dict[str, Any]] = []
         for pid, consensus in self._pending_consensus.items():
             event = self._pending_events.get(pid)
-            results.append({
-                "patch_id": pid,
-                "approved": consensus.approved,
-                "votes": len(consensus.votes),
-                "quorum_size": consensus.quorum_size,
-                "source_node": event.source_node if event else "unknown",
-                "age_s": round(time.time() - consensus.created_at, 1),
-            })
+            results.append(
+                {
+                    "patch_id": pid,
+                    "approved": consensus.approved,
+                    "votes": len(consensus.votes),
+                    "quorum_size": consensus.quorum_size,
+                    "source_node": event.source_node if event else "unknown",
+                    "age_s": round(time.time() - consensus.created_at, 1),
+                }
+            )
         return results
 
     async def get_healing_history(self, limit: int = 50) -> list[dict[str, Any]]:
@@ -360,11 +367,13 @@ class FederatedHealingCoordinator(BaseMembrane):
         ]
         for pid in expired:
             _log.info("Patch %s expired (timeout=%ds)", pid, int(self._patch_timeout_s))
-            self._healing_history.append({
-                "patch_id": pid,
-                "action": "expired",
-                "timestamp": now,
-            })
+            self._healing_history.append(
+                {
+                    "patch_id": pid,
+                    "action": "expired",
+                    "timestamp": now,
+                }
+            )
             self._pending_consensus.pop(pid, None)
             self._pending_events.pop(pid, None)
         return len(expired)

@@ -4,10 +4,10 @@ from enum import Enum
 from typing import Any
 
 class MemoryType(Enum):
-    WORKING = 'working'
-    EPISODIC = 'episodic'
-    SEMANTIC = 'semantic'
-    PROCEDURAL = 'procedural'
+    WORKING = "working"
+    EPISODIC = "episodic"
+    SEMANTIC = "semantic"
+    PROCEDURAL = "procedural"
 
 @dataclass
 class MemoryItem:

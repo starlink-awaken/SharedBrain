@@ -234,9 +234,7 @@ def test_sqlite_persistence_survives_restart(tmp_path) -> None:
 
     # Confirm it's healthy in DB
     with closing(sqlite3.connect(db_path)) as conn:
-        row = conn.execute(
-            "SELECT status FROM synapses WHERE synapse_id = ?", (sid,)
-        ).fetchone()
+        row = conn.execute("SELECT status FROM synapses WHERE synapse_id = ?", (sid,)).fetchone()
     assert row is not None, "Row must exist in DB immediately after register()"
     assert row[0] == SynapseStatus.HEALTHY.value
 

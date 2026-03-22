@@ -41,7 +41,6 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class FileNode:
     """Represents a file in AgentFS."""
@@ -487,9 +486,7 @@ class AgentFileSystem(BaseMembrane):
         Returns:
             Snapshot or None
         """
-        row = self._fetch_one(
-            "SELECT * FROM snapshots WHERE snapshot_id = ?", (snapshot_id,)
-        )
+        row = self._fetch_one("SELECT * FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
 
         if row:
             return Snapshot(

@@ -46,19 +46,20 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
     )
 
     assert "from bos_daemon.api import app" not in health_contracts_source
-    assert 'importlib.import_module(\n        "nucleus.Z_Microkernel.infrastructure.bos_daemon.api"' in health_contracts_source
+    assert (
+        'importlib.import_module(\n        "nucleus.Z_Microkernel.infrastructure.bos_daemon.api"'
+        in health_contracts_source
+    )
 
     assert "spec_from_file_location" not in tracing_source
     assert "bos_daemon_tracing_test" not in tracing_source
     assert (
-        'MODULE_NAME = "nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing"'
-        in tracing_source
+        'MODULE_NAME = "nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing"' in tracing_source
     )
 
     assert "from uri_router import Router as router" not in daemon_api_source
     assert (
-        "from nucleus.Z_Microkernel.organs.uri_router import Router as _Router"
-        in daemon_api_source
+        "from nucleus.Z_Microkernel.organs.uri_router import Router as _Router" in daemon_api_source
     )
 
     assert "sys.path.insert(0, extra)" not in swarm_source
@@ -66,12 +67,10 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
     assert "from capability_registry import" not in swarm_source
     assert "from engine.cli_avatar_worker import CliAvatarWorker" not in swarm_source
     assert (
-        "from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import ("
-        in swarm_source
+        "from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (" in swarm_source
     )
     assert "from nucleius" not in swarm_source
     assert (
         "importlib.import_module" in swarm_source
-        or "organs.D_Execution.organs.engine.cli_avatar_worker"
-        in swarm_source
+        or "organs.D_Execution.organs.engine.cli_avatar_worker" in swarm_source
     )
