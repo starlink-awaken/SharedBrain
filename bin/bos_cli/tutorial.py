@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from typing import Any
 
 from . import ui
@@ -31,6 +32,30 @@ from .questions import (
 # ============================================================================
 # Progress Tracker - 简单的JSON持久化
 # ============================================================================
+
+_TUTORIAL_STEP_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    subprocess.SubprocessError,
+)
+_TUTORIAL_STEP_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "bin.bos_cli.questions",
+    "builtins",
+    "subprocess",
+)
+
+
+def _is_supported_tutorial_step_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _TUTORIAL_STEP_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
 
 class ProgressTracker:
     """教程进度跟踪器"""
@@ -174,7 +199,9 @@ class TutorialEngine:
             else:
                 ui.print_error("步骤执行失败")
             return success
-        except Exception as e:  # noqa: BLE001
+        except _TUTORIAL_STEP_OPERATIONAL_ERRORS as e:
+            if not _is_supported_tutorial_step_error(e):
+                raise
             ui.print_error(f"步骤执行出错: {e}")
             return False
 

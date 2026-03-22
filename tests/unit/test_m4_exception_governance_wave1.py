@@ -135,8 +135,24 @@ WAVE23_TARGETS = (
     "bin/bos_cli/init_cmd.py",
 )
 
+WAVE24_TARGETS = (
+    "bin/bos_cli/tutorial.py",
+)
+
+WAVE25_TARGETS = (
+    "bin/bos_cli/questions/__init__.py",
+)
+
+WAVE26_TARGETS = (
+    "bin/devtools/governance/scanners/stub_scanner.py",
+)
+
+WAVE27_TARGETS = (
+    "bin/devtools/architecture/cleanup_package/test_runner.py",
+)
+
 WAVE1_ALLOWED_BOUNDARIES = {
-    ("bin/bos_cli/main.py", 1814),
+    ("bin/bos_cli/main.py", 1820),
 }
 
 
@@ -244,6 +260,22 @@ def test_wave22_targets_avoid_broad_exception_handlers() -> None:
 
 def test_wave23_targets_avoid_broad_exception_handlers() -> None:
     _assert_targets_avoid_broad_handlers(WAVE23_TARGETS)
+
+
+def test_wave24_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE24_TARGETS)
+
+
+def test_wave25_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE25_TARGETS)
+
+
+def test_wave26_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE26_TARGETS)
+
+
+def test_wave27_targets_avoid_broad_exception_handlers() -> None:
+    _assert_targets_avoid_broad_handlers(WAVE27_TARGETS)
 
 
 def _assert_targets_avoid_broad_handlers(

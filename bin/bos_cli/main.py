@@ -43,6 +43,7 @@ import yaml
 from .api_client import DaemonConnectionError, bos_call, make_request
 
 # Local imports
+from .assistant_cmd import handle_assistant_sync, register_assistant_parser  # Phase 4: LLM Assistant
 from .ask import handle_ask, register_ask_parser
 from .committee import handle_committee, register_committee_parser
 from .conductor_cmd import handle_conductor, register_conductor_parser
@@ -1476,6 +1477,9 @@ def main():
     # ask — natural language interface
     register_ask_parser(subparsers)
 
+    # assistant — Phase 4: AI-powered natural language interface
+    register_assistant_parser(subparsers)
+
     # federation — P2P node management
     register_federation_parser(subparsers)
 
@@ -1722,6 +1726,8 @@ def main():
         handle_migrate(args)
     elif args.command == "ask":
         handle_ask(args)
+    elif args.command == "assistant":
+        sys.exit(handle_assistant_sync(args))
     elif args.command == "federation":
         if args.federation_cmd == "status":
             handle_federation_status(args)

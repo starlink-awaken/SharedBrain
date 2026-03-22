@@ -41,6 +41,27 @@ from .models import TestFailure, TestResult
 
 _log = logging.getLogger(__name__)
 
+_TEST_RUNNER_EXECUTION_ERRORS = (
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    subprocess.SubprocessError,
+)
+_TEST_RUNNER_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "bin.devtools.architecture.cleanup_package.test_runner",
+    "builtins",
+    "subprocess",
+)
+
+
+def _is_supported_test_runner_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _TEST_RUNNER_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 
 class TestRunner:
     """Executes test suite and parses results per AGENTS.md specifications."""
@@ -220,7 +241,9 @@ class TestRunner:
                     )
                 ]
             )
-        except Exception as e:  # noqa: BLE001
+        except _TEST_RUNNER_EXECUTION_ERRORS as e:
+            if not _is_supported_test_runner_error(e):
+                raise
             _log.error(f"Failed to execute tests: {e}")
             return TestResult(
                 passed=False,

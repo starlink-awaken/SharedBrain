@@ -18,6 +18,20 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+_STUB_SCANNER_FILE_READ_ERRORS = (
+    OSError,
+    UnicodeError,
+)
+_STUB_SCANNER_SUPPORTED_ERROR_MODULE_PREFIXES = ("builtins",)
+
+
+def _is_supported_stub_scanner_error(exc: BaseException) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in _STUB_SCANNER_SUPPORTED_ERROR_MODULE_PREFIXES
+    )
+
 
 def scan_file(filepath: Path) -> list[dict]:
     """扫描单个文件中的 NotImplementedError"""
@@ -25,7 +39,9 @@ def scan_file(filepath: Path) -> list[dict]:
 
     try:
         content = filepath.read_text(encoding="utf-8")
-    except Exception:  # noqa: BLE001
+    except _STUB_SCANNER_FILE_READ_ERRORS as exc:
+        if not _is_supported_stub_scanner_error(exc):
+            raise
         return results
 
     lines = content.split("\n")

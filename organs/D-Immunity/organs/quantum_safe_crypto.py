@@ -345,7 +345,7 @@ class QuantumSafeCrypto(BaseMembrane):
             return True
             
         except Exception as e:
-            self.log_error(f"Failed to initialize: {e}")
+            print(f"Error: Failed to initialize: {e}")
             return False
     
     def generate_keypair(self, algorithm: Optional[QuantumAlgorithm] = None,

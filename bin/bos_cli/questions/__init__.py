@@ -17,10 +17,51 @@ from __future__ import annotations
 
 import subprocess
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 PROJECT_ROOT = "/Volumes/Work/Workspace/SharedBrain"
+_TUTORIAL_STATUS_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    subprocess.SubprocessError,
+)
+_TUTORIAL_STATUS_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "bin.bos_cli.status",
+    "builtins",
+    "subprocess",
+)
+_TUTORIAL_DOCTOR_OPERATIONAL_ERRORS = (
+    AttributeError,
+    ImportError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    subprocess.SubprocessError,
+)
+_TUTORIAL_DOCTOR_SUPPORTED_ERROR_MODULE_PREFIXES = (
+    "bin.bos_cli.doctor",
+    "builtins",
+    "subprocess",
+)
+
+
+def _is_supported_tutorial_question_error(
+    exc: BaseException,
+    supported_prefixes: tuple[str, ...],
+) -> bool:
+    module_name = type(exc).__module__
+    return any(
+        module_name == prefix or module_name.startswith(f"{prefix}.")
+        for prefix in supported_prefixes
+    )
 
 
 @dataclass
@@ -63,7 +104,12 @@ def _step_check_status() -> bool:
         data = collect_system_status(verbose=False)
         _render_status_text(data, verbose=False)
         return True
-    except Exception as e:  # noqa: BLE001
+    except _TUTORIAL_STATUS_OPERATIONAL_ERRORS as e:
+        if not _is_supported_tutorial_question_error(
+            e,
+            _TUTORIAL_STATUS_SUPPORTED_ERROR_MODULE_PREFIXES,
+        ):
+            raise
         result = subprocess.run(
             ["python3", "-m", "bin.bos_cli.main", "status"],
             capture_output=True,
@@ -86,7 +132,12 @@ def _step_run_doctor() -> bool:
         args = argparse.Namespace(json=False, fail_fast=False)
         handle_doctor(args)
         return True
-    except Exception as e:  # noqa: BLE001
+    except _TUTORIAL_DOCTOR_OPERATIONAL_ERRORS as e:
+        if not _is_supported_tutorial_question_error(
+            e,
+            _TUTORIAL_DOCTOR_SUPPORTED_ERROR_MODULE_PREFIXES,
+        ):
+            raise
         result = subprocess.run(
             ["python3", "-m", "bin.bos_cli.main", "doctor"],
             capture_output=True,

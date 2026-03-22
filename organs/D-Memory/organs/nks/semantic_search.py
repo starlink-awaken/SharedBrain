@@ -271,7 +271,9 @@ class SemanticSearchEngine(BaseMembrane):
         return {
             "search_count": self._stats["search_count"],
             "avg_search_time_ms": avg_time,
-            "weights": self.weights
+            "weights": self.weights,
+            "op7_enhanced_searches": self._stats.get("op7_enhanced_searches", 0),
+            "meta_protocol_available": self.meta_protocol_service is not None
         }
 
     def _calculate_graph_score(self, entity: Entity) -> float:
@@ -284,6 +286,77 @@ class SemanticSearchEngine(BaseMembrane):
         if "popularity" in entity.properties:
             return float(entity.properties["popularity"])
         return 0.1
+
+    def _enhance_with_op7_knowledge(
+        self,
+        query: str,
+        results: list[SearchResult]
+    ) -> dict[str, float]:
+        """Enhance results using op7 Knowledge First operation.
+
+        Args:
+            query: Search query
+            results: Initial search results
+
+        Returns:
+            Dict mapping entity_id to knowledge priority score
+        """
+        if not self.meta_protocol_service:
+            return {}
+
+        try:
+            # Call op7_knowledge_first to retrieve relevant knowledge
+            cognitive_result = self.meta_protocol_service.op7_knowledge_first(
+                query=query,
+                knowledge_sources=None,
+                context={"search_results": len(results)}
+            )
+
+            if not cognitive_result.success:
+                _log.warning("op7_knowledge_first returned unsuccessful result")
+                return {}
+
+            retrieved_knowledge = cognitive_result.output_data.get("retrieved_knowledge", [])
+
+            # Build knowledge priority scores based on:
+            # 1. Knowledge freshness (created_at timestamp)
+            # 2. Access frequency (popularity)
+            # 3. Relevance (vector similarity from knowledge retrieval)
+            knowledge_priority = {}
+
+            current_time = time.time()
+            for knowledge_item in retrieved_knowledge:
+                entity_id = knowledge_item.get("entity_id")
+                if not entity_id:
+                    continue
+
+                # Freshness score: newer items get higher score (0-1)
+                created_at = knowledge_item.get("created_at", current_time)
+                age_hours = (current_time - created_at) / 3600 if created_at else 0
+                freshness_score = max(0.0, 1.0 - min(age_hours / 168.0, 1.0))  # 7-day decay
+
+                # Access frequency score (0-1)
+                access_count = knowledge_item.get("access_count", 0)
+                frequency_score = min(access_count / 100.0, 1.0)
+
+                # Relevance score from knowledge retrieval
+                relevance_score = knowledge_item.get("relevance", 0.5)
+
+                # Combined knowledge priority score
+                knowledge_priority[entity_id] = (
+                    freshness_score * 0.3 +
+                    frequency_score * 0.3 +
+                    relevance_score * 0.4
+                )
+
+            self._stats["op7_enhanced_searches"] = self._stats.get("op7_enhanced_searches", 0) + 1
+            _log.info(f"Enhanced {len(results)} results with op7 knowledge priority for {len(knowledge_priority)} entities")
+
+            return knowledge_priority
+
+        except Exception as e:  # noqa: BLE001
+            _log.warning(f"Failed to enhance with op7 knowledge: {e}")
+            return {}
 
     def search(
         self,
@@ -332,6 +405,26 @@ class SemanticSearchEngine(BaseMembrane):
                     ))
 
             results.sort(key=lambda x: x.final_score, reverse=True)
+
+            # Enhance with op7 knowledge priority
+            if results and self.meta_protocol_service:
+                knowledge_priority = self._enhance_with_op7_knowledge(query, results[:top_k])
+
+                if knowledge_priority:
+                    # Re-rank results incorporating knowledge priority
+                    for result in results[:top_k]:
+                        entity_id = result.entity.entity_id
+                        if entity_id in knowledge_priority:
+                            # Blend original score with knowledge priority (80/20 weight)
+                            result.final_score = (
+                                result.final_score * 0.8 +
+                                knowledge_priority[entity_id] * 0.2
+                            )
+                            result.explanation["k"] = knowledge_priority[entity_id]
+
+                    # Re-sort after knowledge priority enhancement
+                    results.sort(key=lambda x: x.final_score, reverse=True)
+
             return results[:top_k]
 
         finally:

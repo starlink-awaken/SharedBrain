@@ -376,6 +376,49 @@ class AuditLedger(BaseMembrane):
             details=details,
         )
 
+    def log_process_audit(
+        self,
+        process_trace: dict,
+        quality_assessment: dict,
+        lessons_extracted: list | None = None,
+        improvement_suggestions: list | None = None,
+        audit_summary: dict | None = None,
+        transparency: dict | None = None,
+    ) -> None:
+        """Log a process audit to the audit ledger.
+
+        This is a specialized version of log_action() for process audits,
+        storing quality assessment results from op5 ProcessAuditOperation.
+
+        Args:
+            process_trace: Process execution trace
+            quality_assessment: Quality assessment results from op5
+            lessons_extracted: Optional list of lessons learned
+            improvement_suggestions: Optional list of improvement suggestions
+            audit_summary: Optional audit summary
+            transparency: Optional transparency metadata
+
+        Raises:
+            sqlite3.Error: Propagated if the INSERT fails after logging.
+        """
+        details = {
+            "quality_assessment": quality_assessment,
+            "process_operation": process_trace.get("operation", "unknown"),
+            "lessons_extracted": lessons_extracted or [],
+            "improvement_suggestions": improvement_suggestions or [],
+            "audit_summary": audit_summary or {},
+            "transparency": transparency or {},
+            "audit_source": "op5_process_audit",
+        }
+
+        self.log_action(
+            actor="ProcessAuditor",
+            action="PROCESS_AUDIT",
+            resource=process_trace.get("operation", "unknown"),
+            result="AUDIT_COMPLETE",
+            details=details,
+        )
+
     def _get_last_hash(self) -> str:
         """Return the ``chain_hash`` of the most-recent record.
 

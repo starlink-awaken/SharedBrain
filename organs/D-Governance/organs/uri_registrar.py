@@ -28,9 +28,13 @@ def register_governance_routes(router: Any) -> None:
             hall = mod.CommitteeHall()
             parsed = BOSUri.parse(uri)
 
+            # Ensure params is a dict
+            if params is None:
+                params = {}
+
             if parsed.action == "submit_rfc":
                 from organs.D_Governance.organs.committee_hall import RFC
-                rfc = RFC(**(params or {}))
+                rfc = RFC(**params)
                 rfc_id = hall.submit_rfc(rfc)
                 return {"status": "success", "rfc_id": rfc_id}
             elif parsed.action == "vote":
@@ -45,6 +49,14 @@ def register_governance_routes(router: Any) -> None:
             elif parsed.action == "status":
                 rfc = hall.get_rfc(params.get("rfc_id", ""))
                 return {"status": "success", "rfc": rfc.__dict__ if rfc else None}
+            elif parsed.action == "deliberate":
+                # Integrate op2 multi-perspective analysis for RFC deliberation
+                result = await hall.deliberate_with_op2(
+                    params["rfc_id"],
+                    params.get("problem", ""),
+                    params.get("perspectives")
+                )
+                return result
 
             return {"status": "error", "message": f"Unknown committee action: {parsed.action}"}
         except Exception as exc:  # noqa: BLE001
