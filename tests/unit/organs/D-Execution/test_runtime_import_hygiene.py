@@ -52,13 +52,17 @@ from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
 from organs.D_Execution.organs.transfer_orchestrator import TransferOrchestrator
 
 
-def test_execution_conftest_prefers_real_base_membrane_module() -> None:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+def test_execution_conftest_prefers_real_base_membrane_module(
+    monkeypatch,
+) -> None:
+    monkeypatch.delitem(sys.modules, "nucleus.Z_Microkernel.organs.base_membrane", raising=False)
+    monkeypatch.delitem(sys.modules, "nucleus.Z_Microkernel.gateways.base_membrane", raising=False)
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
     assert BaseMembrane.__name__ == "BaseMembrane"
-    assert BaseMembrane.__module__ == "nucleus.Z_Microkernel.gateways.base_membrane"
+    assert BaseMembrane.__module__ == "nucleus.Z_Microkernel.organs.base_membrane"
     assert inspect.getsourcefile(BaseMembrane).endswith(
-        "nucleus/Z_Microkernel/gateways/base_membrane.py"
+        "nucleus/Z_Microkernel/organs/base_membrane.py"
     )
 
 

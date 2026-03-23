@@ -113,7 +113,7 @@ class TestWorkflowEngineV4(unittest.TestCase):
         self.assertIsNotNone(self.engine)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.engine, BaseMembrane)
 
@@ -147,7 +147,7 @@ class TestLegacyReshaper(unittest.TestCase):
         self.assertIsNotNone(self.reshaper)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.reshaper, BaseMembrane)
 
@@ -188,7 +188,7 @@ class TestHarnessController(unittest.TestCase):
         self.assertIsNotNone(self.ctrl)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.ctrl, BaseMembrane)
 
@@ -215,7 +215,7 @@ class TestBosPlugin(unittest.TestCase):
         self.assertIsNotNone(self.plugin)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.plugin, BaseMembrane)
 
@@ -261,7 +261,7 @@ class TestSymphonyStateMachine(unittest.TestCase):
         self.assertIsNotNone(self.sm)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.sm, BaseMembrane)
 
@@ -314,7 +314,7 @@ class TestStageManager(unittest.TestCase):
         self.assertIsNotNone(self.mgr)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.mgr, BaseMembrane)
 
@@ -362,7 +362,7 @@ class TestAgentMatcher(unittest.TestCase):
         self.assertIsNotNone(self.matcher)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.matcher, BaseMembrane)
 
@@ -412,7 +412,7 @@ class TestTriggerEngine(unittest.TestCase):
         self.assertIsNotNone(self.engine)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.engine, BaseMembrane)
 
@@ -474,7 +474,7 @@ class TestSymphonyThinkingBridge(unittest.TestCase):
         self.assertIsNotNone(self.bridge)
 
     def test_basemembrane_inheritance(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         self.assertIsInstance(self.bridge, BaseMembrane)
 
