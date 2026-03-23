@@ -1,3 +1,8 @@
+# ---
+# domain: D-Monitoring
+# layer: organ
+# status: active
+# ---
 # Type: Organ
 # Status: ACTIVE
 # Layer: L3
@@ -20,13 +25,95 @@ Author: @Sage
 """
 
 import asyncio
+import inspect
 import sys
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
-from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+
+class _GovernanceExplanationProxy:
+    def __init__(self, payload: dict[str, Any]) -> None:
+        self._payload = payload
+
+    def to_dict(self) -> dict[str, Any]:
+        return dict(self._payload)
+
+
+class _GovernanceXAIProxy:
+    def __init__(
+        self,
+        *,
+        initialize_handler: Any,
+        start_handler: Any,
+        record_handler: Any,
+        explain_handler: Any,
+    ) -> None:
+        self._initialize_handler = initialize_handler
+        self._start_handler = start_handler
+        self._record_handler = record_handler
+        self._explain_handler = explain_handler
+
+    async def initialize(self) -> bool:
+        result = self._initialize_handler("bos://governance/xai/initialize", {})
+        if inspect.isawaitable(result):
+            result = await result
+        return isinstance(result, dict) and result.get("status") == "success"
+
+    def start_decision(self, decision_type: str, input_data: dict[str, Any]) -> str:
+        result = self._start_handler(
+            "bos://governance/xai/start_decision",
+            {"decision_type": decision_type, "input_data": input_data},
+        )
+        if not isinstance(result, dict) or result.get("status") != "success":
+            raise RuntimeError("governance XAI start_decision failed")
+        return str(result["decision_id"])
+
+    def record_step(
+        self,
+        decision_id: str,
+        component: str,
+        input_data: Any,
+        output_data: Any,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
+        result = self._record_handler(
+            "bos://governance/xai/record_step",
+            {
+                "decision_id": decision_id,
+                "component": component,
+                "input_data": input_data,
+                "output_data": output_data,
+                "metadata": metadata,
+            },
+        )
+        if not isinstance(result, dict) or result.get("status") != "success":
+            raise RuntimeError("governance XAI record_step failed")
+
+    def explain_decision(
+        self,
+        decision_id: str,
+        output_data: Any,
+        confidence: float,
+    ) -> _GovernanceExplanationProxy:
+        result = self._explain_handler(
+            "bos://governance/xai/explain_decision",
+            {
+                "decision_id": decision_id,
+                "output_data": output_data,
+                "confidence": confidence,
+            },
+        )
+        if not isinstance(result, dict) or result.get("status") != "success":
+            raise RuntimeError("governance XAI explain_decision failed")
+
+        explanation = result.get("explanation")
+        if not isinstance(explanation, dict):
+            raise TypeError("governance XAI explanation payload must be a dict")
+        return _GovernanceExplanationProxy(explanation)
 
 
 class XAIMonitoringIntegration(BaseMembrane):
@@ -45,6 +132,7 @@ class XAIMonitoringIntegration(BaseMembrane):
         super().__init__(metadata_path=metadata_path)
 
         self.xai_framework = None
+        self._governance_router = None
         self._initialized = False
 
         # Integration stats
@@ -57,10 +145,21 @@ class XAIMonitoringIntegration(BaseMembrane):
     async def initialize(self) -> bool:
         """Initialize XAI integration"""
         try:
-            from organs.D_Governance.organs.xai_framework import XAIFramework
+            router = self._get_governance_router()
+            initialize_handler = await router.resolve("bos://governance/xai/initialize")
+            start_handler = await router.resolve("bos://governance/xai/start_decision")
+            record_handler = await router.resolve("bos://governance/xai/record_step")
+            explain_handler = await router.resolve("bos://governance/xai/explain_decision")
 
-            self.xai_framework = XAIFramework()
-            await self.xai_framework.initialize()
+            self.xai_framework = _GovernanceXAIProxy(
+                initialize_handler=initialize_handler,
+                start_handler=start_handler,
+                record_handler=record_handler,
+                explain_handler=explain_handler,
+            )
+            initialized = await self.xai_framework.initialize()
+            if not initialized:
+                return False
 
             self._initialized = True
             print("XAI-Monitoring integration initialized")
@@ -225,6 +324,13 @@ class XAIMonitoringIntegration(BaseMembrane):
             **self.stats,
             "initialized": self._initialized,
         }
+
+    def _get_governance_router(self):
+        if self._governance_router is None:
+            from nucleus.Z_Microkernel.organs.uri_router import get_router
+
+            self._governance_router = get_router()
+        return self._governance_router
 
 
 # ============== Test ==============

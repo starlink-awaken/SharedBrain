@@ -55,20 +55,9 @@ class TestHandleInitFirstRun:
         mock_doctor = MagicMock()
         mock_doctor.run.return_value = mock_report
 
-        with patch("bin.bos_cli.init_cmd.get_system_doctor", return_value=mock_doctor, create=True):
+        with patch.object(init_mod, "_get_system_doctor", return_value=mock_doctor):
             with patch("click.prompt", side_effect=lambda msg, default=None: default):
-                # Also patch the lazy import inside the function
-                with patch.dict("sys.modules", {}):
-                    # Patch nucleus.interfaces.diagnostics at call time
-                    import sys
-
-                    fake_diag = MagicMock()
-                    fake_diag.get_system_doctor.return_value = mock_doctor
-                    sys.modules.setdefault("nucleus", MagicMock())
-                    sys.modules.setdefault("nucleus.interfaces", MagicMock())
-                    sys.modules["nucleus.interfaces.diagnostics"] = fake_diag
-
-                    init_mod.handle_init(_make_args())
+                init_mod.handle_init(_make_args())
 
         assert marker.exists(), "Marker file should have been created"
 
@@ -84,9 +73,9 @@ class TestHandleInitFirstRun:
         mock_report.passed = 1
         mock_report.warned = 0
         mock_report.failed = 0
-        fake_diag.get_system_doctor.return_value.run.return_value = mock_report
+        fake_diag.run.return_value = mock_report
 
-        with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+        with patch.object(init_mod, "_get_system_doctor", return_value=fake_diag):
             with patch("click.prompt", side_effect=lambda msg, default=None: default):
                 init_mod.handle_init(_make_args())
 
@@ -117,9 +106,9 @@ class TestHandleInitFirstRun:
         mock_report.passed = 2
         mock_report.warned = 0
         mock_report.failed = 0
-        fake_diag.get_system_doctor.return_value.run.return_value = mock_report
+        fake_diag.run.return_value = mock_report
 
-        with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+        with patch.object(init_mod, "_get_system_doctor", return_value=fake_diag):
             with patch("click.prompt", side_effect=lambda msg, default=None: default):
                 init_mod.handle_init(_make_args())
 
@@ -140,9 +129,9 @@ class TestHandleInitFirstRun:
         mock_report.passed = 1
         mock_report.warned = 0
         mock_report.failed = 0
-        fake_diag.get_system_doctor.return_value.run.return_value = mock_report
+        fake_diag.run.return_value = mock_report
 
-        with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+        with patch.object(init_mod, "_get_system_doctor", return_value=fake_diag):
             with patch("click.prompt", side_effect=lambda msg, default=None: default):
                 init_mod.handle_init(_make_args())
 
@@ -169,14 +158,34 @@ class TestHandleInitFirstRun:
         mock_doctor = MagicMock()
         mock_doctor.run.return_value = mock_report
 
-        fake_diag = MagicMock()
-        fake_diag.get_system_doctor.return_value = mock_doctor
-
-        with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+        with patch.object(init_mod, "_get_system_doctor", return_value=mock_doctor):
             with patch("click.prompt", side_effect=lambda msg, default=None: default):
                 init_mod.handle_init(_make_args())
 
         # Doctor.run() must have been called at least once
+        mock_doctor.run.assert_called_once()
+
+    def test_handle_init_can_patch_doctor_loader_directly(self, tmp_path, monkeypatch):
+        """handle_init should use a patchable doctor loader instead of sys.modules injection."""
+        import bin.bos_cli.init_cmd as init_mod
+
+        monkeypatch.setattr(init_mod, "PROJECT_ROOT", tmp_path)
+        marker = tmp_path / "config" / ".bos_initialized"
+        monkeypatch.setattr(init_mod, "MARKER_FILE", marker)
+
+        mock_report = MagicMock()
+        mock_report.overall_status.value = "pass"
+        mock_report.passed = 1
+        mock_report.warned = 0
+        mock_report.failed = 0
+        mock_doctor = MagicMock()
+        mock_doctor.run.return_value = mock_report
+
+        monkeypatch.setattr(init_mod, "_get_system_doctor", lambda: mock_doctor)
+        with patch("click.prompt", side_effect=lambda msg, default=None: default):
+            init_mod.handle_init(_make_args())
+
+        assert marker.exists(), "Marker file should have been created"
         mock_doctor.run.assert_called_once()
 
 

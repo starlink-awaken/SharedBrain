@@ -1,3 +1,8 @@
+# ---
+# domain: bin
+# layer: cli
+# status: active
+# ---
 # Type: Tool
 # Status: ACTIVE
 # Layer: L4

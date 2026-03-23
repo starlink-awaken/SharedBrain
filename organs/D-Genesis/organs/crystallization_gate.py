@@ -64,7 +64,7 @@ _PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", os.getcwd()))
 _log = logging.getLogger(__name__)
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
     BaseMembrane = object  # type: ignore[misc,assignment]
 

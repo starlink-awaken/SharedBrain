@@ -98,6 +98,8 @@ python3 bin/devtools/governance/templates/generate_metadata.py \
 
 **位置**: `audit/metadata_audit.py`
 
+> Canonical strict entrypoint: `python3 bin/metadata_audit.py --strict`
+
 扫描系统中所有文件的元数据完整性，生成审计报告。
 
 #### 基本用法

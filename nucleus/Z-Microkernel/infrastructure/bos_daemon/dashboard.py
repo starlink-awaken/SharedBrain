@@ -1,3 +1,8 @@
+# ---
+# domain: Z-Microkernel
+# layer: infrastructure
+# status: active
+# ---
 # Type: Infrastructure
 # Status: ACTIVE
 # Layer: L1

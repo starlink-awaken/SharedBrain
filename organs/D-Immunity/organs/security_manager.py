@@ -20,7 +20,7 @@ from typing import Any
 from .rbac import Decision, is_allowed
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
 
     class _BaseMembrane(BaseMembrane):

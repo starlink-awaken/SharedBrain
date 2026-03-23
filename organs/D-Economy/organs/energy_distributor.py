@@ -5,7 +5,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 """
 ---

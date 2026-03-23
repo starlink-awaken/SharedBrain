@@ -49,24 +49,7 @@ ensure_project_root_on_sys_path()
 # BaseMembrane import
 # ---------------------------------------------------------------------------
 
-_base_membrane_types: list[type[object]] = []
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as GatewayBaseMembrane
-
-    _base_membrane_types.append(GatewayBaseMembrane)
-except ImportError:
-    GatewayBaseMembrane = None  # type: ignore[assignment]
-
-try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as OrganBaseMembrane
-
-    if OrganBaseMembrane not in _base_membrane_types:
-        _base_membrane_types.append(OrganBaseMembrane)
-except ImportError:
-    OrganBaseMembrane = None  # type: ignore[assignment]
-
-BASE_MEMBRANE_TYPES = tuple(_base_membrane_types) or (object,)
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater
@@ -82,11 +65,7 @@ from organs.D_Immunity.organs.self_healer import SelfHealer
 
 
 def _assert_base_membrane_instance(obj, organ_label: str) -> None:
-    if isinstance(obj, BASE_MEMBRANE_TYPES):
-        return
-    assert any(base.__name__ == "BaseMembrane" for base in type(obj).__mro__), (
-        f"{organ_label} must inherit BaseMembrane"
-    )
+    assert isinstance(obj, BaseMembrane), f"{organ_label} must inherit BaseMembrane"
 
 
 # ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 import pytest
 
 from nucleus.interfaces.bos_uri import _TRACE_CONTEXT
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Immunity.organs.trace_analyzer import analyzer
 
 

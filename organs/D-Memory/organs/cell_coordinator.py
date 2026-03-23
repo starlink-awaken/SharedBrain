@@ -24,9 +24,10 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import StrEnum
+from types import SimpleNamespace
 from typing import Any
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .fact_graph import FactGraph
 from .smart_cache import SmartCacheManager
@@ -544,6 +545,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         # 认知循环协调器(延迟初始化)
         self._cognitive_loop = None
         self._committee_hall = None
+        self._governance_router = None
 
         # ISC-4: 全局版本向量管理
         self._global_version: CacheVersion = CacheVersion()
@@ -972,9 +974,19 @@ class CognitiveCellCoordinator(BaseMembrane):
         }
 
         try:
-            # 获取CognitiveLoop并运行完整迭代
-            cognitive_loop = self._get_cognitive_loop()
-            iteration = cognitive_loop.run_iteration(observation)
+            router = self._get_governance_router()
+            route_result = await router.call(
+                "bos://governance/cognitive_loop/run_iteration",
+                {"observation": observation},
+            )
+            if not isinstance(route_result, dict):
+                raise TypeError("governance cognitive loop route must return a dict")
+            if route_result.get("status") != "success":
+                raise RuntimeError(
+                    route_result.get("message", "governance cognitive loop route failed")
+                )
+
+            iteration = self._coerce_cognitive_iteration(route_result.get("iteration"))
             result["iteration"] = iteration
 
             # 提取决策 (从ACT阶段输出)
@@ -1025,8 +1037,8 @@ class CognitiveCellCoordinator(BaseMembrane):
         Returns:
             审议结果
         """
-        # TODO: 创建RFC并提交CommitteeHall审议
-        # 目前返回简化结果
+        # TODO: 创建 RFC 并通过 BOS-URI / governance seam 提交 CommitteeHall 审议。
+        # 当前保留占位输出，避免 D-Memory 直接依赖 D-Governance 实现。
         return {
             "decisions": [
                 {"role": role, "vote": "approve", "comment": f"TODO: {role} deliberation"}
@@ -1036,20 +1048,35 @@ class CognitiveCellCoordinator(BaseMembrane):
         }
 
     def _get_cognitive_loop(self):
-        """获取CognitiveLoop实例(延迟初始化)"""
-        if self._cognitive_loop is None:
-            from organs.D_Governance.organs.cognitive_loop import CognitiveLoop
-
-            self._cognitive_loop = CognitiveLoop()
-        return self._cognitive_loop
+        """Deprecated direct governance accessor; use BOS-URI instead."""
+        raise NotImplementedError(
+            "Direct CognitiveLoop access is deprecated; use the governance BOS-URI route."
+        )
 
     def _get_committee_hall(self):
-        """获取CommitteeHall实例(延迟初始化)"""
-        if self._committee_hall is None:
-            from organs.D_Governance.organs.committee_hall import CommitteeHall
+        """Deferred governance seam for future CommitteeHall integration."""
+        raise NotImplementedError(
+            "CommitteeHall integration is deferred until a BOS-URI governance seam is implemented."
+        )
 
-            self._committee_hall = CommitteeHall()
-        return self._committee_hall
+    def _get_governance_router(self):
+        """获取 governance BOS-URI router(延迟初始化)."""
+        if self._governance_router is None:
+            from nucleus.Z_Microkernel.organs.uri_router import get_router
+
+            self._governance_router = get_router()
+        return self._governance_router
+
+    @staticmethod
+    def _coerce_cognitive_iteration(iteration_payload: Any) -> SimpleNamespace:
+        if not isinstance(iteration_payload, dict):
+            raise TypeError("governance cognitive loop iteration payload must be a dict")
+
+        outputs = iteration_payload.get("outputs")
+        if not isinstance(outputs, dict):
+            raise TypeError("governance cognitive loop iteration outputs must be a dict")
+
+        return SimpleNamespace(**iteration_payload)
 
     # ------------------------------------------------------------------
     # 认知细胞操作

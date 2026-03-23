@@ -99,7 +99,7 @@ _SAFE_MODE_DB: str = os.path.join(BOS_DATA_DIR, "safe_mode.db")
 
 # 必须继承基础物理沙盒膜
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 except (SyntaxError, ImportError):
 
     class _BaseMembrane:  # type: ignore[no-redef]

@@ -19,7 +19,7 @@ import os
 from pathlib import Path
 from typing import Any, Protocol
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

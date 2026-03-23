@@ -299,28 +299,28 @@ class TestUUIDUniqueness:
 
 class TestBasemembraneInheritance:
     def test_req_manager_is_basemembrane(self, req_manager):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
         from organs.D_Logos.organs.req_manager import RequirementManager
 
         assert isinstance(req_manager, BaseMembrane)
         assert issubclass(RequirementManager, BaseMembrane)
 
     def test_doc_extractor_is_basemembrane(self, doc_extractor):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         assert isinstance(doc_extractor, BaseMembrane)
 
     def test_diff_analyzer_is_basemembrane(self, diff_analyzer):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         assert isinstance(diff_analyzer, BaseMembrane)
 
     def test_doc_generator_is_basemembrane(self, doc_generator):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         assert isinstance(doc_generator, BaseMembrane)
 
     def test_impl_scanner_is_basemembrane(self, impl_scanner):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         assert isinstance(impl_scanner, BaseMembrane)

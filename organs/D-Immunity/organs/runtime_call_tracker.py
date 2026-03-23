@@ -22,10 +22,10 @@ _log = logging.getLogger(__name__)
 # BaseMembrane import with fallback for direct execution / test environments
 # ---------------------------------------------------------------------------
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
     except ImportError:
         # Minimal stand-in so the module is importable in isolation
         class BaseMembrane:

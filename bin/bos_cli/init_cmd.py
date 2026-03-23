@@ -104,6 +104,13 @@ def _detect_project_context(root: Path | None = None) -> dict[str, Any]:
     }
 
 
+def _get_system_doctor():
+    """Lazy-load the diagnostics entrypoint so tests can patch a stable seam."""
+    from nucleus.interfaces.diagnostics import get_system_doctor  # noqa: PLC0415
+
+    return get_system_doctor()
+
+
 def _print_welcome_banner() -> None:
     """Print the B-OS ASCII welcome banner with vision statement."""
     width = 62
@@ -206,9 +213,7 @@ def _run_wizard(args: argparse.Namespace) -> None:
     doctor_status = "skipped"
 
     try:
-        from nucleus.interfaces.diagnostics import get_system_doctor  # noqa: PLC0415
-
-        doctor = get_system_doctor()
+        doctor = _get_system_doctor()
         report = doctor.run()
         doctor_passed = report.passed
         doctor_warned = report.warned
@@ -425,9 +430,7 @@ def handle_init(args: argparse.Namespace) -> None:
         click.echo("🩺 Running system health check...")
     report = None
     try:
-        from nucleus.interfaces.diagnostics import get_system_doctor  # noqa: PLC0415
-
-        doctor = get_system_doctor()
+        doctor = _get_system_doctor()
         report = doctor.run()
         if not is_json:
             status_icon = "✅" if report.overall_status.value == "pass" else "⚠️"

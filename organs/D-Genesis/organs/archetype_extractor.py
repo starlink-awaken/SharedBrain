@@ -49,7 +49,7 @@ _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,128}$")
 _ARCHETYPE_CELLS_DIR = "nucleus/Z-Spore/archetypes/cells"
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover
     BaseMembrane = object  # type: ignore[misc,assignment]
 

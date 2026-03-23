@@ -295,7 +295,7 @@ class TestToolFactoryFallbacks:
         )
 
         with patch(
-            "nucleus.Z_Microkernel.gateways.base_membrane.BaseMembrane.__init__",
+            "nucleus.Z_Microkernel.organs.base_membrane.BaseMembrane.__init__",
             return_value=None,
         ):
             factory = ToolFactory()

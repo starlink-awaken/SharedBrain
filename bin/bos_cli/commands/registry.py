@@ -1,3 +1,8 @@
+# ---
+# domain: bin
+# layer: cli
+# status: active
+# ---
 # Type: Module
 # Status: ACTIVE
 # Layer: L4

@@ -12,6 +12,7 @@ Summary: D-Governance owned BOS-URI registration seam.
 from __future__ import annotations
 
 import importlib
+import inspect
 import logging
 from typing import Any
 
@@ -22,6 +23,29 @@ _log = logging.getLogger(__name__)
 
 def register_governance_routes(router: Any) -> None:
     """Register all governance endpoints locally."""
+    xai_framework: Any = None
+
+    def _serialize_iteration(iteration: Any) -> dict[str, Any]:
+        phase = getattr(iteration, "phase", None)
+        if hasattr(phase, "value"):
+            phase = phase.value
+
+        return {
+            "id": getattr(iteration, "id", ""),
+            "phase": phase,
+            "inputs": getattr(iteration, "inputs", {}),
+            "outputs": getattr(iteration, "outputs", {}),
+            "started_at": getattr(iteration, "started_at", None),
+            "completed_at": getattr(iteration, "completed_at", None),
+            "duration_ms": getattr(iteration, "duration_ms", None),
+        }
+
+    def _get_xai_framework() -> Any:
+        nonlocal xai_framework
+        if xai_framework is None:
+            mod = importlib.import_module("organs.D_Governance.organs.xai_framework")
+            xai_framework = mod.XAIFramework()
+        return xai_framework
 
     async def _committee_handler(uri: str, params: dict | None = None) -> Any:
         try:
@@ -138,6 +162,73 @@ def register_governance_routes(router: Any) -> None:
             _log.error(f"[D-Governance URI] evolution_optimize_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
+    async def _cognitive_loop_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            mod = importlib.import_module("organs.D_Governance.organs.cognitive_loop")
+            loop = mod.CognitiveLoop()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action != "run_iteration":
+                return {
+                    "status": "error",
+                    "message": f"Unknown cognitive loop action: {parsed.action}",
+                }
+
+            observation = params.get("observation", {})
+            if not isinstance(observation, dict):
+                raise TypeError("cognitive loop observation must be a dict")
+
+            iteration = loop.run_iteration(dict(observation))
+            return {"status": "success", "iteration": _serialize_iteration(iteration)}
+        except Exception as exc:  # noqa: BLE001
+            _log.error(f"[D-Governance URI] cognitive_loop_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _xai_initialize_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            framework = _get_xai_framework()
+            initialized = framework.initialize()
+            if inspect.isawaitable(initialized):
+                initialized = await initialized
+            return {"status": "success" if initialized else "error", "initialized": initialized}
+        except Exception as exc:  # noqa: BLE001
+            _log.error(f"[D-Governance URI] xai_initialize_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    def _xai_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            framework = _get_xai_framework()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "start_decision":
+                decision_id = framework.start_decision(
+                    params["decision_type"], params.get("input_data", {})
+                )
+                return {"status": "success", "decision_id": decision_id}
+            if parsed.action == "record_step":
+                framework.record_step(
+                    params["decision_id"],
+                    params["component"],
+                    params.get("input_data"),
+                    params.get("output_data"),
+                    params.get("metadata"),
+                )
+                return {"status": "success"}
+            if parsed.action == "explain_decision":
+                explanation = framework.explain_decision(
+                    params["decision_id"],
+                    params.get("output_data"),
+                    params["confidence"],
+                )
+                return {"status": "success", "explanation": explanation.to_dict()}
+
+            return {"status": "error", "message": f"Unknown XAI action: {parsed.action}"}
+        except Exception as exc:  # noqa: BLE001
+            _log.error(f"[D-Governance URI] xai_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
     # Register routes
     router.register("governance", "committee", _committee_handler)
     router.register("governance", "committee/vote", _committee_handler)
@@ -145,5 +236,10 @@ def register_governance_routes(router: Any) -> None:
 
     # Register evolution routes
     router.register("governance", "evolution/optimize", _evolution_optimize_handler)
+    router.register("governance", "cognitive_loop/run_iteration", _cognitive_loop_handler)
+    router.register("governance", "xai/initialize", _xai_initialize_handler)
+    router.register("governance", "xai/start_decision", _xai_handler)
+    router.register("governance", "xai/record_step", _xai_handler)
+    router.register("governance", "xai/explain_decision", _xai_handler)
 
     _log.info("[*] D-Governance domain resources registered")

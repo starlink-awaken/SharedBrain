@@ -4,7 +4,7 @@ import logging
 import sqlite3
 from datetime import UTC, datetime
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 """

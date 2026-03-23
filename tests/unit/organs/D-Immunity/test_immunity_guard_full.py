@@ -31,7 +31,7 @@ from pathlib import Path
 
 import pytest
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # noqa: F401
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane  # noqa: F401
 from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
 # ── Fixtures ─────────────────────────────────────────────────

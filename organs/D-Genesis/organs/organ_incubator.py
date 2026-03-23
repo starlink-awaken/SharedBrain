@@ -33,7 +33,7 @@ _LIFECYCLE_FAILURES = (AttributeError, OSError, RuntimeError, TypeError, ValueEr
 _OPTIONAL_HEALTH_HOOK_FAILURES = (RuntimeError, TypeError, ValueError)
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
     BaseMembrane = object  # type: ignore[misc,assignment]
 

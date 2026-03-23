@@ -539,14 +539,14 @@ result = bridge.execute_tool("nks_analyze_change_impact", {
 
 Add to your `requirements.txt`:
 
-```
+``` 
 # Core dependencies (required)
-tree-sitter>=0.20.0
-tree-sitter-python>=0.20.0
+tree-sitter>=0.21.0
+tree-sitter-python>=0.21.0
 
 # Optional language support
-tree-sitter-javascript>=0.20.0
-tree-sitter-typescript>=0.20.0
+tree-sitter-javascript>=0.21.0
+tree-sitter-typescript>=0.21.0
 ```
 
 Or install directly:

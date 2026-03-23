@@ -1,3 +1,8 @@
+# ---
+# domain: D-Gateway
+# layer: organ
+# status: active
+# ---
 # Type: Organ
 # Status: ACTIVE
 # Layer: L3

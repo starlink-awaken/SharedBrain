@@ -15,7 +15,7 @@ import threading
 _log = logging.getLogger(__name__)
 
 from nucleus.interfaces.swarm import INectarEngine, TaskResult
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

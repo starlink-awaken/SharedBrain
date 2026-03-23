@@ -68,10 +68,10 @@ _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---", re.DOTALL)
 _AUTHORITY_RE = re.compile(r"^Authority:\s*(.+)$", re.MULTILINE)
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
     try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane  # noqa: F811
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane  # noqa: F811
     except ImportError:
         BaseMembrane = object  # type: ignore[misc,assignment]
 

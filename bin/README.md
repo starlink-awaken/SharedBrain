@@ -40,7 +40,7 @@ bin/
 │   ├── architecture_cleanup/  # Phased architecture cleanup orchestrator
 │   ├── validation/            # File structure validation
 │   ├── cron/                  # Scheduled maintenance jobs
-│   ├── health_dashboard.py    # Live TUI health monitor (bos-dev health)
+│   ├── health_dashboard.py    # Live TUI health monitor (bos dev health)
 │   ├── smart_test_runner.py   # Intelligent test selector (NKS-powered)
 │   ├── benchmark_nks.py       # NKS graph performance benchmarks
 │   ├── nks_dashboard.py       # NKS knowledge graph TUI
@@ -83,19 +83,20 @@ The three main entry points for daily use:
 ./bin/bos --help
 ```
 
-### 2. `bos-dev` — Developer tasks
+### 2. `bos-dev` — Developer tasks (deprecated; use `bos dev`)
 
 ```bash
-# All common dev tasks via one command
-bin/bos-dev lint              # ruff check + auto-fix
-bin/bos-dev test              # pytest tests/unit/
-bin/bos-dev check             # governance + architecture review
-bin/bos-dev health            # live TUI health dashboard
-bin/bos-dev audit             # authority-chain audit
-bin/bos-dev scan              # scan for hardcoded paths
-bin/bos-dev validate          # validate L2-Law rules
-bin/bos-dev catalog           # open the devtools catalog
-bin/bos-dev --help            # full usage
+# Compatibility shim: still works, but prints a deprecation warning.
+# Prefer the unified bos entrypoint:
+./bin/bos dev lint            # ruff check + auto-fix
+./bin/bos dev test            # pytest tests/unit/
+./bin/bos dev check           # governance + architecture review
+./bin/bos dev health          # live TUI health dashboard
+./bin/bos dev audit           # authority-chain audit
+./bin/bos dev scan            # scan for hardcoded paths
+./bin/bos dev validate        # validate L2-Law rules
+./bin/bos dev catalog         # open the devtools catalog
+bin/bos-dev --help            # compatibility shim help
 ```
 
 ### 3. `ops/bos_monitor.py` — Monitoring
@@ -114,26 +115,26 @@ Full catalog: [`docs/50-reference/52-devtools-catalog.md`](../docs/50-reference/
 
 | Tool | Command | Category |
 |------|---------|----------|
-| `health_dashboard.py` | `bin/bos-dev health` | Analysis |
-| `smart_test_runner.py` | `python bin/devtools/smart_test_runner.py` | Testing |
-| `benchmark_nks.py` | `python bin/devtools/benchmark_nks.py` | Testing |
-| `nks_dashboard.py` | `python bin/devtools/nks_dashboard.py` | Analysis |
-| `workspace_mapper.py` | `python bin/devtools/workspace_mapper.py` | Analysis |
+| `health_dashboard.py` | `./bin/bos dev health` | Analysis |
+| `smart_test_runner.py` | `python bin/devtools/testing/smart_test_runner.py` | Testing |
+| `benchmark_nks.py` | `python bin/devtools/nks/benchmark_nks.py` | Testing |
+| `nks_dashboard.py` | `python bin/devtools/monitoring/nks_dashboard.py` | Analysis |
+| `workspace_mapper.py` | `python bin/devtools/workspace/workspace_mapper.py` | Analysis |
 | `arena_engine.py` | `python bin/devtools/arena_engine.py` | Testing |
-| `architecture_review.py` | `bin/bos-dev check` | Architecture |
-| `governance/governance.py` | `bin/bos-dev check` | Architecture |
+| `architecture_review.py` | `./bin/bos dev check` | Architecture |
+| `governance/governance.py` | `./bin/bos dev check` | Architecture |
 | `governance/adr_manager.py` | `python bin/devtools/governance/adr_manager.py` | Architecture |
-| `compile_rules.py` | `python bin/devtools/compile_rules.py` | Architecture |
-| `rule_validator.py` | `bin/bos-dev validate` | Architecture |
-| `authority_audit.py` | `bin/bos-dev audit` | Architecture |
-| `scan_hardcoded_paths.py` | `bin/bos-dev scan` | Code Quality |
+| `compile_rules.py` | `python bin/devtools/rules/compile_rules.py` | Architecture |
+| `rule_validator.py` | `./bin/bos dev validate` | Architecture |
+| `authority_audit.py` | `./bin/bos dev audit` | Architecture |
+| `scan_hardcoded_paths.py` | `./bin/bos dev scan` | Code Quality |
 | `convert_print_to_log.py` | `python bin/devtools/convert_print_to_log.py` | Code Quality |
 | `repair_metadata_wrappers.py` | `python bin/devtools/repair_metadata_wrappers.py` | Code Quality |
 | `sync_ssot.py` | `python bin/devtools/sync_ssot.py` | Code Quality |
-| `impact_tracker.py` | `python bin/devtools/impact_tracker.py` | Analysis |
-| `mcp_avatar_swarm_tools.py` | `python bin/devtools/mcp_avatar_swarm_tools.py` | Ops |
-| `register_cognitive_nodes.py` | `python bin/devtools/register_cognitive_nodes.py` | Setup |
-| `doc_state_updater.py` | `python bin/devtools/doc_state_updater.py` | Docs |
+| `impact_tracker.py` | `python bin/devtools/monitoring/impact_tracker.py` | Analysis |
+| `mcp_avatar_swarm_tools.py` | `python bin/devtools/nks/mcp_avatar_swarm_tools.py` | Ops |
+| `register_cognitive_nodes.py` | `python bin/devtools/workspace/register_cognitive_nodes.py` | Setup |
+| `doc_state_updater.py` | `python bin/devtools/governance/doc_state_updater.py` | Docs |
 | `docs_alignment/cli.py` | `python bin/devtools/docs_alignment/cli.py` | Docs |
 | `hooks/yaml_metadata_hook.py` | *(pre-commit)* | Hooks |
 | `hooks/hardcoded_path_hook.py` | *(pre-commit)* | Hooks |

@@ -358,30 +358,14 @@ class BaseAdapterDaemon:
     """兼容层：旧版适配器基类接口"""
 
     @staticmethod
-    def deliver_task(task: dict[str, Any]) -> None:
-        """将任务投递给目标 Agent
-
-        未实现原因: 需要与 A2A 网络协议集成。
-        替代方案: 使用 KiroAdapterDaemon 类的 submit_task() 方法。
-        跟踪 Issue: https://github.com/xxx/issues/XXX
-        """
-        raise NotImplementedError(
-            "Use KiroAdapterDaemon.submit_task() for A2A task delivery. "
-            "See KiroAdapterDaemon class in this module."
-        )
+    def deliver_task(task: dict[str, Any]) -> str:
+        """兼容旧接口，委托给 KiroAdapterDaemon。"""
+        return KiroAdapterDaemon().deliver_task(task)
 
     @staticmethod
     def poll_response(task_id: str, timeout: int) -> dict[str, Any]:
-        """轮询目标 Agent 的响应
-
-        未实现原因: 需要与 A2A 网络协议集成。
-        替代方案: 使用 KiroAdapterDaemon 类的 get_result() 方法。
-        跟踪 Issue: https://github.com/xxx/issues/XXX
-        """
-        raise NotImplementedError(
-            "Use KiroAdapterDaemon.poll_response() for A2A response polling. "
-            "See KiroAdapterDaemon class in this module."
-        )
+        """兼容旧接口，委托给 KiroAdapterDaemon。"""
+        return KiroAdapterDaemon().poll_response(task_id, timeout)
 
 
 if __name__ == "__main__":

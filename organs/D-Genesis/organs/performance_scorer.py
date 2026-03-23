@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 
 from nucleus.interfaces.swarm import WorkerBundle
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

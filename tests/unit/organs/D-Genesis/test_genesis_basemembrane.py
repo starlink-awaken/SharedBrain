@@ -18,7 +18,7 @@ from __future__ import annotations
 # =============================================================================
 import pytest
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Genesis.organs.autonomous_evolver import AutonomousEvolver
 from organs.D_Genesis.organs.evolution_forge import EvolutionForge
 from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler

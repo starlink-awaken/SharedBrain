@@ -33,7 +33,7 @@ bin/bos daemon start              # API on :7420, Health on :8080
 
 ## 6. CLI Usage
 ```bash
-bin/bos --help                    # 40 subcommands
+bin/bos --help                    # 43 subcommands
 bin/bos pulse --limit 10          # Real-time URI monitor
 bin/bos economy balance           # Check EU balance
 bin/bos memory stats              # Memory tier statistics

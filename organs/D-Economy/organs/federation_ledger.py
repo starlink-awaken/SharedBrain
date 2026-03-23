@@ -10,6 +10,8 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 
 @dataclass
 class FederationTransaction:
@@ -23,10 +25,11 @@ class FederationTransaction:
     status: str = "pending"  # pending, committed, rejected
 
 
-class FederationLedger:
+class FederationLedger(BaseMembrane):
     """Cross-node economic ledger for federation EU transfers."""
 
     def __init__(self, db_path: str | None = None):
+        super().__init__(metadata_path="D-Economy/organs/federation_ledger.py")
         self._db_path = db_path or ":memory:"
         self._lock = threading.Lock()
         self._conn = sqlite3.connect(self._db_path, check_same_thread=False)

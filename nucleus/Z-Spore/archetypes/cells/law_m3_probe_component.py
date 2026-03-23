@@ -1,3 +1,8 @@
+# ---
+# domain: Z-Spore
+# layer: nucleus
+# status: active
+# ---
 # Type: Component
 # Status: ACTIVE
 # Layer: L2

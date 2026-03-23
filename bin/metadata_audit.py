@@ -33,11 +33,11 @@ Layer: L3
 """
 
 # Canonical import path for BaseMembrane
-CANONICAL_BASE_MEMBRANE = "nucleus.Z_Microkernel.gateways.base_membrane"
+CANONICAL_BASE_MEMBRANE = "nucleus.Z_Microkernel.organs.base_membrane"
 
 # Non-canonical patterns that are violations
 _NON_CANONICAL_MEMBRANE_RE = re.compile(
-    r"from\s+(?!nucleus\.Z_Microkernel\.gateways\.base_membrane\b)"
+    r"from\s+(?!nucleus\.Z_Microkernel\.organs\.base_membrane\b)"
     r"(?:\S+)\s+import\s+[^#\n]*\bBaseMembrane\b"
 )
 _BARE_MEMBRANE_RE = re.compile(r"from\s+base_membrane\s+import\s+[^#\n]*\bBaseMembrane\b")
@@ -93,7 +93,7 @@ def scan_root() -> list[Path]:
     unauthorized = []
     root = Path(".")
     # Allowed .py files at root
-    allowed = set()
+    allowed = {"start_worker.py"}
     for f in root.glob("*.py"):
         if f.name not in allowed:
             unauthorized.append(f)
@@ -177,7 +177,7 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
 def check_non_canonical_membrane_imports(scan_dirs: list[str]) -> list[str]:
     """Return violation strings for non-canonical BaseMembrane imports.
 
-    The canonical path is ``nucleus.Z_Microkernel.gateways.base_membrane``.
+    The canonical path is ``nucleus.Z_Microkernel.organs.base_membrane``.
     Any other path (e.g. ``from base_membrane import``) is a violation.
     """
     violations: list[str] = []

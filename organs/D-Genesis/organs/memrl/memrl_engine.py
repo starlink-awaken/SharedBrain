@@ -54,7 +54,7 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 _log = logging.getLogger(__name__)
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
     BaseMembrane = object  # type: ignore[misc,assignment]
 

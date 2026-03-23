@@ -1,3 +1,8 @@
+# ---
+# domain: D-Immunity
+# layer: organ
+# status: active
+# ---
 # Type: Organ
 # Status: ACTIVE
 # Layer: L3
@@ -30,7 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
-from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 
 class QuantumAlgorithm(Enum):

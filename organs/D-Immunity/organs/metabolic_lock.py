@@ -6,7 +6,7 @@ from typing import Any
 # mypy: disable-error-code=no-redef
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane as _BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
 
     class _BaseMembrane(BaseMembrane):
