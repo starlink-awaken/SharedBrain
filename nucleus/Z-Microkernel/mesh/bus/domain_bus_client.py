@@ -117,7 +117,7 @@ class DomainBusClient(IOrgan):
         """Initialize the domain bus client."""
         self._connect_to_bus()
         self.status = "ACTIVE"
-        _log.info("[DomainBusClient] {self.organ_id} initialized")
+        _log.info(f"[DomainBusClient] {self.organ_id} initialized")
 
     def shutdown(self) -> None:
         """Shutdown the domain bus client."""
@@ -127,7 +127,7 @@ class DomainBusClient(IOrgan):
         if self.socket:
             self.socket.close()
         self.status = "SHUTDOWN"
-        _log.info("[DomainBusClient] {self.organ_id} shutdown")
+        _log.info(f"[DomainBusClient] {self.organ_id} shutdown")
 
     def _connect_to_bus(self) -> bool:
         """Connect to the domain bus server."""
@@ -183,15 +183,15 @@ class DomainBusClient(IOrgan):
 
                                     self._handle_received_message(message)
                                 except json.JSONDecodeError:
-                                    _log.info("[DomainBusClient] Invalid JSON received: {msg_line}")
-                                except (ValueError, AttributeError, RuntimeError):
-                                    _log.info("[DomainBusClient] Error processing message: {e}")
+                                    _log.info(f"[DomainBusClient] Invalid JSON received: {msg_line}")
+                                except (ValueError, AttributeError, RuntimeError) as e:
+                                    _log.info(f"[DomainBusClient] Error processing message: {e}")
             except BlockingIOError:
                 # No data available, continue
                 time.sleep(0.01)
-            except (OSError, RuntimeError):
+            except (OSError, RuntimeError) as e:
                 if self.running:  # Only print error if not shutting down intentionally
-                    _log.info("[DomainBusClient] Error receiving messages: {e}")
+                    _log.info(f"[DomainBusClient] Error receiving messages: {e}")
                 break
 
     def _handle_received_message(self, message: BusMessage) -> None:
@@ -222,7 +222,7 @@ class DomainBusClient(IOrgan):
                                 f"[DomainBusClient] Error executing handler for {handler_key}: {e}"
                             )
                     else:
-                        _log.info("[DomainBusClient] No handler for operation: {handler_key}")
+                        _log.info(f"[DomainBusClient] No handler for operation: {handler_key}")
 
     def register_handler(self, operation: str, handler: Callable[[BusMessage], Any]) -> None:
         """Register a handler for incoming messages with the specified operation."""
@@ -269,8 +269,8 @@ class DomainBusClient(IOrgan):
 
             self.socket.sendall(message_json.encode("utf-8"))
             return message
-        except OSError:
-            _log.info("[DomainBusClient] Error sending message: {e}")
+        except OSError as e:
+            _log.info(f"[DomainBusClient] Error sending message: {e}")
             return None
 
     def send_request(
@@ -300,7 +300,7 @@ class DomainBusClient(IOrgan):
                     del self.pending_responses[correlation_id]
                     return response.payload
                 else:
-                    _log.info("[DomainBusClient] Timeout waiting for response to {correlation_id}")
+                    _log.info(f"[DomainBusClient] Timeout waiting for response to {correlation_id}")
                     return None
         finally:
             # Clean up
@@ -336,8 +336,8 @@ class DomainBusClient(IOrgan):
 
             self.socket.sendall(message_json.encode("utf-8"))
             return True
-        except OSError:
-            _log.info("[DomainBusClient] Error sending event: {e}")
+        except OSError as e:
+            _log.info(f"[DomainBusClient] Error sending event: {e}")
             return False
 
     def broadcast_event(self, operation: str, payload: dict[str, Any]) -> bool:
