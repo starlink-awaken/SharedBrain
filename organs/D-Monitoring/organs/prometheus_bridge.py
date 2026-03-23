@@ -49,7 +49,7 @@ def _is_supported_prometheus_bridge_error(exc: BaseException) -> bool:
 
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover
 
     class BaseMembrane:  # type: ignore[no-redef]

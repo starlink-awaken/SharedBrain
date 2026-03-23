@@ -28,7 +28,7 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from organs.D_Monitoring.slo_dashboard import SLODashboard, get_slo_dashboard
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:  # pragma: no cover — fallback stub for isolated environments
 
     class BaseMembrane:  # type: ignore[no-redef]

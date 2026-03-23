@@ -1,3 +1,8 @@
+# ---
+# domain: D-Governance
+# layer: organ
+# status: active
+# ---
 """
 Ethical AI Governance Framework
 
@@ -15,15 +20,13 @@ Maturity: 99
 Author: @Sage
 """
 
+from __future__ import annotations
+
 import asyncio
 import time
-from typing import Dict, Any, List, Optional
 from dataclasses import dataclass
 from enum import Enum
-
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+from typing import Any, Dict, List, Optional
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 

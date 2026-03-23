@@ -1,3 +1,8 @@
+# ---
+# domain: D-Immunity
+# layer: organ
+# status: active
+# ---
 """
 Privacy Vault - Full-Chain Privacy Protection
 
@@ -12,16 +17,14 @@ Maturity: 99
 Author: @Sage
 """
 
+from __future__ import annotations
+
 import asyncio
 import hashlib
 import secrets
-from typing import Dict, Any, List, Optional, Tuple
 from dataclasses import dataclass
 from enum import Enum
-
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+from typing import Any, Dict, List, Optional, Tuple
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 

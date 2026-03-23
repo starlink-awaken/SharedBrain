@@ -18,7 +18,7 @@ import time
 
 from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

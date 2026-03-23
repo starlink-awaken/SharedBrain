@@ -220,6 +220,14 @@ def test_immunity_main_controller_source_avoids_path_injection() -> None:
     assert "sys.path.insert" not in source
     assert "sys.path.append" not in source
 
+
+def test_immunity_privacy_vault_source_avoids_path_injection() -> None:
+    source = (PROJECT_ROOT / "organs/D-Immunity/organs/privacy_vault.py").read_text(
+        encoding="utf-8"
+    )
+    assert "sys.path.insert" not in source
+    assert "sys.path.append" not in source
+
     def test_has_metadata_path(self, tmp_db):
         obj = RolePermissionManager(db_path=tmp_db)
         assert hasattr(obj, "metadata_path")
