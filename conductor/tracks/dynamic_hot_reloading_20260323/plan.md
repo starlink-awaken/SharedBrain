@@ -1,6 +1,6 @@
 # Implementation Plan: Dynamic Hot-Reloading (TRK-026-SYS)
 
-## Phase 1: Foundation - Atomic Hot-Loader
+## Phase 1: Foundation - Atomic Hot-Loader [checkpoint: dad9a48]
 - [x] Task: Create `HotLoader` (78da7b1) utility in `nucleus/Z_Microkernel/infrastructure/hot_loader.py`.
     - [ ] Implement `validate_source(code)` using `ast.parse` to guard against syntax errors.
     - [ ] Implement `safe_reload(module_path)` using `importlib` and `sys.modules` manipulation.
@@ -8,7 +8,7 @@
 - [x] Task: TDD - Core unit tests (78da7b1) for the hot-loading mechanism.
     - [ ] Verify that invalid code does not crash the process.
     - [ ] Verify that updated class definitions are reflected in new instances.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 1 (dad9a48): Foundation' (Protocol in workflow.md)
 
 ## Phase 2: Orchestration - Hybrid Triggers
 - [ ] Task: Register `bos://sys/hot-reload` handler in the Microkernel.
