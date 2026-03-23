@@ -31,10 +31,12 @@ jobs:
       - name: Run tests with coverage
         run: |
           python -m pytest tests/ \
-            --cov=. \
+            --cov=bin \
+            --cov=nucleus \
+            --cov=organs \
             --cov-report=xml \
             --cov-report=term-missing \
-            --cov-fail-under=55 \
+            --cov-fail-under=70 \
             -v \
             --tb=short
 

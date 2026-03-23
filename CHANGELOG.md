@@ -30,6 +30,31 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [8.0.0] - 2026-04-28
+
+### Codename: Omega
+
+### Added
+- **LLM Intelligent Assistant**: natural-language CLI entrypoint via `bos assistant`
+- **Quantum-Safe Cryptography**: ML-KEM-768 and SLH-DSA integration for Phase 4 security hardening
+- **XAI Framework**: `bos xai` decision explanations, history, audit, and stats workflows
+- **Self-Healing Engine**: `bos heal` status, run, history, and configuration flows
+- **Edge Computing Platform**: lightweight 256MB-oriented edge execution model
+- **Federated Learning Platform**: privacy-preserving distributed model updates with DP-SGD patterns
+- **Privacy Vault**: end-to-end privacy protection primitives for sensitive data handling
+- **Ethical AI Governance**: fairness, transparency, accountability, and value-alignment checks
+- **Phase 4 Release Artifacts**: production readiness docs and `demos/run_phase4_demo.py`
+
+### Changed
+- Canonical project metadata aligned around **v8.0.0-OMEGA / Phase 4 / 99.2% maturity**
+- CLI surface expanded to **43 top-level commands**
+
+### Fixed
+- Phase 4 verification/import-path follow-up fixes
+- Security follow-up items from code review and release hardening
+
+---
+
 ## [7.0.0] - 2026-03-21
 
 ### Codename: Omni-Sovereign Singularity

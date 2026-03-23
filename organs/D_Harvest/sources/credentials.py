@@ -12,14 +12,48 @@ Provides secure runtime credential management for sources that require
 dynamic authentication (e.g., OAuth tokens, API keys with expiration).
 Credentials are never stored in YAML configuration files.
 """
+import importlib
 import json
 import logging
+import os
+import stat
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from cryptography.fernet import InvalidToken
+
 _log = logging.getLogger(__name__)
+_FERNET_TOKEN_PREFIX = "gAAAA"
+
+
+def _get_secret_shield() -> Any | None:
+    """Load the optional SecretShield singleton without a static cross-organ import."""
+    try:
+        secret_shield_module = importlib.import_module(
+            "organs.D_Immunity.organs.secret_shield"
+        )
+    except (ImportError, ModuleNotFoundError):
+        return None
+    return getattr(secret_shield_module, "Shield", None)
+
+
+def _write_private_json(path: Path, payload: dict[str, Any]) -> None:
+    """Persist credential material with owner-only permissions."""
+    temp_path = path.with_suffix(f"{path.suffix}.tmp")
+    fd = os.open(
+        temp_path,
+        os.O_WRONLY | os.O_CREAT | os.O_TRUNC,
+        stat.S_IRUSR | stat.S_IWUSR,
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, indent=2)
+        os.replace(temp_path, path)
+    except (OSError, TypeError, ValueError):
+        temp_path.unlink(missing_ok=True)
+        raise
 
 
 @dataclass
@@ -94,15 +128,18 @@ class CredentialInjector:
             # Store in memory cache
             self._memory_cache[source_id] = credential
 
-            # Store to disk (encrypted in production, plaintext for now)
+            # Store to disk (encrypted via SecretShield)
             credential_path = self._get_credential_path(source_id)
-            with open(credential_path, "w") as f:
-                json.dump(credential.to_dict(), f, indent=2)
+            cred_dict = credential.to_dict()
+            shield = _get_secret_shield()
+            if shield is not None:
+                cred_dict["value"] = shield.seal(cred_dict["value"])
+            _write_private_json(credential_path, cred_dict)
 
             _log.info(f"Credential stored for source {source_id}")
             return True
 
-        except (OSError, json.JSONDecodeError) as e:
+        except (OSError, TypeError, ValueError, json.JSONDecodeError) as e:
             _log.error(f"Failed to store credential for {source_id}: {e}")
             return False
 
@@ -132,12 +169,31 @@ class CredentialInjector:
             return None
 
         try:
-            with open(credential_path) as f:
+            with open(credential_path, encoding="utf-8") as f:
                 data = json.load(f)
+
+            raw_value = data["value"]
+            shield = _get_secret_shield()
+            needs_reseal = False
+            if shield is not None:
+                try:
+                    raw_value = shield.reveal(raw_value)
+                except InvalidToken:
+                    if isinstance(raw_value, str) and raw_value.startswith(_FERNET_TOKEN_PREFIX):
+                        _log.error(
+                            "Failed to decrypt credential for %s: sealed token is invalid",
+                            source_id,
+                        )
+                        return None
+                    _log.warning(
+                        "Credential for %s is stored in legacy plaintext; migrating to sealed storage",
+                        source_id,
+                    )
+                    needs_reseal = True
 
             credential = Credential(
                 credential_type=data["credential_type"],
-                value=data["value"],
+                value=raw_value,
                 expires_at=data.get("expires_at"),
                 metadata=data.get("metadata", {}),
             )
@@ -145,12 +201,14 @@ class CredentialInjector:
             if credential.is_valid():
                 # Cache in memory
                 self._memory_cache[source_id] = credential
+                if needs_reseal:
+                    self.set_credential(source_id, credential)
                 return credential
             else:
                 _log.warning(f"Credential for {source_id} is expired")
                 return None
 
-        except (OSError, json.JSONDecodeError, KeyError) as e:
+        except (OSError, TypeError, json.JSONDecodeError, KeyError) as e:
             _log.error(f"Failed to load credential for {source_id}: {e}")
             return None
 

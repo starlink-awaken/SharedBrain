@@ -8,7 +8,7 @@ SHELL := /bin/bash
 .PHONY: help install install-dev test test-unit test-integration lint format type-check audit clean docs docker-build docker-up docker-down pulse
 
 help: ## Show this help message
-	@echo "SharedBrain B-OS v5.5.0 — Developer Commands"
+	@echo "SharedBrain B-OS v8.0.0-OMEGA — Developer Commands"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
@@ -30,7 +30,7 @@ test-integration: ## Run integration tests
 	python3 -m pytest tests/integration/ -q --timeout=120 --override-ini="addopts=" --tb=short
 
 test-coverage: ## Run tests with coverage report
-	python3 -m pytest tests/unit/ --cov=nucleus --cov=organs --cov-report=html --cov-report=term-missing --timeout=60 --override-ini="addopts="
+	python3 -m pytest tests/unit/ --cov=bin --cov=nucleus --cov=organs --cov-report=html --cov-report=term-missing --timeout=60 --override-ini="addopts="
 
 # --- Code Quality ---
 lint: ## Run ruff linter
