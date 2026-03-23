@@ -47,4 +47,4 @@ jobs:
       - name: Run full test suite
         run: |
           pip install -r requirements.txt 2>/dev/null || pip install pyyaml jsonschema psutil fastapi uvicorn 2>/dev/null || true
-          pytest tests/ -q --tb=short --ignore=tests/e2e --ignore=tests/benchmark || true
+          pytest tests/ -q --tb=short --ignore=tests/e2e --ignore=tests/benchmark
