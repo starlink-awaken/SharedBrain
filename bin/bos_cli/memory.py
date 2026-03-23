@@ -93,12 +93,22 @@ class _OfflineMemoryReader:
         except sqlite3.OperationalError:
             return []
 
+    # SQL injection prevention: allowed tables for dynamic queries
+    _ALLOWED_TABLES = {"ltm_nodes", "warm_entries", "cold_triples", "fact_triples"}
+    _ALLOWED_COLUMNS = {"created_at", "updated_at", "last_accessed", "last_modified", "status"}
+
     def _count(self, db: Path, table: str) -> int:
-        rows = self._query(db, f"SELECT COUNT(*) AS n FROM {table}")  # noqa: S608
+        if table not in self._ALLOWED_TABLES:
+            raise ValueError(f"Table '{table}' not in allowed list: {self._ALLOWED_TABLES}")
+        rows = self._query(db, f"SELECT COUNT(*) AS n FROM {table}")
         return int(rows[0]["n"]) if rows else 0
 
     def _last_activity(self, db: Path, table: str, ts_col: str) -> float | None:
-        rows = self._query(db, f"SELECT MAX({ts_col}) AS ts FROM {table}")  # noqa: S608
+        if table not in self._ALLOWED_TABLES:
+            raise ValueError(f"Table '{table}' not in allowed list: {self._ALLOWED_TABLES}")
+        if ts_col not in self._ALLOWED_COLUMNS:
+            raise ValueError(f"Column '{ts_col}' not in allowed list: {self._ALLOWED_COLUMNS}")
+        rows = self._query(db, f"SELECT MAX({ts_col}) AS ts FROM {table}")
         v = rows[0]["ts"] if rows else None
         return float(v) if v is not None else None
 

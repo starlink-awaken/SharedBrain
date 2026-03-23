@@ -127,8 +127,11 @@ def _get_tasks_list(limit: int = 50) -> list:
         if DB_TASKS.exists():
             conn = sqlite3.connect(f"file:{DB_TASKS}?mode=ro", uri=True, timeout=5.0)
             cursor = conn.cursor()
+            # SQL injection prevention: validate limit parameter
+            limit = int(limit) if isinstance(limit, (int, str)) and int(limit) > 0 else 20
             cursor.execute(
-                f"SELECT id, summary, status, assigned_worker, created_at FROM tasks ORDER BY created_at DESC LIMIT {limit}"
+                "SELECT id, summary, status, assigned_worker, created_at FROM tasks ORDER BY created_at DESC LIMIT ?",
+                (limit,)
             )
             for row in cursor.fetchall():
                 tasks.append(
