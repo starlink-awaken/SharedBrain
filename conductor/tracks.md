@@ -160,3 +160,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 利维坦指挥中心：全交互 TUI 与 Grafana 深度集成**
 *Link: [./tracks/command_center_20260321/](./tracks/command_center_20260321/)*
+
+---
+
+- [ ] **Track: 对“动态热加载（Hot-Reloading）”制定新的计划**
+*Link: [./tracks/dynamic_hot_reloading_20260323/](./tracks/dynamic_hot_reloading_20260323/)*
