@@ -3,7 +3,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.model_validator import ValidationResult as ValidationResult
 from organs.D_Execution.organs.snapshot_manager import SnapshotInfo as SnapshotInfo
 

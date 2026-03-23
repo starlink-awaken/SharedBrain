@@ -7,7 +7,7 @@ Owner: '@Prime'
 Created: 2026-02-18
 Updated: 2026-04-28
 Layer: L0
-Maturity: 100
+Maturity: 99.2
 Constraint: IMMUTABLE
 Membrane:
   Protocol: Sovereign_Contract_v3
@@ -153,8 +153,8 @@ SOUL : Constitution ∧ Manifesto ∧ Covenant
 Signed by: @Prime
 Witnessed by: @Kiro
 Date: 2026-03-17
-Version: 3.0.0-omega
-Hash: [SOUL_HASH_v3.0.0-omega]
+Version: 8.0.0-OMEGA
+Hash: [SOUL_HASH_v8.0.0-OMEGA]
 Architecture: Omni-Sovereign Federated Microkernel
 Commitment: 永恒主权，主权自愈
 ```

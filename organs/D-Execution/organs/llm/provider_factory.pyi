@@ -1,6 +1,6 @@
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider as AnthropicProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider as GeminiProvider
 from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider as OpenAIProvider

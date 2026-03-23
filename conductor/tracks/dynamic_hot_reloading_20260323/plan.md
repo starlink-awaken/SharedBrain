@@ -1,0 +1,30 @@
+# Implementation Plan: Dynamic Hot-Reloading (TRK-026-SYS)
+
+## Phase 1: Foundation - Atomic Hot-Loader [checkpoint: dad9a48]
+- [x] Task: Create `HotLoader` (78da7b1) utility in `nucleus/Z_Microkernel/infrastructure/hot_loader.py`.
+    - [ ] Implement `validate_source(code)` using `ast.parse` to guard against syntax errors.
+    - [ ] Implement `safe_reload(module_path)` using `importlib` and `sys.modules` manipulation.
+    - [ ] Implement state snapshotting/rollback for failed reloads.
+- [x] Task: TDD - Core unit tests (78da7b1) for the hot-loading mechanism.
+    - [ ] Verify that invalid code does not crash the process.
+    - [ ] Verify that updated class definitions are reflected in new instances.
+- [x] Task: Conductor - User Manual Verification .Phase 1 (dad9a48): Foundation' (Protocol in workflow.md)
+
+## Phase 2: Orchestration - Hybrid Triggers
+- [ ] Task: Register `bos://sys/hot-reload` handler in the Microkernel.
+- [ ] Task: Implement `FSWatcher` service to monitor `nucleus/Z-Spore/archetypes/cells/`.
+    - [ ] Ensure debouncing to prevent multiple reloads during rapid file writes.
+- [ ] Task: TDD - Integration tests for URI and Watcher triggers.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Orchestration' (Protocol in workflow.md)
+
+## Phase 3: Loop Closure - Evolution Sync
+- [ ] Task: Bridge `SporeDistiller` (TRK-025) with `HotLoader`.
+    - [ ] Automatically reload new archetypes upon "Reverse Transcription" completion.
+- [ ] Task: Implement "Live Instance Patching" for long-lived organ instances.
+- [ ] Task: Full integration test: Fact -> Distill -> Commit -> Auto-Reload.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Loop Closure' (Protocol in workflow.md)
+
+## Phase 4: Observability - Neuro-Viz Dash
+- [ ] Task: Update the Event Bus to broadcast reload status events.
+- [ ] Task: Add "Generation/Version" tracking to the TUI Dashboard.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Observability' (Protocol in workflow.md)

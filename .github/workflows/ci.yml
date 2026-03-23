@@ -41,7 +41,7 @@ jobs:
 
       - name: Run Core Diagnostics (Pytest)
         run: |
-          python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=short --cov=. --cov-fail-under=70
+          python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=short --cov=bin --cov=nucleus --cov=organs --cov-fail-under=70
 
   governance-health-check:
     name: Governance & Architecture Review

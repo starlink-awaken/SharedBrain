@@ -33,7 +33,7 @@
 - 🤖 **Multi-Agent Consensus** — Committee deliberation driven by `@Builder`, `@Devil`, `@Sage`
 - 🌾 **Knowledge Harvesting** — D-Harvest for automated web content extraction and knowledge graph building
 - 🔄 **Knowledge Pipeline** — D-Harvest → D-KnowledgeIntegration → D-Execution closed-loop system
-- 💻 **100% CLI Coverage** — 51 subcommands covering all domain organs and BOS URI endpoints
+- 💻 **100% CLI Coverage** — 43 top-level commands covering all domain organs and BOS URI endpoints
 - 🔗 **Cross-Context Association Engine** — TRK-030: cross-domain knowledge linking
 - ⚙️ **Physical Resource Enforcement** — TRK-031: real resource limits (not annotation-only)
 - ✅ **E2E Full-Chain Validation** — 58/58 steps verified end-to-end
@@ -216,9 +216,9 @@ make format
 | Python code | 168,000+ lines |
 | Tests | 12,300+ across 848 files |
 | Domain organs | 12 |
-| CLI commands | 40 |
+| CLI commands | 43 |
 | Demo scripts | 132 (14 categories) |
 
 ---
 
-**🐋 SharedBrain B-OS v7.0.0-SINGULARITY** — 永恒主权，主权自愈。
+**🐋 SharedBrain B-OS v8.0.0-OMEGA** — 永恒主权，主权自愈。

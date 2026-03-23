@@ -1,9 +1,9 @@
 """
 Conftest for D-Execution swarm unit tests.
 
-Injects lightweight stubs for nucleus.Z_Microkernel.gateways.base_membrane
-to break the circular import cycle that exists between base_membrane.py and
-nucleus/Z_Microkernel/organs/__init__.py before test modules are collected.
+Injects lightweight stubs for the legacy and canonical BaseMembrane import
+paths to break the circular import cycle that exists between base_membrane.py
+and nucleus/Z_Microkernel/organs/__init__.py before test modules are collected.
 """
 
 from __future__ import annotations
@@ -148,10 +148,10 @@ def _inject_stubs() -> None:
             ↑                         ↓
         nucleus.Z_Microkernel.organs.__init__  (imports BaseMembrane)
 
-    By registering `nucleus.Z_Microkernel.gateways.base_membrane` in
-    sys.modules with our stub BEFORE the real module executes, any
-    subsequent ``from nucleus.Z_Microkernel.gateways.base_membrane import
-    BaseMembrane`` will pull from our stub and skip the circular chain.
+    By registering both BaseMembrane import paths in sys.modules with our
+    stub BEFORE the real module executes, subsequent imports from either the
+    legacy gateways path or the canonical organs path will pull from the
+    shared stub class and skip the circular chain.
     """
 
     _PROJECT_ROOT = ensure_project_root_on_sys_path()
@@ -169,6 +169,7 @@ def _inject_stubs() -> None:
         "nucleus.Z_Microkernel.gateways.base_membrane",
         "nucleus.Z_Microkernel.organs",
         "nucleus.Z_Microkernel.organs.paths",
+        "nucleus.Z_Microkernel.organs.base_membrane",
     )
     try:
         for module_name in real_microkernel_modules:
@@ -205,7 +206,13 @@ def _inject_stubs() -> None:
         bm.BaseMembrane = BaseMembrane
         sys.modules["nucleus.Z_Microkernel.gateways.base_membrane"] = bm
 
-    # ── 4. nucleus.Z_Microkernel.organs namespace ────────────────────────────
+    # ── 4. nucleus.Z_Microkernel.organs.base_membrane ────────────────────────
+    if "nucleus.Z_Microkernel.organs.base_membrane" not in sys.modules:
+        organs_bm = types.ModuleType("nucleus.Z_Microkernel.organs.base_membrane")
+        organs_bm.BaseMembrane = BaseMembrane
+        sys.modules["nucleus.Z_Microkernel.organs.base_membrane"] = organs_bm
+
+    # ── 5. nucleus.Z_Microkernel.organs namespace ────────────────────────────
     if "nucleus.Z_Microkernel.organs" not in sys.modules:
         organs = types.ModuleType("nucleus.Z_Microkernel.organs")
         organs.__path__ = [str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "organs")]
@@ -213,13 +220,13 @@ def _inject_stubs() -> None:
         organs.BaseMembrane = BaseMembrane
         sys.modules["nucleus.Z_Microkernel.organs"] = organs
 
-    # ── 5. nucleus.Z_Microkernel.organs.paths ───────────────────────────────
+    # ── 6. nucleus.Z_Microkernel.organs.paths ───────────────────────────────
     if "nucleus.Z_Microkernel.organs.paths" not in sys.modules:
         paths_mod = types.ModuleType("nucleus.Z_Microkernel.organs.paths")
         paths_mod.ProjectPaths = _ProjectPaths
         sys.modules["nucleus.Z_Microkernel.organs.paths"] = paths_mod
 
-    # ── 6. nucleus.interfaces — prefer the real package to avoid leaking an
+    # ── 7. nucleus.interfaces — prefer the real package to avoid leaking an
     # incomplete stub into unrelated test suites during collection.
     if "nucleus.interfaces" not in sys.modules:
         try:
@@ -232,7 +239,7 @@ def _inject_stubs() -> None:
             ni.ISecurity = _ISecurity
             sys.modules["nucleus.interfaces"] = ni
 
-    # ── 7. Optional organs the managers try to lazy-import ──────────────────
+    # ── 8. Optional organs the managers try to lazy-import ──────────────────
     # SynapseRegistry — expose get_synapse_registry so other test suites
     # (e.g. D-Immunity) don't fail when this stub bleeds into their collection.
     if "nucleus.Z_Microkernel.organs.synapse_registry" not in sys.modules:
@@ -253,9 +260,9 @@ def _inject_stubs() -> None:
             mw_stub = types.ModuleType("nucleus.Z_Microkernel.organs.metabolic_watchdog")
             sys.modules["nucleus.Z_Microkernel.organs.metabolic_watchdog"] = mw_stub
 
-    # ── 8. Project root is already on sys.path above ─────────────────────────
+    # ── 9. Project root is already on sys.path above ─────────────────────────
 
-    # ── 9. Pre-import syntax_auditor so cached in sys.modules before BOS_ROOT
+    # ── 10. Pre-import syntax_auditor so cached in sys.modules before BOS_ROOT
     #        is changed by the bos_sandbox fixture (avoids lazy-import failures)
     try:
         importlib.import_module("organs.D_Immunity.organs.syntax_auditor")

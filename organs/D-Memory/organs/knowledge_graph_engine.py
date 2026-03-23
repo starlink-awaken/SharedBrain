@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 """

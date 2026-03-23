@@ -4,7 +4,7 @@
 -r requirements/core.txt
 
 # For development dependencies, use:
-# pip install -r requirements/dev.txt
+# pip install -r requirements-dev.txt
 
 # For memory domain dependencies (heavy ML), use:
 # pip install -r requirements/memory.txt

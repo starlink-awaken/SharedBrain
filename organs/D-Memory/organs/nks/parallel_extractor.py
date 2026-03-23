@@ -8,7 +8,7 @@ from importlib import import_module
 from multiprocessing import cpu_count
 from typing import Any, TypeVar
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .graph_store import CandidateEntity, CandidateRelation
 

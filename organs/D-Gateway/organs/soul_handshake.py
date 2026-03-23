@@ -94,7 +94,9 @@ class SoulHandshake(BaseMembrane):
         super().__init__(metadata_path="organs/D-Gateway/organs/soul_handshake.py")
         self.node_id = node_id
         # 从环境变量或参数获取集群密钥
-        self.cluster_key = cluster_key or os.environ.get("BOS_CLUSTER_KEY", "DEFAULT_SECRET_KEY")
+        self.cluster_key = cluster_key or os.environ.get("BOS_CLUSTER_KEY")
+        if not self.cluster_key:
+            raise ValueError("BOS_CLUSTER_KEY environment variable is required")
         self.registry = ClusterRegistry()
         self._peer_nodes: dict[str, dict] = {}
 

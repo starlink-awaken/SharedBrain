@@ -20,6 +20,7 @@ _EXECUTION_CONFTST_KEYS = (
     "nucleus.Z_Microkernel.gateways.base_membrane",
     "nucleus.Z_Microkernel.organs",
     "nucleus.Z_Microkernel.organs.paths",
+    "nucleus.Z_Microkernel.organs.base_membrane",
     "nucleus.interfaces",
     "nucleus.Z_Microkernel.organs.synapse_registry",
     "nucleus.Z_Microkernel.organs.metabolic_watchdog",
@@ -100,6 +101,7 @@ def test_inject_stubs_propagates_external_real_path_syntax_auditor_error(
         "nucleus.Z_Microkernel.gateways.base_membrane",
         "nucleus.Z_Microkernel.organs",
         "nucleus.Z_Microkernel.organs.paths",
+        "nucleus.Z_Microkernel.organs.base_membrane",
     }
 
     def fake_import_module(name: str, package: str | None = None):

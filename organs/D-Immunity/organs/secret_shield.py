@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import os
+import stat
 from pathlib import Path
 
 from cryptography.fernet import Fernet
@@ -51,13 +52,33 @@ class SecretShield(BaseMembrane):
         self.cipher = self._init_cipher()
 
     def _init_cipher(self) -> Fernet:
+        self.key_file.parent.mkdir(parents=True, exist_ok=True)
         if not self.key_file.exists():
             key = Fernet.generate_key()
-            self.key_file.write_bytes(key)
-            _log.info("🛡️ [Shield] 已生成新的物理秘钥: {self.key_file}")
+            try:
+                fd = os.open(
+                    self.key_file,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                    stat.S_IRUSR | stat.S_IWUSR,
+                )
+            except FileExistsError:
+                key = self.key_file.read_bytes()
+            else:
+                with os.fdopen(fd, "wb") as key_handle:
+                    key_handle.write(key)
+                _log.info(f"🛡️ [Shield] 已生成新的物理秘钥: {self.key_file}")
         else:
             key = self.key_file.read_bytes()
+        self._harden_key_permissions()
         return Fernet(key)
+
+    def _harden_key_permissions(self) -> None:
+        """Keep the master key private to the current user."""
+        desired_mode = stat.S_IRUSR | stat.S_IWUSR
+        current_mode = stat.S_IMODE(self.key_file.stat().st_mode)
+        if current_mode != desired_mode:
+            self.key_file.chmod(desired_mode)
+            _log.info(f"🛡️ [Shield] 已收紧秘钥文件权限: {self.key_file}")
 
     def seal(self, data: str) -> str:
         """加密数据 (Seal)"""
@@ -78,5 +99,5 @@ if __name__ == "__main__":
     # 动作是否真实？是的，生成物理秘钥文件并进行加解密测试。
     secret = "sk-antigravity-test-12345"
     token = Shield.seal(secret)
-    _log.info("🔒 [Shield] 已加密: {token[:20]}...")
-    _log.info("🔓 [Shield] 已还原: {Shield.reveal(token)}")
+    _log.info(f"🔒 [Shield] 已加密: {token[:20]}...")
+    _log.info(f"🔓 [Shield] 已还原: {Shield.reveal(token)}")

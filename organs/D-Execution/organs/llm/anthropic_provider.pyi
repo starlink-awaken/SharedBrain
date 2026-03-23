@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.llm.provider import LLMProvider as LLMProvider
 from organs.D_Execution.organs.llm.provider import LLMRequest as LLMRequest
 from organs.D_Execution.organs.llm.provider import LLMResponse as LLMResponse

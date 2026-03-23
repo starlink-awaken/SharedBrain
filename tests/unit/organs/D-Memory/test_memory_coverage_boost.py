@@ -614,7 +614,7 @@ class TestMemoryHarvestScheduler(unittest.TestCase):
         self.assertTrue(s.validate_internal_state())
 
     def test_basemembrane_inherited(self):
-        from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
         s = self.MemoryHarvestScheduler()
         self.assertIsInstance(s, BaseMembrane)

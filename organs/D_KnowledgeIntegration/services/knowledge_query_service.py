@@ -12,9 +12,12 @@
 
 from __future__ import annotations
 
+import importlib
 import logging
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
+
+import numpy as np
 
 from organs.D_KnowledgeIntegration.core.exceptions import QueryError
 from organs.D_KnowledgeIntegration.core.interfaces import (
@@ -26,6 +29,16 @@ if TYPE_CHECKING:
     from organs.D_Memory.organs.fact_graph import FactGraph
 
 _log = logging.getLogger(__name__)
+
+SIMILARITY_THRESHOLD = 0.3
+
+try:
+    _embedding_module = importlib.import_module("organs.D_Memory.organs.embedding_engine")
+    EmbeddingEngine = _embedding_module.EmbeddingEngine
+    HAS_EMBEDDING = True
+except (ImportError, AttributeError):
+    EmbeddingEngine = None
+    HAS_EMBEDDING = False
 
 
 class KnowledgeQueryService(IKnowledgeQueryService):
@@ -53,6 +66,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             "subject_queries": 0,
             "errors": 0,
         }
+        self._embedding_engine = self._create_embedding_engine()
 
     async def query_knowledge(
         self,
@@ -98,9 +112,10 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         self, query_text: str, limit: int = 100, time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """
-        语义搜索 - 基于关键词匹配与相关性评分
+        语义搜索 - 优先向量检索，失败时回退到关键词匹配
 
-        使用FactGraph底层SQL执行LIKE搜索，按词频与时效性排序。
+        优先使用EmbeddingEngine计算查询与候选三元组的余弦相似度。
+        当EmbeddingEngine不可用或向量检索显式失败时，回退到FactGraph底层SQL执行LIKE搜索。
 
         Args:
             query_text: 查询文本
@@ -112,6 +127,72 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         """
         _log.debug(f"Semantic search: {query_text}")
 
+        vector_results = self._semantic_vector_search(query_text, limit, time_window_hours)
+        if vector_results is not None:
+            return vector_results
+
+        return self._semantic_keyword_search(query_text, limit, time_window_hours)
+
+    def _create_embedding_engine(self) -> Any | None:
+        """初始化EmbeddingEngine，失败时显式记录并使用关键词回退。"""
+        if not HAS_EMBEDDING or EmbeddingEngine is None:
+            _log.info("EmbeddingEngine unavailable; semantic search will use keyword fallback")
+            return None
+
+        try:
+            return EmbeddingEngine()
+        except (OSError, ValueError, RuntimeError) as e:
+            _log.warning(f"EmbeddingEngine initialization failed: {e}")
+            return None
+
+    def _semantic_vector_search(
+        self, query_text: str, limit: int, time_window_hours: int | None
+    ) -> list[KnowledgeTriple] | None:
+        """执行向量语义检索，返回None表示需要显式回退到关键词检索。"""
+        if self._embedding_engine is None:
+            return None
+
+        try:
+            query_vector = self._embedding_engine.get_embedding(query_text)
+            if query_vector is None:
+                _log.warning(
+                    "EmbeddingEngine returned no query embedding; falling back to keyword search"
+                )
+                return None
+
+            candidates = self._fg.query()
+            scored_triples: list[tuple[float, KnowledgeTriple]] = []
+            for row in candidates or []:
+                triple_text = self._build_triple_text(row)
+                triple_vector = self._embedding_engine.get_embedding(triple_text)
+                if triple_vector is None:
+                    continue
+
+                similarity = self._cosine_similarity(query_vector, triple_vector)
+                if similarity < SIMILARITY_THRESHOLD:
+                    continue
+
+                triple = self._build_knowledge_triple(
+                    row,
+                    extra_metadata={"similarity": similarity},
+                )
+                if triple is not None:
+                    scored_triples.append((similarity, triple))
+        except (OSError, ValueError, KeyError, RuntimeError) as e:
+            _log.warning(f"Embedding semantic search failed; falling back to keyword search: {e}")
+            return None
+
+        scored_triples.sort(key=lambda item: item[0], reverse=True)
+        triples = [triple for _, triple in scored_triples[:limit]]
+
+        if time_window_hours:
+            return self._filter_by_time_window(triples, time_window_hours)
+        return triples
+
+    def _semantic_keyword_search(
+        self, query_text: str, limit: int, time_window_hours: int | None
+    ) -> list[KnowledgeTriple]:
+        """执行基于关键词与时效性的SQL语义回退检索。"""
         keywords = [kw.lower() for kw in query_text.strip().split() if len(kw) >= 2]
         if not keywords:
             return []
@@ -234,41 +315,15 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         if not results:
             return []
 
-        triples = []
-        now = datetime.now(UTC)
+        triples: list[KnowledgeTriple] = []
 
         for row in results:
-            try:
-                # FactGraph 返回字段: sub, pred, obj
-                sub = row.get("sub") or row.get("subject", "")
-                pred = row.get("pred") or row.get("predicate", "")
-                obj = row.get("obj") or row.get("object", "")
+            triple = self._build_knowledge_triple(row)
+            if triple is not None:
+                triples.append(triple)
 
-                # 提取元数据
-                metadata = {
-                    "source": row.get("source_node_id", row.get("source", "unknown")),
-                    "timestamp": row.get("timestamp", ""),
-                }
-
-                # 时间窗口过滤
-                if time_window_hours:
-                    ts_str = row.get("timestamp", "")
-                    if ts_str:
-                        try:
-                            ts = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
-                            age_hours = (now - ts).total_seconds() / 3600
-                            if age_hours > time_window_hours:
-                                continue
-                        except (ValueError, TypeError):
-                            pass
-
-                if sub and pred:
-                    triples.append(
-                        KnowledgeTriple(subject=sub, predicate=pred, obj=obj, metadata=metadata)
-                    )
-            except (OSError, ValueError, KeyError, RuntimeError) as e:
-                _log.debug(f"Failed to parse row: {e}")
-                continue
+        if time_window_hours:
+            return self._filter_by_time_window(triples, time_window_hours)
 
         return triples
 
@@ -293,6 +348,70 @@ class KnowledgeQueryService(IKnowledgeQueryService):
                 continue
 
         return triples
+
+    def _build_knowledge_triple(
+        self, row: dict[str, Any], extra_metadata: dict[str, Any] | None = None
+    ) -> KnowledgeTriple | None:
+        """将FactGraph结果行转换为KnowledgeTriple。"""
+        try:
+            sub = row.get("sub") or row.get("subject", "")
+            pred = row.get("pred") or row.get("predicate", "")
+            obj = row.get("obj") or row.get("object", "")
+
+            if not sub or not pred:
+                return None
+
+            metadata = {
+                "source": row.get("source_node_id", row.get("source", "unknown")),
+                "timestamp": row.get("timestamp", ""),
+            }
+            if extra_metadata:
+                metadata.update(extra_metadata)
+
+            return KnowledgeTriple(subject=sub, predicate=pred, obj=obj, metadata=metadata)
+        except (OSError, ValueError, KeyError, RuntimeError) as e:
+            _log.debug(f"Failed to build knowledge triple: {e}")
+            return None
+
+    def _build_triple_text(self, row: dict[str, Any]) -> str:
+        """将三元组拼接为向量化文本。"""
+        sub = row.get("sub") or row.get("subject", "")
+        pred = row.get("pred") or row.get("predicate", "")
+        obj = row.get("obj") or row.get("object", "")
+        return f"{sub} {pred} {obj}"
+
+    def _cosine_similarity(self, vec1: np.ndarray, vec2: np.ndarray) -> float:
+        """计算两个向量的余弦相似度。"""
+        try:
+            norm1 = np.linalg.norm(vec1)
+            norm2 = np.linalg.norm(vec2)
+            if norm1 == 0 or norm2 == 0:
+                return 0.0
+            return float(np.dot(vec1, vec2) / (norm1 * norm2))
+        except (ValueError, TypeError, RuntimeError):
+            return 0.0
+
+    def _filter_by_time_window(
+        self, triples: list[KnowledgeTriple], hours: int
+    ) -> list[KnowledgeTriple]:
+        """按时间窗口过滤三元组。"""
+        now = datetime.now(UTC)
+        filtered: list[KnowledgeTriple] = []
+
+        for triple in triples:
+            ts_str = triple.metadata.get("timestamp", "")
+            if ts_str:
+                try:
+                    ts = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+                    age_hours = (now - ts).total_seconds() / 3600
+                    if age_hours <= hours:
+                        filtered.append(triple)
+                except (ValueError, TypeError):
+                    filtered.append(triple)
+            else:
+                filtered.append(triple)
+
+        return filtered
 
     def get_query_stats(self) -> dict[str, Any]:
         """获取查询统计信息"""

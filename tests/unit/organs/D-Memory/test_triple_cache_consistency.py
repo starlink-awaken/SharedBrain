@@ -273,7 +273,7 @@ class TestZeroStaleReadIntegration:
         coordinator = CognitiveCellCoordinator(db_path=":memory:")
 
         # 预先设置L1缓存
-        coordinator.l1_cache.set("test:fresh", "fresh_value", ttl=300)
+        coordinator.l1_cache.set("query:test:fresh", "fresh_value", ttl=300)
 
         # 确保版本未标记为过期
         coordinator._global_version.invalidated = False
@@ -291,7 +291,7 @@ class TestZeroStaleReadIntegration:
         coordinator = CognitiveCellCoordinator(db_path=":memory:")
 
         # 设置L1缓存
-        coordinator.l1_cache.set("test:stale", "old_value", ttl=300)
+        coordinator.l1_cache.set("query:test:stale", "old_value", ttl=300)
 
         # 设置L2缓存（模拟新数据）
         lesson = Lesson(
@@ -314,7 +314,7 @@ class TestZeroStaleReadIntegration:
         coordinator = CognitiveCellCoordinator(db_path=":memory:")
 
         # 预先设置缓存
-        coordinator.l1_cache.set("test:concurrent", "value", ttl=300)
+        coordinator.l1_cache.set("query:test:concurrent", "value", ttl=300)
 
         # 并发查询
         async def query_multiple():

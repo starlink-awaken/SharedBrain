@@ -5,7 +5,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .graph_store import CandidateEntity, CandidateRelation
 

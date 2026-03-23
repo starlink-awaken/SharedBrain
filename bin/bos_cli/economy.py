@@ -82,8 +82,13 @@ class _EconomyReader:
         except sqlite3.OperationalError:
             return []
 
+    # SQL injection prevention: allowed tables for dynamic queries
+    _ALLOWED_TABLES = {"accounts", "transactions", "energy_ledger"}
+
     def _count(self, db: Path, table: str) -> int:
-        rows = self._query(db, f"SELECT COUNT(*) AS n FROM {table}")  # noqa: S608
+        if table not in self._ALLOWED_TABLES:
+            raise ValueError(f"Table '{table}' not in allowed list: {self._ALLOWED_TABLES}")
+        rows = self._query(db, f"SELECT COUNT(*) AS n FROM {table}")
         return int(rows[0]["n"]) if rows else 0
 
     def get_balance(self, account: str = "global") -> dict[str, Any]:

@@ -55,7 +55,7 @@ _PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents
 
 
 # ---------------------------------------------------------------------------
-# Stub nucleus.Z_Microkernel.gateways.base_membrane before importing target
+# Stub both BaseMembrane import paths before importing target
 # ---------------------------------------------------------------------------
 def _ensure_stub_membrane() -> None:
     """Insert a minimal BaseMembrane stub if the real package is unavailable."""
@@ -64,19 +64,38 @@ def _ensure_stub_membrane() -> None:
         "nucleus.Z_Microkernel",
         "nucleus.Z_Microkernel.gateways",
         "nucleus.Z_Microkernel.gateways.base_membrane",
+        "nucleus.Z_Microkernel.organs",
+        "nucleus.Z_Microkernel.organs.base_membrane",
     ]
+    package_names = {
+        "nucleus",
+        "nucleus.Z_Microkernel",
+        "nucleus.Z_Microkernel.gateways",
+        "nucleus.Z_Microkernel.organs",
+    }
     for pkg in pkg_chain:
         if pkg not in sys.modules:
             mod = types.ModuleType(pkg)
+            if pkg in package_names:
+                mod.__path__ = []  # type: ignore[attr-defined]
             sys.modules[pkg] = mod
-    bm_mod = sys.modules["nucleus.Z_Microkernel.gateways.base_membrane"]
-    if not hasattr(bm_mod, "BaseMembrane"):
+    legacy_bm_mod = sys.modules["nucleus.Z_Microkernel.gateways.base_membrane"]
+    canonical_bm_mod = sys.modules["nucleus.Z_Microkernel.organs.base_membrane"]
+    base_membrane_cls = getattr(legacy_bm_mod, "BaseMembrane", None) or getattr(
+        canonical_bm_mod, "BaseMembrane", None
+    )
+    if base_membrane_cls is None:
 
         class BaseMembrane:  # noqa: D101
             def __init__(self, metadata_path: str = "unknown") -> None:
                 self.metadata_path = metadata_path
 
-        bm_mod.BaseMembrane = BaseMembrane
+        base_membrane_cls = BaseMembrane
+
+    legacy_bm_mod.BaseMembrane = base_membrane_cls
+    canonical_bm_mod.BaseMembrane = base_membrane_cls
+    sys.modules["nucleus.Z_Microkernel.gateways"].BaseMembrane = base_membrane_cls
+    sys.modules["nucleus.Z_Microkernel.organs"].BaseMembrane = base_membrane_cls
 
 
 _ensure_stub_membrane()
