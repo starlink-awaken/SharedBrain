@@ -72,7 +72,7 @@ from .oauth2_server import OAuth2Server
 from .rate_limiter import RateLimiter
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]

@@ -36,7 +36,7 @@ logger = logging.getLogger("bos.p2p_discovery")
 from .soul_handshake import SoulHandshake
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]

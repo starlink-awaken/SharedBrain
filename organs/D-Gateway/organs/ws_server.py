@@ -48,7 +48,7 @@ else:
     WebSocketServerProtocol = Any
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
