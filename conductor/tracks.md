@@ -163,5 +163,13 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 对“动态热加载（Hot-Reloading）”制定新的计划**
+- [x] **Track: 对”动态热加载（Hot-Reloading）”制定新的计划**
 *Link: [./tracks/dynamic_hot_reloading_20260323/](./tracks/dynamic_hot_reloading_20260323/)*
+
+---
+
+- [x] **Track: SharedBrain B-OS 全域安全修复与量子加密架构**
+*Link: [./.omc/research/unified-remediation-plan.md](./.omc/research/unified-remediation-plan.md)*
+  - [x] Phase 0b: Quantum-Safe Cryptography with PyCryptodome Integration
+  - [x] Phase 0a: HIGH FIXES — Batch 1 (5/5)
+  - [x] Phase 1-2/3: Type Safety + CI/CD Hardening
