@@ -101,7 +101,9 @@ class PossessionSession:
             "persona": identity.get("persona", ""),
             "name": identity.get("name", ""),
             "avatar_type": identity.get("avatar_type", ""),
-            "capabilities": _filter_non_json(self.soul_data.get("capabilities", [])),
+            "capabilities": _filter_non_json(
+                identity.get("capabilities", self.soul_data.get("capabilities", []))
+            ),
             "constraints": _filter_non_json(self.soul_data.get("constraints", [])),
             # SOUL.md content for full identity
             "soul_md": self.soul_data.get("_soul_md", ""),

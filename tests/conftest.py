@@ -195,12 +195,31 @@ def reset_bos_singletons() -> None:
             mapping.clear()
 
     # 3. FactGraph / Router / Coordinator 重置
-    _reset_runtime_singleton(
-        ("fact_graph", "organs.D_Memory.organs.fact_graph"),
-        "Graph",
-        ("organs.D_Memory.organs.fact_graph",),
-        "FactGraph",
-    )
+    fact_graph_module = sys.modules.get("organs.D_Memory.organs.fact_graph")
+    if fact_graph_module is not None:
+        if hasattr(fact_graph_module, "_fact_graph_singleton"):
+            fact_graph_module._fact_graph_singleton = None
+
+        lazy_graph_proxy = getattr(fact_graph_module, "_LazyFactGraphProxy", None)
+        if lazy_graph_proxy is not None:
+            fact_graph_module.Graph = lazy_graph_proxy()
+        else:
+            fact_graph_factory = getattr(fact_graph_module, "FactGraph", None)
+            if fact_graph_factory is not None:
+                fact_graph_module.Graph = fact_graph_factory()
+
+    legacy_fact_graph_module = sys.modules.get("fact_graph")
+    if legacy_fact_graph_module is not None:
+        if fact_graph_module is not None and hasattr(fact_graph_module, "Graph"):
+            legacy_fact_graph_module.Graph = fact_graph_module.Graph
+        else:
+            fact_graph_factory = _resolve_runtime_attr(
+                ("organs.D_Memory.organs.fact_graph",),
+                "FactGraph",
+            )
+            if fact_graph_factory is not None:
+                legacy_fact_graph_module.Graph = fact_graph_factory()
+
     _reset_runtime_singleton(
         ("execution_coordinator", "organs.D_Execution.organs.execution_coordinator"),
         "Coordinator",

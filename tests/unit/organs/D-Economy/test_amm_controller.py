@@ -43,19 +43,44 @@ from organs.D_Economy.organs.amm_controller import AMMPool, LPShare, SwapResult
 
 
 @pytest.fixture
-def pool() -> AMMPool:
-    """Balanced 10k/10k pool with default 0.3 % fee."""
-    return AMMPool("Reputation", reserve_eu=10_000.0, reserve_token=10_000.0)
+def pool_factory(tmp_path: Path):
+    counter = 0
+
+    def _build(
+        token_name: str = "Reputation",
+        *,
+        reserve_eu: float = 10_000.0,
+        reserve_token: float = 10_000.0,
+        fee_rate: float = AMMPool.DEFAULT_FEE_RATE,
+        energy_ledger: object | None = None,
+    ) -> AMMPool:
+        nonlocal counter
+        db_path = tmp_path / f"amm_pool_{counter}.db"
+        counter += 1
+        return AMMPool(
+            token_name,
+            reserve_eu=reserve_eu,
+            reserve_token=reserve_token,
+            fee_rate=fee_rate,
+            energy_ledger=energy_ledger,
+            db_path=str(db_path),
+        )
+
+    return _build
 
 
 @pytest.fixture
-def pool_with_ledger() -> AMMPool:
+def pool(pool_factory) -> AMMPool:
+    """Balanced 10k/10k pool with default 0.3 % fee."""
+    return pool_factory("Reputation")
+
+
+@pytest.fixture
+def pool_with_ledger(pool_factory) -> AMMPool:
     """Pool wired to a mock EnergyLedger for debit verification."""
     ledger = MagicMock()
-    return AMMPool(
+    return pool_factory(
         "Reputation",
-        reserve_eu=10_000.0,
-        reserve_token=10_000.0,
         energy_ledger=ledger,
     )
 
@@ -164,10 +189,10 @@ class TestSwap:
 
 
 class TestPriceImpact:
-    def test_larger_trade_higher_impact(self, pool: AMMPool) -> None:
+    def test_larger_trade_higher_impact(self, pool: AMMPool, pool_factory) -> None:
         small = pool.swap_eu_for_token(10.0)
         # Re-create pool for a clean comparison
-        pool2 = AMMPool("Reputation", reserve_eu=10_000.0, reserve_token=10_000.0)
+        pool2 = pool_factory("Reputation")
         large = pool2.swap_eu_for_token(5_000.0)
         assert large.price_impact > small.price_impact
 
@@ -224,16 +249,14 @@ class TestLedgerIntegration:
         pool_with_ledger.swap_token_for_eu(200.0)
         pool_with_ledger._energy_ledger.deduct_eu.assert_not_called()
 
-    def test_ledger_deduct_failure_propagates(self) -> None:
+    def test_ledger_deduct_failure_propagates(self, pool_factory) -> None:
         """If the ledger raises InsufficientEnergyError the swap must fail."""
         from organs.D_Economy.organs.energy_ledger import InsufficientEnergyError
 
         ledger = MagicMock()
         ledger.deduct_eu.side_effect = InsufficientEnergyError(current=5.0, required=200.0)
-        pool = AMMPool(
+        pool = pool_factory(
             "Reputation",
-            reserve_eu=10_000.0,
-            reserve_token=10_000.0,
             energy_ledger=ledger,
         )
         with pytest.raises(InsufficientEnergyError):
@@ -252,12 +275,12 @@ class TestConstructor:
         with pytest.raises(ValueError):
             AMMPool("Reputation", reserve_eu=10_000.0, reserve_token=-1.0)
 
-    def test_custom_fee_rate(self) -> None:
-        pool = AMMPool("Reputation", reserve_eu=100.0, reserve_token=100.0, fee_rate=0.01)
+    def test_custom_fee_rate(self, pool_factory) -> None:
+        pool = pool_factory("Reputation", reserve_eu=100.0, reserve_token=100.0, fee_rate=0.01)
         res = pool.swap_eu_for_token(10.0)
         assert res.fee == pytest.approx(10.0 * 0.01)
 
-    def test_initial_lp_shares(self) -> None:
-        pool = AMMPool("Reputation", reserve_eu=400.0, reserve_token=900.0)
+    def test_initial_lp_shares(self, pool_factory) -> None:
+        pool = pool_factory("Reputation", reserve_eu=400.0, reserve_token=900.0)
         expected_shares = math.sqrt(400.0 * 900.0)
         assert pool._total_lp_shares == pytest.approx(expected_shares)

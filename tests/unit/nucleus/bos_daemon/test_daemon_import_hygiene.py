@@ -47,7 +47,7 @@ def test_bos_daemon_contract_tests_use_canonical_imports() -> None:
 
     assert "from bos_daemon.api import app" not in health_contracts_source
     assert (
-        'importlib.import_module(\n        "nucleus.Z_Microkernel.infrastructure.bos_daemon.api"'
+        'importlib.import_module("nucleus.Z_Microkernel.infrastructure.bos_daemon.api")'
         in health_contracts_source
     )
 

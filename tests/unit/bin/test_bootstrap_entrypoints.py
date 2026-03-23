@@ -59,6 +59,15 @@ def test_ops_script_uses_local_bootstrap_helper() -> None:
         assert "sys.path.extend(" not in content
 
 
+def test_bos_assistant_uses_shared_bootstrap_helper() -> None:
+    content = (PROJECT_ROOT / "bin/bos_assistant.py").read_text(encoding="utf-8")
+
+    assert "_load_bootstrap_helper" in content
+    assert "ensure_project_root_on_sys_path" in content
+    assert "sys.path.insert(" not in content
+    assert "sys.path.append(" not in content
+
+
 def test_bin_python_sources_limit_active_sys_path_mutation_to_bootstrap_helpers() -> None:
     allowed_paths = {
         BIN_ROOT / "bos_cli" / "bootstrap.py",

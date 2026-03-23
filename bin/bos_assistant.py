@@ -10,12 +10,19 @@ Usage:
 
 import argparse
 import asyncio
+import importlib.util
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from organs.D_Logos.organs.llm_intelligent_assistant import LLMIntelligentAssistant
+def _load_bootstrap_helper():
+    bootstrap_path = Path(__file__).resolve().with_name("bos_cli").joinpath("bootstrap.py")
+    spec = importlib.util.spec_from_file_location("bos_cli_bootstrap", bootstrap_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ensure_project_root_on_sys_path
 
 
 async def main():
@@ -25,6 +32,11 @@ async def main():
     parser.add_argument("--status", action="store_true", help="Show assistant status")
 
     args = parser.parse_args()
+
+    ensure_project_root_on_sys_path = _load_bootstrap_helper()
+    ensure_project_root_on_sys_path()
+
+    from organs.D_Logos.organs.llm_intelligent_assistant import LLMIntelligentAssistant
 
     assistant = LLMIntelligentAssistant()
 

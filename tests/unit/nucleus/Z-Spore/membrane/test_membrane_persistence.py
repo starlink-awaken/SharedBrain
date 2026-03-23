@@ -30,7 +30,7 @@ class MockOrgan(BaseMembrane):
 
 
 def test_membrane_data_directory_auto_creation(tmp_path):
-    """测试 BaseMembrane 是否会自动创建 data/ 目录"""
+    """测试 BaseMembrane 是否会自动创建标准化的 organ db 目录"""
     # 设置模拟的 BOS_ROOT
     os.environ["BOS_ROOT"] = str(tmp_path)
 
@@ -40,8 +40,8 @@ def test_membrane_data_directory_auto_creation(tmp_path):
     # 实例初始化
     MockOrgan(metadata_rel_path)
 
-    # 预期的 data 目录路径
-    expected_data_dir = tmp_path / "organs" / "D-Test" / "data"
+    # 预期的标准数据目录路径（PathResolver: data/db/organs/<domain>）
+    expected_data_dir = tmp_path / "data" / "db" / "organs" / "test"
 
     # 断言目录已创建
     assert expected_data_dir.exists()

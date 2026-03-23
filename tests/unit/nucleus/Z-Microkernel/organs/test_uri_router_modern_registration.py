@@ -117,9 +117,8 @@ def test_router_domain_registration_bubbles_unexpected_gateway_runtime_errors(mo
 
     monkeypatch.setattr(module, "_register_gateway_domain_routes", _broken_gateway)
 
-    router = module.URIRouter()
     with pytest.raises(RuntimeError, match="gateway registration boom"):
-        router._register_domain_routes()
+        module.URIRouter()
 
 
 _ALL_DOMAIN_HELPERS = [

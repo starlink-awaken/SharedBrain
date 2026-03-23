@@ -92,6 +92,24 @@ def test_reset_bos_singletons_restores_canonical_uri_router_lazy_proxy() -> None
     assert router_module.Router.__class__.__name__ == "_LazyRouterProxy"
 
 
+def test_reset_bos_singletons_restores_canonical_fact_graph_lazy_proxy() -> None:
+    fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
+    original_graph = fact_graph_module.Graph
+    original_singleton = fact_graph_module._fact_graph_singleton
+
+    fact_graph_module.Graph = object()
+    fact_graph_module._fact_graph_singleton = object()
+
+    try:
+        reset_bos_singletons()
+
+        assert fact_graph_module._fact_graph_singleton is None
+        assert fact_graph_module.Graph.__class__.__name__ == "_LazyFactGraphProxy"
+    finally:
+        fact_graph_module.Graph = original_graph
+        fact_graph_module._fact_graph_singleton = original_singleton
+
+
 def test_reset_bos_singletons_resets_execution_coordinator_aliases_for_flat_and_canonical_modules(
     monkeypatch,
 ) -> None:

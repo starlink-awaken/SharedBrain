@@ -52,9 +52,55 @@ from organs.D_Economy.organs.federated_amm import (
 
 
 @pytest.fixture()
-def pool() -> AMMPool:
+def pool_factory(tmp_path: Path):
+    counter = 0
+
+    def _build(
+        token_name: str = "Reputation",
+        *,
+        reserve_eu: float = 10_000.0,
+        reserve_token: float = 10_000.0,
+        fee_rate: float = AMMPool.DEFAULT_FEE_RATE,
+        energy_ledger: object | None = None,
+    ) -> AMMPool:
+        nonlocal counter
+        db_path = tmp_path / f"federated_amm_pool_{counter}.db"
+        counter += 1
+        return AMMPool(
+            token_name,
+            reserve_eu=reserve_eu,
+            reserve_token=reserve_token,
+            fee_rate=fee_rate,
+            energy_ledger=energy_ledger,
+            db_path=str(db_path),
+        )
+
+    return _build
+
+
+@pytest.fixture()
+def pool(pool_factory) -> AMMPool:
     """Balanced 10k/10k Reputation pool."""
-    return AMMPool("Reputation", reserve_eu=10_000.0, reserve_token=10_000.0)
+    return pool_factory("Reputation")
+
+
+@pytest.fixture()
+def isolated_federated_factory(tmp_path: Path, monkeypatch):
+    counter = 0
+    federated_amm_module = import_module("organs.D_Economy.organs.federated_amm")
+
+    def _isolated_pool(*args, **kwargs):
+        nonlocal counter
+        kwargs.setdefault("db_path", str(tmp_path / f"federated_default_pool_{counter}.db"))
+        counter += 1
+        return AMMPool(*args, **kwargs)
+
+    monkeypatch.setattr(federated_amm_module, "AMMPool", _isolated_pool)
+
+    def _build(**kwargs) -> FederatedAMM:
+        return FederatedAMM(**kwargs)
+
+    return _build
 
 
 @pytest.fixture()
@@ -348,9 +394,9 @@ class TestPruneStaleReports:
 class TestEdgeCases:
     """Single node and all-stale scenarios."""
 
-    def test_single_node_local_only(self) -> None:
+    def test_single_node_local_only(self, pool_factory) -> None:
         """Federation with only the local node functions correctly."""
-        pool = AMMPool("Reputation", reserve_eu=5_000.0, reserve_token=5_000.0)
+        pool = pool_factory("Reputation", reserve_eu=5_000.0, reserve_token=5_000.0)
         fed = FederatedAMM(local_pool=pool, node_id="solo")
         fed.report_local_price()
 
@@ -359,9 +405,9 @@ class TestEdgeCases:
         assert len(fp.price_reports) == 1
         assert fed.get_arbitrage_opportunity() is None
 
-    def test_all_reports_stale(self) -> None:
+    def test_all_reports_stale(self, isolated_federated_factory) -> None:
         """All reports are stale → prune clears everything, fallback to pool."""
-        fed = FederatedAMM(node_id="alone", price_staleness_threshold=10.0)
+        fed = isolated_federated_factory(node_id="alone", price_staleness_threshold=10.0)
         now = time.time()
         for i in range(3):
             r = NodePriceReport(f"n{i}", "Reputation", 1.0 + i * 0.1, 1_000, 1_000, now - 100, 0.0)
@@ -375,15 +421,15 @@ class TestEdgeCases:
         assert fp.consensus_price == pytest.approx(fed.local_pool.spot_price_eu_per_token)
         assert fp.confidence == 0.0
 
-    def test_default_pool_created(self) -> None:
+    def test_default_pool_created(self, isolated_federated_factory) -> None:
         """When no local_pool is passed, a default pool is created."""
-        fed = FederatedAMM()
+        fed = isolated_federated_factory()
         assert fed.local_pool is not None
         assert fed.local_pool.reserve_eu == 10_000.0
         assert fed.local_pool.reserve_token == 10_000.0
 
-    def test_call_unknown_action(self) -> None:
-        fed = FederatedAMM()
+    def test_call_unknown_action(self, isolated_federated_factory) -> None:
+        fed = isolated_federated_factory()
         result = fed.call("nonexistent", {})
         assert result["status"] == "error"
 

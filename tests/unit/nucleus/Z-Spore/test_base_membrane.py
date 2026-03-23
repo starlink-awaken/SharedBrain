@@ -93,7 +93,7 @@ def test_base_membrane_energy_starts_at_zero(tmp_path):
 def test_base_membrane_auto_creates_data_dir(tmp_path):
     os.environ["BOS_ROOT"] = str(tmp_path)
     _ConcreteOrgan(metadata_path="organs/D-Demo/organs/test.py")
-    expected = tmp_path / "organs" / "D-Demo" / "data"
+    expected = tmp_path / "data" / "db" / "organs" / "demo"
     assert expected.exists()
 
 

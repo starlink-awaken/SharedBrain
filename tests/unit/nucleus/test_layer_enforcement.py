@@ -13,6 +13,8 @@ Summary: 'Enforce B-OS layer dependency rule: nucleus must not import organs at 
 
 from __future__ import annotations
 
+import ast
+
 # Wave 9 assessor finding: "No automated enforcement exists at runtime."
 # This test provides static enforcement via source-scanning so violations are
 # caught in CI before they ever reach runtime.
@@ -177,9 +179,43 @@ _KNOWN_SYSPATH_VIOLATIONS: frozenset[str] = frozenset(
         "nucleus/Z-Microkernel/syscall/sovereign_shield.py:48",
         "nucleus/Z-Microkernel/utilities/output_reshaper.py:51",
         "nucleus/Z-Microkernel/utilities/output_reshaper.py:53",
-        "nucleus/Z-Spore/engine/uri_router.py:52",
     ]
 )
+
+
+def test_syspath_violation_scanner_ignores_comment_mentions() -> None:
+    source = """
+# explanatory comment mentioning sys.path.insert(0, "D-Execution/organs")
+def noop():
+    return None
+"""
+
+    assert _find_live_syspath_insert_lines(source) == []
+
+
+def _find_live_syspath_insert_lines(source: str) -> list[int]:
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+
+    lines: list[int] = []
+
+    class SysPathInsertVisitor(ast.NodeVisitor):
+        def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
+            if (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr == "insert"
+                and isinstance(node.func.value, ast.Attribute)
+                and node.func.value.attr == "path"
+                and isinstance(node.func.value.value, ast.Name)
+                and node.func.value.value.id == "sys"
+            ):
+                lines.append(node.lineno)
+            self.generic_visit(node)
+
+    SysPathInsertVisitor().visit(tree)
+    return lines
 
 
 def _find_syspath_violations() -> list[str]:
@@ -204,16 +240,17 @@ def _find_syspath_violations() -> list[str]:
             rel_resolved = rel
 
         try:
-            for lineno, line in enumerate(py_file.read_text(errors="ignore").split("\n"), 1):
-                if re.search(r"sys\.path\.insert", line) and "# noqa" not in line:
-                    fingerprint = f"{rel_resolved!s}:{lineno}"
-                    if not any(
-                        fingerprint.startswith(a) or fingerprint == a
-                        for a in _APPROVED_SYSPATH_SITES | _KNOWN_SYSPATH_VIOLATIONS
-                    ):
-                        violations.append(fingerprint)
-        except Exception:  # noqa: BLE001
-            pass
+            source = py_file.read_text(errors="ignore")
+        except OSError:
+            continue
+
+        for lineno in _find_live_syspath_insert_lines(source):
+            fingerprint = f"{rel_resolved!s}:{lineno}"
+            if not any(
+                fingerprint.startswith(a) or fingerprint == a
+                for a in _APPROVED_SYSPATH_SITES | _KNOWN_SYSPATH_VIOLATIONS
+            ):
+                violations.append(fingerprint)
     return violations
 
 

@@ -29,6 +29,18 @@ from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
 from organs.D_Execution.organs.engine.context_injector import ContextInjector
 from organs.D_Execution.organs.workspace_manager import WorkspaceManager
 
+# Import HarvestContextInjector for knowledge retrieval from FactGraph
+get_harvest_context_injector = None
+HAS_HARVEST_INJECTOR = False
+try:
+    from organs.D_KnowledgeIntegration.services.context_injector import (
+        get_context_injector as _get_harvest_context_injector,
+    )
+    get_harvest_context_injector = _get_harvest_context_injector
+    HAS_HARVEST_INJECTOR = True
+except (ImportError, ModuleNotFoundError):
+    HAS_HARVEST_INJECTOR = False
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -215,8 +227,32 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
         # 2. Inject Holo-Context via ENV
         env = ContextInjector.prepare_environment(self.persona, sandbox_path)
 
-        # 3. Generate Hi-Fi Density Prompt
-        task_prompt = ContextInjector.generate_hifi_prompt(self.persona, msg, sandbox_path)
+        # 3. Generate Hi-Fi Density Prompt with Knowledge from FactGraph
+        # Use HarvestContextInjector to retrieve relevant knowledge from FactGraph
+        if HAS_HARVEST_INJECTOR and get_harvest_context_injector is not None:
+            try:
+                harvest_injector = get_harvest_context_injector()
+                if harvest_injector is not None:
+                    # Derive knowledge query from task content
+                    knowledge_query = msg.get("summary", "") + " " + msg.get("content", "")[:200]
+                    # Inject harvest context with knowledge retrieval
+                    task_prompt = await harvest_injector.inject_harvest_context(
+                        persona=self.persona,
+                        task_msg=msg,
+                        workspace_path=sandbox_path,
+                        knowledge_query=knowledge_query,
+                    )
+                    logger.info(f"[{self.worker_id}] Using EnhancedContextInjector with FactGraph knowledge")
+                else:
+                    raise RuntimeError("get_harvest_context_injector returned None")
+            except (ImportError, AttributeError, RuntimeError, OSError) as exc:
+                logger.warning(
+                    f"[{self.worker_id}] HarvestContextInjector failed, falling back to basic prompt: {exc}"
+                )
+                task_prompt = ContextInjector.generate_hifi_prompt(self.persona, msg, sandbox_path)
+        else:
+            # Fallback to basic context injection
+            task_prompt = ContextInjector.generate_hifi_prompt(self.persona, msg, sandbox_path)
 
         cmd = self.cli_command + [task_prompt]
 

@@ -29,4 +29,4 @@ def test_security_smoke_uses_canonical_imports() -> None:
 
     assert "spec_from_file_location" not in source
     assert "module_from_spec" not in source
-    assert "from nucleus.Z_Microkernel.syscall import security_manager as mod" in source
+    assert '_try_import("nucleus.Z_Microkernel.syscall.security_manager")' in source
