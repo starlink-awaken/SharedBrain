@@ -229,7 +229,18 @@ class LocalWorker:
 
         def _run() -> None:
             with contextlib.redirect_stdout(buf):
-                exec(code, {"__builtins__": __builtins__}, local_ns)  # noqa: S102
+                # Security: Restrict builtins to safe subset only
+                safe_builtins = {
+                    "abs": abs, "all": all, "any": any, "bin": bin, "bool": bool,
+                    "dict": dict, "enumerate": enumerate, "filter": filter, "float": float,
+                    "hex": hex, "int": int, "isinstance": isinstance, "issubclass": issubclass,
+                    "iter": iter, "len": len, "list": list, "map": map, "max": max,
+                    "min": min, "next": next, "oct": oct, "ord": ord, "pow": pow,
+                    "print": print, "range": range, "reversed": reversed, "round": round,
+                    "set": set, "slice": slice, "sorted": sorted, "str": str, "sum": sum,
+                    "tuple": tuple, "zip": zip,
+                }
+                exec(code, {"__builtins__": safe_builtins}, local_ns)  # noqa: S102
 
         await loop.run_in_executor(None, _run)
         return {

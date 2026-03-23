@@ -75,6 +75,23 @@ TARGETS = (
     "organs/D-Immunity/organs/immunity_guard_audit.py",
     "organs/D-Immunity/organs/causality_resonance_engine.py",
     "organs/D-Immunity/organs/main_controller.py",
+    "organs/D-Excretion/organs/universal_gc_scanner.py",
+    "organs/D-Excretion/organs/lysosome.py",
+    "organs/D-Excretion/organs/knowledge_distillation_pipeline.py",
+    "organs/D-Excretion/organs/archive_policy.py",
+    "organs/D-Excretion/organs/cross_domain_dependency_analyzer.py",
+    "organs/D-Excretion/organs/archive_manager.py",
+    "organs/D-Excretion/organs/lifecycle_engine.py",
+    "organs/D-Excretion/organs/distiller_daemon.py",
+    "organs/D-Excretion/organs/tiered_storage.py",
+    "organs/D-Excretion/organs/incremental_gc.py",
+    "organs/D-Excretion/organs/lesson_cache.py",
+    "organs/D-Excretion/organs/gc_engine.py",
+    "organs/D-Excretion/organs/archive_index.py",
+    "organs/D-Excretion/organs/garbage_collector.py",
+    "organs/D-Excretion/organs/ai_predictive_cleanup.py",
+    "organs/D-Excretion/organs/knowledge_distiller.py",
+    "organs/D-Excretion/organs/lysosome_protocol.py",
     "organs/D-Monitoring/alerting.py",
     "organs/D-Monitoring/rl_dashboard.py",
     "organs/D-Monitoring/slo_dashboard.py",
@@ -105,6 +122,7 @@ def test_touched_modules_use_canonical_basemembrane_import() -> None:
     legacy_modules = (
         "nucleus.Z_Microkernel.membrane.base_membrane",
         "nucleus.Z_Microkernel.gateways.base_membrane",
+        "nucleus.Z_Spore.init.base_membrane",
     )
     canonical_module = "nucleus.Z_Microkernel.organs.base_membrane"
 
@@ -112,8 +130,88 @@ def test_touched_modules_use_canonical_basemembrane_import() -> None:
         contents = (ROOT / relative_path).read_text(encoding="utf-8")
         for legacy_module in legacy_modules:
             assert legacy_module not in contents, (
-                f"{relative_path} still uses legacy BaseMembrane path"
+                f"{relative_path} still uses legacy BaseMembrane path: {legacy_module}"
             )
         assert canonical_module in contents, (
             f"{relative_path} should import canonical BaseMembrane path"
         )
+
+
+def test_no_legacy_basemembrane_import_patterns() -> None:
+    """Regression test: Ensure no legacy BaseMembrane import patterns exist."""
+    legacy_patterns = [
+        "from nucleus.Z_Microkernel.membrane import base_membrane",
+        "from nucleus.Z_Microkernel.gateways import base_membrane",
+        "from nucleus.Z_Spore.init import base_membrane",
+        "import nucleus.Z_Microkernel.membrane.base_membrane",
+        "import nucleus.Z_Microkernel.gateways.base_membrane",
+        "import nucleus.Z_Spore.init.base_membrane",
+    ]
+
+    for relative_path in TARGETS:
+        contents = (ROOT / relative_path).read_text(encoding="utf-8")
+        for pattern in legacy_patterns:
+            assert pattern not in contents, (
+                f"{relative_path} contains legacy import pattern: {pattern}"
+            )
+
+
+def test_canonical_basemembrane_import_present() -> None:
+    """Regression test: Ensure canonical BaseMembrane import is present in all target files."""
+    canonical_import_variations = [
+        "from nucleus.Z_Microkernel.organs import base_membrane",
+        "from nucleus.Z_Microkernel.organs.base_membrane import",
+        "import nucleus.Z_Microkernel.organs.base_membrane",
+    ]
+
+    for relative_path in TARGETS:
+        contents = (ROOT / relative_path).read_text(encoding="utf-8")
+        has_canonical_import = any(pattern in contents for pattern in canonical_import_variations)
+        assert has_canonical_import, (
+            f"{relative_path} should have at least one canonical BaseMembrane import pattern"
+        )
+
+
+def test_no_mixed_import_styles() -> None:
+    """Regression test: Ensure files don't mix legacy and canonical imports."""
+    for relative_path in TARGETS:
+        contents = (ROOT / relative_path).read_text(encoding="utf-8")
+
+        # Check for any legacy pattern
+        has_legacy = any(pattern in contents for pattern in [
+            "nucleus.Z_Microkernel.membrane.base_membrane",
+            "nucleus.Z_Microkernel.gateways.base_membrane",
+            "nucleus.Z_Spore.init.base_membrane",
+        ])
+
+        # If legacy exists, canonical should also exist (but this should fail the test)
+        if has_legacy:
+            has_canonical = "nucleus.Z_Microkernel.organs.base_membrane" in contents
+            assert not has_canonical or not has_legacy, (
+                f"{relative_path} mixes legacy and canonical BaseMembrane imports. "
+                "Use only canonical: nucleus.Z_Microkernel.organs.base_membrane"
+            )
+
+
+def test_basemembrane_import_not_using_aliases() -> None:
+    """Regression test: Ensure BaseMembrane imports don't use obscure aliases."""
+    suspicious_patterns = [
+        "from nucleus.Z_Microkernel.organs import base_membrane as bm",
+        "from nucleus.Z_Microkernel.organs import base_membrane as BaseBM",
+        "from nucleus.Z_Microkernel.organs import base_membrane as membrane",
+    ]
+
+    for relative_path in TARGETS:
+        contents = (ROOT / relative_path).read_text(encoding="utf-8")
+        for pattern in suspicious_patterns:
+            # Allow some flexibility but warn about problematic aliases
+            if pattern in contents:
+                # Check if there's a comment explaining the alias
+                lines = contents.split('\n')
+                for i, line in enumerate(lines):
+                    if pattern in line:
+                        # Look back for a comment on the same line or previous line
+                        if ' #' not in line and (i == 0 or ' #' not in lines[i-1]):
+                            assert False, (
+                                f"{relative_path}:{i+1} uses BaseMembrane alias without explanation: {pattern.strip()}"
+                            )

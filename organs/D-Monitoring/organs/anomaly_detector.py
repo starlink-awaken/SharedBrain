@@ -21,6 +21,7 @@ Provides intelligent anomaly detection capabilities:
 
 from __future__ import annotations
 
+import json
 import logging
 import sqlite3
 import statistics
@@ -435,7 +436,7 @@ class AnomalyDetector(BaseMembrane):
                 observed=row[5],
                 detected_at=row[6],
                 resolved_at=row[7],
-                context=eval(row[8]) if row[8] else None,
+                context=json.loads(row[8]) if row[8] else None,
             )
             for row in rows
         ]

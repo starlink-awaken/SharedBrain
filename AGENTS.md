@@ -3,7 +3,7 @@ Type: RootNavigator
 Layer: L0
 Domain: shared-brain-bos
 Status: ACTIVE
-Updated: 2026-03-21
+Updated: 2026-04-28
 Authority: 1
 Compiled-From: []
 Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-point]
@@ -27,6 +27,16 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 | MCP Server | `organs/D-Gateway/mcp_server/` |
 | Architecture deep-dive | `docs/20-architecture/` |
 | System constitution | `SOUL.md` |
+| **🆕 Phase 4 Components** | |
+| LLM Assistant | `organs/D-Logos/organs/llm_intelligent_assistant.py` |
+| Quantum-Safe Crypto | `organs/D-Immunity/organs/quantum_safe_crypto.py` |
+| XAI Framework | `organs/D-Governance/organs/xai_framework.py` |
+| Self-Healing Engine | `organs/D-Genesis/organs/self_healing_engine.py` |
+| Edge Computing | `organs/D-Gateway/organs/edge_computing.py` |
+| Federated Learning | `organs/D-Governance/organs/federated_learning.py` |
+| Privacy Vault | `organs/D-Immunity/organs/privacy_vault.py` |
+| Ethical AI Governance | `organs/D-Governance/organs/ethical_governance.py` |
+| Phase 4 Documentation | `docs/phase4_99percent_iteration/` |
 
 ## 🗺️ 位置与职责
 
