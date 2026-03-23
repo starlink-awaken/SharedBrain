@@ -16,13 +16,8 @@ import time
 import uuid
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
-    try:
-        from nucleus.Z_Microkernel.gateways.base_membrane import (
-            BaseMembrane,  # type: ignore[no-redef]
-        )
-    except ImportError:
 
         class BaseMembrane:  # type: ignore[no-redef]
             """Fallback stub when nucleus is not importable."""

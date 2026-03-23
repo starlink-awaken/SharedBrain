@@ -9,7 +9,7 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .graph_store import Entity, Relation
 from .query_engine import CallGraphNode, CentralityScore, GraphQueryEngine, PathResult

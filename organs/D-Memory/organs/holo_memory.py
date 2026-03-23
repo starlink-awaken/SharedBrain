@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from .fact_graph import Graph

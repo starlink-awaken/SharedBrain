@@ -19,7 +19,7 @@ import re
 from typing import Any
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .crdt_engine import CRDTEngine
 from .fact_query_engine import FactQueryEngine

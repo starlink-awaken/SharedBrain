@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 """
 ---
