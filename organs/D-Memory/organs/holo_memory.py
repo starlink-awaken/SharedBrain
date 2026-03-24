@@ -114,7 +114,7 @@ class HoloMemory(BaseMembrane):
     LAMBDA = 0.0001  # Ebbinghaus 遗忘速率（~3h 衰减至 0.7）
     CONSOLIDATE_BATCH_RATIO = 0.5  # 批量固化时保留的比例上限
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None):
         # BaseMembrane 继承
         super().__init__(metadata_path="D-Memory/organs/holo_memory.py")
         self.db_path = db_path or os.environ.get(
@@ -283,12 +283,35 @@ class HoloMemory(BaseMembrane):
             node = self._wm.pop(key, None)
         if not node:
             return False
+        return self._persist_to_ltm(node)
 
+    def _auto_consolidate(self, key: str) -> None:
+        """自动固化: 静默尝试将节点固化到 LTM，失败不影响主流程。
+
+        这是内部方法，用于自动将高重要性记忆持久化。
+        """
+        try:
+            with self._wm_lock:
+                node = self._wm.get(key)
+                if not node:
+                    return
+                # 从 WM 移除
+                self._wm.pop(key, None)
+
+            # 尝试持久化（不抛出异常）
+            self._persist_to_ltm(node)
+            _log.debug("🧠 [HoloMemory] Auto-consolidated: %s", key)
+        except Exception as exc:  # noqa: BLE001
+            # 静默失败，不影响主流程
+            _log.warning("🧠 [HoloMemory] Auto-consolidate failed for %s: %s", key, exc)
+
+    def _persist_to_ltm(self, node: MNode) -> bool:
+        """将节点持久化到 LTM（内部方法）。"""
         now = time.time()
         weight = node.calculate_weight(now, self.LAMBDA)
         # 权值低于阈值且非 sacred 则丢弃
         if weight < self.THETA_CONSOLIDATE and not node.sacred:
-            self._add_tombstone(key, "ttl_expired_low_weight")
+            self._add_tombstone(node.key, "ttl_expired_low_weight")
             return False
 
         # Generate embedding if not present
@@ -552,12 +575,26 @@ class HoloMemory(BaseMembrane):
         importance: float = 0.5,
         sacred: bool = False,
         ttl: float = 3600.0,
+        auto_consolidate: bool = True,
     ) -> None:
-        """写入工作记忆，覆写时对低重要性旧节点执行 GC 墓碑化。"""
+        """写入工作记忆，覆写时对低重要性旧节点执行 GC 墓碑化。
+
+        Args:
+            key: 记忆键
+            value: 记忆值
+            importance: 重要性 [0.0, 1.0]
+            sacred: 是否为神圣记忆（永不删除）
+            ttl: 生存时间（秒）
+            auto_consolidate: 是否在 importance >= THETA_CONSOLIDATE 时自动固化到 LTM
+        """
         existing = self._wm.get(key)
         if existing is not None and existing.importance < self.THETA_CONSOLIDATE:
             self._add_tombstone(key, "GC_LOW_IMPORTANCE")
         self.write(key, value, importance=importance, sacred=sacred, ttl=ttl)
+
+        # 自动固化: 当重要性 >= 阈值时自动固化到 LTM
+        if auto_consolidate and importance >= self.THETA_CONSOLIDATE and not sacred:
+            self._auto_consolidate(key)
 
     def wm_retrieve(self, key: str) -> str | None:
         """读取工作记忆。"""
