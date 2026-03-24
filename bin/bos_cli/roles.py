@@ -26,11 +26,12 @@ from __future__ import annotations
 # =============================================================================
 import argparse
 import sys
+from importlib import import_module
 from typing import Any
 
 import click
 
-from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+from .bootstrap import PROJECT_ROOT
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback for bare environments)
@@ -46,14 +47,12 @@ except ImportError:
     console = None
 
 # ---------------------------------------------------------------------------
-# Registry import — resolve project root so the import works regardless of CWD
-# ---------------------------------------------------------------------------
-
-try:
-    ensure_project_root_on_sys_path()
-    from nucleus.interfaces.role_registry import RoleRegistry
-except ImportError as _exc:  # pragma: no cover
-    raise ImportError(f"Cannot import role_registry: {_exc}") from _exc
+def _get_role_registry_class():
+    try:
+        module = import_module("nucleus.interfaces.role_registry")
+    except ImportError as exc:  # pragma: no cover
+        raise ImportError(f"Cannot import role_registry: {exc}") from exc
+    return module.RoleRegistry
 
 
 # ---------------------------------------------------------------------------
@@ -65,6 +64,7 @@ def handle_roles_list(args: argparse.Namespace) -> None:
     """List all available roles in a table: role_id / persona / capabilities."""
     # Build registry pointing at the correct built-in dir
     built_in_dir = PROJECT_ROOT / "config" / "roles"
+    RoleRegistry = _get_role_registry_class()
     registry = RoleRegistry(built_in_dir=built_in_dir)
     registry.load()
     roles = registry.list_all()
@@ -102,6 +102,7 @@ def handle_roles_list(args: argparse.Namespace) -> None:
 def handle_roles_info(args: argparse.Namespace) -> None:
     """Show full role details: ``bos roles info <role_id>``."""
     built_in_dir = PROJECT_ROOT / "config" / "roles"
+    RoleRegistry = _get_role_registry_class()
     registry = RoleRegistry(built_in_dir=built_in_dir)
     registry.load()
 

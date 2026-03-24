@@ -10,7 +10,7 @@ Version: 2.1.0 (Cognitive-Evolution)
 
 from __future__ import annotations
 
-import asyncio
+import inspect
 import logging
 from collections.abc import AsyncIterator
 from typing import Any
@@ -169,7 +169,7 @@ class InferenceOracle:
 
             # 检测是否为异步方法
             if hasattr(provider, "generate"):
-                if asyncio.iscoroutinefunction(provider.generate):
+                if inspect.iscoroutinefunction(provider.generate):
                     response = await provider.generate(prompt, **kwargs)
                 else:
                     response = provider.generate(prompt, **kwargs)
@@ -178,7 +178,7 @@ class InferenceOracle:
                 usage = response.tokens_used if hasattr(response, "tokens_used") else {}
 
             elif hasattr(provider, "complete"):
-                if asyncio.iscoroutinefunction(provider.complete):
+                if inspect.iscoroutinefunction(provider.complete):
                     response = await provider.complete(prompt, **kwargs)
                 else:
                     response = provider.complete(prompt, **kwargs)

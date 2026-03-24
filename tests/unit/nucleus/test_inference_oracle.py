@@ -1,3 +1,4 @@
+import warnings
 from unittest.mock import Mock
 
 import pytest
@@ -95,3 +96,26 @@ async def test_inference_oracle_stream_propagates_unexpected_provider_error():
     with pytest.raises(UnexpectedStreamError, match="stream boom"):
         async for _chunk in oracle.infer_stream("Test", provider_id="stream"):
             pass
+
+
+@pytest.mark.asyncio
+async def test_inference_oracle_async_provider_avoids_deprecated_detection():
+    """异步 provider 不应触发 asyncio.iscoroutinefunction 弃用告警。"""
+
+    oracle = InferenceOracle()
+
+    class AsyncProvider:
+        async def generate(self, prompt, **kwargs):
+            response = Mock()
+            response.text = f"ok:{prompt}"
+            response.tokens_used = 1
+            return response
+
+    oracle.register_provider("async-provider", AsyncProvider(), priority=1)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        result = await oracle.infer("hello", provider_id="async-provider")
+
+    assert result["status"] == "success"
+    assert result["content"] == "ok:hello"

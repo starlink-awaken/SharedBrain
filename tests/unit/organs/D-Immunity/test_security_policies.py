@@ -8,17 +8,9 @@ from __future__ import annotations
 """Tests for D-Immunity security policies — real logic, no mocks."""
 
 import sqlite3
-
-# Ensure project root is on sys.path
-import sys
 import time
-from pathlib import Path
 
 import pytest
-
-_root = Path(__file__).resolve().parents[4]
-if str(_root) not in sys.path:
-    sys.path.insert(0, str(_root))
 
 from organs.D_Immunity.organs.policies import PolicyResult, PolicyVerdict
 from organs.D_Immunity.organs.policies.anomaly_detection_policy import AnomalyDetectionPolicy

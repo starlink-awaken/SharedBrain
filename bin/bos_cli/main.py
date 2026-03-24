@@ -42,50 +42,32 @@ import time
 import yaml
 
 from .api_client import DaemonConnectionError, bos_call, make_request
-from .ask import handle_ask, register_ask_parser
+from .ask import handle_ask
 
 # Local imports
-from .assistant_cmd import (
-    handle_assistant_sync,
-    register_assistant_parser,
-)  # Phase 4: LLM Assistant
-from .committee import handle_committee, register_committee_parser
-from .conductor_cmd import handle_conductor, register_conductor_parser
-from .daemon_cmd import register_daemon_parser  # UX-01: bos daemon subcommand
-from .dev_cmd import register_dev_parser  # TRK-018: Unified dev toolbox
-from .doctor import handle_doctor, register_doctor_parser
-from .economy import register_economy_parser  # EU economy commands
-from .execution import register_execution_parser  # Execution engine commands
+from .assistant_cmd import handle_assistant_sync  # Phase 4: LLM Assistant
+from .command_registry import register_all_commands
+from .committee import handle_committee
+from .conductor_cmd import handle_conductor
+from .doctor import handle_doctor
 from .federation import (
     handle_federation_connect,
     handle_federation_disconnect,
     handle_federation_ping,
     handle_federation_status,
-    register_federation_parser,
 )
-from .gateway import register_gateway_parser  # P2P network management
-from .genesis import handle_genesis, register_genesis_parser  # Genesis system commands
-from .governance import register_governance_parser  # Governance cycle commands
-from .harness import handle_harness_level, handle_harness_status, register_harness_parser
-from .heal_cmd import handle_heal_sync, register_heal_parser  # Phase 4: Self-Healing
-from .immunity import register_immunity_parser
+from .genesis import handle_genesis  # Genesis system commands
+from .harness import handle_harness_level, handle_harness_status
+from .heal_cmd import handle_heal_sync  # Phase 4: Self-Healing
 from .init_cmd import handle_init
-from .logos import register_logos_parser  # Fault tolerance management
-from .memory import register_memory_parser
-from .migrate import handle_migrate, register_migrate_parser
-from .monitoring import register_monitoring_parser  # Topology monitoring
-from .plugin import (
-    register_plugin_parser,
-)
-from .plugins import register_plugins_parser
-from .pulse import handle_pulse, register_pulse_parser  # RFC-001: URI pulse monitor
+from .migrate import handle_migrate
+from .pulse import handle_pulse  # RFC-001: URI pulse monitor
 from .roles import (
     handle_roles_create,
     handle_roles_delete,
     handle_roles_info,
     handle_roles_list,
     handle_roles_possess,
-    register_roles_parser,
 )
 from .status import handle_bos_status  # Phase 10B global health dashboard
 from .tenant import (
@@ -94,9 +76,7 @@ from .tenant import (
     handle_tenant_list,
     handle_tenant_reset,
     handle_tenant_set_quota,
-    register_tenant_parser,
 )
-from .tutorial import register_tutorial_parser  # Interactive tutorial system
 from .ui import (
     console,
     create_table,
@@ -106,8 +86,8 @@ from .ui import (
     print_success,
     print_warning,
 )
-from .workflow_cmd import handle_workflow, register_workflow_parser
-from .xai_cmd import handle_xai_sync, register_xai_parser  # Phase 4: XAI Framework
+from .workflow_cmd import handle_workflow
+from .xai_cmd import handle_xai_sync  # Phase 4: XAI Framework
 
 __version__ = "1.2.0"
 SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
@@ -1208,7 +1188,7 @@ def handle_results_show(args):
 # =============================================================================
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
     # -------------------------------------------------------------------------
     # _BosParser — argparse subclass that surfaces "did you mean?" suggestions
     # when the user types an unknown command.
@@ -1282,393 +1262,16 @@ def main():
 
     subparsers = parser.add_subparsers(dest="command", required=False)
 
-    # status — Phase 10B global health dashboard (offline, no daemon required)
-    status_p = subparsers.add_parser(
-        "status",
-        help="Global B-OS health dashboard (offline, no daemon required)",
-        description=(
-            "Display the B-OS global health dashboard.\n\n"
-            "Works entirely offline — no daemon connection required.\n"
-            "Shows subsystem component states, domain counts, and configuration summary.\n"
-            "Use --verbose for per-domain detail and subsystem probe results."
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos status                  # offline system overview\n"
-            "  bos status --verbose        # detailed per-domain breakdown\n"
-            "  bos status --json           # machine-readable JSON output\n"
-        ),
-    )
-    status_p.add_argument(
-        "--json",
-        action="store_true",
-        default=False,
-        help="Output as machine-readable JSON",
-    )
-    status_p.add_argument(
-        "--verbose",
-        action="store_true",
-        default=False,
-        help="Show detailed per-domain info and subsystem probes",
-    )
-
-    # health (offline + optional verbose daemon vitals)
-    health_parser = subparsers.add_parser(
-        "health",
-        help="Offline health check — verify CLI deps and config (no daemon required)",
-        description=(
-            "Verify CLI dependencies and local configuration without the daemon.\n\n"
-            "Checks that required Python packages (yaml, rich, httpx) are available,\n"
-            "that nucleus/ and organs/ directories exist under BOS_ROOT, and probes\n"
-            "the RPC path to determine daemon reachability.\n\n"
-            "Use 'bos doctor' for a more comprehensive system self-diagnosis."
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos health                  # quick offline dependency check\n"
-            "  bos health --verbose        # add EU balance, workers, SLO latency\n"
-            "  bos health --json           # machine-readable JSON output\n"
-            "  bos doctor                  # full 21-point system diagnosis\n"
-        ),
-    )
-    health_parser.add_argument(
-        "--verbose",
-        "-v",
-        action="store_true",
-        default=False,
-        help="Show extended info: EU balance, active workers, SLO latency, alert status",
-    )
-    health_parser.add_argument(
-        "--json",
-        action="store_true",
-        default=False,
-        help="Output as machine-readable JSON for scripted consumers",
-    )
-
-    # possess
-    possess_parser = subparsers.add_parser(
-        "possess",
-        help="Activate an AI role by loading a soul file (avatar possession)",
-        description=(
-            "Activate an AI role by loading a soul YAML file.\n\n"
-            "Possession loads a role definition that specifies identity, capabilities,\n"
-            "energy budget, and permitted BOS-URI actions. Once possessed, all 'bos call'\n"
-            "commands are scoped to the role's capabilities.\n\n"
-            "Use 'bos unpossess' to exit the session.\n\n"
-            "Examples:\n"
-            "  bos possess SOUL.md                  # load from explicit path\n"
-            "  bos possess roles/engineer.yaml       # load a specific role\n"
-            "  bos possess --list                    # interactive role browser\n"
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    possess_parser.add_argument(
-        "soul_path",
-        nargs="?",
-        help="Path to the soul.yaml file (omit to use --list browser)",
-    )
-    possess_parser.add_argument(
-        "--list",
-        action="store_true",
-        help="Browse available roles interactively from the roles/ directory",
-    )
-
-    # unpossess
-    subparsers.add_parser(
-        "unpossess",
-        help="Exit the current possession session and clear role context",
-        description=(
-            "Exit the active possession session and clear the local role context.\n\n"
-            "Removes the .bos_session file and, if the daemon is reachable,\n"
-            "notifies it to release the session. Safe to run even if the daemon\n"
-            "is not running — the local session is always cleared."
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos unpossess               # exit current role session\n"
-            "  bos possess --list          # start a new session after unpossess\n"
-        ),
-    )
-
-    # call
-    call_parser = subparsers.add_parser(
-        "call",
-        help="Make a direct call to a BOS URI",
-        description=(
-            "Send a direct BOS-URI call to the running daemon.\n\n"
-            "BOS URIs follow the pattern bos://<organ>/<path>/<action>.\n"
-            "An optional JSON payload can be supplied with --payload.\n"
-            "Requires the daemon to be running: bos daemon start"
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos call bos://economy/ledger/balance\n"
-            "  bos call bos://execution/task/list\n"
-            '  bos call bos://memory/holo/read --payload \'{"key": "project:status"}\'\n'
-            '  bos call bos://execution/status --control-plane \'{"role_state":{"role_id":"operator"},"policies":[] }\'\n'
-            "\nTip: bos daemon start — ensure the daemon is running first.\n"
-        ),
-    )
-    call_parser.add_argument("uri", help="The URI to call (e.g., bos://economy/ledger/balance)")
-    call_parser.add_argument("--payload", help="JSON payload string (must be valid JSON)")
-    call_parser.add_argument(
-        "--control-plane",
-        help="Optional JSON control-plane envelope passed as _control_plane for execution RPCs",
-    )
-
-    # swarm
-    swarm_parser = subparsers.add_parser(
-        "swarm",
-        help="Interact with the Distributed Swarm",
-        description=(
-            "Inspect and interact with the B-OS Distributed Swarm.\n\n"
-            "  radar  — show active local workers and their EU budget usage\n"
-            "  nodes  — list discovered P2P peer nodes in the global mesh\n\n"
-            "Both subcommands require the daemon to be running."
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos swarm radar             # local worker EU usage snapshot\n"
-            "  bos swarm nodes             # global P2P node discovery list\n"
-            "\nTip: bos daemon start — ensure the daemon is running first.\n"
-        ),
-    )
-    swarm_subparsers = swarm_parser.add_subparsers(dest="swarm_cmd", required=True)
-
-    swarm_subparsers.add_parser("radar", help="Show active workers and EU usage (Local)")
-    swarm_subparsers.add_parser("nodes", help="List discovered P2P nodes (Global)")
-
-    # tasks
-    from .task_cmd import register_task_parser
-
-    register_task_parser(subparsers)
-
-    # dev — TRK-018: Unified developer toolbox
-    register_dev_parser(subparsers)
-
-    # memory — PRD-006 offline three-tier HoloMemory surface
-    register_memory_parser(subparsers)
-
-    # dashboard
-    subparsers.add_parser(
-        "dashboard",
-        help="Launch live TUI dashboard",
-        description=(
-            "Launch the live terminal UI (TUI) dashboard.\n\n"
-            "Displays real-time task queue, worker EU usage, SLO metrics, and\n"
-            "subsystem health in a rich terminal interface.\n"
-            "Requires the daemon to be running: bos daemon start"
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos daemon start && bos dashboard\n"
-            "  bos task list               # non-interactive alternative\n"
-        ),
-    )
-
-    # results
-    results_parser = subparsers.add_parser(
-        "results",
-        help="View swarm execution results",
-        description=(
-            "Browse and inspect output from completed swarm task executions.\n\n"
-            "  list  — show all stored execution results\n"
-            "  show  — print full output for a specific task ID\n\n"
-            "Requires the daemon to be running."
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Examples:\n"
-            "  bos results list            # all completed task results\n"
-            "  bos results show <task-id>  # full output for one task\n"
-        ),
-    )
-    results_subparsers = results_parser.add_subparsers(dest="results_cmd", required=True)
-
-    results_subparsers.add_parser("list", help="List all execution results")
-
-    results_show = results_subparsers.add_parser("show", help="Show full output for a task")
-    results_show.add_argument("task_id", help="Task ID to inspect")
-
-    # mcp
-    from .mcp_cmd import register_mcp_parser
-
-    register_mcp_parser(subparsers)
-
-    # migrate
-    register_migrate_parser(subparsers)
-
-    # ask — natural language interface
-    register_ask_parser(subparsers)
-
-    # assistant — Phase 4: AI-powered natural language interface
-    register_assistant_parser(subparsers)
-
-    # xai — Phase 4: Explainable AI framework
-    register_xai_parser(subparsers)
-
-    # heal — Phase 4: Self-healing engine
-    register_heal_parser(subparsers)
-
-    # federation — P2P node management
-    register_federation_parser(subparsers)
-
-    # plugin — SynapsePlugin management
-    register_plugin_parser(subparsers)
-
-    # PRD-004: extend `bos plugin` with discoverability subcommands (demo)
-    register_plugins_parser(subparsers)
-
-    # roles — agent role registry
-    register_roles_parser(subparsers)
-
-    # committee — governance committees
-    register_committee_parser(subparsers)
-
-    # conductor — cycle management and gate reviews
-    register_conductor_parser(subparsers)
-
-    # economy — EU (Energy Unit) economy management
-    register_economy_parser(subparsers)
-
-    # execution — Execution Engine management
-    register_execution_parser(subparsers)
-
-    # governance — governance cycles and phases
-    register_governance_parser(subparsers)
-
-    # learn — interactive tutorial system
-    register_tutorial_parser(subparsers)
-
-    # workflow — execution strategies and thinking paths
-    register_workflow_parser(subparsers)
-
-    # genesis — Genesis system management (archetype, ego, spore)
-    register_genesis_parser(subparsers)
-
-    # tenant — enterprise EU multi-tenant quota management
-    register_tenant_parser(subparsers)
-
-    # logos — Fault tolerance and documentation policy management
-    register_logos_parser(subparsers)
-
-    # monitoring — Topology and metrics monitoring
-    register_monitoring_parser(subparsers)
-
-    # version — print B-OS version info (R2-D09)
-    subparsers.add_parser(
-        "version",
-        help="Print B-OS version information",
-        description="Print B-OS version, phase, and status from version.json.",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Examples:\n  bos version\n",
-    )
-
-    # doctor — system diagnostics and health checks
-    register_doctor_parser(subparsers)
-
-    # harness — PRD-009 Harness maturity radar (Wave 2-B)
-    register_harness_parser(subparsers)
-
-    # immunity — Immunity system for agent security and quarantine
-    register_immunity_parser(subparsers)
-
-    # gateway — P2P network and federation management
-    register_gateway_parser(subparsers)
-
-    # init — PRD-003 interactive B-OS onboarding wizard (≤60s to first wow)
-    init_p = subparsers.add_parser(
-        "init",
-        help="Initialize B-OS workspace with guided setup wizard",
-        description=(
-            "Initialize a new B-OS workspace with step-by-step guided setup.\n\n"
-            "Recommended for first-time users — runs an interactive wizard (Step 1/4, 2/4...)\n"
-            "that detects domains, checks system health, and shows your next commands.\n\n"
-            "  Step 1/4: Welcome & node identity\n"
-            "  Step 2/4: LLM provider configuration\n"
-            "  Step 3/4: System health check (bos doctor)\n"
-            "  Step 4/4: Next steps & quick-start commands\n\n"
-            "Re-running on an already-initialized workspace is safe — it prints\n"
-            "current state and exits without overwriting configuration.\n\n"
-            "Examples:\n"
-            "  bos init --wizard          # guided step-by-step setup (recommended)\n"
-            "  bos init                   # fast automated init\n"
-            "  bos init --auto            # fully non-interactive\n"
-            "  bos init --cluster         # init + federation cluster\n"
-            "  bos doctor                 # re-check health after init\n"
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    init_p.add_argument(
-        "--json",
-        action="store_true",
-        default=False,
-        help="Output as machine-readable JSON",
-    )
-    init_p.add_argument(
-        "--cluster",
-        action="store_true",
-        default=False,
-        help="Initialize as cluster node with federation support",
-    )
-    init_p.add_argument(
-        "--bootstrap",
-        action="append",
-        default=[],
-        metavar="ADDR",
-        help="Bootstrap node address (can be specified multiple times). "
-        "Example: --bootstrap node1:7420 --bootstrap node2:7420",
-    )
-    init_p.add_argument(
-        "--auto",
-        action="store_true",
-        default=False,
-        help="Automated initialization (no prompts, uses defaults/env)",
-    )
-    init_p.add_argument(
-        "--wizard",
-        action="store_true",
-        default=False,
-        help="Step-by-step guided setup wizard (1/4 → 2/4 → 3/4 → 4/4) — recommended for first time",
-    )
-    init_p.add_argument(
-        "--verbose",
-        "-v",
-        action="store_true",
-        default=False,
-        help="Show detailed output during initialization",
-    )
-    _ = init_p  # noqa: F841
-
-    # UX-01: daemon — process lifecycle management (start/stop/status/logs)
-    register_daemon_parser(subparsers)
-
-    # RFC-001: pulse — real-time URI holographic pulse monitor
-    register_pulse_parser(subparsers)
-
-    # vision (Audit FIX-01)
-    from .vision import register_vision_parser
-
-    register_vision_parser(subparsers)
-
-    # help (Audit FIX-01)
-    from .help_cmd import register_help_parser
-
-    register_help_parser(subparsers)
-
-    # association [RFC-030]
-    from .association import register_association_parser
-
-    register_association_parser(subparsers)
+    register_all_commands(subparsers)
 
     # Populate did-you-mean list from all registered subcommands
     _BosParser._valid_commands = list(subparsers.choices.keys())
+
+    return parser
+
+
+def main():
+    parser = build_parser()
 
     args = parser.parse_args()
 

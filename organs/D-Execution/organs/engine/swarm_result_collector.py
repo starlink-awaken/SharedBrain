@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import importlib
 import json
 import logging
+import sqlite3
 import threading
 import time
 from collections.abc import Callable
@@ -75,6 +77,7 @@ class SwarmResultCollector(BaseMembrane):
         self._thread: threading.Thread | None = None
         # Lazy-loaded bridge tuple (agent_receive, agent_ack)
         self._bridge: tuple | None = None
+        self._bridge_unavailable_logged = False
 
     # ─── Public API ──────────────────────────────────────────────────────────
 
@@ -105,19 +108,24 @@ class SwarmResultCollector(BaseMembrane):
         if self._bridge is not None:
             return self._bridge
         for import_path in (
+            "nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge",
+            "nucleus.Z_Microkernel.organs.bos_agent_router_bridge",
             "Z_Microkernel.organs.bos_agent_router_bridge",
             "bos_agent_router_bridge",
         ):
             try:
-                import importlib
-
                 mod = importlib.import_module(import_path)
                 self._bridge = (mod.agent_receive, mod.agent_ack)
+                self._bridge_unavailable_logged = False
                 logger.debug("[SwarmResultCollector] Bridge resolved via '%s'.", import_path)
                 return self._bridge
             except ImportError:
                 continue
-        logger.warning("[SwarmResultCollector] Message-bus bridge unavailable — will retry.")
+        if not self._bridge_unavailable_logged:
+            logger.info(
+                "[SwarmResultCollector] Message-bus bridge unavailable; collector is idle until bridge recovers."
+            )
+            self._bridge_unavailable_logged = True
         return None
 
     def _poll_loop(self) -> None:

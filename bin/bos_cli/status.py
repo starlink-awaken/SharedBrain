@@ -32,7 +32,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+from .bootstrap import PROJECT_ROOT
 
 
 # Defer heavy imports
@@ -107,8 +107,6 @@ def _daily_axiom() -> str:
     idx = int(hashlib_mod.md5(day_key).hexdigest(), 16) % len(axioms)  # noqa: S324
     return axioms[idx]
 
-
-ensure_project_root_on_sys_path()
 
 _API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 _MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))

@@ -35,4 +35,51 @@ __all__ = [
     "PatchStatus",
     "AutoPatcher",
     "PATCH_VERSION",
+    # Knowledge Sync (事件驱动同步)
+    "KnowledgeEvent",
+    "KnowledgeCreatedEvent",
+    "KnowledgeUpdatedEvent",
+    "KnowledgeDeletedEvent",
+    "KnowledgeEventType",
+    "create_knowledge_event",
+    "KnowledgeSyncEventBus",
+    "EventBusConfig",
+    "get_knowledge_sync_bus",
+    "publish_knowledge_created",
+    "IKnowledgeSubscriber",
+    "BaseSubscriber",
+    "SubscriberRegistry",
+    "FactGraphSubscriber",
+    "ImportResult",
+    "WorkerSubscriber",
+    "CacheInvalidationNotifier",
 ]
+
+# Knowledge Sync imports
+from .events import (
+    KnowledgeCreatedEvent,
+    KnowledgeDeletedEvent,
+    KnowledgeEvent,
+    KnowledgeEventType,
+    KnowledgeUpdatedEvent,
+    create_knowledge_event,
+)
+from .subscribers import (
+    BaseSubscriber,
+    IKnowledgeSubscriber,
+    SubscriberRegistry,
+)
+from .subscribers.factgraph_subscriber import (
+    FactGraphSubscriber,
+    ImportResult,
+)
+from .subscribers.worker_subscriber import (
+    CacheInvalidationNotifier,
+    WorkerSubscriber,
+)
+from .sync_event_bus import (
+    EventBusConfig,
+    KnowledgeSyncEventBus,
+    get_knowledge_sync_bus,
+    publish_knowledge_created,
+)

@@ -27,14 +27,10 @@ Author: @Sage
 import asyncio
 import hashlib
 import json
-import sys
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 

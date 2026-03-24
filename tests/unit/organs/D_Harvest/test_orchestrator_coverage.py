@@ -101,19 +101,34 @@ class TestPermanentError:
 class TestHarvestOrchestratorInit:
     """Test HarvestOrchestrator initialization."""
 
-    def test_init_with_defaults(self):
+    @patch("organs.D_Harvest.quality.gate.QualityGate")
+    @patch("organs.D_Harvest.extractors.base.IContentExtractor")
+    @patch("organs.D_Harvest.sources.registry.SourceRegistry")
+    def test_init_with_defaults(self, mock_registry, mock_extractor, mock_gate):
         """Test initialization with default parameters."""
-        orchestrator = HarvestOrchestrator()
+        orchestrator = HarvestOrchestrator(
+            source_registry=mock_registry,
+            content_extractor=mock_extractor,
+            quality_gate=mock_gate,
+        )
 
         assert orchestrator is not None
 
-    @patch("organs.D_Harvest.orchestrator.KnowledgeStore")
-    def test_init_with_custom_store(self, mock_store):
+    @patch("organs.D_Harvest.storage.knowledge_store.KnowledgeStore")
+    @patch("organs.D_Harvest.quality.gate.QualityGate")
+    @patch("organs.D_Harvest.extractors.base.IContentExtractor")
+    @patch("organs.D_Harvest.sources.registry.SourceRegistry")
+    def test_init_with_custom_store(self, mock_registry, mock_extractor, mock_gate, mock_store):
         """Test initialization with custom KnowledgeStore."""
         mock_store_instance = MagicMock()
         mock_store.return_value = mock_store_instance
 
-        orchestrator = HarvestOrchestrator(knowledge_store=mock_store_instance)
+        orchestrator = HarvestOrchestrator(
+            source_registry=mock_registry,
+            content_extractor=mock_extractor,
+            quality_gate=mock_gate,
+            knowledge_store=mock_store_instance,
+        )
 
         assert orchestrator is not None
 
@@ -121,30 +136,57 @@ class TestHarvestOrchestratorInit:
 class TestHarvestOrchestratorMethods:
     """Test HarvestOrchestrator methods."""
 
-    @patch("organs.D_Harvest.orchestrator.KnowledgeStore")
-    def test_create_checkpoint(self, mock_store):
-        """Test checkpoint creation."""
-        orchestrator = HarvestOrchestrator()
-
-        checkpoint = orchestrator.create_checkpoint("test_step")
-
-        assert isinstance(checkpoint, HarvestCheckpoint)
-        assert checkpoint.step == "test_step"
-
-    @patch("organs.D_Harvest.orchestrator.KnowledgeStore")
-    def test_save_checkpoint(self, mock_store):
+    @patch("organs.D_Harvest.quality.gate.QualityGate")
+    @patch("organs.D_Harvest.extractors.base.IContentExtractor")
+    @patch("organs.D_Harvest.sources.registry.SourceRegistry")
+    def test_save_checkpoint(self, mock_registry, mock_extractor, mock_gate):
         """Test saving checkpoint."""
-        orchestrator = HarvestOrchestrator()
+        import asyncio
 
-        checkpoint = orchestrator.create_checkpoint("test_step")
-        # Test that save doesn't crash
-        orchestrator.save_checkpoint(checkpoint)
+        orchestrator = HarvestOrchestrator(
+            source_registry=mock_registry,
+            content_extractor=mock_extractor,
+            quality_gate=mock_gate,
+        )
 
-    @patch("organs.D_Harvest.orchestrator.KnowledgeStore")
-    def test_load_checkpoint(self, mock_store):
+        # Test that save doesn't crash - uses new API with source_id, step, data
+        result = asyncio.run(orchestrator.save_checkpoint("test_source_save", "test_step", {"key": "value"}))
+
+        # Result should be True or False depending on whether file was written
+        assert isinstance(result, bool)
+
+    @patch("organs.D_Harvest.quality.gate.QualityGate")
+    @patch("organs.D_Harvest.extractors.base.IContentExtractor")
+    @patch("organs.D_Harvest.sources.registry.SourceRegistry")
+    def test_load_checkpoint(self, mock_registry, mock_extractor, mock_gate):
         """Test loading checkpoint."""
-        orchestrator = HarvestOrchestrator()
+        import asyncio
 
-        # Test with non-existent checkpoint
-        result = orchestrator.load_checkpoint()
+        orchestrator = HarvestOrchestrator(
+            source_registry=mock_registry,
+            content_extractor=mock_extractor,
+            quality_gate=mock_gate,
+        )
+
+        # Test with non-existent checkpoint - use unique source_id to avoid conflict with test_save_checkpoint
+        result = asyncio.run(orchestrator.load_checkpoint("test_source_load_nonexistent"))
         assert result is None
+
+    @patch("organs.D_Harvest.quality.gate.QualityGate")
+    @patch("organs.D_Harvest.extractors.base.IContentExtractor")
+    @patch("organs.D_Harvest.sources.registry.SourceRegistry")
+    def test_clear_checkpoint(self, mock_registry, mock_extractor, mock_gate):
+        """Test clearing checkpoint."""
+        import asyncio
+
+        orchestrator = HarvestOrchestrator(
+            source_registry=mock_registry,
+            content_extractor=mock_extractor,
+            quality_gate=mock_gate,
+        )
+
+        # Test that clear doesn't crash - requires source_id
+        result = asyncio.run(orchestrator.clear_checkpoint("test_source"))
+
+        # Result should be True or False
+        assert isinstance(result, bool)

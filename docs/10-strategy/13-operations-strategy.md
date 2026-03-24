@@ -46,7 +46,7 @@ Z-Microkernel (核心总线)
     └── D-Excretion (历史归档/GC)
     │
     ▼
-MCP Server (port 7433)                ← 跨进程 Agent 连接点
+MCP Server (port 7421)                ← 跨进程 Agent 连接点
     └── 外部 Worker 通过 .bos_worker_*.json 注册
 ```
 
@@ -93,7 +93,7 @@ export BOS_LLM_MODEL="gpt-4o-mini"
 Node-A (Primary)                Node-B (Secondary)
 ─────────────────               ─────────────────
 BOS Daemon :7420                BOS Daemon :7420
-MCP Server :7433         ←─── Synapse Link ───→   MCP Server :7433
+MCP Server :7421         ←─── Synapse Link ───→   MCP Server :7421
 D-Gateway (本地)                D-Gateway (本地)
     │                               │
     └──────── Federation Hub ───────┘
@@ -132,7 +132,7 @@ USER bos
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s \
   CMD curl -f http://localhost:7420/health || exit 1
 
-EXPOSE 7420 7433 8080
+EXPOSE 7420 7421 8080
 CMD ["python", "-m", "bos_daemon.main"]
 ```
 
@@ -141,7 +141,7 @@ CMD ["python", "-m", "bos_daemon.main"]
 ```yaml
 services:
   bos-daemon:      # 核心守护进程
-  bos-mcp:         # MCP Server (port 7433)
+  bos-mcp:         # MCP Server (port 7421)
   bos-dashboard:   # 可选 Web Dashboard
   bos-db:          # 数据目录持久化卷挂载（非独立服务）
 ```
@@ -210,7 +210,7 @@ WorkingDirectory=/opt/sharedbrain
 EnvironmentFile=/etc/sharedbrain/environment
 
 # 核心环境变量（非敏感默认值，可在 EnvironmentFile 中覆盖）
-Environment=BOS_MCP_PORT=7433
+Environment=BOS_MCP_PORT=7421
 Environment=BOS_DAEMON_PORT=7420
 Environment=BOS_HEALTH_PORT=8080
 Environment=BOS_MAX_SANDBOXES=20
@@ -309,7 +309,7 @@ sudo journalctl -u sharedbrain-bos -f  # 实时日志跟踪
 | `bos.task.success_rate` | D-Execution 统计 | < 85% 告警 | 任务成功率 |
 | `bos.eu.consumption_rate` | D-Economy 账本 | 异常突增 3σ | EU 消耗趋势 |
 | `bos.swarm.worker_count` | BOS Daemon `/api/v1/swarm/` | < 1 警告 | 活跃 Worker 数量 |
-| `bos.mcp.port_open` | TCP 端口 7433 探针 | 连接失败 = 告警 | MCP Server 状态 |
+| `bos.mcp.port_open` | TCP 端口 7421 探针 | 连接失败 = 告警 | MCP Server 状态 |
 | `bos.memory.db_size_mb` | `BOS_MEMORY_DB` 文件大小 | > 2048 MB 警告 | HoloMemory 容量 |
 | `bos.audit.error_count` | `BOS_AUDIT_DB` ACT 事件 | > 10/min 告警 | 安全异常频率 |
 | `bos.immunity.quarantine_count` | `BOS_QUARANTINE_DIR` 文件数 | > 5 告警 | 被隔离 Worker 数 |
@@ -431,7 +431,7 @@ ALERT_RULES = [
 set -euo pipefail
 
 BOS_DAEMON_URL="${BOS_DAEMON_URL:-http://127.0.0.1:7420}"
-BOS_MCP_PORT="${BOS_MCP_PORT:-7433}"
+BOS_MCP_PORT="${BOS_MCP_PORT:-7421}"
 EXIT_CODE=0
 
 check() {
@@ -484,7 +484,7 @@ exit ${EXIT_CODE}
 
 ```json
 {"check":"daemon.alive","status":"PASS","value":1,"threshold":"1","message":"Daemon 响应正常 (HTTP 200)","ts":"2026-03-07T10:30:00Z"}
-{"check":"mcp.port_open","status":"PASS","value":1,"threshold":"1","message":"MCP :7433 可连接","ts":"2026-03-07T10:30:00Z"}
+{"check":"mcp.port_open","status":"PASS","value":1,"threshold":"1","message":"MCP :7421 可连接","ts":"2026-03-07T10:30:00Z"}
 {"check":"economy.eu_balance","status":"PASS","value":843,"threshold":"100","message":"EU 余额充足","ts":"2026-03-07T10:30:00Z"}
 {"check":"memory.db_integrity","status":"PASS","value":1,"threshold":"ok","message":"HoloMemory DB 完整","ts":"2026-03-07T10:30:00Z"}
 {"check":"swarm.active_workers","status":"INFO","value":3,"threshold":"≥0","message":"3 个活跃 Worker","ts":"2026-03-07T10:30:00Z"}
@@ -511,7 +511,7 @@ B-OS 导出的结构化指标采用以下 Schema，路径：`data/metrics/metric
     "daemon_alive": true,
     "daemon_uptime_seconds": 302662,
     "mcp_port_open": true,
-    "mcp_port": 7433,
+    "mcp_port": 7421,
     "daemon_port": 7420
   },
   "economy": {
@@ -727,11 +727,11 @@ config/templates/.env.template  ← 提交至 Git 的模板（含占位符）
 - [ ] 每月：轮换 `BOS_LLM_KEY`，审查异常 EU 消耗
 - [ ] 每季度：轮换 `SHAREDBRAIN_SOVEREIGN_KEY`，审查隔离 Worker 记录
 - [ ] 每半年：全面审计链完整性验证，审查 `config/env/` 密钥强度
-- [ ] 每年：渗透测试（针对 MCP Server 7433 端口和 Daemon API 7420 端口）
+- [ ] 每年：渗透测试（针对 MCP Server 7421 端口和 Daemon API 7420 端口）
 
 ### 7.4 外部触发器与委派模式
 
-B-OS 的 MCP Server（端口 7433）天然支持"外部系统 → Agent 委派"模式，类似 pi-mono 的 pi-mom（Slack → CodingAgent）。所有外部触发器共享同一 JSON-RPC 2.0 入口，通过 Bearer Token 鉴权后统一进入任务队列。
+B-OS 的 MCP Server（端口 7421）天然支持"外部系统 → Agent 委派"模式，类似 pi-mono 的 pi-mom（Slack → CodingAgent）。所有外部触发器共享同一 JSON-RPC 2.0 入口，通过 Bearer Token 鉴权后统一进入任务队列。
 
 **支持的外部触发源**：
 
@@ -753,7 +753,7 @@ B-OS 的 MCP Server（端口 7433）天然支持"外部系统 → Agent 委派"�
   External Source
        │
        ▼
-  MCP Server :7433
+  MCP Server :7421
   POST /rpc — Bearer {token}
        │
        ├── 鉴权失败 ──→ 401 + AuditLedger SECURITY_VIOLATION 事件
@@ -834,7 +834,7 @@ B-OS 的 MCP Server（端口 7433）天然支持"外部系统 → Agent 委派"�
 │  Active Workers: 3/8   ███░░░░░          Swarm: IDLE                       │
 │  Memory: 247 slices                      Knowledge: 58 nodes                │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│  MCP Server:  ● RUNNING :7433            Daemon:  ● RUNNING :7420          │
+│  MCP Server:  ● RUNNING :7421            Daemon:  ● RUNNING :7420          │
 │  Uptime: 3d 14h 22m                      Health:  ██████████ 100%          │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  Recent Activity:                                                            │
@@ -858,7 +858,7 @@ B-OS 的 MCP Server（端口 7433）天然支持"外部系统 → Agent 委派"�
 | `Swarm: IDLE/BUSY/SWARMING` | 蜂群当前运行状态 | `SwarmLifecycleManager.state` → `GET /api/v1/swarm/status` | 每 10s |
 | `Memory: 247 slices` | HoloMemory 记忆片段总数 | `HoloMemory.slice_count()` → `BOS_MEMORY_DB` | 每 120s |
 | `Knowledge: 58 nodes` | NKS 知识图谱节点数 | `NKS.node_count()` → FactGraph SQLite | 每 120s |
-| `MCP Server: ● RUNNING` | MCP 服务状态（绿/红点） | TCP 端口探针 `nc -z 127.0.0.1 7433` | 每 15s |
+| `MCP Server: ● RUNNING` | MCP 服务状态（绿/红点） | TCP 端口探针 `nc -z 127.0.0.1 7421` | 每 15s |
 | `Daemon: ● RUNNING` | Daemon 服务状态 | `GET http://127.0.0.1:7420/health` | 每 15s |
 | `Uptime: 3d 14h 22m` | Daemon 运行时长 | `/health` 端点 `uptime` 字段（秒数换算）| 每 60s |
 | `Health: ██████████ 100%` | 综合健康分（通过检查数/总检查数）| `bin/ops/health_check.sh`（§3.5.1）| 每 30s |

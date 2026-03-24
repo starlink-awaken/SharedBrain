@@ -30,7 +30,7 @@ def test_dexecution_cleaned_test_modules_do_not_reintroduce_legacy_import_hacks(
         repo_root / "tests/unit/organs/D-Execution/test_swarm_result_collector.py",
         repo_root / "tests/integration/test_ondemand.py",
         repo_root / "tests/integration/test_avatar.py",
-        repo_root / "tests/integration/test_symphony_protocol.py",
+        repo_root / "tests/integration/test_symphony_protocol_e2e.py",
     ]
     forbidden = (
         "sys.path.insert",

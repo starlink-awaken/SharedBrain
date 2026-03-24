@@ -181,6 +181,32 @@ class TestClaimAtomicity:
         assert not exceptions
         assert not failed_attempts
 
+    def test_claim_atomicity_does_not_raise_thread_errors(self) -> None:
+        store = TaskStore(db_path=":memory:")
+        _submit(store, "only-one", priority=1)
+
+        results: list[TaskRecord | None] = [None, None]
+        errors: list[Exception] = []
+
+        def claimer(idx: int) -> None:
+            try:
+                results[idx] = store.claim_next_priority(f"w{idx}")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        threads = [threading.Thread(target=claimer, args=(idx,)) for idx in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        claimed = [r for r in results if r is not None]
+        assert errors == []
+        assert len(claimed) == 1
+        assert claimed[0].task_id == "only-one"
+
+        store.close()
+
 
 class TestPriorityRangeValidation:
     """Reject priority values outside 1-10."""

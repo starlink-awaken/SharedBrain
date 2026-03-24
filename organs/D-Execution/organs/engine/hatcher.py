@@ -880,14 +880,9 @@ class Hatcher(BaseMembrane):
         env["BOS_TASK_ID"] = task_id
         env["BOS_SESSION_ID"] = session_id
 
-        # FIX 5-STAR: Always inject BOS_SOUL_PATH to ensure external agents can
-        # discover the project SOUL.md. This is critical for the "possession"
-        # workflow where agents must read SOUL.md to become project-aware.
-        # The soul_path is now ALWAYS injected, regardless of soul_context.
-        # This ensures external agents (Claude Code, Codex, Gemini) can always
-        # find and read the project constitution.
-        soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
-        env["BOS_SOUL_PATH"] = soul_path
+        if soul_context is not None:
+            soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
+            env["BOS_SOUL_PATH"] = soul_path
 
         if mcp_endpoint:
             env["BOS_MCP_ENDPOINT"] = mcp_endpoint

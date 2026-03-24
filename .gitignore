@@ -177,6 +177,7 @@ data/db/nucleus/*/
 # Log files (centralized in logs/)
 /logs/**/*.log
 /logs/**/*.log.*
+/logs/**/*.jsonl
 /logs/archive/*
 !/logs/**/.gitkeep
 

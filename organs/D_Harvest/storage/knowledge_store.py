@@ -11,6 +11,7 @@ from __future__ import annotations
 提供持久化知识存储，支持FactGraph集成和向量检索准备。
 遵循SOLID原则，简洁高效。
 """
+import asyncio
 import json
 import logging
 import sqlite3
@@ -19,6 +20,37 @@ from pathlib import Path
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+# 知识同步事件总线（可选导入）
+_sync_bus = None
+
+# 索引管理器（可选导入）
+_index_manager = None
+
+
+def _get_sync_bus():
+    """延迟加载事件总线，避免循环依赖"""
+    global _sync_bus
+    if _sync_bus is None:
+        try:
+            from organs.D_Harvest.integration import get_knowledge_sync_bus
+            _sync_bus = get_knowledge_sync_bus()
+        except (ImportError, AttributeError):
+            _log.debug("KnowledgeSyncEventBus not available")
+    return _sync_bus
+
+
+def _get_index_manager():
+    """延迟加载索引管理器，避免循环依赖"""
+    global _index_manager
+    if _index_manager is None:
+        try:
+            from organs.D_Harvest.index import get_auto_index_manager
+            _index_manager = get_auto_index_manager()
+            _log.info("AutoIndexManager loaded for incremental indexing")
+        except (ImportError, AttributeError):
+            _log.debug("AutoIndexManager not available")
+    return _index_manager
 
 
 class KnowledgeStore:
@@ -119,8 +151,10 @@ class KnowledgeStore:
         """
         计算内容哈希用于去重
 
+        注意：URI不参与哈希计算，确保相同内容从不同来源收割时能被去重
+
         Args:
-            uri: 资源URI
+            uri: 资源URI（不参与哈希计算）
             title: 标题
             body: 正文内容
 
@@ -129,7 +163,8 @@ class KnowledgeStore:
         """
         import hashlib
 
-        content = f"{uri}|{title}|{body[:1000]}"  # 使用前1000字符计算哈希
+        # 只用title和body计算哈希，忽略URI
+        content = f"{title}|{body[:1000]}"  # 使用前1000字符计算哈希
         return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
     async def store_knowledge(
@@ -196,6 +231,14 @@ class KnowledgeStore:
             conn.commit()
             item_id = cursor.lastrowid
             _log.info(f"Stored knowledge item #{item_id}: {uri}")
+
+            # 发布知识创建事件（异步，fire-and-forget）
+            _publish_knowledge_created_event(item_id, uri, title, quality_score, metadata)
+
+            # 触发增量索引更新（异步，fire-and-forget）
+            if item_id is not None:
+                _trigger_index_update("create", item_id, uri, title, body, metadata)
+
             return item_id
 
         except sqlite3.Error as e:
@@ -543,3 +586,111 @@ class KnowledgeStore:
             self._conn.close()
             self._conn = None
             _log.info("Knowledge store connection closed")
+
+
+# =============================================================================
+# 知识同步事件发布辅助函数
+# =============================================================================
+
+
+def _get_sync_bus():
+    """延迟加载事件总线，避免循环依赖"""
+    global _sync_bus
+    if _sync_bus is None:
+        try:
+            from organs.D_Harvest.integration import get_knowledge_sync_bus
+            _sync_bus = get_knowledge_sync_bus()
+        except (ImportError, AttributeError) as exc:
+            _log.debug(f"KnowledgeSyncEventBus not available: {exc}")
+    return _sync_bus
+
+
+def _publish_knowledge_created_event(
+    item_id: int,
+    uri: str,
+    title: str,
+    quality_score: float,
+    metadata: dict[str, Any] | None = None,
+) -> None:
+    """
+    发布知识创建事件（异步，fire-and-forget）
+
+    Args:
+        item_id: 知识条目ID
+        uri: 资源URI
+        title: 标题
+        quality_score: 质量分数
+        metadata: 元数据
+    """
+    try:
+        bus = _get_sync_bus()
+        if bus is not None and not bus._running:
+            bus.start()
+
+        if bus is not None:
+            # 异步发布，不等待结果
+            asyncio.create_task(
+                bus.publish_knowledge_created(
+                    item_id=item_id,
+                    uri=uri,
+                    title=title,
+                    quality_score=quality_score,
+                    metadata=metadata,
+                )
+            )
+            _log.debug(f"Published knowledge_created event for item #{item_id}")
+
+    except (ImportError, AttributeError, RuntimeError) as exc:
+        # 事件总线不可用不是错误，静默处理
+        _log.debug(f"Failed to publish knowledge event: {exc}")
+
+
+def _trigger_index_update(
+    action: str,
+    item_id: int,
+    uri: str,
+    title: str,
+    body: str,
+    metadata: dict[str, Any] | None = None,
+) -> None:
+    """
+    触发增量索引更新（异步，fire-and-forget）
+
+    Args:
+        action: 操作类型 ("create", "update", "delete")
+        item_id: 知识条目ID
+        uri: 资源URI
+        title: 标题
+        body: 正文
+        metadata: 元数据
+    """
+    try:
+        manager = _get_index_manager()
+        if manager is not None:
+            # 异步触发索引更新，不等待结果
+            asyncio.create_task(
+                manager.on_knowledge_change(
+                    action=action,
+                    item_id=item_id,
+                    data={
+                        "uri": uri,
+                        "title": title,
+                        "body": body,
+                        "metadata": metadata or {},
+                    },
+                )
+            )
+            _log.debug(f"Triggered index update for item #{item_id}")
+    except (ImportError, AttributeError, RuntimeError) as exc:
+        # 索引管理器不可用不是错误，静默处理
+        _log.debug(f"Failed to trigger index update: {exc}")
+
+
+# =============================================================================
+# 恢复close方法到类中
+# =============================================================================
+
+# 注意：close方法应该在KnowledgeStore类内部定义
+# 这里在文件末尾无法直接添加到类中，需要在类定义中添加
+# 当前文件结构中，close方法已在类中定义（第570行左右）
+# 如果没有，需要手动添加

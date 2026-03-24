@@ -59,6 +59,25 @@ class TestTaskStoreCRUD:
         assert loaded is not None
         assert loaded.updated_at > 0.0
 
+    def test_fetch_one_returns_row(self) -> None:
+        self.store.save(TaskRecord(task_id="t-fetch-one", intent="row"))
+        row = self.store.fetch_one(
+            "SELECT task_id, intent FROM task_records WHERE task_id = ?",
+            ("t-fetch-one",),
+        )
+        assert row is not None
+        assert row["task_id"] == "t-fetch-one"
+        assert row["intent"] == "row"
+
+    def test_fetch_all_returns_rows(self) -> None:
+        self.store.save(TaskRecord(task_id="t-fetch-a", intent="a"))
+        self.store.save(TaskRecord(task_id="t-fetch-b", intent="b"))
+        rows = self.store.fetch_all(
+            "SELECT task_id FROM task_records WHERE task_id LIKE ? ORDER BY task_id",
+            ("t-fetch-%",),
+        )
+        assert [row["task_id"] for row in rows] == ["t-fetch-a", "t-fetch-b"]
+
 
 # ═════════════════════════════════════════════════════════════════════════════
 # State transitions

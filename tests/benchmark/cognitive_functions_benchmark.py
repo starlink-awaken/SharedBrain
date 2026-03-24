@@ -9,15 +9,10 @@ Usage:
     pytest tests/benchmark/cognitive_functions_benchmark.py::test_factgraph_cache_benchmark --benchmark-only
 """
 
-import os
 import statistics
-import sys
 import time
 
 import pytest
-
-# Add project root to path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
 
 class BenchmarkResult:

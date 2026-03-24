@@ -27,8 +27,9 @@ import uuid
 from unittest.mock import patch
 
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
-from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
+from organs.D_Execution.organs.engine.task_store import TaskRecord
+from organs.D_Execution.organs.worker_dispatcher import WorkerDispatcher
 
 
 class TestParallelOrchestration(unittest.TestCase):
@@ -42,7 +43,7 @@ class TestParallelOrchestration(unittest.TestCase):
         if os.path.exists(self.test_db):
             os.remove(self.test_db)
 
-    @patch.object(ArterialOrchestrator, "_resolve_target")
+    @patch.object(WorkerDispatcher, "resolve_target")
     @patch.object(bos_agent_router_bridge, "agent_send_envelope")
     def test_dispatch_tasks_parallel(self, mock_agent_send, mock_resolve_target):
         """测试任务的并行分发"""
@@ -57,11 +58,14 @@ class TestParallelOrchestration(unittest.TestCase):
         for i in range(5):
             tid = f"TASK-{i}"
             tasks.append(tid)
-            with managed_connection(sqlite3.connect(self.test_db)) as conn:
-                conn.execute(
-                    "INSERT INTO tasks (id, parent_id, summary, capability_req, status) VALUES (?,?,?,?,?)",
-                    (tid, vision_id, f"Summary {i}", "test.cap", "PENDING"),
+            self.orchestrator._store.save(
+                TaskRecord(
+                    task_id=tid,
+                    intent=f"Summary {i}",
+                    parent_id=vision_id,
+                    role_id="test.cap",
                 )
+            )
 
         mock_resolve_target.return_value = "worker-1"
 
@@ -88,6 +92,26 @@ class TestParallelOrchestration(unittest.TestCase):
         # 如果是并行，耗时应显著小于 2.5s (理论上接近 0.5s + 开销)
         self.assertLess(duration, 2.0, "Tasks should be dispatched in parallel")
         self.assertEqual(call_count[0], 5)
+
+    def test_ensure_schema_rebinds_store_to_updated_db_path(self):
+        """测试切换 db_path 后 _ensure_schema 会重绑 TaskStore"""
+        record = TaskRecord(
+            task_id="TASK-REBIND",
+            intent="verify store rebinding",
+            parent_id="VIS-REBIND",
+            role_id="test.cap",
+        )
+
+        self.orchestrator._store.save(record)
+
+        with sqlite3.connect(self.test_db) as conn:
+            row = conn.execute(
+                "SELECT task_id FROM task_records WHERE task_id = ?",
+                (record.task_id,),
+            ).fetchone()
+
+        self.assertIsNotNone(row)
+        self.assertEqual(row[0], record.task_id)
 
     def test_validate_internal_state(self):
         """测试自检逻辑"""

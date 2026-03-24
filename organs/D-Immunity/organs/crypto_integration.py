@@ -30,11 +30,7 @@ Integrates post-quantum cryptography with:
 import asyncio
 import base64
 import json
-import sys
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Immunity.organs.quantum_safe_crypto import (

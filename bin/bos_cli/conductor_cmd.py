@@ -33,9 +33,7 @@ from typing import Any
 
 import click
 
-from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path()
+from .bootstrap import PROJECT_ROOT
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
@@ -284,8 +282,6 @@ def _handle_gate_review(args: argparse.Namespace) -> None:
     effective_phase = phase_num if phase_num is not None else 10
 
     try:
-        ensure_project_root_on_sys_path()
-
         from bin.devtools.gate_review import GateReviewer
 
         reviewer = GateReviewer(phase=effective_phase, base_dir=base_dir)

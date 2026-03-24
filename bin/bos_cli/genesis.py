@@ -32,9 +32,6 @@ import argparse
 import sys
 
 from .api_client import DaemonConnectionError, bos_call
-from .bootstrap import ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)

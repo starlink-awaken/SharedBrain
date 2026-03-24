@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import sqlite3
+import threading
 import time
 from dataclasses import asdict, dataclass, field
 from enum import Enum
@@ -137,6 +138,7 @@ class TaskStore:
 
     def __init__(self, db_path: str | Path = ":memory:") -> None:
         self._db_path = str(db_path)
+        self._lock = threading.RLock()
         self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA journal_mode=WAL")
@@ -191,63 +193,79 @@ class TaskStore:
 
     # ── CRUD ──────────────────────────────────────────────────────────────────
 
+    def fetch_one(
+        self, query: str, params: tuple[Any, ...] = ()
+    ) -> sqlite3.Row | None:
+        """Execute a read query and return a single row."""
+        with self._lock:
+            cur = self._conn.execute(query, params)
+            return cur.fetchone()
+
+    def fetch_all(
+        self, query: str, params: tuple[Any, ...] = ()
+    ) -> list[sqlite3.Row]:
+        """Execute a read query and return all rows."""
+        with self._lock:
+            cur = self._conn.execute(query, params)
+            return cur.fetchall()
+
     def save(self, record: TaskRecord) -> None:
         """Upsert a task record."""
         record.updated_at = time.time()
         row = record.to_row()
-        self._conn.execute(
-            """\
-            INSERT INTO task_records
-                (task_id, intent, state, created_at, updated_at,
-                 result, error, retry_count,
-                 max_retries, retry_delay, backoff_factor, next_retry_at,
-                 priority, deadline, worker_id,
-                 estimated_eu, role_id, task_type, parent_id)
-            VALUES
-                (:task_id, :intent, :state, :created_at, :updated_at,
-                 :result, :error, :retry_count,
-                 :max_retries, :retry_delay, :backoff_factor, :next_retry_at,
-                 :priority, :deadline, :worker_id,
-                 :estimated_eu, :role_id, :task_type, :parent_id)
-            ON CONFLICT(task_id) DO UPDATE SET
-                intent         = excluded.intent,
-                state          = excluded.state,
-                updated_at     = excluded.updated_at,
-                result         = excluded.result,
-                error          = excluded.error,
-                retry_count    = excluded.retry_count,
-                max_retries    = excluded.max_retries,
-                retry_delay    = excluded.retry_delay,
-                backoff_factor = excluded.backoff_factor,
-                next_retry_at  = excluded.next_retry_at,
-                priority       = excluded.priority,
-                deadline       = excluded.deadline,
-                worker_id      = excluded.worker_id,
-                estimated_eu   = excluded.estimated_eu,
-                role_id        = excluded.role_id,
-                task_type      = excluded.task_type,
-                parent_id      = excluded.parent_id
-            """,
-            row,
-        )
-        self._conn.commit()
+        with self._lock:
+            self._conn.execute(
+                """\
+                INSERT INTO task_records
+                    (task_id, intent, state, created_at, updated_at,
+                     result, error, retry_count,
+                     max_retries, retry_delay, backoff_factor, next_retry_at,
+                     priority, deadline, worker_id,
+                     estimated_eu, role_id, task_type, parent_id)
+                VALUES
+                    (:task_id, :intent, :state, :created_at, :updated_at,
+                     :result, :error, :retry_count,
+                     :max_retries, :retry_delay, :backoff_factor, :next_retry_at,
+                     :priority, :deadline, :worker_id,
+                     :estimated_eu, :role_id, :task_type, :parent_id)
+                ON CONFLICT(task_id) DO UPDATE SET
+                    intent         = excluded.intent,
+                    state          = excluded.state,
+                    updated_at     = excluded.updated_at,
+                    result         = excluded.result,
+                    error          = excluded.error,
+                    retry_count    = excluded.retry_count,
+                    max_retries    = excluded.max_retries,
+                    retry_delay    = excluded.retry_delay,
+                    backoff_factor = excluded.backoff_factor,
+                    next_retry_at  = excluded.next_retry_at,
+                    priority       = excluded.priority,
+                    deadline       = excluded.deadline,
+                    worker_id      = excluded.worker_id,
+                    estimated_eu   = excluded.estimated_eu,
+                    role_id        = excluded.role_id,
+                    task_type      = excluded.task_type,
+                    parent_id      = excluded.parent_id
+                """,
+                row,
+            )
+            self._conn.commit()
         self._notify_task()
 
     def get(self, task_id: str) -> TaskRecord | None:
         """Fetch a single task record by ID, or ``None`` if missing."""
-        cur = self._conn.execute("SELECT * FROM task_records WHERE task_id = ?", (task_id,))
-        row = cur.fetchone()
+        row = self.fetch_one("SELECT * FROM task_records WHERE task_id = ?", (task_id,))
         if row is None:
             return None
         return TaskRecord.from_row(dict(row))
 
     def list_by_state(self, state: TaskState) -> list[TaskRecord]:
         """Return all records matching *state*."""
-        cur = self._conn.execute(
+        rows = self.fetch_all(
             "SELECT * FROM task_records WHERE state = ? ORDER BY created_at",
             (state.value,),
         )
-        return [TaskRecord.from_row(dict(r)) for r in cur.fetchall()]
+        return [TaskRecord.from_row(dict(r)) for r in rows]
 
     # ── State machine helpers ─────────────────────────────────────────────────
 
@@ -295,33 +313,34 @@ class TaskStore:
 
         Returns the claimed :class:`TaskRecord` or ``None``.
         """
-        cur = self._conn.execute(
-            """\
-            SELECT * FROM task_records
-            WHERE state = ?
-            ORDER BY priority ASC,
-                     CASE WHEN deadline IS NULL THEN 1 ELSE 0 END,
-                     deadline ASC,
-                     created_at ASC
-            LIMIT 1
-            """,
-            (TaskState.pending.value,),
-        )
-        row = cur.fetchone()
-        if row is None:
-            return None
+        with self._lock:
+            cur = self._conn.execute(
+                """\
+                SELECT * FROM task_records
+                WHERE state = ?
+                ORDER BY priority ASC,
+                         CASE WHEN deadline IS NULL THEN 1 ELSE 0 END,
+                         deadline ASC,
+                         created_at ASC
+                LIMIT 1
+                """,
+                (TaskState.pending.value,),
+            )
+            row = cur.fetchone()
+            if row is None:
+                return None
 
-        task_id = row["task_id"]
-        now = time.time()
-        updated = self._conn.execute(
-            """\
-            UPDATE task_records
-            SET state = ?, worker_id = ?, updated_at = ?
-            WHERE task_id = ? AND state = ?
-            """,
-            (TaskState.running.value, worker_id, now, task_id, TaskState.pending.value),
-        )
-        self._conn.commit()
+            task_id = row["task_id"]
+            now = time.time()
+            updated = self._conn.execute(
+                """\
+                UPDATE task_records
+                SET state = ?, worker_id = ?, updated_at = ?
+                WHERE task_id = ? AND state = ?
+                """,
+                (TaskState.running.value, worker_id, now, task_id, TaskState.pending.value),
+            )
+            self._conn.commit()
 
         if updated.rowcount == 0:
             return None
@@ -371,13 +390,13 @@ class TaskStore:
     def get_retryable_tasks(self) -> list[TaskRecord]:
         """Get tasks where status='retrying' AND next_retry_at <= now."""
         now = time.time()
-        cur = self._conn.execute(
+        rows = self.fetch_all(
             "SELECT * FROM task_records "
             "WHERE state = ? AND next_retry_at IS NOT NULL AND next_retry_at <= ? "
             "ORDER BY next_retry_at",
             (TaskState.retrying.value, now),
         )
-        return [TaskRecord.from_row(dict(r)) for r in cur.fetchall()]
+        return [TaskRecord.from_row(dict(r)) for r in rows]
 
     # ── Recovery ──────────────────────────────────────────────────────────────
 
@@ -387,11 +406,11 @@ class TaskStore:
         Returns them ordered by ``created_at`` so the oldest crash is processed
         first.
         """
-        cur = self._conn.execute(
+        rows = self.fetch_all(
             "SELECT * FROM task_records WHERE state IN (?, ?) ORDER BY created_at",
             (TaskState.running.value, TaskState.retrying.value),
         )
-        return [TaskRecord.from_row(dict(r)) for r in cur.fetchall()]
+        return [TaskRecord.from_row(dict(r)) for r in rows]
 
     # ── Event notification ────────────────────────────────────────────────────
 
@@ -427,10 +446,8 @@ class TaskStore:
 
     def count_by_state(self, state: TaskState) -> int:
         """[RFC-034] 统计特定状态的任务数量。"""
-        cur = self._conn.execute(
-            "SELECT COUNT(*) FROM task_records WHERE state = ?", (state.value,)
-        )
-        return cur.fetchone()[0]
+        row = self.fetch_one("SELECT COUNT(*) FROM task_records WHERE state = ?", (state.value,))
+        return row[0] if row is not None else 0
 
     def cancel_task(self, task_id: str) -> bool:
         """[RFC-035] 物理撤销/杀死一个任务。"""
@@ -444,4 +461,5 @@ class TaskStore:
     # ── Housekeeping ──────────────────────────────────────────────────────────
 
     def close(self) -> None:
-        self._conn.close()
+        with self._lock:
+            self._conn.close()

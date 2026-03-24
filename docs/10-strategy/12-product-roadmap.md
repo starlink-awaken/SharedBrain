@@ -43,7 +43,7 @@ Summary: SharedBrain B-OS 产品路线图 2026-2027
 - ✅ **D-Memory 多层记忆** — 工作记忆、语义记忆、情境记忆分层
 
 **网络与协议**：
-- ✅ **Cross-Process MCP Server** — 端口 7433，外部 Agent 连接点
+- ✅ **Cross-Process MCP Server** — 端口 7421，外部 Agent 连接点
 - ✅ **External Agent Bootstrap** — `agent_cli` 类型，`.bos_worker_*.json` 注册协议
 - ✅ **BOS Daemon HTTP API** — `bos_daemon/api.py`，端口 7420
 - ✅ **BOS-URI 路由** — `bos://domain/resource/action` 全域路由

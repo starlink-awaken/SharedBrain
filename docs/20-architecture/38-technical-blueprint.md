@@ -80,7 +80,7 @@ Constraint: "[!!] Blueprint content must distinguish current state from forward-
 | **内聚性 (Cohesion)** | 8/10 | 9/10 | 七大 Organ 边界整体清晰；D-Genesis 进化逻辑部分分散于 `archetypes/`，需收敛 |
 | **测试覆盖率 (Test Coverage)** | 6/10 | 9/10 | `tests/property/` 依赖缺失（hypothesis 未安装）；`tests/e2e/` 需真实 daemon；benchmark 无 CI 自动基准对比；SwarmLifecycleManager 内存态缺乏崩溃恢复测试 |
 | **文档覆盖率 (Doc Coverage)** | 7/10 | 9/10 | 核心 Organ 有架构文档；`D-Genesis`、`D-Excretion` API 文档稀薄；无面向 Worker 开发者的 SDK 参考文档 |
-| **安全姿态 (Security Posture)** | 4/10 | 8/10 | MCP :7433 完全无认证（最高危缺口）；无进程级 Worker 沙箱隔离；WorkerContext 明文存储敏感上下文；SOUL.md 无密码学签名验证 |
+| **安全姿态 (Security Posture)** | 4/10 | 8/10 | MCP :7421 完全无认证（最高危缺口）；无进程级 Worker 沙箱隔离；WorkerContext 明文存储敏感上下文；SOUL.md 无密码学签名验证 |
 
 > 分数说明：1-10 分，10 = 满分理想状态。综合架构质量当前评分 **6.4/10**（五维均值），目标 **8.8/10**（Epoch Gamma 升级条件）。
 
@@ -104,7 +104,7 @@ graph TD
 
     H --> SLM
     H --> WC[WorkerContext]
-    H --> MCP_S[MCPServerManager :7433]
+    H --> MCP_S[MCPServerManager :7421]
 
     MCP_S --> RB[ResultBus]
     RB --> RA
@@ -127,7 +127,7 @@ graph TD
 3. **MCP 单节点**：`MCPServerManager` 无集群模式，多节点部署时无状态同步机制。
 4. **EnergyLedger 与真实 Token 计量脱节**：EU 预算基于固定系数，未接入 LLM provider 的实际 token 消耗 API。
 5. **QualityJudge L3 层缺失**：LLM 评分层接口已定义，但未接入任何 LLM provider，质量评估停留于结构检查。
-6. **无认证层**：任何进程均可访问 MCP port 7433，生产环境存在安全风险。
+6. **无认证层**：任何进程均可访问 MCP port 7421，生产环境存在安全风险。
 7. **HoloMemory 向量检索依赖**：LanceDB + sentence-transformers 未在所有环境安装；知识注入降级为 token-overlap 评分。
 8. **D-Excretion GC 策略缺失**：历史数据归档后无主动清理，长期运行后 `data/` 目录将持续膨胀。
 9. **测试覆盖不均**：`tests/property/`（hypothesis 未安装）和部分 `tests/tools/` 存在 `ModuleNotFoundError`，影响 CI 完整性。
@@ -285,7 +285,7 @@ SwarmLifecycleManager             Step 1: 新增 SwarmPersistenceAdapter  重启
 （纯内存 dict，重启即失）    →    接口层（无破坏性变更）          →   （SQLite WAL 持久化）
                                   Step 2: 迁移 swarm_states → SQLite
 
-MCP :7433（无认证，完全暴露）→    Step 1: 新增 BearerTokenMiddleware    MCP 未授权访问 100% 阻断
+MCP :7421（无认证，完全暴露）→    Step 1: 新增 BearerTokenMiddleware    MCP 未授权访问 100% 阻断
                                   Step 2: 生成 BOS_MCP_AUTH_TOKEN       （过渡期支持无 token 降级）
                                   Step 3: Worker SDK 注入 token
 
@@ -531,7 +531,7 @@ Synapse Link（完全 Stub）     →   阶段 A: 主从拓扑（1 Primary +    
 | **Worker 隔离** | 进程级 + 线程级 | 无（同进程） | 无（同进程） | 无 | Workflow Worker 进程 |
 | **资源计量** | EU + Nectar 经济系统 | 无 | 无 | 无 | 无（需自定义） |
 | **状态持久化** | 部分（SQLite，内存有缺口）| 无（需 LangGraph） | 无 | 文件系统 | 完整（事件溯源）|
-| **跨进程通信** | HTTP JSON-RPC 2.0 :7433 | 无 | 无 | 无 | gRPC + event sourcing |
+| **跨进程通信** | HTTP JSON-RPC 2.0 :7421 | 无 | 无 | 无 | gRPC + event sourcing |
 | **安全模型** | BaseMembrane（线程级）| 无 | 无 | 无 | 工作流级隔离 |
 | **分布式支持** | Stub（待实现）| 无 | 无 | 无 | **原生分布式** |
 | **流式结果** | ❌ 未实现 | 部分（streaming callbacks）| ❌ 无 | ❌ 无 | ✅ 内置 |

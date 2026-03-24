@@ -146,13 +146,12 @@ class TaskDecomposer:
 
         _log.info("✨ [Phase 4: Polishing] Reviewing artifacts for {vision_id}...")
         try:
-            cur = self._store._conn.execute(
+            tasks = self._store.fetch_all(
                 "SELECT task_id, intent, state FROM task_records "
                 "WHERE parent_id=? OR parent_id IN "
                 "(SELECT task_id FROM task_records WHERE parent_id=?)",
                 (vision_id, vision_id),
             )
-            tasks = cur.fetchall()
         except sqlite3.Error:
             tasks = []
         all_completed = all(

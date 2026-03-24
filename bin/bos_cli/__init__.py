@@ -12,8 +12,10 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 from __future__ import annotations
 
-# B-OS CLI Package
-# 导出main入口点，让runpy.run_module能找到bin.bos_cli.main
-from .main import main  # noqa: F401
+from importlib import import_module
 
-__all__ = ["main"]
+# Expose the canonical submodule without shadowing it with the callable entrypoint.
+main = import_module("bin.bos_cli.main")
+main_entry = main.main
+
+__all__ = ["main", "main_entry"]

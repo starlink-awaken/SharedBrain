@@ -1,0 +1,384 @@
+{
+  "dashboard": {
+    "title": "D-Harvest 知识收割监控",
+    "tags": ["d-harvest", "knowledge", "monitoring"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 1,
+    "refresh": "30s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "收割概览",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(rate(d_harvest_harvests_total[5m]))",
+            "legendFormat": "收割/秒",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"},
+                {"value": 0.1, "color": "yellow"},
+                {"value": 0.5, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "收割成功率",
+        "type": "gauge",
+        "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(rate(d_harvest_harvests_total{status=\"success\"}[5m])) / sum(rate(d_harvest_harvests_total[5m])) * 100",
+            "legendFormat": "成功率 %",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 80, "color": "yellow"},
+                {"value": 95, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "知识条目总数",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+        "targets": [
+          {
+            "expr": "d_harvest_storage_items_total",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [{"value": null, "color": "blue"}]
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "平均质量分数",
+        "type": "gauge",
+        "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "d_harvest_quality_score_avg",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "min": 0,
+            "max": 1,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 0.6, "color": "yellow"},
+                {"value": 0.8, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "同步积压",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 4, "x": 16, "y": 0},
+        "targets": [
+          {
+            "expr": "d_harvest_sync_vector_lag_items + d_harvest_sync_factgraph_lag_items",
+            "legendFormat": "待同步条目",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"},
+                {"value": 1000, "color": "yellow"},
+                {"value": 5000, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "活跃告警",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 4, "x": 20, "y": 0},
+        "targets": [
+          {
+            "expr": "count(ALERTS{alertname=~\".*Harvest.*|.*Quality.*|.*Sync.*\"})",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"},
+                {"value": 1, "color": "yellow"},
+                {"value": 5, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 10,
+        "title": "收割吞吐量趋势",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+        "targets": [
+          {
+            "expr": "sum(rate(d_harvest_harvests_total[1m])) by (source_type)",
+            "legendFormat": "{{source_type}}",
+            "refId": "A"
+          },
+          {
+            "expr": "sum(rate(d_harvest_items_harvested_total[1m])) by (source_type)",
+            "legendFormat": "{{source_type}} (条目)",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        }
+      },
+      {
+        "id": 11,
+        "title": "收割延迟分布",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, sum(rate(d_harvest_harvest_duration_seconds_bucket[5m])) by (le, source_type))",
+            "legendFormat": "P50 - {{source_type}}",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(d_harvest_harvest_duration_seconds_bucket[5m])) by (le, source_type))",
+            "legendFormat": "P95 - {{source_type}}",
+            "refId": "B"
+          },
+          {
+            "expr": "histogram_quantile(0.99, sum(rate(d_harvest_harvest_duration_seconds_bucket[5m])) by (le, source_type))",
+            "legendFormat": "P99 - {{source_type}}",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "lineWidth": 2
+          }
+        }
+      },
+      {
+        "id": 20,
+        "title": "质量门控通过率",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 12},
+        "targets": [
+          {
+            "expr": "sum(rate(d_harvest_quality_gate_passed_total[5m])) / (sum(rate(d_harvest_quality_gate_passed_total[5m])) + sum(rate(d_harvest_quality_gate_failed_total[5m]))) * 100",
+            "legendFormat": "通过率 %",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100
+          }
+        }
+      },
+      {
+        "id": 21,
+        "title": "质量分数分布",
+        "type": "heatmap",
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 12},
+        "targets": [
+          {
+            "expr": "sum(d_harvest_quality_score) by (source_type)",
+            "legendFormat": "{{source_type}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "title": "调度作业状态",
+        "type": "piechart",
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 12},
+        "targets": [
+          {
+            "expr": "sum(d_harvest_scheduler_jobs_total) by (status)",
+            "legendFormat": "{{status}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 30,
+        "title": "FactGraph同步延迟",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(d_harvest_sync_factgraph_duration_seconds_bucket[5m])) by (le))",
+            "legendFormat": "P95 同步延迟",
+            "refId": "A"
+          },
+          {
+            "expr": "d_harvest_sync_factgraph_lag_items",
+            "legendFormat": "待同步条目",
+            "refId": "B"
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "title": "向量同步延迟",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(d_harvest_sync_vector_duration_seconds_bucket[5m])) by (le))",
+            "legendFormat": "P95 同步延迟",
+            "refId": "A"
+          },
+          {
+            "expr": "d_harvest_sync_vector_lag_items",
+            "legendFormat": "待同步条目",
+            "refId": "B"
+          }
+        ]
+      },
+      {
+        "id": 40,
+        "title": "错误率趋势",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 28},
+        "targets": [
+          {
+            "expr": "sum(rate(d_harvest_harvest_errors_total[5m])) by (error_type)",
+            "legendFormat": "{{error_type}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 41,
+        "title": "错误详情",
+        "type": "table",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
+        "targets": [
+          {
+            "expr": "topk(10, sum(rate(d_harvest_harvest_errors_total[15m])) by (source_id, error_type))",
+            "legendFormat": "{{source_id}} - {{error_type}}",
+            "refId": "A",
+            "format": "table"
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {},
+              "indexByName": {},
+              "renameByName": {
+                "Value": "错误率",
+                "source_id": "来源",
+                "error_type": "错误类型"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": 50,
+        "title": "活跃告警列表",
+        "type": "table",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 36},
+        "targets": [
+          {
+            "expr": "ALERTS{alertname=~\".*Harvest.*|.*Quality.*|.*Sync.*\"}",
+            "legendFormat": "{{alertname}}",
+            "refId": "A",
+            "format": "table"
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {"Time": true, "__name__": true, "alertname": true},
+              "indexByName": {},
+              "renameByName": {
+                "alertstate": "状态",
+                "severity": "严重级别",
+                "summary": "摘要",
+                "job": "任务",
+                "instance": "实例"
+              }
+            }
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "left",
+              "filterable": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  "overwrite": true
+}

@@ -345,8 +345,8 @@ class TestDataFlow:
 
 class TestEnumAndModels:
     def test_lifecycle_all_stages_enum_values(self):
-        """LifecycleStage enum contains exactly the five expected members."""
-        expected = {"bootstrap", "ego_sense", "harvest", "evolve", "retrotranscribe"}
+        """LifecycleStage enum contains the full six-stage lifecycle contract."""
+        expected = {"bootstrap", "ego_sense", "harvest", "evolve", "retrotranscribe", "learn"}
         actual = {s.value for s in LifecycleStage}
         assert actual == expected
 

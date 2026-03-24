@@ -25,9 +25,7 @@ from typing import Any
 
 import click
 
-from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path()
+from .bootstrap import PROJECT_ROOT
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)

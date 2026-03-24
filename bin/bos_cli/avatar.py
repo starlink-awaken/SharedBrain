@@ -14,11 +14,9 @@ from __future__ import annotations
 import click
 
 try:
-    from .bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
+    from .bootstrap import PROJECT_ROOT
 except ImportError:  # pragma: no cover - standalone script fallback
-    from bin.bos_cli.bootstrap import PROJECT_ROOT, ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path()
+    from bin.bos_cli.bootstrap import PROJECT_ROOT
 
 
 def list_roles():

@@ -422,10 +422,10 @@ class ExecutionCoordinator(BaseMembrane):
             try:
                 # 1. 优先从新表 task_records 读取
                 # 我们读取所有状态的 vision 和 task
-                cur = store._conn.execute(
+                fetched = store.fetch_all(
                     "SELECT task_id, intent, state, created_at FROM task_records ORDER BY created_at DESC LIMIT 50"
                 )
-                for row in cur.fetchall():
+                for row in fetched:
                     status = row["state"].upper()
                     rows.append(
                         {

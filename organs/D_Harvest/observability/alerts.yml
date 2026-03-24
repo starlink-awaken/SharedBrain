@@ -1,0 +1,196 @@
+# Prometheus告警规则 - D-Harvest
+#
+# 定义告警条件和阈值
+# 基于METRICS_SPECIFICATION.md中的规范
+
+groups:
+  # ========== 收割告警组 ==========
+  - name: harvest_alerts
+    interval: 30s
+    rules:
+      # P0: 收割严重故障
+      - alert: HarvestCriticalFailure
+        expr: |
+          rate(d_harvest_harvest_errors_total[5m]) > 0.5
+        for: 2m
+        labels:
+          severity: critical
+          component: harvest
+        annotations:
+          summary: "D-Harvest收割严重故障"
+          description: "过去5分钟错误率超过0.5次/秒，持续2分钟"
+          runbook_url: "https://docs.internal/runbooks/harvest-failure"
+
+      # P1: 高错误率
+      - alert: HighHarvestErrorRate
+        expr: |
+          rate(d_harvest_harvest_errors_total[15m]) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          component: harvest
+        annotations:
+          summary: "D-Harvest错误率偏高"
+          description: "过去15分钟错误率为{{ $value }}次/秒"
+
+      # P2: 收割延迟
+      - alert: SlowHarvestOperation
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(d_harvest_harvest_duration_seconds_bucket[5m])) by (le, source_type)
+          ) > 60
+        for: 30m
+        labels:
+          severity: warning
+          component: harvest
+        annotations:
+          summary: "D-Harvest操作缓慢"
+          description: "P95收割延迟超过60秒，当前{{ $value }}秒"
+
+  # ========== 质量告警组 ==========
+  - name: quality_alerts
+    interval: 1m
+    rules:
+      # P1: 低质量通过率
+      - alert: LowQualityPassRate
+        expr: |
+          (
+            sum(rate(d_harvest_quality_gate_passed_total[5m]))
+            /
+            (sum(rate(d_harvest_quality_gate_passed_total[5m])) + sum(rate(d_harvest_quality_gate_failed_total[5m])))
+          ) < 0.5
+        for: 30m
+        labels:
+          severity: warning
+          component: quality
+        annotations:
+          summary: "质量门控通过率低"
+          description: "质量门控通过率低于50%，当前{{ $value | humanizePercentage }}"
+
+      # P2: 平均质量分数下降
+      - alert: LowQualityScore
+        expr: |
+          avg(d_harvest_quality_score_avg) < 0.6
+        for: 1h
+        labels:
+          severity: info
+          component: quality
+        annotations:
+          summary: "知识质量分数偏低"
+          description: "平均质量分数低于0.6，当前{{ $value }}"
+
+  # ========== 同步告警组 ==========
+  - name: sync_alerts
+    interval: 1m
+    rules:
+      # P0: 向量同步停滞
+      - alert: VectorSyncStalled
+        expr: |
+          d_harvest_sync_vector_lag_items > 10000
+        for: 10m
+        labels:
+          severity: critical
+          component: sync
+        annotations:
+          summary: "向量同步积压严重"
+          description: "待向量同步条目超过10000条，当前{{ $value }}条"
+
+      # P2: FactGraph同步延迟
+      - alert: FactGraphSyncLag
+        expr: |
+          d_harvest_sync_factgraph_lag_items > 5000
+        for: 1h
+        labels:
+          severity: warning
+          component: sync
+        annotations:
+          summary: "FactGraph同步延迟"
+          description: "待同步FactGraph条目{{ $value }}条"
+
+      # P2: 向量同步积压
+      - alert: VectorSyncBacklog
+        expr: |
+          d_harvest_sync_vector_lag_items > 1000
+        for: 1h
+        labels:
+          severity: warning
+          component: sync
+        annotations:
+          summary: "向量同步积压"
+          description: "待向量同步条目{{ $value }}条"
+
+  # ========== 调度告警组 ==========
+  - name: scheduler_alerts
+    interval: 30s
+    rules:
+      # P1: 调度积压
+      - alert: ScheduleBacklog
+        expr: |
+          sum(d_harvest_scheduler_jobs_total{status="scheduled"}) > 100
+        for: 15m
+        labels:
+          severity: warning
+          component: scheduler
+        annotations:
+          summary: "调度作业积压"
+          description: "待调度作业超过100个，当前{{ $value }}个"
+
+      # P2: 调度延迟
+      - alert: ScheduleExecutionDelay
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(d_harvest_schedule_execution_delay_seconds_bucket[5m])) by (le)
+          ) > 60
+        for: 30m
+        labels:
+          severity: warning
+          component: scheduler
+        annotations:
+          summary: "作业调度延迟高"
+          description: "P95调度延迟超过60秒，当前{{ $value }}秒"
+
+  # ========== 存储告警组 ==========
+  - name: storage_alerts
+    interval: 1m
+    rules:
+      # P0: 存储操作超时
+      - alert: StorageDown
+        expr: |
+          histogram_quantile(0.99,
+            sum(rate(d_harvest_storage_insert_duration_seconds_bucket[5m])) by (le)
+          ) > 30
+        for: 1m
+        labels:
+          severity: critical
+          component: storage
+        annotations:
+          summary: "存储操作超时"
+          description: "P99存储插入延迟超过30秒，可能存储异常"
+
+  # ========== 业务指标告警组 ==========
+  - name: business_alerts
+    interval: 5m
+    rules:
+      # P2: 知识新鲜度下降
+      - alert: StaleKnowledge
+        expr: |
+          d_harvest_knowledge_freshness_seconds > 86400  # 24小时
+        for: 2h
+        labels:
+          severity: warning
+          component: business
+        annotations:
+          summary: "知识更新不及时"
+          description: "最新知识距今超过24小时，当前{{ $value | humanizeDuration }}"
+
+      # P2: 覆盖来源下降
+      - alert: LowSourceCoverage
+        expr: |
+          d_harvest_knowledge_coverage_sources < 5
+        for: 4h
+        labels:
+          severity: info
+          component: business
+        annotations:
+          summary: "知识来源覆盖率低"
+          description: "活跃知识来源少于5个"

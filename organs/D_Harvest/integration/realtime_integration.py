@@ -1,0 +1,212 @@
+# ---
+# domain: D-Harvest
+# layer: integration
+# status: active
+# version: 1.0.0
+# ---
+"""
+Real-time FactGraph Integration — 实时FactGraph集成启动器
+
+启动知识同步事件总线，并注册FactGraph订阅者，实现实时推送。
+
+使用示例：
+    from organs.D_Harvest.integration.realtime_integration import start_realtime_sync
+
+    # 启动实时同步
+    await start_realtime_sync(factgraph=fg, knowledge_store=store)
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Any
+
+from .sync_event_bus import KnowledgeSyncEventBus, get_knowledge_sync_bus
+from .subscribers.factgraph_subscriber import FactGraphSubscriber
+from .subscribers.worker_subscriber import WorkerSubscriber
+
+_log = logging.getLogger(__name__)
+
+
+# =============================================================================
+# 全局状态
+# =============================================================================
+
+_realtime_sync_running = False
+_sync_task: asyncio.Task | None = None
+
+
+# =============================================================================
+# 启动函数
+# =============================================================================
+
+async def start_realtime_sync(
+    factgraph: Any,
+    knowledge_store: Any = None,
+    enable_worker_notifications: bool = True,
+    batch_size: int = 100,
+    batch_timeout: float = 1.0,
+) -> None:
+    """
+    启动实时知识同步
+
+    此函数启动事件总线并注册订阅者，实现：
+    - KnowledgeStore → FactGraph 实时同步
+    - Workers 缓存失效通知
+
+    Args:
+        factgraph: FactGraph实例
+        knowledge_store: KnowledgeStore实例（可选，用于标记同步状态）
+        enable_worker_notifications: 是否启用Workers通知
+        batch_size: 批量导入大小
+        batch_timeout: 批量超时（秒）
+
+    Raises:
+        RuntimeError: 如果实时同步已在运行
+    """
+    global _realtime_sync_running, _sync_task
+
+    if _realtime_sync_running:
+        raise RuntimeError("Real-time sync is already running")
+
+    _log.info("Starting real-time knowledge sync...")
+
+    # 获取事件总线
+    bus = get_knowledge_sync_bus()
+
+    # 启动事件总线
+    loop = asyncio.get_event_loop()
+    bus.start(loop=loop)
+
+    # 注册FactGraph订阅者
+    fg_subscriber = FactGraphSubscriber(
+        factgraph=factgraph,
+        knowledge_store=knowledge_store,
+        batch_size=batch_size,
+        batch_timeout=batch_timeout,
+    )
+    bus.subscribe(fg_subscriber)
+    _log.info("FactGraph subscriber registered")
+
+    # 注册Workers订阅者
+    if enable_worker_notifications:
+        worker_subscriber = WorkerSubscriber()
+        bus.subscribe(worker_subscriber)
+        _log.info("Worker subscriber registered")
+
+    _realtime_sync_running = True
+    _log.info("Real-time knowledge sync started successfully")
+
+
+def stop_realtime_sync() -> None:
+    """
+    停止实时知识同步
+
+    关闭事件总线，清理订阅者。
+    """
+    global _realtime_sync_running, _sync_task
+
+    if not _realtime_sync_running:
+        _log.warning("Real-time sync is not running")
+        return
+
+    _log.info("Stopping real-time knowledge sync...")
+
+    # 关闭事件总线
+    bus = get_knowledge_sync_bus()
+    bus.shutdown()
+
+    # 重置状态
+    _realtime_sync_running = False
+    if _sync_task and not _sync_task.done():
+        _sync_task.cancel()
+
+    _log.info("Real-time knowledge sync stopped")
+
+
+def is_realtime_sync_running() -> bool:
+    """检查实时同步是否正在运行"""
+    return _realtime_sync_running
+
+
+# =============================================================================
+# 便捷启动类
+# =============================================================================
+
+class RealtimeSyncManager:
+    """
+    实时同步管理器
+
+    提供上下文管理器接口，便于在daemon启动时使用。
+
+    使用示例：
+        manager = RealtimeSyncManager(factgraph=fg, store=store)
+        await manager.start()
+        ...
+        await manager.stop()
+    """
+
+    def __init__(
+        self,
+        factgraph: Any,
+        knowledge_store: Any = None,
+        enable_worker_notifications: bool = True,
+        batch_size: int = 100,
+        batch_timeout: float = 1.0,
+    ):
+        """
+        初始化管理器
+
+        Args:
+            factgraph: FactGraph实例
+            knowledge_store: KnowledgeStore实例
+            enable_worker_notifications: 是否启用Workers通知
+            batch_size: 批量导入大小
+            batch_timeout: 批量超时
+        """
+        self.factgraph = factgraph
+        self.knowledge_store = knowledge_store
+        self.enable_worker_notifications = enable_worker_notifications
+        self.batch_size = batch_size
+        self.batch_timeout = batch_timeout
+
+    async def start(self) -> None:
+        """启动实时同步"""
+        await start_realtime_sync(
+            factgraph=self.factgraph,
+            knowledge_store=self.knowledge_store,
+            enable_worker_notifications=self.enable_worker_notifications,
+            batch_size=self.batch_size,
+            batch_timeout=self.batch_timeout,
+        )
+
+    async def stop(self) -> None:
+        """停止实时同步"""
+        stop_realtime_sync()
+
+    async def __aenter__(self):
+        """异步上下文管理器入口"""
+        await self.start()
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """异步上下文管理器出口"""
+        await self.stop()
+
+    def get_stats(self) -> dict[str, Any]:
+        """获取同步统计信息"""
+        bus = get_knowledge_sync_bus()
+        return {
+            "running": is_realtime_sync_running(),
+            "event_bus": bus.get_stats(),
+            "subscribers": bus.list_subscribers(),
+        }
+
+
+__all__ = [
+    "start_realtime_sync",
+    "stop_realtime_sync",
+    "is_realtime_sync_running",
+    "RealtimeSyncManager",
+]

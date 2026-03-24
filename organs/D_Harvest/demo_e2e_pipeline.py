@@ -22,15 +22,16 @@ D-Harvest 端到端完整链路演示
 
 import asyncio
 import json
-import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
 
-# 添加项目根目录到Python路径
-_demo_file = Path(__file__).resolve()
-_project_root = _demo_file.parent.parent.parent
-sys.path.insert(0, str(_project_root))
+try:
+    from bootstrap import ensure_project_root_on_sys_path
+except ImportError:
+    from organs.D_Harvest.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # 导入D-Harvest组件
 from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor

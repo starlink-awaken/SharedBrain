@@ -100,13 +100,12 @@ class WorkerDispatcher:
 
     async def dispatch_tasks(self, vision_id: str) -> None:
         try:
-            cur = self._store._conn.execute(
+            tasks = self._store.fetch_all(
                 "SELECT task_id, intent, role_id FROM task_records "
                 "WHERE parent_id=? OR parent_id IN "
                 "(SELECT task_id FROM task_records WHERE parent_id=?)",
                 (vision_id, vision_id),
             )
-            tasks = cur.fetchall()
         except sqlite3.Error:
             tasks = []
         coros = [self.send_single_task(t["task_id"], t["intent"], t["role_id"]) for t in tasks]

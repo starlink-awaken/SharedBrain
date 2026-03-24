@@ -44,12 +44,11 @@ class VisionManager:
             _log.warning(f"Vision {vision_id} not found for checkpoint.")
             return
         try:
-            cur = self._store._conn.execute(
+            stats = self._store.fetch_one(
                 "SELECT COUNT(*) as count, SUM(estimated_eu) as total_eu "
                 "FROM task_records WHERE parent_id = ? AND state = 'completed'",
                 (vision_id,),
             )
-            stats = cur.fetchone()
             enhanced_context = {
                 **context,
                 "executed_steps": stats["count"] if stats else 0,
@@ -87,16 +86,14 @@ class VisionManager:
 
     def get_status(self) -> dict[str, Any]:
         try:
-            cur = self._store._conn.execute(
+            visions = self._store.fetch_all(
                 "SELECT task_id, state, created_at FROM task_records "
                 "WHERE task_type = 'vision' ORDER BY created_at DESC LIMIT 5"
             )
-            visions = cur.fetchall()
-            cur = self._store._conn.execute(
+            tasks = self._store.fetch_all(
                 "SELECT task_id, intent, state, worker_id FROM task_records "
                 "WHERE task_type = 'task' ORDER BY updated_at DESC LIMIT 10"
             )
-            tasks = cur.fetchall()
         except sqlite3.Error:
             visions, tasks = [], []
         return {

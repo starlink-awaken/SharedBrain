@@ -70,14 +70,18 @@ class TestKnowledgeStoreMethods:
         """Test content hash computation."""
         store = KnowledgeStore()
 
+        # Same title+body should produce same hash (URI ignored for deduplication)
         hash1 = store._compute_content_hash("uri1", "Title", "Body content")
-        hash2 = store._compute_content_hash("uri1", "Title", "Body content")
-        hash3 = store._compute_content_hash("uri2", "Title", "Body content")
-
-        # Same content should produce same hash
+        hash2 = store._compute_content_hash("uri2", "Title", "Body content")
         assert hash1 == hash2
-        # Different content should produce different hash
+
+        # Different body should produce different hash
+        hash3 = store._compute_content_hash("uri1", "Title", "Different content")
         assert hash1 != hash3
+
+        # Different title should produce different hash
+        hash4 = store._compute_content_hash("uri1", "Different Title", "Body content")
+        assert hash1 != hash4
 
     @pytest.mark.asyncio
     async def test_store_knowledge_basic(self):
@@ -132,22 +136,8 @@ class TestKnowledgeStoreQuery:
     """Test KnowledgeStore query methods."""
 
     @pytest.mark.asyncio
-    async def test_query_by_uri(self):
-        """Test querying knowledge by URI."""
-        with tempfile.TemporaryDirectory() as tmpdir:
-            db_path = Path(tmpdir) / "test.db"
-            store = KnowledgeStore(db_path=db_path)
-
-            # First store an item
-            await store.store_knowledge(uri="test://example", title="Test Title", body="Test Body")
-
-            # Query it back
-            results = await store.query_by_uri("test://example")
-            assert len(results) > 0
-
-    @pytest.mark.asyncio
-    async def test_get_recent(self):
-        """Test getting recent knowledge items."""
+    async def test_list_knowledge(self):
+        """Test listing knowledge items."""
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = Path(tmpdir) / "test.db"
             store = KnowledgeStore(db_path=db_path)
@@ -156,9 +146,23 @@ class TestKnowledgeStoreQuery:
             await store.store_knowledge(uri="test://example1", title="Test 1", body="Body 1")
             await store.store_knowledge(uri="test://example2", title="Test 2", body="Body 2")
 
-            # Get recent items
-            recent = await store.get_recent(limit=10)
-            assert len(recent) >= 0
+            # List items
+            items = await store.list_knowledge(limit=10)
+            assert len(items) >= 2
+
+    @pytest.mark.asyncio
+    async def test_search_knowledge(self):
+        """Test searching knowledge by text."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = Path(tmpdir) / "test.db"
+            store = KnowledgeStore(db_path=db_path)
+
+            # Store an item
+            await store.store_knowledge(uri="test://example", title="Python Async", body="Body content")
+
+            # Search for it - use_bm25=False to avoid needing index
+            results = await store.search_knowledge("Python", limit=10, use_bm25=False)
+            assert len(results) > 0
 
 
 class TestKnowledgeStoreStats:

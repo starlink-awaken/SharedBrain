@@ -8,9 +8,12 @@ Layer: L3
 
 from __future__ import annotations
 
+import asyncio
 import importlib
+import inspect
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -150,6 +153,18 @@ class CognitiveBus(BaseMembrane):
         result = self._call_internal_adapter(prompt, context=None, schema={"type": "json_object"})
         return {"focus": focus, "distilled": result.get("response"), "mode": "Self"}
 
+    def _resolve_oracle_result(self, result: Any) -> dict[str, Any]:
+        if not inspect.isawaitable(result):
+            return result
+
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.run(result)
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            return executor.submit(asyncio.run, result).result()
+
     def _call_internal_adapter(
         self, prompt: str, context: dict[str, Any] | None, schema: dict[str, Any] | None
     ) -> dict[str, Any]:
@@ -166,7 +181,7 @@ class CognitiveBus(BaseMembrane):
             if schema:
                 kwargs["schema"] = schema
 
-            res = oracle.infer(prompt, **kwargs)
+            res = self._resolve_oracle_result(oracle.infer(prompt, **kwargs))
 
             if res.get("status") == "success":
                 return {

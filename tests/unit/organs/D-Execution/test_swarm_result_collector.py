@@ -23,6 +23,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # =============================================================================
 
 import json
+import logging
 import time
 from unittest.mock import MagicMock
 
@@ -267,3 +268,50 @@ class TestPollLoopIntegration:
         # The result should have been dispatched to our callback
         assert len(received) >= 1
         assert received[0].worker_id == "worker_poll_test"
+
+
+class TestBridgeDegradationLogging:
+    """Tests for bridge-unavailable logging behavior."""
+
+    def test_bridge_unavailable_logs_only_once_until_recovered(
+        self,
+        caplog: pytest.LogCaptureFixture,
+        monkeypatch: pytest.MonkeyPatch,
+    ):
+        collector = SwarmResultCollector(result_callback=lambda result: None)
+
+        def _missing_bridge(path: str):
+            raise ImportError(path)
+
+        monkeypatch.setattr("importlib.import_module", _missing_bridge)
+
+        with caplog.at_level(logging.INFO):
+            assert collector._get_bridge() is None
+            assert collector._get_bridge() is None
+
+        records = [
+            record
+            for record in caplog.records
+            if "Message-bus bridge unavailable" in record.getMessage()
+        ]
+        assert len(records) == 1
+
+    def test_bridge_recovery_resets_degradation_flag(self, monkeypatch: pytest.MonkeyPatch):
+        collector = SwarmResultCollector(result_callback=lambda result: None)
+        collector._bridge_unavailable_logged = True
+
+        bridge_module = MagicMock()
+        bridge_module.agent_receive = MagicMock(return_value=[])
+        bridge_module.agent_ack = MagicMock()
+
+        def _import_module(path: str):
+            if path == "nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge":
+                return bridge_module
+            raise ImportError(path)
+
+        monkeypatch.setattr("importlib.import_module", _import_module)
+
+        bridge = collector._get_bridge()
+
+        assert bridge == (bridge_module.agent_receive, bridge_module.agent_ack)
+        assert collector._bridge_unavailable_logged is False

@@ -147,7 +147,7 @@ Ryan Lopopolo（OpenAI Technical Staff）在 Harness Engineering 实践中证明
 
 **正式决议**：
 
-> **CR-008（通过，3:0）**：B-OS 所有核心运行时状态（任务队列、蜂群健康度、EU 余额、HoloMemory 计数、近期任务结果）**必须**通过 MCP 工具接口（BOS_MCP_PORT=7433）以机器可读格式暴露，同时面向人类（TUI/CLI）和外部 Agent。
+> **CR-008（通过，3:0）**：B-OS 所有核心运行时状态（任务队列、蜂群健康度、EU 余额、HoloMemory 计数、近期任务结果）**必须**通过 MCP 工具接口（BOS_MCP_PORT=7421）以机器可读格式暴露，同时面向人类（TUI/CLI）和外部 Agent。
 >
 > 推论 CR-008a：`max_iterations`（默认 15）+ `worker_timeout`（默认 300s）+ Fallback Handler 注册为 **M2 P0 必须实现项**，在 M2 验收时与 LLMProviderRegistry 同等优先级。
 >

@@ -25,15 +25,11 @@ import asyncio
 import re
 
 # B-OS core imports
-import sys
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from enum import Enum, auto
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 

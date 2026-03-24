@@ -8,13 +8,9 @@ import json
 
 # Import the module under test
 import signal
-import sys
-from pathlib import Path
 from unittest.mock import Mock, patch
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from organs.D_Genesis.organs.organ_incubator import OrganIncubator
 
