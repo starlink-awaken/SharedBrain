@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 @dataclass
 class RLAction:
