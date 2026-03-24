@@ -14,7 +14,7 @@ import json
 import logging
 from typing import Any
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.infrastructure.cache.layered_lru import LayeredLRUCache
 
 _log = logging.getLogger(__name__)
