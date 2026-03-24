@@ -24,7 +24,7 @@ from typing import Any
 
 from nucleus.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
 from nucleus.interfaces.worker_context import generate_possession_prompt
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.retry_policy import (
     RetryExhaustedError,
     RetryPolicy,

@@ -318,8 +318,13 @@ class EvolutionLoop:
 
     # ── full cycle ───────────────────────────────────────────────────────
 
-    def run_cycle(self, target_module: str, dry_run: bool = True) -> list[EvolutionResult]:
-        """Run the full evolution cycle: extract → evaluate → audit → apply."""
+    def run_cycle(self, target_module: str, dry_run: bool = False) -> list[EvolutionResult]:
+        """Run the full evolution cycle: extract → evaluate → audit → apply.
+
+        Args:
+            target_module: Path to the module to evolve.
+            dry_run: If True, only evaluate without applying. Default: False for actual execution.
+        """
         _log.info("🧬 [EvolutionLoop] Starting cycle for %s", target_module)
 
         candidates = self.extract_candidates(target_module)
@@ -343,7 +348,7 @@ class EvolutionLoop:
     def process_bridge_proposals(
         self,
         bridge: "HarvestEvolutionBridge | None" = None,
-        dry_run: bool = True,
+        dry_run: bool = False,
     ) -> list[EvolutionResult]:
         """Consume proposals from HarvestEvolutionBridge and apply them.
 
@@ -351,7 +356,7 @@ class EvolutionLoop:
 
         Args:
             bridge: HarvestEvolutionBridge instance. If None, creates a new one.
-            dry_run: If True, only evaluate without applying.
+            dry_run: If True, only evaluate without applying (default: False for actual execution).
 
         Returns:
             List of evolution results.
