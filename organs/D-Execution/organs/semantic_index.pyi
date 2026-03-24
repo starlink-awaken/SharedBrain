@@ -1,6 +1,6 @@
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 class SemanticIndex(BaseMembrane):
     registry_path: Incomplete
