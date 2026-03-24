@@ -200,6 +200,15 @@ class MemorySyncManager(BaseMembrane):
             "nodes_synced": list(self._nodes_synced),
         }
 
+    def push(self, key: str, value: Any, importance: float = 0.5) -> None:
+        """Push a memory entry to the sync store."""
+        entry = self.put(key, value)
+        self._persist(entry)
+
+    def pull(self) -> list[MemoryEntry]:
+        """Pull all local entries from sync store."""
+        return list(self._store.values())
+
     def to_sync_payload(self, since: float = 0.0) -> list[dict]:
         """Serialise entries for transmission to a remote node.
 

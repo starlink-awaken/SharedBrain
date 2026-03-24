@@ -111,6 +111,79 @@ def register_gateway_routes(router: Any) -> None:
             _log.error("[D-Gateway URI] healing_handler error: %s", exc)
             return {"status": "error", "message": str(exc)}
 
+    async def _memory_handler(uri: str, params: dict | None = None) -> Any:
+        """Handle bos://gateway/memory/* actions - memory sync operations."""
+        try:
+            from organs.D_Gateway.organs.memory_sync import MemorySyncManager
+            from organs.D_Memory.organs.holo_memory import HoloMemory
+
+            parsed = BOSUri.parse(uri)
+            p = params or {}
+
+            if parsed.action == "sync":
+                # 同步本地 HoloMemory 到远端
+                node_id = p.get("node_id", "local")
+                storage_path = p.get("storage_path", "data/holo_memory_sync")
+
+                sync_mgr = MemorySyncManager(local_node_id=node_id, storage_path=storage_path)
+
+                # 从 HoloMemory 获取所有 WM 节点并同步
+                holo = HoloMemory()
+                wm_keys = list(holo._wm.keys()) if hasattr(holo, '_wm') else []
+
+                synced = 0
+                for key in wm_keys:
+                    node = holo.get_node(key)
+                    if node:
+                        sync_mgr.push(key, node.value, node.importance)
+                        synced += 1
+
+                return {
+                    "status": "success",
+                    "synced_count": synced,
+                    "node_id": node_id,
+                }
+
+            if parsed.action == "pull":
+                # 从远端拉取记忆
+                node_id = p.get("node_id", "local")
+                storage_path = p.get("storage_path", "data/holo_memory_sync")
+
+                sync_mgr = MemorySyncManager(local_node_id=node_id, storage_path=storage_path)
+                entries = sync_mgr.pull()
+
+                # 写入本地 HoloMemory
+                holo = HoloMemory()
+                imported = 0
+                for entry in entries:
+                    holo.wm_store(entry.key, entry.value, importance=0.5, auto_consolidate=False)
+                    imported += 1
+
+                return {
+                    "status": "success",
+                    "imported_count": imported,
+                    "node_id": node_id,
+                }
+
+            if parsed.action == "status":
+                # 获取同步状态
+                node_id = p.get("node_id", "local")
+                storage_path = p.get("storage_path", "data/holo_memory_sync")
+
+                sync_mgr = MemorySyncManager(local_node_id=node_id, storage_path=storage_path)
+
+                return {
+                    "status": "success",
+                    "node_id": node_id,
+                    "entries_count": len(sync_mgr._store),
+                    "last_sync": sync_mgr._last_sync,
+                }
+
+            return {"status": "error", "message": f"Unknown action: {parsed.action}"}
+        except (ImportError, AttributeError, TypeError, ValueError, OSError) as exc:
+            _log.error("[D-Gateway URI] memory_handler error: %s", exc)
+            return {"status": "error", "message": str(exc)}
+
     # Register routes
     router.register("gateway", "p2p", _p2p_handler)
     router.register("gateway", "p2p/broadcast", _p2p_handler)
@@ -125,4 +198,8 @@ def register_gateway_routes(router: Any) -> None:
     router.register("gateway", "healing/apply", _healing_handler)
     router.register("gateway", "healing/pending", _healing_handler)
     router.register("gateway", "healing/history", _healing_handler)
+    router.register("gateway", "memory", _memory_handler)
+    router.register("gateway", "memory/sync", _memory_handler)
+    router.register("gateway", "memory/pull", _memory_handler)
+    router.register("gateway", "memory/status", _memory_handler)
     _log.info("[*] D-Gateway domain resources registered")
