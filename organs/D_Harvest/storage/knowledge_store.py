@@ -294,13 +294,16 @@ class KnowledgeStore:
         conn = self._get_connection()
         cursor = conn.cursor()
 
-        search_pattern = f"%{query}%"
+        # FIX: Escape LIKE wildcard characters to prevent injection
+        # User input could contain %, _, or \ which have special meaning in LIKE
+        safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        search_pattern = f"%{safe_query}%"
 
         cursor.execute(
             """
             SELECT * FROM knowledge_items
             WHERE quality_score >= ?
-            AND (title LIKE ? OR body LIKE ?)
+            AND (title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\')
             ORDER BY quality_score DESC, harvested_at DESC
             LIMIT ?
         """,
@@ -359,9 +362,11 @@ class KnowledgeStore:
         conditions = ["quality_score >= ?"]
         params = [min_quality]
 
+        # FIX: Escape LIKE wildcard characters to prevent injection
         if source_uri:
-            conditions.append("uri LIKE ?")
-            params.append(f"{source_uri}%")
+            safe_uri = source_uri.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            conditions.append("uri LIKE ? ESCAPE '\\'")
+            params.append(f"{safe_uri}%")
 
         if unsynced_to_factgraph:
             conditions.append("factgraph_synced = 0")
