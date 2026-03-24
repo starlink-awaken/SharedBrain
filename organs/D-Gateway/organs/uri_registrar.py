@@ -112,61 +112,70 @@ def register_gateway_routes(router: Any) -> None:
             return {"status": "error", "message": str(exc)}
 
     async def _memory_handler(uri: str, params: dict | None = None) -> Any:
-        """Handle bos://gateway/memory/* actions - memory sync operations."""
+        """Handle bos://gateway/memory/* actions - memory sync operations.
+
+        通过 EventBus 解耦，直接发布事件而非直接导入 D-Memory。
+        """
         try:
+            from nucleus.Z_Microkernel.organs.event_bus import (
+                get_event_bus,
+                EventType,
+                BosEvent,
+            )
             from organs.D_Gateway.organs.memory_sync import MemorySyncManager
-            from organs.D_Memory.organs.holo_memory import HoloMemory
 
             parsed = BOSUri.parse(uri)
             p = params or {}
+            event_bus = get_event_bus()
 
             if parsed.action == "sync":
-                # 同步本地 HoloMemory 到远端
+                # 发布同步请求事件，由 D-Memory 订阅处理
                 node_id = p.get("node_id", "local")
                 storage_path = p.get("storage_path", "data/holo_memory_sync")
 
-                sync_mgr = MemorySyncManager(local_node_id=node_id, storage_path=storage_path)
-
-                # 从 HoloMemory 获取所有 WM 节点并同步
-                holo = HoloMemory()
-                wm_keys = list(holo._wm.keys()) if hasattr(holo, '_wm') else []
-
-                synced = 0
-                for key in wm_keys:
-                    node = holo.get_node(key)
-                    if node:
-                        sync_mgr.push(key, node.value, node.importance)
-                        synced += 1
+                event = BosEvent(
+                    event_type=EventType.MEMORY_SYNC_REQUESTED,
+                    source="gateway",
+                    target="memory",
+                    payload={
+                        "action": "sync",
+                        "node_id": node_id,
+                        "storage_path": storage_path,
+                    },
+                )
+                await event_bus.publish(event)
 
                 return {
-                    "status": "success",
-                    "synced_count": synced,
+                    "status": "published",
+                    "event": "memory.sync.requested",
                     "node_id": node_id,
                 }
 
             if parsed.action == "pull":
-                # 从远端拉取记忆
+                # 发布拉取请求事件
                 node_id = p.get("node_id", "local")
                 storage_path = p.get("storage_path", "data/holo_memory_sync")
 
-                sync_mgr = MemorySyncManager(local_node_id=node_id, storage_path=storage_path)
-                entries = sync_mgr.pull()
-
-                # 写入本地 HoloMemory
-                holo = HoloMemory()
-                imported = 0
-                for entry in entries:
-                    holo.wm_store(entry.key, entry.value, importance=0.5, auto_consolidate=False)
-                    imported += 1
+                event = BosEvent(
+                    event_type=EventType.MEMORY_SYNC_REQUESTED,
+                    source="gateway",
+                    target="memory",
+                    payload={
+                        "action": "pull",
+                        "node_id": node_id,
+                        "storage_path": storage_path,
+                    },
+                )
+                await event_bus.publish(event)
 
                 return {
-                    "status": "success",
-                    "imported_count": imported,
+                    "status": "published",
+                    "event": "memory.pull.requested",
                     "node_id": node_id,
                 }
 
             if parsed.action == "status":
-                # 获取同步状态
+                # 同步状态查询仍然直接处理（只读操作）
                 node_id = p.get("node_id", "local")
                 storage_path = p.get("storage_path", "data/holo_memory_sync")
 
