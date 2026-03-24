@@ -705,10 +705,60 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 finally:
                     BaseMembrane._reporting_energy = False
 
-    def _report_to_economy(self, amount: float) -> None:
-        """上报能量消耗到 D-Economy"""
+    def _publish_energy_event(self, amount: float) -> bool:
+        """[Phase 5] 通过 EventBus 发布能量消耗事件。
+
+        Returns:
+            True if event was published successfully, False otherwise (EventBus unavailable)
+        """
         try:
-            # Boundary-crossing via single loader function (ARCH-02 compliant)
+            from nucleus.Z_Microkernel.organs.event_bus import (
+                get_event_bus,
+                BosEvent,
+                EventType,
+            )
+
+            event_bus = get_event_bus()
+            if event_bus is None:
+                return False
+
+            event = BosEvent(
+                event_type=EventType.ENERGY_DEBITED,
+                source="base_membrane",
+                target="economy",
+                payload={
+                    "account": self.organ_name,
+                    "agent_id": self.organ_id,
+                    "amount": amount,
+                    "operation": "MEMBRANE_PHYSICAL_TAX",
+                    "reason": f"Dynamic metabolic tax for {self.organ_name}",
+                },
+            )
+            event_bus.publish_sync(event)
+            _log.debug(
+                "[BaseMembrane] Published ENERGY_DEBITED: %.6f EU for %s",
+                amount,
+                self.organ_name,
+            )
+            return True
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError):
+            return False
+
+    def _report_to_economy(self, amount: float) -> None:
+        """上报能量消耗到 D-Economy
+
+        [Phase 5] 使用 EventBus 发布 ENERGY_DEBITED 事件解耦能量流动。
+        保留对 Coordinator 的直接调用作为 fallback。
+        """
+        # [Phase 5] 首先尝试通过 EventBus 发布能量消耗事件
+        event_published = self._publish_energy_event(amount)
+
+        # 如果 EventBus 可用，则不需要直接调用 Coordinator
+        if event_published:
+            return
+
+        # Fallback: 使用直接调用 (ARCH-02 compliant)
+        try:
             Coordinator = _load_coordinator_class()
             if Coordinator is None:
                 return
