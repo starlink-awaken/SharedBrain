@@ -120,10 +120,18 @@ CREATE TABLE IF NOT EXISTS fact_triples (
 class HarvestIntegrationBridge:
     """Synchronises harvested knowledge into the fact graph.
 
+    DEPRECATED: This class uses a separate SQLite database for sync status.
+    Use FactGraphImporter with KnowledgeStore instead for unified sync.
+
     Reads unsynced rows from the harvest SQLite store, validates each
     item, extracts (subject, predicate, object) triples, and writes
     them into the fact-graph SQLite database.  Successfully synced
     items are marked so they are not processed again.
+
+    Note: This class maintains its own sync state (synced_to_graph column)
+    which is separate from KnowledgeStore.factgraph_synced. This dual-write
+    architecture is deprecated in favor of using KnowledgeStore as the
+    single source of truth.
     """
 
     def __init__(

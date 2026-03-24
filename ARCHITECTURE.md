@@ -75,7 +75,7 @@ Runtime behavior derived from the combination of code and configuration working 
 | D-Monitoring | Observability | MetricsCollector, AlertRouter, SLA Calculator |
 | D-Governance | Decision making | CognitiveLoop, HarvestScheduler, Evolution Metrics |
 | D-Harvest | Knowledge harvesting | HarvestScheduler, Web/API/Document Harvesters |
-| D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (D-Harvest→FactGraph) |
+| D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (deprecated), KnowledgeToTripleTransformer |
 
 ## Cognitive Functions Architecture
 
@@ -98,6 +98,31 @@ The Cognitive Functions architecture (TRK-013 through TRK-017) represents the ev
 | **TRK-015** | `organs/D-Memory/organs/fact_graph.py` | QueryCache edge layer (300s TTL, 500 entries), pattern invalidation | D-Memory query optimization |
 | **TRK-016** | `organs/D-Genesis/organs/ego_engine.py` | Boredom threshold (3600s), exploration history (20 entries), metacognition | D-Genesis autonomous exploration |
 | **TRK-017** | `organs/D-Genesis/organs/ego_engine.py` | Dopamine duration (300s), max consecutive success (5), adaptive thresholds | D-Genesis motivation reinforcement |
+
+### Knowledge Harvest Downstream Processing
+
+D-Harvest outputs knowledge to FactGraph via multiple synchronized paths:
+
+| Component | File | Quality Threshold | Notes |
+|-----------|------|-------------------|-------|
+| **KnowledgeStore** | `D_Harvest/storage/knowledge_store.py` | N/A | Primary storage, dual sync flags |
+| **FactGraphImporter** | `D_Harvest/organs/factgraph_importer.py` | ≥ 0.6 | Batch async import |
+| **FactGraphSubscriber** | `D_Harvest/integration/subscribers/factgraph_subscriber.py` | N/A | Event-driven real-time sync |
+| **HarvestIntegrationBridge** | `D_KnowledgeIntegration/organs/harvest_integration_bridge.py` | ≥ 0.6 | **DEPRECATED** - uses separate DB |
+| **KnowledgeToTripleTransformer** | `D_Harvest/shared/knowledge_transformer.py` | N/A | Unified transformer (new) |
+
+**Unified Triple Schema:**
+```
+(knowledge_{id}, "rdf_type", "KnowledgeItem")
+(knowledge_{id}, "dct_title", title[:500])
+(knowledge_{id}, "dct_source", uri[:1000])
+(knowledge_{id}, "dct_description", body[:2000])
+(knowledge_{id}, "bos_qualityScore", score)
+(knowledge_{id}, "bos_harvestedAt", timestamp)
+(knowledge_{id}, "bos_visibility", visibility)
+(source_{domain}, "rdf_type", "KnowledgeSource")
+(knowledge_{id}, "dct_sourceRef", source_{domain})
+```
 
 ### Cross-Domain Collaboration
 
