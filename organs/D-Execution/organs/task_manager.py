@@ -14,7 +14,7 @@ import logging
 import os
 import time
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝

@@ -6,7 +6,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 def scan_input_file_content(file_path: str) -> tuple[bool, str]: ...
 
