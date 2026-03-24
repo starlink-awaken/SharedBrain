@@ -24,24 +24,21 @@ _log = logging.getLogger(__name__)
 # BaseMembrane — lazy import with fallback stub
 # ---------------------------------------------------------------------------
 try:
-    from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
-    try:
-        from organs.D_Execution.organs.mapping.worker_abstraction import BaseMembrane
-    except ImportError:
 
-        class BaseMembrane:  # type: ignore[no-redef]
-            """Minimal stub when nucleus is absent."""
+    class BaseMembrane:  # type: ignore[no-redef]
+        """Minimal stub when nucleus is absent."""
 
-            def __init__(self, metadata_path: str = "unknown") -> None:
-                self.metadata_path = metadata_path
-                self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-                self.organ_id = "stub-id"
-                self._status = "active"
+        def __init__(self, metadata_path: str = "unknown") -> None:
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = "stub-id"
+            self._status = "active"
 
-            @property
-            def status(self) -> str:
-                return getattr(self, "_status", "inactive")
+        @property
+        def status(self) -> str:
+            return getattr(self, "_status", "inactive")
 
 
 # ───────────────────────────────────────────────────────────────────────────
