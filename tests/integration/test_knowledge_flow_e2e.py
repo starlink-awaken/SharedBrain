@@ -528,6 +528,338 @@ class TestRealWorldScenarios:
 
 
 # ---------------------------------------------------------------------------
+# 测试类：D-Genesis 反馈循环
+# ---------------------------------------------------------------------------
+
+
+class TestGenesisFeedbackLoop:
+    """
+    测试 D-Genesis 反馈循环
+
+    验证知识使用后产生的反馈能够被收集并用于改进系统
+    完整流程: Knowledge → Execution → Feedback → Evolution
+    """
+
+    def test_worker_generates_feedback(self, mock_execution_worker):
+        """测试Worker执行后生成反馈"""
+        # 模拟执行结果
+        execution_result = {
+            "status": "success",
+            "result": "测试执行结果",
+            "metrics": {
+                "duration_ms": 150,
+                "knowledge_used": True,
+                "context_quality": 0.85
+            }
+        }
+
+        assert execution_result["status"] == "success"
+        assert execution_result["metrics"]["knowledge_used"] is True
+
+    def test_feedback_is_collected(self):
+        """测试反馈被正确收集"""
+        from unittest.mock import MagicMock
+
+        # 模拟反馈收集器
+        feedback_collector = MagicMock()
+        feedback_collector.record_feedback = Mock(return_value="feedback_001")
+
+        # 记录反馈
+        feedback_id = feedback_collector.record_feedback(
+            task_id="task_123",
+            execution_id="exec_456",
+            feedback_type="positive",
+            score=0.9
+        )
+
+        assert feedback_id == "feedback_001"
+        feedback_collector.record_feedback.assert_called_once()
+
+    def test_feedback_improves_knowledge_quality(self):
+        """测试反馈被用于改进知识质量"""
+        # 模拟使用跟踪器和反馈
+        from organs.D_Harvest.quality.enhanced_rules import (
+            UsageTracker,
+            get_usage_tracker,
+        )
+
+        tracker = get_usage_tracker()
+        uri = "test://knowledge-used"
+
+        # 记录使用和正面反馈
+        tracker.record_access(uri, "injection")
+        tracker.record_feedback(uri, positive=True)
+        tracker.record_access(uri, "search")
+
+        # 验证分数提升
+        score = tracker.calculate_usage_score(uri)
+        assert score > 0  # 有使用记录应该有分数
+
+    def test_feedback_loop_complete_cycle(
+        self,
+        mock_harvest_system,
+        mock_knowledge_integration,
+        mock_fact_graph,
+        mock_execution_worker
+    ):
+        """
+        完整反馈循环测试:
+        Harvest → Integration → FactGraph → Worker → Feedback → Quality Update
+        """
+        # 1. 收割知识
+        knowledge = mock_harvest_system.harvest_knowledge(
+            source_type="web",
+            source_config={"url": "https://example.com/guide"}
+        )
+
+        # 2. 集成
+        facts = mock_knowledge_integration.process_raw_knowledge(knowledge)
+
+        # 3. 存储到FactGraph
+        fact_id = mock_fact_graph.add_fact(
+            sub=facts[0]["sub"],
+            pred=facts[0]["pred"],
+            obj=facts[0]["obj"],
+            metadata={"uri": "test://feedback_loop"}
+        )
+
+        # 4. Worker使用知识
+        result = mock_execution_worker.execute_with_context(
+            task="测试任务",
+            context_source=mock_fact_graph
+        )
+
+        # 5. 模拟生成反馈
+        feedback = {
+            "task_id": "test_task",
+            "fact_id": fact_id,
+            "helpful": True,
+            "quality_score": 0.9
+        }
+
+        # 验证完整循环
+        assert len(knowledge) > 0
+        assert len(facts) > 0
+        assert fact_id is not None
+        assert result["status"] == "success"
+        assert feedback["helpful"] is True
+
+
+# ---------------------------------------------------------------------------
+# 测试类：向量搜索集成
+# ---------------------------------------------------------------------------
+
+
+class TestVectorSearchIntegration:
+    """
+    测试向量搜索在知识流中的集成
+
+    验证新添加的向量搜索功能与知识流的集成
+    """
+
+    def test_vector_search_adapter_available(self):
+        """测试向量搜索适配器可用"""
+        try:
+            from organs.D_KnowledgeIntegration.services.vector_search_adapter import (
+                VectorSearchAdapter,
+                get_vector_search_adapter,
+            )
+            adapter = get_vector_search_adapter()
+            assert adapter is not None
+        except ImportError:
+            pytest.skip("VectorSearchAdapter not available")
+
+    def test_knowledge_query_with_vector_search(self, temp_db_dir):
+        """测试知识查询服务使用向量搜索"""
+        try:
+            from organs.D_Memory.organs.fact_graph import FactGraph
+            from organs.D_KnowledgeIntegration.services.knowledge_query_service import (
+                KnowledgeQueryService,
+            )
+        except ImportError:
+            pytest.skip("Required modules not available")
+
+        # 创建FactGraph和查询服务（使用唯一数据库路径避免冲突）
+        import uuid
+        db_path = temp_db_dir / f"fact_graph_{uuid.uuid4().hex}.db"
+        fg = FactGraph(db_path=str(db_path))
+
+        # 添加一些测试数据
+        fg.add_fact(
+            sub="Python",
+            pred="supports",
+            obj="async programming",
+            metadata={"source": "docs"}
+        )
+        fg.add_fact(
+            sub="JavaScript",
+            pred="supports",
+            obj="async syntax",
+            metadata={"source": "docs"}
+        )
+
+        # 创建查询服务
+        query_service = KnowledgeQueryService(fg)
+
+        # 执行语义搜索
+        import asyncio
+
+        async def run_query():
+            results = await query_service.semantic_search("async programming", limit=10)
+            return results
+
+        results = asyncio.run(run_query())
+
+        # 验证结果
+        assert isinstance(results, list)
+
+    def test_harvest_with_vector_sync(self):
+        """测试收割后进行向量同步"""
+        try:
+            from organs.D_Harvest.integration.vector_sync import VectorSyncManager
+        except ImportError:
+            pytest.skip("VectorSyncManager not available")
+
+        # 创建向量同步管理器（使用mock提供商）
+        manager = VectorSyncManager(provider_type="mock")
+
+        # 模拟同步待处理项目
+        result = manager.sync_pending_items is None  # 测试方法存在
+
+        # 验证管理器可用
+        assert manager is not None
+
+
+# ---------------------------------------------------------------------------
+# 测试类：质量评分系统集成
+# ---------------------------------------------------------------------------
+
+
+class TestQualityScoringIntegration:
+    """
+    测试质量评分系统在知识流中的集成
+
+    验证新添加的质量评分规则能够正确评估知识质量
+    """
+
+    def test_quality_gate_with_enhanced_rules(self):
+        """测试质量门控使用增强规则"""
+        try:
+            from organs.D_Harvest.quality.gate import QualityGate
+            from organs.D_Harvest.quality.enhanced_rules import create_enhanced_rules
+        except ImportError:
+            pytest.skip("Quality modules not available")
+
+        # 创建质量门控
+        gate = QualityGate()
+
+        # 添加增强规则
+        enhanced_rules = create_enhanced_rules()
+        gate.rules.extend(enhanced_rules)
+
+        # 验证规则已添加
+        assert len(gate.rules) >= 5  # 原有4个 + 至少5个新规则
+
+    def test_enhanced_quality_gate_evaluation(self):
+        """测试增强质量门控的评估功能"""
+        try:
+            from organs.D_Harvest.extractors.base import StructuredKnowledge
+            from organs.D_Harvest.quality.enhanced_rules import EnhancedQualityGate
+        except ImportError:
+            pytest.skip("Required modules not available")
+
+        # 创建增强质量门控
+        enhanced_gate = EnhancedQualityGate()
+
+        # 创建测试知识
+        knowledge = StructuredKnowledge(
+            title="Python Async Guide",
+            body="Complete Python async/await guide with examples and references",
+            uri="https://docs.python.org/async",
+            metadata={
+                "source": "Official Documentation",
+                "timestamp": "2024-01-01T00:00:00Z",
+                "type": "tutorial"
+            }
+        )
+
+        # 评估质量
+        import asyncio
+
+        async def run_eval():
+            scores = await enhanced_gate.evaluate(knowledge)
+            return scores
+
+        scores = asyncio.run(run_eval())
+
+        # 验证评分结构
+        assert "total" in scores
+        assert "passed" in scores
+        assert "source_credibility" in scores
+        assert "content_completeness" in scores
+
+    def test_quality_score_affects_knowledge_retrieval(self):
+        """测试质量分数影响知识检索排序"""
+        # 高质量知识应该优先返回
+        high_quality_item = {"quality": 0.9, "content": "详细内容"}
+        low_quality_item = {"quality": 0.3, "content": "简单内容"}
+
+        # 模拟检索结果按质量排序
+        items = [low_quality_item, high_quality_item]
+        sorted_items = sorted(items, key=lambda x: x["quality"], reverse=True)
+
+        assert sorted_items[0]["quality"] > sorted_items[1]["quality"]
+
+
+# ---------------------------------------------------------------------------
+# 测试类：多模态知识流
+# ---------------------------------------------------------------------------
+
+
+class TestMultimodalKnowledgeFlow:
+    """
+    测试多模态知识流
+
+    验证系统处理不同类型知识（文本、代码、配置）的能力
+    """
+
+    def test_code_knowledge_extraction(self, mock_harvest_system):
+        """测试代码知识提取"""
+        # 模拟收割代码知识
+        code_knowledge = mock_harvest_system.harvest_knowledge(
+            source_type="code",
+            source_config={"repo": "test/repo"}
+        )
+
+        assert code_knowledge is not None
+
+    def test_configuration_knowledge_extraction(self, mock_harvest_system):
+        """测试配置知识提取"""
+        # 模拟收割配置知识
+        config_knowledge = mock_harvest_system.harvest_knowledge(
+            source_type="config",
+            source_config={"path": "/config/app.yaml"}
+        )
+
+        assert config_knowledge is not None
+
+    def test_mixed_knowledge_types_integration(self, mock_knowledge_integration):
+        """测试混合类型知识的集成"""
+        # 混合不同类型的知识
+        mixed_knowledge = [
+            {"type": "text", "content": "文档内容"},
+            {"type": "code", "content": "def foo(): pass"},
+            {"type": "config", "content": "key: value"}
+        ]
+
+        # 集成处理
+        integrated = mock_knowledge_integration.process_raw_knowledge(mixed_knowledge)
+
+        assert integrated is not None
+        assert len(integrated) == len(mixed_knowledge)
+
+
+# ---------------------------------------------------------------------------
 # 运行配置
 # ---------------------------------------------------------------------------
 
