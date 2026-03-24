@@ -66,6 +66,7 @@ class ImportResult:
     skipped_count: int = 0
     error_count: int = 0
     errors: list[str] = field(default_factory=list)
+    imported_ids: list[int] = field(default_factory=list)
 
 
 # =============================================================================
@@ -183,24 +184,40 @@ class FactGraphSubscriber(BaseSubscriber):
             return
 
         batch = self._buffer.copy()
-        self._buffer.clear()
-        self._last_flush = asyncio.get_event_loop().time()
+        # FIX: 先导入，导入成功后再清空缓冲区，防止数据丢失
+        # 导入失败时保留缓冲区内容以便重试
 
-        result = await self._import_batch(batch)
+        try:
+            result = await self._import_batch(batch)
 
-        self._total_imported += result.imported_count
-        self._total_errors += result.error_count
+            # 只有导入成功才清空缓冲区
+            if result.success:
+                self._buffer.clear()
+                self._last_flush = asyncio.get_event_loop().time()
 
-        # 标记已同步（如果有KnowledgeStore）
-        if self._store and result.imported_ids:
-            try:
-                await self._store.mark_factgraph_synced(result.imported_ids)
-            except Exception as exc:
-                _log.warning(f"Failed to mark synced: {exc}")
+                # 标记已同步（如果有KnowledgeStore）
+                if self._store and result.imported_ids:
+                    try:
+                        await self._store.mark_factgraph_synced(result.imported_ids)
+                    except Exception as exc:
+                        _log.warning(f"Failed to mark synced: {exc}")
+            else:
+                # 导入失败，记录错误但保留缓冲区
+                _log.error(
+                    f"[{self.subscriber_id}] Flush failed, keeping {len(self._buffer)} items in buffer"
+                )
 
-        if result.error_count > 0:
-            _log.warning(
-                f"[{self.subscriber_id}] Batch completed with {result.error_count} errors"
+            self._total_imported += result.imported_count
+            self._total_errors += result.error_count
+
+            if result.error_count > 0:
+                _log.warning(
+                    f"[{self.subscriber_id}] Batch completed with {result.error_count} errors"
+                )
+        except Exception as exc:
+            # 异常情况下保留缓冲区以便重试
+            _log.error(
+                f"[{self.subscriber_id}] Flush exception, keeping {len(self._buffer)} items in buffer: {exc}"
             )
 
     async def _import_batch(self, items: list[dict[str, Any]]) -> ImportResult:

@@ -27,7 +27,8 @@ _log = logging.getLogger(__name__)
 # Data models
 # ---------------------------------------------------------------------------
 
-QUALITY_THRESHOLD = 0.3
+# FIX: 统一质量门槛为 0.6，与其他Importer保持一致
+QUALITY_THRESHOLD = 0.6
 
 
 @dataclass
@@ -291,6 +292,7 @@ class HarvestIntegrationBridge:
     def _write_triples(self, triples: list[FactTriple], importance: float) -> None:
         cur = self._fact_graph_conn.cursor()
         now = datetime.now(UTC).isoformat()
+        # FIX: 批量插入后一次性提交，避免每条记录都提交导致的性能问题
         for t in triples:
             cur.execute(
                 "INSERT INTO fact_triples (sub, pred, obj, metadata, timestamp, importance) "
@@ -304,6 +306,7 @@ class HarvestIntegrationBridge:
                     importance,
                 ),
             )
+        # 循环结束后一次性提交
         self._fact_graph_conn.commit()
 
     def _mark_synced(self, item_id: int) -> None:

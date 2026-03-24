@@ -28,18 +28,6 @@ _sync_bus = None
 _index_manager = None
 
 
-def _get_sync_bus():
-    """延迟加载事件总线，避免循环依赖"""
-    global _sync_bus
-    if _sync_bus is None:
-        try:
-            from organs.D_Harvest.integration import get_knowledge_sync_bus
-            _sync_bus = get_knowledge_sync_bus()
-        except (ImportError, AttributeError):
-            _log.debug("KnowledgeSyncEventBus not available")
-    return _sync_bus
-
-
 def _get_index_manager():
     """延迟加载索引管理器，避免循环依赖"""
     global _index_manager
@@ -122,6 +110,16 @@ class KnowledgeStore:
         cursor.execute("""
             CREATE INDEX IF NOT EXISTS idx_harvested_at
             ON knowledge_items(harvested_at)
+        """)
+        # FIX: 添加 factgraph_synced 索引，优化查询性能
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS idx_factgraph_synced
+            ON knowledge_items(factgraph_synced)
+        """)
+        # FIX: 添加 vector_synced 索引
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS idx_vector_synced
+            ON knowledge_items(vector_synced)
         """)
 
         # 来源统计表 - 用于监控
