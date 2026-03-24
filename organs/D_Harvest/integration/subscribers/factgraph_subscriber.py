@@ -402,7 +402,8 @@ class FactGraphSubscriber(BaseSubscriber):
 
         if not normalized or not self._NODE_ID_PATTERN.match(normalized):
             import hashlib
-            hash_suffix = hashlib.md5(node_id.encode()).hexdigest()[:8]
+            # FIX: Use SHA-256 instead of MD5 for better security
+            hash_suffix = hashlib.sha256(node_id.encode()).hexdigest()[:12]
             normalized = f"node_{hash_suffix}"
 
         return normalized
