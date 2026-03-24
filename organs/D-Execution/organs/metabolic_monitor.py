@@ -13,7 +13,7 @@ import platform
 
 import psutil
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
 
 # =============================================================================
