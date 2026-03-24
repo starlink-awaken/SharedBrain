@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import asyncio
+import importlib
 import logging
 import pickle
 from dataclasses import dataclass, field
@@ -105,11 +106,13 @@ class VectorEmbeddingPipeline:
     def _get_adapter(self):
         """延迟初始化向量适配器"""
         if self._adapter is None:
-            from organs.D_KnowledgeIntegration.services.vector_search_adapter import (
-                VectorSearchAdapter,
-            )
-
-            self._adapter = VectorSearchAdapter()
+            try:
+                vector_search_adapter_mod = importlib.import_module(
+                    "organs.D_KnowledgeIntegration.services.vector_search_adapter"
+                )
+            except (ImportError, ModuleNotFoundError, AttributeError):
+                raise
+            self._adapter = vector_search_adapter_mod.VectorSearchAdapter()
         return self._adapter
 
     async def process_item(

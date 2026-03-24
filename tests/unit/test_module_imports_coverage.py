@@ -234,6 +234,16 @@ class TestDHarvestModules:
 
         assert WorkerSubscriber is not None
 
+    def test_vector_pipeline_import(self):
+        from organs.D_Harvest.index.vector_pipeline import VectorEmbeddingPipeline
+
+        assert VectorEmbeddingPipeline is not None
+
+    def test_auto_indexer_import(self):
+        from organs.D_Harvest.index.auto_indexer import AutoIndexManager
+
+        assert AutoIndexManager is not None
+
 
 class TestNucleusInterfaces:
     def test_plugin_runner_import(self):
