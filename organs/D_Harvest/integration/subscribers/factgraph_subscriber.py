@@ -119,6 +119,14 @@ class FactGraphSubscriber(BaseSubscriber):
         self._total_imported = 0
         self._total_errors = 0
 
+        # 监控指标集成（延迟导入避免循环依赖）
+        self._metrics = None
+        try:
+            from .subscriber_metrics import get_subscriber_metrics
+            self._metrics = get_subscriber_metrics(self.subscriber_id)
+        except ImportError:
+            pass  # 监控不可用不是错误
+
     # -------------------------------------------------------------------------
     # 事件处理
     # -------------------------------------------------------------------------
@@ -136,6 +144,10 @@ class FactGraphSubscriber(BaseSubscriber):
 
         async with self._flush_lock:
             self._buffer.append(item)
+
+            # 更新缓冲区大小指标
+            if self._metrics:
+                self._metrics.update_buffer_size(len(self._buffer))
 
             # 检查是否需要刷新
             now = asyncio.get_event_loop().time()
@@ -184,6 +196,8 @@ class FactGraphSubscriber(BaseSubscriber):
             return
 
         batch = self._buffer.copy()
+        start_time = asyncio.get_event_loop().time()
+
         # FIX: 先导入，导入成功后再清空缓冲区，防止数据丢失
         # 导入失败时保留缓冲区内容以便重试
 
@@ -194,6 +208,17 @@ class FactGraphSubscriber(BaseSubscriber):
             if result.success:
                 self._buffer.clear()
                 self._last_flush = asyncio.get_event_loop().time()
+
+                # 记录刷新指标
+                if self._metrics:
+                    duration = self._last_flush - start_time
+                    triggered_by = "size" if len(batch) >= self._batch_size else "timeout"
+                    self._metrics.record_flush(
+                        imported_count=result.imported_count,
+                        error_count=result.error_count,
+                        duration_seconds=duration,
+                        triggered_by=triggered_by
+                    )
 
                 # 标记已同步（如果有KnowledgeStore）
                 if self._store and result.imported_ids:
@@ -206,6 +231,16 @@ class FactGraphSubscriber(BaseSubscriber):
                 _log.error(
                     f"[{self.subscriber_id}] Flush failed, keeping {len(self._buffer)} items in buffer"
                 )
+
+                # 记录失败的刷新指标
+                if self._metrics:
+                    duration = asyncio.get_event_loop().time() - start_time
+                    self._metrics.record_flush(
+                        imported_count=result.imported_count,
+                        error_count=result.error_count,
+                        duration_seconds=duration,
+                        triggered_by="unknown"
+                    )
 
             self._total_imported += result.imported_count
             self._total_errors += result.error_count

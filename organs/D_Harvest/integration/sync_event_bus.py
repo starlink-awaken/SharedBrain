@@ -121,6 +121,8 @@ class KnowledgeSyncEventBus:
         self._running = False
         self._worker_task: asyncio.Task | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
+        # 监控指标集成（延迟导入避免循环依赖）
+        self._metrics: Any | None = None
 
     # -------------------------------------------------------------------------
     # 单例工厂
@@ -171,6 +173,14 @@ class KnowledgeSyncEventBus:
 
             # 启动处理协程
             self._worker_task = self._loop.create_task(self._process_events())
+
+            # 初始化监控指标发布器（延迟导入）
+            try:
+                from .eventbus_metrics import get_eventbus_metrics
+                self._metrics = get_eventbus_metrics()
+                _log.info("EventBus metrics initialized")
+            except ImportError:
+                _log.debug("EventBus metrics not available")
 
             _log.info("KnowledgeSyncEventBus started")
 
@@ -384,6 +394,9 @@ class KnowledgeSyncEventBus:
         """
         _log.info("Event processing worker started")
 
+        # 监控：定期发布指标的事件计数器
+        _events_since_last_publish = 0
+
         while self._running:
             try:
                 # 带超时的获取，避免阻塞关闭
@@ -394,8 +407,16 @@ class KnowledgeSyncEventBus:
 
                 # 分发事件
                 await self._dispatch_event(event)
+                _events_since_last_publish += 1
+
+                # 定期发布监控指标（每处理10个事件或超时时）
+                if _events_since_last_publish >= 10:
+                    self._publish_metrics()
+                    _events_since_last_publish = 0
 
             except asyncio.TimeoutError:
+                # 超时时也发布一次指标
+                self._publish_metrics()
                 # 超时是正常的，继续循环
                 continue
             except asyncio.CancelledError:
@@ -528,6 +549,13 @@ def publish_knowledge_created(**kwargs: Any) -> str:
     except RuntimeError:
         # 没有事件循环，创建新的
         return asyncio.run(_publish())
+
+
+    def _publish_metrics(self) -> None:
+        """发布统计到监控系统"""
+        if self._metrics is not None:
+            stats = self.get_stats()
+            self._metrics.publish_stats(stats)
 
 
 __all__ = [
