@@ -15,6 +15,7 @@ import asyncio
 import json
 import logging
 import sqlite3
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -67,6 +68,8 @@ class KnowledgeStore:
         self.db_path = db_path or Path(".omc/store/knowledge.db")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._conn: sqlite3.Connection | None = None
+        # FIX: 添加线程锁保护 SQLite 并发访问
+        self._db_lock = threading.Lock()
 
         # 初始化数据库表
         self._init_schema()
@@ -139,11 +142,12 @@ class KnowledgeStore:
         _log.info(f"Knowledge store initialized at {self.db_path}")
 
     def _get_connection(self) -> sqlite3.Connection:
-        """获取数据库连接（延迟连接）"""
-        if not self._conn:
-            self._conn = sqlite3.connect(str(self.db_path), timeout=10, check_same_thread=False)
-            self._conn.row_factory = sqlite3.Row
-        return self._conn
+        """获取数据库连接（延迟连接，线程安全）"""
+        with self._db_lock:
+            if not self._conn:
+                self._conn = sqlite3.connect(str(self.db_path), timeout=10, check_same_thread=False)
+                self._conn.row_factory = sqlite3.Row
+            return self._conn
 
     def _compute_content_hash(self, uri: str, title: str, body: str) -> str:
         """

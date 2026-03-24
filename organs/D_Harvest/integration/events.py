@@ -67,7 +67,7 @@ class KnowledgeEvent(BOSEvent):
     """
     payload: dict[str, Any] = field(default_factory=dict)
     timestamp: float = field(default_factory=time.time)
-    event_id: str = field(default_factory=lambda: str(uuid4())[:8])
+    event_id: str = field(default_factory=lambda: str(uuid4()))
     event_type: str = "knowledge_event"
     source: str = "knowledge_store"
 
