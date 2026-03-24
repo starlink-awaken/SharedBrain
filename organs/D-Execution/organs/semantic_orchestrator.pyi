@@ -2,7 +2,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.vision_parser import TaskEnvelope as TaskEnvelope
 from organs.D_Execution.organs.intent_particle import IntentParticle
 

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.semantic_index import SemanticIndex as SemanticIndex
 
 @dataclass
