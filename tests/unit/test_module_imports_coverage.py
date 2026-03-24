@@ -147,6 +147,31 @@ class TestDExecutionSmallModules:
 
         assert ICliAdapter is not None
 
+    def test_semantic_compiler_import(self):
+        from organs.D_Execution.organs.engine.semantic_compiler import SemanticCompilerV3
+
+        assert SemanticCompilerV3 is not None
+
+    def test_rule_matrix_compiler_import(self):
+        from organs.D_Execution.organs.engine.rule_matrix_compiler import RuleMatrixCompiler
+
+        assert RuleMatrixCompiler is not None
+
+    def test_sync_usage_to_eu_import(self):
+        from organs.D_Execution.organs.engine.sync_usage_to_eu import UsageToEUSyncer
+
+        assert UsageToEUSyncer is not None
+
+    def test_resource_telemetry_import(self):
+        from organs.D_Execution.organs.engine.resource_telemetry import ResourceTelemetry
+
+        assert ResourceTelemetry is not None
+
+    def test_hifi_query_import(self):
+        from organs.D_Execution.organs.engine.hifi_query import HifiQuery
+
+        assert HifiQuery is not None
+
 
 class TestDMemoryNKSModules:
     def test_query_cache_import(self):
