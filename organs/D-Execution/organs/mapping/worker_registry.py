@@ -6,7 +6,7 @@ import sqlite3
 from threading import RLock
 from typing import Any
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 from .worker_abstraction import WorkerAbstract, WorkerCapability, WorkerStatus
