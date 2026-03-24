@@ -2,7 +2,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 class CrystallizationEngine(BaseMembrane):
     omega_threshold: Incomplete

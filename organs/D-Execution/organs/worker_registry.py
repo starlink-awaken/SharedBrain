@@ -12,7 +12,7 @@ import logging
 import time
 from threading import Lock, Thread
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .worker_abstraction import WorkerAbstract, WorkerStatus, WorkerType
 
