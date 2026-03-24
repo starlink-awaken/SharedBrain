@@ -229,6 +229,26 @@ class TestNucleusInterfaces:
 
         assert callable(_print_error)
 
+    def test_microkernel_organs_package_import(self):
+        import nucleus.Z_Microkernel.organs as mk_organs
+
+        assert mk_organs is not None
+
+    def test_microkernel_gateways_package_import(self):
+        import nucleus.Z_Microkernel.gateways as mk_gateways
+
+        assert mk_gateways is not None
+
+    def test_federated_slo_manager_import(self):
+        from nucleus.Z_Microkernel.organs.federated_slo_manager import FederatedSLOManager
+
+        assert FederatedSLOManager is not None
+
+    def test_node_registry_import(self):
+        from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
+
+        assert NodeRegistry is not None
+
 
 class TestDGenesisDocEvolution:
     def test_doc_evolution_helper_import(self):

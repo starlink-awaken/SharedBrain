@@ -44,7 +44,7 @@ New code should import from the new locations:
 # Wrapped in try/except to break the circular import:
 #   organs/__init__ -> gateways/base_membrane -> organs/paths -> organs/__init__
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
     from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
     from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
 except ImportError:

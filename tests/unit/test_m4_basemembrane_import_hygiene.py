@@ -199,6 +199,10 @@ TARGETS = (
     "organs/D-Monitoring/organs/xai_integration.py",
     "organs/D-Logos/organs/llm_intelligent_assistant.py",
     "organs/D-Genesis/organs/self_healing_engine.py",
+    "nucleus/Z-Microkernel/organs/__init__.py",
+    "nucleus/Z-Microkernel/gateways/__init__.py",
+    "nucleus/Z-Microkernel/organs/federated_slo_manager.py",
+    "nucleus/Z-Microkernel/mesh/discovery/node_registry.py",
 )
 
 
