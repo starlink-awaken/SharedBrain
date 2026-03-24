@@ -8,7 +8,7 @@ from engine.swarm_result_collector import SwarmResultCollector as SwarmResultCol
 
 from nucleus.interfaces.swarm import ISwarmLifecycle, WorkerBundle, WorkerHandle, WorkerState
 from nucleus.interfaces.swarm import TaskResult as TaskResult
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.hatcher import HatchError as HatchError
 from organs.D_Execution.organs.engine.hatcher import HatchTimeoutError as HatchTimeoutError
 from organs.D_Execution.organs.engine.spore_registry import SporeNotFoundError as SporeNotFoundError
