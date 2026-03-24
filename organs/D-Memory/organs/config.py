@@ -109,3 +109,13 @@ class BosConfig(BaseMembrane):
     DEFAULT_ROLE: str = os.environ.get("BOS_DEFAULT_ROLE", "developer")
     AGENT_ROLE: str | None = os.environ.get("BOS_AGENT_ROLE")
     NETWORK_ALLOWED: bool = os.environ.get("BOS_NETWORK_ALLOWED", "false").lower() == "true"
+
+    # ── Memory decay rates (per second) ─────────────────────────────────────
+    # λ = 0.0001 → ~3h decay to 0.7
+    # λ = 0.00001 → ~30h decay to 0.7
+    # λ = 0.000001 → ~300h decay to 0.7
+    # λ = 0.001 → ~18min decay to 0.7
+    MEMORY_DECAY_TASK_CONTEXT: float = float(os.environ.get("BOS_MEM_DECAY_TASK", "0.0001"))
+    MEMORY_DECAY_USER_PREFERENCE: float = float(os.environ.get("BOS_MEM_DECAY_PREF", "0.00001"))
+    MEMORY_DECAY_SYSTEM_KNOWLEDGE: float = float(os.environ.get("BOS_MEM_DECAY_SYS", "0.000001"))
+    MEMORY_DECAY_TEMPORARY: float = float(os.environ.get("BOS_MEM_DECAY_TEMP", "0.001"))

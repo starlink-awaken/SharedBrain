@@ -69,11 +69,22 @@ class MNode:
     sacred: bool = False
     tags: list[str] = field(default_factory=list)
     vector: Any = None  # numpy array
+    memory_type: str = "task_context"  # 记忆类型: task_context, user_preference, system_knowledge, temporary
 
-    def calculate_weight(self, now: float, lambda_val: float = 0.0001) -> float:
+    def calculate_weight(self, now: float, lambda_val: float | None = None) -> float:
+        """计算节点权值，支持差异化遗忘曲线。"""
         if self.sacred:
             return 1.0
         dt = now - self.last_accessed
+        # 如果未指定 lambda，则根据 memory_type 选择差异化衰减率
+        if lambda_val is None:
+            decay_rates = {
+                "task_context": 0.0001,
+                "user_preference": 0.00001,
+                "system_knowledge": 0.000001,
+                "temporary": 0.001,
+            }
+            lambda_val = decay_rates.get(self.memory_type, 0.0001)
         # V(node, t) = e^(-λ * Δt) * I(node) * (1 - H(node))
         r_t = math.exp(-lambda_val * dt)
         return r_t * self.importance * (1.0 - self.entropy)
@@ -113,6 +124,14 @@ class HoloMemory(BaseMembrane):
     THETA_FORGET = 0.05  # LTM GC 遗忘阈值
     LAMBDA = 0.0001  # Ebbinghaus 遗忘速率（~3h 衰减至 0.7）
     CONSOLIDATE_BATCH_RATIO = 0.5  # 批量固化时保留的比例上限
+
+    # 差异化遗忘速率配置
+    DECAY_RATES: dict[str, float] = {
+        "task_context": 0.0001,  # ~3h decay to 0.7
+        "user_preference": 0.00001,  # ~30h decay to 0.7
+        "system_knowledge": 0.000001,  # ~300h decay to 0.7
+        "temporary": 0.001,  # ~18min decay to 0.7
+    }
 
     def __init__(self, db_path: str | None = None):
         # BaseMembrane 继承
@@ -227,8 +246,13 @@ class HoloMemory(BaseMembrane):
         ttl: float = 3600.0,
         sacred: bool = False,
         tags: list[str] | None = None,
+        memory_type: str = "task_context",
     ) -> None:
-        """写入 Working Memory。"""
+        """写入 Working Memory。
+
+        Args:
+            memory_type: 记忆类型 (task_context, user_preference, system_knowledge, temporary)
+        """
         entropy = self._calculate_entropy(value)
         node = MNode(
             key=key,
@@ -238,6 +262,7 @@ class HoloMemory(BaseMembrane):
             ttl=ttl,
             sacred=sacred,
             tags=tags or [],
+            memory_type=memory_type,
         )
         with self._wm_lock:
             self._wm[key] = node
@@ -576,6 +601,7 @@ class HoloMemory(BaseMembrane):
         sacred: bool = False,
         ttl: float = 3600.0,
         auto_consolidate: bool = True,
+        memory_type: str = "task_context",
     ) -> None:
         """写入工作记忆，覆写时对低重要性旧节点执行 GC 墓碑化。
 
@@ -586,11 +612,12 @@ class HoloMemory(BaseMembrane):
             sacred: 是否为神圣记忆（永不删除）
             ttl: 生存时间（秒）
             auto_consolidate: 是否在 importance >= THETA_CONSOLIDATE 时自动固化到 LTM
+            memory_type: 记忆类型 (task_context, user_preference, system_knowledge, temporary)
         """
         existing = self._wm.get(key)
         if existing is not None and existing.importance < self.THETA_CONSOLIDATE:
             self._add_tombstone(key, "GC_LOW_IMPORTANCE")
-        self.write(key, value, importance=importance, sacred=sacred, ttl=ttl)
+        self.write(key, value, importance=importance, sacred=sacred, ttl=ttl, memory_type=memory_type)
 
         # 自动固化: 当重要性 >= 阈值时自动固化到 LTM
         if auto_consolidate and importance >= self.THETA_CONSOLIDATE and not sacred:
