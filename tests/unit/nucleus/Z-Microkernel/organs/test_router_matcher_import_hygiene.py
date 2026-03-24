@@ -44,10 +44,7 @@ def test_router_and_matcher_tests_use_canonical_imports() -> None:
     assert "from organs.D_Execution.organs.intent_particle import IntentParticle" in matcher_source
     assert "from organs.D_Memory.organs.role_profile import " in matcher_source
     assert "from nucleus.Z_Microkernel.organs import BaseMembrane" not in matcher_impl_source
-    assert (
-        "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane"
-        in matcher_impl_source
-    )
+    assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" in matcher_impl_source
 
     assert re.search(r"^\s*from uri_router import", router_source, re.MULTILINE) is None
     assert "from nucleus.Z_Microkernel.gateways.uri_router import URIRouter" in router_source

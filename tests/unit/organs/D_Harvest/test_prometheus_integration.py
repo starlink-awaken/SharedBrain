@@ -14,6 +14,8 @@ Prometheus集成测试
 import re
 from pathlib import Path
 
+import pytest
+
 
 class TestPrometheusConfig:
     """测试Prometheus配置文件"""

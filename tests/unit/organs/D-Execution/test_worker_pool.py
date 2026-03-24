@@ -81,9 +81,9 @@ def _ensure_stub_membrane() -> None:
             sys.modules[pkg] = mod
     legacy_bm_mod = sys.modules["nucleus.Z_Microkernel.gateways.base_membrane"]
     canonical_bm_mod = sys.modules["nucleus.Z_Microkernel.organs.base_membrane"]
-    base_membrane_cls = getattr(legacy_bm_mod, "BaseMembrane", None) or getattr(
-        canonical_bm_mod, "BaseMembrane", None
-    )
+    base_membrane_cls = getattr(canonical_bm_mod, "BaseMembrane", None)
+    if base_membrane_cls is None:
+        base_membrane_cls = getattr(legacy_bm_mod, "BaseMembrane", None)
     if base_membrane_cls is None:
 
         class BaseMembrane:  # noqa: D101

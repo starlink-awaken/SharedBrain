@@ -401,20 +401,25 @@ class TripleStore:
         因此我们在 FTS 表中额外存储 id 列用于关联
         """
         try:
-            # 检查是否已存在 FTS 表
             cursor = conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='fact_triples_fts' LIMIT 1"
             )
-            if cursor.fetchone():
-                return  # 已存在
+            fts_exists = cursor.fetchone() is not None
 
-            # 创建 FTS5 虚拟表（不使用 content_rowid，因为 id 是 TEXT）
-            # 我们直接在 FTS 表中存储 id 列
-            conn.execute("""
-                CREATE VIRTUAL TABLE fact_triples_fts USING fts5(
-                    id, sub, pred, obj
-                )
-            """)
+            if not fts_exists:
+                # 创建 FTS5 虚拟表（不使用 content_rowid，因为 id 是 TEXT）
+                # 我们直接在 FTS 表中存储 id 列
+                conn.execute("""
+                    CREATE VIRTUAL TABLE fact_triples_fts USING fts5(
+                        id, sub, pred, obj
+                    )
+                """)
+
+            # 历史 trigger 使用 FTS special delete，会导致 UPDATE 触发 SQL logic error。
+            # 无论是新库还是旧库，这里都统一重建 trigger 并刷新 FTS 内容。
+            conn.execute("DROP TRIGGER IF EXISTS fact_triples_fts_ins")
+            conn.execute("DROP TRIGGER IF EXISTS fact_triples_fts_del")
+            conn.execute("DROP TRIGGER IF EXISTS fact_triples_fts_upd")
 
             # 创建触发器同步数据
             conn.execute("""
@@ -426,21 +431,20 @@ class TripleStore:
 
             conn.execute("""
                 CREATE TRIGGER fact_triples_fts_del AFTER DELETE ON fact_triples BEGIN
-                    INSERT INTO fact_triples_fts(fact_triples_fts, id, sub, pred, obj)
-                    VALUES ('delete', OLD.id, OLD.sub, OLD.pred, OLD.obj);
+                    DELETE FROM fact_triples_fts WHERE id = OLD.id;
                 END
             """)
 
             conn.execute("""
                 CREATE TRIGGER fact_triples_fts_upd AFTER UPDATE ON fact_triples BEGIN
-                    INSERT INTO fact_triples_fts(fact_triples_fts, id, sub, pred, obj)
-                    VALUES ('delete', OLD.id, OLD.sub, OLD.pred, OLD.obj);
+                    DELETE FROM fact_triples_fts WHERE id = OLD.id;
                     INSERT INTO fact_triples_fts(id, sub, pred, obj)
                     VALUES (NEW.id, NEW.sub, NEW.pred, NEW.obj);
                 END
             """)
 
-            # 为现有数据填充 FTS 索引
+            # 为现有数据重建 FTS 索引，确保旧库从坏 trigger 迁移后立即一致。
+            conn.execute("DELETE FROM fact_triples_fts")
             conn.execute("""
                 INSERT INTO fact_triples_fts(id, sub, pred, obj)
                 SELECT id, sub, pred, obj FROM fact_triples
@@ -468,7 +472,7 @@ class TripleStore:
                            ft.timestamp, ft.importance, ft.source_node_id,
                            fts.rank as search_rank
                     FROM fact_triples_fts fts
-                    JOIN fact_triples ft ON fts.rowid = ft.id
+                    JOIN fact_triples ft ON fts.id = ft.id
                     WHERE fact_triples_fts MATCH ?
                     ORDER BY search_rank DESC
                     LIMIT ?

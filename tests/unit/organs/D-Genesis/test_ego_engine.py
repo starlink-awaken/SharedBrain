@@ -133,8 +133,9 @@ class TestHeartbeat:
         engine.register_interest("ai_safety", 0.8)
         tasks = engine.heartbeat()
         assert len(tasks) >= 1
-        assert tasks[0].task_type == "explore"
+        assert tasks[0].task_type == "optimize"
         assert tasks[0].source == "boredom"
+        assert any(task.task_type == "explore" for task in tasks[1:])
 
     def test_heartbeat_when_active_no_tasks(self) -> None:
         engine = EgoEngine(config={"boredom_threshold": 9999})

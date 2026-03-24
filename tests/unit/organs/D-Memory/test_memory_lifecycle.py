@@ -86,6 +86,22 @@ class TestMemoryLifecycle:
         assert len(archive_files) > 0
         assert any("cold_memory" in f for f in archive_files)
 
+    def test_lifecycle_updates_preserve_fts_searchability(self, graph):
+        """更新时间戳/访问计数后，FTS 索引仍应保持可检索。"""
+        fact_id = graph.add_fact("searchable", "contains", "raretokenfts")
+
+        with graph._get_connection() as conn:
+            conn.execute(
+                "UPDATE fact_triples SET timestamp = ? WHERE id = ?",
+                (time.time() - 60, fact_id),
+            )
+            conn.commit()
+
+        graph.record_access(fact_id)
+
+        results = graph.fts_search("raretokenfts")
+        assert any(result["id"] == fact_id for result in results)
+
 
 # ---------------------------------------------------------------------------
 # MemoryLifecycleManager tests
