@@ -87,6 +87,19 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
             assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" in source
             continue
 
+        if rel_path.endswith(
+            (
+                "energy_ledger.py",
+                "holo_memory.py",
+                "execution_scheduler.py",
+                "cognitive_gateway.py",
+                "immunity_guard.py",
+                "synapse_ollama.py",
+            )
+        ):
+            assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" in source
+            continue
+
         if rel_path.endswith("membrane_gateway.py"):
             assert (
                 "from nucleus.Z_Spore.engine.membrane_gateway import Gateway, MembraneGateway"
