@@ -22,6 +22,39 @@ from typing import Any, NamedTuple
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
+# Lazy import for EventBus to avoid circular dependencies
+_event_bus = None
+
+
+def _get_event_bus():
+    global _event_bus
+    if _event_bus is None:
+        try:
+            from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, BosEvent, EventType
+            _event_bus = get_event_bus()
+        except (ImportError, ModuleNotFoundError, AttributeError):
+            pass
+    return _event_bus
+
+
+def _publish_memory_forgotten(key: str, reason: str) -> None:
+    """Publish MEMORY_FORGOTTEN event when a memory is forgotten."""
+    event_bus = _get_event_bus()
+    if event_bus is None:
+        return
+    try:
+        from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType
+        event = BosEvent(
+            event_type=EventType.MEMORY_FORGOTTEN,
+            source="holo_memory",
+            target="excretion",
+            payload={"key": key, "reason": reason},
+        )
+        event_bus.publish_sync(event)
+    except (ImportError, ModuleNotFoundError, AttributeError, TypeError):
+        pass  # Best-effort
+
+
 from .fact_graph import Graph
 from .storage_dal import SQLiteError, SQLiteOperationalError, SQLiteRelationalProvider
 
@@ -386,6 +419,8 @@ class HoloMemory(BaseMembrane):
         with self._get_connection() as conn:
             conn.execute("INSERT INTO ltm_tombstones (key, reason) VALUES (?, ?)", (key, reason))
             conn.commit()
+        # [Phase 4] Publish MEMORY_FORGOTTEN event for D-Excretion distillation bridge
+        _publish_memory_forgotten(key, reason)
 
     def forget(self, key: str) -> bool:
         """显式遗忘。"""
