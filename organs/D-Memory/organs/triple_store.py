@@ -35,6 +35,16 @@ def _json_loads_cached(s: str) -> dict:
 
 
 def _load_reputation_ledger() -> Any | None:
+    """Load reputation ledger with EventBus fallback."""
+    # First try EventBus-based approach
+    try:
+        from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, BosEvent, EventType
+        _log.debug("[FactGraph] EventBus available for reputation events")
+        return _EventBusReputationProxy()
+    except (ImportError, ModuleNotFoundError, AttributeError, OSError):
+        pass
+
+    # Fallback to direct import
     try:
         module = importlib.import_module("organs.D_Economy.organs.reputation_ledger")
     except (ImportError, ModuleNotFoundError, AttributeError) as exc:
@@ -51,6 +61,33 @@ def _load_reputation_ledger() -> Any | None:
     except (TypeError, ValueError, OSError, RuntimeError) as exc:
         _log.debug("[FactGraph] ReputationLedger unavailable: %s", exc)
         return None
+
+
+class _EventBusReputationProxy:
+    """EventBus-based proxy for reputation ledger operations."""
+
+    def record_fact_importance(self, sub: str, pred: str, obj: str, importance: float):
+        """Emit event for fact importance tracking."""
+        try:
+            from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, BosEvent, EventType
+            event = BosEvent(
+                event_type=EventType.METRIC_RECORDED,
+                source="triple_store",
+                target="economy",
+                payload={
+                    "type": "fact_importance",
+                    "sub": sub,
+                    "pred": pred,
+                    "obj": obj,
+                    "importance": importance,
+                },
+            )
+            get_event_bus().publish_sync(event)
+        except Exception:
+            pass  # Best-effort
+
+    def __bool__(self) -> bool:
+        return True
 
 
 def _load_router() -> Any | None:

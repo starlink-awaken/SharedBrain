@@ -131,7 +131,47 @@ class MemorySifter(BaseMembrane):
                 self._trigger_evolution(high_importance)
 
     def _trigger_evolution(self, nodes: list[MNode]) -> bool:
-        """Trigger Genesis evolution for high-importance memory nodes."""
+        """Trigger Genesis evolution for high-importance memory nodes.
+
+        使用统一的 EventBus 解耦，通过事件通知 D-Genesis。
+        """
+        try:
+            from nucleus.Z_Microkernel.organs.event_bus import (
+                get_event_bus,
+                BosEvent,
+                EventType,
+            )
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+            _log.debug("Memory→Genesis bridge: EventBus unavailable: %s", exc)
+            # Fallback to direct import
+            return self._trigger_evolution_fallback(nodes)
+
+        try:
+            event = BosEvent(
+                event_type=EventType.EVOLUTION_PROPOSED,
+                source="memory_sifter",
+                target="genesis",
+                payload={
+                    "vision_id": f"memory-sifter-{int(time.time())}",
+                    "metrics": {
+                        "holographic_score": max(n.importance for n in nodes),
+                    },
+                    "node_count": len(nodes),
+                    "node_summaries": [{"key": n.key, "importance": n.importance} for n in nodes[:10]],
+                },
+            )
+            get_event_bus().publish_sync(event)
+            _log.info(
+                "Memory→Genesis bridge: published EVOLUTION_PROPOSED for %d high-importance nodes",
+                len(nodes),
+            )
+            return True
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+            _log.debug("Memory→Genesis bridge: failed to publish event: %s", exc)
+            return self._trigger_evolution_fallback(nodes)
+
+    def _trigger_evolution_fallback(self, nodes: list[MNode]) -> bool:
+        """Fallback: direct import for backward compatibility."""
         try:
             mod = importlib.import_module("organs.D_Genesis.organs.autonomous_evolver")
         except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:

@@ -58,17 +58,33 @@ except ImportError:
 
 
 def _emit_event(event_type: str, payload: dict) -> bool:
-    """Emit an EventBus event — best-effort; never raises into caller."""
+    """Emit an EventBus event — best-effort; never raises into caller.
+
+    使用统一的 Z-Microkernel EventBus，解耦跨模块依赖。
+    """
     try:
-        _bus_mod = importlib.import_module("organs.D_Execution.organs.engine.event_bus")
+        from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, BosEvent, EventType
     except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
         _log.debug("[NKSTaskPlanner] EventBus unavailable: %s", exc)
         return False
 
     try:
-        _bus_mod.EventBus.get_instance().publish(
-            _bus_mod.make_event(event_type, "nks_task_planner", payload)
+        # 将字符串事件类型映射到 EventType 枚举
+        event_map = {
+            "task.planned": EventType.TASK_SUBMITTED,
+            "task.completed": EventType.TASK_COMPLETED,
+            "task.failed": EventType.TASK_FAILED,
+            "consensus.achieved": EventType.TASK_COMPLETED,
+        }
+        evt_type = event_map.get(event_type, EventType.TASK_SUBMITTED)
+
+        event = BosEvent(
+            event_type=evt_type,
+            source="nks_task_planner",
+            target="execution",
+            payload=payload,
         )
+        get_event_bus().publish_sync(event)
     except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
         _log.debug("[NKSTaskPlanner] Failed to emit %s: %s", event_type, exc)
         return False
