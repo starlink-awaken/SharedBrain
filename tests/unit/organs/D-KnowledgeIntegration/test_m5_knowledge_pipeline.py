@@ -184,17 +184,18 @@ class TestHarvestContextInjector:
 
 
 class TestHarvestURIRegistrar:
-    def test_registers_three_routes(self):
-        """D-Harvest registrar registers pipeline, source, factgraph routes."""
+    def test_registers_four_routes(self):
+        """D-Harvest registrar registers pipeline, source, factgraph, evolution routes."""
         from organs.D_Harvest.organs.uri_registrar import register_harvest_routes
 
         router = MagicMock()
         register_harvest_routes(router)
-        assert router.register.call_count == 3
+        assert router.register.call_count == 4
         registered = {call.args[0] for call in router.register.call_args_list}
         assert "bos://harvest/pipeline" in registered
         assert "bos://harvest/source" in registered
         assert "bos://harvest/factgraph" in registered
+        assert "bos://harvest/evolution" in registered
 
 
 # ──────────────────────────────────────────────────────────────
