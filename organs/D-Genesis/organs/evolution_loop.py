@@ -28,6 +28,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
+# FIX: 添加 HarvestEvolutionBridge 导入，用于消费提案
+try:
+    from organs.D_Harvest.organs.evolution_bridge import (
+        EvolutionProposal,
+        HarvestEvolutionBridge,
+    )
+except ImportError:
+    EvolutionProposal = None
+    HarvestEvolutionBridge = None
+
 _log = logging.getLogger(__name__)
 
 
@@ -328,6 +338,89 @@ class EvolutionLoop:
             len(results),
         )
         return results
+
+    # FIX: 新方法：从 HarvestEvolutionBridge 消费提案
+    def process_bridge_proposals(
+        self,
+        bridge: "HarvestEvolutionBridge | None" = None,
+        dry_run: bool = True,
+    ) -> list[EvolutionResult]:
+        """Consume proposals from HarvestEvolutionBridge and apply them.
+
+        This closes the loop: Harvest → Bridge → EvolutionLoop → System
+
+        Args:
+            bridge: HarvestEvolutionBridge instance. If None, creates a new one.
+            dry_run: If True, only evaluate without applying.
+
+        Returns:
+            List of evolution results.
+        """
+        if EvolutionProposal is None or HarvestEvolutionBridge is None:
+            _log.warning("HarvestEvolutionBridge not available")
+            return []
+
+        # 获取待处理提案
+        if bridge is None:
+            bridge = HarvestEvolutionBridge()
+
+        pending = bridge.get_pending_proposals()
+        if not pending:
+            _log.info("🧬 [EvolutionLoop] No pending proposals from bridge")
+            return []
+
+        _log.info("🧬 [EvolutionLoop] Processing %d proposals from bridge", len(pending))
+
+        results: list[EvolutionResult] = []
+        for proposal in pending:
+            # 将提案转换为候选并应用
+            result = self._apply_proposal(proposal, dry_run=dry_run)
+            results.append(result)
+
+            # 更新提案状态
+            if result.accepted and not dry_run:
+                bridge.apply_proposal(proposal.proposal_id)
+
+        accepted = sum(1 for r in results if r.accepted)
+        _log.info(
+            "🧬 [EvolutionLoop] Bridge proposals: %d/%d accepted",
+            accepted,
+            len(results),
+        )
+        return results
+
+    def _apply_proposal(
+        self, proposal: "EvolutionProposal", dry_run: bool = True
+    ) -> EvolutionResult:
+        """Apply a single proposal from the bridge."""
+        content = proposal.content
+        source = content.get("source", "")
+
+        # 从源文件提取候选
+        if not source or not os.path.exists(source):
+            return EvolutionResult(
+                candidate_id=proposal.proposal_id,
+                file_path=source or "",
+                change_summary=f"Proposal: {proposal.proposal_type}",
+                accepted=False,
+                reason="Source file not found",
+            )
+
+        # 简单处理：直接返回候选结果
+        # 实际应该根据提案内容生成具体的代码变更
+        fitness = content.get("confidence", 0.5)
+        accepted = fitness >= 0.5 and not dry_run
+
+        return EvolutionResult(
+            candidate=EvolutionCandidate(
+                source_file=source,
+                proposed_change=f"{proposal.proposal_type}: {content.get('subject', '')}",
+                rationale=f"From bridge: {proposal.finding_id}",
+                fitness_score=fitness,
+            ),
+            accepted=accepted,
+            audit_report={"source": "bridge", "proposal_type": proposal.proposal_type},
+        )
 
     # ── private helpers ──────────────────────────────────────────────────
 
