@@ -13,6 +13,7 @@ Knowledge Sync Events — 知识同步事件定义
 
 from __future__ import annotations
 
+import importlib
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -20,9 +21,9 @@ from uuid import uuid4
 
 # 导入现有BOSEvent作为基类
 try:
-    from organs.D_Execution.organs.engine.event_bus import BOSEvent as _BOSEvent
-    BOSEvent = _BOSEvent  # type: ignore[misc,assignment]
-except (ImportError, ModuleNotFoundError):
+    _event_bus_module = importlib.import_module("organs.D_Execution.organs.engine.event_bus")
+    BOSEvent = _event_bus_module.BOSEvent  # type: ignore[misc,assignment]
+except (ImportError, ModuleNotFoundError, AttributeError):
     # 降级：如果EventBus不可用，使用独立定义
     @dataclass
     class _BOSEvent:

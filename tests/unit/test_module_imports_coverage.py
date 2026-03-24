@@ -223,6 +223,18 @@ class TestDMemoryNKSModules:
                 assert getattr(mon, cls_name) is not None
 
 
+class TestDHarvestModules:
+    def test_knowledge_events_import(self):
+        from organs.D_Harvest.integration.events import KnowledgeEvent
+
+        assert KnowledgeEvent is not None
+
+    def test_worker_subscriber_import(self):
+        from organs.D_Harvest.integration.subscribers.worker_subscriber import WorkerSubscriber
+
+        assert WorkerSubscriber is not None
+
+
 class TestNucleusInterfaces:
     def test_plugin_runner_import(self):
         from nucleus.interfaces._plugin_runner import _print_error

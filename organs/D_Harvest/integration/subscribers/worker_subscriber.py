@@ -14,6 +14,7 @@ Worker Subscriber — 通知Workers有新知识可用
 from __future__ import annotations
 
 import asyncio
+import importlib
 import logging
 import time
 from typing import Any
@@ -79,8 +80,9 @@ class CacheInvalidationNotifier:
         Workers订阅此事件来失效其本地缓存。
         """
         try:
-            # 导入EventBus
-            from organs.D_Execution.organs.engine.event_bus import EventBus, make_event
+            event_bus_mod = importlib.import_module("organs.D_Execution.organs.engine.event_bus")
+            EventBus = event_bus_mod.EventBus
+            make_event = event_bus_mod.make_event
 
             bus = EventBus.get_instance()
             event = make_event(
@@ -95,7 +97,7 @@ class CacheInvalidationNotifier:
 
             _log.info("Sent cache invalidation notification to workers")
 
-        except (ImportError, AttributeError) as exc:
+        except (ImportError, ModuleNotFoundError, AttributeError) as exc:
             _log.warning(f"EventBus unavailable for cache invalidation: {exc}")
 
     async def flush_pending(self) -> None:
