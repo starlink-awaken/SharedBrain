@@ -4,7 +4,7 @@ from pathlib import Path
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.workspace_sandbox import SandboxDiff as SandboxDiff
 from organs.D_Execution.organs.workspace_sandbox import WorkspaceSandbox as WorkspaceSandbox
 
