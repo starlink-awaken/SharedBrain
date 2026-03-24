@@ -19,6 +19,7 @@ Tags:
 from __future__ import annotations
 
 import ast
+import importlib
 import logging
 import os
 import subprocess
@@ -28,17 +29,30 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-# FIX: 添加 HarvestEvolutionBridge 导入，用于消费提案
-try:
-    from organs.D_Harvest.organs.evolution_bridge import (
-        EvolutionProposal,
-        HarvestEvolutionBridge,
-    )
-except ImportError:
-    EvolutionProposal = None
-    HarvestEvolutionBridge = None
-
 _log = logging.getLogger(__name__)
+
+
+@runtime_checkable
+class EvolutionProposalLike(Protocol):
+    proposal_id: str
+    proposal_type: str
+    finding_id: str
+    content: dict[str, Any]
+
+
+@runtime_checkable
+class HarvestEvolutionBridgeLike(Protocol):
+    def get_pending_proposals(self) -> list[EvolutionProposalLike]: ...
+
+    def apply_proposal(self, proposal_id: str) -> None: ...
+
+
+def _load_harvest_bridge_class() -> type[Any] | None:
+    try:
+        bridge_mod = importlib.import_module("organs.D_Harvest.organs.evolution_bridge")
+        return getattr(bridge_mod, "HarvestEvolutionBridge")
+    except (ImportError, ModuleNotFoundError, AttributeError):
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -347,7 +361,7 @@ class EvolutionLoop:
     # FIX: 新方法：从 HarvestEvolutionBridge 消费提案
     def process_bridge_proposals(
         self,
-        bridge: "HarvestEvolutionBridge | None" = None,
+        bridge: HarvestEvolutionBridgeLike | None = None,
         dry_run: bool = False,
     ) -> list[EvolutionResult]:
         """Consume proposals from HarvestEvolutionBridge and apply them.
@@ -361,13 +375,13 @@ class EvolutionLoop:
         Returns:
             List of evolution results.
         """
-        if EvolutionProposal is None or HarvestEvolutionBridge is None:
-            _log.warning("HarvestEvolutionBridge not available")
-            return []
-
         # 获取待处理提案
         if bridge is None:
-            bridge = HarvestEvolutionBridge()
+            bridge_cls = _load_harvest_bridge_class()
+            if bridge_cls is None:
+                _log.warning("HarvestEvolutionBridge not available")
+                return []
+            bridge = bridge_cls()
 
         pending = bridge.get_pending_proposals()
         if not pending:
@@ -395,7 +409,7 @@ class EvolutionLoop:
         return results
 
     def _apply_proposal(
-        self, proposal: "EvolutionProposal", dry_run: bool = True
+        self, proposal: EvolutionProposalLike, dry_run: bool = True
     ) -> EvolutionResult:
         """Apply a single proposal from the bridge."""
         content = proposal.content

@@ -9,6 +9,7 @@ Layer: L3
 from __future__ import annotations
 
 import asyncio
+import importlib
 import logging
 import os
 import threading
@@ -28,18 +29,6 @@ from nucleus.Z_Microkernel.organs.capability_registry import (
 from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
 from organs.D_Execution.organs.engine.context_injector import ContextInjector
 from organs.D_Execution.organs.workspace_manager import WorkspaceManager
-
-# Import HarvestContextInjector for knowledge retrieval from FactGraph
-get_harvest_context_injector = None
-HAS_HARVEST_INJECTOR = False
-try:
-    from organs.D_KnowledgeIntegration.services.context_injector import (
-        get_context_injector as _get_harvest_context_injector,
-    )
-    get_harvest_context_injector = _get_harvest_context_injector
-    HAS_HARVEST_INJECTOR = True
-except (ImportError, ModuleNotFoundError):
-    HAS_HARVEST_INJECTOR = False
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -78,6 +67,16 @@ except (ImportError, ModuleNotFoundError):
     BaseMembrane = object  # type: ignore[misc,assignment]
 
 logger = logging.getLogger("bos_daemon.cli_avatar_worker")
+
+
+def _get_harvest_context_injector_factory():
+    try:
+        context_injector_mod = importlib.import_module(
+            "organs.D_KnowledgeIntegration.services.context_injector"
+        )
+        return getattr(context_injector_mod, "get_context_injector")
+    except (ImportError, ModuleNotFoundError, AttributeError):
+        return None
 
 
 class CliAvatarWorker(ISynapseWorker, BaseMembrane):
@@ -229,7 +228,8 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
 
         # 3. Generate Hi-Fi Density Prompt with Knowledge from FactGraph
         # Use HarvestContextInjector to retrieve relevant knowledge from FactGraph
-        if HAS_HARVEST_INJECTOR and get_harvest_context_injector is not None:
+        get_harvest_context_injector = _get_harvest_context_injector_factory()
+        if get_harvest_context_injector is not None:
             try:
                 harvest_injector = get_harvest_context_injector()
                 if harvest_injector is not None:

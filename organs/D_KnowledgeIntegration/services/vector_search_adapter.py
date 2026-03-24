@@ -22,12 +22,9 @@ import hashlib
 import importlib
 import logging
 import time
-from typing import TYPE_CHECKING, Any
+from typing import Any, Protocol
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from organs.D_Harvest.embeddings import EmbeddingProvider
 
 _log = logging.getLogger(__name__)
 
@@ -35,6 +32,12 @@ _log = logging.getLogger(__name__)
 DEFAULT_DIMENSION = 1536
 CACHE_TTL_SECONDS = 3600  # 1小时
 MAX_CACHE_SIZE = 10000
+
+
+class EmbeddingProvider(Protocol):
+    dimension: int
+
+    async def embed(self, texts: list[str]) -> list[list[float]]: ...
 
 
 class EmbeddingCache:
