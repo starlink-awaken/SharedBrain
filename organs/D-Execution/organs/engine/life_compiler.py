@@ -128,7 +128,7 @@ class LifeCompiler:
         rel_path = f"D-{domain_name}/organs/main_controller.py"
         code = f"""
 import logging
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
