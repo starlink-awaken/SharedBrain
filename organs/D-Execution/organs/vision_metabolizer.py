@@ -24,7 +24,7 @@ import logging
 
 _log = logging.getLogger(__name__)
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.vision_parser import VisionParser
 from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicStage
 
