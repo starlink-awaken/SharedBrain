@@ -274,6 +274,11 @@ class FactGraphSubscriber(BaseSubscriber):
         """
         将知识条目转换为FactGraph三元组
 
+        对齐 FactGraphImporter 的 Schema，包含:
+        - body/dct_description
+        - visibility
+        - source domain node
+
         Args:
             item: 知识条目字典
 
@@ -284,17 +289,42 @@ class FactGraphSubscriber(BaseSubscriber):
         item_id = str(item["id"])
         uri = item["uri"]
         title = item["title"]
-        metadata = item.get("metadata", {})
+        body = item.get("body", "")
+        metadata_raw = item.get("metadata", {})
+        visibility = item.get("visibility", "private")
+
+        # 解析元数据
+        if isinstance(metadata_raw, str):
+            try:
+                metadata = json.loads(metadata_raw)
+            except json.JSONDecodeError:
+                metadata = {}
+        else:
+            metadata = metadata_raw or {}
 
         # 标准化节点ID
         subject = self._normalize_node_id(f"knowledge_{item_id}")
 
         now = datetime.now(UTC).isoformat()
 
-        # 基础三元组
+        # 基础三元组：类型
         triples.append((subject, "rdf_type", "KnowledgeItem", {"created_at": now}))
+
+        # 标题关系
         triples.append((subject, "dct_title", str(title)[:500], {"source": "harvest"}))
+
+        # URI关系
         triples.append((subject, "dct_source", str(uri)[:1000], {"source": "harvest"}))
+
+        # 身体/描述关系 (FIX: 与 Importer 对齐)
+        body_preview = str(body)[:2000] if body else ""
+        if body_preview:
+            triples.append((
+                subject,
+                "dct_description",
+                body_preview,
+                {"source": "harvest", "truncated": len(str(body)) > 2000},
+            ))
 
         # 质量分数
         quality = float(item.get("quality_score", 0.0))
@@ -302,6 +332,25 @@ class FactGraphSubscriber(BaseSubscriber):
 
         # 收割时间
         triples.append((subject, "bos_harvestedAt", now, {"source": "harvest"}))
+
+        # 可见性 (FIX: 与 Importer 对齐)
+        triples.append((subject, "bos_visibility", str(visibility), {"source": "harvest"}))
+
+        # 来源域（从URI解析）(FIX: 与 Importer 对齐)
+        try:
+            from urllib.parse import urlparse
+            parsed = urlparse(uri)
+            if parsed.netloc:
+                domain = parsed.netloc
+                source_node = self._normalize_node_id(f"source_{domain}")
+
+                # 创建来源节点
+                triples.append((source_node, "rdf_type", "KnowledgeSource", {"source": "harvest"}))
+
+                # 关联知识到来源
+                triples.append((subject, "dct_sourceRef", source_node, {"source": "harvest"}))
+        except (ValueError, TypeError):
+            pass
 
         # 元数据扩展
         for key, value in metadata.items():
