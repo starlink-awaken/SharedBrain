@@ -18,7 +18,7 @@ from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
 
 try:
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
     BaseMembrane = object  # type: ignore[misc,assignment]
 
