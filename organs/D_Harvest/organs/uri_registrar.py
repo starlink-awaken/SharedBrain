@@ -100,16 +100,30 @@ def register_harvest_routes(router: Any) -> None:
                 )
 
                 bridge = HarvestEvolutionBridge()
-                proposal = bridge.ingest_finding(finding)
 
-                if proposal:
+                # 注册EvolutionLoop处理器 - 当提案创建时自动触发
+                try:
+                    from organs.D_Genesis.organs.evolution_loop import EvolutionLoop
+
+                    loop = EvolutionLoop()
+
+                    def on_proposal_created(_proposal):
+                        """当新提案创建时自动处理"""
+                        results = loop.process_bridge_proposals(bridge=bridge, dry_run=False)
+                        _log.info("🧬 Auto-processed %d proposals from bridge", len(results))
+
+                    bridge.register_proposal_handler(on_proposal_created)
+                except ImportError:
+                    _log.warning("EvolutionLoop not available for auto-processing")
+
+                result = bridge.ingest_finding(finding)
+
+                if result:
                     # EvolutionBridge successfully created proposal (confidence >= 0.6)
-                    # The proposal can be retrieved via bridge.get_proposal()
-                    # Future integration with EvolutionForge can consume these proposals
                     return {
                         "status": "success",
-                        "proposal_id": proposal.proposal_id,
-                        "proposal_type": proposal.proposal_type,
+                        "proposal_id": result.proposal_id,
+                        "proposal_type": result.proposal_type,
                         "confidence": finding.confidence,
                         "message": "Finding evolved to proposal",
                     }
@@ -137,6 +151,22 @@ def register_harvest_routes(router: Any) -> None:
                 ]
 
                 bridge = HarvestEvolutionBridge()
+
+                # 注册EvolutionLoop处理器 - 当提案创建时自动触发
+                try:
+                    from organs.D_Genesis.organs.evolution_loop import EvolutionLoop
+
+                    loop = EvolutionLoop()
+
+                    def on_proposal_created(_proposal):
+                        """当新提案创建时自动处理"""
+                        results = loop.process_bridge_proposals(bridge=bridge, dry_run=False)
+                        _log.info("🧬 Auto-processed %d proposals from bridge", len(results))
+
+                    bridge.register_proposal_handler(on_proposal_created)
+                except ImportError:
+                    _log.warning("EvolutionLoop not available for auto-processing")
+
                 proposals = bridge.batch_ingest(findings)
 
                 return {
@@ -156,6 +186,56 @@ def register_harvest_routes(router: Any) -> None:
                     "proposals_count": len(bridge._proposals),
                     "threshold": HarvestEvolutionBridge.CONFIDENCE_THRESHOLD,
                 }
+
+            if parsed.action == "evolve":
+                # 触发EvolutionLoop处理桥接提案
+                try:
+                    from organs.D_Harvest.organs.evolution_bridge import HarvestEvolutionBridge
+                    from organs.D_Genesis.organs.evolution_loop import EvolutionLoop
+
+                    bridge = HarvestEvolutionBridge()
+                    loop = EvolutionLoop()
+
+                    # 处理桥接提案
+                    results = loop.process_bridge_proposals(bridge=bridge, dry_run=False)
+
+                    accepted = sum(1 for r in results if r.accepted)
+                    return {
+                        "status": "success",
+                        "proposals_processed": len(results),
+                        "proposals_accepted": accepted,
+                        "results": [
+                            {
+                                "file": r.candidate.source_file if r.candidate else "N/A",
+                                "accepted": r.accepted,
+                            }
+                            for r in results
+                        ],
+                    }
+                except ImportError as exc:
+                    return {
+                        "status": "error",
+                        "detail": f"Evolution components unavailable: {exc}",
+                    }
+
+            if parsed.action == "poll":
+                # 轮询LearningEvolutionBridge处理事件
+                try:
+                    from organs.D_Genesis.organs.learning_evolution_bridge import LearningEvolutionBridge
+
+                    bridge = LearningEvolutionBridge()
+                    evaluations = bridge.poll_and_evaluate()
+
+                    return {
+                        "status": "success",
+                        "events_processed": len(evaluations),
+                        "evaluations": evaluations,
+                    }
+                except ImportError as exc:
+                    return {
+                        "status": "error",
+                        "detail": f"LearningEvolutionBridge unavailable: {exc}",
+                    }
 
             return {"status": "error", "detail": f"Unknown action: {parsed.action}"}
         except (ImportError, AttributeError, TypeError, ValueError, OSError) as exc:
