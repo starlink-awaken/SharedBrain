@@ -6,7 +6,7 @@ from typing import Any
 from _typeshed import Incomplete
 
 from nucleus.interfaces.swarm import WorkerHandle
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 class WorkerState:
     ACTIVE: str
