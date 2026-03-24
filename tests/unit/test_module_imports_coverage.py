@@ -91,6 +91,16 @@ class TestDExecutionSmallModules:
 
         assert VisionMetabolizer is not None
 
+    def test_handover_log_import(self):
+        from organs.D_Execution.organs.handover_log import HandoverLog
+
+        assert HandoverLog is not None
+
+    def test_local_planner_import(self):
+        from organs.D_Execution.organs.local_planner import LocalPlanner
+
+        assert LocalPlanner is not None
+
     def test_ils_defaults_import(self):
         import organs.D_Execution.organs.ils_defaults as ild
 
@@ -126,6 +136,16 @@ class TestDExecutionSmallModules:
         import organs.D_Execution.organs.synapse_github as sg
 
         assert sg is not None
+
+    def test_system_inventory_import(self):
+        from organs.D_Execution.organs.engine.system_inventory import SystemInventory
+
+        assert SystemInventory is not None
+
+    def test_cli_adapter_import(self):
+        from organs.D_Execution.interfaces.cli_adapter import ICliAdapter
+
+        assert ICliAdapter is not None
 
 
 class TestDMemoryNKSModules:
