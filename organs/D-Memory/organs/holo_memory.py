@@ -38,7 +38,7 @@ from .storage_dal import SQLiteError, SQLiteOperationalError, SQLiteRelationalPr
 ---
 Type: Organ
 Status: Active
-Version: 1.1.0
+Version: 1.4.0
 Owner: '@Claude-Code'
 Authority: organs/D-Memory/AGENTS.md
 Layer: L3
@@ -148,6 +148,8 @@ class HoloMemory(BaseMembrane):
             if db_dir:
                 os.makedirs(db_dir, exist_ok=True)
         self.initialize()
+        # Flow tracker for monitoring memory transitions (v1.4)
+        self._flow_tracker = self.MemoryFlowTracker()
 
     def _open_connection(self) -> tuple[SQLiteRelationalProvider, Any]:
         provider = SQLiteRelationalProvider(self.db_path)
@@ -448,6 +450,210 @@ class HoloMemory(BaseMembrane):
             "deleted": deleted_count,
             "remaining": remaining,
             "duration_ms": (time.time() - start_time) * 1000,
+        }
+
+    # --- Memory Flow Tracker (v1.4) ---
+    # 记忆流动监控: 跟踪 WM↔LTM↔GC 的转换事件
+
+    class MemoryFlowTracker:
+        """跟踪记忆在各层之间的流动事件。"""
+
+        def __init__(self) -> None:
+            # 事件类型: wm→ltm, ltm→gc, wm→gc
+            self._events: list[dict] = []
+            self._max_events = 10000
+            self._lock = threading.Lock()
+
+        def record(
+            self,
+            event_type: str,
+            key: str,
+            from_tier: str,
+            to_tier: str,
+            metadata: dict | None = None,
+        ) -> None:
+            """记录记忆流动事件。"""
+            with self._lock:
+                event = {
+                    "timestamp": time.time(),
+                    "event_type": event_type,
+                    "key": key,
+                    "from_tier": from_tier,
+                    "to_tier": to_tier,
+                    "metadata": metadata or {},
+                }
+                self._events.append(event)
+                # 保持事件数量上限
+                if len(self._events) > self._max_events:
+                    self._events = self._events[-self._max_events // 2:]
+
+        def get_recent_events(self, limit: int = 100) -> list[dict]:
+            """获取最近的流动事件。"""
+            with self._lock:
+                return list(self._events[-limit:])
+
+        def get_stats(self) -> dict:
+            """获取流动统计。"""
+            with self._lock:
+                now = time.time()
+                # 按事件类型统计
+                stats = {
+                    "total_events": len(self._events),
+                    "by_type": {},
+                    "by_tier_transition": {},
+                    "last_24h": {},
+                }
+                # 24小时前的时间戳
+                day_ago = now - 86400
+                for event in self._events:
+                    # 按类型统计
+                    event_type = event["event_type"]
+                    stats["by_type"][event_type] = stats["by_type"].get(event_type, 0) + 1
+                    # 按层级转换统计
+                    transition = f"{event['from_tier']}→{event['to_tier']}"
+                    stats["by_tier_transition"][transition] = (
+                        stats["by_tier_transition"].get(transition, 0) + 1
+                    )
+                    # 24小时内统计
+                    if event["timestamp"] >= day_ago:
+                        stats["last_24h"][event_type] = (
+                            stats["last_24h"].get(event_type, 0) + 1
+                        )
+                return stats
+
+        def clear(self) -> None:
+            """清空所有事件。"""
+            with self._lock:
+                self._events.clear()
+
+    # Flow tracker instance (v1.4)
+    _flow_tracker: MemoryFlowTracker
+
+    def record_flow(
+        self,
+        event_type: str,
+        key: str,
+        from_tier: str,
+        to_tier: str,
+        metadata: dict | None = None,
+    ) -> None:
+        """记录记忆流动事件。"""
+        self._flow_tracker.record(event_type, key, from_tier, to_tier, metadata)
+
+    def get_flow_stats(self) -> dict:
+        """获取记忆流动统计。"""
+        return self._flow_tracker.get_stats()
+
+    def get_flow_events(self, limit: int = 100) -> list[dict]:
+        """获取最近的流动事件。"""
+        return self._flow_tracker.get_recent_events(limit)
+
+    # 修改 consolidate 方法来触发流动追踪
+    def consolidate(self, key: str) -> bool:
+        """固化 WM 节点至 LTM。"""
+        with self._wm_lock:
+            node = self._wm.pop(key, None)
+        if not node:
+            return False
+        # 记录流动事件
+        self._flow_tracker.record(
+            event_type="consolidate",
+            key=key,
+            from_tier="wm",
+            to_tier="ltm",
+            metadata={"importance": node.importance},
+        )
+        return self._persist_to_ltm(node)
+
+    # 修改 _auto_consolidate 方法来触发流动追踪
+    def _auto_consolidate(self, key: str) -> None:
+        """自动固化: 静默尝试将节点固化到 LTM，失败不影响主流程。"""
+        try:
+            with self._wm_lock:
+                node = self._wm.get(key)
+                if not node:
+                    return
+                # 从 WM 移除
+                self._wm.pop(key, None)
+
+            # 尝试持久化（不抛出异常）
+            success = self._persist_to_ltm(node)
+            # 记录流动事件
+            self._flow_tracker.record(
+                event_type="auto_consolidate",
+                key=key,
+                from_tier="wm",
+                to_tier="ltm",
+                metadata={"importance": node.importance, "success": success},
+            )
+            _log.debug("🧠 [HoloMemory] Auto-consolidated: %s", key)
+        except Exception as exc:  # noqa: BLE001
+            # 静默失败，不影响主流程
+            _log.warning("🧠 [HoloMemory] Auto-consolidate failed for %s: %s", key, exc)
+
+    # 修改 run_gc 方法来触发流动追踪
+    def run_gc(self) -> dict[str, Any]:
+        """垃圾回收。"""
+        start_time = time.time()
+        deleted_count = 0
+        now = time.time()
+        gc_keys = []  # 收集被 GC 的 key
+
+        with self._get_connection() as conn:
+            # Round 1: 权值失效清理
+            rows = conn.execute(
+                "SELECT key, importance, entropy, last_accessed, sacred FROM ltm_nodes"
+            ).fetchall()
+            for row in rows:
+                if row["sacred"]:
+                    continue
+                dt = now - row["last_accessed"]
+                v = math.exp(-self.LAMBDA * dt) * row["importance"] * (1.0 - row["entropy"])
+                if v < self.THETA_FORGET:
+                    gc_keys.append(row["key"])
+                    conn.execute("DELETE FROM ltm_nodes WHERE key = ?", (row["key"],))
+                    conn.execute(
+                        "INSERT INTO ltm_tombstones (key, reason) VALUES (?, ?)",
+                        (row["key"], "gc_round1"),
+                    )
+                    deleted_count += 1
+            conn.commit()
+
+            # Round 2: 容量强制清理
+            count_row = conn.execute("SELECT COUNT(*) as cnt FROM ltm_nodes").fetchone()
+            current_count = count_row["cnt"]
+            if current_count > 900_000:
+                to_delete_num = int(current_count * 0.1)
+                rows = conn.execute(
+                    "SELECT key FROM ltm_nodes WHERE sacred = 0 ORDER BY last_accessed ASC LIMIT ?",
+                    (to_delete_num,),
+                ).fetchall()
+                for row in rows:
+                    gc_keys.append(row["key"])
+                conn.execute(
+                    "DELETE FROM ltm_nodes WHERE sacred = 0 ORDER BY last_accessed ASC LIMIT ?",
+                    (to_delete_num,),
+                )
+                deleted_count += to_delete_num
+                conn.commit()
+
+            remaining = conn.execute("SELECT COUNT(*) FROM ltm_nodes").fetchone()[0]
+
+        # 记录 GC 流动事件
+        for key in gc_keys:
+            self._flow_tracker.record(
+                event_type="gc",
+                key=key,
+                from_tier="ltm",
+                to_tier="gc",
+                metadata={"reason": "weight_below_threshold"},
+            )
+
+        return {
+            "deleted": deleted_count,
+            "remaining": remaining,
+            "duration_ms": (time.time() - start_time) * 1000,
+            "gc_keys_count": len(gc_keys),
         }
 
     def get_stats(self) -> dict[str, Any]:

@@ -202,4 +202,51 @@ def register_gateway_routes(router: Any) -> None:
     router.register("gateway", "memory/sync", _memory_handler)
     router.register("gateway", "memory/pull", _memory_handler)
     router.register("gateway", "memory/status", _memory_handler)
+
+    # ── [v1.4] Memory Flow Tracker ─────────────────────────────────────────────
+    async def _flow_handler(uri: str, params: dict | None = None) -> Any:
+        """Handle bos://gateway/memory/flow/* actions - memory flow monitoring."""
+        try:
+            from organs.D_Memory.organs.holo_memory import HoloMemory
+
+            parsed = BOSUri.parse(uri)
+            p = params or {}
+            holo = HoloMemory()
+
+            if parsed.action == "stats":
+                # 获取流动统计
+                stats = holo.get_flow_stats()
+                return {
+                    "status": "success",
+                    "stats": stats,
+                }
+
+            if parsed.action == "events":
+                # 获取最近的流动事件
+                limit = p.get("limit", 100)
+                events = holo.get_flow_events(limit=limit)
+                return {
+                    "status": "success",
+                    "events": events,
+                    "count": len(events),
+                }
+
+            if parsed.action == "clear":
+                # 清空流动事件
+                holo._flow_tracker.clear()
+                return {
+                    "status": "success",
+                    "message": "Flow events cleared",
+                }
+
+            return {"status": "error", "message": f"Unknown action: {parsed.action}"}
+        except (ImportError, AttributeError, TypeError, ValueError, OSError) as exc:
+            _log.error("[D-Gateway URI] flow_handler error: %s", exc)
+            return {"status": "error", "message": str(exc)}
+
+    router.register("gateway", "memory/flow", _flow_handler)
+    router.register("gateway", "memory/flow/stats", _flow_handler)
+    router.register("gateway", "memory/flow/events", _flow_handler)
+    router.register("gateway", "memory/flow/clear", _flow_handler)
+
     _log.info("[*] D-Gateway domain resources registered")
