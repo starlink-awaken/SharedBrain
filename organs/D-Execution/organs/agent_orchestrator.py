@@ -20,7 +20,7 @@ from abc import abstractmethod
 from typing import Any
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry
 from organs.D_Execution.organs.engine.task_store import TaskStore
 
