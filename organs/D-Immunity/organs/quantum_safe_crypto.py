@@ -29,24 +29,57 @@ Set BOS_FLAG_EXPERIMENTAL_PQC=1 to enable real PQC implementation.
 from __future__ import annotations
 
 import hashlib
+import importlib
+import os
 import secrets
+import sys
 import time
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import ClassVar
 
-import sys
-
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Genesis.config.feature_flags import FeatureFlags
+
+
+def _load_feature_flags_class():
+    try:
+        module = importlib.import_module("organs.D_Genesis.config.feature_flags")
+        return module.FeatureFlags
+    except (ImportError, ModuleNotFoundError, AttributeError):
+        return None
+
+
+class FeatureFlags:
+    """Lazy feature-flag facade that avoids static cross-organ imports."""
+
+    EXPERIMENTAL_PQC: ClassVar[str] = "experimental_pqc"
+    AES_GCM_MIGRATION: ClassVar[str] = "aes_gcm_migration"
+
+    @staticmethod
+    def is_enabled(flag: str) -> bool:
+        feature_flags = _load_feature_flags_class()
+        if feature_flags is not None:
+            return bool(feature_flags.is_enabled(flag))
+        return os.environ.get(f"BOS_FLAG_{flag.upper()}") == "1"
+
+    @staticmethod
+    def set_enabled(flag: str, enabled: bool) -> None:
+        feature_flags = _load_feature_flags_class()
+        if feature_flags is not None:
+            feature_flags.set_enabled(flag, enabled)
+            return
+        if enabled:
+            os.environ[f"BOS_FLAG_{flag.upper()}"] = "1"
+            return
+        os.environ.pop(f"BOS_FLAG_{flag.upper()}", None)
 
 # Try to import pycryptodome for real crypto operations
 try:
     from Crypto.Cipher import AES
-    from Crypto.Hash import SHA3_256, SHA256, SHA512
+    from Crypto.Hash import SHA3_256, SHA256
     from Crypto.Protocol.KDF import scrypt
     from Crypto.Random import get_random_bytes
 
@@ -618,7 +651,9 @@ class AES256GCM:
             ciphertext = bytes(
                 p ^ k
                 for p, k in zip(
-                    plaintext, (self.key * (len(plaintext) // 32 + 1))[: len(plaintext)]
+                    plaintext,
+                    (self.key * (len(plaintext) // 32 + 1))[: len(plaintext)],
+                    strict=True,
                 )
             )
             tag = hashlib.sha256(self.key + nonce + ciphertext).digest()[:16]
@@ -649,7 +684,11 @@ class AES256GCM:
 
             plaintext = bytes(
                 e ^ k
-                for e, k in zip(encrypted, (self.key * (len(encrypted) // 32 + 1))[: len(encrypted)])
+                for e, k in zip(
+                    encrypted,
+                    (self.key * (len(encrypted) // 32 + 1))[: len(encrypted)],
+                    strict=True,
+                )
             )
             return plaintext
 
@@ -708,7 +747,7 @@ class QuantumSafeCrypto(BaseMembrane):
 
             return True
 
-        except Exception as e:
+        except (ImportError, OSError, RuntimeError, ValueError) as e:
             print(f"Error: Failed to initialize: {e}")
             return False
 
@@ -758,7 +797,6 @@ class QuantumSafeCrypto(BaseMembrane):
         """
         algo = algorithm or self.preferred_algorithm
 
-        ephemeral = MLKEM(algo).keygen()
         encap_result = MLKEM(algo).encapsulate(public_key)
 
         cipher = AES256GCM(encap_result.shared_secret)
@@ -890,13 +928,13 @@ class QuantumSafeCrypto(BaseMembrane):
             # In simulation mode, round-trip won't match due to implementation
             # Just verify the operations complete without error
             return len(test_secret) == 32
-        except Exception:
+        except (RuntimeError, ValueError):
             return False
 
     async def _load_or_generate_master_keys(self):
         """Load or generate master keys"""
         if "master" not in self._key_store:
-            master_key = self.generate_keypair(key_id="master")
+            self.generate_keypair(key_id="master")
             print("Generated new master key")
 
     def _get_encap_length(self, algorithm: QuantumAlgorithm) -> int:
@@ -1001,7 +1039,6 @@ def test_quantum_safe_crypto():
 
 
 if __name__ == "__main__":
-    import asyncio
 
     # Test in simulation mode
     print("=" * 60)

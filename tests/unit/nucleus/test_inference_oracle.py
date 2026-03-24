@@ -14,7 +14,7 @@ async def test_inference_oracle_fallback():
     # Provider 1: 失败
     p1 = Mock()
     p1.priority = 10
-    p1.generate.side_effect = Exception("Service Down")
+    p1.generate.side_effect = RuntimeError("Service Down")
     oracle.register_provider("p1", p1, priority=10)
 
     # Provider 2: 成功
@@ -34,6 +34,31 @@ async def test_inference_oracle_fallback():
 
 
 @pytest.mark.asyncio
+async def test_inference_oracle_propagates_unexpected_provider_error():
+    """Unexpected provider errors should abort fallback and bubble up."""
+
+    class UnexpectedProviderError(Exception):
+        """Sentinel error for propagation checks."""
+
+    oracle = InferenceOracle()
+
+    p1 = Mock()
+    p1.priority = 10
+    p1.generate.side_effect = UnexpectedProviderError("provider boom")
+    oracle.register_provider("p1", p1, priority=10)
+
+    p2 = Mock()
+    p2.priority = 20
+    p2.generate.return_value = Mock(text="should not run", tokens_used=1)
+    oracle.register_provider("p2", p2, priority=20)
+
+    with pytest.raises(UnexpectedProviderError, match="provider boom"):
+        await oracle.infer("Hello")
+
+    p2.generate.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_inference_oracle_bridge_compat():
     """验证对执行域桥接模式的兼容。"""
 
@@ -49,3 +74,24 @@ async def test_inference_oracle_bridge_compat():
 
     result = await oracle.infer("Test", provider_id="bridge")
     assert result["content"] == "Bridge Response"
+
+
+@pytest.mark.asyncio
+async def test_inference_oracle_stream_propagates_unexpected_provider_error():
+    """Unexpected streaming errors should not be folded into error text."""
+
+    class UnexpectedStreamError(Exception):
+        """Sentinel error for propagation checks."""
+
+    class StreamProvider:
+        async def stream(self, prompt, **kwargs):
+            if False:
+                yield ""
+            raise UnexpectedStreamError("stream boom")
+
+    oracle = InferenceOracle()
+    oracle.register_provider("stream", StreamProvider(), priority=1)
+
+    with pytest.raises(UnexpectedStreamError, match="stream boom"):
+        async for _chunk in oracle.infer_stream("Test", provider_id="stream"):
+            pass

@@ -28,13 +28,13 @@ class HotLoader:
     def validate_source(self, code: str) -> bool:
         """
         使用 ast 解析验证源代码语法。
-        
+
         Args:
             code: Python 源代码字符串。
-            
+
         Returns:
             True if valid.
-            
+
         Raises:
             SyntaxError: If parsing fails.
         """
@@ -44,10 +44,10 @@ class HotLoader:
     async def safe_reload(self, module_name: str) -> Any | None:
         """
         安全地重新加载一个已导入的模块。
-        
+
         Args:
             module_name: 完整的模块路径 (例如 'organs.D_Memory.organs.fact_graph')
-            
+
         Returns:
             The reloaded module object if success, None otherwise.
         """
@@ -80,7 +80,7 @@ class HotLoader:
             _log.info("🔥 [HotLoader] Module '%s' reloaded successfully.", module_name)
             return reloaded_module
 
-        except (SyntaxError, ImportError, Exception) as e:
+        except (ImportError, OSError, RuntimeError, SyntaxError) as e:
             _log.error("⚠️ [HotLoader] Reload of '%s' failed: %s. Rolling back...", module_name, e)
             # Re-inject the old module into sys.modules just in case it was purged
             sys.modules[module_name] = old_module

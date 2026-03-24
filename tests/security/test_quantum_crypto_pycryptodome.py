@@ -66,7 +66,6 @@ class TestQuantumCryptoBackwardCompatibility:
         """QuantumSafeCrypto class has required methods"""
         from organs.D_Immunity.organs.quantum_safe_crypto import (
             QuantumSafeCrypto,
-            QuantumAlgorithm,
         )
 
         crypto = QuantumSafeCrypto()
@@ -83,13 +82,14 @@ class TestQuantumCryptoBackwardCompatibility:
 
     def test_dataclass_signatures(self):
         """Dataclasses have required fields"""
-        from organs.D_Immunity.organs.quantum_safe_crypto import (
-            KeyPair,
-            EncapsulationResult,
-            Signature,
-            QuantumAlgorithm,
-        )
         import time
+
+        from organs.D_Immunity.organs.quantum_safe_crypto import (
+            EncapsulationResult,
+            KeyPair,
+            QuantumAlgorithm,
+            Signature,
+        )
 
         # Test KeyPair
         kp = KeyPair(
@@ -233,11 +233,13 @@ class TestPycryptodomeIntegration:
     )
     def test_pycryptodome_import(self):
         """pycryptodome can be imported when installed"""
+        import importlib.util
+
+        if importlib.util.find_spec("Crypto") is None:
+            pytest.skip("pycryptodome not installed")
+
         try:
             from Crypto.Cipher import AES
-            from Crypto.Hash import SHA3_256, SHA256
-            from Crypto.Protocol.KDF import scrypt
-            from Crypto.Random import get_random_bytes
 
             # If imports succeed, check basic functionality
             key = b"0" * 32
@@ -251,9 +253,9 @@ class TestPycryptodomeIntegration:
     )
     def test_real_pqc_mode(self):
         """Real PQC mode works when pycryptodome is available"""
-        try:
-            from Crypto.Cipher import AES
-        except ImportError:
+        import importlib.util
+
+        if importlib.util.find_spec("Crypto") is None:
             pytest.skip("pycryptodome not installed")
 
         from organs.D_Genesis.config.feature_flags import FeatureFlags
@@ -335,11 +337,51 @@ class TestQuantumCryptoIntegration:
         assert result is True
         assert crypto._initialized is True
 
+    @pytest.mark.asyncio
+    async def test_quantum_crypto_initialization_propagates_unexpected_error(
+        self, monkeypatch
+    ):
+        """Unexpected initialization failures should not be silently folded."""
+        from organs.D_Immunity.organs.quantum_safe_crypto import QuantumSafeCrypto
+
+        class UnexpectedInitError(Exception):
+            """Sentinel error for propagation checks."""
+
+        crypto = QuantumSafeCrypto()
+
+        async def raise_unexpected_init_error():
+            raise UnexpectedInitError("boom")
+
+        monkeypatch.setattr(
+            crypto,
+            "_load_or_generate_master_keys",
+            raise_unexpected_init_error,
+        )
+
+        with pytest.raises(UnexpectedInitError, match="boom"):
+            await crypto.initialize()
+
+    def test_algorithm_support_probe_propagates_unexpected_error(self, monkeypatch):
+        """Unexpected probe failures should propagate to the caller."""
+        from organs.D_Immunity.organs.quantum_safe_crypto import MLKEM, QuantumSafeCrypto
+
+        class UnexpectedProbeError(Exception):
+            """Sentinel error for propagation checks."""
+
+        def raise_unexpected_probe_error(self):
+            raise UnexpectedProbeError("probe boom")
+
+        monkeypatch.setattr(MLKEM, "keygen", raise_unexpected_probe_error)
+
+        crypto = QuantumSafeCrypto()
+
+        with pytest.raises(UnexpectedProbeError, match="probe boom"):
+            crypto._check_algorithm_support()
+
     def test_quantum_crypto_api(self):
         """QuantumSafeCrypto API works end-to-end"""
         from organs.D_Immunity.organs.quantum_safe_crypto import (
             QuantumSafeCrypto,
-            QuantumAlgorithm,
         )
 
         crypto = QuantumSafeCrypto()
@@ -378,8 +420,8 @@ class TestQuantumCryptoIntegration:
     def test_security_level_descriptions(self):
         """Security level descriptions are available"""
         from organs.D_Immunity.organs.quantum_safe_crypto import (
-            QuantumSafeCrypto,
             QuantumAlgorithm,
+            QuantumSafeCrypto,
         )
 
         crypto = QuantumSafeCrypto()

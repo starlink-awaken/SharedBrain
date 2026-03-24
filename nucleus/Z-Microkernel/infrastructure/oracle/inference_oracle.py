@@ -158,7 +158,7 @@ class InferenceOracle:
                     yield res["content"]
                 else:
                     yield f"Error: {res['message']}"
-        except Exception as e:
+        except (OSError, RuntimeError, TimeoutError, ValueError) as e:
             _log.error(f"[InferenceOracle] Streaming failed for {pid}: {e}")
             yield f"Error: {str(e)}"
 
@@ -193,6 +193,6 @@ class InferenceOracle:
                 return {"status": "error", "message": f"Provider {pid} has no execution method"}
 
             return {"status": "success", "content": content, "usage": usage, "provider": pid}
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TimeoutError, TypeError) as e:
             _log.debug(f"[InferenceOracle] Provider {pid} failed: {e}")
             return {"status": "error", "message": str(e)}

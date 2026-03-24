@@ -18,12 +18,10 @@ Keywords: [e2e, integration, knowledge-flow, full-pipeline, downstream]
 
 from __future__ import annotations
 
-import os
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 import pytest
 
@@ -63,20 +61,30 @@ def mock_harvest_system():
 @pytest.fixture
 def mock_knowledge_integration():
     """模拟D-KnowledgeIntegration系统"""
+    def _process_raw_knowledge(items):
+        facts = []
+        for index, item in enumerate(items, start=1):
+            metadata = dict(item.get("metadata", {}))
+            content = item.get("content", metadata.get("content", "测试知识内容"))
+            source = item.get("source", metadata.get("source", "test_source"))
+
+            metadata.setdefault("content", content)
+            metadata.setdefault("confidence", 0.9)
+            metadata.setdefault("timestamp", datetime.now(UTC).isoformat())
+
+            facts.append(
+                {
+                    "id": f"test_fact_{index}",
+                    "sub": str(source).upper(),
+                    "pred": "generates",
+                    "obj": str(content).upper(),
+                    "metadata": metadata,
+                }
+            )
+        return facts
+
     integration = Mock()
-    integration.process_raw_knowledge = Mock(side_effect=lambda x: [
-        {
-            "id": "test_fact_1",
-            "sub": "TEST_SOURCE",
-            "pred": "generates",
-            "obj": "TEST_KNOWLEDGE",
-            "metadata": {
-                "content": "测试知识内容",
-                "confidence": 0.9,
-                "timestamp": datetime.now(UTC).isoformat()
-            }
-        }
-    ])
+    integration.process_raw_knowledge = Mock(side_effect=_process_raw_knowledge)
     integration.query_knowledge = Mock(return_value=[])
     return integration
 
@@ -440,15 +448,12 @@ class TestPerformanceAndReliability:
             side_effect=Exception("收割失败")
         )
 
-        # 尝试收割并处理异常
-        try:
-            knowledge = mock_harvest_system.harvest_knowledge(
+        # 尝试收割并验证异常
+        with pytest.raises(Exception, match="收割失败"):
+            mock_harvest_system.harvest_knowledge(
                 source_type="invalid",
                 source_config={}
             )
-            assert False, "应该抛出异常"
-        except Exception as e:
-            assert str(e) == "收割失败"
 
 
 # ---------------------------------------------------------------------------

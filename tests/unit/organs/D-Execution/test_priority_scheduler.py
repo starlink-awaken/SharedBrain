@@ -142,6 +142,45 @@ class TestClaimAtomicity:
 
         store.close()
 
+    def test_claim_atomicity_avoids_thread_sqlite_errors(self) -> None:
+        exceptions: list[Exception] = []
+        failed_attempts: list[tuple[int, list[TaskRecord | None]]] = []
+
+        for attempt in range(20):
+            store = TaskStore(db_path=":memory:")
+            _submit(store, f"only-one-{attempt}", priority=1)
+
+            results: list[TaskRecord | None] = [None, None]
+            start_barrier = threading.Barrier(2)
+
+            def claimer(
+                idx: int,
+                store: TaskStore = store,
+                results: list[TaskRecord | None] = results,
+                start_barrier: threading.Barrier = start_barrier,
+                attempt: int = attempt,
+            ) -> None:
+                try:
+                    start_barrier.wait()
+                    results[idx] = store.claim_next_priority(f"w{attempt}-{idx}")
+                except (RuntimeError, threading.BrokenBarrierError) as exc:  # pragma: no cover
+                    exceptions.append(exc)
+
+            t1 = threading.Thread(target=claimer, args=(0,))
+            t2 = threading.Thread(target=claimer, args=(1,))
+            t1.start()
+            t2.start()
+            t1.join()
+            t2.join()
+
+            claimed = [r for r in results if r is not None]
+            if len(claimed) != 1:
+                failed_attempts.append((attempt, results.copy()))
+            store.close()
+
+        assert not exceptions
+        assert not failed_attempts
+
 
 class TestPriorityRangeValidation:
     """Reject priority values outside 1-10."""

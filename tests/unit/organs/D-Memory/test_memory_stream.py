@@ -1,5 +1,4 @@
 import numpy as np
-import psutil
 
 from organs.D_Memory.organs.fact_graph import FactGraph
 from organs.D_Memory.organs.numpy_vector_store import NumpyVectorStore
@@ -16,22 +15,17 @@ def test_fact_graph_streaming_memory_safety(tmp_path):
         facts.append((f"sub-{i}", "relates_to", f"obj-{i}", {"importance": 0.5}))
     graph.add_facts(facts)
 
-    process = psutil.Process()
-    mem_before = process.memory_info().rss
-
     # 使用全量加载 (预期会消耗较多内存，但因为只有5000条，我们只看逻辑通不通)
     all_facts = graph.query()
     assert len(all_facts) == 5000
 
     # 使用流式加载
     stream_count = 0
-    for fact in graph.query_stream(batch_size=500):
+    for _fact in graph.query_stream(batch_size=500):
         stream_count += 1
         # 在处理时，内存不应暴增
 
     assert stream_count == 5000
-    mem_after = process.memory_info().rss
-
     # 只要不抛 OOM，且返回数量正确，则通过验证
     assert True
 
@@ -45,7 +39,7 @@ def test_vector_store_streaming(tmp_path):
         store.add(f"v-{i}", np.random.rand(10).astype(np.float32))
 
     stream_count = 0
-    for entry in store.stream_entries(batch_size=100):
+    for _entry in store.stream_entries(batch_size=100):
         stream_count += 1
 
     assert stream_count == 1000

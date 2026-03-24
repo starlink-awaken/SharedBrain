@@ -135,3 +135,48 @@ async def test_safe_reload_rollback_on_failure(hot_loader, tmp_path):
         if "rollback_pkg" in sys.modules:
             del sys.modules["rollback_pkg"]
         sys.path.remove(str(tmp_path))
+
+
+@pytest.mark.asyncio
+async def test_safe_reload_propagates_unexpected_reload_error(
+    hot_loader, tmp_path, monkeypatch
+):
+    """Unexpected reload failures should propagate after rollback state restore."""
+    import nucleus.Z_Microkernel.infrastructure.hot_loader as hot_loader_module
+
+    class UnexpectedReloadError(Exception):
+        """Sentinel error for propagation checks."""
+
+    sys.dont_write_bytecode = True
+    module_dir = tmp_path / "crash_pkg"
+    module_dir.mkdir()
+    module_file = module_dir / "crash_mod.py"
+    (module_dir / "__init__.py").write_text("")
+    module_file.write_text("STATUS = 'stable'")
+
+    sys.path.insert(0, str(tmp_path))
+
+    try:
+        import crash_pkg.crash_mod as crash_mod
+
+        def raise_unexpected_reload_error(module):
+            raise UnexpectedReloadError("reload boom")
+
+        monkeypatch.setattr(
+            hot_loader_module.importlib,
+            "reload",
+            raise_unexpected_reload_error,
+        )
+
+        with pytest.raises(UnexpectedReloadError, match="reload boom"):
+            await hot_loader.safe_reload("crash_pkg.crash_mod")
+
+        assert sys.modules["crash_pkg.crash_mod"] is crash_mod
+        assert crash_mod.STATUS == "stable"
+    finally:
+        sys.dont_write_bytecode = False
+        if "crash_pkg.crash_mod" in sys.modules:
+            del sys.modules["crash_pkg.crash_mod"]
+        if "crash_pkg" in sys.modules:
+            del sys.modules["crash_pkg"]
+        sys.path.remove(str(tmp_path))
