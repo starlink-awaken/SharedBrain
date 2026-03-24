@@ -117,6 +117,22 @@ class TestDExecutionSmallModules:
         assert DefaultEventLogger is not None
         assert DefaultHealthChecker is not None
 
+    def test_ils_plugins_import(self):
+        import organs.D_Execution.organs.ils_plugins as ilp
+
+        assert ilp is not None
+
+    def test_ils_plugins_classes(self):
+        from organs.D_Execution.organs.ils_plugins import (
+            AuthorizerPlugin,
+            EventLoggerPlugin,
+            HealthCheckerPlugin,
+        )
+
+        assert AuthorizerPlugin is not None
+        assert EventLoggerPlugin is not None
+        assert HealthCheckerPlugin is not None
+
     def test_semantic_index_import(self):
         from organs.D_Execution.organs.semantic_index import SemanticIndex
 

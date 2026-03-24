@@ -1,4 +1,4 @@
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .ils_plugins import AuthorizerPlugin as AuthorizerPlugin
 from .ils_plugins import EventLoggerPlugin as EventLoggerPlugin
