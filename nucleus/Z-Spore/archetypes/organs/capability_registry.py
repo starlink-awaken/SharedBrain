@@ -43,7 +43,7 @@ __all__ = ["AgentCard", "TaskRequest", "QueueFullError", "CapabilityRegistry"]
 _log = logging.getLogger(__name__)
 # 必须继承基础物理沙盒膜
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 
 @dataclass

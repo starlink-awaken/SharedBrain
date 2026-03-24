@@ -255,7 +255,7 @@ def test_capability_registry_source_uses_canonical_base_membrane_import() -> Non
 
     assert "sys.path.append" not in source
     assert "from base_membrane import BaseMembrane" not in source
-    assert "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane" in source
+    assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" in source
 
 
 def test_dexecution_capability_registry_is_alias_shim() -> None:
