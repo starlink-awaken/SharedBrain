@@ -21,12 +21,14 @@ import pytest
 from nucleus.interfaces.swarm import TaskResult
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.engine.result_bus import ResultBus
+from organs.D_Execution.organs.engine.task_store import TaskRecord, TaskState, TaskStore
 
 
 class _OrchestratorStub:
     def __init__(self):
         self._swarm_manager = None
         self.db_path = str(ProjectPaths.get_db_path("execution", "tasks.db"))
+        self._store = TaskStore(self.db_path)
         conn = sqlite3.connect(self.db_path)
         conn.execute(
             "CREATE TABLE IF NOT EXISTS visions (id TEXT PRIMARY KEY, content TEXT, status TEXT, created_at REAL)"
@@ -57,6 +59,7 @@ class _OrchestratorStub:
 
     def receive_vision(self, content: str) -> str:
         task_id = "VIS-TEST-1"
+        self._store.save(TaskRecord(task_id=task_id, intent=content, state=TaskState.pending))
         conn = sqlite3.connect(self.db_path)
         conn.execute("DELETE FROM visions")
         conn.execute(

@@ -118,6 +118,24 @@ class TripleStore:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_lifecycle ON fact_triples(importance, timestamp)"
             )
+
+            # [PERF] Add composite indexes for common query patterns
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_sub_pred ON fact_triples(sub, pred)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_pred_obj ON fact_triples(pred, obj)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_timestamp_desc ON fact_triples(timestamp DESC)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_source_node ON fact_triples(source_node_id)"
+            )
+
+            # [PERF] Enable FTS5 full-text search for keyword queries
+            self._enable_fts5_search(conn)
+
             conn.commit()
 
     def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:
@@ -372,3 +390,91 @@ class TripleStore:
             return True
         except SQLiteError:
             return False
+
+    def _enable_fts5_search(self, conn) -> None:
+        """
+        [PERF] 启用 FTS5 全文搜索表
+
+        创建虚拟表和触发器，支持高效的全文搜索
+
+        注意：fact_triples.id 是 TEXT (UUID)，不能直接用作 FTS5 的 rowid
+        因此我们在 FTS 表中额外存储 id 列用于关联
+        """
+        try:
+            # 检查是否已存在 FTS 表
+            cursor = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='fact_triples_fts' LIMIT 1"
+            )
+            if cursor.fetchone():
+                return  # 已存在
+
+            # 创建 FTS5 虚拟表（不使用 content_rowid，因为 id 是 TEXT）
+            # 我们直接在 FTS 表中存储 id 列
+            conn.execute("""
+                CREATE VIRTUAL TABLE fact_triples_fts USING fts5(
+                    id, sub, pred, obj
+                )
+            """)
+
+            # 创建触发器同步数据
+            conn.execute("""
+                CREATE TRIGGER fact_triples_fts_ins AFTER INSERT ON fact_triples BEGIN
+                    INSERT INTO fact_triples_fts(id, sub, pred, obj)
+                    VALUES (NEW.id, NEW.sub, NEW.pred, NEW.obj);
+                END
+            """)
+
+            conn.execute("""
+                CREATE TRIGGER fact_triples_fts_del AFTER DELETE ON fact_triples BEGIN
+                    INSERT INTO fact_triples_fts(fact_triples_fts, id, sub, pred, obj)
+                    VALUES ('delete', OLD.id, OLD.sub, OLD.pred, OLD.obj);
+                END
+            """)
+
+            conn.execute("""
+                CREATE TRIGGER fact_triples_fts_upd AFTER UPDATE ON fact_triples BEGIN
+                    INSERT INTO fact_triples_fts(fact_triples_fts, id, sub, pred, obj)
+                    VALUES ('delete', OLD.id, OLD.sub, OLD.pred, OLD.obj);
+                    INSERT INTO fact_triples_fts(id, sub, pred, obj)
+                    VALUES (NEW.id, NEW.sub, NEW.pred, NEW.obj);
+                END
+            """)
+
+            # 为现有数据填充 FTS 索引
+            conn.execute("""
+                INSERT INTO fact_triples_fts(id, sub, pred, obj)
+                SELECT id, sub, pred, obj FROM fact_triples
+            """)
+
+            _log.info("✅ [FactGraph] FTS5 full-text search enabled")
+        except SQLiteError as e:
+            _log.warning(f"⚠️ [FactGraph] FTS5 setup failed: {e}")
+
+    def fts_search(self, query_text: str, limit: int = 100) -> list[dict[str, Any]]:
+        """
+        [PERF] 使用 FTS5 进行全文搜索
+
+        Args:
+            query_text: 搜索文本（支持 FTS5 语法）
+            limit: 结果数量限制
+
+        Returns:
+            匹配的三元组列表
+        """
+        try:
+            with self._storage.execute("SELECT 1").connection as conn:
+                sql = """
+                    SELECT ft.id, ft.sub, ft.pred, ft.obj, ft.metadata,
+                           ft.timestamp, ft.importance, ft.source_node_id,
+                           fts.rank as search_rank
+                    FROM fact_triples_fts fts
+                    JOIN fact_triples ft ON fts.rowid = ft.id
+                    WHERE fact_triples_fts MATCH ?
+                    ORDER BY search_rank DESC
+                    LIMIT ?
+                """
+                cursor = conn.execute(sql, (query_text, limit))
+                return [dict(row) for row in cursor.fetchall()]
+        except SQLiteError as e:
+            _log.warning(f"[FactGraph] FTS search failed: {e}")
+            return []

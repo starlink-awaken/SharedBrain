@@ -165,6 +165,10 @@ class FactGraph(BaseMembrane):
     def get_cache_stats(self) -> dict[str, Any]:
         return self._query.get_cache_stats()
 
+    def fts_search(self, query_text: str, limit: int = 100) -> list[dict[str, Any]]:
+        """[PERF] FTS5 全文搜索 - 委托给 TripleStore"""
+        return self._store.fts_search(query_text, limit)
+
     # ------------------------------------------------------------------
     # CRDT delegates  →  CRDTEngine
     # ------------------------------------------------------------------

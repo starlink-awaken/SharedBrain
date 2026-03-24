@@ -6,8 +6,10 @@
 from __future__ import annotations
 
 import logging
+import os
 
 from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
+from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -41,7 +43,7 @@ Authority: organs/D-Execution/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
-class ClaudeWorker(AgentDaemonBase, BaseMembrane):
+class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(
             agent_id="Claude-Worker-01",
@@ -50,10 +52,13 @@ class ClaudeWorker(AgentDaemonBase, BaseMembrane):
             **kwargs,
         )
 
-    def process_task(self, payload):
-        content = payload.get("content", "")
-        payload.get("summary", "Task")
-        _log.info("[{self.agent_id}] 🧠 Processing: {summary}")
+    def process_task(self, task_payload):
+        content = task_payload.get("content", "")
+        summary = task_payload.get("summary", "Task")
+        _log.info(f"[{self.agent_id}] 🧠 Processing: {summary}")
+
+        # Enhanced context injection from FactGraph using KnowledgeEnhancementMixin
+        self.enhance_task_with_knowledge(task_payload, self.persona, os.getcwd())
 
         # 物理兜底逻辑：如果包含路径和内容，直接尝试写入 (绕过 LLM 故障点)
         if "nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md" in content:

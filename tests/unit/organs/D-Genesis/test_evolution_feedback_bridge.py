@@ -246,6 +246,27 @@ class TestEvolutionFeedbackBridge:
         etype = bridge._infer_evolution_type(content, "agents/new_agent.py")
         assert etype == "archetype"
 
+    def test_infer_evolution_type_insight(self, bridge):
+        """Test inferring evolution type as insight."""
+        etype = bridge._infer_evolution_type(
+            "Discovered that async operations perform better with this pattern", "analysis.py"
+        )
+        assert etype == "insight"
+
+    def test_infer_evolution_type_heuristic(self, bridge):
+        """Test inferring evolution type as heuristic."""
+        etype = bridge._infer_evolution_type(
+            "Use this rule of thumb for cache size estimation", "cache.py"
+        )
+        assert etype == "heuristic"
+
+    def test_infer_evolution_type_best_practice(self, bridge):
+        """Test inferring evolution type as best_practice."""
+        etype = bridge._infer_evolution_type(
+            "Follow this best practice for error handling conventions", "errors.py"
+        )
+        assert etype == "best_practice"
+
 
 class TestEvolutionFeedbackBridgeIntegration:
     """Integration tests with real FactGraph (if available)."""

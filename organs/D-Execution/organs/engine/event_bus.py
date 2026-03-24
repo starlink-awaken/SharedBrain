@@ -244,7 +244,7 @@ class EventBus:
             module = importlib.import_module("organs.D_Monitoring.organs.topology_graph")
             TopologyGraph = module.TopologyGraph
             PulseEventBridge = module.PulseEventBridge
-        except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        except Exception as exc:  # noqa: BLE001 — optional topology integration, never fail
             _log.debug("⚠️ [EventBus] TopologyGraph bridge unavailable: %s", exc)
             return
 

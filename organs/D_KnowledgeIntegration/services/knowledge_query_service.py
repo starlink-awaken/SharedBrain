@@ -32,6 +32,23 @@ _log = logging.getLogger(__name__)
 
 SIMILARITY_THRESHOLD = 0.3
 
+# 尝试导入 D-Harvest embeddings (优先使用)
+try:
+    _harvest_embeddings = importlib.import_module("organs.D_Harvest.embeddings")
+    HAS_HARVEST_EMBEDDINGS = True
+except (ImportError, AttributeError):
+    _harvest_embeddings = None
+    HAS_HARVEST_EMBEDDINGS = False
+
+# 尝试导入 VectorSearchAdapter (新的统一适配器)
+try:
+    from .vector_search_adapter import VectorSearchAdapter
+    HAS_VECTOR_ADAPTER = True
+except (ImportError, AttributeError):
+    VectorSearchAdapter = None  # type: ignore[assignment]
+    HAS_VECTOR_ADAPTER = False
+
+# 回退到旧的 EmbeddingEngine
 try:
     _embedding_module = importlib.import_module("organs.D_Memory.organs.embedding_engine")
     EmbeddingEngine = _embedding_module.EmbeddingEngine
@@ -127,60 +144,162 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         """
         _log.debug(f"Semantic search: {query_text}")
 
-        vector_results = self._semantic_vector_search(query_text, limit, time_window_hours)
+        # _semantic_vector_search 现在是 async 的
+        vector_results = await self._semantic_vector_search(query_text, limit, time_window_hours)
         if vector_results is not None:
             return vector_results
 
         return self._semantic_keyword_search(query_text, limit, time_window_hours)
 
     def _create_embedding_engine(self) -> Any | None:
-        """初始化EmbeddingEngine，失败时显式记录并使用关键词回退。"""
-        if not HAS_EMBEDDING or EmbeddingEngine is None:
-            _log.info("EmbeddingEngine unavailable; semantic search will use keyword fallback")
-            return None
+        """
+        初始化 Embedding 引擎
 
-        try:
-            return EmbeddingEngine()
-        except (OSError, ValueError, RuntimeError) as e:
-            _log.warning(f"EmbeddingEngine initialization failed: {e}")
-            return None
+        优先级:
+        1. VectorSearchAdapter (支持多种提供商)
+        2. EmbeddingEngine (旧版 sentence-transformers)
+        3. None (使用关键词回退)
+        """
+        # 优先使用 VectorSearchAdapter
+        if HAS_VECTOR_ADAPTER and VectorSearchAdapter is not None:
+            try:
+                provider_type = None  # auto-detect
+                adapter = VectorSearchAdapter(provider_type=provider_type)
+                _log.info(
+                    "KnowledgeQueryService: Using VectorSearchAdapter "
+                    f"(provider_type=auto, dim={adapter.dimension})"
+                )
+                self._vector_adapter = adapter
+                self._use_vector_adapter = True
+                return adapter
+            except (OSError, ValueError, RuntimeError) as e:
+                _log.warning(f"VectorSearchAdapter initialization failed: {e}")
 
-    def _semantic_vector_search(
+        # 回退到旧的 EmbeddingEngine
+        if HAS_EMBEDDING and EmbeddingEngine is not None:
+            try:
+                engine = EmbeddingEngine()
+                _log.info("KnowledgeQueryService: Using legacy EmbeddingEngine")
+                self._vector_adapter = None
+                self._use_vector_adapter = False
+                return engine
+            except (OSError, ValueError, RuntimeError) as e:
+                _log.warning(f"EmbeddingEngine initialization failed: {e}")
+
+        # 都不可用
+        _log.info("KnowledgeQueryService: No embedding engine available, using keyword fallback")
+        self._vector_adapter = None
+        self._use_vector_adapter = False
+        return None
+
+    async def _semantic_vector_search(
         self, query_text: str, limit: int, time_window_hours: int | None
     ) -> list[KnowledgeTriple] | None:
-        """执行向量语义检索，返回None表示需要显式回退到关键词检索。"""
+        """
+        执行向量语义检索，返回None表示需要显式回退到关键词检索。
+
+        支持两种后端:
+        - VectorSearchAdapter (异步，支持多种提供商)
+        - EmbeddingEngine (同步，sentence-transformers)
+        """
         if self._embedding_engine is None:
             return None
 
         try:
-            query_vector = self._embedding_engine.get_embedding(query_text)
-            if query_vector is None:
-                _log.warning(
-                    "EmbeddingEngine returned no query embedding; falling back to keyword search"
+            # 使用 VectorSearchAdapter (异步)
+            if getattr(self, "_use_vector_adapter", False) and self._vector_adapter is not None:
+                return await self._vector_search_with_adapter(
+                    query_text, limit, time_window_hours
                 )
-                return None
 
-            candidates = self._fg.query()
-            scored_triples: list[tuple[float, KnowledgeTriple]] = []
-            for row in candidates or []:
-                triple_text = self._build_triple_text(row)
-                triple_vector = self._embedding_engine.get_embedding(triple_text)
-                if triple_vector is None:
-                    continue
+            # 使用旧的 EmbeddingEngine (同步)
+            return await self._vector_search_with_legacy(
+                query_text, limit, time_window_hours
+            )
 
-                similarity = self._cosine_similarity(query_vector, triple_vector)
-                if similarity < SIMILARITY_THRESHOLD:
-                    continue
-
-                triple = self._build_knowledge_triple(
-                    row,
-                    extra_metadata={"similarity": similarity},
-                )
-                if triple is not None:
-                    scored_triples.append((similarity, triple))
         except (OSError, ValueError, KeyError, RuntimeError) as e:
             _log.warning(f"Embedding semantic search failed; falling back to keyword search: {e}")
             return None
+
+    async def _vector_search_with_adapter(
+        self, query_text: str, limit: int, time_window_hours: int | None
+    ) -> list[KnowledgeTriple]:
+        """使用 VectorSearchAdapter 进行向量检索"""
+        adapter = self._vector_adapter
+        if adapter is None:
+            return []
+
+        # 获取查询向量
+        query_vector = await adapter.get_embedding(query_text)
+
+        # 获取候选三元组
+        candidates = self._fg.query()
+        if not candidates:
+            return []
+
+        # 批量获取候选文本和嵌入
+        candidate_texts = []
+        candidate_rows = []
+        for row in candidates:
+            text = self._build_triple_text(row)
+            if text:
+                candidate_texts.append(text)
+                candidate_rows.append((row, text))
+
+        # 批量获取嵌入
+        candidate_vectors = await adapter.get_embeddings(candidate_texts)
+
+        # 计算相似度并排序
+        scored_triples: list[tuple[float, KnowledgeTriple]] = []
+        for (row, _text), vec in zip(candidate_rows, candidate_vectors):
+            similarity = adapter.cosine_similarity(query_vector, vec)
+            if similarity >= SIMILARITY_THRESHOLD:
+                triple = self._build_knowledge_triple(
+                    row,
+                    extra_metadata={"similarity": similarity, "search_method": "vector_adapter"},
+                )
+                if triple is not None:
+                    scored_triples.append((similarity, triple))
+
+        scored_triples.sort(key=lambda item: item[0], reverse=True)
+        triples = [triple for _, triple in scored_triples[:limit]]
+
+        if time_window_hours:
+            return self._filter_by_time_window(triples, time_window_hours)
+        return triples
+
+    async def _vector_search_with_legacy(
+        self, query_text: str, limit: int, time_window_hours: int | None
+    ) -> list[KnowledgeTriple]:
+        """使用旧的 EmbeddingEngine 进行向量检索"""
+        if self._embedding_engine is None:
+            return []
+
+        query_vector = self._embedding_engine.get_embedding(query_text)
+        if query_vector is None:
+            _log.warning(
+                "EmbeddingEngine returned no query embedding; falling back to keyword search"
+            )
+            return []
+
+        candidates = self._fg.query()
+        scored_triples: list[tuple[float, KnowledgeTriple]] = []
+        for row in candidates or []:
+            triple_text = self._build_triple_text(row)
+            triple_vector = self._embedding_engine.get_embedding(triple_text)
+            if triple_vector is None:
+                continue
+
+            similarity = self._cosine_similarity(query_vector, triple_vector)
+            if similarity < SIMILARITY_THRESHOLD:
+                continue
+
+            triple = self._build_knowledge_triple(
+                row,
+                extra_metadata={"similarity": similarity, "search_method": "legacy_engine"},
+            )
+            if triple is not None:
+                scored_triples.append((similarity, triple))
 
         scored_triples.sort(key=lambda item: item[0], reverse=True)
         triples = [triple for _, triple in scored_triples[:limit]]
@@ -192,11 +311,50 @@ class KnowledgeQueryService(IKnowledgeQueryService):
     def _semantic_keyword_search(
         self, query_text: str, limit: int, time_window_hours: int | None
     ) -> list[KnowledgeTriple]:
-        """执行基于关键词与时效性的SQL语义回退检索。"""
-        keywords = [kw.lower() for kw in query_text.strip().split() if len(kw) >= 2]
+        """
+        [PERF] 执行基于关键词与时效性的SQL语义回退检索
+
+        优先使用 FTS5 全文搜索，回退到 LIKE 查询
+        """
+        keywords = [kw for kw in query_text.strip().split() if len(kw) >= 2]
         if not keywords:
             return []
 
+        # 尝试使用 FTS5 全文搜索（如果 FactGraph 支持）
+        try:
+            if hasattr(self._fg, "fts_search"):
+                # FTS5 搜索语法: 使用双引号精确匹配或 NEAR 查询
+                fts_query = " OR ".join(keywords)
+                rows = self._fg.fts_search(fts_query, limit=limit * 2)
+                if rows:
+                    # 将 FTS 结果转换为 KnowledgeTriple
+                    triples = []
+                    for row in rows[:limit]:
+                        triple = self._build_knowledge_triple(
+                            row,
+                            extra_metadata={
+                                "search_rank": row.get("search_rank"),
+                                "search_method": "fts5"
+                            }
+                        )
+                        if triple:
+                            triples.append(triple)
+
+                    if time_window_hours:
+                        triples = self._filter_by_time_window(triples, time_window_hours)
+                    return triples
+        except (OSError, ValueError, KeyError, RuntimeError) as e:
+            _log.debug(f"FTS5 search unavailable, falling back to LIKE: {e}")
+
+        # 回退到 LIKE 查询
+        return self._keyword_search_like(keywords, limit, time_window_hours)
+
+    def _keyword_search_like(
+        self, keywords: list[str], limit: int, time_window_hours: int | None
+    ) -> list[KnowledgeTriple]:
+        """
+        [PERF] 回退方案: 使用 LIKE 进行关键词搜索
+        """
         try:
             # Build LIKE conditions: match any keyword against sub, pred, or obj
             like_clauses: list[str] = []
@@ -229,7 +387,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         scored: list[tuple[float, dict]] = []
         for row in rows:
             text_blob = f"{row.get('sub', '')} {row.get('pred', '')} {row.get('obj', '')}".lower()
-            match_count = sum(1 for kw in keywords if kw in text_blob)
+            match_count = sum(1 for kw in keywords if kw.lower() in text_blob)
             score = match_count / len(keywords)
 
             # Recency boost: newer facts score higher (0.0-0.3 bonus)

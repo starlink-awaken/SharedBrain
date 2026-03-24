@@ -79,15 +79,15 @@ sha256sum -c /backup/bos/latest/checksums.sha256
 
 # Step 3: Restore database files
 cp /backup/bos/latest/registry.db data/db/core/registry.db
-cp /backup/bos/latest/audit_log.db organs/D-Immunity/data/audit_log.db
-cp /backup/bos/latest/memory.db organs/D-Memory/data/memory.db
+cp /backup/bos/latest/audit_log.db data/db/organs/immunity/audit_log.db
+cp /backup/bos/latest/memory.db data/db/organs/memory/memory.db
 
 # Step 4: Restore configuration
 git checkout -- config/
 
 # Step 5: Verify database integrity
 sqlite3 data/db/core/registry.db "PRAGMA integrity_check;"
-sqlite3 organs/D-Immunity/data/audit_log.db "PRAGMA integrity_check;"
+sqlite3 data/db/organs/immunity/audit_log.db "PRAGMA integrity_check;"
 
 # Step 6: Restart services
 ./bin/bos start
@@ -104,8 +104,8 @@ curl -sf http://localhost:8080/health | python3 -m json.tool
 ./bin/bos stop --organ D-Memory
 
 # Restore from backup
-cp /backup/bos/latest/memory.db organs/D-Memory/data/memory.db
-sqlite3 organs/D-Memory/data/memory.db "PRAGMA integrity_check;"
+cp /backup/bos/latest/memory.db data/db/organs/memory/memory.db
+sqlite3 data/db/organs/memory/memory.db "PRAGMA integrity_check;"
 
 # Restart organ
 ./bin/bos start --organ D-Memory
@@ -234,8 +234,8 @@ echo "=== B-OS Post-Restore Integrity Verification ==="
 
 # SQLite integrity checks
 for db in data/db/core/registry.db \
-          organs/D-Immunity/data/audit_log.db \
-          organs/D-Memory/data/memory.db; do
+          data/db/organs/immunity/audit_log.db \
+          data/db/organs/memory/memory.db; do
     if [ -f "$db" ]; then
         result=$(sqlite3 "$db" "PRAGMA integrity_check;" 2>&1)
         if [ "$result" = "ok" ]; then

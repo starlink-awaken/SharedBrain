@@ -432,6 +432,15 @@ class TestExceptionBoundaries:
         monkeypatch.setattr(orch, "_master_approve", _approve)
         monkeypatch.setattr(orch, "_recruit_symphony_master", lambda _vision_id: None)
         monkeypatch.setattr(orch, "checkpoint_vision", lambda *_args, **_kwargs: None)
+        monkeypatch.setattr(
+            orch._store,
+            "get",
+            lambda _vision_id: types.SimpleNamespace(
+                task_id="VIS-RED",
+                intent="repair reputation",
+                metadata={},
+            ),
+        )
 
         db_conn = MagicMock()
         db_conn.execute.return_value.fetchone.return_value = {

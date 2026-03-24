@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from typing import Any
 
@@ -14,6 +15,7 @@ from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
 from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
+from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -45,7 +47,7 @@ _log = logging.getLogger(__name__)
 HAS_SYNAPSE_REGISTRY = True
 
 
-class InternalLlmWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
+class InternalLlmWorker(KnowledgeEnhancementMixin, AgentDaemonBase, ISynapseWorker, BaseMembrane):
     def __init__(self, agent_id: str, persona: str, capabilities: list[str]):
         super().__init__(
             agent_id=agent_id,
@@ -121,12 +123,21 @@ class InternalLlmWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             context_dict = {}
             eu_budget = 50.0
 
-        # Build context
-        context = f"Task Summary: {summary}\n"
+        # Build context with EnhancedContextInjector integration
+        # Use HarvestContextInjector to retrieve relevant knowledge from FactGraph
+        enhanced_context = f"Task Summary: {summary}\n"
         if context_dict.get("personality"):
             personality = context_dict["personality"]
-            context += f"\nPersona Traits: {', '.join(personality.get('traits', []))}\n"
-            context += f"Communication Style: {personality.get('communication_style', 'neutral')}\n"
+            enhanced_context += f"\nPersona Traits: {', '.join(personality.get('traits', []))}\n"
+            enhanced_context += f"Communication Style: {personality.get('communication_style', 'neutral')}\n"
+
+        # Enhanced context injection from FactGraph using KnowledgeEnhancementMixin
+        temp_task_payload = {"summary": summary, "content": prompt}
+        self.enhance_task_with_knowledge(temp_task_payload, self.persona, os.getcwd())
+        if "_enhanced_prompt" in temp_task_payload:
+            enhanced_context += f"\n[Enhanced Context from FactGraph]:\n{temp_task_payload['_enhanced_prompt']}\n"
+
+        context = enhanced_context
 
         try:
             # Check EU budget

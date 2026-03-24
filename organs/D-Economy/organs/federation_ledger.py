@@ -44,6 +44,14 @@ class FederationLedger(BaseMembrane):
         self._db_path = db_path or ":memory:"
         self._explicit_db_path = db_path is not None
         self._lock = threading.Lock()
+
+        # Create parent directory if needed (for file-based databases)
+        if self._explicit_db_path:
+            import os
+            db_dir = os.path.dirname(self._db_path)
+            if db_dir:
+                os.makedirs(db_dir, exist_ok=True)
+
         self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._init_schema()

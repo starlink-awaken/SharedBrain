@@ -5,6 +5,9 @@ Tests for InstanceIncubator — B-OS instance reproduction manager.
 from unittest.mock import MagicMock, patch
 
 import pytest
+
+# Skip all tests if docker is not installed
+docker = pytest.importorskip("docker")
 from docker.errors import APIError
 
 from organs.D_Genesis.organs.instances.config_loader import (

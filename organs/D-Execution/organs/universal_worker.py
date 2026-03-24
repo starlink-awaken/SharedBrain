@@ -10,6 +10,8 @@ Layer: L3
 
 from __future__ import annotations
 
+from pathlib import Path
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -258,7 +260,11 @@ class UniversalWorker(AgentDaemonBase):
         original_stdout = sys.stdout
         try:
             sys.stdout = stdout_capture
-            exec(code, {"__builtins__": __builtins__}, local_ns)  # noqa: S102
+            # Security: Use safe builtins from centralized security utility
+            from organs.D_Execution.organs.security_utils import get_safe_execution_globals
+
+            safe_globals = get_safe_execution_globals()
+            exec(code, safe_globals, local_ns)  # noqa: S102
             output = stdout_capture.getvalue()
             return {
                 "status": "SUCCESS",

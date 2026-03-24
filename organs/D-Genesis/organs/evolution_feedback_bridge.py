@@ -16,8 +16,10 @@ knowledge representation for continuous learning.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 import uuid
+from collections import deque
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -34,7 +36,7 @@ class EvolutionFeedback:
     """Feedback item to sync to FactGraph."""
 
     feedback_id: str
-    evolution_type: str  # "pattern", "rule", "constraint", "archetype"
+    evolution_type: str  # Supported types: pattern, rule, constraint, archetype, insight, heuristic, best_practice
     source_file: str
     content: str
     rationale: str
@@ -50,13 +52,20 @@ class EvolutionFeedbackBridge(BaseMembrane):
     Workflow:
         1. EvolutionLoop produces EvolutionResult (approved/rejected candidates)
         2. EvolutionFeedbackBridge.convert_result() → EvolutionFeedback
-        3. EvolutionFeedbackBridge.sync_to_fact_graph() → writes triples
+        3. EvolutionFeedbackBridge.sync_to_fact_graph() → writes triples (with fallback queue)
         4. FactGraph stores as queryable knowledge for future retrieval
 
     This ensures system learning is persistent and shareable across nodes.
+
+    Degradation Strategy (v2.0.0):
+        - Level 1: Health check before sync
+        - Level 2: Queue failed syncs for retry (max 100 items)
+        - Level 3: LRU eviction when queue full
+        - Level 4: Log dropped items
     """
 
     NAMESPACE = "evolution"
+    _MAX_QUEUE_SIZE = 100  # Maximum pending feedback items to store
 
     def __init__(self, fact_graph: FactGraph | None = None):
         super().__init__(metadata_path="organs/D-Genesis/organs/evolution_feedback_bridge.py")
@@ -64,11 +73,108 @@ class EvolutionFeedbackBridge(BaseMembrane):
         self._feedback_count = 0
         self._sync_errors = 0
 
+        # 降级相关属性
+        self._health_checker = None  # 延迟加载
+        self._pending_feedback_queue: deque[EvolutionFeedback] = deque()
+        self._lock = threading.Lock()
+        self._degradation_stats = {
+            "total_dropped": 0,
+            "total_queued": 0,
+            "total_retried": 0,
+            "degraded_since": 0.0,
+        }
+
         if fact_graph is None:
             logger.warning("EvolutionFeedbackBridge initialized without FactGraph; sync disabled")
             return
 
         logger.info("EvolutionFeedbackBridge initialized with FactGraph")
+        self._init_health_checker()
+
+    def _init_health_checker(self) -> None:
+        """初始化健康检查器（延迟加载）"""
+        try:
+            from organs.D_Memory.organs.fact_graph_health import (
+                get_fact_graph_health_checker,
+            )
+
+            self._health_checker = get_fact_graph_health_checker(self._fact_graph)
+            logger.info("EvolutionFeedbackBridge: health checker initialized")
+        except ImportError:
+            logger.warning("EvolutionFeedbackBridge: health checker not available")
+
+    def _should_enqueue(self) -> bool:
+        """判断是否应该将失败项入队（Level 3降级策略）
+
+        Returns:
+            True表示应该入队，False表示应该丢弃
+        """
+        with self._lock:
+            return len(self._pending_feedback_queue) < self._MAX_QUEUE_SIZE
+
+    def _enqueue_for_retry(self, feedback: EvolutionFeedback) -> bool:
+        """将失败项加入待重试队列
+
+        Args:
+            feedback: 待重试的反馈项
+
+        Returns:
+            True表示成功入队，False表示队列已满且采用LRU淘汰
+        """
+        with self._lock:
+            if len(self._pending_feedback_queue) >= self._MAX_QUEUE_SIZE:
+                # 队列满，移除最旧的项（LRU）
+                dropped = self._pending_feedback_queue.popleft()
+                self._degradation_stats["total_dropped"] += 1
+                logger.warning(
+                    f"EvolutionFeedbackBridge: queue full, dropped oldest feedback {dropped.feedback_id}"
+                )
+
+            self._pending_feedback_queue.append(feedback)
+            self._degradation_stats["total_queued"] += 1
+            return True
+
+    def _process_pending_queue(self) -> dict[str, Any]:
+        """处理待重试队列，尝试重新同步
+
+        Returns:
+            处理结果统计
+        """
+        if not self._pending_feedback_queue:
+            return {"processed": 0, "successful": 0, "failed": 0}
+
+        results = {"processed": 0, "successful": 0, "failed": 0}
+        remaining_queue = deque()
+
+        with self._lock:
+            # 暂存队列内容以便处理
+            temp_queue = deque(self._pending_feedback_queue)
+            self._pending_feedback_queue.clear()
+
+        # 处理队列中的每一项
+        while temp_queue:
+            feedback = temp_queue.popleft()
+            results["processed"] += 1
+
+            # 尝试重新同步
+            subject_id = self._do_sync_to_fact_graph(feedback)
+            if subject_id:
+                results["successful"] += 1
+                self._degradation_stats["total_retried"] += 1
+            else:
+                # 仍然失败，重新入队
+                remaining_queue.append(feedback)
+                results["failed"] += 1
+
+        # 将剩余项放回队列
+        with self._lock:
+            self._pending_feedback_queue.extend(remaining_queue)
+
+        logger.info(
+            f"EvolutionFeedbackBridge: processed pending queue: {results['successful']}/{results['processed']} successful, {results['failed']} failed"
+        )
+
+        return results
 
     # ------------------------------------------------------------------
     # Public API
@@ -136,6 +242,11 @@ class EvolutionFeedbackBridge(BaseMembrane):
     def sync_to_fact_graph(self, feedback: EvolutionFeedback) -> str | None:
         """Sync evolution feedback to FactGraph as persistent triples.
 
+        With degradation support (v2.0.0):
+        - Checks FactGraph health before sync
+        - Queues failed syncs for retry when FactGraph is unhealthy
+        - Uses LRU eviction when queue is full
+
         Args:
             feedback: EvolutionFeedback object to sync
 
@@ -145,6 +256,39 @@ class EvolutionFeedbackBridge(BaseMembrane):
         fact_graph = self._fact_graph
         if fact_graph is None:
             logger.warning("Cannot sync: FactGraph not configured")
+            return None
+
+        # 健康检查（Level 1降级策略）
+        if self._health_checker and not self._health_checker.is_healthy():
+            logger.warning(
+                "EvolutionFeedbackBridge: FactGraph unhealthy, queuing feedback for retry"
+            )
+            self._enqueue_for_retry(feedback)
+            return None
+
+        # 执行同步
+        subject_id = self._do_sync_to_fact_graph(feedback)
+
+        # 同步失败时使用队列降级
+        if subject_id is None and self._should_enqueue():
+            logger.warning(
+                f"EvolutionFeedbackBridge: sync failed for {feedback.feedback_id}, queuing for retry"
+            )
+            self._enqueue_for_retry(feedback)
+
+        return subject_id
+
+    def _do_sync_to_fact_graph(self, feedback: EvolutionFeedback) -> str | None:
+        """执行实际的FactGraph同步操作（内部方法）
+
+        Args:
+            feedback: EvolutionFeedback object to sync
+
+        Returns:
+            Triple subject ID if sync successful, None otherwise
+        """
+        fact_graph = self._fact_graph
+        if fact_graph is None:
             return None
 
         try:
@@ -276,6 +420,16 @@ class EvolutionFeedbackBridge(BaseMembrane):
 
         return results
 
+    def process_pending_queue(self) -> dict[str, Any]:
+        """Public API: 处理待重试队列，尝试重新同步
+
+        当FactGraph从不健康状态恢复时调用此方法来重试失败的同步。
+
+        Returns:
+            处理结果统计
+        """
+        return self._process_pending_queue()
+
     def query_evolution_history(
         self,
         evolution_type: str | None = None,
@@ -285,7 +439,7 @@ class EvolutionFeedbackBridge(BaseMembrane):
         """Query evolution history from FactGraph.
 
         Args:
-            evolution_type: Filter by type (pattern, rule, constraint, archetype)
+            evolution_type: Filter by type (pattern, rule, constraint, archetype, insight, heuristic, best_practice)
             accepted_only: Only return accepted evolutions
             limit: Max results to return
 
@@ -305,7 +459,7 @@ class EvolutionFeedbackBridge(BaseMembrane):
             else:
                 # Get all evolution types
                 results = []
-                for etype in ["pattern", "rule", "constraint", "archetype"]:
+                for etype in ["pattern", "rule", "constraint", "archetype", "insight", "heuristic", "best_practice"]:
                     results.extend(
                         self._fact_graph.query(pred="rdf:type", obj=f"evolution:{etype}")
                     )
@@ -350,12 +504,20 @@ class EvolutionFeedbackBridge(BaseMembrane):
             return []
 
     def get_stats(self) -> dict[str, Any]:
-        """Get bridge statistics."""
+        """Get bridge statistics (including degradation stats)."""
+        with self._lock:
+            queue_size = len(self._pending_feedback_queue)
+
         return {
             "feedback_synced": self._feedback_count,
             "sync_errors": self._sync_errors,
             "fact_graph_configured": self._fact_graph is not None,
             "namespace": self.NAMESPACE,
+            # 降级统计 (v2.0.0)
+            "pending_queue_size": queue_size,
+            "max_queue_size": self._MAX_QUEUE_SIZE,
+            "degradation_stats": self._degradation_stats.copy(),
+            "health_checker_available": self._health_checker is not None,
         }
 
     # ------------------------------------------------------------------
@@ -370,10 +532,46 @@ class EvolutionFeedbackBridge(BaseMembrane):
             source_file: Source file path
 
         Returns:
-            One of: pattern, rule, constraint, archetype
+            One of: pattern, rule, constraint, archetype, insight, heuristic, best_practice
         """
         content_lower = content.lower()
         file_lower = source_file.lower()
+
+        # Best practice: explicit mentions of best practices or conventions
+        if any(
+            kw in content_lower
+            for kw in ["best practice", "best_practice", "convention", "guideline", "standard"]
+        ):
+            return "best_practice"
+
+        # Heuristic: practical rule of thumb, shortcut, or experience-based approach
+        if any(
+            kw in content_lower
+            for kw in [
+                "heuristic",
+                "rule of thumb",
+                "shortcut",
+                "practical approach",
+                "experience-based",
+            ]
+        ):
+            return "heuristic"
+
+        # Insight: discovered knowledge, observation, learning, or realization
+        if any(
+            kw in content_lower
+            for kw in [
+                "insight",
+                "discovered",
+                "observation",
+                "realized",
+                "found that",
+                "noticed",
+                "learning",
+                "discovery",
+            ]
+        ):
+            return "insight"
 
         # Archetype: complete new component or role
         if "class " in content and ("def " in content or "async def" in content):

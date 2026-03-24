@@ -11,7 +11,10 @@ EvolutionLoop集成适配器
 
 from __future__ import annotations
 
+import json
 import logging
+import time
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from organs.D_KnowledgeIntegration.services.feedback.feedback_recorder import FeedbackRecorder
@@ -61,10 +64,36 @@ class EvolutionLoopIntegrator:
         Returns:
             模式列表
         """
+        t0 = time.monotonic()
         logger.info(f"Extracting knowledge patterns for domain={domain}")
-        patterns = await self.pattern_extractor.extract_patterns(domain=domain)
-        logger.info(f"Extracted {len(patterns)} patterns")
-        return patterns
+
+        try:
+            patterns = await self.pattern_extractor.extract_patterns(domain=domain)
+            elapsed_ms = (time.monotonic() - t0) * 1000
+
+            # 结构化日志
+            self._log_operation(
+                operation="extract_patterns",
+                status="success",
+                duration_ms=elapsed_ms,
+                pattern_count=len(patterns),
+                domain=domain or "all",
+            )
+
+            logger.info(f"Extracted {len(patterns)} patterns in {elapsed_ms:.1f}ms")
+            return patterns
+
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            elapsed_ms = (time.monotonic() - t0) * 1000
+            self._log_operation(
+                operation="extract_patterns",
+                status="failure",
+                duration_ms=elapsed_ms,
+                error_message=str(exc),
+                domain=domain or "all",
+            )
+            logger.error(f"Pattern extraction failed: {exc}")
+            raise
 
     async def generate_optimization_proposals(self, target_component: str) -> list[dict[str, Any]]:
         """
@@ -76,18 +105,43 @@ class EvolutionLoopIntegrator:
         Returns:
             提案列表
         """
+        t0 = time.monotonic()
         logger.info(f"Generating optimization proposals for {target_component}")
 
-        # 先提取模式
-        patterns = await self.pattern_extractor.extract_patterns()
+        try:
+            # 先提取模式
+            patterns = await self.pattern_extractor.extract_patterns()
 
-        # 生成提案
-        proposals = await self.behavior_optimizer.generate_proposals(
-            target_component=target_component, patterns=patterns
-        )
+            # 生成提案
+            proposals = await self.behavior_optimizer.generate_proposals(
+                target_component=target_component, patterns=patterns
+            )
 
-        logger.info(f"Generated {len(proposals)} proposals")
-        return proposals
+            elapsed_ms = (time.monotonic() - t0) * 1000
+
+            # 结构化日志
+            self._log_operation(
+                operation="generate_proposals",
+                status="success",
+                duration_ms=elapsed_ms,
+                proposal_count=len(proposals),
+                target_component=target_component,
+            )
+
+            logger.info(f"Generated {len(proposals)} proposals in {elapsed_ms:.1f}ms")
+            return proposals
+
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            elapsed_ms = (time.monotonic() - t0) * 1000
+            self._log_operation(
+                operation="generate_proposals",
+                status="failure",
+                duration_ms=elapsed_ms,
+                error_message=str(exc),
+                target_component=target_component,
+            )
+            logger.error(f"Proposal generation failed: {exc}")
+            raise
 
     async def record_evolution_result(
         self,
@@ -110,6 +164,8 @@ class EvolutionLoopIntegrator:
         Returns:
             反馈ID
         """
+        t0 = time.monotonic()
+
         result = {
             "component": component,
             "action": action,
@@ -118,7 +174,34 @@ class EvolutionLoopIntegrator:
             "quality_score": quality_score,
         }
 
-        return await self.feedback_recorder.record_evolution_result(result)
+        try:
+            feedback_id = await self.feedback_recorder.record_evolution_result(result)
+            elapsed_ms = (time.monotonic() - t0) * 1000
+
+            # 结构化日志
+            self._log_operation(
+                operation="record_evolution",
+                status="success",
+                duration_ms=elapsed_ms,
+                component=component,
+                action=action,
+                success=success,
+                quality_score=quality_score,
+            )
+
+            return feedback_id
+
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            elapsed_ms = (time.monotonic() - t0) * 1000
+            self._log_operation(
+                operation="record_evolution",
+                status="failure",
+                duration_ms=elapsed_ms,
+                component=component,
+                action=action,
+                error_message=str(exc),
+            )
+            raise
 
     async def run_full_cycle(
         self, target_component: str, domain: str | None = None, dry_run: bool = True
@@ -134,6 +217,7 @@ class EvolutionLoopIntegrator:
         Returns:
             周期结果
         """
+        t0 = time.monotonic()
         logger.info(f"Starting full evolution cycle for {target_component}")
 
         result = {"component": target_component, "phase": "init", "success": False}
@@ -163,21 +247,61 @@ class EvolutionLoopIntegrator:
             result["feedback_id"] = feedback_id
 
             result["success"] = True
-            logger.info(
-                f"Full cycle completed: {len(patterns)} patterns, {len(proposals)} proposals"
+            total_elapsed_ms = (time.monotonic() - t0) * 1000
+
+            # 结构化日志
+            self._log_operation(
+                operation="full_cycle",
+                status="success",
+                duration_ms=total_elapsed_ms,
+                target_component=target_component,
+                domain=domain or "all",
+                patterns_count=len(patterns),
+                proposals_count=len(proposals),
             )
 
-        except (OSError, ValueError, KeyError, RuntimeError) as e:
+            logger.info(
+                f"Full cycle completed: {len(patterns)} patterns, {len(proposals)} proposals in {total_elapsed_ms:.1f}ms"
+            )
+
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            total_elapsed_ms = (time.monotonic() - t0) * 1000
             result["phase"] = "error"
-            result["error"] = str(e)
-            logger.error(f"Full cycle failed: {e}")
+            result["error"] = str(exc)
+            logger.error(f"Full cycle failed: {exc}")
 
             # 记录失败
             await self.record_evolution_result(
-                component=target_component, action="full_cycle", success=False, details=str(e)
+                component=target_component, action="full_cycle", success=False, details=str(exc)
+            )
+
+            # 结构化日志记录失败
+            self._log_operation(
+                operation="full_cycle",
+                status="failure",
+                duration_ms=total_elapsed_ms,
+                target_component=target_component,
+                error_message=str(exc),
             )
 
         return result
+
+    def _log_operation(
+        self,
+        operation: str,
+        status: str,
+        duration_ms: float,
+        **kwargs: Any,
+    ) -> None:
+        """记录结构化操作日志"""
+        log_entry = {
+            "timestamp": datetime.now(UTC).isoformat(),
+            "operation": operation,
+            "status": status,
+            "duration_ms": round(duration_ms, 2),
+            **kwargs,
+        }
+        logger.info(json.dumps(log_entry, ensure_ascii=False))
 
     def get_stats(self) -> dict[str, Any]:
         """获取所有组件的统计信息"""

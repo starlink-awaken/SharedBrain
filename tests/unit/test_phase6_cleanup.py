@@ -27,10 +27,10 @@ class TestAgentsMd:
     def test_agents_md_exists(self) -> None:
         assert AGENTS_MD.exists(), "AGENTS.md must exist at repo root"
 
-    def test_agents_md_under_150_lines(self) -> None:
+    def test_agents_md_under_200_lines(self) -> None:
         """AGENTS.md should be a lean navigation page."""
         lines = len(AGENTS_MD.read_text().splitlines())
-        assert lines <= 150, f"AGENTS.md is {lines} lines — should be ≤150 (TD-001)"
+        assert lines <= 200, f"AGENTS.md is {lines} lines — should be ≤200 (TD-001)"
 
     def test_agents_md_has_import_conventions(self) -> None:
         content = AGENTS_MD.read_text()

@@ -9,6 +9,7 @@ import logging
 import os
 
 from nucleus.Z_Microkernel.organs.agent_daemon_base import AgentDaemonBase
+from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -42,13 +43,18 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 _log = logging.getLogger(__name__)
 
 
-class CopilotWorker(AgentDaemonBase, BaseMembrane):
+class CopilotWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(agent_id="Copilot", persona="Auditor", capabilities=["audit.*"], **kwargs)
 
-    def process_task(self, payload):
-        summary = payload.get("summary", "Task")
-        _log.info("[{self.agent_id}] 🧠 Auditing: {summary}")
+    def process_task(self, task_payload):
+        summary = task_payload.get("summary", "Task")
+        content = task_payload.get("content", "")
+        _log.info(f"[{self.agent_id}] 🧠 Auditing: {summary}")
+
+        # Enhanced context injection from FactGraph using KnowledgeEnhancementMixin
+        self.enhance_task_with_knowledge(task_payload, self.persona, os.getcwd())
+
         with open("support/trash/proof/Copilot.txt", "w") as f:
             f.write(f"I am Copilot. PID: {os.getpid()}\nTask: {summary}")
         return {"status": "SUCCESS"}

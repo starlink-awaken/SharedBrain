@@ -62,6 +62,7 @@ class TestConsensusFanoutWiring:
         slm._hatcher = MagicMock()
         slm._result_collector = None
         slm._event_bus = None
+        slm._state_store = None
         slm._workers[worker_id] = _build_handle(worker_id)
         return slm
 

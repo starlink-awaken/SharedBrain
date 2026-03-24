@@ -95,7 +95,7 @@ class _OfflineMemoryReader:
 
     # SQL injection prevention: allowed tables for dynamic queries
     _ALLOWED_TABLES = {"ltm_nodes", "warm_entries", "cold_triples", "fact_triples"}
-    _ALLOWED_COLUMNS = {"created_at", "updated_at", "last_accessed", "last_modified", "status"}
+    _ALLOWED_COLUMNS = {"created_at", "updated_at", "last_accessed", "last_modified", "status", "timestamp"}
 
     def _count(self, db: Path, table: str) -> int:
         if table not in self._ALLOWED_TABLES:

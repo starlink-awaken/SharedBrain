@@ -11,6 +11,7 @@ import os
 from nucleus.Z_Microkernel.organs.agent_daemon_base import (
     AgentDaemonBase,  # noqa: E402  (Z-Spore direct — approved for worker-layer bootstrap)
 )
+from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
 
 try:
     from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -44,17 +45,27 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 _log = logging.getLogger(__name__)
 
 
-class GeminiWorker(AgentDaemonBase, BaseMembrane):
+class GeminiWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
     def __init__(self, **kwargs):
         super().__init__(
             agent_id="Gemini-Worker", persona="Orchestrator", capabilities=["reasoning.*"], **kwargs
         )
 
-    def process_task(self, payload):
-        summary = payload.get("summary", "Task")
-        _log.info("[{self.agent_id}] 🧠 Orchestrating: {summary}")
+    def process_task(self, task_payload: dict) -> dict:
+        """Process task with EnhancedContextInjector integration for FactGraph knowledge retrieval."""
+        summary = task_payload.get("summary", "Task")
+        content = task_payload.get("content", "")
+        _log.info(f"[{self.agent_id}] 🧠 Orchestrating: {summary}")
+
+        # Enhanced context injection from FactGraph using KnowledgeEnhancementMixin
+        self.enhance_task_with_knowledge(task_payload, self.persona, os.getcwd())
+
+        # Get the enhanced prompt or fallback to content/summary
+        task_prompt = task_payload.get("_enhanced_prompt") or (content or summary)
+
+        # Write proof file with enhanced prompt
         with open("support/trash/proof/Gemini.txt", "w") as f:
-            f.write(f"I am Gemini-Worker. PID: {os.getpid()}\nTask: {summary}")
+            f.write(f"I am Gemini-Worker. PID: {os.getpid()}\nTask: {summary}\n\nPrompt:\n{task_prompt}")
         return {"status": "SUCCESS"}
 
 
