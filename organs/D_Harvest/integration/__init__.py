@@ -11,6 +11,7 @@ D-Harvest 集成模块 - 为其他域提供知识查询接口
 提供：
 - CognitiveLoopKnowledgeProvider: 为 CognitiveLoop 提供知识检索
 - VectorSyncManager: 向量嵌入同步管理
+- DownstreamTrigger: Markdown文件存储后的下游处理触发器
 """
 
 from .auto_patch import (
@@ -23,6 +24,11 @@ from .auto_patch import (
     unpatch_cognitive_loop,
 )
 from .cognitive_provider import CognitiveLoopKnowledgeProvider
+from .downstream_trigger import (
+    DownstreamTrigger,
+    get_downstream_trigger,
+    trigger_downstream_processing,
+)
 from .vector_sync import VectorSyncManager
 
 __all__ = [
@@ -53,6 +59,10 @@ __all__ = [
     "ImportResult",
     "WorkerSubscriber",
     "CacheInvalidationNotifier",
+    # Downstream Processing
+    "DownstreamTrigger",
+    "get_downstream_trigger",
+    "trigger_downstream_processing",
 ]
 
 # Knowledge Sync imports

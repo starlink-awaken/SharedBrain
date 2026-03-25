@@ -114,6 +114,7 @@ class HarvestOrchestrator:
         deduplicator: ContentDeduplicator | None = None,
         error_classifier: ErrorClassifier | None = None,
         version_tracker: ContentVersionTracker | None = None,
+        markdown_storage=None,  # MarkdownFileStorageAdapter | None
     ):
         """
         Initialize orchestrator with production enhancements
@@ -129,11 +130,13 @@ class HarvestOrchestrator:
             deduplicator: Optional content deduplication for duplicate prevention
             error_classifier: Optional error classifier for intelligent recovery
             version_tracker: Optional version tracker for audit trail
+            markdown_storage: Optional MarkdownFileStorageAdapter for Markdown file output
         """
         self.sources = source_registry
         self.extractor = content_extractor
         self.quality = quality_gate
         self.knowledge_store = knowledge_store
+        self.markdown_storage = markdown_storage
         self.checkpoint_dir = checkpoint_dir or Path(".omc/checkpoints/harvest")
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
@@ -266,6 +269,27 @@ class HarvestOrchestrator:
                             stored_count += 1
                     except (OSError, ValueError, RuntimeError) as store_err:
                         _log.warning(f"Failed to store item from {source_id}: {store_err}")
+
+            # 7.5. Store to Markdown files (optional)
+            if self.markdown_storage and passed_items:
+                for item in passed_items:
+                    try:
+                        # Get category from source config
+                        category = getattr(source, "category", "research")
+                        subcategory = getattr(source, "subcategory", "general")
+
+                        md_path = await self.markdown_storage.store_knowledge(
+                            uri=item.knowledge.uri,
+                            title=item.knowledge.title,
+                            body=item.knowledge.body,
+                            metadata=item.knowledge.metadata,
+                            category=category,
+                            subcategory=subcategory,
+                        )
+                        if md_path:
+                            _log.info(f"Stored to markdown: {md_path}")
+                    except (OSError, ValueError, RuntimeError) as md_err:
+                        _log.warning(f"Failed to store markdown from {source_id}: {md_err}")
 
             # 8. Clear checkpoint on success
             await self.clear_checkpoint(source_id)

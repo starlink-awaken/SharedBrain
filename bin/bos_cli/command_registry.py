@@ -29,6 +29,7 @@ from .gateway import register_gateway_parser
 from .genesis import register_genesis_parser
 from .governance import register_governance_parser
 from .harness import register_harness_parser
+from .harvest_cmd import register_harvest_parser
 from .heal_cmd import register_heal_parser
 from .immunity import register_immunity_parser
 from .knowledge import register_knowledge_parser
@@ -314,6 +315,7 @@ def _register_eager_module_parsers(subparsers: argparse._SubParsersAction) -> No
     register_economy_parser(subparsers)
     register_execution_parser(subparsers)
     register_governance_parser(subparsers)
+    register_harvest_parser(subparsers)
     register_tutorial_parser(subparsers)
     register_workflow_parser(subparsers)
     register_genesis_parser(subparsers)
