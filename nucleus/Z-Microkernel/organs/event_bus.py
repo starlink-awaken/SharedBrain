@@ -350,8 +350,13 @@ class EventBus:
             event.event_type.value,
             event.source,
         )
-        # 直接同步分发
-        asyncio.create_task(self._dispatch_event(event))
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            asyncio.run(self._dispatch_event(event))
+            return
+
+        loop.create_task(self._dispatch_event(event))
 
     def get_subscriber_count(self, event_type: EventType) -> Dict[str, int]:
         """获取订阅者统计

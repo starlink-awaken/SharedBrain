@@ -194,6 +194,27 @@ class TestEventBusPublish:
         assert len(received) == 1
         assert received[0].payload["amount"] == 100
 
+    def test_publish_sync_without_running_loop(self):
+        """同步上下文调用 publish_sync 不应依赖外部 event loop。"""
+        bus = get_event_bus()
+        received = []
+
+        def handler(event: BosEvent):
+            received.append(event)
+
+        bus.subscribe(EventType.ENERGY_DEBITED, handler)
+
+        event = BosEvent(
+            event_type=EventType.ENERGY_DEBITED,
+            source="base_membrane",
+            payload={"amount": 1.0},
+        )
+
+        bus.publish_sync(event)
+
+        assert len(received) == 1
+        assert received[0].payload["amount"] == 1.0
+
 
 class TestEventBusLifecycle:
     """生命周期测试"""
