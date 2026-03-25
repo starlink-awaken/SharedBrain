@@ -21,6 +21,7 @@ from pathlib import Path
 from socketserver import ThreadingMixIn
 from typing import Any
 
+from .mcp_auth import MCPAuthError, get_auth_middleware
 from .mcp_protocol import (
     handle_prompts_get,
     handle_prompts_list,
@@ -155,6 +156,18 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------------ MCP dispatch
 
     def _handle_mcp(self) -> None:
+        # Authentication check - validate Bearer token
+        try:
+            auth_middleware = get_auth_middleware()
+            auth_middleware.authenticate_request(dict(self.headers))
+        except MCPAuthError as auth_exc:
+            self._send_rpc_error(None, auth_exc.code, auth_exc.message)
+            return
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("[MCPServer] Authentication error: %s", exc)
+            self._send_rpc_error(None, _INTERNAL_ERROR, "Authentication failed")
+            return
+
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length)
 
