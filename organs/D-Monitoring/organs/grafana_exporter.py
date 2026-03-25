@@ -15,12 +15,57 @@ import json
 import logging
 import threading
 import time
-
-from prometheus_client import Counter, Gauge, Histogram, start_http_server
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+
+_DEFAULT_DASHBOARD_TITLE = "B-OS Monitoring Overview"
+
+try:
+    from prometheus_client import Counter, Gauge, Histogram, start_http_server
+
+    _PROMETHEUS_AVAILABLE = True
+    _PROMETHEUS_IMPORT_ERROR: ImportError | None = None
+except ImportError as exc:
+    _PROMETHEUS_AVAILABLE = False
+    _PROMETHEUS_IMPORT_ERROR = exc
+
+    class _NoOpMetric:
+        def __init__(
+            self,
+            name: str,
+            documentation: str,
+            label_names: list[str] | None = None,
+        ) -> None:
+            self.name = name
+            self.documentation = documentation
+            self.label_names = list(label_names or [])
+            self._value = 0.0
+            self._children: dict[tuple[tuple[str, str], ...], _NoOpMetric] = {}
+
+        def labels(self, **labels: Any) -> _NoOpMetric:
+            key = tuple(sorted((key, str(value)) for key, value in labels.items()))
+            child = self._children.get(key)
+            if child is None:
+                child = _NoOpMetric(self.name, self.documentation, self.label_names)
+                self._children[key] = child
+            return child
+
+        def set(self, value: float) -> None:
+            self._value = float(value)
+
+        def inc(self, amount: float = 1.0) -> None:
+            self._value += float(amount)
+
+        def observe(self, value: float) -> None:
+            self._value = float(value)
+
+    Counter = Gauge = Histogram = _NoOpMetric
+
+    def start_http_server(_port: int) -> None:
+        raise RuntimeError(f"prometheus_client unavailable: {_PROMETHEUS_IMPORT_ERROR}")
 
 
 class GrafanaExporter(BaseMembrane):
@@ -30,11 +75,16 @@ class GrafanaExporter(BaseMembrane):
 
     _instance = None
 
-    def __init__(self, port: int = 9090):
+    def __init__(
+        self,
+        port: int = 9090,
+        dashboard_title: str = _DEFAULT_DASHBOARD_TITLE,
+    ):
         super().__init__(metadata_path="organs/D-Monitoring/organs/grafana_exporter.py")
         self.port = port
+        self.dashboard_title = dashboard_title
         self._running = False
-        self._thread = None
+        self._thread: threading.Thread | None = None
 
         # 1. 经济脉搏 (Economic Pulse)
         self.metric_eu_reserve = Gauge("bos_eu_reserve_total", "Total EU reserved in AMM pool")
@@ -68,14 +118,25 @@ class GrafanaExporter(BaseMembrane):
         )
 
     @classmethod
-    def get_instance(cls, port: int = 9090) -> GrafanaExporter:
+    def get_instance(
+        cls,
+        port: int = 9090,
+        dashboard_title: str = _DEFAULT_DASHBOARD_TITLE,
+    ) -> GrafanaExporter:
         if cls._instance is None:
-            cls._instance = cls(port)
+            cls._instance = cls(port=port, dashboard_title=dashboard_title)
         return cls._instance
 
     def start(self):
         """启动独立的 Prometheus HTTP Server。"""
         if self._running:
+            return
+
+        if not _PROMETHEUS_AVAILABLE:
+            _log.warning(
+                "⚠️ [GrafanaExporter] prometheus_client unavailable; metrics server disabled: %s",
+                _PROMETHEUS_IMPORT_ERROR,
+            )
             return
 
         try:
@@ -87,7 +148,7 @@ class GrafanaExporter(BaseMembrane):
             self._thread.start()
 
             _log.info(f"📊 [GrafanaExporter] Prometheus metrics server started on port {self.port}")
-        except Exception as e:
+        except (OSError, RuntimeError) as e:
             _log.error(f"❌ [GrafanaExporter] Failed to start metrics server: {e}")
 
     def _poll_metrics(self):
@@ -105,7 +166,7 @@ class GrafanaExporter(BaseMembrane):
                         self.metric_domain_health.labels(domain=name).set(
                             1 if domain["maturity_pct"] >= 80 else 0
                         )
-                except Exception:
+                except (ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError):
                     pass
 
                 # 同步执行域指标
@@ -131,22 +192,82 @@ class GrafanaExporter(BaseMembrane):
                 except (ImportError, ModuleNotFoundError, AttributeError):
                     pass
 
-            except Exception as e:
+            except (ImportError, OSError, RuntimeError) as e:
                 _log.debug(f"[GrafanaExporter] Poll error: {e}")
 
             time.sleep(5.0)
 
-    def export_json(self, indent: int = 2) -> str:
-        """[RFC-035] 导出供外部使用的指标快照 JSON。"""
-        return json.dumps(
+    def export(self) -> dict[str, Any]:
+        """[RFC-035] Export Grafana dashboard JSON as a Python dict."""
+        datasource = {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}",
+        }
+        panel_specs = [
+            ("EU Reserve", "stat", "bos_eu_reserve_total"),
+            ("Token Reserve", "stat", "bos_token_reserve_total"),
+            ("AMM Swaps", "timeseries", "rate(bos_amm_swaps_total[5m])"),
+            ("Tasks Pending", "timeseries", "bos_tasks_pending"),
+            ("Tasks Running", "timeseries", "bos_tasks_running"),
+            ("Tasks Completed", "timeseries", "rate(bos_tasks_completed_total[5m])"),
+            ("Domain Maturity", "bargauge", "bos_domain_maturity_pct"),
+            ("Domain Health", "state-timeline", "bos_domain_health_status"),
+            ("Synapse Cache Hits", "timeseries", "rate(bos_synapse_cache_hits_total[5m])"),
+            ("Synapse Cache Misses", "timeseries", "rate(bos_synapse_cache_misses_total[5m])"),
+            ("Rerank Duration", "timeseries", "histogram_quantile(0.95, bos_rerank_duration_seconds)"),
+        ]
+        panels = [
             {
-                "status": "active",
-                "port": self.port,
-                "metrics_available": [
-                    "bos_eu_reserve_total",
-                    "bos_tasks_pending",
-                    "bos_domain_maturity_pct",
+                "id": index,
+                "title": title,
+                "type": panel_type,
+                "datasource": datasource,
+                "gridPos": {
+                    "h": 8,
+                    "w": 8,
+                    "x": ((index - 1) % 3) * 8,
+                    "y": ((index - 1) // 3) * 8,
+                },
+                "targets": [
+                    {
+                        "expr": expr,
+                        "legendFormat": title,
+                        "refId": chr(64 + index),
+                    }
                 ],
+            }
+            for index, (title, panel_type, expr) in enumerate(panel_specs, start=1)
+        ]
+        return {
+            "title": self.dashboard_title,
+            "schemaVersion": 38,
+            "version": 1,
+            "editable": True,
+            "refresh": "10s",
+            "timezone": "browser",
+            "graphTooltip": 0,
+            "tags": ["bos", "monitoring", "grafana"],
+            "panels": panels,
+            "templating": {
+                "list": [
+                    {
+                        "name": "DS_PROMETHEUS",
+                        "type": "datasource",
+                        "label": "Prometheus",
+                        "query": "prometheus",
+                        "refresh": 1,
+                        "current": {
+                            "selected": True,
+                            "text": "Prometheus",
+                            "value": "Prometheus",
+                        },
+                    }
+                ]
             },
-            indent=indent,
-        )
+            "annotations": {"list": []},
+            "time": {"from": "now-6h", "to": "now"},
+        }
+
+    def export_json(self, indent: int = 2) -> str:
+        """[RFC-035] Export Grafana dashboard JSON as a string."""
+        return json.dumps(self.export(), indent=indent)

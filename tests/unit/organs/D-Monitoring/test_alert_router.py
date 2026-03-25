@@ -329,6 +329,7 @@ class TestRotatingLogHandler:
 
     def test_system_logger_rotating_handler(self, tmp_path):
         import logging
+        import pathlib
 
         from nucleus.Z_Microkernel.infrastructure.monitoring.system_logger import SystemLogger
 
@@ -345,14 +346,19 @@ class TestRotatingLogHandler:
         logger.info("info msg")
         logger.warning("warning msg")
 
-        # Verify file was created
-        import pathlib
+        for handler in logger.logger.handlers:
+            handler.flush()
 
+        # Verify file was created
         assert pathlib.Path(log_file).exists()
 
-        # Verify we can read logs back
-        content = pathlib.Path(log_file).read_text()
-        assert "debug msg" in content or "info msg" in content
+        # RotatingFileHandler may roll the first entries into backup files.
+        rotated_contents = "\n".join(
+            path.read_text() for path in sorted(pathlib.Path(log_file).parent.glob("rotating.log*"))
+        )
+        assert "debug msg" in rotated_contents
+        assert "info msg" in rotated_contents
+        assert "warning msg" in rotated_contents
 
     def test_log_level_string(self, tmp_path, caplog):
         from nucleus.Z_Microkernel.infrastructure.monitoring.system_logger import SystemLogger
@@ -409,3 +415,62 @@ class TestGrafanaExporter:
 
         parsed = json.loads(json_str)
         assert "panels" in parsed
+
+    def test_grafana_exporter_start_propagates_unexpected_error(self, monkeypatch):
+        from organs.D_Monitoring.organs import grafana_exporter as exporter_module
+        from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+
+        class UnexpectedStartError(Exception):
+            """Sentinel error for propagation checks."""
+
+        def raise_unexpected_start_error(_port: int) -> None:
+            raise UnexpectedStartError("start boom")
+
+        monkeypatch.setattr(exporter_module, "_PROMETHEUS_AVAILABLE", True)
+        monkeypatch.setattr(
+            exporter_module,
+            "start_http_server",
+            raise_unexpected_start_error,
+        )
+
+        exporter = GrafanaExporter()
+
+        with pytest.raises(UnexpectedStartError, match="start boom"):
+            exporter.start()
+
+        assert exporter._running is False
+
+    def test_grafana_exporter_poll_propagates_unexpected_status_error(self, monkeypatch):
+        import bin.bos_cli.status as status_module
+        from organs.D_Monitoring.organs import grafana_exporter as exporter_module
+        from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+
+        class UnexpectedStatusError(Exception):
+            """Sentinel error for propagation checks."""
+
+        def raise_unexpected_status_error(*, verbose: bool = False):
+            raise UnexpectedStatusError("status boom")
+
+        def raise_import_error(_name: str):
+            raise ImportError("skip optional metrics")
+
+        exporter = GrafanaExporter()
+        exporter._running = True
+
+        monkeypatch.setattr(
+            status_module,
+            "collect_system_status",
+            raise_unexpected_status_error,
+        )
+        monkeypatch.setattr(exporter_module.importlib, "import_module", raise_import_error)
+        monkeypatch.setattr(
+            exporter_module.time,
+            "sleep",
+            lambda _seconds: setattr(exporter, "_running", False),
+        )
+
+        try:
+            with pytest.raises(UnexpectedStatusError, match="status boom"):
+                exporter._poll_metrics()
+        finally:
+            exporter._running = False
