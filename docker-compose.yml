@@ -163,6 +163,6 @@ networks:
     driver: bridge
 
 # ---
-# Production deployment: docker compose -f deployment/docker-compose.yml up -d
+# Production deployment: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 # See docs/40-operations/42-deployment-guide.md for full instructions
 # ---

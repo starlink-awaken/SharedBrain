@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -175,6 +176,95 @@ class SporeDistiller(BaseMembrane):
 
         return {"status": "error", "message": response.get("message")}
 
+    async def distill_batch_with_fallback(
+        self, patterns: list[dict[str, Any]], component_name: str, gateway: Any = None
+    ) -> dict[str, Any]:
+        """Try LLM distillation first, then fall back to rule-based generation."""
+        try:
+            result = await self.distill_batch(patterns, component_name, gateway=gateway)
+        except (
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            ImportError,
+            ModuleNotFoundError,
+        ) as exc:
+            _log.warning("⚠️ [SporeDistiller] LLM distillation failed, using fallback: %s", exc)
+            return self._rule_based_distill(patterns, component_name)
+
+        if result.get("status") == "success":
+            return result
+
+        _log.warning(
+            "⚠️ [SporeDistiller] LLM distillation returned %s, using fallback",
+            result.get("status", "unknown"),
+        )
+        return self._rule_based_distill(patterns, component_name)
+
+    def _sanitize_identifier(self, raw: str) -> str:
+        """Convert arbitrary labels into stable Python identifiers."""
+        sanitized = re.sub(r"[^0-9A-Za-z_]", "_", raw)
+        sanitized = re.sub(r"^[0-9]+", "", sanitized)
+        return sanitized or "component"
+
+    def _rule_based_distill(
+        self, patterns: list[dict[str, Any]], component_name: str
+    ) -> dict[str, Any]:
+        """Generate a simple deterministic archetype when LLM distillation is unavailable."""
+        grouped_patterns: dict[str, list[dict[str, Any]]] = {}
+        for pattern in patterns:
+            predicate = str(pattern.get("pred", "unknown"))
+            grouped_patterns.setdefault(predicate, []).append(pattern)
+
+        component_literal = json.dumps(component_name, ensure_ascii=False)
+        lines = [
+            "# ---",
+            "# domain: D-Genesis",
+            "# layer: organ",
+            "# status: distilled",
+            "# ---",
+            "from __future__ import annotations",
+            "",
+            "from typing import Any",
+            "",
+            f"COMPONENT = {component_literal}",
+            f"PATTERN_COUNT = {len(patterns)}",
+            "",
+        ]
+
+        group_names: list[str] = []
+        for predicate, predicate_patterns in grouped_patterns.items():
+            group_name = f"{self._sanitize_identifier(predicate)}_PATTERNS"
+            group_names.append(group_name)
+            lines.extend(
+                [
+                    f"# Pattern group: {predicate}",
+                    f"{group_name} = {repr(predicate_patterns)}",
+                    "",
+                ]
+            )
+
+        lines.extend(
+            [
+                "def get_patterns() -> list[dict[str, Any]]:",
+                '    """Return distilled runtime patterns."""',
+            ]
+        )
+        if group_names:
+            pattern_expr = ", ".join(f"*{name}" for name in group_names)
+            lines.append(f"    return [{pattern_expr}]")
+        else:
+            lines.append("    return []")
+
+        return {
+            "status": "success",
+            "method": "rule_based",
+            "content": "\n".join(lines) + "\n",
+            "count": len(patterns),
+        }
+
     def _assess_risk(self, code: str, utility_score: float) -> dict[str, Any]:
         """
         评估提炼出的 Archetype 风险。
@@ -334,7 +424,7 @@ class SporeDistiller(BaseMembrane):
         全链路带治理的提炼流程。
         """
         # 1. Distill
-        distill_result = await self.distill_batch(patterns, component_name)
+        distill_result = await self.distill_batch_with_fallback(patterns, component_name)
         if distill_result["status"] != "success":
             return distill_result
 
