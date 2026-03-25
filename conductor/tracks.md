@@ -173,3 +173,8 @@ This file tracks all major tracks for the project. Each track has its own detail
   - [x] Phase 0b: Quantum-Safe Cryptography with PyCryptodome Integration
   - [x] Phase 0a: HIGH FIXES — Batch 1 (5/5)
   - [x] Phase 1-2/3: Type Safety + CI/CD Hardening
+
+---
+
+- [ ] **Track: 实现活体实例热修补 (Live Instance Patching)**
+*Link: [./tracks/live_instance_patching_20260323/](./tracks/live_instance_patching_20260323/)*
