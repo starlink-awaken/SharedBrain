@@ -12,8 +12,18 @@ Authority: organs/D-Excretion/AGENTS.md
 
 from __future__ import annotations
 
+import hashlib
+import importlib
 import logging
+import time
 from typing import Any
+
+from .distilled_knowledge_store import (
+    DistilledKnowledgeStore,
+    DistilledPattern,
+    DistillationReason,
+    KnowledgeQuality,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -25,10 +35,14 @@ class MemoryExcretionBridge:
     distillation pipeline to extract patterns from memories before they are completely lost.
     """
 
-    def __init__(self):
+    def __init__(self, config: dict[str, Any] | None = None):
+        self._config = config or {}
         self._handlers = []
         self._distillation_enabled = True
         self._min_importance_threshold = 0.3
+        self._distilled_store = DistilledKnowledgeStore()
+        self._enable_refback = self._config.get("enable_refback", True)
+        self._refback_threshold = self._config.get("refback_threshold", 0.7)
         self._setup_event_subscription()
 
     def _setup_event_subscription(self) -> None:
@@ -183,21 +197,113 @@ class MemoryExcretionBridge:
     def _store_distilled_knowledge(
         self, patterns: list[dict], source_key: str, reason: str
     ) -> bool:
-        """Store distilled knowledge patterns to KnowledgeDistiller."""
+        """Store distilled knowledge patterns using DistilledKnowledgeStore."""
         try:
-            from .knowledge_distiller import KnowledgeDistiller
+            # Map string reason to DistillationReason enum
+            try:
+                distillation_reason = DistillationReason(reason)
+            except ValueError:
+                distillation_reason = DistillationReason.CONSOLIDATION
 
-            distiller = KnowledgeDistiller()
+            stored_count = 0
             for pattern in patterns:
-                distiller.store_pattern(
-                    pattern_key=f"distilled:{source_key}:{pattern['content_hash']}",
-                    data=pattern,
+                # 计算质量等级
+                quality = self._calculate_quality(pattern)
+
+                # Generate content hash if not present
+                content_hash = pattern.get("content_hash", "")
+                if not content_hash or not isinstance(content_hash, str):
+                    raw_content = pattern.get("preview", "") or str(pattern)
+                    content_hash = hashlib.sha256(raw_content.encode()).hexdigest()[:16]
+
+                # Create DistilledPattern
+                dp = DistilledPattern(
+                    pattern_id="",  # auto-generated
+                    source_key=source_key,
+                    source_memory_type=pattern.get("memory_type", "unknown"),
+                    distillation_reason=distillation_reason,
+                    importance=pattern.get("importance", 0.0),
+                    content_hash=content_hash,
+                    preview=pattern.get("preview", ""),
+                    full_content=pattern.get("full_content"),
+                    tags=pattern.get("tags", []),
+                    quality=quality,
                 )
-            return True
+
+                # Store
+                if self._distilled_store.store_pattern(dp):
+                    stored_count += 1
+
+                    # 如果质量足够高，尝试回流
+                    if self._enable_refback and quality in (KnowledgeQuality.HIGH, KnowledgeQuality.MEDIUM):
+                        self._try_refback(dp)
+
+            _log.info(
+                "[MemoryExcretionBridge] Stored %d/%d distilled patterns from '%s'",
+                stored_count,
+                len(patterns),
+                source_key,
+            )
+            return stored_count > 0
 
         except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
-            _log.debug("[MemoryExcretionBridge] KnowledgeDistiller unavailable: %s", exc)
+            _log.debug("[MemoryExcretionBridge] DistilledKnowledgeStore unavailable: %s", exc)
             return False
+
+    def _calculate_quality(self, pattern: dict) -> KnowledgeQuality:
+        """计算知识质量等级"""
+        importance = pattern.get("importance", 0.0)
+        if importance >= 0.8:
+            return KnowledgeQuality.HIGH
+        elif importance >= 0.5:
+            return KnowledgeQuality.MEDIUM
+        else:
+            return KnowledgeQuality.LOW
+
+    def _try_refback(self, pattern: DistilledPattern) -> bool:
+        """尝试将知识回流到 D-Memory"""
+        if pattern.importance < self._refback_threshold:
+            return False
+
+        try:
+            holo_memory = self._get_holo_memory()
+            if holo_memory:
+                refback_key = f"distilled:{pattern.pattern_id}"
+                holo_memory.set(
+                    key=refback_key,
+                    value=pattern.full_content or pattern.preview,
+                    memory_type="system_knowledge",
+                    importance=pattern.importance * 0.9,
+                    tags=["distilled", "refback"] + pattern.tags,
+                )
+
+                self._distilled_store.mark_refed_back(pattern.pattern_id, True)
+                _log.info(
+                    "[MemoryExcretionBridge] Refed back pattern: %s",
+                    pattern.pattern_id,
+                )
+                return True
+        except Exception as e:
+            _log.exception(
+                "[MemoryExcretionBridge] Failed to refback pattern %s: %s",
+                pattern.pattern_id,
+                e,
+            )
+            self._distilled_store.mark_refed_back(pattern.pattern_id, False, str(e))
+
+        return False
+
+    def _get_holo_memory(self) -> Any:
+        """获取 HoloMemory 实例（用于回流）"""
+        try:
+            mod = importlib.import_module("organs.D_Memory.organs.holo_memory")
+            return mod.HoloMemory.get_instance()
+        except Exception:
+            return None
+
+    def get_distilled_stats(self) -> dict[str, Any]:
+        """获取蒸馏知识统计"""
+        return self._distilled_store.get_stats()
 
     def _publish_distillation_event(
         self, patterns: list[dict], memory_key: str, reason: str
