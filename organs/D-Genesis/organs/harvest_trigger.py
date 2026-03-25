@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 domain: D-Genesis
@@ -11,10 +13,11 @@ Summary: HarvestEvolutionTrigger - subscribes to HARVEST_COMPLETED and triggers 
 收割进化触发器 - 订阅 HARVEST_COMPLETED 事件，触发进化分析
 """
 
-from __future__ import annotations
-
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from organs.D_Genesis.organs.retrotranscription_pipeline import ExperienceRecord
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.event_bus import (
@@ -33,6 +36,8 @@ class HarvestEvolutionTrigger(BaseMembrane):
 
     _instance: HarvestEvolutionTrigger | None = None
     EVOLUTION_THRESHOLD: int = 5  # 至少需要多少发现才触发进化
+    _MAX_CONCURRENT_TRIGGERS: int = 3  # 最大并发触发数量（backpressure）
+    _HARVEST_CONFIDENCE: float = 0.7  # 收割知识的默认置信度
 
     def __init__(self, evolution_threshold: int | None = None) -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/harvest_trigger.py")
@@ -40,6 +45,8 @@ class HarvestEvolutionTrigger(BaseMembrane):
             self.EVOLUTION_THRESHOLD = evolution_threshold
         self._triggered_count: int = 0
         self._skipped_count: int = 0
+        self._active_triggers: int = 0
+        self._backpressure_count: int = 0
         self._setup_subscriptions()
 
     @classmethod
@@ -70,8 +77,22 @@ class HarvestEvolutionTrigger(BaseMembrane):
 
         # 只有发现足够新知识时才触发进化
         if findings_count >= self.EVOLUTION_THRESHOLD:
+            # Backpressure: skip if too many triggers are running
+            if self._active_triggers >= self._MAX_CONCURRENT_TRIGGERS:
+                self._backpressure_count += 1
+                _log.warning(
+                    "[HarvestEvolutionTrigger] Backpressure: skipping %s (active=%d, max=%d)",
+                    harvest_id,
+                    self._active_triggers,
+                    self._MAX_CONCURRENT_TRIGGERS,
+                )
+                return
             self._triggered_count += 1
-            self._trigger_evolution_analysis(event.payload, event.trace_id)
+            self._active_triggers += 1
+            try:
+                self._trigger_evolution_analysis(event.payload, event.trace_id)
+            finally:
+                self._active_triggers -= 1
         else:
             self._skipped_count += 1
             _log.debug(
@@ -86,7 +107,6 @@ class HarvestEvolutionTrigger(BaseMembrane):
         try:
             from organs.D_Genesis.organs.retrotranscription_pipeline import (
                 RetrotranscriptionPipeline,
-                ExperienceRecord,
             )
 
             # 获取 pipeline 实例
@@ -103,8 +123,7 @@ class HarvestEvolutionTrigger(BaseMembrane):
                 return
 
             # 批量摄入经验
-            for exp in experiences:
-                pipeline.ingest(experiences=[exp])
+            pipeline.ingest_batch(records=experiences)
 
             # 运行进化周期
             proposals = pipeline.run_cycle()
@@ -123,7 +142,7 @@ class HarvestEvolutionTrigger(BaseMembrane):
                 "[HarvestEvolutionTrigger] RetrotranscriptionPipeline not available: %s",
                 e,
             )
-        except Exception as e:
+        except (AttributeError, RuntimeError, TypeError, ValueError) as e:
             _log.error(
                 "[HarvestEvolutionTrigger] Failed to trigger evolution analysis: %s",
                 e,
@@ -131,9 +150,8 @@ class HarvestEvolutionTrigger(BaseMembrane):
 
     def _convert_harvest_to_experiences(self, harvest_data: dict[str, Any]) -> list[ExperienceRecord]:
         """将收获数据转换为 ExperienceRecord 列表"""
-        from organs.D_Genesis.organs.retrotranscription_pipeline import ExperienceRecord
-        import uuid
         import time
+        import uuid
 
         experiences = []
 
@@ -150,7 +168,7 @@ class HarvestEvolutionTrigger(BaseMembrane):
                     "category": harvest_data.get("category", "unknown"),
                 },
                 outcome="positive",  # 收获的都是正向知识
-                confidence=0.7,  # 收割知识有一定置信度
+                confidence=self._HARVEST_CONFIDENCE,
                 timestamp=time.time(),
             )
             experiences.append(exp)
@@ -179,7 +197,7 @@ class HarvestEvolutionTrigger(BaseMembrane):
                 trace_id=trace_id,
             )
             event_bus.publish_sync(proposal_event)
-        except Exception as e:
+        except (AttributeError, RuntimeError, TypeError, ValueError) as e:
             _log.debug("[HarvestEvolutionTrigger] Could not publish proposal event: %s", e)
 
     def get_trigger_stats(self) -> dict[str, Any]:

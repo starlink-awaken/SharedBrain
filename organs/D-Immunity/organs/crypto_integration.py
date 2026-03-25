@@ -80,7 +80,7 @@ class CryptoIntegration(BaseMembrane):
             print("Quantum-safe crypto integration initialized")
             return True
 
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error initializing crypto integration: {e}")
             return False
 

@@ -74,7 +74,7 @@ def _get_harvest_context_injector_factory():
         context_injector_mod = importlib.import_module(
             "organs.D_KnowledgeIntegration.services.context_injector"
         )
-        return getattr(context_injector_mod, "get_context_injector")
+        return context_injector_mod.get_context_injector
     except (ImportError, ModuleNotFoundError, AttributeError):
         return None
 

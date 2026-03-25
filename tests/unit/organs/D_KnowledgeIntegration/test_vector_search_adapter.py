@@ -15,9 +15,7 @@
 
 from __future__ import annotations
 
-import asyncio
-import tempfile
-from unittest.mock import AsyncMock, MagicMock, Mock, patch
+from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
@@ -282,7 +280,6 @@ class TestVectorSearchIntegration:
         """测试能否导入 D-Harvest embeddings"""
         try:
             from organs.D_Harvest.embeddings import (
-                MockEmbeddingProvider,
                 create_provider,
             )
 

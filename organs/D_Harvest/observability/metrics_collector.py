@@ -23,11 +23,12 @@ import contextlib
 import logging
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from functools import wraps
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ DEFAULT_DURATION_BUCKETS = (0.1, 0.5, 1.0, 5.0, 10.0, 30.0, 60.0, 300.0)
 DEFAULT_SIZE_BUCKETS = (1, 10, 50, 100, 500, 1000, 5000, 10000)
 
 
-class MetricType(str, Enum):
+class MetricType(StrEnum):
     """Prometheus指标类型"""
 
     COUNTER = "counter"
@@ -87,13 +88,11 @@ class MetricFamily:
         if key not in self.histogram_buckets:
             self.histogram_buckets[key] = [(b, 0.0) for b in buckets] + [(float("inf"), 0.0)]
 
-        # 更新bucket计数（累积：每个观测值在所有>=value的bucket中+1）
+        # 记录每桶原始计数；Prometheus 导出阶段再转成累计值。
         buckets_list = self.histogram_buckets[key]
         for i, (bound, _) in enumerate(buckets_list):
             if value <= bound:
                 buckets_list[i] = (bound, buckets_list[i][1] + 1)
-            else:
-                # Bucket是有序的，一旦超过就不用继续了
                 break
 
         # 更新sum和count
@@ -151,11 +150,11 @@ class MetricFamily:
         else:
             # Counter和Gauge
             for label_key, value in self.samples.items():
-                # 跳过内部使用的key
-                if any(k.startswith("__") or "__name__" in str(k) for k in label_key if isinstance(k, str)):
+                labels = dict(label_key)
+                # 跳过内部使用的样本键（如 __name__=_sum/_count）
+                if "__name__" in labels:
                     continue
 
-                labels = dict(label_key)
                 if labels:
                     label_str = "{" + ", ".join(f'{k}="{v}"' for k, v in sorted(labels.items())) + "}"
                 else:

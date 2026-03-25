@@ -82,6 +82,7 @@ class DistilledKnowledgeStore:
         self._db_path = db_path or self._get_default_db_path()
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         self._conn_lock = Lock()
+        self._shared_conn: Connection | None = None
 
         self._init_schema()
         _log.info("[DistilledKnowledgeStore] Initialized at %s", self._db_path)
@@ -91,9 +92,11 @@ class DistilledKnowledgeStore:
         return PathResolver.resolve_db("excretion", "distilled_knowledge.db")
 
     def _get_connection(self) -> Connection:
-        """获取数据库连接"""
+        """获取数据库连接（复用共享连接）"""
         import sqlite3
-        return sqlite3.connect(str(self._db_path), check_same_thread=False)
+        if self._shared_conn is None:
+            self._shared_conn = sqlite3.connect(str(self._db_path), check_same_thread=False)
+        return self._shared_conn
 
     def _init_schema(self) -> None:
         """初始化数据库 Schema"""
@@ -343,6 +346,30 @@ class DistilledKnowledgeStore:
                     LIMIT ?
                 """, (min_importance, limit))
                 return [self._row_to_pattern(row) for row in cursor.fetchall()]
+
+    # ── 清理策略 ─────────────────────────────────────────────────────
+
+    def cleanup_old_entries(self, max_age_days: int = 30) -> int:
+        """清理超过指定天数的旧条目（不含已回流的高价值知识）"""
+        cutoff = time.time() - (max_age_days * 86400)
+        with self._conn_lock:
+            with self._get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    DELETE FROM distilled_patterns
+                    WHERE distilled_at < ?
+                      AND refed_back = 0
+                      AND quality IN ('low', 'unknown')
+                """, (cutoff,))
+                deleted = cursor.rowcount
+                conn.commit()
+                if deleted > 0:
+                    _log.info(
+                        "[DistilledKnowledgeStore] Cleaned up %d old entries (older than %d days)",
+                        deleted,
+                        max_age_days,
+                    )
+                return deleted
 
     # ── 统计 ─────────────────────────────────────────────────────────
 

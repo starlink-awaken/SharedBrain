@@ -341,7 +341,7 @@ class URIRouter:
 
         if common_routes:
             # 使用LRUCache的pre_warm方法批量加载
-            route_dict = {uri: handler for uri, handler in common_routes}
+            route_dict = dict(common_routes)
             self._route_cache.pre_warm(route_dict)
             _log.info(f"[URIRouter] Pre-warmed cache with {len(common_routes)} common routes")
 

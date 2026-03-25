@@ -106,7 +106,17 @@ class EnergyLedger(BaseMembrane):
         ["EVOLUTION_COMMIT", "GENESIS_REBOOT", "IMMUNITY_AUDIT", "CORE_BOOT"]
     )
 
-    def __init__(self, db_path: str | None = None) -> None:
+    def __init__(
+        self,
+        db_path: str | None = None,
+        idempotency_window: float = 10.0,
+    ) -> None:
+        """Initialize the ledger.
+
+        Args:
+            db_path: Path to the ledger database (or :memory:).
+            idempotency_window: Sliding window in seconds for the idempotency cache.
+        """
         # Use short-circuit evaluation to avoid eager filesystem calls when
         # BOS_ECONOMY_DB is explicitly set (e.g. ":memory:" in tests).
         raw_path = (
@@ -131,6 +141,10 @@ class EnergyLedger(BaseMembrane):
             self._mem_conn_finalizer = None
             self.db_path = raw_path
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
+        # Initialize idempotency manager (sliding window cache)
+        self._idempotency: IdempotencyManager = IdempotencyManager(
+            window_seconds=idempotency_window
+        )
         self.mode = MetabolicMode(os.environ.get("BOS_METABOLIC_MODE", "strict").lower())
         self.initialize()
 
@@ -357,44 +371,6 @@ class EnergyLedger(BaseMembrane):
         return self.credit_eu(reward, memo=f"GC_INCENTIVE purged={purged_count}")
 
     # ── Idempotency integration ────────────────────────────────────────
-
-    def __init__(self, db_path: str | None = None, idempotency_window: float = 10.0) -> None:
-        """Initialize the ledger with optional idempotency window.
-
-        Args:
-            db_path: Path to the ledger database (or :memory:).
-            idempotency_window: Sliding window in seconds for idempotency cache.
-        """
-        # Temporarily skip BaseMembrane.__init__ to do our own init
-        self.metadata_path = "D-Economy/organs/energy_ledger.py"
-        self.organ_name = "energy_ledger"
-        self.organ_id = "ledger-singleton"
-        self.status = "INITIALIZING"
-        self.energy_consumed = 0.0
-
-        raw_path = (
-            db_path
-            or os.environ.get("BOS_ECONOMY_DB")
-            or str(ProjectPaths.get_db_path("economy", "metabolic.db"))
-        )
-        if raw_path == ":memory:":
-            _raw_conn = _sqlite3.connect(":memory:", check_same_thread=False)
-            _raw_conn.row_factory = _sqlite3.Row
-            self._mem_conn: Any = _PersistentConn(_raw_conn)
-            self._mem_conn_finalizer: weakref.finalize | None = weakref.finalize(
-                self, _raw_conn.close
-            )
-            self.db_path = ":memory:"
-        else:
-            self._mem_conn = None
-            self._mem_conn_finalizer = None
-            self.db_path = raw_path
-
-        # Initialize idempotency manager (sliding window cache)
-        self._idempotency = IdempotencyManager(window_seconds=idempotency_window)
-
-        self.mode = MetabolicMode(os.environ.get("BOS_METABOLIC_MODE", "strict").lower())
-        self.initialize()
 
     def record_debit_from_coordinator(
         self,

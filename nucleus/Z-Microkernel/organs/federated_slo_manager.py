@@ -238,8 +238,8 @@ class FederatedSLOManager(BaseMembrane):
     def get_federated_stats(self) -> dict:
         """获取联邦统计"""
         return {
-            "monitored_nodes": len(set(s.node_id for s in self._node_status.values())),
-            "monitored_endpoints": len(set(s.endpoint for s in self._node_status.values())),
+            "monitored_nodes": len({s.node_id for s in self._node_status.values()}),
+            "monitored_endpoints": len({s.endpoint for s in self._node_status.values()}),
             "defined_policies": len(self._policies),
             "compliant_nodes": sum(1 for s in self._node_status.values() if s.in_compliance),
             "total_records": len(self._node_status),

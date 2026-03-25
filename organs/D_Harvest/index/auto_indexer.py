@@ -15,7 +15,7 @@ import importlib
 import logging
 import pickle
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -106,10 +106,14 @@ class BM25IndexUpdater(IndexUpdater):
 
     async def batch_add(self, items: list[tuple[int, dict[str, Any]]]) -> int:
         """批量添加"""
-        count = 0
-        for item_id, data in items:
+        # 使用 asyncio.gather 并行处理所有条目
+        async def _add_one(item: tuple[int, dict[str, Any]]) -> int:
+            item_id, data = item
             await self.add(item_id, data)
-            count += 1
+            return 1
+
+        results = await asyncio.gather(*[_add_one(item) for item in items])
+        count = sum(results)
         self._flush_cache()
         return count
 
@@ -214,13 +218,14 @@ class VectorIndexUpdater(IndexUpdater):
 
     def _load_index(self) -> dict:
         """加载向量索引"""
-        if self._index_file.exists():
-            try:
-                with open(self._index_file, "rb") as f:
-                    return pickle.load(f)
-            except (OSError, pickle.PickleError, ValueError) as e:
-                _log.warning(f"[VectorIndexUpdater] Failed to load index: {e}")
-        return {}
+        try:
+            with open(self._index_file, "rb") as f:
+                return pickle.load(f)
+        except FileNotFoundError:
+            return {}
+        except (OSError, pickle.PickleError, ValueError) as e:
+            _log.warning(f"[VectorIndexUpdater] Failed to load index: {e}")
+            return {}
 
     def _save_index(self, index: dict) -> None:
         """保存向量索引"""
@@ -296,6 +301,7 @@ class AutoIndexManager:
 
         self._pending_queue: list[IndexChangeEvent] = []
         self._processing = False
+        self._processing_task: asyncio.Task[None] | None = None
         self._last_optimize = datetime.now(UTC)
         self._lock = asyncio.Lock()
 
@@ -327,8 +333,8 @@ class AutoIndexManager:
         self._pending_queue.append(event)
 
         # 触发后台处理
-        if not self._processing:
-            asyncio.create_task(self._process_pending_updates())
+        if self._processing_task is None or self._processing_task.done():
+            self._processing_task = asyncio.create_task(self._process_pending_updates())
 
         # 检查是否需要后台优化
         if self._enable_background:
@@ -385,6 +391,7 @@ class AutoIndexManager:
         finally:
             async with self._lock:
                 self._processing = False
+                self._processing_task = None
 
     async def _check_background_optimize(self) -> None:
         """检查是否需要后台优化"""
@@ -447,8 +454,10 @@ class AutoIndexManager:
             else:
                 # 只清除缓存
                 if hasattr(self._vector_updater, "_index_file"):
-                    if self._vector_updater._index_file.exists():
+                    try:
                         self._vector_updater._index_file.unlink()
+                    except FileNotFoundError:
+                        pass
                 results["vector"] = "cleared"
 
         return results
@@ -517,9 +526,18 @@ class AutoIndexManager:
 
     async def shutdown(self) -> None:
         """关闭管理器，保存所有待处理更新"""
-        # 等待待处理队列完成
         while self._pending_queue or self._processing:
-            await asyncio.sleep(0.1)
+            if (
+                self._pending_queue
+                and not self._processing
+                and (self._processing_task is None or self._processing_task.done())
+            ):
+                self._processing_task = asyncio.create_task(self._process_pending_updates())
+
+            if self._processing_task is not None:
+                await asyncio.shield(self._processing_task)
+            else:
+                await asyncio.sleep(0.01)
 
         # 刷新缓存
         if hasattr(self._bm25_updater, "_flush_cache"):

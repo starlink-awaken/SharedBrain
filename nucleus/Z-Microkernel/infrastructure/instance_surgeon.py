@@ -11,7 +11,6 @@ Summary: 'InstanceSurgeon: Performs live pointer-swapping on active objects.'
 
 from __future__ import annotations
 
-import inspect
 import logging
 from typing import Any
 
@@ -23,7 +22,7 @@ class InstanceSurgeon:
     负责在运行时原子化地修改活跃对象的 __class__ 指针。
     """
 
-    def apply_patch(self, instance: Any, new_class: Type) -> bool:
+    def apply_patch(self, instance: Any, new_class: type) -> bool:
         """
         对单个实例执行手术：更换其类定义。
 
@@ -49,7 +48,7 @@ class InstanceSurgeon:
             _log.info("💉 [InstanceSurgeon] Patched instance of '%s' -> '%s'",
                      old_class_name, new_class_name)
             return True
-        except Exception as e:
+        except (AttributeError, TypeError) as e:
             _log.error("❌ [InstanceSurgeon] Surgery failed: %s", e)
             return False
 
@@ -58,9 +57,6 @@ class InstanceSurgeon:
         验证现有状态 (__dict__) 是否能满足新类的需求。
         这是一个启发式算法：检查新类的方法中引用的 self 属性是否都在实例中存在。
         """
-        # 获取新类中定义的所有方法
-        methods = inspect.getmembers(new_class, predicate=inspect.isfunction)
-
         # 简单启发式：检查新类中是否有 __init__ 之外的属性初始化需求
         # 或者检查方法源码中对 self.xxx 的访问
         # 这里实现一个基础版：如果新类的方法访问了实例不存在的私有/保护属性，则认为不兼容
@@ -87,6 +83,6 @@ class InstanceSurgeon:
             # 基础验证：检查是否能正常获取属性
             # 这里可以根据需要增加更多的干跑逻辑
             return True
-        except Exception as e:
+        except (AttributeError, TypeError) as e:
             _log.warning("⚠️ [InstanceSurgeon] Shadow test failed: %s", e)
             return False

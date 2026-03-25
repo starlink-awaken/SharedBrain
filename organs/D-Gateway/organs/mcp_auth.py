@@ -67,7 +67,7 @@ class MCPAuthMiddleware:
             try:
                 from organs.D_Memory.organs.config import BosConfig
                 self._sovereign_key = BosConfig.SOVEREIGN_KEY
-            except Exception as exc:
+            except (AttributeError, ImportError) as exc:
                 _log.warning("[MCPAuth] Failed to load SOVEREIGN_KEY: %s", exc)
                 # Fallback to default for safety
                 self._sovereign_key = "sharedbrain-default-key"

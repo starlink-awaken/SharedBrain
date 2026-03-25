@@ -19,9 +19,8 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
 import click
 
@@ -188,7 +187,7 @@ def handle_knowledge_history(args: argparse.Namespace) -> None:
     click.echo("=" * 60)
     for i, record in enumerate(reversed(history[-limit:]), 1):
         ts = record.get("timestamp", 0)
-        dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+        dt = datetime.fromtimestamp(ts, tz=UTC)
         success = "✓" if record.get("success") else "✗"
         cache = "C" if record.get("cache_hit") else "M"
         duration = record.get("duration_ms", 0)

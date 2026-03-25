@@ -19,7 +19,6 @@ import pytest
 from organs.D_Harvest.observability.metrics_collector import (
     DEFAULT_DURATION_BUCKETS,
     HarvestMetricsCollector,
-    MetricType,
     get_global_collector,
     measure_duration,
     reset_global_collector,

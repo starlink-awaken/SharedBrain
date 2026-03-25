@@ -34,6 +34,7 @@ from .tool_registry import ParameterSchema, ToolCall, ToolRegistry, ToolResult, 
 __all__ = [
     "Arena",
     "BenchmarkResult",
+    "InstallContext",
     "ParameterSchema",
     "Scenario",
     "ScenarioResult",
@@ -43,6 +44,14 @@ __all__ = [
     "ToolSchema",
     "make_standard_scenarios",
 ]
+
+
+def __getattr__(name: str):
+    if name == "InstallContext":
+        from .extension_interface import InstallContext
+
+        return InstallContext
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def _init_rate_limiter() -> None:

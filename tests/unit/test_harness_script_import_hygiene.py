@@ -26,10 +26,6 @@ def test_harness_controller_scripts_use_local_bootstrap_and_canonical_imports() 
             "from organs.D_Execution.organs.harness_config import HarnessConfig",
             "from organs.D_Execution.organs.model_validator import (",
         ),
-        repo_root / "tests/unit/D-Execution/test_harness_controller.py": (
-            "from tests.unit.bootstrap import ensure_project_root_on_sys_path",
-            "from organs.D_Execution.organs.harness_controller import (",
-        ),
     }
     forbidden = (
         "sys.path.insert",

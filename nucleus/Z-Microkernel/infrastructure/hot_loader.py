@@ -101,7 +101,9 @@ class HotLoader:
 
             # [TRK-027] 触发实例外科医生进行活体修补 (Live Instance Patching)
             try:
-                from nucleus.Z_Microkernel.infrastructure.instance_registry import get_instance_registry
+                from nucleus.Z_Microkernel.infrastructure.instance_registry import (
+                    get_instance_registry,
+                )
                 from nucleus.Z_Microkernel.infrastructure.instance_surgeon import InstanceSurgeon
 
                 registry = get_instance_registry()
@@ -115,7 +117,14 @@ class HotLoader:
                         # 执行指针交换
                         if surgeon.apply_patch(instance, obj):
                             self._patch_counts[module_name] = self._patch_counts.get(module_name, 0) + 1
-            except Exception as e:
+            except (
+                AttributeError,
+                ImportError,
+                OSError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+            ) as e:
                 _log.warning("⚠️ [HotLoader] Live patching failed: %s", e)
 
             # Increment generation
@@ -136,7 +145,7 @@ class HotLoader:
                         "timestamp": str(datetime.now())
                     }
                 ))
-            except (ImportError, Exception):
+            except (AttributeError, ImportError, OSError, RuntimeError, TypeError):
                 pass
 
             _log.info("🔥 [HotLoader] Module '%s' reloaded successfully (Gen: %d).",

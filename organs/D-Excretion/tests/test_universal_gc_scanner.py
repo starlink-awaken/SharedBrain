@@ -142,7 +142,6 @@ class TestCrossDomainDependencyAnalyzer:
         try:
             from organs.D_Excretion.organs.cross_domain_dependency_analyzer import (
                 CrossDomainDependencyAnalyzer,
-                RiskLevel,
             )
         except ImportError:
             import sys

@@ -278,8 +278,7 @@ class ToolDispatcher(BaseMembrane):
         """尝试解析 JSON 输出，否则返回原始文本"""
         try:
             return json.loads(stdout)
-        except (json.JSONDecodeError, OSError) as e:
-            _log.error("%s: %s", type(e).__name__, e)
+        except (json.JSONDecodeError, OSError):
             return stdout.strip()
 
     def list_tools(self) -> list[str]:

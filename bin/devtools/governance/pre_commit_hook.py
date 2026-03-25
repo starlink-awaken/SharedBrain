@@ -99,7 +99,7 @@ def main():
 
             debts = len(re.findall(r"TODO|FIXME|XXX", content, re.IGNORECASE))
             total_debts += debts
-        except Exception:
+        except (OSError, UnicodeDecodeError):
             pass
 
     if total_debts > 0:

@@ -20,7 +20,7 @@ from __future__ import annotations
 import time
 from unittest.mock import MagicMock
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler, EvolutionTrigger
 
 # =============================================================================

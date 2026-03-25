@@ -156,6 +156,6 @@ def test_emit_repair_needed_no_crash_if_import_fails(healer):
 
 def test_self_healer_is_base_membrane(healer):
     """SelfHealer must be a subclass of BaseMembrane."""
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
     assert isinstance(healer, BaseMembrane)

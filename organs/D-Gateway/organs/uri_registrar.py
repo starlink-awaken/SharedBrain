@@ -118,9 +118,9 @@ def register_gateway_routes(router: Any) -> None:
         """
         try:
             from nucleus.Z_Microkernel.organs.event_bus import (
-                get_event_bus,
-                EventType,
                 BosEvent,
+                EventType,
+                get_event_bus,
             )
             from organs.D_Gateway.organs.memory_sync import MemorySyncManager
 

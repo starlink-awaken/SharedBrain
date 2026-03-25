@@ -22,12 +22,11 @@ import asyncio
 import logging
 import threading
 import time
-from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
-from uuid import uuid4
 
 _log = logging.getLogger(__name__)
+_EVENT_BUS_EXCEPTIONS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
 
 
 # =============================================================================
@@ -38,12 +37,9 @@ from .events import (
     KnowledgeCreatedEvent,
     KnowledgeDeletedEvent,
     KnowledgeEvent,
-    KnowledgeEventType,
     KnowledgeUpdatedEvent,
-    create_knowledge_event,
 )
 from .subscribers import IKnowledgeSubscriber, SubscriberRegistry
-
 
 # =============================================================================
 # 配置常量
@@ -414,7 +410,7 @@ class KnowledgeSyncEventBus:
                     self._publish_metrics()
                     _events_since_last_publish = 0
 
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 # 超时时也发布一次指标
                 self._publish_metrics()
                 # 超时是正常的，继续循环
@@ -422,7 +418,7 @@ class KnowledgeSyncEventBus:
             except asyncio.CancelledError:
                 # 协程被取消，退出
                 break
-            except Exception as exc:
+            except _EVENT_BUS_EXCEPTIONS as exc:
                 _log.error(f"Event processing error: {exc}", exc_info=True)
 
         _log.info("Event processing worker stopped")
@@ -470,7 +466,7 @@ class KnowledgeSyncEventBus:
                 self._stats.delivered_count += 1
                 return
 
-            except Exception as exc:
+            except _EVENT_BUS_EXCEPTIONS as exc:
                 _log.warning(
                     f"[{subscriber.subscriber_id}] Notification attempt {attempt + 1} failed: {exc}"
                 )
@@ -521,41 +517,65 @@ def get_knowledge_sync_bus() -> KnowledgeSyncEventBus:
     return KnowledgeSyncEventBus.get_instance()
 
 
-def publish_knowledge_created(**kwargs: Any) -> str:
+def publish_knowledge_created(**kwargs: Any) -> asyncio.Future:
     """
-    同步发布知识创建事件的便捷函数
+    发布知识创建事件的便捷函数（fire-and-forget with tracked Future）
 
-    如果事件总线未启动，创建新事件循环执行。
+    如果事件总线未启动，自动启动。
 
     Args:
         **kwargs: publish_knowledge_created的参数
 
     Returns:
-        事件ID
+        asyncio.Future: 追踪future，resolve后value为事件ID字符串。
+                       失败时future以exc_info(result)完成，并触发日志记录。
     """
     bus = get_knowledge_sync_bus()
 
-    async def _publish():
+    async def _publish() -> str:
         if not bus._running:
-            bus.start()
+            loop = asyncio.get_running_loop()
+            bus.start(loop=loop)
         return await bus.publish_knowledge_created(**kwargs)
 
     try:
         loop = asyncio.get_running_loop()
-        # 已在事件循环中，创建任务
-        future = asyncio.ensure_future(_publish())
-        # 不等待，fire-and-forget
-        return "pending"
     except RuntimeError:
-        # 没有事件循环，创建新的
-        return asyncio.run(_publish())
+        # 没有事件循环，同步执行（少见路径）—— 包装为已完成Future
+        try:
+            event_id = asyncio.run(_publish())
+            future_sync: asyncio.Future = asyncio.Future()
+            future_sync.set_result(event_id)
+            return future_sync
+        except _EVENT_BUS_EXCEPTIONS as exc:
+            future_sync: asyncio.Future = asyncio.Future()
+            future_sync.set_exception(exc)
+            return future_sync
 
+    # 创建Future用于追踪
+    future: asyncio.Future = loop.create_future()
 
-    def _publish_metrics(self) -> None:
-        """发布统计到监控系统"""
-        if self._metrics is not None:
-            stats = self.get_stats()
-            self._metrics.publish_stats(stats)
+    async def _run_and_resolve() -> None:
+        try:
+            event_id = await _publish()
+            future.set_result(event_id)
+        except _EVENT_BUS_EXCEPTIONS as exc:
+            future.set_exception(exc)
+
+    # 失败时记录日志的回调
+    def _on_failure(fut: asyncio.Future) -> None:
+        if fut.cancelled():
+            _log.warning("publish_knowledge_created future was cancelled")
+            return
+        exc = fut.exception()
+        _log.error(
+            f"publish_knowledge_created failed: {exc}",
+            exc_info=exc,
+        )
+
+    asyncio.ensure_future(_run_and_resolve())
+    future.add_done_callback(_on_failure)
+    return future
 
 
 __all__ = [

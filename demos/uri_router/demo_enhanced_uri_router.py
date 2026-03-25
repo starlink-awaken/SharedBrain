@@ -199,5 +199,10 @@ def test_enhanced_features():
 
 
 if __name__ == "__main__":
-    success = test_enhanced_features()
+    previous_disable = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        success = test_enhanced_features()
+    finally:
+        logging.disable(previous_disable)
     sys.exit(0 if success else 1)

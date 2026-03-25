@@ -27,6 +27,7 @@ from organs.D_Monitoring.organs.cognitive_trigger import CognitiveTrigger
 from organs.D_Monitoring.organs.metrics_collector import MetricsCollector, MetricStats
 from organs.D_Monitoring.organs.slo_recorder import SLORecorder, SLOStatus
 from organs.D_Monitoring.organs.trace_integrator import TraceIntegrator
+from organs.D_Monitoring.organs.unified_metrics_facade import UnifiedMetricsFacade
 from organs.D_Monitoring.rl_dashboard import RLDashboard, RLTrainingHistory, TrainingStep
 
 __all__ = [

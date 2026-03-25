@@ -36,7 +36,7 @@ class InstanceRegistry:
     def register(self, instance: Any) -> None:
         """
         注册一个实例到追踪列表。
-        
+
         Args:
             instance: 要追踪的对象实例。
         """
@@ -47,10 +47,10 @@ class InstanceRegistry:
     def get_instances_by_class(self, class_name: str) -> list[Any]:
         """
         获取指定类名的所有活跃实例。
-        
+
         Args:
             class_name: 类名。
-            
+
         Returns:
             活跃实例列表。
         """

@@ -50,6 +50,7 @@ from .command_registry import register_all_commands
 from .committee import handle_committee
 from .conductor_cmd import handle_conductor
 from .doctor import handle_doctor
+from .ext_cmd import handle_ext
 from .federation import (
     handle_federation_connect,
     handle_federation_disconnect,
@@ -1266,12 +1267,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Populate did-you-mean list from all registered subcommands
     _BosParser._valid_commands = list(subparsers.choices.keys())
+    parser._subparsers_action = subparsers  # type: ignore[attr-defined]
 
     return parser
 
 
 def main():
     parser = build_parser()
+    subparsers = parser._subparsers_action  # type: ignore[attr-defined]
 
     args = parser.parse_args()
 
@@ -1453,6 +1456,8 @@ def main():
     elif args.command == "learn":
         if hasattr(args, "func"):
             args.func(args)
+    elif args.command == "ext":
+        handle_ext(args)
     elif args.command == "harness":
         if hasattr(args, "func"):
             args.func(args)

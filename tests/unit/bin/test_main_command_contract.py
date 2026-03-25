@@ -27,6 +27,7 @@ EXPECTED_TOP_LEVEL_COMMANDS = {
     "doctor",
     "economy",
     "execution",
+    "ext",
     "federation",
     "gateway",
     "genesis",

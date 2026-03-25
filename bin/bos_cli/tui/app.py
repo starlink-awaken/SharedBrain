@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from textual.app import App, ComposeResult
 from textual.containers import Container, Vertical
+from textual.css.query import NoMatches, TooManyMatches
 from textual.widgets import Footer, Header, Label, ListView, Sparkline, Static
 
 from ..api_client import bos_call
@@ -110,12 +111,12 @@ class LeviathanApp(App):
                         mod_name = k.split(".")[-1]
                         p_count = patches.get(k, 0)
                         rows.append(f"• {mod_name}: [magenta]Gen {v}[/] ([cyan]Patched {p_count}[/])")
-                    
+
                     self.query_one("#generation-list", Static).update("\n".join(rows))
                 else:
                     self.query_one("#generation-list", Static).update("[grey]No evolution detected.[/]")
 
-        except Exception:
+        except (AttributeError, NoMatches, RuntimeError, TooManyMatches, TypeError):
             pass
 
     def action_kill_task(self) -> None:

@@ -334,14 +334,6 @@ def handle_execution_symphony(args: argparse.Namespace) -> None:
             stage_status = stage.get("status", "unknown")
             progress = stage.get("progress", 0)
 
-            status_color = "dim"
-            if stage_status == "active":
-                status_color = "yellow"
-            elif stage_status == "completed":
-                status_color = "green"
-            elif stage_status == "failed":
-                status_color = "red"
-
             console.print(f"  [{stage_status}] {stage_name} - {progress}%")
 
         # 显示总体状态

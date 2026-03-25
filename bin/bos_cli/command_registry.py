@@ -23,6 +23,7 @@ from .dev_cmd import register_dev_parser
 from .doctor import register_doctor_parser
 from .economy import register_economy_parser
 from .execution import register_execution_parser
+from .ext_cmd import register_ext_parser
 from .federation import register_federation_parser
 from .gateway import register_gateway_parser
 from .genesis import register_genesis_parser
@@ -295,6 +296,7 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
 
 
 def _register_eager_module_parsers(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
+    register_ext_parser(subparsers)
     register_dev_parser(subparsers)
     register_memory_parser(subparsers)
     register_knowledge_parser(subparsers)

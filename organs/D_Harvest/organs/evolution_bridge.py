@@ -12,7 +12,6 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 
 @dataclass
@@ -121,7 +120,7 @@ class HarvestEvolutionBridge:
         )
         self._conn.commit()
 
-    def register_proposal_handler(self, handler: Callable[["EvolutionProposal"], None]) -> None:
+    def register_proposal_handler(self, handler: Callable[[EvolutionProposal], None]) -> None:
         """Register a handler to be called when new proposals are created.
 
         Args:
@@ -156,14 +155,14 @@ class HarvestEvolutionBridge:
         )
         self._proposals[pid] = proposal
 
-        # FIX: 持久化提案到数据库
+        # 持久化提案到数据库
         self._save_proposal(proposal)
 
-        # FIX: 触发处理器，通知新提案
+        # 触发处理器，通知新提案
         for handler in self._proposal_handlers:
             try:
                 handler(proposal)
-            except Exception:
+            except (OSError, RuntimeError, ValueError, TypeError):
                 pass  # 不阻塞提案创建
 
         return proposal

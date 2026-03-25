@@ -12,13 +12,8 @@ Summary: Unit tests for EventRouter.
 Unit tests for EventRouter - B-OS 事件路由器
 """
 
-import asyncio
 import json
-import tempfile
 import time
-from pathlib import Path
-
-import pytest
 
 from nucleus.Z_Microkernel.organs.event_bus import (
     BosEvent,
@@ -26,9 +21,8 @@ from nucleus.Z_Microkernel.organs.event_bus import (
     reset_event_bus,
 )
 from nucleus.Z_Microkernel.organs.event_router import (
-    EventRouter,
-    SubscriptionRule,
     DeadLetter,
+    SubscriptionRule,
     get_event_router,
     reset_event_router,
 )

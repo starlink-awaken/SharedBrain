@@ -14,8 +14,8 @@ import json
 import logging
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.infrastructure.cache.layered_lru import LayeredLRUCache
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
@@ -141,6 +141,6 @@ class AssociationEngine(BaseMembrane):
 
             return hints
 
-        except Exception as e:
+        except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning(f"⚠️ [AssociationEngine] Association failed: {e}")
             return []

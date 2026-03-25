@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import asyncio
 import time
+from unittest.mock import AsyncMock, MagicMock, patch
 
+import httpx
 import pytest
 
 from organs.D_Monitoring.organs.alert_router import (
@@ -311,10 +313,36 @@ class TestWebhookAlertAction:
     def test_webhook_action_records_sent(self):
         action = WebhookAlertAction(webhook_url="https://example.com/webhook")
         record = _make_record(AlertSeverity.CRITICAL, alert_id="wh-1")
-        result = asyncio.run(action.execute(record))
+        mock_response = MagicMock(is_success=True)
+        mock_client = MagicMock()
+        mock_client.post = AsyncMock(return_value=mock_response)
+        mock_async_client = MagicMock()
+        mock_async_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_async_client.__aexit__ = AsyncMock(return_value=False)
+
+        with patch("httpx.AsyncClient", return_value=mock_async_client):
+            result = asyncio.run(action.execute(record))
 
         assert result.action_name == "WebhookAlertAction"
+        assert result.success is True
         assert "wh-1" in action._sent
+        mock_client.post.assert_awaited_once()
+
+    def test_webhook_action_handles_httpx_error(self):
+        action = WebhookAlertAction(webhook_url="https://example.com/webhook")
+        record = _make_record(AlertSeverity.CRITICAL, alert_id="wh-err")
+        mock_client = MagicMock()
+        mock_client.post = AsyncMock(side_effect=httpx.ConnectError("connect failed"))
+        mock_async_client = MagicMock()
+        mock_async_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_async_client.__aexit__ = AsyncMock(return_value=False)
+
+        with patch("httpx.AsyncClient", return_value=mock_async_client):
+            result = asyncio.run(action.execute(record))
+
+        assert result.action_name == "WebhookAlertAction"
+        assert result.success is False
+        assert "wh-err" in action._sent
 
     def test_webhook_registers_to_router(self, tmp_path):
         db = str(tmp_path / "wh.db")
@@ -423,7 +451,7 @@ class TestGrafanaExporter:
         class UnexpectedStartError(Exception):
             """Sentinel error for propagation checks."""
 
-        def raise_unexpected_start_error(_port: int) -> None:
+        def raise_unexpected_start_error(_port: int, *args, **kwargs) -> None:
             raise UnexpectedStartError("start boom")
 
         monkeypatch.setattr(exporter_module, "_PROMETHEUS_AVAILABLE", True)

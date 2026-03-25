@@ -19,7 +19,7 @@ Prometheus指标HTTP端点服务器
 
 import logging
 import threading
-from wsgiref.simple_server import WSGIServer, WSGIRequestHandler
+from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
 
 from .metrics_collector import HarvestMetricsCollector, get_global_collector
 
@@ -74,7 +74,7 @@ class PrometheusHandler:
 
             return [response_body]
 
-        except Exception as e:
+        except (OSError, RuntimeError, ValueError, TypeError) as e:
             logger.error(f"Error serving metrics: {e}")
             start_response(
                 "500 Internal Server Error",
@@ -139,12 +139,13 @@ class PrometheusServer:
         self._running = False
         self._lock = threading.Lock()
 
-    def start(self, block: bool = False) -> None:
+    def start(self, block: bool = False, *, _warn: bool = True) -> None:
         """
         启动HTTP服务器
 
         Args:
             block: 是否阻塞等待（用于测试）
+            _warn: 内部标志，避免与contextlib.block冲突
         """
         with self._lock:
             if self._running:

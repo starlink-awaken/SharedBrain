@@ -413,7 +413,7 @@ class SporeDistiller(BaseMembrane):
             component_base = patterns[0]["sub"]
             return await self.distill_with_governance(patterns, f"AutoDistilled_{component_base}")
 
-        except Exception as e:  # noqa: BLE001
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error("❌ [Genesis] Metabolic trigger failed: %s", e)
             return {"status": "error", "message": str(e)}
 
@@ -480,7 +480,7 @@ class SporeDistiller(BaseMembrane):
             module_name = f"nucleus.Z_Spore.archetypes.cells.distilled_{component_name.lower().replace('-', '_')}"
             await loader.safe_reload(module_name)
             _log.info("🔄 [Genesis] Evolution loop closed: Archetype '%s' hot-reloaded.", component_name)
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("⚠️ [Genesis] Auto-reload failed for '%s': %s", component_name, e)
 
         return {

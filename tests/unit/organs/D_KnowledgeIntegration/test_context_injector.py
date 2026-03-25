@@ -12,16 +12,16 @@ knowledge harvested from D-Harvest operations.
 
 from __future__ import annotations
 
-import pytest
 from dataclasses import dataclass
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 from organs.D_KnowledgeIntegration.services.context_injector import (
     HarvestContextInjector,
     get_context_injector,
 )
-
 
 # ============================================================================
 # Mock Data Classes

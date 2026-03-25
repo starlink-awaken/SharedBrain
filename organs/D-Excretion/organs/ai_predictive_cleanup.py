@@ -154,7 +154,7 @@ class AIPredictiveCleanup(BaseMembrane):
         threshold_time = now + (threshold_days * 86400)
 
         proactive_list = []
-        for data_id, prediction in self._prediction_cache.items():
+        for _data_id, prediction in self._prediction_cache.items():
             if prediction.predicted_expiry < threshold_time:
                 if prediction.confidence > self._min_confidence:
                     proactive_list.append(prediction)

@@ -167,6 +167,8 @@ def _inject_stubs() -> None:
         "nucleus.Z_Microkernel",
         "nucleus.Z_Microkernel.gateways",
         "nucleus.Z_Microkernel.gateways.base_membrane",
+        "nucleus.Z_Microkernel.infrastructure",
+        "nucleus.Z_Microkernel.infrastructure.instance_registry",
         "nucleus.Z_Microkernel.organs",
         "nucleus.Z_Microkernel.organs.paths",
         "nucleus.Z_Microkernel.organs.base_membrane",
@@ -199,6 +201,13 @@ def _inject_stubs() -> None:
         gw.__package__ = "nucleus.Z_Microkernel.gateways"
         gw.BaseMembrane = BaseMembrane
         sys.modules["nucleus.Z_Microkernel.gateways"] = gw
+
+    # ── 2b. nucleus.Z_Microkernel.infrastructure namespace ───────────────────
+    if "nucleus.Z_Microkernel.infrastructure" not in sys.modules:
+        infra = types.ModuleType("nucleus.Z_Microkernel.infrastructure")
+        infra.__path__ = [str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "infrastructure")]
+        infra.__package__ = "nucleus.Z_Microkernel.infrastructure"
+        sys.modules["nucleus.Z_Microkernel.infrastructure"] = infra
 
     # ── 3. nucleus.Z_Microkernel.gateways.base_membrane ────────────────────
     if "nucleus.Z_Microkernel.gateways.base_membrane" not in sys.modules:

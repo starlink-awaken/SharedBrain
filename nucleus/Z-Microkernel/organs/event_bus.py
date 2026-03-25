@@ -46,11 +46,12 @@ import asyncio
 import logging
 import uuid
 from collections import defaultdict
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Callable, Dict, List, Optional
+from collections.abc import Callable
 from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from enum import Enum
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -106,6 +107,10 @@ class EventType(Enum):
     HARVEST_COMPLETED = "harvest.completed"
     FINDING_INGESTED = "finding.ingested"
 
+    # 📝 D-Logos 文档域
+    DOC_BEFORE_UPDATE = "doc.before_update"
+    DOC_AFTER_UPDATE = "doc.after_update"
+
     # 🔄 系统域
     SYSTEM_STARTED = "system.started"
     SYSTEM_SHUTDOWN = "system.shutdown"
@@ -119,10 +124,10 @@ class BosEvent:
 
     event_type: EventType
     source: str  # 事件来源域 (如 "gateway", "memory", "execution")
-    target: Optional[str] = None  # 目标域，None 表示广播
-    payload: Dict[str, Any] = field(default_factory=dict)
-    trace_id: Optional[str] = None  # 跨域追踪 ID
-    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    target: str | None = None  # 目标域，None 表示广播
+    payload: dict[str, Any] = field(default_factory=dict)
+    trace_id: str | None = None  # 跨域追踪 ID
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     # 内部字段
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
@@ -131,7 +136,7 @@ class BosEvent:
         if self.trace_id is None:
             self.trace_id = f"{self.source}-{self.id[:8]}"
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "event_type": self.event_type.value,
@@ -159,23 +164,23 @@ class EventBus:
     """
 
     # 类属性声明 (Pyright 需要)
-    _instance: Optional["EventBus"] = None
-    _subscribers: Dict[EventType, List[EventHandler]]
-    _async_subscribers: Dict[EventType, List[AsyncEventHandler]]
-    _wildcard_subscribers: List[tuple[str, EventHandler]]
+    _instance: EventBus | None = None
+    _subscribers: dict[EventType, list[EventHandler]]
+    _async_subscribers: dict[EventType, list[AsyncEventHandler]]
+    _wildcard_subscribers: list[tuple[str, EventHandler]]
     _event_queue: asyncio.Queue
     _running: bool
-    _processor_task: Optional[asyncio.Task]
+    _processor_task: asyncio.Task | None
     _lock: asyncio.Lock
 
-    def __new__(cls) -> "EventBus":
+    def __new__(cls) -> EventBus:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             # 初始化实例属性
             cls._instance._subscribers = defaultdict(list)
             cls._instance._async_subscribers = defaultdict(list)
             cls._instance._wildcard_subscribers = []
-            cls._instance._event_queue = asyncio.Queue()
+            cls._instance._event_queue = asyncio.Queue(maxsize=1000)
             cls._instance._running = False
             cls._instance._processor_task = None
             cls._instance._lock = asyncio.Lock()
@@ -207,11 +212,11 @@ class EventBus:
             try:
                 event = await asyncio.wait_for(self._event_queue.get(), timeout=1.0)
                 await self._dispatch_event(event)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 continue
             except asyncio.CancelledError:
                 break
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.error("[EventBus] Error processing event: %s", e)
 
     async def _dispatch_event(self, event: BosEvent):
@@ -226,7 +231,7 @@ class EventBus:
                 result = handler(event)
                 if asyncio.iscoroutine(result):
                     await result
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.warning(
                     "[EventBus] Handler error for %s: %s",
                     event.event_type.value,
@@ -237,7 +242,7 @@ class EventBus:
         for handler in async_handlers:
             try:
                 await handler(event)
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.warning(
                     "[EventBus] Async handler error for %s: %s",
                     event.event_type.value,
@@ -251,7 +256,7 @@ class EventBus:
                     result = handler(event)
                     if asyncio.iscoroutine(result):
                         await result
-                except Exception as e:
+                except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                     _log.warning("[EventBus] Wildcard handler error: %s", e)
 
     def subscribe(
@@ -360,7 +365,7 @@ class EventBus:
 
         loop.create_task(self._dispatch_event(event))
 
-    def get_subscriber_count(self, event_type: EventType) -> Dict[str, int]:
+    def get_subscriber_count(self, event_type: EventType) -> dict[str, int]:
         """获取订阅者统计
 
         Returns:
@@ -384,23 +389,14 @@ class EventBus:
 # 全局单例访问
 # ---------------------------------------------------------------------------
 
-_event_bus: Optional[EventBus] = None
-
-
 def get_event_bus() -> EventBus:
-    """获取全局 EventBus 单例"""
-    global _event_bus
-    if _event_bus is None:
-        _event_bus = EventBus()
-    return _event_bus
+    return EventBus()  # Returns the __new__ singleton
 
 
 def reset_event_bus() -> None:
     """重置 EventBus 单例（主要用于测试）"""
-    global _event_bus
-    if _event_bus is not None:
-        _event_bus.clear_all_subscribers()
-    _event_bus = None
+    bus = EventBus()
+    bus.clear_all_subscribers()
     EventBus._instance = None
     _log.info("[EventBus] Singleton reset")
 
@@ -412,9 +408,9 @@ def reset_event_bus() -> None:
 async def publish_event(
     event_type: EventType,
     source: str,
-    payload: Optional[Dict[str, Any]] = None,
-    target: Optional[str] = None,
-    trace_id: Optional[str] = None,
+    payload: dict[str, Any] | None = None,
+    target: str | None = None,
+    trace_id: str | None = None,
 ) -> None:
     """便捷函数：发布事件
 

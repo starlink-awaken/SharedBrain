@@ -19,7 +19,7 @@ def test_task_store_migration_logic(tmp_path):
     db_path = tmp_path / "test_tasks.db"
 
     # 第一次初始化
-    store = TaskStore(db_path=db_path)
+    TaskStore(db_path=db_path)
 
     # 检查数据库表结构
     conn = sqlite3.connect(db_path)

@@ -579,7 +579,6 @@ class TestGenesisFeedbackLoop:
         """测试反馈被用于改进知识质量"""
         # 模拟使用跟踪器和反馈
         from organs.D_Harvest.quality.enhanced_rules import (
-            UsageTracker,
             get_usage_tracker,
         )
 
@@ -672,10 +671,10 @@ class TestVectorSearchIntegration:
     def test_knowledge_query_with_vector_search(self, temp_db_dir):
         """测试知识查询服务使用向量搜索"""
         try:
-            from organs.D_Memory.organs.fact_graph import FactGraph
             from organs.D_KnowledgeIntegration.services.knowledge_query_service import (
                 KnowledgeQueryService,
             )
+            from organs.D_Memory.organs.fact_graph import FactGraph
         except ImportError:
             pytest.skip("Required modules not available")
 
@@ -745,8 +744,8 @@ class TestQualityScoringIntegration:
     def test_quality_gate_with_enhanced_rules(self):
         """测试质量门控使用增强规则"""
         try:
-            from organs.D_Harvest.quality.gate import QualityGate
             from organs.D_Harvest.quality.enhanced_rules import create_enhanced_rules
+            from organs.D_Harvest.quality.gate import QualityGate
         except ImportError:
             pytest.skip("Quality modules not available")
 

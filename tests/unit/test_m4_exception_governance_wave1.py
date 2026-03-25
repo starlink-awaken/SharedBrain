@@ -151,7 +151,7 @@ WAVE45_TARGETS = ("tests/stress/test_cognitive_cell_concurrent.py",)
 WAVE46_TARGETS = ("bin/devtools/governance/compliance_dashboard.py",)
 
 WAVE1_ALLOWED_BOUNDARIES = {
-    ("bin/bos_cli/main.py", 1874),  # Main entry point top-level exception handler
+    ("bin/bos_cli/main.py", 1478),  # Main entry point top-level exception handler
 }
 
 

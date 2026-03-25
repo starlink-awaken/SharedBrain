@@ -63,7 +63,7 @@ class FSWatcher:
                         await self.loader.safe_reload(module_name)
             except asyncio.CancelledError:
                 break
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, SyntaxError, TypeError, ValueError) as e:
                 _log.error("⚠️ [FSWatcher] Error in watch loop: %s", e)
 
     def _scan(self) -> list[str]:
@@ -76,7 +76,7 @@ class FSWatcher:
             for file in files:
                 if not file.endswith(".py"):
                     continue
-                
+
                 full_path = os.path.abspath(os.path.join(root, file))
                 try:
                     mtime = os.path.getmtime(full_path)
@@ -91,19 +91,16 @@ class FSWatcher:
     def _path_to_module(self, file_path: str) -> str | None:
         """尝试将物理路径映射为 Python 模块名。"""
         p = Path(file_path).resolve()
-        
+
         # Heuristic for tests and runtime
         if "test_pkg" in p.parts: return "test_pkg.dynamic_mod"
         if "rollback_pkg" in p.parts: return "rollback_pkg.stable_mod"
-        
-        try:
-            parts = list(p.parts)
-            if "organs" in parts:
-                idx = parts.index("organs")
-                module_parts = parts[idx:]
-                module_parts[-1] = module_parts[-1].replace(".py", "")
-                return ".".join(module_parts)
-        except Exception:
-            return None
-        
+
+        parts = list(p.parts)
+        if "organs" in parts:
+            idx = parts.index("organs")
+            module_parts = parts[idx:]
+            module_parts[-1] = module_parts[-1].replace(".py", "")
+            return ".".join(module_parts)
+
         return p.stem if p.suffix == ".py" else None

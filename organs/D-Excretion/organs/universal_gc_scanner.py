@@ -177,7 +177,7 @@ class UniversalGCScanner(BaseMembrane):
             resolved = self.root / str(path)
             if resolved.exists():
                 return resolved
-        except Exception:
+        except (AttributeError, OSError, RuntimeError, ValueError):
             pass
 
         # 回退到标准路径
@@ -286,7 +286,7 @@ class UniversalGCScanner(BaseMembrane):
                 items = self.scan_domain(domain, dry_run=dry_run)
                 report.expired_items.extend(items)
                 _log.info(f"Scanned {domain}: {len(items)} expired items")
-            except Exception as e:
+            except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as e:
                 report.errors.append({"domain": domain, "error": str(e)})
                 _log.error(f"Failed to scan {domain}: {e}")
 

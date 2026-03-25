@@ -63,7 +63,7 @@ def _emit_event(event_type: str, payload: dict) -> bool:
     使用统一的 Z-Microkernel EventBus，解耦跨模块依赖。
     """
     try:
-        from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, BosEvent, EventType
+        from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
     except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
         _log.debug("[NKSTaskPlanner] EventBus unavailable: %s", exc)
         return False
@@ -72,8 +72,14 @@ def _emit_event(event_type: str, payload: dict) -> bool:
         # 将字符串事件类型映射到 EventType 枚举
         event_map = {
             "task.planned": EventType.TASK_SUBMITTED,
+            "task.started": EventType.TASK_STARTED,
             "task.completed": EventType.TASK_COMPLETED,
             "task.failed": EventType.TASK_FAILED,
+            "nks.task.started": EventType.TASK_STARTED,
+            "nks.task.completed": EventType.TASK_COMPLETED,
+            "nks.task.failed": EventType.TASK_FAILED,
+            "nks.worker.completed": EventType.TASK_COMPLETED,
+            "nks.worker.failed": EventType.TASK_FAILED,
             "consensus.achieved": EventType.TASK_COMPLETED,
         }
         evt_type = event_map.get(event_type, EventType.TASK_SUBMITTED)
@@ -85,7 +91,7 @@ def _emit_event(event_type: str, payload: dict) -> bool:
             payload=payload,
         )
         get_event_bus().publish_sync(event)
-    except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
         _log.debug("[NKSTaskPlanner] Failed to emit %s: %s", event_type, exc)
         return False
     return True

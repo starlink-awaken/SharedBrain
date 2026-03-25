@@ -137,15 +137,16 @@ class P2PDiscovery(BaseMembrane):
                     node_tuples.append((host, int(p)))
 
             # 通过另一个线程/loop 执行异步 DHT 连接
-            def _do_bootstrap():
+            def _do_bootstrap(node_tuples_snapshot=node_tuples):
+                loop = asyncio.new_event_loop()
                 try:
-                    loop = asyncio.new_event_loop()
-                    loop.run_until_complete(self.dht.bootstrap(node_tuples))
-                    loop.close()
+                    loop.run_until_complete(self.dht.bootstrap(node_tuples_snapshot))
                     return True
-                except Exception as e:
+                except (OSError, RuntimeError, TypeError, ValueError) as e:
                     logger.debug(f"Bootstrap connection failed: {e}")
                     return False
+                finally:
+                    loop.close()
 
             success = _do_bootstrap()
 

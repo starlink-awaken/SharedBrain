@@ -32,14 +32,10 @@ import hashlib
 import importlib
 import os
 import secrets
-import sys
 import time
 from dataclasses import dataclass
 from enum import Enum
-from pathlib import Path
 from typing import ClassVar
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 

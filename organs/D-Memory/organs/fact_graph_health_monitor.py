@@ -16,7 +16,6 @@ FactGraph健康度监控
 from __future__ import annotations
 
 import logging
-import sqlite3
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +23,12 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from organs.D_Memory.organs.fact_graph import FactGraph
+
+from organs.D_Memory.organs.storage_dal import (
+    SQLiteError,
+    SQLiteOperationalError,
+    SQLiteRelationalProvider,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -106,7 +111,7 @@ class FactGraphHealthMonitor:
                 results = fg.query()
                 query_time = (time.monotonic() - t0) * 1000
                 health_status["query_latency_ms"] = round(query_time, 2)
-            except (sqlite3.OperationalError, sqlite3.DatabaseError) as exc:
+            except (SQLiteOperationalError, SQLiteError) as exc:
                 health_status["error"] = f"Query failed: {exc}"
                 return health_status
 
@@ -116,34 +121,38 @@ class FactGraphHealthMonitor:
             else:
                 # 如果query()返回空，尝试直接SQL统计
                 try:
-                    conn = sqlite3.connect(f"file:{fg.db_path}?mode=ro", uri=True)
-                    cursor = conn.execute("SELECT COUNT(*) AS count FROM fact_triples")
-                    row = cursor.fetchone()
-                    health_status["total_triples"] = row[0] if row else 0
-                    conn.close()
-                except (OSError, sqlite3.OperationalError, AttributeError) as exc:
+                    provider = SQLiteRelationalProvider(str(fg.db_path))
+                    try:
+                        row = provider.fetch_one("SELECT COUNT(*) AS count FROM fact_triples")
+                    finally:
+                        provider.disconnect()
+                    health_status["total_triples"] = int(row["count"]) if row else 0
+                except (OSError, SQLiteOperationalError, SQLiteError, AttributeError) as exc:
                     health_status["error"] = f"Count query failed: {exc}"
                     return health_status
 
-            # 测量写入延迟（添加测试三元组后删除）
+            # 测量写入延迟（使用内存数据库隔离，不污染真实存储）
             t0 = time.monotonic()
             try:
-                test_sub = "__health_check__"
-                test_pred = "test"
-                test_obj = str(time.time())
-                fg.add_fact(test_sub, test_pred, test_obj)
+                from .storage_dal import SQLiteRelationalProvider
+
+                # 使用内存数据库测试写入性能，避免污染真实数据
+                in_memory_provider = SQLiteRelationalProvider(":memory:")
+                in_memory_provider.connect()
+                try:
+                    in_memory_provider.execute(
+                        "CREATE TABLE IF NOT EXISTS fact_triples "
+                        "(id INTEGER PRIMARY KEY, sub TEXT, pred TEXT, obj TEXT)"
+                    )
+                    in_memory_provider.execute(
+                        "INSERT INTO fact_triples (sub, pred, obj) VALUES (?, ?, ?)",
+                        ("__health_check__", "test", str(time.time())),
+                    )
+                finally:
+                    in_memory_provider.disconnect()
                 write_time = (time.monotonic() - t0) * 1000
                 health_status["write_latency_ms"] = round(write_time, 2)
-
-                # 清理测试数据（通过查询删除）
-                try:
-                    delete_results = fg.query(sub=test_sub, pred=test_pred, obj=test_obj)
-                    if delete_results:
-                        # 标记删除（实际清理由后台任务处理）
-                        pass
-                except (OSError, sqlite3.OperationalError, AttributeError):
-                    pass  # 清理失败不影响健康状态
-            except (sqlite3.OperationalError, sqlite3.DatabaseError, OSError) as exc:
+            except (SQLiteOperationalError, SQLiteError, OSError) as exc:
                 health_status["error"] = f"Write test failed: {exc}"
                 return health_status
 

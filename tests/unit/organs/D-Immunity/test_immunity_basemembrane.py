@@ -50,6 +50,7 @@ ensure_project_root_on_sys_path()
 # ---------------------------------------------------------------------------
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 from organs.D_Immunity.organs.bayesian_updater import BayesianUpdater

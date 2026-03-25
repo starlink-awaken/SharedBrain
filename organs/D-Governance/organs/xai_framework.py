@@ -557,7 +557,7 @@ class XAIFramework(BaseMembrane):
             self._initialized = True
             print("XAI Framework initialized")
             return True
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error initializing XAI Framework: {e}")
             return False
 

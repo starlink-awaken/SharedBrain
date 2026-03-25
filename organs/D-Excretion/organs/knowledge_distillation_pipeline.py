@@ -130,7 +130,6 @@ class DataQualityAssessment(PipelineStage):
 
     def _score_uniqueness(self, data: Any) -> float:
         """唯一性评分 (基于内容哈希)"""
-        content_hash = hashlib.md5(json.dumps(data, default=str).encode()).hexdigest()
         # 这里可以查询数据库检查重复
         return 1.0  # 假设唯一
 
@@ -295,7 +294,7 @@ class FactGraphIntegration(PipelineStage):
                     fact_id = self._store_entity(item["data"], ctx)
                     if fact_id:
                         fact_ids.append(fact_id)
-            except Exception as e:
+            except (KeyError, TypeError, ValueError) as e:
                 _log.warning(f"Failed to store knowledge item: {e}")
                 ctx.errors.append(str(e))
 
@@ -400,7 +399,7 @@ class KnowledgeDistillationPipeline(BaseMembrane):
         for stage in self.stages:
             try:
                 ctx = stage.process(ctx)
-            except Exception as e:
+            except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.error(f"Pipeline stage {type(stage).__name__} failed for {source_id}: {e}")
                 ctx.errors.append(f"{type(stage).__name__}: {e}")
                 self._error_count += 1

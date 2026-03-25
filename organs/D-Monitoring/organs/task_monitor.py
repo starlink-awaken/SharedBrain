@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import logging
 import time
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import datetime
+from enum import Enum
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -28,7 +29,15 @@ from nucleus.Z_Microkernel.organs.event_bus import (
 
 _log = logging.getLogger(__name__)
 
-__all__ = ["TaskMonitor"]
+__all__ = ["TaskMonitor", "TaskStatus"]
+
+
+class TaskStatus(str, Enum):
+    """任务状态枚举 - 提供类型安全的任务状态定义。"""
+    CREATED = "created"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
 
 
 @dataclass
@@ -39,7 +48,7 @@ class TaskMetric:
     started_at: float | None = None
     completed_at: float | None = None
     duration: float | None = None
-    status: str = "created"
+    status: TaskStatus = TaskStatus.CREATED
     error: str | None = None
     source: str = ""
 
@@ -102,7 +111,7 @@ class TaskMonitor(BaseMembrane):
         self._task_metrics[task_id] = TaskMetric(
             task_id=task_id,
             created_at=event.timestamp.timestamp() if isinstance(event.timestamp, datetime) else time.time(),
-            status="created",
+            status=TaskStatus.CREATED,
             source=event.source,
         )
         _log.info("[TaskMonitor] Task created: %s", task_id)
@@ -116,14 +125,14 @@ class TaskMonitor(BaseMembrane):
         metric = self._task_metrics.get(task_id)
         if metric:
             metric.started_at = event.timestamp.timestamp() if isinstance(event.timestamp, datetime) else time.time()
-            metric.status = "running"
+            metric.status = TaskStatus.RUNNING
         else:
             # 如果没有创建记录，也创建一个
             self._task_metrics[task_id] = TaskMetric(
                 task_id=task_id,
                 created_at=event.timestamp.timestamp() if isinstance(event.timestamp, datetime) else time.time(),
                 started_at=event.timestamp.timestamp() if isinstance(event.timestamp, datetime) else time.time(),
-                status="running",
+                status=TaskStatus.RUNNING,
                 source=event.source,
             )
         _log.debug("[TaskMonitor] Task started: %s", task_id)
@@ -138,7 +147,7 @@ class TaskMonitor(BaseMembrane):
         if metric:
             completed_at = event.timestamp.timestamp() if isinstance(event.timestamp, datetime) else time.time()
             metric.completed_at = completed_at
-            metric.status = "completed"
+            metric.status = TaskStatus.COMPLETED
 
             if metric.started_at:
                 metric.duration = completed_at - metric.started_at
@@ -167,7 +176,7 @@ class TaskMonitor(BaseMembrane):
         if metric:
             completed_at = event.timestamp.timestamp() if isinstance(event.timestamp, datetime) else time.time()
             metric.completed_at = completed_at
-            metric.status = "failed"
+            metric.status = TaskStatus.FAILED
             metric.error = error_msg
 
             if metric.started_at:
@@ -193,7 +202,7 @@ class TaskMonitor(BaseMembrane):
             if hasattr(exporter, "metric_tasks_completed"):
                 exporter.metric_tasks_completed.inc()
         except Exception as e:
-            _log.debug("[TaskMonitor] Failed to export metric to GrafanaExporter: %s", e)
+            _log.warning("[TaskMonitor] Failed to export metric to GrafanaExporter: %s", e)
 
     def get_task_metric(self, task_id: str) -> TaskMetric | None:
         """获取指定任务的指标"""

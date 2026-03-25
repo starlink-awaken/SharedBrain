@@ -7,9 +7,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
-import pytest
 import os
+
+import pytest
+
 from nucleus.Z_Core.L0_Genome.telos_oracle import TelosOracle
+
 
 @pytest.fixture
 def oracle(tmp_path):
@@ -19,7 +22,7 @@ def oracle(tmp_path):
     (telos_dir / "MISSION.md").write_text("# Mission\nTest Mission")
     (telos_dir / "GOALS.md").write_text("# Goals\n1. Goal A\n2. Goal B")
     (telos_dir / "LIMITS.md").write_text("# Limits\n- Limit X")
-    
+
     # Mock BOS_ROOT to use tmp_path
     os.environ["BOS_ROOT"] = str(tmp_path)
     return TelosOracle()

@@ -47,6 +47,7 @@ COMMAND_GROUPS = {
     ],
     "Domain Commands": [
         ("economy", "EU economy and Nectar market"),
+        ("ext", "Manage extensions (market, git, federation)"),
         ("immunity", "Agent security and quarantine"),
         ("genesis", "Archetype, ego, spore management"),
         ("logos", "Fault tolerance and documentation"),
@@ -56,8 +57,9 @@ COMMAND_GROUPS = {
     ],
     "Advanced": [
         ("call", "Make direct BOS-URI call"),
+        ("ext", "Extension framework (modern alternative to plugin)"),
         ("mcp", "Model Context Protocol server"),
-        ("plugin", "Manage SynapsePlugin extensions"),
+        ("plugin", "Manage SynapsePlugin extensions (legacy)"),
         ("workflow", "Execution strategies and thinking paths"),
         ("conductor", "Cycle management and gate reviews"),
         ("genesis", "Genesis system management"),
@@ -73,6 +75,7 @@ QUICK_START_COMMANDS = [
     ("bos daemon start", "Start the cognitive engine"),
     ("bos status", "Monitor system health (offline, no daemon needed)"),
     ("bos health", "Check CLI dependencies"),
+    ("bos ext list", "List installed extensions"),
     ("bos help", "This guide — full command reference"),
 ]
 

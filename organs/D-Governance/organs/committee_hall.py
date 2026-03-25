@@ -159,7 +159,7 @@ class CommitteeHall:
                 self._log_event(
                     rfc_id, "REMOTE_DELIBERATION_REQUESTED", "Broadcasted RFC to federation."
                 )
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error(f"❌ [CommitteeHall] Failed to request remote deliberation: {e}")  # noqa: BLE001
 
     def cast_vote(self, rfc_id: str, role_name: str, vote: str, perspective: str):
@@ -199,7 +199,7 @@ class CommitteeHall:
                 rfc_id, "WEIGHTED_EVALUATION", f"Result: {rfc.status} (Score: {score:.2f})"
             )
             return approved
-        except Exception as e:  # noqa: BLE001
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error(f"❌ [CommitteeHall] Weighted evaluation failed: {e}")
             return False
 
@@ -309,6 +309,6 @@ class CommitteeHall:
                 "op2_result": output_data,
             }
 
-        except Exception as e:  # noqa: BLE001
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error(f"❌ [CommitteeHall] op2 integration failed: {e}")
             return {"status": "error", "message": str(e)}

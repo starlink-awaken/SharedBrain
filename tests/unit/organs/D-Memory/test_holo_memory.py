@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+import time
 
 import pytest
 
@@ -78,7 +79,7 @@ class TestHoloMemory:
     def test_forgetting_curve(self, memory):
         """测试遗忘曲线"""
         # 创建记忆节点
-        memory.wm_store("forgetting_test", "initial", importance=1.0)
+        memory.wm_store("forgetting_test", "initial", importance=1.0, auto_consolidate=False)
 
         # 模拟时间衰减
         for _ in range(10):
@@ -273,7 +274,7 @@ class TestHoloMemoryHealthCheck:
         assert required.issubset(result.keys())
 
     def test_health_check_wm_used_increments(self, holo):
-        holo.wm_store("hc_key", "hc_val")
+        holo.wm_store("hc_key", "hc_val", auto_consolidate=False)
         result = holo.health_check()
         assert result["working_memory_used"] >= 1
 
@@ -352,3 +353,102 @@ class TestHoloMemoryConcurrency:
             t.join(timeout=10)
 
         assert len(errors) == 0, f"Thread safety errors: {errors}"
+
+    def test_thread_safe_concurrent_semantic_search(self, holo):
+        """10 concurrent semantic_search calls must not raise or corrupt state."""
+        import threading
+
+        errors: list[Exception] = []
+        results: list = []
+
+        def searcher(q: str) -> None:
+            try:
+                result = holo.semantic_search(q)
+                results.append(result)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        queries = [f"query_{i}" for i in range(10)]
+        threads = [threading.Thread(target=searcher, args=(q,)) for q in queries]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=30)
+
+        assert not errors, f"semantic_search raised under concurrency: {errors}"
+        # Every call should return a list (empty if embeddings unavailable is valid)
+        assert len(results) == 10, "All 10 search threads must return a result"
+
+    def test_semantic_search_uses_wm_lock(self, holo):
+        """semantic_search must hold _wm_lock during execution to prevent race conditions."""
+        import threading
+        from unittest.mock import patch
+
+        # Replace _wm_lock with a spy lock that records acquire/release calls
+        acquire_calls: list = []
+        release_calls: list = []
+
+        class SpyLock:
+            def __init__(self, real_lock: threading.Lock):
+                self._real = real_lock
+
+            def acquire(self, blocking=True, timeout=-1):
+                acquire_calls.append(time.time())
+                return self._real.acquire(blocking=blocking, timeout=timeout)
+
+            def release(self):
+                release_calls.append(time.time())
+                return self._real.release()
+
+            def __enter__(self):
+                self.acquire()
+                return self
+
+            def __exit__(self, *_):
+                self.release()
+
+        holo._wm_lock = SpyLock(holo._wm_lock)
+
+        # EmbeddingEngine returns None by default (no model loaded), so vectors are never
+        # stored in LTM. We must inject a fake vector directly into LTM AND mock
+        # get_embedding so semantic_search has a non-None query_vec and reaches the lock.
+        import numpy as np
+
+        # Inject a node with a real vector blob directly into LTM
+        fake_vec = np.array([1.0, 0.5, 0.0], dtype=np.float32)
+        with holo._get_connection() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO ltm_nodes
+                (key, value, importance, entropy, created_at, last_accessed, access_count, sacred, tags, vector)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                ("vec_test_key", "test value", 0.5, 0.5, time.time(), time.time(), 0, 0, "[]", fake_vec.tobytes()),
+            )
+            conn.execute(
+                "INSERT OR REPLACE INTO ltm_fts (key, value, tags) VALUES (?, ?, ?)",
+                ("vec_test_key", "test value", ""),
+            )
+            conn.commit()
+
+        # Now mock get_embedding to return a valid vector so semantic_search
+        # does NOT early-return before acquiring the lock
+        try:
+            from organs.D_Memory.organs.embedding_engine import EmbeddingEngine
+
+            with patch.object(EmbeddingEngine, "get_embedding", return_value=fake_vec):
+                holo.semantic_search("test query")
+        except Exception:  # noqa: BLE001
+            pass  # Best-effort: if mocking fails, lock verification still applies
+
+        # Verify lock was acquired and released
+        assert len(acquire_calls) >= 1, (
+            f"_wm_lock.acquire must be called during semantic_search, got {len(acquire_calls)} calls"
+        )
+        assert len(release_calls) >= 1, (
+            f"_wm_lock.release must be called during semantic_search, got {len(release_calls)} calls"
+        )
+        # Lock must be balanced (acquire == release)
+        assert len(release_calls) == len(acquire_calls), (
+            f"_wm_lock must be balanced (acquire={len(acquire_calls)}, release={len(release_calls)})"
+        )

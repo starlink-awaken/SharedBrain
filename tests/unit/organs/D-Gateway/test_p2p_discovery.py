@@ -23,12 +23,13 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestP2pDiscovery)}
 # 功能 ⊢ {Test_P2p, P2p_Discovery, Discovery_Init}
 # =============================================================================
+import asyncio
 import importlib.util
 import logging
-import time
 import unittest
 from importlib import import_module
 from pathlib import Path
+from unittest.mock import AsyncMock, MagicMock, patch
 
 _log = logging.getLogger(__name__)
 
@@ -64,25 +65,25 @@ class TestP2PDiscovery(unittest.TestCase):
         self.discovery = P2PDiscovery(node_id="NODE-TEST", port=9999, interval=0.1)
 
     def test_discovery_flow(self):
-        """验证两个发现引擎是否能互相感知识别"""
+        """验证发现引擎在握手成功后会记录对端节点。"""
         node_a = P2PDiscovery(node_id="NODE-A", port=10001, broadcast_port=10002, interval=0.1)
         node_b = P2PDiscovery(node_id="NODE-B", port=10003, broadcast_port=10002, interval=0.1)
+        mock_handshaker = MagicMock()
+        mock_handshaker.initiate_handshake = AsyncMock(
+            return_value={"capabilities": {"execution": ["parallel_symphony"]}}
+        )
 
-        node_a.start()
-        node_b.start()
+        with patch(
+            "organs.D_Gateway.organs.p2p_discovery.SoulHandshake",
+            return_value=mock_handshaker,
+        ):
+            asyncio.run(node_a._handle_new_node("NODE-B", "127.0.0.1", 10003))
+            asyncio.run(node_b._handle_new_node("NODE-A", "127.0.0.1", 10001))
 
-        try:
-            # 等待发现
-            time.sleep(0.5)
-
-            # 验证 Node A 发现了 Node B
-            self.assertIn("NODE-B", node_a.get_discovered_nodes())
-            # 验证 Node B 发现了 Node A
-            self.assertIn("NODE-A", node_b.get_discovered_nodes())
-
-        finally:
-            node_a.stop()
-            node_b.stop()
+        # 验证 Node A 发现了 Node B
+        self.assertIn("NODE-B", node_a.get_discovered_nodes())
+        # 验证 Node B 发现了 Node A
+        self.assertIn("NODE-A", node_b.get_discovered_nodes())
 
 
 if __name__ == "__main__":

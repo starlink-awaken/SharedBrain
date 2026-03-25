@@ -14,7 +14,7 @@ import asyncio
 import importlib
 import logging
 import pickle
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -156,7 +156,7 @@ class VectorEmbeddingPipeline:
                 self._stats.update(result)
                 return result
 
-            except (asyncio.TimeoutError, RuntimeError, OSError) as e:
+            except (TimeoutError, RuntimeError, OSError) as e:
                 _log.warning(
                     f"[VectorPipeline] Attempt {attempt + 1}/{self._max_retries} "
                     f"failed for item #{item_id}: {e}"
@@ -273,7 +273,7 @@ class VectorEmbeddingPipeline:
 
             # 扩展到目标维度
             vec_bytes = digest
-            target_dim = 1536  # 默认维度
+            target_dim = 1536  # 默认维度; 见 DEFAULT_VECTOR_DIM
             while len(vec_bytes) < target_dim:
                 vec_bytes += hashlib.sha256(vec_bytes).digest()
 
@@ -295,21 +295,24 @@ class VectorEmbeddingPipeline:
 
     def _load_index(self) -> dict:
         """加载向量索引"""
-        if self._index_file.exists():
-            try:
-                with open(self._index_file, "rb") as f:
-                    return pickle.load(f)
-            except (OSError, pickle.PickleError, ValueError) as e:
-                _log.warning(f"[VectorPipeline] Failed to load index: {e}")
-        return {}
+        try:
+            with open(self._index_file, "rb") as f:
+                return pickle.load(f)
+        except FileNotFoundError:
+            return {}
+        except (OSError, pickle.PickleError, ValueError) as e:
+            _log.warning(f"[VectorPipeline] Failed to load index: {e}")
+            return {}
 
     def _save_index(self, index: dict) -> None:
         """保存向量索引"""
         try:
+            self._index_file.parent.mkdir(parents=True, exist_ok=True)
             with open(self._index_file, "wb") as f:
                 pickle.dump(index, f)
         except OSError as e:
             _log.error(f"[VectorPipeline] Failed to save index: {e}")
+            raise
 
     def get_stats(self) -> dict[str, Any]:
         """获取统计信息"""

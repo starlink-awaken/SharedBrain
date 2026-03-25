@@ -13,8 +13,7 @@ from __future__ import annotations
 
 import time
 from datetime import UTC, datetime
-from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -302,7 +301,7 @@ class TestAlertChannels:
 
         assert result is True
 
-    def test_webhook_channel_send(self, requests_mock):
+    def test_webhook_channel_send(self):
         """Webhook通道应发送HTTP请求"""
         channel = WebhookAlertChannel("http://example.com/webhook")
         alert = Alert(
@@ -312,11 +311,16 @@ class TestAlertChannels:
             summary="Test",
         )
 
-        mock_post = requests_mock.post("http://example.com/webhook", json={}, status_code=200)
+        response = MagicMock()
+        response.status = 200
+        response.__enter__.return_value = response
+        response.__exit__.return_value = False
 
-        result = channel.send(alert)
+        with patch("urllib.request.urlopen", return_value=response) as mock_urlopen:
+            result = channel.send(alert)
 
         assert result is True
+        mock_urlopen.assert_called_once()
 
     def test_email_channel_send(self):
         """邮件通道（占位实现）应成功"""
@@ -415,7 +419,7 @@ class TestHarvestAlertManager:
         manager = HarvestAlertManager()
 
         # 应有默认规则
-        active = manager.get_active_alerts()
+        assert manager.get_active_alerts() == []
         # 暂无活跃告警
 
         # 应有日志通道

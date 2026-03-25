@@ -26,10 +26,6 @@ from organs.D_KnowledgeIntegration.core.interfaces import (
     get_freshness_manager,
     get_knowledge_query_service,
 )
-from organs.D_KnowledgeIntegration.services.injection_metrics import (
-    InjectionMetricsCollector,
-    get_injection_metrics_collector,
-)
 
 _log = logging.getLogger(__name__)
 
@@ -99,7 +95,6 @@ class HarvestContextInjector(IEnhancedContextInjector):
     ) -> str:
         """生成包含 Harvest 知识的高保真提示。"""
         t0 = time.monotonic()
-        success = False
         triple_count = 0
         error_msg = ""
 
@@ -117,7 +112,6 @@ class HarvestContextInjector(IEnhancedContextInjector):
             query = knowledge_query or self._derive_query(persona, task_msg)
             if not query:
                 prompt = self._build_prompt(persona, task_msg, workspace_path, [])
-                success = True
             else:
                 # 3. Retrieve relevant knowledge (with retry and degradation)
                 triples = await self._retrieve_knowledge_with_retry(query)
@@ -132,7 +126,6 @@ class HarvestContextInjector(IEnhancedContextInjector):
 
                 # 6. Build enhanced prompt
                 prompt = self._build_prompt(persona, task_msg, workspace_path, fresh_triples)
-                success = True
 
             elapsed_ms = (time.monotonic() - t0) * 1000
             self._inject_count += 1
@@ -154,10 +147,9 @@ class HarvestContextInjector(IEnhancedContextInjector):
             )
             return prompt
 
-        except (OSError, ValueError, KeyError, RuntimeError, Exception) as exc:
+        except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
             elapsed_ms = (time.monotonic() - t0) * 1000
             error_msg = str(exc)
-            success = False
 
             # 记录失败日志
             self._log_injection(

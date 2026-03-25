@@ -19,7 +19,10 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # MetricsCollector
 # ---------------------------------------------------------------------------
-from bos_daemon.metrics import MetricsCollector, get_metrics_collector
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.metrics import (
+    MetricsCollector,
+    get_metrics_collector,
+)
 
 
 class TestMetricsCollector:

@@ -97,7 +97,7 @@ class CommandRegistry:
             self._parsers[name] = cmd_parser
 
         # Also register handlers
-        for name, handler in self._handlers.items():
+        for name, _handler in self._handlers.items():
             if name not in self._parsers:
                 cmd_parser = subparsers.add_parser(name)
                 self._parsers[name] = cmd_parser

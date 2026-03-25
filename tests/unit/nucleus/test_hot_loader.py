@@ -127,7 +127,7 @@ async def test_safe_reload_rollback_on_failure(hot_loader, tmp_path):
 
         # Verify it still has the old status or at least didn't crash
         assert sm.STATUS == 'stable'
-        
+
     finally:
         sys.dont_write_bytecode = False
         if "rollback_pkg.stable_mod" in sys.modules:

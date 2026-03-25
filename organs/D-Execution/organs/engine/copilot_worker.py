@@ -49,7 +49,6 @@ class CopilotWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
 
     def process_task(self, task_payload):
         summary = task_payload.get("summary", "Task")
-        content = task_payload.get("content", "")
         _log.info(f"[{self.agent_id}] 🧠 Auditing: {summary}")
 
         # Enhanced context injection from FactGraph using KnowledgeEnhancementMixin

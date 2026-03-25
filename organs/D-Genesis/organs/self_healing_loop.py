@@ -476,10 +476,6 @@ def _generate_encoding_handler_patch(
     """Add encoding error handling to file operations."""
     if "open(" in original and "encoding=" not in original:
         # Add utf-8 encoding with error handling
-        patched = original.replace(
-            "open(",
-            "open(",  # Will be enhanced with fallback
-        )
         # Add a try/except for encoding issues
         lines = original.splitlines(keepends=True)
         wrapped = [
@@ -503,7 +499,6 @@ def _generate_json_fallback_patch(
     original: str,
 ) -> tuple[str, str, float]:
     """Add JSON parse fallback for malformed JSON."""
-    indent = "    "
     wrapped = ["import json\n"]
     if "json.loads" in original:
         wrapped.append(

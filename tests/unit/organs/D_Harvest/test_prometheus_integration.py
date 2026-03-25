@@ -11,7 +11,6 @@ Prometheus集成测试
 验证Prometheus配置和告警规则的正确性。
 """
 
-import re
 from pathlib import Path
 
 import pytest

@@ -251,7 +251,7 @@ class CrossDomainDependencyAnalyzer(BaseMembrane):
 
         # 5. 模拟dry-run影响
         dry_run_impact = {
-            "affected_domains": list(set(d.target_domain for d in dependencies)),
+            "affected_domains": list({d.target_domain for d in dependencies}),
             "affected_tasks": active_usage.active_tasks if active_usage else [],
             "estimated_cascade_deletions": len(dependencies),
         }

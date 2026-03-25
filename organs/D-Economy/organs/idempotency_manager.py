@@ -11,10 +11,12 @@ Purpose: Idempotency manager to prevent duplicate energy billing
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import time
 from collections import OrderedDict
 from dataclasses import dataclass
+from pathlib import Path
 from threading import Lock
 from typing import Any
 
@@ -40,10 +42,12 @@ class IdempotencyManager:
     - 维护滑动窗口缓存（默认 10 秒）
     - 支持两种来源：EventBus 和 Coordinator
     - 任一来源处理后，另一来源会被去重
+    - 持久化到 JSON 文件，进程重启后可恢复（LRU 策略）
     """
 
     DEFAULT_WINDOW_SECONDS: float = 10.0
     DEFAULT_MAX_RECORDS: int = 1000
+    _PERSIST_FILE = "idempotency_cache.json"
 
     def __init__(
         self,
@@ -57,11 +61,68 @@ class IdempotencyManager:
         self._cache: OrderedDict[str, IdempotentRecord] = OrderedDict()
         self._lock = Lock()
 
+        # 持久化路径
+        self._persist_path = self._get_persist_path()
+        self._persist_path.parent.mkdir(parents=True, exist_ok=True)
+
+        # 启动时恢复缓存
+        self._restore_from_disk()
+
         _log.info(
-            "[IdempotencyManager] Initialized (window=%ss, max=%d)",
+            "[IdempotencyManager] Initialized (window=%ss, max=%d, persist=%s)",
             window_seconds,
             max_records,
+            self._persist_path,
         )
+
+    def _get_persist_path(self) -> Path:
+        """获取持久化文件路径"""
+        try:
+            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
+            base = PathResolver.get_runtime_dir()
+        except (ImportError, AttributeError, OSError, RuntimeError):
+            base = Path("/tmp")
+        return base / "economy" / self._PERSIST_FILE
+
+    def _persist_to_disk(self) -> None:
+        """持久化缓存到磁盘"""
+        try:
+            data = {
+                key: {
+                    "trace_id": rec.trace_id,
+                    "source": rec.source,
+                    "amount": rec.amount,
+                    "processed_at": rec.processed_at,
+                }
+                for key, rec in self._cache.items()
+            }
+            with open(self._persist_path, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+        except (OSError, TypeError, ValueError) as e:
+            _log.debug("[IdempotencyManager] Failed to persist cache: %s", e)
+
+    def _restore_from_disk(self) -> None:
+        """从磁盘恢复缓存（仅恢复未过期的记录）"""
+        if not self._persist_path.exists():
+            return
+        try:
+            with open(self._persist_path, encoding="utf-8") as f:
+                data = json.load(f)
+            now = time.time()
+            cutoff = now - self._window_seconds
+            restored = 0
+            for key, rec_data in data.items():
+                if rec_data["processed_at"] >= cutoff:
+                    self._cache[key] = IdempotentRecord(**rec_data)
+                    restored += 1
+            if restored > 0:
+                _log.info(
+                    "[IdempotencyManager] Restored %d records from disk",
+                    restored,
+                )
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as e:
+            _log.debug("[IdempotencyManager] Failed to restore cache: %s", e)
 
     def check_and_mark(
         self,
@@ -120,8 +181,9 @@ class IdempotencyManager:
 
     def _make_key(self, trace_id: str, amount: float) -> str:
         """生成幂等键"""
-        # 包含 trace_id 和 amount，防止同一 trace_id 下不同金额的操作被误判
-        content = f"{trace_id}:{amount:.10f}"
+        # Use repr() for precise float representation — avoids collisions from
+        # the .10f format where different floats can produce the same string.
+        content = f"{trace_id}:{repr(amount)}"
         return hashlib.sha256(content.encode()).hexdigest()[:16]
 
     def _cleanup_expired(self, now: float) -> None:

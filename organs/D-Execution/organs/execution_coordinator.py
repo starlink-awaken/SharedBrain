@@ -468,8 +468,6 @@ class ExecutionCoordinator(BaseMembrane):
 
         return {"status": "error", "message": f"Task '{task_id}' not found"}
 
-        return {"status": "error", "message": f"Task '{task_id}' not found"}
-
     def _compat_results_list(self) -> dict[str, Any]:
         db_path = getattr(self.agent_orchestrator, "db_path", None)
         if db_path:

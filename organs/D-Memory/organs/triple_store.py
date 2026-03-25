@@ -13,6 +13,7 @@ Summary: "Triple store — fact insertion, CRDT-aware merge, artifact/experience
 from __future__ import annotations
 
 import asyncio
+import collections
 import functools
 import hashlib
 import importlib
@@ -29,6 +30,13 @@ from .storage_dal import SQLiteError
 _log = logging.getLogger(__name__)
 
 
+# Bounded in-memory caches — keyed by fact_id to avoid unbounded growth
+_VC_CACHE: "collections.OrderedDict[str, dict]" = collections.OrderedDict()
+_MAX_VC_CACHE_SIZE = 4096
+_EDGE_CACHE: "collections.OrderedDict[str, Any]" = collections.OrderedDict()
+_MAX_EDGE_CACHE_SIZE = 4096
+
+
 @functools.lru_cache(maxsize=1024)
 def _json_loads_cached(s: str) -> dict:
     return json.loads(s)
@@ -38,7 +46,7 @@ def _load_reputation_ledger() -> Any | None:
     """Load reputation ledger with EventBus fallback."""
     # First try EventBus-based approach
     try:
-        from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, BosEvent, EventType
+        from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
         _log.debug("[FactGraph] EventBus available for reputation events")
         return _EventBusReputationProxy()
     except (ImportError, ModuleNotFoundError, AttributeError, OSError):
@@ -87,7 +95,7 @@ class _EventBusReputationProxy:
     def record_fact_importance(self, sub: str, pred: str, obj: str, importance: float):
         """Emit event for fact importance tracking."""
         try:
-            from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, BosEvent, EventType
+            from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
             event = BosEvent(
                 event_type=EventType.METRIC_RECORDED,
                 source="triple_store",
@@ -139,12 +147,47 @@ def _load_router() -> Any | None:
 class TripleStore:
     """SQLite-backed triple storage with CRDT-aware merge logic."""
 
-    def __init__(self, storage, vc_cache: dict, edge_cache, loop=None):
+    def __init__(self, storage, vc_cache: dict[str, dict] | None = None, edge_cache=None, loop=None):
         self._storage = storage
-        self._vc_cache = vc_cache
+        self._vc_cache = vc_cache if vc_cache is not None else _VC_CACHE
         self._edge_cache = edge_cache
         self._loop = loop
         self._init_db()
+
+    # ── Bounded in-process caches (evict oldest when full) ──────────────────
+
+    def _get_vc(self, key: str):
+        """LRU-style get from bounded _VC_CACHE."""
+        cache = self._vc_cache
+        val = cache.get(key)
+        if val is not None and isinstance(cache, collections.OrderedDict):
+            # Move to end (most-recently-used) to aid eviction
+            collections.OrderedDict.move_to_end(cache, key)
+        return val
+
+    def _set_vc(self, key: str, val: dict) -> None:
+        """Bounded set: evict oldest 10% entries when at capacity."""
+        cache = self._vc_cache
+        if isinstance(cache, collections.OrderedDict) and len(cache) >= _MAX_VC_CACHE_SIZE:
+            evict = _MAX_VC_CACHE_SIZE // 10
+            for _ in range(evict):
+                cache.pop(next(iter(cache)))
+        cache[key] = val
+
+    def _invalidate_edge(self, pattern: str) -> None:
+        """Bounded edge-cache invalidation."""
+        if self._edge_cache is not None and hasattr(self._edge_cache, "invalidate_pattern"):
+            self._edge_cache.invalidate_pattern(pattern)
+            return
+
+        if len(_EDGE_CACHE) >= _MAX_EDGE_CACHE_SIZE:
+            evict = _MAX_EDGE_CACHE_SIZE // 10
+            for _ in range(evict):
+                _EDGE_CACHE.pop(next(iter(_EDGE_CACHE)))
+        # Invalidate keys matching pattern (prefix match)
+        for k in list(_EDGE_CACHE.keys()):
+            if k.startswith(pattern):
+                del _EDGE_CACHE[k]
 
     def _init_db(self):
         """初始化三元组存储表 (PB-5: 增加生命周期元数据与平滑迁移)"""
@@ -247,11 +290,11 @@ class TripleStore:
 
                     if existing:
                         fact_id = existing["id"]
-                        ex_vc = self._vc_cache.get(fact_id)
+                        ex_vc = self._get_vc(fact_id)
                         if ex_vc is None:
                             try:
                                 ex_vc = json.loads(existing["vector_clock"] or "{}")
-                                self._vc_cache[fact_id] = ex_vc
+                                self._set_vc(fact_id, ex_vc)
                             except json.JSONDecodeError:
                                 ex_vc = {}
 
@@ -267,16 +310,24 @@ class TripleStore:
                             reputation_ledger,
                         )
 
+                        merged_vc = merge_clocks(in_vc, ex_vc)
                         final_vc = ex_vc
                         if apply_update:
-                            final_vc = merge_clocks(in_vc, ex_vc)
-                            self._vc_cache[fact_id] = final_vc
+                            final_vc = merged_vc
+                            self._set_vc(fact_id, final_vc)
                             vc_str = json.dumps(final_vc)
                             meta_str = json.dumps(metadata) if metadata else "{}"
                             conn.execute(
                                 "UPDATE fact_triples SET metadata=?, vector_clock=?, "
                                 "lamport_clock=?, source_node_id=?, importance=? WHERE id=?",
                                 (meta_str, vc_str, in_lamport, in_node_id, in_importance, fact_id),
+                            )
+                        elif merged_vc != ex_vc:
+                            final_vc = merged_vc
+                            self._set_vc(fact_id, final_vc)
+                            conn.execute(
+                                "UPDATE fact_triples SET vector_clock=? WHERE id=?",
+                                (json.dumps(final_vc), fact_id),
                             )
                         ids.append(fact_id)
                     else:
@@ -300,7 +351,7 @@ class TripleStore:
                             ),
                         )
                         ids.append(fact_id)
-                        self._vc_cache[fact_id] = in_vc
+                        self._set_vc(fact_id, in_vc)
                         final_vc = in_vc
 
                     if not _remote_sync:
@@ -345,8 +396,11 @@ class TripleStore:
                 except (RuntimeError, AttributeError, OSError) as exc:
                     _log.debug("[FactGraph] Failed to schedule broadcast: %s", exc)
 
-        for sub, pred, _obj, _metadata in facts:
-            self._edge_cache.invalidate_pattern(f"fact:{sub}:{pred}:")
+        if self._edge_cache is not None and hasattr(self._edge_cache, "invalidate_all"):
+            self._edge_cache.invalidate_all()
+        else:
+            for sub, pred, _obj, _metadata in facts:
+                self._invalidate_edge(f"fact:{sub}:{pred}:")
 
         return ids
 
@@ -539,9 +593,9 @@ class TripleStore:
                 sql = """
                     SELECT ft.id, ft.sub, ft.pred, ft.obj, ft.metadata,
                            ft.timestamp, ft.importance, ft.source_node_id,
-                           fts.rank as search_rank
-                    FROM fact_triples_fts fts
-                    JOIN fact_triples ft ON fts.id = ft.id
+                           bm25(fact_triples_fts) AS search_rank
+                    FROM fact_triples_fts
+                    JOIN fact_triples ft ON fact_triples_fts.id = ft.id
                     WHERE fact_triples_fts MATCH ?
                     ORDER BY search_rank DESC
                     LIMIT ?

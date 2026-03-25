@@ -5,9 +5,9 @@
 # ---
 """D-Harvest 共享模块"""
 from organs.D_Harvest.shared.knowledge_transformer import (
-    Triple,
-    TransformResult,
     KnowledgeToTripleTransformer,
+    TransformResult,
+    Triple,
     transform_knowledge_item,
 )
 

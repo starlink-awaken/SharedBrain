@@ -22,21 +22,19 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ loads(e, UnifiedExtension)}
 # 功能 ⊢ {Dynamic_Loading, Security_Validation, Sandbox_Execution}
 # =============================================================================
-
 import hashlib
+import importlib
 import importlib.util
-import json
 import logging
-import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
-from urllib.parse import urlparse
+from typing import Any
 
 import yaml
 
@@ -47,6 +45,33 @@ from organs.D_Execution.organs.extension_interface import (
 )
 
 _log = logging.getLogger(__name__)
+
+
+def _load_extension_sandbox_components() -> tuple[type[Any], type[Any]]:
+    try:
+        extension_sandbox_mod = importlib.import_module(
+            "organs.D_Immunity.organs.extension_sandbox"
+        )
+    except (ImportError, ModuleNotFoundError, AttributeError):
+        raise
+    return (
+        extension_sandbox_mod.ExtensionSandbox,
+        extension_sandbox_mod.SandboxConfig,
+    )
+
+
+def _load_security_validator_components() -> tuple[type[Any], type[Any], Callable[[], Any]]:
+    try:
+        extension_security_validator_mod = importlib.import_module(
+            "organs.D_Immunity.organs.extension_security_validator"
+        )
+    except (ImportError, ModuleNotFoundError, AttributeError):
+        raise
+    return (
+        extension_security_validator_mod.ExtensionSecurityValidator,
+        extension_security_validator_mod.SecurityReport,
+        extension_security_validator_mod.get_extension_security_validator,
+    )
 
 
 @dataclass
@@ -69,16 +94,7 @@ class LoadResult:
     manifest: ExtensionManifest | None = None
     error: str | None = None
     warnings: list[str] = field(default_factory=list)
-
-
-@dataclass
-class SecurityReport:
-    """Security validation report for an extension."""
-
-    passed: bool
-    score: float  # 0.0 - 100.0
-    issues: list[dict] = field(default_factory=list)
-    permissions: list[str] = field(default_factory=list)
+    security_report: Any | None = None  # Phase 2
 
 
 class ExtensionLoader(BaseMembrane):
@@ -89,12 +105,13 @@ class ExtensionLoader(BaseMembrane):
     - Located in D-Execution (L3) ✅
     - Uses BaseMembrane for security integration ✅
     - Communicates via BOS-URI (no direct D-* imports) ✅
-    - Delegates security to D-Immunity (via callbacks) ✅
+    - Integrates with D-Immunity security (Phase 2) ✅
+    - Supports sandbox isolation (Phase 2) ✅
 
     Features:
     - Load from local path, git repo, or extension market
-    - Security scanning and validation
-    - Sandbox isolation (preparation for Phase 2)
+    - Security scanning and validation (D-Immunity integration)
+    - Sandbox isolation (container-level)
     - Hot reload support
     """
 
@@ -105,27 +122,75 @@ class ExtensionLoader(BaseMembrane):
         "/usr/local/lib/sharedbrain/extensions",  # System extensions
     ]
 
-    def __init__(self):
+    # Security policy levels
+    SECURITY_STRICT = "strict"      # Reject any findings above low
+    SECURITY_MODERATE = "moderate"  # Reject critical/high findings
+    SECURITY_PERMISSIVE = "permissive"  # Reject only critical
+
+    def __init__(self, security_policy: str = SECURITY_MODERATE):
         super().__init__(metadata_path="organs/D_Execution/organs/extension_loader.py")
-        
+
         self._loaded_extensions: dict[str, UnifiedExtension] = {}
         self._extension_modules: dict[str, Any] = {}
-        self._security_validator: Callable | None = None
-        self._sandbox_factory: Callable | None = None
-        
+        self._security_validator: Any | None = None
+        self._sandbox: Any | None = None
+        self._security_policy = security_policy
+
+        # Phase 2: Initialize security components
+        self._init_security_components()
+
         # Create extension directories if needed
         self._ensure_extension_paths()
+
+    def _init_security_components(self) -> None:
+        """Initialize Phase 2 security components."""
+        try:
+            _, _, get_security_validator = _load_security_validator_components()
+            self._security_validator = get_security_validator()
+            _log.info("ExtensionSecurityValidator initialized")
+        except (
+            AttributeError,
+            ImportError,
+            ModuleNotFoundError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as e:
+            _log.warning("Failed to initialize security validator: %s", e)
+
+        try:
+            extension_sandbox_cls, _ = _load_extension_sandbox_components()
+            self._sandbox = extension_sandbox_cls()
+            _log.info("ExtensionSandbox initialized (level: %s)",
+                     self._sandbox._isolation_level)
+        except (
+            AttributeError,
+            ImportError,
+            ModuleNotFoundError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as e:
+            _log.warning("Failed to initialize sandbox: %s", e)
 
     def _ensure_extension_paths(self) -> None:
         """Ensure extension directories exist."""
         for path in self.EXTENSION_SEARCH_PATHS:
-            expanded = Path(path).expanduser()
-            expanded.mkdir(parents=True, exist_ok=True)
+            try:
+                expanded = Path(path).expanduser()
+                # Only create user-writable paths, skip system paths
+                if "/usr/" not in str(expanded) and "/opt/" not in str(expanded):
+                    expanded.mkdir(parents=True, exist_ok=True)
+            except PermissionError:
+                # Skip paths we don't have permission to create
+                pass
 
     def set_security_validator(self, validator: Callable) -> None:
         """
         Set the security validation callback.
-        
+
         Args:
             validator: Function that takes a path and returns SecurityReport
         """
@@ -134,7 +199,7 @@ class ExtensionLoader(BaseMembrane):
     def set_sandbox_factory(self, factory: Callable) -> None:
         """
         Set the sandbox factory for isolated execution.
-        
+
         Args:
             factory: Function that creates a sandbox context
         """
@@ -144,12 +209,13 @@ class ExtensionLoader(BaseMembrane):
     # Public API: Load Methods
     # =====================================================================
 
-    def load(self, source: ExtensionSource) -> LoadResult:
+    def load(self, source: ExtensionSource, use_sandbox: bool = False) -> LoadResult:
         """
         Load an extension from a source.
 
         Args:
             source: ExtensionSource describing where to load from
+            use_sandbox: Whether to load extension in sandbox (Phase 2)
 
         Returns:
             LoadResult with extension instance or error
@@ -173,30 +239,37 @@ class ExtensionLoader(BaseMembrane):
                         error="Checksum verification failed",
                     )
 
-            # Phase 3: Security scan
-            security_report = self._perform_security_scan(package_path)
-            if not security_report.passed:
+            # Phase 3: Security validation (Phase 2 enhanced)
+            security_report = self._perform_security_validation(package_path)
+            if not self._check_security_policy(security_report):
                 return LoadResult(
                     success=False,
-                    error=f"Security scan failed: {security_report.issues}",
+                    error=f"Security validation failed (score: {security_report.score}, TL: {security_report.threat_level})",
+                    security_report=security_report,
                 )
 
             # Phase 4: Load and instantiate
-            result = self._load_from_path(package_path)
-            
+            if use_sandbox and self._sandbox:
+                # Phase 2: Sandbox execution
+                result = self._load_in_sandbox(package_path, security_report)
+            else:
+                # Phase 1: Direct loading
+                result = self._load_from_path(package_path)
+
             if result.success and result.extension:
                 # Register in local cache
                 self._loaded_extensions[result.manifest.extension_id] = result.extension
-                
+
                 _log.info(
-                    "Successfully loaded extension %s v%s",
+                    "Successfully loaded extension %s v%s (security score: %.1f)",
                     result.manifest.extension_id,
                     result.manifest.version,
+                    security_report.score if security_report else 100.0,
                 )
 
             return result
 
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, SyntaxError, TypeError, ValueError) as e:
             _log.exception("Extension loading failed: %s", e)
             return LoadResult(success=False, error=str(e))
 
@@ -213,7 +286,7 @@ class ExtensionLoader(BaseMembrane):
     ) -> LoadResult:
         """
         Load extension from extension market.
-        
+
         Args:
             extension_id: Extension identifier in the market
             version: Version to load (default: latest)
@@ -222,7 +295,7 @@ class ExtensionLoader(BaseMembrane):
         # This will be fully implemented in Phase 4
         # For now, use a placeholder market client
         _log.info("Loading %s@%s from market", extension_id, version)
-        
+
         try:
             package_path = self._download_from_market(
                 extension_id, version, market_url
@@ -239,7 +312,7 @@ class ExtensionLoader(BaseMembrane):
                     success=False,
                     error=f"Extension {extension_id}@{version} not found in market",
                 )
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             return LoadResult(success=False, error=str(e))
 
     def unload(self, extension_id: str) -> bool:
@@ -258,21 +331,21 @@ class ExtensionLoader(BaseMembrane):
 
         try:
             extension = self._loaded_extensions[extension_id]
-            
+
             # Deactivate if active
             if extension.is_active:
                 extension.deactivate()
-            
+
             # Remove from cache
             del self._loaded_extensions[extension_id]
-            
+
             if extension_id in self._extension_modules:
                 del self._extension_modules[extension_id]
 
             _log.info("Unloaded extension %s", extension_id)
             return True
 
-        except Exception as e:
+        except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error("Failed to unload extension %s: %s", extension_id, e)
             return False
 
@@ -285,8 +358,6 @@ class ExtensionLoader(BaseMembrane):
             )
 
         # Get original source (stored in extension metadata)
-        extension = self._loaded_extensions[extension_id]
-        
         # TODO: Store and retrieve original source
         # For now, require manual reload
         return LoadResult(
@@ -301,12 +372,12 @@ class ExtensionLoader(BaseMembrane):
     def discover_local(self) -> list[ExtensionManifest]:
         """Discover available extensions in local paths."""
         manifests = []
-        
+
         for path in self.EXTENSION_SEARCH_PATHS:
             expanded = Path(path).expanduser()
             if not expanded.exists():
                 continue
-                
+
             for item in expanded.iterdir():
                 if item.is_dir():
                     manifest = self._read_manifest(item)
@@ -322,7 +393,7 @@ class ExtensionLoader(BaseMembrane):
             try:
                 manifest = ext.get_manifest()
                 result.append((ext_id, manifest))
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.error("Failed to get manifest for %s: %s", ext_id, e)
         return result
 
@@ -335,16 +406,16 @@ class ExtensionLoader(BaseMembrane):
         if source.source_type == "local":
             path = Path(source.location).expanduser()
             return path if path.exists() else None
-            
+
         elif source.source_type == "git":
             return self._clone_git_repo(source.location, source.version)
-            
+
         elif source.source_type == "market":
             return Path(source.location) if Path(source.location).exists() else None
-            
+
         elif source.source_type == "zip":
             return self._extract_zip(source.location)
-            
+
         else:
             _log.error("Unknown source type: %s", source.source_type)
             return None
@@ -352,7 +423,7 @@ class ExtensionLoader(BaseMembrane):
     def _load_from_path(self, path: Path) -> LoadResult:
         """Load extension from a local path."""
         path = Path(path)
-        
+
         # Read manifest
         manifest = self._read_manifest(path)
         if not manifest:
@@ -387,14 +458,14 @@ class ExtensionLoader(BaseMembrane):
 
             # Instantiate
             extension = extension_class()
-            
+
             return LoadResult(
                 success=True,
                 extension=extension,
                 manifest=manifest,
             )
 
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, SyntaxError, TypeError, ValueError) as e:
             _log.exception("Failed to load extension from %s: %s", path, e)
             return LoadResult(success=False, error=str(e))
 
@@ -407,7 +478,7 @@ class ExtensionLoader(BaseMembrane):
                 return None
 
         try:
-            with open(manifest_file) as f:
+            with open(manifest_file, encoding="utf-8") as f:
                 data = yaml.safe_load(f)
 
             return ExtensionManifest(
@@ -423,7 +494,7 @@ class ExtensionLoader(BaseMembrane):
                 requires_network=data.get("requires_network", False),
             )
 
-        except Exception as e:
+        except (OSError, TypeError, ValueError, yaml.YAMLError) as e:
             _log.error("Failed to read manifest from %s: %s", path, e)
             return None
 
@@ -443,20 +514,20 @@ class ExtensionLoader(BaseMembrane):
         try:
             # Create a unique module name
             module_name = f"_extension_{extension_id}_{hash(str(path))}"
-            
+
             # Load the module
             spec = importlib.util.spec_from_file_location(module_name, module_file)
             if not spec or not spec.loader:
                 return None
-                
+
             module = importlib.util.module_from_spec(spec)
             sys.modules[module_name] = module
             spec.loader.exec_module(module)
-            
+
             self._extension_modules[extension_id] = module
             return module
 
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, SyntaxError, TypeError, ValueError) as e:
             _log.error("Failed to import module from %s: %s", module_file, e)
             return None
 
@@ -484,13 +555,13 @@ class ExtensionLoader(BaseMembrane):
                     if file.is_file():
                         sha256.update(file.read_bytes())
                 sha256 = sha256.hexdigest()
-                
+
             return sha256 == expected
-        except Exception as e:
+        except OSError as e:
             _log.error("Checksum verification failed: %s", e)
             return False
 
-    def _perform_security_scan(self, path: Path) -> SecurityReport:
+    def _perform_security_scan(self, path: Path) -> Any:
         """Perform security scan on extension package."""
         # If a custom validator is set, use it
         if self._security_validator:
@@ -499,7 +570,7 @@ class ExtensionLoader(BaseMembrane):
         # Basic security checks (Phase 1)
         issues = []
         permissions = []
-        
+
         # Check for suspicious patterns
         suspicious_patterns = [
             b"__import__",
@@ -508,7 +579,7 @@ class ExtensionLoader(BaseMembrane):
             b"os.system",
             b"subprocess.call",
         ]
-        
+
         for file in path.rglob("*.py"):
             try:
                 content = file.read_bytes()
@@ -519,7 +590,7 @@ class ExtensionLoader(BaseMembrane):
                             "pattern": pattern.decode(),
                             "severity": "warning",
                         })
-            except Exception as e:
+            except OSError as e:
                 issues.append({
                     "file": str(file),
                     "error": str(e),
@@ -529,12 +600,13 @@ class ExtensionLoader(BaseMembrane):
         # Calculate score
         score = 100.0 - (len(issues) * 5.0)
         score = max(0.0, score)
-        
+
         passed = score >= 80.0 and not any(
             i.get("severity") == "error" for i in issues
         )
 
-        return SecurityReport(
+        _, security_report_cls, _ = _load_security_validator_components()
+        return security_report_cls(
             passed=passed,
             score=score,
             issues=issues,
@@ -545,27 +617,27 @@ class ExtensionLoader(BaseMembrane):
         """Clone a git repository to temp directory."""
         try:
             temp_dir = Path(tempfile.mkdtemp(prefix="ext_"))
-            
+
             cmd = ["git", "clone", "--depth", "1"]
             if ref != "latest":
                 cmd.extend(["--branch", ref])
             cmd.extend([url, str(temp_dir)])
-            
+
             result = subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
                 timeout=120,
             )
-            
+
             if result.returncode == 0:
                 return temp_dir
             else:
                 _log.error("Git clone failed: %s", result.stderr)
                 shutil.rmtree(temp_dir, ignore_errors=True)
                 return None
-                
-        except Exception as e:
+
+        except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as e:
             _log.error("Failed to clone git repo: %s", e)
             return None
 
@@ -573,15 +645,170 @@ class ExtensionLoader(BaseMembrane):
         """Extract zip file to temp directory."""
         try:
             temp_dir = Path(tempfile.mkdtemp(prefix="ext_"))
-            
-            with zipfile.ZipFile(zip_path, 'r') as z:
+
+            with zipfile.ZipFile(zip_path, "r") as z:
                 z.extractall(temp_dir)
-                
+
             return temp_dir
-            
-        except Exception as e:
+
+        except (OSError, ValueError, zipfile.BadZipFile, zipfile.LargeZipFile) as e:
             _log.error("Failed to extract zip: %s", e)
             return None
+
+    # =================================================================
+    # Phase 2: Security Methods
+    # =================================================================
+
+    def _perform_security_validation(self, package_path: Path) -> Any:
+        """
+        Perform comprehensive security validation (Phase 2).
+
+        Args:
+            package_path: Path to extension package
+
+        Returns:
+            SecurityReport with validation results
+        """
+        if self._security_validator:
+            return self._security_validator.validate(package_path)
+        else:
+            # Fallback to basic validation
+            return self._perform_security_scan(package_path)
+
+    def _check_security_policy(self, report: Any) -> bool:
+        """
+        Check if security report passes current policy.
+
+        Args:
+            report: Security validation report
+
+        Returns:
+            True if passes policy
+        """
+        if not report:
+            return False
+
+        # Critical findings always reject
+        if report.threat_level >= 4:
+            return False
+
+        if self._security_policy == self.SECURITY_STRICT:
+            # Strict: Only accept high scores and low threat levels
+            return report.score >= 90 and report.threat_level <= 1
+
+        elif self._security_policy == self.SECURITY_MODERATE:
+            # Moderate: Accept medium scores, reject high TL
+            return report.score >= 70 and report.threat_level <= 2
+
+        elif self._security_policy == self.SECURITY_PERMISSIVE:
+            # Permissive: Accept unless critical findings
+            return report.threat_level <= 3
+
+        return report.passed
+
+    def _load_in_sandbox(
+        self,
+        package_path: Path,
+        security_report: Any,
+    ) -> LoadResult:
+        """
+        Load extension in sandbox (Phase 2).
+
+        Args:
+            package_path: Path to extension
+            security_report: Security validation report
+
+        Returns:
+            LoadResult
+        """
+        if not self._sandbox:
+            return LoadResult(
+                success=False,
+                error="Sandbox not available",
+            )
+
+        try:
+            # Configure sandbox based on security report
+            _, sandbox_config_cls = _load_extension_sandbox_components()
+            config = sandbox_config_cls(
+                max_memory_mb=256,
+                max_cpu_percent=50.0,
+                max_wall_time_seconds=30.0,
+                network_mode="none" if security_report.threat_level > 0 else "restricted",
+            )
+
+            # Execute extension in sandbox
+            result = self._sandbox.execute_extension(
+                package_path,
+                task_payload={"action": "initialize"},
+                config=config,
+            )
+
+            if result.success:
+                # For sandboxed execution, we need to load differently
+                # The extension runs in subprocess, not in-process
+                _log.info("Extension loaded in sandbox mode (subprocess isolation)")
+
+                # Read manifest for metadata
+                manifest = self._read_manifest(package_path)
+
+                # Create a proxy extension (for sandboxed mode)
+                # In full implementation, this would create a proxy that
+                # communicates with the sandboxed subprocess
+                return LoadResult(
+                    success=True,
+                    manifest=manifest,
+                    error=None,
+                    warnings=["Running in sandbox mode - limited functionality"],
+                )
+            else:
+                return LoadResult(
+                    success=False,
+                    error=f"Sandbox execution failed: {result.stderr}",
+                )
+
+        except (
+            AttributeError,
+            ImportError,
+            ModuleNotFoundError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as e:
+            _log.exception("Sandbox loading failed: %s", e)
+            return LoadResult(success=False, error=str(e))
+
+    def get_security_policy(self) -> str:
+        """Get current security policy."""
+        return self._security_policy
+
+    def set_security_policy(self, policy: str) -> None:
+        """
+        Set security policy.
+
+        Args:
+            policy: One of SECURITY_STRICT, SECURITY_MODERATE, SECURITY_PERMISSIVE
+        """
+        valid_policies = [
+            self.SECURITY_STRICT,
+            self.SECURITY_MODERATE,
+            self.SECURITY_PERMISSIVE,
+        ]
+        if policy in valid_policies:
+            self._security_policy = policy
+            _log.info("Security policy set to: %s", policy)
+        else:
+            raise ValueError(f"Invalid security policy: {policy}")
+
+    def get_security_status(self) -> dict[str, Any]:
+        """Get security component status."""
+        return {
+            "security_policy": self._security_policy,
+            "validator_available": self._security_validator is not None,
+            "sandbox_available": self._sandbox is not None,
+            "sandbox_level": self._sandbox._isolation_level if self._sandbox else None,
+        }
 
     def _download_from_market(
         self,

@@ -21,7 +21,7 @@ _log = logging.getLogger(__name__)
 def _load_evolution_loop_class() -> type[Any] | None:
     try:
         evolution_loop_mod = importlib.import_module("organs.D_Genesis.organs.evolution_loop")
-        return getattr(evolution_loop_mod, "EvolutionLoop")
+        return evolution_loop_mod.EvolutionLoop
     except (ImportError, ModuleNotFoundError, AttributeError):
         return None
 
@@ -31,7 +31,7 @@ def _load_learning_evolution_bridge_class() -> type[Any] | None:
         learning_bridge_mod = importlib.import_module(
             "organs.D_Genesis.organs.learning_evolution_bridge"
         )
-        return getattr(learning_bridge_mod, "LearningEvolutionBridge")
+        return learning_bridge_mod.LearningEvolutionBridge
     except (ImportError, ModuleNotFoundError, AttributeError):
         return None
 

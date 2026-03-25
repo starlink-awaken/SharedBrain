@@ -23,17 +23,19 @@ import json
 import logging
 import threading
 import time
+import urllib.request
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
 
-class AlertSeverity(str, Enum):
+class AlertSeverity(StrEnum):
     """告警严重级别"""
 
     CRITICAL = "critical"
@@ -41,7 +43,7 @@ class AlertSeverity(str, Enum):
     INFO = "info"
 
 
-class AlertStatus(str, Enum):
+class AlertStatus(StrEnum):
     """告警状态"""
 
     FIRING = "firing"  # 触发中
@@ -235,8 +237,15 @@ class AlertRuleEvaluator:
                                 new_alerts.append(alert)
                                 logger.warning(f"Alert triggered: {rule.name}")
                         else:
-                            # 首次满足条件，进入pending
-                            self._pending_fingerprints[expected_fingerprint] = current_time
+                            if rule.for_duration <= 0:
+                                # 无等待窗口时首次命中立即触发。
+                                alert = self._create_alert(rule)
+                                self._active_fingerprints[expected_fingerprint] = alert
+                                new_alerts.append(alert)
+                                logger.warning(f"Alert triggered: {rule.name}")
+                            else:
+                                # 首次满足条件，进入pending
+                                self._pending_fingerprints[expected_fingerprint] = current_time
 
                     else:
                         # 条件不满足
@@ -252,7 +261,7 @@ class AlertRuleEvaluator:
                         if expected_fingerprint in self._pending_fingerprints:
                             del self._pending_fingerprints[expected_fingerprint]
 
-                except Exception as e:
+                except (KeyError, TypeError, ValueError, RuntimeError) as e:
                     logger.error(f"Error evaluating rule {rule.name}: {e}")
 
             return new_alerts
@@ -376,9 +385,6 @@ class WebhookAlertChannel(AlertChannel):
     def send(self, alert: Alert) -> bool:
         """发送告警到Webhook"""
         try:
-            import json
-            import urllib.request
-
             payload = {
                 "alert": alert.to_dict(),
                 "timestamp": datetime.now(UTC).isoformat(),
@@ -395,7 +401,7 @@ class WebhookAlertChannel(AlertChannel):
             with urllib.request.urlopen(req, timeout=self.timeout) as response:
                 return response.status == 200
 
-        except Exception as e:
+        except (OSError, urllib.error.URLError, ValueError, TypeError) as e:
             logger.error(f"Webhook send failed: {e}")
             return False
 
@@ -480,7 +486,7 @@ class AlertHistory:
                 if not self.storage_path.exists():
                     return []
 
-                with open(self.storage_path, "r", encoding="utf-8") as f:
+                with open(self.storage_path, encoding="utf-8") as f:
                     for line in f:
                         if len(results) >= limit:
                             break
@@ -640,7 +646,9 @@ class HarvestAlertManager:
             # 使用全局收集器作为默认
             from .metrics_collector import get_global_collector
             collector = get_global_collector()
-            metrics_getter = lambda name: collector.get_metric(name)
+
+            def metrics_getter(name: str) -> float | None:
+                return collector.get_metric(name)
 
         # 评估规则
         new_alerts = self.evaluator.evaluate(metrics_getter)
@@ -657,7 +665,7 @@ class HarvestAlertManager:
         for channel in self.channels:
             try:
                 channel.send(alert)
-            except Exception as e:
+            except (OSError, RuntimeError, ValueError, TypeError) as e:
                 logger.error(f"Channel {type(channel).__name__} failed: {e}")
 
     def get_active_alerts(self) -> list[Alert]:

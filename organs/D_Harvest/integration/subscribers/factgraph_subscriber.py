@@ -25,9 +25,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from ..events import KnowledgeEvent, KnowledgeEventType
-from ..sync_event_bus import EventBusConfig
-from . import BaseSubscriber, IKnowledgeSubscriber
+from ..events import KnowledgeEvent
+from . import BaseSubscriber
 
 _log = logging.getLogger(__name__)
 

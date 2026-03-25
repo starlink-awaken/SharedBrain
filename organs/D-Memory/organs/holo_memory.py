@@ -30,7 +30,7 @@ def _get_event_bus():
     global _event_bus
     if _event_bus is None:
         try:
-            from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, BosEvent, EventType
+            from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
             _event_bus = get_event_bus()
         except (ImportError, ModuleNotFoundError, AttributeError):
             pass
@@ -155,6 +155,7 @@ class HoloMemory(BaseMembrane):
     MAX_WM_SIZE = _WM_MAX_SIZE  # backward-compat alias
     THETA_CONSOLIDATE = 0.4  # WM→LTM 固化的最低权值
     THETA_FORGET = 0.05  # LTM GC 遗忘阈值
+    _LTM_SOFT_CAPACITY = 900_000  # LTM 容量软上限，触发渐进式淘汰
     LAMBDA = 0.0001  # Ebbinghaus 遗忘速率（~3h 衰减至 0.7）
     CONSOLIDATE_BATCH_RATIO = 0.5  # 批量固化时保留的比例上限
 
@@ -337,14 +338,6 @@ class HoloMemory(BaseMembrane):
                 return row["value"]
         return None
 
-    def consolidate(self, key: str) -> bool:
-        """固化 WM 节点至 LTM。"""
-        with self._wm_lock:
-            node = self._wm.pop(key, None)
-        if not node:
-            return False
-        return self._persist_to_ltm(node)
-
     def _auto_consolidate(self, key: str) -> None:
         """自动固化: 静默尝试将节点固化到 LTM，失败不影响主流程。
 
@@ -470,7 +463,7 @@ class HoloMemory(BaseMembrane):
             # Round 2: 容量强制清理
             count_row = conn.execute("SELECT COUNT(*) as cnt FROM ltm_nodes").fetchone()
             current_count = count_row["cnt"]
-            if current_count > 900_000:
+            if current_count > self._LTM_SOFT_CAPACITY:
                 to_delete_num = int(current_count * 0.1)
                 conn.execute(
                     "DELETE FROM ltm_nodes WHERE sacred = 0 ORDER BY last_accessed ASC LIMIT ?",
@@ -657,7 +650,7 @@ class HoloMemory(BaseMembrane):
             # Round 2: 容量强制清理
             count_row = conn.execute("SELECT COUNT(*) as cnt FROM ltm_nodes").fetchone()
             current_count = count_row["cnt"]
-            if current_count > 900_000:
+            if current_count > self._LTM_SOFT_CAPACITY:
                 to_delete_num = int(current_count * 0.1)
                 rows = conn.execute(
                     "SELECT key FROM ltm_nodes WHERE sacred = 0 ORDER BY last_accessed ASC LIMIT ?",
@@ -791,10 +784,11 @@ class HoloMemory(BaseMembrane):
         if query_vec is None:
             return []
 
-        with self._get_connection() as conn:
-            rows = conn.execute(
-                "SELECT key, value, vector, importance, entropy, sacred FROM ltm_nodes WHERE vector IS NOT NULL"
-            ).fetchall()
+        with self._wm_lock:
+            with self._get_connection() as conn:
+                rows = conn.execute(
+                    "SELECT key, value, vector, importance, entropy, sacred FROM ltm_nodes WHERE vector IS NOT NULL"
+                ).fetchall()
 
         results = []
         for r in rows:

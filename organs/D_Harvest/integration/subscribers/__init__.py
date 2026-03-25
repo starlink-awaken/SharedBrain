@@ -211,7 +211,6 @@ class SubscriberRegistry:
 
 import asyncio
 
-
 __all__ = [
     "IKnowledgeSubscriber",
     "BaseSubscriber",

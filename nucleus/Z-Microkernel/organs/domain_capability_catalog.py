@@ -22,7 +22,6 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Microkernel ∧ catalogs(c, Domain_Extensions)}
 # 功能 ⊢ {Unified_Discovery, Cross_Domain_Query, Capability_Matching}
 # =============================================================================
-
 import json
 import logging
 import sqlite3
@@ -64,7 +63,7 @@ class DomainCapabilityCatalog(BaseMembrane):
 
     Usage:
         catalog = DomainCapabilityCatalog()
-        
+
         # Register from D-Execution
         catalog.register_extension(
             extension_id="my-plugin",
@@ -73,22 +72,22 @@ class DomainCapabilityCatalog(BaseMembrane):
             capabilities=["file_read", "text_process"],
             endpoint="bos://execution/plugin/my-plugin"
         )
-        
+
         # Query from any domain
         results = catalog.discover(capabilities=["file_read"])
     """
 
     def __init__(self, db_path: str | None = None):
         super().__init__(metadata_path="nucleus/Z_Microkernel/organs/domain_capability_catalog.py")
-        
+
         from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-        
+
         self.db_path = db_path or str(
             ProjectPaths.get_core_db_path("capability_catalog.db")
         )
         self._lock = threading.RLock()
         self._initialized = False
-        
+
         self._initialize_schema()
 
     def _initialize_schema(self) -> None:
@@ -98,7 +97,7 @@ class DomainCapabilityCatalog(BaseMembrane):
         ) as conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute("PRAGMA synchronous=NORMAL")
-            
+
             # Main extensions table
             conn.execute(
                 """
@@ -115,7 +114,7 @@ class DomainCapabilityCatalog(BaseMembrane):
                 )
                 """
             )
-            
+
             # Indexes for efficient queries
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_ext_domain ON extensions(domain)"
@@ -126,7 +125,7 @@ class DomainCapabilityCatalog(BaseMembrane):
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_ext_status ON extensions(status)"
             )
-            
+
             # Capability search index (full-text search)
             conn.execute(
                 """
@@ -138,7 +137,7 @@ class DomainCapabilityCatalog(BaseMembrane):
                 )
                 """
             )
-            
+
             conn.commit()
             self._initialized = True
             _log.info("DomainCapabilityCatalog initialized at %s", self.db_path)
@@ -167,7 +166,7 @@ class DomainCapabilityCatalog(BaseMembrane):
             True if registered successfully
         """
         metadata = metadata or {}
-        
+
         with self._lock, managed_connection(
             sqlite3.connect(self.db_path, timeout=30)
         ) as conn:
@@ -191,7 +190,7 @@ class DomainCapabilityCatalog(BaseMembrane):
                         "active",
                     ),
                 )
-                
+
                 # Update FTS index
                 conn.execute(
                     """
@@ -200,7 +199,7 @@ class DomainCapabilityCatalog(BaseMembrane):
                     """,
                     (extension_id, " ".join(capabilities)),
                 )
-                
+
                 conn.commit()
                 _log.debug(
                     "Registered extension %s from %s", extension_id, domain
@@ -273,7 +272,7 @@ class DomainCapabilityCatalog(BaseMembrane):
             params.append(extension_type)
 
         results = []
-        
+
         with self._lock, managed_connection(
             sqlite3.connect(self.db_path, timeout=30)
         ) as conn:
@@ -283,7 +282,7 @@ class DomainCapabilityCatalog(BaseMembrane):
 
             for row in rows:
                 ext_caps = json.loads(row["capabilities"])
-                
+
                 # Check capability match if specified
                 if capabilities:
                     if not all(cap in ext_caps for cap in capabilities):
@@ -320,7 +319,7 @@ class DomainCapabilityCatalog(BaseMembrane):
             sqlite3.connect(self.db_path, timeout=30)
         ) as conn:
             conn.row_factory = sqlite3.Row
-            
+
             # Use FTS5 for full-text search
             cursor = conn.execute(
                 """
@@ -332,9 +331,9 @@ class DomainCapabilityCatalog(BaseMembrane):
                 """,
                 (query, limit),
             )
-            
+
             rows = cursor.fetchall()
-            
+
             return [
                 ExtensionRecord(
                     extension_id=row["extension_id"],
@@ -361,7 +360,7 @@ class DomainCapabilityCatalog(BaseMembrane):
                 (extension_id,),
             )
             row = cursor.fetchone()
-            
+
             if row:
                 return ExtensionRecord(
                     extension_id=row["extension_id"],
@@ -403,17 +402,17 @@ class DomainCapabilityCatalog(BaseMembrane):
                 ).fetchone()[0],
                 "by_type": {},
             }
-            
+
             cursor = conn.execute(
                 """
-                SELECT extension_type, COUNT(*) 
-                FROM extensions 
+                SELECT extension_type, COUNT(*)
+                FROM extensions
                 WHERE status = 'active'
                 GROUP BY extension_type
                 """
             )
             stats["by_type"] = {row[0]: row[1] for row in cursor.fetchall()}
-            
+
             return stats
 
 

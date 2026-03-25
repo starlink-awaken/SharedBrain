@@ -137,9 +137,9 @@ class MemorySifter(BaseMembrane):
         """
         try:
             from nucleus.Z_Microkernel.organs.event_bus import (
-                get_event_bus,
                 BosEvent,
                 EventType,
+                get_event_bus,
             )
         except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
             _log.debug("Memory→Genesis bridge: EventBus unavailable: %s", exc)

@@ -22,7 +22,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ wraps(e, BosPlugin)}
 # 功能 ⊢ {Backward_Compatibility, Gradual_Migration, Unified_Interface}
 # =============================================================================
-
 import logging
 from typing import Any
 
@@ -53,7 +52,7 @@ class PluginWorkerAdapter(UnifiedExtension):
 
         # Wrap for unified interface
         adapter = PluginWorkerAdapter(MyPlugin())
-        
+
         # Now it works as UnifiedExtension
         adapter.activate()
         adapter.handle_task(envelope)
@@ -67,7 +66,7 @@ class PluginWorkerAdapter(UnifiedExtension):
         self._tags = getattr(plugin, 'plugin_tags', [])
         self._author = getattr(plugin, 'plugin_author', '')
         self._description = getattr(plugin, 'plugin_description', '')
-        
+
         # UnifiedExtension state
         self._config: dict[str, Any] = {}
         self._current_load = 0.0
@@ -140,7 +139,7 @@ class PluginWorkerAdapter(UnifiedExtension):
     def describe(self) -> Any:
         """Return AgentCard for the plugin."""
         from nucleus.interfaces.synapse import AgentCard
-        
+
         return AgentCard(
             capabilities=self._tags,
             cost_class="medium",
@@ -155,11 +154,11 @@ class PluginWorkerAdapter(UnifiedExtension):
     def accept(self, envelope: MessageEnvelope) -> Any:
         """
         Accept a task envelope.
-        
+
         Plugins don't have native accept() - we simulate it.
         """
         from nucleus.interfaces.synapse import Receipt
-        
+
         if not self.is_active:
             return Receipt(
                 envelope_id=envelope.id,
@@ -168,6 +167,7 @@ class PluginWorkerAdapter(UnifiedExtension):
             )
 
         # Plugins accept all tasks they receive
+        # TODO: Replace with config-driven EU estimation based on payload size
         return Receipt(
             envelope_id=envelope.id,
             status="ACCEPTED",
@@ -192,14 +192,14 @@ class PluginWorkerAdapter(UnifiedExtension):
     def handle_task(self, envelope: MessageEnvelope) -> dict[str, Any]:
         """
         Handle a task by delegating to the plugin.
-        
+
         Since BosPlugin doesn't have a standard execute() method,
         we call a method named 'execute' if it exists, or return
         an error indicating manual handling is needed.
         """
         self._active_tasks += 1
         self._current_load = self._active_tasks / 10.0  # Assume max 10 concurrent
-        
+
         try:
             # Try to find an execute method on the plugin
             if hasattr(self._plugin, 'execute'):
@@ -215,7 +215,7 @@ class PluginWorkerAdapter(UnifiedExtension):
                     "error": "Plugin does not implement execute() or process()",
                     "hint": "Migrate plugin to UnifiedExtension for full integration",
                 }
-        except Exception as e:
+        except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.exception("Plugin execution failed: %s", e)
             return {
                 "status": "FAILED",
@@ -241,7 +241,7 @@ class PluginWorkerAdapter(UnifiedExtension):
 class MigrationHelper:
     """
     Helper for migrating plugins to UnifiedExtension.
-    
+
     Provides code analysis and migration suggestions.
     """
 
@@ -249,7 +249,7 @@ class MigrationHelper:
     def analyze_plugin(plugin_class: type[BosPlugin]) -> dict[str, Any]:
         """
         Analyze a plugin and provide migration recommendations.
-        
+
         Returns:
             Analysis report with migration steps
         """
@@ -305,7 +305,7 @@ class MigrationHelper:
     def generate_migrated_code(plugin_class: type[BosPlugin]) -> str:
         """
         Generate migrated code for a plugin.
-        
+
         Returns:
             Python code as string
         """
@@ -328,25 +328,25 @@ class {plugin_class.__name__}(UnifiedExtension):
     """
     Migrated extension from BosPlugin.
     """
-    
+
     # Extension metadata
     extension_id = "{plugin_id}"
     extension_version = "{version}"
     extension_tags = {tags!r}
     extension_author = "{author}"
     extension_description = "{description}"
-    
+
     def handle_task(self, envelope: MessageEnvelope) -> dict:
         """
         Handle incoming tasks.
-        
+
         TODO: Migrate your logic from the old execute()/process() method here.
         """
         payload = envelope.payload
-        
+
         # Your implementation here
         result = {{}}
-        
+
         return {{
             "status": "SUCCESS",
             "result": result
@@ -358,7 +358,7 @@ class {plugin_class.__name__}(UnifiedExtension):
 class PluginRegistryBridge:
     """
     Bridge that makes existing PluginRegistry work with DomainCapabilityCatalog.
-    
+
     This ensures backward compatibility while enabling unified discovery.
     """
 
@@ -369,29 +369,29 @@ class PluginRegistryBridge:
     def sync_to_catalog(self) -> int:
         """
         Sync all plugins from PluginRegistry to DomainCapabilityCatalog.
-        
+
         Returns:
             Number of plugins synced
         """
         from nucleus.Z_Microkernel.organs.domain_capability_catalog import (
             get_capability_catalog,
         )
-        
+
         catalog = get_capability_catalog()
         plugins = self._plugin_registry.list_plugins()
-        
+
         count = 0
         for plugin_info in plugins:
             plugin_id = plugin_info.get("plugin_id")
             if not plugin_id:
                 continue
-                
+
             # Get or create adapter
             if plugin_id not in self._adapters:
                 plugin = self._plugin_registry.get(plugin_id)
                 if plugin:
                     self._adapters[plugin_id] = PluginWorkerAdapter(plugin)
-            
+
             adapter = self._adapters.get(plugin_id)
             if adapter:
                 manifest = adapter.get_manifest()

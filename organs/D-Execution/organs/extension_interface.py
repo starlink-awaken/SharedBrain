@@ -22,7 +22,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ extends(e, UnifiedExtension)}
 # 功能 ⊢ {Unified_Lifecycle, Cross_Domain_Communication, Capability_Registration}
 # =============================================================================
-
 import logging
 from abc import abstractmethod
 from dataclasses import dataclass
@@ -35,7 +34,6 @@ from nucleus.interfaces.synapse import (
     MessageEnvelope,
     Receipt,
 )
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # Import BosPlugin base (L3 base)
 from organs.D_Execution.organs.plugin_base import BosPlugin
@@ -52,16 +50,16 @@ class ExtensionManifest:
     name: str
     description: str
     author: str
-    
+
     # Capabilities
     capabilities: list[str]
     cost_class: str = "medium"  # 'low', 'medium', 'high'
     mode: str = "active"  # 'active', 'passive'
-    
+
     # Resource requirements
     max_eu_budget: float = 100.0
     requires_network: bool = False
-    
+
     # BOS-URI endpoint for external access
     endpoint: str = ""
 
@@ -86,7 +84,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
             extension_id = "my-extension"
             extension_version = "1.0.0"
             extension_tags = ["text_processing", "analysis"]
-            
+
             def handle_task(self, envelope: MessageEnvelope) -> dict:
                 # Implement task handling
                 return {"status": "SUCCESS", "result": "..."}
@@ -102,13 +100,13 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     def __init__(self):
         # Initialize BosPlugin base
         BosPlugin.__init__(self)
-        
+
         # Extension-specific initialization
         self._current_load: float = 0.0
         self._max_concurrency: int = 1
         self._active_tasks: int = 0
         self._config: dict[str, Any] = {}
-        
+
         # BOS-URI communication helpers (lazy loaded)
         self._uri_router: Any | None = None
         self._catalog: Any | None = None
@@ -124,7 +122,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
         """
         # Register with DomainCapabilityCatalog
         self._register_with_catalog()
-        
+
         # Call subclass hook
         self.on_activate()
 
@@ -135,7 +133,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
         """
         # Unregister from catalog
         self._unregister_from_catalog()
-        
+
         # Call subclass hook
         self.on_deactivate()
 
@@ -174,7 +172,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     def describe(self) -> AgentCard:
         """
         Return AgentCard describing this extension's capabilities.
-        
+
         Part of ISynapseWorker contract.
         """
         return AgentCard(
@@ -187,7 +185,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     def accept(self, envelope: MessageEnvelope) -> Receipt:
         """
         Accept a task envelope and return a Receipt.
-        
+
         Part of ISynapseWorker contract.
         Validates EU budget and task suitability.
         """
@@ -202,7 +200,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
         # Validate EU budget
         eu_budget = envelope.eu_budget
         max_budget = self._config.get("max_eu_budget", 100.0)
-        
+
         if eu_budget > max_budget:
             return Receipt(
                 envelope_id=envelope.id,
@@ -220,7 +218,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     def heartbeat(self) -> dict[str, Any]:
         """
         Return health status and load metrics.
-        
+
         Part of ISynapseWorker contract.
         """
         return {
@@ -234,17 +232,17 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     async def execute(self, envelope: MessageEnvelope) -> MessageEnvelope:
         """
         Execute a task asynchronously.
-        
+
         Optional async counterpart to accept().
         """
         from nucleus.interfaces.synapse import MessageEnvelope as ME
-        
+
         self._active_tasks += 1
         self._current_load = self._active_tasks / self._max_concurrency
-        
+
         try:
             result = await self._handle_task_async(envelope)
-            
+
             return ME(
                 id=envelope.id,
                 source=self.extension_id,
@@ -253,7 +251,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
                 payload=result,
                 eu_budget=envelope.eu_budget,
             )
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.exception("Task execution failed: %s", e)
             return ME(
                 id=envelope.id,
@@ -275,10 +273,10 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     def handle_task(self, envelope: MessageEnvelope) -> dict[str, Any]:
         """
         Main task handling method - subclasses MUST implement.
-        
+
         Args:
             envelope: MessageEnvelope containing the task
-            
+
         Returns:
             Result dictionary with at least {"status": "SUCCESS" | "FAILED", ...}
         """
@@ -292,7 +290,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
         Subclasses can override for native async implementation.
         """
         import asyncio
-        
+
         # Run synchronous handle_task in thread pool
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.handle_task, envelope)
@@ -316,15 +314,15 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     def call_domain(self, domain: str, action: str, payload: dict) -> dict:
         """
         Call another domain via BOS-URI.
-        
+
         This is the ONLY allowed way for extensions to communicate with other domains.
         Direct imports are prohibited.
-        
+
         Args:
             domain: Target domain (e.g., "memory", "economy")
             action: Action to perform
             payload: Action payload
-            
+
         Returns:
             Response from target domain
         """
@@ -346,14 +344,14 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     def _estimate_eu_cost(self, envelope: MessageEnvelope) -> float:
         """Estimate EU cost for a task."""
         base_cost = self._config.get("eu_cost_per_call", 0.1)
-        
+
         # Adjust based on payload complexity
         payload_size = len(str(envelope.payload))
         if payload_size > 10000:
             base_cost *= 2.0
         elif payload_size > 1000:
             base_cost *= 1.5
-            
+
         return base_cost
 
     def _register_with_catalog(self) -> None:
@@ -362,10 +360,10 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
             from nucleus.Z_Microkernel.organs.domain_capability_catalog import (
                 get_capability_catalog,
             )
-            
+
             catalog = get_capability_catalog()
             manifest = self.get_manifest()
-            
+
             catalog.register_extension(
                 extension_id=manifest.extension_id,
                 domain="D-Execution",
@@ -380,11 +378,11 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
                     "mode": manifest.mode,
                 },
             )
-            
+
             _log.debug(
                 "Registered extension %s with catalog", manifest.extension_id
             )
-        except Exception as e:
+        except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error("Failed to register with catalog: %s", e)
 
     def _unregister_from_catalog(self) -> None:
@@ -393,24 +391,24 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
             from nucleus.Z_Microkernel.organs.domain_capability_catalog import (
                 get_capability_catalog,
             )
-            
+
             catalog = get_capability_catalog()
             catalog.unregister_extension(self.extension_id)
-            
+
             _log.debug(
                 "Unregistered extension %s from catalog", self.extension_id
             )
-        except Exception as e:
+        except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error("Failed to unregister from catalog: %s", e)
 
     def _call_uri(self, uri: str, payload: dict) -> dict:
         """Execute a BOS-URI call."""
         try:
             from nucleus.Z_Microkernel.organs.uri_router import URIRouter
-            
+
             router = URIRouter()
             return router.call(uri, payload)
-        except Exception as e:
+        except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error("BOS-URI call failed: %s", e)
             return {"status": "error", "error": str(e)}
 

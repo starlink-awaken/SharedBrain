@@ -13,8 +13,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

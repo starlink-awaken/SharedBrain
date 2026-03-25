@@ -33,6 +33,18 @@ from typing import Any, Protocol
 
 import yaml
 
+try:
+    from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
+except (ModuleNotFoundError, ImportError):
+    BosEvent = None  # type: ignore[assignment]
+    EventType = None  # type: ignore[assignment]
+
+    def get_event_bus():  # type: ignore[no-redef]
+        class _DummyBus:
+            def publish_sync(self, event):  # type: ignore[unused-var]
+                pass
+        return _DummyBus()
+
 
 class DocumentType(Enum):
     """文档类型枚举"""
@@ -231,9 +243,23 @@ class BaseDocument(ABC):
         pass
 
     def update_metadata(self, metadata: DocumentMetadata) -> None:
-        """更新元数据并重新保存"""
+        """更新元数据并重新保存，触发 BEFORE_DOC_UPDATE / AFTER_DOC_UPDATE 事件"""
+        if BosEvent is not None and EventType is not None:
+            get_event_bus().publish_sync(BosEvent(
+                event_type=EventType.DOC_BEFORE_UPDATE,
+                source="d-logos",
+                target=None,
+                payload={"doc_id": str(self._path), "path": str(self._path)},
+            ))
         self._metadata = metadata
         self.save()
+        if BosEvent is not None and EventType is not None:
+            get_event_bus().publish_sync(BosEvent(
+                event_type=EventType.DOC_AFTER_UPDATE,
+                source="d-logos",
+                target=None,
+                payload={"doc_id": str(self._path), "path": str(self._path)},
+            ))
 
     def save(self) -> None:
         """保存文档"""

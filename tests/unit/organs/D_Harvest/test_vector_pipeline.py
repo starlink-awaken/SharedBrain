@@ -10,9 +10,7 @@
 """
 from __future__ import annotations
 
-import asyncio
-from unittest.mock import AsyncMock, MagicMock
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import numpy as np
 import pytest
@@ -168,16 +166,14 @@ class TestVectorEmbeddingPipeline:
     @pytest.mark.asyncio
     async def test_process_batch_partial_failure(self, pipeline):
         """测试批处理部分失败"""
-        call_count = [0]
-
-        async def selective_failure(*args, **kwargs):
-            call_count[0] += 1
-            if call_count[0] in [2, 4]:  # 第2和第4个失败
+        async def selective_failure(text):
+            if text.startswith("Title1 ") or text.startswith("Title3 "):
                 raise RuntimeError("Selective error")
             return np.array([0.1])
 
         pipeline._adapter = MagicMock()
         pipeline._adapter.get_embedding = selective_failure
+        pipeline._max_retries = 0
         pipeline._retry_delay = 0.01
 
         items = [(i, f"Title{i}", f"Body{i}", None) for i in range(5)]
@@ -221,7 +217,6 @@ class TestVectorEmbeddingPipeline:
             result = await pipeline.process_item(1, "Title", "Body")
 
             # 回退策略应该生成嵌入
-            stats = pipeline.get_stats()
             # 即使失败，也应该有回退向量
             assert result.item_id == 1
 

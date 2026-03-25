@@ -22,9 +22,9 @@ import asyncio
 import logging
 from typing import Any
 
-from .sync_event_bus import KnowledgeSyncEventBus, get_knowledge_sync_bus
 from .subscribers.factgraph_subscriber import FactGraphSubscriber
 from .subscribers.worker_subscriber import WorkerSubscriber
+from .sync_event_bus import get_knowledge_sync_bus
 
 _log = logging.getLogger(__name__)
 

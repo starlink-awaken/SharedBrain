@@ -19,20 +19,16 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from nucleus.Z_Microkernel.organs.domain_capability_catalog import (
     DomainCapabilityCatalog,
-    ExtensionRecord,
 )
 from organs.D_Execution.organs.extension_interface import (
-    ExtensionManifest,
     UnifiedExtension,
-    InstallContext,
 )
 from organs.D_Execution.organs.extension_loader import (
     ExtensionLoader,
-    ExtensionSource,
 )
 from organs.D_Execution.organs.plugin_worker_bridge import (
-    PluginWorkerAdapter,
     MigrationHelper,
+    PluginWorkerAdapter,
 )
 
 
@@ -131,7 +127,7 @@ class TestUnifiedExtension(unittest.TestCase):
 
     def test_basic_extension(self):
         """Test basic extension creation."""
-        
+
         class TestExtension(UnifiedExtension):
             extension_id = "test-extension"
             extension_version = "1.0.0"
@@ -143,7 +139,7 @@ class TestUnifiedExtension(unittest.TestCase):
                 return {"status": "SUCCESS", "result": "test"}
 
         ext = TestExtension()
-        
+
         # Test manifest
         manifest = ext.get_manifest()
         self.assertEqual(manifest.extension_id, "test-extension")
@@ -209,7 +205,7 @@ class TestExtension(UnifiedExtension):
 
         # Load the extension
         result = self.loader.load_from_path(ext_dir)
-        
+
         # Note: This may fail in test environment due to import issues
         # but the structure is correct
         if not result.success:
@@ -247,7 +243,7 @@ class TestPluginWorkerBridge(unittest.TestCase):
             plugin_tags = ["test"]
 
         report = MigrationHelper.analyze_plugin(TestPlugin)
-        
+
         self.assertEqual(report["plugin_id"], "test-plugin")
         self.assertIn("recommendations", report)
         self.assertIsInstance(report["auto_migratable"], bool)
@@ -267,7 +263,7 @@ class TestIntegration(unittest.TestCase):
         # 1. Create extension
         # 2. Register with catalog
         # 3. Discover via catalog
-        
+
         # Note: This requires full system initialization
         # For unit tests, we mock the key components
         pass

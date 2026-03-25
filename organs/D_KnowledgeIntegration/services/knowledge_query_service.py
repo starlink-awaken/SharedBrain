@@ -251,7 +251,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
 
         # 计算相似度并排序
         scored_triples: list[tuple[float, KnowledgeTriple]] = []
-        for (row, _text), vec in zip(candidate_rows, candidate_vectors):
+        for (row, _text), vec in zip(candidate_rows, candidate_vectors, strict=False):
             similarity = adapter.cosine_similarity(query_vector, vec)
             if similarity >= SIMILARITY_THRESHOLD:
                 triple = self._build_knowledge_triple(

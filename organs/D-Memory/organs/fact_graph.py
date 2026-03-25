@@ -60,7 +60,12 @@ class FactGraph(BaseMembrane):
         self._edge_cache = QueryCache(default_ttl=300.0, max_size=500)
 
         # Compose sub-modules (shared storage/cache references)
-        self._store = TripleStore(self._storage, self._vc_cache, self._edge_cache, loop=self._loop)
+        self._store = TripleStore(
+            self._storage,
+            self._vc_cache,
+            self._edge_cache,
+            loop=self._loop,
+        )
         self._query = FactQueryEngine(self._storage, self._edge_cache)
         self._crdt = CRDTEngine(self._storage, self._vc_cache, self._edge_cache)
 

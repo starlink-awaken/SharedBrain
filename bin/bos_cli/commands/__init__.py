@@ -6,8 +6,6 @@ Provides automatic command discovery and registration.
 
 from __future__ import annotations
 
-import argparse
-from abc import ABC, abstractmethod
 from collections.abc import Callable
 
 # Re-export from submodules
@@ -54,9 +52,6 @@ def discover_commands() -> dict[str, type[Command]]:
     # Lazy import - commands registered via import side effects
     return _COMMAND_REGISTRY
 
-
-# Re-export public API
-from .base import Command
 
 __all__ = [
     "BaseCommand",

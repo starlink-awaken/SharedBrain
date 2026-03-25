@@ -9,9 +9,9 @@ KnowledgeTransformer 集成测试
 验证统一转换器生成的三元组 Schema 一致性。
 """
 import pytest
+
 from organs.D_Harvest.shared.knowledge_transformer import (
     KnowledgeToTripleTransformer,
-    Triple,
     transform_knowledge_item,
 )
 

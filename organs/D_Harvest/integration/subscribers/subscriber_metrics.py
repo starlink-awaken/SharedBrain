@@ -12,7 +12,6 @@ FactGraphSubscriber 监控指标集成
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from ...observability.metrics_collector import get_global_collector
 

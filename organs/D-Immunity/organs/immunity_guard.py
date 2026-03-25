@@ -214,6 +214,12 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
             return True
         return False
 
+    def block_source(self, source_id: str) -> None:
+        """[RFC-004] 阻止特定威胁源。"""
+        _log.warning("[ImmunityGuard] Blocking threat source: %s", source_id)
+        if self.analyzer:
+            self.analyzer.quarantine(source_id, reason="Blocked threat source")
+
     # ------------------------------------------------------------------
     # Permission checking (RBAC + sacred paths)
     # ------------------------------------------------------------------

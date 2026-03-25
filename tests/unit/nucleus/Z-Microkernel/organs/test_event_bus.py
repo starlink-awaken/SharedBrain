@@ -10,15 +10,14 @@ Unit tests for EventBus - B-OS 事件总线
 """
 
 import asyncio
+
 import pytest
 
 from nucleus.Z_Microkernel.organs.event_bus import (
-    EventBus,
-    EventType,
     BosEvent,
+    EventType,
     get_event_bus,
     reset_event_bus,
-    publish_event,
 )
 
 

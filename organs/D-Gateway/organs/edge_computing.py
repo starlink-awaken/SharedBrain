@@ -253,7 +253,7 @@ class EdgeComputingPlatform(BaseMembrane):
             print("Edge Computing Platform initialized")
             return True
 
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error: {e}")
             return False
 

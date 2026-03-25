@@ -292,7 +292,7 @@ class VectorSearchAdapter:
                 embeddings = await provider.embed(texts)
                 if embeddings and len(embeddings) == len(texts):
                     results = []
-                    for text, vec in zip(texts, embeddings):
+                    for text, vec in zip(texts, embeddings, strict=False):
                         arr = np.array(vec, dtype=np.float32)
                         if self._cache is not None:
                             self._cache.set(text, arr)
@@ -363,7 +363,7 @@ class VectorSearchAdapter:
 
         # 计算相似度
         scored: list[tuple[str, float]] = []
-        for text, vec in zip(candidates, candidate_vecs):
+        for text, vec in zip(candidates, candidate_vecs, strict=False):
             score = self.cosine_similarity(query_vec, vec)
             if score >= min_score:
                 scored.append((text, score))

@@ -3,6 +3,7 @@ from _typeshed import Incomplete
 from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway as CognitiveGateway
 from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway as MembraneGateway
 from nucleus.Z_Microkernel.infrastructure.config import EnvResolver as EnvResolver
+from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane as BaseMembrane
 from nucleus.Z_Microkernel.mesh.bus import CognitiveBus as CognitiveBus
 from nucleus.Z_Microkernel.mesh.discovery import CapabilityRegistry as CapabilityRegistry
 from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry as NodeRegistry
@@ -28,7 +29,6 @@ from nucleus.Z_Microkernel.orchestrator.workers import CopilotWorker as CopilotW
 from nucleus.Z_Microkernel.orchestrator.workers import GeminiWorker as GeminiWorker
 from nucleus.Z_Microkernel.orchestrator.workers import KiroAdapter as KiroAdapter
 from nucleus.Z_Microkernel.orchestrator.workers import OpenCodeWorker as OpenCodeWorker
-from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane as BaseMembrane
 
 __all__ = [
     "BaseMembrane",

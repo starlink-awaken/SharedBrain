@@ -40,7 +40,6 @@ from .health_checker import (
     check_index_health,
     repair_indexes,
 )
-
 from .vector_pipeline import (
     EmbeddingResult,
     PipelineStats,

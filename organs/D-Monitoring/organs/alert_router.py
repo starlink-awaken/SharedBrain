@@ -246,7 +246,7 @@ class WebhookAlertAction(AlertAction):
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     ok = 200 <= resp.status < 300
-            except OSError:
+            except (httpx.HTTPError, OSError):
                 ok = False
             self._sent.append(alert.id)
             return ActionResult(
@@ -263,7 +263,7 @@ class WebhookAlertAction(AlertAction):
                     headers={"Content-Type": "application/json", **self.headers},
                 )
                 ok = resp.is_success
-            except OSError:
+            except (httpx.HTTPError, OSError):
                 ok = False
         self._sent.append(alert.id)
         return ActionResult(

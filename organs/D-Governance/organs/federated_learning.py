@@ -119,7 +119,7 @@ class SecureAggregation:
 
     def mask_update(self, update: list[float], mask: list[float]) -> list[float]:
         """Apply mask to model update"""
-        return [u + m for u, m in zip(update, mask)]
+        return [u + m for u, m in zip(update, mask, strict=False)]
 
     def unmask_aggregate(
         self, masked_updates: list[list[float]], client_ids: list[str]
@@ -196,7 +196,7 @@ class FederatedLearningPlatform(BaseMembrane):
             print("Federated Learning Platform initialized")
             return True
 
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error: {e}")
             return False
 
@@ -252,11 +252,10 @@ class FederatedLearningPlatform(BaseMembrane):
 
         # Secure aggregation
         client_ids = [u.client_id for u in updates]
-        weights_list = [u.weights for u in updates]
 
         # Create masks and mask updates
         masked_updates = []
-        for update, client_id in zip(updates, client_ids):
+        for update, client_id in zip(updates, client_ids, strict=False):
             mask = self.secure_agg.create_mask(client_id, self.current_round)
             masked = self.secure_agg.mask_update(update.weights, mask)
             masked_updates.append(masked)

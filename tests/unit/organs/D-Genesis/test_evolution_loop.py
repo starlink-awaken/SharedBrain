@@ -280,6 +280,200 @@ class TestRunCycle:
 
 
 # =========================================================================
+# _apply_proposal
+# =========================================================================
+
+
+class MockProposal:
+    """Minimal mock satisfying the EvolutionProposalLike protocol."""
+
+    def __init__(
+        self,
+        proposal_id: str = "proposal-1",
+        proposal_type: str = "type_hint",
+        finding_id: str = "finding-1",
+        content: dict | None = None,
+    ) -> None:
+        self.proposal_id = proposal_id
+        self.proposal_type = proposal_type
+        self.finding_id = finding_id
+        self.content = content or {}
+
+
+class TestApplyProposal:
+    """Tests for EvolutionLoop._apply_proposal end-to-end pipeline."""
+
+    def test_source_not_found_returns_rejected(self) -> None:
+        proposal = MockProposal(
+            content={"source": "/nonexistent/file.py", "confidence": 0.9},
+        )
+        result = EvolutionLoop()._apply_proposal(proposal)
+
+        assert result.accepted is False
+        assert result.candidate.source_file == "/nonexistent/file.py"
+        assert "not found" in result.candidate.rationale.lower()
+        assert result.audit_report.get("reason") == "Source file not found"
+
+    def test_empty_source_returns_rejected(self) -> None:
+        proposal = MockProposal(content={"source": "", "confidence": 0.9})
+        result = EvolutionLoop()._apply_proposal(proposal)
+
+        assert result.accepted is False
+        assert result.candidate.source_file == ""
+        assert "not found" in result.candidate.rationale.lower()
+
+    def test_missing_source_key_returns_rejected(self) -> None:
+        """When content has no 'source' key, proposal is rejected."""
+        proposal = MockProposal(content={"confidence": 0.9})
+        result = EvolutionLoop()._apply_proposal(proposal)
+
+        assert result.accepted is False
+
+    def test_low_confidence_rejected(self, tmp_path: Path) -> None:
+        """When confidence < 0.5, proposal is rejected regardless of dry_run."""
+        target = tmp_path / "sample.py"
+        target.write_text("def foo(x): return x\n")
+
+        proposal = MockProposal(
+            content={"source": str(target), "confidence": 0.3},
+        )
+        result = EvolutionLoop()._apply_proposal(proposal, dry_run=False)
+
+        assert result.accepted is False
+        assert result.candidate.fitness_score == 0.3
+        assert result.audit_report.get("reason") == "low_fitness"
+
+    def test_boundary_confidence_0_5_with_valid_patch_type(self, tmp_path: Path) -> None:
+        """Confidence == 0.5 passes the fitness gate with a valid patch_type."""
+        target = tmp_path / "sample.py"
+        target.write_text("def foo(x):\n    return x\n")
+
+        proposal = MockProposal(
+            content={
+                "source": str(target),
+                "patch_type": "add_type_hint",
+                "confidence": 0.5,
+                "function_name": "foo",
+                "return_type": True,
+                "type_hint": "str",
+            },
+        )
+        result = EvolutionLoop()._apply_proposal(proposal, dry_run=False)
+
+        assert result.accepted is True
+        assert result.candidate.fitness_score == 0.5
+
+    def test_unknown_patch_type_returns_rejected(self, tmp_path: Path) -> None:
+        """With valid source and high confidence but unknown patch_type,
+        _generate_ast_patch returns None → proposal is rejected."""
+        target = tmp_path / "sample.py"
+        target.write_text("def foo(x): return x\n")
+
+        # No patch_type key → _generate_ast_patch returns None for empty string
+        proposal = MockProposal(
+            content={"source": str(target), "confidence": 0.9},
+        )
+        result = EvolutionLoop()._apply_proposal(proposal, dry_run=False)
+
+        assert result.accepted is False
+        assert "Could not generate patch" in result.audit_report.get("reason", "")
+
+    def test_add_type_hint_patch_dry_run_true(
+        self, tmp_path: Path
+    ) -> None:
+        """dry_run=True still marks accepted but does NOT write file."""
+        target = tmp_path / "sample.py"
+        original = "def foo(x): return x\n"
+        target.write_text(original)
+
+        proposal = MockProposal(
+            proposal_id="pid-99",
+            proposal_type="type_hint",
+            finding_id="fid-42",
+            content={
+                "source": str(target),
+                "patch_type": "add_type_hint",
+                "confidence": 0.9,
+                "subject": "Add type hints",
+                "function_name": "foo",
+                "return_type": True,
+                "type_hint": "str",
+            },
+        )
+        result = EvolutionLoop()._apply_proposal(proposal, dry_run=True)
+
+        assert result.accepted is True
+        assert result.audit_report.get("dry_run") is True
+        assert result.audit_report.get("applied") is None
+        # File must NOT be modified
+        assert target.read_text() == original
+
+    def test_add_type_hint_patch_dry_run_false(
+        self, tmp_path: Path
+    ) -> None:
+        """dry_run=False writes the patched source and marks applied=True.
+
+        Uses a multi-line function so the return-type insertion lands cleanly
+        on the closing colon of the signature (e.g. ``def foo(x)\\n    -> str:``).
+        """
+        target = tmp_path / "sample.py"
+        original = "def foo(x):\n    return x\n"
+        target.write_text(original)
+
+        proposal = MockProposal(
+            proposal_id="pid-99",
+            proposal_type="type_hint",
+            finding_id="fid-42",
+            content={
+                "source": str(target),
+                "patch_type": "add_type_hint",
+                "confidence": 0.9,
+                "subject": "Add type hints",
+                "function_name": "foo",
+                "return_type": True,
+                "type_hint": "str",
+            },
+        )
+        result = EvolutionLoop()._apply_proposal(proposal, dry_run=False)
+
+        assert result.accepted is True
+        assert result.audit_report.get("dry_run") is False
+        assert result.audit_report.get("applied") is True
+        assert result.audit_report.get("validated") is True
+        patched = target.read_text()
+        assert "-> str" in patched
+        assert "fid-42" in result.candidate.rationale
+
+    def test_proposal_fields_preserved_in_result(self, tmp_path: Path) -> None:
+        """proposal_type and finding_id are correctly propagated."""
+        target = tmp_path / "sample.py"
+        target.write_text("def foo(x):\n    return x\n")
+
+        proposal = MockProposal(
+            proposal_id="pid-99",
+            proposal_type="refactor_long_function",
+            finding_id="fid-42",
+            content={
+                "source": str(target),
+                "patch_type": "add_type_hint",
+                "confidence": 0.7,
+                "subject": "Split long function",
+                "function_name": "foo",
+                "return_type": True,
+                "type_hint": "str",
+            },
+        )
+        result = EvolutionLoop()._apply_proposal(proposal, dry_run=False)
+
+        assert result.candidate.source_file == str(target)
+        assert result.candidate.fitness_score == 0.7
+        assert result.audit_report.get("proposal_type") == "refactor_long_function"
+        assert result.audit_report.get("patch_type") == "add_type_hint"
+        assert "fid-42" in result.candidate.rationale
+        assert result.timestamp > 0
+
+
+# =========================================================================
 # dataclass smoke tests
 # =========================================================================
 

@@ -16,7 +16,7 @@
 from __future__ import annotations
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -29,7 +29,6 @@ from organs.D_Harvest.integration.events import (
 )
 from organs.D_Harvest.integration.subscribers import (
     BaseSubscriber,
-    IKnowledgeSubscriber,
     SubscriberRegistry,
 )
 from organs.D_Harvest.integration.subscribers.factgraph_subscriber import FactGraphSubscriber
@@ -39,7 +38,6 @@ from organs.D_Harvest.integration.sync_event_bus import (
     KnowledgeSyncEventBus,
     get_knowledge_sync_bus,
 )
-
 
 # =============================================================================
 # 测试事件类型
@@ -275,7 +273,7 @@ class TestKnowledgeSyncEventBus:
         bus.subscribe(subscriber)
 
         # 发布事件
-        event_id = await bus.publish_knowledge_created(
+        await bus.publish_knowledge_created(
             item_id=1,
             uri="test",
             title="Test",

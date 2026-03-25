@@ -30,10 +30,10 @@ Summary: Gateway layer for external interfaces
 Gateway layer providing external interfaces to the microkernel.
 """
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
 from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
 from nucleus.Z_Microkernel.gateways.uri_router import URIRouter
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 __all__ = [
     "BaseMembrane",

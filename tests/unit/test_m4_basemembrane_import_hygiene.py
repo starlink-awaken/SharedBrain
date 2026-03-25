@@ -300,6 +300,7 @@ def test_basemembrane_import_not_using_aliases() -> None:
                     if pattern in line:
                         # Look back for a comment on the same line or previous line
                         if ' #' not in line and (i == 0 or ' #' not in lines[i-1]):
-                            assert False, (
-                                f"{relative_path}:{i+1} uses BaseMembrane alias without explanation: {pattern.strip()}"
+                            raise AssertionError(
+                                f"{relative_path}:{i+1} uses BaseMembrane alias without explanation: "
+                                f"{pattern.strip()}"
                             )

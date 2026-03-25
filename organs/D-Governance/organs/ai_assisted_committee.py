@@ -226,9 +226,6 @@ class AIAssistedCommittee(BaseMembrane):
         self, member: str, proposal_id: str, proposal_content: str
     ) -> VoteRecommendation:
         """推荐投票"""
-        # 基于成员历史投票模式
-        pattern = self._member_voting_patterns.get(member, {})
-
         # 简化实现：基于角色推荐
         if member == "@Devil":
             recommendation = "reject" if "risk" in proposal_content.lower() else "approve"

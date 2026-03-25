@@ -7,10 +7,11 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+
 import pytest
-import os
-import sqlite3
+
 from organs.D_Memory.organs.ontology_store import OntologyStore
+
 
 @pytest.fixture
 def store(tmp_path):
@@ -26,11 +27,11 @@ def test_register_and_get_concept(store):
         "label": "System Organ",
         "description": "A functional unit of B-OS."
     }
-    
+
     # 1. Register
     success = store.register_concept(concept)
     assert success is True
-    
+
     # 2. Retrieve
     retrieved = store.get_concept("bos:Organ")
     assert retrieved["label"] == "System Organ"
@@ -44,7 +45,7 @@ def test_list_all_concepts(store):
     """Verify listing all registered concepts."""
     store.register_concept({"@id": "bos:A", "label": "A"})
     store.register_concept({"@id": "bos:B", "label": "B"})
-    
+
     concepts = store.list_concepts()
     assert len(concepts) == 2
     ids = [c["@id"] for c in concepts]

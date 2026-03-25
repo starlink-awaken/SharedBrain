@@ -59,6 +59,22 @@ except (ModuleNotFoundError, ImportError):
         def status(self, v):
             self._status = v
 
+try:
+    from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
+except (ModuleNotFoundError, ImportError):
+    BosEvent = None  # type: ignore[assignment]
+    EventType = None  # type: ignore[assignment]
+
+    def get_event_bus():  # type: ignore[no-redef]
+        class _DummyBus:
+            def subscribe(self, event_type, handler):  # type: ignore[unused-var]
+                pass
+
+            def subscribe_async(self, event_type, handler):  # type: ignore[unused-var]
+                pass
+
+        return _DummyBus()
+
 
 _log = logging.getLogger(__name__)
 
@@ -153,6 +169,42 @@ class FaultTolerancePolicy(BaseMembrane):
             "denied": 0,
             "retries": 0,
         }
+        self._register_event_subscriptions()
+
+    # -- event bus integration -----------------------------------------------
+
+    def _register_event_subscriptions(self) -> None:
+        """Subscribe to DOC_BEFORE_UPDATE and DOC_AFTER_UPDATE events from the event bus."""
+        if BosEvent is None or EventType is None:
+            return
+        bus = get_event_bus()
+        bus.subscribe(EventType.DOC_BEFORE_UPDATE, self._on_doc_before_update)
+        bus.subscribe(EventType.DOC_AFTER_UPDATE, self._on_doc_after_update)
+
+    def _on_doc_before_update(self, event: Any) -> None:
+        """Handle doc-before-update: run alignment check via fault-tolerance evaluation."""
+        payload = getattr(event, "payload", {}) or {}
+        doc_id = payload.get("doc_id", "unknown")
+        ctx = FaultContext(
+            operation="doc_update",
+            severity="medium",
+            system_health=self._system_health,
+            retry_count=0,
+            last_error=None,
+        )
+        decision = self.evaluate(ctx)
+        if not decision.allow:
+            _log.warning(
+                "[FaultTolerance] BLOCKED doc update for %s: %s",
+                doc_id,
+                decision.reason,
+            )
+
+    def _on_doc_after_update(self, event: Any) -> None:
+        """Handle doc-after-update: record stats and log the completion."""
+        payload = getattr(event, "payload", {}) or {}
+        doc_id = payload.get("doc_id", "unknown")
+        _log.info("[FaultTolerance] Doc updated: %s", doc_id)
 
     # -- public API ----------------------------------------------------------
 

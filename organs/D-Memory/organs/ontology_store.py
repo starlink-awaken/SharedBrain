@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import json
 import logging
-import sqlite3
 from typing import Any, Dict, List, Optional
+
+from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
 _log = logging.getLogger(__name__)
 
@@ -30,25 +31,19 @@ class OntologyStore:
             self.db_path = str(PathResolver.resolve_db("memory", "ontology.db"))
         else:
             self.db_path = db_path
-            
-        self._init_db()
 
-    def _get_conn(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        return conn
+        self._db = SQLiteRelationalProvider(self.db_path)
+        self._init_db()
 
     def _init_db(self) -> None:
         """初始化数据库表。"""
-        with self._get_conn() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS concepts (
-                    id TEXT PRIMARY KEY,
-                    data JSON NOT NULL,
-                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            conn.commit()
+        self._db.execute("""
+            CREATE TABLE IF NOT EXISTS concepts (
+                id TEXT PRIMARY KEY,
+                data JSON NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
 
     def register_concept(self, concept: Dict[str, Any]) -> bool:
         """
@@ -63,35 +58,31 @@ class OntologyStore:
             return False
 
         try:
-            with self._get_conn() as conn:
-                conn.execute(
-                    "INSERT OR REPLACE INTO concepts (id, data) VALUES (?, ?)",
-                    (concept_id, json.dumps(concept))
-                )
-                conn.commit()
+            self._db.execute(
+                "INSERT OR REPLACE INTO concepts (id, data) VALUES (?, ?)",
+                (concept_id, json.dumps(concept)),
+            )
             _log.info("🧬 [OntologyStore] Registered concept: %s", concept_id)
             return True
-        except sqlite3.Error as e:
+        except SQLiteError as e:
             _log.error("❌ [OntologyStore] DB Error: %s", e)
             return False
 
     def get_concept(self, concept_id: str) -> Optional[Dict[str, Any]]:
         """获取指定 ID 的概念。"""
         try:
-            with self._get_conn() as conn:
-                row = conn.execute("SELECT data FROM concepts WHERE id = ?", (concept_id,)).fetchone()
-                if row:
-                    return json.loads(row["data"])
-        except (sqlite3.Error, json.JSONDecodeError) as e:
+            row = self._db.fetch_one("SELECT data FROM concepts WHERE id = ?", (concept_id,))
+            if row:
+                return json.loads(row["data"])
+        except (SQLiteError, json.JSONDecodeError) as e:
             _log.error("❌ [OntologyStore] Error retrieving concept %s: %s", concept_id, e)
         return None
 
     def list_concepts(self) -> List[Dict[str, Any]]:
         """列出所有概念。"""
         try:
-            with self._get_conn() as conn:
-                rows = conn.execute("SELECT data FROM concepts").fetchall()
-                return [json.loads(row["data"]) for row in rows]
-        except (sqlite3.Error, json.JSONDecodeError) as e:
+            rows = self._db.fetch_all("SELECT data FROM concepts")
+            return [json.loads(row["data"]) for row in rows]
+        except (SQLiteError, json.JSONDecodeError) as e:
             _log.error("❌ [OntologyStore] Error listing concepts: %s", e)
             return []

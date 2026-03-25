@@ -22,6 +22,7 @@ from nucleus.Z_Microkernel.organs.event_bus import (
     EventBus,
     EventType,
 )
+from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
 
 _log = logging.getLogger(__name__)
 
@@ -68,26 +69,25 @@ class MetricForwarder(BaseMembrane):
         try:
             exporter = GrafanaExporter.get_instance()
 
-            if metric_type == "counter":
-                if hasattr(exporter, f"metric_{metric_name.replace('.', '_')}"):
-                    metric = getattr(exporter, f"metric_{metric_name.replace('.', '_')}")
-                    if hasattr(metric, "inc"):
-                        metric.inc(metric_value or 1)
-            elif metric_type == "histogram":
-                if hasattr(exporter, f"metric_{metric_name.replace('.', '_')}"):
-                    metric = getattr(exporter, f"metric_{metric_name.replace('.', '_')}")
-                    if hasattr(metric, "observe"):
-                        metric.observe(metric_value or 0)
-            else:  # gauge
-                if hasattr(exporter, f"metric_{metric_name.replace('.', '_')}"):
-                    metric = getattr(exporter, f"metric_{metric_name.replace('.', '_')}")
-                    if labels := metric_labels:
-                        metric = metric.labels(**labels)
-                    if hasattr(metric, "set"):
-                        metric.set(metric_value or 0)
-                elif metric_name.startswith("bos_"):
-                    # 动态创建 gauge 如果不存在
+            # 规范化指标名：替换.为_
+            metric_attr = f"metric_{metric_name.replace('.', '_')}"
+            if not hasattr(exporter, metric_attr):
+                if metric_name.startswith("bos_"):
                     self._forward_dynamic_gauge(exporter, metric_name, metric_value, metric_labels)
+                return
+
+            metric = getattr(exporter, metric_attr)
+            if metric_type == "counter":
+                if hasattr(metric, "inc"):
+                    metric.inc(metric_value or 1)
+            elif metric_type == "histogram":
+                if hasattr(metric, "observe"):
+                    metric.observe(metric_value or 0)
+            else:  # gauge
+                if labels := metric_labels:
+                    metric = metric.labels(**labels)
+                if hasattr(metric, "set"):
+                    metric.set(metric_value or 0)
 
             self._forwarded_count += 1
             _log.debug(
@@ -123,6 +123,3 @@ class MetricForwarder(BaseMembrane):
             "failed_count": self._failed_count,
         }
 
-
-# 延迟导入避免循环依赖
-from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter

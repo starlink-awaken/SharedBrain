@@ -27,10 +27,10 @@ import json
 import logging
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
 from threading import Lock
-from typing import Any, Callable
+from typing import Any
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.organs.event_bus import (
@@ -144,7 +144,21 @@ class EventRouter:
         self,
         rule: SubscriptionRule,
     ) -> Callable[[BosEvent], Any]:
-        """创建带错误处理的路由处理器"""
+        """Create a wrapped event handler with error handling and DLQ support.
+
+        The returned handler checks that the subscription rule is enabled
+        before invoking the registered handler. On success it records the
+        outcome in statistics. On exception it records the failure and
+        forwards the event to the dead-letter queue.
+
+        Args:
+            rule: The SubscriptionRule containing the target event type
+                and the user-defined handler callable.
+
+        Returns:
+            A callable that accepts a BosEvent, applies the rule's handler,
+            and routes failures to the DLQ.
+        """
 
         def router_handler(event: BosEvent) -> Any:
             if not rule.enabled:
@@ -154,7 +168,7 @@ class EventRouter:
                 result = rule.handler(event)
                 self._record_success(rule.event_type)
                 return result
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.exception(
                     "[EventRouter] Handler failed for %s: %s",
                     rule.event_type.value,
@@ -166,15 +180,23 @@ class EventRouter:
         return router_handler
 
     def unregister(self, event_type: EventType, handler: Callable[[BosEvent], Any]) -> bool:
-        """取消注册事件订阅规则"""
+        """取消注册事件订阅规则，并从 EventBus 取消订阅"""
         with self._lock:
             if event_type not in self._rules:
                 return False
-            for rule in self._rules[event_type]:
+            for i, rule in enumerate(self._rules[event_type]):
                 if rule.handler == handler:
-                    rule.enabled = False
+                    # 从 EventBus 取消订阅
+                    event_bus = EventBus()
+                    event_bus.unsubscribe(event_type, self._create_router_handler(rule))
+                    # 从规则列表移除
+                    self._rules[event_type].pop(i)
                     return True
         return False
+
+    def unsubscribe(self, event_type: EventType, handler: Callable[[BosEvent], Any]) -> bool:
+        """显式取消事件订阅（从 EventBus 移除）"""
+        return self.unregister(event_type, handler)
 
     def enable(self, event_type: EventType, description: str) -> None:
         """启用订阅规则"""
@@ -224,8 +246,15 @@ class EventRouter:
     def _persist_dlq(self, dead_letter: DeadLetter) -> None:
         """持久化死信到磁盘"""
         dlq_file = self._dlq_path / f"{dead_letter.dlq_id}.json"
-        with open(dlq_file, "w") as f:
-            json.dump(dead_letter.to_dict(), f)
+        try:
+            with open(dlq_file, "w") as f:
+                json.dump(dead_letter.to_dict(), f)
+        except (OSError, TypeError, ValueError) as e:
+            _log.error(
+                "[EventRouter] Failed to persist DLQ entry %s: %s",
+                dead_letter.dlq_id,
+                e,
+            )
 
     def get_dlq(self) -> list[DeadLetter]:
         """获取所有死信"""
@@ -286,7 +315,7 @@ class EventRouter:
                         retry_count=data.get("retry_count", 0),
                     )
                     self._dlq.append(dl)
-                except Exception as e:
+                except (KeyError, OSError, TypeError, ValueError) as e:
                     _log.warning("[EventRouter] Failed to load DLQ file %s: %s", dlq_file, e)
 
     # ── 统计 ─────────────────────────────────────────────────────────────────
@@ -333,20 +362,11 @@ class EventRouter:
 # 全局单例访问
 # ---------------------------------------------------------------------------
 
-_router_instance: EventRouter | None = None
-
-
 def get_event_router() -> EventRouter:
-    """获取全局 EventRouter 单例"""
-    global _router_instance
-    if _router_instance is None:
-        _router_instance = EventRouter()
-    return _router_instance
+    return EventRouter()  # Returns the __new__ singleton
 
 
 def reset_event_router() -> None:
     """重置 EventRouter 单例（主要用于测试）"""
-    global _router_instance
-    _router_instance = None
     EventRouter._instance = None
     _log.info("[EventRouter] Singleton reset")

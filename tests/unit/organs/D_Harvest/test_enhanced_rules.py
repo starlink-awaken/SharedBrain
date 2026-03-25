@@ -16,10 +16,6 @@
 
 from __future__ import annotations
 
-import asyncio
-import time
-from unittest.mock import Mock
-
 import pytest
 
 try:
@@ -31,7 +27,6 @@ try:
         ReferenceQualityRule,
         SourceCredibilityRule,
         UsageFrequencyRule,
-        UsageStats,
         UsageTracker,
         create_enhanced_rules,
     )
@@ -279,7 +274,7 @@ class TestFreshnessRule:
         rule = FreshnessRule()
 
         # 创建最近的知识
-        from datetime import datetime, UTC, timedelta
+        from datetime import UTC, datetime, timedelta
 
         recent_time = (datetime.now(UTC) - timedelta(days=10)).isoformat()
 
@@ -298,7 +293,7 @@ class TestFreshnessRule:
         """测试旧内容获得较低分"""
         rule = FreshnessRule()
 
-        from datetime import datetime, UTC, timedelta
+        from datetime import UTC, datetime, timedelta
 
         old_time = (datetime.now(UTC) - timedelta(days=500)).isoformat()
 

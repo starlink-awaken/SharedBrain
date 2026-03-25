@@ -243,7 +243,7 @@ def membrane_audit_hook(event: str, args: tuple[Any, ...]) -> None:
 
         if not is_authorized:
             detail = f"Blocked {event} with args {args}"
-            _log.info("🛑 [Membrane Sandbox] 非法调用拦截: {detail}")
+            _log.info(f"🛑 [Membrane Sandbox] 非法调用拦截: {detail}")
             _report_threat(
                 "UNAUTHORIZED_SYSCALL", os.environ.get("BOS_AGENT_ID", "UNKNOWN"), detail, level=3
             )
@@ -387,7 +387,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         cls._membrane_system_initialized = True
 
         _log.info(
-            "✅ [BaseMembrane] Membrane system initialized with {len(spec_paths or [])} specs"
+            f"✅ [BaseMembrane] Membrane system initialized with {len(spec_paths or [])} specs"
         )
 
     @classmethod
@@ -424,6 +424,13 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
 
         # 自动创建数据目录 (Persistence Standardization)
         self._ensure_data_directory()
+
+        # 注册实例到 InstanceRegistry (TRK-027)
+        try:
+            from nucleus.Z_Microkernel.infrastructure.instance_registry import get_instance_registry
+            get_instance_registry().register(self)
+        except (ImportError, AttributeError):
+            pass
 
     def _ensure_data_directory(self) -> None:
         """确保器官的 data/ 目录存在（标准路径：data/db/organs/D-Domain/）
@@ -482,12 +489,23 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             )
 
     def _safe_add_column(self, conn, table_name: str, column_name: str, column_def: str) -> None:
-        """安全地为表添加列（如果不存在）"""
+        """Safely add a column to a table, skipping if it already exists.
+
+        Executes an ALTER TABLE ADD COLUMN statement only when the column
+        is not present in the table schema, preventing SQL errors from
+        duplicate column definitions.
+
+        Args:
+            conn: An active sqlite3 database connection.
+            table_name: The name of the table to modify.
+            column_name: The name of the column to add.
+            column_def: The SQL column definition (e.g., "TEXT DEFAULT ''").
+        """
         cursor = conn.execute(f"PRAGMA table_info({table_name})")
         columns = [row[1] for row in cursor.fetchall()]
         if column_name not in columns:
             conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_def}")
-            _log.info("✅ [BaseMembrane] Added column {column_name} to table {table_name}")
+            _log.info(f"✅ [BaseMembrane] Added column {column_name} to table {table_name}")
 
     # initialize(), _discover_security_gateway(), and shutdown() are provided
     # by LifecycleMixin (see nucleus/Z-Spore/init/lifecycle_mixin.py).
@@ -717,9 +735,9 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         """
         try:
             from nucleus.Z_Microkernel.organs.event_bus import (
-                get_event_bus,
                 BosEvent,
                 EventType,
+                get_event_bus,
             )
 
             event_bus = get_event_bus()

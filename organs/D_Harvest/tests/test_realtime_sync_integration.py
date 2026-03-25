@@ -19,10 +19,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from organs.D_Harvest.integration import (
-    FactGraphSubscriber,
-    KnowledgeCreatedEvent,
     KnowledgeSyncEventBus,
-    WorkerSubscriber,
     get_knowledge_sync_bus,
 )
 from organs.D_Harvest.integration.realtime_integration import (
@@ -32,7 +29,6 @@ from organs.D_Harvest.integration.realtime_integration import (
     stop_realtime_sync,
 )
 from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
-
 
 # =============================================================================
 # 测试启动和停止
@@ -153,7 +149,7 @@ class TestEndToEndSync:
             await start_realtime_sync(factgraph=mock_fg, knowledge_store=store)
 
             # 存储知识
-            item_id = await store.store_knowledge(
+            await store.store_knowledge(
                 uri="https://example.com/test",
                 title="Test Document",
                 body="Test content",
@@ -302,6 +298,6 @@ class TestSyncPerformance:
 
         # 验证吞吐量
         assert publish_time < 1.0, f"Publish time {publish_time}s should be < 1s"
-        assert mock_fg.count >= 50, f"Should import at least some facts"
+        assert mock_fg.count >= 50, "Should import at least some facts"
 
         stop_realtime_sync()

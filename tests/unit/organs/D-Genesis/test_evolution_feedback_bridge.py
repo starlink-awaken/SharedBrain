@@ -9,9 +9,10 @@ Unit tests for EvolutionFeedbackBridge
 Tests the feedback loop from D-Genesis.Evolution to D-Memory.FactGraph.
 """
 
-import pytest
 import time
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
+
+import pytest
 
 from organs.D_Genesis.organs.evolution_feedback_bridge import (
     EvolutionFeedback,

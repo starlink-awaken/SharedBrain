@@ -12,8 +12,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
-from pathlib import Path
+from datetime import UTC, datetime
 from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -127,10 +126,10 @@ class IndexHealthChecker:
         # 获取数据库统计
         db_stats = await self._store.get_stats()
         db_count = db_stats.get("total_items", 0)
-        bm25_count = bm25_stats.get("total_docs", 0)
+        bm25_count = bm25_stats.get("total_docs")
 
         # 检查数量差异
-        if db_count > 0:
+        if db_count > 0 and bm25_count is not None:
             diff_ratio = abs(db_count - bm25_count) / db_count
             if diff_ratio > 0.1:  # 10%差异
                 issues.append(
@@ -139,9 +138,9 @@ class IndexHealthChecker:
 
         # 检查向量索引
         vector_stats = self._manager._vector_updater.get_stats()
-        vector_count = vector_stats.get("total_vectors", 0)
+        vector_count = vector_stats.get("total_vectors")
 
-        if db_count > 0:
+        if db_count > 0 and vector_count is not None:
             diff_ratio = abs(db_count - vector_count) / db_count
             if diff_ratio > 0.1:
                 issues.append(
@@ -241,7 +240,7 @@ class IndexHealthChecker:
 
             if diff > 100:  # 差异太大，重建
                 sync_results = await self._manager.sync_index(self._store)
-                results["actions_taken"].append(f"BM25索引已同步: {sync_results}")
+                results["actions_taken"].append(f"BM25索引已重建并同步: {sync_results}")
             else:  # 差异小，增量同步
                 sync_results = await self._manager.sync_index(self._store)
                 results["actions_taken"].append(f"BM25索引已增量同步: {sync_results}")

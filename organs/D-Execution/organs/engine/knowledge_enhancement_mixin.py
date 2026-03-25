@@ -36,7 +36,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
 from typing import Any
 
 # Import ContextInjector for basic Holo-Context generation
@@ -117,7 +116,7 @@ class KnowledgeEnhancementMixin:
 
                     # Check if we're in an async context
                     try:
-                        loop = asyncio.get_running_loop()
+                        asyncio.get_running_loop()
                         # Already in async context - cannot use asyncio.run()
                         # Synchronous context injection is NOT possible with async functions
                         # Fall back to basic ContextInjector instead
@@ -130,7 +129,7 @@ class KnowledgeEnhancementMixin:
                                 _log.info(
                                     f"[{agent_id}] Using basic ContextInjector (async context limitation)"
                                 )
-                            except Exception as exc:
+                            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
                                 _log.warning(f"[{agent_id}] ContextInjector failed: {exc}")
                         else:
                             _log.warning(
@@ -169,7 +168,7 @@ class KnowledgeEnhancementMixin:
                 )
                 task_payload["_enhanced_prompt"] = basic_prompt
                 _log.info(f"[{agent_id}] Using basic ContextInjector")
-            except Exception as exc:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
                 _log.warning(f"[{agent_id}] Basic context injection failed: {exc}")
 
     async def _async_enhancement_wrapper(
@@ -193,5 +192,5 @@ class KnowledgeEnhancementMixin:
                 knowledge_query=knowledge_query,
             )
             task_payload["_enhanced_prompt"] = enhanced_prompt
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.warning(f"[{agent_id}] Async enhancement failed: {exc}")

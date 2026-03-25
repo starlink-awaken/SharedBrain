@@ -305,7 +305,7 @@ class RepairExecutor:
                 after_state=after_state,
             )
 
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             return RepairResult(
                 success=False,
                 action=action,
@@ -404,7 +404,7 @@ class SelfHealingEngine(BaseMembrane):
             self._initialized = True
             print("Self-Healing Engine initialized")
             return True
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error initializing: {e}")
             return False
 

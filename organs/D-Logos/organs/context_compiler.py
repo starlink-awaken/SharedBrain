@@ -1,21 +1,12 @@
 from __future__ import annotations
 
-"""
----
-Type: Module
-Status: ACTIVE
-Version: 1.0.0
-Authority: organs/D-Logos/AGENTS.md
-Layer: L3
----
-"""
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
 # Context Compiler ≡ Compiler
 # 内涵 ≝ {Context, Compiler}
 # 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, ContextCompiler)}
-# 功能 ⊢ {Context_Compiler, Init_Context, Validate_Compiler}
+# 功能 ⊢ {Context_Compiler, Init_Context, Validate_Compiler, Compile_Contexts}
 # =============================================================================
 
 """Context compiler — validates and compiles AGENTS.md files.
@@ -27,10 +18,15 @@ Usage:
     python3 -m organs.D_Logos.organs.context_compiler --validate [path]
     python3 -m organs.D_Logos.organs.context_compiler --find-missing
     python3 -m organs.D_Logos.organs.context_compiler --check-all
+    python3 -m organs.D_Logos.organs.context_compiler --compile [root]
+
+The Context DocType (per AGENTS.md Mechanism 1) is handled here:
+    DocType.CONTEXT — for AGENTS.md files, compiled from child directories.
 """
 
 import hashlib
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -272,6 +268,182 @@ def check_all_contexts(root: Path) -> dict[Path, ValidationResult]:
 
 
 # ---------------------------------------------------------------------------
+# Compilation engine
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class CompileResult:
+    """Result of compiling one AGENTS.md file."""
+
+    path: Path
+    compiled_from: list[str]  # relative paths of child AGENTS.md files
+    updated: bool  # whether the file was modified
+    error: str | None = None
+
+
+def _collect_child_agents(
+    dir_path: Path, root: Path, visited: set[Path]
+) -> list[str]:
+    """Return sorted list of relative paths to child AGENTS.md under *dir_path*.
+
+    Skips hidden dirs, __pycache__, and already-visited paths to avoid cycles.
+    """
+    children: list[str] = []
+    try:
+        entries = sorted(dir_path.iterdir())
+    except OSError:
+        return children
+
+    for entry in entries:
+        if entry.name in (".", "..") or entry.name.startswith("."):
+            continue
+        agents = entry / "AGENTS.md"
+        if agents.is_file() and agents not in visited:
+            visited.add(agents)
+            children.append(str(agents.relative_to(root)))
+            # recurse into subdirs too
+            if entry.is_dir():
+                children.extend(_collect_child_agents(entry, root, visited))
+    return children
+
+
+def _read_frontmatter(content: str) -> dict[str, str]:
+    """Parse minimal YAML frontmatter from markdown content."""
+    fm: dict[str, str] = {}
+    if content.startswith("---"):
+        end = content.find("---", 3)
+        if end != -1:
+            for line in content[3:end].strip().splitlines():
+                if ":" in line:
+                    k, _, v = line.partition(":")
+                    fm[k.strip()] = v.strip()
+    return fm
+
+
+def compile_agents_file(agents_path: Path, root: Path) -> CompileResult:
+    """Compile an AGENTS.md: aggregate child AGENTS.md paths into Compiled-From.
+
+    If the file's Compiled-From frontmatter already matches the current set of
+    child AGENTS.md files, the file is left untouched.
+    """
+    if not agents_path.exists():
+        return CompileResult(path=agents_path, compiled_from=[], updated=False, error="not found")
+
+    content = agents_path.read_text(encoding="utf-8")
+    fm = _read_frontmatter(content)
+
+    visited: set[Path] = {agents_path}
+    child_paths = _collect_child_agents(agents_path.parent, root, visited)
+    # sort for stable ordering
+    child_paths_sorted = sorted(child_paths)
+
+    existing_raw = fm.get("Compiled-From", "").strip("[] ")
+    existing_list = [p.strip() for p in existing_raw.split(",") if p.strip()] if existing_raw else []
+    if sorted(existing_list) == child_paths_sorted:
+        # Already up-to-date
+        return CompileResult(path=agents_path, compiled_from=child_paths_sorted, updated=False)
+
+    # Rebuild frontmatter block
+    new_fm_lines = []
+    for key in ["Type", "Layer", "Domain", "Status", "Authority"]:
+        if key in fm:
+            new_fm_lines.append(f"{key}: {fm[key]}")
+
+    compiled_str = "[" + ", ".join(child_paths_sorted) + "]"
+    new_fm_lines.append(f"Compiled-From: {compiled_str}")
+
+    # Bump Updated
+    from datetime import date
+    new_fm_lines.append(f"Updated: {date.today().isoformat()}")
+
+    new_fm = "---\n" + "\n".join(new_fm_lines) + "\n---\n"
+
+    # Replace old frontmatter block (or prepend if none)
+    if content.startswith("---"):
+        end = content.find("---", 3)
+        if end != -1:
+            new_content = new_fm + content[end + 3 :]
+        else:
+            new_content = new_fm + content
+    else:
+        new_content = new_fm + content
+
+    agents_path.write_text(new_content, encoding="utf-8")
+    return CompileResult(path=agents_path, compiled_from=child_paths_sorted, updated=True)
+
+
+def compile_all_contexts(root: Path) -> dict[Path, CompileResult]:
+    """Compile every AGENTS.md under *root*, aggregating child paths into parents.
+
+    Hidden directories and __pycache__ are skipped.
+    Returns a map of file path -> compile result.
+    """
+    results: dict[Path, CompileResult] = {}
+    for agents_file in sorted(root.rglob("AGENTS.md")):
+        if any(p.startswith(".") or p == "__pycache__" for p in agents_file.parts):
+            continue
+        result = compile_agents_file(agents_file, root)
+        results[agents_file] = result
+    return results
+
+
+# ---------------------------------------------------------------------------
+# Pipeline step — integrates with D-Logos governance pipeline
+# ---------------------------------------------------------------------------
+
+
+class ContextCompileStep:
+    """Pipeline step that compiles AGENTS.md files.
+
+    Usage in a pipeline::
+
+        from organs.D_Logos.organs.context_compiler import ContextCompileStep
+
+        step = ContextCompileStep()
+        result = step.execute(context={"root": Path(".")}, progress={})
+    """
+
+    def __init__(self, dry_run: bool = False):
+        self.dry_run = dry_run
+
+    def execute(self, context: dict, progress: Any) -> dict:
+        """Run the compilation step and update *progress* in-place."""
+        root = context.get("root", Path(__file__).parent.parent.parent.parent)
+        start = time.time()
+        results = compile_all_contexts(root)
+
+        updated_count = sum(1 for r in results.values() if r.updated)
+        elapsed = time.time() - start
+
+        if self.dry_run:
+            for r in results.values():
+                if r.updated:
+                    print(f"  [dry-run] would update {r.path.relative_to(root)}")
+
+        result = {
+            "step_name": "context_compile",
+            "status": "completed",
+            "start_time": start,
+            "duration": elapsed,
+            "output": {
+                "total": len(results),
+                "updated": updated_count,
+                "skipped": len(results) - updated_count,
+                "errors": [r.error for r in results.values() if r.error],
+            },
+            "items_processed": len(results),
+        }
+
+        if hasattr(progress, "completed"):
+            progress.completed = len(results)
+        elif isinstance(progress, dict):
+            progress["completed"] = len(results)
+
+        return result
+
+
+# ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
 
@@ -295,6 +467,13 @@ def main() -> None:
         "--check-all",
         action="store_true",
         help="Validate all AGENTS.md files discovered in the repo",
+    )
+    parser.add_argument(
+        "--compile",
+        metavar="ROOT",
+        nargs="?",
+        const=".",
+        help="Compile all AGENTS.md files under ROOT (default: repo root)",
     )
     args = parser.parse_args()
 
@@ -338,6 +517,20 @@ def main() -> None:
                     if issue.severity == "error":
                         print(f"   • {issue.message}")
         sys.exit(1 if errors > 0 else 0)
+
+    elif args.compile:
+        compile_root = Path(args.compile)
+        results = compile_all_contexts(compile_root)
+        updated = [r for r in results.values() if r.updated]
+        skipped = len(results) - len(updated)
+        print(f"\nAGENTS.md compilation ({compile_root}):")
+        print(f"  Total: {len(results)}  |  Updated: {len(updated)}  |  Skipped: {skipped}")
+        for r in sorted(updated, key=lambda x: str(x.path)):
+            print(f"  ✅ {r.path.relative_to(compile_root)}")
+        for r in sorted(results.values(), key=lambda x: str(x.path)):
+            if r.error:
+                print(f"  ❌ {r.path.relative_to(compile_root)}: {r.error}")
+        sys.exit(0)
 
     else:
         parser.print_help()

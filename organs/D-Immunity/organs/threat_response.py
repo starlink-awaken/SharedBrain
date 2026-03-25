@@ -107,10 +107,9 @@ class ThreatResponseHandler(BaseMembrane):
             from organs.D_Immunity.organs.immunity_guard import ImmunityGuard
 
             guard = ImmunityGuard()
-            if hasattr(guard, "block_source"):
-                guard.block_source(source_id)
+            guard.block_source(source_id)
         except Exception as e:
-            _log.debug("[ThreatResponseHandler] Could not use ImmunityGuard: %s", e)
+            _log.error("[ThreatResponseHandler] Security operation failed (ImmunityGuard): %s", e)
 
     def _isolate_and_block(self, payload: dict[str, Any]) -> None:
         """隔离并阻止威胁"""
@@ -128,9 +127,9 @@ class ThreatResponseHandler(BaseMembrane):
             from organs.D_Immunity.organs.trace_analyzer import TraceAnalyzer
 
             if trace_id:
-                TraceAnalyzer.quarantine(trace_id)
+                TraceAnalyzer().quarantine(trace_id)
         except Exception as e:
-            _log.debug("[ThreatResponseHandler] Could not quarantine trace: %s", e)
+            _log.error("[ThreatResponseHandler] Security operation failed (quarantine): %s", e)
 
     def _send_alert(self, event: BosEvent, severity: str = "warning") -> None:
         """发送安全告警"""
@@ -162,7 +161,7 @@ class ThreatResponseHandler(BaseMembrane):
             )
             event_bus.publish_sync(alert_event)
         except Exception as e:
-            _log.debug("[ThreatResponseHandler] Could not publish alert event: %s", e)
+            _log.warning("[ThreatResponseHandler] Could not publish alert event: %s", e)
 
     def _publish_response_event(self, event: BosEvent, strategy: str) -> None:
         """发布响应完成事件"""
@@ -182,7 +181,7 @@ class ThreatResponseHandler(BaseMembrane):
             )
             event_bus.publish_sync(response_event)
         except Exception as e:
-            _log.debug("[ThreatResponseHandler] Could not publish response event: %s", e)
+            _log.warning("[ThreatResponseHandler] Could not publish response event: %s", e)
 
     def get_response_summary(self) -> dict[str, int]:
         """获取响应统计"""

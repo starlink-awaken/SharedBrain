@@ -24,7 +24,7 @@ _log = logging.getLogger(__name__)
 _DEFAULT_DASHBOARD_TITLE = "B-OS Monitoring Overview"
 
 try:
-    from prometheus_client import Counter, Gauge, Histogram, start_http_server
+    from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, start_http_server
 
     _PROMETHEUS_AVAILABLE = True
     _PROMETHEUS_IMPORT_ERROR: ImportError | None = None
@@ -38,10 +38,13 @@ except ImportError as exc:
             name: str,
             documentation: str,
             label_names: list[str] | None = None,
+            registry: Any | None = None,
+            **_: Any,
         ) -> None:
             self.name = name
             self.documentation = documentation
             self.label_names = list(label_names or [])
+            self.registry = registry
             self._value = 0.0
             self._children: dict[tuple[tuple[str, str], ...], _NoOpMetric] = {}
 
@@ -64,7 +67,11 @@ except ImportError as exc:
 
     Counter = Gauge = Histogram = _NoOpMetric
 
-    def start_http_server(_port: int) -> None:
+    class CollectorRegistry:  # type: ignore[no-redef]
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            pass
+
+    def start_http_server(_port: int, *args: Any, **kwargs: Any) -> None:
         raise RuntimeError(f"prometheus_client unavailable: {_PROMETHEUS_IMPORT_ERROR}")
 
 
@@ -85,36 +92,71 @@ class GrafanaExporter(BaseMembrane):
         self.dashboard_title = dashboard_title
         self._running = False
         self._thread: threading.Thread | None = None
+        self._registry = CollectorRegistry()
 
         # 1. 经济脉搏 (Economic Pulse)
-        self.metric_eu_reserve = Gauge("bos_eu_reserve_total", "Total EU reserved in AMM pool")
-        self.metric_token_reserve = Gauge(
-            "bos_token_reserve_total", "Total Tokens reserved in AMM pool"
+        self.metric_eu_reserve = Gauge(
+            "bos_eu_reserve_total",
+            "Total EU reserved in AMM pool",
+            registry=self._registry,
         )
-        self.metric_swap_count = Counter("bos_amm_swaps_total", "Total number of swaps executed")
+        self.metric_token_reserve = Gauge(
+            "bos_token_reserve_total",
+            "Total Tokens reserved in AMM pool",
+            registry=self._registry,
+        )
+        self.metric_swap_count = Counter(
+            "bos_amm_swaps_total",
+            "Total number of swaps executed",
+            registry=self._registry,
+        )
 
         # 2. 执行矩阵 (Execution Matrix)
-        self.metric_tasks_pending = Gauge("bos_tasks_pending", "Number of pending tasks")
-        self.metric_tasks_running = Gauge("bos_tasks_running", "Number of running tasks")
-        self.metric_tasks_completed = Counter("bos_tasks_completed_total", "Total completed tasks")
+        self.metric_tasks_pending = Gauge(
+            "bos_tasks_pending",
+            "Number of pending tasks",
+            registry=self._registry,
+        )
+        self.metric_tasks_running = Gauge(
+            "bos_tasks_running",
+            "Number of running tasks",
+            registry=self._registry,
+        )
+        self.metric_tasks_completed = Counter(
+            "bos_tasks_completed_total",
+            "Total completed tasks",
+            registry=self._registry,
+        )
 
         # 3. 突触活跃度 (Synapse Activity)
         self.metric_synapse_hits = Counter(
-            "bos_synapse_cache_hits_total", "Association engine cache hits"
+            "bos_synapse_cache_hits_total",
+            "Association engine cache hits",
+            registry=self._registry,
         )
         self.metric_synapse_misses = Counter(
-            "bos_synapse_cache_misses_total", "Association engine cache misses"
+            "bos_synapse_cache_misses_total",
+            "Association engine cache misses",
+            registry=self._registry,
         )
         self.metric_rerank_duration = Histogram(
-            "bos_rerank_duration_seconds", "Time spent on semantic reranking"
+            "bos_rerank_duration_seconds",
+            "Time spent on semantic reranking",
+            registry=self._registry,
         )
 
         # 4. 全域稳态 (Domain Vitality)
         self.metric_domain_maturity = Gauge(
-            "bos_domain_maturity_pct", "Maturity percentage of each domain", ["domain"]
+            "bos_domain_maturity_pct",
+            "Maturity percentage of each domain",
+            ["domain"],
+            registry=self._registry,
         )
         self.metric_domain_health = Gauge(
-            "bos_domain_health_status", "1 for healthy, 0 for degraded", ["domain"]
+            "bos_domain_health_status",
+            "1 for healthy, 0 for degraded",
+            ["domain"],
+            registry=self._registry,
         )
 
     @classmethod
@@ -140,7 +182,7 @@ class GrafanaExporter(BaseMembrane):
             return
 
         try:
-            start_http_server(self.port)
+            start_http_server(self.port, registry=self._registry)
             self._running = True
 
             # 启动一个后台线程定期轮询状态并更新 Gauges

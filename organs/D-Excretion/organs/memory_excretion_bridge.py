@@ -15,13 +15,12 @@ from __future__ import annotations
 import hashlib
 import importlib
 import logging
-import time
 from typing import Any
 
 from .distilled_knowledge_store import (
+    DistillationReason,
     DistilledKnowledgeStore,
     DistilledPattern,
-    DistillationReason,
     KnowledgeQuality,
 )
 
@@ -49,9 +48,8 @@ class MemoryExcretionBridge:
         """Subscribe to MEMORY_FORGOTTEN events via EventBus."""
         try:
             from nucleus.Z_Microkernel.organs.event_bus import (
-                get_event_bus,
-                BosEvent,
                 EventType,
+                get_event_bus,
             )
 
             event_bus = get_event_bus()
@@ -130,7 +128,7 @@ class MemoryExcretionBridge:
 
             return stored
 
-        except (IOError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.warning("[MemoryExcretionBridge] Distillation failed for %s: %s", memory_key, exc)
             return False
 
@@ -183,7 +181,7 @@ class MemoryExcretionBridge:
                 pattern = {
                     "source_key": memory_key,
                     "importance": importance,
-                    "content_hash": hash(value) % (10**8),
+                    "content_hash": hashlib.sha256(value.encode()).hexdigest()[:16],
                     "preview": value[:100] if len(value) > 100 else value,
                     "extracted_at": __import__("time").time(),
                 }
@@ -283,7 +281,7 @@ class MemoryExcretionBridge:
                     pattern.pattern_id,
                 )
                 return True
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.exception(
                 "[MemoryExcretionBridge] Failed to refback pattern %s: %s",
                 pattern.pattern_id,
@@ -298,7 +296,7 @@ class MemoryExcretionBridge:
         try:
             mod = importlib.import_module("organs.D_Memory.organs.holo_memory")
             return mod.HoloMemory.get_instance()
-        except Exception:
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError):
             return None
 
     def get_distilled_stats(self) -> dict[str, Any]:
@@ -311,9 +309,9 @@ class MemoryExcretionBridge:
         """Publish DISTILLATION_COMPLETED event after successful distillation."""
         try:
             from nucleus.Z_Microkernel.organs.event_bus import (
-                get_event_bus,
                 BosEvent,
                 EventType,
+                get_event_bus,
             )
 
             event_bus = get_event_bus()
