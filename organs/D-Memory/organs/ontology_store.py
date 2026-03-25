@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
@@ -25,9 +25,10 @@ class OntologyStore:
     使用 SQLite + JSON1 存储系统概念 (Concepts) 和关系。
     """
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None):
         if db_path is None:
             from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
             self.db_path = str(PathResolver.resolve_db("memory", "ontology.db"))
         else:
             self.db_path = db_path
@@ -45,10 +46,10 @@ class OntologyStore:
             )
         """)
 
-    def register_concept(self, concept: Dict[str, Any]) -> bool:
+    def register_concept(self, concept: dict[str, Any]) -> bool:
         """
         注册一个本体概念。
-        
+
         Args:
             concept: JSON-LD 格式的概念定义。必须包含 '@id'。
         """
@@ -68,7 +69,7 @@ class OntologyStore:
             _log.error("❌ [OntologyStore] DB Error: %s", e)
             return False
 
-    def get_concept(self, concept_id: str) -> Optional[Dict[str, Any]]:
+    def get_concept(self, concept_id: str) -> dict[str, Any] | None:
         """获取指定 ID 的概念。"""
         try:
             row = self._db.fetch_one("SELECT data FROM concepts WHERE id = ?", (concept_id,))
@@ -78,7 +79,7 @@ class OntologyStore:
             _log.error("❌ [OntologyStore] Error retrieving concept %s: %s", concept_id, e)
         return None
 
-    def list_concepts(self) -> List[Dict[str, Any]]:
+    def list_concepts(self) -> list[dict[str, Any]]:
         """列出所有概念。"""
         try:
             rows = self._db.fetch_all("SELECT data FROM concepts")

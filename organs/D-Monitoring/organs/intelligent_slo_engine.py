@@ -204,7 +204,9 @@ class IntelligentSLOEngine(BaseMembrane):
         # 皮尔逊相关系数
         mean1, mean2 = statistics.mean(latencies1), statistics.mean(latencies2)
 
-        numerator = sum((x - mean1) * (y - mean2) for x, y in zip(latencies1, latencies2))
+        numerator = sum(
+            (x - mean1) * (y - mean2) for x, y in zip(latencies1, latencies2, strict=False)
+        )
         denom1 = sum((x - mean1) ** 2 for x in latencies1) ** 0.5
         denom2 = sum((y - mean2) ** 2 for y in latencies2) ** 0.5
 

@@ -179,7 +179,7 @@ class AdvancedAnomalyDetector(BaseMembrane):
                 report = detector.detect(metric_name, check_value, history)
                 if report:
                     reports.append(report)
-            except Exception as e:
+            except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.warning(f"Detector {type(detector).__name__} failed: {e}")
 
         if not reports:

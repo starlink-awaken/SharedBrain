@@ -49,4 +49,6 @@ __all__ = [
     "RLDashboard",
     "RLTrainingHistory",
     "TrainingStep",
+    # Unified metrics facade
+    "UnifiedMetricsFacade",
 ]

@@ -282,7 +282,7 @@ class Topology3DRenderer(BaseMembrane):
         return {
             "nodes_count": len(self._nodes),
             "edges_count": len(self._edges),
-            "domains_covered": len(set(n.domain for n in self._nodes.values())),
+            "domains_covered": len({n.domain for n in self._nodes.values()}),
             "animation_frame": self._animation_frame,
             "active_traffic_edges": sum(1 for e in self._edges if e.animated),
         }

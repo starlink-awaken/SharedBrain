@@ -153,8 +153,7 @@ class NumpyVectorStore:
             # 仅内存模式：按批次 yield
             entries = list(self._vectors.values())
             for i in range(0, len(entries), batch_size):
-                for entry in entries[i : i + batch_size]:
-                    yield entry
+                yield from entries[i : i + batch_size]
 
     def remove(self, entry_id: str) -> bool:
         with self._lock:

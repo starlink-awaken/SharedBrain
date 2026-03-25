@@ -43,13 +43,13 @@ class UnifiedMetricsFacade(BaseMembrane):
 
     def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Monitoring/organs/unified_metrics_facade.py")
-        self._monitoring_metrics: "MetricsCollector | None" = None  # type: ignore[name-defined]
-        self._grafana_exporter: "GrafanaExporter | None" = None  # type: ignore[name-defined]
-        self._harvest_collector: "HarvestMetricsCollector | None" = None  # type: ignore[name-defined]
+        self._monitoring_metrics: MetricsCollector | None = None  # type: ignore[name-defined]
+        self._grafana_exporter: GrafanaExporter | None = None  # type: ignore[name-defined]
+        self._harvest_collector: HarvestMetricsCollector | None = None  # type: ignore[name-defined]
         self._initialized = False
 
     @classmethod
-    def get_instance(cls) -> "UnifiedMetricsFacade":
+    def get_instance(cls) -> UnifiedMetricsFacade:
         if cls._instance is None:
             with cls._lock:
                 if cls._instance is None:
@@ -70,7 +70,7 @@ class UnifiedMetricsFacade(BaseMembrane):
             from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
             self._monitoring_metrics = MetricsCollector()
             _log.debug("[UnifiedMetricsFacade] Bound D-Monitoring MetricsCollector")
-        except Exception as e:
+        except (AttributeError, ImportError, ModuleNotFoundError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("[UnifiedMetricsFacade] Could not bind MetricsCollector: %s", e)
 
         # 2. D-Monitoring GrafanaExporter
@@ -78,7 +78,7 @@ class UnifiedMetricsFacade(BaseMembrane):
             from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
             self._grafana_exporter = GrafanaExporter.get_instance()
             _log.debug("[UnifiedMetricsFacade] Bound GrafanaExporter")
-        except Exception as e:
+        except (AttributeError, ImportError, ModuleNotFoundError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("[UnifiedMetricsFacade] Could not bind GrafanaExporter: %s", e)
 
         # 3. D-Harvest HarvestMetricsCollector
@@ -86,7 +86,7 @@ class UnifiedMetricsFacade(BaseMembrane):
             from organs.D_Harvest.observability.metrics_collector import get_global_collector
             self._harvest_collector = get_global_collector()
             _log.debug("[UnifiedMetricsFacade] Bound D-Harvest HarvestMetricsCollector")
-        except Exception as e:
+        except (AttributeError, ImportError, ModuleNotFoundError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("[UnifiedMetricsFacade] Could not bind HarvestMetricsCollector: %s", e)
 
     # ------------------------------------------------------------------
@@ -111,7 +111,7 @@ class UnifiedMetricsFacade(BaseMembrane):
                 text = self._monitoring_metrics.get_prometheus_text()
                 if text:
                     lines.append(text)
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.debug("[UnifiedMetricsFacade] MetricsCollector text failed: %s", e)
 
         # 2. D-Harvest HarvestMetricsCollector — harvest/scheduler/quality/storage
@@ -120,7 +120,7 @@ class UnifiedMetricsFacade(BaseMembrane):
                 text = self._harvest_collector.export_prometheus()
                 if text:
                     lines.append(text)
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.debug("[UnifiedMetricsFacade] HarvestMetricsCollector text failed: %s", e)
 
         # 3. GrafanaExporter extra gauges (tasks pending/running from polling)
@@ -137,7 +137,7 @@ class UnifiedMetricsFacade(BaseMembrane):
                     f"bos_tasks_running_unified {getattr(exporter, 'metric_tasks_running', None) and getattr(exporter.metric_tasks_running, '_value', 0) or 0}",
                 ]
                 lines.append("\n".join(extra_lines))
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.debug("[UnifiedMetricsFacade] GrafanaExporter extra failed: %s", e)
 
         return "\n".join(lines)
@@ -154,7 +154,7 @@ class UnifiedMetricsFacade(BaseMembrane):
         if self._monitoring_metrics is not None:
             try:
                 self._monitoring_metrics.record(endpoint, latency_ms, success)
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.debug("[UnifiedMetricsFacade] record_trace failed: %s", e)
 
     def record_harvest(self, metric_name: str, value: float, labels: dict[str, str] | None = None) -> None:
@@ -163,7 +163,7 @@ class UnifiedMetricsFacade(BaseMembrane):
         if self._harvest_collector is not None:
             try:
                 self._harvest_collector.set(metric_name, value, labels)
-            except Exception as e:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.debug("[UnifiedMetricsFacade] record_harvest failed: %s", e)
 
     def get_stats(self, endpoint: str, window_minutes: int = 5) -> Any:

@@ -76,7 +76,7 @@ class LSTMAutoencoder:
         weights = [0.9**i for i in range(len(sequence))]
         weights.reverse()
 
-        weighted_sum = sum(x * w for x, w in zip(sequence, weights))
+        weighted_sum = sum(x * w for x, w in zip(sequence, weights, strict=False))
         weight_total = sum(weights)
 
         predicted = weighted_sum / weight_total if weight_total > 0 else self._mean

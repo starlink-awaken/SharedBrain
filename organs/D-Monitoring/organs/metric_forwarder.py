@@ -96,7 +96,7 @@ class MetricForwarder(BaseMembrane):
                 metric_value,
                 metric_type,
             )
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             self._failed_count += 1
             _log.error("[MetricForwarder] Failed to forward metric: %s", e)
 
@@ -113,7 +113,7 @@ class MetricForwarder(BaseMembrane):
                 # 复用现有的 health gauge 作为回退
                 if labels.get("domain"):
                     exporter.metric_domain_health.labels(domain=labels["domain"]).set(value)
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.debug("[MetricForwarder] Dynamic gauge fallback failed: %s", e)
 
     def get_forwarder_stats(self) -> dict[str, Any]:
@@ -122,4 +122,3 @@ class MetricForwarder(BaseMembrane):
             "forwarded_count": self._forwarded_count,
             "failed_count": self._failed_count,
         }
-

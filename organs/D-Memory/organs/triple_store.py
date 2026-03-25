@@ -31,9 +31,9 @@ _log = logging.getLogger(__name__)
 
 
 # Bounded in-memory caches — keyed by fact_id to avoid unbounded growth
-_VC_CACHE: "collections.OrderedDict[str, dict]" = collections.OrderedDict()
+_VC_CACHE: collections.OrderedDict[str, dict] = collections.OrderedDict()
 _MAX_VC_CACHE_SIZE = 4096
-_EDGE_CACHE: "collections.OrderedDict[str, Any]" = collections.OrderedDict()
+_EDGE_CACHE: collections.OrderedDict[str, Any] = collections.OrderedDict()
 _MAX_EDGE_CACHE_SIZE = 4096
 
 
@@ -46,7 +46,9 @@ def _load_reputation_ledger() -> Any | None:
     """Load reputation ledger with EventBus fallback."""
     # First try EventBus-based approach
     try:
-        from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
+        from nucleus.Z_Microkernel.organs.event_bus import get_event_bus
+
+        get_event_bus()
         _log.debug("[FactGraph] EventBus available for reputation events")
         return _EventBusReputationProxy()
     except (ImportError, ModuleNotFoundError, AttributeError, OSError):
@@ -109,7 +111,15 @@ class _EventBusReputationProxy:
                 },
             )
             get_event_bus().publish_sync(event)
-        except Exception:
+        except (
+            AttributeError,
+            ImportError,
+            ModuleNotFoundError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ):
             pass  # Best-effort
 
     def get_reputation(self, node_id: str | None) -> float:

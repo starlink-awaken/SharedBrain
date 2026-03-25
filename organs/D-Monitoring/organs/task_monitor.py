@@ -17,7 +17,7 @@ import logging
 import time
 from dataclasses import dataclass
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -32,7 +32,7 @@ _log = logging.getLogger(__name__)
 __all__ = ["TaskMonitor", "TaskStatus"]
 
 
-class TaskStatus(str, Enum):
+class TaskStatus(StrEnum):
     """任务状态枚举 - 提供类型安全的任务状态定义。"""
     CREATED = "created"
     RUNNING = "running"
@@ -201,7 +201,7 @@ class TaskMonitor(BaseMembrane):
             # 通知 GrafanaExporter 更新任务指标
             if hasattr(exporter, "metric_tasks_completed"):
                 exporter.metric_tasks_completed.inc()
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("[TaskMonitor] Failed to export metric to GrafanaExporter: %s", e)
 
     def get_task_metric(self, task_id: str) -> TaskMetric | None:

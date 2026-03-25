@@ -638,7 +638,7 @@ class SemanticSearchEngine(BaseMembrane):
         hot_queries = self.query_cache.get_hot_queries(top_n)
         precomputed = 0
 
-        for query_key, count in hot_queries:
+        for query_key, _count in hot_queries:
             # Parse key back to query parameters
             parts = query_key.split(":")
             if len(parts) >= 2:
