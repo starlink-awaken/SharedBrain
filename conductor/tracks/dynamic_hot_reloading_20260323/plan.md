@@ -12,9 +12,9 @@
 
 ## Phase 2: Orchestration - Hybrid Triggers
 - [ ] Task: Register `bos://sys/hot-reload` handler in the Microkernel.
-- [ ] Task: Implement `FSWatcher` service to monitor `nucleus/Z-Spore/archetypes/cells/`.
+- [x] Task: Implement `FSWatcher` (aee1623) service to monitor `nucleus/Z-Spore/archetypes/cells/`.
     - [ ] Ensure debouncing to prevent multiple reloads during rapid file writes.
-- [ ] Task: TDD - Integration tests for URI and Watcher triggers.
+- [x] Task: TDD - Integration tests (aee1623) for URI and Watcher triggers.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Orchestration' (Protocol in workflow.md)
 
 ## Phase 3: Loop Closure - Evolution Sync
