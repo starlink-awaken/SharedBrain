@@ -17,10 +17,10 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2 (503be2c): Core' (Protocol in workflow.md)
 
 ## Phase 3: Orchestration - Safety & Shield
-- [ ] Task: Bridge `InstanceSurgeon` with `SovereignShield`.
+- [x] Task: Bridge `InstanceSurgeon` (71d78c2) with `SovereignShield`.
     - [ ] Check `is_executing` status before allowing a patch on a specific instance.
-- [ ] Task: Update `HotLoader` (TRK-026) to trigger `InstanceSurgeon` after a successful module reload.
-- [ ] Task: TDD - Verify that busy agents are "skipped" for patching until idle.
+- [x] Task: Update `HotLoader` (71d78c2) (TRK-026) to trigger `InstanceSurgeon` after a successful module reload.
+- [x] Task: TDD - Verify that busy (71d78c2) agents are "skipped" for patching until idle.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Orchestration' (Protocol in workflow.md)
 
 ## Phase 4: Observability - Heartbeat Sync
