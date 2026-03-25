@@ -127,7 +127,7 @@ async def test_safe_reload_rollback_on_failure(hot_loader, tmp_path):
 
         # Verify it still has the old status or at least didn't crash
         assert sm.STATUS == 'stable'
-
+        
     finally:
         sys.dont_write_bytecode = False
         if "rollback_pkg.stable_mod" in sys.modules:
@@ -136,6 +136,11 @@ async def test_safe_reload_rollback_on_failure(hot_loader, tmp_path):
             del sys.modules["rollback_pkg"]
         sys.path.remove(str(tmp_path))
 
+@pytest.mark.asyncio
+async def test_safe_reload_non_existent_module(hot_loader):
+    """Verify that safe_reload returns None for non-existent modules."""
+    result = await hot_loader.safe_reload("non_existent_module_xyz")
+    assert result is None
 
 @pytest.mark.asyncio
 async def test_safe_reload_propagates_unexpected_reload_error(

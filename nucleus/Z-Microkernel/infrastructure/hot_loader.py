@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ast
 import importlib
+import inspect
 import logging
 import sys
 from datetime import datetime
@@ -91,13 +92,34 @@ class HotLoader:
             # Atomic swap using importlib.reload
             # Note: reload() updates the existing module object in place.
             reloaded_module = importlib.reload(old_module)
-            
+
+            # [TRK-027] 触发实例外科医生进行活体修补 (Live Instance Patching)
+            try:
+                from nucleus.Z_Microkernel.infrastructure.instance_registry import get_instance_registry
+                from nucleus.Z_Microkernel.infrastructure.instance_surgeon import InstanceSurgeon
+
+                registry = get_instance_registry()
+                surgeon = InstanceSurgeon()
+
+                # 遍历模块中定义的所有类
+                for name, obj in inspect.getmembers(reloaded_module, inspect.isclass):
+                    # 获取该类的所有活跃实例
+                    instances = registry.get_instances_by_class(name)
+                    for instance in instances:
+                        # 执行指针交换
+                        surgeon.apply_patch(instance, obj)
+            except Exception as e:
+                _log.warning("⚠️ [HotLoader] Live patching failed: %s", e)
+
             # Increment generation
             self._generations[module_name] = self._generations.get(module_name, 0) + 1
-            
             # Broadcast Event
             try:
-                from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, EventType, BosEvent
+                from nucleus.Z_Microkernel.organs.event_bus import (
+                    BosEvent,
+                    EventType,
+                    get_event_bus,
+                )
                 get_event_bus().publish_sync(BosEvent(
                     event_type=EventType.MODULE_RELOADED,
                     source="system.hot_loader",
@@ -110,7 +132,7 @@ class HotLoader:
             except (ImportError, Exception):
                 pass
 
-            _log.info("🔥 [HotLoader] Module '%s' reloaded successfully (Gen: %d).", 
+            _log.info("🔥 [HotLoader] Module '%s' reloaded successfully (Gen: %d).",
                      module_name, self._generations[module_name])
             return reloaded_module
 

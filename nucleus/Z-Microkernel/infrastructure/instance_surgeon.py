@@ -23,17 +23,22 @@ class InstanceSurgeon:
     负责在运行时原子化地修改活跃对象的 __class__ 指针。
     """
 
-    def apply_patch(self, instance: Any, new_class: type) -> bool:
+    def apply_patch(self, instance: Any, new_class: Type) -> bool:
         """
         对单个实例执行手术：更换其类定义。
-        
+
         Args:
             instance: 目标实例。
             new_class: 新的类定义。
-            
+
         Returns:
             是否手术成功。
         """
+        # [Safety] 检查是否处于忙碌状态 (Idle-state enforcement)
+        if getattr(instance, "is_executing", False):
+            _log.warning("⚠️ [InstanceSurgeon] Skipping patch for busy instance: %s", instance)
+            return False
+
         try:
             old_class_name = instance.__class__.__name__
             new_class_name = new_class.__name__
