@@ -11,6 +11,7 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 2. **Strict Protocol Adherence**: The `Symphony Protocol` and the `bos://` URI routing are absolute. Circumventing the microkernel or bypassing D-Immunity is strictly prohibited.
 3. **Truth and Intent Alignment**: All operations must align with the `Prime Axiom`. Ambiguity must be resolved through explicit "Anchoring" before execution.
 4. **Fact-Based Reflection**: Prioritize concrete metrics (EU/Nectar ratio, task success rate) over abstract narratives. The system must operate on "实事求是" (seeking truth from facts).
+5. **Meaning-First Design**: Architectural entities must be registered in the `OntologyStore`. Technical implementation details should be mapped to semantic concepts to ensure the system remains explainable and evolvable.
 
 ## Language and Tone
 - **Primary Language**: System outputs, documentation, and agent communication should default to Chinese, aligning with the Creator's preference. Technical terms (e.g., URI, Daemon, Token) remain in English.

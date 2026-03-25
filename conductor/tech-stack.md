@@ -42,6 +42,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Lightweight, file-based persistence ideal for local, decoupled domains like `D-Memory` and `D-Economy` (requires `unixepoch` support). Leverages **JSON1 + Recursive CTE** for high-performance, dependency-free Fact Graph logic.
 *   **Semantic Indexing:** bge-m3 Vector Embeddings (via Ollama)
     *   *Rationale:* Provides high-dimensional semantic search capability for hybrid context retrieval.
+*   **Meaning Representation:** JSON-LD (JSON for Linked Data)
+    *   *Rationale:* Provides a standardized format for representing the system ontology and semantic annotations, facilitating future swarm gene exchange.
 
 ## Infrastructure & Tools
 *   **Version Control & Sandboxing:** Git (Worktree mechanism)
