@@ -70,14 +70,17 @@ def _make_soul(
     persona: str = "TestAgent",
     capabilities: list | None = None,
     constraints: list | None = None,
+    **identity_overrides,
 ) -> dict:
     """Build a minimal valid soul_data dict."""
+    identity = {
+        "role_id": role_id,
+        "persona": persona,
+        "capabilities": capabilities or ["read", "write"],
+    }
+    identity.update(identity_overrides)
     return {
-        "identity": {
-            "role_id": role_id,
-            "persona": persona,
-            "capabilities": capabilities or ["read", "write"],
-        },
+        "identity": identity,
         "constraints": constraints or ["no_delete"],
     }
 
@@ -410,6 +413,45 @@ class TestRoleContext(unittest.TestCase):
         try:
             ctx = session.role_context()
             self.assertEqual(ctx["constraints"], ["readonly", "no_network"])
+        finally:
+            pm.exit_possession(session.session_id)
+
+    def test_role_context_contains_sovereignty_metadata(self):
+        """role_context() should surface governance metadata for cockpit decisions."""
+        pm = _make_manager()
+        session = pm.enter_possession(
+            _make_soul(
+                owner="@Prime",
+                parent_node_id="root-cockpit",
+                governance_scope="cockpit",
+                sovereignty_level="root-delegated",
+            )
+        )
+        try:
+            ctx = session.role_context()
+            self.assertEqual(ctx["owner_id"], "@Prime")
+            self.assertEqual(ctx["parent_node_id"], "root-cockpit")
+            self.assertEqual(ctx["governance_scope"], "cockpit")
+            self.assertEqual(ctx["sovereignty_level"], "root-delegated")
+        finally:
+            pm.exit_possession(session.session_id)
+
+    def test_bos_role_context_env_contains_cockpit_mode(self):
+        """BOS_ROLE_CONTEXT env should expose cockpit_mode for driving collective sessions."""
+        import json
+
+        pm = _make_manager()
+        session = pm.enter_possession(
+            _make_soul(
+                owner="@Prime",
+                governance_scope="cockpit",
+                cockpit_mode=True,
+            )
+        )
+        try:
+            ctx = json.loads(os.environ["BOS_ROLE_CONTEXT"])
+            self.assertTrue(ctx["cockpit_mode"])
+            self.assertEqual(ctx["run_mode"], "possession")
         finally:
             pm.exit_possession(session.session_id)
 

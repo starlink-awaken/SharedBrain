@@ -1,7 +1,7 @@
-# Intent Classifier Hybrid LLM Prompts - 性能测试
+import time
 
 import pytest
-import time
+
 from organs.D_Execution.organs.hybrid_classifier import HybridIntentClassifier
 
 
@@ -86,7 +86,7 @@ class TestHybridClassifierPerformance:
         latencies = []
         for _ in range(10):
             start = time.time()
-            result = classifier.classify(test_query)
+            classifier.classify(test_query)
             duration_ms = (time.time() - start) * 1000
             latencies.append(duration_ms)
 

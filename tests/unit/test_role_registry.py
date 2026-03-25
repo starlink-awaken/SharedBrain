@@ -407,3 +407,32 @@ def test_get_role_registry_returns_registry() -> None:
     assert get_role_registry() is reg
     # Reset for test isolation
     mod._registry = None  # noqa: SLF001
+
+
+def test_registry_parses_digital_twin_yaml_format() -> None:
+    """Nested digital-twin role files should be readable by the registry."""
+    real_roles_dir = _project_root / "config" / "roles"
+    r = RoleRegistry(built_in_dir=real_roles_dir, user_dir=Path("/nonexistent_xyz_user"))
+    r.load()
+
+    role = r.get("laowang")
+
+    assert role is not None
+    assert role.role_id == "laowang"
+    assert role.avatar_type == "digital_twin"
+    assert role.owner_id == "@Prime"
+    assert "architecture_design" in role.capabilities
+    assert role.permissions["access_level"] == 10
+    assert role.eu_budget == 10000
+
+
+def test_registry_builds_assembly_contract_for_flat_role(registry: RoleRegistry) -> None:
+    """Flat markdown roles should still expose a normalized assembly contract."""
+    role = registry.get("engineer")
+
+    assert role is not None
+    assembly = role.assembly_contract
+    assert assembly["identity_profile"]["role_id"] == "engineer"
+    assert assembly["persona_profile"]["persona"] == role.persona
+    assert "write_code" in assembly["skill_bundle"]
+    assert "constraints" in assembly["governance"]

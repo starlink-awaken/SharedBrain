@@ -1,0 +1,91 @@
+# Memory Mount Contract
+
+## 1. 目的
+
+`Memory Mount Contract` 定义 SharedBrain 在当前兼容轨阶段，如何把记忆访问建模为“挂载视图”，而不是“全量复制”。
+
+第一阶段只要求系统能够描述挂载面，不直接重写现有存储引擎。
+
+## 2. 合同范围
+
+当前 Contract 适用于：
+
+- `MemoryManager`
+- `RoleMemoryManager`
+- `HarvestContextInjector`
+- 后续的 `HiveNode` / `MountSet`
+
+## 3. 核心原则
+
+- 挂载优先于复制
+- 视图优先于原始库直给
+- 最低必要加载
+- 公共优先，私有审慎
+
+## 4. 一阶段挂载类型
+
+兼容轨第一阶段至少支持以下挂载类型描述：
+
+- `root`
+- `shared`
+- `domain`
+- `federated`
+- `runtime`
+
+## 5. 最小字段
+
+挂载描述对象至少包含：
+
+- `mount_type`
+- `mount_id`
+- `source`
+- `strategy`
+- `writable`
+- `role_id`
+- `scope`
+
+其中：
+
+- `strategy` 第一阶段默认 `view`
+- `writable` 用于区分只读视图和读写挂载
+
+## 6. 当前兼容实现
+
+### MemoryManager
+
+提供：
+
+- `describe_mounts(domain_id, include_root, include_federated)`
+
+用于描述当前 manager 暴露的挂载视图。
+
+### RoleMemoryManager
+
+提供：
+
+- `describe_role_mounts(role_id)`
+
+用于描述角色运行态可见的 role-scoped memory views。
+
+### HarvestContextInjector
+
+Prompt 中显式说明默认 memory mount policy，避免注入过程完全隐式。
+
+## 7. 非目标
+
+第一阶段不直接承诺：
+
+- 联邦同步协议落地
+- 细粒度记忆授权引擎
+- 真正的根主权视图裁剪执行器
+- 全量 memory lineage 机制
+
+## 8. 成功标准
+
+以下条件满足即可认为第一阶段完成：
+
+1. 系统能以统一对象描述挂载视图
+2. `MemoryManager` 覆盖五类 contract-level mounts
+3. `RoleMemoryManager` 能暴露 role-scoped mount metadata
+4. 注入 prompt 明确说明其 memory mount policy
+

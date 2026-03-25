@@ -4,10 +4,10 @@ E2E Tests for bos ask command with hybrid intent classifier.
 Tests natural language classification accuracy and performance.
 """
 
-import pytest
-import subprocess
 import json
+import subprocess
 
+import pytest
 
 # Test cases covering SIMPLE, MODERATE, and COMPLEX intents
 TEST_CASES = [

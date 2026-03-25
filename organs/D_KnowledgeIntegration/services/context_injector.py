@@ -349,6 +349,8 @@ class HarvestContextInjector(IEnhancedContextInjector):
         if workspace_path:
             sections.append(f"## Workspace\nPath: {workspace_path}")
 
+        sections.append(self._build_memory_mount_section(workspace_path))
+
         # Knowledge context (from Harvest)
         if triples:
             knowledge_lines = ["## Relevant Knowledge (from D-Harvest)"]
@@ -377,6 +379,16 @@ class HarvestContextInjector(IEnhancedContextInjector):
             )
 
         return "\n\n".join(sections)
+
+    def _build_memory_mount_section(self, workspace_path: str) -> str:
+        """Describe the default mount policy used for context injection."""
+        scope = workspace_path or "runtime"
+        return (
+            "## Memory Mounts\n"
+            f"- runtime mount: view ({scope})\n"
+            "- shared mount: view (task-scoped)\n"
+            "- knowledge mount: view (harvest-enhanced)"
+        )
 
     def get_stats(self) -> dict:
         """返回注入统计（包含降级状态）。"""

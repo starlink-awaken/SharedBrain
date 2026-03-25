@@ -87,6 +87,13 @@ class InstalledExtension:
     instance_id: str | None = None
     current_eu_spent: float = 0.0
     total_invocations: int = 0
+    owner_id: str = ""
+    parent_node_id: str = ""
+    run_mode: str = "collective"
+    risk_tier: str = "standard"
+    governance_scope: str = ""
+    tool_permissions: list[str] = field(default_factory=list)
+    memory_mounts: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -190,6 +197,13 @@ class ExtensionManager(BaseMembrane):
                     instance_id=ext_data.get("instance_id"),
                     current_eu_spent=ext_data.get("current_eu_spent", 0.0),
                     total_invocations=ext_data.get("total_invocations", 0),
+                    owner_id=ext_data.get("owner_id", ""),
+                    parent_node_id=ext_data.get("parent_node_id", ""),
+                    run_mode=ext_data.get("run_mode", "collective"),
+                    risk_tier=ext_data.get("risk_tier", "standard"),
+                    governance_scope=ext_data.get("governance_scope", ""),
+                    tool_permissions=ext_data.get("tool_permissions", []),
+                    memory_mounts=ext_data.get("memory_mounts", []),
                 )
                 self._extensions[ext.id] = ext
 
@@ -219,6 +233,13 @@ class ExtensionManager(BaseMembrane):
                     "instance_id": ext.instance_id,
                     "current_eu_spent": ext.current_eu_spent,
                     "total_invocations": ext.total_invocations,
+                    "owner_id": ext.owner_id,
+                    "parent_node_id": ext.parent_node_id,
+                    "run_mode": ext.run_mode,
+                    "risk_tier": ext.risk_tier,
+                    "governance_scope": ext.governance_scope,
+                    "tool_permissions": ext.tool_permissions,
+                    "memory_mounts": ext.memory_mounts,
                 }
                 for ext in self._extensions.values()
             ]

@@ -37,6 +37,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from nucleus.interfaces.node_identity import NodeIdentity
+
 
 @dataclass
 class WorkerContext:
@@ -61,6 +63,13 @@ class WorkerContext:
     mcp_endpoint: str
     soul_md_path: str
     task_payload: dict[str, Any] = field(default_factory=dict)
+    owner_id: str = ""
+    parent_node_id: str = ""
+    run_mode: str = "collective"
+    risk_tier: str = "standard"
+    governance_scope: str = ""
+    tool_permissions: list[str] = field(default_factory=list)
+    memory_mounts: list[str] = field(default_factory=list)
 
     # Injected memory slices — populated by HoloMemoryInjector at spawn time
     memory_context: list = field(default_factory=list)
@@ -75,6 +84,19 @@ class WorkerContext:
 
     # Schema version for forward-compat
     _schema_version: str = field(default="1.0", init=False, repr=False)
+
+    def to_node_identity(self) -> NodeIdentity:
+        """Project the worker context into the shared node-identity surface."""
+        return NodeIdentity(
+            node_id=self.worker_id,
+            role_id=self.role_id,
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            run_mode=self.run_mode,
+            risk_tier=self.risk_tier,
+            governance_scope=self.governance_scope,
+            source_type="worker_context",
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -139,6 +161,13 @@ def read_worker_context(path: str) -> WorkerContext:
         mcp_endpoint=data["mcp_endpoint"],
         soul_md_path=data["soul_md_path"],
         task_payload=data.get("task_payload", {}),
+        owner_id=data.get("owner_id", ""),
+        parent_node_id=data.get("parent_node_id", ""),
+        run_mode=data.get("run_mode", "collective"),
+        risk_tier=data.get("risk_tier", "standard"),
+        governance_scope=data.get("governance_scope", ""),
+        tool_permissions=data.get("tool_permissions", []),
+        memory_mounts=data.get("memory_mounts", []),
         memory_context=data.get("memory_context", []),
         knowledge_context=data.get("knowledge_context", []),
         soul_loaded=data.get("soul_loaded", False),
@@ -175,6 +204,11 @@ class WorkerIdentity:
     soul_path: str
     mcp_endpoint: str = ""
     context_file: str = ""
+    owner_id: str = ""
+    parent_node_id: str = ""
+    run_mode: str = "collective"
+    risk_tier: str = "standard"
+    governance_scope: str = ""
 
     @classmethod
     def from_env(cls) -> WorkerIdentity:
@@ -198,6 +232,25 @@ class WorkerIdentity:
             soul_path=os.environ.get("BOS_SOUL_PATH", ""),
             mcp_endpoint=os.environ.get("BOS_MCP_ENDPOINT", ""),
             context_file=os.environ.get("BOS_CONTEXT_FILE", ""),
+            owner_id=os.environ.get("BOS_OWNER_ID", ""),
+            parent_node_id=os.environ.get("BOS_PARENT_NODE_ID", ""),
+            run_mode=os.environ.get("BOS_RUN_MODE", "collective"),
+            risk_tier=os.environ.get("BOS_RISK_TIER", "standard"),
+            governance_scope=os.environ.get("BOS_GOVERNANCE_SCOPE", ""),
+        )
+
+    def to_node_identity(self) -> NodeIdentity:
+        """Project env-based worker identity into the shared node surface."""
+        return NodeIdentity(
+            node_id=self.worker_id,
+            role_id=self.role_id,
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            session_id=self.session_id,
+            run_mode=self.run_mode,
+            risk_tier=self.risk_tier,
+            governance_scope=self.governance_scope,
+            source_type="worker_identity",
         )
 
 

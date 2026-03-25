@@ -1,9 +1,13 @@
 """
-Vector backend factory with automatic fallback logic.
-
-Automatically selects the best available backend:
-1. LanceDBBackend (if dependencies available) - for semantic search
-2. NumPyBackend (always available) - zero-dependency fallback
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Builder'
+Authority: organs/D-Memory/AGENTS.md
+Layer: L3
+Summary: "Vector backend factory with automatic LanceDB-to-NumPy fallback."
+---
 """
 
 from __future__ import annotations
@@ -13,7 +17,7 @@ import os
 from typing import Any
 
 from .base import VectorStoreBackend
-from .lancedb_backend import LanceDBBackend, LANCEDB_AVAILABLE
+from .lancedb_backend import LANCEDB_AVAILABLE, LanceDBBackend
 from .numpy_backend import NumPyBackend
 
 _log = logging.getLogger(__name__)

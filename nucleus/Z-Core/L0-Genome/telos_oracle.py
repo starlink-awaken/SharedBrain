@@ -14,9 +14,9 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-from typing import Dict
 
 _log = logging.getLogger(__name__)
+
 
 class TelosOracle:
     """
@@ -27,7 +27,7 @@ class TelosOracle:
     def __init__(self):
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.telos_dir = self.root / ".system" / "TELOS"
-        self._context: Dict[str, str] = {}
+        self._context: dict[str, str] = {}
         self._load_telos()
 
     def _load_telos(self) -> None:
@@ -52,13 +52,13 @@ class TelosOracle:
     def is_aligned(self, intent: str) -> bool:
         """
         初步的意图对齐校验。
-        
+
         Phase 1 启发式逻辑：
         1. 如果意图中包含 LIMITS 中的关键字且带有负面动词，则返回 False。
         2. 如果意图与 MISSION/GOALS 语义正向相关，则返回 True。
         """
         intent_lower = intent.lower()
-        
+
         # 1. 检查限制项 (Limits)
         limits_content = self._context.get("LIMITS", "").lower()
         # 简单提取 Limits 中的关键词（通常是每行 - 后的内容）
@@ -78,7 +78,6 @@ class TelosOracle:
 
         # 2. 检查使命与目标 (Mission/Goals)
         # 如果意图明确提及某个目标关键词，视为对齐
-        mission_goals = (self._context.get("MISSION", "") + "\n" + self._context.get("GOALS", "")).lower()
         if any(word in intent_lower for word in ["implement", "support", "enhance", "realize", "实现", "支持"]):
             return True
 

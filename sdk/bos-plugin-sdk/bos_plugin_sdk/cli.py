@@ -1,3 +1,8 @@
+# ---
+# domain: sdk
+# layer: tool
+# status: active
+# ---
 """
 B-OS Plugin CLI
 
@@ -7,7 +12,6 @@ Command-line interface for plugin development.
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 
 import click
@@ -115,6 +119,11 @@ def test_plugin_execute():
         f.write(test_code)
 
     # Generate README.md
+    capability_lines = "\n".join(
+        f"- {capability}"
+        for capability in (manifest.get("capabilities") or ["(none)"])
+    )
+
     readme = f'''# {manifest["name"]}
 
 {manifest["description"]}
@@ -136,7 +145,7 @@ result = plugin.execute()
 
 ## Capabilities
 
-{chr(10).join(f"- {{cap}}" for cap in manifest.get("capabilities", ["(none)"]))}
+{capability_lines}
 
 ## Author
 
@@ -147,11 +156,11 @@ result = plugin.execute()
         f.write(readme)
 
     click.echo(click.style(f"✓ Plugin {plugin_id} created successfully!", fg="green"))
-    click.echo(f"\nNext steps:")
+    click.echo("\nNext steps:")
     click.echo(f"  1. cd {plugin_id}")
-    click.echo(f"  2. Edit __init__.py to implement your plugin")
-    click.echo(f"  3. Run: bos-plugin test")
-    click.echo(f"  4. Run: bos-plugin package")
+    click.echo("  2. Edit __init__.py to implement your plugin")
+    click.echo("  3. Run: bos-plugin test")
+    click.echo("  4. Run: bos-plugin package")
 
 
 @main.command()

@@ -1,14 +1,13 @@
 """
-LanceDB-based vector storage backend (OPTIONAL).
-
-High-performance implementation using:
-- LanceDB for vector storage and indexing
-- sentence-transformers for semantic embeddings
-- IVF-PQ indexing for large-scale datasets
-
-This is an OPTIONAL backend that requires additional dependencies:
-- lancedb>=0.5.0
-- sentence-transformers>=2.3.0
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Builder'
+Authority: organs/D-Memory/AGENTS.md
+Layer: L3
+Summary: "Optional LanceDB-backed vector storage implementation."
+---
 """
 
 from __future__ import annotations
@@ -16,7 +15,6 @@ from __future__ import annotations
 import logging
 import os
 import time
-import uuid
 from typing import Any
 
 from .base import VectorSearchResult, VectorStoreBackend

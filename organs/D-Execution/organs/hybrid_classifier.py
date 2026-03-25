@@ -21,7 +21,7 @@ import json
 import logging
 import os
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
@@ -149,9 +149,7 @@ class HybridIntentClassifier(BaseMembrane):
             return cached_result
 
         # L1: Rule-based classification
-        l1_start = time.time()
         l1_result = self._l1_classifier.classify(intent_text)
-        l1_latency = (time.time() - l1_start) * 1000
 
         # Extract confidence from L1 result (normalize to 0-1)
         l1_confidence = l1_result.confidence
@@ -349,7 +347,6 @@ class HybridIntentClassifier(BaseMembrane):
         system_prompt = self._prompts.get("system_prompt", "")
         llm_config = self._prompts.get("llm_config", {})
         model = llm_config.get("model", "llama3.2")
-        timeout_ms = llm_config.get("timeout_ms", 300)
 
         # Call Ollama
         response = self._llm_client.generate(
@@ -371,14 +368,23 @@ class HybridIntentClassifier(BaseMembrane):
 
         try:
             with open(config_path) as f:
-                self._prompts = yaml.safe_load(f)
+                prompts = yaml.safe_load(f)
             _log.info(f"Loaded prompts from {config_path}")
         except FileNotFoundError:
             _log.warning(f"Prompt config not found at {config_path}, using defaults")
             self._prompts = self._get_default_prompts()
-        except Exception as exc:
+            return
+        except (OSError, yaml.YAMLError) as exc:
             _log.warning(f"Failed to load prompts: {exc}, using defaults")
             self._prompts = self._get_default_prompts()
+            return
+
+        if isinstance(prompts, dict) and prompts:
+            self._prompts = prompts
+            return
+
+        _log.warning(f"Prompt config at {config_path} was empty or invalid, using defaults")
+        self._prompts = self._get_default_prompts()
 
     def _get_default_prompts(self) -> dict[str, Any]:
         """Return default prompt configuration."""

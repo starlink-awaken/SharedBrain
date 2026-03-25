@@ -65,6 +65,9 @@ class TestRoleProfile(unittest.TestCase):
             personality=self.personality,
             permissions=self.permissions,
             state=self.state,
+            capabilities=["architecture_design", "system_thinking"],
+            mounts={"memory": ["domain:engineering", "shared:org"]},
+            governance={"risk_tier": "high", "cockpit_mode": True},
             metadata={"department": "Engineering"},
         )
 
@@ -95,6 +98,18 @@ class TestRoleProfile(unittest.TestCase):
         self.assertEqual(new_profile.type, self.profile.type)
         self.assertEqual(new_profile.personality.traits, self.profile.personality.traits)
         self.assertEqual(new_profile.created_at, self.profile.created_at)
+        self.assertEqual(new_profile.capabilities, self.profile.capabilities)
+
+    def test_to_assembly_contract(self):
+        contract = self.profile.to_assembly_contract()
+
+        self.assertEqual(contract["identity_profile"]["role_id"], "architect-001")
+        self.assertEqual(contract["identity_profile"]["name"], "Chris")
+        self.assertEqual(contract["persona_profile"]["communication_style"], "Professional")
+        self.assertIn("architecture_design", contract["skill_bundle"])
+        self.assertIn("write", contract["tool_bundle"])
+        self.assertEqual(contract["memory_mounts"], ["domain:engineering", "shared:org"])
+        self.assertEqual(contract["governance"]["risk_tier"], "high")
 
 
 if __name__ == "__main__":

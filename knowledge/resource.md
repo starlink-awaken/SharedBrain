@@ -11,6 +11,7 @@ https://zhuanlan.zhihu.com/p/2018777786983163094
 https://zhuanlan.zhihu.com/p/2018764895475249423
 https://www.zhihu.com/question/2016648624256340425/answer/2018390735867638521
 https://zhuanlan.zhihu.com/p/2015575496742679437
+https://zhuanlan.zhihu.com/p/2014014859164026634
 
 ## memory
 https://www.zhihu.com/question/2019432932062835203/answer/2019849069745426493
@@ -20,6 +21,7 @@ https://zhuanlan.zhihu.com/p/2018279450102511312
 https://zhuanlan.zhihu.com/p/2016471943256254194
 https://zhuanlan.zhihu.com/p/2016902755738992997
 https://zhuanlan.zhihu.com/p/2018054452918121356
+https://zhuanlan.zhihu.com/p/2014105980577817185
 
 ## context
 https://zhuanlan.zhihu.com/p/2019757186197254679
@@ -33,6 +35,9 @@ https://zhuanlan.zhihu.com/p/2013702533655332262
 ## model
 https://zhuanlan.zhihu.com/p/2016670255137715166
 https://zhuanlan.zhihu.com/p/2015698233972781905
+https://zhuanlan.zhihu.com/p/2015166382745081075
+https://zhuanlan.zhihu.com/p/2013767409379606750
+https://zhuanlan.zhihu.com/p/2013723562180101962
 
 ## Meta
 https://zhuanlan.zhihu.com/p/2015708285265797649
@@ -60,9 +65,12 @@ https://zhuanlan.zhihu.com/p/2018394500960101675
 https://zhuanlan.zhihu.com/p/2017973102143873884
 https://zhuanlan.zhihu.com/p/2017990625505617369
 https://zhuanlan.zhihu.com/p/2014503255938450710
+https://zhuanlan.zhihu.com/p/2014503255938450710
 
 ## trending
 https://zhuanlan.zhihu.com/p/2017520972832461058
+https://zhuanlan.zhihu.com/p/2016812777189171906
+https://zhuanlan.zhihu.com/p/2012810675609699554
 
 ## claw
 https://zhuanlan.zhihu.com/p/2019069496271353542
@@ -89,6 +97,10 @@ https://mp.weixin.qq.com/s/0eV8lF6tYCfMH9dLL5pysg
 https://mp.weixin.qq.com/s/SjTt4Z0Srd8Gd25OAOqC0g
 https://mp.weixin.qq.com/s/J7A7227kh1Z4g-d7ySkB8g
 https://mp.weixin.qq.com/s/uqY8kzhDNzrrOle0_TTR0g
+https://mp.weixin.qq.com/s/FU0bNygazxqRbEOACeF1hw
+
+## model
+https://mp.weixin.qq.com/s/YuZimwVNcEjqsq-zRM_Qsg
 
 ## skills
 https://mp.weixin.qq.com/s/uy8ICLLFYreH9kusmZ3sUg

@@ -110,6 +110,27 @@ def test_reset_bos_singletons_restores_canonical_fact_graph_lazy_proxy() -> None
         fact_graph_module._fact_graph_singleton = original_singleton
 
 
+def test_reset_bos_singletons_clears_fact_graph_overrides() -> None:
+    fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
+    original_graph = fact_graph_module.Graph
+    original_singleton = fact_graph_module._fact_graph_singleton
+    original_overrides = dict(fact_graph_module._fact_graph_overrides)
+
+    fact_graph_module._fact_graph_singleton = None
+    fact_graph_module.Graph = fact_graph_module._LazyFactGraphProxy()
+    fact_graph_module.Graph.db_path = "/tmp/polluted-fact-graph.db"
+
+    try:
+        reset_bos_singletons()
+
+        assert fact_graph_module._fact_graph_overrides == {}
+    finally:
+        fact_graph_module.Graph = original_graph
+        fact_graph_module._fact_graph_singleton = original_singleton
+        fact_graph_module._fact_graph_overrides.clear()
+        fact_graph_module._fact_graph_overrides.update(original_overrides)
+
+
 def test_reset_bos_singletons_resets_execution_coordinator_aliases_for_flat_and_canonical_modules(
     monkeypatch,
 ) -> None:

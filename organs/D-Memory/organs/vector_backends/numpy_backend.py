@@ -1,12 +1,13 @@
 """
-NumPy-based vector storage backend.
-
-Zero-dependency implementation using:
-- NumPy for vector operations (cosine similarity)
-- SQLite WAL mode for persistence
-- Deterministic hash-based embeddings (no ML model required)
-
-This is the DEFAULT backend when LanceDB is unavailable.
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Builder'
+Authority: organs/D-Memory/AGENTS.md
+Layer: L3
+Summary: "Default NumPy-plus-SQLite vector storage backend."
+---
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from typing import Any
 import numpy as np
 
 from organs.D_Memory.organs.storage_dal import SQLiteOperationalError, SQLiteRelationalProvider
+
 from .base import VectorSearchResult, VectorStoreBackend
 
 _log = logging.getLogger(__name__)

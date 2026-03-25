@@ -12,8 +12,8 @@ Backends:
 from __future__ import annotations
 
 from .base import VectorStoreBackend
-from .numpy_backend import NumPyBackend
 from .lancedb_backend import LanceDBBackend
+from .numpy_backend import NumPyBackend
 
 __all__ = [
     "VectorStoreBackend",

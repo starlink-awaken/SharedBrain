@@ -1,0 +1,147 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from nucleus.interfaces.worker_context import (
+    WorkerContext,
+    read_worker_context,
+    write_worker_context,
+)
+from nucleus.Z_Microkernel.organs.domain_capability_catalog import DomainCapabilityCatalog
+from organs.D_Execution.organs.extension_interface import ExtensionManifest, UnifiedExtension
+from organs.D_Execution.organs.extension_manager import (
+    ExtensionSource,
+    ExtensionState,
+    InstalledExtension,
+)
+
+
+def test_worker_context_roundtrip_preserves_collective_runtime_metadata(tmp_path):
+    """WorkerContext should persist governance metadata used by collective runtime."""
+
+    ctx = WorkerContext(
+        worker_id="worker-collective",
+        role_id="researcher",
+        task_id="task-collective",
+        mcp_endpoint="http://localhost:7421/mcp",
+        soul_md_path="/repo/SOUL.md",
+        owner_id="@Prime",
+        parent_node_id="cockpit-root",
+        run_mode="collective",
+        risk_tier="high",
+        governance_scope="work-hive",
+        tool_permissions=["search", "write"],
+        memory_mounts=["domain:work", "shared:org"],
+    )
+
+    path = tmp_path / ".bos_worker_context.json"
+    write_worker_context(ctx, str(path))
+    loaded = read_worker_context(str(path))
+
+    assert loaded.tool_permissions == ["search", "write"]
+    assert loaded.memory_mounts == ["domain:work", "shared:org"]
+    assert loaded.run_mode == "collective"
+
+
+def test_extension_manifest_supports_collective_runtime_metadata():
+    """ExtensionManifest should carry governance metadata for orchestration."""
+
+    manifest = ExtensionManifest(
+        extension_id="collective-ext",
+        version="1.0.0",
+        name="Collective Extension",
+        description="Collective runtime aware extension",
+        author="Test",
+        capabilities=["analyze"],
+        owner_id="@Prime",
+        parent_node_id="work-hive-root",
+        run_mode="collective",
+        risk_tier="medium",
+        governance_scope="work-hive",
+        tool_permissions=["search", "report"],
+        memory_mounts=["domain:work"],
+    )
+
+    assert manifest.owner_id == "@Prime"
+    assert manifest.run_mode == "collective"
+    assert manifest.tool_permissions == ["search", "report"]
+
+
+def test_unified_extension_manifest_defaults_collective_runtime_surface():
+    """UnifiedExtension should expose a normalized collective runtime manifest."""
+
+    class TestExtension(UnifiedExtension):
+        extension_id = "collective-test"
+        extension_version = "1.0.0"
+        extension_tags = ["analysis"]
+        collective_owner_id = "@Prime"
+        collective_parent_node_id = "root-work"
+        collective_risk_tier = "medium"
+        collective_governance_scope = "work-hive"
+        collective_tool_permissions = ["search", "summarize"]
+        collective_memory_mounts = ["domain:work", "shared:org"]
+
+        def handle_task(self, envelope):
+            return {"status": "SUCCESS"}
+
+    manifest = TestExtension().get_manifest()
+
+    assert manifest.owner_id == "@Prime"
+    assert manifest.parent_node_id == "root-work"
+    assert manifest.run_mode == "collective"
+    assert manifest.tool_permissions == ["search", "summarize"]
+    assert manifest.memory_mounts == ["domain:work", "shared:org"]
+
+
+def test_domain_capability_catalog_preserves_collective_runtime_metadata(tmp_path):
+    """Capability catalog should preserve governance metadata for discovery."""
+
+    catalog = DomainCapabilityCatalog(db_path=str(tmp_path / "catalog.db"))
+    catalog.register_extension(
+        extension_id="collective-record",
+        domain="D-Execution",
+        extension_type="unified_extension",
+        capabilities=["analysis"],
+        endpoint="bos://execution/extension/collective-record",
+        metadata={
+            "owner_id": "@Prime",
+            "parent_node_id": "root-work",
+            "run_mode": "collective",
+            "risk_tier": "high",
+            "governance_scope": "work-hive",
+            "tool_permissions": ["search"],
+            "memory_mounts": ["domain:work"],
+        },
+    )
+
+    record = catalog.get_extension("collective-record")
+
+    assert record is not None
+    assert record.metadata["owner_id"] == "@Prime"
+    assert record.metadata["run_mode"] == "collective"
+    assert record.metadata["memory_mounts"] == ["domain:work"]
+
+
+def test_installed_extension_supports_collective_runtime_metadata():
+    """InstalledExtension should store collective runtime governance fields."""
+
+    ext = InstalledExtension(
+        id="collective-installed",
+        name="Installed Collective",
+        version="1.0.0",
+        source=ExtensionSource.LOCAL,
+        source_ref="local:test",
+        state=ExtensionState.INSTALLED,
+        install_path=Path("config/extensions/test"),
+        owner_id="@Prime",
+        parent_node_id="root-work",
+        run_mode="collective",
+        risk_tier="medium",
+        governance_scope="work-hive",
+        tool_permissions=["search"],
+        memory_mounts=["domain:work"],
+    )
+
+    assert ext.owner_id == "@Prime"
+    assert ext.run_mode == "collective"
+    assert ext.tool_permissions == ["search"]

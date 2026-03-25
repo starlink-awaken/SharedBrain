@@ -14,6 +14,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from nucleus.interfaces.memory_mount import MemoryMount
 from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
 from .role_memory_model import MemoryItem, MemoryType, RoleMemoryContext
@@ -224,6 +225,26 @@ class RoleMemoryManager(BaseMembrane):
             "DELETE FROM role_memories WHERE role_id = ? AND type = ?",
             (role_id, MemoryType.WORKING.value),
         )
+
+    def describe_role_mounts(self, role_id: str) -> list[MemoryMount]:
+        """Describe the memory views exposed for a role-scoped runtime."""
+        return [
+            MemoryMount(
+                mount_type="runtime",
+                mount_id=f"role-runtime:{role_id}",
+                source=f"sqlite://role_memories/{role_id}/working",
+                writable=True,
+                role_id=role_id,
+                scope=role_id,
+            ),
+            MemoryMount(
+                mount_type="domain",
+                mount_id=f"role-domain:{role_id}",
+                source=f"sqlite://role_memories/{role_id}/semantic",
+                role_id=role_id,
+                scope=role_id,
+            ),
+        ]
 
     def _row_to_memory(self, row) -> MemoryItem:
         data = dict(row)

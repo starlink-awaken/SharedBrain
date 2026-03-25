@@ -18,6 +18,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from nucleus.interfaces.memory_mount import MemoryMount
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 
 from .archetype_loader import ArchetypeLoader, get_archetype_loader
@@ -419,6 +420,65 @@ class MemoryManager(_BaseMembrane):
             "agent_id": self.agent_id,
             "bos_uri": f"bos://d-memory/manager/{self.agent_id}",
         }
+
+    def describe_mounts(
+        self,
+        domain_id: str = "",
+        include_root: bool = False,
+        include_federated: bool = False,
+    ) -> list[MemoryMount]:
+        """Describe the active memory views exposed by this manager.
+
+        The contract models mounted views, not raw full-copy inheritance.
+        """
+        mounts = [
+            MemoryMount(
+                mount_type="runtime",
+                mount_id=f"runtime:{self.agent_id}:{self.task_id}",
+                source=f"transient://{self.agent_id}/{self.task_id}",
+                writable=True,
+                scope=self.task_id,
+            ),
+            MemoryMount(
+                mount_type="shared",
+                mount_id=f"shared:{self.task_id}",
+                source=f"sqlite://task/{self.task_id}",
+                writable=True,
+                scope=self.task_id,
+            ),
+        ]
+
+        if domain_id:
+            mounts.append(
+                MemoryMount(
+                    mount_type="domain",
+                    mount_id=f"domain:{domain_id}",
+                    source=f"bos://D-Memory/domain/{domain_id}",
+                    scope=domain_id,
+                )
+            )
+
+        if include_root:
+            mounts.append(
+                MemoryMount(
+                    mount_type="root",
+                    mount_id="root:sovereign",
+                    source="bos://D-Memory/root/sovereign",
+                    scope="root",
+                )
+            )
+
+        if include_federated:
+            mounts.append(
+                MemoryMount(
+                    mount_type="federated",
+                    mount_id=f"federated:{domain_id or self.agent_id}",
+                    source=f"bos://D-Memory/federated/{domain_id or self.agent_id}",
+                    scope=domain_id or self.agent_id,
+                )
+            )
+
+        return mounts
 
     def heartbeat(self) -> dict:
         """Return liveness status for this MemoryManager instance.

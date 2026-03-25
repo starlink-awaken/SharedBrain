@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from nucleus.interfaces.node_identity import NodeIdentity
+
 __all__ = [
     "PossessionState",
     "PossessionSession",
@@ -98,6 +100,14 @@ class PossessionSession:
         identity = self.soul_data.get("identity", {})
         return {
             "role_id": self.role_id,
+            "node_id": identity.get("node_id", self.role_id),
+            "owner_id": identity.get("owner_id", identity.get("owner", "")),
+            "parent_node_id": identity.get("parent_node_id", ""),
+            "run_mode": "possession",
+            "risk_tier": _filter_non_json(identity.get("risk_tier", "standard")),
+            "governance_scope": _filter_non_json(identity.get("governance_scope", "")),
+            "sovereignty_level": _filter_non_json(identity.get("sovereignty_level", "")),
+            "cockpit_mode": _filter_non_json(identity.get("cockpit_mode", False)),
             "persona": identity.get("persona", ""),
             "name": identity.get("name", ""),
             "avatar_type": identity.get("avatar_type", ""),
@@ -115,6 +125,21 @@ class PossessionSession:
             "personality": _filter_non_json(self.soul_data.get("personality", {})),
             "permissions": _filter_non_json(self.soul_data.get("permissions", {})),
         }
+
+    def to_node_identity(self) -> NodeIdentity:
+        """Project the possession session into the shared node-identity surface."""
+        identity = self.soul_data.get("identity", {})
+        return NodeIdentity(
+            node_id=str(identity.get("node_id", self.role_id)),
+            role_id=self.role_id,
+            owner_id=str(identity.get("owner_id", identity.get("owner", ""))),
+            parent_node_id=str(identity.get("parent_node_id", "")),
+            session_id=self.session_id,
+            run_mode="possession",
+            risk_tier=str(identity.get("risk_tier", "standard")),
+            governance_scope=str(identity.get("governance_scope", "")),
+            source_type="possession_session",
+        )
 
 
 class IPossessionManager(ABC):

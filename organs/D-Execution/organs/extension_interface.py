@@ -24,7 +24,7 @@ from __future__ import annotations
 # =============================================================================
 import logging
 from abc import abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 # Import ISynapseWorker from nucleus (L2 interface)
@@ -62,6 +62,13 @@ class ExtensionManifest:
 
     # BOS-URI endpoint for external access
     endpoint: str = ""
+    owner_id: str = ""
+    parent_node_id: str = ""
+    run_mode: str = "collective"
+    risk_tier: str = "standard"
+    governance_scope: str = ""
+    tool_permissions: list[str] = field(default_factory=list)
+    memory_mounts: list[str] = field(default_factory=list)
 
 
 class UnifiedExtension(BosPlugin, ISynapseWorker):
@@ -96,6 +103,12 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     extension_tags: list[str] = []
     extension_author: str = ""
     extension_description: str = ""
+    collective_owner_id: str = ""
+    collective_parent_node_id: str = ""
+    collective_risk_tier: str = "standard"
+    collective_governance_scope: str = ""
+    collective_tool_permissions: list[str] = []
+    collective_memory_mounts: list[str] = []
 
     def __init__(self):
         # Initialize BosPlugin base
@@ -309,6 +322,25 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
             max_eu_budget=self._config.get("max_eu_budget", 100.0),
             requires_network=self._config.get("requires_network", False),
             endpoint=f"bos://execution/extension/{self.extension_id}",
+            owner_id=self._config.get("owner_id", self.collective_owner_id),
+            parent_node_id=self._config.get(
+                "parent_node_id",
+                self.collective_parent_node_id,
+            ),
+            run_mode=self._config.get("run_mode", "collective"),
+            risk_tier=self._config.get("risk_tier", self.collective_risk_tier),
+            governance_scope=self._config.get(
+                "governance_scope",
+                self.collective_governance_scope,
+            ),
+            tool_permissions=self._config.get(
+                "tool_permissions",
+                list(self.collective_tool_permissions),
+            ),
+            memory_mounts=self._config.get(
+                "memory_mounts",
+                list(self.collective_memory_mounts),
+            ),
         )
 
     def call_domain(self, domain: str, action: str, payload: dict) -> dict:
@@ -376,6 +408,13 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
                     "description": manifest.description,
                     "cost_class": manifest.cost_class,
                     "mode": manifest.mode,
+                    "owner_id": manifest.owner_id,
+                    "parent_node_id": manifest.parent_node_id,
+                    "run_mode": manifest.run_mode,
+                    "risk_tier": manifest.risk_tier,
+                    "governance_scope": manifest.governance_scope,
+                    "tool_permissions": manifest.tool_permissions,
+                    "memory_mounts": manifest.memory_mounts,
                 },
             )
 

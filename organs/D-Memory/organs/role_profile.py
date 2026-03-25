@@ -211,6 +211,11 @@ class RoleProfile:
     # 状态信息
     state: RoleState  # 当前状态
 
+    # 装配信息
+    capabilities: list[str] = field(default_factory=list)
+    mounts: dict[str, Any] = field(default_factory=dict)
+    governance: dict[str, Any] = field(default_factory=dict)
+
     # 等级系统
     level_system: LevelSystem = field(default_factory=LevelSystem)
 
@@ -229,6 +234,9 @@ class RoleProfile:
             "personality": self.personality.to_dict(),
             "permissions": self.permissions.to_dict(),
             "state": self.state.to_dict(),
+            "capabilities": self.capabilities,
+            "mounts": self.mounts,
+            "governance": self.governance,
             "level_system": self.level_system.to_dict(),
             "metadata": self.metadata,
         }
@@ -270,6 +278,9 @@ class RoleProfile:
             personality=personality,
             permissions=permissions,
             state=state,
+            capabilities=data.get("capabilities", []),
+            mounts=data.get("mounts", {}),
+            governance=data.get("governance", {}),
             level_system=LevelSystem.from_dict(data.get("level_system", {})),
             metadata=data.get("metadata", {}),
         )
@@ -290,3 +301,18 @@ class RoleProfile:
             return False
 
         return True
+
+    def to_assembly_contract(self) -> dict[str, Any]:
+        """Export a normalized assembly view for runtime composition."""
+        return {
+            "identity_profile": {
+                "role_id": self.role_id,
+                "name": self.name,
+                "type": self.type.value,
+            },
+            "persona_profile": self.personality.to_dict(),
+            "skill_bundle": self.capabilities,
+            "tool_bundle": self.permissions.allowed_operations,
+            "memory_mounts": self.mounts.get("memory", []),
+            "governance": self.governance,
+        }

@@ -29,6 +29,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 # DI Container support
 try:
@@ -80,6 +81,10 @@ class AgentRole:
     constraints: list[str] = field(default_factory=list)
     success_criteria: list[str] = field(default_factory=list)
     eu_budget: float = 100.0
+    owner_id: str = ""
+    avatar_type: str = ""
+    permissions: dict[str, Any] = field(default_factory=dict)
+    assembly_contract: dict[str, Any] = field(default_factory=dict)
     source_path: Path | None = None
     body: str = ""
 
@@ -173,22 +178,59 @@ class RoleRegistry:
         try:
             content = path.read_text(encoding="utf-8")
             fm, body = _parse_frontmatter(content)
+            if not fm and path.suffix in {".yaml", ".yml"}:
+                fm = _parse_yaml_document(content)
+                body = ""
             if not fm:
                 _log.debug("No frontmatter found in %s — skipping", path)
                 return None
-            role_id = fm.get("role_id")
+            identity = fm.get("identity", {}) if isinstance(fm.get("identity"), dict) else {}
+            permissions = (
+                fm.get("permissions", {}) if isinstance(fm.get("permissions"), dict) else {}
+            )
+            role_id = fm.get("role_id") or identity.get("role_id")
             if not role_id:
                 _log.debug("Missing role_id in %s — skipping", path)
                 return None
+            persona = fm.get("persona") or identity.get("persona", "")
+            capabilities = (
+                fm.get("capabilities")
+                or identity.get("capabilities")
+                or []
+            )
+            constraints = fm.get("constraints", [])
+            eu_budget = fm.get("eu_budget")
+            if eu_budget is None:
+                eu_budget = (
+                    permissions.get("resource_quota", {}).get("eu_budget", 100.0)
+                    if isinstance(permissions.get("resource_quota"), dict)
+                    else 100.0
+                )
             return AgentRole(
                 role_id=str(role_id),
                 version=str(fm.get("version", "1.0.0")),
-                persona=str(fm.get("persona", "")),
+                persona=str(persona),
                 specialty=_as_str_list(fm.get("specialty", [])),
-                capabilities=_as_str_list(fm.get("capabilities", [])),
-                constraints=_as_str_list(fm.get("constraints", [])),
+                capabilities=_as_str_list(capabilities),
+                constraints=_as_str_list(constraints),
                 success_criteria=_as_str_list(fm.get("success_criteria", [])),
-                eu_budget=float(fm.get("eu_budget", 100.0)),
+                eu_budget=float(eu_budget),
+                owner_id=str(identity.get("owner_id", identity.get("owner", ""))),
+                avatar_type=str(identity.get("avatar_type", "")),
+                permissions=permissions,
+                assembly_contract=_build_assembly_contract(
+                    role_id=str(role_id),
+                    persona=str(persona),
+                    capabilities=_as_str_list(capabilities),
+                    constraints=_as_str_list(constraints),
+                    identity=identity,
+                    permissions=permissions,
+                    personality=(
+                        fm.get("personality", {})
+                        if isinstance(fm.get("personality"), dict)
+                        else {}
+                    ),
+                ),
                 source_path=path,
                 body=body,
             )
@@ -292,6 +334,23 @@ def _manual_parse_yaml(yaml_str: str) -> dict:
     return result
 
 
+def _parse_yaml_document(content: str) -> dict:
+    """Parse a plain YAML document used by role template files."""
+    normalized = content.strip()
+    if normalized.startswith("---"):
+        normalized = normalized[3:].lstrip()
+    try:
+        import yaml  # type: ignore[import-untyped]
+
+        parsed = yaml.safe_load(normalized)
+        return parsed if isinstance(parsed, dict) else {}
+    except ImportError:
+        return _manual_parse_yaml(normalized)
+    except Exception as exc:  # noqa: BLE001
+        _log.debug("YAML document parse error: %s", exc)
+        return {}
+
+
 def _as_str_list(value: object) -> list[str]:
     """Coerce *value* to a ``list[str]``, returning ``[]`` for unexpected types."""
     if isinstance(value, list):
@@ -299,6 +358,40 @@ def _as_str_list(value: object) -> list[str]:
     if isinstance(value, str):
         return [value]
     return []
+
+
+def _build_assembly_contract(
+    *,
+    role_id: str,
+    persona: str,
+    capabilities: list[str],
+    constraints: list[str],
+    identity: dict[str, Any],
+    permissions: dict[str, Any],
+    personality: dict[str, Any],
+) -> dict[str, Any]:
+    """Normalize flat and nested role formats into one assembly surface."""
+    identity_profile = {
+        "role_id": role_id,
+        "name": identity.get("name", role_id),
+        "persona": persona,
+        "avatar_type": identity.get("avatar_type", ""),
+        "owner_id": identity.get("owner_id", identity.get("owner", "")),
+    }
+    persona_profile = personality or {"persona": persona}
+    tool_bundle = _as_str_list(permissions.get("allowed_operations", []))
+    governance = {
+        "constraints": constraints,
+        "access_level": permissions.get("access_level"),
+        "domain_access": _as_str_list(permissions.get("domain_access", [])),
+    }
+    return {
+        "identity_profile": identity_profile,
+        "persona_profile": persona_profile,
+        "skill_bundle": capabilities,
+        "tool_bundle": tool_bundle,
+        "governance": governance,
+    }
 
 
 # ---------------------------------------------------------------------------

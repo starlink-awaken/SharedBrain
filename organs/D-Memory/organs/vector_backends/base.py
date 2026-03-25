@@ -1,8 +1,13 @@
 """
-Base interface for vector storage backends.
-
-All backends must implement this interface to ensure compatibility
-with VectorMemoryGateway and other vector-based services.
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Builder'
+Authority: organs/D-Memory/AGENTS.md
+Layer: L3
+Summary: "Base vector backend abstractions and vector search result schema."
+---
 """
 
 from __future__ import annotations
