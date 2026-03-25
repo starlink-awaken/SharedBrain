@@ -9,11 +9,11 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1 (d35d555): Foundation' (Protocol in workflow.md)
 
 ## Phase 2: Core - The Surgeon (Pointer Swap)
-- [ ] Task: Implement `InstanceSurgeon` in `nucleus/Z_Microkernel/infrastructure/instance_surgeon.py`.
+- [x] Task: Implement `InstanceSurgeon` (795544a) in `nucleus/Z_Microkernel/infrastructure/instance_surgeon.py`.
     - [ ] Implement `apply_patch(old_class, new_class)` logic using `__class__` assignment.
     - [ ] Implement `verify_state_compatibility(instance, new_class)` heuristic.
-- [ ] Task: Implement "Shadow Instance" sanity check logic.
-- [ ] Task: TDD - Verify method updates are reflected in existing objects while keeping state.
+- [x] Task: Implement .Shadow Instance. (795544a) sanity check logic.
+- [x] Task: TDD - Verify method updates (795544a) are reflected in existing objects while keeping state.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Core' (Protocol in workflow.md)
 
 ## Phase 3: Orchestration - Safety & Shield
