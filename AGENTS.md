@@ -37,6 +37,12 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 | Privacy Vault | `organs/D-Immunity/organs/privacy_vault.py` |
 | Ethical AI Governance | `organs/D-Governance/organs/ethical_governance.py` |
 | Phase 4 Documentation | `docs/phase4_99percent_iteration/` |
+| **🆕 Digital Twin 9.5+ Improvements** | |
+| UnifiedMetricsFacade | `organs/D-Monitoring/organs/unified_metrics_facade.py` |
+| D-Logos Event Bus | `nucleus/Z-Microkernel/organs/event_bus.py` (DOC_BEFORE_UPDATE, DOC_AFTER_UPDATE) |
+| TRK-033 AST Evolution | `organs/D-Genesis/organs/evolution_loop.py` |
+| SyncEventBus Future | `organs/D_Harvest/integration/sync_event_bus.py` |
+| Extension Market Phase 3 | `organs/D-Gateway/organs/extension_market_client.py` |
 
 ## 🗺️ 位置与职责
 

@@ -51,10 +51,10 @@ Constraint: "[!!]" (关键约束)
 
 | 项目 | 状态 | 说明 |
 |------|------|------|
-| [20260302-role-worker-decoupling](active/20260302-role-worker-decoupling/) | 🔄 进行中 | 角色-Worker 解耦架构 |
-| [20260303-core-evolution](active/20260303-core-evolution/) | 🔄 进行中 | 核心演进（全息注册表、命名空间设计）|
-| [20260303-role-worker-enhancement](active/20260303-role-worker-enhancement/) | 🔄 进行中 | Worker 增强（会话持久化、记忆推送） |
-| [20260303-holo-swarm-evolution](active/20260303-holo-swarm-evolution/) | 🔄 进行中 | Holo-Swarm 演进 |
+| [20260302-role-worker-decoupling](active/20260302-role-worker-decoupling/) | ✅ 完成 | 角色-Worker 解耦架构 |
+| [20260303-core-evolution](active/20260303-core-evolution/) | ✅ 完成 | 核心演进（全息注册表、命名空间设计）|
+| [20260303-role-worker-enhancement](active/20260303-role-worker-enhancement/) | ✅ 完成 | Worker 增强（会话持久化、记忆推送） |
+| [20260303-holo-swarm-evolution](active/20260303-holo-swarm-evolution/) | ✅ 完成 | Holo-Swarm 演进 |
 
 其他活跃设计文档在 `active/` 根目录下。
 

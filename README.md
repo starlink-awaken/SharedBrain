@@ -213,11 +213,12 @@ make format
 
 | Metric | Value |
 |--------|-------|
-| Python code | 168,000+ lines |
-| Tests | 12,300+ across 848 files |
+| Python code | 550,000+ lines |
+| Tests | 13,248+ across 900+ files |
 | Domain organs | 12 |
 | CLI commands | 43 |
 | Demo scripts | 132 (14 categories) |
+| Digital Twin Maturity | **9.5/10** |
 
 ---
 

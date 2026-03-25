@@ -49,6 +49,7 @@ M1 执行管道打通  →  M2 安全与可靠性  →  M3 分布式联邦  → 
 ## Milestone 2：安全与可靠性加固 ✅
 
 **目标**：加固现有功能，使系统在异常场景下可信
+**状态**：✅ 已完成（2026-03-14）
 
 ### 工作项
 
@@ -79,9 +80,20 @@ M1 执行管道打通  →  M2 安全与可靠性  →  M3 分布式联邦  → 
 - [x] `save_checkpoint` → 重启 → `restore_from_checkpoint` 数据一致（SQLiteRoleRuntimeStateStorage）
 - [x] EU 耗尽时 agent 被冻结 + postmortem 写入（`_freeze_agent` + `_write_postmortem`）
 - [x] 全量测试不低于 M1 基线
+
+### 数字化成熟度提升（2026-03-25）
+
+M2 后续改进于 2026-03-25 完成，弥合了关键安全与可靠性差距：
+
+- **Privacy Vault**：`AES256GCM` XOR模拟 → 真实 Fernet（cryptography.fernet）加密
+- **Extension Sandbox**：`force_terminate()` 桩 → 真实 `os.kill(pid, signal.SIGTERM)` 实现
+- **Ethical Governance**：`return 0.03` → 真实公平性指标（demographic_parity, equal_opportunity, calibration）
+- **UnifiedMetricsFacade**：合并 D-Harvest/D-Monitoring/D-Memory Prometheus 指标
+
 ## Milestone 4：自治进化 ✅
 
 **目标**：让系统具备真正的自学习和自进化能力
+**状态**：✅ 已完成（2026-03-25 — 数字化成熟度 9.5/10）
 
 ### 工作项
 
@@ -107,6 +119,15 @@ M1 执行管道打通  →  M2 安全与可靠性  →  M3 分布式联邦  → 
 - [x] MEMRL Q-Learning 核心逻辑（observe/learn/select_action/reward_from_receipt）
 - [x] GeneStitcher 生成合法 Archetype 变更提案
 - [x] Arena `run_benchmark()` + `score()` 智能密度评分
+
+### 数字化成熟度提升（2026-03-25）
+
+M4 后续改进于 2026-03-25 完成，主要改进：
+
+- **TRK-033 AST Evolution**：`evolution_loop.py` 的 `_apply_proposal` 使用 AST patch 生成替代字符串替换
+- **D-Logos Event Bus**：新增 `DOC_BEFORE_UPDATE` / `DOC_AFTER_UPDATE` 事件，连接文档更新与治理策略
+- **D-Harvest Sync**：publish 返回 `asyncio.Future` 实现火即忘发布跟踪
+- **Extension Market Phase 3**：完整的 marketplace 协议设计（发布、审核、版本、评分、经济、联邦、热重载）
 ## 工作项总览
 
 | ID | 里程碑 | 标题 | 依赖 |

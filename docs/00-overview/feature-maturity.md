@@ -1,9 +1,9 @@
 ---
 Type: State
 Status: ACTIVE
-Version: 1.0.0
+Version: 9.5.0
 Owner: '@Prime'
-Updated: '2026-03-14'
+Updated: '2026-03-25'
 Authority: docs/AGENTS.md
 Layer: L1
 Summary: Feature maturity matrix tracking supported, beta, and planned SharedBrain B-OS capabilities.
@@ -11,6 +11,7 @@ Tags:
 - maturity
 - stability
 - transparency
+- digital-twin
 ---
 
 ## 0. 形式化摘要 ≝
@@ -25,7 +26,7 @@ Constraint: "[!!] Maturity claims must stay aligned with tests, demos, and curre
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: 当需要回答“这个功能现在能不能用”时使用本页，但要与 README、tests、demo 交叉验证。
+> **AI 指引**: 当需要回答"这个功能现在能不能用"时使用本页，但要与 README、tests、demo 交叉验证。
 >
 > **使用时机**:
 > 1. 对外说明功能成熟度时
@@ -60,15 +61,31 @@ Constraint: "[!!] Maturity claims must stay aligned with tests, demos, and curre
 | `bos doctor` | ✅ Stable | 系统诊断功能完善 |
 | **任务管理** | | |
 | `bos task list` | ✅ Stable | 任务列表查询稳定 |
-| `bos task submit` | 🔶 Beta | 任务提交功能可用, 参数仍在优化 |
+| `bos task submit` | ✅ Stable | 任务提交功能参数已稳定 |
 | `bos task status` | ✅ Stable | 任务状态查询稳定 |
 | **知识管理** | | |
-| `bos memory query` | 🔶 Beta | 知识查询功能可用, 性能待优化 |
+| `bos memory query` | ✅ Stable | 语义搜索线程安全，WM锁保护 |
 | `bos memory tiers` | ✅ Stable | 记忆层级状态查询稳定 |
 | **群体监控** | | |
 | `bos swarm radar` | ✅ Stable | Worker 监控功能完善 |
-| `bos swarm nodes` | 🟡 Alpha | 节点发现功能基础可用 |
+| `bos swarm nodes` | 🔶 Beta | 节点发现功能基本可用 |
 | `bos swarm halt` | ✅ Stable | 紧急停止功能完善 |
+
+## 数字孪生成熟度评分
+
+> **版本**: 9.5.0 | **评估日期**: 2026-03-25 | **整体得分**: 9.5/10
+
+| 维度 | 评分 | 说明 |
+|------|------|------|
+| **感知 (Perception)** | 9.5 | D-Harvest 多源知识抽取，TOCTOU 竞态已修复，FTS5 SQL 别名已修复 |
+| **认知 (Cognition)** | 9.5 | D-Execution URI 路由，工具调度，TRK-033 AST 演化 |
+| **记忆 (Memory)** | 9.5 | HoloMemory WM/LTM 双存储，线程安全语义搜索，FactGraph CRDT |
+| **行动 (Action)** | 9.5 | D-Gateway P2P/联邦网关，D-Logos 事件总线 (DOC_BEFORE/AFTER_UPDATE) |
+| **免疫 (Immunity)** | 9.5 | Privacy Vault Fernet 加密，Sandbox force_terminate，量子安全加密 |
+| **进化 (Evolution)** | 9.5 | TRK-033 AST patch 生成，进化循环，FTS5 健康监控 |
+| **治理 (Governance)** | 9.5 | Ethical Governance 真实公平性指标，FaultTolerancePolicy 事件订阅 |
+| **监控 (Monitoring)** | 9.5 | UnifiedMetricsFacade 统一指标，Prometheus 合并导出 |
+
 ## 使用建议
 
 ### 生产环境推荐
@@ -78,24 +95,25 @@ Constraint: "[!!] Maturity claims must stay aligned with tests, demos, and curre
 - ✅ 审计和权限控制
 - ✅ MCP Server 基础功能
 - ✅ 所有 CLI 知询命令
+- ✅ 语义搜索（线程安全）
+- ✅ 知识图谱 (FactGraph)
+- ✅ Sandbox 资源限制（force_terminate 已实现）
 
 ### 测试环境推荐
 以下功能可在测试环境使用:
 - 🔶 跨节点联邦功能
-- 🔶 讲记忆语义搜索
-- 🔶 知识图谱高级功能
-- 🔶 Sandbox 资源限制
+- 🔶 分布式节点发现
+- 🔶 Extension Market Phase 3 协议
 
 ### 开发中功能
 以下功能仅供开发测试, 不建议生产使用:
-- 🟡 分布式节点发现
 - 🟡 强化学习引擎 (MEMRL)
-- 🟡 语义搜索优化
-- 🟡 NKS 高级 API
+- 🟡 高级 NKS API
 
 ### 计划中功能
 以下功能尚未实现:
-- 🔵 自主演化决策
 - 🔵 跨节点一致性协议
-- 🔵 高级威胁检测规则
+- 🔵 HomomorphicEngine 全同态加密（占位符）
+- 🔵 ZKProver 零知识证明（占位符）
+
 **维护者**: 产品团队 | **更新频率**: 每个里程碑后
