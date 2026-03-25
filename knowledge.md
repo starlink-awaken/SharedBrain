@@ -5,9 +5,26 @@ https://www.zhihu.com/question/2011121050977605025/answer/2016544907850949763
 https://zhuanlan.zhihu.com/p/2017913576703173507
 https://zhuanlan.zhihu.com/p/2020080468838627148
 https://zhuanlan.zhihu.com/p/2016839356833341880
+https://zhuanlan.zhihu.com/p/2018847812394197913
+https://zhuanlan.zhihu.com/p/2019373709371134290
+https://zhuanlan.zhihu.com/p/2018777786983163094
+https://zhuanlan.zhihu.com/p/2018764895475249423
+https://www.zhihu.com/question/2016648624256340425/answer/2018390735867638521
+https://zhuanlan.zhihu.com/p/2015575496742679437
+
+## memory
+https://www.zhihu.com/question/2019432932062835203/answer/2019849069745426493
+https://zhuanlan.zhihu.com/p/2019462981524680995
+https://zhuanlan.zhihu.com/p/2019416096717980972
+https://zhuanlan.zhihu.com/p/2018279450102511312
+https://zhuanlan.zhihu.com/p/2016471943256254194
+https://zhuanlan.zhihu.com/p/2016902755738992997
+https://zhuanlan.zhihu.com/p/2018054452918121356
 
 ## context
 https://zhuanlan.zhihu.com/p/2019757186197254679
+https://zhuanlan.zhihu.com/p/2019805707319424892
+https://zhuanlan.zhihu.com/p/1947787094299746426
 
 ## deep
 https://zhuanlan.zhihu.com/p/2019713726064898703
@@ -15,16 +32,46 @@ https://zhuanlan.zhihu.com/p/2013702533655332262
 
 ## model
 https://zhuanlan.zhihu.com/p/2016670255137715166
+https://zhuanlan.zhihu.com/p/2015698233972781905
+
+## Meta
+https://zhuanlan.zhihu.com/p/2015708285265797649
+
+## prompt
+https://zhuanlan.zhihu.com/p/2016920520252228320
 
 ## agent
 https://zhuanlan.zhihu.com/p/2017936521475433333
 https://zhuanlan.zhihu.com/p/2015432759355668382
+https://zhuanlan.zhihu.com/p/2018981345796342396
+https://zhuanlan.zhihu.com/p/2018622455141414279
+https://zhuanlan.zhihu.com/p/2018257242286209022
+https://zhuanlan.zhihu.com/p/2016034154123392293
+https://zhuanlan.zhihu.com/p/2018039278815430209
+https://zhuanlan.zhihu.com/p/2017994572786090719
+https://zhuanlan.zhihu.com/p/2016269296553190432
+https://zhuanlan.zhihu.com/p/2015782520055160947
 
 ## skills
 https://www.zhihu.com/question/1998417930208188232/answer/2015204681241108958
+https://zhuanlan.zhihu.com/p/2019429819641808014
+https://zhuanlan.zhihu.com/p/2017554851911967762
+https://zhuanlan.zhihu.com/p/2018394500960101675
+https://zhuanlan.zhihu.com/p/2017973102143873884
+https://zhuanlan.zhihu.com/p/2017990625505617369
+https://zhuanlan.zhihu.com/p/2014503255938450710
 
 ## trending
 https://zhuanlan.zhihu.com/p/2017520972832461058
+
+## claw
+https://zhuanlan.zhihu.com/p/2019069496271353542
+
+## cli
+https://zhuanlan.zhihu.com/p/2018630041181889361
+
+## Plugin
+https://zhuanlan.zhihu.com/p/2017830282208781463
 
 # wechat
 
@@ -55,6 +102,9 @@ https://mp.weixin.qq.com/s/shoqkQd1g5K_5Hx0jDdxVw
 ## Ontology
 https://mp.weixin.qq.com/s/0tk1b-pPFi524FjDg2HIKg
 
+## novel
+https://mp.weixin.qq.com/s/2TB45HwcnY63WiThp6VUcA
+
 # github
 
 ## agent
@@ -65,6 +115,7 @@ https://github.com/bytedance/deer-flow
 https://github.com/microsoft/agent-framework
 https://github.com/vectorize-io/hindsight
 https://github.com/modelscope/sirchmunk
+https://github.com/zzatpku/AgentFactory
 
 ## skills
 https://github.com/starlink-awaken/Unified-Workflow-Hub

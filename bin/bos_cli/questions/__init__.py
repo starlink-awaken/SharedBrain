@@ -932,7 +932,6 @@ BOS-URI是B-OS的统一资源标识符，用于域间通信：
         description="通过实例学习域器官如何协作",
         action=lambda: (
             print("""
-"""
 🔄 域间交互实战示例：
 
 场景：用户提交任务
@@ -1010,6 +1009,13 @@ TUTORIAL_REGISTRY: dict[str, dict[str, Any]] = {
         "name": "Federation 网络教程",
         "description": "学习 P2P 联邦网络和节点协作",
         "steps": FEDERATION_TUTORIAL_STEPS,
+        "estimated_time": "4分钟",
+    },
+    "concepts": {
+        "id": "concepts",
+        "name": "基础概念教程",
+        "description": "学习12域器官架构和BOS-URI路由系统（核心概念）",
+        "steps": CONCEPTS_TUTORIAL_STEPS,
         "estimated_time": "4分钟",
     },
 }

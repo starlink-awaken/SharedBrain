@@ -1,0 +1,72 @@
+"""
+Plugin execution context.
+
+This module provides the PluginContext class that is injected into plugins
+at runtime, providing access to B-OS services and utilities.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass
+class PluginContext:
+    """
+    Execution context for B-OS plugins.
+
+    Provides plugins with access to B-OS services, configuration,
+    and execution metadata.
+
+    Attributes:
+        plugin_id: ID of the currently executing plugin
+        workspace: Path to the current workspace
+        config: Plugin configuration dictionary
+        metadata: Execution metadata (tenant, user, etc.)
+        services: Available B-OS services
+    """
+
+    plugin_id: str = ""
+    workspace: str = ""
+    config: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
+    services: dict[str, Any] = field(default_factory=dict)
+
+    def get_config(self, key: str, default: Any = None) -> Any:
+        """
+        Get a configuration value.
+
+        Args:
+            key: Configuration key
+            default: Default value if key not found
+
+        Returns:
+            Configuration value or default
+        """
+        return self.config.get(key, default)
+
+    def get_metadata(self, key: str, default: Any = None) -> Any:
+        """
+        Get metadata value.
+
+        Args:
+            key: Metadata key
+            default: Default value if key not found
+
+        Returns:
+            Metadata value or default
+        """
+        return self.metadata.get(key, default)
+
+    def get_service(self, name: str) -> Any:
+        """
+        Get a B-OS service by name.
+
+        Args:
+            name: Service name
+
+        Returns:
+            Service instance or None if not found
+        """
+        return self.services.get(name)
