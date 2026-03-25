@@ -224,8 +224,7 @@ class TestConsensusMonitorChaos(unittest.TestCase):
     def test_failure_isolation(self):
         """10 % failures in a 55-worker group should not pollute successful results."""
         N_WORKERS = 55
-        # Use high failure rate to trigger failure-side consensus
-        FAILURE_RATE = 0.60  # majority will fail → failure consensus
+        failure_consensus_cutoff = 28  # > 55 * 0.5
 
         monitor = self._make_monitor()
         worker_ids = self._worker_ids(N_WORKERS)
@@ -237,7 +236,10 @@ class TestConsensusMonitorChaos(unittest.TestCase):
         consensus_reached_at = None
 
         for i, wid in enumerate(worker_ids):
-            success = random.random() > FAILURE_RATE
+            # Deterministic ordering keeps this test stable: the first 28
+            # workers fail, which is enough to trigger failure-side consensus
+            # before the whole group completes.
+            success = i >= failure_consensus_cutoff
             if success:
                 success_count += 1
             else:

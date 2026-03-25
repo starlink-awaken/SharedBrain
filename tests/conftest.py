@@ -197,8 +197,12 @@ def reset_bos_singletons() -> None:
     # 3. FactGraph / Router / Coordinator 重置
     fact_graph_module = sys.modules.get("organs.D_Memory.organs.fact_graph")
     if fact_graph_module is not None:
-        if hasattr(fact_graph_module, "_fact_graph_singleton"):
+        if hasattr(fact_graph_module, "reset_graph"):
+            fact_graph_module.reset_graph()
+        elif hasattr(fact_graph_module, "_fact_graph_singleton"):
             fact_graph_module._fact_graph_singleton = None
+            if hasattr(fact_graph_module, "_fact_graph_overrides"):
+                fact_graph_module._fact_graph_overrides.clear()
 
         lazy_graph_proxy = getattr(fact_graph_module, "_LazyFactGraphProxy", None)
         if lazy_graph_proxy is not None:

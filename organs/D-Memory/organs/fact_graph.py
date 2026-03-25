@@ -288,6 +288,7 @@ def reset_graph():
     """Reset the global singleton (mainly for tests)."""
     global _fact_graph_singleton
     _fact_graph_singleton = None
+    _fact_graph_overrides.clear()
 
 
 class _LazyFactGraphProxy:
