@@ -68,6 +68,7 @@ class EventType(Enum):
 
     # ⚙️ 执行域
     TASK_SUBMITTED = "task.submitted"
+    TASK_CREATED = "task.created"
     TASK_STARTED = "task.started"
     TASK_COMPLETED = "task.completed"
     TASK_FAILED = "task.failed"
