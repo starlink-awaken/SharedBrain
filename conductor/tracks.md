@@ -181,5 +181,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 灵魂注入与本体基建 (TELOS & Ontology)**
+- [x] **Track: 灵魂注入与本体基建 (TELOS & Ontology)**
 *Link: [./tracks/telos_ontology_20260325/](./tracks/telos_ontology_20260325/)*
