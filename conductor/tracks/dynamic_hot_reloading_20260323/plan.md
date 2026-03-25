@@ -10,18 +10,18 @@
     - [ ] Verify that updated class definitions are reflected in new instances.
 - [x] Task: Conductor - User Manual Verification .Phase 1 (dad9a48): Foundation' (Protocol in workflow.md)
 
-## Phase 2: Orchestration - Hybrid Triggers
+## Phase 2: Orchestration - Hybrid Triggers [checkpoint: 2360a8d]
 - [ ] Task: Register `bos://sys/hot-reload` handler in the Microkernel.
 - [x] Task: Implement `FSWatcher` (aee1623) service to monitor `nucleus/Z-Spore/archetypes/cells/`.
     - [ ] Ensure debouncing to prevent multiple reloads during rapid file writes.
 - [x] Task: TDD - Integration tests (aee1623) for URI and Watcher triggers.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Orchestration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 2 (2360a8d): Orchestration' (Protocol in workflow.md)
 
 ## Phase 3: Loop Closure - Evolution Sync
-- [ ] Task: Bridge `SporeDistiller` (TRK-025) with `HotLoader`.
+- [x] Task: Bridge `SporeDistiller` (2b51c2d) (TRK-025) with `HotLoader`.
     - [ ] Automatically reload new archetypes upon "Reverse Transcription" completion.
 - [ ] Task: Implement "Live Instance Patching" for long-lived organ instances.
-- [ ] Task: Full integration test: Fact -> Distill -> Commit -> Auto-Reload.
+- [x] Task: Full integration test (2b51c2d): Fact -> Distill -> Commit -> Auto-Reload.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Loop Closure' (Protocol in workflow.md)
 
 ## Phase 4: Observability - Neuro-Viz Dash
