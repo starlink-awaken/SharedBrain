@@ -1,11 +1,11 @@
 # Implementation Plan: Live Instance Patching (TRK-027-SYS)
 
 ## Phase 1: Foundation - Instance Registry
-- [ ] Task: Implement `InstanceRegistry` in `nucleus/Z_Microkernel/infrastructure/instance_registry.py`.
+- [x] Task: Implement `InstanceRegistry` (24999fd) in `nucleus/Z_Microkernel/infrastructure/instance_registry.py`.
     - [ ] Use `weakref` to track active objects without preventing garbage collection.
     - [ ] Add `register(instance)` and `get_instances_by_class(class_name)` methods.
-- [ ] Task: Integrate `BaseMembrane` with `InstanceRegistry` to auto-register all Organs.
-- [ ] Task: TDD - Verify that registry tracks and purges instances correctly.
+- [x] Task: Integrate `BaseMembrane` (24999fd) with `InstanceRegistry` to auto-register all Organs.
+- [x] Task: TDD - Verify that registry (24999fd) tracks and purges instances correctly.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation' (Protocol in workflow.md)
 
 ## Phase 2: Core - The Surgeon (Pointer Swap)
