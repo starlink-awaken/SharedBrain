@@ -193,7 +193,7 @@ class VectorIndexUpdater(IndexUpdater):
         async with self._lock:
             index = self._load_index()
             count = 0
-            for (item_id, data), embedding in zip(items, embeddings):
+            for (item_id, data), embedding in zip(items, embeddings, strict=False):
                 index[item_id] = {
                     "embedding": embedding,
                     "data": data,
@@ -347,7 +347,7 @@ class AutoIndexManager:
                 await self._bm25_updater.remove(event.item_id)
             else:
                 await self._bm25_updater.add(event.item_id, event.data)
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error(f"[AutoIndexManager] BM25 update failed: {e}")
 
     async def _update_vector_incremental(self, event: IndexChangeEvent) -> None:
@@ -357,7 +357,7 @@ class AutoIndexManager:
                 await self._vector_updater.remove(event.item_id)
             else:
                 await self._vector_updater.add(event.item_id, event.data)
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error(f"[AutoIndexManager] Vector update failed: {e}")
 
     async def _process_pending_updates(self) -> None:

@@ -255,7 +255,7 @@ class TestCognitiveCellCompliance:
         )
 
         # Store in coordinator
-        coordinator = CognitiveCellCoordinator()
+        CognitiveCellCoordinator()
         # Note: Full integration test would require actual coordinator methods
         # This validates the structure is ready for integration
 

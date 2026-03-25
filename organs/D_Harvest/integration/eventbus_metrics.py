@@ -108,7 +108,7 @@ class EventBusMetrics:
                 f"failed={failed}, dropped={dropped}"
             )
 
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             # 指标发布失败不应影响主流程
             _log.warning(f"Failed to publish EventBus metrics: {exc}")
 

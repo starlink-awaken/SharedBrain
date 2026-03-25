@@ -660,7 +660,6 @@ class TestVectorSearchIntegration:
         """测试向量搜索适配器可用"""
         try:
             from organs.D_KnowledgeIntegration.services.vector_search_adapter import (
-                VectorSearchAdapter,
                 get_vector_search_adapter,
             )
             adapter = get_vector_search_adapter()
@@ -723,7 +722,7 @@ class TestVectorSearchIntegration:
         manager = VectorSyncManager(provider_type="mock")
 
         # 模拟同步待处理项目
-        result = manager.sync_pending_items is None  # 测试方法存在
+        assert hasattr(manager, "sync_pending_items")
 
         # 验证管理器可用
         assert manager is not None

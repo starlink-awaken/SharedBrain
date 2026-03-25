@@ -43,7 +43,7 @@ class FactGraphSubscriberMetrics:
                     "subscriber_id": self._subscriber_id
                 }
             )
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.warning(f"Failed to update buffer size metric: {exc}")
 
     def record_flush(
@@ -116,7 +116,7 @@ class FactGraphSubscriberMetrics:
                 f"duration={duration_seconds:.3f}s, triggered_by={triggered_by}"
             )
 
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.warning(f"[{self._subscriber_id}] Failed to record flush metrics: {exc}")
 
 

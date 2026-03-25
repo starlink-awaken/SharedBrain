@@ -91,7 +91,7 @@ class TestCognitiveLoopE2E:
         assert loop.get_current_phase() == CognitiveLoopPhase.OBSERVE
 
         # 运行一次迭代
-        iteration = loop.run_iteration({"test": "data"})
+        loop.run_iteration({"test": "data"})
 
         # 完成后应回到OBSERVE
         assert loop.get_current_phase() == CognitiveLoopPhase.OBSERVE
@@ -120,7 +120,7 @@ class TestCognitiveLoopE2E:
         assert len(history2) == 3
 
         # 验证数据一致性
-        for h1, h2 in zip(history1, history2):
+        for h1, h2 in zip(history1, history2, strict=False):
             assert h1.id == h2.id
             assert h1.inputs == h2.inputs
 
@@ -429,7 +429,7 @@ class TestFullIntegration:
             # 验证路由成功
             assert result is not None
 
-        except Exception:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
             # 如果路由失败，至少验证coordinator正常工作
             assert coordinator is not None
 

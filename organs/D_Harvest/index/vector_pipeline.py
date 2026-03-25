@@ -290,7 +290,7 @@ class VectorEmbeddingPipeline:
             await self._save_to_index(item_id, vec, title, body, metadata)
             _log.warning(f"[VectorPipeline] Used fallback embedding for item #{item_id}")
 
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error(f"[VectorPipeline] Fallback save failed for item #{item_id}: {e}")
 
     def _load_index(self) -> dict:

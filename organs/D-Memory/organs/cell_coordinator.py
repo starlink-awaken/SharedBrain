@@ -456,7 +456,7 @@ class LessonCache:
                         lesson = Lesson.from_dict(data)
                         self._local_cache[query] = lesson
                         return lesson
-        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        except (AttributeError, ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.warning(f"L2 LessonCache BOS-URI query failed: {exc}")
 
         return None

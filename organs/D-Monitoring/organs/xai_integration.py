@@ -161,7 +161,7 @@ class XAIMonitoringIntegration(BaseMembrane):
             print("XAI-Monitoring integration initialized")
             return True
 
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error initializing XAI integration: {e}")
             return False
 

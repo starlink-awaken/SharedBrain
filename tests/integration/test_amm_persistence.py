@@ -12,7 +12,7 @@ def test_amm_persistence_and_recovery(tmp_path):
     assert pool1.reserve_eu == 1000.0
 
     # 执行一次 Swap，改变池子状态
-    res = pool1.swap_eu_for_token(100.0)
+    pool1.swap_eu_for_token(100.0)
 
     # 记录此时的真实状态
     saved_eu = pool1.reserve_eu

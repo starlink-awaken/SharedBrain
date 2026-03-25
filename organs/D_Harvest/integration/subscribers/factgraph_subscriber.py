@@ -223,7 +223,7 @@ class FactGraphSubscriber(BaseSubscriber):
                 if self._store and result.imported_ids:
                     try:
                         await self._store.mark_factgraph_synced(result.imported_ids)
-                    except Exception as exc:
+                    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
                         _log.warning(f"Failed to mark synced: {exc}")
             else:
                 # 导入失败，记录错误但保留缓冲区
@@ -248,7 +248,7 @@ class FactGraphSubscriber(BaseSubscriber):
                 _log.warning(
                     f"[{self.subscriber_id}] Batch completed with {result.error_count} errors"
                 )
-        except Exception as exc:
+        except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
             # 异常情况下保留缓冲区以便重试
             _log.error(
                 f"[{self.subscriber_id}] Flush exception, keeping {len(self._buffer)} items in buffer: {exc}"
@@ -282,7 +282,7 @@ class FactGraphSubscriber(BaseSubscriber):
                 result.imported_count += 1
                 import_ids.append(item["id"])
 
-            except Exception as exc:
+            except (KeyError, TypeError, ValueError) as exc:
                 result.error_count += 1
                 result.errors.append(f"Item {item.get('id')}: {exc}")
 
@@ -295,7 +295,7 @@ class FactGraphSubscriber(BaseSubscriber):
                     f"[{self.subscriber_id}] Imported {len(all_triples)} triples for {len(items)} items"
                 )
 
-            except Exception as exc:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
                 result.success = False
                 result.errors.append(f"Insert failed: {exc}")
                 _log.error(f"[{self.subscriber_id}] Failed to insert triples: {exc}")
@@ -424,7 +424,7 @@ class FactGraphSubscriber(BaseSubscriber):
                 for subj, pred, obj, metadata in fact_list:
                     try:
                         self._fg.add_fact(subj, pred, obj, metadata)
-                    except Exception as exc:
+                    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
                         _log.warning(f"Failed to insert triple ({subj}, {pred}, {obj}): {exc}")
 
     def _normalize_node_id(self, node_id: str) -> str:
