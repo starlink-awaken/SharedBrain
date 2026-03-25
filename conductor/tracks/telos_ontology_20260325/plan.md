@@ -1,0 +1,24 @@
+# Implementation Plan: 灵魂注入与本体基建 (TRK-028-SYS)
+
+## Phase 1: TELOS Infrastructure
+- [ ] Task: Create `.system/TELOS/` directory structure.
+    - [ ] Add `MISSION.md`, `GOALS.md`, `BELIEFS.md`, and `LIMITS.md`.
+- [ ] Task: Implement `TelosOracle` in `nucleus/Z_Core/L0_Genome/telos_oracle.py`.
+    - [ ] Create parser for the Markdown-based TELOS files.
+    - [ ] Add method `is_aligned(intent)` for preliminary goal checking.
+- [ ] Task: TDD - Verify TELOS loading and parsing logic.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: TELOS' (Protocol in workflow.md)
+
+## Phase 2: Ontology Store
+- [ ] Task: Implement `OntologyStore` in `organs/D_Memory/organs/ontology_store.py`.
+    - [ ] Setup SQLite schema for storing class/property relationships.
+    - [ ] Implement `register_concept(json_ld)` and `get_concept(id)`.
+- [ ] Task: Define core B-OS ontology (base classes).
+- [ ] Task: TDD - Verify CRUD operations for ontology concepts.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Ontology' (Protocol in workflow.md)
+
+## Phase 3: Semantic Integration
+- [ ] Task: Update `URIRouter` to support semantic annotation.
+- [ ] Task: Implement a "Semantic Bridge" that maps existing Organ classes to Ontology concepts.
+- [ ] Task: Integration Test: Query an Organ capability via its Ontology definition.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration' (Protocol in workflow.md)

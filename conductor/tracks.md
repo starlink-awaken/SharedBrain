@@ -116,7 +116,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)**
+- [x] **Track: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)**
 *Link: [./tracks/spore_distiller_20260317/plan.md](./tracks/spore_distiller_20260317/plan.md)*
 
 
@@ -178,3 +178,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 实现活体实例热修补 (Live Instance Patching)**
 *Link: [./tracks/live_instance_patching_20260323/](./tracks/live_instance_patching_20260323/)*
+
+---
+
+- [ ] **Track: 灵魂注入与本体基建 (TELOS & Ontology)**
+*Link: [./tracks/telos_ontology_20260325/](./tracks/telos_ontology_20260325/)*
