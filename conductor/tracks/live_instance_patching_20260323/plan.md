@@ -16,12 +16,12 @@
 - [x] Task: TDD - Verify method updates (795544a) are reflected in existing objects while keeping state.
 - [x] Task: Conductor - User Manual Verification .Phase 2 (503be2c): Core' (Protocol in workflow.md)
 
-## Phase 3: Orchestration - Safety & Shield
+## Phase 3: Orchestration - Safety & Shield [checkpoint: 1bb365f]
 - [x] Task: Bridge `InstanceSurgeon` (71d78c2) with `SovereignShield`.
     - [ ] Check `is_executing` status before allowing a patch on a specific instance.
 - [x] Task: Update `HotLoader` (71d78c2) (TRK-026) to trigger `InstanceSurgeon` after a successful module reload.
 - [x] Task: TDD - Verify that busy (71d78c2) agents are "skipped" for patching until idle.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Orchestration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 3 (1bb365f): Orchestration' (Protocol in workflow.md)
 
 ## Phase 4: Observability - Heartbeat Sync
 - [ ] Task: Update `bin/bos_cli/tui/app.py` to display "Live Patch Count" in the Dashboard.
