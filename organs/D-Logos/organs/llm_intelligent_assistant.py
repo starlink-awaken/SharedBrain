@@ -130,7 +130,7 @@ class LLMIntelligentAssistant(BaseMembrane):
             print("LLM Intelligent Assistant initialized successfully")
             return True
 
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error: Failed to initialize LLM assistant: {e}")
             return False
 
@@ -182,7 +182,7 @@ class LLMIntelligentAssistant(BaseMembrane):
                 "processing_time": time.time() - start_time,
             }
 
-        except Exception as e:
+        except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error: Error processing query: {e}")
             return {
                 "success": False,
@@ -214,7 +214,7 @@ class LLMIntelligentAssistant(BaseMembrane):
 
             return {"success": "error" not in result, "result": result, "command": command}
 
-        except Exception as e:
+        except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error: Error executing command: {e}")
             return {"success": False, "error": str(e)}
 
@@ -527,7 +527,6 @@ class EntityExtractor:
     async def extract(self, query: str, intent: ParsedIntent) -> dict[str, Any]:
         """Extract entities"""
         entities = {}
-        query_lower = query.lower()
 
         # Extract component names
         component_patterns = [

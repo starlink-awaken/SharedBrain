@@ -30,7 +30,7 @@ def _get_event_bus():
     global _event_bus
     if _event_bus is None:
         try:
-            from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
+            from nucleus.Z_Microkernel.organs.event_bus import get_event_bus
             _event_bus = get_event_bus()
         except (ImportError, ModuleNotFoundError, AttributeError):
             pass
@@ -338,26 +338,6 @@ class HoloMemory(BaseMembrane):
                 return row["value"]
         return None
 
-    def _auto_consolidate(self, key: str) -> None:
-        """自动固化: 静默尝试将节点固化到 LTM，失败不影响主流程。
-
-        这是内部方法，用于自动将高重要性记忆持久化。
-        """
-        try:
-            with self._wm_lock:
-                node = self._wm.get(key)
-                if not node:
-                    return
-                # 从 WM 移除
-                self._wm.pop(key, None)
-
-            # 尝试持久化（不抛出异常）
-            self._persist_to_ltm(node)
-            _log.debug("🧠 [HoloMemory] Auto-consolidated: %s", key)
-        except Exception as exc:  # noqa: BLE001
-            # 静默失败，不影响主流程
-            _log.warning("🧠 [HoloMemory] Auto-consolidate failed for %s: %s", key, exc)
-
     def _persist_to_ltm(self, node: MNode) -> bool:
         """将节点持久化到 LTM（内部方法）。"""
         now = time.time()
@@ -434,51 +414,6 @@ class HoloMemory(BaseMembrane):
                 conn.execute("DELETE FROM ltm_fts WHERE key = ?", (key,))
                 conn.commit()
         return found
-
-    def run_gc(self) -> dict[str, Any]:
-        """垃圾回收。"""
-        start_time = time.time()
-        deleted_count = 0
-        now = time.time()
-
-        with self._get_connection() as conn:
-            # Round 1: 权值失效清理
-            rows = conn.execute(
-                "SELECT key, importance, entropy, last_accessed, sacred FROM ltm_nodes"
-            ).fetchall()
-            for row in rows:
-                if row["sacred"]:
-                    continue
-                dt = now - row["last_accessed"]
-                v = math.exp(-self.LAMBDA * dt) * row["importance"] * (1.0 - row["entropy"])
-                if v < self.THETA_FORGET:
-                    conn.execute("DELETE FROM ltm_nodes WHERE key = ?", (row["key"],))
-                    conn.execute(
-                        "INSERT INTO ltm_tombstones (key, reason) VALUES (?, ?)",
-                        (row["key"], "gc_round1"),
-                    )
-                    deleted_count += 1
-            conn.commit()
-
-            # Round 2: 容量强制清理
-            count_row = conn.execute("SELECT COUNT(*) as cnt FROM ltm_nodes").fetchone()
-            current_count = count_row["cnt"]
-            if current_count > self._LTM_SOFT_CAPACITY:
-                to_delete_num = int(current_count * 0.1)
-                conn.execute(
-                    "DELETE FROM ltm_nodes WHERE sacred = 0 ORDER BY last_accessed ASC LIMIT ?",
-                    (to_delete_num,),
-                )
-                deleted_count += to_delete_num
-                conn.commit()
-
-            remaining = conn.execute("SELECT COUNT(*) FROM ltm_nodes").fetchone()[0]
-
-        return {
-            "deleted": deleted_count,
-            "remaining": remaining,
-            "duration_ms": (time.time() - start_time) * 1000,
-        }
 
     # --- Memory Flow Tracker (v1.4) ---
     # 记忆流动监控: 跟踪 WM↔LTM↔GC 的转换事件

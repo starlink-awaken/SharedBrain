@@ -122,6 +122,7 @@ class FactGraphHealthMonitor:
                 # 如果query()返回空，尝试直接SQL统计
                 try:
                     provider = SQLiteRelationalProvider(str(fg.db_path))
+                    provider.connect()
                     try:
                         row = provider.fetch_one("SELECT COUNT(*) AS count FROM fact_triples")
                     finally:
@@ -134,8 +135,6 @@ class FactGraphHealthMonitor:
             # 测量写入延迟（使用内存数据库隔离，不污染真实存储）
             t0 = time.monotonic()
             try:
-                from .storage_dal import SQLiteRelationalProvider
-
                 # 使用内存数据库测试写入性能，避免污染真实数据
                 in_memory_provider = SQLiteRelationalProvider(":memory:")
                 in_memory_provider.connect()
@@ -175,7 +174,15 @@ class FactGraphHealthMonitor:
                 and health_status["error"] is None
             )
 
-        except Exception as exc:
+        except (
+            AttributeError,
+            OSError,
+            RuntimeError,
+            SQLiteOperationalError,
+            SQLiteError,
+            TypeError,
+            ValueError,
+        ) as exc:
             health_status["error"] = f"Health check exception: {exc}"
             _log.error(f"Health check failed: {exc}", exc_info=True)
 

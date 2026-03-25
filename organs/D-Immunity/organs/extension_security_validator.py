@@ -143,10 +143,10 @@ class ExtensionSecurityValidator(BaseMembrane):
     def validate(self, extension_path: Path) -> SecurityReport:
         """
         Perform comprehensive security validation.
-        
+
         Args:
             extension_path: Path to extension directory
-            
+
         Returns:
             SecurityReport with findings and recommendations
         """
@@ -201,6 +201,8 @@ class ExtensionSecurityValidator(BaseMembrane):
 
     def _validate_manifest(self, extension_path: Path) -> tuple[bool, dict]:
         """Validate extension.yaml manifest."""
+        import yaml
+
         manifest_file = extension_path / "extension.yaml"
         if not manifest_file.exists():
             manifest_file = extension_path / "plugin.yaml"  # Backward compat
@@ -209,8 +211,7 @@ class ExtensionSecurityValidator(BaseMembrane):
             return False, {}
 
         try:
-            import yaml
-            with open(manifest_file) as f:
+            with open(manifest_file, encoding="utf-8") as f:
                 manifest = yaml.safe_load(f)
 
             # Check required fields
@@ -220,7 +221,7 @@ class ExtensionSecurityValidator(BaseMembrane):
                     return False, {}
 
             return True, manifest
-        except Exception as e:
+        except (ImportError, OSError, TypeError, ValueError, yaml.YAMLError) as e:
             _log.warning("Failed to parse manifest: %s", e)
             return False, {}
 
@@ -229,7 +230,7 @@ class ExtensionSecurityValidator(BaseMembrane):
         findings = []
 
         try:
-            code = file_path.read_text()
+            code = file_path.read_text(encoding="utf-8")
 
             # Syntax check
             try:
@@ -254,7 +255,7 @@ class ExtensionSecurityValidator(BaseMembrane):
             # AST-based analysis
             findings.extend(self._ast_analysis(tree, file_path, code))
 
-        except Exception as e:
+        except (AttributeError, OSError, SyntaxError, TypeError, ValueError) as e:
             _log.error("Failed to analyze %s: %s", file_path, e)
 
         return findings
@@ -377,7 +378,7 @@ class ExtensionSecurityValidator(BaseMembrane):
         findings = []
 
         try:
-            content = file_path.read_text()
+            content = file_path.read_text(encoding="utf-8")
 
             # Check for dangerous YAML constructs
             dangerous_yaml = ["!!python/", "!!python/object"]
@@ -396,7 +397,7 @@ class ExtensionSecurityValidator(BaseMembrane):
                             remediation="Avoid YAML tags that allow code execution",
                         )
                     )
-        except Exception as e:
+        except (OSError, TypeError, ValueError) as e:
             _log.error("Failed to analyze YAML %s: %s", file_path, e)
 
         return findings
@@ -406,7 +407,7 @@ class ExtensionSecurityValidator(BaseMembrane):
         permissions = []
 
         try:
-            code = file_path.read_text()
+            code = file_path.read_text(encoding="utf-8")
             tree = ast.parse(code)
 
             for node in ast.walk(tree):
@@ -420,7 +421,7 @@ class ExtensionSecurityValidator(BaseMembrane):
                     module = node.module or ""
                     if module in ["os", "sys", "subprocess", "socket"]:
                         permissions.append(f"import:{module}")
-        except Exception:
+        except (OSError, SyntaxError, TypeError, ValueError):
             pass
 
         return permissions
@@ -466,7 +467,7 @@ class ExtensionSecurityValidator(BaseMembrane):
 class CodeSignatureValidator:
     """
     Code signature validator for extension integrity.
-    
+
     Phase 2 placeholder - full implementation in Phase 4 with PKI.
     """
 
@@ -483,7 +484,7 @@ class CodeSignatureValidator:
     ) -> tuple[bool, str]:
         """
         Validate code signature.
-        
+
         Returns:
             (valid, message)
         """

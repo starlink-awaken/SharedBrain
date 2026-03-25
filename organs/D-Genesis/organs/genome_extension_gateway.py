@@ -314,7 +314,7 @@ class GenomeExtensionGateway(BaseMembrane):
                 proposal.status = ContributionStatus.PEER_REVIEW
                 _log.info("Proposal %s entering peer review", proposal.proposal_id)
 
-        except Exception as e:
+        except (AttributeError, IndexError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.exception("Validation failed for %s: %s", proposal.proposal_id, e)
             self._reject(proposal, f"Validation error: {e}")
 
@@ -343,9 +343,9 @@ class GenomeExtensionGateway(BaseMembrane):
 
         # Check required fields
         required = ["name", "category", "version", "description", "author"]
-        for field in required:
-            if not getattr(manifest, field, None):
-                _log.error("Missing required field: %s", field)
+        for required_field in required:
+            if not getattr(manifest, required_field, None):
+                _log.error("Missing required field: %s", required_field)
                 return False
 
         # Check category is valid
@@ -379,14 +379,14 @@ class GenomeExtensionGateway(BaseMembrane):
 
             # Check required fields
             required = ["Type", "Status", "Owner"]
-            for field in required:
-                if field not in metadata:
-                    _log.error("Missing required field in DNA rule: %s", field)
+            for required_field in required:
+                if required_field not in metadata:
+                    _log.error("Missing required field in DNA rule: %s", required_field)
                     return False
 
             return True
 
-        except Exception as e:
+        except (IndexError, OSError, TypeError, ValueError, yaml.YAMLError) as e:
             _log.error("Failed to parse DNA rule: %s", e)
             return False
 
@@ -444,7 +444,7 @@ class GenomeExtensionGateway(BaseMembrane):
                 _log.info("Archetype shadow test: %s - %s", passed, message)
                 return passed
 
-        except Exception as e:
+        except (AttributeError, IndexError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.exception("Shadow testing failed: %s", e)
             return False
         finally:
@@ -455,6 +455,8 @@ class GenomeExtensionGateway(BaseMembrane):
         self, shadow_dir: Path, proposal: ContributionProposal
     ) -> tuple[bool, str]:
         """Simulate system bootstrap with new archetype."""
+        import yaml
+
         # This is a simplified simulation
         # Full implementation would involve actual bootstrap testing
 
@@ -462,8 +464,6 @@ class GenomeExtensionGateway(BaseMembrane):
             # Check archetype can be imported
             manifest = proposal.metadata.get("manifest")
             if manifest:
-                target_path = self._archetype_base / manifest.category / f"{manifest.name}.md"
-
                 # Simulate writing archetype
                 test_content = f"""
 ---
@@ -479,13 +479,12 @@ Category: {manifest.category}
                 test_file.write_text(test_content)
 
                 # Try to parse as YAML
-                import yaml
                 with open(test_file) as f:
                     yaml.safe_load(f)
 
             return True, "Shadow bootstrap simulation passed"
 
-        except Exception as e:
+        except (ImportError, OSError, TypeError, ValueError, yaml.YAMLError) as e:
             return False, f"Shadow bootstrap failed: {e}"
 
     def _calculate_validation_score(self, proposal: ContributionProposal) -> float:
@@ -625,7 +624,7 @@ Category: {manifest.category}
 
             _log.info("✅ Proposal %s crystallized successfully", proposal.proposal_id)
 
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.exception("Crystallization failed for %s: %s", proposal.proposal_id, e)
             proposal.status = ContributionStatus.FAILED
 

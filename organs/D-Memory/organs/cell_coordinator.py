@@ -456,7 +456,7 @@ class LessonCache:
                         lesson = Lesson.from_dict(data)
                         self._local_cache[query] = lesson
                         return lesson
-        except Exception as exc:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.warning(f"L2 LessonCache BOS-URI query failed: {exc}")
 
         return None
@@ -603,7 +603,7 @@ class CognitiveCellCoordinator(BaseMembrane):
             _log.debug(f"[CognitiveCell] Write-through to L3: {key} at {level.value}")
             return True
 
-        except Exception as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             # ISC-8: 写入失败时回滚
             _log.error(f"[CognitiveCell] Write-through failed for {key}: {exc}")
             with self._version_lock:
@@ -644,7 +644,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                         if self.l1_cache.delete(l1_key):
                             invalidated_count += 1
                             _log.debug(f"[CognitiveCell] Invalidated L1 for key: {key}")
-                except Exception as exc:
+                except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
                     _log.warning(f"[CognitiveCell] L1 invalidation failed: {exc}")
 
                 # 失效L2（L2不需要前缀）
@@ -653,7 +653,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                         del self.l2_lessons._local_cache[key]
                         invalidated_count += 1
                         _log.debug(f"[CognitiveCell] Invalidated L2 for key: {key}")
-                except Exception as exc:
+                except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
                     _log.warning(f"[CognitiveCell] L2 invalidation failed: {exc}")
 
             # ISC-11: L2更新时失效L1
@@ -664,7 +664,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                         if self.l1_cache.delete(l1_key):
                             invalidated_count += 1
                             _log.debug(f"[CognitiveCell] Invalidated L1 for key: {key}")
-                except Exception as exc:
+                except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
                     _log.warning(f"[CognitiveCell] L1 invalidation failed: {exc}")
 
         return invalidated_count
@@ -690,7 +690,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                     sub="cache_version", pred="current", obj="global", metadata=version_dict
                 )
                 _log.debug(f"[CognitiveCell] Version incremented: {level.value} -> {version_dict}")
-            except Exception as exc:
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
                 _log.warning(f"[CognitiveCell] Failed to persist version: {exc}")
 
             return self._global_version
@@ -729,7 +729,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                 # ISC-20: 支持优雅停止
                 _log.info("[CognitiveCell] Background sync task cancelled")
                 break
-            except Exception as exc:
+            except (AttributeError, IndexError, OSError, RuntimeError, TypeError, ValueError) as exc:
                 _log.error(f"[CognitiveCell] Background sync error: {exc}")
 
     async def start_background_sync(self):
@@ -804,7 +804,14 @@ class CognitiveCellCoordinator(BaseMembrane):
                             latency_ms=latency,
                             metadata={"source": "L1_QueryCache", "refreshed": True},
                         )
-            except Exception as exc:
+            except (
+                AttributeError,
+                ImportError,
+                OSError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+            ) as exc:
                 # ISC-24: 刷新失败时返回陈旧数据并记录日志
                 _log.warning(
                     f"[CognitiveCell] Refresh failed for {query}: {exc}, returning stale data"
@@ -917,29 +924,18 @@ class CognitiveCellCoordinator(BaseMembrane):
 
         # Phase 3: L3 FactGraph
         _log.debug(f"[CognitiveCell] L3 fact graph query: {query}")
-        try:
-            # TODO: 实现FactGraph语义查询
-            # 目前先返回空结果,等待FactGraph语义查询接口
-            latency = (time.time() - start_time) * 1000
+        # TODO: 实现FactGraph语义查询
+        # 目前先返回空结果,等待FactGraph语义查询接口
+        latency = (time.time() - start_time) * 1000
 
-            _log.debug(f"[CognitiveCell] L3 MISS: {query} ({latency:.2f}ms)")
-            return QueryResult(
-                found=False,
-                data=None,
-                level=CacheLevel.L3_FACT,
-                latency_ms=latency,
-                metadata={"source": "L3_FactGraph", "reason": "Not implemented yet"},
-            )
-        except Exception as exc:
-            latency = (time.time() - start_time) * 1000
-            _log.error(f"[CognitiveCell] L3 query error: {exc}")
-
-            # 从错误中提取教训 (op5: 失败原子化)
-            await self.l2_lessons.extract_lesson_from_error(query, exc, context)
-
-            return QueryResult(
-                found=False, data=None, level=None, latency_ms=latency, metadata={"error": str(exc)}
-            )
+        _log.debug(f"[CognitiveCell] L3 MISS: {query} ({latency:.2f}ms)")
+        return QueryResult(
+            found=False,
+            data=None,
+            level=CacheLevel.L3_FACT,
+            latency_ms=latency,
+            metadata={"source": "L3_FactGraph", "reason": "Not implemented yet"},
+        )
 
     # ------------------------------------------------------------------
     # 认知闭环协调
@@ -1017,7 +1013,7 @@ class CognitiveCellCoordinator(BaseMembrane):
                 f"{len(result['lessons_learned'])} lessons"
             )
 
-        except Exception as exc:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
             _log.error(f"[CognitiveCell] Cognitive loop error: {exc}")
             result["error"] = str(exc)
 

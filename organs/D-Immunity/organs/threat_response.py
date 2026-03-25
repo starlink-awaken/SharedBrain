@@ -108,7 +108,7 @@ class ThreatResponseHandler(BaseMembrane):
 
             guard = ImmunityGuard()
             guard.block_source(source_id)
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error("[ThreatResponseHandler] Security operation failed (ImmunityGuard): %s", e)
 
     def _isolate_and_block(self, payload: dict[str, Any]) -> None:
@@ -128,7 +128,7 @@ class ThreatResponseHandler(BaseMembrane):
 
             if trace_id:
                 TraceAnalyzer().quarantine(trace_id)
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error("[ThreatResponseHandler] Security operation failed (quarantine): %s", e)
 
     def _send_alert(self, event: BosEvent, severity: str = "warning") -> None:
@@ -160,7 +160,7 @@ class ThreatResponseHandler(BaseMembrane):
                 trace_id=event.trace_id,
             )
             event_bus.publish_sync(alert_event)
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("[ThreatResponseHandler] Could not publish alert event: %s", e)
 
     def _publish_response_event(self, event: BosEvent, strategy: str) -> None:
@@ -180,7 +180,7 @@ class ThreatResponseHandler(BaseMembrane):
                 trace_id=event.trace_id,
             )
             event_bus.publish_sync(response_event)
-        except Exception as e:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("[ThreatResponseHandler] Could not publish response event: %s", e)
 
     def get_response_summary(self) -> dict[str, int]:

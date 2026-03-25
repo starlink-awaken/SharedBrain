@@ -173,7 +173,7 @@ class ZKProver:
 class PrivacyVault(BaseMembrane):
     """
     Privacy Vault for full-chain privacy protection
-    
+
     Provides:
     - End-to-end encryption
     - Homomorphic computation
@@ -215,7 +215,7 @@ class PrivacyVault(BaseMembrane):
             print("Privacy Vault initialized")
             return True
 
-        except Exception as e:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"Error: {e}")
             return False
 
@@ -224,12 +224,12 @@ class PrivacyVault(BaseMembrane):
              data_id: str | None = None) -> str:
         """
         Store data with encryption
-        
+
         Args:
             data: Data to encrypt and store
             privacy_level: Privacy classification
             data_id: Optional data identifier
-            
+
         Returns:
             Data ID
         """
@@ -284,8 +284,6 @@ class PrivacyVault(BaseMembrane):
             "do not use for production secrets"
         )
 
-        enc_data = self._data_store[data_id]
-
         # Log access
         self._access_log.append({
             'data_id': data_id,
@@ -301,7 +299,7 @@ class PrivacyVault(BaseMembrane):
     def homomorphic_add(self, data_ids: list[str]) -> bytes:
         """
         Perform homomorphic addition on encrypted data
-        
+
         Computes sum without decrypting
         """
         # In real implementation, would load ciphertexts and operate
@@ -317,7 +315,7 @@ class PrivacyVault(BaseMembrane):
     def prove_age_verification(self, birth_year: int) -> ZKProof:
         """
         Zero-knowledge age verification
-        
+
         Proves user is 18+ without revealing birth year
         """
         current_year = 2026

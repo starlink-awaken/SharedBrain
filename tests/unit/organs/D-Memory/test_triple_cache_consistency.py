@@ -171,7 +171,7 @@ class TestWriteThroughStrategy:
         initial_version = coordinator._global_version.l1_version
 
         # 模拟L3写入失败
-        with patch.object(coordinator.l3_fact_graph, "add_fact", side_effect=Exception("DB error")):
+        with patch.object(coordinator.l3_fact_graph, "add_fact", side_effect=RuntimeError("DB error")):
             result = await coordinator.write_through_to_l3(
                 key="test_key", value={"data": "test_value"}, level=CacheLevel.L1_QUERY, ttl=300
             )
