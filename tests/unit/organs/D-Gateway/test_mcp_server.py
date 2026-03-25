@@ -45,6 +45,7 @@ from nucleus.interfaces.worker_context import (  # noqa: E402
     read_worker_context,
     write_worker_context,
 )
+from organs.D_Gateway.organs.mcp_auth import get_auth_middleware  # noqa: E402
 from organs.D_Gateway.organs.mcp_server import MCPClient, MCPServerManager  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -83,11 +84,15 @@ def clean_event_log(server, tmp_path, monkeypatch):
 
 
 def _raw_rpc(endpoint: str, method: str, params: dict) -> dict:
+    auth_token = get_auth_middleware().generate_token()
     payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {auth_token}",
+        },
     )
     with urllib.request.urlopen(req, timeout=5) as resp:
         return json.loads(resp.read())
@@ -362,10 +367,14 @@ class TestGetTaskInfoTool:
 class TestErrorHandling:
     def test_malformed_json_returns_parse_error(self, server):
         url = server.get_endpoint()
+        auth_token = get_auth_middleware().generate_token()
         req = urllib.request.Request(
             url,
             data=b"not-valid-json{{{",
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {auth_token}",
+            },
         )
         try:
             with urllib.request.urlopen(req, timeout=5) as resp:
@@ -400,11 +409,15 @@ class TestErrorHandling:
                 e.close()
 
     def test_invalid_jsonrpc_version_is_handled(self, server):
+        auth_token = get_auth_middleware().generate_token()
         payload = json.dumps({"jsonrpc": "1.0", "id": 1, "method": "ping", "params": {}}).encode()
         req = urllib.request.Request(
             server.get_endpoint(),
             data=payload,
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {auth_token}",
+            },
         )
         try:
             with urllib.request.urlopen(req, timeout=5) as resp:
@@ -415,11 +428,15 @@ class TestErrorHandling:
             e.close()  # also acceptable
 
     def test_missing_method_field_returns_invalid_request(self, server):
+        auth_token = get_auth_middleware().generate_token()
         payload = json.dumps({"jsonrpc": "2.0", "id": 1, "params": {}}).encode()
         req = urllib.request.Request(
             server.get_endpoint(),
             data=payload,
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {auth_token}",
+            },
         )
         try:
             with urllib.request.urlopen(req, timeout=5) as resp:

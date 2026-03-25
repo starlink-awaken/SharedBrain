@@ -128,23 +128,62 @@ class TcpServer:
 
 
 class TcpClient:
-    """Send length-prefixed messages over fresh TCP connections."""
+    """Send length-prefixed messages over reusable TCP connections."""
+
+    def __init__(self) -> None:
+        self._connections: dict[tuple[str, int], socket.socket] = {}
+        self._send_locks: dict[tuple[str, int], threading.Lock] = {}
+        self._registry_lock = threading.Lock()
+
+    def _get_connection(self, host: str, port: int) -> tuple[socket.socket, threading.Lock]:
+        key = (host, port)
+        with self._registry_lock:
+            sock = self._connections.get(key)
+            send_lock = self._send_locks.get(key)
+            if sock is None or send_lock is None:
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                sock.settimeout(5.0)
+                sock.connect(key)
+                send_lock = threading.Lock()
+                self._connections[key] = sock
+                self._send_locks[key] = send_lock
+        return sock, send_lock
+
+    def _drop_connection(self, host: str, port: int) -> None:
+        key = (host, port)
+        with self._registry_lock:
+            sock = self._connections.pop(key, None)
+            self._send_locks.pop(key, None)
+        if sock is not None:
+            try:
+                sock.close()
+            except OSError:
+                pass
 
     def send(self, host: str, port: int, data: bytes) -> bool:
-        try:
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.settimeout(5.0)
-            sock.connect((host, port))
-            frame = struct.pack(_HEADER_FMT, len(data)) + data
-            sock.sendall(frame)
-            sock.close()
-            return True
-        except (OSError, ConnectionError):
-            logger.debug("send failed to %s:%d", host, port)
-            return False
+        frame = struct.pack(_HEADER_FMT, len(data)) + data
+        for _attempt in range(2):
+            try:
+                sock, send_lock = self._get_connection(host, port)
+                with send_lock:
+                    sock.sendall(frame)
+                return True
+            except (OSError, ConnectionError):
+                self._drop_connection(host, port)
+        logger.debug("send failed to %s:%d", host, port)
+        return False
 
-    def close_all(self) -> None:  # noqa: PLR6301
-        """No-op — connections are not cached."""
+    def close_all(self) -> None:
+        """Close all cached outbound sockets."""
+        with self._registry_lock:
+            sockets = list(self._connections.values())
+            self._connections.clear()
+            self._send_locks.clear()
+        for sock in sockets:
+            try:
+                sock.close()
+            except OSError:
+                pass
 
 
 # ------------------------------------------------------------------

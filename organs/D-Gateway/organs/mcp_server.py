@@ -36,6 +36,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from .mcp_auth import get_auth_middleware
+
 # Re-export internal symbols that tests and other modules import from here
 from .mcp_tools import _get_synapse_link, _ParamError, _require  # noqa: F401
 
@@ -224,6 +226,7 @@ class MCPClient(BaseMembrane):
             self._id_counter += 1
             rpc_id = self._id_counter
 
+        auth_token = get_auth_middleware().generate_token()
         payload = json.dumps(
             {"jsonrpc": "2.0", "id": rpc_id, "method": method, "params": params}
         ).encode("utf-8")
@@ -231,7 +234,10 @@ class MCPClient(BaseMembrane):
         req = urllib.request.Request(
             self.endpoint,
             data=payload,
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {auth_token}",
+            },
         )
 
         try:

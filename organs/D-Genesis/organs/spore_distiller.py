@@ -469,9 +469,23 @@ class SporeDistiller(BaseMembrane):
 
         # 4. Commit
         file_path = self._commit_to_genome(code, component_name)
+
+        # 5. Auto-Reload (TRK-026 Loop Closure)
+        try:
+            from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
+            loader = HotLoader()
+            # In B-OS, distilled archetypes are typically loaded into a specific namespace.
+            # For now, we attempt to reload the newly written file as a module if it's in the path.
+            # Heuristic: Mapped module name
+            module_name = f"nucleus.Z_Spore.archetypes.cells.distilled_{component_name.lower().replace('-', '_')}"
+            await loader.safe_reload(module_name)
+            _log.info("🔄 [Genesis] Evolution loop closed: Archetype '%s' hot-reloaded.", component_name)
+        except Exception as e:
+            _log.warning("⚠️ [Genesis] Auto-reload failed for '%s': %s", component_name, e)
+
         return {
             "status": "success",
             "governance": "auto-approved",
             "file_path": file_path,
-            "content": code,
+            "content": code
         }

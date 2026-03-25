@@ -58,6 +58,7 @@ def _make_keyword_factgraph(rows: list[dict]) -> MagicMock:
 
     factgraph = MagicMock()
     factgraph._get_connection.return_value = connection
+    factgraph.fts_search.side_effect = RuntimeError("fts unavailable in keyword fallback fixture")
     return factgraph
 
 
@@ -82,8 +83,11 @@ async def test_semantic_search_prefers_embedding_results_when_available() -> Non
     ]
     factgraph._get_connection.side_effect = AssertionError("keyword fallback should not run")
 
-    with patch.object(service_module, "HAS_EMBEDDING", True), patch.object(
-        service_module, "EmbeddingEngine", _VectorFirstEmbeddingEngine
+    with (
+        patch.object(service_module, "HAS_VECTOR_ADAPTER", False),
+        patch.object(service_module, "VectorSearchAdapter", None),
+        patch.object(service_module, "HAS_EMBEDDING", True),
+        patch.object(service_module, "EmbeddingEngine", _VectorFirstEmbeddingEngine),
     ):
         service = service_module.KnowledgeQueryService(factgraph)
 
@@ -111,8 +115,11 @@ async def test_semantic_search_uses_keyword_fallback_when_embeddings_unavailable
     )
     factgraph.query.side_effect = AssertionError("vector search should not run")
 
-    with patch.object(service_module, "HAS_EMBEDDING", False), patch.object(
-        service_module, "EmbeddingEngine", None
+    with (
+        patch.object(service_module, "HAS_VECTOR_ADAPTER", False),
+        patch.object(service_module, "VectorSearchAdapter", None),
+        patch.object(service_module, "HAS_EMBEDDING", False),
+        patch.object(service_module, "EmbeddingEngine", None),
     ):
         service = service_module.KnowledgeQueryService(factgraph)
 
@@ -138,8 +145,11 @@ async def test_semantic_search_falls_back_when_query_embedding_raises() -> None:
         ]
     )
 
-    with patch.object(service_module, "HAS_EMBEDDING", True), patch.object(
-        service_module, "EmbeddingEngine", _FailingQueryEmbeddingEngine
+    with (
+        patch.object(service_module, "HAS_VECTOR_ADAPTER", False),
+        patch.object(service_module, "VectorSearchAdapter", None),
+        patch.object(service_module, "HAS_EMBEDDING", True),
+        patch.object(service_module, "EmbeddingEngine", _FailingQueryEmbeddingEngine),
     ):
         service = service_module.KnowledgeQueryService(factgraph)
 
@@ -167,8 +177,11 @@ async def test_semantic_search_does_not_fallback_when_vector_search_has_no_match
         "keyword fallback should not run after a successful vector search"
     )
 
-    with patch.object(service_module, "HAS_EMBEDDING", True), patch.object(
-        service_module, "EmbeddingEngine", _NoMatchEmbeddingEngine
+    with (
+        patch.object(service_module, "HAS_VECTOR_ADAPTER", False),
+        patch.object(service_module, "VectorSearchAdapter", None),
+        patch.object(service_module, "HAS_EMBEDDING", True),
+        patch.object(service_module, "EmbeddingEngine", _NoMatchEmbeddingEngine),
     ):
         service = service_module.KnowledgeQueryService(factgraph)
 

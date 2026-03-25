@@ -198,6 +198,21 @@ class TestApply:
         )
         assert pipe.apply_proposal(proposal) is True
 
+    def test_apply_proposal_uses_configured_workspace(self, tmp_path):
+        pipe = RetrotranscriptionPipeline({"workspace_root": str(tmp_path)})
+        proposal = GenomeProposal(
+            proposal_id="p3b",
+            pattern_id="pat3b",
+            target="archetype",
+            action="modify",
+            content={"desc": "ready"},
+            confidence=0.9,
+            status="approved",
+        )
+
+        assert pipe.apply_proposal(proposal) is True
+        assert (tmp_path / "D-Genesis" / "archetypes" / "unnamed.json").exists()
+
     def test_apply_updates_status(self):
         pipe = RetrotranscriptionPipeline()
         proposal = GenomeProposal(

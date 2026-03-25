@@ -19,7 +19,10 @@ import threading
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
 _log = logging.getLogger(__name__)
 
@@ -124,6 +127,10 @@ class RetrotranscriptionPipeline:
         self._proposals: list[GenomeProposal] = []
         self._lock = threading.Lock()
         self._cycles_run: int = 0
+        default_workspace_root = PathResolver.get_runtime_dir() / "workspaces" / "retrotranscription_pipeline"
+        configured_workspace_root = cfg.get("workspace_root")
+        self._workspace_root = Path(configured_workspace_root) if configured_workspace_root else default_workspace_root
+        self._workspace_root.mkdir(parents=True, exist_ok=True)
 
         _log.info("🧬 [RetrotranscriptionPipeline] Initialized")
 
@@ -334,7 +341,7 @@ class RetrotranscriptionPipeline:
         )
 
         try:
-            compiler = LifeCompiler()
+            compiler = LifeCompiler(self._workspace_root)
             result = compiler.accept_genome_update(update)
         except Exception:  # noqa: BLE001
             _log.exception(
