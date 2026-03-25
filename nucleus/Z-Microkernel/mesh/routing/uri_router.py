@@ -177,7 +177,7 @@ class URIRouter:
                 module_name = (params or {}).get("module")
                 if not module_name:
                     return {"status": "error", "message": "Missing 'module' parameter"}
-                
+
                 module = await loader.safe_reload(module_name)
                 if module:
                     return {"status": "success", "message": f"Module '{module_name}' reloaded"}
@@ -189,7 +189,8 @@ class URIRouter:
                 from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
                 return {
                     "status": "success",
-                    "generations": HotLoader.get_all_generations()
+                    "generations": HotLoader.get_all_generations(),
+                    "patch_counts": HotLoader.get_patch_counts()
                 }
 
             self.register("sys", "reload-status", _reload_status_handler)

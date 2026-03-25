@@ -24,6 +24,6 @@
 - [x] Task: Conductor - User Manual Verification .Phase 3 (1bb365f): Orchestration' (Protocol in workflow.md)
 
 ## Phase 4: Observability - Heartbeat Sync
-- [ ] Task: Update `bin/bos_cli/tui/app.py` to display "Live Patch Count" in the Dashboard.
-- [ ] Task: Full integration test: Modify file -> HotReload -> LivePatch -> Verify Behavior.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Observability' (Protocol in workflow.md)
+- [x] Task: Update `bin/bos_cli/tui/app.py` (71d78c2) to display "Live Patch Count" in the Dashboard.
+- [x] Task: Full integration test (71d78c2): Modify file -> HotReload -> LivePatch -> Verify Behavior.
+- [x] Task: Conductor - User Manual Verification .Phase 4: Observability' (Protocol in workflow.md)

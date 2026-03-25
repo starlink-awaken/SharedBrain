@@ -99,13 +99,19 @@ class LeviathanApp(App):
                 # ... 任务列表逻辑 ...
                 pass
 
-            # 刷新代际信息 (TRK-026)
+            # 刷新代际信息 (TRK-026/027)
             gen_res = bos_call("bos://sys/reload-status")
             if gen_res.get("status") == "success":
                 gens = gen_res.get("generations", {})
+                patches = gen_res.get("patch_counts", {})
                 if gens:
-                    text = "\n".join([f"• {k.split('.')[-1]}: [magenta]Gen {v}[/]" for k, v in gens.items()])
-                    self.query_one("#generation-list", Static).update(text)
+                    rows = []
+                    for k, v in gens.items():
+                        mod_name = k.split(".")[-1]
+                        p_count = patches.get(k, 0)
+                        rows.append(f"• {mod_name}: [magenta]Gen {v}[/] ([cyan]Patched {p_count}[/])")
+                    
+                    self.query_one("#generation-list", Static).update("\n".join(rows))
                 else:
                     self.query_one("#generation-list", Static).update("[grey]No evolution detected.[/]")
 

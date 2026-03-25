@@ -176,5 +176,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 实现活体实例热修补 (Live Instance Patching)**
+- [x] **Track: 实现活体实例热修补 (Live Instance Patching)**
 *Link: [./tracks/live_instance_patching_20260323/](./tracks/live_instance_patching_20260323/)*

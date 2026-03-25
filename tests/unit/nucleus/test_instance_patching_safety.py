@@ -107,7 +107,7 @@ async def test_hotloader_triggers_surgeon_wiring():
          patch.object(loader, "validate_source", return_value=True), \
          patch.object(InstanceSurgeon, "apply_patch", return_value=True) as mock_surgeon_call:
         
-        with patch("sys.modules", {"test_mod": MagicMock()}):
+        with patch.dict("sys.modules", {"test_mod": MagicMock()}):
             # Mock event bus
             with patch("nucleus.Z_Microkernel.organs.event_bus.get_event_bus"):
                 await loader.safe_reload("test_mod")

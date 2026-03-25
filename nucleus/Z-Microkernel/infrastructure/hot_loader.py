@@ -29,6 +29,7 @@ class HotLoader:
 
     # 全局版本追踪 (In-Memory Registry)
     _generations: dict[str, int] = {}
+    _patch_counts: dict[str, int] = {}
 
     @classmethod
     def get_generation(cls, module_name: str) -> int:
@@ -39,6 +40,11 @@ class HotLoader:
     def get_all_generations(cls) -> dict[str, int]:
         """获取所有已加载模块的代际列表。"""
         return dict(cls._generations)
+
+    @classmethod
+    def get_patch_counts(cls) -> dict[str, int]:
+        """获取所有已加载模块的实例修补计数。"""
+        return dict(cls._patch_counts)
 
     def validate_source(self, code: str) -> bool:
         """
@@ -107,7 +113,8 @@ class HotLoader:
                     instances = registry.get_instances_by_class(name)
                     for instance in instances:
                         # 执行指针交换
-                        surgeon.apply_patch(instance, obj)
+                        if surgeon.apply_patch(instance, obj):
+                            self._patch_counts[module_name] = self._patch_counts.get(module_name, 0) + 1
             except Exception as e:
                 _log.warning("⚠️ [HotLoader] Live patching failed: %s", e)
 

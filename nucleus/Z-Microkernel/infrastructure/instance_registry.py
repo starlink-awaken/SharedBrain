@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 import weakref
 from collections import defaultdict
-from typing import Any, Dict, List, Optional, Set
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -24,13 +24,13 @@ class InstanceRegistry:
     使用弱引用追踪系统中活跃的类实例，支持动态热修补。
     """
 
-    _instance: Optional["InstanceRegistry"] = None
+    _instance: InstanceRegistry | None = None
 
-    def __new__(cls) -> "InstanceRegistry":
+    def __new__(cls) -> InstanceRegistry:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             # Map: class_name -> WeakSet of instances
-            cls._instance._registry: Dict[str, weakref.WeakSet[Any]] = defaultdict(weakref.WeakSet)
+            cls._instance._registry: dict[str, weakref.WeakSet[Any]] = defaultdict(weakref.WeakSet)
         return cls._instance
 
     def register(self, instance: Any) -> None:
@@ -44,7 +44,7 @@ class InstanceRegistry:
         self._registry[class_name].add(instance)
         _log.debug("📝 [InstanceRegistry] Registered instance of '%s'", class_name)
 
-    def get_instances_by_class(self, class_name: str) -> List[Any]:
+    def get_instances_by_class(self, class_name: str) -> list[Any]:
         """
         获取指定类名的所有活跃实例。
         
@@ -58,7 +58,7 @@ class InstanceRegistry:
             return []
         return list(self._registry[class_name])
 
-    def get_all_classes(self) -> Set[str]:
+    def get_all_classes(self) -> set[str]:
         """获取当前追踪的所有类名。"""
         return set(self._registry.keys())
 
