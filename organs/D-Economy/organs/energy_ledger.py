@@ -3,6 +3,8 @@
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: organs/D-Economy/AGENTS.md
+Purpose: Energy ledger with idempotency support for duplicate billing prevention
 ---
 """
 
@@ -18,6 +20,8 @@ from typing import Any
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
+
+from organs.D_Economy.organs.idempotency_manager import IdempotencyManager
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -351,6 +355,100 @@ class EnergyLedger(BaseMembrane):
             return {"status": "skipped", "reward": 0.0}
 
         return self.credit_eu(reward, memo=f"GC_INCENTIVE purged={purged_count}")
+
+    # ── Idempotency integration ────────────────────────────────────────
+
+    def __init__(self, db_path: str | None = None, idempotency_window: float = 10.0) -> None:
+        """Initialize the ledger with optional idempotency window.
+
+        Args:
+            db_path: Path to the ledger database (or :memory:).
+            idempotency_window: Sliding window in seconds for idempotency cache.
+        """
+        # Temporarily skip BaseMembrane.__init__ to do our own init
+        self.metadata_path = "D-Economy/organs/energy_ledger.py"
+        self.organ_name = "energy_ledger"
+        self.organ_id = "ledger-singleton"
+        self.status = "INITIALIZING"
+        self.energy_consumed = 0.0
+
+        raw_path = (
+            db_path
+            or os.environ.get("BOS_ECONOMY_DB")
+            or str(ProjectPaths.get_db_path("economy", "metabolic.db"))
+        )
+        if raw_path == ":memory:":
+            _raw_conn = _sqlite3.connect(":memory:", check_same_thread=False)
+            _raw_conn.row_factory = _sqlite3.Row
+            self._mem_conn: Any = _PersistentConn(_raw_conn)
+            self._mem_conn_finalizer: weakref.finalize | None = weakref.finalize(
+                self, _raw_conn.close
+            )
+            self.db_path = ":memory:"
+        else:
+            self._mem_conn = None
+            self._mem_conn_finalizer = None
+            self.db_path = raw_path
+
+        # Initialize idempotency manager (sliding window cache)
+        self._idempotency = IdempotencyManager(window_seconds=idempotency_window)
+
+        self.mode = MetabolicMode(os.environ.get("BOS_METABOLIC_MODE", "strict").lower())
+        self.initialize()
+
+    def record_debit_from_coordinator(
+        self,
+        amount: float,
+        source: str,
+        trace_id: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        处理来自 Coordinator 的直接调用 (fallback 路径)。
+
+        关键: 先检查幂等性，防止 EventBus 和 Coordinator 双重计费。
+        """
+        if trace_id:
+            should_process, existing = self._idempotency.check_and_mark(
+                trace_id=trace_id,
+                source="coordinator",
+                amount=amount,
+            )
+
+            if not should_process:
+                _log.info(
+                    "[EnergyLedger] Skipping duplicate (Coordinator): "
+                    "trace_id=%s, already processed via %s",
+                    trace_id,
+                    existing.source if existing else "unknown",
+                )
+                return {
+                    "status": "success",
+                    "idempotent": True,
+                    "duplicate": True,
+                    "trace_id": trace_id,
+                    "message": "Already processed via another path",
+                }
+
+        return self._record_debit(amount=amount, source=source, trace_id=trace_id)
+
+    def _record_debit(
+        self,
+        amount: float,
+        source: str | None,
+        trace_id: str | None,
+    ) -> dict[str, Any]:
+        """实际记录计费（内部方法）"""
+        return self._handle_consume({
+            "agent_id": source or "UNKNOWN",
+            "amount": amount,
+            "operation": "MEMBRANE_PHYSICAL_TAX",
+            "reason": f"Energy consumption from {source}, trace={trace_id}",
+            "ref_id": trace_id,
+        })
+
+    def get_idempotency_stats(self) -> dict[str, Any]:
+        """获取幂等性统计信息"""
+        return self._idempotency.get_stats()
 
     # --- 权重动态杠杆 (Phase 4 Task 3) ---
 

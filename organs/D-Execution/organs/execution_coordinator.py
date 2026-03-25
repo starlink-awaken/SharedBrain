@@ -698,6 +698,39 @@ class ExecutionCoordinator(BaseMembrane):
         self.execution_log.append(log_entry)
         return result
 
+    def record_energy_consumption(
+        self,
+        amount: float,
+        source: str,
+        trace_id: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        记录能量消耗（fallback 路径，支持幂等性追踪）。
+
+        Args:
+            amount: 能量消耗量
+            source: 来源器官
+            trace_id: 幂等追踪 ID（可选）
+        """
+        try:
+            from organs.D_Economy.organs.energy_ledger import get_ledger
+            ledger = get_ledger()
+            if trace_id:
+                return ledger.record_debit_from_coordinator(
+                    amount=amount,
+                    source=source,
+                    trace_id=trace_id,
+                )
+            else:
+                return ledger._record_debit(
+                    amount=amount,
+                    source=source,
+                    trace_id=None,
+                )
+        except (ImportError, AttributeError, OSError) as e:
+            _log.warning("[Coordinator] Failed to record energy consumption: %s", e)
+            return {"status": "error", "message": str(e)}
+
     def get_execution_log(self, limit: int = 100) -> list[dict[str, Any]]:
         return self.execution_log[-limit:]
 

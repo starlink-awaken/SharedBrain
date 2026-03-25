@@ -705,7 +705,11 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 finally:
                     BaseMembrane._reporting_energy = False
 
-    def _publish_energy_event(self, amount: float) -> bool:
+    def _generate_trace_id(self) -> str:
+        """生成唯一的 trace_id 用于幂等追踪"""
+        return f"energy-{uuid.uuid4().hex[:16]}"
+
+    def _publish_energy_event(self, amount: float, trace_id: str) -> bool:
         """[Phase 5] 通过 EventBus 发布能量消耗事件。
 
         Returns:
@@ -726,6 +730,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 event_type=EventType.ENERGY_DEBITED,
                 source="base_membrane",
                 target="economy",
+                trace_id=trace_id,
                 payload={
                     "account": self.organ_name,
                     "agent_id": self.organ_id,
@@ -736,9 +741,10 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             )
             event_bus.publish_sync(event)
             _log.debug(
-                "[BaseMembrane] Published ENERGY_DEBITED: %.6f EU for %s",
+                "[BaseMembrane] Published ENERGY_DEBITED: %.6f EU for %s, trace=%s",
                 amount,
                 self.organ_name,
+                trace_id,
             )
             return True
         except (ImportError, ModuleNotFoundError, AttributeError, OSError):
@@ -749,15 +755,20 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
 
         [Phase 5] 使用 EventBus 发布 ENERGY_DEBITED 事件解耦能量流动。
         保留对 Coordinator 的直接调用作为 fallback。
+        使用统一的 trace_id 确保幂等性去重。
         """
+        # 生成统一的 trace_id（EventBus 和 Coordinator 使用相同的 key）
+        trace_id = self._generate_trace_id()
+
         # [Phase 5] 首先尝试通过 EventBus 发布能量消耗事件
-        event_published = self._publish_energy_event(amount)
+        event_published = self._publish_energy_event(amount, trace_id)
 
         # 如果 EventBus 可用，则不需要直接调用 Coordinator
         if event_published:
             return
 
         # Fallback: 使用直接调用 (ARCH-02 compliant)
+        # 传递 trace_id 以便 EnergyLedger 进行幂等性检查
         try:
             Coordinator = _load_coordinator_class()
             if Coordinator is None:
@@ -771,6 +782,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                 "amount": amount,
                 "operation": "MEMBRANE_PHYSICAL_TAX",
                 "reason": f"Dynamic metabolic tax for {self.organ_name}",
+                "trace_id": trace_id,
             }
 
             import asyncio
