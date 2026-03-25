@@ -66,6 +66,24 @@ def _load_reputation_ledger() -> Any | None:
 class _EventBusReputationProxy:
     """EventBus-based proxy for reputation ledger operations."""
 
+    def __init__(self) -> None:
+        self._direct_ledger: Any | None = None
+
+    def _get_direct_ledger(self) -> Any | None:
+        if self._direct_ledger is not None:
+            return self._direct_ledger
+
+        try:
+            module = importlib.import_module("organs.D_Economy.organs.reputation_ledger")
+            ledger_cls = getattr(module, "ReputationLedger", None)
+            if ledger_cls is None:
+                return None
+            self._direct_ledger = ledger_cls()
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError, RuntimeError):
+            return None
+
+        return self._direct_ledger
+
     def record_fact_importance(self, sub: str, pred: str, obj: str, importance: float):
         """Emit event for fact importance tracking."""
         try:
@@ -85,6 +103,20 @@ class _EventBusReputationProxy:
             get_event_bus().publish_sync(event)
         except Exception:
             pass  # Best-effort
+
+    def get_reputation(self, node_id: str | None) -> float:
+        """Return a reputation score compatible with ReputationLedger."""
+        if not node_id:
+            return 0.5
+
+        ledger = self._get_direct_ledger()
+        if ledger is None:
+            return 0.5
+
+        try:
+            return float(ledger.get_reputation(node_id))
+        except (AttributeError, TypeError, ValueError, OSError, RuntimeError):
+            return 0.5
 
     def __bool__(self) -> bool:
         return True

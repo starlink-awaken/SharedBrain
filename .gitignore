@@ -197,6 +197,10 @@ data/db/nucleus/*/
 !/config/env/*.example
 !/config/env/.gitkeep
 
+# Extension framework working directories
+/config/extensions/
+
+
 # Corrupted DB backups - never commit
 *.db.bak
 *.db.corrupted.bak
