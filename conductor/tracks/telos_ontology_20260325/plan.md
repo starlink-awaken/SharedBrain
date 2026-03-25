@@ -10,11 +10,11 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1 (b60262a): TELOS' (Protocol in workflow.md)
 
 ## Phase 2: Ontology Store
-- [ ] Task: Implement `OntologyStore` in `organs/D_Memory/organs/ontology_store.py`.
+- [x] Task: Implement `OntologyStore` (83290a1) in `organs/D_Memory/organs/ontology_store.py`.
     - [ ] Setup SQLite schema for storing class/property relationships.
     - [ ] Implement `register_concept(json_ld)` and `get_concept(id)`.
-- [ ] Task: Define core B-OS ontology (base classes).
-- [ ] Task: TDD - Verify CRUD operations for ontology concepts.
+- [x] Task: Define core B-OS ontology (83290a1) (base classes).
+- [x] Task: TDD - Verify CRUD (83290a1) operations for ontology concepts.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Ontology' (Protocol in workflow.md)
 
 ## Phase 3: Semantic Integration
