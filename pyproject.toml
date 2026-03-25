@@ -59,8 +59,6 @@ dependencies = [
     "opentelemetry-exporter-otlp-proto-grpc>=1.24.0",
     "opentelemetry-instrumentation-fastapi>=0.45b0",
     "opentelemetry-instrumentation-logging>=0.45b0",
-    "lancedb>=0.5.0",
-    "sentence-transformers>=2.3.0",
     "numpy>=1.26.0,<3.0.0",
     "transformers>=4.30.0,<5.0.0",
     "tree-sitter>=0.21.0",
@@ -69,6 +67,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+vector-semantics = [
+    "lancedb>=0.5.0",
+    "sentence-transformers>=2.3.0",
+]
+
 dev = [
     "pytest>=7.0",
     "pytest-asyncio>=0.23",

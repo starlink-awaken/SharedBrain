@@ -19,9 +19,13 @@ from __future__ import annotations
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
-PROJECT_ROOT = "/Volumes/Work/Workspace/SharedBrain"
+# Dynamically resolve PROJECT_ROOT from file location (cross-platform compatible)
+# __file__ is at .../bin/bos_cli/questions/__init__.py
+# parents[0] = questions/, parents[1] = bos_cli/, parents[2] = bin/, parents[3] = project root
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _TUTORIAL_STATUS_OPERATIONAL_ERRORS = (
     AttributeError,
     ImportError,
@@ -834,6 +838,136 @@ FEDERATION_TUTORIAL_STEPS: list[TutorialStep] = [
         default_accept=True,
         skip_allowed=True,
         success_message="✅ 掌握节点连接！",
+    ),
+]
+
+
+# ============================================================================
+# 基础概念教程（12域器官、URI路由）
+# ============================================================================
+
+CONCEPTS_TUTORIAL_STEPS: list[TutorialStep] = [
+    TutorialStep(
+        id="domains_overview",
+        title="B-OS 12域器官概述",
+        description="了解B-OS的12个域器官及其职责分工",
+        action=lambda: (
+            print("""
+🧬 B-OS 12域器官架构：
+
+域器官是B-OS的核心组织单元，每个器官负责特定能力域：
+
+核心域（D-Core）：
+  D-Genome   - 基因组与原型管理
+  D-Microkernel - 微内核与执行引擎
+  D-Logos    - 文档与知识管理
+
+执行域（D-Execution）：
+  D-Execution - 任务执行引擎
+  D-Gateway  - 网关与P2P通信
+  D-Swarm    - 分布式Worker池
+
+认知域（D-Cognition）：
+  D-Logos    - 逻辑推理与规划
+  D-Memory   - 记忆与知识图谱
+  D-Genesis  - 创世系统与Agent生成
+
+管理域（D-Management）：
+  D-Economy  - EU经济系统
+  D-Governance - 治理与委员会
+  D-Monitoring - 监控与指标
+
+高级域（D-Advanced）：
+  D-Immunity - 免疫与安全
+  D-Federation - 联邦与去中心化
+
+域器官间通过BOS-URI进行通信。
+"""),
+            True,
+        ),
+        default_accept=True,
+        skip_allowed=False,
+        success_message="✅ 理解12域器官架构！",
+    ),
+    TutorialStep(
+        id="uri_routing",
+        title="BOS-URI路由系统",
+        description="学习BOS-URI格式和路由机制",
+        action=lambda: (
+            print("""
+🔗 BOS-URI路由系统：
+
+BOS-URI是B-OS的统一资源标识符，用于域间通信：
+
+格式：bos://<域>/<资源>[/<参数>]
+
+示例：
+  bos://execution/task/list       - 列出任务
+  bos://memory/fact_graph/query   - 查询知识图谱
+  bos://economy/ledger/balance    - 查询EU余额
+  bos://gateway/federation/ping   - P2P网络测试
+
+路由流程：
+  1. CLI解析URI
+  2. Gateway路由到目标域
+  3. 域执行请求并返回结果
+  4. 结果通过ResultBus传递
+
+特殊协议：
+  bos:// - 内部域通信
+  http:// - 外部API（联邦节点）
+  file:// - 本地文件访问
+
+使用 'bos call <uri>' 可以直接调用BOS-URI！
+"""),
+            True,
+        ),
+        default_accept=True,
+        skip_allowed=False,
+        success_message="✅ 掌握BOS-URI路由系统！",
+    ),
+    TutorialStep(
+        id="domain_interaction",
+        title="域间交互示例",
+        description="通过实例学习域器官如何协作",
+        action=lambda: (
+            print("""
+"""
+🔄 域间交互实战示例：
+
+场景：用户提交任务
+
+1. 用户输入：bos task submit --intent "分析代码"
+
+2. 路由路径：
+   CLI → bos://execution/task/submit
+        ↓
+   D-Gateway（验证权限）
+        ↓
+   D-Execution（创建任务）
+        ↓
+   D-Economy（扣除EU预算）
+        ↓
+   D-Swarm（分配Worker）
+        ↓
+   D-Memory（记录任务元数据）
+        ↓
+   Worker执行并返回结果
+        ↓
+   D-Memory（存储结果）
+        ↓
+   用户查看：bos results list
+
+3. 跨域协作：
+   多个域器官协同工作，通过BOS-URI传递消息。
+
+💡 提示：每个命令背后都有多个域器官在协作！
+"""),
+            True,
+        ),
+        default_accept=True,
+        skip_allowed=True,
+        success_message="✅ 理解域间交互机制！",
     ),
 ]
 

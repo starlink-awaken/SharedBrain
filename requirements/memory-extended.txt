@@ -1,0 +1,21 @@
+# D-Memory Extended Dependencies (Optional High-Performance Backend)
+# =====================================================================
+# Install this for enhanced semantic search using LanceDB + sentence-transformers
+#
+# Installation:
+#   pip install -r requirements/memory-extended.txt
+#
+# Or install via pip extras:
+#   pip install -e ".[vector-semantics]"
+#
+
+-r memory.txt
+
+# Vector Database with IVF-PQ indexing
+lancedb>=0.5.0
+
+# Semantic embeddings (sentence-transformers)
+sentence-transformers>=2.3.0
+
+# PyArrow (LanceDB dependency)
+pyarrow>=14.0.0

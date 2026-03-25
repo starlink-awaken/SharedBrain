@@ -2,11 +2,14 @@
 # ==========================================
 -r ../requirements/core.txt
 
-# Vector Database
-lancedb>=0.5.0
+# Vector Operations (REQUIRED)
+numpy>=1.26.0,<3.0.0
 
-# NLP & Embeddings
-sentence-transformers>=2.3.0
+# Optional: High-performance semantic search with LanceDB
+# Install with: pip install -e ".[vector-semantics]"
+# or: pip install -r requirements/memory-extended.txt
+# lancedb>=0.5.0
+# sentence-transformers>=2.3.0
 numpy>=1.26.0,<3.0.0
 transformers>=4.30.0,<5.0.0
 # torch>=2.0.0
