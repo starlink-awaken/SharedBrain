@@ -1,12 +1,12 @@
 # Implementation Plan: 灵魂注入与本体基建 (TRK-028-SYS)
 
 ## Phase 1: TELOS Infrastructure
-- [ ] Task: Create `.system/TELOS/` directory structure.
+- [x] Task: Create `.system/TELOS/` directory structure.
     - [ ] Add `MISSION.md`, `GOALS.md`, `BELIEFS.md`, and `LIMITS.md`.
-- [ ] Task: Implement `TelosOracle` in `nucleus/Z_Core/L0_Genome/telos_oracle.py`.
+- [x] Task: Implement `TelosOracle` (821feda) in `nucleus/Z_Core/L0_Genome/telos_oracle.py`.
     - [ ] Create parser for the Markdown-based TELOS files.
     - [ ] Add method `is_aligned(intent)` for preliminary goal checking.
-- [ ] Task: TDD - Verify TELOS loading and parsing logic.
+- [x] Task: TDD - Verify TELOS (821feda) loading and parsing logic.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: TELOS' (Protocol in workflow.md)
 
 ## Phase 2: Ontology Store
