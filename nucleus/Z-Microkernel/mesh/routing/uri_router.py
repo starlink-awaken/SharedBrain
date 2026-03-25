@@ -122,14 +122,35 @@ class URIRouter:
         # Initialize cache
         self._route_cache = LRUCache(max_size=self._cache_size)
 
+        # [TRK-028] 语义注解映射 (URI -> Concept ID)
+        self._semantic_map: dict[str, str] = {}
+
         # Auto-register if enabled
         if self._auto_register:
             self._auto_register_execution_organs()
 
         _log.info("[*] URIRouter initialized (shared module)")
 
-    def _setup_metrics(self):
-        """Setup performance metrics."""
+    def annotate_semantic(self, uri: str, concept_id: str) -> None:
+        """为特定 URI 添加本体概念注解。"""
+        self._semantic_map[uri] = concept_id
+        _log.debug("🧬 [URIRouter] Annotated %s -> %s", uri, concept_id)
+
+    def get_semantic_annotation(self, uri: str) -> str | None:
+        """获取 URI 的语义注解。"""
+        return self._semantic_map.get(uri)
+
+    def find_by_concept(self, concept_id: str) -> list[str]:
+        """寻找关联了特定本体概念的所有 URI。"""
+        return [uri for uri, cid in self._semantic_map.items() if cid == concept_id]
+
+    def _setup_metrics(self) -> None:
+        """Initialize performance metric counters and gauges.
+
+        Sets up counters for resolve/register/unregister operations,
+        a gauge for active routes, and cache hit/miss counters.
+        Initializes the active routes gauge to the current route count.
+        """
         self._resolve_total = counter("uri_router_resolve_total", "Total URI resolve operations")
         self._resolve_success = counter("uri_router_resolve_success", "Successful URI resolves")
         self._resolve_error = counter("uri_router_resolve_error", "Failed URI resolves")
@@ -184,6 +205,11 @@ class URIRouter:
                 return {"status": "error", "message": f"Failed to reload '{module_name}'"}
 
             self.register("sys", "hot-reload", _hot_reload_handler)
+
+            # [TRK-028] Initial Semantic Bridge Annotations
+            self.annotate_semantic("bos://sys/hot-reload", "bos:SystemEvolution")
+            self.annotate_semantic("bos://memory/fact/add", "bos:KnowledgeIngestion")
+            self.annotate_semantic("bos://execution/task/create", "bos:TaskOrchestration")
 
             async def _reload_status_handler(uri: str, params: dict | None = None) -> Any:
                 from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
@@ -307,7 +333,19 @@ class URIRouter:
             raise e
 
     def register(self, domain: str, resource: str, handler: Callable) -> None:
-        """Register a URI handler."""
+        """Register a URI handler for a BOS-URI route.
+
+        Registers a callable handler for the specified domain and resource
+        in the routing table. Clears the route cache and updates metrics.
+
+        Args:
+            domain: The routing domain (e.g., "agent", "tool", "execution").
+            resource: The resource name within the domain (e.g., "orchestrator").
+            handler: The callable to invoke when the route is resolved.
+
+        Raises:
+            KeyError: If the handler raises during registration (bubbled up).
+        """
         if domain not in self.routes:
             self.routes[domain] = {}
 
@@ -322,7 +360,18 @@ class URIRouter:
         _log.info(f"✅ [URIRouter] Registered: bos://{domain}/{resource}")
 
     def unregister(self, domain: str, resource: str) -> bool:
-        """Unregister a URI handler."""
+        """Unregister a URI handler from the routing table.
+
+        Removes the handler for the specified domain and resource.
+        Clears the route cache and updates metrics regardless of outcome.
+
+        Args:
+            domain: The routing domain to remove the route from.
+            resource: The resource name within the domain to unregister.
+
+        Returns:
+            True if the route was found and removed, False if not registered.
+        """
         if domain not in self.routes:
             return False
 
@@ -341,7 +390,12 @@ class URIRouter:
         return True
 
     def list_routes(self) -> dict[str, list[str]]:
-        """List all registered routes."""
+        """List all registered routes.
+
+        Returns:
+            A dict mapping each domain name to a list of its registered
+            resource names. Only includes domains that have at least one route.
+        """
         return {domain: list(resources.keys()) for domain, resources in self.routes.items()}
 
     def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
