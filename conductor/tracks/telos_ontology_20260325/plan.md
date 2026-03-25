@@ -9,13 +9,13 @@
 - [x] Task: TDD - Verify TELOS (821feda) loading and parsing logic.
 - [x] Task: Conductor - User Manual Verification .Phase 1 (b60262a): TELOS' (Protocol in workflow.md)
 
-## Phase 2: Ontology Store
+## Phase 2: Ontology Store [checkpoint: 4c9ccdf]
 - [x] Task: Implement `OntologyStore` (83290a1) in `organs/D_Memory/organs/ontology_store.py`.
     - [ ] Setup SQLite schema for storing class/property relationships.
     - [ ] Implement `register_concept(json_ld)` and `get_concept(id)`.
 - [x] Task: Define core B-OS ontology (83290a1) (base classes).
 - [x] Task: TDD - Verify CRUD (83290a1) operations for ontology concepts.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Ontology' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 2 (4c9ccdf): Ontology' (Protocol in workflow.md)
 
 ## Phase 3: Semantic Integration
 - [ ] Task: Update `URIRouter` to support semantic annotation.
