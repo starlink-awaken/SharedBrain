@@ -18,7 +18,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2 (4c9ccdf): Ontology' (Protocol in workflow.md)
 
 ## Phase 3: Semantic Integration
-- [ ] Task: Update `URIRouter` to support semantic annotation.
-- [ ] Task: Implement a "Semantic Bridge" that maps existing Organ classes to Ontology concepts.
-- [ ] Task: Integration Test: Query an Organ capability via its Ontology definition.
+- [x] Task: Update `URIRouter` (db4e1ea) to support semantic annotation.
+- [x] Task: Implement a "Semantic Bridge" (db4e1ea) that maps existing Organ classes to Ontology concepts.
+- [x] Task: Integration Test: Query (db4e1ea) an Organ capability via its Ontology definition.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration' (Protocol in workflow.md)
