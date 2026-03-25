@@ -1,0 +1,127 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+CHECKLIST_PATH = (
+    PROJECT_ROOT
+    / "docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md"
+)
+RUNBOOK_PATH = PROJECT_ROOT / "docs/40-operations/hive-sovereignty-runbook.md"
+REVIEW_TEMPLATE_PATH = (
+    PROJECT_ROOT
+    / "docs/25-implementation/active/20260325-hive-sovereignty-program/quarterly-review-template.md"
+)
+COCKPIT_DEMO_GUIDE_PATH = (
+    PROJECT_ROOT / "docs/30-user-guides/36-governance-cockpit-demo.md"
+)
+COCKPIT_DEMO_SHOWCASE_PATH = (
+    PROJECT_ROOT / "docs/30-user-guides/37-governance-cockpit-demo-showcase.html"
+)
+USER_GUIDES_INDEX_PATH = PROJECT_ROOT / "docs/30-user-guides/README.md"
+USER_GUIDES_AGENTS_PATH = PROJECT_ROOT / "docs/30-user-guides/AGENTS.md"
+
+
+def test_release_readiness_checklist_covers_all_five_gates() -> None:
+    content = CHECKLIST_PATH.read_text(encoding="utf-8")
+
+    assert "Blueprint Gate" in content
+    assert "Architecture Review Gate" in content
+    assert "Implementation Readiness Gate" in content
+    assert "Verification Gate" in content
+    assert "Operational Readiness Gate" in content
+
+
+def test_hive_sovereignty_runbook_covers_cockpit_onboarding_and_lineage() -> None:
+    content = RUNBOOK_PATH.read_text(encoding="utf-8")
+
+    assert "驾驶舱模式异常处置" in content
+    assert "cockpit 视图选型" in content
+    assert "bos governance cockpit --task-id <task-id>" in content
+    assert "bos governance cockpit --task-id <task-id> --compact" in content
+    assert "bos governance cockpit --task-id <task-id> --card" in content
+    assert "bos governance cockpit --task-id <task-id> --card --copy-command" in content
+    assert "bos governance cockpit --task-id <task-id> --snapshot" in content
+    assert "bos governance cockpit --task-id <task-id> --snapshot --html" in content
+    assert "bos governance cockpit --task-id <task-id> --snapshot --html --output /tmp/cockpit.html" in content
+    assert "bos governance cockpit --task-id <task-id> --snapshot --html --bundle-dir /tmp/cockpit-demo" in content
+    assert "bos governance cockpit --task-id <task-id> --snapshot --html --bundle-dir /tmp/cockpit-demo --bundle-tasks task-a,task-b" in content
+    assert "manifest.json" in content
+    assert "total_tasks / critical / attention / contained / stable" in content
+    assert "index_page / primary_page / generated_at" in content
+    assert "pages.index / pages.primary / pages.tasks" in content
+    assert "bos governance cockpit --task-id <task-id> --json --compact" in content
+    assert "Onboarding / Orchestration 载荷异常" in content
+    assert "orchestration_metadata" in content
+    assert "谱系 / 治理异常" in content
+    assert "bos governance apply-action" in content
+    assert "FROZEN / RECLAIMED" in content
+    assert "dispatch_to_swarm()" in content
+    assert "回滚与降级" in content
+
+
+def test_operating_model_mentions_governance_action_feedback_loop() -> None:
+    content = (
+        PROJECT_ROOT
+        / "docs/90-internal/governance/rfc/RFC-2026-005-Hive-Sovereignty-Operating-Model.md"
+    ).read_text(encoding="utf-8")
+
+    assert "freeze / downgrade / reclaim / restore" in content
+    assert "audit-results" in content
+
+
+def test_governance_cockpit_demo_guide_covers_snapshot_and_bundle_workflows() -> None:
+    content = COCKPIT_DEMO_GUIDE_PATH.read_text(encoding="utf-8")
+
+    assert "bos governance cockpit --task-id <task-id> --snapshot" in content
+    assert "bos governance cockpit --task-id <task-id> --snapshot --html" in content
+    assert "bos governance cockpit --task-id <task-id> --snapshot --html --output /tmp/cockpit.html" in content
+    assert "bos governance cockpit --task-id <task-id> --snapshot --html --bundle-dir /tmp/cockpit-demo" in content
+    assert "--bundle-tasks task-a,task-b" in content
+    assert "manifest.json" in content
+    assert "total_tasks" in content
+    assert "critical" in content
+    assert "index_page" in content
+    assert "primary_page" in content
+    assert "generated_at" in content
+    assert "pages.index" in content
+    assert "pages.primary" in content
+    assert "pages.tasks" in content
+    assert "Total Tasks / Critical / Attention / Stable" in content
+    assert "Last Updated / Generated At" in content
+
+
+def test_governance_cockpit_demo_showcase_is_linked_and_self_describing() -> None:
+    content = COCKPIT_DEMO_SHOWCASE_PATH.read_text(encoding="utf-8")
+
+    assert "Governance Cockpit Demo Showcase" in content
+    assert "bos governance cockpit --task-id task-cockpit-bundle-a --snapshot --html --output /tmp/cockpit.html" in content
+    assert "bos governance cockpit --task-id task-cockpit-bundle-a --snapshot --html --bundle-dir /tmp/cockpit-demo --bundle-tasks task-cockpit-bundle-b" in content
+    assert "./36-governance-cockpit-demo.md" in content
+
+
+def test_user_guides_index_links_governance_cockpit_demo_guide() -> None:
+    content = USER_GUIDES_INDEX_PATH.read_text(encoding="utf-8")
+
+    assert "36-governance-cockpit-demo.md" in content
+    assert "Governance Cockpit Demo" in content
+    assert "37-governance-cockpit-demo-showcase.html" in content
+    assert "静态样板页" in content
+
+
+def test_user_guides_agents_routes_cockpit_demo_assets() -> None:
+    content = USER_GUIDES_AGENTS_PATH.read_text(encoding="utf-8")
+
+    assert "36-governance-cockpit-demo.md" in content
+    assert "37-governance-cockpit-demo-showcase.html" in content
+
+
+
+def test_quarterly_review_template_covers_maturity_metrics_and_decisions() -> None:
+    content = REVIEW_TEMPLATE_PATH.read_text(encoding="utf-8")
+
+    assert "运行成熟度" in content
+    assert "指标回顾" in content
+    assert "风险接受与未完成项" in content
+    assert "下季度决策" in content

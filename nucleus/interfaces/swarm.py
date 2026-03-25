@@ -93,6 +93,14 @@ class TaskResult:
     duration_s: float = 0.0
     quality_score: float = 0.0
     error: str = ""
+    orchestration_id: str = ""
+    orchestration_target: str = ""
+    orchestration_goal: str = ""
+    control_plane: str = ""
+    controller_session_id: str = ""
+    controller_node_id: str = ""
+    governance_status: str = ""
+    governance_history: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass

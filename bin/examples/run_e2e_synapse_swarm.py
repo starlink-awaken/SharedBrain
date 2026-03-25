@@ -42,6 +42,7 @@ from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
     agent_send_envelope,
 )
 from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.engine.hitl_worker import HitlWorker
 from organs.D_Execution.organs.engine.internal_llm_worker import InternalLlmWorker
 from organs.D_Execution.organs.engine.notifier_worker import NotifierWorker
@@ -49,8 +50,9 @@ from organs.D_Execution.organs.engine.web_scraper_worker import WebScraperWorker
 
 BOS_ROOT = str(ensure_project_root_on_sys_path())
 
-os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
-os.environ["BOS_ROUTER_DB"] = os.path.join(BOS_ROOT, "messages.db")
+os.environ["BOS_ROOT"] = BOS_ROOT
+os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
+os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
 os.environ["BOS_AGENT_QUOTA_BYTES"] = str(100 * 1024 * 1024 * 1024)
 
 

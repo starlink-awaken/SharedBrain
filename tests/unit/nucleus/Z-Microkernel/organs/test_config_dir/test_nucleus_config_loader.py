@@ -47,6 +47,7 @@ from nucleus.Z_Microkernel.organs.config.config_loader import (
     ConfigSchema,
     ConfigValidationError,
 )
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -384,3 +385,18 @@ class TestBootstrap:
         """The global singleton should have BOS_ROOT registered after import."""
         loader = ConfigLoader.get_instance()
         assert "BOS_ROOT" in loader._schema
+
+    def test_runtime_db_defaults_resolve_into_core_db_dir(self) -> None:
+        """BOS runtime DB defaults should resolve under data/db/core."""
+        loader = fresh_loader()
+        for schema in BOS_CONFIG_SCHEMA:
+            loader.register_schema(schema)
+        env = {
+            key: value
+            for key, value in os.environ.items()
+            if key not in {"BOS_REGISTRY_DB", "BOS_ROUTER_DB"}
+        }
+
+        with patch.dict(os.environ, env, clear=True):
+            assert loader.get("BOS_REGISTRY_DB") == str(ProjectPaths.get_core_db_path("registry.db"))
+            assert loader.get("BOS_ROUTER_DB") == str(ProjectPaths.get_core_db_path("messages.db"))

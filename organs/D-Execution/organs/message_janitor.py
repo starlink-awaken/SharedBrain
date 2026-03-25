@@ -7,6 +7,7 @@ import threading
 import time
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 """
@@ -31,12 +32,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 
 _log = logging.getLogger(__name__)
-BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
-
-
-BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
+DB_PATH = os.environ.get("BOS_ROUTER_DB", str(ProjectPaths.get_core_db_path("messages.db")))
 
 
 class MessageJanitor(BaseMembrane):

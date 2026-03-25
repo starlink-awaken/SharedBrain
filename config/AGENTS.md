@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: config
 Status: ACTIVE
-Updated: 2026-03-08
+Updated: 2026-03-25
 Authority: 3
 Compiled-From: [config/README.md]
 Keywords: [config, environment, env, settings, secrets, feature-flags, deployment, roles, plugins]
@@ -35,6 +35,7 @@ Keywords: [config, environment, env, settings, secrets, feature-flags, deploymen
 | `schemas/` | JSON/YAML 校验模式 | 验证配置合法性 / 新增配置项时同步更新 |
 | `roles/` | 角色定义文件（Markdown/YAML）— 原 `roles/` 根目录 P9 迁入 | 新增角色 / 修改现有角色约束 |
 | `plugins/` | 插件实现示例（`examples/calculator/`, `examples/file_reader/`）— 原 `plugins/` 根目录 P9 迁入 | 新增插件示例 / 调试插件加载 |
+| `cluster/` | 集群/多实例配置（`multi-instance.yaml`, `instances/`）— 原 `conf/` 目录合并至此 | 多实例部署配置 |
 | `README.md` | 目录说明 | 配置使用入门 |
 
 ## ✍️ 操作规范

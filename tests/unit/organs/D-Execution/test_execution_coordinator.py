@@ -31,6 +31,7 @@ Unit Tests for ExecutionCoordinator
 """
 import os
 import unittest
+from unittest.mock import patch
 
 import pytest
 
@@ -127,6 +128,37 @@ class TestExecutionCoordinator(unittest.IsolatedAsyncioTestCase):
     def test_validate_internal_state(self):
         """测试内部状态验证"""
         self.assertTrue(self.coordinator.validate_internal_state())
+
+    def test_record_energy_consumption_uses_public_ledger_api(self):
+        """record_energy_consumption 应通过协调器公开 ledger 接口计费。"""
+
+        class LedgerStub:
+            def __init__(self) -> None:
+                self.calls: list[dict[str, object]] = []
+
+            def record_debit_from_coordinator(
+                self,
+                amount: float,
+                source: str,
+                trace_id: str | None = None,
+            ) -> dict[str, object]:
+                self.calls.append({
+                    "amount": amount,
+                    "source": source,
+                    "trace_id": trace_id,
+                })
+                return {"status": "success", "trace_id": trace_id}
+
+        ledger = LedgerStub()
+
+        with patch("organs.D_Economy.organs.energy_ledger.get_ledger", return_value=ledger):
+            result = self.coordinator.record_energy_consumption(1.5, "execution")
+
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(
+            ledger.calls,
+            [{"amount": 1.5, "source": "execution", "trace_id": None}],
+        )
 
     # ── Dispatch Table Tests ───────────────────────────────────────────────────
 

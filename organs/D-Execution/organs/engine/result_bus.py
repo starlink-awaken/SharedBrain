@@ -20,6 +20,7 @@ Authority: organs/D-Execution/AGENTS.md
 # 功能 ⊢ {Post_Result, Subscribe, Drain_Results, Clear}
 # =============================================================================
 
+import json
 import logging
 import sqlite3
 import threading
@@ -190,6 +191,110 @@ class ResultBus(BaseMembrane):
             self._callbacks.pop(worker_id, None)
         _log.debug("[ResultBus] State cleared for worker='%s'.", worker_id)
 
+    def apply_governance_action(
+        self,
+        *,
+        task_id: str,
+        worker_id: str | None,
+        action: str,
+        actor_id: str,
+        reason: str,
+    ) -> dict[str, object]:
+        """Apply a governance action to persisted/in-memory result records."""
+        from nucleus.interfaces.lineage_compat import lineage_from_result_record
+        from nucleus.interfaces.lineage_governance import GovernanceAction
+
+        with sqlite3.connect(self._db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            if worker_id:
+                rows = conn.execute(
+                    """
+                    SELECT id, task_id, worker_id, governance_status, governance_history,
+                           orchestration_target, control_plane, controller_session_id,
+                           controller_node_id
+                    FROM task_results
+                    WHERE task_id = ? AND worker_id = ?
+                    ORDER BY created_at DESC, id DESC
+                    """,
+                    (task_id, worker_id),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT id, task_id, worker_id, governance_status, governance_history,
+                           orchestration_target, control_plane, controller_session_id,
+                           controller_node_id
+                    FROM task_results
+                    WHERE task_id = ?
+                    ORDER BY created_at DESC, id DESC
+                    """,
+                    (task_id,),
+                ).fetchall()
+
+            if not rows:
+                raise KeyError(f"No persisted results found for task_id={task_id!r}")
+
+            affected_workers = sorted(
+                {str(row["worker_id"]) for row in rows if str(row["worker_id"]).strip()}
+            )
+            target_scope = "worker" if worker_id else "task"
+
+            projected = lineage_from_result_record(
+                {
+                    "worker_id": rows[0]["worker_id"],
+                    "orchestration_target": rows[0]["orchestration_target"],
+                    "control_plane": rows[0]["control_plane"],
+                    "controller_session_id": rows[0]["controller_session_id"],
+                    "controller_node_id": rows[0]["controller_node_id"],
+                    "governance_status": rows[0]["governance_status"],
+                    "governance_history": json.loads(rows[0]["governance_history"] or "[]"),
+                }
+            )
+            normalized_action = GovernanceAction(str(action).upper())
+            event = projected.record_action(
+                normalized_action,
+                actor_id=actor_id,
+                reason=reason,
+            )
+            governance_status = projected.governance.status.value
+            governance_history = json.dumps(
+                [history_event.to_dict() for history_event in projected.governance.history],
+                ensure_ascii=False,
+            )
+
+            row_ids = [row["id"] for row in rows]
+            placeholders = ",".join("?" for _ in row_ids)
+            conn.execute(
+                f"""
+                UPDATE task_results
+                SET governance_status = ?, governance_history = ?
+                WHERE id IN ({placeholders})
+                """,
+                (governance_status, governance_history, *row_ids),
+            )
+
+        with self._rlock:
+            pending_targets = affected_workers if target_scope == "task" else affected_workers[:1]
+            for pending_worker_id in pending_targets:
+                for result in self._pending.get(str(pending_worker_id), []):
+                    if getattr(result, "task_id", "") != task_id:
+                        continue
+                    result.governance_status = governance_status
+                    result.governance_history = [
+                        history_event.to_dict() for history_event in projected.governance.history
+                    ]
+
+        return {
+            "task_id": task_id,
+            "worker_id": worker_id or "",
+            "target_scope": target_scope,
+            "affected_count": len(affected_workers),
+            "affected_workers": affected_workers,
+            "governance_status": governance_status,
+            "last_action": str(event.action),
+            "last_reason": event.reason,
+        }
+
     @staticmethod
     def _serialize_result(result: object) -> dict[str, object]:
         return {
@@ -201,6 +306,14 @@ class ResultBus(BaseMembrane):
             "duration_s": float(getattr(result, "duration_s", 0.0)),
             "quality_score": float(getattr(result, "quality_score", 0.0)),
             "error": str(getattr(result, "error", "")),
+            "orchestration_id": str(getattr(result, "orchestration_id", "")),
+            "orchestration_target": str(getattr(result, "orchestration_target", "")),
+            "orchestration_goal": str(getattr(result, "orchestration_goal", "")),
+            "control_plane": str(getattr(result, "control_plane", "")),
+            "controller_session_id": str(getattr(result, "controller_session_id", "")),
+            "controller_node_id": str(getattr(result, "controller_node_id", "")),
+            "governance_status": str(getattr(result, "governance_status", "")),
+            "governance_history": list(getattr(result, "governance_history", [])),
         }
 
     def _ensure_schema(self) -> None:
@@ -217,10 +330,33 @@ class ResultBus(BaseMembrane):
                     duration_s REAL NOT NULL,
                     quality_score REAL NOT NULL,
                     error TEXT NOT NULL,
+                    orchestration_id TEXT NOT NULL DEFAULT '',
+                    orchestration_target TEXT NOT NULL DEFAULT '',
+                    orchestration_goal TEXT NOT NULL DEFAULT '',
+                    control_plane TEXT NOT NULL DEFAULT '',
+                    controller_session_id TEXT NOT NULL DEFAULT '',
+                    controller_node_id TEXT NOT NULL DEFAULT '',
+                    governance_status TEXT NOT NULL DEFAULT '',
+                    governance_history TEXT NOT NULL DEFAULT '[]',
                     created_at REAL NOT NULL
                 )
                 """
             )
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(task_results)").fetchall()}
+            for column_name, column_type in {
+                "orchestration_id": "TEXT NOT NULL DEFAULT ''",
+                "orchestration_target": "TEXT NOT NULL DEFAULT ''",
+                "orchestration_goal": "TEXT NOT NULL DEFAULT ''",
+                "control_plane": "TEXT NOT NULL DEFAULT ''",
+                "controller_session_id": "TEXT NOT NULL DEFAULT ''",
+                "controller_node_id": "TEXT NOT NULL DEFAULT ''",
+                "governance_status": "TEXT NOT NULL DEFAULT ''",
+                "governance_history": "TEXT NOT NULL DEFAULT '[]'",
+            }.items():
+                if column_name not in columns:
+                    conn.execute(
+                        f"ALTER TABLE task_results ADD COLUMN {column_name} {column_type}"
+                    )
 
     def _persist_result(self, result: dict[str, object]) -> None:
         with sqlite3.connect(self._db_path) as conn:
@@ -228,8 +364,11 @@ class ResultBus(BaseMembrane):
                 """
                 INSERT INTO task_results (
                     task_id, worker_id, success, output, eu_consumed,
-                    duration_s, quality_score, error, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    duration_s, quality_score, error, orchestration_id,
+                    orchestration_target, orchestration_goal, control_plane,
+                    controller_session_id, controller_node_id, governance_status,
+                    governance_history, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     result["task_id"],
@@ -240,6 +379,14 @@ class ResultBus(BaseMembrane):
                     result["duration_s"],
                     result["quality_score"],
                     result["error"],
+                    result["orchestration_id"],
+                    result["orchestration_target"],
+                    result["orchestration_goal"],
+                    result["control_plane"],
+                    result["controller_session_id"],
+                    result["controller_node_id"],
+                    result["governance_status"],
+                    json.dumps(result["governance_history"], ensure_ascii=False),
                     time.time(),
                 ),
             )
@@ -250,7 +397,10 @@ class ResultBus(BaseMembrane):
             rows = conn.execute(
                 """
                 SELECT task_id, worker_id, success, output, eu_consumed,
-                       duration_s, quality_score, error
+                       duration_s, quality_score, error,
+                       orchestration_id, orchestration_target, orchestration_goal,
+                       control_plane, controller_session_id, controller_node_id,
+                       governance_status, governance_history
                 FROM task_results
                 ORDER BY created_at DESC, id DESC
                 """
@@ -265,6 +415,14 @@ class ResultBus(BaseMembrane):
                 "duration_s": float(row["duration_s"]),
                 "quality_score": float(row["quality_score"]),
                 "error": row["error"],
+                "orchestration_id": row["orchestration_id"],
+                "orchestration_target": row["orchestration_target"],
+                "orchestration_goal": row["orchestration_goal"],
+                "control_plane": row["control_plane"],
+                "controller_session_id": row["controller_session_id"],
+                "controller_node_id": row["controller_node_id"],
+                "governance_status": row["governance_status"],
+                "governance_history": json.loads(row["governance_history"] or "[]"),
             }
             for row in rows
         ]

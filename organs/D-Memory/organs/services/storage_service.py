@@ -1,0 +1,165 @@
+"""
+SharedBrain 存储服务
+
+负责知识文件的存储、索引和版本管理。
+"""
+
+import hashlib
+import json
+from datetime import datetime
+from pathlib import Path
+
+import frontmatter
+
+
+class StorageService:
+    """知识存储服务"""
+
+    def __init__(self, knowledge_dir: str = "knowledge"):
+        self.knowledge_dir = Path(knowledge_dir)
+        self.meta_dir = self.knowledge_dir / "_meta"
+        self.raw_dir = self.knowledge_dir / "_raw"
+
+        # 确保目录存在
+        self.meta_dir.mkdir(parents=True, exist_ok=True)
+        self.raw_dir.mkdir(parents=True, exist_ok=True)
+
+    def save_article(
+        self,
+        content: str,
+        title: str,
+        source: str,
+        source_type: str,
+        category: str,
+        tags: list[str],
+        author: str = "",
+        raw_html: str = ""
+    ) -> str:
+        """
+        保存文章到知识库
+
+        Args:
+            content: Markdown内容
+            title: 文章标题
+            source: 来源URL
+            source_type: 来源类型 (zhihu/wechat/github)
+            category: 分类
+            tags: 标签列表
+            author: 作者
+            raw_html: 原始HTML（可选）
+
+        Returns:
+            保存的文件路径
+        """
+        # 生成文件名（基于标题的slug）
+        slug = self._generate_slug(title)
+        filename = f"{slug}.md"
+        filepath = self.knowledge_dir / source_type / category / filename
+
+        # 确保分类目录存在
+        filepath.parent.mkdir(parents=True, exist_ok=True)
+
+        # 生成嵌入ID
+        embedding_id = hashlib.md5(source.encode()).hexdigest()
+
+        # Frontmatter 元数据
+        post = frontmatter.Post(content)
+        post.metadata = {
+            "title": title,
+            "source": source,
+            "source_type": source_type,
+            "tags": tags,
+            "date": datetime.now().strftime("%Y-%m-%d"),
+            "collected": datetime.now().isoformat(),
+            "author": author,
+            "embedding_id": embedding_id
+        }
+
+        # 写入文件
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write(frontmatter.dumps(post))
+
+        # 保存原始HTML（如果提供）
+        if raw_html:
+            raw_path = self.raw_dir / source_type / f"{slug}.html"
+            raw_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(raw_path, "w", encoding="utf-8") as f:
+                f.write(raw_html)
+
+        # 更新索引
+        self._update_index(filepath, post.metadata)
+
+        return str(filepath)
+
+    def load_article(self, filepath: str) -> dict:
+        """加载文章内容"""
+        with open(filepath, encoding="utf-8") as f:
+            post = frontmatter.load(f)
+
+        return {
+            "metadata": post.metadata,
+            "content": post.content
+        }
+
+    def search_by_tag(self, tag: str) -> list[str]:
+        """按标签搜索文章"""
+        index = self._load_index()
+        results = []
+
+        for filepath, meta in index.items():
+            if tag in meta.get("tags", []):
+                results.append(filepath)
+
+        return results
+
+    def get_stats(self) -> dict:
+        """获取知识库统计信息"""
+        index = self._load_index()
+
+        stats = {
+            "total_articles": len(index),
+            "by_source": {},
+            "by_category": {},
+            "by_tag": {},
+            "last_updated": datetime.now().isoformat()
+        }
+
+        for meta in index.values():
+            # 按来源统计
+            source = meta.get("source_type", "unknown")
+            stats["by_source"][source] = stats["by_source"].get(source, 0) + 1
+
+            # 按标签统计
+            for tag in meta.get("tags", []):
+                stats["by_tag"][tag] = stats["by_tag"].get(tag, 0) + 1
+
+        # 保存统计信息
+        with open(self.meta_dir / "stats.json", "w", encoding="utf-8") as f:
+            json.dump(stats, f, indent=2, ensure_ascii=False)
+
+        return stats
+
+    def _generate_slug(self, title: str) -> str:
+        """生成URL友好的文件名"""
+        # 简化实现，实际可用更复杂的slugify
+        slug = title.lower()[:50]
+        slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in slug)
+        return slug
+
+    def _load_index(self) -> dict:
+        """加载索引文件"""
+        index_path = self.meta_dir / "index.json"
+
+        if index_path.exists():
+            with open(index_path, encoding="utf-8") as f:
+                return json.load(f)
+
+        return {}
+
+    def _update_index(self, filepath: Path, metadata: dict):
+        """更新索引文件"""
+        index = self._load_index()
+        index[str(filepath.relative_to(self.knowledge_dir))] = metadata
+
+        with open(self.meta_dir / "index.json", "w", encoding="utf-8") as f:
+            json.dump(index, f, indent=2, ensure_ascii=False)

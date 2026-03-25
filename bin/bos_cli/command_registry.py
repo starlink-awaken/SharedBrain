@@ -190,7 +190,13 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
         ),
     )
     swarm_subparsers = swarm_parser.add_subparsers(dest="swarm_cmd", required=True)
-    swarm_subparsers.add_parser("radar", help="Show active workers and EU usage (Local)")
+    swarm_radar_parser = swarm_subparsers.add_parser(
+        "radar", help="Show active workers and EU usage (Local)"
+    )
+    swarm_radar_parser.add_argument(
+        "--worker-id",
+        help="Optional worker ID filter for focusing on a single active worker",
+    )
     swarm_subparsers.add_parser("nodes", help="List discovered P2P nodes (Global)")
 
     subparsers.add_parser(

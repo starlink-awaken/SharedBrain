@@ -1,31 +1,9 @@
-# D-Harvest Development Dependencies
-# Generated from pyproject.toml - Development and testing dependencies
-# Last updated: 2026-03-18
+# SharedBrain B-OS Development Dependencies
+# ==========================================
+# B-OS v8.0.0-OMEGA | Python 3.13+
+#
+# Install all development dependencies:
+#   pip install -r requirements-dev.txt
 
--r requirements.txt
-
-# Testing (from pyproject.toml [dev] extras)
-pytest>=7.0
-pytest-asyncio>=0.23
-pytest-rerunfailures>=12.0
-
-# Code quality (from pyproject.toml [dev] extras)
-ruff>=0.1.0
-mypy>=1.0
-
-# Additional development tools
-coverage>=7.13.4
-pytest-benchmark>=5.2.3
-pytest-timeout>=2.4.0
-pytest-cov>=7.0.0
-
-# Type stubs
-types-PyYAML
-types-beautifulsoup4
-
-# Property-based testing
-hypothesis>=6.0.0
-
-# Documentation site
-mkdocs>=1.6.0
-mkdocs-material>=9.5.0
+# 包含核心依赖 + 开发工具
+-r requirements/dev.txt

@@ -171,10 +171,9 @@ class GenomeExtensionGateway(BaseMembrane):
         """Lazy load ExtensionSecurityValidator from D-Immunity."""
         if self._security_validator is None:
             try:
-                from organs.D_Immunity.organs.extension_security_validator import (
-                    ExtensionSecurityValidator,
-                )
-                self._security_validator = ExtensionSecurityValidator()
+                from organs.D_Immunity.organs import get_extension_security_validator
+
+                self._security_validator = get_extension_security_validator()
             except ImportError as e:
                 _log.error("Failed to load security validator: %s", e)
                 raise

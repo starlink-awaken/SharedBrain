@@ -190,6 +190,18 @@ class SwarmResultCollector(BaseMembrane):
             duration_s=float(payload.get("duration_s", 0.0)),
             quality_score=float(payload.get("quality_score", 0.0)),
             error=str(payload.get("error", "")),
+            orchestration_id=str(payload.get("orchestration_id", "")),
+            orchestration_target=str(payload.get("orchestration_target", "")),
+            orchestration_goal=str(payload.get("orchestration_goal", "")),
+            control_plane=str(payload.get("control_plane", "")),
+            controller_session_id=str(payload.get("controller_session_id", "")),
+            controller_node_id=str(payload.get("controller_node_id", "")),
+            governance_status=str(payload.get("governance_status", "")),
+            governance_history=(
+                [item for item in payload.get("governance_history", []) if isinstance(item, dict)]
+                if isinstance(payload.get("governance_history", []), list)
+                else []
+            ),
         )
 
         logger.info(

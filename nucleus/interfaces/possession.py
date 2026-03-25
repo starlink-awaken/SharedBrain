@@ -100,6 +100,7 @@ class PossessionSession:
         identity = self.soul_data.get("identity", {})
         return {
             "role_id": self.role_id,
+            "session_id": self.session_id,
             "node_id": identity.get("node_id", self.role_id),
             "owner_id": identity.get("owner_id", identity.get("owner", "")),
             "parent_node_id": identity.get("parent_node_id", ""),

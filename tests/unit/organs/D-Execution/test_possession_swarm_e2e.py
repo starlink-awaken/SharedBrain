@@ -44,6 +44,7 @@ from nucleus.interfaces.swarm import (
     WorkerHandle,
     WorkerState,
 )
+from nucleus.interfaces.worker_context import read_worker_context
 
 # ---------------------------------------------------------------------------
 # Dispatch layer import
@@ -76,14 +77,17 @@ def _soul_data(
     persona: str = "You are the Guardian — sentinel of system integrity.",
     capabilities: list[str] | None = None,
     constraints: list[str] | None = None,
+    **identity_overrides: Any,
 ) -> dict[str, Any]:
     """Build a minimal but valid soul_data payload."""
+    identity = {
+        "role_id": role_id,
+        "persona": persona,
+        "capabilities": capabilities or ["audit.read", "audit.write"],
+    }
+    identity.update(identity_overrides)
     return {
-        "identity": {
-            "role_id": role_id,
-            "persona": persona,
-            "capabilities": capabilities or ["audit.read", "audit.write"],
-        },
+        "identity": identity,
         "constraints": constraints or ["no_external_network"],
     }
 
@@ -643,6 +647,54 @@ class TestFullPipelineIntegration:
         assert manager._soul_context is None  # invariant 5 — soul_context cleared
 
         manager.shutdown()
+
+    def test_cockpit_possession_agent_cli_worker_context_carries_control_plane_payloads(self) -> None:
+        """
+        Cockpit possession should propagate control-plane, onboarding, and
+        orchestration payloads into the agent_cli worker context file.
+        """
+        pm = PossessionManager()
+        manager, mock_registry = _swarm_manager_with_mocks(spore_id="e2e-agent-cli")
+        register_soul_context_callback(manager.set_soul_context)
+
+        mock_registry.find_spore_by_capability.return_value = {
+            "id": "e2e-agent-cli",
+            "handler_type": "agent_cli",
+            "command": ["/usr/bin/env", "true"],
+            "role_id": "work-assistant",
+            "task_id": "task-cockpit-e2e",
+            "capabilities": ["*"],
+            "cost_class": "low",
+            "default_eu_budget": 100.0,
+            "hatch_timeout_s": 5.0,
+            "env_whitelist": [],
+            "max_instances": 99,
+        }
+
+        soul = _soul_data(
+            role_id="digital-twin",
+            capabilities=["cockpit.*"],
+            node_id="cockpit-node",
+            owner_id="@Prime",
+            governance_scope="cockpit",
+            cockpit_mode=True,
+        )
+        session = pm.enter_possession(soul)
+
+        with patch("subprocess.Popen", return_value=_mock_popen(pid=77777)):
+            handle = manager.spawn("*", 2.0, "draft plan from cockpit")
+
+        loaded = read_worker_context(handle.context_file)
+
+        assert loaded.control_plane == "cockpit"
+        assert loaded.controller_session_id == session.session_id
+        assert loaded.controller_node_id == "cockpit-node"
+        assert loaded.onboarding_channel == "agent_cli"
+        assert loaded.onboarding_payload["control_plane"] == "cockpit"
+        assert loaded.orchestration_target == "work-assistant"
+        assert loaded.orchestration_payload["goal"] == "draft plan from cockpit"
+
+        pm.exit_possession(session.session_id)
 
     # ------------------------------------------------------------------
     # Test 12

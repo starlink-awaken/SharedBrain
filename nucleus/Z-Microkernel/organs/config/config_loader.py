@@ -64,6 +64,8 @@ from typing import Any
 
 import yaml
 
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
 from .schema_validator import SchemaValidator
 
 __all__ = [
@@ -88,6 +90,14 @@ _FERNET_KEY = os.environ.get("BOS_FERNET_KEY", "")  # Optional: base64 Fernet ke
 _ENCRYPTED_KEYS: frozenset[str] = frozenset(
     {"BOS_CLUSTER_KEY", "BOS_BEARER_TOKEN", "BOS_MEMORY_TOKEN"}
 )
+
+
+def _default_registry_db() -> str:
+    return PathResolver.resolve_core_db("registry.db")
+
+
+def _default_router_db() -> str:
+    return PathResolver.resolve_core_db("messages.db")
 
 
 def _decrypt_if_encrypted(value: str) -> str:
@@ -250,6 +260,8 @@ class ConfigLoader:
         # 2. Schema default
         if raw is None and key in self._schema:
             schema_default = self._schema[key].default
+            if callable(schema_default):
+                schema_default = schema_default()
             if schema_default is not None:
                 # If cast not explicitly supplied, use schema type
                 effective_cast = cast or self._schema[key].type
@@ -366,14 +378,14 @@ BOS_CONFIG_SCHEMA: list[ConfigSchema] = [
     ConfigSchema(
         key="BOS_REGISTRY_DB",
         type=str,
-        default="registry.db",
+        default=_default_registry_db,
         description="Path to the SQLite worker-registry database.",
         required=False,
     ),
     ConfigSchema(
         key="BOS_ROUTER_DB",
         type=str,
-        default="messages.db",
+        default=_default_router_db,
         description="Path to the SQLite synapse-router message database.",
         required=False,
     ),

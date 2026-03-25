@@ -11,6 +11,7 @@ Layer: L3
 from __future__ import annotations
 
 import asyncio
+import importlib
 import logging
 import os
 import sqlite3
@@ -360,6 +361,8 @@ class ExecutionCoordinator(BaseMembrane):
             return self._compat_results_list()
         elif resource == "swarm" and action == "radar":
             return self._compat_swarm_radar()
+        elif resource == "swarm" and action == "governance_action":
+            return self._compat_swarm_governance_action(params)
         elif resource == "status":
             agent_status = self.agent_orchestrator.get_status()
             tool_list = self.tool_dispatcher.list_tools()
@@ -517,10 +520,24 @@ class ExecutionCoordinator(BaseMembrane):
 
         # 1. Get workers from SwarmLifecycleManager (if available)
         swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)
+        if swarm is None:
+            try:
+                daemon_swarm = importlib.import_module(
+                    "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm"
+                )
+                swarm = daemon_swarm.get_lifecycle_manager()
+            except (ImportError, AttributeError, RuntimeError, OSError, TypeError, ValueError):
+                swarm = None
         if swarm is not None and hasattr(swarm, "list_active"):
             try:
                 handles = swarm.list_active()
                 for h in handles:
+                    governance_history = list(getattr(h, "governance_history", []))
+                    last_event = (
+                        governance_history[-1]
+                        if governance_history and isinstance(governance_history[-1], dict)
+                        else {}
+                    )
                     data.append(
                         {
                             "worker_id": h.worker_id,
@@ -528,6 +545,13 @@ class ExecutionCoordinator(BaseMembrane):
                             "eu_budget": float(getattr(h, "eu_budget", 0.0)),
                             "eu_consumed": float(getattr(h, "eu_consumed", 0.0)),
                             "capabilities": list(getattr(h, "capabilities", [])),
+                            "governance_status": str(
+                                getattr(h, "governance_status", "") or "ACTIVE"
+                            ),
+                            "control_plane": str(getattr(h, "control_plane", "")),
+                            "controller_node_id": str(getattr(h, "controller_node_id", "")),
+                            "last_governance_action": str(last_event.get("action", "")),
+                            "last_governance_reason": str(last_event.get("reason", "")),
                         }
                     )
             except (ValueError, TypeError, KeyError, AttributeError):
@@ -552,12 +576,134 @@ class ExecutionCoordinator(BaseMembrane):
                                 "eu_budget": 20.0,
                                 "eu_consumed": 0.0,
                                 "capabilities": capabilities,
+                                "governance_status": "ACTIVE",
+                                "control_plane": "",
+                                "controller_node_id": "",
+                                "last_governance_action": "",
+                                "last_governance_reason": "",
                             }
                         )
             except ImportError:
                 pass
 
         return {"status": "success", "data": data}
+
+    def _compat_swarm_governance_action(
+        self, params: dict[str, Any] | None
+    ) -> dict[str, Any]:
+        payload = params or {}
+        worker_id = str(payload.get("worker_id", "")).strip()
+        task_id = str(payload.get("task_id", "")).strip()
+        action = str(payload.get("action", "")).strip()
+        actor_id = str(payload.get("actor_id", "")).strip()
+        reason = str(payload.get("reason", "")).strip()
+
+        if (not worker_id and not task_id) or not action or not actor_id or not reason:
+            return {
+                "status": "error",
+                "message": "worker_id or task_id, action, actor_id, and reason are required",
+            }
+
+        swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)
+        if swarm is None:
+            try:
+                from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import (
+                    get_lifecycle_manager,
+                )
+
+                swarm = get_lifecycle_manager()
+            except (ImportError, AttributeError, RuntimeError, TypeError, ValueError):
+                swarm = None
+        if swarm is None or not hasattr(swarm, "apply_governance_action"):
+            return {"status": "error", "message": "SwarmLifecycleManager unavailable"}
+
+        try:
+            if task_id and not worker_id:
+                task_worker_ids = [
+                    str(record.get("worker_id", "")).strip()
+                    for record in self._compat_results_list().get("data", [])
+                    if str(record.get("task_id", "")).strip() == task_id
+                    and str(record.get("worker_id", "")).strip()
+                ]
+                deduped_task_worker_ids = sorted(dict.fromkeys(task_worker_ids))
+                active_worker_ids = {
+                    str(getattr(handle, "worker_id", "")).strip()
+                    for handle in getattr(swarm, "list_active", lambda: [])()
+                    if str(getattr(handle, "worker_id", "")).strip()
+                }
+                active_task_worker_ids = [
+                    worker for worker in deduped_task_worker_ids if worker in active_worker_ids
+                ]
+                skipped_workers = [
+                    worker for worker in deduped_task_worker_ids if worker not in active_worker_ids
+                ]
+                if not active_task_worker_ids:
+                    return {
+                        "status": "error",
+                        "message": f"No active workers found for task_id '{task_id}'",
+                    }
+
+                runtime_results = []
+                failed_workers = []
+                for runtime_worker_id in active_task_worker_ids:
+                    try:
+                        runtime_results.append(
+                            swarm.apply_governance_action(
+                                runtime_worker_id,
+                                action=action,
+                                actor_id=actor_id,
+                                reason=reason,
+                            )
+                        )
+                    except (KeyError, RuntimeError, TypeError, ValueError) as exc:
+                        failed_workers.append(
+                            {"worker_id": runtime_worker_id, "message": str(exc)}
+                        )
+                successful_workers = [
+                    str(item.get("worker_id", "")).strip()
+                    for item in runtime_results
+                    if str(item.get("worker_id", "")).strip()
+                ]
+                if not successful_workers:
+                    return {
+                        "status": "error",
+                        "message": (
+                            f"Failed to apply governance action to active workers for task_id "
+                            f"'{task_id}'"
+                        ),
+                    }
+                partial_failure = bool(skipped_workers or failed_workers)
+                last_success = runtime_results[-1]
+                result = {
+                    "task_id": task_id,
+                    "target_scope": "task",
+                    "total_workers": len(deduped_task_worker_ids),
+                    "affected_count": len(successful_workers),
+                    "affected_workers": successful_workers,
+                    "skipped_workers": skipped_workers,
+                    "failed_workers": failed_workers,
+                    "partial_failure": partial_failure,
+                    "governance_status": last_success.get("governance_status", ""),
+                    "runtime_effect": (
+                        "partial_failure"
+                        if partial_failure
+                        else last_success.get("runtime_effect", "")
+                    ),
+                    "last_action": last_success.get("last_action", ""),
+                    "last_reason": last_success.get("last_reason", ""),
+                }
+                return {"status": "success", "data": result}
+
+            result = swarm.apply_governance_action(
+                worker_id,
+                action=action,
+                actor_id=actor_id,
+                reason=reason,
+            )
+        except (KeyError, RuntimeError, TypeError, ValueError) as exc:
+            return {"status": "error", "message": str(exc)}
+
+        return {"status": "success", "data": result}
 
     @staticmethod
     def _compat_phase_for_status(status: str | None) -> str:
@@ -711,20 +857,14 @@ class ExecutionCoordinator(BaseMembrane):
             trace_id: 幂等追踪 ID（可选）
         """
         try:
-            from organs.D_Economy.organs.energy_ledger import get_ledger
+            from organs.D_Economy.organs import get_ledger
+
             ledger = get_ledger()
-            if trace_id:
-                return ledger.record_debit_from_coordinator(
-                    amount=amount,
-                    source=source,
-                    trace_id=trace_id,
-                )
-            else:
-                return ledger._record_debit(
-                    amount=amount,
-                    source=source,
-                    trace_id=None,
-                )
+            return ledger.record_debit_from_coordinator(
+                amount=amount,
+                source=source,
+                trace_id=trace_id,
+            )
         except (ImportError, AttributeError, OSError) as e:
             _log.warning("[Coordinator] Failed to record energy consumption: %s", e)
             return {"status": "error", "message": str(e)}

@@ -101,3 +101,4 @@
 2. `GovernanceState.apply_action()` 能强约束状态流
 3. `RECLAIMED` 被视为终态并阻止后续动作
 4. 所有治理动作都可序列化输出，用于后续审计与存档
+5. 现有 `WorkerContext`、`PossessionSession`、`ExtensionManifest` 至少有一层 compatibility adapter 可投影为 `LineageRecord`

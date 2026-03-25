@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+from nucleus.interfaces.memory_mount import MemoryMount
+from nucleus.interfaces.node_assembly import (
+    assemble_node_from_agent_role,
+    assemble_node_from_profile,
+)
+from nucleus.interfaces.role_registry import AgentRole
+from organs.D_Memory.organs.role_profile import (
+    Permissions,
+    Personality,
+    RoleProfile,
+    RoleState,
+    RoleType,
+)
+
+
+def test_assemble_node_from_agent_role_builds_runtime_ready_spec():
+    """AgentRole assembly should normalize mounts, governance, and runtime defaults."""
+
+    role = AgentRole(
+        role_id="digital-twin",
+        version="1.2.0",
+        persona="Prime digital twin",
+        capabilities=["plan", "delegate"],
+        constraints=["stay-aligned"],
+        owner_id="@Prime",
+        assembly_contract={
+            "identity_profile": {
+                "role_id": "digital-twin",
+                "name": "Laowang Twin",
+                "owner_id": "@Prime",
+            },
+            "persona_profile": {"tone": "calm"},
+            "skill_bundle": ["plan", "delegate"],
+            "tool_bundle": ["search", "write"],
+            "governance": {"constraints": ["stay-aligned"], "risk_tier": "high"},
+        },
+    )
+    mounts = [
+        MemoryMount(mount_type="shared", mount_id="shared:org", source="shared"),
+        MemoryMount(mount_type="domain", mount_id="domain:work", source="work"),
+    ]
+
+    spec = assemble_node_from_agent_role(
+        role,
+        memory_mounts=mounts,
+        parent_node_id="cockpit-root",
+        hive_id="work-hive",
+        created_by="queen-governor",
+    )
+    ctx = spec.to_worker_context(
+        worker_id="worker-assembly",
+        task_id="task-assembly",
+        mcp_endpoint="http://localhost:7421/mcp",
+        soul_md_path="/repo/SOUL.md",
+    )
+    lineage = spec.instantiate_lineage("worker-assembly")
+
+    assert spec.role_id == "digital-twin"
+    assert spec.template_id == "digital-twin"
+    assert spec.owner_id == "@Prime"
+    assert spec.parent_node_id == "cockpit-root"
+    assert ctx.tool_permissions == ["search", "write"]
+    assert ctx.memory_mounts == ["shared:org", "domain:work"]
+    assert ctx.governance_scope == "work-hive"
+    assert lineage.template_version == "1.2.0"
+    assert lineage.parent_node_id == "cockpit-root"
+
+
+def test_assemble_node_from_profile_uses_profile_assembly_contract():
+    """RoleProfile assembly should reuse its exported assembly view."""
+
+    profile = RoleProfile(
+        role_id="household-steward",
+        name="Household Steward",
+        type=RoleType.OPERATOR,
+        version="2.0.0",
+        created_at=datetime.now(UTC),
+        updated_at=datetime.now(UTC),
+        personality=Personality(
+            traits=["careful"],
+            communication_style="gentle",
+            decision_making="conservative",
+            expertise_areas=["household"],
+            work_style="steady",
+        ),
+        permissions=Permissions(
+            access_level=6,
+            allowed_operations=["notify", "summarize"],
+            resource_quota={"eu_budget": 50},
+            domain_access=["family"],
+        ),
+        state=RoleState(
+            current_task=None,
+            active_worker=None,
+            last_active=datetime.now(UTC),
+            session_count=0,
+            status="idle",
+        ),
+        capabilities=["organize", "track"],
+        mounts={"memory": ["shared:family", "domain:health"]},
+        governance={"risk_tier": "medium", "constraints": ["family-only"]},
+    )
+
+    spec = assemble_node_from_profile(
+        profile,
+        parent_node_id="family-root",
+        hive_id="family-hive",
+        created_by="queen-governor",
+    )
+
+    assert spec.role_id == "household-steward"
+    assert spec.template_version == "2.0.0"
+    assert spec.tool_bundle == ["notify", "summarize"]
+    assert spec.memory_mounts == ["shared:family", "domain:health"]
+    assert spec.governance["risk_tier"] == "medium"

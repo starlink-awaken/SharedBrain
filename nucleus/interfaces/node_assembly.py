@@ -1,0 +1,162 @@
+"""
+---
+Type: Interface
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Layer: nucleus/interfaces
+Summary: "Node assembly contract - normalized node spec built from role templates, mounts, and governance defaults."
+Authority: docs/20-architecture/protocols/node-assembly-contract.md
+Tags:
+  - node-assembly
+  - template
+  - mounts
+  - governance
+---
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from nucleus.interfaces.lineage_governance import LineageRecord
+from nucleus.interfaces.memory_mount import MemoryMount
+from nucleus.interfaces.node_identity import NodeIdentity
+from nucleus.interfaces.worker_context import WorkerContext
+
+
+def _normalize_mounts(memory_mounts: list[MemoryMount] | list[str] | None) -> list[str]:
+    """Normalize memory mounts into string identifiers for runtime use."""
+    if not memory_mounts:
+        return []
+    normalized: list[str] = []
+    for mount in memory_mounts:
+        if isinstance(mount, MemoryMount):
+            normalized.append(mount.mount_id)
+        else:
+            normalized.append(str(mount))
+    return normalized
+
+
+@dataclass
+class NodeAssemblySpec:
+    """Normalized node specification produced by the first assembly flow."""
+
+    role_id: str
+    template_id: str
+    template_version: str
+    created_by: str
+    owner_id: str = ""
+    parent_node_id: str = ""
+    hive_id: str = ""
+    identity_profile: dict[str, Any] = field(default_factory=dict)
+    persona_profile: dict[str, Any] = field(default_factory=dict)
+    skill_bundle: list[str] = field(default_factory=list)
+    tool_bundle: list[str] = field(default_factory=list)
+    memory_mounts: list[str] = field(default_factory=list)
+    governance: dict[str, Any] = field(default_factory=dict)
+
+    def to_worker_context(
+        self,
+        *,
+        worker_id: str,
+        task_id: str,
+        mcp_endpoint: str,
+        soul_md_path: str,
+        task_payload: dict[str, Any] | None = None,
+    ) -> WorkerContext:
+        """Materialize the assembly spec as a runtime WorkerContext."""
+        return WorkerContext(
+            worker_id=worker_id,
+            role_id=self.role_id,
+            task_id=task_id,
+            mcp_endpoint=mcp_endpoint,
+            soul_md_path=soul_md_path,
+            task_payload=task_payload or {},
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            run_mode="collective",
+            risk_tier=str(self.governance.get("risk_tier", "standard")),
+            governance_scope=self.hive_id,
+            tool_permissions=list(self.tool_bundle),
+            memory_mounts=list(self.memory_mounts),
+        )
+
+    def instantiate_lineage(self, node_id: str) -> LineageRecord:
+        """Instantiate a lineage record for a concrete node instance."""
+        identity = NodeIdentity(
+            node_id=node_id,
+            role_id=self.role_id,
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            run_mode="collective",
+            risk_tier=str(self.governance.get("risk_tier", "standard")),
+            governance_scope=self.hive_id,
+            source_type="node_assembly",
+        )
+        return LineageRecord.from_node_identity(
+            identity,
+            template_id=self.template_id,
+            template_version=self.template_version,
+            created_by=self.created_by,
+            hive_id=self.hive_id,
+        )
+
+
+def assemble_node_from_agent_role(
+    role: Any,
+    *,
+    memory_mounts: list[MemoryMount] | list[str] | None = None,
+    parent_node_id: str = "",
+    hive_id: str = "",
+    created_by: str = "",
+) -> NodeAssemblySpec:
+    """Build a node assembly spec from an AgentRole-like object."""
+    assembly = getattr(role, "assembly_contract", {}) or {}
+    identity_profile = dict(assembly.get("identity_profile", {}))
+    governance = dict(assembly.get("governance", {}))
+    owner_id = str(identity_profile.get("owner_id", role.owner_id))
+    return NodeAssemblySpec(
+        role_id=str(role.role_id),
+        template_id=str(role.role_id),
+        template_version=str(role.version),
+        created_by=created_by,
+        owner_id=owner_id,
+        parent_node_id=parent_node_id,
+        hive_id=hive_id,
+        identity_profile=identity_profile,
+        persona_profile=dict(assembly.get("persona_profile", {})),
+        skill_bundle=list(assembly.get("skill_bundle", role.capabilities)),
+        tool_bundle=list(assembly.get("tool_bundle", [])),
+        memory_mounts=_normalize_mounts(memory_mounts),
+        governance=governance,
+    )
+
+
+def assemble_node_from_profile(
+    profile: Any,
+    *,
+    parent_node_id: str = "",
+    hive_id: str = "",
+    created_by: str = "",
+) -> NodeAssemblySpec:
+    """Build a node assembly spec from a RoleProfile-like object."""
+    assembly = profile.to_assembly_contract()
+    identity_profile = dict(assembly.get("identity_profile", {}))
+    governance = dict(assembly.get("governance", {}))
+    return NodeAssemblySpec(
+        role_id=str(profile.role_id),
+        template_id=str(profile.role_id),
+        template_version=str(getattr(profile, "version", "1.0.0")),
+        created_by=created_by,
+        owner_id=str(profile.metadata.get("owner_id", "")),
+        parent_node_id=parent_node_id,
+        hive_id=hive_id,
+        identity_profile=identity_profile,
+        persona_profile=dict(assembly.get("persona_profile", {})),
+        skill_bundle=list(assembly.get("skill_bundle", [])),
+        tool_bundle=list(assembly.get("tool_bundle", [])),
+        memory_mounts=_normalize_mounts(assembly.get("memory_mounts", [])),
+        governance=governance,
+    )

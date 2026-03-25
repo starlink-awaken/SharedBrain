@@ -83,7 +83,7 @@ class UnifiedMetricsFacade(BaseMembrane):
 
         # 3. D-Harvest HarvestMetricsCollector
         try:
-            from organs.D_Harvest.observability.metrics_collector import get_global_collector
+            from organs.D_Harvest.observability import get_global_collector
             self._harvest_collector = get_global_collector()
             _log.debug("[UnifiedMetricsFacade] Bound D-Harvest HarvestMetricsCollector")
         except (AttributeError, ImportError, ModuleNotFoundError, OSError, RuntimeError, TypeError, ValueError) as e:

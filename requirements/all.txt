@@ -1,0 +1,7 @@
+# SharedBrain B-OS All Dependencies
+# ==========================================
+# 一键安装所有依赖（开发 + 内存扩展）
+# 安装: pip install -r requirements/all.txt
+#
+-r dev.txt
+-r memory-extended.txt

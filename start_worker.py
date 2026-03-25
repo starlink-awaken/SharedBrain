@@ -6,14 +6,16 @@ Worker启动脚本 - 正确初始化数据库和注册表
 import os
 import sys
 
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
 # 确保项目根目录在Python路径中
 BOS_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BOS_ROOT)
 
 # 设置环境变量
 os.environ["BOS_ROOT"] = BOS_ROOT
-os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
-os.environ["BOS_ROUTER_DB"] = os.path.join(BOS_ROOT, "messages.db")
+os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
+os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
 
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import _ensure_db
 from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry

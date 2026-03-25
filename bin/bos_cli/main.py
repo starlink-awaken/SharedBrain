@@ -860,12 +860,32 @@ def handle_swarm_radar(args):
         result = bos_call("bos://execution/swarm/radar")
         if result.get("status") == "success":
             workers = result.get("data", [])
+            worker_id_filter = str(getattr(args, "worker_id", "") or "").strip()
+            if worker_id_filter:
+                workers = [
+                    worker
+                    for worker in workers
+                    if str(worker.get("worker_id", "")).strip() == worker_id_filter
+                ]
             if not workers:
-                print_info("No active workers in the swarm.")
+                if worker_id_filter:
+                    print_info(f"No active worker found for filter: {worker_id_filter}")
+                else:
+                    print_info("No active workers in the swarm.")
                 return
 
             table = create_table(
-                "Active Swarm Workers", ["Worker ID", "State", "EU Budget", "Consumed", "Caps"]
+                "Active Swarm Workers",
+                [
+                    "Worker ID",
+                    "State",
+                    "Governance",
+                    "Last Action",
+                    "EU Budget",
+                    "Consumed",
+                    "Control Plane",
+                    "Caps",
+                ],
             )
             for w in workers:
                 budget = w.get("eu_budget", 0)
@@ -873,12 +893,32 @@ def handle_swarm_radar(args):
                 pct = (consumed / budget * 100) if budget > 0 else 0
                 state = w.get("state", "UNKNOWN")
                 state_fmt = f"[green]{state}[/]" if state == "ACTIVE" else state
+                governance = str(w.get("governance_status", "") or "ACTIVE")
+                if governance == "FROZEN":
+                    governance_fmt = f"[red]{governance}[/]"
+                elif governance == "DEGRADED":
+                    governance_fmt = f"[yellow]{governance}[/]"
+                elif governance == "RECLAIMED":
+                    governance_fmt = f"[magenta]{governance}[/]"
+                else:
+                    governance_fmt = governance
+                control_plane = str(w.get("control_plane", "") or "passive")
+                controller_node = str(w.get("controller_node_id", "")).strip()
+                if controller_node:
+                    control_plane = f"{control_plane}:{controller_node}"
+                last_action = str(w.get("last_governance_action", "")).strip() or "—"
+                last_reason = str(w.get("last_governance_reason", "")).strip()
+                if last_reason:
+                    last_action = f"{last_action} ({last_reason})"
 
                 table.add_row(
                     w.get("worker_id"),
                     state_fmt,
+                    governance_fmt,
+                    last_action,
                     f"{budget:.1f}",
                     f"{consumed:.1f} ({pct:.1f}%)",
+                    control_plane,
                     ", ".join(w.get("capabilities", [])),
                 )
             console.print(table)
@@ -1094,6 +1134,27 @@ def handle_results_show(args):
     task_id = args.task_id
     raw_results = []
 
+    def _project_orchestration_metadata(
+        records: list[dict[str, object]],
+    ) -> dict[str, dict[str, str]]:
+        projected: dict[str, dict[str, str]] = {}
+        for record in records:
+            worker_id = str(record.get("worker_id", ""))
+            if not worker_id:
+                continue
+            metadata = {
+                "orchestration_id": str(record.get("orchestration_id", "")),
+                "orchestration_target": str(record.get("orchestration_target", "")),
+                "orchestration_goal": str(record.get("orchestration_goal", "")),
+                "control_plane": str(record.get("control_plane", "")),
+                "controller_session_id": str(record.get("controller_session_id", "")),
+                "controller_node_id": str(record.get("controller_node_id", "")),
+                "governance_status": str(record.get("governance_status", "")),
+            }
+            if any(metadata.values()):
+                projected[worker_id] = {k: v for k, v in metadata.items() if v}
+        return projected
+
     # Primary: try daemon BOS URI
     try:
         resp = bos_call("bos://execution/results/list")
@@ -1136,6 +1197,18 @@ def handle_results_show(args):
                 duration_s=float(d.get("duration_s", d.get("duration", 0.0))),
                 quality_score=float(d.get("quality_score", d.get("quality", 0.0))),
                 error=str(d.get("error", "")),
+                orchestration_id=str(d.get("orchestration_id", "")),
+                orchestration_target=str(d.get("orchestration_target", "")),
+                orchestration_goal=str(d.get("orchestration_goal", "")),
+                control_plane=str(d.get("control_plane", "")),
+                controller_session_id=str(d.get("controller_session_id", "")),
+                controller_node_id=str(d.get("controller_node_id", "")),
+                governance_status=str(d.get("governance_status", "")),
+                governance_history=(
+                    [item for item in d.get("governance_history", []) if isinstance(item, dict)]
+                    if isinstance(d.get("governance_history", []), list)
+                    else []
+                ),
             )
 
     except ImportError:
@@ -1151,6 +1224,18 @@ def handle_results_show(args):
                 duration_s=float(d.get("duration_s", d.get("duration", 0.0))),
                 quality_score=float(d.get("quality_score", d.get("quality", 0.0))),
                 error=str(d.get("error", "")),
+                orchestration_id=str(d.get("orchestration_id", "")),
+                orchestration_target=str(d.get("orchestration_target", "")),
+                orchestration_goal=str(d.get("orchestration_goal", "")),
+                control_plane=str(d.get("control_plane", "")),
+                controller_session_id=str(d.get("controller_session_id", "")),
+                controller_node_id=str(d.get("controller_node_id", "")),
+                governance_status=str(d.get("governance_status", "")),
+                governance_history=(
+                    [item for item in d.get("governance_history", []) if isinstance(item, dict)]
+                    if isinstance(d.get("governance_history", []), list)
+                    else []
+                ),
             )
             return ns
 
@@ -1162,11 +1247,28 @@ def handle_results_show(args):
 
         aggregator = ResultAggregator()
         report = aggregator.aggregate(task_results, task_id=task_id)
+        if not getattr(report, "orchestration_metadata", None):
+            report.orchestration_metadata = _project_orchestration_metadata(matches)
+            if report.orchestration_metadata:
+                report.markdown_report = aggregator.to_markdown(report)
         panel = aggregator.to_rich_panel(report)
         console.print(panel)
         if report.combined_output.strip():
             console.print("\n[bold]Worker Output[/bold]")
             console.print(report.combined_output.strip())
+        if getattr(report, "orchestration_metadata", None):
+            audit_table = create_table(
+                "Orchestration Audit",
+                ["Worker ID", "Orchestration ID", "Target", "Control Plane"],
+            )
+            for worker_id, metadata in report.orchestration_metadata.items():
+                audit_table.add_row(
+                    worker_id,
+                    metadata.get("orchestration_id", "—"),
+                    metadata.get("orchestration_target", "—"),
+                    metadata.get("control_plane", "passive"),
+                )
+            console.print(audit_table)
         # Also print markdown for copy-pasteable output when verbose
         if getattr(args, "verbose", False):
             console.print("\n" + report.markdown_report)

@@ -148,6 +148,12 @@ class TestExtensionSecurity:
 class TestGenomeExtension:
     """Test Phase 3: Genome Extension Gateway."""
 
+    def test_immunity_organs_exports_security_validator_factory(self):
+        """Test D-Immunity public API exposes security validator factory."""
+        import organs.D_Immunity.organs as immunity_organs
+
+        assert callable(immunity_organs.get_extension_security_validator)
+
     def test_genome_gateway_import(self):
         """Test GenomeExtensionGateway can be imported."""
         from organs.D_Genesis.organs.genome_extension_gateway import (
@@ -164,6 +170,25 @@ class TestGenomeExtension:
         # Verify GenomeExtensionGateway exists and can be instantiated
         gateway = GenomeExtensionGateway()
         assert gateway is not None
+
+    def test_genome_gateway_uses_public_security_validator_factory(self, monkeypatch):
+        """Test GenomeExtensionGateway binds validator through D-Immunity public API."""
+        import organs.D_Immunity.organs as immunity_organs
+
+        sentinel = object()
+        monkeypatch.setattr(
+            immunity_organs,
+            "get_extension_security_validator",
+            lambda: sentinel,
+            raising=False,
+        )
+
+        from organs.D_Genesis.organs.genome_extension_gateway import (
+            GenomeExtensionGateway,
+        )
+
+        gateway = GenomeExtensionGateway()
+        assert gateway._get_security_validator() is sentinel
 
     def test_community_dna_import(self):
         """Test CommunityDNAContribution can be imported."""
@@ -337,6 +362,15 @@ class TestCrossNodeDiscovery:
 
 class TestExtensionManager:
     """Test Phase 4: Extension Manager."""
+
+    def test_gateway_organs_exports_extension_accessors(self):
+        """Test D-Gateway public organs API exposes extension seams."""
+        import organs.D_Gateway.organs as gateway_organs
+
+        assert callable(gateway_organs.get_extension_market_client)
+        assert callable(gateway_organs.get_extension_git_integration)
+        assert callable(gateway_organs.get_cross_node_extension_discovery)
+        assert gateway_organs.GitSource is not None
 
     def test_extension_manager_import(self):
         """Test ExtensionManager can be imported."""

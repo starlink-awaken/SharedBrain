@@ -465,6 +465,1072 @@ class TestBosCliLiveResultsFlow(CLITestBase):
         finally:
             _stop_process(daemon)
 
+    def test_governance_apply_action_round_trips_through_persisted_results(
+        self,
+        tmp_path: Path,
+    ) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        bos_root = tmp_path / "governance-results-root"
+        bos_root.mkdir()
+
+        env = os.environ.copy()
+        env.update(
+            {
+                "BOS_ROOT": str(bos_root),
+                "BOS_DAEMON_URL": "http://127.0.0.1:49999",
+                "TERM": "dumb",
+                "PYTHONPATH": str(repo_root),
+            }
+        )
+
+        init_result = self.run_cli_with_env(env, "init", cwd=repo_root)
+        assert init_result.returncode == 0, init_result.stdout + init_result.stderr
+
+        db_path = bos_root / "data" / "db" / "organs" / "execution" / "tasks.db"
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS task_results (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id TEXT NOT NULL,
+                    worker_id TEXT NOT NULL,
+                    success INTEGER NOT NULL,
+                    output TEXT NOT NULL,
+                    eu_consumed REAL NOT NULL,
+                    duration_s REAL NOT NULL,
+                    quality_score REAL NOT NULL,
+                    error TEXT NOT NULL,
+                    orchestration_id TEXT NOT NULL DEFAULT '',
+                    orchestration_target TEXT NOT NULL DEFAULT '',
+                    orchestration_goal TEXT NOT NULL DEFAULT '',
+                    control_plane TEXT NOT NULL DEFAULT '',
+                    controller_session_id TEXT NOT NULL DEFAULT '',
+                    controller_node_id TEXT NOT NULL DEFAULT '',
+                    governance_status TEXT NOT NULL DEFAULT '',
+                    governance_history TEXT NOT NULL DEFAULT '[]',
+                    created_at REAL NOT NULL
+                )
+                """
+            )
+            conn.execute("DELETE FROM task_results")
+            conn.execute(
+                """
+                INSERT INTO task_results (
+                    task_id, worker_id, success, output, eu_consumed,
+                    duration_s, quality_score, error, orchestration_id,
+                    orchestration_target, orchestration_goal, control_plane,
+                    controller_session_id, controller_node_id, governance_status,
+                    governance_history, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    "task-result-001",
+                    "worker-result-A",
+                    1,
+                    "hello from persisted result",
+                    2.5,
+                    0.75,
+                    0.95,
+                    "",
+                    "orch-001",
+                    "analysis-worker",
+                    "perform governance-sensitive task",
+                    "cockpit",
+                    "cockpit-session-1",
+                    "cockpit-root",
+                    "ACTIVE",
+                    "[]",
+                    time.time(),
+                ),
+            )
+            conn.commit()
+
+        audit_before = self.run_cli_with_env(
+            env,
+            "governance",
+            "audit-results",
+            "--task-id",
+            "task-result-001",
+            "--json",
+            cwd=repo_root,
+        )
+        audit_before_output = audit_before.stdout + audit_before.stderr
+        assert audit_before.returncode == 0, audit_before_output
+        before_records = json.loads(audit_before.stdout)
+        assert len(before_records) == 1
+        assert before_records[0]["task_id"] == "task-result-001"
+        assert before_records[0]["worker_id"] == "worker-result-A"
+        assert before_records[0]["governance_status"] == "ACTIVE"
+        assert before_records[0]["controller_node_id"] == "cockpit-root"
+
+        apply_action = self.run_cli_with_env(
+            env,
+            "governance",
+            "apply-action",
+            "--task-id",
+            "task-result-001",
+            "--worker-id",
+            "worker-result-A",
+            "--action",
+            "freeze",
+            "--actor-id",
+            "governance-core",
+            "--reason",
+            "manual freeze",
+            cwd=repo_root,
+        )
+        apply_output = apply_action.stdout + apply_action.stderr
+        assert apply_action.returncode == 0, apply_output
+        assert "FROZEN" in apply_output
+        assert "manual freeze" in apply_output
+
+        audit_after = self.run_cli_with_env(
+            env,
+            "governance",
+            "audit-results",
+            "--task-id",
+            "task-result-001",
+            "--json",
+            cwd=repo_root,
+        )
+        audit_after_output = audit_after.stdout + audit_after.stderr
+        assert audit_after.returncode == 0, audit_after_output
+        records = json.loads(audit_after.stdout)
+        assert len(records) == 1
+        assert records[0]["task_id"] == "task-result-001"
+        assert records[0]["worker_id"] == "worker-result-A"
+        assert records[0]["governance_status"] == "FROZEN"
+        assert records[0]["last_action"] == "FREEZE"
+        assert records[0]["last_reason"] == "manual freeze"
+        assert records[0]["control_plane"] == "cockpit"
+        assert records[0]["controller_session_id"] == "cockpit-session-1"
+        assert records[0]["controller_node_id"] == "cockpit-root"
+        assert records[0]["lineage_path"] == ["cockpit-root", "worker-result-A"]
+
+
+class TestBosCliLiveGovernanceRuntimeFlow(CLITestBase):
+    def test_governance_apply_action_hits_live_daemon_runtime_and_persists_audit(
+        self,
+        tmp_path: Path,
+        unused_tcp_port_factory,
+    ) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        bos_root = tmp_path / "live-governance-root"
+        bos_root.mkdir()
+
+        api_port = unused_tcp_port_factory()
+        daemon_url = f"http://127.0.0.1:{api_port}"
+        env = os.environ.copy()
+        env.update(
+            {
+                "BOS_ROOT": str(bos_root),
+                "BOS_API_PORT": str(api_port),
+                "BOS_DAEMON_URL": daemon_url,
+                "TERM": "dumb",
+                "PYTHONPATH": str(repo_root),
+            }
+        )
+
+        init_result = self.run_cli_with_env(env, "init", cwd=repo_root)
+        assert init_result.returncode == 0, init_result.stdout + init_result.stderr
+
+        db_path = bos_root / "data" / "db" / "organs" / "execution" / "tasks.db"
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS task_results (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id TEXT NOT NULL,
+                    worker_id TEXT NOT NULL,
+                    success INTEGER NOT NULL,
+                    output TEXT NOT NULL,
+                    eu_consumed REAL NOT NULL,
+                    duration_s REAL NOT NULL,
+                    quality_score REAL NOT NULL,
+                    error TEXT NOT NULL,
+                    orchestration_id TEXT NOT NULL DEFAULT '',
+                    orchestration_target TEXT NOT NULL DEFAULT '',
+                    orchestration_goal TEXT NOT NULL DEFAULT '',
+                    control_plane TEXT NOT NULL DEFAULT '',
+                    controller_session_id TEXT NOT NULL DEFAULT '',
+                    controller_node_id TEXT NOT NULL DEFAULT '',
+                    governance_status TEXT NOT NULL DEFAULT '',
+                    governance_history TEXT NOT NULL DEFAULT '[]',
+                    created_at REAL NOT NULL
+                )
+                """
+            )
+            conn.execute("DELETE FROM task_results")
+            conn.execute(
+                """
+                INSERT INTO task_results (
+                    task_id, worker_id, success, output, eu_consumed,
+                    duration_s, quality_score, error, orchestration_id,
+                    orchestration_target, orchestration_goal, control_plane,
+                    controller_session_id, controller_node_id, governance_status,
+                    governance_history, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    "task-live-001",
+                    "worker-live-A",
+                    1,
+                    "hello from live governance runtime",
+                    1.5,
+                    0.5,
+                    0.91,
+                    "",
+                    "orch-live-001",
+                    "live-analysis-worker",
+                    "verify daemon runtime governance bridge",
+                    "cockpit",
+                    "cockpit-session-live",
+                    "cockpit-root-live",
+                    "ACTIVE",
+                    "[]",
+                    time.time(),
+                ),
+            )
+            conn.commit()
+
+        daemon_script = tmp_path / "live_governance_daemon.py"
+        daemon_script.write_text(
+            """from __future__ import annotations
+import sys
+import uvicorn
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import swarm as daemon_swarm
+
+
+class _FakeSwarmManager:
+    def apply_governance_action(self, worker_id: str, *, action: str, actor_id: str, reason: str):
+        return {
+            "worker_id": worker_id,
+            "governance_status": action.upper() + "D" if action != "freeze" else "FROZEN",
+            "runtime_effect": "reaped" if action in {"freeze", "reclaim"} else "budget_capped",
+            "last_action": action.upper(),
+            "last_reason": reason,
+            "actor_id": actor_id,
+            "source": "live-test-daemon",
+        }
+
+
+daemon_swarm._swarm_manager = _FakeSwarmManager()
+uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+"""
+        )
+
+        daemon = subprocess.Popen(
+            [sys.executable, str(daemon_script), str(api_port)],
+            cwd=str(repo_root),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        try:
+            _wait_for_health(daemon_url)
+
+            apply_action = self.run_cli_with_env(
+                env,
+                "governance",
+                "apply-action",
+                "--task-id",
+                "task-live-001",
+                "--worker-id",
+                "worker-live-A",
+                "--action",
+                "freeze",
+                "--actor-id",
+                "governance-core",
+                "--reason",
+                "live runtime freeze",
+                "--json",
+                cwd=repo_root,
+            )
+            apply_output = apply_action.stdout + apply_action.stderr
+            assert apply_action.returncode == 0, apply_output
+            apply_payload = json.loads(apply_action.stdout)
+            assert apply_payload["governance_status"] == "FROZEN"
+            assert apply_payload["runtime_effect"] == "reaped"
+            assert apply_payload["runtime_governance_status"] == "FROZEN"
+            assert apply_payload["last_reason"] == "live runtime freeze"
+
+            audit_after = self.run_cli_with_env(
+                env,
+                "governance",
+                "audit-results",
+                "--task-id",
+                "task-live-001",
+                "--json",
+                cwd=repo_root,
+            )
+            audit_output = audit_after.stdout + audit_after.stderr
+            assert audit_after.returncode == 0, audit_output
+            records = json.loads(audit_after.stdout)
+            assert len(records) == 1
+            assert records[0]["governance_status"] == "FROZEN"
+            assert records[0]["last_action"] == "FREEZE"
+            assert records[0]["last_reason"] == "live runtime freeze"
+            assert records[0]["controller_node_id"] == "cockpit-root-live"
+            assert records[0]["lineage_path"] == ["cockpit-root-live", "worker-live-A"]
+        finally:
+            _stop_process(daemon)
+
+    def test_governance_restore_round_trips_runtime_radar_and_audit(
+        self,
+        tmp_path: Path,
+        unused_tcp_port_factory,
+    ) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        bos_root = tmp_path / "live-governance-restore-root"
+        bos_root.mkdir()
+
+        api_port = unused_tcp_port_factory()
+        daemon_url = f"http://127.0.0.1:{api_port}"
+        env = os.environ.copy()
+        env.update(
+            {
+                "BOS_ROOT": str(bos_root),
+                "BOS_API_PORT": str(api_port),
+                "BOS_DAEMON_URL": daemon_url,
+                "TERM": "dumb",
+                "PYTHONPATH": str(repo_root),
+            }
+        )
+
+        init_result = self.run_cli_with_env(env, "init", cwd=repo_root)
+        assert init_result.returncode == 0, init_result.stdout + init_result.stderr
+
+        db_path = bos_root / "data" / "db" / "organs" / "execution" / "tasks.db"
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS task_results (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id TEXT NOT NULL,
+                    worker_id TEXT NOT NULL,
+                    success INTEGER NOT NULL,
+                    output TEXT NOT NULL,
+                    eu_consumed REAL NOT NULL,
+                    duration_s REAL NOT NULL,
+                    quality_score REAL NOT NULL,
+                    error TEXT NOT NULL,
+                    orchestration_id TEXT NOT NULL DEFAULT '',
+                    orchestration_target TEXT NOT NULL DEFAULT '',
+                    orchestration_goal TEXT NOT NULL DEFAULT '',
+                    control_plane TEXT NOT NULL DEFAULT '',
+                    controller_session_id TEXT NOT NULL DEFAULT '',
+                    controller_node_id TEXT NOT NULL DEFAULT '',
+                    governance_status TEXT NOT NULL DEFAULT '',
+                    governance_history TEXT NOT NULL DEFAULT '[]',
+                    created_at REAL NOT NULL
+                )
+                """
+            )
+            conn.execute("DELETE FROM task_results")
+            conn.execute(
+                """
+                INSERT INTO task_results (
+                    task_id, worker_id, success, output, eu_consumed,
+                    duration_s, quality_score, error, orchestration_id,
+                    orchestration_target, orchestration_goal, control_plane,
+                    controller_session_id, controller_node_id, governance_status,
+                    governance_history, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    "task-live-restore-001",
+                    "worker-live-B",
+                    1,
+                    "hello from restore governance runtime",
+                    1.0,
+                    0.25,
+                    0.93,
+                    "",
+                    "orch-live-restore-001",
+                    "restore-analysis-worker",
+                    "verify restore governance bridge",
+                    "cockpit",
+                    "cockpit-session-restore",
+                    "cockpit-root-restore",
+                    "ACTIVE",
+                    "[]",
+                    time.time(),
+                ),
+            )
+            conn.commit()
+
+        daemon_script = tmp_path / "live_restore_governance_daemon.py"
+        daemon_script.write_text(
+            """from __future__ import annotations
+import sys
+import types
+import uvicorn
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import swarm as daemon_swarm
+
+
+class _FakeSwarmManager:
+    def __init__(self) -> None:
+        self.handle = types.SimpleNamespace(
+            worker_id="worker-live-B",
+            state=types.SimpleNamespace(value="ACTIVE"),
+            eu_budget=2.0,
+            eu_consumed=0.5,
+            capabilities=["review", "audit"],
+            governance_status="ACTIVE",
+            governance_history=[],
+            control_plane="cockpit",
+            controller_node_id="cockpit-root-restore",
+        )
+
+    def list_active(self):
+        return [self.handle]
+
+    def apply_governance_action(self, worker_id: str, *, action: str, actor_id: str, reason: str):
+        if worker_id != self.handle.worker_id:
+            raise RuntimeError(f"unknown worker: {worker_id}")
+
+        action_upper = action.upper()
+        if action == "downgrade":
+            self.handle.governance_status = "DEGRADED"
+            self.handle.state = types.SimpleNamespace(value="STARVING")
+            self.handle.eu_budget = 0.5
+            runtime_effect = "budget_capped"
+        elif action == "restore":
+            self.handle.governance_status = "ACTIVE"
+            self.handle.state = types.SimpleNamespace(value="ACTIVE")
+            self.handle.eu_budget = 2.0
+            runtime_effect = "restored"
+        else:
+            raise RuntimeError(f"unsupported action: {action}")
+
+        self.handle.governance_history.append(
+            {
+                "action": action_upper,
+                "actor_id": actor_id,
+                "reason": reason,
+            }
+        )
+        return {
+            "worker_id": worker_id,
+            "governance_status": self.handle.governance_status,
+            "runtime_effect": runtime_effect,
+            "last_action": action_upper,
+            "last_reason": reason,
+            "actor_id": actor_id,
+            "source": "live-restore-daemon",
+        }
+
+
+daemon_swarm._swarm_manager = _FakeSwarmManager()
+uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+"""
+        )
+
+        daemon = subprocess.Popen(
+            [sys.executable, str(daemon_script), str(api_port)],
+            cwd=str(repo_root),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        try:
+            _wait_for_health(daemon_url)
+
+            downgrade = self.run_cli_with_env(
+                env,
+                "governance",
+                "apply-action",
+                "--task-id",
+                "task-live-restore-001",
+                "--worker-id",
+                "worker-live-B",
+                "--action",
+                "downgrade",
+                "--actor-id",
+                "governance-core",
+                "--reason",
+                "safe mode",
+                "--json",
+                cwd=repo_root,
+            )
+            downgrade_output = downgrade.stdout + downgrade.stderr
+            assert downgrade.returncode == 0, downgrade_output
+            downgrade_payload = json.loads(downgrade.stdout)
+            assert downgrade_payload["governance_status"] == "DEGRADED"
+            assert downgrade_payload["runtime_effect"] == "budget_capped"
+            assert downgrade_payload["runtime_governance_status"] == "DEGRADED"
+
+            radar_degraded = self.run_cli_with_env(
+                env,
+                "call",
+                "bos://execution/swarm/radar",
+                cwd=repo_root,
+            )
+            degraded_output = radar_degraded.stdout + radar_degraded.stderr
+            assert radar_degraded.returncode == 0, degraded_output
+            degraded_radar_payload = json.loads(radar_degraded.stdout)
+            degraded_workers = degraded_radar_payload["data"]
+            degraded_worker = next(
+                worker for worker in degraded_workers if worker["worker_id"] == "worker-live-B"
+            )
+            assert degraded_worker["governance_status"] == "DEGRADED"
+            assert degraded_worker["last_governance_action"] == "DOWNGRADE"
+            assert degraded_worker["last_governance_reason"] == "safe mode"
+            assert degraded_worker["control_plane"] == "cockpit"
+            assert degraded_worker["controller_node_id"] == "cockpit-root-restore"
+
+            audit_degraded = self.run_cli_with_env(
+                env,
+                "governance",
+                "audit-results",
+                "--worker-id",
+                "worker-live-B",
+                "--json",
+                cwd=repo_root,
+            )
+            degraded_audit_output = audit_degraded.stdout + audit_degraded.stderr
+            assert audit_degraded.returncode == 0, degraded_audit_output
+            degraded_records = json.loads(audit_degraded.stdout)
+            assert len(degraded_records) == 1
+            assert degraded_records[0]["governance_status"] == "DEGRADED"
+            assert degraded_records[0]["last_action"] == "DOWNGRADE"
+
+            restore = self.run_cli_with_env(
+                env,
+                "governance",
+                "apply-action",
+                "--task-id",
+                "task-live-restore-001",
+                "--worker-id",
+                "worker-live-B",
+                "--action",
+                "restore",
+                "--actor-id",
+                "governance-core",
+                "--reason",
+                "resume after review",
+                "--json",
+                cwd=repo_root,
+            )
+            restore_output = restore.stdout + restore.stderr
+            assert restore.returncode == 0, restore_output
+            restore_payload = json.loads(restore.stdout)
+            assert restore_payload["governance_status"] == "ACTIVE"
+            assert restore_payload["runtime_effect"] == "restored"
+            assert restore_payload["runtime_governance_status"] == "ACTIVE"
+
+            radar_restored = self.run_cli_with_env(
+                env,
+                "call",
+                "bos://execution/swarm/radar",
+                cwd=repo_root,
+            )
+            restored_output = radar_restored.stdout + radar_restored.stderr
+            assert radar_restored.returncode == 0, restored_output
+            restored_radar_payload = json.loads(radar_restored.stdout)
+            restored_workers = restored_radar_payload["data"]
+            restored_worker = next(
+                worker for worker in restored_workers if worker["worker_id"] == "worker-live-B"
+            )
+            assert restored_worker["governance_status"] == "ACTIVE"
+            assert restored_worker["last_governance_action"] == "RESTORE"
+            assert restored_worker["last_governance_reason"] == "resume after review"
+            assert restored_worker["control_plane"] == "cockpit"
+            assert restored_worker["controller_node_id"] == "cockpit-root-restore"
+
+            audit_restored = self.run_cli_with_env(
+                env,
+                "governance",
+                "audit-results",
+                "--worker-id",
+                "worker-live-B",
+                "--json",
+                cwd=repo_root,
+            )
+            restored_audit_output = audit_restored.stdout + audit_restored.stderr
+            assert audit_restored.returncode == 0, restored_audit_output
+            restored_records = json.loads(audit_restored.stdout)
+            assert len(restored_records) == 1
+            assert restored_records[0]["governance_status"] == "ACTIVE"
+            assert restored_records[0]["last_action"] == "RESTORE"
+            assert restored_records[0]["last_reason"] == "resume after review"
+        finally:
+            _stop_process(daemon)
+
+    def test_governance_task_scope_apply_action_hits_live_daemon_runtime_and_audit(
+        self,
+        tmp_path: Path,
+        unused_tcp_port_factory,
+    ) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        bos_root = tmp_path / "live-governance-task-batch-root"
+        bos_root.mkdir()
+
+        api_port = unused_tcp_port_factory()
+        daemon_url = f"http://127.0.0.1:{api_port}"
+        env = os.environ.copy()
+        env.update(
+            {
+                "BOS_ROOT": str(bos_root),
+                "BOS_API_PORT": str(api_port),
+                "BOS_DAEMON_URL": daemon_url,
+                "TERM": "dumb",
+                "PYTHONPATH": str(repo_root),
+            }
+        )
+
+        init_result = self.run_cli_with_env(env, "init", cwd=repo_root)
+        assert init_result.returncode == 0, init_result.stdout + init_result.stderr
+
+        db_path = bos_root / "data" / "db" / "organs" / "execution" / "tasks.db"
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS task_results (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id TEXT NOT NULL,
+                    worker_id TEXT NOT NULL,
+                    success INTEGER NOT NULL,
+                    output TEXT NOT NULL,
+                    eu_consumed REAL NOT NULL,
+                    duration_s REAL NOT NULL,
+                    quality_score REAL NOT NULL,
+                    error TEXT NOT NULL,
+                    orchestration_id TEXT NOT NULL DEFAULT '',
+                    orchestration_target TEXT NOT NULL DEFAULT '',
+                    orchestration_goal TEXT NOT NULL DEFAULT '',
+                    control_plane TEXT NOT NULL DEFAULT '',
+                    controller_session_id TEXT NOT NULL DEFAULT '',
+                    controller_node_id TEXT NOT NULL DEFAULT '',
+                    governance_status TEXT NOT NULL DEFAULT '',
+                    governance_history TEXT NOT NULL DEFAULT '[]',
+                    created_at REAL NOT NULL
+                )
+                """
+            )
+            conn.execute("DELETE FROM task_results")
+            for worker_id in ("worker-live-batch-A", "worker-live-batch-B"):
+                conn.execute(
+                    """
+                    INSERT INTO task_results (
+                        task_id, worker_id, success, output, eu_consumed,
+                        duration_s, quality_score, error, orchestration_id,
+                        orchestration_target, orchestration_goal, control_plane,
+                        controller_session_id, controller_node_id, governance_status,
+                        governance_history, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        "task-live-batch-001",
+                        worker_id,
+                        1,
+                        "hello from task batch governance runtime",
+                        1.0,
+                        0.3,
+                        0.9,
+                        "",
+                        f"orch-{worker_id}",
+                        "batch-runtime-worker",
+                        "verify task-scoped runtime governance bridge",
+                        "cockpit",
+                        "cockpit-session-batch",
+                        "cockpit-root-batch",
+                        "ACTIVE",
+                        "[]",
+                        time.time(),
+                    ),
+                )
+            conn.commit()
+
+        daemon_script = tmp_path / "live_task_batch_governance_daemon.py"
+        daemon_script.write_text(
+            """from __future__ import annotations
+import sys
+import types
+import uvicorn
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import swarm as daemon_swarm
+
+
+class _FakeSwarmManager:
+    def __init__(self) -> None:
+        self.handles = {
+            "worker-live-batch-A": types.SimpleNamespace(
+                worker_id="worker-live-batch-A",
+                state=types.SimpleNamespace(value="ACTIVE"),
+                eu_budget=2.0,
+                eu_consumed=0.4,
+                capabilities=["review"],
+                governance_status="ACTIVE",
+                governance_history=[],
+                control_plane="cockpit",
+                controller_node_id="cockpit-root-batch",
+            ),
+            "worker-live-batch-B": types.SimpleNamespace(
+                worker_id="worker-live-batch-B",
+                state=types.SimpleNamespace(value="ACTIVE"),
+                eu_budget=2.0,
+                eu_consumed=0.4,
+                capabilities=["audit"],
+                governance_status="ACTIVE",
+                governance_history=[],
+                control_plane="cockpit",
+                controller_node_id="cockpit-root-batch",
+            ),
+        }
+
+    def list_active(self):
+        return list(self.handles.values())
+
+    def apply_governance_action(self, worker_id: str, *, action: str, actor_id: str, reason: str):
+        handle = self.handles[worker_id]
+        action_upper = action.upper()
+        if action == "downgrade":
+            handle.governance_status = "DEGRADED"
+            handle.state = types.SimpleNamespace(value="STARVING")
+            handle.eu_budget = 0.5
+            runtime_effect = "budget_capped"
+        else:
+            raise RuntimeError(f"unsupported action: {action}")
+        handle.governance_history.append(
+            {"action": action_upper, "actor_id": actor_id, "reason": reason}
+        )
+        return {
+            "worker_id": worker_id,
+            "governance_status": handle.governance_status,
+            "runtime_effect": runtime_effect,
+            "last_action": action_upper,
+            "last_reason": reason,
+        }
+
+
+daemon_swarm._swarm_manager = _FakeSwarmManager()
+uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+"""
+        )
+
+        daemon = subprocess.Popen(
+            [sys.executable, str(daemon_script), str(api_port)],
+            cwd=str(repo_root),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        try:
+            _wait_for_health(daemon_url)
+
+            apply_action = self.run_cli_with_env(
+                env,
+                "governance",
+                "apply-action",
+                "--task-id",
+                "task-live-batch-001",
+                "--action",
+                "downgrade",
+                "--actor-id",
+                "governance-core",
+                "--reason",
+                "safe mode",
+                "--json",
+                cwd=repo_root,
+            )
+            apply_output = apply_action.stdout + apply_action.stderr
+            assert apply_action.returncode == 0, apply_output
+            apply_payload = json.loads(apply_action.stdout)
+            assert apply_payload["target_scope"] == "task"
+            assert apply_payload["affected_count"] == 2
+            assert apply_payload["affected_workers"] == [
+                "worker-live-batch-A",
+                "worker-live-batch-B",
+            ]
+            assert apply_payload["governance_status"] == "DEGRADED"
+            assert apply_payload["runtime_effect"] == "budget_capped"
+
+            radar_after = self.run_cli_with_env(
+                env,
+                "call",
+                "bos://execution/swarm/radar",
+                cwd=repo_root,
+            )
+            radar_output = radar_after.stdout + radar_after.stderr
+            assert radar_after.returncode == 0, radar_output
+            radar_payload = json.loads(radar_after.stdout)
+            radar_workers = {item["worker_id"]: item for item in radar_payload["data"]}
+            assert radar_workers["worker-live-batch-A"]["governance_status"] == "DEGRADED"
+            assert radar_workers["worker-live-batch-B"]["governance_status"] == "DEGRADED"
+
+            audit_after = self.run_cli_with_env(
+                env,
+                "governance",
+                "audit-results",
+                "--task-id",
+                "task-live-batch-001",
+                "--json",
+                cwd=repo_root,
+            )
+            audit_output = audit_after.stdout + audit_after.stderr
+            assert audit_after.returncode == 0, audit_output
+            records = json.loads(audit_after.stdout)
+            assert len(records) == 2
+            assert {record["worker_id"] for record in records} == {
+                "worker-live-batch-A",
+                "worker-live-batch-B",
+            }
+            assert {record["governance_status"] for record in records} == {"DEGRADED"}
+            assert {record["last_action"] for record in records} == {"DOWNGRADE"}
+            assert {record["last_reason"] for record in records} == {"safe mode"}
+        finally:
+            _stop_process(daemon)
+
+    def test_governance_task_scope_restore_partial_recovery_round_trips_runtime_and_audit(
+        self,
+        tmp_path: Path,
+        unused_tcp_port_factory,
+    ) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        bos_root = tmp_path / "live-governance-task-restore-partial-root"
+        bos_root.mkdir()
+
+        api_port = unused_tcp_port_factory()
+        daemon_url = f"http://127.0.0.1:{api_port}"
+        env = os.environ.copy()
+        env.update(
+            {
+                "BOS_ROOT": str(bos_root),
+                "BOS_API_PORT": str(api_port),
+                "BOS_DAEMON_URL": daemon_url,
+                "TERM": "dumb",
+                "PYTHONPATH": str(repo_root),
+            }
+        )
+
+        init_result = self.run_cli_with_env(env, "init", cwd=repo_root)
+        assert init_result.returncode == 0, init_result.stdout + init_result.stderr
+
+        db_path = bos_root / "data" / "db" / "organs" / "execution" / "tasks.db"
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS task_results (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id TEXT NOT NULL,
+                    worker_id TEXT NOT NULL,
+                    success INTEGER NOT NULL,
+                    output TEXT NOT NULL,
+                    eu_consumed REAL NOT NULL,
+                    duration_s REAL NOT NULL,
+                    quality_score REAL NOT NULL,
+                    error TEXT NOT NULL,
+                    orchestration_id TEXT NOT NULL DEFAULT '',
+                    orchestration_target TEXT NOT NULL DEFAULT '',
+                    orchestration_goal TEXT NOT NULL DEFAULT '',
+                    control_plane TEXT NOT NULL DEFAULT '',
+                    controller_session_id TEXT NOT NULL DEFAULT '',
+                    controller_node_id TEXT NOT NULL DEFAULT '',
+                    governance_status TEXT NOT NULL DEFAULT '',
+                    governance_history TEXT NOT NULL DEFAULT '[]',
+                    created_at REAL NOT NULL
+                )
+                """
+            )
+            conn.execute("DELETE FROM task_results")
+            for worker_id in ("worker-live-restore-A", "worker-live-restore-B", "worker-live-restore-C"):
+                conn.execute(
+                    """
+                    INSERT INTO task_results (
+                        task_id, worker_id, success, output, eu_consumed,
+                        duration_s, quality_score, error, orchestration_id,
+                        orchestration_target, orchestration_goal, control_plane,
+                        controller_session_id, controller_node_id, governance_status,
+                        governance_history, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        "task-live-restore-partial-001",
+                        worker_id,
+                        1,
+                        "hello from task batch partial restore runtime",
+                        1.0,
+                        0.3,
+                        0.9,
+                        "",
+                        f"orch-{worker_id}",
+                        "batch-restore-runtime-worker",
+                        "verify task-scoped partial restore bridge",
+                        "cockpit",
+                        "cockpit-session-restore-batch",
+                        "cockpit-root-restore-batch",
+                        "DEGRADED",
+                        json.dumps(
+                            [
+                                {
+                                    "action": "DOWNGRADE",
+                                    "actor_id": "governance-core",
+                                    "reason": "safe mode",
+                                }
+                            ]
+                        ),
+                        time.time(),
+                    ),
+                )
+            conn.commit()
+
+        daemon_script = tmp_path / "live_task_batch_restore_governance_daemon.py"
+        daemon_script.write_text(
+            """from __future__ import annotations
+import sys
+import types
+import uvicorn
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import swarm as daemon_swarm
+
+
+class _FakeSwarmManager:
+    def __init__(self) -> None:
+        self.handles = {
+            "worker-live-restore-A": types.SimpleNamespace(
+                worker_id="worker-live-restore-A",
+                state=types.SimpleNamespace(value="STARVING"),
+                eu_budget=0.5,
+                eu_consumed=0.4,
+                capabilities=["review"],
+                governance_status="DEGRADED",
+                governance_history=[
+                    {"action": "DOWNGRADE", "actor_id": "governance-core", "reason": "safe mode"}
+                ],
+                control_plane="cockpit",
+                controller_node_id="cockpit-root-restore-batch",
+            ),
+            "worker-live-restore-C": types.SimpleNamespace(
+                worker_id="worker-live-restore-C",
+                state=types.SimpleNamespace(value="STARVING"),
+                eu_budget=0.5,
+                eu_consumed=0.4,
+                capabilities=["audit"],
+                governance_status="DEGRADED",
+                governance_history=[
+                    {"action": "DOWNGRADE", "actor_id": "governance-core", "reason": "safe mode"}
+                ],
+                control_plane="cockpit",
+                controller_node_id="cockpit-root-restore-batch",
+            ),
+        }
+
+    def list_active(self):
+        return list(self.handles.values())
+
+    def apply_governance_action(self, worker_id: str, *, action: str, actor_id: str, reason: str):
+        if worker_id == "worker-live-restore-C":
+            raise RuntimeError("restore channel broken")
+        handle = self.handles[worker_id]
+        action_upper = action.upper()
+        if action != "restore":
+            raise RuntimeError(f"unsupported action: {action}")
+        handle.governance_status = "ACTIVE"
+        handle.state = types.SimpleNamespace(value="ACTIVE")
+        handle.eu_budget = 2.0
+        handle.governance_history.append(
+            {"action": action_upper, "actor_id": actor_id, "reason": reason}
+        )
+        return {
+            "worker_id": worker_id,
+            "governance_status": "ACTIVE",
+            "runtime_effect": "restored",
+            "last_action": action_upper,
+            "last_reason": reason,
+        }
+
+
+daemon_swarm._swarm_manager = _FakeSwarmManager()
+uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+"""
+        )
+
+        daemon = subprocess.Popen(
+            [sys.executable, str(daemon_script), str(api_port)],
+            cwd=str(repo_root),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        try:
+            _wait_for_health(daemon_url)
+
+            apply_action = self.run_cli_with_env(
+                env,
+                "governance",
+                "apply-action",
+                "--task-id",
+                "task-live-restore-partial-001",
+                "--action",
+                "restore",
+                "--actor-id",
+                "governance-core",
+                "--reason",
+                "resume after review",
+                "--json",
+                cwd=repo_root,
+            )
+            apply_output = apply_action.stdout + apply_action.stderr
+            assert apply_action.returncode == 0, apply_output
+            apply_payload = json.loads(apply_action.stdout)
+            assert apply_payload["target_scope"] == "task"
+            assert apply_payload["total_workers"] == 3
+            assert apply_payload["affected_count"] == 1
+            assert apply_payload["affected_workers"] == ["worker-live-restore-A"]
+            assert apply_payload["skipped_workers"] == ["worker-live-restore-B"]
+            assert apply_payload["failed_workers"] == [
+                {"worker_id": "worker-live-restore-C", "message": "restore channel broken"}
+            ]
+            assert apply_payload["partial_failure"] is True
+            assert apply_payload["governance_status"] == "ACTIVE"
+            assert apply_payload["runtime_effect"] == "partial_failure"
+
+            radar_after = self.run_cli_with_env(
+                env,
+                "call",
+                "bos://execution/swarm/radar",
+                cwd=repo_root,
+            )
+            radar_output = radar_after.stdout + radar_after.stderr
+            assert radar_after.returncode == 0, radar_output
+            radar_payload = json.loads(radar_after.stdout)
+            radar_workers = {item["worker_id"]: item for item in radar_payload["data"]}
+            assert radar_workers["worker-live-restore-A"]["governance_status"] == "ACTIVE"
+            assert radar_workers["worker-live-restore-C"]["governance_status"] == "DEGRADED"
+
+            audit_after = self.run_cli_with_env(
+                env,
+                "governance",
+                "audit-results",
+                "--task-id",
+                "task-live-restore-partial-001",
+                "--json",
+                cwd=repo_root,
+            )
+            audit_output = audit_after.stdout + audit_after.stderr
+            assert audit_after.returncode == 0, audit_output
+            records = {record["worker_id"]: record for record in json.loads(audit_after.stdout)}
+            assert records["worker-live-restore-A"]["governance_status"] == "ACTIVE"
+            assert records["worker-live-restore-A"]["last_action"] == "RESTORE"
+            assert records["worker-live-restore-B"]["governance_status"] == "DEGRADED"
+            assert records["worker-live-restore-B"]["last_action"] == "DOWNGRADE"
+            assert records["worker-live-restore-C"]["governance_status"] == "DEGRADED"
+            assert records["worker-live-restore-C"]["last_action"] == "DOWNGRADE"
+        finally:
+            _stop_process(daemon)
+
 
 class TestBosCliMockHelloWorldDemo(CLITestBase):
     def test_mock_hello_world_demo_runs_end_to_end(self) -> None:

@@ -17,6 +17,7 @@ import hashlib
 import hmac
 import json
 import logging
+import os
 import secrets
 import time
 from typing import Any
@@ -55,22 +56,19 @@ class MCPAuthMiddleware:
 
         Args:
             sovereign_key: The SHAREDBRAIN_SOVEREIGN_KEY for token validation.
-                          If None, will be loaded from BosConfig.SOVEREIGN_KEY.
+                          If None, will be loaded from SHAREDBRAIN_SOVEREIGN_KEY.
             token_ttl: Token time-to-live in seconds (default: 24 hours).
         """
         self._sovereign_key = sovereign_key
         self._token_ttl = token_ttl
 
     def _get_sovereign_key(self) -> str:
-        """Get the sovereign key from config or cached value."""
+        """Get the sovereign key from env or cached value."""
         if self._sovereign_key is None:
-            try:
-                from organs.D_Memory.organs.config import BosConfig
-                self._sovereign_key = BosConfig.SOVEREIGN_KEY
-            except (AttributeError, ImportError) as exc:
-                _log.warning("[MCPAuth] Failed to load SOVEREIGN_KEY: %s", exc)
-                # Fallback to default for safety
-                self._sovereign_key = "sharedbrain-default-key"
+            self._sovereign_key = os.environ.get(
+                "SHAREDBRAIN_SOVEREIGN_KEY",
+                "sharedbrain-default-key",
+            )
         return self._sovereign_key
 
     def _validate_bearer_token(self, auth_header: str | None) -> dict[str, Any]:

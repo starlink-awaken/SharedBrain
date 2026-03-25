@@ -12,9 +12,12 @@ Tests Bearer token generation, validation, and expiration handling.
 
 from __future__ import annotations
 
+import os
 import time
 import unittest
+from unittest.mock import patch
 
+import organs.D_Gateway.organs.mcp_auth as mcp_auth_module
 from organs.D_Gateway.organs.mcp_auth import (
     MCPAuthError,
     MCPAuthMiddleware,
@@ -160,6 +163,15 @@ class TestMCPAuthMiddleware(unittest.TestCase):
 class TestAuthMiddlewareSingleton(unittest.TestCase):
     """Test cases for global auth middleware singleton."""
 
+    def setUp(self):
+        """Reset singleton between singleton-specific test cases."""
+        self._original_auth = mcp_auth_module._auth_middleware
+        mcp_auth_module._auth_middleware = None
+
+    def tearDown(self):
+        """Restore singleton after singleton-specific test cases."""
+        mcp_auth_module._auth_middleware = self._original_auth
+
     def test_singleton_returns_same_instance(self):
         """Test that get_auth_middleware returns the same instance."""
         auth1 = get_auth_middleware()
@@ -180,6 +192,23 @@ class TestAuthMiddlewareSingleton(unittest.TestCase):
 
         self.assertIn("exp", payload)
         self.assertIn("nonce", payload)
+
+    def test_singleton_uses_env_key_when_config_import_is_unavailable(self):
+        """Test env fallback remains available without importing D-Memory config."""
+
+        original_import = __import__
+
+        def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "organs.D_Memory.organs.config":
+                raise ImportError("config unavailable")
+            return original_import(name, globals, locals, fromlist, level)
+
+        with patch.dict(os.environ, {"SHAREDBRAIN_SOVEREIGN_KEY": "env-fallback-key"}, clear=False):
+            with patch("builtins.__import__", side_effect=guarded_import):
+                auth = get_auth_middleware()
+                key = auth._get_sovereign_key()
+
+        self.assertEqual(key, "env-fallback-key")
 
 
 class TestTokenPayloadStructure(unittest.TestCase):

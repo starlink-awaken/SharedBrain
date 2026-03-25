@@ -15,6 +15,7 @@ import sqlite3
 import sys
 import types
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -196,6 +197,16 @@ async def test_compat_swarm_radar_returns_worker_list(coordinator):
         eu_budget=10.0,
         eu_consumed=2.5,
         capabilities=["code", "review"],
+        governance_status="DEGRADED",
+        governance_history=[
+            {
+                "action": "DOWNGRADE",
+                "actor_id": "governance-core",
+                "reason": "safe mode",
+            }
+        ],
+        control_plane="cockpit",
+        controller_node_id="cockpit-root",
     )
     coordinator.agent_orchestrator._swarm_manager = SimpleNamespace(list_active=lambda: [handle])
 
@@ -203,3 +214,359 @@ async def test_compat_swarm_radar_returns_worker_list(coordinator):
 
     assert result["status"] == "success"
     assert result["data"][0]["worker_id"] == "worker-1"
+    assert result["data"][0]["governance_status"] == "DEGRADED"
+    assert result["data"][0]["control_plane"] == "cockpit"
+    assert result["data"][0]["controller_node_id"] == "cockpit-root"
+    assert result["data"][0]["last_governance_action"] == "DOWNGRADE"
+    assert result["data"][0]["last_governance_reason"] == "safe mode"
+
+
+@pytest.mark.asyncio
+async def test_compat_swarm_radar_uses_daemon_singleton_when_local_missing(
+    coordinator, monkeypatch
+):
+    handle = SimpleNamespace(
+        worker_id="worker-daemon-radar",
+        state=SimpleNamespace(value="STARVING"),
+        eu_budget=0.5,
+        eu_consumed=0.2,
+        capabilities=["audit"],
+        governance_status="DEGRADED",
+        governance_history=[
+            {
+                "action": "DOWNGRADE",
+                "actor_id": "governance-core",
+                "reason": "safe mode",
+            }
+        ],
+        control_plane="cockpit",
+        controller_node_id="cockpit-root",
+    )
+    coordinator.agent_orchestrator._swarm_manager = None
+
+    daemon_swarm_module = types.SimpleNamespace(
+        get_lifecycle_manager=lambda: SimpleNamespace(list_active=lambda: [handle])
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm",
+        daemon_swarm_module,
+    )
+
+    result = await coordinator.call("bos://execution/swarm/radar")
+
+    assert result["status"] == "success"
+    assert result["data"][0]["worker_id"] == "worker-daemon-radar"
+    assert result["data"][0]["governance_status"] == "DEGRADED"
+
+
+@pytest.mark.asyncio
+async def test_compat_swarm_governance_action_calls_swarm_manager(coordinator):
+    swarm_manager = MagicMock()
+    swarm_manager.apply_governance_action.return_value = {
+        "worker_id": "worker-1",
+        "governance_status": "FROZEN",
+        "runtime_effect": "reaped",
+        "last_action": "FREEZE",
+        "last_reason": "manual freeze",
+    }
+    coordinator.agent_orchestrator._swarm_manager = swarm_manager
+
+    result = await coordinator.call(
+        "bos://execution/swarm/governance_action",
+        {
+            "worker_id": "worker-1",
+            "action": "freeze",
+            "actor_id": "governance-core",
+            "reason": "manual freeze",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["data"] == {
+        "worker_id": "worker-1",
+        "governance_status": "FROZEN",
+        "runtime_effect": "reaped",
+        "last_action": "FREEZE",
+        "last_reason": "manual freeze",
+    }
+    assert result["eu_consumed"] == 0.0
+    swarm_manager.apply_governance_action.assert_called_once_with(
+        "worker-1",
+        action="freeze",
+        actor_id="governance-core",
+        reason="manual freeze",
+    )
+
+
+@pytest.mark.asyncio
+async def test_compat_swarm_governance_action_errors_when_swarm_manager_missing(coordinator):
+    coordinator.agent_orchestrator._swarm_manager = None
+
+    result = await coordinator.call(
+        "bos://execution/swarm/governance_action",
+        {
+            "worker_id": "worker-1",
+            "action": "freeze",
+            "actor_id": "governance-core",
+            "reason": "manual freeze",
+        },
+    )
+
+    assert result["status"] == "error"
+    assert "SwarmLifecycleManager unavailable" in result["message"]
+
+
+@pytest.mark.asyncio
+async def test_compat_swarm_governance_action_uses_daemon_singleton_when_local_missing(
+    coordinator, monkeypatch
+):
+    coordinator.agent_orchestrator._swarm_manager = None
+    swarm_manager = MagicMock()
+    swarm_manager.apply_governance_action.return_value = {
+        "worker_id": "worker-daemon",
+        "governance_status": "FROZEN",
+        "runtime_effect": "reaped",
+        "last_action": "FREEZE",
+        "last_reason": "manual freeze",
+    }
+
+    daemon_swarm = types.ModuleType("daemon_swarm")
+    daemon_swarm.get_lifecycle_manager = lambda: swarm_manager
+    monkeypatch.setitem(
+        sys.modules,
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm",
+        daemon_swarm,
+    )
+
+    result = await coordinator.call(
+        "bos://execution/swarm/governance_action",
+        {
+            "worker_id": "worker-daemon",
+            "action": "freeze",
+            "actor_id": "governance-core",
+            "reason": "manual freeze",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["data"]["worker_id"] == "worker-daemon"
+    swarm_manager.apply_governance_action.assert_called_once_with(
+        "worker-daemon",
+        action="freeze",
+        actor_id="governance-core",
+        reason="manual freeze",
+    )
+
+
+@pytest.mark.asyncio
+async def test_compat_swarm_governance_action_applies_task_scope_to_active_workers(
+    coordinator, monkeypatch
+):
+    ResultBus.reset_instance()
+    ResultBus.get_instance().post_result(
+        TaskResult(
+            task_id="task-batch-runtime",
+            worker_id="worker-a",
+            success=True,
+            output="done",
+            eu_consumed=1.0,
+            duration_s=0.5,
+            quality_score=0.8,
+        )
+    )
+    ResultBus.get_instance().post_result(
+        TaskResult(
+            task_id="task-batch-runtime",
+            worker_id="worker-b",
+            success=True,
+            output="done",
+            eu_consumed=1.0,
+            duration_s=0.5,
+            quality_score=0.8,
+        )
+    )
+    ResultBus.get_instance().post_result(
+        TaskResult(
+            task_id="task-batch-runtime",
+            worker_id="worker-c",
+            success=True,
+            output="done",
+            eu_consumed=1.0,
+            duration_s=0.5,
+            quality_score=0.8,
+        )
+    )
+
+    handle_a = SimpleNamespace(worker_id="worker-a")
+    handle_c = SimpleNamespace(worker_id="worker-c")
+    swarm_manager = MagicMock()
+    swarm_manager.list_active.return_value = [handle_a, handle_c]
+    swarm_manager.apply_governance_action.side_effect = [
+        {
+            "worker_id": "worker-a",
+            "governance_status": "DEGRADED",
+            "runtime_effect": "budget_capped",
+            "last_action": "DOWNGRADE",
+            "last_reason": "safe mode",
+        },
+        {
+            "worker_id": "worker-c",
+            "governance_status": "DEGRADED",
+            "runtime_effect": "budget_capped",
+            "last_action": "DOWNGRADE",
+            "last_reason": "safe mode",
+        },
+    ]
+    coordinator.agent_orchestrator._swarm_manager = swarm_manager
+
+    result = await coordinator.call(
+        "bos://execution/swarm/governance_action",
+        {
+            "task_id": "task-batch-runtime",
+            "action": "downgrade",
+            "actor_id": "governance-core",
+            "reason": "safe mode",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["data"]["target_scope"] == "task"
+    assert result["data"]["task_id"] == "task-batch-runtime"
+    assert result["data"]["total_workers"] == 3
+    assert result["data"]["affected_count"] == 2
+    assert result["data"]["affected_workers"] == ["worker-a", "worker-c"]
+    assert result["data"]["skipped_workers"] == ["worker-b"]
+    assert result["data"]["partial_failure"] is True
+    assert result["data"]["governance_status"] == "DEGRADED"
+    assert result["data"]["runtime_effect"] == "partial_failure"
+    assert swarm_manager.apply_governance_action.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_compat_swarm_governance_action_reports_task_scope_partial_failures(
+    coordinator, monkeypatch
+):
+    ResultBus.reset_instance()
+    for worker_id in ("worker-a", "worker-b", "worker-c"):
+        ResultBus.get_instance().post_result(
+            TaskResult(
+                task_id="task-batch-partial",
+                worker_id=worker_id,
+                success=True,
+                output="done",
+                eu_consumed=1.0,
+                duration_s=0.5,
+                quality_score=0.8,
+            )
+        )
+
+    handle_a = SimpleNamespace(worker_id="worker-a")
+    handle_c = SimpleNamespace(worker_id="worker-c")
+    swarm_manager = MagicMock()
+    swarm_manager.list_active.return_value = [handle_a, handle_c]
+
+    def _runtime_apply(worker_id: str, *, action: str, actor_id: str, reason: str):
+        if worker_id == "worker-c":
+            raise RuntimeError("runtime channel broken")
+        return {
+            "worker_id": worker_id,
+            "governance_status": "DEGRADED",
+            "runtime_effect": "budget_capped",
+            "last_action": "DOWNGRADE",
+            "last_reason": reason,
+        }
+
+    swarm_manager.apply_governance_action.side_effect = _runtime_apply
+    coordinator.agent_orchestrator._swarm_manager = swarm_manager
+
+    result = await coordinator.call(
+        "bos://execution/swarm/governance_action",
+        {
+            "task_id": "task-batch-partial",
+            "action": "downgrade",
+            "actor_id": "governance-core",
+            "reason": "safe mode",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["data"]["target_scope"] == "task"
+    assert result["data"]["total_workers"] == 3
+    assert result["data"]["affected_count"] == 1
+    assert result["data"]["affected_workers"] == ["worker-a"]
+    assert result["data"]["skipped_workers"] == ["worker-b"]
+    assert result["data"]["failed_workers"] == [
+        {"worker_id": "worker-c", "message": "runtime channel broken"}
+    ]
+    assert result["data"]["partial_failure"] is True
+    assert result["data"]["runtime_effect"] == "partial_failure"
+
+
+@pytest.mark.asyncio
+async def test_compat_swarm_governance_action_reports_task_scope_partial_restore(
+    coordinator, monkeypatch
+):
+    ResultBus.reset_instance()
+    for worker_id in ("worker-r1", "worker-r2", "worker-r3"):
+        ResultBus.get_instance().post_result(
+            TaskResult(
+                task_id="task-batch-restore-partial",
+                worker_id=worker_id,
+                success=True,
+                output="done",
+                eu_consumed=1.0,
+                duration_s=0.5,
+                quality_score=0.8,
+                governance_status="DEGRADED",
+                governance_history=[
+                    {
+                        "action": "DOWNGRADE",
+                        "actor_id": "governance-core",
+                        "reason": "safe mode",
+                    }
+                ],
+            )
+        )
+
+    handle_a = SimpleNamespace(worker_id="worker-r1")
+    handle_c = SimpleNamespace(worker_id="worker-r3")
+    swarm_manager = MagicMock()
+    swarm_manager.list_active.return_value = [handle_a, handle_c]
+
+    def _runtime_apply(worker_id: str, *, action: str, actor_id: str, reason: str):
+        if worker_id == "worker-r3":
+            raise RuntimeError("restore channel broken")
+        return {
+            "worker_id": worker_id,
+            "governance_status": "ACTIVE",
+            "runtime_effect": "restored",
+            "last_action": "RESTORE",
+            "last_reason": reason,
+        }
+
+    swarm_manager.apply_governance_action.side_effect = _runtime_apply
+    coordinator.agent_orchestrator._swarm_manager = swarm_manager
+
+    result = await coordinator.call(
+        "bos://execution/swarm/governance_action",
+        {
+            "task_id": "task-batch-restore-partial",
+            "action": "restore",
+            "actor_id": "governance-core",
+            "reason": "resume after review",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["data"]["target_scope"] == "task"
+    assert result["data"]["total_workers"] == 3
+    assert result["data"]["affected_count"] == 1
+    assert result["data"]["affected_workers"] == ["worker-r1"]
+    assert result["data"]["skipped_workers"] == ["worker-r2"]
+    assert result["data"]["failed_workers"] == [
+        {"worker_id": "worker-r3", "message": "restore channel broken"}
+    ]
+    assert result["data"]["partial_failure"] is True
+    assert result["data"]["governance_status"] == "ACTIVE"
+    assert result["data"]["runtime_effect"] == "partial_failure"

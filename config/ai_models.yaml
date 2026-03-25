@@ -1,0 +1,110 @@
+# SharedBrain AI模型配置
+# 配置各种AI服务的模型选择和参数
+
+# 本地 LLM (Ollama)
+ollama:
+  enabled: true
+  base_url: "http://localhost:11434"
+
+  # 摘要生成模型
+  summary_model:
+    name: "qwen:14b"
+    temperature: 0.3
+    max_tokens: 2000
+    top_p: 0.9
+
+  # 标签生成模型
+  tagger_model:
+    name: "qwen:7b"
+    temperature: 0.2
+    max_tokens: 500
+
+  # 问答模型
+  qa_model:
+    name: "qwen:14b"
+    temperature: 0.5
+    max_tokens: 1500
+
+# OpenAI API (可选)
+openai:
+  enabled: false
+  api_key_env: "OPENAI_API_KEY"
+
+  gpt_4:
+    model: "gpt-4-turbo-preview"
+    temperature: 0.3
+    max_tokens: 2000
+
+  gpt_35:
+    model: "gpt-3.5-turbo"
+    temperature: 0.3
+    max_tokens: 1500
+
+  embedding:
+    model: "text-embedding-3-small"
+    dimensions: 1536
+
+# 向量嵌入模型
+embeddings:
+  # 本地嵌入 (sentence-transformers)
+  local:
+    enabled: true
+    model_name: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    device: "cpu"  # 或 "cuda" 如果有GPU
+    batch_size: 32
+
+  # OpenAI 嵌入
+  openai:
+    enabled: false
+    model: "text-embedding-3-small"
+
+# RAG 配置
+rag:
+  # 检索配置
+  retrieval:
+    top_k: 5
+    similarity_threshold: 0.7
+    search_type: "hybrid"  # "vector", "bm25", "hybrid"
+
+  # 生成配置
+  generation:
+    max_context_tokens: 4000
+    citation_style: "markdown"  # "markdown", "inline", "none"
+    include_metadata: true
+
+# 提示词模板
+prompts:
+  # 摘要生成
+  summary_template: |
+    请总结以下AI技术文章，返回JSON格式：
+    {{
+      "summary": "核心摘要（100-200字）",
+      "key_points": ["要点1", "要点2", "要点3"],
+      "tags": ["tag1", "tag2"],
+      "relevance_score": 0.9
+    }}
+
+    文章内容：
+    {content}
+
+  # 标签生成
+  tagger_template: |
+    从以下AI文章内容中提取3-5个最相关的标签。
+    返回JSON数组格式：["tag1", "tag2", "tag3"]
+
+    可选标签范围：{allowed_tags}
+
+    文章内容：
+    {content}
+
+  # 问答模板
+  qa_template: |
+    基于以下知识库内容回答用户问题。
+
+    知识库内容：
+    {context}
+
+    用户问题：
+    {question}
+
+    请提供准确、简洁的回答，并引用相关来源。

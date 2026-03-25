@@ -145,10 +145,29 @@ def _thread_worker(
     import time as _time  # local alias to avoid shadowing module-level name
 
     start = _time.time()
+    orchestration_hint = soul_context.get("orchestration", {}) if isinstance(soul_context, dict) else {}
+
+    def _apply_runtime_metadata(result: TaskResult) -> TaskResult:
+        if not isinstance(soul_context, dict):
+            return result
+        result.control_plane = str(soul_context.get("control_plane", ""))
+        result.controller_session_id = str(soul_context.get("session_id", ""))
+        result.controller_node_id = str(soul_context.get("node_id", ""))
+        result.governance_status = str(soul_context.get("governance_status", ""))
+        history = soul_context.get("governance_history", [])
+        if isinstance(history, list):
+            result.governance_history = [
+                item for item in history if isinstance(item, dict)
+            ]
+        if isinstance(orchestration_hint, dict):
+            result.orchestration_id = str(orchestration_hint.get("orchestration_id", ""))
+            result.orchestration_target = str(orchestration_hint.get("target", ""))
+            result.orchestration_goal = str(orchestration_hint.get("goal", ""))
+        return result
 
     # ── Early-out on cancellation ─────────────────────────────────────────
     if cancel_event.is_set():
-        result = TaskResult(
+        result = _apply_runtime_metadata(TaskResult(
             task_id=f"T-{worker_id[:8]}",
             worker_id=worker_id,
             success=False,
@@ -157,7 +176,7 @@ def _thread_worker(
             duration_s=0.0,
             quality_score=0.0,
             error="Task cancelled before execution",
-        )
+        ))
         result_bus.post_result(result)
         return
 
@@ -175,7 +194,7 @@ def _thread_worker(
         else:
             output, quality = executor(task_prompt, soul_context)
 
-        result = TaskResult(
+        result = _apply_runtime_metadata(TaskResult(
             task_id=f"T-{worker_id[:8]}",
             worker_id=worker_id,
             success=True,
@@ -184,9 +203,9 @@ def _thread_worker(
             duration_s=_time.time() - start,
             quality_score=quality,
             error="",
-        )
+        ))
     except Exception as exc:  # noqa: BLE001
-        result = TaskResult(
+        result = _apply_runtime_metadata(TaskResult(
             task_id=f"T-{worker_id[:8]}",
             worker_id=worker_id,
             success=False,
@@ -195,7 +214,7 @@ def _thread_worker(
             duration_s=_time.time() - start,
             quality_score=0.0,
             error=str(exc),
-        )
+        ))
 
     result_bus.post_result(result)
 
@@ -883,6 +902,10 @@ class Hatcher(BaseMembrane):
         if soul_context is not None:
             soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
             env["BOS_SOUL_PATH"] = soul_path
+            if soul_context.get("cockpit_mode"):
+                env["BOS_CONTROL_PLANE"] = "cockpit"
+                env["BOS_CONTROLLER_SESSION_ID"] = str(soul_context.get("session_id", ""))
+                env["BOS_CONTROLLER_NODE_ID"] = str(soul_context.get("node_id", ""))
 
         if mcp_endpoint:
             env["BOS_MCP_ENDPOINT"] = mcp_endpoint
@@ -969,6 +992,18 @@ class Hatcher(BaseMembrane):
             from nucleus.interfaces.worker_context import WorkerContext, write_worker_context
         except ImportError:
             from worker_context import WorkerContext, write_worker_context  # type: ignore[no-redef]
+        from nucleus.interfaces.collective_orchestration import (
+            orchestration_from_worker_context,
+        )
+        from nucleus.interfaces.external_onboarding import onboarding_from_worker_context
+        try:
+            from nucleus.interfaces.cockpit_mode import (
+                CockpitBinding,
+                apply_cockpit_binding,
+            )
+        except ImportError:
+            CockpitBinding = None  # type: ignore[assignment]
+            apply_cockpit_binding = None  # type: ignore[assignment]
 
         spore_id = spore_config.get("id", "unknown")
         capabilities: list[str] = spore_config.get("capabilities", [])
@@ -1003,6 +1038,44 @@ class Hatcher(BaseMembrane):
             soul_md_path=soul_md_path,
             task_payload=dict(spore_config),  # full spore dict as payload
         )
+        orchestration_hint = {}
+        if soul_context:
+            raw_orchestration_hint = soul_context.get("orchestration", {})
+            if isinstance(raw_orchestration_hint, dict):
+                orchestration_hint = dict(raw_orchestration_hint)
+        if soul_context and soul_context.get("cockpit_mode") and CockpitBinding and apply_cockpit_binding:
+            ctx = apply_cockpit_binding(
+                ctx,
+                CockpitBinding(
+                    controller_session_id=str(soul_context.get("session_id", "")),
+                    controller_node_id=str(soul_context.get("node_id", "")),
+                    owner_id=str(soul_context.get("owner_id", "")),
+                    governance_scope=str(soul_context.get("governance_scope", "")),
+                    risk_tier=str(soul_context.get("risk_tier", "standard")),
+                ),
+            )
+        onboarding = onboarding_from_worker_context(
+            ctx,
+            channel="agent_cli",
+            target=str(spore_config.get("command", "")),
+        )
+        orchestration = orchestration_from_worker_context(
+            ctx,
+            goal=str(orchestration_hint.get("goal", task_prompt)),
+            target=str(orchestration_hint.get("target", spore_config.get("role_id", spore_id))),
+            input_payload=dict(orchestration_hint.get("input_payload", dict(spore_config))),
+            orchestration_id=(
+                str(orchestration_hint["orchestration_id"])
+                if "orchestration_id" in orchestration_hint
+                else None
+            ),
+        )
+        ctx.onboarding_channel = onboarding.channel
+        ctx.onboarding_target = onboarding.target
+        ctx.onboarding_payload = onboarding.to_dict()
+        ctx.orchestration_id = orchestration.orchestration_id
+        ctx.orchestration_target = orchestration.target
+        ctx.orchestration_payload = orchestration.to_dict()
         write_worker_context(ctx, context_file)
         logger.info(
             f"[Hatcher] agent_cli context written to '{context_file}' worker_id='{worker_id}'"

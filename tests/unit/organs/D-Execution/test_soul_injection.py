@@ -44,6 +44,11 @@ _SAMPLE_SOUL_CONTEXT: dict = {
     "persona": "You are the Guardian — a sentinel of system integrity.",
     "capabilities": ["audit.read", "audit.write", "system.monitor"],
     "constraints": ["no_external_network", "read_only_production"],
+    "cockpit_mode": True,
+    "session_id": "sess-cockpit",
+    "node_id": "cockpit-node",
+    "owner_id": "@Prime",
+    "governance_scope": "cockpit",
 }
 
 
@@ -325,6 +330,22 @@ class TestSwarmManagerSoulContext:
         mock_hatcher.hatch.assert_called_once()
         _args, kwargs = mock_hatcher.hatch.call_args
         assert kwargs.get("soul_context") == _SAMPLE_SOUL_CONTEXT
+
+    def test_swarm_manager_preserves_cockpit_control_fields(
+        self,
+        swarm_manager: SwarmLifecycleManager,
+        mock_hatcher: MagicMock,
+    ) -> None:
+        """Swarm manager must not strip cockpit/control metadata from soul context."""
+        swarm_manager.set_soul_context(_SAMPLE_SOUL_CONTEXT)
+        swarm_manager.spawn("test.*", 100.0, "do work")
+
+        _args, kwargs = mock_hatcher.hatch.call_args
+        forwarded = kwargs.get("soul_context")
+        assert forwarded["cockpit_mode"] is True
+        assert forwarded["session_id"] == "sess-cockpit"
+        assert forwarded["node_id"] == "cockpit-node"
+        assert forwarded["governance_scope"] == "cockpit"
 
     def test_soul_context_clear_on_set_none(
         self,

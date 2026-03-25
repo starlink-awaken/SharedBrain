@@ -132,10 +132,18 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
             "get_graph",
             "fact_graph",
         ],
+        "deconomy": ["get_ledger"],
         "dgenesis": ["global_forge"],
         "dgovernance": ["ApprovalRouter"],
         "dexecution": ["execution_coordinator", "Coordinator", "LLMProviderFactory"],
-        "dimmunity": ["DevilAuditGate"],
+        "dgateway": [
+            "get_extension_market_client",
+            "get_extension_git_integration",
+            "get_cross_node_extension_discovery",
+            "GitSource",
+        ],
+        "dharvest": ["get_global_collector"],
+        "dimmunity": ["DevilAuditGate", "get_extension_security_validator"],
     }
 
     base = Path("organs")

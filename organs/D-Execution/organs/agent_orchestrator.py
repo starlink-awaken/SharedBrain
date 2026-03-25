@@ -243,8 +243,19 @@ class ArterialOrchestrator(BaseMembrane):
     def _get_swarm_manager(self):
         return self._get_dispatcher().get_swarm_manager()
 
-    def dispatch_to_swarm(self, task_prompt: str, capability: str = "*", eu_budget: float = 1.0):
-        return self._get_dispatcher().dispatch_to_swarm(task_prompt, capability, eu_budget)
+    def dispatch_to_swarm(
+        self,
+        task_prompt: str,
+        capability: str = "*",
+        eu_budget: float = 1.0,
+        soul_context: dict[str, Any] | None = None,
+    ):
+        return self._get_dispatcher().dispatch_to_swarm(
+            task_prompt,
+            capability,
+            eu_budget,
+            soul_context=soul_context,
+        )
 
     def get_swarm_results(self, worker_id: str):
         return self._get_dispatcher().get_swarm_results(worker_id)

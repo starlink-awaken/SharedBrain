@@ -123,6 +123,8 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+_DEGRADED_RUNTIME_EU_CAP = 0.5
+
 try:
     from organs.D_Execution.organs.engine.consensus_monitor import ConsensusMonitor
 
@@ -673,6 +675,71 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         else:
             logger.info("[SwarmLifecycleManager] Soul context cleared.")
 
+    def apply_governance_action(
+        self,
+        worker_id: str,
+        *,
+        action: str,
+        actor_id: str,
+        reason: str,
+    ) -> dict[str, Any]:
+        """Apply a runtime governance action to a currently tracked worker."""
+        from nucleus.interfaces.lineage_governance import GovernanceAction
+
+        normalized_action = GovernanceAction(str(action).upper())
+
+        with self._lock:
+            handle = self._workers.get(worker_id)
+        if handle is None:
+            raise WorkerNotFoundError(
+                f"[SwarmLifecycleManager] Worker '{worker_id}' not found for governance action."
+            )
+
+        governance_state = self._governance_state_from_handle(handle)
+        event = governance_state.apply_action(
+            normalized_action,
+            actor_id=actor_id,
+            reason=reason,
+        )
+        self._project_governance_state_onto_handle(handle, governance_state)
+
+        runtime_effect = "status_only"
+        if normalized_action is GovernanceAction.DOWNGRADE:
+            handle.eu_budget = min(handle.eu_budget, _DEGRADED_RUNTIME_EU_CAP)
+            if handle.state == WorkerState.ACTIVE:
+                self.update_state(worker_id, WorkerState.STARVING)
+            runtime_effect = "budget_capped"
+        elif normalized_action is GovernanceAction.RESTORE:
+            if handle.state == WorkerState.STARVING:
+                self.update_state(worker_id, WorkerState.ACTIVE)
+            runtime_effect = "restored"
+        elif normalized_action in (GovernanceAction.FREEZE, GovernanceAction.RECLAIM):
+            runtime_effect = "reaped"
+            self.reap_by_id(
+                worker_id,
+                reason=f"governance:{normalized_action.value.lower()}:{reason}",
+            )
+            with self._lock:
+                handle = self._workers[worker_id]
+            self._project_governance_state_onto_handle(handle, governance_state)
+
+        self._emit_lifecycle_event(
+            "worker.governance.updated",
+            {
+                "worker_id": worker_id,
+                "action": normalized_action.value,
+                "status": governance_state.status.value,
+                "runtime_effect": runtime_effect,
+            },
+        )
+        return {
+            "worker_id": worker_id,
+            "governance_status": governance_state.status.value,
+            "runtime_effect": runtime_effect,
+            "last_action": event.action.value,
+            "last_reason": event.reason,
+        }
+
     def reap_by_id(self, worker_id: str, reason: str = "explicit_reap") -> WorkerBundle:
         """Terminate a worker by ID and return its lifecycle bundle.
 
@@ -1087,6 +1154,51 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             logger.debug("[SwarmLifecycleManager] metadata persistence skipped: %s", exc)
 
+    def _governance_state_from_handle(self, handle: WorkerHandle):
+        """Rebuild a GovernanceState from handle attributes."""
+        from nucleus.interfaces.lineage_governance import (
+            GovernanceAction,
+            GovernanceState,
+            GovernanceStatus,
+            InvalidGovernanceTransition,
+        )
+
+        status_raw = str(getattr(handle, "governance_status", "") or "ACTIVE").upper()
+        try:
+            status = GovernanceStatus(status_raw)
+        except ValueError:
+            status = GovernanceStatus.ACTIVE
+
+        state = GovernanceState(status=status)
+        history = getattr(handle, "governance_history", [])
+        if not isinstance(history, list):
+            return state
+        if history and status is not GovernanceStatus.ACTIVE:
+            state = GovernanceState()
+        for item in history:
+            if not isinstance(item, dict) or "action" not in item:
+                continue
+            try:
+                state.apply_action(
+                    GovernanceAction(str(item["action"]).upper()),
+                    actor_id=str(item.get("actor_id", "")),
+                    reason=str(item.get("reason", "")),
+                    occurred_at=str(item.get("occurred_at", "")) or None,
+                )
+            except (InvalidGovernanceTransition, ValueError):
+                continue
+        if not history:
+            state.status = status
+        return state
+
+    @staticmethod
+    def _project_governance_state_onto_handle(handle: WorkerHandle, governance_state) -> None:
+        """Persist governance status/history back onto a live handle."""
+        handle.governance_status = governance_state.status.value
+        handle.governance_history = [
+            event.to_dict() for event in governance_state.history
+        ]
+
     def _emit_lifecycle_event(self, event_type: str, payload: dict) -> None:
         """Emit a lifecycle event on the EventBus. Best-effort; never disrupts core logic."""
         try:
@@ -1219,6 +1331,19 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             return {"status": "error", "message": f"Unknown state: {new_state_str}"}
         self.update_state(worker_id, new_state)
         return {"status": "ok", "worker_id": worker_id, "new_state": new_state_str}
+
+    def _handle_governance_action(self, params: dict[str, Any]) -> dict[str, Any]:
+        worker_id = params.get("worker_id", "")
+        action = params.get("action", "")
+        actor_id = params.get("actor_id", "")
+        reason = params.get("reason", "")
+        result = self.apply_governance_action(
+            worker_id,
+            action=action,
+            actor_id=actor_id,
+            reason=reason,
+        )
+        return {"status": "ok", **result}
 
     def _handle_list_active(self, params: dict[str, Any]) -> dict[str, Any]:
         handles = self.list_active()

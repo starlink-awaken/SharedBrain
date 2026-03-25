@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from ..quality.gate import QualityGate
     from ..sources.registry import SourceRegistry
     from ..storage.knowledge_store import KnowledgeStore
+    from ..storage.markdown_file_adapter import MarkdownFileStorageAdapter
     from ..utils.deduplicator import ContentDeduplicator
     from ..utils.error_classifier import ErrorClassifier
     from ..utils.rate_limiter import RateLimiter
@@ -114,7 +115,7 @@ class HarvestOrchestrator:
         deduplicator: ContentDeduplicator | None = None,
         error_classifier: ErrorClassifier | None = None,
         version_tracker: ContentVersionTracker | None = None,
-        markdown_storage=None,  # MarkdownFileStorageAdapter | None
+        markdown_storage: MarkdownFileStorageAdapter | None = None,
     ):
         """
         Initialize orchestrator with production enhancements
@@ -274,9 +275,10 @@ class HarvestOrchestrator:
             if self.markdown_storage and passed_items:
                 for item in passed_items:
                     try:
-                        # Get category from source config
-                        category = getattr(source, "category", "research")
-                        subcategory = getattr(source, "subcategory", "general")
+                        # Get category from source metadata
+                        metadata = getattr(source, "metadata", {}) or {}
+                        category = metadata.get("category", "research")
+                        subcategory = metadata.get("subcategory", "general")
 
                         md_path = await self.markdown_storage.store_knowledge(
                             uri=item.knowledge.uri,

@@ -44,13 +44,13 @@ from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
     register_node,
 )
 from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 BOS_ROOT = str(ensure_project_root_on_sys_path())
 
-# Force DB paths to local to avoid SMB I/O errors with WAL mode
-# Use absolute paths to avoid os.makedirs("") error
-os.environ["BOS_REGISTRY_DB"] = os.path.join(BOS_ROOT, "registry.db")
-os.environ["BOS_MESSAGES_DB"] = os.path.join(BOS_ROOT, "messages.db")
+os.environ["BOS_ROOT"] = BOS_ROOT
+os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
+os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
 
 
 def run_passive_worker(instance_id, persona, capabilities):
@@ -78,7 +78,7 @@ def run_passive_worker(instance_id, persona, capabilities):
 if __name__ == "__main__":
     click.echo("Initializing Passive Workers Daemon with CapabilityRegistry...")
     # Clean DBs for clean demo
-    db_path = os.environ["BOS_MESSAGES_DB"]
+    db_path = os.environ["BOS_ROUTER_DB"]
     reg_path = os.environ["BOS_REGISTRY_DB"]
     if os.path.exists(reg_path):
         os.remove(reg_path)

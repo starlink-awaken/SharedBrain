@@ -147,6 +147,160 @@ class TestDispatchToSwarm:
 
         mock_swarm.spawn.assert_called_once_with("*", 1.0, "Test task")
 
+    def test_dispatch_to_swarm_forwards_soul_context(self):
+        """dispatch_to_swarm() forwards cockpit/sovereignty context to spawn()."""
+        orch = _make_orchestrator()
+        expected_handle = _make_worker_handle()
+        soul_context = {
+            "role_id": "work-assistant",
+            "node_id": "node-cockpit",
+            "owner_id": "@prime",
+            "session_id": "sess-cockpit",
+            "cockpit_mode": True,
+            "governance_scope": "cockpit",
+            "risk_tier": "high",
+        }
+
+        mock_swarm = MagicMock()
+        mock_swarm.spawn.return_value = expected_handle
+        orch._swarm_manager = mock_swarm
+
+        handle = orch.dispatch_to_swarm(
+            "Draft the executive plan",
+            capability="agent.cli.work",
+            eu_budget=2.5,
+            soul_context=soul_context,
+        )
+
+        passed_context = mock_swarm.spawn.call_args.kwargs["soul_context"]
+        assert passed_context["role_id"] == soul_context["role_id"]
+        assert passed_context["node_id"] == soul_context["node_id"]
+        assert passed_context["owner_id"] == soul_context["owner_id"]
+        assert passed_context["session_id"] == soul_context["session_id"]
+        assert passed_context["cockpit_mode"] is True
+        assert handle is expected_handle
+
+    def test_dispatch_to_swarm_enriches_soul_context_with_orchestration_hint(self):
+        """dispatch_to_swarm() injects orchestration metadata without mutating caller input."""
+        orch = _make_orchestrator()
+        expected_handle = _make_worker_handle()
+        soul_context = {
+            "role_id": "work-assistant",
+            "node_id": "node-cockpit",
+            "owner_id": "@prime",
+            "session_id": "sess-cockpit",
+            "cockpit_mode": True,
+            "governance_scope": "cockpit",
+            "risk_tier": "high",
+        }
+
+        mock_swarm = MagicMock()
+        mock_swarm.spawn.return_value = expected_handle
+        orch._swarm_manager = mock_swarm
+
+        orch.dispatch_to_swarm(
+            "Draft the executive plan",
+            capability="agent.cli.work",
+            eu_budget=2.5,
+            soul_context=soul_context,
+        )
+
+        passed_context = mock_swarm.spawn.call_args.kwargs["soul_context"]
+        assert passed_context is not soul_context
+        assert "orchestration" not in soul_context
+        assert passed_context["orchestration"]["goal"] == "Draft the executive plan"
+        assert passed_context["orchestration"]["target"] == "agent.cli.work"
+        assert passed_context["orchestration"]["input_payload"] == {
+            "dispatch_capability": "agent.cli.work",
+            "dispatch_eu_budget": 2.5,
+        }
+
+    def test_dispatch_to_swarm_projects_orchestration_metadata_onto_handle(self):
+        """dispatch_to_swarm() annotates the returned handle with orchestration metadata."""
+        orch = _make_orchestrator()
+        expected_handle = _make_worker_handle(WorkerState.ACTIVE)
+        soul_context = {
+            "role_id": "work-assistant",
+            "node_id": "node-cockpit",
+            "owner_id": "@prime",
+            "session_id": "sess-cockpit",
+            "cockpit_mode": True,
+            "governance_scope": "cockpit",
+            "risk_tier": "high",
+        }
+
+        mock_swarm = MagicMock()
+        mock_swarm.spawn.return_value = expected_handle
+        orch._swarm_manager = mock_swarm
+
+        handle = orch.dispatch_to_swarm(
+            "Draft the executive plan",
+            capability="agent.cli.work",
+            eu_budget=2.5,
+            soul_context=soul_context,
+        )
+
+        assert getattr(handle, "orchestration_target", "") == "agent.cli.work"
+        assert getattr(handle, "control_plane", "") == "cockpit"
+        assert getattr(handle, "controller_session_id", "") == "sess-cockpit"
+        assert getattr(handle, "orchestration_id", "").startswith("orch-")
+
+    def test_dispatch_to_swarm_frozen_governance_blocks_dispatch(self):
+        """Frozen governance state should block swarm dispatch before spawn()."""
+        orch = _make_orchestrator()
+        soul_context = {
+            "role_id": "work-assistant",
+            "node_id": "node-cockpit",
+            "owner_id": "@prime",
+            "session_id": "sess-cockpit",
+            "cockpit_mode": True,
+            "governance_scope": "cockpit",
+            "governance_status": "FROZEN",
+        }
+
+        mock_swarm = MagicMock()
+        orch._swarm_manager = mock_swarm
+
+        with pytest.raises(SwarmDispatchError, match="FROZEN"):
+            orch.dispatch_to_swarm(
+                "Do not dispatch this frozen worker",
+                capability="agent.cli.work",
+                eu_budget=2.5,
+                soul_context=soul_context,
+            )
+
+        mock_swarm.spawn.assert_not_called()
+
+    def test_dispatch_to_swarm_degraded_governance_caps_budget(self):
+        """Degraded governance state should lower the runtime budget before spawn()."""
+        orch = _make_orchestrator()
+        expected_handle = _make_worker_handle(WorkerState.ACTIVE)
+        soul_context = {
+            "role_id": "work-assistant",
+            "node_id": "node-cockpit",
+            "owner_id": "@prime",
+            "session_id": "sess-cockpit",
+            "cockpit_mode": True,
+            "governance_scope": "cockpit",
+            "governance_status": "DEGRADED",
+        }
+
+        mock_swarm = MagicMock()
+        mock_swarm.spawn.return_value = expected_handle
+        orch._swarm_manager = mock_swarm
+
+        orch.dispatch_to_swarm(
+            "Run in safe mode",
+            capability="agent.cli.work",
+            eu_budget=2.5,
+            soul_context=soul_context,
+        )
+
+        assert mock_swarm.spawn.call_args.args[1] == 0.5
+        passed_context = mock_swarm.spawn.call_args.kwargs["soul_context"]
+        assert passed_context["governance_status"] == "DEGRADED"
+        assert passed_context["orchestration"]["input_payload"]["dispatch_eu_budget"] == 0.5
+
     def test_dispatch_to_swarm_swarm_unavailable_raises_error(self):
         """SwarmDispatchError is raised when SwarmLifecycleManager cannot be loaded."""
         orch = _make_orchestrator()
@@ -241,6 +395,26 @@ class TestGetSwarmResults:
         assert bundle.total_tasks == 1
         assert bundle.successful_tasks == 1
         assert bundle.total_eu_consumed == pytest.approx(tr.eu_consumed)
+
+    def test_get_swarm_results_preserves_orchestration_metadata(self):
+        """Returned bundle keeps orchestration metadata from the worker handle."""
+        orch = _make_orchestrator()
+        handle = _make_worker_handle(WorkerState.REAPED)
+        handle.orchestration_id = "orch-bridge-001"
+        handle.orchestration_target = "agent.cli.work"
+        handle.control_plane = "cockpit"
+        tr = _make_task_result(handle.worker_id)
+        object.__setattr__(handle, "_task_results", [tr])
+
+        mock_swarm = MagicMock()
+        mock_swarm.get_handle.return_value = handle
+        orch._swarm_manager = mock_swarm
+
+        bundle = orch.get_swarm_results(handle.worker_id)
+
+        assert getattr(bundle, "orchestration_id", "") == "orch-bridge-001"
+        assert getattr(bundle, "orchestration_target", "") == "agent.cli.work"
+        assert getattr(bundle, "control_plane", "") == "cockpit"
 
     def test_get_swarm_results_returns_bundle_when_crystallizing(self):
         """Returns a WorkerBundle when the worker is in CRYSTALLIZING state."""
@@ -352,6 +526,49 @@ class TestWaitForSwarm:
         bundle = orch.wait_for_swarm("any-worker", timeout_s=5.0)
         assert bundle is not None
         assert call_count == 3
+
+
+class TestAggregateResults:
+    def test_aggregate_results_projects_orchestration_metadata(self):
+        """aggregate_results() keeps per-worker orchestration metadata on the report."""
+        orch = _make_orchestrator()
+        handle = _make_worker_handle(WorkerState.REAPED)
+        handle.orchestration_id = "orch-bridge-002"
+        handle.orchestration_target = "agent.cli.work"
+        handle.control_plane = "cockpit"
+        object.__setattr__(handle, "_task_results", [_make_task_result(handle.worker_id)])
+
+        mock_swarm = MagicMock()
+        mock_swarm.get_handle.return_value = handle
+        orch._swarm_manager = mock_swarm
+
+        report = orch.aggregate_results([handle.worker_id], task_id="TASK-AGG-001")
+
+        metadata = getattr(report, "orchestration_metadata", {})
+        assert handle.worker_id in metadata
+        assert metadata[handle.worker_id]["orchestration_id"] == "orch-bridge-002"
+        assert metadata[handle.worker_id]["orchestration_target"] == "agent.cli.work"
+        assert metadata[handle.worker_id]["control_plane"] == "cockpit"
+
+    def test_aggregate_results_renders_orchestration_metadata_in_markdown(self):
+        """Rendered markdown includes orchestration metadata for audit visibility."""
+        orch = _make_orchestrator()
+        handle = _make_worker_handle(WorkerState.REAPED)
+        handle.orchestration_id = "orch-bridge-003"
+        handle.orchestration_target = "agent.cli.work"
+        handle.control_plane = "cockpit"
+        object.__setattr__(handle, "_task_results", [_make_task_result(handle.worker_id)])
+
+        mock_swarm = MagicMock()
+        mock_swarm.get_handle.return_value = handle
+        orch._swarm_manager = mock_swarm
+
+        report = orch.aggregate_results([handle.worker_id], task_id="TASK-AGG-002")
+
+        assert "## Orchestration Metadata" in report.markdown_report
+        assert "orch-bridge-003" in report.markdown_report
+        assert "agent.cli.work" in report.markdown_report
+        assert "cockpit" in report.markdown_report
 
 
 class TestExceptionBoundaries:
@@ -575,6 +792,74 @@ class TestResultBusPostAndDrain:
         bus.post_result(_make_task_result("w-6"))
         assert fired == [], "Cleared callback should not fire on new posts"
 
+    def test_result_bus_list_results_preserves_orchestration_metadata(self):
+        """Persisted result snapshots retain orchestration and control-plane fields."""
+        bus = ResultBus.get_instance()
+        result = _make_task_result("w-meta")
+        result.orchestration_id = "orch-777"
+        result.orchestration_target = "agent_cli:review"
+        result.orchestration_goal = "Review synthesis"
+        result.control_plane = "cockpit"
+        result.controller_session_id = "sess-123"
+        result.controller_node_id = "node-abc"
+
+        bus.post_result(result)
+
+        listed = bus.list_results()
+        assert listed
+        record = next(item for item in listed if item["worker_id"] == "w-meta")
+        assert record["orchestration_id"] == "orch-777"
+        assert record["orchestration_target"] == "agent_cli:review"
+        assert record["orchestration_goal"] == "Review synthesis"
+        assert record["control_plane"] == "cockpit"
+        assert record["controller_session_id"] == "sess-123"
+        assert record["controller_node_id"] == "node-abc"
+
+    def test_result_bus_apply_governance_action_updates_persisted_status(self):
+        """Governance action should update persisted result state and history."""
+        bus = ResultBus.get_instance()
+        result = _make_task_result("w-govern")
+        result.task_id = "task-govern"
+        bus.post_result(result)
+
+        updated = bus.apply_governance_action(
+            task_id="task-govern",
+            worker_id="w-govern",
+            action="freeze",
+            actor_id="governance-core",
+            reason="manual freeze",
+        )
+
+        assert updated["governance_status"] == "FROZEN"
+        assert updated["last_action"] == "FREEZE"
+        listed = bus.list_results()
+        record = next(item for item in listed if item["worker_id"] == "w-govern")
+        assert record["governance_status"] == "FROZEN"
+        assert record["governance_history"][-1]["reason"] == "manual freeze"
+
+    def test_result_bus_apply_governance_action_returns_task_scope_batch_metadata(self):
+        """Task-scoped governance updates should report affected workers explicitly."""
+        bus = ResultBus.get_instance()
+        result_a = _make_task_result("w-batch-a")
+        result_a.task_id = "task-batch"
+        result_b = _make_task_result("w-batch-b")
+        result_b.task_id = "task-batch"
+        bus.post_result(result_a)
+        bus.post_result(result_b)
+
+        updated = bus.apply_governance_action(
+            task_id="task-batch",
+            worker_id=None,
+            action="downgrade",
+            actor_id="governance-core",
+            reason="safe mode",
+        )
+
+        assert updated["target_scope"] == "task"
+        assert updated["affected_count"] == 2
+        assert updated["affected_workers"] == ["w-batch-a", "w-batch-b"]
+        assert updated["governance_status"] == "DEGRADED"
+
 
 class TestResultBusThreadSafety:
     """Concurrent access must be race-condition-free."""
@@ -677,3 +962,44 @@ class TestSwarmResultCollectorPostsToResultBus:
         collector._handle_message(msg)
 
         assert ResultBus.get_instance().drain_results("some-worker") == []
+
+    def test_swarm_result_collector_preserves_orchestration_metadata(self):
+        """TASK_RESULT payload metadata is carried through callback and ResultBus."""
+        received_by_primary_cb: list[TaskResult] = []
+        collector = SwarmResultCollector(result_callback=lambda r: received_by_primary_cb.append(r))
+
+        worker_id = f"w-{uuid.uuid4().hex[:6]}"
+        msg = {
+            "id": "msg-003",
+            "source": worker_id,
+            "content": {
+                "type": "TASK_RESULT",
+                "task_id": "task-meta",
+                "worker_id": worker_id,
+                "success": True,
+                "output": "all good",
+                "eu_consumed": 1.5,
+                "duration_s": 0.3,
+                "quality_score": 0.95,
+                "error": "",
+                "orchestration_id": "orch-888",
+                "orchestration_target": "agent_cli:writer",
+                "orchestration_goal": "Write summary",
+                "control_plane": "cockpit",
+                "controller_session_id": "sess-456",
+                "controller_node_id": "node-def",
+            },
+        }
+
+        collector._handle_message(msg)
+
+        result = received_by_primary_cb[0]
+        assert result.orchestration_id == "orch-888"
+        assert result.orchestration_target == "agent_cli:writer"
+        assert result.orchestration_goal == "Write summary"
+        assert result.control_plane == "cockpit"
+        assert result.controller_session_id == "sess-456"
+        assert result.controller_node_id == "node-def"
+
+        bus_results = ResultBus.get_instance().drain_results(worker_id)
+        assert bus_results[0].orchestration_id == "orch-888"

@@ -23,6 +23,7 @@ Authority: docs/AGENTS.md
 | [46-health-check-guide.md](46-health-check-guide.md) | 健康检查指南——服务健康验证、状态监控 |
 | [43-slo-baseline.md](43-slo-baseline.md) | SLO 基线——关键端点目标与告警基线 |
 | [60-troubleshooting-guide.md](60-troubleshooting-guide.md) | 故障排查指南——常见问题、诊断流程、应急响应 |
+| [hive-sovereignty-runbook.md](hive-sovereignty-runbook.md) | Hive Sovereignty 运行手册——驾驶舱、onboarding、编排与谱系治理异常处置 |
 | [build-tools/makefile](build-tools/makefile) | Makefile——构建自动化工具配置 |
 
 ## 推荐使用顺序
@@ -34,6 +35,7 @@ Authority: docs/AGENTS.md
 
 **深度部署 / 定制**:
 1. [46-runbook.md](46-runbook.md) — 查看恢复、备份与值班处理流程
+2. [hive-sovereignty-runbook.md](hive-sovereignty-runbook.md) — 查看主权协议相关的运行与审计流程
 
 **系统自举**:
 1. [41-bootstrap-usage.md](41-bootstrap-usage.md)

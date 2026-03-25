@@ -19,6 +19,7 @@ class AggregatedReport:
     errors: list[str] = field(default_factory=list)
     eu_consumed: float = ...
     duration_s: float = ...
+    orchestration_metadata: dict[str, dict[str, str]] = field(default_factory=dict)
     created_at: float = field(default_factory=time.time)
 
 class ResultAggregator(BaseMembrane):

@@ -82,20 +82,14 @@ class DownstreamTrigger:
 
     def __init__(
         self,
-        enable_index_update: bool = True,
-        enable_factgraph_update: bool = True,
         processing_delay_seconds: float = 1.0,
     ) -> None:
         """
         初始化下游触发器
 
         Args:
-            enable_index_update: 是否启用索引更新
-            enable_factgraph_update: 是否启用FactGraph更新
             processing_delay_seconds: 处理延迟(秒)，避免频繁触发
         """
-        self.enable_index_update = enable_index_update
-        self.enable_factgraph_update = enable_factgraph_update
         self.processing_delay = processing_delay_seconds
         self._last_processed: dict[str, float] = {}
         self._lock = asyncio.Lock()
@@ -127,23 +121,17 @@ class DownstreamTrigger:
 
 
 def get_downstream_trigger(
-    enable_index_update: bool = True,
-    enable_factgraph_update: bool = True,
     processing_delay_seconds: float = 1.0,
 ) -> DownstreamTrigger:
     """
     工厂函数：获取下游触发器实例
 
     Args:
-        enable_index_update: 是否启用索引更新
-        enable_factgraph_update: 是否启用FactGraph更新
         processing_delay_seconds: 处理延迟
 
     Returns:
         DownstreamTrigger实例
     """
     return DownstreamTrigger(
-        enable_index_update=enable_index_update,
-        enable_factgraph_update=enable_factgraph_update,
         processing_delay_seconds=processing_delay_seconds,
     )

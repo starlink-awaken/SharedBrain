@@ -3,7 +3,7 @@ Type: Index
 Status: ACTIVE
 Layer: L4
 Summary: User guides section index — operational manuals for Masters, Architects, and Operators working with SharedBrain B-OS
-Updated: '2026-03-07'
+Updated: '2026-03-26'
 Authority: docs/AGENTS.md
 ---
 
@@ -21,6 +21,8 @@ Authority: docs/AGENTS.md
 | [32-operator-manual.md](32-operator-manual.md) | 操作员手册——日常运维操作、系统管理和维护任务 |
 | [34-meta-swarm-guide.md](34-meta-swarm-guide.md) | Meta-Swarm 协议指南——通过 MCP 编排外部 CLI 代理 (Claude Code) |
 | [33-cli-guide.md](33-cli-guide.md) | CLI 命令参考——`bos` 命令行工具完整使用指南 |
+| [36-governance-cockpit-demo.md](36-governance-cockpit-demo.md) | Governance Cockpit Demo 指南——生成 snapshot、HTML mock 与 demo bundle 的操作手册 |
+| [37-governance-cockpit-demo-showcase.html](37-governance-cockpit-demo-showcase.html) | Governance Cockpit Demo 静态样板页——仓库内置的 showcase 页面，可直接打开查看 cockpit demo 效果 |
 
 ## 使用说明
 

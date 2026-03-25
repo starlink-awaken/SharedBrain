@@ -16,6 +16,7 @@ import time
 from contextlib import closing
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -50,8 +51,7 @@ _log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 
-BOS_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
-DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BOS_ROOT, "messages.db"))
+DB_PATH = os.environ.get("BOS_ROUTER_DB", str(ProjectPaths.get_core_db_path("messages.db")))
 
 
 class DistributedMessageJanitor(BaseMembrane):

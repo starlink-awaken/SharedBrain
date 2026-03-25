@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Governance Cockpit Demo Showcase</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      padding: 32px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #f5f7fb 0%, #eef4ff 100%);
+      color: #172033;
+    }
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+    .hero {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 18px 50px rgba(23, 32, 51, 0.10);
+      border-top: 10px solid #d97706;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 32px;
+    }
+    .hero p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card, .command-card, .task-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(23, 32, 51, 0.08);
+    }
+    .task-card.warning { border-left: 8px solid #d97706; }
+    .task-card.success { border-left: 8px solid #16a34a; }
+    .eyebrow {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .task-card h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.warning {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+    .pill.success {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .pill.info {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .command-card code {
+      display: block;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      overflow-wrap: anywhere;
+    }
+    .footer {
+      color: #64748b;
+      font-size: 14px;
+    }
+    a {
+      color: #1d4ed8;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Governance Cockpit Demo Showcase</h1>
+      <p>
+        这是仓库内置的静态样板页，用来展示 Hive Sovereignty 治理驾驶舱在
+        “总览页 + task 页面 + HTML bundle” 形态下大概会长成什么样。
+        真正的实时页面建议使用
+        <code>bos governance cockpit --snapshot --html --bundle-dir ...</code>
+        生成。
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <span class="eyebrow">Total Tasks</span>
+        <div class="value">2</div>
+      </article>
+      <article class="card">
+        <span class="eyebrow">Attention</span>
+        <div class="value">1</div>
+      </article>
+      <article class="card">
+        <span class="eyebrow">Stable</span>
+        <div class="value">1</div>
+      </article>
+      <article class="card">
+        <span class="eyebrow">Generated At</span>
+        <div class="value" style="font-size: 20px;">2026-03-26</div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="task-card warning">
+        <h2>task-cockpit-bundle-a</h2>
+        <div class="meta">
+          <span class="pill warning">warning</span>
+          <span class="pill info">live_degraded_workers</span>
+          <span class="pill warning">Enter Safe Mode</span>
+        </div>
+        <p>优先级更高的治理项应该放在首页上方，先看风险，再决定是否进入单 task 页面。</p>
+      </article>
+      <article class="task-card success">
+        <h2>task-cockpit-bundle-b</h2>
+        <div class="meta">
+          <span class="pill success">stable</span>
+          <span class="pill info">Review Audit</span>
+        </div>
+        <p>稳定项继续保留在总览里，但应该自然排在风险项之后，避免值班时先看错重点。</p>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="command-card">
+        <span class="eyebrow">Single Task HTML</span>
+        <code>bos governance cockpit --task-id task-cockpit-bundle-a --snapshot --html --output /tmp/cockpit.html</code>
+      </article>
+      <article class="command-card">
+        <span class="eyebrow">Bundle Demo</span>
+        <code>bos governance cockpit --task-id task-cockpit-bundle-a --snapshot --html --bundle-dir /tmp/cockpit-demo --bundle-tasks task-cockpit-bundle-b</code>
+      </article>
+    </section>
+
+    <p class="footer">
+      相关说明见
+      <a href="./36-governance-cockpit-demo.md">Governance Cockpit Demo Guide</a>。
+    </p>
+  </main>
+</body>
+</html>

@@ -64,7 +64,7 @@ Tags:
 - Node Identity Contract
 - Sovereignty Contract
 - Possession Contract v2
-- Cockpit Mode 定义
+- Cockpit Mode 定义（第一版已落地）
 
 ### Program B — Mount & Memory
 
@@ -139,4 +139,3 @@ Tags:
 执行顺序见：
 
 - `docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
-

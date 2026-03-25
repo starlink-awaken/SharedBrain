@@ -39,26 +39,12 @@ import time
 import uuid
 from pathlib import Path
 
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
-# Use BOS_ROOT environment variable if available, otherwise assume we are in nucleus/Z-Microkernel/organs
-BOS_ROOT = os.environ.get("BOS_ROOT")
-
-
-# Use BOS_ROOT environment variable if available, otherwise assume we are in nucleus/Z-Microkernel/organs
-BOS_ROOT = os.environ.get("BOS_ROOT")
-if not BOS_ROOT:
-    # Fallback: resolve from current file location
-    # current: nucleus/Z-Microkernel/organs/bos_agent_router_bridge.py
-    # root: ../../../
-    BOS_ROOT = str(Path(__file__).parent.parent.parent.parent.resolve())
-
-# CONFIG: Load paths from environment or default to standard locations
-# This allows overriding the data directory for testing or different deployments
-DATA_DIR = os.environ.get("BOS_DATA_DIR", os.path.join(BOS_ROOT, "organs", "D-Execution", "data"))
-BRIDGE_DATA_DIR = os.path.join(DATA_DIR, "bos_mcp")
-DB_PATH = os.environ.get("BOS_ROUTER_DB", os.path.join(BRIDGE_DATA_DIR, "messages.db"))
+BOS_ROOT = os.environ.get("BOS_ROOT") or str(ProjectPaths.root())
+DB_PATH = os.environ.get("BOS_ROUTER_DB", str(ProjectPaths.get_core_db_path("messages.db")))
 
 
 def _connect() -> sqlite3.Connection:

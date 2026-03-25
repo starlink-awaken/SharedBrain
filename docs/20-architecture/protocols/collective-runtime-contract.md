@@ -49,6 +49,8 @@
 ### DomainCapabilityCatalog
 
 必须能通过 `metadata` 持久化 collective runtime 治理字段。
+同时 `ExtensionRecord` 必须暴露显式 `governance_metadata` 视图，
+避免调用方重复手写键筛选逻辑。
 
 ## 4. 一阶段实现策略
 
@@ -74,4 +76,3 @@
 2. `ExtensionManifest` 和 `InstalledExtension` 能表达这些字段
 3. `DomainCapabilityCatalog` 能保留这些字段并支持发现
 4. 不破坏现有 extension framework 的基础行为
-

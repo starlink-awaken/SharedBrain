@@ -25,6 +25,7 @@ import time
 from dataclasses import dataclass
 
 import pytest
+from rich.console import Console
 
 # ── Subject Under Test ────────────────────────────────────────────────────────
 from organs.D_Execution.organs.result_aggregator import AggregatedReport, ResultAggregator
@@ -377,6 +378,7 @@ class TestToMarkdown:
             "errors": ["worker failed: timeout"],
             "eu_consumed": 6.0,
             "duration_s": 4.5,
+            "orchestration_metadata": {},
             "created_at": time.time(),
         }
         defaults.update(kw)
@@ -434,6 +436,30 @@ class TestToMarkdown:
         assert "0.900" in md
         assert "3.00" in md
 
+    def test_orchestration_metadata_section_when_present(self):
+        """Markdown includes orchestration metadata table when provided."""
+        md = self.agg.to_markdown(
+            self._report(
+                orchestration_metadata={
+                    "worker-a": {
+                        "orchestration_id": "orch-123",
+                        "orchestration_target": "agent_cli:research",
+                        "control_plane": "cockpit",
+                    }
+                }
+            )
+        )
+        assert "## Orchestration Metadata" in md
+        assert "worker-a" in md
+        assert "orch-123" in md
+        assert "agent_cli:research" in md
+        assert "cockpit" in md
+
+    def test_no_orchestration_metadata_section_when_empty(self):
+        """Markdown omits orchestration metadata section when no data exists."""
+        md = self.agg.to_markdown(self._report(orchestration_metadata={}))
+        assert "## Orchestration Metadata" not in md
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tests — to_rich_panel()
@@ -459,6 +485,7 @@ class TestToRichPanel:
             "errors": ["one error"],
             "eu_consumed": 8.0,
             "duration_s": 5.0,
+            "orchestration_metadata": {},
             "created_at": time.time(),
         }
         defaults.update(kw)
@@ -491,3 +518,24 @@ class TestToRichPanel:
         """Panel uses yellow border when some workers fail but not all."""
         panel = self.agg.to_rich_panel(self._report(failed=1, successful=3, success_rate=0.75))
         assert panel.border_style == "yellow"
+
+    def test_panel_renders_orchestration_metadata_summary(self):
+        """Panel body includes orchestration summary for the first workers."""
+        panel = self.agg.to_rich_panel(
+            self._report(
+                orchestration_metadata={
+                    "worker-a": {
+                        "orchestration_id": "orch-123",
+                        "orchestration_target": "agent_cli:research",
+                        "control_plane": "cockpit",
+                    }
+                }
+            )
+        )
+        console = Console(record=True, width=120)
+        console.print(panel)
+        rendered = console.export_text()
+        assert "Orchestration:" in rendered
+        assert "worker-a" in rendered
+        assert "agent_cli:research" in rendered
+        assert "cockpit" in rendered

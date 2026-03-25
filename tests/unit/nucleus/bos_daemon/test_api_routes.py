@@ -308,6 +308,59 @@ class TestRpcEndpoint:
         resp = client.post("/bos/rpc", content=b"")
         assert resp.status_code in {400, 422}
 
+    def test_rpc_execution_swarm_governance_action_uses_execution_fallback(
+        self, client, monkeypatch
+    ):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon import rpc_dispatcher
+
+        class _RouterStub:
+            @classmethod
+            async def call(cls, uri: str, params: dict | None = None):
+                return {"status": "error", "message": "Resource 'swarm' not found"}
+
+        async def _fake_fallback(uri: str, params: dict[str, object]) -> dict[str, object]:
+            assert uri == "bos://execution/swarm/governance_action"
+            assert params["worker_id"] == "worker-1"
+            return {
+                "status": "success",
+                "data": {
+                    "worker_id": "worker-1",
+                    "governance_status": "FROZEN",
+                    "runtime_effect": "reaped",
+                    "last_action": "FREEZE",
+                    "last_reason": "manual freeze",
+                },
+            }
+
+        monkeypatch.setattr(_api_mod, "_get_router", lambda: _RouterStub)
+        monkeypatch.setattr(rpc_dispatcher, "_fallback_execution_dispatch", _fake_fallback)
+
+        resp = client.post(
+            "/bos/rpc",
+            json={
+                "uri": "bos://execution/swarm/governance_action",
+                "params": {
+                    "worker_id": "worker-1",
+                    "action": "freeze",
+                    "actor_id": "governance-core",
+                    "reason": "manual freeze",
+                },
+            },
+        )
+
+        assert resp.status_code == 200
+        assert resp.json() == {
+            "status": "success",
+            "data": {
+                "worker_id": "worker-1",
+                "governance_status": "FROZEN",
+                "runtime_effect": "reaped",
+                "last_action": "FREEZE",
+                "last_reason": "manual freeze",
+            },
+        }
+
 
 # =============================================================================
 # POST /call — legacy RPC alias (TEST-03-RPC-02)

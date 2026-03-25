@@ -104,6 +104,9 @@ def clean_env():
         "BOS_SOUL_PATH",
         "BOS_MCP_ENDPOINT",
         "BOS_CONTEXT_FILE",
+        "BOS_CONTROL_PLANE",
+        "BOS_CONTROLLER_SESSION_ID",
+        "BOS_CONTROLLER_NODE_ID",
     ]
     saved = {k: os.environ.pop(k, None) for k in bos_keys}
     yield
@@ -259,6 +262,105 @@ class TestInjectIdentity:
         env: dict = {}
         hatcher._inject_identity("w-1", {"id": "s"}, env, context_file="/tmp/ctx.json")
         assert env["BOS_CONTEXT_FILE"] == "/tmp/ctx.json"
+
+    def test_injects_cockpit_control_plane_metadata(self, hatcher):
+        env: dict = {}
+        hatcher._inject_identity(
+            "w-1",
+            {"id": "s"},
+            env,
+            soul_context={
+                "cockpit_mode": True,
+                "session_id": "sess-cockpit",
+                "node_id": "cockpit-node",
+            },
+        )
+        assert env["BOS_CONTROL_PLANE"] == "cockpit"
+        assert env["BOS_CONTROLLER_SESSION_ID"] == "sess-cockpit"
+        assert env["BOS_CONTROLLER_NODE_ID"] == "cockpit-node"
+
+    def test_agent_cli_context_contains_onboarding_payload(self, hatcher, tmp_path):
+        spore = _agent_spore(command=["/usr/bin/env", "true"])
+        soul_context = {
+            "role_id": "digital-twin",
+            "node_id": "cockpit-node",
+            "owner_id": "@Prime",
+            "governance_scope": "cockpit",
+            "cockpit_mode": True,
+            "session_id": "sess-cockpit",
+        }
+
+        with patch("organs.D_Execution.organs.engine.hatcher.subprocess.Popen", return_value=_mock_popen()):
+            handle = hatcher._hatch_agent_cli(
+                spore,
+                task_prompt="Do the thing",
+                eu_budget=10.0,
+                soul_context=soul_context,
+            )
+
+        loaded = read_worker_context(handle.context_file)
+        assert loaded.onboarding_channel == "agent_cli"
+        assert loaded.onboarding_payload["control_plane"] == "cockpit"
+        assert loaded.onboarding_payload["controller_session_id"] == "sess-cockpit"
+
+    def test_agent_cli_context_contains_collective_orchestration_payload(self, hatcher):
+        spore = _agent_spore(command=["/usr/bin/env", "true"], role_id="work-assistant")
+        soul_context = {
+            "role_id": "digital-twin",
+            "node_id": "cockpit-node",
+            "owner_id": "@Prime",
+            "governance_scope": "cockpit",
+            "cockpit_mode": True,
+            "session_id": "sess-cockpit",
+        }
+
+        with patch("organs.D_Execution.organs.engine.hatcher.subprocess.Popen", return_value=_mock_popen()):
+            handle = hatcher._hatch_agent_cli(
+                spore,
+                task_prompt="Draft the plan",
+                eu_budget=10.0,
+                soul_context=soul_context,
+            )
+
+        loaded = read_worker_context(handle.context_file)
+        assert loaded.orchestration_target == "work-assistant"
+        assert loaded.orchestration_payload["goal"] == "Draft the plan"
+        assert loaded.orchestration_payload["control_plane"] == "cockpit"
+
+    def test_agent_cli_context_prefers_orchestration_hint_from_soul_context(self, hatcher):
+        spore = _agent_spore(command=["/usr/bin/env", "true"], role_id="work-assistant")
+        soul_context = {
+            "role_id": "digital-twin",
+            "node_id": "cockpit-node",
+            "owner_id": "@Prime",
+            "governance_scope": "cockpit",
+            "cockpit_mode": True,
+            "session_id": "sess-cockpit",
+            "orchestration": {
+                "goal": "Dispatch plan from dispatcher",
+                "target": "agent.cli.work",
+                "input_payload": {
+                    "dispatch_capability": "agent.cli.work",
+                    "dispatch_eu_budget": 2.5,
+                },
+            },
+        }
+
+        with patch("organs.D_Execution.organs.engine.hatcher.subprocess.Popen", return_value=_mock_popen()):
+            handle = hatcher._hatch_agent_cli(
+                spore,
+                task_prompt="Draft the plan",
+                eu_budget=10.0,
+                soul_context=soul_context,
+            )
+
+        loaded = read_worker_context(handle.context_file)
+        assert loaded.orchestration_target == "agent.cli.work"
+        assert loaded.orchestration_payload["goal"] == "Dispatch plan from dispatcher"
+        assert loaded.orchestration_payload["input_payload"] == {
+            "dispatch_capability": "agent.cli.work",
+            "dispatch_eu_budget": 2.5,
+        }
 
 
 # ===========================================================================

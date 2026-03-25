@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: demos
 Status: ACTIVE
-Updated: 2026-03-07
+Updated: 2026-03-25
 Authority: 3
 Compiled-From: [demos/README.md]
 Keywords: [demos, examples, scenarios, showcase, prototype, tutorial]
@@ -22,9 +22,11 @@ Keywords: [demos, examples, scenarios, showcase, prototype, tutorial]
 
 > `demos/` 包含 SharedBrain B-OS 能力的可运行演示程序，按场景类别编号组织（01–14）。
 > 每个演示是独立的可执行脚本，覆盖从快速入门到企业级解决方案的完整场景谱系。
-> **版本**: 1.1.0 | **状态**: Production Ready
+> **版本**: 1.2.0 | **状态**: Production Ready | **整理时间**: 2026-03-25
 
 ## 📁 路由表
+
+### 场景演示目录 (01-14)
 
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
@@ -42,9 +44,25 @@ Keywords: [demos, examples, scenarios, showcase, prototype, tutorial]
 | `12-research-solutions/` | 研究解决方案集 | 学术 / 研究场景 |
 | `13-government-solutions/` | 政府解决方案集 | 政务场景 |
 | `14-education-solutions/` | 教育解决方案集 | 教育场景 |
-| `examples/` | 复杂示例资源（被 demos 引用）| 查阅示例数据 / 复杂配置 |
+
+### 工具与资源目录
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `tools/` | 🔧 工具脚本（bootstrap, run_all_demos 等）| 运行 demo |
+| `examples/` | 📦 示例代码和配置 | 查看示例 |
+| `examples/demos/` | 演示示例代码 | 简单演示 |
+| `examples/harness_v2/` | 测试框架示例 | 使用测试框架 |
+| `examples/root/` | 根目录示例代码 | 系统级示例 |
+| `experiments/` | 🔬 实验性脚本 | 查看实验代码 |
+| `experiments/tests/` | 测试脚本集合 | 运行测试 |
 | `uri_router/` | URI 路由演示 | URI 路由系统演示 |
 | `tests/` | Demo 专项测试 | 验证 demo 脚本可运行 |
+
+### 入口文件
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
 | `RUN_ALL.sh` | 一键运行所有 Demo | CI 验证 / 全量演示 |
 | `README.md` | Demo 体系说明 | Demo 总览与导航 |
 
@@ -100,7 +118,7 @@ demos/{NN}-{category}/demo_{NN}_{description}.py
 ## 🔗 依赖关系
 
 - **依赖**：`nucleus/`, `organs/`（被 demo 脚本导入）
-- **依赖**：`demos/examples/`（复杂示例数据）
+- **依赖**：`demos/examples/`（复杂示例数据和简单示例代码）
 - **依赖**：`config/env/`（运行时配置，需预先准备）
 - **关联**：`docs/30-user-guides/`（用户操作手册与 demo 互相参照）
 - **关联**：`bin/`（demo 可能调用 CLI 工具）
@@ -123,6 +141,9 @@ python3 -m py_compile demos/**/*.py && echo "All demos: syntax OK"
 
 # 列出所有可运行 demo
 find demos/ -name "demo_*.py" | sort
+
+# 运行实验脚本
+python3 demos/experiments/attack_recursion_bomb.py
 ```
 
 ## 📚 文档位置

@@ -497,6 +497,106 @@ class TestUpdateState:
         assert mgr._workers[handle.worker_id].state == WorkerState.ACTIVE
 
 
+class TestGovernanceActions:
+    """Tests for runtime governance actions on active swarm workers."""
+
+    def test_apply_governance_action_freeze_reaps_active_worker(self, mgr):
+        """freeze should terminate the worker and mark runtime governance as FROZEN."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+
+        outcome = mgr.apply_governance_action(
+            handle.worker_id,
+            action="freeze",
+            actor_id="governance-core",
+            reason="manual freeze",
+        )
+
+        assert outcome["worker_id"] == handle.worker_id
+        assert outcome["governance_status"] == "FROZEN"
+        assert outcome["runtime_effect"] == "reaped"
+        assert mgr._workers[handle.worker_id].state == WorkerState.REAPED
+        assert getattr(mgr._workers[handle.worker_id], "governance_status", "") == "FROZEN"
+        assert mgr._workers[handle.worker_id].governance_history[-1]["action"] == "FREEZE"
+        mgr._hatcher.terminate.assert_called_once_with(
+            handle.worker_id,
+            reason="governance:freeze:manual freeze",
+        )
+
+    def test_apply_governance_action_reclaim_reaps_active_worker(self, mgr):
+        """reclaim should terminate the worker and mark runtime governance as RECLAIMED."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+
+        outcome = mgr.apply_governance_action(
+            handle.worker_id,
+            action="reclaim",
+            actor_id="governance-core",
+            reason="retire worker",
+        )
+
+        assert outcome["governance_status"] == "RECLAIMED"
+        assert outcome["runtime_effect"] == "reaped"
+        assert mgr._workers[handle.worker_id].state == WorkerState.REAPED
+        assert mgr._workers[handle.worker_id].governance_history[-1]["action"] == "RECLAIM"
+
+    def test_apply_governance_action_downgrade_caps_budget_and_marks_starving(self, mgr):
+        """downgrade should cap budget and force worker into STARVING safe mode."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+
+        outcome = mgr.apply_governance_action(
+            handle.worker_id,
+            action="downgrade",
+            actor_id="governance-core",
+            reason="safe mode",
+        )
+
+        assert outcome["governance_status"] == "DEGRADED"
+        assert outcome["runtime_effect"] == "budget_capped"
+        assert mgr._workers[handle.worker_id].state == WorkerState.STARVING
+        assert mgr._workers[handle.worker_id].eu_budget == 0.5
+        assert mgr._workers[handle.worker_id].governance_history[-1]["action"] == "DOWNGRADE"
+
+    def test_apply_governance_action_restore_recovers_starving_worker(self, mgr):
+        """restore should return a downgraded worker to ACTIVE governance/runtime state."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+        mgr.apply_governance_action(
+            handle.worker_id,
+            action="downgrade",
+            actor_id="governance-core",
+            reason="safe mode",
+        )
+
+        outcome = mgr.apply_governance_action(
+            handle.worker_id,
+            action="restore",
+            actor_id="governance-core",
+            reason="resume normal operation",
+        )
+
+        assert outcome["governance_status"] == "ACTIVE"
+        assert outcome["runtime_effect"] == "restored"
+        assert mgr._workers[handle.worker_id].state == WorkerState.ACTIVE
+        assert getattr(mgr._workers[handle.worker_id], "governance_status", "") == "ACTIVE"
+        assert mgr._workers[handle.worker_id].governance_history[-1]["action"] == "RESTORE"
+
+    def test_handle_governance_action_returns_ok_payload(self, mgr):
+        """BaseMembrane handler should expose runtime governance action results."""
+        handle = mgr.hatch("test-spore", "task", eu_budget=100.0)
+
+        payload = mgr._handle_governance_action(
+            {
+                "worker_id": handle.worker_id,
+                "action": "downgrade",
+                "actor_id": "governance-core",
+                "reason": "safe mode",
+            }
+        )
+
+        assert payload["status"] == "ok"
+        assert payload["worker_id"] == handle.worker_id
+        assert payload["governance_status"] == "DEGRADED"
+        assert payload["runtime_effect"] == "budget_capped"
+
+
 # ===========================================================================
 # 6. record_task_result()
 # ===========================================================================

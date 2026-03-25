@@ -123,3 +123,131 @@ def test_handle_results_show_falls_back_to_result_bus(
 
     assert {"panel": "# report"} in printed
     assert "hello" in printed
+
+
+def test_handle_results_show_prints_orchestration_audit_table(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    printed: list[object] = []
+    tables: list[_FakeTable] = []
+    _install_result_bus(
+        monkeypatch,
+        [
+            {
+                "task_id": "task-3",
+                "worker_id": "worker-c",
+                "status": "success",
+                "output": "payload",
+                "quality_score": 0.88,
+            }
+        ],
+    )
+    monkeypatch.setattr(cli_main, "bos_call", _raise_daemon_error)
+    monkeypatch.setattr(cli_main.console, "print", lambda obj: printed.append(obj))
+
+    def _fake_create_table(*_args, **_kwargs) -> _FakeTable:
+        table = _FakeTable()
+        tables.append(table)
+        return table
+
+    monkeypatch.setattr(cli_main, "create_table", _fake_create_table)
+
+    aggregator_module = types.ModuleType("result_aggregator")
+
+    class ResultAggregator:
+        def aggregate(self, task_results, task_id: str):
+            assert task_id == "task-3"
+            assert len(task_results) == 1
+            return SimpleNamespace(
+                combined_output="payload",
+                markdown_report="# report",
+                orchestration_metadata={
+                    "worker-c": {
+                        "orchestration_id": "orch-321",
+                        "orchestration_target": "agent_cli:writer",
+                        "control_plane": "cockpit",
+                    }
+                },
+            )
+
+        def to_rich_panel(self, report):
+            return {"panel": report.markdown_report}
+
+    aggregator_module.ResultAggregator = ResultAggregator
+    monkeypatch.setitem(
+        sys.modules,
+        "organs.D_Execution.organs.result_aggregator",
+        aggregator_module,
+    )
+
+    cli_main.handle_results_show(SimpleNamespace(task_id="task-3", verbose=False))
+
+    assert {"panel": "# report"} in printed
+    assert "payload" in printed
+    assert len(tables) == 1
+    assert tables[0].rows == [("worker-c", "orch-321", "agent_cli:writer", "cockpit")]
+    assert tables[0] in printed
+
+
+def test_handle_results_show_projects_orchestration_metadata_from_raw_results(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    printed: list[object] = []
+    tables: list[_FakeTable] = []
+    _install_result_bus(
+        monkeypatch,
+        [
+            {
+                "task_id": "task-4",
+                "worker_id": "worker-d",
+                "status": "success",
+                "output": "payload-2",
+                "quality_score": 0.92,
+                "orchestration_id": "orch-654",
+                "orchestration_target": "agent_cli:review",
+                "control_plane": "cockpit",
+            }
+        ],
+    )
+    monkeypatch.setattr(cli_main, "bos_call", _raise_daemon_error)
+    monkeypatch.setattr(cli_main.console, "print", lambda obj: printed.append(obj))
+
+    def _fake_create_table(*_args, **_kwargs) -> _FakeTable:
+        table = _FakeTable()
+        tables.append(table)
+        return table
+
+    monkeypatch.setattr(cli_main, "create_table", _fake_create_table)
+
+    aggregator_module = types.ModuleType("result_aggregator")
+
+    class ResultAggregator:
+        def aggregate(self, task_results, task_id: str):
+            assert task_id == "task-4"
+            assert len(task_results) == 1
+            assert task_results[0].orchestration_id == "orch-654"
+            return SimpleNamespace(
+                combined_output="payload-2",
+                markdown_report="# report",
+                orchestration_metadata={},
+            )
+
+        def to_rich_panel(self, report):
+            return {"panel": report.markdown_report}
+
+        def to_markdown(self, report):
+            return f"# report\nmetadata={bool(report.orchestration_metadata)}"
+
+    aggregator_module.ResultAggregator = ResultAggregator
+    monkeypatch.setitem(
+        sys.modules,
+        "organs.D_Execution.organs.result_aggregator",
+        aggregator_module,
+    )
+
+    cli_main.handle_results_show(SimpleNamespace(task_id="task-4", verbose=False))
+
+    assert {"panel": "# report\nmetadata=True"} in printed
+    assert "payload-2" in printed
+    assert len(tables) == 1
+    assert tables[0].rows == [("worker-d", "orch-654", "agent_cli:review", "cockpit")]

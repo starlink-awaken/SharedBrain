@@ -9,6 +9,7 @@ Markdown 文件存储适配器
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import re
@@ -16,6 +17,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 _log = logging.getLogger(__name__)
 
@@ -43,6 +45,21 @@ class MarkdownFileStorageAdapter:
     _SAFE_FILENAME_PATTERN = re.compile(r"[^\w\s-]")
     _WHITESPACE_PATTERN = re.compile(r"[-\s]+")
 
+    def _load_hash_index(self) -> None:
+        """加载现有内容哈希到内存用于快速去重"""
+        hash_pattern = re.compile(r'^hash:\s*([a-f0-9]+)$', re.MULTILINE)
+        for md_file in self.knowledge_root.rglob("*.md"):
+            try:
+                with open(md_file, 'r', encoding='utf-8') as f:
+                    # 只读取前20行(frontmatter部分)
+                    first_lines = ''.join([f.readline() for _ in range(20)])
+                    match = hash_pattern.search(first_lines)
+                    if match:
+                        self._hash_index.add(match.group(1))
+            except (OSError, UnicodeDecodeError):
+                continue
+        _log.info(f"Loaded {len(self._hash_index)} existing hashes into index")
+
     def __init__(
         self,
         knowledge_root: Path,
@@ -58,11 +75,13 @@ class MarkdownFileStorageAdapter:
         self.knowledge_root = Path(knowledge_root)
         self.knowledge_root.mkdir(parents=True, exist_ok=True)
         self.downstream_callback = downstream_callback
+        self._hash_index: set[str] = set()
+        self._load_hash_index()
         _log.info(f"MarkdownFileStorageAdapter initialized with root: {self.knowledge_root}")
 
     def _get_category_dir(self, category: str, subcategory: str) -> Path:
         """
-        获取分类目录路径
+        获取分类目录路径(带路径遍历保护)
 
         Args:
             category: 主分类 (agent/skills/harness/...)
@@ -72,7 +91,20 @@ class MarkdownFileStorageAdapter:
             完整目录路径
         """
         category_dir = self.CATEGORIES.get(category, "12-trends")
-        target_dir = self.knowledge_root / category_dir / subcategory
+        # 清洗 subcategory 防止路径遍历攻击
+        safe_subcategory = self._SAFE_FILENAME_PATTERN.sub("", subcategory)
+        safe_subcategory = safe_subcategory.strip("-").lower()
+        if not safe_subcategory or safe_subcategory in (".", ".."):
+            safe_subcategory = "general"
+
+        target_dir = self.knowledge_root / category_dir / safe_subcategory
+        # 确保最终路径在 knowledge_root 内
+        try:
+            target_dir.resolve().relative_to(self.knowledge_root.resolve())
+        except ValueError:
+            _log.warning(f"Path traversal attempt detected, using 'general' subcategory")
+            target_dir = self.knowledge_root / category_dir / "general"
+
         target_dir.mkdir(parents=True, exist_ok=True)
         return target_dir
 
@@ -93,7 +125,7 @@ class MarkdownFileStorageAdapter:
 
     async def _exists(self, content_hash: str) -> bool:
         """
-        检查内容是否已存在(通过哈希)
+        检查内容是否已存在(通过内存哈希索引，O(1)查询)
 
         Args:
             content_hash: 内容哈希
@@ -101,15 +133,7 @@ class MarkdownFileStorageAdapter:
         Returns:
             是否已存在
         """
-        # 遍历所有.md文件，检查frontmatter中的hash字段
-        for md_file in self.knowledge_root.rglob("*.md"):
-            try:
-                content = md_file.read_text(encoding="utf-8")
-                if f"hash: {content_hash}" in content:
-                    return True
-            except (OSError, UnicodeDecodeError):
-                continue
-        return False
+        return content_hash in self._hash_index
 
     def _generate_filename(self, title: str, uri: str) -> str:
         """
@@ -132,8 +156,8 @@ class MarkdownFileStorageAdapter:
         if not base:
             base = Path(uri).stem[:30]
 
-        # 添加时间戳避免冲突
-        timestamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
+        # 添加时间戳避免冲突（包含微秒精度）
+        timestamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
         return f"{timestamp}-{base}.md"
 
     @staticmethod
@@ -147,8 +171,6 @@ class MarkdownFileStorageAdapter:
         Returns:
             域名
         """
-        from urllib.parse import urlparse
-
         parsed = urlparse(uri)
         return parsed.netloc or "local"
 
@@ -180,6 +202,9 @@ class MarkdownFileStorageAdapter:
         if await self._exists(content_hash):
             _log.info(f"Content already exists (hash: {content_hash}), skipping")
             return None
+
+        # 更新哈希索引
+        self._hash_index.add(content_hash)
 
         # 2. 构建文件路径
         target_dir = self._get_category_dir(category, subcategory)
@@ -219,8 +244,8 @@ class MarkdownFileStorageAdapter:
             if self.downstream_callback:
                 try:
                     await self.downstream_callback(file_path)
-                except Exception as exc:
-                    _log.warning(f"Downstream callback failed: {exc}")
+                except (OSError, ValueError, RuntimeError, asyncio.CancelledError) as exc:
+                    _log.warning(f"Downstream callback failed: {exc}", exc_info=True)
 
             return file_path
 

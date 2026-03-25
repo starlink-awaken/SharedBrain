@@ -50,6 +50,20 @@ class ExtensionRecord:
     last_heartbeat: float = field(default_factory=time.time)
     status: str = "active"  # active, inactive, deprecated
 
+    @property
+    def governance_metadata(self) -> dict[str, Any]:
+        """Return the normalized governance subset used by collective runtime."""
+        keys = (
+            "owner_id",
+            "parent_node_id",
+            "run_mode",
+            "risk_tier",
+            "governance_scope",
+            "tool_permissions",
+            "memory_mounts",
+        )
+        return {key: self.metadata[key] for key in keys if key in self.metadata}
+
 
 class DomainCapabilityCatalog(BaseMembrane):
     """

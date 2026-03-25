@@ -120,6 +120,15 @@ def test_domain_capability_catalog_preserves_collective_runtime_metadata(tmp_pat
     assert record.metadata["owner_id"] == "@Prime"
     assert record.metadata["run_mode"] == "collective"
     assert record.metadata["memory_mounts"] == ["domain:work"]
+    assert record.governance_metadata == {
+        "owner_id": "@Prime",
+        "parent_node_id": "root-work",
+        "run_mode": "collective",
+        "risk_tier": "high",
+        "governance_scope": "work-hive",
+        "tool_permissions": ["search"],
+        "memory_mounts": ["domain:work"],
+    }
 
 
 def test_installed_extension_supports_collective_runtime_metadata():

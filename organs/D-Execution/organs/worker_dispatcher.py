@@ -6,10 +6,12 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import logging
 import sqlite3
 import threading
 import time
+from uuid import uuid4
 
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
 
@@ -26,6 +28,8 @@ except ImportError:  # pragma: no cover
 
 class WorkerDispatcher:
     """Worker dispatch, swarm lifecycle, and result aggregation."""
+
+    _DEGRADED_EU_BUDGET_CAP = 0.5
 
     def __init__(self, store, registry, semantic_orchestrator=None) -> None:
         self._store = store
@@ -139,7 +143,131 @@ class WorkerDispatcher:
                     ) from exc
         return self._swarm_manager
 
-    def dispatch_to_swarm(self, task_prompt: str, capability: str = "*", eu_budget: float = 1.0):
+    def build_swarm_soul_context(
+        self,
+        task_prompt: str,
+        capability: str,
+        eu_budget: float,
+        soul_context: dict | None = None,
+    ) -> dict | None:
+        """Return a dispatch-ready soul context enriched with orchestration hints."""
+        if soul_context is None:
+            return None
+
+        enriched = copy.deepcopy(soul_context)
+        orchestration = dict(enriched.get("orchestration", {}))
+        orchestration.setdefault("orchestration_id", f"orch-{uuid4().hex[:10]}")
+        orchestration.setdefault("goal", task_prompt)
+        orchestration.setdefault("target", capability)
+        orchestration.setdefault(
+            "input_payload",
+            {
+                "dispatch_capability": capability,
+                "dispatch_eu_budget": eu_budget,
+            },
+        )
+        enriched["orchestration"] = orchestration
+        return enriched
+
+    def enforce_governance_on_dispatch(
+        self,
+        *,
+        capability: str,
+        eu_budget: float,
+        soul_context: dict | None,
+    ) -> tuple[float, dict | None]:
+        """Apply minimal runtime governance before spawning a swarm worker."""
+        if soul_context is None:
+            return eu_budget, soul_context
+
+        status = str(soul_context.get("governance_status", "")).strip().upper()
+        if status in {"FROZEN", "RECLAIMED"}:
+            raise RuntimeError(
+                f"Dispatch blocked by governance status {status} for capability '{capability}'"
+            )
+
+        if status != "DEGRADED":
+            return eu_budget, soul_context
+
+        enforced_budget = min(eu_budget, self._DEGRADED_EU_BUDGET_CAP)
+        if enforced_budget == eu_budget:
+            return eu_budget, soul_context
+
+        downgraded_context = copy.deepcopy(soul_context)
+        governance_history = downgraded_context.get("governance_history", [])
+        if not isinstance(governance_history, list):
+            governance_history = []
+        governance_history.append(
+            {
+                "action": "DOWNGRADE",
+                "actor_id": "worker-dispatcher",
+                "reason": (
+                    "dispatch runtime capped to "
+                    f"{self._DEGRADED_EU_BUDGET_CAP:.1f} EU under DEGRADED governance"
+                ),
+            }
+        )
+        downgraded_context["governance_history"] = governance_history
+        return enforced_budget, downgraded_context
+
+    def apply_orchestration_metadata_to_handle(self, handle, soul_context: dict | None = None):
+        """Project orchestration metadata from soul_context onto a WorkerHandle."""
+        if soul_context is None:
+            return handle
+
+        orchestration = soul_context.get("orchestration", {})
+        if isinstance(orchestration, dict):
+            handle.orchestration_id = str(orchestration.get("orchestration_id", ""))
+            handle.orchestration_target = str(orchestration.get("target", ""))
+            handle.orchestration_goal = str(orchestration.get("goal", ""))
+        if soul_context.get("cockpit_mode"):
+            handle.control_plane = "cockpit"
+            handle.controller_session_id = str(soul_context.get("session_id", ""))
+            handle.controller_node_id = str(soul_context.get("node_id", ""))
+        return handle
+
+    def project_handle_metadata(self, source, target):
+        """Copy orchestration metadata from a handle-like object onto another object."""
+        for attr in (
+            "orchestration_id",
+            "orchestration_target",
+            "orchestration_goal",
+            "control_plane",
+            "controller_session_id",
+            "controller_node_id",
+        ):
+            value = getattr(source, attr, "")
+            if value:
+                setattr(target, attr, value)
+        return target
+
+    def build_orchestration_metadata_map(self, handles: list) -> dict[str, dict[str, str]]:
+        """Build a per-worker orchestration metadata map for reports and audit surfaces."""
+        metadata: dict[str, dict[str, str]] = {}
+        for handle in handles:
+            worker_id = getattr(handle, "worker_id", "")
+            if not worker_id:
+                continue
+            values = {
+                "orchestration_id": getattr(handle, "orchestration_id", ""),
+                "orchestration_target": getattr(handle, "orchestration_target", ""),
+                "orchestration_goal": getattr(handle, "orchestration_goal", ""),
+                "control_plane": getattr(handle, "control_plane", ""),
+                "controller_session_id": getattr(handle, "controller_session_id", ""),
+                "controller_node_id": getattr(handle, "controller_node_id", ""),
+            }
+            filtered = {k: v for k, v in values.items() if v}
+            if filtered:
+                metadata[worker_id] = filtered
+        return metadata
+
+    def dispatch_to_swarm(
+        self,
+        task_prompt: str,
+        capability: str = "*",
+        eu_budget: float = 1.0,
+        soul_context: dict | None = None,
+    ):
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError
 
         try:
@@ -147,7 +275,30 @@ class WorkerDispatcher:
         except SwarmDispatchError:
             raise
         try:
-            handle = swarm.spawn(capability, eu_budget, task_prompt)
+            effective_budget, effective_soul_context = self.enforce_governance_on_dispatch(
+                capability=capability,
+                eu_budget=eu_budget,
+                soul_context=soul_context,
+            )
+            enriched_soul_context = self.build_swarm_soul_context(
+                task_prompt,
+                capability,
+                effective_budget,
+                soul_context=effective_soul_context,
+            )
+            if soul_context is None:
+                handle = swarm.spawn(capability, effective_budget, task_prompt)
+            else:
+                handle = swarm.spawn(
+                    capability,
+                    effective_budget,
+                    task_prompt,
+                    soul_context=enriched_soul_context,
+                )
+                handle = self.apply_orchestration_metadata_to_handle(
+                    handle,
+                    soul_context=enriched_soul_context,
+                )
             logger.info(
                 "[Orchestrator] Dispatched to swarm: worker='%s' capability='%s'",
                 handle.worker_id,
@@ -169,13 +320,15 @@ class WorkerDispatcher:
             if handle.state in (WorkerState.REAPED, WorkerState.CRYSTALLIZING):
                 task_results = list(getattr(handle, "_task_results", []))
                 total_eu = sum(r.eu_consumed for r in task_results)
-                return WorkerBundle(
+                bundle = WorkerBundle(
                     handle=handle,
                     task_results=task_results,
                     total_eu_consumed=total_eu,
                     total_tasks=len(task_results),
                     successful_tasks=sum(1 for r in task_results if r.success),
                 )
+                bundle = self.project_handle_metadata(handle, bundle)
+                return bundle
             return None
         except (ImportError, KeyError, AttributeError):
             return None
@@ -240,6 +393,7 @@ class WorkerDispatcher:
         except ImportError:
             _ResultBus = None
         all_results: list = []
+        handles: list = []
         for wid in worker_ids:
             if _ResultBus is not None:
                 try:
@@ -249,6 +403,7 @@ class WorkerDispatcher:
             if self._swarm_manager is not None:
                 try:
                     handle = self._swarm_manager.get_handle(wid)
+                    handles.append(handle)
                     handle_results = list(getattr(handle, "_task_results", []))
                     existing_ids = {getattr(r, "task_id", None) for r in all_results}
                     for r in handle_results:
@@ -258,6 +413,8 @@ class WorkerDispatcher:
                     _log.warning("agent cleanup failed: %s", e)
         aggregator = ResultAggregator()
         report = aggregator.aggregate(all_results, task_id=task_id)
+        report.orchestration_metadata = self.build_orchestration_metadata_map(handles)
+        report.markdown_report = aggregator.to_markdown(report)
         logger.info(
             "[Orchestrator] Aggregated %d results for %d workers — success=%.1f%% eu=%.2f",
             len(all_results),

@@ -68,6 +68,15 @@ class WorkerContext:
     run_mode: str = "collective"
     risk_tier: str = "standard"
     governance_scope: str = ""
+    control_plane: str = ""
+    controller_session_id: str = ""
+    controller_node_id: str = ""
+    onboarding_channel: str = ""
+    onboarding_target: str = ""
+    onboarding_payload: dict[str, Any] = field(default_factory=dict)
+    orchestration_id: str = ""
+    orchestration_target: str = ""
+    orchestration_payload: dict[str, Any] = field(default_factory=dict)
     tool_permissions: list[str] = field(default_factory=list)
     memory_mounts: list[str] = field(default_factory=list)
 
@@ -166,6 +175,15 @@ def read_worker_context(path: str) -> WorkerContext:
         run_mode=data.get("run_mode", "collective"),
         risk_tier=data.get("risk_tier", "standard"),
         governance_scope=data.get("governance_scope", ""),
+        control_plane=data.get("control_plane", ""),
+        controller_session_id=data.get("controller_session_id", ""),
+        controller_node_id=data.get("controller_node_id", ""),
+        onboarding_channel=data.get("onboarding_channel", ""),
+        onboarding_target=data.get("onboarding_target", ""),
+        onboarding_payload=data.get("onboarding_payload", {}),
+        orchestration_id=data.get("orchestration_id", ""),
+        orchestration_target=data.get("orchestration_target", ""),
+        orchestration_payload=data.get("orchestration_payload", {}),
         tool_permissions=data.get("tool_permissions", []),
         memory_mounts=data.get("memory_mounts", []),
         memory_context=data.get("memory_context", []),
@@ -209,6 +227,9 @@ class WorkerIdentity:
     run_mode: str = "collective"
     risk_tier: str = "standard"
     governance_scope: str = ""
+    control_plane: str = ""
+    controller_session_id: str = ""
+    controller_node_id: str = ""
 
     @classmethod
     def from_env(cls) -> WorkerIdentity:
@@ -237,6 +258,9 @@ class WorkerIdentity:
             run_mode=os.environ.get("BOS_RUN_MODE", "collective"),
             risk_tier=os.environ.get("BOS_RISK_TIER", "standard"),
             governance_scope=os.environ.get("BOS_GOVERNANCE_SCOPE", ""),
+            control_plane=os.environ.get("BOS_CONTROL_PLANE", ""),
+            controller_session_id=os.environ.get("BOS_CONTROLLER_SESSION_ID", ""),
+            controller_node_id=os.environ.get("BOS_CONTROLLER_NODE_ID", ""),
         )
 
     def to_node_identity(self) -> NodeIdentity:

@@ -1,3 +1,8 @@
+# ---
+# domain: D-Excretion
+# layer: organ
+# status: active
+# ---
 """
 DistilledKnowledgeStore - 蒸馏知识存储
 

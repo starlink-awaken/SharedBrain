@@ -163,6 +163,31 @@ class TestMessageParsing:
         assert result.duration_s == pytest.approx(2.3)
         assert result.quality_score == pytest.approx(0.85)
 
+    def test_valid_task_result_preserves_orchestration_metadata(self):
+        """TASK_RESULT payload carries orchestration metadata into TaskResult."""
+        collector, callback = self._make_collector()
+        payload = _task_result_payload()
+        payload.update(
+            {
+                "orchestration_id": "orch-999",
+                "orchestration_target": "agent_cli:audit",
+                "orchestration_goal": "Audit execution",
+                "control_plane": "cockpit",
+                "controller_session_id": "sess-999",
+                "controller_node_id": "node-999",
+            }
+        )
+
+        collector._handle_message(_bus_message(payload))
+
+        result: TaskResult = callback.call_args[0][0]
+        assert result.orchestration_id == "orch-999"
+        assert result.orchestration_target == "agent_cli:audit"
+        assert result.orchestration_goal == "Audit execution"
+        assert result.control_plane == "cockpit"
+        assert result.controller_session_id == "sess-999"
+        assert result.controller_node_id == "node-999"
+
     def test_malformed_json_does_not_crash(self):
         """Malformed JSON content is silently skipped — no exception raised."""
         collector, callback = self._make_collector()

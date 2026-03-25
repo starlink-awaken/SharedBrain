@@ -148,6 +148,20 @@ SharedBrain 当前已经具备附身、群体协作、事件解耦、记忆闭�
 - 不把愿景文档当作已实现事实
 - 不在缺少 gate 的情况下推进高影响改动
 
+## 8.1 治理动作反馈闭环
+
+对于 Hive Sovereignty 相关运行节点，`freeze / downgrade / reclaim / restore` 不再只是文档动作，必须具备最小闭环：
+
+- 可以通过治理入口显式执行
+- 会回写到结果审计链
+- 会在 `audit-results` 视图中反映最新 `governance_status`
+- 会保留最后一次治理动作与原因
+
+当前兼容轨的最小操作面包括：
+
+- `bos governance apply-action`
+- `bos governance audit-results`
+
 ## 9. 首个适用 Program
 
 本 Operating Model 首先适用于：
@@ -160,4 +174,3 @@ SharedBrain 当前已经具备附身、群体协作、事件解耦、记忆闭�
 - 提升跨域协作稳定性
 - 提升文档和实现的一致性
 - 让项目具备可持续的商业化大项目迭代能力
-

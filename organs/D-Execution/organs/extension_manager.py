@@ -274,9 +274,7 @@ class ExtensionManager(BaseMembrane):
         if self._market_client is None:
             try:
                 # Import through Gateway's public interface
-                from organs.D_Gateway.organs.extension_market_client import (
-                    get_extension_market_client,
-                )
+                from organs.D_Gateway.organs import get_extension_market_client
                 self._market_client = get_extension_market_client()
             except ImportError:
                 _log.error("Market client not available")
@@ -287,9 +285,7 @@ class ExtensionManager(BaseMembrane):
         if self._git_integration is None:
             try:
                 # Git integration is provided by D-Gateway
-                from organs.D_Gateway.organs.extension_git_integration import (
-                    get_extension_git_integration,
-                )
+                from organs.D_Gateway.organs import get_extension_git_integration
                 self._git_integration = get_extension_git_integration()
             except ImportError:
                 _log.error("Git integration not available")
@@ -300,9 +296,7 @@ class ExtensionManager(BaseMembrane):
         if self._discovery is None:
             try:
                 # Discovery service is provided by D-Gateway
-                from organs.D_Gateway.organs.cross_node_extension_discovery import (
-                    get_cross_node_extension_discovery,
-                )
+                from organs.D_Gateway.organs import get_cross_node_extension_discovery
                 self._discovery = get_cross_node_extension_discovery()
             except ImportError:
                 _log.error("Cross-node discovery not available")
@@ -408,7 +402,7 @@ class ExtensionManager(BaseMembrane):
         if not git:
             return InstallResult(success=False, error="Git integration not available")
 
-        from organs.D_Gateway.organs.extension_git_integration import GitSource
+        from organs.D_Gateway.organs import GitSource
 
         source = GitSource(url=url, ref=ref, subdir=subdir, auth_token=auth_token)
         result = git.clone(source)

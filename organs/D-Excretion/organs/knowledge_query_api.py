@@ -1,3 +1,8 @@
+# ---
+# domain: D-Excretion
+# layer: organ
+# status: active
+# ---
 """
 KnowledgeQueryAPI - 蒸馏知识查询 API
 

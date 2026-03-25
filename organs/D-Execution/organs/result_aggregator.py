@@ -63,6 +63,7 @@ class AggregatedReport:
     errors: list[str] = field(default_factory=list)  # error messages from failed workers
     eu_consumed: float = 0.0  # total energy units
     duration_s: float = 0.0  # max duration across workers
+    orchestration_metadata: dict[str, dict[str, str]] = field(default_factory=dict)
     created_at: float = field(default_factory=time.time)
 
 
@@ -208,6 +209,21 @@ class ResultAggregator(BaseMembrane):
                 lines.append(f"{i}. ❌ `{error}`")
             lines.append("")
 
+        if report.orchestration_metadata:
+            lines.append("## Orchestration Metadata")
+            lines.append("")
+            lines.append("| Worker | Orchestration ID | Target | Control Plane |")
+            lines.append("|--------|------------------|--------|---------------|")
+            for worker_id, metadata in report.orchestration_metadata.items():
+                lines.append(
+                    "| "
+                    f"`{worker_id}` | "
+                    f"`{metadata.get('orchestration_id', '')}` | "
+                    f"`{metadata.get('orchestration_target', '')}` | "
+                    f"`{metadata.get('control_plane', '')}` |"
+                )
+            lines.append("")
+
         # ── Quality Metrics Table ─────────────────────────────────────
         lines.append("## Quality Metrics")
         lines.append("")
@@ -312,6 +328,17 @@ class ResultAggregator(BaseMembrane):
             content_lines.append("[bold red]Errors:[/bold red]")
             for err in report.errors[:3]:
                 content_lines.append(f"  ✗ {err}")
+
+        if report.orchestration_metadata:
+            content_lines.append("")
+            content_lines.append("[bold magenta]Orchestration:[/bold magenta]")
+            for worker_id, metadata in list(report.orchestration_metadata.items())[:3]:
+                content_lines.append(
+                    "  "
+                    f"{worker_id} → "
+                    f"{metadata.get('orchestration_target', '')} "
+                    f"({metadata.get('control_plane', 'passive')})"
+                )
 
         text = _RichText.from_markup("\n".join(content_lines))
 
