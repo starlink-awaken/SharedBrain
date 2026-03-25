@@ -58,3 +58,10 @@ This document tracks identified technical debt, mocks, and structural TODOs that
   - P1 (9 items): LLM retry fallback, URI registrar proper errors, intent decomposition expansion
   - P2/P3 (12 items): Logging improvements, config merge, environment variable support
 - ⚠️ Only remaining minor item: `test_bos_cli_has_daemon_command` pre-existing test assertion (non-blocking)
+
+## 4. Future Evolution & Stability (Post-TRK-026)
+
+| ID | Component | Description | Strategy |
+|---|---|---|---|
+| TODO-004 | HotLoader | Instance Patching & State Migration during reload | Implement 'Shadow Execution' and state transfer buffers. |
+| TODO-005 | Swarm-Sync | Sovereign Gene Exchange (P2P Gene Broadcast) | Integrate HotLoader with P2P Swarm to broadcast distilled archetypes across nodes. |

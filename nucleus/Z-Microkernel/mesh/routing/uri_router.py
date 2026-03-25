@@ -170,6 +170,30 @@ class URIRouter:
 
             self.register("tool", "dispatcher", Dispatcher.call)
 
+            # Register System Hot-Reload (TRK-026)
+            async def _hot_reload_handler(uri: str, params: dict | None = None) -> Any:
+                from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
+                loader = HotLoader()
+                module_name = (params or {}).get("module")
+                if not module_name:
+                    return {"status": "error", "message": "Missing 'module' parameter"}
+                
+                module = await loader.safe_reload(module_name)
+                if module:
+                    return {"status": "success", "message": f"Module '{module_name}' reloaded"}
+                return {"status": "error", "message": f"Failed to reload '{module_name}'"}
+
+            self.register("sys", "hot-reload", _hot_reload_handler)
+
+            async def _reload_status_handler(uri: str, params: dict | None = None) -> Any:
+                from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
+                return {
+                    "status": "success",
+                    "generations": HotLoader.get_all_generations()
+                }
+
+            self.register("sys", "reload-status", _reload_status_handler)
+
             # Auto-register D-Memory (M3-T4)
             try:
                 memory_ctrl_module = importlib.import_module(

@@ -79,6 +79,8 @@ class LeviathanApp(App):
                 yield Label("🩸 Metabolic Controls", classes="title")
                 yield MetabolicKnob("EU Tax Rate", "0.05", "yellow")
                 yield MetabolicKnob("AMM Fee", "0.003", "cyan")
+                yield Label("🧬 System Generations", classes="title")
+                yield Static(id="generation-list")
                 yield Label("📈 System Load", classes="title")
                 yield Sparkline([1, 4, 3, 8, 2, 9, 5, 7], summary_function=max)
         yield Footer()
@@ -94,10 +96,19 @@ class LeviathanApp(App):
             # 刷新任务列表
             res = bos_call("bos://execution/task/list", {"limit": 10})
             if res.get("status") == "success":
-                task_list = self.query_one("#task-list", ListView)
-                # 简单逻辑：如果数量变了则重绘
-                # 真实开发中应进行差异化 DOM 更新
+                # ... 任务列表逻辑 ...
                 pass
+
+            # 刷新代际信息 (TRK-026)
+            gen_res = bos_call("bos://sys/reload-status")
+            if gen_res.get("status") == "success":
+                gens = gen_res.get("generations", {})
+                if gens:
+                    text = "\n".join([f"• {k.split('.')[-1]}: [magenta]Gen {v}[/]" for k, v in gens.items()])
+                    self.query_one("#generation-list", Static).update(text)
+                else:
+                    self.query_one("#generation-list", Static).update("[grey]No evolution detected.[/]")
+
         except Exception:
             pass
 

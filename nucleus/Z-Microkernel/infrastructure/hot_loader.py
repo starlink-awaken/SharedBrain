@@ -15,6 +15,7 @@ import ast
 import importlib
 import logging
 import sys
+from datetime import datetime
 from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -24,6 +25,19 @@ class HotLoader:
     [TRK-026] 动态热加载器 (HotLoader)
     支持在运行时安全地重新加载 Python 模块。
     """
+
+    # 全局版本追踪 (In-Memory Registry)
+    _generations: dict[str, int] = {}
+
+    @classmethod
+    def get_generation(cls, module_name: str) -> int:
+        """获取特定模块的代际版本。"""
+        return cls._generations.get(module_name, 0)
+
+    @classmethod
+    def get_all_generations(cls) -> dict[str, int]:
+        """获取所有已加载模块的代际列表。"""
+        return dict(cls._generations)
 
     def validate_source(self, code: str) -> bool:
         """
@@ -77,7 +91,27 @@ class HotLoader:
             # Atomic swap using importlib.reload
             # Note: reload() updates the existing module object in place.
             reloaded_module = importlib.reload(old_module)
-            _log.info("🔥 [HotLoader] Module '%s' reloaded successfully.", module_name)
+            
+            # Increment generation
+            self._generations[module_name] = self._generations.get(module_name, 0) + 1
+            
+            # Broadcast Event
+            try:
+                from nucleus.Z_Microkernel.organs.event_bus import get_event_bus, EventType, BosEvent
+                get_event_bus().publish_sync(BosEvent(
+                    event_type=EventType.MODULE_RELOADED,
+                    source="system.hot_loader",
+                    payload={
+                        "module": module_name,
+                        "generation": self._generations[module_name],
+                        "timestamp": str(datetime.now())
+                    }
+                ))
+            except (ImportError, Exception):
+                pass
+
+            _log.info("🔥 [HotLoader] Module '%s' reloaded successfully (Gen: %d).", 
+                     module_name, self._generations[module_name])
             return reloaded_module
 
         except (ImportError, OSError, RuntimeError, SyntaxError) as e:

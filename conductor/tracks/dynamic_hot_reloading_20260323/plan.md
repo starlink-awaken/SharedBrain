@@ -25,6 +25,6 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Loop Closure' (Protocol in workflow.md)
 
 ## Phase 4: Observability - Neuro-Viz Dash
-- [ ] Task: Update the Event Bus to broadcast reload status events.
-- [ ] Task: Add "Generation/Version" tracking to the TUI Dashboard.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Observability' (Protocol in workflow.md)
+- [x] Task: Update the Event Bus (a19ec72) to broadcast reload status events.
+- [x] Task: Add "Generation/Version" tracking (a19ec72) to the TUI Dashboard.
+- [x] Task: Conductor - User Manual Verification .Phase 4: Observability' (Protocol in workflow.md)

@@ -109,6 +109,7 @@ class EventType(Enum):
     SYSTEM_STARTED = "system.started"
     SYSTEM_SHUTDOWN = "system.shutdown"
     CONFIG_CHANGED = "config.changed"
+    MODULE_RELOADED = "system.module_reloaded"
 
 
 @dataclass
