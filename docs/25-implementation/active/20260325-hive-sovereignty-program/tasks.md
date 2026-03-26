@@ -260,6 +260,11 @@ Tags:
 - [x] 让 `bos genesis hive overview` 暴露为蜂巢模板分组总览
 - [x] 为 `bos genesis hive overview` 补齐 overview CLI 契约测试
 
+## Phase 17 — P13 Role Template Browser
+
+- [x] 让 `bos genesis role list` 暴露为角色模板浏览入口
+- [x] 为 `bos genesis role list` 补齐 list CLI 契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力

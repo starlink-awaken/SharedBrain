@@ -322,6 +322,31 @@ def handle_genesis_hive_overview(args: argparse.Namespace) -> None:
         )
 
 
+def handle_genesis_role_list(args: argparse.Namespace) -> None:
+    """List available role templates."""
+    queen = QueenSystem()
+    templates = [template.to_dict() for template in queen.get_template_library().list_roles()]
+
+    if getattr(args, "json", False):
+        _print_queen_json(templates)
+        return
+
+    print_success("Available role templates:")
+    for template in templates:
+        print_info(
+            f"- {template['template_id']} ({template['role_id']}): {template.get('description', '') or '—'}"
+        )
+        print_info(
+            f"  Prototype: {template.get('prototype_id', '') or '—'} | "
+            f"Sovereignty: {template.get('governance', {}).get('sovereignty_level', '—')} | "
+            f"Control plane: {template.get('governance', {}).get('control_plane', '—')}"
+        )
+        print_info(
+            "  Skills: "
+            + ", ".join(template.get("skill_bundle", []))
+        )
+
+
 def handle_genesis_queen_describe(args: argparse.Namespace) -> None:
     """Describe a hive template from the queen template library."""
     queen = QueenSystem()
@@ -948,6 +973,13 @@ def handle_genesis(args: argparse.Namespace) -> None:
         else:
             print_error(f"Unknown hive subcommand: {hive_cmd}")
             sys.exit(1)
+    elif cmd == "role":
+        role_cmd = args.role_cmd
+        if role_cmd == "list":
+            handle_genesis_role_list(args)
+        else:
+            print_error(f"Unknown role subcommand: {role_cmd}")
+            sys.exit(1)
     elif cmd == "queen":
         queen_cmd = args.queen_cmd
         if queen_cmd == "describe":
@@ -1153,6 +1185,28 @@ def register_genesis_parser(
         "--source",
         required=True,
         help="Source for spore distillation",
+    )
+
+    # ------------------------------------------------------------------
+    # role subcommand
+    # ------------------------------------------------------------------
+    role_parser = genesis_subparsers.add_parser(
+        "role",
+        help="Role template listing",
+    )
+    role_subparsers = role_parser.add_subparsers(
+        dest="role_cmd",
+        required=True,
+    )
+
+    role_list_parser = role_subparsers.add_parser(
+        "list",
+        help="List available role templates",
+    )
+    role_list_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
     )
 
     # ------------------------------------------------------------------

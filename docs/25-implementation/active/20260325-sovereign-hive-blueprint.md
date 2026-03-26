@@ -692,7 +692,12 @@ HiveNode
 - 实现入口：`bos genesis hive overview`
 - 作用：按 sovereignty 分组展示蜂巢模板与默认角色汇总
 
-### 11.9 Assembly Order
+### 11.9 Role Template Browser
+
+- 实现入口：`bos genesis role list`
+- 作用：浏览当前可用角色模板及其控制平面 / 主权信息
+
+### 11.10 Assembly Order
 
 ```text
 原型模板
