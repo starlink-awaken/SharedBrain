@@ -15,9 +15,23 @@ import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 _log = logging.getLogger(__name__)
+
+
+class _NodeEndpointLike(Protocol):
+    """Minimal peer shape needed for patch broadcasting."""
+
+    node_id: str
+
+
+class _BroadcastTransport(Protocol):
+    """Transport surface used by broadcast_patch()."""
+
+    def list_nodes(self, status: str | None = None) -> list[_NodeEndpointLike]: ...
+
+    def send(self, receiver: str, msg_type: str, payload: dict[str, object]) -> object: ...
 
 
 # ---------------------------------------------------------------------------
@@ -354,7 +368,7 @@ class FederationHealer:
     def broadcast_patch(
         self,
         patch: HealingPatch,
-        transport: Any,
+        transport: _BroadcastTransport,
     ) -> BroadcastResult:
         """Broadcast *patch* to all federation peers via *transport*."""
         payload = {
