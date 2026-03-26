@@ -320,14 +320,16 @@ async def get_crypto_integration() -> CryptoIntegration:
     return _crypto_integration
 
 
-def encrypt_sensitive_data(data: Any, data_type: str = "generic") -> dict[str, Any]:
+def encrypt_sensitive_data(
+    data: str | bytes | dict[str, object], data_type: str = "generic"
+) -> dict[str, Any]:
     """Convenience function: encrypt data for storage"""
     if _crypto_integration is None:
         raise RuntimeError("Crypto integration not initialized")
     return _crypto_integration.encrypt_for_storage(data, data_type)
 
 
-def decrypt_sensitive_data(package: dict[str, Any]) -> Any:
+def decrypt_sensitive_data(package: dict[str, object]) -> str | bytes | dict[str, object]:
     """Convenience function: decrypt data from storage"""
     if _crypto_integration is None:
         raise RuntimeError("Crypto integration not initialized")
