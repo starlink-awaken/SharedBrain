@@ -24,7 +24,7 @@ from .api_client import DaemonConnectionError, bos_call, make_request
 
 
 class Dashboard:
-    def __init__(self):
+    def __init__(self) -> None:
         self._eu_history: list[float] = []
         self._nectar_history: list[float] = []
         self._vision_cache: list[dict] = []
@@ -117,7 +117,7 @@ class Dashboard:
         table.add_row(f"Nectar Price: [bold green]{price:.4f} EU/N[/]")
 
         # Simple text-based sparkline simulation
-        def get_spark(hist):
+        def get_spark(hist: list[float]) -> str:
             if not hist:
                 return ""
             chars = " ▂▃▄▅▆▇█"
@@ -268,7 +268,7 @@ class Dashboard:
         return layout
 
 
-def run_dashboard():
+def run_dashboard() -> None:
     db = Dashboard()
     with Live(db.build_layout(), refresh_per_second=2, screen=True) as live:
         try:
