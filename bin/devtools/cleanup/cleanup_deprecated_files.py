@@ -19,12 +19,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, CleanupDeprecatedFiles)}
 # 功能 ⊢ {Cleanup_Deprecated, Deprecated_Files, Files_Init}
 # =============================================================================
-
-"""
-Cleanup Deprecated Files
-
-This script removes all deprecated redirect files and updates imports throughout the codebase.
-"""
+# Cleanup Deprecated Files
+#
+# This script removes all deprecated redirect files and updates imports
+# throughout the codebase.
 import re
 from pathlib import Path
 
@@ -91,13 +89,13 @@ IMPORT_MAPPINGS = {
 class DeprecatedFileCleaner:
     """Clean up deprecated files and update imports."""
 
-    def __init__(self, dry_run: bool = True):
+    def __init__(self, dry_run: bool = True) -> None:
         self.dry_run = dry_run
         self.files_to_delete = []
         self.files_to_update = []
         self.import_updates = []
 
-    def scan_deprecated_files(self):
+    def scan_deprecated_files(self) -> None:
         """Scan for deprecated files."""
         click.echo("\n📁 Scanning for deprecated files...")
 
@@ -109,7 +107,7 @@ class DeprecatedFileCleaner:
 
         click.echo(f"\n✓ Found {len(self.files_to_delete)} deprecated files")
 
-    def scan_import_usage(self):
+    def scan_import_usage(self) -> None:
         """Scan for files using deprecated imports."""
         click.echo("\n🔍 Scanning for deprecated import usage...")
 
@@ -139,7 +137,7 @@ class DeprecatedFileCleaner:
 
         click.echo(f"\n✓ Found {len(self.files_to_update)} files with deprecated imports")
 
-    def update_imports(self):
+    def update_imports(self) -> None:
         """Update deprecated imports to new locations."""
         click.echo("\n📝 Updating imports...")
 
@@ -165,7 +163,7 @@ class DeprecatedFileCleaner:
 
         click.echo(f"\n✓ Updated {updated_count} files")
 
-    def delete_deprecated_files(self):
+    def delete_deprecated_files(self) -> None:
         """Delete deprecated files."""
         click.echo("\n🗑️  Deleting deprecated files...")
 
@@ -184,7 +182,7 @@ class DeprecatedFileCleaner:
 
         click.echo(f"\n✓ Deleted {deleted_count} files")
 
-    def cleanup_empty_directories(self):
+    def cleanup_empty_directories(self) -> None:
         """Remove empty directories left after file deletion."""
         click.echo("\n🧹 Cleaning up empty directories...")
 
@@ -235,7 +233,7 @@ class DeprecatedFileCleaner:
 
         click.echo(f"\n✓ Removed {removed_count} empty directories")
 
-    def generate_report(self):
+    def generate_report(self) -> None:
         """Generate cleanup report."""
         click.echo("\n" + "=" * 80)
         click.echo("DEPRECATED FILES CLEANUP REPORT")
@@ -253,7 +251,7 @@ class DeprecatedFileCleaner:
 
         click.echo("\n" + "=" * 80)
 
-    def run(self):
+    def run(self) -> None:
         """Run the cleanup process."""
         click.echo("=" * 80)
         click.echo("DEPRECATED FILES CLEANUP")
@@ -272,7 +270,7 @@ class DeprecatedFileCleaner:
         self.generate_report()
 
 
-def main():
+def main() -> None:
     """Main cleanup function."""
     import argparse
 
