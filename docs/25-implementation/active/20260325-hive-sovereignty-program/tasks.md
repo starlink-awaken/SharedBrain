@@ -154,7 +154,7 @@ Tags:
 
 ## 风险清单
 
-- [ ] 现有 `RoleRegistry` 与数字分身模板格式分叉
+- [x] `RoleRegistry` 已通过统一 `to_assembly_contract()` accessor 收敛数字分身模板与扁平角色格式
 - [x] `PossessionManager` 运行态已补齐 formal runtime projection，不再只靠单会话 env 注入
 - [x] `bos possess` 已优先消费并持久化 possession runtime projection 到 `.bos_session`
 - [x] `governance cockpit` 已开始消费本地 `.bos_session.runtime_projection`
@@ -162,8 +162,8 @@ Tags:
 - [x] `governance cockpit` 已为本地附身态补齐 `bos unpossess` 本地控制建议
 - [x] `governance cockpit --json --compact` 已将本地附身控制命令并入统一 `commands.all` 聚合面
 - [x] `WorkerContext` 已补齐 `governance_status / governance_history / orchestration_goal`，并接通 lineage replay、`NodeAssemblySpec.to_worker_context()`、external onboarding 与 `hatcher` agent_cli 下发链路
-- [ ] memory 层仍偏存储模型，不是主权视图模型
-- [ ] extension/catalog 仍偏能力注册，不是节点治理注册
+- [ ] memory 层主权视图模型已前进到 `MemoryMount.owner_id / governance_scope`，但服务读模型仍未完全脱离存储中心
+- [x] extension/catalog 已补齐 `registration_metadata / register_manifest / node_registration_metadata`，不再只剩能力注册视图
 
 ## 验收原则
 

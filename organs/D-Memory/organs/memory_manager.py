@@ -438,6 +438,8 @@ class MemoryManager(_BaseMembrane):
                 source=f"transient://{self.agent_id}/{self.task_id}",
                 writable=True,
                 scope=self.task_id,
+                owner_id=self.agent_id,
+                governance_scope=self.task_id,
             ),
             MemoryMount(
                 mount_type="shared",
@@ -445,6 +447,8 @@ class MemoryManager(_BaseMembrane):
                 source=f"sqlite://task/{self.task_id}",
                 writable=True,
                 scope=self.task_id,
+                owner_id=self.agent_id,
+                governance_scope=self.task_id,
             ),
         ]
 
@@ -455,6 +459,8 @@ class MemoryManager(_BaseMembrane):
                     mount_id=f"domain:{domain_id}",
                     source=f"bos://D-Memory/domain/{domain_id}",
                     scope=domain_id,
+                    owner_id=self.agent_id,
+                    governance_scope=domain_id,
                 )
             )
 
@@ -465,6 +471,8 @@ class MemoryManager(_BaseMembrane):
                     mount_id="root:sovereign",
                     source="bos://D-Memory/root/sovereign",
                     scope="root",
+                    owner_id=self.agent_id,
+                    governance_scope="root",
                 )
             )
 
@@ -475,6 +483,8 @@ class MemoryManager(_BaseMembrane):
                     mount_id=f"federated:{domain_id or self.agent_id}",
                     source=f"bos://D-Memory/federated/{domain_id or self.agent_id}",
                     scope=domain_id or self.agent_id,
+                    owner_id=self.agent_id,
+                    governance_scope=domain_id or self.agent_id,
                 )
             )
 

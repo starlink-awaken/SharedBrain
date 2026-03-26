@@ -19,6 +19,15 @@ def test_memory_manager_describe_mounts_covers_contract_surface(tmp_path):
     mount_types = {mount.mount_type for mount in mounts}
     assert mount_types == {"root", "shared", "domain", "federated", "runtime"}
 
+    runtime_mount = next(mount for mount in mounts if mount.mount_type == "runtime")
+    root_mount = next(mount for mount in mounts if mount.mount_type == "root")
+    domain_mount = next(mount for mount in mounts if mount.mount_type == "domain")
+
+    assert runtime_mount.owner_id == "agent-mount"
+    assert runtime_mount.governance_scope == "task-mount"
+    assert root_mount.governance_scope == "root"
+    assert domain_mount.governance_scope == "work-hive"
+
 
 def test_memory_manager_mounts_default_to_view_strategy(tmp_path):
     """Mount descriptions should model views, not raw full-copy inheritance."""
@@ -41,6 +50,8 @@ def test_role_memory_manager_describe_role_mounts_is_role_scoped(tmp_path):
     assert len(mounts) >= 1
     assert all(mount.role_id == "role-architect" for mount in mounts)
     assert all(mount.strategy == "view" for mount in mounts)
+    assert all(mount.owner_id == "role-architect" for mount in mounts)
+    assert all(mount.governance_scope == "role-architect" for mount in mounts)
 
 
 def test_context_injector_prompt_exposes_memory_mount_policy():

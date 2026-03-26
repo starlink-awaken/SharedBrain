@@ -48,6 +48,8 @@
 
 - `strategy` 第一阶段默认 `view`
 - `writable` 用于区分只读视图和读写挂载
+- `owner_id` 用于标记当前视图归属的节点 / 角色
+- `governance_scope` 用于标记该视图所在的主权范围
 
 ## 6. 当前兼容实现
 
@@ -88,4 +90,3 @@ Prompt 中显式说明默认 memory mount policy，避免注入过程完全隐�
 2. `MemoryManager` 覆盖五类 contract-level mounts
 3. `RoleMemoryManager` 能暴露 role-scoped mount metadata
 4. 注入 prompt 明确说明其 memory mount policy
-

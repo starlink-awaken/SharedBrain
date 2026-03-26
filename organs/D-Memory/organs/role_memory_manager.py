@@ -236,6 +236,8 @@ class RoleMemoryManager(BaseMembrane):
                 writable=True,
                 role_id=role_id,
                 scope=role_id,
+                owner_id=role_id,
+                governance_scope=role_id,
             ),
             MemoryMount(
                 mount_type="domain",
@@ -243,6 +245,8 @@ class RoleMemoryManager(BaseMembrane):
                 source=f"sqlite://role_memories/{role_id}/semantic",
                 role_id=role_id,
                 scope=role_id,
+                owner_id=role_id,
+                governance_scope=role_id,
             ),
         ]
 

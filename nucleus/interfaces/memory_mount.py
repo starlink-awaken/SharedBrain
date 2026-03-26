@@ -32,6 +32,8 @@ class MemoryMount:
     writable: bool = False
     role_id: str = ""
     scope: str = ""
+    owner_id: str = ""
+    governance_scope: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serialisable mapping."""
