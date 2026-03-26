@@ -14,17 +14,21 @@ from __future__ import annotations
 import importlib
 import inspect
 import logging
-from typing import Any
+from typing import Protocol
 
 from nucleus.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
 
-def register_immunity_routes(router: Any) -> None:
+class _RouterLike(Protocol):
+    def register(self, domain: str, resource: str, handler: object) -> None: ...
+
+
+def register_immunity_routes(router: _RouterLike) -> None:
     """Attach D-Immunity-owned BOS-URI handlers to a router-like object."""
 
-    async def _immunity_handler(uri: str, params: dict | None = None) -> Any:
+    async def _immunity_handler(uri: str, params: dict[str, object] | None = None) -> object:
         """Routes to D-Immunity/ImmunityGuard."""
         try:
             mod = importlib.import_module("organs.D_Immunity.organs.immunity_guard")
@@ -39,7 +43,7 @@ def register_immunity_routes(router: Any) -> None:
         except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
             return {"status": "error", "message": f"D-Immunity handler error: {exc}"}
 
-    async def _intent_audit_handler(uri: str, params: dict | None = None) -> Any:
+    async def _intent_audit_handler(uri: str, params: dict[str, object] | None = None) -> object:
         try:
             mod = importlib.import_module("organs.D_Immunity.organs.intent_auditor")
             auditor = mod.IntentAuditor()
@@ -60,7 +64,7 @@ def register_immunity_routes(router: Any) -> None:
         ):
             return {"status": "error", "message": "IntentAuditor error"}
 
-    async def _process_audit_handler(uri: str, params: dict | None = None) -> Any:
+    async def _process_audit_handler(uri: str, params: dict[str, object] | None = None) -> object:
         """Handler for process audit via op5 ProcessAuditOperation."""
         try:
             # Get Router instance
