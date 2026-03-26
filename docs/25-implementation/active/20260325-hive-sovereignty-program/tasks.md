@@ -162,7 +162,7 @@ Tags:
 - [x] `governance cockpit` 已为本地附身态补齐 `bos unpossess` 本地控制建议
 - [x] `governance cockpit --json --compact` 已将本地附身控制命令并入统一 `commands.all` 聚合面
 - [x] `WorkerContext` 已补齐 `governance_status / governance_history / orchestration_goal`，并接通 lineage replay、`NodeAssemblySpec.to_worker_context()`、external onboarding 与 `hatcher` agent_cli 下发链路
-- [ ] memory 层主权视图模型已前进到 `MemoryMount.owner_id / governance_scope`、`summarize_*mounts()`、`MemoryManager.describe().mount_summary`、`RoleMemoryManager.describe_role_runtime()`，并接入 `bos memory stats` 的 `mount_summary / role_mount_summary` 消费面、`role_worker_mapper` 的 `memory_runtime_summary` 会话快照，以及 `StorageService.get_stats(context=...)` / `SearchService.search(..., context=...)` 的 `sovereignty_context` 读模型，但其余服务读模型仍未完全脱离存储中心
+- [ ] memory 主权视图第一阶段已打通：`MemoryMount.owner_id / governance_scope`、`summarize_*mounts()`、`MemoryManager.describe().mount_summary`、`RoleMemoryManager.describe_role_runtime()`、`bos memory stats`、`role_worker_mapper.memory_runtime_summary`、`MemorySovereigntyContext`、`StorageService.get_stats(context=...)`、`SearchService.search(..., context=...)`。剩余第二阶段风险：其余 memory service 读模型仍未统一接入该上下文协议
 - [x] extension/catalog 已补齐 `registration_metadata / register_manifest / node_registration_metadata`，不再只剩能力注册视图
 
 ## 验收原则
