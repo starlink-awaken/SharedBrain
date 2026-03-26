@@ -55,3 +55,30 @@ def test_search_with_context_projects_sovereignty_view(tmp_path):
         "domain",
         "runtime",
     ]
+
+
+def test_search_with_context_filters_results_outside_visible_scope(tmp_path):
+    """Search results outside the visible sovereignty scopes should be filtered out."""
+    service = SearchService(str(tmp_path / "knowledge"), str(tmp_path / "vectors"))
+    service._bm25_search = lambda query, top_k: [  # noqa: SLF001
+        {"path": "work-hive/a.md", "score": 1.0, "governance_scope": "work-hive"},
+        {
+            "path": "medical-private/b.md",
+            "score": 0.9,
+            "governance_scope": "medical-private",
+        },
+    ]
+    context = MemorySovereigntyContext(
+        owner_id="role-search",
+        primary_scope="work-hive",
+        role_id="role-search",
+        mount_summary={
+            "owner_id": "role-search",
+            "primary_scope": "work-hive",
+            "governance_scopes": ["work-hive", "shared"],
+        },
+    )
+
+    results = service.search("alpha", search_type="bm25", context=context)
+
+    assert [result["path"] for result in results] == ["work-hive/a.md"]
