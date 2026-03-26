@@ -6,6 +6,7 @@ import logging
 import os
 import sqlite3
 import time
+from contextlib import AbstractContextManager
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -40,7 +41,7 @@ _log = logging.getLogger(__name__)
 class ResourceLockRegistry(BaseMembrane):
     """资源锁注册表 - 系统的并发冲突控制中心 (Async 增强版)"""
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None) -> None:
         root = os.environ.get("BOS_ROOT", os.getcwd())
         self.db_path = db_path or os.path.join(
             root, str(ProjectPaths.get_core_db_path("resource_locks.db"))
@@ -54,7 +55,7 @@ class ResourceLockRegistry(BaseMembrane):
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 
-    def _get_connection(self):
+    def _get_connection(self) -> AbstractContextManager[sqlite3.Connection]:
         # 性能调优：使用 PersistenceProvider 推荐的 PRAGMA
         conn = sqlite3.connect(self.db_path, timeout=10)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -69,7 +70,7 @@ class ResourceLockRegistry(BaseMembrane):
                 self._memory_locks[uri] = asyncio.Lock()
             return self._memory_locks[uri]
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化锁表"""
         with self._get_connection() as conn:
             conn.execute(
