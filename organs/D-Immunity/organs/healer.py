@@ -30,7 +30,7 @@ class ImmuneHealer(BaseMembrane):
     3. 生成修复后的任务指令或建议重试参数。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.metadata_path = "organs/D-Immunity/organs/healer.py"
 
