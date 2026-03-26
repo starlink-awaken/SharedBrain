@@ -45,7 +45,7 @@ _log = logging.getLogger(__name__)
 
 
 class SecretShield(BaseMembrane):
-    def __init__(self, key_path: str = ".secret_key"):
+    def __init__(self, key_path: str = ".secret_key") -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/secret_shield.py")
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.key_file = self.root / key_path
