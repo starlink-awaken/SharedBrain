@@ -57,12 +57,12 @@ class RoleAuditLogger(BaseMembrane):
     Logs security and operational events for roles.
     """
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/role_audit_logger.py")
         self.db_path = db_path
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """Ensure audit table exists"""
         conn = sqlite3.connect(self.db_path)
         try:
@@ -96,7 +96,7 @@ class RoleAuditLogger(BaseMembrane):
         result: AuditResult,
         context: dict[str, Any] = None,
         worker_id: str = None,
-    ):
+    ) -> None:
         """
         Log an event.
         """
