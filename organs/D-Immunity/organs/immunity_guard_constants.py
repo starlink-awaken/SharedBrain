@@ -14,6 +14,10 @@ import <CONST>`` statements continue to work unchanged.
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
 # ===========================================================================
 # Threat level response actions
 # ===========================================================================
@@ -71,10 +75,6 @@ SHIELD_QUARANTINED = "QUARANTINED"
 # ===========================================================================
 # Module-level path constants — unified via ProjectPaths
 # =========================================================================++
-from pathlib import Path
-
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-
 _IMMUNITY_DATA_DIR = Path(str(ProjectPaths.DB_ORGANS)) / "immunity"
 """D-Immunity 数据目录路径（统一使用 ProjectPaths）。"""
 
