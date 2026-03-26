@@ -84,6 +84,20 @@ class SovereignShield(IOrgan):
         self.status = "SHUTDOWN"
         _log.info("[SovereignShield] {self.organ_id} shutdown")
 
+    def verify_code_integrity(self, source_code: str) -> bool:
+        """
+        [TRK-032] 验证源代码的安全性与完整性。
+        
+        使用 SecuritySanitizer 进行静态分析。
+        """
+        try:
+            from nucleus.Z_Microkernel.infrastructure.security_sanitizer import SecuritySanitizer
+            sanitizer = SecuritySanitizer()
+            return sanitizer.analyze(source_code)
+        except Exception as e:  # noqa: BLE001
+            _log.error("❌ [SovereignShield] Code integrity check failed: %s", e)
+            return False
+
     def intercept(self, action_name: str):
         """Decorator to intercept actions."""
 

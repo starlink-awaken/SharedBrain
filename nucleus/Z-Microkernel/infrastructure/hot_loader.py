@@ -48,18 +48,32 @@ class HotLoader:
 
     def validate_source(self, code: str) -> bool:
         """
-        使用 ast 解析验证源代码语法。
+        使用 ast 解析验证源代码语法，并调用 SovereignShield 进行安全性审计。
 
         Args:
             code: Python 源代码字符串。
 
         Returns:
-            True if valid.
+            True if valid and safe.
 
         Raises:
             SyntaxError: If parsing fails.
         """
+        # 1. 基础语法检查
         ast.parse(code)
+
+        # 2. 安全审计 (TRK-032)
+        try:
+            from nucleus.Z_Microkernel.syscall.sovereign_shield import get_sovereign_shield
+            shield = get_sovereign_shield()
+            if not shield.verify_code_integrity(code):
+                _log.error("🛑 [HotLoader] Security audit failed for module source.")
+                return False
+        except (ImportError, AttributeError):
+            # 如果 Shield 不可用，默认拒绝 (Secure by Default)
+            _log.warning("⚠️ [HotLoader] SovereignShield unavailable, blocking load.")
+            return False
+
         return True
 
     async def safe_reload(self, module_name: str) -> Any | None:
@@ -152,7 +166,7 @@ class HotLoader:
                      module_name, self._generations[module_name])
             return reloaded_module
 
-        except (ImportError, OSError, RuntimeError, SyntaxError) as e:
+        except (ImportError, OSError, RuntimeError, SyntaxError, TypeError) as e:
             _log.error("⚠️ [HotLoader] Reload of '%s' failed: %s. Rolling back...", module_name, e)
             # Re-inject the old module into sys.modules just in case it was purged
             sys.modules[module_name] = old_module
