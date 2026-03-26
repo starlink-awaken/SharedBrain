@@ -1,9 +1,11 @@
 ---
-Type: Implementation
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: '2026-03-25'
+Updated: '2026-03-26'
+Layer: L1
+Domain: docs
 Authority: docs/AGENTS.md
 Summary: Active program index for the Hive Sovereignty Blueprint and its phased implementation.
 Tags:
@@ -125,17 +127,60 @@ Tags:
 
 ## 8. 当前阶段
 
-当前阶段：`Phase 1 / 定义期`
+当前阶段：`Phase 2 / 集成与收口期`
 
 目标：
 
-- 冻结术语
-- 明确对象模型
-- 建立 Program 治理机制
-- 形成第一版 task backlog
+- 将 `HiveNode / Possession v2 / NodeRegistrationView / MemorySovereigntyContext` 统一为可复用的运行契约
+- 收束 `附身 / 自身 / 群体` 三模式的控制链与观测面
+- 让 `queen`、`execution synth`、`memory views`、`cockpit` 的实现状态与协议保持一致
+- 补齐发布准备与回归入口
 
 ## 9. 下一步
 
 执行顺序见：
 
+- `docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md`
 - `docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
+
+## 🗺️ 位置与职责
+
+本文件是 Hive Sovereignty Program 的活跃入口页，用于把蓝图、任务、发布准备与验证入口统一到一处，方便后续按阶段推进与回看。
+
+## 📁 路由表
+
+- 蓝图：`docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+- 任务：`docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
+- 发布准备：`docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md`
+- 恢复记忆：`MEMORY/WORK/20260325-sovereign-hive-blueprint/PRD.md`
+
+## ✍️ 操作规范
+
+- 先更新协议与任务，再补实现，避免角色/记忆/治理字段四处散落。
+- 与现有 `SOUL / nucleus / organs` 冲突时，优先融合改造，不新增平行体系。
+- 发布前优先看 `release-readiness-checklist.md`，而不是依赖口头状态。
+
+## 🔗 依赖关系
+
+- 依赖于 `SOUL.md`、`docs/20-architecture/`、`nucleus/`、`organs/`
+- 被 `docs/30-user-guides/`、`demos/`、`tests/` 与执行类入口引用
+- 任何新增节点/模板/主权协议都应回写到这里的路由表与任务入口
+
+## ✅ 验证与测试
+
+- 已验证 `tests/unit/organs/D-Execution/test_possession_multi_session.py`
+- 已验证 `python demos/tools/run_all_demos.py --list`
+- 已验证 `python demos/tools/run_all_demos.py --only governance-cockpit`
+- 已验证 `context_compiler --validate docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md`
+
+## 📚 文档位置
+
+- 当前程序索引：本文件
+- 当前蓝图：`docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+- 运行收口：`docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md`
+
+## 🔄 如何更新本文件
+
+- 更新当前阶段时，同步修改任务清单与发布准备清单。
+- 若新增子阶段或新 contract，先补路由表，再补对应验证入口。
+- 更新后运行 `context_compiler --validate`，确保导航结构仍然合规。
