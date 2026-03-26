@@ -23,9 +23,8 @@ try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
 
-    class _BaseMembrane(BaseMembrane):
-        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
-            super().__init__()
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -73,11 +72,11 @@ class PermissionContext:
 class SecurityManager(_BaseMembrane):
     def __init__(
         self,
-        archetype_loader: Any = None,
+        archetype_loader: object | None = None,
         role_overrides: Mapping[str, str] | None = None,
         default_role: str | None = None,
         policy: Mapping[str, Mapping[str, Any]] | None = None,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/security_manager.py")
         self._loader = archetype_loader
         self._role_overrides = dict(role_overrides or {})
@@ -140,7 +139,7 @@ class SecurityManager(_BaseMembrane):
             )
         return False
 
-    def filter_sensitive_info(self, content: Any) -> Any:
+    def filter_sensitive_info(self, content: object) -> object:
         if content is None:
             return None
 
@@ -159,7 +158,7 @@ class SecurityManager(_BaseMembrane):
             return tuple(self.filter_sensitive_info(v) for v in content)
 
         if isinstance(content, dict):
-            out: dict[Any, Any] = {}
+            out: dict[object, object] = {}
             for k, v in content.items():
                 if isinstance(k, str) and _SENSITIVE_KEY_RE.match(k.strip()):
                     out[k] = "[REDACTED]"
