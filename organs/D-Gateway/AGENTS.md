@@ -49,6 +49,10 @@ Keywords: [gateway, API, REST, FastAPI, auth, P2P, Kademlia, DHT, BOS_API_PORT, 
 | `deploy/docker-compose.yml` | 本地开发编排 | 修改本地部署 |
 | `data/` | 域数据文件 | 读取/修改域级数据 |
 | `rules/` | 域规则文件 | 修改域级规则 |
+| `organs/extension_market_client.py` | 扩展市场客户端（Phase 1–2 已实现） | Browse/Install/Uninstall；Phase 3 待实现 |
+| `organs/extension_market_publisher.py` | 扩展发布（Phase 3） | 🔴 TODO — 未创建 |
+| `organs/extension_market_reviews.py` | 扩展评分与评论（Phase 3） | 🔴 TODO — 未创建 |
+| `organs/extension_hot_reloader.py` | 扩展热更新（Phase 3） | 🔴 TODO — 未创建 |
 
 ### API 端点速查
 
@@ -110,3 +114,21 @@ python3 -m pytest tests/unit/organs/D-Gateway/test_gateway_security.py \
 
 新增端点/协议时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
 验证：`python3 organs/D-Logos/organs/context_compiler.py --validate organs/D-Gateway/AGENTS.md`
+
+## 📦 Extension Market — Phase 3 Stub 状态
+
+> 完整详情见 `TECHNICAL_DEBT.md`（M-A4）。本节为快速索引。
+
+**核心文件**：`organs/extension_market_client.py`（Phase 1–2 已实现：Browse/Install/Uninstall）
+
+**Phase 3 待实现**：
+| 功能 | 文件 | 状态 |
+|------|------|------|
+| Publish Flow（发布流程） | `extension_market_publisher.py` | 🔴 TODO |
+| Reviews（评分与评论） | `extension_market_reviews.py` | 🔴 TODO |
+| Hot Reload（运行时扩展热更新） | `extension_hot_reloader.py` | 🔴 TODO |
+| EU Cost & Billing（能源单位计费） | 内联 stub | 🟡 部分设计 |
+
+**约束**：
+1. Phase 3 stub 保留为设计文档，不删除，待后续实现
+2. 跨节点扩展发现（`cross_node_extension_discovery.py`）已存在，属于 Phase 4 扩展

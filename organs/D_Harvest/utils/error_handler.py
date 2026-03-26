@@ -92,7 +92,7 @@ class ErrorHandler:
             )
         elif category == ErrorCategory.VALIDATION_ERROR:
             _logger.warning(
-                f"Validation error in {self.component_name}: {str(error)}", context=log_context
+                f"Validation error in {self.component_name}: {type(error).__name__}", context=log_context
             )
         else:
             _logger.error(

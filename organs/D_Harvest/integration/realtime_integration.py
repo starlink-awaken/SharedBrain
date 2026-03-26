@@ -35,6 +35,8 @@ _log = logging.getLogger(__name__)
 
 _realtime_sync_running = False
 _sync_task: asyncio.Task | None = None
+_fg_subscriber: Any = None
+_worker_subscriber: Any = None
 
 
 # =============================================================================
@@ -65,7 +67,7 @@ async def start_realtime_sync(
     Raises:
         RuntimeError: 如果实时同步已在运行
     """
-    global _realtime_sync_running, _sync_task
+    global _realtime_sync_running, _sync_task, _fg_subscriber, _worker_subscriber
 
     if _realtime_sync_running:
         raise RuntimeError("Real-time sync is already running")
@@ -80,19 +82,20 @@ async def start_realtime_sync(
     bus.start(loop=loop)
 
     # 注册FactGraph订阅者
-    fg_subscriber = FactGraphSubscriber(
+    _fg_subscriber = FactGraphSubscriber(
         factgraph=factgraph,
         knowledge_store=knowledge_store,
         batch_size=batch_size,
         batch_timeout=batch_timeout,
     )
-    bus.subscribe(fg_subscriber)
+    bus.subscribe(_fg_subscriber)
     _log.info("FactGraph subscriber registered")
 
     # 注册Workers订阅者
+    _worker_subscriber = None
     if enable_worker_notifications:
-        worker_subscriber = WorkerSubscriber()
-        bus.subscribe(worker_subscriber)
+        _worker_subscriber = WorkerSubscriber()
+        bus.subscribe(_worker_subscriber)
         _log.info("Worker subscriber registered")
 
     _realtime_sync_running = True
@@ -105,7 +108,7 @@ def stop_realtime_sync() -> None:
 
     关闭事件总线，清理订阅者。
     """
-    global _realtime_sync_running, _sync_task
+    global _realtime_sync_running, _sync_task, _fg_subscriber, _worker_subscriber
 
     if not _realtime_sync_running:
         _log.warning("Real-time sync is not running")
@@ -113,12 +116,22 @@ def stop_realtime_sync() -> None:
 
     _log.info("Stopping real-time knowledge sync...")
 
-    # 关闭事件总线
+    # 注销订阅者（防止泄漏）
     bus = get_knowledge_sync_bus()
+    if _fg_subscriber is not None:
+        bus.unsubscribe(_fg_subscriber.subscriber_id)
+        _log.info("FactGraph subscriber unsubscribed")
+    if _worker_subscriber is not None:
+        bus.unsubscribe(_worker_subscriber.subscriber_id)
+        _log.info("Worker subscriber unsubscribed")
+
+    # 关闭事件总线
     bus.shutdown()
 
     # 重置状态
     _realtime_sync_running = False
+    _fg_subscriber = None
+    _worker_subscriber = None
     if _sync_task and not _sync_task.done():
         _sync_task.cancel()
 

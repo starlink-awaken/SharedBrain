@@ -189,7 +189,7 @@ class FairnessAuditor:
                 if d.get('outcome') in (True, 'positive', 'approved', 'granted', 1, '1')
             )
             tpr = true_positives / max(len(eligible), 1)
-            tprs.append((group_key, tpr))
+            tprs.append((_group_key, tpr))
 
         if len(tprs) < 2:
             return 0.0

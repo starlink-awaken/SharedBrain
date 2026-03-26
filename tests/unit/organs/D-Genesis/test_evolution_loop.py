@@ -474,6 +474,93 @@ class TestApplyProposal:
 
 
 # =========================================================================
+# generate_unified_diff
+# =========================================================================
+
+
+class TestGenerateUnifiedDiff:
+    def test_identical_sources_returns_empty_diff(self) -> None:
+        source = "def foo(x):\n    return x\n"
+        loop = EvolutionLoop()
+        diff = loop.generate_unified_diff(source, source)
+        assert diff == ""
+
+    def test_single_line_change(self) -> None:
+        original = "def foo(x):\n    return x\n"
+        patched = "def foo(x):\n    return x + 1\n"
+        loop = EvolutionLoop()
+        diff = loop.generate_unified_diff(original, patched)
+        assert "def foo(x):\n" in diff
+        assert "---" in diff or "+++" in diff  # unified diff header
+        assert "@@" in diff  # hunk marker
+
+    def test_addition_only(self) -> None:
+        original = "x = 1\n"
+        patched = "x = 1\ny = 2\n"
+        loop = EvolutionLoop()
+        diff = loop.generate_unified_diff(original, patched)
+        assert "+y = 2" in diff
+
+    def test_removal_only(self) -> None:
+        original = "x = 1\ny = 2\n"
+        patched = "x = 1\n"
+        loop = EvolutionLoop()
+        diff = loop.generate_unified_diff(original, patched)
+        assert "-y = 2" in diff
+
+    def test_context_lines(self) -> None:
+        original = "line1\nline2\nline3\nline4\nline5\n"
+        patched = "line1\nline2\nCHANGED\nline4\nline5\n"
+        loop = EvolutionLoop()
+        diff = loop.generate_unified_diff(original, patched, context_lines=2)
+        assert "CHANGED" in diff
+        assert "line1" in diff  # context preserved
+        assert "line4" in diff  # context preserved
+
+    def test_file_headers_present(self) -> None:
+        original = "a = 1\n"
+        patched = "a = 2\n"
+        loop = EvolutionLoop()
+        diff = loop.generate_unified_diff(original, patched, from_file="orig.py", to_file="new.py")
+        assert "orig.py" in diff
+        assert "new.py" in diff
+
+
+# =========================================================================
+# generate_and_validate_diff
+# =========================================================================
+
+
+class TestGenerateAndValidateDiff:
+    def test_valid_patched_source(self) -> None:
+        original = "def foo(x):\n    return x\n"
+        patched = "def foo(x):\n    return x + 1\n"
+        loop = EvolutionLoop()
+        result = loop.generate_and_validate_diff(original, patched)
+        assert result["valid"] is True
+        assert result["has_changes"] is True
+        assert "diff" in result
+        assert "@@" in result["diff"]
+
+    def test_invalid_patched_source(self) -> None:
+        original = "def foo(x):\n    return x\n"
+        patched = "def foo(  BROKEN SYNTAX\n"
+        loop = EvolutionLoop()
+        result = loop.generate_and_validate_diff(original, patched)
+        assert result["valid"] is False
+        assert "sandbox_msg" in result
+
+    def test_identical_no_changes(self) -> None:
+        original = "x = 1\n"
+        patched = "x = 1\n"
+        loop = EvolutionLoop()
+        result = loop.generate_and_validate_diff(original, patched)
+        assert result["has_changes"] is False
+        assert result["diff"] == ""
+        assert result["valid"] is True
+
+
+# =========================================================================
 # dataclass smoke tests
 # =========================================================================
 

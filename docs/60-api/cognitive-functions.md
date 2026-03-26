@@ -447,6 +447,6 @@ if not exploration.success and ego._consecutive_failures > 3:
 
 ## See Also
 
-- [Reputation System API](reputation_system.md) - Detailed ReputationLedger reference
+- [Reputation System API](reputation-system.md) - Detailed ReputationLedger reference
 - [Architecture Documentation](../20-architecture/20-system-architecture.md) - System design overview
-- [Prometheus Alert Rules](./prometheus-alerts.md) - Monitoring setup
+- [Monitoring & Observability API](../60-api/65-monitoring-and-observability.md) - Monitoring and metrics reference

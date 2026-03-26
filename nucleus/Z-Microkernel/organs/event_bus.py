@@ -317,7 +317,7 @@ class EventBus:
         event_type: EventType,
         handler: EventHandler,
     ) -> bool:
-        """取消订阅
+        """取消订阅（同步处理器）
 
         Args:
             event_type: 事件类型
@@ -329,6 +329,47 @@ class EventBus:
         if handler in self._subscribers[event_type]:
             self._subscribers[event_type].remove(handler)
             _log.debug("[EventBus] Unsubscribed handler from %s", event_type.value)
+            return True
+        return False
+
+    def unsubscribe_async(
+        self,
+        event_type: EventType,
+        handler: AsyncEventHandler,
+    ) -> bool:
+        """取消订阅（异步处理器）
+
+        Args:
+            event_type: 事件类型
+            handler: 要移除的异步处理器
+
+        Returns:
+            是否成功移除
+        """
+        if handler in self._async_subscribers[event_type]:
+            self._async_subscribers[event_type].remove(handler)
+            _log.debug("[EventBus] Unsubscribed async handler from %s", event_type.value)
+            return True
+        return False
+
+    def unsubscribe_wildcard(
+        self,
+        target_pattern: str,
+        handler: EventHandler,
+    ) -> bool:
+        """取消订阅（通配符处理器）
+
+        Args:
+            target_pattern: 目标域模式
+            handler: 要移除的处理器
+
+        Returns:
+            是否成功移除
+        """
+        entry = (target_pattern, handler)
+        if entry in self._wildcard_subscribers:
+            self._wildcard_subscribers.remove(entry)
+            _log.debug("[EventBus] Unsubscribed wildcard handler from '%s'", target_pattern)
             return True
         return False
 

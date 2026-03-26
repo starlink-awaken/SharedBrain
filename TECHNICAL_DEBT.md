@@ -138,8 +138,11 @@ This document preserves previously identified technical debt, mocks, and structu
 | **代码名称** | `N/A` |
 | **状态** | ❌ MISSING — ARCHITECTURE.md 中的占位符，从未实现 |
 
+**ARCHITECTURE.md 参考**：`nucleus/Z-Microkernel/organs/` 列表（ARCHITECTURE.md:32）仅列为 Z-Microkernel 规划组件，未在 ARCHITECTURE.md 正文职责表中有独立条目。
+
 **分析**：
 - `ARCHITECTURE.md` 第 32 行将其列为微内核四大组件之一（PathResolver、EventBus、StateMgmt、ResourceLock）
+- `ARCHITECTURE.md` 第 71 行 D-Immunity 职责表：`ResourceLock` 作为 D-Immunity 组件列出
 - 散布于多个文档（`SharedBrain-Technical-Article.md`、RETRO-P0P1P2 等）但无实际文件
 - 可能职责已被其他组件覆盖（如 `SynapseRegistry` 的状态存储、`D-Memory` 的事实持久化）
 
@@ -157,12 +160,15 @@ This document preserves previously identified technical debt, mocks, and structu
 | **Symlink** | `nucleus/Z-Spore/engine/causality_resonance_engine.py` → `organs/D-Immunity/organs/causality_resonance_engine.py` |
 | **状态** | ⚠️ MISPLACED — 归属 D-Immunity，而非 Z-Microkernel |
 
+**ARCHITECTURE.md 参考**：ARCHITECTURE.md:32（Z-Microkernel 规划列表）列出 `CausalityEngine`；ARCHITECTURE.md:71（D-Immunity 职责表）未列 `CausalityEngine`，仅列 `ResourceLock`。
+
 **分析**：
 - `ISC-18`（architecture-layer-review.md:380）明确标记为 MISPLACED
 - 位于 `D-Immunity` 表明其职责与安全/因果追踪有关，而非微内核基础设施
 - Symlink 存在于 Z-Spore 说明 L0 层需要使用，但源码在 L2
+- `ARCHITECTURE.md` 第 32 行将 `CausalityEngine` 列为 Z-Microkernel 组件，与实际位置（D-Immunity L2）不符
 
-**待办**：`→ ISC-18` — 需要架构决策：保持现状（D-Immunity 安全能力）还是将其提升为 Z-Microkernel 原语？
+**待办**：`→ ISC-18`（已关联 ARCHITECTURE.md:32） — 需要架构决策：保持现状（D-Immunity 安全能力）还是将其提升为 Z-Microkernel 原语？
 
 ---
 
@@ -177,13 +183,16 @@ This document preserves previously identified technical debt, mocks, and structu
 | **使用方** | D-Execution（跨域导入）、测试套件、性能测试 |
 | **状态** | ⚠️ MISPLACED — 归属 D-Immunity，但 Z-Microkernel 期望它是原生组件 |
 
+**ARCHITECTURE.md 参考**：ARCHITECTURE.md:32（Z-Microkernel 规划列表）列出 `ResourceLock`；ARCHITECTURE.md:71（D-Immunity 职责表）将 `ResourceLock` 列为其安全组件之一。
+
 **分析**：
 - `ISC-17`（architecture-layer-review.md:379）明确标记为 MISPLACED
 - 已有完整实现（SQLite 注册表、lease 管理、URI 级别锁）
 - 跨域使用（D-Execution 通过 `__import__` 动态导入）说明它是系统级基础设施
 - 错误文档引用：`docs/50-reference/70-security-implementation-guide.md:234` 引用了旧的 `nucleus.Z_Microkernel.organs.resource_lock` 路径（已过时）
+- `ARCHITECTURE.md` 第 32 行将其列为 Z-Microkernel 组件，但第 71 行 D-Immunity 职责表已将其列为 D-Immunity 组件，形成文档内矛盾
 
-**待办**：`→ ISC-17` — 需要架构决策：将 `ResourceLockRegistry` 迁移至 Z-Microkernel，或明确 D-Immunity 为系统级锁的 canonical 位置？
+**待办**：`→ ISC-17`（已关联 ARCHITECTURE.md:32、:71） — 需要架构决策：将 `ResourceLockRegistry` 迁移至 Z-Microkernel，或明确 D-Immunity 为系统级锁的 canonical 位置？
 
 ---
 
@@ -235,3 +244,32 @@ This document preserves previously identified technical debt, mocks, and structu
 
 - 建议在 `docs/25-implementation/milestones/tech-debt-tracker.md` 中新增 P4 项：`D-Gateway Extension Market Phase 3 — 发布/评论/stub 实现`
 - 不要删除现有 stub；保留为设计文档，待后续实现
+
+---
+
+## M-A5: Extension Sandbox Metrics — 始终返回零值 (2026-03-26)
+
+> 来源：`docs/15-research/analysis/execution-immunity-audit.md:191-198`（ISC-13/m-9），`organs/D-Immunity/organs/extension_sandbox.py:297-304`
+
+### 问题
+
+`ExtensionSandbox.execute()` 的 `SandboxResult` 包含 `memory_peak` 和 `cpu_time` 字段，但这两个字段在执行完成后始终返回 `0.0`：
+
+```python
+# extension_sandbox.py:297-304
+memory_peak = 0.0
+cpu_time = 0.0
+```
+
+### 影响
+
+- 无法监控插件的实际资源消耗
+- `P-5-02`（AGENTS.md:139）已标注为 annotation-only：`memory_limit_mb` 仅作类型标注，运行时无实际限制
+- AGENTS.md:10 Keywords 包含 `sandbox`，但实际资源监控功能缺失
+
+### 待办
+
+- 使用 `resource.getrusage()` 在 `communicate()` 后获取真实指标
+- 将 `memory_limit_mb` 从 annotation-only 变为实际 cgroups 内存限制
+- 建议纳入 tech-debt-tracker.md P3 项跟踪
+

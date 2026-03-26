@@ -145,9 +145,18 @@ class EventBus:
         """
         with cls._class_lock:
             cls._instance = None
-            cls._result_bridge = None
-            cls._topology_graph = None
-            cls._topology_bridge = None
+            cls.clear_bridges()
+
+    @classmethod
+    def clear_bridges(cls) -> None:
+        """Clear all bridge references to prevent memory leaks.
+
+        Should be called during graceful shutdown when EventBus is no longer needed.
+        """
+        cls._result_bridge = None
+        cls._topology_graph = None
+        cls._topology_bridge = None
+        _log.info("[EventBus] Bridge references cleared")
 
     # ── Public API ────────────────────────────────────────────────────────────
 

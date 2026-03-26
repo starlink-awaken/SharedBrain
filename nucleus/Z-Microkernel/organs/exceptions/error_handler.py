@@ -118,8 +118,14 @@ class ErrorResponse:
         self.correlation_id = correlation_id
         self.stack_trace = stack_trace
 
-    def to_dict(self) -> dict:
-        return {
+    def to_dict(self, *, include_stack_trace: bool = False) -> dict:
+        """Serialize to a dictionary for API responses or logging.
+
+        Args:
+            include_stack_trace: Whether to include the raw stack trace.
+                Set to True only for internal logging, never for external APIs.
+        """
+        result = {
             "error_id": self.error_id,
             "error_code": self.error_code,
             "error_type": self.error_type,
@@ -132,13 +138,15 @@ class ErrorResponse:
             "details": self.details,
             "recovery_suggestions": self.recovery_suggestions,
             "correlation_id": self.correlation_id,
-            "stack_trace": self.stack_trace,
         }
+        if include_stack_trace:
+            result["stack_trace"] = self.stack_trace
+        return result
 
-    def to_json(self) -> str:
+    def to_json(self, **kwargs) -> str:
         import json
 
-        return json.dumps(self.to_dict(), indent=2)
+        return json.dumps(self.to_dict(**kwargs), indent=2)
 
 
 class ErrorHandler:

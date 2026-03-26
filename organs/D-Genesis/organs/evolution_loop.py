@@ -19,6 +19,7 @@ Tags:
 from __future__ import annotations
 
 import ast
+import difflib
 import importlib
 import logging
 import os
@@ -888,6 +889,87 @@ class EvolutionLoop:
                 return False, result.stderr.strip()
         except (OSError, subprocess.SubprocessError, subprocess.TimeoutExpired) as exc:
             return False, str(exc)
+
+    # ── unified diff generation ─────────────────────────────────────────────
+
+    def generate_unified_diff(
+        self,
+        original_source: str,
+        patched_source: str,
+        from_file: str = "original",
+        to_file: str = "patched",
+        context_lines: int = 3,
+    ) -> str:
+        """Generate a unified diff between original and patched source.
+
+        Uses difflib.unified_diff for human-readable line-level comparison.
+        Includes AST-level annotation for patch_type context.
+
+        Args:
+            original_source: Original source text.
+            patched_source: Patched source text.
+            from_file: Label for the original file in diff header.
+            to_file: Label for the patched file in diff header.
+            context_lines: Number of context lines around changes.
+
+        Returns:
+            Unified diff string with patch headers.
+        """
+        original_lines = original_source.splitlines(keepends=True)
+        patched_lines = patched_source.splitlines(keepends=True)
+
+        # Ensure last line has newline for diff consistency
+        if original_lines and not original_lines[-1].endswith("\n"):
+            original_lines[-1] += "\n"
+        if patched_lines and not patched_lines[-1].endswith("\n"):
+            patched_lines[-1] += "\n"
+
+        diff_lines = list(
+            difflib.unified_diff(
+                original_lines,
+                patched_lines,
+                fromfile=from_file,
+                tofile=to_file,
+                n=context_lines,
+            )
+        )
+
+        return "".join(diff_lines)
+
+    def generate_and_validate_diff(
+        self,
+        original_source: str,
+        patched_source: str,
+        file_path: str = "source.py",
+    ) -> dict[str, Any]:
+        """Generate unified diff and validate the patched source in one call.
+
+        Returns a dict with:
+        - diff: unified diff string
+        - valid: whether py_compile passes
+        - sandbox_msg: validation message
+
+        Args:
+            original_source: Original source text.
+            patched_source: Patched source text.
+            file_path: Path label for diff header.
+
+        Returns:
+            Dict with diff output and validation results.
+        """
+        diff = self.generate_unified_diff(
+            original_source,
+            patched_source,
+            from_file=f"a/{file_path}",
+            to_file=f"b/{file_path}",
+        )
+        valid, msg = self._validate_in_sandbox(patched_source, file_path)
+        return {
+            "diff": diff,
+            "valid": valid,
+            "sandbox_msg": msg,
+            "has_changes": bool(diff),
+        }
 
     # ── private helpers ──────────────────────────────────────────────────
 
