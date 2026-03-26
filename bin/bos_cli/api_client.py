@@ -32,7 +32,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
-from typing import Any
+from typing import Any, ParamSpec, TypeVar
 
 from .ui import print_warning
 
@@ -43,6 +43,8 @@ DAEMON_START_HINT = (
     "uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420"
 )
 _SESSION_FILE = ".bos_session"
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
 
 
 def _error_payload(
@@ -105,7 +107,7 @@ def daemon_preflight(timeout_s: float = 2.0) -> tuple[bool, float | None]:
         return False, None
 
 
-def daemon_guard(offline_ok: bool = False) -> Callable[[Any], Any]:
+def daemon_guard(offline_ok: bool = False) -> Callable[[Callable[_P, _R]], Callable[_P, _R | None]]:
     """Decorator factory that gates a CLI handler behind a daemon preflight check.
 
     Args:
@@ -124,9 +126,9 @@ def daemon_guard(offline_ok: bool = False) -> Callable[[Any], Any]:
             ...
     """
 
-    def decorator(fn: Callable[..., Any]) -> Callable[..., Any]:
+    def decorator(fn: Callable[_P, _R]) -> Callable[_P, _R | None]:
         @functools.wraps(fn)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R | None:
             is_online, _latency = daemon_preflight()
             if not is_online and not offline_ok:
                 print_warning(
