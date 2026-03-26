@@ -20,11 +20,9 @@ from __future__ import annotations
 # 功能 ⊢ {Architecture_Consolidation, Init_Architecture, Validate_Consolidation}
 # =============================================================================
 
-"""
-架构整合执行脚本
-
-执行 SharedBrain B-OS 的全面架构整合
-"""
+# 架构整合执行脚本
+#
+# 执行 SharedBrain B-OS 的全面架构整合
 
 import shutil
 from pathlib import Path
@@ -39,18 +37,18 @@ PROJECT_ROOT = Path(__file__).parent.parent
 class ArchitectureConsolidator:
     """架构整合执行器"""
 
-    def __init__(self, dry_run: bool = True):
+    def __init__(self, dry_run: bool = True) -> None:
         self.dry_run = dry_run
         self.project_root = PROJECT_ROOT
         self.changes = []
 
-    def log(self, message: str, level: str = "INFO"):
+    def log(self, message: str, level: str = "INFO") -> None:
         """记录操作"""
         prefix = "🔍 [DRY-RUN]" if self.dry_run else "✅ [EXECUTE]"
         click.echo(f"{prefix} [{level}] {message}")
         self.changes.append((level, message))
 
-    def phase6_cleanup_old_directories(self):
+    def phase6_cleanup_old_directories(self) -> None:
         """Phase 6.1: 清理 Z-Microkernel 旧目录"""
         self.log("=== Phase 6.1: 清理 Z-Microkernel 旧目录 ===", "PHASE")
 
@@ -76,7 +74,7 @@ class ArchitectureConsolidator:
                     for f in py_files:
                         self.log(f"  - {f.relative_to(self.project_root)}", "INFO")
 
-    def phase6_cleanup_empty_directories(self):
+    def phase6_cleanup_empty_directories(self) -> None:
         """Phase 6.2: 清理空目录"""
         self.log("=== Phase 6.2: 清理空目录 ===", "PHASE")
 
@@ -102,7 +100,7 @@ class ArchitectureConsolidator:
                 else:
                     self.log(f"保留目录 {check_dir} (包含 {len(contents)} 项)", "KEEP")
 
-    def phase7_cleanup_organs_root(self):
+    def phase7_cleanup_organs_root(self) -> None:
         """Phase 7.1: 清理 organs 根目录的 .py/ 目录"""
         self.log("=== Phase 7.1: 清理 organs 根目录 .py/ 目录 ===", "PHASE")
 
@@ -133,7 +131,7 @@ class ArchitectureConsolidator:
             else:
                 self.log(f"保留 {py_dir.name} (包含 {len(contents)} 项)", "KEEP")
 
-    def phase7_categorize_root_files(self):
+    def phase7_categorize_root_files(self) -> None:
         """Phase 7.2: 将根目录文件归类到 D-Domain"""
         self.log("=== Phase 7.2: 归类根目录文件到 D-Domain ===", "PHASE")
 
@@ -173,7 +171,7 @@ class ArchitectureConsolidator:
             else:
                 self.log(f"文件不存在: {src}", "SKIP")
 
-    def generate_report(self):
+    def generate_report(self) -> None:
         """生成整合报告"""
         self.log("=== 整合报告 ===", "PHASE")
 
@@ -223,7 +221,7 @@ class ArchitectureConsolidator:
         else:
             click.echo("\n" + report_content)
 
-    def run(self):
+    def run(self) -> None:
         """执行整合"""
         self.log("开始架构整合", "INFO")
 
@@ -241,7 +239,7 @@ class ArchitectureConsolidator:
         self.log("架构整合完成", "INFO")
 
 
-def main():
+def main() -> None:
     """主函数"""
     import argparse
 
