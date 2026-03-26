@@ -6,6 +6,7 @@ except (ImportError, ModuleNotFoundError):
     BaseMembrane = object  # type: ignore[misc,assignment]
 
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -76,7 +77,7 @@ class Alert(BaseMembrane):
         condition: Callable[[dict[str, Any]], bool],
         description: str = "",
         for_duration: int = 0,
-    ):
+    ) -> None:
         super().__init__()
         self.name = name
         self.severity = severity
@@ -360,7 +361,7 @@ class ImmunityAlertBridge(BaseMembrane):
     4. 记录安全事件历史
     """
 
-    def __init__(self, alert_manager: AlertManager):
+    def __init__(self, alert_manager: AlertManager) -> None:
         """
         初始化集成桥接
 
@@ -531,6 +532,3 @@ class ImmunityAlertBridge(BaseMembrane):
             "active_alerts": len(self._alert_manager.get_active_alerts()),
             "threat_history_count": len(self._threat_history),
         }
-
-
-import time
