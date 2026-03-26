@@ -33,7 +33,7 @@ class IntentAuditor(BaseMembrane):
     4. Escalate to Human-In-The-Loop (HITL).
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.metadata_path = "organs/D-Immunity/organs/intent_auditor.py"
         self.organ_name = "IntentAuditor"
@@ -112,7 +112,7 @@ class IntentAuditor(BaseMembrane):
             _log.error(f"[IntentAuditor] Audit failed: {e}")
             return {"status": "error", "message": str(e)}
 
-    def _enforce_penalties(self, agent_id: str, score: float, reason: str):
+    def _enforce_penalties(self, agent_id: str, score: float, reason: str) -> None:
         """[PB-6] Composite execution actions for severe drift."""
         _log.critical(
             f"🚨 [Sovereign Shield] Severe Intent Drift detected for {agent_id}! Executing penalties."
@@ -133,7 +133,7 @@ class IntentAuditor(BaseMembrane):
             # Attempt async call via Router
             import asyncio
 
-            async def _slash():
+            async def _slash() -> None:
                 await Router.call(
                     "bos://economy/reputation/slash",
                     {"agent_id": agent_id, "amount": 50, "reason": f"Intent Drift: {reason}"},
