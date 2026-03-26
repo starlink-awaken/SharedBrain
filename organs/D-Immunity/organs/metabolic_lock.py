@@ -9,8 +9,8 @@ try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
 
-    class _BaseMembrane(BaseMembrane):
-        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: object) -> None:
             super().__init__()
             pass
 
