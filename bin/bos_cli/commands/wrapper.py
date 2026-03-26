@@ -35,7 +35,7 @@ class AdapterCommand(Command):
         description: str = "",
         register_func: Callable[[Any], None] | None = None,
         handler: Callable[[Any], None] | None = None,
-    ):
+    ) -> None:
         self.name = name
         self.help = help
         self.description = description

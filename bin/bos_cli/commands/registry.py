@@ -26,7 +26,7 @@ class CommandRegistry:
     Manages command registration, discovery, and dispatch.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._commands: dict[str, Command] = {}
         self._parsers: dict[str, argparse.ArgumentParser] = {}
         self._handlers: dict[str, Callable] = {}

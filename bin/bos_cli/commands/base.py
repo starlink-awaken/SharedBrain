@@ -65,7 +65,9 @@ class SimpleCommand(Command):
     Use this for commands that don't need complex subcommands.
     """
 
-    def __init__(self, name: str, help: str, handler: Callable[[argparse.Namespace], None]):
+    def __init__(
+        self, name: str, help: str, handler: Callable[[argparse.Namespace], None]
+    ) -> None:
         self.name = name
         self.help = help
         self._handler = handler
@@ -90,7 +92,7 @@ class ParserCommand(Command):
         help: str,
         register_func: Callable[[argparse.ArgumentParser], None],
         handler: Callable[[argparse.Namespace], None],
-    ):
+    ) -> None:
         self.name = name
         self.help = help
         self._register_func = register_func
