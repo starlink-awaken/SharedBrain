@@ -11,7 +11,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -72,7 +72,7 @@ class ReportGenerator(BaseMembrane):
     3. 生成架构合规报告
     """
 
-    def __init__(self, output_dir: str | None = None):
+    def __init__(self, output_dir: str | None = None) -> None:
         """
         super().__init__()
         初始化报告生成器
