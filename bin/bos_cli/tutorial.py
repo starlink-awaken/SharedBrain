@@ -62,7 +62,7 @@ def _is_supported_tutorial_step_error(exc: BaseException) -> bool:
 class ProgressTracker:
     """教程进度跟踪器"""
 
-    def __init__(self, tutorial_id: str = "basic"):
+    def __init__(self, tutorial_id: str = "basic") -> None:
         self.tutorial_id = tutorial_id
         self.progress_file = PROJECT_ROOT / "config" / "tutorial_progress.json"
         self.progress_file.parent.mkdir(parents=True, exist_ok=True)
@@ -134,7 +134,7 @@ class ProgressTracker:
 class TutorialEngine:
     """教程引擎"""
 
-    def __init__(self, steps: list[TutorialStep], tutorial_id: str = "basic"):
+    def __init__(self, steps: list[TutorialStep], tutorial_id: str = "basic") -> None:
         self.steps = steps
         self.tutorial_id = tutorial_id
         self.tracker = ProgressTracker(tutorial_id)
@@ -235,7 +235,7 @@ class TutorialEngine:
 
         return Confirm.ask("步骤失败，是否继续教程？", default=False)
 
-    def _show_completion(self):
+    def _show_completion(self) -> None:
         """显示完成消息"""
         ui.console.rule("[bold green]🎉 教程完成！")
         ui.print_success("恭喜！你已完成B-OS基础教程。")
