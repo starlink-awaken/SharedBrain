@@ -50,7 +50,7 @@ class MarkdownFileStorageAdapter:
         hash_pattern = re.compile(r'^hash:\s*([a-f0-9]+)$', re.MULTILINE)
         for md_file in self.knowledge_root.rglob("*.md"):
             try:
-                with open(md_file, 'r', encoding='utf-8') as f:
+                with open(md_file, encoding='utf-8') as f:
                     # 只读取前20行(frontmatter部分)
                     first_lines = ''.join([f.readline() for _ in range(20)])
                     match = hash_pattern.search(first_lines)
@@ -102,7 +102,7 @@ class MarkdownFileStorageAdapter:
         try:
             target_dir.resolve().relative_to(self.knowledge_root.resolve())
         except ValueError:
-            _log.warning(f"Path traversal attempt detected, using 'general' subcategory")
+            _log.warning("Path traversal attempt detected, using 'general' subcategory")
             target_dir = self.knowledge_root / category_dir / "general"
 
         target_dir.mkdir(parents=True, exist_ok=True)

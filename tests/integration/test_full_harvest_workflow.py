@@ -16,15 +16,15 @@ from __future__ import annotations
 import logging
 import tempfile
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from organs.D_Harvest.orchestrator import HarvestOrchestrator
+from organs.D_Harvest.sources.registry import DataSource, SourceRegistry
 from organs.D_Harvest.storage.markdown_file_adapter import (
     MarkdownFileStorageAdapter,
 )
-from organs.D_Harvest.sources.registry import DataSource, SourceRegistry
 
 _log = logging.getLogger(__name__)
 
@@ -198,7 +198,6 @@ async def test_concurrent_storage_to_sqlite_and_markdown(
 
     # 模拟KnowledgeStore
     mock_knowledge_store = MagicMock()
-    storage_results = []
 
     # 创建 MagicMock 的 store 方法
     store_mock = AsyncMock()

@@ -14,6 +14,13 @@ import logging
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
+_DOWNSTREAM_PROCESSING_ERRORS = (
+    AttributeError,
+    ImportError,
+    OSError,
+    RuntimeError,
+    ValueError,
+)
 
 
 async def trigger_downstream_processing(md_file_path: Path) -> None:
@@ -32,7 +39,7 @@ async def trigger_downstream_processing(md_file_path: Path) -> None:
     try:
         # 异步触发，不阻塞主流程
         await _process_downstream_async(md_file_path)
-    except Exception as exc:
+    except _DOWNSTREAM_PROCESSING_ERRORS as exc:
         _log.warning(f"Downstream processing failed for {md_file_path}: {exc}")
 
 
@@ -48,11 +55,9 @@ async def _process_downstream_async(md_file_path: Path) -> None:
 
     _log.info(f"Processing downstream for: {md_file_path}")
 
-    # TODO: 集成KnowledgeHarvester更新索引
+    # TODO: 通过 D-KnowledgeIntegration 的 harvester seam 更新索引
     # try:
-    #     from organs.D_KnowledgeIntegration.organs.knowledge_harvester import (
-    #         KnowledgeHarvester,
-    #     )
+    #     # 导入 KnowledgeHarvester 并执行 harvest()
     #
     #     harvester = KnowledgeHarvester(Path("knowledge/"))
     #     articles = harvester.harvest()
@@ -60,11 +65,9 @@ async def _process_downstream_async(md_file_path: Path) -> None:
     # except ImportError:
     #     _log.warning("KnowledgeHarvester not available, skipping index update")
 
-    # TODO: 触发FactGraph增量导入
+    # TODO: 通过 D-KnowledgeIntegration bridge 触发 FactGraph 增量导入
     # try:
-    #     from organs.D_KnowledgeIntegration.organs.harvest_integration_bridge import (
-    #         HarvestIntegrationBridge,
-    #     )
+    #     # 导入 HarvestIntegrationBridge 并触发增量更新
     #
     #     # 触发FactGraph更新
     #     _log.info("Triggering FactGraph update")
