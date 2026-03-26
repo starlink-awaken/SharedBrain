@@ -147,10 +147,11 @@ Tags:
 
 - `bos genesis twin describe/spawn`：数字分身 MVP 入口
 - `bos genesis steward describe/spawn`：数字管家 MVP 入口
+- `bos genesis work describe/spawn`：工作助手 MVP 入口
 
 下一步优先推进：
 
-- 家庭中枢调度视图
+- 家庭中枢调度视图与工作域协同面
 
 ## 🗺️ 位置与职责
 

@@ -568,6 +568,7 @@ HiveNode
 - 主原型：专业
 - 副原型：协调
 - 作用：日常工作执行与推进
+- 实现入口：`bos genesis work describe/spawn`
 
 ### 9.4 Family Health Assistant
 
