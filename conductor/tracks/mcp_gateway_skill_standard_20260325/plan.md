@@ -16,10 +16,10 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2 (895fdfe): Server' (Protocol in workflow.md)
 
 ## Phase 3: MCP Client & Proxy
-- [~] Task: Implement `MCPClientManager` in `nucleus/Z_Microkernel/infrastructure/mcp_client.py`.
+- [x] Task: Implement `MCPClientManager` (d71a9d4) in `nucleus/Z_Microkernel/infrastructure/mcp_client.py`.
     - [ ] Dynamic connection to external servers defined in `config/plugins/mcp_servers.yaml`.
-- [ ] Task: Implement `SynapseProxy` middleware for `SovereignShield` auditing.
-- [ ] Task: TDD - Verify external tool execution through the proxy.
+- [x] Task: Implement `SynapseProxy` (d71a9d4) middleware for `SovereignShield` auditing.
+- [x] Task: TDD - Verify external (d71a9d4) tool execution through the proxy.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Client' (Protocol in workflow.md)
 
 ## Phase 4: Legacy Migration
