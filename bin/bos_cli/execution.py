@@ -27,10 +27,13 @@ from __future__ import annotations
 # - Execution history and results
 # - Symphony protocol interactions
 #
-# Security: bos execution commands work primarily through daemon RPC.
+# Security: most bos execution commands work primarily through daemon RPC.
+# Collective synthesis runs locally against the in-process execution stack.
 # =============================================================================
 import argparse
+import asyncio
 import json
+from pathlib import Path
 from typing import Any
 
 import click
@@ -347,6 +350,110 @@ def handle_execution_symphony(args: argparse.Namespace) -> None:
         print_info("Try: bos daemon start — Symphony status requires daemon connection")
 
 
+def _load_json_payload(raw: str | None, *, field_name: str) -> Any:
+    """Load JSON either from an inline string or from a file path."""
+    if raw is None:
+        return None
+
+    candidate = Path(raw)
+    text = candidate.read_text(encoding="utf-8") if candidate.exists() else raw
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON for {field_name}: {exc}") from exc
+
+
+def _normalize_allowed_keys(raw: str | None) -> list[str] | None:
+    """Normalize allowed_keys from a comma-separated string."""
+    if raw is None:
+        return None
+    keys = [part.strip() for part in raw.split(",")]
+    normalized = [key for key in keys if key]
+    return normalized or None
+
+
+async def _run_collective_synthesis(
+    vision: str,
+    tasks: list[dict[str, Any]],
+    *,
+    context: dict[str, Any] | None = None,
+    allowed_keys: list[str] | None = None,
+) -> dict[str, Any]:
+    """Run sub-agent dispatch and synthesize the final response."""
+    from organs.D_Execution.organs.sub_agent_runner import SubAgentRunner
+    from organs.D_Execution.organs.synthesis_engine import SynthesisEngine
+
+    runner = SubAgentRunner()
+    results = await runner.run_batch(tasks, context=context, allowed_keys=allowed_keys)
+    engine = SynthesisEngine()
+    summary = await engine.synthesize(vision, results)
+    return {
+        "vision": vision,
+        "results": results,
+        "summary": summary,
+        "complete": engine.is_complete(results),
+    }
+
+
+def handle_execution_synthesize(args: argparse.Namespace) -> None:
+    """Dispatch a batch of sub-agents and synthesize the results locally."""
+    vision = str(getattr(args, "vision", "")).strip()
+    if not vision:
+        print_error_payload({"message": "vision is required"}, "Invalid request")
+        sys.exit(1)
+
+    try:
+        tasks = _load_json_payload(getattr(args, "tasks_json", None), field_name="tasks_json")
+        context = _load_json_payload(getattr(args, "context_json", None), field_name="context_json")
+        allowed_keys = _normalize_allowed_keys(getattr(args, "allowed_keys", None))
+    except ValueError as exc:
+        print_error_payload({"message": str(exc)}, "Invalid request")
+        sys.exit(1)
+
+    if not isinstance(tasks, list):
+        print_error_payload({"message": "tasks_json must decode to a list"}, "Invalid request")
+        sys.exit(1)
+    if context is not None and not isinstance(context, dict):
+        print_error_payload({"message": "context_json must decode to an object"}, "Invalid request")
+        sys.exit(1)
+
+    try:
+        payload = asyncio.run(
+            _run_collective_synthesis(
+                vision,
+                tasks,
+                context=context,
+                allowed_keys=allowed_keys,
+            )
+        )
+    except Exception as exc:  # noqa: BLE001
+        print_error_payload({"message": str(exc)}, "Collective synthesis failed")
+        sys.exit(1)
+
+    if getattr(args, "json", False):
+        click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+        return
+
+    print_info(f"Vision: {payload['vision']}")
+    print_info(f"Complete: {payload['complete']}")
+    print_info(f"Summary: {payload['summary']}")
+    if payload["results"]:
+        console.print()
+        table = create_table("Collective Synthesis Results", ["Task", "Status", "Result"])
+        for item in payload["results"]:
+            result = item.get("result")
+            if isinstance(result, dict):
+                result_repr = json.dumps(result, ensure_ascii=False)
+            else:
+                result_repr = str(result)
+            table.add_row(
+                str(item.get("id", "")),
+                str(item.get("status", "")),
+                result_repr[:80],
+            )
+        console.print(table)
+
+
 # 辅助函数：打印错误payload
 def print_error_payload(payload: dict[str, Any], title: str = "Error") -> None:
     """打印错误响应"""
@@ -375,7 +482,7 @@ def register_execution_parser(subparsers: argparse._SubParsersAction) -> None:  
     """Register `bos execution` subcommand group."""
     exec_parser = subparsers.add_parser(
         "execution",
-        help="Manage Execution Engine: tasks, workers, and capabilities (daemon-backed)",
+        help="Manage Execution Engine: tasks, workers, capabilities, and synthesis",
     )
     exec_sub = exec_parser.add_subparsers(dest="execution_cmd", metavar="<command>")
     exec_sub.required = True
@@ -423,3 +530,29 @@ def register_execution_parser(subparsers: argparse._SubParsersAction) -> None:  
     p_symphony = exec_sub.add_parser("symphony", help="Symphony协议状态")
     p_symphony.add_argument("--json", action="store_true", help="JSON格式输出")
     p_symphony.set_defaults(func=handle_execution_symphony)
+
+    # bos execution synthesize
+    p_synthesize = exec_sub.add_parser(
+        "synthesize",
+        help="Dispatch sub-agents and synthesize the results locally",
+    )
+    p_synthesize.add_argument(
+        "--vision",
+        required=True,
+        help="Original mission or vision to summarize",
+    )
+    p_synthesize.add_argument(
+        "--tasks-json",
+        required=True,
+        help="Inline JSON string or file path with a list of sub-agent tasks",
+    )
+    p_synthesize.add_argument(
+        "--context-json",
+        help="Inline JSON string or file path with shared context",
+    )
+    p_synthesize.add_argument(
+        "--allowed-keys",
+        help="Comma-separated whitelist of context keys to pass to sub-agents",
+    )
+    p_synthesize.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_synthesize.set_defaults(func=handle_execution_synthesize)

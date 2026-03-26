@@ -62,3 +62,21 @@ async def test_least_privilege_context_injection():
         passed_context = kwargs.get("context", {})
         assert "public" in passed_context
         assert "secrets" not in passed_context
+
+
+@pytest.mark.asyncio
+async def test_run_batch_forwards_allowed_keys():
+    """Verify that run_batch forwards allowed_keys to every task."""
+    runner = SubAgentRunner()
+    runner.run_task = AsyncMock(return_value={"status": "success"})  # type: ignore[method-assign]
+
+    tasks = [
+        {"id": "t1", "tool_id": "test-tool", "action": "A", "params": {}},
+        {"id": "t2", "tool_id": "test-tool", "action": "B", "params": {}},
+    ]
+
+    await runner.run_batch(tasks, context={"public": "abc", "secret": "xyz"}, allowed_keys=["public"])
+
+    assert runner.run_task.await_count == 2
+    for call in runner.run_task.await_args_list:
+        assert call.kwargs["allowed_keys"] == ["public"]

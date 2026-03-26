@@ -834,6 +834,7 @@ HiveNode
 - 结果合成引擎
 - 最小权限上下文传递
 - 多 agent / sub-agent 结果统一消费面
+- `bos execution synthesize` 本地合成入口
 
 验收：
 

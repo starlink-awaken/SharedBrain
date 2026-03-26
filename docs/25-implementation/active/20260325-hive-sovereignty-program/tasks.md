@@ -224,6 +224,12 @@ Tags:
 - [x] 让 `QueenSystem` 暴露为 `bos genesis queen` 本地孵化入口
 - [x] 为 `bos genesis queen` 补齐 describe / spawn-role / spawn-hive CLI 契约测试
 
+## Phase 10 — P6 Collective Synthesis
+
+- [x] 让 `bos execution synthesize` 暴露为本地结果合成入口
+- [x] 为 `bos execution synthesize` 补齐 batch dispatch + synthesis CLI 契约测试
+- [x] 为 `SubAgentRunner.run_batch()` 增加 `allowed_keys` 透传支持，打通最小权限上下文链路
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力

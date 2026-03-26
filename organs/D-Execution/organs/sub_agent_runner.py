@@ -92,13 +92,17 @@ class SubAgentRunner(BaseMembrane):
         self,
         tasks: list[dict[str, Any]],
         context: dict[str, Any] | None = None,
+        allowed_keys: list[str] | None = None,
     ) -> list[dict[str, Any]]:
         """
         并行执行一批任务。
         """
         _log.info("⚡ [SubAgentRunner] Executing batch of %d tasks in parallel", len(tasks))
 
-        coroutines = [self.run_task(task, context=context) for task in tasks]
+        coroutines = [
+            self.run_task(task, context=context, allowed_keys=allowed_keys)
+            for task in tasks
+        ]
         results = await asyncio.gather(*coroutines)
 
         return list(results)
