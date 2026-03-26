@@ -71,3 +71,24 @@ def test_describe_hive_template_exposes_defaults() -> None:
         "digital_twin_v1",
         "queen_system_v1",
     ]
+
+
+def test_describe_hive_linkage_exposes_personal_family_bridge() -> None:
+    """QueenSystem should expose a linkage read model between personal and family hives."""
+
+    queen = QueenSystem()
+    linkage = queen.describe_hive_linkage()
+
+    assert linkage["summary"]["personal_hive_template_id"] == "personal_hive_v1"
+    assert linkage["summary"]["family_hive_template_id"] == "family_hive_v1"
+    assert linkage["summary"]["shared_default_roles"] == []
+    assert linkage["summary"]["shared_memory_mounts"] == []
+    assert linkage["summary"]["bridge_role_template_ids"] == [
+        "digital_twin_v1",
+        "reserved_historian_v1",
+        "digital_steward_v1",
+        "family_health_assistant_v1",
+        "queen_system_v1",
+    ]
+    assert linkage["linkage"]["control_path"][0]["to_role_template_id"] == "digital_steward_v1"
+    assert linkage["linkage"]["control_path"][1]["to_role_template_id"] == "queen_system_v1"

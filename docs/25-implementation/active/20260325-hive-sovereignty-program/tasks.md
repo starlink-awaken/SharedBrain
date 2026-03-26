@@ -265,6 +265,11 @@ Tags:
 - [x] 让 `bos genesis role list` 暴露为角色模板浏览入口
 - [x] 为 `bos genesis role list` 补齐 list CLI 契约测试
 
+## Phase 18 — P14 Personal-Family Linkage View
+
+- [x] 让 `bos genesis hive linkage` 暴露为个人主蜂巢与家庭中枢联动视图
+- [x] 为 `bos genesis hive linkage` 补齐 linkage CLI 契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力

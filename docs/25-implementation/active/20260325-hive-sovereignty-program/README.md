@@ -156,10 +156,11 @@ Tags:
 - `bos genesis hive list`：蜂巢模板联动视图
 - `bos genesis hive overview`：蜂巢模板分组总览
 - `bos genesis role list`：角色模板浏览入口
+- `bos genesis hive linkage`：个人主蜂巢与家庭中枢联动视图
 
 下一步优先推进：
 
-- 个人主蜂巢与家庭中枢的联动视图
+- 家庭成员与个人/家庭联动矩阵
 
 ## 🗺️ 位置与职责
 

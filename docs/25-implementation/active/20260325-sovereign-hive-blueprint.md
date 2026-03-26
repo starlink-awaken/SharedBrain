@@ -708,6 +708,11 @@ HiveNode
 → 节点实例
 ```
 
+### 11.11 Personal-Family Linkage View
+
+- 实现入口：`bos genesis hive linkage`
+- 作用：联动展示 personal / family 蜂巢模板、桥接角色、共享记忆边界与控制路径
+
 ---
 
 ## 12. Concrete Module-Fusion Plan

@@ -31,6 +31,7 @@ from __future__ import annotations
 # - Family member sub-hive operations
 # - Family hub operations
 # - Personal hive operations
+# - Personal/family linkage view
 #
 # Most operations require daemon authentication and use bos_call().
 # Queen template operations are local and use the in-memory template library.
@@ -319,6 +320,44 @@ def handle_genesis_hive_overview(args: argparse.Namespace) -> None:
         )
         print_info(
             "  Roles: " + ", ".join(group["default_role_templates"]) if group["default_role_templates"] else "  Roles: —"
+        )
+
+
+def handle_genesis_hive_linkage(args: argparse.Namespace) -> None:
+    """Render the linkage view between the personal and family hive templates."""
+    queen = QueenSystem()
+    linkage = queen.describe_hive_linkage(
+        getattr(args, "personal_hive_template_id", "") or "personal_hive_v1",
+        getattr(args, "family_hive_template_id", "") or "family_hive_v1",
+    )
+
+    if getattr(args, "json", False):
+        _print_queen_json(linkage)
+        return
+
+    summary = linkage["summary"]
+    print_success("Personal ↔ Family hive linkage:")
+    print_info(
+        f"Personal hive: {summary['personal_hive_template_id']} | "
+        f"Family hive: {summary['family_hive_template_id']}"
+    )
+    print_info(
+        "Shared default roles: "
+        + (", ".join(summary["shared_default_roles"]) if summary["shared_default_roles"] else "—")
+    )
+    print_info(
+        "Shared memory mounts: "
+        + (", ".join(summary["shared_memory_mounts"]) if summary["shared_memory_mounts"] else "—")
+    )
+    print_info("Bridge roles:")
+    for item in linkage["linkage"]["bridge_roles"]:
+        print_info(
+            f"- [{item['side']}] {item['template_id']} ({item['control_plane']}) — {item['purpose']}"
+        )
+    print_info("Control path:")
+    for item in linkage["linkage"]["control_path"]:
+        print_info(
+            f"- {item['from_role_template_id']} → {item['to_role_template_id']} ({item['purpose']})"
         )
 
 
@@ -970,6 +1009,8 @@ def handle_genesis(args: argparse.Namespace) -> None:
             handle_genesis_hive_list(args)
         elif hive_cmd == "overview":
             handle_genesis_hive_overview(args)
+        elif hive_cmd == "linkage":
+            handle_genesis_hive_linkage(args)
         else:
             print_error(f"Unknown hive subcommand: {hive_cmd}")
             sys.exit(1)
@@ -1097,6 +1138,7 @@ def register_genesis_parser(
             "  member     - Family member sub-hive manifest and spawn flow\n\n"
             "  family     - Family hub hive manifest and spawn flow\n\n"
             "  personal   - Personal hive manifest and spawn flow\n\n"
+            "  linkage    - Personal/family linkage view\n\n"
             "Most operations require the daemon to be running; queen template\n"
             "operations run locally against the template library."
         ),
@@ -1236,6 +1278,26 @@ def register_genesis_parser(
         help="Render a grouped hive template overview",
     )
     hive_overview_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    hive_linkage_parser = hive_subparsers.add_parser(
+        "linkage",
+        help="Render a linkage view between personal and family hive templates",
+    )
+    hive_linkage_parser.add_argument(
+        "--personal-hive-template-id",
+        default="personal_hive_v1",
+        help="Personal hive template identifier",
+    )
+    hive_linkage_parser.add_argument(
+        "--family-hive-template-id",
+        default="family_hive_v1",
+        help="Family hive template identifier",
+    )
+    hive_linkage_parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON",

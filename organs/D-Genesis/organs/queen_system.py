@@ -178,6 +178,105 @@ class QueenSystem:
             raise KeyError(f"Hive template '{hive_template_id}' not found")
         return hive_template.to_dict()
 
+    def describe_hive_linkage(
+        self,
+        personal_hive_template_id: str = "personal_hive_v1",
+        family_hive_template_id: str = "family_hive_v1",
+    ) -> dict[str, Any]:
+        """Return a normalized linkage view between personal and family hives."""
+        personal_hive = self.describe_hive_template(personal_hive_template_id)
+        family_hive = self.describe_hive_template(family_hive_template_id)
+
+        personal_roles = list(personal_hive.get("default_role_templates", []))
+        family_roles = list(family_hive.get("default_role_templates", []))
+        shared_roles = sorted(set(personal_roles) & set(family_roles))
+
+        personal_mounts = list(personal_hive.get("shared_memory_mounts", []))
+        family_mounts = list(family_hive.get("shared_memory_mounts", []))
+        shared_mounts = sorted(set(personal_mounts) & set(family_mounts))
+
+        def bridge_role(template_id: str, side: str, purpose: str) -> dict[str, Any]:
+            role_template = self._library.get_role(template_id)
+            if role_template is None:
+                raise KeyError(f"Role template '{template_id}' not found")
+
+            return {
+                "side": side,
+                "purpose": purpose,
+                "template_id": role_template.template_id,
+                "role_id": role_template.role_id,
+                "description": role_template.description,
+                "control_plane": str(role_template.governance.get("control_plane", "")),
+                "sovereignty_level": str(
+                    role_template.governance.get("sovereignty_level", "")
+                ),
+            }
+
+        bridge_roles = [
+            bridge_role(
+                "digital_twin_v1",
+                "personal",
+                "identity anchor for the personal hive",
+            ),
+            bridge_role(
+                "reserved_historian_v1",
+                "personal",
+                "memory and lineage anchor for the personal hive",
+            ),
+            bridge_role(
+                "digital_steward_v1",
+                "family",
+                "shared governance bridge for the family hub",
+            ),
+            bridge_role(
+                "family_health_assistant_v1",
+                "family",
+                "health and care boundary bridge for the family hub",
+            ),
+            bridge_role(
+                "queen_system_v1",
+                "family",
+                "orchestration bridge for the family hub",
+            ),
+        ]
+
+        return {
+            "summary": {
+                "personal_hive_template_id": personal_hive_template_id,
+                "family_hive_template_id": family_hive_template_id,
+                "personal_default_roles": personal_roles,
+                "family_default_roles": family_roles,
+                "shared_default_roles": shared_roles,
+                "personal_shared_memory_mounts": personal_mounts,
+                "family_shared_memory_mounts": family_mounts,
+                "shared_memory_mounts": shared_mounts,
+                "bridge_role_template_ids": [
+                    item["template_id"] for item in bridge_roles
+                ],
+            },
+            "personal_hive": personal_hive,
+            "family_hive": family_hive,
+            "linkage": {
+                "bridge_roles": bridge_roles,
+                "control_path": [
+                    {
+                        "from_hive_template_id": personal_hive_template_id,
+                        "from_role_template_id": "digital_twin_v1",
+                        "to_hive_template_id": family_hive_template_id,
+                        "to_role_template_id": "digital_steward_v1",
+                        "purpose": "identity_to_governance",
+                    },
+                    {
+                        "from_hive_template_id": personal_hive_template_id,
+                        "from_role_template_id": "reserved_historian_v1",
+                        "to_hive_template_id": family_hive_template_id,
+                        "to_role_template_id": "queen_system_v1",
+                        "purpose": "memory_to_lineage",
+                    },
+                ],
+            },
+        }
+
     @staticmethod
     def _derive_node_id(
         *,
