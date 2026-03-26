@@ -68,6 +68,8 @@ class PossessionSession:
     last_active: float = field(default_factory=time.time)
     resource_quota: dict[str, Any] = field(default_factory=dict)
     isolated: bool = False
+    controller_session_id: str = ""
+    worker_session_ids: list[str] = field(default_factory=list)
 
 
 # ───────────────────────────────────────────────────────────────────────────
@@ -140,6 +142,7 @@ class PossessionMultiSession(BaseMembrane):
             if session_id not in self._sessions:
                 msg = f"Session '{session_id}' not found"
                 raise KeyError(msg)
+            self._detach_session_locked(session_id)
             del self._sessions[session_id]
             if self._active_session_id == session_id:
                 self._active_session_id = None
@@ -183,6 +186,78 @@ class PossessionMultiSession(BaseMembrane):
         """Return the active session id, or ``None``."""
         with self._lock:
             return self._active_session_id
+
+    # ── Controller / worker topology ─────────────────────────────────────
+
+    def bind_controller_worker(self, controller_session_id: str, worker_session_id: str) -> None:
+        """Bind a worker session to a controller session."""
+        with self._lock:
+            controller = self._sessions.get(controller_session_id)
+            worker = self._sessions.get(worker_session_id)
+            if controller is None:
+                msg = f"Session '{controller_session_id}' not found"
+                raise KeyError(msg)
+            if worker is None:
+                msg = f"Session '{worker_session_id}' not found"
+                raise KeyError(msg)
+
+            previous_controller_id = worker.controller_session_id
+            if previous_controller_id and previous_controller_id != controller_session_id:
+                previous_controller = self._sessions.get(previous_controller_id)
+                if previous_controller is not None and worker_session_id in previous_controller.worker_session_ids:
+                    previous_controller.worker_session_ids.remove(worker_session_id)
+
+            worker.controller_session_id = controller_session_id
+            if worker_session_id not in controller.worker_session_ids:
+                controller.worker_session_ids.append(worker_session_id)
+            _log.debug(
+                "Bound worker session %s to controller session %s",
+                worker_session_id,
+                controller_session_id,
+            )
+
+    def unbind_controller_worker(self, controller_session_id: str, worker_session_id: str) -> None:
+        """Remove a controller/worker binding."""
+        with self._lock:
+            controller = self._sessions.get(controller_session_id)
+            worker = self._sessions.get(worker_session_id)
+            if controller is None:
+                msg = f"Session '{controller_session_id}' not found"
+                raise KeyError(msg)
+            if worker is None:
+                msg = f"Session '{worker_session_id}' not found"
+                raise KeyError(msg)
+
+            if worker.controller_session_id == controller_session_id:
+                worker.controller_session_id = ""
+            if worker_session_id in controller.worker_session_ids:
+                controller.worker_session_ids.remove(worker_session_id)
+            _log.debug(
+                "Unbound worker session %s from controller session %s",
+                worker_session_id,
+                controller_session_id,
+            )
+
+    def get_controller_session(self, worker_session_id: str) -> PossessionSession | None:
+        """Return the controller session for *worker_session_id* if any."""
+        with self._lock:
+            worker = self._sessions.get(worker_session_id)
+            if worker is None or not worker.controller_session_id:
+                return None
+            return self._sessions.get(worker.controller_session_id)
+
+    def get_worker_sessions(self, controller_session_id: str) -> list[PossessionSession]:
+        """Return all worker sessions bound to *controller_session_id*."""
+        with self._lock:
+            controller = self._sessions.get(controller_session_id)
+            if controller is None:
+                msg = f"Session '{controller_session_id}' not found"
+                raise KeyError(msg)
+            return [
+                session
+                for session_id in controller.worker_session_ids
+                if (session := self._sessions.get(session_id)) is not None
+            ]
 
     # ── Conflict resolution ───────────────────────────────────────────────
 
@@ -274,4 +349,25 @@ class PossessionMultiSession(BaseMembrane):
                 "total": len(self._sessions),
                 "active": self._active_session_id,
                 "counts_per_priority": counts,
+                "controller_count": sum(1 for sess in self._sessions.values() if sess.worker_session_ids),
+                "worker_count": sum(1 for sess in self._sessions.values() if sess.controller_session_id),
             }
+
+    def _detach_session_locked(self, session_id: str) -> None:
+        """Detach a session from controller/worker relationships before deletion."""
+        session = self._sessions.get(session_id)
+        if session is None:
+            return
+
+        if session.controller_session_id:
+            controller = self._sessions.get(session.controller_session_id)
+            if controller is not None and session_id in controller.worker_session_ids:
+                controller.worker_session_ids.remove(session_id)
+            session.controller_session_id = ""
+
+        for worker_session_id in list(session.worker_session_ids):
+            worker = self._sessions.get(worker_session_id)
+            if worker is not None and worker.controller_session_id == session_id:
+                worker.controller_session_id = ""
+            if worker_session_id in session.worker_session_ids:
+                session.worker_session_ids.remove(worker_session_id)

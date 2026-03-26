@@ -203,7 +203,7 @@ Tags:
 - [x] `MemorySovereigntyContext` 已从结果投影推进为最小过滤输入，`StorageService.get_stats(context=...)` 与 `SearchService.search(..., context=...)` 已具备基础主权裁剪能力；剩余第二阶段风险：其余 memory service 读模型仍未统一接入该上下文协议；当前优先候选为 `organs/D-Memory/organs/services/context_sandbox.py` 与 `organs/D-Memory/organs/services/memory_sifter.py`
 - [x] extension/catalog 已补齐 `registration_metadata / register_manifest / node_registration_metadata`，不再只剩能力注册视图
 - [x] `.bos_session` 已收束为本地驾驶舱缓存真值，不再混合临时字段与旧式会话口径
-- [ ] `possession_multi_session.py` 仍是参考实现，默认附身引擎仍保持单活；后续需要继续推进真正的 cockpit-controller / worker-session 关系
+- [x] `possession_multi_session.py` 已具备 cockpit-controller / worker-session 拓扑绑定与解绑能力；默认附身引擎仍保持单活，但参考实现已为后续扩展保留真值关系
 - [x] `Hatcher / agent_cli` 相关既有回归已恢复 `organs.D_Gateway.organs.mcp_server.MCPServerManager` 导出；该阻塞项已解除，但仍保留多会话参考实现为后续扩展准备
 
 ## Phase 7 — P3 主权记忆期

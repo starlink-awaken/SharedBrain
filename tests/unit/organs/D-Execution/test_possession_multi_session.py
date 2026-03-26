@@ -155,6 +155,54 @@ class TestGetActiveSessions(unittest.TestCase):
         self.assertEqual(ordered[0].session_id, "s2")
 
 
+class TestControllerWorkerTopology(unittest.TestCase):
+    """Tests for controller/worker binding semantics."""
+
+    def test_bind_controller_worker(self) -> None:
+        mgr = _mgr()
+        mgr.create_session("controller", "cockpit", SessionPriority.CRITICAL)
+        mgr.create_session("worker-a", "assistant")
+        mgr.bind_controller_worker("controller", "worker-a")
+
+        controller = mgr.get_session("controller")
+        worker = mgr.get_session("worker-a")
+
+        self.assertIsNotNone(controller)
+        self.assertIsNotNone(worker)
+        self.assertEqual(worker.controller_session_id, "controller")
+        self.assertEqual(controller.worker_session_ids, ["worker-a"])
+        self.assertEqual(mgr.get_controller_session("worker-a").session_id, "controller")
+        self.assertEqual([s.session_id for s in mgr.get_worker_sessions("controller")], ["worker-a"])
+
+    def test_rebind_worker_moves_between_controllers(self) -> None:
+        mgr = _mgr()
+        mgr.create_session("controller-a", "cockpit", SessionPriority.CRITICAL)
+        mgr.create_session("controller-b", "cockpit", SessionPriority.HIGH)
+        mgr.create_session("worker-a", "assistant")
+
+        mgr.bind_controller_worker("controller-a", "worker-a")
+        mgr.bind_controller_worker("controller-b", "worker-a")
+
+        self.assertEqual(mgr.get_session("worker-a").controller_session_id, "controller-b")
+        self.assertEqual(mgr.get_session("controller-a").worker_session_ids, [])
+        self.assertEqual(mgr.get_session("controller-b").worker_session_ids, ["worker-a"])
+
+    def test_destroy_controller_clears_worker_links(self) -> None:
+        mgr = _mgr()
+        mgr.create_session("controller", "cockpit", SessionPriority.CRITICAL)
+        mgr.create_session("worker-a", "assistant")
+        mgr.create_session("worker-b", "assistant")
+
+        mgr.bind_controller_worker("controller", "worker-a")
+        mgr.bind_controller_worker("controller", "worker-b")
+        mgr.destroy_session("controller")
+
+        self.assertIsNone(mgr.get_controller_session("worker-a"))
+        self.assertIsNone(mgr.get_controller_session("worker-b"))
+        self.assertEqual(mgr.get_session("worker-a").controller_session_id, "")
+        self.assertEqual(mgr.get_session("worker-b").controller_session_id, "")
+
+
 class TestSwitchSession(unittest.TestCase):
     """Tests for switch_session() and get_active()."""
 
