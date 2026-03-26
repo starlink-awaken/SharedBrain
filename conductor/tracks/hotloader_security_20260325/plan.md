@@ -14,7 +14,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2 (76d8d48): Integration' (Protocol in workflow.md)
 
 ## Phase 3: Observability & Policy
-- [ ] Task: Update `reload-status` API to report security-related failures.
-- [ ] Task: Implement "Strict Mode" toggle in `config/core/security.yaml`.
-- [ ] Task: Final regression test: Ensure TRK-026/027/028/029/030/031 still function with the new guards.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Final' (Protocol in workflow.md)
+- [x] Task: Update `reload-status` API (fceed61) to report security-related failures.
+- [x] Task: Implement "Strict Mode" (fceed61) toggle in `config/core/security.yaml`.
+- [x] Task: Final regression test (fceed61): Ensure TRK-026/027/028/029/030/031 still function with the new guards.
+- [x] Task: Conductor - User Manual Verification .Phase 3: Final' (Protocol in workflow.md)
