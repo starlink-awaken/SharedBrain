@@ -13,9 +13,10 @@ import asyncio
 import importlib.util
 import sys
 from pathlib import Path
+from typing import Callable
 
 
-def _load_bootstrap_helper():
+def _load_bootstrap_helper() -> Callable[[], None]:
     bootstrap_path = Path(__file__).resolve().with_name("bos_cli").joinpath("bootstrap.py")
     spec = importlib.util.spec_from_file_location("bos_cli_bootstrap", bootstrap_path)
     if spec is None or spec.loader is None:
@@ -25,7 +26,7 @@ def _load_bootstrap_helper():
     return module.ensure_project_root_on_sys_path
 
 
-async def main():
+async def main() -> None:
     parser = argparse.ArgumentParser(description="B-OS Intelligent Assistant")
     parser.add_argument("query", nargs="?", help="Natural language query")
     parser.add_argument("-i", "--interactive", action="store_true", help="Interactive mode")
