@@ -20,15 +20,13 @@ from __future__ import annotations
 # 功能 ⊢ {Complete_Database, Database_Migration, Migration_Init}
 # =============================================================================
 
-"""
-Complete Database Migration Script
-
-This script completes the database migration by:
-1. Updating all remaining hardcoded database paths
-2. Syncing data from old location to new location
-3. Verifying all functionality
-4. Cleaning up old database files
-"""
+# Complete Database Migration Script
+#
+# This script completes the database migration by:
+# 1. Updating all remaining hardcoded database paths
+# 2. Syncing data from old location to new location
+# 3. Verifying all functionality
+# 4. Cleaning up old database files
 import re
 import shutil
 import sqlite3
@@ -170,7 +168,7 @@ def verify_database(db_path: Path) -> tuple[bool, str]:
         return False, f"Error verifying {db_path.name}: {e}"
 
 
-def main():
+def main() -> None:
     """Main execution function."""
     click.echo("=" * 80)
     click.echo("Complete Database Migration")
