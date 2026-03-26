@@ -89,9 +89,12 @@ SharedBrain/
 │   │   ├── fetchers/
 │   │   ├── processors/
 │   │   └── integrators/
-│   └── ui/               # 用户界面 (新增)
-│       ├── cli.py
-│       └── web.py
+│   └── ui/               # 用户界面入口 (新增)
+│       ├── __init__.py
+│       └── cli.py
+
+├── ui/                   # 兼容包装层
+│   └── cli.py            # 旧入口保留，逐步废弃
 │
 └── docs/knowledge/        # 文档 (新增)
     ├── DESIGN.md         # 本文档
@@ -162,7 +165,7 @@ bin/bos knowledge stats
 - [ ] 搜索引擎
 - [ ] RAG系统
 - [ ] Web界面
-- [ ] CLI工具
+- [x] CLI工具
 
 ### Phase 5: 集成 (1-2周)
 - [ ] Bos URI集成
@@ -219,6 +222,9 @@ tag_hierarchy:
 - [快速开始](docs/QUICKSTART.md)
 - [B-OS 架构](../ARCHITECTURE.md)
 - [D-KnowledgeIntegration](../organs/D_KnowledgeIntegration/)
+
+> 注：当前正式 CLI 入口为 `python -m organs.D_KnowledgeIntegration.ui.cli`，
+> 根目录 `ui/cli.py` 仅保留兼容包装。
 
 ---
 

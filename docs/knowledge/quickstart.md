@@ -19,6 +19,9 @@ cd /path/to/SharedBrain
 # 初始化知识库
 python -m organs.D_KnowledgeIntegration.ui.cli init
 
+# 兼容入口（保留，逐步废弃）
+python ui/cli.py init
+
 # 或使用 B-OS 命令 (集成后)
 bin/bos knowledge init
 ```
@@ -64,6 +67,9 @@ python -m organs.D_KnowledgeIntegration.ui.cli add \
   --category agent
 ```
 
+> 说明：根目录 `ui/cli.py` 目前只是兼容包装，正式入口是
+> `organs.D_KnowledgeIntegration.ui.cli`。
+
 ### 启动 Ollama (可选)
 
 ```bash
@@ -79,10 +85,8 @@ ollama serve
 
 ### Web界面
 
-```bash
-# 启动 Streamlit
-streamlit run organs/D_KnowledgeIntegration/ui/web.py
-```
+Web UI 目前尚未落地。当前以 CLI 作为正式入口，后续如果需要再补
+Streamlit / FastAPI 前端，不再复用旧的 `ui/web.py` 路径。
 
 ## 目录结构
 
