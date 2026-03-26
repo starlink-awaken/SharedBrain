@@ -19,18 +19,14 @@ from __future__ import annotations
 # 功能 ⊢ {Config_Loader, Init_Config, Validate_Loader}
 # =============================================================================
 
-"""
----
-Type: Module
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Configuration loader for cleanup operations'
----
-
-Loads and validates cleanup configuration from YAML files.
-"""
+# Type: Module
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Configuration loader for cleanup operations'
+#
+# Loads and validates cleanup configuration from YAML files.
 
 import logging
 from pathlib import Path
@@ -61,7 +57,7 @@ def _is_supported_config_loader_error(exc: BaseException) -> bool:
 class ConfigLoader:
     """Loads cleanup configuration from YAML files."""
 
-    def __init__(self, config_path: Path | str):
+    def __init__(self, config_path: Path | str) -> None:
         """Initialize config loader with path to config file."""
         self.config_path = Path(config_path)
         if not self.config_path.exists():
