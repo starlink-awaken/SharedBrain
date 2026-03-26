@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: '2026-03-25'
+Updated: '2026-03-26'
 Layer: L1
 Domain: docs
 Authority: docs/AGENTS.md
@@ -698,6 +698,9 @@ HiveNode
 2. `Sovereignty & Possession Contract`
 3. `Memory Mount Contract`
 4. `Role/Skill/Tool Assembly Contract`
+
+> 其中 `Role/Skill/Tool Assembly Contract` 已由 `nucleus/interfaces/template_contracts.py` 与
+> `docs/20-architecture/protocols/role-skill-tool-assembly-contract.md` 承接，后续实现以该契约为准。
 
 ---
 

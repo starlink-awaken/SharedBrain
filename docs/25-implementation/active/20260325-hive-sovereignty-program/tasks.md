@@ -182,6 +182,13 @@ Tags:
 - [x] 让 `Hatcher / WorkerDispatcher` 优先沿 `controller_session_id / controller_node_id / control_plane` 传播控制链
 - [x] 为 `Possession v2 / NodeRegistrationView / cockpit 本地缓存` 补齐契约测试和 CLI 测试
 
+## Phase 6 — 模板孵化期
+
+- [x] 建立 `PrototypeTemplate / RoleTemplate / HiveTemplate` 三层模板契约
+- [x] 建立默认模板库与 node assembly 组合 helper
+- [x] 建立 `queen_system_v1` 与 `personal/family/member/work hive` 默认模板
+- [x] 为模板装配补齐契约测试
+
 ## 风险清单
 
 - [x] `RoleRegistry` 已通过统一 `to_assembly_contract()` accessor 收敛数字分身模板与扁平角色格式
