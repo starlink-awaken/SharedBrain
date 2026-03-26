@@ -1,0 +1,28 @@
+# Implementation Plan: Lead-Sub Agent Synergy (TRK-030-EVO)
+
+## Phase 1: Cognitive Core - The Lead Agent
+- [ ] Task: Create `LeadAgent` class in `organs/D-Execution/organs/lead_agent.py`.
+    - [ ] Implement `classify_intent(vision)` logic.
+    - [ ] Implement `decompose_vision(vision)` using structured LLM output (JSON).
+- [ ] Task: Implement `SubTaskRegistry` to track parent-child relationships between task particles.
+- [ ] Task: TDD - Verify that a complex vision is correctly split into sub-tasks in isolation.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Lead Agent' (Protocol in workflow.md)
+
+## Phase 2: Execution - Parallel Handovers
+- [ ] Task: Implement `SubAgentRunner` in `organs/D-Execution/organs/sub_agent_runner.py`.
+    - [ ] Handle dynamic context injection (Least Privilege vs Full).
+    - [ ] Implement parallel dispatch using `asyncio.gather`.
+- [ ] Task: Bridge `LeadAgent` with the existing `ToolDispatcher`.
+- [ ] Task: TDD - Verify parallel sub-task execution and result joining.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Handovers' (Protocol in workflow.md)
+
+## Phase 3: Synthesis & Verification
+- [ ] Task: Implement `SynthesisEngine` to merge sub-agent results.
+- [ ] Task: Integrate with `SovereignShield` for cross-agent auditing.
+- [ ] Task: TDD - Verify the system correctly identifies when a multi-agent task is fully completed.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Synthesis' (Protocol in workflow.md)
+
+## Phase 4: Visualization - The Tree of Thought
+- [ ] Task: Update `bin/bos_cli/tui/app.py` to support hierarchical task rendering.
+- [ ] Task: Final end-to-end integration test: Vision -> Decompose -> Parallel Execute -> Synthesize -> Display.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Tree Viz' (Protocol in workflow.md)
