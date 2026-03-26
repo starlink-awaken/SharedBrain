@@ -120,7 +120,7 @@ def _extract_error_hint(payload: dict[str, object]) -> str | None:
     return None
 
 
-def handle_version(args) -> None:  # noqa: ARG001
+def handle_version(args: argparse.Namespace) -> None:  # noqa: ARG001
     """Print B-OS version information with a getting-started hint."""
     import json as _json
     from pathlib import Path as _Path
@@ -142,7 +142,7 @@ def handle_version(args) -> None:  # noqa: ARG001
     print("Getting started: bos init --wizard  |  bos help  |  bos status")
 
 
-def handle_status(args):
+def handle_status(args: argparse.Namespace) -> None:
     try:
         data = make_request("/health")
         if data.get("status") == "error":
@@ -405,7 +405,7 @@ def _print_capability_guidance(
     console.print(Panel("\n".join(lines), title=f"🧠 Role Active: {role_id}", border_style="cyan"))
 
 
-def handle_health(args):  # noqa: C901
+def handle_health(args: argparse.Namespace) -> None:  # noqa: C901
     """Offline health check — verifies CLI dependencies and config (no daemon required).
 
     With ``--verbose``: also shows fast-path daemon reachability details plus
@@ -652,7 +652,7 @@ def _soul_data_from_runtime_projection(
     }
 
 
-def handle_possess(args):
+def handle_possess(args: argparse.Namespace) -> None:
     """Load soul file and create a possession session in the daemon."""
 
     # --- A1: --list mode (interactive role browser) ---
@@ -839,7 +839,7 @@ def handle_possess(args):
     _print_capability_guidance(role_id, caps, constraints, session_id, soul_ttl)
 
 
-def handle_unpossess(args):
+def handle_unpossess(args: argparse.Namespace) -> None:
     """Exit the current role possession session."""
     if not os.path.isfile(SESSION_FILE):
         print_error("No active possession session found.")
@@ -900,7 +900,7 @@ def handle_unpossess(args):
     print_info(f"🔑 Session {session_id} cleared.")
 
 
-def handle_call(args):
+def handle_call(args: argparse.Namespace) -> None:
     payload = {}
     control_plane = None
     if args.payload:
@@ -944,7 +944,7 @@ def handle_call(args):
         sys.exit(EXIT_ERROR)
 
 
-def handle_swarm_radar(args):
+def handle_swarm_radar(args: argparse.Namespace) -> None:
     try:
         result = bos_call("bos://execution/swarm/radar")
         if result.get("status") == "success":
@@ -1024,7 +1024,7 @@ def handle_swarm_radar(args):
         sys.exit(EXIT_ERROR)
 
 
-def handle_swarm_nodes(args):
+def handle_swarm_nodes(args: argparse.Namespace) -> None:
     gateway_url = os.environ.get("BOS_GATEWAY_URL", "http://127.0.0.1:8080")
     try:
         import asyncio
@@ -1035,7 +1035,7 @@ def handle_swarm_nodes(args):
 
         from .ui import create_table, print_error, print_info
 
-        async def fetch_nodes():
+        async def fetch_nodes() -> dict[str, object]:
             url = f"{gateway_url}/api/v1/swarm/nodes"
             async with httpx.AsyncClient() as client:
                 resp = await client.get(url)
@@ -1089,7 +1089,7 @@ def handle_swarm_nodes(args):
         sys.exit(EXIT_ERROR)
 
 
-def handle_vision(args):
+def handle_vision(args: argparse.Namespace) -> None:
     """Submit a high-level vision to the swarm."""
     try:
         result = bos_call("bos://execution/vision/submit", {"objective": args.objective})
@@ -1104,7 +1104,7 @@ def handle_vision(args):
         sys.exit(EXIT_ERROR)
 
 
-def handle_memory_query(args):
+def handle_memory_query(args: argparse.Namespace) -> None:
     try:
         from rich.tree import Tree
 
@@ -1149,7 +1149,7 @@ def handle_memory_query(args):
         print_info("Try: bos daemon start — or verify entity name with bos memory --help")
 
 
-def handle_dashboard(args):  # noqa: ARG001
+def handle_dashboard(args: argparse.Namespace) -> None:  # noqa: ARG001
     """Launch the enhanced modular TUI dashboard."""
     # Optional import for hygiene tests (Audit FIX-01)
     try:
@@ -1173,7 +1173,7 @@ def handle_dashboard(args):  # noqa: ARG001
 # =============================================================================
 
 
-def handle_results_list(args):
+def handle_results_list(args: argparse.Namespace) -> None:
     """Show a table of all execution results."""
 
     results = []
@@ -1218,7 +1218,7 @@ def handle_results_list(args):
     console.print(table)
 
 
-def handle_results_show(args):
+def handle_results_show(args: argparse.Namespace) -> None:
     """Show aggregated report for a specific task_id using ResultAggregator."""
     task_id = args.task_id
     raw_results = []
@@ -1276,7 +1276,7 @@ def handle_results_show(args):
     try:
         from nucleus.interfaces.swarm import TaskResult as _TaskResult  # type: ignore
 
-        def _to_task_result(d: dict):
+        def _to_task_result(d: dict[str, object]) -> object:
             return _TaskResult(
                 task_id=d.get("task_id", ""),
                 worker_id=d.get("worker_id", ""),
@@ -1303,7 +1303,7 @@ def handle_results_show(args):
     except ImportError:
         import types
 
-        def _to_task_result(d: dict):  # type: ignore[misc]
+        def _to_task_result(d: dict[str, object]) -> object:  # type: ignore[misc]
             ns = types.SimpleNamespace(
                 task_id=d.get("task_id", ""),
                 worker_id=d.get("worker_id", ""),
@@ -1463,7 +1463,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main():
+def main() -> None:
     parser = build_parser()
     subparsers = parser._subparsers_action  # type: ignore[attr-defined]
 
