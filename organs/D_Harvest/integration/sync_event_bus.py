@@ -330,11 +330,22 @@ class KnowledgeSyncEventBus:
             self._stats.last_event_type = event.event_type
 
             _log.debug(
-                f"Event published: {event.event_type} id={event.event_id} queue_size={self._event_queue.qsize()}"
+                "Event published",
+                extra={
+                    "event_type": event.event_type,
+                    "event_id": event.event_id,
+                    "queue_size": self._event_queue.qsize(),
+                },
             )
 
         except asyncio.QueueFull:
-            _log.error(f"Event queue full, dropping event {event.event_id}")
+            _log.error(
+                "Event queue full, dropping event",
+                extra={
+                    "event_type": event.event_type,
+                    "event_id": event.event_id,
+                },
+            )
             self._stats.dropped_count += 1
 
     # -------------------------------------------------------------------------
@@ -358,7 +369,10 @@ class KnowledgeSyncEventBus:
                 )
 
             self._registry.register(subscriber)
-            _log.info(f"Subscribed: {subscriber.subscriber_id}")
+            _log.info(
+                "Subscriber registered",
+                extra={"subscriber_id": subscriber.subscriber_id},
+            )
 
     def unsubscribe(self, subscriber_id: str) -> bool:
         """
@@ -468,14 +482,25 @@ class KnowledgeSyncEventBus:
 
             except _EVENT_BUS_EXCEPTIONS as exc:
                 _log.warning(
-                    f"[{subscriber.subscriber_id}] Notification attempt {attempt + 1} failed: {exc}"
+                    "Notification attempt failed",
+                    extra={
+                        "subscriber_id": subscriber.subscriber_id,
+                        "attempt": attempt + 1,
+                        "event_type": event.event_type,
+                        "event_id": event.event_id,
+                    },
                 )
 
                 if attempt < EventBusConfig.MAX_RETRY_COUNT - 1:
                     await asyncio.sleep(EventBusConfig.RETRY_DELAY_MS / 1000.0)
                 else:
                     _log.error(
-                        f"[{subscriber.subscriber_id}] All notification attempts failed for event {event.event_id}"
+                        "All notification attempts failed",
+                        extra={
+                            "subscriber_id": subscriber.subscriber_id,
+                            "event_type": event.event_type,
+                            "event_id": event.event_id,
+                        },
                     )
                     self._stats.failed_count += 1
 
