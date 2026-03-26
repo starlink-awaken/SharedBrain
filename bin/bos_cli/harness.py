@@ -1,21 +1,19 @@
 from __future__ import annotations
 
-"""
----
-Type: Tool
-Status: ACTIVE
-Version: 1.0.0
-Owner: "@Builder"
-Layer: L0
-Summary: bos harness — Harness maturity radar for B-OS (Wave 2-B, PRD-009).
-Tags:
-  - cli
-  - harness
-  - maturity
-  - observability
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
----
-"""
+# ---
+# Type: Tool
+# Status: ACTIVE
+# Version: 1.0.0
+# Owner: "@Builder"
+# Layer: L0
+# Summary: bos harness — Harness maturity radar for B-OS (Wave 2-B, PRD-009).
+# Tags:
+#   - cli
+#   - harness
+#   - maturity
+#   - observability
+# Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+# ---
 
 import argparse
 import json
