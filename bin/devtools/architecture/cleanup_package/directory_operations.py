@@ -19,19 +19,15 @@ from __future__ import annotations
 # 功能 ⊢ {Directory_Operations, Init_Directory, Validate_Operations}
 # =============================================================================
 
-"""
----
-Type: Module
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Directory operations with import updates'
----
-
-Executes atomic directory operations (move, merge, delete) with automatic
-import reference updates and backward-compatible redirects.
-"""
+# Type: Module
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Directory operations with import updates'
+#
+# Executes atomic directory operations (move, merge, delete) with automatic
+# import reference updates and backward-compatible redirects.
 
 import ast
 import logging
@@ -46,7 +42,7 @@ _log = logging.getLogger(__name__)
 class DirectoryOperations:
     """Executes atomic directory operations with import updates."""
 
-    def __init__(self, dry_run: bool = False):
+    def __init__(self, dry_run: bool = False) -> None:
         """Initialize directory operations.
 
         Args:
@@ -343,7 +339,9 @@ class DirectoryOperations:
                 error=error,
             )
 
-    def create_redirect(self, old_path: Path, new_path: Path, deprecation_message: str):
+    def create_redirect(
+        self, old_path: Path, new_path: Path, deprecation_message: str
+    ) -> None:
         """Create __init__.py redirect with DeprecationWarning.
 
         Args:
