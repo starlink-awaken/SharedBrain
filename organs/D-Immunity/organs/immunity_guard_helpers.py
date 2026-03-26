@@ -14,10 +14,7 @@ continues to work unchanged.
 
 from __future__ import annotations
 
-from typing import Any
-
-
-def _is_address_allowed(address: Any, whitelist_str: str) -> bool:
+def _is_address_allowed(address: object, whitelist_str: str) -> bool:
     """Return ``True`` if *address* matches any entry in *whitelist_str*.
 
     *whitelist_str* is a comma-separated list of ``host:port`` pairs or CIDR
@@ -88,7 +85,7 @@ def _is_address_allowed(address: Any, whitelist_str: str) -> bool:
     return False
 
 
-def _is_loopback_address(address: Any) -> bool:
+def _is_loopback_address(address: object) -> bool:
     """Return True when *address* targets the local host.
 
     Local daemon health probes and CLI self-checks routinely connect to
