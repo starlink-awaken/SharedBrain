@@ -8,13 +8,13 @@
 - [x] Task: TDD - Verify that clusters (e2c8341) of facts are summarized into a single mental model.
 - [x] Task: Conductor - User Manual Verification .Phase 1 (b62483e): Dreaming' (Protocol in workflow.md)
 
-## Phase 2: Monte Carlo Search
+## Phase 2: Monte Carlo Search [checkpoint: c93f235]
 - [x] Task: Implement `MonteCarloSampler` (869cdee) in `organs/D-Memory/organs/utils/search_utils.py`.
     - [ ] Implement importance sampling for vector results.
     - [ ] Implement "ROI" (Region of Interest) identification for knowledge retrieval.
 - [~] Task: Update `UnifiedMemoryAPI` to use the new sampler for complex queries.
 - [x] Task: TDD - Compare search (869cdee) relevance between old RAG and Monte Carlo sampling.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Advanced Search' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 2 (c93f235): Advanced Search' (Protocol in workflow.md)
 
 ## Phase 3: Loop Closure & Viz
 - [ ] Task: Add `MentalModel` schema to `FactGraph`.
