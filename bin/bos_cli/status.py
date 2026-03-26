@@ -1,20 +1,18 @@
 from __future__ import annotations
 
-"""
----
-Type: Tool
-Status: ACTIVE
-Version: 1.0.0
-Owner: "@Builder"
-Layer: L0
-Summary: bos status — global health dashboard for B-OS (Phase 10B).
-Tags:
-  - cli
-  - status
-  - observability
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
----
-"""
+# ---
+# Type: Tool
+# Status: ACTIVE
+# Version: 1.0.0
+# Owner: "@Builder"
+# Layer: L0
+# Summary: bos status — global health dashboard for B-OS (Phase 10B).
+# Tags:
+#   - cli
+#   - status
+#   - observability
+# Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+# ---
 # =============================================================================
 # 0. Formal Summary
 # =============================================================================
@@ -23,7 +21,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # Supersets  : {e | e ∈ Bin ∧ implements(e, Status_CLI)}
 # Functions  : {System_Health, Domain_Maturity, Alert_Summary}
 # =============================================================================
-"""bos status — offline global health dashboard (no daemon required)."""
+# bos status — offline global health dashboard (no daemon required).
 
 import argparse
 import importlib.util
@@ -31,30 +29,40 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from types import ModuleType
+from typing import Protocol
 
 from .bootstrap import PROJECT_ROOT
 
 
 # Defer heavy imports
-def _get_hashlib():
+class _UIModuleLike(Protocol):
+    console: object
+
+    def print_error(self, message: str) -> None: ...
+    def print_info(self, message: str) -> None: ...
+    def print_success(self, message: str) -> None: ...
+
+
+def _get_hashlib() -> ModuleType:
     import hashlib
 
     return hashlib
 
 
-def _get_json():
+def _get_json() -> ModuleType:
     import json
 
     return json
 
 
-def _get_date():
+def _get_date() -> type[object]:
     from datetime import date
 
     return date
 
 
-def _get_ui():
+def _get_ui() -> _UIModuleLike:
     from . import ui
 
     return ui
@@ -117,29 +125,29 @@ _HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
 # Optional rich console (lazy proxy)
 # ---------------------------------------------------------------------------
 class _UIProxy:
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> object:
         return getattr(_get_ui().console, name)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return repr(_get_ui().console)
 
 
 console = _UIProxy()
 
 
-def _get_print_error():
+def _get_print_error() -> callable:
     return _get_ui().print_error
 
 
-def _get_print_info():
+def _get_print_info() -> callable:
     return _get_ui().print_info
 
 
-def _get_print_success():
+def _get_print_success() -> callable:
     return _get_ui().print_success
 
 
-def _is_rich():
+def _is_rich() -> bool:
     return importlib.util.find_spec("rich.console") is not None
 
 
