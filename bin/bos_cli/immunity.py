@@ -17,6 +17,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import platform
@@ -48,7 +49,7 @@ def _is_supported_immunity_doctor_error(exc: BaseException) -> bool:
     )
 
 
-def handle_immunity_doctor(args):
+def handle_immunity_doctor(args: argparse.Namespace | None) -> int:
     """Diagnose and fix physical shield issues."""
     console.rule("[bold cyan]B-OS Immunity Doctor: Physical Shield Diagnosis")
 
@@ -95,7 +96,7 @@ def handle_immunity_doctor(args):
     return EXIT_OK
 
 
-def handle_immunity_status(args):
+def handle_immunity_status(args: argparse.Namespace) -> int:
     """Check immunity system security status."""
     try:
         payload = {}
@@ -147,7 +148,7 @@ def handle_immunity_status(args):
         return EXIT_ERROR
 
 
-def handle_immunity_check_trace(args):
+def handle_immunity_check_trace(args: argparse.Namespace) -> int:
     """Check execution trace for security issues."""
     agent_id = args.agent_id
     try:
@@ -197,7 +198,7 @@ def handle_immunity_check_trace(args):
         return EXIT_ERROR
 
 
-def handle_immunity_quarantine(args):
+def handle_immunity_quarantine(args: argparse.Namespace) -> int:
     """Quarantine an agent."""
     agent_id = args.agent_id
     reason = args.reason or "Manual quarantine via CLI"
@@ -228,7 +229,7 @@ def handle_immunity_quarantine(args):
         return EXIT_ERROR
 
 
-def handle_immunity_release(args):
+def handle_immunity_release(args: argparse.Namespace) -> int:
     """Release a quarantined agent."""
     agent_id = args.agent_id
 
@@ -256,7 +257,7 @@ def handle_immunity_release(args):
         return EXIT_ERROR
 
 
-def register_immunity_parser(subparsers):
+def register_immunity_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
     """Register the immunity subcommand parser with its subcommands."""
     # Main immunity parser
     immunity_parser = subparsers.add_parser(
