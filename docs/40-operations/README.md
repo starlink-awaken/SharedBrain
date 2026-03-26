@@ -1,62 +1,69 @@
 ---
-Type: Index
+Type: DomainNavigator
+Layer: L1
+Domain: docs/operations
 Status: ACTIVE
-Layer: L4
-Summary: Operations section index — bootstrap, deployment prerequisites, deployment guide, health checks, and troubleshooting for SharedBrain B-OS
-Updated: '2026-03-07'
+Updated: 2026-03-26
 Authority: docs/AGENTS.md
+Keywords: [operations, deployment, troubleshooting, runbook]
+Summary: Operations and deployment navigator for bootstrap, runbooks, deployment, and troubleshooting.
 ---
 
-# 运维层文档 (Operations)
+# ⚙️ docs/40-operations/ — Operations & Deployment
 
-本层包含系统部署、运行维护和故障排查的全套运维文档。
+## 🗺️ 位置与职责
 
-**目标受众**: 运维工程师、SRE、系统管理员
+> `docs/40-operations/` 记录部署、运维、健康检查、灾备与故障排查流程。
 
-## 本节文档
+## 📁 路由表
 
-| 文件 | 描述 |
-|------|------|
-| [41-bootstrap-usage.md](41-bootstrap-usage.md) | Bootstrap 使用指南——系统初始化与自举流程 |
-| [40-prerequisites.md](40-prerequisites.md) | 部署前置条件——环境要求、依赖安装、系统检查 |
-| [42-deployment-guide.md](42-deployment-guide.md) | 部署指南——当前推荐的完整部署流程 |
-| [46-health-check-guide.md](46-health-check-guide.md) | 健康检查指南——服务健康验证、状态监控 |
-| [43-slo-baseline.md](43-slo-baseline.md) | SLO 基线——关键端点目标与告警基线 |
-| [60-troubleshooting-guide.md](60-troubleshooting-guide.md) | 故障排查指南——常见问题、诊断流程、应急响应 |
-| [hive-sovereignty-runbook.md](hive-sovereignty-runbook.md) | Hive Sovereignty 运行手册——驾驶舱、onboarding、编排与谱系治理异常处置 |
-| [build-tools/makefile](build-tools/makefile) | Makefile——构建自动化工具配置 |
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 运维层总入口 | 首次进入 operations 目录 |
+| `40-prerequisites.md` | 前置条件 | 部署前准备 |
+| `41-bootstrap-usage.md` | 启动使用 | 系统启动 |
+| `42-deployment-guide.md` | 部署指南 | 生产部署 |
+| `43-slo-baseline.md` | SLO 基线 | 服务级别目标 |
+| `46-health-check-guide.md` | 健康检查 | 系统健康 |
+| `46-runbook.md` | 运维手册 | 日常运维 |
+| `60-troubleshooting-guide.md` | 故障排查 | 问题解决 |
+| `hive-sovereignty-runbook.md` | Hive 主权运行手册 | 主权运行和审计 |
+| `disaster-recovery-runbook.md` | 灾难恢复 | 灾备处置 |
+| `multi-instance-deployment.md` | 多实例部署 | 集群部署 |
+| `monitoring-dashboard.md` | 监控仪表板 | 监控配置 |
+| `cleanup-plan.md` | 清理计划 | 运维清理 |
+| `database-migration.md` | 数据库迁移 | 数据迁移 |
+| `archive/` | 归档文档 | 旧版文档 |
+| `build-tools/` | 构建辅助工具 | 构建自动化 |
 
-## 推荐使用顺序
+## ✍️ 操作规范
 
-**首次部署**:
-1. [40-prerequisites.md](40-prerequisites.md) — 确认环境满足要求
-2. [42-deployment-guide.md](42-deployment-guide.md) — 执行标准部署
-3. [46-health-check-guide.md](46-health-check-guide.md) — 验证部署成功
+- 部署、监控、故障排查、恢复流程分开写，避免混合到一篇文档中
+- `archive/` 仅放历史材料，当前运行手册保持在活跃目录
+- `build-tools/` 不承担用户文档职责，只承载辅助脚本
 
-**深度部署 / 定制**:
-1. [46-runbook.md](46-runbook.md) — 查看恢复、备份与值班处理流程
-2. [hive-sovereignty-runbook.md](hive-sovereignty-runbook.md) — 查看主权协议相关的运行与审计流程
+## 🔗 依赖关系
 
-**系统自举**:
-1. [41-bootstrap-usage.md](41-bootstrap-usage.md)
+- 上级导航：`docs/README.md`
+- 架构入口：`docs/20-architecture/README.md`
+- 用户指南：`docs/30-user-guides/README.md`
+- API 参考：`docs/60-api/README.md`
 
-**故障排查**:
-1. [60-troubleshooting-guide.md](60-troubleshooting-guide.md)
+## ✅ 验证与测试
 
-## 运维原则
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/40-operations/README.md
+```
 
-1. **自动化优先**: 能自动化的绝不手动
-2. **可观测性**: 系统状态可见、可追踪
-3. **故障预防**: 主动监控，提前发现问题
-4. **快速恢复**: 故障发生时快速定位和恢复
-5. **持续改进**: 从故障中学习，优化系统
+## 📚 文档位置
 
-## 相关文档
+- [41-bootstrap-usage.md](41-bootstrap-usage.md) — 启动使用
+- [42-deployment-guide.md](42-deployment-guide.md) — 部署指南
+- [46-runbook.md](46-runbook.md) — 运维手册
+- [60-troubleshooting-guide.md](60-troubleshooting-guide.md) — 故障排查
 
-- [架构文档](../20-architecture/) — 了解系统架构
-- [用户指南](../30-user-guides/) — 操作手册
-- [API 参考](../60-api/) — BOS capabilities 和 NKS API
+## 🔄 如何更新本文件
 
----
-
-**维护者**: 运维团队、SRE | **更新频率**: 持续更新
+- 新增运维手册或部署说明时更新路由表
+- 运行边界变化时同步相关用户指南
+- 每次修改后更新 `Updated:` 字段

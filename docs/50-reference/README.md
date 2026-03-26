@@ -1,62 +1,62 @@
 ---
-Type: Index
+Type: DomainNavigator
+Layer: L2
+Domain: docs/reference
 Status: ACTIVE
-Layer: L3
-Class: Gene
-Created: '2026-03-07'
-Updated: '2026-03-07'
-Summary: Reference section index — standards, whitepapers, and technical deep-dives for SharedBrain B-OS
-Tags:
-  - reference
-  - standards
-  - whitepapers
-  - index
+Updated: 2026-03-26
 Authority: docs/AGENTS.md
+Keywords: [reference, standards, whitepapers, technical-notes, catalog]
+Summary: Stable reference navigator for standards, developer guidance, technical notes, and reserve materials.
 ---
 
-# 📚 Reference
+# 📖 docs/50-reference/ — Reference Documentation Navigator
 
-Stable technical reference material: naming conventions, project standards, research whitepapers, and deep-dive analyses. Unlike State docs, these change infrequently — they are reference anchors for the rest of the documentation corpus.
+## 🗺️ 位置与职责
 
-## 0. 形式化摘要 ≝
+> `docs/50-reference/` 存放稳定的参考材料：命名规范、开发指南、工具目录、技术笔记、技术储备与白皮书。
 
-```logic
-Reference(SharedBrain) :
-    Define(Standards)    : naming-conventions, frontmatter-rules, doc-standards
-    Define(Whitepapers)  : research-papers, evolution-analyses, architectural-studies
-□ (Reference_Stable ↔ ∀ doc ∈ Reference: ¬RequiresSync(doc) ∧ LowChangeRate(doc))
-Constraint: "[!]" (Stability_Gate — changes require review)
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 参考层总入口 | 首次进入 reference 目录 |
+| `51-developer-guide.md` | 开发者指南 | 开发规范 / 工作流程参考 |
+| `52-devtools-catalog.md` | 开发工具目录 | 查阅 / 新增开发工具 |
+| `53-architecture-simplified.md` | 简化架构说明 | 快速了解架构全貌 |
+| `standards/` | 命名规范与标准 | 文件命名 / 代码风格 |
+| `technical-notes/` | 技术笔记 | 深度技术分析 |
+| `technical-reserve/` | 技术储备 | 备用技术参考 |
+| `whitepapers/` | 白皮书 | 深度研究 / 背景材料 |
+
+## ✍️ 操作规范
+
+- `52-devtools-catalog.md` 受测试保护，章节标题不得擅自更改
+- 标准文档保持稳定，改动应有明确理由
+- 白皮书和技术笔记不应被误表述为当前实现承诺
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/README.md`
+- 版本发布：`docs/35-releases/README.md`
+- API 参考：`docs/60-api/README.md`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/50-reference/README.md
+python3 -m pytest tests/unit/test_devtools_catalog.py -q --override-ini="addopts="
 ```
 
-## 🤖 AI Semantic Context
+## 📚 文档位置
 
-> Reference docs are **stable anchors**. When you need to know "how should X be named?" or "what is the research basis for Y?", look here.
-> Do **not** treat whitepapers as current system state — they are research and design studies.
+- [51-developer-guide.md](51-developer-guide.md) — 开发者指南
+- [52-devtools-catalog.md](52-devtools-catalog.md) — 开发工具目录
+- [53-architecture-simplified.md](53-architecture-simplified.md) — 简化架构说明
+- [standards/](standards/) — 命名规范与标准
+- [technical-notes/](technical-notes/) — 技术笔记
 
-## 📂 Contents
+## 🔄 如何更新本文件
 
-### 📐 Standards
-Normative conventions governing this project:
-
-| File | Purpose |
-|------|---------|
-| [standards/01-naming-convention.md](standards/01-naming-convention.md) | File/directory naming rules, frontmatter requirements, doc type taxonomy |
-
-### 📄 Whitepapers
-Research and architectural analysis papers (read-only historical reference):
-
-| File | Topic | Date |
-|------|-------|------|
-| [whitepapers/29-omni-evolution-whitepaper.md](whitepapers/29-omni-evolution-whitepaper.md) | Omni-evolution architectural study | 2026-03 |
-| [whitepapers/20260304-universal-synapse-evolution.md](whitepapers/20260304-universal-synapse-evolution.md) | Universal Synapse evolution analysis | 2026-03-04 |
-
-## 📋 Adding Reference Docs
-
-- **Standards**: `standards/{NN}-{topic}.md` — numbered, no date (versioned via git)
-- **Whitepapers**: `whitepapers/YYYYMMDD-{topic}.md` — dated, immutable once published
-- All reference docs require frontmatter with `Type: Reference`, `Status`, and `Summary`
-
----
-
-**Audience**: All developers and architects
-**Maintainer**: Architecture team
+- 新增参考文档时更新路由表
+- `52-devtools-catalog.md` 变更时同步测试快照
+- 每次修改后更新 `Updated:` 字段

@@ -1,93 +1,67 @@
 ---
-Type: Index
+Type: DomainNavigator
+Layer: L1
+Domain: docs/api
 Status: ACTIVE
-Layer: L4
-Summary: API documentation section index — BOS capabilities catalog and NKS neural knowledge store API reference
-Updated: '2026-03-07'
+Updated: 2026-03-26
 Authority: docs/AGENTS.md
+Keywords: [api, reference, openapi, capabilities]
+Summary: API reference navigator for BOS capabilities, OpenAPI, memory, tools, and monitoring interfaces.
 ---
 
-# API 文档 (API Reference)
+# 🔌 docs/60-api/ — API Reference
 
-本层包含 SharedBrain B-OS 对外暴露的 API 和能力目录的完整参考文档。
+## 🗺️ 位置与职责
 
-**目标受众**: 开发者、系统集成者、Synapse 扩展开发者
+> `docs/60-api/` 存放对外 API、能力目录和接口参考文档。
 
-## 本节文档
+## 📁 路由表
 
-| 文件 | 描述 |
-|------|------|
-| [60-bos-capabilities-catalog.md](60-bos-capabilities-catalog.md) | BOS 能力目录——所有注册 Worker 能力、Synapse 接口和 `bos://` URI 路由规则 |
-| [61-nks-api-reference.md](61-nks-api-reference.md) | NKS API 参考——Neural Knowledge Store 语义搜索、存储和检索接口文档 |
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | API 总入口 | 首次进入 API 目录 |
+| `00-api-versioning-policy.md` | API 版本策略 | 版本管理 |
+| `60-bos-capabilities-catalog.md` | 能力目录 | BOS 能力 |
+| `60-openapi-guide.md` | OpenAPI 指南 | API 规范 |
+| `61-nks-api-reference.md` | NKS API | 语义存储接口 |
+| `62-worker-pool-scaling-guide.md` | Worker 扩缩容 | 扩缩容指南 |
+| `63-llm-provider-integration.md` | LLM 集成 | LLM 接口 |
+| `64-tool-registry-and-tool-calling.md` | 工具注册 | 工具调用 |
+| `65-monitoring-and-observability.md` | 监控可观测 | 监控 API |
+| `66-mcp-resources-and-prompts.md` | MCP 资源 | MCP 接口 |
+| `67-memory-api-reference.md` | Memory API | 内存接口 |
+| `cognitive-functions.md` | 认知功能 | 功能接口 |
+| `reputation-system.md` | 信誉系统 | 信誉接口 |
+| `openapi.yaml` | OpenAPI 定义 | 规范文件 |
 
-## 快速参考
+## ✍️ 操作规范
 
-### BOS-URI 协议
-```
-bos://domain/resource/action
-bos://node-{node_id}/domain/resource/action   # 跨节点
-```
+- 受测试保护的接口目录需要保持章节标题稳定
+- 接口参考与实现代码必须保持术语一致
+- 版本策略优先于文档中的临时约定
 
-### 核心接口
-- **ISynapseWorker**: `describe()` / `accept(envelope)` / `heartbeat()` — 见 [05-agents.md](../00-overview/05-agents.md)
-- **NKS**: 语义检索、向量存储 — 见 [61-nks-api-reference.md](61-nks-api-reference.md)
-- **UnifiedMemoryAPI**: KV + 向量 + 图谱并行查询
+## 🔗 依赖关系
 
-## Quick API Reference (curl examples)
+- 上级导航：`docs/README.md`
+- 架构入口：`docs/20-architecture/README.md`
+- 用户指南：`docs/30-user-guides/README.md`
+- 参考资料：`docs/50-reference/README.md`
 
-### Health Check
+## ✅ 验证与测试
+
 ```bash
-curl http://localhost:7420/health
-curl http://localhost:7420/health/simple
-curl http://localhost:8080/health
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/60-api/README.md
 ```
 
-### BOS-URI RPC Call
-```bash
-# Check execution status
-curl -X POST http://localhost:7420/bos/rpc \
-  -H "Content-Type: application/json" \
-  -d '{"uri": "bos://execution/status/ping"}'
+## 📚 文档位置
 
-# Query economy balance
-curl -X POST http://localhost:7420/bos/rpc \
-  -H "Content-Type: application/json" \
-  -d '{"uri": "bos://economy/ledger/balance"}'
-```
+- [60-bos-capabilities-catalog.md](60-bos-capabilities-catalog.md) — 能力目录
+- [60-openapi-guide.md](60-openapi-guide.md) — OpenAPI 指南
+- [61-nks-api-reference.md](61-nks-api-reference.md) — NKS API
+- [67-memory-api-reference.md](67-memory-api-reference.md) — Memory API
 
-### Session Management
-```bash
-# Create session
-curl -X POST http://localhost:7420/bos/session/create \
-  -H "Content-Type: application/json" \
-  -d '{"soul": "default"}'
-```
+## 🔄 如何更新本文件
 
-### SSE Event Stream
-```bash
-curl -N http://localhost:7420/events/stream
-```
-
-### MCP Server
-```bash
-# Service discovery
-curl http://localhost:7421/
-
-# MCP health check
-curl http://localhost:7421/health
-
-# MCP JSON-RPC call
-curl -X POST http://localhost:7421/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc": "2.0", "id": 1, "method": "ping", "params": {}}'
-```
-
-## 相关文档
-
-- [Agent 架构](../00-overview/05-agents.md) — ISynapseWorker 接口规范
-- [架构文档](../20-architecture/) — 系统整体架构
-- [用户指南](../30-user-guides/) — 操作手册
-
----
-
-**维护者**: 架构团队 | **更新频率**: API 变更时
+- 新增 API 或能力目录时更新路由表
+- 接口变动时同步 `openapi.yaml`
+- 每次修改后更新 `Updated:` 字段

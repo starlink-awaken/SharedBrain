@@ -1,74 +1,62 @@
 ---
-Type: Index
-Status: ACTIVE
+Type: DomainNavigator
 Layer: L1
-Class: Gene
-Created: '2026-03-02'
-Updated: '2026-03-07'
-Summary: Strategy section index — active roadmap and forward-looking vision for SharedBrain B-OS
-Tags:
-  - strategy
-  - roadmap
-  - vision
-  - index
+Domain: docs/strategy
+Status: ACTIVE
+Updated: 2026-03-26
 Authority: docs/AGENTS.md
+Keywords: [strategy, roadmap, planning, requirements, committee]
+Summary: Strategy and planning navigator for active roadmaps, PRDs, operations strategy, and committee resolutions.
 ---
 
-# 🎯 Strategy
+# 🎯 docs/10-strategy/ — Strategy & Planning
 
-## 0. 形式化摘要 ≝
+## 🗺️ 位置与职责
 
-```logic
-Strategy(SharedBrain) :
-    Define(Vision)      : [07-product-vision]         -- North Star + value proposition
-    Define(Active)      : [12-product-roadmap]        -- living milestone plan M1-M8
-    Define(PRD)         : [11-product-requirements]   -- 25 user stories + acceptance criteria
-    Define(Ops)         : [13-operations-strategy]    -- deployment / monitoring / runbooks
-    Define(Resolution)  : [14-committee-resolution]   -- formal committee decisions (CR-001~005)
-    Define(Archive)     : [90-internal/archive/strategy/] -- historical strategy papers
-□ (Strategy_Complete ↔ Vision_Defined ∧ Active_Roadmap_Exists ∧ PRD_Defined ∧ Ops_Defined ∧ Archive_Preserved)
-Constraint: "[!]" (Single_Source_Of_Truth)
+> `docs/10-strategy/` 承载面向决策层的策略、需求、路线图、运营策略与委员会决议。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 策略层总入口 | 首次进入 strategy 目录 |
+| `10-evolution-roadmap-2026.md` | 2026 演进路线图 | 了解年度规划 |
+| `11-product-requirements.md` | 产品需求 | 详细需求分析 |
+| `12-product-roadmap.md` | 产品路线图 | 功能发布计划 |
+| `13-operations-strategy.md` | 运营策略 | 运维规划 |
+| `14-committee-resolution.md` | 委员会决议 | 重要决策记录 |
+| `milestone-phase-mapping-analysis.md` | 里程碑映射分析 | 阶段关系梳理 |
+| `2026-03-10-architecture-convergence.md` | 架构收敛计划 | 架构策略参考 |
+| `2026-03-10-codex-agent-setup.md` | Codex Agent 配置 | 代理部署参考 |
+| `2026-03-10-technical-debt-remediation.md` | 技术债清理计划 | 技术债治理参考 |
+
+## ✍️ 操作规范
+
+- 活跃策略文档保持为当前版本，不混入历史归档说明
+- 过程性策略文档使用日期前缀，过期后移入 internal archive
+- PRD、路线图与委员会决议之间保持术语一致
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/README.md`
+- 架构依据：`docs/20-architecture/README.md`
+- 历史归档：`docs/90-internal/archive/strategy/`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/10-strategy/README.md
 ```
 
-## 🤖 AI Semantic Context
+## 📚 文档位置
 
-> This section contains **forward-looking, decision-level** documents.
-> Read `12-product-roadmap.md` for current milestones (M1–M8) and priorities.
-> Read `14-committee-resolution.md` for formal architectural and strategic decisions (CR-001~005).
-> Historical strategy papers (dated YYYYMMDD-*) are archived in `90-internal/archive/strategy/`.
+- [11-product-requirements.md](11-product-requirements.md) — 产品需求
+- [12-product-roadmap.md](12-product-roadmap.md) — 产品路线图
+- [13-operations-strategy.md](13-operations-strategy.md) — 运营策略
+- [14-committee-resolution.md](14-committee-resolution.md) — 委员会决议
 
-## 📂 Active Documents
+## 🔄 如何更新本文件
 
-| File | Type | Purpose | Status |
-|------|------|---------|--------|
-| [10-evolution-roadmap-2026.md](10-evolution-roadmap-2026.md) | State | Legacy B-OS evolution milestones (Phase 1–5 completed) | 📦 SUPERSEDED |
-| [11-product-requirements.md](11-product-requirements.md) | PRD | 产品需求文档 — 25条用户故事 + 完整功能规格 + 意识转移状态机 | ✅ ACTIVE |
-| [12-product-roadmap.md](12-product-roadmap.md) | Roadmap | 产品路线图 2026-2027 — M1-M8里程碑 + 优先级矩阵 + 风险登记 | ✅ ACTIVE |
-| [13-operations-strategy.md](13-operations-strategy.md) | Ops | 运营策略 — 部署/监控/备份/Runbook/Vital Signs Dashboard | ✅ ACTIVE |
-| [14-committee-resolution.md](14-committee-resolution.md) | Resolution | 虚拟产品委员会决议 — CR-001~005 + Epoch Gamma 宣告条件 | ✅ ACTIVE |
-
-## 📦 Archived Strategy Papers
-
-Historical and dated strategy papers have been moved to preserve lineage without polluting active navigation:
-
-| File | Topic | Archive Path |
-|------|-------|-------------|
-| 20260301-leviathan-omni-evolution.md | Omni-Evolution master plan (Grand Arterial Loop, Total Phagocytosis) | `90-internal/archive/strategy/` |
-| 20260302-formal-semantic-compiler.md | Formal semantic compiler (.hifi format) design | `90-internal/archive/strategy/` |
-| 20260302-intent-metabolism-system.md | IMS architecture proposal (pre-implementation) | `90-internal/archive/strategy/` |
-| [2026-03-10-architecture-convergence.md](2026-03-10-architecture-convergence.md) | Architecture convergence planning | Local |
-| [2026-03-10-codex-agent-setup.md](2026-03-10-codex-agent-setup.md) | Codex agent setup and configuration | Local |
-| [2026-03-10-technical-debt-remediation.md](2026-03-10-technical-debt-remediation.md) | Technical debt remediation plan | Local |
-
-> **Note:** The IMS architecture was subsequently implemented; see `docs/20-architecture/22-intent-metabolism-system.md` for the current authoritative design.
-
-## 📋 Document Standards for This Section
-
-- **State docs** (active roadmaps): numbered prefix `NN-topic.md`, no date — versioned via git
-- **Process docs** (strategy sessions, proposals): dated prefix `YYYYMMDD-topic.md` → archive after superseded
-- All documents must include frontmatter with `Type`, `Status`, `Layer`, and `Summary`
-
----
-
-**Audience**: Decision-makers, product owners, principal engineers
-**Maintainer**: Architecture team
+- 新增策略或规划文档时更新路由表
+- 历史策略材料移入归档后同步本页
+- 每次修改后更新 `Updated:` 字段
