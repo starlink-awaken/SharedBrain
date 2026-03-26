@@ -235,6 +235,11 @@ Tags:
 - [x] 让 `bos genesis historian` 暴露为个人编年与谱系记录入口
 - [x] 为 `bos genesis historian` 补齐 describe / spawn CLI 契约测试
 
+## Phase 12 — P8 Family Sub-Hive Expansion
+
+- [x] 让 `bos genesis member` 暴露为家庭成员子蜂巢入口
+- [x] 为 `bos genesis member` 补齐 describe / spawn CLI 契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力

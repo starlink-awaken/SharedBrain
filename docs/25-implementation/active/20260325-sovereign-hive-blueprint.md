@@ -667,7 +667,12 @@ HiveNode
 - `member_hive_v1`
 - `work_hive_v1`
 
-### 11.4 Assembly Order
+### 11.4 Member Hive Entry
+
+- 实现入口：`bos genesis member describe/spawn`
+- 作用：为每个家庭成员实例化独立子蜂巢，支持递归扩张与局部共享
+
+### 11.5 Assembly Order
 
 ```text
 原型模板

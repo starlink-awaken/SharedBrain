@@ -27,6 +27,7 @@ from __future__ import annotations
 # - Spore distillation
 # - Queen system operations (describe/spawn)
 # - First application role MVP operations (digital twin / digital steward / work assistant / family health assistant / reserved historian)
+# - Family member sub-hive operations
 #
 # Most operations require daemon authentication and use bos_call().
 # Queen template operations are local and use the in-memory template library.
@@ -694,6 +695,55 @@ def handle_genesis_historian_spawn(args: argparse.Namespace) -> None:
     print_info(f"Control plane: {payload['role_template']['governance'].get('control_plane', '—')}")
 
 
+def handle_genesis_member_describe(args: argparse.Namespace) -> None:
+    """Describe the first family member sub-hive template."""
+    queen = QueenSystem()
+    description = queen.describe_hive_template(
+        getattr(args, "hive_template_id", "") or "member_hive_v1"
+    )
+
+    if getattr(args, "json", False):
+        _print_queen_json(description)
+        return
+
+    print_success(f"Family member hive template: {description['template_id']}")
+    print_info(f"Version: {description['version']}")
+    print_info(f"Owner: {description.get('owner_id', '') or '—'}")
+    print_info(f"Description: {description.get('description', '') or '—'}")
+    print_info(
+        "Default roles: "
+        + ", ".join(description.get("default_role_templates", []))
+    )
+    print_info(
+        "Shared memory mounts: "
+        + ", ".join(description.get("shared_memory_mounts", []))
+    )
+
+
+def handle_genesis_member_spawn(args: argparse.Namespace) -> None:
+    """Spawn the default roles for a family member sub-hive."""
+    queen = QueenSystem()
+    results = queen.spawn_hive(
+        getattr(args, "hive_template_id", "") or "member_hive_v1",
+        created_by=args.created_by,
+        hive_id=getattr(args, "hive_id", "") or "",
+        parent_node_id=getattr(args, "parent_node_id", "") or "",
+        owner_id=getattr(args, "owner_id", "") or "",
+    )
+
+    payload = [result.to_dict() for result in results]
+    if getattr(args, "json", False):
+        _print_queen_json(payload)
+        return
+
+    hive_template_id = getattr(args, "hive_template_id", "") or "member_hive_v1"
+    print_success(f"Spawned {len(payload)} node(s) from hive template {hive_template_id}")
+    for item in payload:
+        print_info(
+            f"- {item['node_id']} ← {item['role_template_id']} ({item['assembly']['sovereignty_level']})"
+        )
+
+
 # ---------------------------------------------------------------------------
 # Main dispatcher
 # ---------------------------------------------------------------------------
@@ -779,6 +829,15 @@ def handle_genesis(args: argparse.Namespace) -> None:
         else:
             print_error(f"Unknown historian subcommand: {historian_cmd}")
             sys.exit(1)
+    elif cmd == "member":
+        member_cmd = args.member_cmd
+        if member_cmd == "describe":
+            handle_genesis_member_describe(args)
+        elif member_cmd == "spawn":
+            handle_genesis_member_spawn(args)
+        else:
+            print_error(f"Unknown member subcommand: {member_cmd}")
+            sys.exit(1)
     else:
         print_error(f"Unknown genesis subcommand: {cmd}")
         sys.exit(1)
@@ -808,6 +867,7 @@ def register_genesis_parser(
             "  work       - Work assistant MVP manifest and spawn flow\n\n"
             "  health     - Family health assistant MVP manifest and spawn flow\n\n"
             "  historian  - Reserved historian MVP manifest and spawn flow\n\n"
+            "  member     - Family member sub-hive manifest and spawn flow\n\n"
             "Most operations require the daemon to be running; queen template\n"
             "operations run locally against the template library."
         ),
@@ -1332,6 +1392,68 @@ def register_genesis_parser(
         help="Explicit node identifier",
     )
     historian_spawn_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    # ------------------------------------------------------------------
+    # member subcommand
+    # ------------------------------------------------------------------
+    member_parser = genesis_subparsers.add_parser(
+        "member",
+        help="Family member sub-hive operations",
+    )
+    member_subparsers = member_parser.add_subparsers(
+        dest="member_cmd",
+        required=True,
+    )
+
+    member_describe_parser = member_subparsers.add_parser(
+        "describe",
+        help="Describe the default family member hive template",
+    )
+    member_describe_parser.add_argument(
+        "--hive-template-id",
+        default="member_hive_v1",
+        help="Hive template identifier to use as the member context",
+    )
+    member_describe_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    member_spawn_parser = member_subparsers.add_parser(
+        "spawn",
+        help="Spawn the default roles for a family member hive",
+    )
+    member_spawn_parser.add_argument(
+        "--created-by",
+        required=True,
+        help="Actor creating the family member hive",
+    )
+    member_spawn_parser.add_argument(
+        "--hive-template-id",
+        default="member_hive_v1",
+        help="Hive template to use as the default template source",
+    )
+    member_spawn_parser.add_argument(
+        "--hive-id",
+        default="",
+        help="Explicit hive identity for the member hive",
+    )
+    member_spawn_parser.add_argument(
+        "--parent-node-id",
+        default="",
+        help="Explicit parent node identifier",
+    )
+    member_spawn_parser.add_argument(
+        "--owner-id",
+        default="",
+        help="Explicit owner identifier",
+    )
+    member_spawn_parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON",

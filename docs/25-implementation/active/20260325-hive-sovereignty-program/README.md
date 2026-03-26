@@ -150,10 +150,11 @@ Tags:
 - `bos genesis work describe/spawn`：工作助手 MVP 入口
 - `bos genesis health describe/spawn`：家庭健康助手 MVP 入口
 - `bos genesis historian describe/spawn`：史官 MVP 入口
+- `bos genesis member describe/spawn`：家庭成员子蜂巢入口
 
 下一步优先推进：
 
-- 家庭中枢调度视图与历史编年协同面
+- 家庭中枢调度视图与家庭成员递归协同面
 
 ## 🗺️ 位置与职责
 
