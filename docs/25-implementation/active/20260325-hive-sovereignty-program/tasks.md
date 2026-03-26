@@ -162,7 +162,8 @@ Tags:
 - [x] `governance cockpit` 已为本地附身态补齐 `bos unpossess` 本地控制建议
 - [x] `governance cockpit --json --compact` 已将本地附身控制命令并入统一 `commands.all` 聚合面
 - [x] `WorkerContext` 已补齐 `governance_status / governance_history / orchestration_goal`，并接通 lineage replay、`NodeAssemblySpec.to_worker_context()`、external onboarding 与 `hatcher` agent_cli 下发链路
-- [ ] memory 主权视图第一阶段已打通：`MemoryMount.owner_id / governance_scope`、`summarize_*mounts()`、`MemoryManager.describe().mount_summary`、`RoleMemoryManager.describe_role_runtime()`、`bos memory stats`、`role_worker_mapper.memory_runtime_summary`、`MemorySovereigntyContext`、`StorageService.get_stats(context=...)`、`SearchService.search(..., context=...)`。剩余第二阶段风险：其余 memory service 读模型仍未统一接入该上下文协议；当前优先候选为 `organs/D-Memory/organs/services/context_sandbox.py` 与 `organs/D-Memory/organs/services/memory_sifter.py`
+- [x] `HiveNode` canonical schema 已建立，`NodeAssemblySpec / WorkerContext / ExternalAgentOnboarding` 已支持向统一节点真值对象投影
+- [x] `MemorySovereigntyContext` 已从结果投影推进为最小过滤输入，`StorageService.get_stats(context=...)` 与 `SearchService.search(..., context=...)` 已具备基础主权裁剪能力；剩余第二阶段风险：其余 memory service 读模型仍未统一接入该上下文协议；当前优先候选为 `organs/D-Memory/organs/services/context_sandbox.py` 与 `organs/D-Memory/organs/services/memory_sifter.py`
 - [x] extension/catalog 已补齐 `registration_metadata / register_manifest / node_registration_metadata`，不再只剩能力注册视图
 
 ## 验收原则

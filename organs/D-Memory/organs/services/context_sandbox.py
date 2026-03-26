@@ -16,6 +16,7 @@ import hashlib
 import logging
 from pathlib import Path
 
+from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
 from organs.D_Memory.organs.config import BosConfig
 
 try:
@@ -54,13 +55,21 @@ class ContextSandbox(BaseMembrane):
         _log.debug(f"Stored large trace in sandbox: {path}")
         return str(path)
 
-    def get_snippet(self, handle: str, query: str, context_lines: int = 5) -> str:
+    def get_snippet(
+        self,
+        handle: str,
+        query: str,
+        context_lines: int = 5,
+        context: MemorySovereigntyContext | None = None,
+    ) -> str:
         """
         Retrieves a snippet from a sandboxed file based on a simple keyword search.
         """
         path = Path(handle)
         if not path.exists():
             return f"Error: Sandbox file {handle} not found."
+        if not self._is_artifact_visible(path, context):
+            return "Error: Sandbox artifact is not visible to the current sovereignty context."
 
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
@@ -79,5 +88,37 @@ class ContextSandbox(BaseMembrane):
         except OSError as e:
             return f"Error reading sandbox: {e}"
 
-    def list_artifacts(self, task_id: str) -> list[str]:
+    def list_artifacts(
+        self,
+        task_id: str,
+        context: MemorySovereigntyContext | None = None,
+    ) -> list[str]:
+        if not self._is_task_visible(task_id, context):
+            return []
         return [str(f) for f in self.root.glob(f"{task_id}_*")]
+
+    def _is_artifact_visible(
+        self,
+        path: Path,
+        context: MemorySovereigntyContext | None,
+    ) -> bool:
+        if context is None:
+            return True
+        return self._is_task_visible(self._extract_task_id(path), context)
+
+    def _is_task_visible(
+        self,
+        task_id: str,
+        context: MemorySovereigntyContext | None,
+    ) -> bool:
+        if context is None:
+            return True
+        if not task_id:
+            return False
+        return context.can_access(governance_scope=task_id)
+
+    def _extract_task_id(self, path: Path) -> str:
+        stem = path.stem
+        if "_" not in stem:
+            return ""
+        return stem.rsplit("_", 1)[0]

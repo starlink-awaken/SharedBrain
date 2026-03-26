@@ -27,9 +27,11 @@ def test_worker_context_roundtrip_preserves_collective_runtime_metadata(tmp_path
         soul_md_path="/repo/SOUL.md",
         owner_id="@Prime",
         parent_node_id="cockpit-root",
+        hive_id="work-hive",
         run_mode="collective",
         risk_tier="high",
         governance_scope="work-hive",
+        sovereignty_level="domain",
         governance_status="DEGRADED",
         governance_history=[
             {
@@ -38,6 +40,13 @@ def test_worker_context_roundtrip_preserves_collective_runtime_metadata(tmp_path
                 "reason": "safe mode",
             }
         ],
+        assembly_id="researcher:1.0.0:worker-collective:task-collective",
+        template_id="researcher",
+        template_version="1.0.0",
+        skill_bundle=["research", "synthesize"],
+        persona_profile={"tone": "precise"},
+        escalation_target="cockpit-root",
+        runtime_permissions={"approve": False},
         orchestration_goal="Draft governance plan",
         tool_permissions=["search", "write"],
         memory_mounts=["domain:work", "shared:org"],
@@ -50,7 +59,11 @@ def test_worker_context_roundtrip_preserves_collective_runtime_metadata(tmp_path
     assert loaded.tool_permissions == ["search", "write"]
     assert loaded.memory_mounts == ["domain:work", "shared:org"]
     assert loaded.run_mode == "collective"
+    assert loaded.hive_id == "work-hive"
+    assert loaded.sovereignty_level == "domain"
     assert loaded.governance_status == "DEGRADED"
+    assert loaded.template_id == "researcher"
+    assert loaded.skill_bundle == ["research", "synthesize"]
     assert loaded.governance_history == [
         {
             "action": "DOWNGRADE",
@@ -59,6 +72,7 @@ def test_worker_context_roundtrip_preserves_collective_runtime_metadata(tmp_path
         }
     ]
     assert loaded.orchestration_goal == "Draft governance plan"
+    assert loaded.to_hive_node().lineage["template_id"] == "researcher"
 
 
 def test_extension_manifest_supports_collective_runtime_metadata():
@@ -76,12 +90,14 @@ def test_extension_manifest_supports_collective_runtime_metadata():
         run_mode="collective",
         risk_tier="medium",
         governance_scope="work-hive",
+        sovereignty_level="domain",
         tool_permissions=["search", "report"],
         memory_mounts=["domain:work"],
     )
 
     assert manifest.owner_id == "@Prime"
     assert manifest.run_mode == "collective"
+    assert manifest.sovereignty_level == "domain"
     assert manifest.tool_permissions == ["search", "report"]
 
 
@@ -96,6 +112,7 @@ def test_unified_extension_manifest_defaults_collective_runtime_surface():
         collective_parent_node_id = "root-work"
         collective_risk_tier = "medium"
         collective_governance_scope = "work-hive"
+        collective_sovereignty_level = "domain"
         collective_tool_permissions = ["search", "summarize"]
         collective_memory_mounts = ["domain:work", "shared:org"]
 
@@ -107,6 +124,7 @@ def test_unified_extension_manifest_defaults_collective_runtime_surface():
     assert manifest.owner_id == "@Prime"
     assert manifest.parent_node_id == "root-work"
     assert manifest.run_mode == "collective"
+    assert manifest.sovereignty_level == "domain"
     assert manifest.tool_permissions == ["search", "summarize"]
     assert manifest.memory_mounts == ["domain:work", "shared:org"]
 
@@ -127,6 +145,7 @@ def test_domain_capability_catalog_preserves_collective_runtime_metadata(tmp_pat
             "run_mode": "collective",
             "risk_tier": "high",
             "governance_scope": "work-hive",
+            "sovereignty_level": "domain",
             "tool_permissions": ["search"],
             "memory_mounts": ["domain:work"],
         },
@@ -144,6 +163,7 @@ def test_domain_capability_catalog_preserves_collective_runtime_metadata(tmp_pat
         "run_mode": "collective",
         "risk_tier": "high",
         "governance_scope": "work-hive",
+        "sovereignty_level": "domain",
         "tool_permissions": ["search"],
         "memory_mounts": ["domain:work"],
     }
@@ -180,6 +200,7 @@ def test_domain_capability_catalog_register_manifest_normalizes_node_registratio
         run_mode="collective",
         risk_tier="medium",
         governance_scope="work-hive",
+        sovereignty_level="domain",
         tool_permissions=["search", "report"],
         memory_mounts=["domain:work"],
     )
@@ -197,6 +218,7 @@ def test_domain_capability_catalog_register_manifest_normalizes_node_registratio
     assert record.metadata["description"] == "Collective runtime aware extension"
     assert record.node_registration_metadata["node_id"] == "collective-manifest"
     assert record.node_registration_metadata["governance_scope"] == "work-hive"
+    assert record.node_registration_metadata["sovereignty_level"] == "domain"
     assert record.node_registration_metadata["tool_permissions"] == ["search", "report"]
 
 

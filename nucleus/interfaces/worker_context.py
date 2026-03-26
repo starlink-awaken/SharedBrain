@@ -37,6 +37,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from nucleus.interfaces.hive_node import HiveNode
 from nucleus.interfaces.node_identity import NodeIdentity
 
 
@@ -65,11 +66,20 @@ class WorkerContext:
     task_payload: dict[str, Any] = field(default_factory=dict)
     owner_id: str = ""
     parent_node_id: str = ""
+    hive_id: str = ""
     run_mode: str = "collective"
     risk_tier: str = "standard"
     governance_scope: str = ""
+    sovereignty_level: str = ""
     governance_status: str = ""
     governance_history: list[dict[str, Any]] = field(default_factory=list)
+    assembly_id: str = ""
+    template_id: str = ""
+    template_version: str = ""
+    skill_bundle: list[str] = field(default_factory=list)
+    persona_profile: dict[str, Any] = field(default_factory=dict)
+    escalation_target: str = ""
+    runtime_permissions: dict[str, Any] = field(default_factory=dict)
     control_plane: str = ""
     controller_session_id: str = ""
     controller_node_id: str = ""
@@ -108,6 +118,51 @@ class WorkerContext:
             risk_tier=self.risk_tier,
             governance_scope=self.governance_scope,
             source_type="worker_context",
+        )
+
+    def to_hive_node(self) -> HiveNode:
+        """Project the worker context into the canonical HiveNode schema."""
+        return HiveNode(
+            node_id=self.worker_id,
+            role_id=self.role_id,
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            hive_id=self.hive_id,
+            run_mode=self.run_mode,
+            risk_tier=self.risk_tier,
+            governance_scope=self.governance_scope,
+            sovereignty_level=self.sovereignty_level,
+            identity_profile={
+                "worker_id": self.worker_id,
+                "role_id": self.role_id,
+                "owner_id": self.owner_id,
+                "parent_node_id": self.parent_node_id,
+            },
+            persona_profile=dict(self.persona_profile),
+            skill_bundle=list(self.skill_bundle),
+            tool_bundle=list(self.tool_permissions),
+            memory_mounts=list(self.memory_mounts),
+            governance={
+                "status": self.governance_status,
+                "history": list(self.governance_history),
+                "scope": self.governance_scope,
+                "escalation_target": self.escalation_target,
+                "runtime_permissions": dict(self.runtime_permissions),
+            },
+            lineage={
+                "assembly_id": self.assembly_id,
+                "template_id": self.template_id,
+                "template_version": self.template_version,
+                "controller_session_id": self.controller_session_id,
+                "controller_node_id": self.controller_node_id,
+            },
+            runtime_state={
+                "task_id": self.task_id,
+                "orchestration_id": self.orchestration_id,
+                "orchestration_goal": self.orchestration_goal,
+                "orchestration_target": self.orchestration_target,
+                "control_plane": self.control_plane,
+            },
         )
 
 
@@ -175,11 +230,20 @@ def read_worker_context(path: str) -> WorkerContext:
         task_payload=data.get("task_payload", {}),
         owner_id=data.get("owner_id", ""),
         parent_node_id=data.get("parent_node_id", ""),
+        hive_id=data.get("hive_id", ""),
         run_mode=data.get("run_mode", "collective"),
         risk_tier=data.get("risk_tier", "standard"),
         governance_scope=data.get("governance_scope", ""),
+        sovereignty_level=data.get("sovereignty_level", ""),
         governance_status=data.get("governance_status", ""),
         governance_history=data.get("governance_history", []),
+        assembly_id=data.get("assembly_id", ""),
+        template_id=data.get("template_id", ""),
+        template_version=data.get("template_version", ""),
+        skill_bundle=data.get("skill_bundle", []),
+        persona_profile=data.get("persona_profile", {}),
+        escalation_target=data.get("escalation_target", ""),
+        runtime_permissions=data.get("runtime_permissions", {}),
         control_plane=data.get("control_plane", ""),
         controller_session_id=data.get("controller_session_id", ""),
         controller_node_id=data.get("controller_node_id", ""),

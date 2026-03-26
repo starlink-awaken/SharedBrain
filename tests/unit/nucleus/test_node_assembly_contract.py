@@ -40,6 +40,8 @@ def test_assemble_node_from_agent_role_builds_runtime_ready_spec():
             "governance": {
                 "constraints": ["stay-aligned"],
                 "risk_tier": "high",
+                "scope": "work-governance",
+                "sovereignty_level": "root-delegated",
                 "status": "ACTIVE",
                 "history": [
                     {
@@ -71,15 +73,21 @@ def test_assemble_node_from_agent_role_builds_runtime_ready_spec():
         task_payload={"goal": "Draft governance plan", "target": "work-assistant"},
     )
     lineage = spec.instantiate_lineage("worker-assembly")
+    hive_node = spec.to_hive_node(node_id="worker-assembly")
 
     assert spec.role_id == "digital-twin"
     assert spec.template_id == "digital-twin"
     assert spec.owner_id == "@Prime"
     assert spec.parent_node_id == "cockpit-root"
+    assert spec.sovereignty_level == "root-delegated"
     assert ctx.tool_permissions == ["search", "write"]
     assert ctx.memory_mounts == ["shared:org", "domain:work"]
-    assert ctx.governance_scope == "work-hive"
+    assert ctx.governance_scope == "work-governance"
+    assert ctx.sovereignty_level == "root-delegated"
     assert ctx.governance_status == "ACTIVE"
+    assert ctx.skill_bundle == ["plan", "delegate"]
+    assert ctx.persona_profile == {"tone": "calm"}
+    assert ctx.template_id == "digital-twin"
     assert ctx.governance_history == [
         {
             "action": "RESTORE",
@@ -91,6 +99,9 @@ def test_assemble_node_from_agent_role_builds_runtime_ready_spec():
     assert ctx.orchestration_target == "work-assistant"
     assert lineage.template_version == "1.2.0"
     assert lineage.parent_node_id == "cockpit-root"
+    assert hive_node.memory_mounts == ["shared:org", "domain:work"]
+    assert hive_node.governance_scope == "work-governance"
+    assert hive_node.lineage["template_id"] == "digital-twin"
 
 
 def test_assemble_node_from_profile_uses_profile_assembly_contract():
@@ -166,3 +177,4 @@ def test_assemble_node_from_agent_role_uses_role_assembly_accessor():
     assert spec.identity_profile["ttl"] == 7200
     assert spec.persona_profile["work_style"] == "高效务实，KISS原则，代码就是脸面"
     assert spec.governance["resource_quota"]["memory_gb"] == 8
+    assert spec.memory_mounts == ["root:laowang", "shared:default", "runtime:laowang"]

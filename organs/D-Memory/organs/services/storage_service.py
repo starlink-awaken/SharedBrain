@@ -83,6 +83,7 @@ class StorageService:
             "title": title,
             "source": source,
             "source_type": source_type,
+            "category": category,
             "tags": tags,
             "date": datetime.now().strftime("%Y-%m-%d"),
             "collected": datetime.now().isoformat(),
@@ -133,19 +134,31 @@ class StorageService:
     def get_stats(self, context: MemorySovereigntyContext | None = None) -> dict:
         """获取知识库统计信息"""
         index = self._load_index()
+        visible_entries = (
+            {
+                filepath: meta
+                for filepath, meta in index.items()
+                if self._is_entry_visible(filepath, meta, context)
+            }
+            if context is not None
+            else index
+        )
 
         stats = {
-            "total_articles": len(index),
+            "total_articles": len(visible_entries),
             "by_source": {},
             "by_category": {},
             "by_tag": {},
             "last_updated": datetime.now().isoformat()
         }
 
-        for meta in index.values():
+        for meta in visible_entries.values():
             # 按来源统计
             source = meta.get("source_type", "unknown")
             stats["by_source"][source] = stats["by_source"].get(source, 0) + 1
+
+            category = meta.get("category", "unknown")
+            stats["by_category"][category] = stats["by_category"].get(category, 0) + 1
 
             # 按标签统计
             for tag in meta.get("tags", []):
@@ -184,3 +197,27 @@ class StorageService:
 
         with open(self.meta_dir / "index.json", "w", encoding="utf-8") as f:
             json.dump(index, f, indent=2, ensure_ascii=False)
+
+    def _is_entry_visible(
+        self,
+        filepath: str,
+        metadata: dict,
+        context: MemorySovereigntyContext | None,
+    ) -> bool:
+        """Return whether an indexed entry is visible to the current sovereignty context."""
+        if context is None:
+            return True
+
+        owner_id = str(metadata.get("owner_id", ""))
+        governance_scope = str(metadata.get("governance_scope", ""))
+        if governance_scope and context.can_access(
+            owner_id=owner_id,
+            governance_scope=governance_scope,
+        ):
+            return True
+
+        for scope in context.visible_scopes():
+            if scope and (filepath.startswith(f"{scope}/") or f"/{scope}/" in filepath):
+                return True
+
+        return owner_id == context.owner_id if owner_id else False

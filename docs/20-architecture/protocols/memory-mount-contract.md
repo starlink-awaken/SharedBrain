@@ -108,6 +108,7 @@ Prompt 中显式说明默认 memory mount policy，避免注入过程完全隐�
 在该模式下：
 
 - 返回值可附带 `sovereignty_context`
+- 读模型应优先把该上下文作为授权过滤输入，而不只是回显标签
 - 持久化产物不应把 request-scoped context 一起写回底层 `stats.json`
 
 ## 7. 非目标

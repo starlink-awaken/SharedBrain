@@ -56,6 +56,17 @@ def test_singleton_leakage_prevention():
         assert removed_snippet not in helper_source
 
 
+def test_unit_conftest_uses_shared_project_root_bootstrap_helper() -> None:
+    conftest_source = (PROJECT_ROOT / "tests" / "unit" / "conftest.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert "importlib.import_module(" in conftest_source
+    assert '"tests.unit.bootstrap"' in conftest_source
+    assert "ensure_project_root_on_sys_path" in conftest_source
+    assert "sys.path.insert(0" not in conftest_source
+
+
 def test_legacy_test_path_helper_preserves_declared_domain_precedence(monkeypatch) -> None:
     bootstrap = importlib.import_module("tests.unit.bootstrap")
     economy_path = str((PROJECT_ROOT / "organs" / "D-Economy" / "organs").resolve())

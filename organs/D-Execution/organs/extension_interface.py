@@ -67,6 +67,7 @@ class ExtensionManifest:
     run_mode: str = "collective"
     risk_tier: str = "standard"
     governance_scope: str = ""
+    sovereignty_level: str = ""
     tool_permissions: list[str] = field(default_factory=list)
     memory_mounts: list[str] = field(default_factory=list)
 
@@ -79,6 +80,7 @@ class ExtensionManifest:
             "run_mode": self.run_mode,
             "risk_tier": self.risk_tier,
             "governance_scope": self.governance_scope,
+            "sovereignty_level": self.sovereignty_level,
             "tool_permissions": list(self.tool_permissions),
             "memory_mounts": list(self.memory_mounts),
         }
@@ -120,6 +122,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     collective_parent_node_id: str = ""
     collective_risk_tier: str = "standard"
     collective_governance_scope: str = ""
+    collective_sovereignty_level: str = ""
     collective_tool_permissions: list[str] = []
     collective_memory_mounts: list[str] = []
 
@@ -345,6 +348,10 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
             governance_scope=self._config.get(
                 "governance_scope",
                 self.collective_governance_scope,
+            ),
+            sovereignty_level=self._config.get(
+                "sovereignty_level",
+                self.collective_sovereignty_level,
             ),
             tool_permissions=self._config.get(
                 "tool_permissions",

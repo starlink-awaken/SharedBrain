@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 import pytest
 
+from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
 from organs.D_Memory.organs.holo_memory import MNode
 from organs.D_Memory.organs.services.memory_sifter import MemorySifter
 
@@ -116,3 +117,64 @@ def test_sifter_report_outcome(sifter, sample_nodes):
     sifter.report_outcome([node], success=False, reward=1.0)
     # 0.55 * 0.9 = 0.495 -> 0.495
     assert node.importance == 0.495
+
+
+@pytest.mark.asyncio
+async def test_sifter_with_context_filters_invisible_candidates_before_ranking(sifter):
+    candidates = [
+        MNode(
+            key="scope-alpha/k1",
+            value='{"text":"Visible alpha memory","owner_id":"role-alpha","governance_scope":"scope-alpha"}',
+        ),
+        MNode(
+            key="scope-beta/k2",
+            value='{"text":"Hidden beta memory","owner_id":"role-beta","governance_scope":"scope-beta"}',
+        ),
+        MNode(
+            key="scope-alpha/k3",
+            value='{"text":"Visible alpha backup","owner_id":"role-alpha","governance_scope":"scope-alpha"}',
+        ),
+    ]
+    context = MemorySovereigntyContext(
+        owner_id="role-alpha",
+        primary_scope="scope-alpha",
+        role_id="role-alpha",
+        mount_summary={"governance_scopes": ["scope-alpha"]},
+    )
+    mock_res = MagicMock(spec=httpx.Response)
+    mock_res.status_code = 200
+    mock_res.json.return_value = {"message": {"content": "<ranking>scope-alpha/k3, scope-alpha/k1</ranking>"}}
+
+    with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
+        mock_post.return_value = mock_res
+
+        ranked_nodes = await sifter.sift("alpha", candidates, context=context)
+
+        assert [node.key for node in ranked_nodes] == ["scope-alpha/k3", "scope-alpha/k1"]
+        call_args = mock_post.call_args
+        user_prompt = call_args.kwargs["json"]["messages"][1]["content"]
+        assert "scope-alpha/k1" in user_prompt
+        assert "scope-alpha/k3" in user_prompt
+        assert "scope-beta/k2" not in user_prompt
+
+
+@pytest.mark.asyncio
+async def test_sifter_with_context_returns_empty_when_no_candidates_are_visible(sifter):
+    candidates = [
+        MNode(
+            key="scope-beta/k2",
+            value='{"text":"Hidden beta memory","owner_id":"role-beta","governance_scope":"scope-beta"}',
+        )
+    ]
+    context = MemorySovereigntyContext(
+        owner_id="role-alpha",
+        primary_scope="scope-alpha",
+        role_id="role-alpha",
+        mount_summary={"governance_scopes": ["scope-alpha"]},
+    )
+
+    with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
+        ranked_nodes = await sifter.sift("alpha", candidates, context=context)
+
+        assert ranked_nodes == []
+        mock_post.assert_not_called()

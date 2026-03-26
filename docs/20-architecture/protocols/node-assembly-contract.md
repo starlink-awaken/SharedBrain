@@ -38,6 +38,7 @@
 - 通过 duck typing 消费现有 `AgentRole` 和 `RoleProfile`
 - `NodeAssemblySpec` 必须能投影为：
   - `WorkerContext`
+  - `HiveNode`
   - `LineageRecord`
 
 ## 4. 一阶段实现策略
@@ -45,6 +46,7 @@
 - `assemble_node_from_agent_role()`
 - `assemble_node_from_profile()`
 - `NodeAssemblySpec.to_worker_context()`
+- `NodeAssemblySpec.to_hive_node()`
 - `NodeAssemblySpec.instantiate_lineage()`
 
 ## 5. 成功标准
@@ -54,4 +56,5 @@
 1. 现有角色模板可生成节点规格
 2. 现有角色档案可生成节点规格
 3. 节点规格可下发为运行时 `WorkerContext`
-4. 节点规格可实例化为 `LineageRecord`
+4. 节点规格可投影为 `HiveNode`
+5. 节点规格可实例化为 `LineageRecord`

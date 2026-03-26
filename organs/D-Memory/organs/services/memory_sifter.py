@@ -13,12 +13,14 @@ Authority: AGENTS.md
 from __future__ import annotations
 
 import importlib
+import json
 import logging
 import re
 import time
 
 import httpx
 
+from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
 from organs.D_Memory.organs.config import BosConfig
 from organs.D_Memory.organs.holo_memory import MNode
 from organs.D_Memory.organs.services.prompts import (
@@ -50,13 +52,25 @@ class MemorySifter(BaseMembrane):
         self.ollama_url = ollama_url or BosConfig.OLLAMA_URL
         self.api_endpoint = f"{self.ollama_url}/api/chat"
 
-    async def sift(self, query: str, candidates: list[MNode]) -> list[MNode]:
+    async def sift(
+        self,
+        query: str,
+        candidates: list[MNode],
+        context: MemorySovereigntyContext | None = None,
+    ) -> list[MNode]:
         if not candidates:
+            return []
+        visible_candidates = (
+            [candidate for candidate in candidates if self._is_node_visible(candidate, context)]
+            if context is not None
+            else candidates
+        )
+        if not visible_candidates:
             return []
 
         # 1. Build the prompts
         user_prompt = build_sifter_user_prompt(
-            query, [{"key": n.key, "value": n.value} for n in candidates]
+            query, [{"key": n.key, "value": n.value} for n in visible_candidates]
         )
 
         # 2. Call Ollama API
@@ -76,7 +90,7 @@ class MemorySifter(BaseMembrane):
 
                 if response.status_code != 200:
                     _log.error(f"Ollama API error: {response.status_code} - {response.text}")
-                    return candidates  # Fallback to original
+                    return visible_candidates  # Fallback to original
 
                 result = response.json()
                 content = result.get("message", {}).get("content", "")
@@ -86,10 +100,10 @@ class MemorySifter(BaseMembrane):
 
                 if not ranked_keys:
                     _log.warning("Proxy model failed to provide a valid ranking. Falling back.")
-                    return candidates
+                    return visible_candidates
 
                 # 4. Map keys back to nodes and inject utility scores
-                node_map = {node.key: node for node in candidates}
+                node_map = {node.key: node for node in visible_candidates}
                 ranked_nodes = []
                 num_ranked = len(ranked_keys)
 
@@ -111,7 +125,7 @@ class MemorySifter(BaseMembrane):
 
         except (SQLiteError, OSError, ValueError) as e:
             _log.error(f"Error during memory sifting: {e}")
-            return candidates
+            return visible_candidates
 
     def report_outcome(self, nodes: list[MNode], success: bool, reward: float = 1.0) -> None:
         """
@@ -207,3 +221,34 @@ class MemorySifter(BaseMembrane):
             keys = [k.strip() for k in re.split(r"[, \n]+", ranking_str) if k.strip()]
             return keys
         return []
+
+    def _is_node_visible(
+        self,
+        node: MNode,
+        context: MemorySovereigntyContext | None,
+    ) -> bool:
+        if context is None:
+            return True
+
+        metadata = self._extract_node_metadata(node)
+        owner_id = str(metadata.get("owner_id", ""))
+        governance_scope = str(metadata.get("governance_scope", ""))
+        if governance_scope:
+            return context.can_access(owner_id=owner_id, governance_scope=governance_scope)
+
+        for scope in context.visible_scopes():
+            if scope and (node.key.startswith(f"{scope}/") or f"/{scope}/" in node.key):
+                return True
+
+        return owner_id == context.owner_id if owner_id else False
+
+    def _extract_node_metadata(self, node: MNode) -> dict[str, object]:
+        if isinstance(node.value, dict):
+            return node.value
+        if not isinstance(node.value, str):
+            return {}
+        try:
+            payload = json.loads(node.value)
+        except json.JSONDecodeError:
+            return {}
+        return payload if isinstance(payload, dict) else {}

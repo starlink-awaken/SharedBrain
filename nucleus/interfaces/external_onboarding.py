@@ -21,6 +21,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from nucleus.interfaces.hive_node import HiveNode
 from nucleus.interfaces.worker_context import WorkerContext
 
 
@@ -37,11 +38,20 @@ class ExternalAgentOnboarding:
     soul_md_path: str
     owner_id: str = ""
     parent_node_id: str = ""
+    hive_id: str = ""
     run_mode: str = "collective"
     risk_tier: str = "standard"
     governance_scope: str = ""
+    sovereignty_level: str = ""
     governance_status: str = ""
     governance_history: list[dict[str, Any]] = field(default_factory=list)
+    assembly_id: str = ""
+    template_id: str = ""
+    template_version: str = ""
+    skill_bundle: list[str] = field(default_factory=list)
+    persona_profile: dict[str, Any] = field(default_factory=dict)
+    escalation_target: str = ""
+    runtime_permissions: dict[str, Any] = field(default_factory=dict)
     control_plane: str = ""
     controller_session_id: str = ""
     controller_node_id: str = ""
@@ -52,6 +62,49 @@ class ExternalAgentOnboarding:
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serialisable mapping."""
         return asdict(self)
+
+    def to_hive_node(self) -> HiveNode:
+        """Project the onboarding payload into the canonical HiveNode schema."""
+        return HiveNode(
+            node_id=self.worker_id,
+            role_id=self.role_id,
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            hive_id=self.hive_id,
+            run_mode=self.run_mode,
+            risk_tier=self.risk_tier,
+            governance_scope=self.governance_scope,
+            sovereignty_level=self.sovereignty_level,
+            identity_profile={
+                "worker_id": self.worker_id,
+                "role_id": self.role_id,
+                "owner_id": self.owner_id,
+            },
+            persona_profile=dict(self.persona_profile),
+            skill_bundle=list(self.skill_bundle),
+            tool_bundle=list(self.bootstrap_payload.get("tool_permissions", [])),
+            memory_mounts=list(self.bootstrap_payload.get("memory_mounts", [])),
+            governance={
+                "status": self.governance_status,
+                "history": list(self.governance_history),
+                "scope": self.governance_scope,
+                "escalation_target": self.escalation_target,
+                "runtime_permissions": dict(self.runtime_permissions),
+            },
+            lineage={
+                "assembly_id": self.assembly_id,
+                "template_id": self.template_id,
+                "template_version": self.template_version,
+                "controller_session_id": self.controller_session_id,
+                "controller_node_id": self.controller_node_id,
+            },
+            runtime_state={
+                "channel": self.channel,
+                "target": self.target,
+                "orchestration_goal": self.orchestration_goal,
+                "orchestration_target": self.orchestration_target,
+            },
+        )
 
 
 def onboarding_from_worker_context(
@@ -65,8 +118,16 @@ def onboarding_from_worker_context(
     payload = {
         "tool_permissions": list(ctx.tool_permissions),
         "memory_mounts": list(ctx.memory_mounts),
+        "skill_bundle": list(ctx.skill_bundle),
+        "persona_profile": dict(ctx.persona_profile),
         "governance_status": ctx.governance_status,
         "governance_history": list(ctx.governance_history),
+        "sovereignty_level": ctx.sovereignty_level,
+        "assembly_id": ctx.assembly_id,
+        "template_id": ctx.template_id,
+        "template_version": ctx.template_version,
+        "escalation_target": ctx.escalation_target,
+        "runtime_permissions": dict(ctx.runtime_permissions),
         "control_plane": ctx.control_plane,
         "controller_session_id": ctx.controller_session_id,
         "controller_node_id": ctx.controller_node_id,
@@ -86,11 +147,20 @@ def onboarding_from_worker_context(
         soul_md_path=ctx.soul_md_path,
         owner_id=ctx.owner_id,
         parent_node_id=ctx.parent_node_id,
+        hive_id=ctx.hive_id,
         run_mode=ctx.run_mode,
         risk_tier=ctx.risk_tier,
         governance_scope=ctx.governance_scope,
+        sovereignty_level=ctx.sovereignty_level,
         governance_status=ctx.governance_status,
         governance_history=list(ctx.governance_history),
+        assembly_id=ctx.assembly_id,
+        template_id=ctx.template_id,
+        template_version=ctx.template_version,
+        skill_bundle=list(ctx.skill_bundle),
+        persona_profile=dict(ctx.persona_profile),
+        escalation_target=ctx.escalation_target,
+        runtime_permissions=dict(ctx.runtime_permissions),
         control_plane=ctx.control_plane,
         controller_session_id=ctx.controller_session_id,
         controller_node_id=ctx.controller_node_id,

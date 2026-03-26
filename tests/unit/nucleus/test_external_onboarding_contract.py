@@ -22,9 +22,11 @@ def test_onboarding_from_worker_context_preserves_governance_and_cockpit_surface
         soul_md_path="/repo/SOUL.md",
         owner_id="@Prime",
         parent_node_id="cockpit-root",
+        hive_id="work-hive",
         run_mode="collective",
         risk_tier="high",
         governance_scope="work-hive",
+        sovereignty_level="root-delegated",
         governance_status="DEGRADED",
         governance_history=[
             {
@@ -33,6 +35,13 @@ def test_onboarding_from_worker_context_preserves_governance_and_cockpit_surface
                 "reason": "safe mode",
             }
         ],
+        assembly_id="researcher:1.0.0:worker-onboard:task-onboard",
+        template_id="researcher",
+        template_version="1.0.0",
+        skill_bundle=["search", "analyze"],
+        persona_profile={"tone": "calm"},
+        escalation_target="cockpit-root",
+        runtime_permissions={"approve": False},
         control_plane="cockpit",
         controller_session_id="sess-cockpit",
         controller_node_id="cockpit-node",
@@ -47,12 +56,16 @@ def test_onboarding_from_worker_context_preserves_governance_and_cockpit_surface
         channel="agent_cli",
         target="codex-cli",
     )
+    hive_node = onboarding.to_hive_node()
 
     assert onboarding.channel == "agent_cli"
     assert onboarding.target == "codex-cli"
     assert onboarding.owner_id == "@Prime"
+    assert onboarding.hive_id == "work-hive"
     assert onboarding.control_plane == "cockpit"
+    assert onboarding.sovereignty_level == "root-delegated"
     assert onboarding.controller_session_id == "sess-cockpit"
+    assert onboarding.bootstrap_payload["skill_bundle"] == ["search", "analyze"]
     assert onboarding.bootstrap_payload["governance_status"] == "DEGRADED"
     assert onboarding.bootstrap_payload["governance_history"] == [
         {
@@ -64,6 +77,9 @@ def test_onboarding_from_worker_context_preserves_governance_and_cockpit_surface
     assert onboarding.bootstrap_payload["orchestration_goal"] == "Draft delivery plan"
     assert onboarding.bootstrap_payload["orchestration_target"] == "work-assistant"
     assert onboarding.bootstrap_payload["tool_permissions"] == ["search", "report"]
+    assert hive_node.governance_scope == "work-hive"
+    assert hive_node.skill_bundle == ["search", "analyze"]
+    assert hive_node.lineage["template_id"] == "researcher"
 
 
 def test_onboarding_payload_roundtrips_through_worker_context_file(tmp_path):

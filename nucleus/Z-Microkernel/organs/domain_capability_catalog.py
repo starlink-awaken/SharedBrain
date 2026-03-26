@@ -59,6 +59,7 @@ class ExtensionRecord:
             "run_mode",
             "risk_tier",
             "governance_scope",
+            "sovereignty_level",
             "tool_permissions",
             "memory_mounts",
         )

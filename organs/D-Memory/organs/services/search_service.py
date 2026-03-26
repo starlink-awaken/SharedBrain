@@ -94,6 +94,7 @@ class SearchService:
         if context is None:
             return results
 
+        results = [result for result in results if self._is_result_visible(result, context)]
         context_payload = context.to_dict()
         return [{**result, "sovereignty_context": context_payload} for result in results]
 
@@ -182,3 +183,28 @@ class SearchService:
             })
 
         return formatted
+
+    def _is_result_visible(
+        self,
+        result: dict,
+        context: MemorySovereigntyContext,
+    ) -> bool:
+        """Return whether the result is visible inside the supplied sovereignty context."""
+        metadata = result.get("metadata", {}) if isinstance(result.get("metadata"), dict) else {}
+        owner_id = str(
+            metadata.get("owner_id", result.get("owner_id", ""))
+        )
+        governance_scope = str(
+            metadata.get("governance_scope", result.get("governance_scope", ""))
+        )
+        if governance_scope:
+            return context.can_access(owner_id=owner_id, governance_scope=governance_scope)
+
+        path = str(result.get("path", ""))
+        if path:
+            for scope in context.visible_scopes():
+                if scope and (path.startswith(f"{scope}/") or f"/{scope}/" in path):
+                    return True
+            return owner_id == context.owner_id if owner_id else False
+
+        return context.can_access(owner_id=owner_id, governance_scope=governance_scope)
