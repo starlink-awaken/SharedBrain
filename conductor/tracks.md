@@ -184,5 +184,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 生态接轨 (MCP Gateway & Skill Standard)**
+- [x] **Track: 生态接轨 (MCP Gateway & Skill Standard)**
 *Link: [./tracks/mcp_gateway_skill_standard_20260325/](./tracks/mcp_gateway_skill_standard_20260325/)*
