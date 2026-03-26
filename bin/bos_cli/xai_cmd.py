@@ -25,7 +25,9 @@ Phase: 4
 import argparse
 import asyncio
 import json
+from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
+from typing import Protocol
 
 from rich import box
 from rich.console import Console
@@ -33,6 +35,39 @@ from rich.panel import Panel
 from rich.table import Table
 
 console = Console()
+
+
+class _FactorLike(Protocol):
+    name: str
+    value: object
+    importance: float
+    direction: str
+    contribution: float
+
+
+class _ExplanationLike(Protocol):
+    decision_id: str
+    summary: str
+    intent: str
+    confidence: float
+    reasoning: str
+    factors: Sequence[_FactorLike]
+    recommendations: Sequence[str]
+    alternatives: Sequence[str]
+    audit_info: Mapping[str, object]
+    timestamp: float
+
+    def to_dict(self) -> dict[str, object]: ...
+
+
+class _XAIFrameworkLike(Protocol):
+    async def initialize(self) -> None: ...
+    def get_explanation(self, decision_id: str) -> _ExplanationLike | None: ...
+    def get_decision_history(
+        self, decision_type: str | None, limit: int
+    ) -> Sequence[_ExplanationLike]: ...
+    def export_audit_report(self, *, start_time: float | None) -> Mapping[str, object]: ...
+    def get_stats(self) -> Mapping[str, object]: ...
 
 
 def register_xai_parser(subparsers: argparse._SubParsersAction) -> None:
@@ -161,7 +196,7 @@ async def handle_xai(args: argparse.Namespace) -> int:
     return 0
 
 
-async def _handle_explain(xai, args) -> int:
+async def _handle_explain(xai: _XAIFrameworkLike, args: argparse.Namespace) -> int:
     """Handle explain command"""
 
     explanation = xai.get_explanation(args.decision_id)
@@ -240,7 +275,7 @@ async def _handle_explain(xai, args) -> int:
     return 0
 
 
-async def _handle_history(xai, args) -> int:
+async def _handle_history(xai: _XAIFrameworkLike, args: argparse.Namespace) -> int:
     """Handle history command"""
 
     decision_type = args.type if args.type else None
@@ -285,7 +320,7 @@ async def _handle_history(xai, args) -> int:
     return 0
 
 
-async def _handle_audit(xai, args) -> int:
+async def _handle_audit(xai: _XAIFrameworkLike, args: argparse.Namespace) -> int:
     """Handle audit command"""
 
     # Parse time range
@@ -327,7 +362,7 @@ async def _handle_audit(xai, args) -> int:
     return 0
 
 
-async def _handle_stats(xai, args) -> int:
+async def _handle_stats(xai: _XAIFrameworkLike, args: argparse.Namespace) -> int:
     """Handle stats command"""
 
     stats = xai.get_stats()
