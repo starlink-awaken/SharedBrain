@@ -47,7 +47,7 @@ except ImportError:
     console = None
 
 # ---------------------------------------------------------------------------
-def _get_role_registry_class():
+def _get_role_registry_class() -> type[object]:
     try:
         module = import_module("nucleus.interfaces.role_registry")
     except ImportError as exc:  # pragma: no cover
