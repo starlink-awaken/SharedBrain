@@ -20,11 +20,9 @@ from __future__ import annotations
 # 功能 ⊢ {Cleanup_Compatibility, Compatibility_Layers, Layers_Init}
 # =============================================================================
 
-"""
-Cleanup Compatibility Layers
-
-This script removes all compatibility layers and updates code to use new APIs.
-"""
+# Cleanup Compatibility Layers
+#
+# This script removes all compatibility layers and updates code to use new APIs.
 import re
 from pathlib import Path
 
@@ -38,11 +36,11 @@ ROOT = Path(__file__).parent.parent.parent.parent
 class CompatibilityLayerCleaner:
     """Clean up compatibility layers."""
 
-    def __init__(self, dry_run: bool = True):
+    def __init__(self, dry_run: bool = True) -> None:
         self.dry_run = dry_run
         self.updates = []
 
-    def update_uri_compatibility(self):
+    def update_uri_compatibility(self) -> None:
         """Remove URI compatibility layer and update usages."""
         click.echo("\n🔧 Cleaning URI Compatibility Layer...")
 
@@ -86,7 +84,7 @@ class CompatibilityLayerCleaner:
                 compat_file.write_text(content, encoding="utf-8")
             click.echo(f"  ✓ Cleaned: {compat_file.relative_to(ROOT)}")
 
-    def update_storage_provider(self):
+    def update_storage_provider(self) -> None:
         """Remove deprecated get_connection method and update usages."""
         click.echo("\n🔧 Cleaning Storage Provider Compatibility...")
 
@@ -181,7 +179,7 @@ class CompatibilityLayerCleaner:
                 full_path.write_text(content, encoding="utf-8")
             click.echo(f"  ✓ Removed deprecated method from: {full_path.relative_to(ROOT)}")
 
-    def update_role_permissions(self):
+    def update_role_permissions(self) -> None:
         """Remove deprecated strict parameter from get_permissions."""
         click.echo("\n🔧 Cleaning Role Permissions Compatibility...")
 
@@ -230,7 +228,7 @@ class CompatibilityLayerCleaner:
                 test_file.write_text(content, encoding="utf-8")
             click.echo(f"  ✓ Updated: {test_file.relative_to(ROOT)}")
 
-    def generate_report(self):
+    def generate_report(self) -> None:
         """Generate cleanup report."""
         click.echo("\n" + "=" * 80)
         click.echo("COMPATIBILITY LAYERS CLEANUP REPORT")
@@ -246,7 +244,7 @@ class CompatibilityLayerCleaner:
 
         click.echo("\n" + "=" * 80)
 
-    def run(self):
+    def run(self) -> None:
         """Run the cleanup process."""
         click.echo("=" * 80)
         click.echo("COMPATIBILITY LAYERS CLEANUP")
@@ -263,7 +261,7 @@ class CompatibilityLayerCleaner:
         self.generate_report()
 
 
-def main():
+def main() -> None:
     """Main cleanup function."""
     import argparse
 
