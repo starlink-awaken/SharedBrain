@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-"""Memory / CPU / disk quota enforcement with real os calls."""
+# Memory / CPU / disk quota enforcement with real OS calls.
 
 import os
 import resource

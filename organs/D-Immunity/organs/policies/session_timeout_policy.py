@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-"""TTL-based session expiry using time.monotonic()."""
+# TTL-based session expiry using time.monotonic().
 
 import threading
 import time
