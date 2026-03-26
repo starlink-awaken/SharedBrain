@@ -19,18 +19,14 @@ from __future__ import annotations
 # 功能 ⊢ {Directory_Evaluator, Init_Directory, Validate_Evaluator}
 # =============================================================================
 
-"""
----
-Type: Module
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Directory evaluation logic for architecture cleanup'
----
-
-Evaluates directories to determine appropriate cleanup actions.
-"""
+# Type: Module
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Directory evaluation logic for architecture cleanup'
+#
+# Evaluates directories to determine appropriate cleanup actions.
 
 import logging
 from pathlib import Path
@@ -41,7 +37,7 @@ _log = logging.getLogger(__name__)
 class DirectoryEvaluator:
     """Evaluates directories to determine if they should be moved, merged, or deleted."""
 
-    def __init__(self, root_path: Path | None = None):
+    def __init__(self, root_path: Path | None = None) -> None:
         """
         Initialize directory evaluator.
 
