@@ -11,7 +11,12 @@ from __future__ import annotations
 import json
 import logging
 import time
-from typing import Any
+from collections.abc import Iterator
+from typing import Any, TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from nucleus.interfaces.synapse import MessageEnvelope
+    from organs.D_Immunity.organs.persistent_rate_limiter import PersistentRateLimiter
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -53,6 +58,19 @@ _log = logging.getLogger(__name__)
 
 logger = logging.getLogger(__name__)
 
+
+class _MessageEnvelopeLike(Protocol):
+    """Minimal envelope surface needed for Redis stream publishing."""
+
+    id: str
+    source: str
+    target: str
+    type: str
+    payload: object
+    eu_budget: float
+    ttl: int
+    context_hash: str
+
 # 尝试导入redis，如果不存在则提供降级方案
 try:
     import redis
@@ -80,7 +98,7 @@ class RedisRateLimiter(BaseMembrane):
         redis_url: str = "redis://localhost:6379/0",
         requests_per_window: int = 100,
         window_seconds: int = 60,
-    ):
+    ) -> None:
         """
         初始化Redis限流器
 
@@ -130,7 +148,7 @@ class RedisRateLimiter(BaseMembrane):
         source: str,
         target: str | None = None,
         eu_budget: float = 0.0,
-        config: Any | None = None,
+        config: object | None = None,
     ) -> tuple[bool, dict]:
         """
         检查速率限制（Redis滑动窗口算法）
@@ -226,7 +244,7 @@ class RedisJanitorCoordination(BaseMembrane):
     使用Redis RedLock算法实现分布式锁
     """
 
-    def __init__(self, redis_url: str = "redis://localhost:6379/0"):
+    def __init__(self, redis_url: str = "redis://localhost:6379/0") -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/redis_backends.py")
         if not REDIS_AVAILABLE:
             raise ImportError("Redis not installed")
@@ -276,7 +294,7 @@ class RedisJanitorCoordination(BaseMembrane):
 
         return False
 
-    def release_leadership(self, instance_id: str):
+    def release_leadership(self, instance_id: str) -> None:
         """释放Leader锁"""
         current_value = self.redis_client.get(self.lock_key)
 
@@ -292,7 +310,7 @@ class RedisEventBus(BaseMembrane):
     替代SQLite轮询，实现真正的发布-订阅
     """
 
-    def __init__(self, redis_url: str = "redis://localhost:6379/0"):
+    def __init__(self, redis_url: str = "redis://localhost:6379/0") -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/redis_backends.py")
         if not REDIS_AVAILABLE:
             raise ImportError("Redis not installed")
@@ -302,7 +320,7 @@ class RedisEventBus(BaseMembrane):
 
         logger.info("RedisEventBus initialized")
 
-    def publish(self, envelope: Any) -> str:
+    def publish(self, envelope: _MessageEnvelopeLike) -> str:
         """
         发布消息到Stream
 
@@ -326,7 +344,9 @@ class RedisEventBus(BaseMembrane):
         msg_id = self.redis_client.xadd(self.stream_key, message)
         return msg_id
 
-    def subscribe(self, target: str, block_ms: int = 5000):
+    def subscribe(
+        self, target: str, block_ms: int = 5000
+    ) -> Iterator[tuple[MessageEnvelope, str]]:
         """
         订阅消息（阻塞读取）
 
@@ -372,13 +392,15 @@ class RedisEventBus(BaseMembrane):
                         )
                         yield envelope, msg_id
 
-    def ack(self, msg_id: str):
+    def ack(self, msg_id: str) -> None:
         """确认消息已处理"""
         # 在消费者组中，XACK由消费者处理
         pass
 
 
-def create_redis_backends(redis_url: str = "redis://localhost:6379/0"):
+def create_redis_backends(
+    redis_url: str = "redis://localhost:6379/0",
+) -> tuple[RedisRateLimiter, RedisJanitorCoordination, RedisEventBus]:
     """
     创建所有Redis后端实例
 
@@ -402,7 +424,9 @@ def create_redis_backends(redis_url: str = "redis://localhost:6379/0"):
 
 
 # 配置选择器
-def get_rate_limiter(backend: str = "sqlite", redis_url: str = "redis://localhost:6379/0"):
+def get_rate_limiter(
+    backend: str = "sqlite", redis_url: str = "redis://localhost:6379/0"
+) -> RedisRateLimiter | PersistentRateLimiter:
     """
     获取速率限制器（自动选择后端）
 
