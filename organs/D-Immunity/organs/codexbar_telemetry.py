@@ -39,10 +39,10 @@ _log = logging.getLogger(__name__)
 
 
 class CodexBarTelemetry(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="D-Immunity/sensors/codexbar_telemetry.py")
 
-    def sense_blood_sugar(self):
+    def sense_blood_sugar(self) -> dict[str, float]:
         """[原子] 抓取真实系统资源水位 (codexbar)"""
         _log.info("🩸 [Telemetry] 正在感知全域算力水位 (codexbar)...")
         try:
@@ -65,7 +65,7 @@ class CodexBarTelemetry(BaseMembrane):
         }
         return telemetry_data
 
-    def sync_to_registry(self, registry_instance):
+    def sync_to_registry(self, registry_instance: object | None) -> bool:
         """将感知到的水位同步给微内核"""
         blood_sugar = self.sense_blood_sugar()
         for _node_id, _quota in blood_sugar.items():
@@ -74,7 +74,7 @@ class CodexBarTelemetry(BaseMembrane):
             _log.info("  🔗 [Sync] 节点 {node_id} 剩余额度: {int(quota * 100)}%")
         return True
 
-    def validate_internal_state(self):
+    def validate_internal_state(self) -> bool:
         return True
 
 
