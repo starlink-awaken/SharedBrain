@@ -10,36 +10,18 @@ Layer: L3
 
 from __future__ import annotations
 
-"""
-Permission Guard — Unified permission checking and audit for B-OS.
-
-This module implements role-based access control (RBAC) with quota enforcement
-and tamper-evident audit logging.  It is the primary gate for all privileged
-operations performed by B-OS workers.
-
-Typical usage::
-
-    guard = create_permission_guard(role_manager=rm, audit_ledger=ledger)
-    result, reason = guard.check_permission(ctx)
-    if result != PermissionResult.ALLOWED:
-        raise PermissionError(reason)
-
----
-Type: Security
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Keeper'
-Layer: L3
-Constraint: "[!!] NEW_COMPONENT"
-Summary: '权限守卫 - 统一权限检查和审计'
-Tags:
-- permission
-- security
-- audit
-- quota
-Authority: AGENTS.md
----
-"""
+# Permission Guard — Unified permission checking and audit for B-OS.
+#
+# This module implements role-based access control (RBAC) with quota enforcement
+# and tamper-evident audit logging. It is the primary gate for privileged
+# operations performed by B-OS workers.
+#
+# Typical usage:
+#
+#     guard = create_permission_guard(role_manager=rm, audit_ledger=ledger)
+#     result, reason = guard.check_permission(ctx)
+#     if result != PermissionResult.ALLOWED:
+#         raise PermissionError(reason)
 
 import fnmatch
 import logging
@@ -197,11 +179,11 @@ class PermissionGuard(BaseMembrane):
 
     def __init__(
         self,
-        role_manager: Any | None = None,
-        audit_logger: Any | None = None,
-        economy_service: Any | None = None,
-        audit_ledger: Any | None = None,
-    ):
+        role_manager: object | None = None,
+        audit_logger: object | None = None,
+        economy_service: object | None = None,
+        audit_ledger: object | None = None,
+    ) -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/permission_guard.py")
         self.role_manager = role_manager
         self.audit_logger = audit_logger
