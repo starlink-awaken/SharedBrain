@@ -11,15 +11,13 @@ from __future__ import annotations
 # mypy: disable-error-code=no-redef
 import logging
 import re
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
 
-    class _BaseMembrane(BaseMembrane):
-        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
-            super().__init__()
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: object) -> None:
             pass
 
         def validate_internal_state(self) -> bool:
