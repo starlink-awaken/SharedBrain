@@ -78,8 +78,17 @@
 
 - `describe_role_mounts(role_id)`
 - `summarize_role_mounts(role_id)`
+- `describe_role_runtime(role_id)`
 
 用于描述角色运行态可见的 role-scoped memory views。
+
+其中 `describe_role_runtime(role_id)` 应在 role-scoped mount summary 之上，再补一层轻量 read model，例如：
+
+- `role_id`
+- `mount_summary`
+- `memory_counts`
+
+该 read model 可进一步被执行态消费，例如写入 role→worker 映射会话的 `state_snapshot.memory_runtime_summary`，避免这层主权视图只停留在 memory 域内部。
 
 ### HarvestContextInjector
 
