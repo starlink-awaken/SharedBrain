@@ -220,9 +220,9 @@ class PrivacyVault(BaseMembrane):
             print(f"Error: {e}")
             return False
 
-    def store(self, data: Any,
-             privacy_level: PrivacyLevel = PrivacyLevel.CONFIDENTIAL,
-             data_id: str | None = None) -> str:
+    def store(self, data: object,
+              privacy_level: PrivacyLevel = PrivacyLevel.CONFIDENTIAL,
+              data_id: str | None = None) -> str:
         """
         Store data with encryption
 
@@ -276,7 +276,7 @@ class PrivacyVault(BaseMembrane):
 
         return data_id
 
-    def retrieve(self, data_id: str) -> Any:
+    def retrieve(self, data_id: str) -> dict[str, object] | None:
         """Retrieve and decrypt data"""
         if data_id not in self._data_store:
             return None
