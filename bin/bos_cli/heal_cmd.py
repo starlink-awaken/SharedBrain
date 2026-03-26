@@ -24,7 +24,9 @@ Phase: 4
 
 import argparse
 import asyncio
+from collections.abc import Mapping, Sequence
 from datetime import datetime
+from typing import Protocol
 
 from rich import box
 from rich.console import Console
@@ -33,7 +35,17 @@ from rich.table import Table
 console = Console()
 
 
-def register_heal_parser(subparsers):
+class _SelfHealingEngineLike(Protocol):
+    repair_history: Sequence[Mapping[str, object]]
+
+    async def initialize(self) -> None: ...
+
+    def get_stats(self) -> Mapping[str, object]: ...
+
+    async def run_cycle(self) -> Sequence[Mapping[str, object]]: ...
+
+
+def register_heal_parser(subparsers: argparse._SubParsersAction) -> None:
     """Register heal subcommand"""
     heal_parser = subparsers.add_parser(
         "heal",
@@ -62,7 +74,7 @@ def register_heal_parser(subparsers):
     config_parser.add_argument("--threshold", type=float, help="Anomaly threshold")
 
 
-async def handle_heal(args):
+async def handle_heal(args: argparse.Namespace) -> int:
     """Handle heal commands"""
     try:
         from organs.D_Genesis.organs.self_healing_engine import SelfHealingEngine
@@ -85,7 +97,7 @@ async def handle_heal(args):
     return 0
 
 
-async def _handle_status(engine):
+async def _handle_status(engine: _SelfHealingEngineLike) -> int:
     """Show healing status"""
     stats = engine.get_stats()
 
@@ -106,7 +118,7 @@ async def _handle_status(engine):
     return 0
 
 
-async def _handle_run(engine, args):
+async def _handle_run(engine: _SelfHealingEngineLike, args: argparse.Namespace) -> int:
     """Run healing cycle"""
     mode = "[DRY RUN] " if args.dry_run else ""
     console.print(f"{mode}[bold green]Running healing cycle...[/bold green]")
@@ -131,7 +143,7 @@ async def _handle_run(engine, args):
     return 0
 
 
-async def _handle_history(engine, args):
+async def _handle_history(engine: _SelfHealingEngineLike, args: argparse.Namespace) -> int:
     """Show repair history"""
     history = engine.repair_history[-args.limit :]
 
@@ -157,7 +169,7 @@ async def _handle_history(engine, args):
     return 0
 
 
-async def _handle_config(engine, args):
+async def _handle_config(engine: _SelfHealingEngineLike, args: argparse.Namespace) -> int:
     """Configure healing"""
     console.print("[bold]Self-Healing Configuration[/bold]\n")
 
@@ -171,6 +183,6 @@ async def _handle_config(engine, args):
     return 0
 
 
-def handle_heal_sync(args):
+def handle_heal_sync(args: argparse.Namespace) -> int:
     """Sync wrapper"""
     return asyncio.run(handle_heal(args))
