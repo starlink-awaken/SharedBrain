@@ -19,7 +19,7 @@ except ImportError:  # pragma: no cover - standalone script fallback
     from bin.bos_cli.bootstrap import PROJECT_ROOT
 
 
-def list_roles():
+def list_roles() -> list[str]:
     roles_dir = PROJECT_ROOT / "config" / "roles"
     if not roles_dir.exists():
         click.echo("No roles directory found")
@@ -27,7 +27,7 @@ def list_roles():
     return [f.stem for f in roles_dir.glob("*.md")]
 
 
-def run_avatar_select():
+def run_avatar_select() -> None:
     roles = list_roles()
     if not roles:
         click.echo("No roles available")
