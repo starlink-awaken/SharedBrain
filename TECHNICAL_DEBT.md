@@ -1,8 +1,13 @@
-# SharedBrain B-OS: Technical Debt Registry
+# SharedBrain B-OS: Technical Debt Registry (Historical Reference)
 
-This document tracks identified technical debt, mocks, and structural TODOs that require remediation.
+> Historical reference only. The active source of truth for debt status is
+> `docs/25-implementation/milestones/tech-debt-tracker.md`.
+> Use this file for legacy remediation context and dated cleanup notes, not for
+> current open-item status.
 
-## 1. Mocks & Simulations (In Progress)
+This document preserves previously identified technical debt, mocks, and structural TODOs that were tracked during earlier cleanup phases.
+
+## 1. Mocks & Simulations (Historical Snapshot)
 
 | ID | Component | Description | Strategy | Priority | Status |
 |----|-----------|-------------|----------|----------|--------|

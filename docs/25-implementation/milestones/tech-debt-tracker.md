@@ -14,6 +14,10 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 
 > *「技术债像高利率贷款，持续小额偿还通常优于积累后集中爆发。」*
 > — Ryan Lopopolo, OpenAI Harness Engineering
+
+> **SSOT note:** This document is the active source of truth for SharedBrain
+> technical-debt status. If older audit or registry documents disagree, this
+> tracker wins and the other document should be treated as historical context.
 ## 活跃债务 (Active)
 
 | ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |
