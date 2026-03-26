@@ -19,31 +19,29 @@ from __future__ import annotations
 # 功能 ⊢ {Governance_Rules, Init_Governance, Validate_Rules}
 # =============================================================================
 
-"""
----
-Type: Guard
-Status: Active
-Layer: L3
-Summary: Codified architecture governance rules with threat level mappings
-Owner: bos-core
-Version: 1.0.0
-module: governance_rules
-organ: D-Immunity
----
-
-Governance Rules Component
-
-This module provides the GovernanceRules class that codifies architecture rules
-derived from ARCHITECTURE_GOVERNANCE.md. It loads configuration from YAML files
-and provides methods to query threat levels, justifications, and fix instructions
-for architecture violations.
-
-Key Features:
-- YAML-based configuration loading
-- Threat level mapping (TL1-TL5) for violation types
-- SACRED path protection checking
-- Fix instructions and justification retrieval
-"""
+# ---
+# Type: Guard
+# Status: Active
+# Layer: L3
+# Summary: Codified architecture governance rules with threat level mappings
+# Owner: bos-core
+# Version: 1.0.0
+# module: governance_rules
+# organ: D-Immunity
+# ---
+#
+# Governance Rules Component
+#
+# This module provides the GovernanceRules class that codifies architecture rules
+# derived from ARCHITECTURE_GOVERNANCE.md. It loads configuration from YAML files
+# and provides methods to query threat levels, justifications, and fix instructions
+# for architecture violations.
+#
+# Key Features:
+# - YAML-based configuration loading
+# - Threat level mapping (TL1-TL5) for violation types
+# - SACRED path protection checking
+# - Fix instructions and justification retrieval
 
 import logging
 from pathlib import Path
@@ -55,7 +53,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -65,7 +63,7 @@ _log = logging.getLogger(__name__)
 class GovernanceRules(BaseMembrane):
     """Codified architecture governance rules."""
 
-    def __init__(self, config: dict):
+    def __init__(self, config: dict[str, object]) -> None:
         """Initialize with configuration dictionary.
 
         super().__init__()
