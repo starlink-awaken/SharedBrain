@@ -15,12 +15,12 @@
 - [x] Task: TDD - Verify that an external client (70815a1) can list B-OS tools.
 - [x] Task: Conductor - User Manual Verification .Phase 2 (895fdfe): Server' (Protocol in workflow.md)
 
-## Phase 3: MCP Client & Proxy
+## Phase 3: MCP Client & Proxy [checkpoint: d53c8b5]
 - [x] Task: Implement `MCPClientManager` (d71a9d4) in `nucleus/Z_Microkernel/infrastructure/mcp_client.py`.
     - [ ] Dynamic connection to external servers defined in `config/plugins/mcp_servers.yaml`.
 - [x] Task: Implement `SynapseProxy` (d71a9d4) middleware for `SovereignShield` auditing.
 - [x] Task: TDD - Verify external (d71a9d4) tool execution through the proxy.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Client' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 3 (d53c8b5): Client' (Protocol in workflow.md)
 
 ## Phase 4: Legacy Migration
 - [ ] Task: Create `bin/ops/migrate_to_skill.py` auto-converter script.
