@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import requests
 
-from demos.examples import feedback_loop_demo as demo
+from demos.examples.demos import feedback_loop_demo as demo
 
 
 class _Response:

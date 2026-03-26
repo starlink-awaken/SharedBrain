@@ -18,7 +18,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEMO_BOOTSTRAP_CASES = {
-    PROJECT_ROOT / "demos" / "bos_demo.py": "from bootstrap import configure_demo_imports",
+    PROJECT_ROOT / "demos" / "tools" / "bos_demo.py": "from bootstrap import configure_demo_imports",
     PROJECT_ROOT / "demos" / "01-quickstart" / "demo_01_system_boot.py": (
         'with_name("bootstrap.py")'
     ),

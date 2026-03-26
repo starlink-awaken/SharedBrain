@@ -2,14 +2,14 @@
 """B-OS Full Stack Demo — showcases M1-M12 capabilities.
 
 Usage:
-    python3 demos/bos_demo.py
-    python3 demos/bos_demo.py --section plugins
-    python3 demos/bos_demo.py --section federation
-    python3 demos/bos_demo.py --section rl
-    python3 demos/bos_demo.py --section tenant
-    python3 demos/bos_demo.py --section rbac
-    python3 demos/bos_demo.py --section doctor
-    python3 demos/bos_demo.py --section trace
+    python3 demos/tools/bos_demo.py
+    python3 demos/tools/bos_demo.py --section plugins
+    python3 demos/tools/bos_demo.py --section federation
+    python3 demos/tools/bos_demo.py --section rl
+    python3 demos/tools/bos_demo.py --section tenant
+    python3 demos/tools/bos_demo.py --section rbac
+    python3 demos/tools/bos_demo.py --section doctor
+    python3 demos/tools/bos_demo.py --section trace
 """
 from __future__ import annotations
 

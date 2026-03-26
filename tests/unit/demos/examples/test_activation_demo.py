@@ -11,7 +11,7 @@ from unittest.mock import patch
 import pytest
 import requests
 
-from demos.examples import activation_demo as demo
+from demos.examples.demos import activation_demo as demo
 
 
 class UnsupportedError(RuntimeError):

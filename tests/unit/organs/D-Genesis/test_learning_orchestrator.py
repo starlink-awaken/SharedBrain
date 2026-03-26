@@ -28,6 +28,7 @@ session management, delegation to sub-engines, and statistics.
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock
 
 from organs.D_Genesis.organs.exploration_engine import ExplorationEngine
@@ -76,6 +77,12 @@ class TestLearningOrchestratorInit(unittest.TestCase):
 
     def test_ping_returns_true(self):
         self.assertTrue(self.orch.ping())
+
+    def test_db_path_resolves_under_genesis_db_dir(self):
+        expected = str(
+            Path(self.tmp.name) / "data" / "db" / "organs" / "genesis" / "learning_orchestrator.db"
+        )
+        self.assertEqual(self.orch._get_db_path(), expected)
 
 
 class TestRegisterEngines(unittest.TestCase):

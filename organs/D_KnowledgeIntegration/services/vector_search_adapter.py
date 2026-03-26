@@ -61,15 +61,16 @@ class EmbeddingCache:
             return None
 
         embedding, timestamp = self._cache[key]
+        current_time = time.time()
         # 检查 TTL
-        if time.time() - timestamp > self.ttl_seconds:
+        if current_time - timestamp >= self.ttl_seconds:
             del self._cache[key]
             self._access_times.pop(key, None)
             self._misses += 1
             return None
 
         # 更新访问时间（LRU）
-        self._access_times[key] = time.time()
+        self._access_times[key] = current_time
         self._hits += 1
         return embedding
 
@@ -84,8 +85,9 @@ class EmbeddingCache:
                 del self._cache[lru_key]
                 del self._access_times[lru_key]
 
-        self._cache[key] = (embedding, time.time())
-        self._access_times[key] = time.time()
+        current_time = time.time()
+        self._cache[key] = (embedding, current_time)
+        self._access_times[key] = current_time
 
     def clear(self) -> None:
         self._cache.clear()

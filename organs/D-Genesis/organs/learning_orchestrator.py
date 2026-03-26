@@ -22,8 +22,10 @@ import json
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 """
@@ -114,7 +116,7 @@ class LearningOrchestrator(BaseMembrane):
         """初始化数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = self._get_db_path()
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -166,6 +168,33 @@ class LearningOrchestrator(BaseMembrane):
 
         conn.commit()
         conn.close()
+
+    def _get_db_path(self) -> str:
+        """Resolve the orchestrator state DB under data/db/organs/genesis."""
+        metadata_path = Path(self.metadata_path)
+        if not metadata_path.is_absolute():
+            metadata_path = (PathResolver.get_root() / metadata_path).resolve()
+
+        parts = metadata_path.parts
+
+        for index in range(len(parts) - 2):
+            if parts[index] == "organs" and parts[index + 1].startswith("D-") and parts[index + 2] == "organs":
+                root = Path(*parts[:index])
+                break
+        else:
+            for index in range(len(parts) - 1):
+                if parts[index].startswith("D-") and parts[index + 1] == "organs":
+                    root = Path(*parts[:index])
+                    break
+            else:
+                root = metadata_path.parent
+                if "organs" in parts:
+                    organs_index = parts.index("organs")
+                    root = Path(*parts[:organs_index])
+
+        db_dir = root / "data" / "db" / "organs" / "genesis"
+        db_dir.mkdir(parents=True, exist_ok=True)
+        return str(db_dir / f"{metadata_path.stem}.db")
 
     def register_exploration_engine(self, engine):
         """注册探索引擎"""
@@ -421,7 +450,7 @@ class LearningOrchestrator(BaseMembrane):
         """保存任务到数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = self._get_db_path()
 
         conn = sqlite3.connect(db_path)
         now = datetime.now().timestamp()
@@ -452,7 +481,7 @@ class LearningOrchestrator(BaseMembrane):
         """更新任务"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = self._get_db_path()
 
         conn = sqlite3.connect(db_path)
         now = datetime.now().timestamp()
@@ -473,7 +502,7 @@ class LearningOrchestrator(BaseMembrane):
         """保存策略到数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = self._get_db_path()
 
         conn = sqlite3.connect(db_path)
         now = datetime.now().timestamp()
@@ -502,7 +531,7 @@ class LearningOrchestrator(BaseMembrane):
         """保存会话到数据库"""
         import sqlite3
 
-        db_path = self.metadata_path.replace(".py", ".db").replace("organs", "data")
+        db_path = self._get_db_path()
 
         conn = sqlite3.connect(db_path)
 

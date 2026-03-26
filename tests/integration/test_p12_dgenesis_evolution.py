@@ -81,9 +81,8 @@ _RL_METADATA = "organs/D-Genesis/organs/reinforcement_learning_engine.py"
 _META_METADATA = "organs/D-Genesis/organs/meta_learning_engine.py"
 _ORCH_METADATA = "organs/D-Genesis/organs/learning_orchestrator.py"
 
-# LearningOrchestrator uses a naive str.replace("organs","data") for db path,
-# so it needs data/D-Genesis/data/ to exist.
-_ORCH_DB_DIR = BOS_ROOT / "data" / "D-Genesis" / "data"
+# LearningOrchestrator persists under the canonical genesis DB directory.
+_ORCH_DB_DIR = BOS_ROOT / "data" / "db" / "organs" / "genesis"
 _ORCH_DB_DIR.mkdir(parents=True, exist_ok=True)
 
 

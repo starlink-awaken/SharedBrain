@@ -1,6 +1,6 @@
 """Tests ensuring all demo sections run without exception.
 
-Covers M1-M12 integration via subprocess invocation of demos/bos_demo.py.
+Covers M1-M12 integration via subprocess invocation of demos/tools/bos_demo.py.
 Each section is exercised independently, then the full run is validated.
 """
 
@@ -14,7 +14,7 @@ from pathlib import Path
 class TestDemoScript:
     """Validate the B-OS full-stack demo script (M1-M12)."""
 
-    DEMO_PATH = Path("demos/bos_demo.py")
+    DEMO_PATH = Path("demos/tools/bos_demo.py")
 
     # ------------------------------------------------------------------
     # Structural checks

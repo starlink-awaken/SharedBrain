@@ -30,6 +30,34 @@ from organs.D_Genesis.organs.auto_deployer import (
     DeploymentResult,
 )
 
+
+def _run_git(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+    """Run git, but skip when the host environment cannot execute git at all."""
+    try:
+        result = subprocess.run(
+            args,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError:
+        pytest.skip("git is not available in this test environment")
+
+    stderr = result.stderr or ""
+    if "Xcode license agreements" in stderr or "xcodebuild -license" in stderr:
+        pytest.skip("git is unavailable until the Xcode license is accepted on this host")
+
+    if check and result.returncode != 0:
+        raise subprocess.CalledProcessError(
+            result.returncode,
+            result.args,
+            output=result.stdout,
+            stderr=result.stderr,
+        )
+
+    return result
+
+
 # =============================================================================
 # 0. 形式化摘要 ≝  TestAutoDeployer
 # =============================================================================
@@ -46,32 +74,22 @@ from organs.D_Genesis.organs.auto_deployer import (
 @pytest.fixture()
 def git_repo(tmp_path):
     """Create a real temporary git repo for testing."""
-    subprocess.run(
+    _run_git(
         ["git", "init", str(tmp_path)],
-        capture_output=True,
-        check=True,
     )
-    subprocess.run(
+    _run_git(
         ["git", "-C", str(tmp_path), "config", "user.email", "test@test.com"],
-        capture_output=True,
-        check=True,
     )
-    subprocess.run(
+    _run_git(
         ["git", "-C", str(tmp_path), "config", "user.name", "Test"],
-        capture_output=True,
-        check=True,
     )
     # Initial commit so HEAD exists
     (tmp_path / "README.md").write_text("# Test\n")
-    subprocess.run(
+    _run_git(
         ["git", "-C", str(tmp_path), "add", "."],
-        capture_output=True,
-        check=True,
     )
-    subprocess.run(
+    _run_git(
         ["git", "-C", str(tmp_path), "commit", "-m", "init"],
-        capture_output=True,
-        check=True,
     )
     return tmp_path
 
@@ -183,15 +201,11 @@ class TestRunLint:
 class TestGitOperations:
     def test_create_diff(self, git_repo, deployer):
         fp = _write_organ_file(git_repo, "organs/mod.py", "a = 1\n")
-        subprocess.run(
+        _run_git(
             ["git", "-C", str(git_repo), "add", fp],
-            capture_output=True,
-            check=True,
         )
-        subprocess.run(
+        _run_git(
             ["git", "-C", str(git_repo), "commit", "-m", "add mod"],
-            capture_output=True,
-            check=True,
         )
         # Modify tracked file
         (git_repo / fp).write_text("a = 2\n")
@@ -205,10 +219,9 @@ class TestGitOperations:
         assert len(commit_hash) >= 7
 
         # Verify with git log
-        log = subprocess.run(
+        log = _run_git(
             ["git", "-C", str(git_repo), "log", "--oneline", "-1"],
-            capture_output=True,
-            text=True,
+            check=False,
         )
         assert "test commit" in log.stdout
 
@@ -223,20 +236,18 @@ class TestGitOperations:
         fp = _write_organ_file(git_repo, "organs/rb.py", "r = 1\n")
         deployer.commit_changes([fp], "will rollback")
 
-        before = subprocess.run(
+        before = _run_git(
             ["git", "-C", str(git_repo), "rev-parse", "HEAD"],
-            capture_output=True,
-            text=True,
+            check=False,
         ).stdout.strip()
 
         ok, msg = deployer.rollback_last_commit()
         assert ok
         assert "Rolled back" in msg
 
-        after = subprocess.run(
+        after = _run_git(
             ["git", "-C", str(git_repo), "rev-parse", "HEAD"],
-            capture_output=True,
-            text=True,
+            check=False,
         ).stdout.strip()
 
         assert before != after
@@ -266,10 +277,9 @@ class TestDeployPipeline:
         assert result.phase == "lint"
 
         # No commit should have been made
-        log = subprocess.run(
+        log = _run_git(
             ["git", "-C", str(git_repo), "log", "--oneline"],
-            capture_output=True,
-            text=True,
+            check=False,
         )
         assert "lint fail" not in log.stdout
 
@@ -303,10 +313,9 @@ class TestDeployPipeline:
         assert result.commit_hash == "dry-run-0000000"
 
         # No real commit should exist
-        log = subprocess.run(
+        log = _run_git(
             ["git", "-C", str(git_repo), "log", "--oneline"],
-            capture_output=True,
-            text=True,
+            check=False,
         )
         assert "dry run" not in log.stdout
 
@@ -354,10 +363,9 @@ class TestDeployWithRollback:
         test_file.parent.mkdir(parents=True, exist_ok=True)
         test_file.write_text("def test_fail():\n    assert False\n")
 
-        head_before = subprocess.run(
+        head_before = _run_git(
             ["git", "-C", str(git_repo), "rev-parse", "HEAD"],
-            capture_output=True,
-            text=True,
+            check=False,
         ).stdout.strip()
 
         result = deployer.deploy_with_rollback(
@@ -369,10 +377,9 @@ class TestDeployWithRollback:
         assert not result.success
         assert result.phase == "rollback"
 
-        head_after = subprocess.run(
+        head_after = _run_git(
             ["git", "-C", str(git_repo), "rev-parse", "HEAD"],
-            capture_output=True,
-            text=True,
+            check=False,
         ).stdout.strip()
 
         assert head_before == head_after
@@ -445,10 +452,9 @@ class TestCustomPolicy:
         result = d.deploy("RFC-CUS", [fp], "custom policy")
         assert result.success
 
-        log = subprocess.run(
+        log = _run_git(
             ["git", "-C", str(git_repo), "log", "--oneline", "-1"],
-            capture_output=True,
-            text=True,
+            check=False,
         )
         assert "chore(custom)" in log.stdout
 

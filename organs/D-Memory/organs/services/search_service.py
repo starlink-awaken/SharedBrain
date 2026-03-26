@@ -1,8 +1,15 @@
+# ---
+# domain: D-Memory
+# layer: organ
+# status: active
+# ---
 """
 SharedBrain 搜索服务
 
 提供混合检索能力：BM25关键词 + 向量语义检索
 """
+
+from __future__ import annotations
 
 import json
 from pathlib import Path

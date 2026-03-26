@@ -22,15 +22,16 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LlmSynapseAdapter)}
 # 功能 ⊢ {Llm_Synapse, Synapse_Adapter, Adapter_Init}
 # =============================================================================
-# 🔌 LLM Synapse Adapter — bridges LLM capability into the Synapse bus
+import inspect
 import logging
 import threading
 from typing import Any
 
-_log = logging.getLogger(__name__)
-
 from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+from nucleus.Z_Microkernel.organs.async_utils import run_sync
+
+_log = logging.getLogger(__name__)
 
 
 class LLMSynapseAdapter(ISynapseWorker):
@@ -109,6 +110,8 @@ class LLMSynapseAdapter(ISynapseWorker):
 
         try:
             res = self._oracle.infer(prompt=prompt, context=context)
+            if inspect.isawaitable(res):
+                res = run_sync(res)
             if res.get("status") != "success":
                 raise RuntimeError(res.get("message"))
 

@@ -15,7 +15,7 @@ import json
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import UTC, datetime
 
 # ─── 日志工具 ─────────────────────────────────────────────────────────────
 _step_counter = [0]
@@ -23,7 +23,7 @@ _step_counter = [0]
 
 def log(phase, flow, msg, data=None, level="INFO"):
     _step_counter[0] += 1
-    ts = datetime.utcnow().strftime("%H:%M:%S.%f")[:-3]
+    ts = datetime.now(UTC).strftime("%H:%M:%S.%f")[:-3]
     icons = {
         "INFO": "  ·",
         "OK": "  ✅",

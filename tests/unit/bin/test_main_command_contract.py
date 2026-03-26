@@ -33,6 +33,7 @@ EXPECTED_TOP_LEVEL_COMMANDS = {
     "genesis",
     "governance",
     "harness",
+    "harvest",
     "health",
     "help",
     "immunity",

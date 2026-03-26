@@ -223,13 +223,23 @@ def test_llm_synapse_adapter_accept_eu_check():
         adapter.accept(env_fail)
 
 
-def test_llm_synapse_adapter_process_mock():
-    """LLMSynapseAdapter.process() must return RESULT envelope in mock mode."""
+def test_llm_synapse_adapter_process_mock(monkeypatch):
+    """LLMSynapseAdapter.process() must bridge async infer() into RESULT envelope."""
     _, _, MessageEnvelope, _ = _load_synapse_interface()
     if MessageEnvelope is None:
         pytest.skip("ISynapseWorker not available")
 
     adapter = LLMSynapseAdapter(eu_budget=100.0)
+
+    async def mock_infer(prompt: str, provider_id: str | None = None, **kwargs):
+        return {
+            "status": "success",
+            "content": f"echo:{prompt}",
+            "model": "test-model",
+            "usage": {"prompt_tokens": 2},
+        }
+
+    monkeypatch.setattr(adapter._oracle, "infer", mock_infer)
 
     env = MessageEnvelope(
         source="requester",
@@ -239,8 +249,9 @@ def test_llm_synapse_adapter_process_mock():
         eu_budget=1.0,
     )
     result = adapter.process(env)
-    assert result.type in ("RESULT", "ERROR")
+    assert result.type == "RESULT"
     assert result.target == "requester"
+    assert result.payload["response"] == "echo:Say hello"
 
 
 # ── Tests: capability_registry shim coherence ─────────────────────────────────

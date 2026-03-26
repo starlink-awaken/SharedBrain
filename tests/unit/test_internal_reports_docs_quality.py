@@ -17,7 +17,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 INTERNAL_REPORT_DOCS = [
-    "docs/90-internal/reports/METADATA_AUTOMATION_IMPLEMENTATION_2026-03-07.md",
+    "docs/90-internal/reports/metadata-automation-implementation-2026-03-07.md",
     "docs/90-internal/reports/2026-03-13-documentation-system-analysis.md",
     "docs/90-internal/reports/2026-03-07-cleanup/README.md",
     "docs/90-internal/reports/2026-03-07-cleanup/01-deprecated-files-cleanup.md",

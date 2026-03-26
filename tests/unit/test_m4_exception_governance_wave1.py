@@ -49,7 +49,7 @@ WAVE4_TARGETS = (
     "tests/chaos/__init__.py",
     "organs/D_Harvest/tests/integration_test.py",
     "organs/D_Harvest/scheduler/bridge.py",
-    "demos/examples/feedback_loop_demo.py",
+    "demos/examples/demos/feedback_loop_demo.py",
 )
 
 WAVE5_TARGETS = (
@@ -65,10 +65,10 @@ WAVE6_TARGETS = ("organs/D_Harvest/cli.py",)
 WAVE7_TARGETS = (
     "organs/D-Genesis/organs/organ_incubator.py",
     "nucleus/Z-Microkernel/infrastructure/bos_daemon/health_controller.py",
-    "demos/examples/activation_demo.py",
+    "demos/examples/demos/activation_demo.py",
 )
 
-WAVE8_TARGETS = ("demos/examples/committee_flow_demo.py",)
+WAVE8_TARGETS = ("demos/examples/demos/committee_flow_demo.py",)
 
 WAVE9_TARGETS = ("nucleus/Z-Microkernel/organs/domain/di_container.py",)
 
@@ -150,8 +150,9 @@ WAVE45_TARGETS = ("tests/stress/test_cognitive_cell_concurrent.py",)
 
 WAVE46_TARGETS = ("bin/devtools/governance/compliance_dashboard.py",)
 
-WAVE1_ALLOWED_BOUNDARIES = {
-    ("bin/bos_cli/main.py", 1478),  # Main entry point top-level exception handler
+WAVE1_ALLOWED_BOUNDARIES: set[tuple[str, int]] = set()
+WAVE1_ALLOWED_DYNAMIC_BOUNDARY_FILES = {
+    "bin/bos_cli/main.py",  # Main entry point top-level exception handler
 }
 
 
@@ -166,6 +167,39 @@ def _is_broad_exception(handler: ast.ExceptHandler) -> bool:
             isinstance(element, ast.Name) and element.id in {"Exception", "BaseException"}
             for element in caught.elts
         )
+    return False
+
+
+def _is_dunder_main_guard(node: ast.If) -> bool:
+    test = node.test
+    return (
+        isinstance(test, ast.Compare)
+        and isinstance(test.left, ast.Name)
+        and test.left.id == "__name__"
+        and len(test.ops) == 1
+        and isinstance(test.ops[0], ast.Eq)
+        and len(test.comparators) == 1
+        and isinstance(test.comparators[0], ast.Constant)
+        and test.comparators[0].value == "__main__"
+    )
+
+
+def _is_allowed_dynamic_boundary(
+    relative_path: str,
+    tree: ast.AST,
+    handler: ast.ExceptHandler,
+) -> bool:
+    if relative_path not in WAVE1_ALLOWED_DYNAMIC_BOUNDARY_FILES or not isinstance(tree, ast.Module):
+        return False
+
+    for node in tree.body:
+        if not isinstance(node, ast.If) or not _is_dunder_main_guard(node):
+            continue
+        for stmt in node.body:
+            if isinstance(stmt, ast.Try) and handler in stmt.handlers and _is_broad_exception(handler):
+                return True
+        return False
+
     return False
 
 
@@ -371,6 +405,7 @@ def _assert_targets_avoid_broad_handlers(
                         handler.lineno,
                     )
                     not in allowed
+                    and not _is_allowed_dynamic_boundary(relative_path, tree, handler)
                 ):
                     violations.append(f"{relative_path}:{handler.lineno}")
 

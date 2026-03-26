@@ -388,9 +388,8 @@ def scenario_2_ego(report: ScenarioReport) -> ScenarioReport:
         run_step(S, "2.4 EgoEngine.heartbeat()", lambda: ego.heartbeat(), results)
 
     # --- 5. LearningOrchestrator ----------------------------------------------
-    # metadata_path is transformed: .py→.db, organs→data  — ensure target dir exists
-    _lo_meta = "D-Genesis/organs/learning_orchestrator.py"
-    _lo_db_dir = PROJECT_ROOT / "D-Genesis" / "data"
+    _lo_meta = "organs/D-Genesis/organs/learning_orchestrator.py"
+    _lo_db_dir = PROJECT_ROOT / "data" / "db" / "organs" / "genesis"
     _lo_db_dir.mkdir(parents=True, exist_ok=True)
 
     learner = run_step(

@@ -12,7 +12,7 @@ from unittest.mock import patch
 import pytest
 import requests
 
-from demos.examples import committee_flow_demo as demo
+from demos.examples.demos import committee_flow_demo as demo
 
 
 class UnsupportedError(RuntimeError):

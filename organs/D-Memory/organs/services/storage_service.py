@@ -1,8 +1,15 @@
+# ---
+# domain: D-Memory
+# layer: organ
+# status: active
+# ---
 """
 SharedBrain 存储服务
 
 负责知识文件的存储、索引和版本管理。
 """
+
+from __future__ import annotations
 
 import hashlib
 import json

@@ -9,7 +9,6 @@
 from __future__ import annotations
 
 import argparse
-import asyncio
 from pathlib import Path
 
 import click
@@ -17,6 +16,12 @@ from rich.console import Console
 from rich.table import Table
 
 console = Console()
+_HARVEST_RUNTIME_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    ValueError,
+)
 
 
 def handle_harvest_run(args: argparse.Namespace) -> None:
@@ -47,9 +52,9 @@ def handle_harvest_run(args: argparse.Namespace) -> None:
         if interval:
             # 定时模式
             click.echo(f"启动定时收割，间隔: {interval} 分钟")
-            scheduler = HarvestScheduler()
+            HarvestScheduler()
             # TODO: 实现定时调度逻辑
-            click.echo(f"定时调度已启动 (按 Ctrl+C 停止)")
+            click.echo("定时调度已启动 (按 Ctrl+C 停止)")
         elif all_sources:
             # 手动触发所有源
             click.echo("收割所有启用的数据源...")
@@ -65,7 +70,7 @@ def handle_harvest_run(args: argparse.Namespace) -> None:
 
     except ImportError as exc:
         click.echo(f"[错误] 无法导入D-Harvest模块: {exc}")
-    except Exception as exc:
+    except _HARVEST_RUNTIME_ERRORS as exc:
         click.echo(f"[错误] 收割失败: {exc}")
 
 
@@ -96,7 +101,7 @@ def _run_harvest_single(source_id: str, registry, markdown_storage) -> None:
         else:
             click.echo(f"[!] {source_id} 已禁用，跳过")
 
-    except Exception as exc:
+    except _HARVEST_RUNTIME_ERRORS as exc:
         click.echo(f"[错误] 收割 {source_id} 失败: {exc}")
 
 
@@ -122,7 +127,7 @@ def _run_harvest_all(registry, markdown_storage) -> None:
             click.echo(f"\n收割: {source.source_id}")
             # TODO: 使用Orchestrator执行实际收割
             success_count += 1
-        except Exception as exc:
+        except _HARVEST_RUNTIME_ERRORS as exc:
             click.echo(f"  [错误] {exc}")
 
     click.echo(f"\n收割完成: {success_count}/{len(enabled_sources)} 成功")

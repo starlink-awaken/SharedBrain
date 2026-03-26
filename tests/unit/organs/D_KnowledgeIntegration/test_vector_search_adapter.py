@@ -22,6 +22,9 @@ import pytest
 
 # 尝试导入被测试模块
 try:
+    from organs.D_KnowledgeIntegration.services import (
+        vector_search_adapter as vector_search_adapter_module,
+    )
     from organs.D_KnowledgeIntegration.services.vector_search_adapter import (
         EmbeddingCache,
         VectorSearchAdapter,
@@ -67,6 +70,20 @@ class TestEmbeddingCache:
         # 应该过期
         vec2 = cache.get("test text")
         assert vec2 is None
+
+    def test_cache_ttl_expires_at_exact_boundary(self, monkeypatch):
+        """TTL 边界命中时也应视为过期。"""
+        cache = EmbeddingCache(ttl_seconds=0, max_size=10)
+        monkeypatch.setattr(
+            vector_search_adapter_module.time,
+            "time",
+            lambda: 1000.0,
+        )
+
+        vec = np.array([0.1, 0.2, 0.3], dtype=np.float32)
+        cache.set("boundary text", vec)
+
+        assert cache.get("boundary text") is None
 
     def test_cache_lru_eviction(self):
         """测试LRU驱逐策略"""
