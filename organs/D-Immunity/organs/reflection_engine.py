@@ -16,9 +16,8 @@ try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 except ImportError:
 
-    class _BaseMembrane(BaseMembrane):
-        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
-            super().__init__()
+    class _BaseMembrane:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: object) -> None:
             pass
 
         def validate_internal_state(self) -> bool:
@@ -64,7 +63,7 @@ class ReflectionEngine(_BaseMembrane):
     def validate_internal_state(self) -> bool:
         return True
 
-    def process_reflection(self, task_id: str, summary: str, proposal: Any) -> bool:
+    def process_reflection(self, task_id: str, summary: str, proposal: object) -> bool:
         _log.info("🪞 [ReflectionEngine] 正在蒸馏任务 {task_id} 的经验...")
         # 简化版逻辑
         return True
