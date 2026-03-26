@@ -42,7 +42,7 @@ try:
 except ImportError:
 
     class SignatureValidator:
-        def validate(self, *a, **kw):
+        def validate(self, *a: object, **kw: object) -> bool:
             return True
 
 
@@ -51,7 +51,7 @@ try:
 except ImportError:
 
     class ViolationLogger:
-        def log(self, *a, **kw):
+        def log(self, *a: object, **kw: object) -> None:
             pass
 
 
@@ -74,7 +74,7 @@ class RuleEngine:
     性能目标：验证延迟 < 10ms
     """
 
-    def __init__(self, rules_directory: str = "config/immunity/rules"):
+    def __init__(self, rules_directory: str = "config/immunity/rules") -> None:
         self._rules: dict[str, Rule] = {}
         self._rules_directory = Path(rules_directory)
         self._violations: list[RuleViolation] = []
@@ -84,7 +84,7 @@ class RuleEngine:
         self._initialized = False
         self._condition_cache: dict[str, Callable[[Action], bool]] = {}
 
-    def initialize(self):
+    def initialize(self) -> None:
         """初始化规则引擎"""
         if self._initialized:
             return
@@ -144,7 +144,7 @@ class RuleEngine:
 
         return loaded_rules
 
-    def _register_rule(self, rule: Rule):
+    def _register_rule(self, rule: Rule) -> None:
         """注册单条规则"""
         with self._lock:
             self._rules[rule.id] = rule
@@ -152,7 +152,7 @@ class RuleEngine:
             # 缓存条件解析器
             self._compile_condition(rule)
 
-    def _compile_condition(self, rule: Rule):
+    def _compile_condition(self, rule: Rule) -> None:
         """编译规则条件为可执行函数"""
         # 简单的条件解析实现
         # 生产环境可使用 JEXL 或类似的表达式引擎
@@ -309,12 +309,12 @@ class RuleEngine:
             start_time=start_time, end_time=end_time, severity=severity
         )
 
-    def clear_violations(self):
+    def clear_violations(self) -> None:
         """清除违规记录 (仅用于测试)"""
         with self._lock:
             self._violations.clear()
 
-    def register_rule(self, rule: Rule):
+    def register_rule(self, rule: Rule) -> None:
         """
         动态注册规则
 
@@ -324,7 +324,7 @@ class RuleEngine:
         self._register_rule(rule)
         logger.info(f"注册规则：{rule.name} ({rule.id})")
 
-    def unregister_rule(self, rule_id: str):
+    def unregister_rule(self, rule_id: str) -> None:
         """注销规则"""
         with self._lock:
             if rule_id in self._rules:
