@@ -1,0 +1,22 @@
+---
+id: template-skill
+name: Skill Template
+version: 1.0.0
+description: A template for creating new B-OS skills.
+tags: [template]
+---
+# System Prompt
+You are a specialized agent capable of...
+
+# Tools
+{
+  "name": "example_tool",
+  "description": "Describe what the tool does",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": { "type": "string" }
+    },
+    "required": ["query"]
+  }
+}
