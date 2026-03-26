@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from .models import Action, RuleViolation, ValidationResult
 from .rule_engine import RuleEngine
@@ -194,13 +193,13 @@ class URIRouteRuleInterceptor(BaseMembrane):
     不可旁路：是
     """
 
-    def __init__(self, rule_engine: RuleEngine, enabled: bool = True):
+    def __init__(self, rule_engine: RuleEngine, enabled: bool = True) -> None:
         super().__init__()
         self._rule_engine = rule_engine
         self._enabled = enabled
         self._interceptor = RuleInterceptor(rule_engine)
 
-    def wrap_router(self, router: Any) -> Any:
+    def wrap_router(self, router: object) -> object:
         """
         包装路由器，添加规则验证
 
@@ -217,7 +216,7 @@ class URIRouteRuleInterceptor(BaseMembrane):
             logger.warning("路由器没有 route 或 resolve_uri 方法，无法包装")
             return router
 
-        def wrapped_route(request: Any) -> Any:
+        def wrapped_route(request: object) -> object:
             # 步骤 1: 从请求提取动作
             action = self._extract_action(request)
 
@@ -243,7 +242,7 @@ class URIRouteRuleInterceptor(BaseMembrane):
 
         return router
 
-    def _extract_action(self, request: Any) -> Action:
+    def _extract_action(self, request: object) -> Action:
         """从 HTTP 请求提取动作"""
         return Action(
             type=getattr(request, "method", "UNKNOWN"),
