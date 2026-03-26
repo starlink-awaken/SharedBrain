@@ -98,7 +98,9 @@ class RolePolicy:
     permissions: list[Permission] = field(default_factory=list)
     parent_role_id: str | None = None  # For inheritance
 
-    def add_permission(self, action: str, resource: str, effect: Effect = Effect.ALLOW):
+    def add_permission(
+        self, action: str, resource: str, effect: Effect = Effect.ALLOW
+    ) -> None:
         self.permissions.append(Permission(action, resource, effect))
 
     def check_local(self, action: str, resource: str) -> Effect | None:
