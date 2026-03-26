@@ -677,7 +677,12 @@ HiveNode
 - 实现入口：`bos genesis family describe/spawn`
 - 作用：作为家庭中枢编排层，管理家庭级共享角色与治理视图
 
-### 11.6 Assembly Order
+### 11.6 Personal Hive Entry
+
+- 实现入口：`bos genesis personal describe/spawn`
+- 作用：作为个人主蜂巢入口，承载个人专属角色、记忆与工作/历史挂载
+
+### 11.7 Assembly Order
 
 ```text
 原型模板

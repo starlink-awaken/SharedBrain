@@ -245,6 +245,11 @@ Tags:
 - [x] 让 `bos genesis family` 暴露为家庭中枢入口
 - [x] 为 `bos genesis family` 补齐 describe / spawn CLI 契约测试
 
+## Phase 14 — P10 Personal Hive Expansion
+
+- [x] 让 `bos genesis personal` 暴露为个人主蜂巢入口
+- [x] 为 `bos genesis personal` 补齐 describe / spawn CLI 契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力
