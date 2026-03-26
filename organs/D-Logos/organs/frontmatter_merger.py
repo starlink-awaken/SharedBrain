@@ -49,7 +49,7 @@ _log = logging.getLogger(__name__)
 class FrontmatterMerger:
     """Frontmatter 合并器"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.priority_fields = ["Type", "Status", "Version", "Owner", "Authority", "Layer"]
         self.standard_fields = [
             "Type",
@@ -269,7 +269,7 @@ class FrontmatterMerger:
         return results
 
 
-def main():
+def main() -> None:
     """CLI 入口"""
     parser = argparse.ArgumentParser(description="Frontmatter Merger - Merge Multiple Blocks")
     parser.add_argument("path", type=str, help="File or directory to fix")

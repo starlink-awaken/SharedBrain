@@ -55,7 +55,7 @@ class FrontmatterBlock:
     parsed_data: dict[str, Any] | None = None
     error_message: str | None = None
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "start_line": self.start_line,
             "end_line": self.end_line,
@@ -90,7 +90,7 @@ class DetectionResult:
         else:
             return "UNKNOWN"
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "file_path": str(self.file_path),
             "status": self.status,
@@ -105,7 +105,7 @@ class DetectionResult:
 class FrontmatterDetector:
     """Frontmatter 检测器"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         # 更宽松的正则，匹配各种变体
         # 允许 frontmatter 前后有空白行
         self.pattern = re.compile(
@@ -209,7 +209,7 @@ class FrontmatterDetector:
         return results
 
 
-def main():
+def main() -> None:
     """CLI 入口"""
     parser = argparse.ArgumentParser(description="Frontmatter Detector - Enhanced Detection")
     parser.add_argument("path", type=str, help="File or directory to scan")
