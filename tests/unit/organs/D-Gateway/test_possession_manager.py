@@ -467,7 +467,10 @@ class TestRuntimeProjection(unittest.TestCase):
                 role_id="projection-role",
                 owner="@Prime",
                 parent_node_id="cockpit-root",
+                hive_id="personal-hive",
                 governance_scope="cockpit",
+                sovereignty_level="root-delegated",
+                cockpit_mode=True,
             )
         )
         try:
@@ -478,6 +481,15 @@ class TestRuntimeProjection(unittest.TestCase):
             self.assertEqual(projection["node_identity"]["owner_id"], "@Prime")
             self.assertEqual(projection["node_identity"]["parent_node_id"], "cockpit-root")
             self.assertEqual(projection["node_identity"]["governance_scope"], "cockpit")
+            self.assertEqual(projection["hive_id"], "personal-hive")
+            self.assertEqual(projection["sovereignty_level"], "root-delegated")
+            self.assertEqual(projection["control_plane"], "cockpit")
+            self.assertEqual(projection["controller_session_id"], session.session_id)
+            self.assertEqual(projection["controller_node_id"], "projection-role")
+            self.assertEqual(projection["binding_mode"], "exclusive-single-session")
+            self.assertEqual(projection["session_kind"], "cockpit")
+            self.assertEqual(projection["run_mode"], "possession")
+            self.assertEqual(projection["status"], "POSSESSED")
         finally:
             pm.exit_possession(session.session_id)
 

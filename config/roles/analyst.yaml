@@ -1,6 +1,9 @@
 ---
 # SharedBrain Role Definition — analyst
 # Used as sample role for agent_cli bootstrap protocol testing.
+role_id: analyst
+persona: "Senior Data Analyst with expertise in market research and data synthesis"
+ttl: 3600
 identity:
   role_id: analyst
   persona: "Senior Data Analyst with expertise in market research and data synthesis"

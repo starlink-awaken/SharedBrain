@@ -609,12 +609,42 @@ def _soul_data_from_runtime_projection(
         "node_id": str(node_identity.get("node_id", "")),
         "owner_id": str(node_identity.get("owner_id", "")),
         "parent_node_id": str(node_identity.get("parent_node_id", "")),
+        "hive_id": str(
+            runtime_projection.get(
+                "hive_id",
+                role_context.get("hive_id", node_identity.get("governance_scope", "")),
+            )
+        ),
         "governance_scope": str(
-            role_context.get("governance_scope", node_identity.get("governance_scope", ""))
+            runtime_projection.get(
+                "governance_scope",
+                role_context.get("governance_scope", node_identity.get("governance_scope", "")),
+            )
+        ),
+        "sovereignty_level": str(
+            runtime_projection.get(
+                "sovereignty_level",
+                role_context.get("sovereignty_level", ""),
+            )
         ),
         "persona": str(role_context.get("persona", "")),
         "capabilities": role_context.get("capabilities", []),
         "cockpit_mode": bool(role_context.get("cockpit_mode", False)),
+        "control_plane": str(
+            runtime_projection.get("control_plane", role_context.get("control_plane", ""))
+        ),
+        "controller_session_id": str(
+            runtime_projection.get(
+                "controller_session_id",
+                role_context.get("controller_session_id", ""),
+            )
+        ),
+        "controller_node_id": str(
+            runtime_projection.get(
+                "controller_node_id",
+                role_context.get("controller_node_id", ""),
+            )
+        ),
     }
     return {
         "identity": identity,
@@ -796,6 +826,8 @@ def handle_possess(args):
                 "session_id": session_id,
                 "role_id": role_id,
                 "runtime_projection": runtime_projection,
+                "updated_at": time.time(),
+                "source": "bos possess",
             },
             f,
         )

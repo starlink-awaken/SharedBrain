@@ -151,8 +151,12 @@ def _thread_worker(
         if not isinstance(soul_context, dict):
             return result
         result.control_plane = str(soul_context.get("control_plane", ""))
-        result.controller_session_id = str(soul_context.get("session_id", ""))
-        result.controller_node_id = str(soul_context.get("node_id", ""))
+        result.controller_session_id = str(
+            soul_context.get("controller_session_id", soul_context.get("session_id", ""))
+        )
+        result.controller_node_id = str(
+            soul_context.get("controller_node_id", soul_context.get("node_id", ""))
+        )
         result.governance_status = str(soul_context.get("governance_status", ""))
         history = soul_context.get("governance_history", [])
         if isinstance(history, list):
@@ -902,10 +906,24 @@ class Hatcher(BaseMembrane):
         if soul_context is not None:
             soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
             env["BOS_SOUL_PATH"] = soul_path
-            if soul_context.get("cockpit_mode"):
-                env["BOS_CONTROL_PLANE"] = "cockpit"
-                env["BOS_CONTROLLER_SESSION_ID"] = str(soul_context.get("session_id", ""))
-                env["BOS_CONTROLLER_NODE_ID"] = str(soul_context.get("node_id", ""))
+            control_plane = str(
+                soul_context.get(
+                    "control_plane",
+                    "cockpit" if soul_context.get("cockpit_mode") else "",
+                )
+            )
+            if control_plane:
+                env["BOS_CONTROL_PLANE"] = control_plane
+            controller_session_id = str(
+                soul_context.get("controller_session_id", soul_context.get("session_id", ""))
+            )
+            controller_node_id = str(
+                soul_context.get("controller_node_id", soul_context.get("node_id", ""))
+            )
+            if controller_session_id:
+                env["BOS_CONTROLLER_SESSION_ID"] = controller_session_id
+            if controller_node_id:
+                env["BOS_CONTROLLER_NODE_ID"] = controller_node_id
 
         if mcp_endpoint:
             env["BOS_MCP_ENDPOINT"] = mcp_endpoint

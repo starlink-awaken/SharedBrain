@@ -1,9 +1,11 @@
 ---
-Type: Tasks
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-03-26'
+Layer: L1
+Domain: docs
 Authority: docs/AGENTS.md
 Summary: Task backlog for the Hive Sovereignty Program.
 Tags:
@@ -14,6 +16,23 @@ Tags:
 ---
 
 # Hive Sovereignty Program Tasks
+
+## 🗺️ 位置与职责
+
+本文件是 Hive Sovereignty Program 的活跃任务清单，负责记录当前协议收束、运行治理、记忆主权、模板体系与蜂巢落地的执行面状态。
+
+## 📁 路由表
+
+- 总蓝图：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+- 当前任务清单：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
+- 核心协议：`/Volumes/Workspace/SharedBrain/docs/20-architecture/protocols/`
+- 记忆恢复摘要：`/Volumes/Workspace/SharedBrain/MEMORY/WORK/20260325-sovereign-hive-blueprint/PRD.md`
+
+## ✍️ 操作规范
+
+- 只把已完成且有实现/测试/文档支撑的事项标记为完成。
+- 该文件用于执行面追踪，不替代蓝图和协议文档本身。
+- 涉及主权、记忆、装配、附身、collective runtime 的变更，应优先同步本任务清单和对应 contract。
 
 ## Phase 1 — 定义期
 
@@ -152,6 +171,17 @@ Tags:
 - [x] 将 governance cockpit demo 接入 `demos/tools/run_all_demos.py`，作为统一 demo 套件内置验证 step
 - [x] 让 unified demo runner 的 `governance-cockpit` step 守住 `local_possession / local_command` 本地控制语义
 
+## Phase 5 — P1 运行时收束期
+
+- [x] 为 `PossessionSession.runtime_projection()` 升级兼容轨 v2 字段（`hive_id / sovereignty_level / control_plane / controller_* / binding_mode / session_kind`）
+- [x] 为附身链路建立 `PossessionBinding / CockpitSession` 统一控制面接口
+- [x] 为 `WorkerContext / ExternalAgentOnboarding / ExtensionManifest / PossessionSession` 增加 `NodeRegistrationView` 读模型投影
+- [x] 为 `DomainCapabilityCatalog.ExtensionRecord` 增加统一 `node_registration_metadata` 视图，避免上层重复手写字段映射
+- [x] 将 `bos possess` 的 `.bos_session` 固定写成 `runtime_projection + updated_at + source` 的兼容轨结构
+- [x] 让 `governance cockpit` 从 v2 `.bos_session.runtime_projection` 读取本地附身态，并展示 `hive / sovereignty / controller / workers` 摘要
+- [x] 让 `Hatcher / WorkerDispatcher` 优先沿 `controller_session_id / controller_node_id / control_plane` 传播控制链
+- [x] 为 `Possession v2 / NodeRegistrationView / cockpit 本地缓存` 补齐契约测试和 CLI 测试
+
 ## 风险清单
 
 - [x] `RoleRegistry` 已通过统一 `to_assembly_contract()` accessor 收敛数字分身模板与扁平角色格式
@@ -165,9 +195,38 @@ Tags:
 - [x] `HiveNode` canonical schema 已建立，`NodeAssemblySpec / WorkerContext / ExternalAgentOnboarding` 已支持向统一节点真值对象投影
 - [x] `MemorySovereigntyContext` 已从结果投影推进为最小过滤输入，`StorageService.get_stats(context=...)` 与 `SearchService.search(..., context=...)` 已具备基础主权裁剪能力；剩余第二阶段风险：其余 memory service 读模型仍未统一接入该上下文协议；当前优先候选为 `organs/D-Memory/organs/services/context_sandbox.py` 与 `organs/D-Memory/organs/services/memory_sifter.py`
 - [x] extension/catalog 已补齐 `registration_metadata / register_manifest / node_registration_metadata`，不再只剩能力注册视图
+- [x] `.bos_session` 已收束为本地驾驶舱缓存真值，不再混合临时字段与旧式会话口径
+- [ ] `possession_multi_session.py` 仍是参考实现，默认附身引擎仍保持单活；后续需要继续推进真正的 cockpit-controller / worker-session 关系
+- [ ] `Hatcher / agent_cli` 相关既有回归当前仍依赖 `organs.D_Gateway.organs.mcp_server.MCPServerManager` 导出；这不是本轮 P1 收束改动引入的问题，但会阻塞更大范围的执行域回归
 
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力
 - 不用大规模重构替代协议收束
 - 每个阶段都必须有权威文档、测试策略和 gate 说明
+
+## 🔗 依赖关系
+
+- 上位依赖：`/Volumes/Workspace/SharedBrain/SOUL.md`
+- 蓝图依赖：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+- 协议依赖：`/Volumes/Workspace/SharedBrain/docs/20-architecture/protocols/`
+- 实现依赖：`nucleus/interfaces/`、`organs/D-Memory/`、`organs/D-Execution/`、`organs/D-Gateway/`
+
+## ✅ 验证与测试
+
+- 文档结构校验：
+  - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
+- 协议相关测试：
+  - `python3 -m pytest tests/unit/nucleus/ tests/unit/organs/D-Memory/ tests/unit/organs/D-Execution/ -q --override-ini="addopts="`
+
+## 📚 文档位置
+
+- 蓝图：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+- 本任务清单：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
+- 协议目录：`/Volumes/Workspace/SharedBrain/docs/20-architecture/protocols/`
+
+## 🔄 如何更新本文件
+
+- 执行状态变化时同步更新对应条目和 `Updated:` 字段。
+- 新增工作流或阶段时，优先保持与蓝图和协议命名一致。
+- 修改后至少重新运行本文件的 `context_compiler --validate`。

@@ -703,18 +703,45 @@ def _load_local_possession_runtime_projection() -> dict[str, Any] | None:
         or data.get("role_id", "")
     ).strip()
     governance_scope = str(
-        role_context.get("governance_scope") or node_identity.get("governance_scope", "")
+        runtime_projection.get("governance_scope")
+        or role_context.get("governance_scope")
+        or node_identity.get("governance_scope", "")
     ).strip()
     owner_id = str(node_identity.get("owner_id", "")).strip()
     if not session_id and not role_id:
         return None
+    workers = runtime_projection.get("workers", [])
+    if not isinstance(workers, list):
+        workers = []
     return {
         "session_id": session_id,
         "role_id": role_id,
         "owner_id": owner_id,
         "parent_node_id": str(node_identity.get("parent_node_id", "")).strip(),
+        "hive_id": str(
+            runtime_projection.get("hive_id") or role_context.get("hive_id", "")
+        ).strip(),
         "governance_scope": governance_scope,
+        "sovereignty_level": str(
+            runtime_projection.get("sovereignty_level")
+            or role_context.get("sovereignty_level", "")
+        ).strip(),
         "cockpit_mode": bool(role_context.get("cockpit_mode", False)),
+        "control_plane": str(
+            runtime_projection.get("control_plane")
+            or role_context.get("control_plane", "passive")
+        ).strip(),
+        "controller_session_id": str(
+            runtime_projection.get("controller_session_id")
+            or role_context.get("controller_session_id", "")
+        ).strip(),
+        "controller_node_id": str(
+            runtime_projection.get("controller_node_id")
+            or role_context.get("controller_node_id", "")
+        ).strip(),
+        "workers": workers,
+        "binding_mode": str(runtime_projection.get("binding_mode", "")).strip(),
+        "session_kind": str(runtime_projection.get("session_kind", "")).strip(),
         "persona": str(role_context.get("persona", "")).strip(),
     }
 
@@ -725,8 +752,24 @@ def _local_possession_label(local_possession: dict[str, Any] | None) -> str:
         return "—"
     role_id = str(local_possession.get("role_id", "—")).strip() or "—"
     scope = str(local_possession.get("governance_scope", "")).strip() or "passive"
+    hive_id = str(local_possession.get("hive_id", "")).strip()
+    sovereignty = str(local_possession.get("sovereignty_level", "")).strip()
     owner = str(local_possession.get("owner_id", "")).strip() or "local"
-    return f"{role_id} | scope={scope} | owner={owner}"
+    controller = str(local_possession.get("controller_node_id", "")).strip()
+    workers = list(local_possession.get("workers", []) or [])
+    suffix = []
+    if hive_id:
+        suffix.append(f"hive={hive_id}")
+    if sovereignty:
+        suffix.append(f"sovereignty={sovereignty}")
+    if controller:
+        suffix.append(f"controller={controller}")
+    if workers:
+        suffix.append(f"workers={len(workers)}")
+    extras = " | ".join(suffix)
+    if extras:
+        extras = " | " + extras
+    return f"{role_id} | scope={scope} | owner={owner}{extras}"
 
 
 def _local_possession_command(local_possession: dict[str, Any] | None) -> dict[str, Any]:

@@ -25,6 +25,8 @@ from enum import Enum
 from typing import Any
 
 from nucleus.interfaces.node_identity import NodeIdentity
+from nucleus.interfaces.node_registration_view import NodeRegistrationView
+from nucleus.interfaces.possession_binding import CockpitSession, PossessionBinding
 
 __all__ = [
     "PossessionState",
@@ -98,17 +100,28 @@ class PossessionSession:
             return str(obj)
 
         identity = self.soul_data.get("identity", {})
+        cockpit_mode = bool(identity.get("cockpit_mode", False))
+        node_id = identity.get("node_id", self.role_id)
         return {
             "role_id": self.role_id,
             "session_id": self.session_id,
-            "node_id": identity.get("node_id", self.role_id),
+            "node_id": node_id,
             "owner_id": identity.get("owner_id", identity.get("owner", "")),
             "parent_node_id": identity.get("parent_node_id", ""),
             "run_mode": "possession",
+            "hive_id": _filter_non_json(
+                identity.get("hive_id", identity.get("governance_scope", ""))
+            ),
             "risk_tier": _filter_non_json(identity.get("risk_tier", "standard")),
             "governance_scope": _filter_non_json(identity.get("governance_scope", "")),
             "sovereignty_level": _filter_non_json(identity.get("sovereignty_level", "")),
-            "cockpit_mode": _filter_non_json(identity.get("cockpit_mode", False)),
+            "cockpit_mode": _filter_non_json(cockpit_mode),
+            "control_plane": "cockpit" if cockpit_mode else "passive",
+            "controller_session_id": self.session_id if cockpit_mode else "",
+            "controller_node_id": str(node_id) if cockpit_mode else "",
+            "controlled_worker_ids": _filter_non_json(self.soul_data.get("_controlled_worker_ids", [])),
+            "binding_mode": "exclusive-single-session",
+            "session_kind": "cockpit" if cockpit_mode else "worker-bound",
             "persona": identity.get("persona", ""),
             "name": identity.get("name", ""),
             "avatar_type": identity.get("avatar_type", ""),
@@ -142,12 +155,42 @@ class PossessionSession:
             source_type="possession_session",
         )
 
+    def to_possession_binding(self) -> PossessionBinding:
+        """Project the current session into the normalized possession-binding surface."""
+        role_context = self.role_context()
+        common = dict(
+            session_id=self.session_id,
+            role_id=self.role_id,
+            owner_id=str(role_context.get("owner_id", "")),
+            parent_node_id=str(role_context.get("parent_node_id", "")),
+            hive_id=str(role_context.get("hive_id", "")),
+            governance_scope=str(role_context.get("governance_scope", "")),
+            sovereignty_level=str(role_context.get("sovereignty_level", "")),
+            cockpit_mode=bool(role_context.get("cockpit_mode", False)),
+            control_plane=str(role_context.get("control_plane", "passive")),
+            controller_session_id=str(role_context.get("controller_session_id", "")),
+            controller_node_id=str(role_context.get("controller_node_id", "")),
+            controlled_worker_ids=list(role_context.get("controlled_worker_ids", [])),
+            run_mode="possession",
+            state=self.state.value,
+            binding_mode=str(role_context.get("binding_mode", "exclusive-single-session")),
+            session_kind=str(role_context.get("session_kind", "worker-bound")),
+        )
+        if common["cockpit_mode"]:
+            return CockpitSession(**common)
+        return PossessionBinding(**common)
+
+    def to_node_registration_view(self) -> NodeRegistrationView:
+        """Project the session into the normalized node-registration surface."""
+        return NodeRegistrationView.from_runtime_projection(self.runtime_projection())
+
     def runtime_projection(self) -> dict[str, Any]:
         """Return a structured, JSON-safe runtime view of the active possession.
 
         This projection is the formal runtime surface for consumers that need
         current possession state without scraping process environment variables.
         """
+        binding = self.to_possession_binding()
         return {
             "session_id": self.session_id,
             "role_id": self.role_id,
@@ -159,6 +202,21 @@ class PossessionSession:
             "ttl_seconds": self.ttl_seconds,
             "node_identity": self.to_node_identity().to_dict(),
             "role_context": self.role_context(),
+            "hive_id": binding.hive_id,
+            "governance_scope": binding.governance_scope,
+            "sovereignty_level": binding.sovereignty_level,
+            "control_plane": binding.control_plane,
+            "controller_session_id": binding.controller_session_id,
+            "controller_node_id": binding.controller_node_id,
+            "workers": list(binding.controlled_worker_ids),
+            "binding_mode": binding.binding_mode,
+            "session_kind": binding.session_kind,
+            "run_mode": binding.run_mode,
+            "source_type": "possession_runtime_projection",
+            "status": binding.state,
+            "template_id": str(self.soul_data.get("_template_id", "")),
+            "template_version": str(self.soul_data.get("_template_version", "")),
+            "updated_at": self.last_heartbeat,
         }
 
 

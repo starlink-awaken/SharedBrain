@@ -36,14 +36,18 @@ class CockpitBinding:
         controller_session_id: str,
         controller_node_id: str,
         owner_id: str = "",
+        hive_id: str = "",
         governance_scope: str = "",
+        sovereignty_level: str = "",
         risk_tier: str = "standard",
         control_plane: str = "cockpit",
     ) -> None:
         self.controller_session_id = controller_session_id
         self.controller_node_id = controller_node_id
         self.owner_id = owner_id
+        self.hive_id = hive_id
         self.governance_scope = governance_scope
+        self.sovereignty_level = sovereignty_level
         self.risk_tier = risk_tier
         self.control_plane = control_plane
 
@@ -66,7 +70,9 @@ def cockpit_binding_from_session(session: PossessionSession) -> CockpitBinding:
         controller_session_id=session.session_id,
         controller_node_id=str(role_context.get("node_id", session.role_id)),
         owner_id=str(role_context.get("owner_id", "")),
+        hive_id=str(role_context.get("hive_id", "")),
         governance_scope=str(role_context.get("governance_scope", "")),
+        sovereignty_level=str(role_context.get("sovereignty_level", "")),
         risk_tier=str(role_context.get("risk_tier", "standard")),
     )
 
@@ -77,9 +83,11 @@ def apply_cockpit_binding(ctx: WorkerContext, binding: CockpitBinding) -> Worker
         ctx,
         owner_id=ctx.owner_id or binding.owner_id,
         parent_node_id=ctx.parent_node_id or binding.controller_node_id,
+        hive_id=ctx.hive_id or binding.hive_id,
         run_mode="collective",
         risk_tier=binding.risk_tier if ctx.risk_tier == "standard" else ctx.risk_tier,
         governance_scope=ctx.governance_scope or binding.governance_scope,
+        sovereignty_level=ctx.sovereignty_level or binding.sovereignty_level,
         control_plane=binding.control_plane,
         controller_session_id=binding.controller_session_id,
         controller_node_id=binding.controller_node_id,

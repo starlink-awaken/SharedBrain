@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.interfaces.hive_node import HiveNode
+from nucleus.interfaces.node_registration_view import NodeRegistrationView
 from nucleus.interfaces.node_identity import NodeIdentity
 
 
@@ -163,6 +164,29 @@ class WorkerContext:
                 "orchestration_target": self.orchestration_target,
                 "control_plane": self.control_plane,
             },
+        )
+
+    def to_node_registration_view(self) -> NodeRegistrationView:
+        """Project the worker context into the normalized node-registration surface."""
+        return NodeRegistrationView(
+            node_id=self.worker_id,
+            role_id=self.role_id,
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            hive_id=self.hive_id,
+            run_mode=self.run_mode,
+            risk_tier=self.risk_tier,
+            governance_scope=self.governance_scope,
+            sovereignty_level=self.sovereignty_level,
+            tool_permissions=list(self.tool_permissions),
+            memory_mounts=list(self.memory_mounts),
+            control_plane=self.control_plane,
+            controller_session_id=self.controller_session_id,
+            controller_node_id=self.controller_node_id,
+            template_id=self.template_id,
+            template_version=self.template_version,
+            source_type="worker_context",
+            status=self.governance_status or "ACTIVE",
         )
 
 

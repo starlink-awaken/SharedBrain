@@ -30,6 +30,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from nucleus.interfaces.node_registration_view import NodeRegistrationView
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
@@ -56,25 +57,56 @@ class ExtensionRecord:
         keys = (
             "owner_id",
             "parent_node_id",
+            "hive_id",
             "run_mode",
             "risk_tier",
             "governance_scope",
             "sovereignty_level",
             "tool_permissions",
             "memory_mounts",
+            "control_plane",
+            "controller_session_id",
+            "controller_node_id",
+            "template_id",
+            "template_version",
+            "source_type",
+            "status",
         )
         return {key: self.metadata[key] for key in keys if key in self.metadata}
+
+    def to_node_registration_view(self) -> NodeRegistrationView:
+        """Project the catalog record into the normalized node-registration surface."""
+        metadata = self.governance_metadata
+        return NodeRegistrationView(
+            node_id=self.extension_id,
+            role_id=str(self.metadata.get("role_id", self.extension_id)),
+            owner_id=str(metadata.get("owner_id", "")),
+            parent_node_id=str(metadata.get("parent_node_id", "")),
+            hive_id=str(metadata.get("hive_id", "")),
+            run_mode=str(metadata.get("run_mode", "collective")),
+            risk_tier=str(metadata.get("risk_tier", "standard")),
+            governance_scope=str(metadata.get("governance_scope", "")),
+            sovereignty_level=str(metadata.get("sovereignty_level", "")),
+            tool_permissions=list(metadata.get("tool_permissions", [])),
+            memory_mounts=list(metadata.get("memory_mounts", [])),
+            control_plane=str(metadata.get("control_plane", "")),
+            controller_session_id=str(metadata.get("controller_session_id", "")),
+            controller_node_id=str(metadata.get("controller_node_id", "")),
+            template_id=str(metadata.get("template_id", "")),
+            template_version=str(metadata.get("template_version", "")),
+            source_type=str(metadata.get("source_type", "capability_catalog")),
+            status=str(metadata.get("status", self.status)),
+        )
 
     @property
     def node_registration_metadata(self) -> dict[str, Any]:
         """Return the normalized node-governance registration view."""
+        registration = self.to_node_registration_view().to_dict()
         return {
-            "node_id": self.extension_id,
+            **registration,
             "domain": self.domain,
             "extension_type": self.extension_type,
             "endpoint": self.endpoint,
-            "status": self.status,
-            **self.governance_metadata,
         }
 
 

@@ -11,14 +11,29 @@ Summary: 'BosMcpServer: Exposes B-OS capabilities via Model Context Protocol.'
 
 from __future__ import annotations
 
+import json
 import logging
+import threading
+import urllib.error
+import urllib.request
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Core.L0_Genome.skill_loader import SkillLoader
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.mesh.routing.uri_router import Router
 
+from organs.D_Gateway.organs.mcp_tools import build_default_registry
+from organs.D_Gateway.organs.mcp_transport import _MCPRequestHandler, _ThreadingHTTPServer
+
 _log = logging.getLogger(__name__)
+
+
+__all__ = [
+    "BosMcpServer",
+    "MCPServerManager",
+    "MCPClient",
+]
+
 
 class BosMcpServer(BaseMembrane):
     """
@@ -79,3 +94,106 @@ class BosMcpServer(BaseMembrane):
         except Exception as e:  # noqa: BLE001
             _log.error("❌ [MCP-Server] Tool call failed: %s", e)
             return {"status": "error", "message": str(e)}
+
+
+def _get_synapse_link():
+    """Compatibility hook used by mcp_tools synapse handlers."""
+    return None
+
+
+class MCPServerManager(BaseMembrane):
+    """Compatibility MCP HTTP server manager used by daemon and integration tests."""
+
+    def __init__(self) -> None:
+        super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
+        self._server: _ThreadingHTTPServer | None = None
+        self._thread: threading.Thread | None = None
+        self.actual_port: int = 0
+        self._handler_class = _MCPRequestHandler
+
+    def start(self, port: int = 7421) -> None:
+        """Start the MCP HTTP server in a background thread."""
+        if self._server is not None:
+            return
+
+        handler = self._handler_class
+        handler._registry = build_default_registry()
+        handler._start_time = 0.0
+        server = _ThreadingHTTPServer(("127.0.0.1", int(port)), handler)
+        handler._start_time = 0.0
+        handler._file_lock = threading.Lock()
+        handler.DATA_DIR = getattr(handler, "DATA_DIR", "")
+        self._server = server
+        self.actual_port = int(server.server_port)
+        handler._start_time = __import__("time").time()
+
+        def _serve() -> None:
+            try:
+                server.serve_forever()
+            except Exception as exc:  # noqa: BLE001
+                _log.error("[MCPServerManager] serve_forever failed: %s", exc)
+
+        self._thread = threading.Thread(target=_serve, name="mcp-server", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        """Stop the MCP HTTP server."""
+        if self._server is None:
+            return
+        try:
+            self._server.shutdown()
+            self._server.server_close()
+        finally:
+            self._server = None
+            self.actual_port = 0
+
+    def is_running(self) -> bool:
+        return self._server is not None
+
+    def get_endpoint(self) -> str:
+        port = self.actual_port or 7421
+        return f"http://127.0.0.1:{port}/mcp"
+
+
+class MCPClient(BaseMembrane):
+    """Compatibility MCP client used by bootstrap scripts and integration tests."""
+
+    def __init__(self, endpoint: str):
+        super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
+        self.endpoint = endpoint
+
+    def _post(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+        payload = json.dumps(
+            {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            self.endpoint,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if isinstance(data, dict) and "result" in data:
+            return data["result"]
+        return data
+
+    def ping(self) -> bool:
+        result = self._post("synapse/ping", {})
+        if isinstance(result, dict):
+            return bool(result.get("pong", False))
+        return bool(result)
+
+    def post_result(self, task_id: str, worker_id: str, **kwargs: Any) -> dict[str, Any]:
+        params = {"task_id": task_id, "worker_id": worker_id, **kwargs}
+        return self._post("post_result", params)
+
+    def broadcast_event(self, event_type: str, source_worker_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._post(
+            "broadcast_event",
+            {
+                "event_type": event_type,
+                "source_worker_id": source_worker_id,
+                "payload": payload,
+            },
+        )

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from pathlib import Path
 
 from nucleus.interfaces.memory_mount import MemoryMount
 from nucleus.interfaces.node_assembly import (
@@ -155,17 +154,29 @@ def test_assemble_node_from_profile_uses_profile_assembly_contract():
 
 def test_assemble_node_from_agent_role_uses_role_assembly_accessor():
     """Node assembly should consume AgentRole through the normalized assembly accessor."""
-    from nucleus.interfaces.role_registry import RoleRegistry
-
-    real_roles_dir = Path(__file__).resolve().parents[3] / "config" / "roles"
-    registry = RoleRegistry(
-        built_in_dir=real_roles_dir,
-        user_dir=Path("/nonexistent_xyz_user"),
+    role = AgentRole(
+        role_id="laowang",
+        version="2.0.0",
+        persona="老王",
+        capabilities=["plan", "execute"],
+        owner_id="@Prime",
+        assembly_contract={
+            "identity_profile": {
+                "role_id": "laowang",
+                "ttl": 7200,
+                "owner_id": "@Prime",
+            },
+            "persona_profile": {
+                "work_style": "高效务实，KISS原则，代码就是脸面",
+            },
+            "skill_bundle": ["plan", "execute"],
+            "tool_bundle": ["read", "write"],
+            "memory_mounts": ["root:laowang", "shared:default", "runtime:laowang"],
+            "governance": {
+                "resource_quota": {"memory_gb": 8},
+            },
+        },
     )
-    registry.load()
-    role = registry.get("laowang")
-
-    assert role is not None
 
     spec = assemble_node_from_agent_role(
         role,

@@ -19,8 +19,10 @@ def test_cockpit_binding_from_session_uses_possession_identity_surface():
             "identity": {
                 "node_id": "laowang-cockpit",
                 "owner": "@Prime",
+                "hive_id": "personal-hive",
                 "risk_tier": "high",
                 "governance_scope": "cockpit",
+                "sovereignty_level": "root-delegated",
                 "cockpit_mode": True,
             }
         },
@@ -32,7 +34,9 @@ def test_cockpit_binding_from_session_uses_possession_identity_surface():
     assert binding.controller_session_id == "sess-cockpit"
     assert binding.controller_node_id == "laowang-cockpit"
     assert binding.owner_id == "@Prime"
+    assert binding.hive_id == "personal-hive"
     assert binding.governance_scope == "cockpit"
+    assert binding.sovereignty_level == "root-delegated"
 
 
 def test_apply_cockpit_binding_projects_control_plane_onto_worker_context():
@@ -49,7 +53,9 @@ def test_apply_cockpit_binding_projects_control_plane_onto_worker_context():
         controller_session_id="sess-cockpit",
         controller_node_id="laowang-cockpit",
         owner_id="@Prime",
+        hive_id="personal-hive",
         governance_scope="cockpit",
+        sovereignty_level="root-delegated",
         risk_tier="high",
     )
 
@@ -57,8 +63,10 @@ def test_apply_cockpit_binding_projects_control_plane_onto_worker_context():
 
     assert projected.owner_id == "@Prime"
     assert projected.parent_node_id == "laowang-cockpit"
+    assert projected.hive_id == "personal-hive"
     assert projected.run_mode == "collective"
     assert projected.governance_scope == "cockpit"
+    assert projected.sovereignty_level == "root-delegated"
     assert projected.control_plane == "cockpit"
     assert projected.controller_session_id == "sess-cockpit"
     assert projected.controller_node_id == "laowang-cockpit"

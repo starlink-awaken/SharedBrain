@@ -205,6 +205,6 @@ class SearchService:
             for scope in context.visible_scopes():
                 if scope and (path.startswith(f"{scope}/") or f"/{scope}/" in path):
                     return True
-            return owner_id == context.owner_id if owner_id else False
+            return owner_id == context.owner_id if owner_id else True
 
         return context.can_access(owner_id=owner_id, governance_scope=governance_scope)

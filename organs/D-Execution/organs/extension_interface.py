@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 # Import ISynapseWorker from nucleus (L2 interface)
+from nucleus.interfaces.node_registration_view import NodeRegistrationView
 from nucleus.interfaces.synapse import (
     AgentCard,
     ISynapseWorker,
@@ -64,12 +65,20 @@ class ExtensionManifest:
     endpoint: str = ""
     owner_id: str = ""
     parent_node_id: str = ""
+    hive_id: str = ""
     run_mode: str = "collective"
     risk_tier: str = "standard"
     governance_scope: str = ""
     sovereignty_level: str = ""
     tool_permissions: list[str] = field(default_factory=list)
     memory_mounts: list[str] = field(default_factory=list)
+    control_plane: str = ""
+    controller_session_id: str = ""
+    controller_node_id: str = ""
+    template_id: str = ""
+    template_version: str = ""
+    source_type: str = "extension_manifest"
+    status: str = "active"
 
     @property
     def registration_metadata(self) -> dict[str, Any]:
@@ -77,13 +86,44 @@ class ExtensionManifest:
         return {
             "owner_id": self.owner_id,
             "parent_node_id": self.parent_node_id,
+            "hive_id": self.hive_id,
             "run_mode": self.run_mode,
             "risk_tier": self.risk_tier,
             "governance_scope": self.governance_scope,
             "sovereignty_level": self.sovereignty_level,
             "tool_permissions": list(self.tool_permissions),
             "memory_mounts": list(self.memory_mounts),
+            "control_plane": self.control_plane,
+            "controller_session_id": self.controller_session_id,
+            "controller_node_id": self.controller_node_id,
+            "template_id": self.template_id,
+            "template_version": self.template_version,
+            "source_type": self.source_type,
+            "status": self.status,
         }
+
+    def to_node_registration_view(self) -> NodeRegistrationView:
+        """Project the manifest into the normalized node-registration surface."""
+        return NodeRegistrationView(
+            node_id=self.extension_id,
+            role_id=self.extension_id,
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            hive_id=self.hive_id,
+            run_mode=self.run_mode,
+            risk_tier=self.risk_tier,
+            governance_scope=self.governance_scope,
+            sovereignty_level=self.sovereignty_level,
+            tool_permissions=list(self.tool_permissions),
+            memory_mounts=list(self.memory_mounts),
+            control_plane=self.control_plane,
+            controller_session_id=self.controller_session_id,
+            controller_node_id=self.controller_node_id,
+            template_id=self.template_id,
+            template_version=self.template_version or self.version,
+            source_type=self.source_type,
+            status=self.status,
+        )
 
 
 class UnifiedExtension(BosPlugin, ISynapseWorker):
@@ -120,6 +160,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     extension_description: str = ""
     collective_owner_id: str = ""
     collective_parent_node_id: str = ""
+    collective_hive_id: str = ""
     collective_risk_tier: str = "standard"
     collective_governance_scope: str = ""
     collective_sovereignty_level: str = ""
@@ -343,6 +384,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
                 "parent_node_id",
                 self.collective_parent_node_id,
             ),
+            hive_id=self._config.get("hive_id", self.collective_hive_id),
             run_mode=self._config.get("run_mode", "collective"),
             risk_tier=self._config.get("risk_tier", self.collective_risk_tier),
             governance_scope=self._config.get(
@@ -361,6 +403,13 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
                 "memory_mounts",
                 list(self.collective_memory_mounts),
             ),
+            control_plane=self._config.get("control_plane", ""),
+            controller_session_id=self._config.get("controller_session_id", ""),
+            controller_node_id=self._config.get("controller_node_id", ""),
+            template_id=self._config.get("template_id", self.extension_id),
+            template_version=self._config.get("template_version", self.extension_version),
+            source_type=self._config.get("source_type", "unified_extension"),
+            status=self._config.get("status", "active"),
         )
 
     def call_domain(self, domain: str, action: str, payload: dict) -> dict:

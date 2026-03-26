@@ -22,6 +22,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from nucleus.interfaces.hive_node import HiveNode
+from nucleus.interfaces.node_registration_view import NodeRegistrationView
 from nucleus.interfaces.worker_context import WorkerContext
 
 
@@ -104,6 +105,29 @@ class ExternalAgentOnboarding:
                 "orchestration_goal": self.orchestration_goal,
                 "orchestration_target": self.orchestration_target,
             },
+        )
+
+    def to_node_registration_view(self) -> NodeRegistrationView:
+        """Project the onboarding payload into the normalized node-registration surface."""
+        return NodeRegistrationView(
+            node_id=self.worker_id,
+            role_id=self.role_id,
+            owner_id=self.owner_id,
+            parent_node_id=self.parent_node_id,
+            hive_id=self.hive_id,
+            run_mode=self.run_mode,
+            risk_tier=self.risk_tier,
+            governance_scope=self.governance_scope,
+            sovereignty_level=self.sovereignty_level,
+            tool_permissions=list(self.bootstrap_payload.get("tool_permissions", [])),
+            memory_mounts=list(self.bootstrap_payload.get("memory_mounts", [])),
+            control_plane=self.control_plane,
+            controller_session_id=self.controller_session_id,
+            controller_node_id=self.controller_node_id,
+            template_id=self.template_id,
+            template_version=self.template_version,
+            source_type=f"external_onboarding:{self.channel}",
+            status=self.governance_status or "BOOTSTRAPPED",
         )
 
 

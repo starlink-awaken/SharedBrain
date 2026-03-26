@@ -220,10 +220,20 @@ class WorkerDispatcher:
             handle.orchestration_id = str(orchestration.get("orchestration_id", ""))
             handle.orchestration_target = str(orchestration.get("target", ""))
             handle.orchestration_goal = str(orchestration.get("goal", ""))
-        if soul_context.get("cockpit_mode"):
-            handle.control_plane = "cockpit"
-            handle.controller_session_id = str(soul_context.get("session_id", ""))
-            handle.controller_node_id = str(soul_context.get("node_id", ""))
+        control_plane = str(
+            soul_context.get(
+                "control_plane",
+                "cockpit" if soul_context.get("cockpit_mode") else "",
+            )
+        )
+        if control_plane:
+            handle.control_plane = control_plane
+            handle.controller_session_id = str(
+                soul_context.get("controller_session_id", soul_context.get("session_id", ""))
+            )
+            handle.controller_node_id = str(
+                soul_context.get("controller_node_id", soul_context.get("node_id", ""))
+            )
         return handle
 
     def project_handle_metadata(self, source, target):

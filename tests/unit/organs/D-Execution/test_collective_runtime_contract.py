@@ -87,18 +87,26 @@ def test_extension_manifest_supports_collective_runtime_metadata():
         capabilities=["analyze"],
         owner_id="@Prime",
         parent_node_id="work-hive-root",
+        hive_id="work-hive",
         run_mode="collective",
         risk_tier="medium",
         governance_scope="work-hive",
         sovereignty_level="domain",
         tool_permissions=["search", "report"],
         memory_mounts=["domain:work"],
+        control_plane="cockpit",
+        controller_session_id="sess-cockpit",
+        controller_node_id="cockpit-root",
+        template_id="collective-ext",
+        template_version="1.0.0",
     )
 
     assert manifest.owner_id == "@Prime"
+    assert manifest.hive_id == "work-hive"
     assert manifest.run_mode == "collective"
     assert manifest.sovereignty_level == "domain"
     assert manifest.tool_permissions == ["search", "report"]
+    assert manifest.to_node_registration_view().controller_session_id == "sess-cockpit"
 
 
 def test_unified_extension_manifest_defaults_collective_runtime_surface():
@@ -110,6 +118,7 @@ def test_unified_extension_manifest_defaults_collective_runtime_surface():
         extension_tags = ["analysis"]
         collective_owner_id = "@Prime"
         collective_parent_node_id = "root-work"
+        collective_hive_id = "work-hive"
         collective_risk_tier = "medium"
         collective_governance_scope = "work-hive"
         collective_sovereignty_level = "domain"
@@ -123,6 +132,7 @@ def test_unified_extension_manifest_defaults_collective_runtime_surface():
 
     assert manifest.owner_id == "@Prime"
     assert manifest.parent_node_id == "root-work"
+    assert manifest.hive_id == "work-hive"
     assert manifest.run_mode == "collective"
     assert manifest.sovereignty_level == "domain"
     assert manifest.tool_permissions == ["search", "summarize"]
@@ -142,12 +152,18 @@ def test_domain_capability_catalog_preserves_collective_runtime_metadata(tmp_pat
         metadata={
             "owner_id": "@Prime",
             "parent_node_id": "root-work",
+            "hive_id": "work-hive",
             "run_mode": "collective",
             "risk_tier": "high",
             "governance_scope": "work-hive",
             "sovereignty_level": "domain",
             "tool_permissions": ["search"],
             "memory_mounts": ["domain:work"],
+            "control_plane": "cockpit",
+            "controller_session_id": "sess-cockpit",
+            "controller_node_id": "cockpit-root",
+            "template_id": "collective-record",
+            "template_version": "1.0.0",
         },
     )
 
@@ -160,27 +176,31 @@ def test_domain_capability_catalog_preserves_collective_runtime_metadata(tmp_pat
     assert record.governance_metadata == {
         "owner_id": "@Prime",
         "parent_node_id": "root-work",
+        "hive_id": "work-hive",
         "run_mode": "collective",
         "risk_tier": "high",
         "governance_scope": "work-hive",
         "sovereignty_level": "domain",
         "tool_permissions": ["search"],
         "memory_mounts": ["domain:work"],
+        "control_plane": "cockpit",
+        "controller_session_id": "sess-cockpit",
+        "controller_node_id": "cockpit-root",
+        "template_id": "collective-record",
+        "template_version": "1.0.0",
     }
-    assert record.node_registration_metadata == {
-        "node_id": "collective-record",
-        "domain": "D-Execution",
-        "extension_type": "unified_extension",
-        "endpoint": "bos://execution/extension/collective-record",
-        "status": "active",
-        "owner_id": "@Prime",
-        "parent_node_id": "root-work",
-        "run_mode": "collective",
-        "risk_tier": "high",
-        "governance_scope": "work-hive",
-        "tool_permissions": ["search"],
-        "memory_mounts": ["domain:work"],
-    }
+    assert record.node_registration_metadata["node_id"] == "collective-record"
+    assert record.node_registration_metadata["role_id"] == "collective-record"
+    assert record.node_registration_metadata["domain"] == "D-Execution"
+    assert record.node_registration_metadata["extension_type"] == "unified_extension"
+    assert (
+        record.node_registration_metadata["endpoint"]
+        == "bos://execution/extension/collective-record"
+    )
+    assert record.node_registration_metadata["hive_id"] == "work-hive"
+    assert record.node_registration_metadata["control_plane"] == "cockpit"
+    assert record.node_registration_metadata["controller_session_id"] == "sess-cockpit"
+    assert record.node_registration_metadata["template_version"] == "1.0.0"
 
 
 def test_domain_capability_catalog_register_manifest_normalizes_node_registration(tmp_path):
@@ -197,12 +217,16 @@ def test_domain_capability_catalog_register_manifest_normalizes_node_registratio
         endpoint="bos://execution/extension/collective-manifest",
         owner_id="@Prime",
         parent_node_id="work-root",
+        hive_id="work-hive",
         run_mode="collective",
         risk_tier="medium",
         governance_scope="work-hive",
         sovereignty_level="domain",
         tool_permissions=["search", "report"],
         memory_mounts=["domain:work"],
+        control_plane="cockpit",
+        controller_session_id="sess-cockpit",
+        controller_node_id="cockpit-root",
     )
 
     assert catalog.register_manifest(
@@ -220,6 +244,8 @@ def test_domain_capability_catalog_register_manifest_normalizes_node_registratio
     assert record.node_registration_metadata["governance_scope"] == "work-hive"
     assert record.node_registration_metadata["sovereignty_level"] == "domain"
     assert record.node_registration_metadata["tool_permissions"] == ["search", "report"]
+    assert record.node_registration_metadata["hive_id"] == "work-hive"
+    assert record.node_registration_metadata["control_plane"] == "cockpit"
 
 
 def test_installed_extension_supports_collective_runtime_metadata():

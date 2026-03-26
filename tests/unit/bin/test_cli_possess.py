@@ -214,6 +214,8 @@ def test_cli_possess_persists_runtime_projection_in_session_file(
     assert saved["runtime_projection"]["state"] == "POSSESSED"
     assert saved["runtime_projection"]["node_identity"]["governance_scope"] == "cockpit"
     assert saved["runtime_projection"]["role_context"]["cockpit_mode"] is True
+    assert saved["updated_at"] > 0
+    assert saved["source"] == "bos possess"
 
 
 def test_cli_unpossess_rehydrates_soul_data_from_runtime_projection(
@@ -235,6 +237,11 @@ def test_cli_unpossess_rehydrates_soul_data_from_runtime_projection(
                         "parent_node_id": "cockpit-root",
                         "governance_scope": "cockpit",
                     },
+                    "hive_id": "personal-hive",
+                    "sovereignty_level": "root-delegated",
+                    "control_plane": "cockpit",
+                    "controller_session_id": "daemon-session-unpossess",
+                    "controller_node_id": "projection-node",
                     "role_context": {
                         "role_id": "role_unpossess_projection",
                         "persona": "Projection Persona",
@@ -282,8 +289,13 @@ def test_cli_unpossess_rehydrates_soul_data_from_runtime_projection(
     assert soul_data["identity"]["role_id"] == "role_unpossess_projection"
     assert soul_data["identity"]["owner_id"] == "@Prime"
     assert soul_data["identity"]["parent_node_id"] == "cockpit-root"
+    assert soul_data["identity"]["hive_id"] == "personal-hive"
     assert soul_data["identity"]["governance_scope"] == "cockpit"
+    assert soul_data["identity"]["sovereignty_level"] == "root-delegated"
     assert soul_data["identity"]["cockpit_mode"] is True
+    assert soul_data["identity"]["control_plane"] == "cockpit"
+    assert soul_data["identity"]["controller_session_id"] == "daemon-session-unpossess"
+    assert soul_data["identity"]["controller_node_id"] == "projection-node"
     assert soul_data["identity"]["persona"] == "Projection Persona"
     assert soul_data["identity"]["capabilities"] == ["audit.read", "audit.write"]
     assert soul_data["constraints"] == ["read_only_production"]
