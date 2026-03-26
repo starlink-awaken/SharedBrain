@@ -23,11 +23,11 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-_log = logging.getLogger(__name__)
-
-# Use proper package imports instead of raw file-loading (fixes Python 3.14 @dataclass issue)
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 from nucleus.Z_Microkernel.organs.metrics import get_registry
+
+# Use proper package imports instead of raw file-loading (fixes Python 3.14 @dataclass issue)
+_log = logging.getLogger(__name__)
 
 
 class HealthStatus(Enum):
@@ -294,7 +294,7 @@ class HealthCheck(_BaseMembrane):  # type: ignore[misc]
         return HealthStatus.UNKNOWN
 
     @property
-    def metrics(self) -> Any:
+    def metrics(self) -> object:
         """获取外部指标注册表"""
         return self._external_metrics_registry
 
