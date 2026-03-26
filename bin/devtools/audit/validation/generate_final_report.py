@@ -20,11 +20,10 @@ from __future__ import annotations
 # 功能 ⊢ {Generate_Final, Final_Report, Report_Init}
 # =============================================================================
 
-"""
-Generate Final Migration Report
-
-Generates a comprehensive report of the file management architecture implementation.
-"""
+# Generate Final Migration Report
+#
+# Generates a comprehensive report of the file management architecture
+# implementation.
 if __name__ == "__main__" and __package__ is None:
     import importlib.util as _importlib_util
     from pathlib import Path as _Path
@@ -42,12 +41,12 @@ if __name__ == "__main__" and __package__ is None:
 from datetime import datetime
 from pathlib import Path
 
-# Project root
-ROOT = Path(__file__).resolve().parents[4]
-
 import click
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+# Project root
+ROOT = Path(__file__).resolve().parents[4]
 
 
 def format_size(size: int) -> str:
@@ -90,7 +89,7 @@ def format_location(path: Path) -> str:
         return str(path)
 
 
-def generate_report():
+def generate_report() -> str:
     """Generate final migration report."""
     report_lines = []
     db_root = ProjectPaths.DB
@@ -276,7 +275,7 @@ def generate_report():
     return "\n".join(report_lines)
 
 
-def main():
+def main() -> None:
     """Main report generation function."""
     report = generate_report()
     click.echo(report)
