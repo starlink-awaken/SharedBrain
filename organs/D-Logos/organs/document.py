@@ -39,9 +39,9 @@ except (ModuleNotFoundError, ImportError):
     BosEvent = None  # type: ignore[assignment]
     EventType = None  # type: ignore[assignment]
 
-    def get_event_bus():  # type: ignore[no-redef]
+    def get_event_bus() -> object:  # type: ignore[no-redef]
         class _DummyBus:
-            def publish_sync(self, event):  # type: ignore[unused-var]
+            def publish_sync(self, event: object) -> None:  # type: ignore[unused-var]
                 pass
         return _DummyBus()
 
@@ -209,7 +209,7 @@ class IDocument(Protocol):
 class BaseDocument(ABC):
     """文档基类 - 提供通用实现"""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path) -> None:
         self._path = path
         self._content: str | None = None
         self._metadata: DocumentMetadata | None = None
