@@ -8,6 +8,7 @@ Summary: Unified developer commands for SharedBrain B-OS.
 ---
 """
 
+import argparse
 import subprocess
 import sys
 from pathlib import Path
@@ -19,7 +20,7 @@ DEVTOOLS = REPO_ROOT / "bin" / "devtools"
 CATALOG = REPO_ROOT / "docs" / "50-reference" / "52-devtools-catalog.md"
 
 
-def run(cmd: list[str], **kwargs) -> int:
+def run(cmd: list[str], **kwargs: object) -> int:
     """Run a command and return its exit code."""
     print(f"▶  {' '.join(str(c) for c in cmd)}\n", flush=True)
     result = subprocess.run(cmd, **kwargs)
@@ -32,14 +33,14 @@ def python(script: str | Path, extra_args: list[str] | None = None) -> int:
 
 
 # Command handlers
-def cmd_lint(args):
+def cmd_lint(args: argparse.Namespace) -> int:
     flags = ["--fix"]
     if getattr(args, "unsafe", False):
         flags.append("--unsafe-fixes")
     return run([sys.executable, "-m", "ruff", "check", str(REPO_ROOT)] + flags, cwd=REPO_ROOT)
 
 
-def cmd_test(args):
+def cmd_test(args: argparse.Namespace) -> int:
     test_path = str(args.path) if getattr(args, "path", None) else str(REPO_ROOT / "tests" / "unit")
     pytest_args = [sys.executable, "-m", "pytest", test_path, "-v"]
     if getattr(args, "k", None):
@@ -47,34 +48,34 @@ def cmd_test(args):
     return run(pytest_args, cwd=REPO_ROOT)
 
 
-def cmd_check(args):
+def cmd_check(args: argparse.Namespace) -> int:
     gov_script = DEVTOOLS / "governance" / "governance.py"
     arch_script = DEVTOOLS / "architecture_review.py"
     script = gov_script if gov_script.exists() else arch_script
     return python(script, getattr(args, "extra", []))
 
 
-def cmd_health(args):
+def cmd_health(args: argparse.Namespace) -> int:
     script = DEVTOOLS / "health_dashboard.py"
     return python(script)
 
 
-def cmd_audit(args):
+def cmd_audit(args: argparse.Namespace) -> int:
     script = DEVTOOLS / "governance" / "auditors" / "authority_auditor.py"
     return python(script, getattr(args, "extra", []))
 
 
-def cmd_scan(args):
+def cmd_scan(args: argparse.Namespace) -> int:
     script = DEVTOOLS / "scan_hardcoded_paths.py"
     return python(script, getattr(args, "extra", []))
 
 
-def cmd_validate(args):
+def cmd_validate(args: argparse.Namespace) -> int:
     script = DEVTOOLS / "rule_validator.py"
     return python(script, getattr(args, "extra", []))
 
 
-def cmd_contexts(args):
+def cmd_contexts(args: argparse.Namespace) -> int:
     compiler = REPO_ROOT / "organs" / "D_Logos" / "organs" / "context_compiler.py"
     if getattr(args, "validate", None):
         return python(compiler, ["--validate", args.validate])
@@ -83,7 +84,7 @@ def cmd_contexts(args):
     return python(compiler, ["--check-all"])
 
 
-def cmd_authority(args):
+def cmd_authority(args: argparse.Namespace) -> int:
     enforcer = DEVTOOLS / "governance" / "authority_chain_enforcer.py"
     action = getattr(args, "action", "audit")
     extra = [action]
@@ -98,7 +99,7 @@ def cmd_authority(args):
     return python(enforcer, extra)
 
 
-def cmd_catalog(args):
+def cmd_catalog(args: argparse.Namespace) -> int:
     if CATALOG.exists():
         print(f"📖  Devtools catalog: {CATALOG}")
         try:
@@ -112,7 +113,9 @@ def cmd_catalog(args):
     return 1
 
 
-def register_dev_parser(subparsers):
+def register_dev_parser(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
     dev_p = subparsers.add_parser("dev", help="B-OS Developer Toolbox")
     dev_sub = dev_p.add_subparsers(dest="dev_cmd", required=True)
 
@@ -171,6 +174,6 @@ def register_dev_parser(subparsers):
     p_ctx.set_defaults(func=cmd_contexts)
 
 
-def handle_dev(args):
+def handle_dev(args: argparse.Namespace) -> None:
     if hasattr(args, "func"):
         sys.exit(args.func(args))
