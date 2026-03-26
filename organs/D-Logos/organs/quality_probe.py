@@ -63,7 +63,7 @@ class QualityIssue:
     auto_fixable: bool = False
     context: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "file_path": str(self.file_path),
@@ -87,7 +87,7 @@ class ScanResult:
     scan_duration_ms: float
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "file_path": str(self.file_path),
@@ -102,7 +102,7 @@ class ScanResult:
 class QualityProbe:
     """质量探针"""
 
-    def __init__(self, config_path: str | None = None):
+    def __init__(self, config_path: str | None = None) -> None:
         self.config = self._load_config(config_path)
         self.checks = {
             "frontmatter": self._check_frontmatter,
@@ -469,7 +469,7 @@ class QualityProbe:
 
         return round(score, 2)
 
-    def _load_config(self, config_path: str | None) -> dict:
+    def _load_config(self, config_path: str | None) -> dict[str, Any]:
         """加载配置文件"""
         default_config = {
             "threshold": 0.85,
@@ -497,7 +497,7 @@ class QualityProbe:
         return default_config
 
 
-def main():
+def main() -> None:
     """CLI 入口"""
     parser = argparse.ArgumentParser(description="Quality Probe - Document Quality Scanner")
     parser.add_argument("path", type=str, help="File or directory to scan")
