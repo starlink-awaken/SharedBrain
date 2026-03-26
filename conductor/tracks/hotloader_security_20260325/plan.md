@@ -8,9 +8,9 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1 (ceee129): Sanitizer' (Protocol in workflow.md)
 
 ## Phase 2: Microkernel Integration
-- [~] Task: Update `SovereignShield` to include `verify_code_integrity(source_code)` method.
-- [ ] Task: Modify `HotLoader.validate_source()` to call the new sanitizer.
-- [ ] Task: TDD - Verify end-to-end block: `SporeDistiller` writes bad code -> `HotLoader` rejects it.
+- [x] Task: Update `SovereignShield` (2205626) to include `verify_code_integrity(source_code)` method.
+- [x] Task: Modify `HotLoader.validate_source()` (2205626) to call the new sanitizer.
+- [x] Task: TDD - Verify end-to-end block (2205626): `SporeDistiller` writes bad code -> `HotLoader` rejects it.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Integration' (Protocol in workflow.md)
 
 ## Phase 3: Observability & Policy
