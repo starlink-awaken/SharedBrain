@@ -51,13 +51,13 @@ class RolePermissionManager(BaseMembrane):
     Manages loading and checking permissions for roles.
     """
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/permission_checker.py")
         self.db_path = db_path
         self._init_db()
         self._cache: dict[str, RolePolicy] = {}
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """Ensure permission tables exist"""
         conn = sqlite3.connect(self.db_path)
         try:
@@ -94,7 +94,7 @@ class RolePermissionManager(BaseMembrane):
             self._cache[role_id] = policy
             return policy
 
-    def save_policy(self, policy: RolePolicy):
+    def save_policy(self, policy: RolePolicy) -> None:
         """Save policy for a role"""
         with closing(sqlite3.connect(self.db_path)) as conn:
             conn.execute(
