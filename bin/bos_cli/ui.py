@@ -24,10 +24,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ui)}
 # 功能 ⊢ {Init_Ui, Execute_Ui, Validate_Ui}
 # =============================================================================
-_console = None
+_console: object | None = None
 
 
-def get_console():
+def get_console() -> object:
     global _console
     if _console is None:
         from rich.console import Console
@@ -42,33 +42,33 @@ def get_console():
 
 # Backward compatibility proxy
 class _ConsoleProxy:
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> object:
         return getattr(get_console(), name)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return repr(get_console())
 
 
 console = _ConsoleProxy()
 
 
-def print_error(msg: str):
+def print_error(msg: str) -> None:
     console.print(f"[danger]❌ ERROR:[/danger] {msg}")
 
 
-def print_warning(msg: str):
+def print_warning(msg: str) -> None:
     console.print(f"[warning]⚠️ WARNING:[/warning] {msg}")
 
 
-def print_success(msg: str):
+def print_success(msg: str) -> None:
     console.print(f"[success]✅ SUCCESS:[/success] {msg}")
 
 
-def print_info(msg: str):
+def print_info(msg: str) -> None:
     console.print(f"[info]ℹ️ INFO:[/info] {msg}")
 
 
-def format_error_payload(payload: dict[str, Any], context: str = "Operation failed") -> str:
+def format_error_payload(payload: dict[str, object], context: str = "Operation failed") -> str:
     """[REQ-G3] Standardized BOS Error Schema formatter."""
     err_data = payload.get("error", {})
     if not isinstance(err_data, dict):
@@ -88,12 +88,12 @@ def format_error_payload(payload: dict[str, Any], context: str = "Operation fail
     return formatted
 
 
-def print_error_payload(payload: dict[str, Any], context: str = "Operation failed") -> None:
+def print_error_payload(payload: dict[str, object], context: str = "Operation failed") -> None:
     """[REQ-G3] Print Standardized Error Schema."""
     console.print(format_error_payload(payload, context))
 
 
-def create_table(title: str, columns: list):
+def create_table(title: str, columns: list[str]) -> object:
     from rich.table import Table
 
     table = Table(
