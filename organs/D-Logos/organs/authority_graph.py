@@ -33,6 +33,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 try:
     import networkx as nx
@@ -63,7 +64,7 @@ class DocumentNode:
     word_count: int = 0
     last_updated: str = ""
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "file_path": str(self.file_path),
             "doc_type": self.doc_type,
@@ -91,7 +92,7 @@ class GraphAnalysis:
     avg_references_per_doc: float
     max_depth: int
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "total_nodes": self.total_nodes,
             "total_edges": self.total_edges,
@@ -108,7 +109,7 @@ class GraphAnalysis:
 class AuthorityGraph:
     """文档权威引用图谱"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.nodes: dict[str, DocumentNode] = {}
         self.graph = nx.DiGraph() if nx else None
         self.all_files: set[str] = set()
@@ -358,7 +359,7 @@ class AuthorityGraph:
         return "\n".join(lines)
 
 
-def main():
+def main() -> None:
     """CLI 入口"""
     parser = argparse.ArgumentParser(description="Authority Graph - Document Reference Network")
     parser.add_argument("--scan", type=str, required=True, help="Directory to scan")

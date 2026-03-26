@@ -68,7 +68,7 @@ class AutoFixResult:
     duration_ms: float = 0.0
     error_message: str | None = None
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "file_path": str(self.file_path),
@@ -84,11 +84,11 @@ class AutoFixResult:
 class AutoFixEngine:
     """自动修复引擎"""
 
-    def __init__(self, config_path: str | None = None):
+    def __init__(self, config_path: str | None = None) -> None:
         self.config = self._load_config(config_path)
 
         # 注册修复策略
-        self.fix_strategies: dict[FixType, Callable] = {
+        self.fix_strategies: dict[FixType, Callable[[Path, QualityIssue, str], str]] = {
             FixType.NAMING: self._fix_naming,
             FixType.FRONTMATTER: self._fix_frontmatter,
             FixType.FORMAL_SUMMARY: self._add_formal_summary_stub,
@@ -432,7 +432,7 @@ Constraint: "[!!]" (关键约束)
 
         return False
 
-    def _load_config(self, config_path: str | None) -> dict:
+    def _load_config(self, config_path: str | None) -> dict[str, Any]:
         """加载配置文件"""
         default_config = {
             "auto_fix_enabled": True,
@@ -447,7 +447,7 @@ Constraint: "[!!]" (关键约束)
         return default_config
 
 
-def main():
+def main() -> None:
     """CLI 入口"""
     parser = argparse.ArgumentParser(description="Auto-Fix Engine - Document Issue Fixer")
     parser.add_argument("path", type=str, help="File or directory to fix")
