@@ -213,6 +213,12 @@ Tags:
 - [x] 为 `RoleMemoryManager` 增加节点级挂载视图与节点级运行态读模型
 - [x] 为 `MemoryManager / RoleMemoryManager` 补齐主权视图契约测试
 
+## Phase 8 — P4 蜂后控制面期
+
+- [x] 建立 `QueenSystem` runtime façade，统一模板库与 lineage 产物
+- [x] 让 `QueenSystem` 支持单角色孵化与 hive 默认角色批量孵化
+- [x] 为 `QueenSystem` 补齐模板孵化契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力

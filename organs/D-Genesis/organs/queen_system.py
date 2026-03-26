@@ -1,0 +1,193 @@
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Layer: L3
+Summary: 'QueenSystem: Template-driven hive spawn façade and lineage bridge.'
+---
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import Any
+
+from nucleus.interfaces.lineage_governance import LineageRecord
+from nucleus.interfaces.node_assembly import NodeAssemblySpec
+from nucleus.interfaces.template_contracts import (
+    HiveTemplate,
+    PrototypeTemplate,
+    RoleTemplate,
+    TemplateLibrary,
+    assemble_node_from_templates,
+    get_default_template_library,
+)
+
+_log = logging.getLogger(__name__)
+
+
+@dataclass(slots=True)
+class QueenSpawnResult:
+    """Materialized output of a queen-driven template spawn."""
+
+    node_id: str
+    role_template_id: str
+    hive_template_id: str
+    assembly: NodeAssemblySpec
+    lineage: LineageRecord
+    role_template: RoleTemplate
+    prototype_template: PrototypeTemplate
+    hive_template: HiveTemplate | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a JSON-serialisable mapping."""
+        return {
+            "node_id": self.node_id,
+            "role_template_id": self.role_template_id,
+            "hive_template_id": self.hive_template_id,
+            "assembly": {
+                "role_id": self.assembly.role_id,
+                "template_id": self.assembly.template_id,
+                "template_version": self.assembly.template_version,
+                "created_by": self.assembly.created_by,
+                "owner_id": self.assembly.owner_id,
+                "parent_node_id": self.assembly.parent_node_id,
+                "hive_id": self.assembly.hive_id,
+                "sovereignty_level": self.assembly.sovereignty_level,
+            },
+            "lineage": self.lineage.to_dict(),
+            "role_template": self.role_template.to_dict(),
+            "prototype_template": self.prototype_template.to_dict(),
+            "hive_template": self.hive_template.to_dict() if self.hive_template else None,
+        }
+
+
+class QueenSystem:
+    """Template-driven queen façade for spawning nodes and hives."""
+
+    def __init__(self, template_library: TemplateLibrary | None = None) -> None:
+        self._library = template_library or get_default_template_library()
+
+    def get_template_library(self) -> TemplateLibrary:
+        """Return the underlying template library."""
+        return self._library
+
+    def spawn_role(
+        self,
+        role_template_id: str,
+        *,
+        created_by: str,
+        hive_template_id: str = "",
+        hive_id: str = "",
+        parent_node_id: str = "",
+        owner_id: str = "",
+        node_id: str = "",
+        governance_overrides: dict[str, Any] | None = None,
+    ) -> QueenSpawnResult:
+        """Materialize a concrete node from a role template."""
+        role_template = self._library.get_role(role_template_id)
+        if role_template is None:
+            raise KeyError(f"Role template '{role_template_id}' not found")
+
+        prototype_template = self._library.get_prototype(role_template.prototype_id)
+        if prototype_template is None:
+            raise KeyError(
+                f"Prototype template '{role_template.prototype_id}' not found"
+            )
+
+        hive_template = self._library.get_hive(hive_template_id or role_template.hive_template_id)
+        effective_hive_id = hive_id or (hive_template.template_id if hive_template else "")
+        effective_owner_id = owner_id or role_template.owner_id or (hive_template.owner_id if hive_template else "")
+        effective_parent_node_id = parent_node_id or effective_hive_id
+        concrete_node_id = node_id or self._derive_node_id(
+            role_template_id=role_template.template_id,
+            hive_id=effective_hive_id,
+            created_by=created_by,
+        )
+
+        assembly = assemble_node_from_templates(
+            role_template,
+            prototype_template=prototype_template,
+            hive_template=hive_template,
+            created_by=created_by,
+            parent_node_id=effective_parent_node_id,
+            hive_id=effective_hive_id,
+            owner_id=effective_owner_id,
+            governance_overrides=governance_overrides,
+        )
+        lineage = assembly.instantiate_lineage(concrete_node_id)
+        _log.info(
+            "[QueenSystem] Spawned node %s from role template %s in hive %s",
+            concrete_node_id,
+            role_template.template_id,
+            effective_hive_id or "<root>",
+        )
+        return QueenSpawnResult(
+            node_id=concrete_node_id,
+            role_template_id=role_template.template_id,
+            hive_template_id=hive_template.template_id if hive_template else "",
+            assembly=assembly,
+            lineage=lineage,
+            role_template=role_template,
+            prototype_template=prototype_template,
+            hive_template=hive_template,
+        )
+
+    def spawn_hive(
+        self,
+        hive_template_id: str,
+        *,
+        created_by: str,
+        hive_id: str = "",
+        parent_node_id: str = "",
+        owner_id: str = "",
+        governance_overrides: dict[str, Any] | None = None,
+    ) -> list[QueenSpawnResult]:
+        """Materialize the default role set for a hive template."""
+        hive_template = self._library.get_hive(hive_template_id)
+        if hive_template is None:
+            raise KeyError(f"Hive template '{hive_template_id}' not found")
+
+        results: list[QueenSpawnResult] = []
+        for index, role_template_id in enumerate(hive_template.default_role_templates):
+            result = self.spawn_role(
+                role_template_id,
+                created_by=created_by,
+                hive_template_id=hive_template.template_id,
+                hive_id=hive_id or hive_template.template_id,
+                parent_node_id=parent_node_id or f"{hive_template.template_id}:root",
+                owner_id=owner_id or hive_template.owner_id,
+                node_id=self._derive_node_id(
+                    role_template_id=role_template_id,
+                    hive_id=hive_id or hive_template.template_id,
+                    created_by=created_by,
+                    salt=str(index),
+                ),
+                governance_overrides=governance_overrides,
+            )
+            results.append(result)
+        return results
+
+    def describe_hive_template(self, hive_template_id: str) -> dict[str, Any]:
+        """Return a normalized description of a hive template."""
+        hive_template = self._library.get_hive(hive_template_id)
+        if hive_template is None:
+            raise KeyError(f"Hive template '{hive_template_id}' not found")
+        return hive_template.to_dict()
+
+    @staticmethod
+    def _derive_node_id(
+        *,
+        role_template_id: str,
+        hive_id: str,
+        created_by: str,
+        salt: str = "",
+    ) -> str:
+        """Derive a stable human-readable node identifier."""
+        parts = [role_template_id, hive_id or "hive", created_by or "queen"]
+        if salt:
+            parts.append(salt)
+        return ":".join(part.replace(" ", "_") for part in parts if part)

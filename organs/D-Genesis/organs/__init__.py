@@ -26,6 +26,7 @@ from __future__ import annotations
 # =============================================================================
 from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler, EvolutionTrigger
 from organs.D_Genesis.organs.organ_incubator import OrganDescriptor, OrganIncubator, OrganState
+from organs.D_Genesis.organs.queen_system import QueenSpawnResult, QueenSystem
 
 __all__ = [
     "OrganIncubator",
@@ -33,4 +34,6 @@ __all__ = [
     "OrganState",
     "EvolutionScheduler",
     "EvolutionTrigger",
+    "QueenSystem",
+    "QueenSpawnResult",
 ]

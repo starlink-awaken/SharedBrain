@@ -795,6 +795,7 @@ HiveNode
 - 蜂巢模板库
 - 节点谱系管理
 - 进化记录和模板蒸馏
+- `QueenSystem` runtime façade
 
 验收：
 
