@@ -22,8 +22,8 @@
 - [x] Task: TDD - Verify external (d71a9d4) tool execution through the proxy.
 - [x] Task: Conductor - User Manual Verification .Phase 3 (d53c8b5): Client' (Protocol in workflow.md)
 
-## Phase 4: Legacy Migration
+## Phase 4: Legacy Migration [checkpoint: 0da660a]
 - [x] Task: Create `bin/ops/migrate_to_skill.py` (271f95b) auto-converter script.
 - [x] Task: Migrate core tools (271f95b) (FileRead, Grep, MemoryQuery) to the new format.
 - [x] Task: Final integration test (271f95b): End-to-end flow using standardized skills.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Migration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 4 (0da660a): Migration' (Protocol in workflow.md)
