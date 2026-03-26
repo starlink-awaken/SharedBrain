@@ -26,7 +26,9 @@ COMMAND_GROUPS = {
         ("task", "Submit, list, or query tasks"),
         ("swarm radar", "Show active workers and EU usage"),
         ("swarm nodes", "List discovered P2P peer nodes"),
-        ("dashboard", "Launch live TUI dashboard"),
+        ("dashboard", "Launch Dashboard v2.0 (6 views: overview, extensions, federation, economy, security, evolution)"),
+        ("pulse", "Real-time BOS-URI pulse monitor with metrics"),
+        ("monitor", "System monitoring with cluster mode"),
         ("vision", "Submit high-level goal to swarm"),
     ],
     "Interaction": [
@@ -76,6 +78,7 @@ QUICK_START_COMMANDS = [
     ("bos status", "Monitor system health (offline, no daemon needed)"),
     ("bos health", "Check CLI dependencies"),
     ("bos ext list", "List installed extensions"),
+    ("bos dashboard", "Launch Dashboard v2.0 (real-time monitoring)"),
     ("bos help", "This guide — full command reference"),
 ]
 

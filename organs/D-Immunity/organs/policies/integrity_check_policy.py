@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 # SHA-256 file integrity verification.
-
 import hashlib
 import os
 import threading

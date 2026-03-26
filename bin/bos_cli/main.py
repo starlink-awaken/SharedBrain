@@ -1149,8 +1149,8 @@ def handle_memory_query(args: argparse.Namespace) -> None:
         print_info("Try: bos daemon start — or verify entity name with bos memory --help")
 
 
-def handle_dashboard(args: argparse.Namespace) -> None:  # noqa: ARG001
-    """Launch the enhanced modular TUI dashboard."""
+def handle_dashboard(args: argparse.Namespace) -> None:
+    """Launch the B-OS Dashboard v2.0."""
     # Optional import for hygiene tests (Audit FIX-01)
     try:
         from organs.D_Economy.organs.eu_visualizer import (
@@ -1159,9 +1159,21 @@ def handle_dashboard(args: argparse.Namespace) -> None:  # noqa: ARG001
     except ImportError:
         pass
 
+    # 获取视图参数
+    view = getattr(args, "view", None)
+    interval = getattr(args, "interval", 2.0)
+    
+    # 尝试使用 Dashboard v2.0
+    try:
+        from .dashboard_v2 import run_dashboard_v2
+        run_dashboard_v2(view=view, interval=interval)
+        return
+    except ImportError as e:
+        # 回退到旧版 dashboard
+        print_info(f"Dashboard v2.0 not available ({e}), falling back to v1.0")
+    
     try:
         from .dashboard import run_dashboard
-
         run_dashboard()
     except ImportError as e:
         print_error(f"Dashboard unavailable: {e}")

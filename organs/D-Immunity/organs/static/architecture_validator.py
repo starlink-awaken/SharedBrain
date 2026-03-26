@@ -18,13 +18,11 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ArchitectureValidator)}
 # 功能 ⊢ {Architecture_Validator, Init_Architecture, Validate_Validator}
 # =============================================================================
-
 # Architecture Validator Component
 #
 # This module provides the ArchitectureValidator class that validates code
 # structure against Microkernel Fractal Axioms. It detects architecture rule
 # violations and integrates with ImmunityGuard for threat response.
-
 import logging
 from dataclasses import dataclass
 from pathlib import Path

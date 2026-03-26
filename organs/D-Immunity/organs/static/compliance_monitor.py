@@ -18,13 +18,11 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ComplianceMonitor)}
 # 功能 ⊢ {Compliance_Monitor, Init_Compliance, Validate_Monitor}
 # =============================================================================
-
 # Compliance Monitor Component
 #
 # This module provides the ComplianceMonitor class that calculates compliance
 # metrics, tracks trends, and generates reports based on architecture
 # violations logged in the AuditLedger.
-
 import json
 import logging
 from dataclasses import dataclass

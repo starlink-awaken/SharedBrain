@@ -116,3 +116,122 @@ This document preserves previously identified technical debt, mocks, and structu
 |---|---|---|---|
 | TODO-004 | HotLoader | Instance Patching & State Migration during reload | Implement 'Shadow Execution' and state transfer buffers. |
 | TODO-005 | Swarm-Sync | Sovereign Gene Exchange (P2P Gene Broadcast) | Integrate HotLoader with P2P Swarm to broadcast distilled archetypes across nodes. |
+
+---
+
+## M-A1: StateMgmt / CausalityEngine / ResourceLock — 组件定位调查 (2026-03-26)
+
+> 来源：P3 Sprint Retro，ISC-16/17/18 架构评审记录
+
+### 背景
+
+`ARCHITECTURE.md` 将 `StateMgmt`、`CausalityEngine`、`ResourceLock` 列为 Z-Microkernel 组件，但实际代码位置与此不符。本次调查明确其真实位置与职责。
+
+---
+
+### 1. StateMgmt
+
+| 属性 | 值 |
+|------|----|
+| **规划位置** | `nucleus/Z-Microkernel/organs/` |
+| **实际位置** | ❌ **不存在** — 无独立模块 |
+| **代码名称** | `N/A` |
+| **状态** | ❌ MISSING — ARCHITECTURE.md 中的占位符，从未实现 |
+
+**分析**：
+- `ARCHITECTURE.md` 第 32 行将其列为微内核四大组件之一（PathResolver、EventBus、StateMgmt、ResourceLock）
+- 散布于多个文档（`SharedBrain-Technical-Article.md`、RETRO-P0P1P2 等）但无实际文件
+- 可能职责已被其他组件覆盖（如 `SynapseRegistry` 的状态存储、`D-Memory` 的事实持久化）
+
+**待办**：`→ ISC-16`（architecture-layer-review.md:378）— 需要架构决策：是要实现 Z-Microkernel StateMgmt，还是将职责分配给现有组件？
+
+---
+
+### 2. CausalityEngine
+
+| 属性 | 值 |
+|------|----|
+| **规划位置** | `nucleus/Z-Microkernel/organs/` |
+| **实际位置** | `organs/D-Immunity/organs/causality_resonance_engine.py` |
+| **代码类名** | `CausalityResonanceEngine` |
+| **Symlink** | `nucleus/Z-Spore/engine/causality_resonance_engine.py` → `organs/D-Immunity/organs/causality_resonance_engine.py` |
+| **状态** | ⚠️ MISPLACED — 归属 D-Immunity，而非 Z-Microkernel |
+
+**分析**：
+- `ISC-18`（architecture-layer-review.md:380）明确标记为 MISPLACED
+- 位于 `D-Immunity` 表明其职责与安全/因果追踪有关，而非微内核基础设施
+- Symlink 存在于 Z-Spore 说明 L0 层需要使用，但源码在 L2
+
+**待办**：`→ ISC-18` — 需要架构决策：保持现状（D-Immunity 安全能力）还是将其提升为 Z-Microkernel 原语？
+
+---
+
+### 3. ResourceLock
+
+| 属性 | 值 |
+|------|----|
+| **规划位置** | `nucleus/Z-Microkernel/organs/` |
+| **实际位置** | `organs/D-Immunity/organs/resource_lock.py` |
+| **代码类名** | `ResourceLockRegistry` |
+| **历史 artifact** | `nucleus/Z-Microkernel/organs/resource_lock.py/`（空目录，已清理） |
+| **使用方** | D-Execution（跨域导入）、测试套件、性能测试 |
+| **状态** | ⚠️ MISPLACED — 归属 D-Immunity，但 Z-Microkernel 期望它是原生组件 |
+
+**分析**：
+- `ISC-17`（architecture-layer-review.md:379）明确标记为 MISPLACED
+- 已有完整实现（SQLite 注册表、lease 管理、URI 级别锁）
+- 跨域使用（D-Execution 通过 `__import__` 动态导入）说明它是系统级基础设施
+- 错误文档引用：`docs/50-reference/70-security-implementation-guide.md:234` 引用了旧的 `nucleus.Z_Microkernel.organs.resource_lock` 路径（已过时）
+
+**待办**：`→ ISC-17` — 需要架构决策：将 `ResourceLockRegistry` 迁移至 Z-Microkernel，或明确 D-Immunity 为系统级锁的 canonical 位置？
+
+---
+
+### 调查结论汇总
+
+| 组件 | 状态 | 位置 | 架构关切 |
+|------|------|------|---------|
+| `StateMgmt` | ❌ MISSING | — | ARCHITECTURE.md 占位符，从未实现 |
+| `CausalityEngine` | ⚠️ MISPLACED | `D-Immunity/organs/causality_resonance_engine.py` | 规划在 Z-Microkernel，实际在 D-Immunity（L2） |
+| `ResourceLock` | ⚠️ MISPLACED | `D-Immunity/organs/resource_lock.py` | 规划在 Z-Microkernel，实际在 D-Immunity（L2），但系统广泛使用 |
+
+**建议**：均标注为 `→ ISC-16/17/18 待架构决策`，纳入 tech-debt-tracker.md P4 项跟踪。
+
+---
+
+## M-A4: D-Gateway Extension Market — Phase 3 Stub 状态 (2026-03-26)
+
+> 来源：`organs/D-Gateway/organs/extension_market_client.py:690–809`
+
+### ExtensionMarketClient 当前实现
+
+**文件**：`organs/D-Gateway/organs/extension_market_client.py`
+**状态**：部分实现（Phase 1–2 基础功能）
+**已实现**：
+- 浏览市场（Browse）
+- 搜索扩展
+- 下载扩展包
+
+---
+
+### Phase 3 Stub 详情
+
+以下 Phase 3 功能在 `extension_market_client.py` 第 690–809 行以设计 stub 形式记录，**尚未实现**：
+
+| 功能 | 文件 | 状态 |
+|------|------|------|
+| **Publish Flow（发布流程）** | `extension_market_publisher.py` | 🔴 TODO — 未创建 |
+| **Reviews（评分与评论）** | `extension_market_reviews.py` | 🔴 TODO — 未创建 |
+| **EU Cost & Billing（能源单位计费）** | 内联 stub | 🟡 部分设计 — 依赖 D-Economy ledger |
+| **Federation（跨节点扩展发现）** | `cross_node_extension_discovery.py` | 🟢 存在（Phase 4 扩展） |
+| **Hot Reload（运行时扩展热更新）** | `extension_hot_reloader.py` | 🔴 TODO — 未创建 |
+
+### Phase 4 提示（供参考，不在本任务范围）
+
+- Federation WebSocket feed: `wss://market.sharedbrain.io/v1/extensions/updates`
+- 与 D-Execution reload 信号集成
+
+### 待办
+
+- 建议在 `docs/25-implementation/milestones/tech-debt-tracker.md` 中新增 P4 项：`D-Gateway Extension Market Phase 3 — 发布/评论/stub 实现`
+- 不要删除现有 stub；保留为设计文档，待后续实现

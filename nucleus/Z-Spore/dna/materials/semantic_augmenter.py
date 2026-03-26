@@ -27,7 +27,7 @@ import os
 _log = logging.getLogger(__name__)
 
 
-def main():
+def main() -> None:
     output_file = "nucleus/Z-Spore/dna/materials/materials_semantic_registry.json"
     _log.info("Simulating generation of {output_file}")
     # Mock: 写入一个空的注册表

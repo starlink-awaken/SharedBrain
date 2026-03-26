@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 # Allowlist-based network isolation: port and host filtering.
-
 import ipaddress
 import re
 import threading

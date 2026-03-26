@@ -199,21 +199,42 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
     )
     swarm_subparsers.add_parser("nodes", help="List discovered P2P nodes (Global)")
 
-    subparsers.add_parser(
+    dashboard_parser = subparsers.add_parser(
         "dashboard",
-        help="Launch live TUI dashboard",
+        help="Launch live TUI dashboard v2.0",
         description=(
-            "Launch the live terminal UI (TUI) dashboard.\n\n"
-            "Displays real-time task queue, worker EU usage, SLO metrics, and\n"
-            "subsystem health in a rich terminal interface.\n"
+            "Launch the B-OS Dashboard v2.0 - Unified monitoring and control center.\n\n"
+            "Features:\n"
+            "  • Multi-view modes: Overview | Extensions | Federation | Economy | Security | Evolution\n"
+            "  • Real-time data refresh with keyboard navigation\n"
+            "  • Integrated view of all B-OS subsystems\n\n"
+            "Keyboard shortcuts (in dashboard):\n"
+            "  1-6  Switch between views\n"
+            "  n/p  Next/Previous view\n"
+            "  q    Quit dashboard\n\n"
             "Requires the daemon to be running: bos daemon start"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
-            "  bos daemon start && bos dashboard\n"
-            "  bos task list               # non-interactive alternative\n"
+            "  bos dashboard                              # Launch dashboard\n"
+            "  bos dashboard --view extensions            # Start in extensions view\n"
+            "  bos dashboard --interval 1.0               # Faster refresh rate\n"
+            "  bos daemon start && bos dashboard          # Start daemon then dashboard\n"
         ),
+    )
+    dashboard_parser.add_argument(
+        "--view",
+        "-v",
+        choices=["overview", "extensions", "federation", "economy", "security", "evolution"],
+        help="Initial view to display (default: overview)"
+    )
+    dashboard_parser.add_argument(
+        "--interval",
+        "-i",
+        type=float,
+        default=2.0,
+        help="Refresh interval in seconds (default: 2.0)"
     )
 
     results_parser = subparsers.add_parser(

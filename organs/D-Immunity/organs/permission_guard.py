@@ -22,7 +22,6 @@ from __future__ import annotations
 #     result, reason = guard.check_permission(ctx)
 #     if result != PermissionResult.ALLOWED:
 #         raise PermissionError(reason)
-
 import fnmatch
 import logging
 import time

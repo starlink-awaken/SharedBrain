@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 # Regex-based input validation for BOS URIs and payloads.
-
 import re
 
 from organs.D_Immunity.organs.policies import PolicyResult, PolicyVerdict

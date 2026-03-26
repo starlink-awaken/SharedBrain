@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 # Append-only SQLite audit trail policy.
-
 import json
 import sqlite3
 import threading
