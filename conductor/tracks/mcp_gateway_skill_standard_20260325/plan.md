@@ -1,0 +1,29 @@
+# Implementation Plan: MCP Gateway & Skill Standard (TRK-029-SYS)
+
+## Phase 1: Skill Standard & Registry
+- [ ] Task: Create top-level `skills/` directory and `.skill` (Markdown) template.
+- [ ] Task: Implement `SkillLoader` in `nucleus/Z_Core/L0_Genome/skill_loader.py`.
+    - [ ] Support parsing Markdown frontmatter and JSON tool schemas.
+- [ ] Task: TDD - Verify loading and validation of a `.skill` file.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Skills' (Protocol in workflow.md)
+
+## Phase 2: MCP Server (The Gateway)
+- [ ] Task: Implement `BOS-MCP-Server` in `organs/D_Gateway/organs/mcp_server.py`.
+    - [ ] Use `mcp` Python SDK to expose FactGraph URIs.
+    - [ ] Support `stdio` transport for local integration.
+- [ ] Task: Register `BOS-MCP-Server` as a system service.
+- [ ] Task: TDD - Verify that an external client can list B-OS tools.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Server' (Protocol in workflow.md)
+
+## Phase 3: MCP Client & Proxy
+- [ ] Task: Implement `MCPClientManager` in `nucleus/Z_Microkernel/infrastructure/mcp_client.py`.
+    - [ ] Dynamic connection to external servers defined in `config/plugins/mcp_servers.yaml`.
+- [ ] Task: Implement `SynapseProxy` middleware for `SovereignShield` auditing.
+- [ ] Task: TDD - Verify external tool execution through the proxy.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Client' (Protocol in workflow.md)
+
+## Phase 4: Legacy Migration
+- [ ] Task: Create `bin/ops/migrate_to_skill.py` auto-converter script.
+- [ ] Task: Migrate core tools (FileRead, Grep, MemoryQuery) to the new format.
+- [ ] Task: Final integration test: End-to-end flow using standardized skills.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Migration' (Protocol in workflow.md)
