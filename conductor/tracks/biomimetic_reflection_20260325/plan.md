@@ -9,11 +9,11 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1 (b62483e): Dreaming' (Protocol in workflow.md)
 
 ## Phase 2: Monte Carlo Search
-- [ ] Task: Implement `MonteCarloSampler` in `organs/D-Memory/organs/utils/search_utils.py`.
+- [x] Task: Implement `MonteCarloSampler` (869cdee) in `organs/D-Memory/organs/utils/search_utils.py`.
     - [ ] Implement importance sampling for vector results.
     - [ ] Implement "ROI" (Region of Interest) identification for knowledge retrieval.
-- [ ] Task: Update `UnifiedMemoryAPI` to use the new sampler for complex queries.
-- [ ] Task: TDD - Compare search relevance between old RAG and Monte Carlo sampling.
+- [~] Task: Update `UnifiedMemoryAPI` to use the new sampler for complex queries.
+- [x] Task: TDD - Compare search (869cdee) relevance between old RAG and Monte Carlo sampling.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Advanced Search' (Protocol in workflow.md)
 
 ## Phase 3: Loop Closure & Viz
