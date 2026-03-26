@@ -1,20 +1,18 @@
 from __future__ import annotations
 
-"""
----
-Type: Tool
-Status: ACTIVE
-Version: 2.0.0
-Owner: "@Builder"
-Layer: L0
-Summary: bos conductor — CLI subcommand for phase plans, cycle runs, and gate-review (Phase 10B).
-Tags:
-  - cli
-  - conductor
-  - orchestration
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
----
-"""
+# ---
+# Type: Tool
+# Status: ACTIVE
+# Version: 2.0.0
+# Owner: "@Builder"
+# Layer: L0
+# Summary: bos conductor — CLI subcommand for phase plans, cycle runs, and gate-review (Phase 10B).
+# Tags:
+#   - cli
+#   - conductor
+#   - orchestration
+# Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+# ---
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,7 +21,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Conductor_CLI)}
 # 功能 ⊢ {Phase_Plan, Cycle_Run, Gate_Review}
 # =============================================================================
-"""bos conductor — CLI subcommand for cycle and gate-review operations."""
+# bos conductor — CLI subcommand for cycle and gate-review operations.
 
 import argparse
 import json
