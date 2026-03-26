@@ -94,6 +94,22 @@
 
 Prompt 中显式说明默认 memory mount policy，避免注入过程完全隐式。
 
+### Service-facing Context
+
+当 memory service 需要暴露主权视图，但自身并不天然持有 role/task 运行态时，应优先接收显式上下文对象，而不是自行猜测：
+
+- `MemorySovereigntyContext`
+
+例如：
+
+- `StorageService.get_stats(context=...)`
+- `SearchService.search(..., context=...)`
+
+在该模式下：
+
+- 返回值可附带 `sovereignty_context`
+- 持久化产物不应把 request-scoped context 一起写回底层 `stats.json`
+
 ## 7. 非目标
 
 第一阶段不直接承诺：
