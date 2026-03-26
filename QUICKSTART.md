@@ -40,7 +40,7 @@ bin/bos memory stats              # Memory tier statistics
 ```
 
 ## Next Steps
-- [Architecture Guide](docs/20-architecture/21-b-os-architecture.md)
-- [CLI Reference](docs/30-user-guides/33-cli-guide.md)
-- [API Documentation](docs/60-api/)
-- [Full Documentation](docs/)
+- [Architecture Guide](docs/20-architecture/README.md)
+- [CLI Reference](docs/30-user-guides/README.md)
+- [API Documentation](docs/60-api/README.md)
+- [Full Documentation](docs/README.md)

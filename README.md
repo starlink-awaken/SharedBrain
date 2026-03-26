@@ -204,6 +204,9 @@ make format
 - [宪法 (SOUL.md)](./SOUL.md) — 核心公理与主权承诺
 - [架构 (ARCHITECTURE.md)](./ARCHITECTURE.md) — 深度技术实现
 - [导航 (AGENTS.md)](./AGENTS.md) — 自动化目录寻址指南
+- [文档总索引 (docs/README.md)](./docs/README.md) — 最新文档入口与分区导航
+- [活跃实施 (Hive Sovereignty Program)](./docs/25-implementation/active/20260325-hive-sovereignty-program/README.md) — 当前主线实施项目
+- [研究与分析 (docs/15-research/README.md)](./docs/15-research/README.md) — 研究、评估与技术审计
 - [贡献 (CONTRIBUTING.md)](./CONTRIBUTING.md) — 如何参与项目开发
 - [安全 (SECURITY.md)](./SECURITY.md) — 安全策略与漏洞上报
 - [行为准则 (CODE_OF_CONDUCT.md)](./CODE_OF_CONDUCT.md) — 社区行为规范

@@ -3,7 +3,7 @@ Type: Policy
 Status: ACTIVE
 Version: 1.0.0
 Owner: "@Prime"
-Updated: "2026-03-14"
+Updated: "2026-04-28"
 Authority: AGENTS.md
 Layer: L-1
 Summary: SharedBrain B-OS community standards for respectful, rigorous collaboration.
@@ -42,4 +42,3 @@ Project maintainers are responsible for clarifying and enforcing these standards
 If you experience or witness unacceptable behavior, contact the project maintainers through a private maintainer channel when available. If no private route is available in the repository UI, open a minimal issue requesting private follow-up without posting sensitive details publicly.
 
 For vulnerability reports, follow `SECURITY.md` instead of filing a public issue with exploit details.
-

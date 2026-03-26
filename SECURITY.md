@@ -3,7 +3,7 @@ Type: Policy
 Status: ACTIVE
 Version: 1.0.0
 Owner: "@Prime"
-Updated: "2026-03-14"
+Updated: "2026-04-28"
 Authority: AGENTS.md
 Layer: L-1
 Summary: SharedBrain B-OS vulnerability reporting and responsible disclosure policy.
@@ -48,4 +48,3 @@ Maintainers will review the report, reproduce the issue when possible, prepare a
 - auth, approval, governance, and routing paths
 - container and deployment defaults
 - credential handling and secrets exposure
-

@@ -44,7 +44,7 @@ Runtime behavior derived from the combination of code and configuration working 
 ## Key Architecture Documents
 
 ### Core Architecture
-- [B-OS Architecture](docs/20-architecture/21-b-os-architecture.md) - Detailed system design with layer decomposition, domain responsibilities, and communication patterns
+- [B-OS Architecture](docs/20-architecture/README.md) - Detailed system design with layer decomposition, domain responsibilities, and communication patterns
 
 ### Technical Blueprint
 - [Technical Blueprint](docs/20-architecture/38-technical-blueprint.md) - Implementation blueprint covering component specifications, data models, and integration patterns

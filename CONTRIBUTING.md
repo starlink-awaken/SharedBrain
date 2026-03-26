@@ -3,7 +3,7 @@ Type: Guide
 Status: ACTIVE
 Version: 1.0.0
 Owner: "@Prime"
-Updated: "2026-03-14"
+Updated: "2026-04-28"
 Authority: AGENTS.md
 Layer: L-1
 Summary: How to contribute code, tests, docs, and architecture-safe changes to SharedBrain B-OS.
@@ -92,7 +92,7 @@ make docs           # 本地文档预览
 When you are preparing changes for external adopters, releases, or support handoff, use these docs together:
 
 - `docs/60-api/60-bos-capabilities-catalog.md` — public capability surfaces and integration entry points
-- `docs/40-operations/46-runbook.md` — operator recovery steps and on-call runbook
+- `docs/40-operations/README.md` — operator recovery steps and on-call runbook
 - `docs/25-implementation/milestones/p10-release-cadence.md` — release cadence, gate criteria, and CHANGELOG rules
 - `CHANGELOG.md` — end-user visible release notes
 
@@ -111,4 +111,4 @@ python3 demos/run_all_demos.py                           # unified demo runner
 - `AGENTS.md` for repository rules and validation commands
 - `SOUL.md` for system constitution and non-negotiable constraints
 - `docs/20-architecture/` for deep architecture context
-- `docs/30-user-guides/33-cli-guide.md` for CLI behavior and user workflows
+- `docs/30-user-guides/README.md` for CLI behavior and user workflows
