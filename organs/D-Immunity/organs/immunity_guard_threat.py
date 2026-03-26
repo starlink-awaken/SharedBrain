@@ -112,7 +112,7 @@ class _ImmunityGuardThreatMixin(BaseMembrane):
             ).fetchone()
             return row[0] if row else 0
 
-    def _apply_dynamic_strategy(self, agent_id: str, last_event: str, last_args: Any) -> None:
+    def _apply_dynamic_strategy(self, agent_id: str, last_event: str, last_args: object) -> None:
         """根据违规频次执行动态惩罚策略"""
         count = self._get_agent_violation_count(agent_id, self._violation_window_s)
 
@@ -170,7 +170,7 @@ class _ImmunityGuardThreatMixin(BaseMembrane):
             reason,
         )
 
-    def _trigger_auto_heal(self, agent_id: str, event: str, args: Any) -> None:
+    def _trigger_auto_heal(self, agent_id: str, event: str, args: object) -> None:
         """Attempt to automatically heal a frozen agent by submitting a recovery task.
 
         Imports the execution coordinator lazily. If unavailable, logs a warning
