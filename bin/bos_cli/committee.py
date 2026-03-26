@@ -20,7 +20,7 @@ from __future__ import annotations
 # =============================================================================
 import argparse
 import sys
-from typing import Any, TypedDict
+from typing import Any, Protocol, TypedDict
 
 import click
 
@@ -60,6 +60,26 @@ class _DomainPreset(TypedDict):
     description: str
     roles: list[str]
     quorum: int
+
+
+class _ADRLike(Protocol):
+    id: str
+    title: str
+    status: str
+    author: str
+    created_at: str
+    updated_at: str
+    context: str | None
+    decision: str | None
+    consequences: str | None
+
+
+class _ADRStorageLike(Protocol):
+    def list(self, status: str | None = None) -> list[_ADRLike]: ...
+    def get(self, adr_id: str) -> _ADRLike | None: ...
+    def create(self, title: str, context: str, author: str = "@Prime") -> _ADRLike: ...
+    def update(self, adr_id: str, **fields: object) -> None: ...
+    def transition(self, adr_id: str, new_status: str) -> bool: ...
 
 
 _DOMAIN_PRESETS: dict[str, _DomainPreset] = {
@@ -217,7 +237,7 @@ def handle_committee(args: argparse.Namespace) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _get_adr_storage() -> Any:
+def _get_adr_storage() -> _ADRStorageLike:
     """Return a SQLiteADRStorage instance (lazy import)."""
     from organs.D_Governance.organs.adr_storage import SQLiteADRStorage
 
