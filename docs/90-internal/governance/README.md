@@ -1,54 +1,62 @@
 ---
-Type: Unknown
+Type: DomainNavigator
+Layer: L2
+Domain: docs/internal/governance
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-14'
-Authority: docs/AGENTS.md
-Layer: L4
-Summary: Governance directory — ADRs, technical debt register, and governance implementation
-  reports.
+Updated: 2026-03-26
+Authority: docs/90-internal/AGENTS.md
+Keywords: [governance, adr, debt, reports, rfc, internal]
+Summary: Governance directory navigator for ADRs, debt tracking, RFCs, and internal reports.
 ---
 
-## 0. 形式化摘要 ≝
+# 🏛️ docs/90-internal/governance/ — Governance Navigator
 
-```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+## 🗺️ 位置与职责
+
+> `docs/90-internal/governance/` 存放内部治理材料：ADR、RFC、技术债、治理报告与相关组织规范。
+> 该目录只对核心团队和明确授权的流程开放。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 治理总入口 | 首次进入 governance 目录 |
+| `adr/README.md` | ADR 目录索引 | 查阅架构决策记录 |
+| `debt/README.md` | 债务目录索引 | 查阅技术债登记 |
+| `tech-debt/` | 额外技术债材料 | 查阅专项技术债说明 |
+| `reports/` | 治理报告 | 查阅治理/审查报告 |
+| `rfc/` | RFC 文档 | 查阅治理提案与流程规范 |
+
+## ✍️ 操作规范
+
+- ADR 只追加不改写，历史决策通过新 ADR 废弃旧 ADR
+- 债务登记以保留历史记录为原则，不删除已记录项
+- 治理报告优先保留原始结论和时间线，避免二次改写历史
+- RFC 用于承载需要审议的治理提案，不与 ADR 混写
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/90-internal/README.md`
+- ADR 索引：`docs/90-internal/governance/adr/README.md`
+- 债务索引：`docs/90-internal/governance/debt/README.md`
+- 治理报告：`docs/90-internal/governance/reports/`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/governance/README.md
 ```
 
-## 🤖 AI Semantic Context
+## 📚 文档位置
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
->
-> **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
->
-> **禁止行为**:
-> - [禁止事项 1 - 待补充]
+- [adr/README.md](adr/README.md) — ADR 索引
+- [debt/README.md](debt/README.md) — 债务索引
+- [tech-debt/architecture-debt.md](tech-debt/architecture-debt.md) — 技术债补充说明
+- [rfc/](rfc/) — RFC 文档
+- [reports/](reports/) — 治理报告
 
+## 🔄 如何更新本文件
 
-
-# Governance
-
-Internal governance documentation for the SharedBrain project. This directory is the authoritative location for architecture decisions, debt tracking, and compliance records.
-
-## Contents
-
-| Path | Description |
-|------|-------------|
-| [`adr/`](adr/README.md) | Architecture Decision Records |
-| [`debt/`](debt/README.md) | Technical debt register |
-| [`FILE_ORGANIZATION_REPORT.md`](FILE_ORGANIZATION_REPORT.md) | File system organization analysis |
-| [`GOVERNANCE_IMPLEMENTATION_COMPLETE.md`](GOVERNANCE_IMPLEMENTATION_COMPLETE.md) | Governance implementation completion record |
-| [`GOVERNANCE_IMPLEMENTATION_PROGRESS.md`](GOVERNANCE_IMPLEMENTATION_PROGRESS.md) | Governance implementation progress log |
-| [`PHASE4_REMEDIATION_COMPLETE.md`](PHASE4_REMEDIATION_COMPLETE.md) | Phase 4 remediation completion report |
-| [`test_fixes_needed.md`](test_fixes_needed.md) | Outstanding test fixes tracker |
-
-## Tooling
-
-Governance tools reference this directory at `docs/90-internal/governance/`. Do not rename or move without updating governance tooling configuration.
+- 新增治理材料类型时更新路由表
+- 目录职责变化时同步上级 `docs/90-internal/README.md`
+- 每次修改后更新 `Updated:` 字段

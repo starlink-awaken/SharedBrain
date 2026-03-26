@@ -71,7 +71,6 @@ Constraint: "[!!] Internal navigators must make access boundaries and governance
 | `governance/README.md` | 治理目录索引 | 治理工作入口 |
 | `plans/` | 内部计划文档 | 查阅内部规划 |
 | `reports/` | 内部报告 | 查阅历史报告 |
-| `ORGANIZATION_GUIDE.md` | 组织结构指南 | 已迁移至 `91-organization-guide.md` |
 | `91-organization-guide.md` | 组织结构指南 | 了解内部组织方式 |
 | `README.md` | 本目录索引 | 第一入口 |
 
@@ -142,10 +141,11 @@ cat docs/90-internal/governance/debt/01-test-fixes-needed.md
 ## 📚 文档位置
 
 - **治理根目录**：`docs/90-internal/governance/README.md`
-- **ADR 目录**：`docs/90-internal/governance/adr/`（当前仅含 README）
-- **债务登记**：`docs/90-internal/governance/debt/01-test-fixes-needed.md`
+- **ADR 目录**：`docs/90-internal/governance/adr/`（当前含 README 与 ADR 条目）
+- **债务登记**：`docs/90-internal/governance/debt/README.md`
+- **组织规范**：`docs/90-internal/91-organization-guide.md`
 - **父级索引**：`docs/README.md`（90-internal 条目）
-- **ADR 参考模板**：见本文件 ✍️ 操作规范 → ADR 章节
+- **ADR 参考模板**：见 `docs/90-internal/governance/adr/README.md`
 
 ## 🔄 如何更新本文件
 

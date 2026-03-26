@@ -1,129 +1,64 @@
 ---
-Type: Index
+Type: DomainNavigator
+Layer: L1
+Domain: docs/internal
 Status: ACTIVE
-Layer: L5
-Class: Gene
-Created: '2026-03-07'
-Updated: '2026-03-07'
-Summary: Internal governance section — ADRs, debt tracking, process archives. Not for external consumers.
-Tags:
-  - internal
-  - governance
-  - archive
-  - adr
-  - index
+Updated: 2026-03-26
 Authority: docs/AGENTS.md
+Keywords: [internal, governance, archive, adr, debt, reports, plans]
+Summary: Internal governance navigator for ADRs, debt tracking, reports, plans, and archives.
 ---
 
-# 🔒 Internal
+# 🔒 docs/90-internal/ — Internal Governance Navigator
 
-> **⚠️ Internal Use Only**: This section is for the core team. It is not part of the public-facing documentation surface and should not be linked from external-facing materials.
+## 🗺️ 位置与职责
 
-Internal governance records, architectural decision records (ADRs), technical debt tracking, and archives of superseded documents. This section preserves institutional memory without polluting the active documentation corpus.
+> `docs/90-internal/` 存放内部治理制品：ADR、技术债登记、内部计划、报告与历史归档。
+> 本目录仅供核心团队和明确授权的工作流使用，不应作为外部读者的默认入口。
 
-## 0. 形式化摘要 ≝
+## 📁 路由表
 
-```logic
-Internal(SharedBrain) :
-    Define(Governance) : ADRs, debt-ledger, standards-enforcement
-    Define(Archive)    : superseded-strategy, process-records, assessment-reports
-    Define(Access)     : Core_Team_Only
-□ (Archive_Complete ↔ ∀ superseded_doc ∈ Corpus: Located(superseded_doc, Archive))
-□ (Governance_Active ↔ ADR_Count > 0 ∧ Debt_Tracked)
-Constraint: "[!!]" (Internal_Only — not for external navigation)
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 内部治理总入口 | 首次进入 internal 文档域 |
+| `91-organization-guide.md` | 组织结构与命名规范 | 需要理解本目录组织规则 |
+| `governance/README.md` | 治理目录索引 | 进入 ADR / debt / governance 文档 |
+| `governance/adr/README.md` | ADR 目录索引 | 查阅架构决策记录 |
+| `governance/debt/README.md` | 技术债目录索引 | 查阅或登记技术债 |
+| `governance/reports/` | 治理报告 | 查阅治理报告 |
+| `plans/` | 内部计划文档 | 查阅内部规划 |
+| `reports/` | 内部报告 | 查阅历史报告 |
+| `archive/` | 历史归档 | 查阅已废弃或迁移的材料 |
+
+## ✍️ 操作规范
+
+- ADR、债务和治理报告属于内部治理域，不应外链到外部用户文档
+- 已接受的 ADR 仅能通过新 ADR 废弃，不能直接改写历史结论
+- 技术债登记采用保留式更新，不删除历史记录
+- 归档材料只读，新增内容优先进入活跃目录而不是 archive
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/README.md`
+- 目录规范：`docs/90-internal/91-organization-guide.md`
+- 治理子目录：`docs/90-internal/governance/`
+- 归档引用：`docs/90-internal/archive/`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/README.md
 ```
 
-## 🤖 AI Semantic Context
+## 📚 文档位置
 
-> **Do NOT treat archived docs as current system state.**
-> Archived documents describe past design decisions or superseded strategies.
-> For current architecture: see `20-architecture/`. For current strategy: see `10-strategy/`.
-> This section is for auditing history and understanding *why* decisions were made.
+- [91-organization-guide.md](91-organization-guide.md) — 目录组织规范
+- [governance/README.md](governance/README.md) — 治理索引
+- [governance/adr/README.md](governance/adr/README.md) — ADR 索引
+- [governance/debt/README.md](governance/debt/README.md) — 债务索引
 
-## 📖 Quick Start
+## 🔄 如何更新本文件
 
-- **New to this section?** Read `ORGANIZATION_GUIDE.md` for complete organization rules
-- **Looking for recent work?** Check `reports/` directory
-- **Need historical context?** Browse `archive/` by category
-- **Want to add documents?** Follow the guide in `ORGANIZATION_GUIDE.md`
-
-## 📂 Contents
-
-### 📊 Reports (reports/)
-Project completion reports and implementation summaries organized by date and task:
-
-| Directory | Contents | Date |
-|-----------|---------|------|
-| `reports/2026-03-07-file-management/` | File management architecture implementation (5 phases) | 2026-03-07 |
-| `reports/2026-03-07-cleanup/` | Code cleanup and compatibility layer removal | 2026-03-07 |
-
-**Naming Convention**: `reports/YYYY-MM-DD-{task-name}/{NN}-{report-name}.md`
-
-### 📋 Plans (plans/)
-Planning documents and execution strategies:
-
-| File | Description | Date |
-|------|-------------|------|
-| `plans/2026-03-07-final-cleanup-plan.md` | Final cleanup plan for compatibility layers and migrations | 2026-03-07 |
-
-**Naming Convention**: `plans/YYYY-MM-DD-{plan-name}.md`
-
-### 🗄️ Archive (archive/)
-Superseded documents and historical records:
-
-| Directory | Contents | Source |
-|-----------|---------|--------|
-| `archive/strategy/` | Dated strategy papers (Leviathan, Formal Compiler, IMS pre-design) | Moved from `10-strategy/` |
-| `archive/architecture-process/` | Architecture consolidation reports, cleanup summaries | Moved from `20-architecture/system/` |
-| `archive/assessments/` | GitNexus assessment, strategic/campaign/tactical assessments | Moved from `20-architecture/assessments/` |
-| `archive/path-references-to-update.md` | Historical path reference analysis | Phase 3 artifact |
-
-### 📜 Architectural Decision Records (ADRs)
-*(ADR directory to be populated as decisions are formally recorded)*
-
-Format: `adr/ADR-{NNN}-{title}.md`
-
-### 💳 Technical Debt Ledger (debt/)
-*(debt/ directory tracks known technical debt items with priority and owner)*
-
-Format: `debt/{NN}-{topic}.md`
-
-### 🏛️ Governance (governance/)
-Governance policies and standards
-
-## 📋 Document Organization Rules
-
-### Reports
-- **Location**: `reports/YYYY-MM-DD-{task-name}/`
-- **Naming**: `{NN}-{descriptive-name}.md` (numbered sequentially within task)
-- **Language**: Use `-zh` suffix for Chinese documents
-- **Examples**:
-  - `reports/2026-03-07-file-management/01-implementation-report.md`
-  - `reports/2026-03-07-cleanup/03-compatibility-cleanup.md`
-  - `reports/2026-03-07-cleanup/04-cleanup-completion-notice-zh.md`
-
-### Plans
-- **Location**: `plans/`
-- **Naming**: `YYYY-MM-DD-{plan-name}.md`
-- **Examples**:
-  - `plans/2026-03-07-final-cleanup-plan.md`
-
-### Archive
-- **Location**: `archive/{original-section}/`
-- **Naming**: Preserve original filename
-- **Note**: Add reference in source README
-
-### ADRs
-- **Location**: `adr/`
-- **Naming**: `ADR-{NNN}-{kebab-title}.md` (numbered sequentially)
-- **Status**: Immutable once accepted
-
-### Debt
-- **Location**: `debt/`
-- **Naming**: `{NN}-{topic}.md` (numbered by priority)
-- **Status**: Updated as resolved
-
----
-
-**Audience**: Core team only
-**Maintainer**: Architecture team
+- 新增内部治理入口时更新路由表
+- 目录结构变化时同步 `docs/README.md`
+- 每次修改后更新 `Updated:` 字段

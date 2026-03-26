@@ -1,64 +1,53 @@
 ---
-Type: Unknown
+Type: DomainNavigator
+Layer: L3
+Domain: docs/internal/governance/debt
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Unassigned'
-Updated: '2026-03-14'
-Authority: docs/AGENTS.md
-Layer: L4
-Summary: Technical debt register — tracked items of known technical debt with priority
-  and resolution path.
+Updated: 2026-03-26
+Authority: docs/90-internal/AGENTS.md
+Keywords: [debt, technical-debt, governance, internal]
+Summary: Technical debt navigator for internal debt registers and follow-up notes.
 ---
 
-## 0. 形式化摘要 ≝
+# 📚 docs/90-internal/governance/debt/ — Debt Navigator
 
-```logic
-Document(Name) :
-    Define(Goal)    : [待补充 - 一句话描述文档目标]
-    Define(Scope)   : [待补充 - 适用范围]
-□ (Success_Criteria)
-Constraint: "[!!]" (关键约束)
+## 🗺️ 位置与职责
+
+> `docs/90-internal/governance/debt/` 存放技术债登记、补充技术债说明与修复追踪材料。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 债务总入口 | 首次进入 debt 目录 |
+| `01-test-fixes-needed.md` | 主债务登记册 | 查阅 / 登记核心技术债 |
+| `tech-debt/` | 补充技术债 | 查阅更细粒度的技术债说明 |
+
+## ✍️ 操作规范
+
+- 债务条目优先追加，不直接删除历史记录
+- 已解决条目应标记为 resolved，而不是静默移除
+- 追加新债务前先确认是否已有同类条目
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/90-internal/governance/README.md`
+- ADR 目录：`docs/90-internal/governance/adr/README.md`
+- 技术债补充：`docs/90-internal/governance/tech-debt/`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/governance/debt/README.md
 ```
 
-## 🤖 AI Semantic Context
+## 📚 文档位置
 
-> **AI 指引**: [待补充 - AI 应如何理解和使用此文档]
->
-> **使用时机**:
-> 1. [场景 1 - 待补充]
-> 2. [场景 2 - 待补充]
->
-> **禁止行为**:
-> - [禁止事项 1 - 待补充]
+- [01-test-fixes-needed.md](01-test-fixes-needed.md) — 核心测试修复债务
+- [tech-debt/architecture-debt.md](../tech-debt/architecture-debt.md) — 架构债补充说明
 
+## 🔄 如何更新本文件
 
-
-# Technical Debt Register
-
-Tracks known technical debt in SharedBrain. Each entry describes the debt, its impact, and the planned resolution.
-
-## Schema
-
-| Field | Description |
-|-------|-------------|
-| ID | `DEBT-NNNN` |
-| Area | Component or subsystem affected |
-| Description | What the debt is and why it exists |
-| Impact | LOW / MEDIUM / HIGH / CRITICAL |
-| Resolution | Planned approach to resolve |
-| Owner | Agent or team responsible |
-| Due | Target sprint or milestone |
-
-## Active Debt
-
-| ID | Area | Description | Impact | Resolution | Owner | Due |
-|----|------|-------------|--------|------------|-------|-----|
-| DEBT-20260311-001 | CLI Contract | `status`、`task list`、`memory query` 等命令的离线/daemon 边界与文档存在漂移 | CRITICAL | 建立命令能力矩阵并以契约测试锁定 | Stream A | M2 |
-| DEBT-20260311-002 | Status Trust | `bos status` 曾用估算值展示 `tests passing`，损伤指标可信度 | HIGH | 只展示真实探针或未验证状态 | Stream A | M1 |
-| DEBT-20260311-003 | Test Isolation | `TraceProvider`、SQLite、本地脏库与 collect-only 副作用穿透测试环境 | CRITICAL | 惰性初始化 + sandbox 路径收敛 + fixture 重置 | Stream B | M2 |
-| DEBT-20260311-004 | Import Topology | `sys.path.insert` 存量过高且 `D-*` 包名阻断 whole-repo mypy | HIGH | 收敛包入口并减少路径注入 | Stream C | M3 |
-| DEBT-20260311-005 | Verification Trust | 核心 CLI 路径缺少稳定、真实的契约级回归套件 | HIGH | 建立核心命令矩阵测试并纳入 gate | Stream D | M2 |
-
-## Resolved Debt
-
-*(Move resolved items here with resolution date and PR/commit reference.)*
+- 新增债务分类时更新路由表
+- 债务状态变化时同步正文与索引
+- 每次修改后更新 `Updated:` 字段
