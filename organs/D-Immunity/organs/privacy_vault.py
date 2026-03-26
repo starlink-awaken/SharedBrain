@@ -78,7 +78,7 @@ class FernetCipher:
     Provides authenticated encryption using AES-128-CBC with HMAC-SHA256.
     """
 
-    def __init__(self, key: bytes):
+    def __init__(self, key: bytes) -> None:
         # Fernet.generate_key() returns bytes — use directly
         self._key = key
 
@@ -103,11 +103,11 @@ class HomomorphicEngine:
     Uses SHA-256 as "encryption" - not actually homomorphic.
     """
 
-    def __init__(self):
-        self.public_key = None
-        self.private_key = None
+    def __init__(self) -> None:
+        self.public_key: bytes | None = None
+        self.private_key: bytes | None = None
 
-    def generate_keys(self):
+    def generate_keys(self) -> None:
         """Generate key pair"""
         self.public_key = secrets.token_bytes(32)
         self.private_key = secrets.token_bytes(32)
@@ -116,6 +116,7 @@ class HomomorphicEngine:
         """Encrypt single value"""
         if not self.public_key:
             self.generate_keys()
+        assert self.public_key is not None
         return hashlib.sha256(self.public_key + str(data).encode()).digest()
 
     def decrypt(self, ciphertext: bytes) -> float:
@@ -181,16 +182,16 @@ class PrivacyVault(BaseMembrane):
     - Privacy policy enforcement
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         metadata_path = "organs/D-Immunity/organs/privacy_vault.py"
         super().__init__(metadata_path=metadata_path)
 
-        self.cipher = None
+        self.cipher: FernetCipher | None = None
         self.homomorphic = HomomorphicEngine()
         self.zk_prover = ZKProver()
 
         self._data_store: dict[str, EncryptedData] = {}
-        self._access_log: list[dict] = []
+        self._access_log: list[dict[str, Any]] = []
 
         self._initialized = False
         self.stats = {
@@ -250,6 +251,7 @@ class PrivacyVault(BaseMembrane):
             plaintext = str(data).encode()
 
         # Encrypt
+        assert self.cipher is not None
         ciphertext, nonce, tag = self.cipher.encrypt(plaintext)
 
         # Generate data ID
@@ -340,7 +342,7 @@ class PrivacyVault(BaseMembrane):
 
 # ============== Test ==============
 
-async def test_privacy_vault():
+async def test_privacy_vault() -> None:
     """Test privacy vault"""
     print("Testing Privacy Vault...")
 
