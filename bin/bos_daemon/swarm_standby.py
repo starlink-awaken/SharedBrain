@@ -32,7 +32,7 @@ if __name__ == "__main__" and __package__ is None:
     _ensure_project_root_on_sys_path()
     _runpy.run_module("bin.bos_daemon.swarm_standby", run_name="__main__", alter_sys=True)
     raise SystemExit(0)
-
-from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import (  # noqa: F401
-    start_swarm_standby_workers,
-)
+else:
+    from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import (  # noqa: F401
+        start_swarm_standby_workers,
+    )
