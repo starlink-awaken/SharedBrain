@@ -26,7 +26,7 @@ from __future__ import annotations
 # - Ego engine operations (spark/sense)
 # - Spore distillation
 # - Queen system operations (describe/spawn)
-# - Digital twin MVP operations (describe/spawn)
+# - First application role MVP operations (digital twin / digital steward)
 #
 # Most operations require daemon authentication and use bos_call().
 # Queen template operations are local and use the in-memory template library.
@@ -328,18 +328,23 @@ def handle_genesis_queen_spawn_hive(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Command handlers - Digital Twin MVP
+# Command handlers - First application role MVPs
 # ---------------------------------------------------------------------------
 
 
-def _build_digital_twin_manifest(hive_template_id: str) -> dict[str, object]:
-    """Build a preview manifest for the first digital twin role template."""
+def _build_role_manifest(
+    role_template_id: str,
+    *,
+    hive_template_id: str,
+    preview_actor: str,
+) -> dict[str, object]:
+    """Build a preview manifest for a first-tier application role template."""
     queen = QueenSystem()
     library = queen.get_template_library()
 
-    role_template = library.get_role("digital_twin_v1")
+    role_template = library.get_role(role_template_id)
     if role_template is None:
-        raise KeyError("Role template 'digital_twin_v1' not found")
+        raise KeyError(f"Role template '{role_template_id}' not found")
 
     prototype_template = library.get_prototype(role_template.prototype_id)
     if prototype_template is None:
@@ -354,7 +359,7 @@ def _build_digital_twin_manifest(hive_template_id: str) -> dict[str, object]:
         role_template,
         prototype_template=prototype_template,
         hive_template=hive_template,
-        created_by="digital_twin_preview",
+        created_by=preview_actor,
     )
 
     return {
@@ -391,7 +396,11 @@ def _build_digital_twin_manifest(hive_template_id: str) -> dict[str, object]:
 
 def handle_genesis_twin_describe(args: argparse.Namespace) -> None:
     """Describe the first digital twin role template."""
-    manifest = _build_digital_twin_manifest(getattr(args, "hive_template_id", "") or "")
+    manifest = _build_role_manifest(
+        "digital_twin_v1",
+        hive_template_id=getattr(args, "hive_template_id", "") or "",
+        preview_actor="digital_twin_preview",
+    )
 
     if getattr(args, "json", False):
         _print_queen_json(manifest)
@@ -451,6 +460,66 @@ def handle_genesis_twin_spawn(args: argparse.Namespace) -> None:
     print_info(f"Control plane: {payload['role_template']['governance'].get('control_plane', '—')}")
 
 
+def handle_genesis_steward_describe(args: argparse.Namespace) -> None:
+    """Describe the first digital steward role template."""
+    manifest = _build_role_manifest(
+        "digital_steward_v1",
+        hive_template_id=getattr(args, "hive_template_id", "") or "",
+        preview_actor="digital_steward_preview",
+    )
+
+    if getattr(args, "json", False):
+        _print_queen_json(manifest)
+        return
+
+    role_template = manifest["role_template"]
+    prototype_template = manifest["prototype_template"]
+    hive_template = manifest["hive_template"]
+    preview = manifest["assembly_preview"]
+    recommended = manifest["recommended_spawn"]
+
+    print_success(
+        f"Digital steward template: {role_template['template_id']} → {role_template['role_id']}"
+    )
+    print_info(f"Prototype: {prototype_template['template_id']}")
+    print_info(f"Hive template: {hive_template['template_id']}")
+    print_info(f"Sovereignty: {preview['sovereignty_level'] or '—'}")
+    print_info(f"Control plane: {recommended['control_plane'] or '—'}")
+    print_info("Skills: " + ", ".join(preview.get("skill_bundle", [])))
+    print_info("Tools: " + ", ".join(preview.get("tool_bundle", [])))
+    print_info("Memory mounts: " + ", ".join(preview.get("memory_mounts", [])))
+    print_info(
+        "Spawn command: bos genesis steward spawn --created-by <actor> --json"
+    )
+
+
+def handle_genesis_steward_spawn(args: argparse.Namespace) -> None:
+    """Spawn the first digital steward node from the default template."""
+    queen = QueenSystem()
+    result = queen.spawn_role(
+        "digital_steward_v1",
+        created_by=args.created_by,
+        hive_template_id=getattr(args, "hive_template_id", "") or "family_hive_v1",
+        hive_id=getattr(args, "hive_id", "") or "",
+        parent_node_id=getattr(args, "parent_node_id", "") or "",
+        owner_id=getattr(args, "owner_id", "") or "",
+        node_id=getattr(args, "node_id", "") or "",
+    )
+
+    payload = result.to_dict()
+    if getattr(args, "json", False):
+        _print_queen_json(payload)
+        return
+
+    print_success(
+        f"Spawned digital steward node {payload['node_id']} from {payload['role_template_id']}"
+    )
+    print_info(f"Hive template: {payload['hive_template_id'] or 'family_hive_v1'}")
+    print_info(f"Hive ID: {payload['assembly']['hive_id'] or '—'}")
+    print_info(f"Sovereignty: {payload['assembly']['sovereignty_level'] or '—'}")
+    print_info(f"Control plane: {payload['role_template']['governance'].get('control_plane', '—')}")
+
+
 # ---------------------------------------------------------------------------
 # Main dispatcher
 # ---------------------------------------------------------------------------
@@ -500,6 +569,15 @@ def handle_genesis(args: argparse.Namespace) -> None:
         else:
             print_error(f"Unknown twin subcommand: {twin_cmd}")
             sys.exit(1)
+    elif cmd == "steward":
+        steward_cmd = args.steward_cmd
+        if steward_cmd == "describe":
+            handle_genesis_steward_describe(args)
+        elif steward_cmd == "spawn":
+            handle_genesis_steward_spawn(args)
+        else:
+            print_error(f"Unknown steward subcommand: {steward_cmd}")
+            sys.exit(1)
     else:
         print_error(f"Unknown genesis subcommand: {cmd}")
         sys.exit(1)
@@ -525,6 +603,7 @@ def register_genesis_parser(
             "  spore      - Spore distillation\n\n"
             "  queen      - Template-driven hive spawning\n\n"
             "  twin       - Digital twin MVP manifest and spawn flow\n\n"
+            "  steward    - Digital steward MVP manifest and spawn flow\n\n"
             "Most operations require the daemon to be running; queen template\n"
             "operations run locally against the template library."
         ),
@@ -781,6 +860,73 @@ def register_genesis_parser(
         help="Explicit node identifier",
     )
     twin_spawn_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    # ------------------------------------------------------------------
+    # steward subcommand
+    # ------------------------------------------------------------------
+    steward_parser = genesis_subparsers.add_parser(
+        "steward",
+        help="Digital steward MVP operations",
+    )
+    steward_subparsers = steward_parser.add_subparsers(
+        dest="steward_cmd",
+        required=True,
+    )
+
+    steward_describe_parser = steward_subparsers.add_parser(
+        "describe",
+        help="Describe the default digital steward template manifest",
+    )
+    steward_describe_parser.add_argument(
+        "--hive-template-id",
+        default="family_hive_v1",
+        help="Hive template identifier to use as the steward context",
+    )
+    steward_describe_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    steward_spawn_parser = steward_subparsers.add_parser(
+        "spawn",
+        help="Spawn a digital steward node from the default template",
+    )
+    steward_spawn_parser.add_argument(
+        "--created-by",
+        required=True,
+        help="Actor creating the digital steward",
+    )
+    steward_spawn_parser.add_argument(
+        "--hive-template-id",
+        default="family_hive_v1",
+        help="Hive template to use as the default template source",
+    )
+    steward_spawn_parser.add_argument(
+        "--hive-id",
+        default="",
+        help="Explicit hive identity for the steward",
+    )
+    steward_spawn_parser.add_argument(
+        "--parent-node-id",
+        default="",
+        help="Explicit parent node identifier",
+    )
+    steward_spawn_parser.add_argument(
+        "--owner-id",
+        default="",
+        help="Explicit owner identifier",
+    )
+    steward_spawn_parser.add_argument(
+        "--node-id",
+        default="",
+        help="Explicit node identifier",
+    )
+    steward_spawn_parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON",

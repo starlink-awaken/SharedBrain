@@ -561,6 +561,7 @@ HiveNode
 - 主原型：协调
 - 副原型：治理
 - 作用：家庭与个人事务调度中枢
+- 实现入口：`bos genesis steward describe/spawn`
 
 ### 9.3 Work Assistant
 

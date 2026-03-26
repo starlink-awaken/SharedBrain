@@ -146,10 +146,10 @@ Tags:
 当前已落地的第一批应用角色入口：
 
 - `bos genesis twin describe/spawn`：数字分身 MVP 入口
+- `bos genesis steward describe/spawn`：数字管家 MVP 入口
 
 下一步优先推进：
 
-- 数字管家 MVP
 - 家庭中枢调度视图
 
 ## 🗺️ 位置与职责
