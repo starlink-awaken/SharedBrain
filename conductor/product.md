@@ -27,7 +27,9 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 5. **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring **Sovereign Shield Intent Auditing**, **Immune Healer**, and **Trace Isolation Shield**. Actively detects "Metabolic Storms" and "Recursion Bombs" via real-time trace analysis, enforcing physical quarantine of abnormal execution paths.
 6. **TELOS Governance**: A directory-based goal management system (`.system/TELOS/`) that acts as the B-OS "North Star," ensuring all autonomous actions remain aligned with the mission, beliefs, and constraints.
 7. **Universal Ontology Registry**: A semantic meaning layer in `D-Memory` that maps technical components and URIs to human-understandable concepts using JSON-LD, enabling cross-domain reasoning.
-8. **D-Memory**: Multi-tiered knowledge retention including an industrial-grade **Federated Causal Fact Graph**. Features vectorized incremental synchronization, comprehensive conflict resolution (Lamport + Reputation), and privacy-aware knowledge sharing across the swarm.
+8. **Standardized Skill Engine**: A unified capability registry (`skills/`) that stores portable, Markdown-based skill definitions, ensuring consistent prompt and tool management across domains.
+9. **Ecosystem Gateway (MCP)**: Full integration of the **Model Context Protocol (MCP)**, allowing B-OS to function as both an MCP Server (exposing internals) and a Client (consuming external tools) with secure Synapse Proxy auditing.
+10. **D-Memory**: Multi-tiered knowledge retention including an industrial-grade **Federated Causal Fact Graph**. Features vectorized incremental synchronization, comprehensive conflict resolution (Lamport + Reputation), and privacy-aware knowledge sharing across the swarm.
 9. **Multi-Agent Deliberation**: A formal governance layer (`CommitteeHall`) where specialized role mirrors (@Prime, @Devil, @Sage) deliberate on RFCs, ensuring architectural alignment and risk mitigation through weighted consensus.
 
 7. **D-Genesis**: Powered by a **Neural Growth Circuit (Tool Factory)** that autonomously synthesizes, validates, and hot-reloads missing Python tools.

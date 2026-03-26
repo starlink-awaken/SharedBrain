@@ -12,6 +12,7 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 3. **Truth and Intent Alignment**: All operations must align with the `Prime Axiom`. Ambiguity must be resolved through explicit "Anchoring" before execution.
 4. **Fact-Based Reflection**: Prioritize concrete metrics (EU/Nectar ratio, task success rate) over abstract narratives. The system must operate on "实事求是" (seeking truth from facts).
 5. **Meaning-First Design**: Architectural entities must be registered in the `OntologyStore`. Technical implementation details should be mapped to semantic concepts to ensure the system remains explainable and evolvable.
+6. **Portable Capabilities**: System tools and skills MUST follow the standardized `.skill` (Markdown) format. This ensures that B-OS capabilities are auditable, versioned, and ecosystem-compatible.
 
 ## Language and Tone
 - **Primary Language**: System outputs, documentation, and agent communication should default to Chinese, aligning with the Creator's preference. Technical terms (e.g., URI, Daemon, Token) remain in English.
