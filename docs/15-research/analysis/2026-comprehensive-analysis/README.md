@@ -1,19 +1,19 @@
 ---
 Type: DomainNavigator
 Layer: L1
-Domain: docs/analysis-2026
+Domain: docs/research/analysis/2026-comprehensive-analysis
 Status: ACTIVE
 Updated: 2026-03-26
-Authority: docs/AGENTS.md
+Authority: docs/15-research/README.md
 Keywords: [analysis, 2026, comprehensive, evaluation, audit]
 Summary: Comprehensive analysis navigator for the 2026 evaluation set.
 ---
 
-# 📊 docs/comprehensive_analysis_2026/ — 2026 Comprehensive Analysis
+# 📊 docs/15-research/analysis/2026-comprehensive-analysis/ — 2026 Comprehensive Analysis
 
 ## 🗺️ 位置与职责
 
-> `docs/comprehensive_analysis_2026/` 汇总 2026 年的综合分析、执行摘要与风险评估材料。
+> `docs/15-research/analysis/2026-comprehensive-analysis/` 汇总 2026 年的综合分析、执行摘要与风险评估材料。
 
 ## 📁 路由表
 
@@ -43,7 +43,7 @@ Summary: Comprehensive analysis navigator for the 2026 evaluation set.
 ## ✅ 验证与测试
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/comprehensive_analysis_2026/README.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/15-research/analysis/2026-comprehensive-analysis/README.md
 ```
 
 ## 📚 文档位置

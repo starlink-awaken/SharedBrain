@@ -1,4 +1,53 @@
+---
+Type: LeafNavigator
+Layer: L2
+Domain: docs/implementation/active/20260311-stability-governance-program
+Status: ACTIVE
+Updated: 2026-03-26
+Authority: docs/25-implementation/active/20260311-stability-governance-program/README.md
+Keywords: [technical-debt, roadmap, implementation, stability, governance]
+Summary: Execution roadmap for the stability and governance remediation program.
+---
+
 # SharedBrain Technical Debt Roadmap Implementation Plan
+
+## 🗺️ 位置与职责
+
+> 本文件记录稳定性与治理修复计划的执行步骤、验证要求与迁移后的技术债任务。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 项目总入口 | 首次进入项目 |
+| `technical-debt-roadmap.md` | 技术债路线图 | 查看当前执行计划 |
+
+## ✍️ 操作规范
+
+- 这里保留可执行的技术债路线图，不与短期会议纪要混写
+- 变更计划时优先更新任务描述、验证命令和完成判定
+- 若计划迁移为正式实施工作，应同步更新 `README.md`
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/25-implementation/active/20260311-stability-governance-program/README.md`
+- 策略入口：`docs/10-strategy/README.md`
+- 研究入口：`docs/15-research/README.md`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260311-stability-governance-program/technical-debt-roadmap.md
+```
+
+## 📚 文档位置
+
+- [technical-debt-roadmap.md](technical-debt-roadmap.md) — 技术债路线图
+
+## 🔄 如何更新本文件
+
+- 迁移引用时同步修改路径
+- 每次修改后更新 `Updated:` 字段
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
@@ -116,7 +165,7 @@ Expected: PASS with no public API regression.
 
 **Files:**
 - Modify: `docs/25-implementation/active/20260311-stability-governance-program/README.md`
-- Modify: `docs/plans/2026-03-23-technical-debt-roadmap.md`
+- Modify: `docs/25-implementation/active/20260311-stability-governance-program/technical-debt-roadmap.md`
 
 **Step 1: Update status**
 

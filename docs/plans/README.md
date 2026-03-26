@@ -20,11 +20,11 @@ Summary: Planning document index for roadmap and debt planning notes.
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
 | `README.md` | 计划目录入口 | 需要总览计划文件时 |
-| `2026-03-23-technical-debt-roadmap.md` | 技术债路线图 | 查看当前计划草案 |
 
 ## ✍️ 操作规范
 
 - 这里放短生命周期计划，不放活跃实施面
+- 已迁移的计划草案不在本目录重复维护
 - 如果计划进入实施阶段，应迁移到 `docs/25-implementation/`
 - 如果计划完成并沉淀为记录，应迁移到 `docs/90-internal/`
 
@@ -42,10 +42,10 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/plans/README.m
 
 ## 📚 文档位置
 
-- [2026-03-23-technical-debt-roadmap.md](2026-03-23-technical-debt-roadmap.md) — 技术债路线图
+- 目录当前仅保留索引页；迁移后的计划请见 `docs/25-implementation/active/20260311-stability-governance-program/`
 
 ## 🔄 如何更新本文件
 
 - 新增计划文件时更新路由表
-- 计划迁移到实施或归档时更新目录指引
+- 计划迁移到实施或归档时先移出本目录，再更新目录指引
 - 每次修改后更新 `Updated:` 字段

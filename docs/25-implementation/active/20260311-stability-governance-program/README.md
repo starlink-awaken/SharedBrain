@@ -20,6 +20,7 @@ Summary: Navigator for the stability and governance remediation program.
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
 | `README.md` | 项目总入口 | 首次进入项目 |
+| `technical-debt-roadmap.md` | 技术债路线图 | 查看迁移后的计划草案 |
 
 ## ✍️ 操作规范
 
@@ -41,6 +42,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 ## 📚 文档位置
 
 - [README.md](README.md)
+- [technical-debt-roadmap.md](technical-debt-roadmap.md) — 技术债路线图
 
 ## 🔄 如何更新本文件
 

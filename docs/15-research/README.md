@@ -26,6 +26,7 @@ Summary: Research and analysis navigator for market context, evaluations, and te
 | `reliability-analysis-report.md` | 可靠性分析 | 了解质量评估 |
 | `comprehensive-evaluation-summary.md` | 综合评估摘要 | 快速查看结论 |
 | `analysis/` | 技术分析与审计 | 查阅详细分析报告 |
+| `analysis/2026-comprehensive-analysis/` | 2026 综合分析集 | 查阅年度综合分析与风险评估 |
 
 ## ✍️ 操作规范
 
@@ -52,6 +53,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/15-research/RE
 - [product-evaluation-report.md](product-evaluation-report.md) — 产品评估
 - [reliability-analysis-report.md](reliability-analysis-report.md) — 可靠性分析
 - [analysis/](analysis/) — 技术分析报告
+- [analysis/2026-comprehensive-analysis/](analysis/2026-comprehensive-analysis/) — 2026 综合分析集
 
 ## 🔄 如何更新本文件
 
