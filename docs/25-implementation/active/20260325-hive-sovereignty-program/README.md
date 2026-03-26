@@ -143,6 +143,15 @@ Tags:
 - `docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md`
 - `docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
 
+当前已落地的第一批应用角色入口：
+
+- `bos genesis twin describe/spawn`：数字分身 MVP 入口
+
+下一步优先推进：
+
+- 数字管家 MVP
+- 家庭中枢调度视图
+
 ## 🗺️ 位置与职责
 
 本文件是 Hive Sovereignty Program 的活跃入口页，用于把蓝图、任务、发布准备与验证入口统一到一处，方便后续按阶段推进与回看。

@@ -1,0 +1,58 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+
+from __future__ import annotations
+
+import json
+from unittest.mock import patch
+
+from bin.bos_cli.main import main
+
+
+def test_genesis_twin_describe_outputs_manifest_json(capsys) -> None:
+    with patch(
+        "sys.argv",
+        ["bos_cli", "genesis", "twin", "describe", "--json"],
+    ):
+        main()
+
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["role_template"]["template_id"] == "digital_twin_v1"
+    assert payload["role_template"]["role_id"] == "digital_twin"
+    assert payload["hive_template"]["template_id"] == "personal_hive_v1"
+    assert payload["assembly_preview"]["role_id"] == "digital_twin"
+    assert payload["assembly_preview"]["sovereignty_level"] == "delegated"
+    assert payload["recommended_spawn"]["control_plane"] == "cockpit"
+
+
+def test_genesis_twin_spawn_outputs_materialized_node(capsys) -> None:
+    with patch(
+        "sys.argv",
+        [
+            "bos_cli",
+            "genesis",
+            "twin",
+            "spawn",
+            "--created-by",
+            "queen-governor",
+            "--node-id",
+            "digital-twin-001",
+            "--json",
+        ],
+    ):
+        main()
+
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["node_id"] == "digital-twin-001"
+    assert payload["role_template_id"] == "digital_twin_v1"
+    assert payload["hive_template_id"] == "personal_hive_v1"
+    assert payload["assembly"]["role_id"] == "digital_twin"
+    assert payload["assembly"]["hive_id"] == "personal_hive_v1"
+    assert payload["assembly"]["sovereignty_level"] == "delegated"

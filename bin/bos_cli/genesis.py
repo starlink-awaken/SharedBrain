@@ -26,6 +26,7 @@ from __future__ import annotations
 # - Ego engine operations (spark/sense)
 # - Spore distillation
 # - Queen system operations (describe/spawn)
+# - Digital twin MVP operations (describe/spawn)
 #
 # Most operations require daemon authentication and use bos_call().
 # Queen template operations are local and use the in-memory template library.
@@ -34,6 +35,7 @@ import argparse
 import json
 import sys
 
+from nucleus.interfaces.template_contracts import assemble_node_from_templates
 from organs.D_Genesis.organs.queen_system import QueenSystem
 
 from .api_client import DaemonConnectionError, bos_call
@@ -326,6 +328,130 @@ def handle_genesis_queen_spawn_hive(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Command handlers - Digital Twin MVP
+# ---------------------------------------------------------------------------
+
+
+def _build_digital_twin_manifest(hive_template_id: str) -> dict[str, object]:
+    """Build a preview manifest for the first digital twin role template."""
+    queen = QueenSystem()
+    library = queen.get_template_library()
+
+    role_template = library.get_role("digital_twin_v1")
+    if role_template is None:
+        raise KeyError("Role template 'digital_twin_v1' not found")
+
+    prototype_template = library.get_prototype(role_template.prototype_id)
+    if prototype_template is None:
+        raise KeyError(f"Prototype template '{role_template.prototype_id}' not found")
+
+    effective_hive_template_id = hive_template_id or "personal_hive_v1"
+    hive_template = library.get_hive(effective_hive_template_id)
+    if hive_template is None:
+        raise KeyError(f"Hive template '{effective_hive_template_id}' not found")
+
+    preview = assemble_node_from_templates(
+        role_template,
+        prototype_template=prototype_template,
+        hive_template=hive_template,
+        created_by="digital_twin_preview",
+    )
+
+    return {
+        "role_template": role_template.to_dict(),
+        "prototype_template": prototype_template.to_dict(),
+        "hive_template": hive_template.to_dict(),
+        "assembly_preview": {
+            "role_id": preview.role_id,
+            "template_id": preview.template_id,
+            "template_version": preview.template_version,
+            "owner_id": preview.owner_id,
+            "parent_node_id": preview.parent_node_id,
+            "hive_id": preview.hive_id,
+            "sovereignty_level": preview.sovereignty_level,
+            "identity_profile": dict(preview.identity_profile),
+            "persona_profile": dict(preview.persona_profile),
+            "skill_bundle": list(preview.skill_bundle),
+            "tool_bundle": list(preview.tool_bundle),
+            "memory_mounts": list(preview.memory_mounts),
+            "governance": dict(preview.governance),
+        },
+        "recommended_spawn": {
+            "role_template_id": role_template.template_id,
+            "role_id": role_template.role_id,
+            "prototype_id": role_template.prototype_id,
+            "hive_template_id": hive_template.template_id,
+            "control_plane": str(role_template.governance.get("control_plane", "")),
+            "sovereignty_level": str(preview.sovereignty_level),
+            "spawn_policy": dict(role_template.spawn_policy),
+            "mutation_policy": dict(role_template.mutation_policy),
+        },
+    }
+
+
+def handle_genesis_twin_describe(args: argparse.Namespace) -> None:
+    """Describe the first digital twin role template."""
+    manifest = _build_digital_twin_manifest(getattr(args, "hive_template_id", "") or "")
+
+    if getattr(args, "json", False):
+        _print_queen_json(manifest)
+        return
+
+    role_template = manifest["role_template"]
+    prototype_template = manifest["prototype_template"]
+    hive_template = manifest["hive_template"]
+    preview = manifest["assembly_preview"]
+    recommended = manifest["recommended_spawn"]
+
+    print_success(
+        f"Digital twin template: {role_template['template_id']} → {role_template['role_id']}"
+    )
+    print_info(f"Prototype: {prototype_template['template_id']}")
+    print_info(f"Hive template: {hive_template['template_id']}")
+    print_info(f"Sovereignty: {preview['sovereignty_level'] or '—'}")
+    print_info(f"Control plane: {recommended['control_plane'] or '—'}")
+    print_info(
+        "Skills: " + ", ".join(preview.get("skill_bundle", []))
+    )
+    print_info(
+        "Tools: " + ", ".join(preview.get("tool_bundle", []))
+    )
+    print_info(
+        "Memory mounts: " + ", ".join(preview.get("memory_mounts", []))
+    )
+    print_info(
+        "Spawn command: bos genesis twin spawn --created-by <actor> --json"
+    )
+
+
+def handle_genesis_twin_spawn(args: argparse.Namespace) -> None:
+    """Spawn the first digital twin node from the default template."""
+    queen = QueenSystem()
+    result = queen.spawn_role(
+        "digital_twin_v1",
+        created_by=args.created_by,
+        hive_template_id=getattr(args, "hive_template_id", "") or "personal_hive_v1",
+        hive_id=getattr(args, "hive_id", "") or "",
+        parent_node_id=getattr(args, "parent_node_id", "") or "",
+        owner_id=getattr(args, "owner_id", "") or "",
+        node_id=getattr(args, "node_id", "") or "",
+    )
+
+    payload = result.to_dict()
+    if getattr(args, "json", False):
+        _print_queen_json(payload)
+        return
+
+    print_success(
+        f"Spawned digital twin node {payload['node_id']} from {payload['role_template_id']}"
+    )
+    print_info(f"Hive template: {payload['hive_template_id'] or 'personal_hive_v1'}")
+    print_info(f"Hive ID: {payload['assembly']['hive_id'] or '—'}")
+    print_info(f"Sovereignty: {payload['assembly']['sovereignty_level'] or '—'}")
+    print_info(f"Control plane: {payload['role_template']['governance'].get('control_plane', '—')}")
+
+
+# ---------------------------------------------------------------------------
 # Main dispatcher
 # ---------------------------------------------------------------------------
 
@@ -365,6 +491,15 @@ def handle_genesis(args: argparse.Namespace) -> None:
         else:
             print_error(f"Unknown queen subcommand: {queen_cmd}")
             sys.exit(1)
+    elif cmd == "twin":
+        twin_cmd = args.twin_cmd
+        if twin_cmd == "describe":
+            handle_genesis_twin_describe(args)
+        elif twin_cmd == "spawn":
+            handle_genesis_twin_spawn(args)
+        else:
+            print_error(f"Unknown twin subcommand: {twin_cmd}")
+            sys.exit(1)
     else:
         print_error(f"Unknown genesis subcommand: {cmd}")
         sys.exit(1)
@@ -389,6 +524,7 @@ def register_genesis_parser(
             "  ego        - Ego engine operations (spark/sense)\n"
             "  spore      - Spore distillation\n\n"
             "  queen      - Template-driven hive spawning\n\n"
+            "  twin       - Digital twin MVP manifest and spawn flow\n\n"
             "Most operations require the daemon to be running; queen template\n"
             "operations run locally against the template library."
         ),
@@ -578,6 +714,73 @@ def register_genesis_parser(
         help="Explicit owner identifier for the spawned nodes",
     )
     queen_spawn_hive_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    # ------------------------------------------------------------------
+    # twin subcommand
+    # ------------------------------------------------------------------
+    twin_parser = genesis_subparsers.add_parser(
+        "twin",
+        help="Digital twin MVP operations",
+    )
+    twin_subparsers = twin_parser.add_subparsers(
+        dest="twin_cmd",
+        required=True,
+    )
+
+    twin_describe_parser = twin_subparsers.add_parser(
+        "describe",
+        help="Describe the default digital twin template manifest",
+    )
+    twin_describe_parser.add_argument(
+        "--hive-template-id",
+        default="personal_hive_v1",
+        help="Hive template identifier to use as the twin context",
+    )
+    twin_describe_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    twin_spawn_parser = twin_subparsers.add_parser(
+        "spawn",
+        help="Spawn a digital twin node from the default template",
+    )
+    twin_spawn_parser.add_argument(
+        "--created-by",
+        required=True,
+        help="Actor creating the digital twin",
+    )
+    twin_spawn_parser.add_argument(
+        "--hive-template-id",
+        default="personal_hive_v1",
+        help="Hive template to use as the default template source",
+    )
+    twin_spawn_parser.add_argument(
+        "--hive-id",
+        default="",
+        help="Explicit hive identity for the twin",
+    )
+    twin_spawn_parser.add_argument(
+        "--parent-node-id",
+        default="",
+        help="Explicit parent node identifier",
+    )
+    twin_spawn_parser.add_argument(
+        "--owner-id",
+        default="",
+        help="Explicit owner identifier",
+    )
+    twin_spawn_parser.add_argument(
+        "--node-id",
+        default="",
+        help="Explicit node identifier",
+    )
+    twin_spawn_parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON",

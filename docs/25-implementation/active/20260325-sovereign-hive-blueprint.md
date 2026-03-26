@@ -554,6 +554,7 @@ HiveNode
 - 主原型：代理
 - 副原型：主权
 - 作用：你的有限代理自我
+- 实现入口：`bos genesis twin describe/spawn`
 
 ### 9.2 Digital Steward
 
