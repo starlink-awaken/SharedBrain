@@ -1,14 +1,11 @@
-from __future__ import annotations
-
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
 ---
-"""
 
-"""FullCycleWorkflow engine for B-OS — OBSERVE→THINK→PLAN→EXECUTE→VERIFY→LEARN.
+FullCycleWorkflow engine for B-OS — OBSERVE→THINK→PLAN→EXECUTE→VERIFY→LEARN.
 
 This encodes the actual workflow used across B-OS Phases 1-6.
 
@@ -26,13 +23,17 @@ Usage:
     summary = engine.get_summary()
 """
 
+from __future__ import annotations
+
 import time
 import uuid
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
+from typing import Any, TypeVar
+
+F = TypeVar("F", bound=Callable[..., object])
 
 try:
     from nucleus.interfaces.trace_context import (
@@ -47,13 +48,17 @@ except ImportError:
     _TRACING_AVAILABLE = False
     TraceContext = None  # type: ignore[assignment,misc]
 
-    def get_current_trace():  # type: ignore[misc]
+    def get_current_trace() -> None:  # type: ignore[misc]
         return None
 
-    def start_trace(name="root"):  # type: ignore[misc]
+    def start_trace(name: str = "root") -> None:  # type: ignore[misc]
         return None
 
-    def traced(func=None, *, domain=""):  # type: ignore[misc]
+    def traced(
+        func: F | None = None,
+        *,
+        domain: str = "",
+    ) -> Callable[[F], F] | F:  # type: ignore[misc]
         if func is not None:
             return func
         return lambda f: f
@@ -146,7 +151,7 @@ class PhaseContext:
     workstreams: list[WorkstreamSpec] = field(default_factory=list)
     started_at: float = field(default_factory=time.time)
 
-    def record(self, key: str, value: Any) -> None:
+    def record(self, key: str, value: object) -> None:
         self.data[key] = value
 
     def add_workstream(
