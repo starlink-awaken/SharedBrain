@@ -204,7 +204,14 @@ Tags:
 - [x] extension/catalog 已补齐 `registration_metadata / register_manifest / node_registration_metadata`，不再只剩能力注册视图
 - [x] `.bos_session` 已收束为本地驾驶舱缓存真值，不再混合临时字段与旧式会话口径
 - [ ] `possession_multi_session.py` 仍是参考实现，默认附身引擎仍保持单活；后续需要继续推进真正的 cockpit-controller / worker-session 关系
-- [ ] `Hatcher / agent_cli` 相关既有回归当前仍依赖 `organs.D_Gateway.organs.mcp_server.MCPServerManager` 导出；这不是本轮 P1 收束改动引入的问题，但会阻塞更大范围的执行域回归
+- [x] `Hatcher / agent_cli` 相关既有回归已恢复 `organs.D_Gateway.organs.mcp_server.MCPServerManager` 导出；该阻塞项已解除，但仍保留多会话参考实现为后续扩展准备
+
+## Phase 7 — P3 主权记忆期
+
+- [x] 为 `MemoryManager` 增加主权视图构造器与主权上下文投影
+- [x] 为 `MemoryManager` 增加 `runtime / shared / inherited / federated` 视图分组读模型
+- [x] 为 `RoleMemoryManager` 增加节点级挂载视图与节点级运行态读模型
+- [x] 为 `MemoryManager / RoleMemoryManager` 补齐主权视图契约测试
 
 ## 验收原则
 

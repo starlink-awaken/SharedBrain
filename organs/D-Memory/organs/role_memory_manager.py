@@ -226,6 +226,81 @@ class RoleMemoryManager(BaseMembrane):
             (role_id, MemoryType.WORKING.value),
         )
 
+    def describe_node_mounts(
+        self,
+        node_id: str,
+        role_id: str = "",
+        owner_id: str = "",
+        parent_node_id: str = "",
+        hive_id: str = "",
+        include_federated: bool = False,
+    ) -> list[MemoryMount]:
+        """Describe the memory views exposed for a node-scoped runtime."""
+        effective_role_id = role_id or node_id
+        effective_owner_id = owner_id or effective_role_id
+        mounts = [
+            MemoryMount(
+                mount_type="runtime",
+                mount_id=f"node-runtime:{node_id}",
+                source=f"sqlite://node_memories/{node_id}/working",
+                writable=True,
+                role_id=effective_role_id,
+                scope=node_id,
+                owner_id=effective_owner_id,
+                governance_scope=node_id,
+            ),
+            MemoryMount(
+                mount_type="domain",
+                mount_id=f"node-domain:{node_id}",
+                source=f"sqlite://node_memories/{node_id}/semantic",
+                role_id=effective_role_id,
+                scope=node_id,
+                owner_id=effective_owner_id,
+                governance_scope=node_id,
+            ),
+        ]
+
+        if hive_id:
+            mounts.append(
+                MemoryMount(
+                    mount_type="hive",
+                    mount_id=f"node-hive:{node_id}",
+                    source=f"sqlite://node_memories/{node_id}/hive/{hive_id}",
+                    role_id=effective_role_id,
+                    scope=hive_id,
+                    owner_id=effective_owner_id,
+                    governance_scope=hive_id,
+                )
+            )
+
+        if parent_node_id:
+            mounts.append(
+                MemoryMount(
+                    mount_type="inherited",
+                    mount_id=f"node-inherited:{node_id}",
+                    source=f"sqlite://node_memories/{node_id}/inherited/{parent_node_id}",
+                    role_id=effective_role_id,
+                    scope=parent_node_id,
+                    owner_id=effective_owner_id,
+                    governance_scope=parent_node_id,
+                )
+            )
+
+        if include_federated:
+            mounts.append(
+                MemoryMount(
+                    mount_type="federated",
+                    mount_id=f"node-federated:{node_id}",
+                    source=f"bos://D-Memory/federated/{node_id}",
+                    role_id=effective_role_id,
+                    scope=node_id,
+                    owner_id=effective_owner_id,
+                    governance_scope=hive_id or node_id,
+                )
+            )
+
+        return mounts
+
     def describe_role_mounts(self, role_id: str) -> list[MemoryMount]:
         """Describe the memory views exposed for a role-scoped runtime."""
         return [
@@ -250,6 +325,34 @@ class RoleMemoryManager(BaseMembrane):
             ),
         ]
 
+    def summarize_node_mounts(
+        self,
+        node_id: str,
+        role_id: str = "",
+        owner_id: str = "",
+        parent_node_id: str = "",
+        hive_id: str = "",
+        include_federated: bool = False,
+    ) -> dict[str, object]:
+        """Return a node-scoped sovereign summary for exposed memory mounts."""
+        mounts = self.describe_node_mounts(
+            node_id=node_id,
+            role_id=role_id,
+            owner_id=owner_id,
+            parent_node_id=parent_node_id,
+            hive_id=hive_id,
+            include_federated=include_federated,
+        )
+        return {
+            "owner_id": owner_id or role_id or node_id,
+            "primary_scope": node_id,
+            "mount_types": sorted({mount.mount_type for mount in mounts}),
+            "governance_scopes": sorted(
+                {mount.governance_scope for mount in mounts if mount.governance_scope}
+            ),
+            "writable_mount_ids": [mount.mount_id for mount in mounts if mount.writable],
+        }
+
     def summarize_role_mounts(self, role_id: str) -> dict[str, object]:
         """Return a role-scoped sovereign summary for exposed memory mounts."""
         mounts = self.describe_role_mounts(role_id)
@@ -261,6 +364,39 @@ class RoleMemoryManager(BaseMembrane):
                 {mount.governance_scope for mount in mounts if mount.governance_scope}
             ),
             "writable_mount_ids": [mount.mount_id for mount in mounts if mount.writable],
+        }
+
+    def describe_node_runtime(
+        self,
+        node_id: str,
+        role_id: str = "",
+        owner_id: str = "",
+        parent_node_id: str = "",
+        hive_id: str = "",
+        include_federated: bool = False,
+    ) -> dict[str, object]:
+        """Return a lightweight sovereign read model for a node runtime."""
+        context = self.load_context(node_id)
+        return {
+            "node_id": node_id,
+            "role_id": role_id or node_id,
+            "owner_id": owner_id or role_id or node_id,
+            "parent_node_id": parent_node_id,
+            "hive_id": hive_id,
+            "mount_summary": self.summarize_node_mounts(
+                node_id=node_id,
+                role_id=role_id,
+                owner_id=owner_id,
+                parent_node_id=parent_node_id,
+                hive_id=hive_id,
+                include_federated=include_federated,
+            ),
+            "memory_counts": {
+                "working": len(context.working_memory),
+                "episodic": len(context.recent_episodic),
+                "semantic": len(context.relevant_semantic),
+                "procedural": len(context.active_procedural),
+            },
         }
 
     def describe_role_runtime(self, role_id: str) -> dict[str, object]:

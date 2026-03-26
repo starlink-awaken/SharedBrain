@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.interfaces.memory_mount import MemoryMount
+from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 
 from .archetype_loader import ArchetypeLoader, get_archetype_loader
@@ -416,6 +417,8 @@ class MemoryManager(_BaseMembrane):
                 "memory.write_consensus",
                 "memory.read_collective",
                 "memory.read_unified",
+                "memory.describe_sovereign_views",
+                "memory.build_sovereignty_context",
             ],
             "agent_id": self.agent_id,
             "bos_uri": f"bos://d-memory/manager/{self.agent_id}",
@@ -512,6 +515,77 @@ class MemoryManager(_BaseMembrane):
             ),
             "writable_mount_ids": [mount.mount_id for mount in mounts if mount.writable],
         }
+
+    def describe_sovereign_views(
+        self,
+        domain_id: str = "",
+        include_root: bool = False,
+        include_federated: bool = False,
+    ) -> dict[str, Any]:
+        """Return the node's sovereign memory views as grouped mount projections."""
+        mounts = self.describe_mounts(
+            domain_id=domain_id,
+            include_root=include_root,
+            include_federated=include_federated,
+        )
+
+        grouped = {
+            "runtime": [mount.to_dict() for mount in mounts if mount.mount_type == "runtime"],
+            "shared": [mount.to_dict() for mount in mounts if mount.mount_type == "shared"],
+            "inherited": [
+                mount.to_dict()
+                for mount in mounts
+                if mount.mount_type in {"domain", "root"}
+            ],
+            "federated": [mount.to_dict() for mount in mounts if mount.mount_type == "federated"],
+        }
+        return {
+            "owner_id": self.agent_id,
+            "primary_scope": self.task_id,
+            "views": grouped,
+            "mount_summary": self.summarize_mounts(
+                domain_id=domain_id,
+                include_root=include_root,
+                include_federated=include_federated,
+            ),
+        }
+
+    def build_sovereignty_context(
+        self,
+        domain_id: str = "",
+        *,
+        role_id: str = "",
+        task_id: str = "",
+        include_root: bool = False,
+        include_federated: bool = False,
+    ) -> MemorySovereigntyContext:
+        """Construct the request-scoped sovereignty context for memory consumers."""
+        mount_summary = self.summarize_mounts(
+            domain_id=domain_id,
+            include_root=include_root,
+            include_federated=include_federated,
+        )
+        sovereignty_level = "root" if include_root else "federated" if include_federated else "domain" if domain_id else "task"
+        return MemorySovereigntyContext(
+            owner_id=self.agent_id,
+            primary_scope=domain_id or task_id or self.task_id,
+            role_id=role_id,
+            task_id=task_id or self.task_id,
+            mount_summary=mount_summary,
+            sovereignty_level=sovereignty_level,
+        )
+
+    def read_unified(
+        self,
+        key: str,
+        default: Any = None,
+        context: MemorySovereigntyContext | None = None,
+    ) -> tuple[Any, int]:
+        """Compatibility alias for the unified read contract."""
+        # The lower-layer memory store already enforces the canonical layer order.
+        # The sovereignty context is used by service-facing read models.
+        _ = context
+        return self.read_memory(key, default)
 
     def heartbeat(self) -> dict:
         """Return liveness status for this MemoryManager instance.

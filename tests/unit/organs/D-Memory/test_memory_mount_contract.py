@@ -60,6 +60,47 @@ def test_memory_manager_summarize_mounts_projects_sovereign_view(tmp_path):
     ]
 
 
+def test_memory_manager_build_sovereignty_context_projects_visible_views(tmp_path):
+    """MemoryManager should build a request-scoped sovereignty context from its mount view."""
+
+    manager = MemoryManager(agent_id="agent-mount", task_id="task-mount", base_dir=tmp_path)
+
+    context = manager.build_sovereignty_context(
+        domain_id="work-hive",
+        role_id="role-architect",
+        task_id="task-view",
+        include_root=True,
+        include_federated=True,
+    )
+
+    assert context.owner_id == "agent-mount"
+    assert context.primary_scope == "work-hive"
+    assert context.role_id == "role-architect"
+    assert context.task_id == "task-view"
+    assert context.sovereignty_level == "root"
+    assert context.visible_scopes() == {"work-hive", "root", "task-mount"}
+
+
+def test_memory_manager_describe_sovereign_views_groups_mount_layers(tmp_path):
+    """MemoryManager should surface grouped sovereign views for each mount layer."""
+
+    manager = MemoryManager(agent_id="agent-mount", task_id="task-mount", base_dir=tmp_path)
+
+    views = manager.describe_sovereign_views(
+        domain_id="work-hive",
+        include_root=True,
+        include_federated=True,
+    )
+
+    assert views["owner_id"] == "agent-mount"
+    assert views["primary_scope"] == "task-mount"
+    assert set(views["views"]) == {"runtime", "shared", "inherited", "federated"}
+    assert len(views["views"]["runtime"]) == 1
+    assert len(views["views"]["shared"]) == 1
+    assert len(views["views"]["inherited"]) == 2
+    assert len(views["views"]["federated"]) == 1
+
+
 def test_role_memory_manager_describe_role_mounts_is_role_scoped(tmp_path):
     """Role memory should expose role-scoped mount metadata for orchestration."""
 
@@ -75,6 +116,34 @@ def test_role_memory_manager_describe_role_mounts_is_role_scoped(tmp_path):
     assert all(mount.governance_scope == "role-architect" for mount in mounts)
 
 
+def test_role_memory_manager_describe_node_mounts_is_node_scoped(tmp_path):
+    """Node memory should expose node-scoped mount metadata for orchestration."""
+
+    db_path = str(tmp_path / "role-memory.db")
+    manager = RoleMemoryManager(db_path)
+
+    mounts = manager.describe_node_mounts(
+        node_id="node-architect",
+        role_id="role-architect",
+        owner_id="agent-owner",
+        parent_node_id="root-node",
+        hive_id="family-hive",
+        include_federated=True,
+    )
+
+    assert {mount.mount_type for mount in mounts} == {
+        "runtime",
+        "domain",
+        "hive",
+        "inherited",
+        "federated",
+    }
+    assert all(mount.scope for mount in mounts)
+    assert all(mount.role_id == "role-architect" for mount in mounts)
+    assert all(mount.owner_id == "agent-owner" for mount in mounts)
+    assert all(mount.strategy == "view" for mount in mounts)
+
+
 def test_role_memory_manager_summarize_role_mounts_projects_role_view(tmp_path):
     """Role memory summary should expose role-scoped sovereign mount metadata."""
 
@@ -88,6 +157,36 @@ def test_role_memory_manager_summarize_role_mounts_projects_role_view(tmp_path):
     assert summary["mount_types"] == ["domain", "runtime"]
     assert summary["governance_scopes"] == ["role-architect"]
     assert summary["writable_mount_ids"] == ["role-runtime:role-architect"]
+
+
+def test_role_memory_manager_describe_node_runtime_projects_node_view(tmp_path):
+    """Node runtime read model should expose node-level scope and memory counts."""
+
+    db_path = str(tmp_path / "role-memory.db")
+    manager = RoleMemoryManager(db_path)
+    manager.add_working_memory("node-architect", {"step": 1})
+    manager.add_episodic_memory("node-architect", {"event": "demo"})
+
+    desc = manager.describe_node_runtime(
+        node_id="node-architect",
+        role_id="role-architect",
+        owner_id="agent-owner",
+        parent_node_id="root-node",
+        hive_id="family-hive",
+    )
+
+    assert desc["node_id"] == "node-architect"
+    assert desc["role_id"] == "role-architect"
+    assert desc["owner_id"] == "agent-owner"
+    assert desc["parent_node_id"] == "root-node"
+    assert desc["hive_id"] == "family-hive"
+    assert desc["mount_summary"]["primary_scope"] == "node-architect"
+    assert desc["memory_counts"] == {
+        "working": 1,
+        "episodic": 1,
+        "semantic": 0,
+        "procedural": 0,
+    }
 
 
 def test_role_memory_manager_describe_role_runtime_projects_sovereign_read_model(tmp_path):
