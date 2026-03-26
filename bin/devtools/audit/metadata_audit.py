@@ -20,30 +20,26 @@ from __future__ import annotations
 # 功能 ⊢ {Metadata_Audit, Init_Metadata, Validate_Audit}
 # =============================================================================
 
-"""
----
-Type: Tool
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Kiro'
-Authority: AGENTS.md
-Layer: L4-Operations
-Created: 2026-03-07
-Updated: 2026-03-07
-Summary: 元数据审计工具 — 定期检查系统中所有文件的元数据完整性和合规性
-Tags:
-  - tool
-  - audit
-  - metadata
-  - compliance
-  - monitoring
----
-
-元数据审计工具
-
-定期扫描系统中的所有 Python 和 Markdown 文件，检查元数据完整性。
-生成详细的审计报告，包括缺失元数据的文件、不完整的元数据等。
-"""
+# Type: Tool
+# Status: ACTIVE
+# Version: 1.0.0
+# Owner: '@Kiro'
+# Authority: AGENTS.md
+# Layer: L4-Operations
+# Created: 2026-03-07
+# Updated: 2026-03-07
+# Summary: 元数据审计工具 — 定期检查系统中所有文件的元数据完整性和合规性
+# Tags:
+#   - tool
+#   - audit
+#   - metadata
+#   - compliance
+#   - monitoring
+#
+# 元数据审计工具
+#
+# 定期扫描系统中的所有 Python 和 Markdown 文件，检查元数据完整性。
+# 生成详细的审计报告，包括缺失元数据的文件、不完整的元数据等。
 
 import argparse
 import re
@@ -81,7 +77,7 @@ EXCLUDE_FILES = ["__init__.py", "conftest.py", "setup.py", "__main__.py", "versi
 
 
 class MetadataAuditor:
-    def __init__(self, root_dir: str = "."):
+    def __init__(self, root_dir: str = ".") -> None:
         self.root_dir = Path(root_dir).resolve()
         self.results = {
             "total_files": 0,
@@ -146,7 +142,7 @@ class MetadataAuditor:
 
         return True, metadata_dict, missing
 
-    def audit_file(self, filepath: Path):
+    def audit_file(self, filepath: Path) -> None:
         """审计单个文件"""
         self.results["total_files"] += 1
 
@@ -173,7 +169,7 @@ class MetadataAuditor:
                     {"file": str(filepath.relative_to(self.root_dir)), "missing": missing_fields}
                 )
 
-    def audit_directory(self, directory: Path = None):
+    def audit_directory(self, directory: Path | None = None) -> None:
         """审计整个目录"""
         if directory is None:
             directory = self.root_dir
@@ -271,7 +267,7 @@ class MetadataAuditor:
 
         return "\n".join(report)
 
-    def save_report(self, output_file: str, report_type: str = "summary"):
+    def save_report(self, output_file: str, report_type: str = "summary") -> None:
         """保存审计报告到文件"""
         report = self.generate_report(report_type)
 
@@ -284,7 +280,7 @@ class MetadataAuditor:
         click.echo(f"✅ 审计报告已保存到: {output_file}")
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="元数据审计工具 - 检查系统中所有文件的元数据完整性"
     )
