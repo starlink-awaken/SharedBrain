@@ -23,6 +23,6 @@
 - [x] Task: Conductor - User Manual Verification .Phase 3 (ae70dcd): Synthesis' (Protocol in workflow.md)
 
 ## Phase 4: Visualization - The Tree of Thought
-- [~] Task: Update `bin/bos_cli/tui/app.py` to support hierarchical task rendering.
-- [ ] Task: Final end-to-end integration test: Vision -> Decompose -> Parallel Execute -> Synthesize -> Display.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Tree Viz' (Protocol in workflow.md)
+- [x] Task: Update `bin/bos_cli/tui/app.py` (e58bc68) to support hierarchical task rendering.
+- [x] Task: Final end-to-end (e58bc68) integration test: Vision -> Decompose -> Parallel Execute -> Synthesize -> Display.
+- [x] Task: Conductor - User Manual Verification .Phase 4: Tree Viz' (Protocol in workflow.md)
