@@ -106,9 +106,10 @@
 - **File:** `docs/phase4_99percent_iteration/`
 - **Issue:** Directory is stale but not marked as such
 
-### 🟠 M-D2: cognitive-functions-ops.md may not exist
+### ✅ M-D2: cognitive-functions-ops.md verified (RESOLVED 2026-03-26)
 - **File:** `docs/30-user-guides/cognitive-functions-ops.md`
-- **Issue:** Referenced in docs but may not exist
+- **Status:** Confirmed NOT EXISTS — file does not exist
+- **Action:** Updated `reviews/docs-consistency-review.md` to reflect verified absence (M-2 → RESOLVED)
 
 ---
 

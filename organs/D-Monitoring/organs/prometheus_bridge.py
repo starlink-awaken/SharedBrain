@@ -4,24 +4,72 @@ Type: Organ
 Layer: L4
 Domain: D-Monitoring
 Status: ACTIVE
-Updated: 2026-03-09
+Updated: 2026-03-26
 Authority: 5
 Keywords: [prometheus, metrics, observability, bridge, gauges, counters]
 ---
 
 PrometheusBridge — exposes D-Monitoring metrics in Prometheus text format.
 
-This is a stub implementation that provides the interface for Prometheus
-metric registration and exposition without requiring the ``prometheus_client``
-library as a hard dependency. When prometheus_client is available it can be
-extended to use real collectors; for now it operates as an in-process registry.
+Implementation Status: **PRODUCTION** — this is a fully functional, self-contained
+Prometheus metrics exporter. It does NOT require the ``prometheus_client`` library;
+it implements the Prometheus text exposition format (v0.0.4) natively using only
+stdlib. This avoids an extra dependency while remaining fully compatible with any
+Prometheus server that scrapes ``/metrics``.
+
+Architecture::
+
+    ┌─────────────────────────────────────────────────────────────┐
+    │  UnifiedMetricsFacade / D-Monitoring components              │
+    │  (call set_gauge / increment_counter)                       │
+    └──────────────────────┬──────────────────────────────────────┘
+                           │
+                           ▼
+    ┌──────────────────────────────────────────────────────────────┐
+    │  PrometheusBridge                                            │
+    │  • Thread-safe in-process registry (threading.Lock)         │
+    │  • Gauge / Counter registration + mutation                  │
+    │  • Secondary emit to daemon MetricsCollector (best-effort)   │
+    │  • Prometheus text format exposition                         │
+    └──────────────────────┬──────────────────────────────────────┘
+                           │
+                           ▼
+    ┌──────────────────────────────────────────────────────────────┐
+    │  HTTP endpoint (e.g. FastAPI / Starlette / Flask)             │
+    │  return PlainTextResponse(bridge.expose_metrics())            │
+    └──────────────────────────────────────────────────────────────┘
+
+Integration Points::
+
+    1. Instantiate ``PrometheusBridge(namespace="bos")`` to prefix all
+       metric names as ``bos_{name}``.
+    2. Call ``bridge.register_d_monitoring_metrics()`` to register the
+       standard SLO/alert/EU metric set (slo_compliance_pct, alert_count,
+       alert_escalation_total, slo_violation_total, eu_consumption_gauge,
+       memory_usage_gauge, request_latency_ms, request_throughput,
+       cache_hit_ratio).
+    3. Wire ``bridge.expose_metrics()`` to an HTTP route ``/metrics``.
+    4. The bridge also attempts secondary emission to
+       ``nucleus.Z_Microkernel.infrastructure.bos_daemon.metrics.MetricsCollector``
+       when available; this is best-effort and never raises.
 
 Usage::
 
     bridge = PrometheusBridge()
     bridge.register_gauge("d_monitoring_slo_p95_ms", "P95 latency in ms", ["endpoint"])
     bridge.register_counter("d_monitoring_requests_total", "Total requests", ["endpoint", "status"])
+    bridge.set_gauge("d_monitoring_slo_p95_ms", 42.5, {"endpoint": "/api/health"})
     metrics_text = bridge.expose_metrics()
+    # # HELP d_monitoring_slo_p95_ms P95 latency in ms
+    # TYPE d_monitoring_slo_p95_ms gauge
+    # d_monitoring_slo_p95_ms{endpoint="/api/health"} 42.5
+
+Future Enhancements (not yet implemented)::
+
+    - HTTP server embedded in the bridge (opt-in, e.g. ``bridge.serve(port=9090)``)
+    - Pushgateway support for short-lived job metrics
+    - Histogram metric type (for latency percentiles beyond gauge)
+    - Automatic label sanitization (replace invalid chars)
 """
 
 from __future__ import annotations

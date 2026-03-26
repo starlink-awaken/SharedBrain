@@ -142,7 +142,8 @@ class EvolutionLoop:
             f"Code:\n{source}"
         )
 
-        assert self._provider is not None
+        if self._provider is None:
+            raise ValueError("LLM provider not available in _extract_with_provider")
         result = self._provider.call(prompt)
         if result.get("status") != "success":
             return []
@@ -202,7 +203,8 @@ class EvolutionLoop:
             f"Rationale: {candidate.rationale}\n"
             "Respond with ONLY a number."
         )
-        assert self._provider is not None
+        if self._provider is None:
+            raise ValueError("LLM provider not available in _evaluate_with_provider")
         result = self._provider.call(prompt)
         if result.get("status") == "success":
             try:

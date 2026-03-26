@@ -444,7 +444,7 @@ class TripleStore:
 
         if ids:
             try:
-                loop = self._loop or asyncio.get_event_loop()
+                loop = self._loop or asyncio.get_running_loop()
                 loop.run_in_executor(None, self._update_embeddings_background, ids)
             except (RuntimeError, AttributeError, OSError):
                 pass
@@ -453,7 +453,7 @@ class TripleStore:
             router = _load_router()
             if router is not None:
                 try:
-                    loop = self._loop or asyncio.get_event_loop()
+                    loop = self._loop or asyncio.get_running_loop()
                     _log.info(
                         "[FactGraph] scheduling stimulated sync for %d facts", len(sync_payload)
                     )

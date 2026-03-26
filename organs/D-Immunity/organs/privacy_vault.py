@@ -116,7 +116,8 @@ class HomomorphicEngine:
         """Encrypt single value"""
         if not self.public_key:
             self.generate_keys()
-        assert self.public_key is not None
+        if self.public_key is None:
+            raise RuntimeError("HomomorphicEngine public key is None after initialization")
         return hashlib.sha256(self.public_key + str(data).encode()).digest()
 
     def decrypt(self, ciphertext: bytes) -> float:
@@ -251,7 +252,8 @@ class PrivacyVault(BaseMembrane):
             plaintext = str(data).encode()
 
         # Encrypt
-        assert self.cipher is not None
+        if self.cipher is None:
+            raise RuntimeError("PrivacyVault cipher not initialized")
         ciphertext, nonce, tag = self.cipher.encrypt(plaintext)
 
         # Generate data ID
