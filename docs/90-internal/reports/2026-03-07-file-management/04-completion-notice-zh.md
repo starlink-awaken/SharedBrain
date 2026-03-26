@@ -141,7 +141,7 @@ python3 bin/devtools/cleanup/generate_report.py
 - **架构设计**: `docs/20-architecture/35-file-management-architecture.md`
 - **实施报告（英文）**: `docs/90-internal/FILE_MANAGEMENT_IMPLEMENTATION_REPORT.md`
 - **实施总结（中文）**: `docs/90-internal/文件管理架构实施总结.md`
-- **最终报告**: `docs/90-internal/FINAL_MIGRATION_REPORT.md`
+- **最终报告**: `docs/90-internal/final-migration-report.md`
 
 ### 技术文档
 - **路径配置模块**: `nucleus/Z-Microkernel/organs/paths.py`

@@ -35,7 +35,7 @@ from pathlib import Path
 class PerformanceBaseline:
     """性能基线管理"""
 
-    def __init__(self, baseline_file: str = "tests/benchmark/baseline.json"):
+    def __init__(self, baseline_file: str | Path = "tests/performance/baseline.json"):
         self.baseline_file = Path(baseline_file)
         self.baseline: dict[str, float] = {}
         self.load()
@@ -59,7 +59,6 @@ class PerformanceBaseline:
     def set(self, test_name: str, value: float):
         """设置基线值"""
         self.baseline[test_name] = value
-        self.save()
 
     def check_regression(
         self, test_name: str, current_value: float, threshold: float = 3.0
@@ -198,14 +197,33 @@ class TestPerformanceBenchmark:
         # 验证基线文件存在或可创建
         assert baseline.baseline_file.parent.exists() or True
 
-    def test_baseline_persistence(self):
+    def test_default_baseline_path_uses_performance_namespace(self):
+        """Performance regression helpers should default to the performance baseline file."""
+        baseline = PerformanceBaseline()
+        assert baseline.baseline_file == Path("tests/performance/baseline.json")
+
+    def test_set_does_not_persist_until_save(self, tmp_path: Path):
+        """set() should update memory only; persistence requires explicit save()."""
+        baseline_file = tmp_path / "baseline.json"
+        baseline = PerformanceBaseline(baseline_file)
+
+        baseline.set("test_metric", 100.0)
+
+        assert not baseline_file.exists()
+
+        baseline.save()
+        baseline2 = PerformanceBaseline(baseline_file)
+        assert baseline2.get("test_metric") == 100.0
+
+    def test_baseline_persistence(self, tmp_path: Path):
         """基线持久化"""
-        baseline = get_baseline()
+        baseline = PerformanceBaseline(tmp_path / "baseline.json")
 
         # 设置测试值
         test_name = "test_metric"
         test_value = 100.0
         baseline.set(test_name, test_value)
+        baseline.save()
 
         # 重新加载验证
         baseline2 = PerformanceBaseline(baseline.baseline_file)

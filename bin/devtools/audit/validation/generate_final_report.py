@@ -47,6 +47,12 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 # Project root
 ROOT = Path(__file__).resolve().parents[4]
+REPORT_OUTPUT_PATH = ROOT / "docs/90-internal/final-migration-report.md"
+
+
+def get_report_output_path() -> Path:
+    """Return the canonical output path for the final migration report."""
+    return REPORT_OUTPUT_PATH
 
 
 def format_size(size: int) -> str:
@@ -87,6 +93,14 @@ def format_location(path: Path) -> str:
         return str(path.relative_to(ROOT))
     except ValueError:
         return str(path)
+
+
+def canonical_location_label(path: Path, canonical_relative: str) -> str:
+    """Return a stable repo label, even when *path* points outside the repo root."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return canonical_relative
 
 
 def generate_report() -> str:
@@ -136,7 +150,7 @@ def generate_report() -> str:
     report_lines.append("\nDatabases:")
     report_lines.append(f"  Total files: {db_count}")
     report_lines.append(f"  Total size: {format_size(db_size)}")
-    report_lines.append(f"  Location: {format_location(db_root)}")
+    report_lines.append(f"  Location: {canonical_location_label(db_root, 'data/db')}")
 
     # Core databases
     core_db_count = count_files(ProjectPaths.DB_CORE, "*.db")
@@ -160,13 +174,13 @@ def generate_report() -> str:
     report_lines.append("\nLogs:")
     report_lines.append(f"  Total files: {log_count}")
     report_lines.append(f"  Total size: {format_size(log_size)}")
-    report_lines.append(f"  Location: {format_location(logs_root)}")
+    report_lines.append(f"  Location: {canonical_location_label(logs_root, 'logs')}")
 
     # Runtime statistics
     runtime_size = get_directory_size(runtime_root)
     report_lines.append("\nRuntime:")
     report_lines.append(f"  Total size: {format_size(runtime_size)}")
-    report_lines.append(f"  Location: {format_location(runtime_root)}")
+    report_lines.append(f"  Location: {canonical_location_label(runtime_root, '.runtime')}")
 
     # Code migration statistics
     report_lines.append("\n" + "=" * 80)
@@ -281,7 +295,8 @@ def main() -> None:
     click.echo(report)
 
     # Save to file
-    report_path = ROOT / "docs/90-internal/FINAL_MIGRATION_REPORT.md"
+    report_path = get_report_output_path()
+    report_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Add frontmatter
     frontmatter = """---

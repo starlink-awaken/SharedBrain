@@ -486,7 +486,7 @@ crontab -e
 
 **报告脚本**: `bin/devtools/validation/generate_final_report.py`
 
-**生成报告**: `docs/90-internal/FINAL_MIGRATION_REPORT.md`
+**生成报告**: `docs/90-internal/final-migration-report.md`
 
 **报告内容**:
 - 所有 5 个阶段的完成状态
@@ -628,4 +628,4 @@ python3 bin/devtools/cleanup/generate_report.py
 - 硬编码路径减少 74%
 - 零错误，100% 成功率
 
-**详细报告**: 参见 `docs/90-internal/FINAL_MIGRATION_REPORT.md`
+**详细报告**: 参见 `docs/90-internal/final-migration-report.md`

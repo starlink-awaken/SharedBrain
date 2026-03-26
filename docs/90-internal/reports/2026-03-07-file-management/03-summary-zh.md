@@ -342,7 +342,7 @@ db_path = str(ProjectPaths.get_db_path("economy", "metabolic.db"))
 
 **2. 最终报告生成**
 - 生成脚本: `generate_final_report.py`
-- 报告文件: `docs/90-internal/FINAL_MIGRATION_REPORT.md`
+- 报告文件: `docs/90-internal/final-migration-report.md`
 - 报告内容:
   - 所有 5 个阶段的完成状态
   - 文件组织统计（21 个数据库，148.1 MB）
@@ -379,7 +379,7 @@ db_path = str(ProjectPaths.get_db_path("economy", "metabolic.db"))
 - ✅ 硬编码路径减少 74%
 - ✅ 零错误，100% 成功率
 
-**详细报告**: 参见 `docs/90-internal/FINAL_MIGRATION_REPORT.md`
+**详细报告**: 参见 `docs/90-internal/final-migration-report.md`
 
 ## 后续建议
 

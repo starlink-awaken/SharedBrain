@@ -58,7 +58,7 @@ def demo_40_latency():
     """Demo 40: 延迟基准"""
     print_header("⏱️ Demo 40: 延迟基准")
 
-    baseline = PerformanceBaseline()
+    baseline = PerformanceBaseline("tests/benchmark/baseline.json")
 
     # Agent 创建延迟
     def create_agent():
