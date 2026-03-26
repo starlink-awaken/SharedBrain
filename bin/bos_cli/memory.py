@@ -58,6 +58,31 @@ _KG_DB_DEFAULT = _PROJECT_ROOT / "organs" / "D-Memory" / "data" / "nks_graph.db"
 _EMBEDDING_CACHE_DEFAULT = _PROJECT_ROOT / "organs" / "D-Memory" / "data" / "embedding_cache.db"
 
 
+def _load_mount_summary() -> dict[str, Any]:
+    """Best-effort sovereign memory mount summary for CLI observability."""
+    try:
+        from organs.D_Memory.organs.memory_manager import MemoryManager
+
+        manager = MemoryManager(agent_id="cli-observer", task_id="cli-observer")
+        try:
+            return manager.summarize_mounts()
+        finally:
+            manager.close()
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _load_role_mount_summary(role_id: str) -> dict[str, Any]:
+    """Best-effort role-scoped sovereign memory mount summary."""
+    try:
+        from organs.D_Memory.organs.role_memory_manager import RoleMemoryManager
+
+        manager = RoleMemoryManager(str(_PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "roles.db"))
+        return manager.summarize_role_mounts(role_id)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 # ---------------------------------------------------------------------------
 # Lightweight offline reader — reads SQLite directly, no daemon required
 # ---------------------------------------------------------------------------
@@ -275,8 +300,13 @@ def handle_memory_stats(args: argparse.Namespace) -> None:
     """Show aggregate memory statistics across all tiers."""
     reader = _OfflineMemoryReader()
     stats = reader.stats()
+    mount_summary = _load_mount_summary()
+    role_id = getattr(args, "role_id", "")
+    role_mount_summary = _load_role_mount_summary(role_id) if role_id else {}
 
     if getattr(args, "json", False):
+        stats["mount_summary"] = mount_summary
+        stats["role_mount_summary"] = role_mount_summary
         click.echo(json.dumps(stats, indent=2))
         return
 
@@ -286,6 +316,26 @@ def handle_memory_stats(args: argparse.Namespace) -> None:
     click.echo(f"  Hot  (private): {stats['hot_entries']}  [{stats['hot_status']}]")
     click.echo(f"  Warm (shared) : {stats['warm_entries']}  [{stats['warm_status']}]")
     click.echo(f"  Cold (genetic): {stats['cold_entries']}  [{stats['cold_status']}]")
+    if mount_summary:
+        click.echo()
+        click.echo("Sovereign Mount Summary")
+        click.echo(f"  Owner           : {mount_summary.get('owner_id', '—')}")
+        click.echo(f"  Scope           : {mount_summary.get('primary_scope', '—')}")
+        writable_mounts = mount_summary.get("writable_mount_ids") or []
+        click.echo(
+            "  Writable Mounts : "
+            + (", ".join(str(mount_id) for mount_id in writable_mounts) if writable_mounts else "—")
+        )
+    if role_mount_summary:
+        click.echo()
+        click.echo("Role Mount Summary")
+        click.echo(f"  Role            : {role_mount_summary.get('owner_id', '—')}")
+        click.echo(f"  Scope           : {role_mount_summary.get('primary_scope', '—')}")
+        writable_mounts = role_mount_summary.get("writable_mount_ids") or []
+        click.echo(
+            "  Writable Mounts : "
+            + (", ".join(str(mount_id) for mount_id in writable_mounts) if writable_mounts else "—")
+        )
 
 
 def handle_memory_query(args: argparse.Namespace) -> None:
@@ -787,6 +837,7 @@ def register_memory_parser(subparsers: argparse._SubParsersAction) -> None:  # t
 
     # bos memory stats
     p_stats = mem_sub.add_parser("stats", help="Show aggregate memory statistics")
+    p_stats.add_argument("--role-id", help="Also project a role-scoped mount summary")
     p_stats.add_argument("--json", action="store_true", help="Output as JSON")
     p_stats.set_defaults(func=handle_memory_stats)
 
