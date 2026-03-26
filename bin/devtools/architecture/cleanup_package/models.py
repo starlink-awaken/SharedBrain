@@ -19,18 +19,14 @@ from __future__ import annotations
 # 功能 ⊢ {Init_Models, Execute_Models, Validate_Models}
 # =============================================================================
 
-"""
----
-Type: Module
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Core data models for architecture cleanup system'
----
-
-Data models for architecture cleanup operations, validation, and reporting.
-"""
+# Type: Module
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Core data models for architecture cleanup system'
+#
+# Data models for architecture cleanup operations, validation, and reporting.
 
 import logging
 from dataclasses import dataclass, field
@@ -77,7 +73,7 @@ class Operation:
     create_redirect: bool = True
     deprecation_message: str = ""
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Convert string paths to Path objects."""
         if isinstance(self.source, str):
             self.source = Path(self.source)
