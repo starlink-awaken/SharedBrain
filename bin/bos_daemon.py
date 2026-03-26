@@ -11,6 +11,7 @@ Summary: Legacy daemon shim. Redirects to the canonical daemon command while pre
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import importlib.util
 import runpy
 import sys
@@ -23,7 +24,7 @@ if _PACKAGE_DIR.is_dir():
     __path__ = [str(_PACKAGE_DIR)]
 
 
-def _load_bootstrap_helper():
+def _load_bootstrap_helper() -> Callable[[], None]:
     bootstrap_path = Path(__file__).resolve().with_name("bos_daemon").joinpath("bootstrap.py")
     spec = importlib.util.spec_from_file_location("bos_daemon_bootstrap", bootstrap_path)
     if spec is None or spec.loader is None:
