@@ -151,6 +151,7 @@ Tags:
 - `bos genesis health describe/spawn`：家庭健康助手 MVP 入口
 - `bos genesis historian describe/spawn`：史官 MVP 入口
 - `bos genesis member describe/spawn`：家庭成员子蜂巢入口
+- `bos genesis family describe/spawn`：家庭中枢入口
 
 下一步优先推进：
 

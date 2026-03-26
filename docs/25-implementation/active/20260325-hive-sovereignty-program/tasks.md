@@ -240,6 +240,11 @@ Tags:
 - [x] 让 `bos genesis member` 暴露为家庭成员子蜂巢入口
 - [x] 为 `bos genesis member` 补齐 describe / spawn CLI 契约测试
 
+## Phase 13 — P9 Family Hub Expansion
+
+- [x] 让 `bos genesis family` 暴露为家庭中枢入口
+- [x] 为 `bos genesis family` 补齐 describe / spawn CLI 契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力
