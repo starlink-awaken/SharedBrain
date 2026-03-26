@@ -14,6 +14,7 @@ continues to work unchanged.
 
 from __future__ import annotations
 
+
 def _is_address_allowed(address: object, whitelist_str: str) -> bool:
     """Return ``True`` if *address* matches any entry in *whitelist_str*.
 
