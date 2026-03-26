@@ -26,7 +26,7 @@ from __future__ import annotations
 # - Ego engine operations (spark/sense)
 # - Spore distillation
 # - Queen system operations (describe/spawn)
-# - First application role MVP operations (digital twin / digital steward / work assistant)
+# - First application role MVP operations (digital twin / digital steward / work assistant / family health assistant)
 #
 # Most operations require daemon authentication and use bos_call().
 # Queen template operations are local and use the in-memory template library.
@@ -578,6 +578,64 @@ def handle_genesis_work_spawn(args: argparse.Namespace) -> None:
     print_info(f"Control plane: {payload['role_template']['governance'].get('control_plane', '—')}")
 
 
+def handle_genesis_health_describe(args: argparse.Namespace) -> None:
+    """Describe the first family health assistant role template."""
+    manifest = _build_role_manifest(
+        "family_health_assistant_v1",
+        hive_template_id=getattr(args, "hive_template_id", "") or "",
+        preview_actor="family_health_assistant_preview",
+    )
+
+    if getattr(args, "json", False):
+        _print_queen_json(manifest)
+        return
+
+    role_template = manifest["role_template"]
+    prototype_template = manifest["prototype_template"]
+    hive_template = manifest["hive_template"]
+    preview = manifest["assembly_preview"]
+    recommended = manifest["recommended_spawn"]
+
+    print_success(
+        f"Family health assistant template: {role_template['template_id']} → {role_template['role_id']}"
+    )
+    print_info(f"Prototype: {prototype_template['template_id']}")
+    print_info(f"Hive template: {hive_template['template_id']}")
+    print_info(f"Sovereignty: {preview['sovereignty_level'] or '—'}")
+    print_info(f"Control plane: {recommended['control_plane'] or '—'}")
+    print_info("Skills: " + ", ".join(preview.get("skill_bundle", [])))
+    print_info("Tools: " + ", ".join(preview.get("tool_bundle", [])))
+    print_info("Memory mounts: " + ", ".join(preview.get("memory_mounts", [])))
+    print_info("Spawn command: bos genesis health spawn --created-by <actor> --json")
+
+
+def handle_genesis_health_spawn(args: argparse.Namespace) -> None:
+    """Spawn the first family health assistant node from the default template."""
+    queen = QueenSystem()
+    result = queen.spawn_role(
+        "family_health_assistant_v1",
+        created_by=args.created_by,
+        hive_template_id=getattr(args, "hive_template_id", "") or "family_hive_v1",
+        hive_id=getattr(args, "hive_id", "") or "",
+        parent_node_id=getattr(args, "parent_node_id", "") or "",
+        owner_id=getattr(args, "owner_id", "") or "",
+        node_id=getattr(args, "node_id", "") or "",
+    )
+
+    payload = result.to_dict()
+    if getattr(args, "json", False):
+        _print_queen_json(payload)
+        return
+
+    print_success(
+        f"Spawned family health assistant node {payload['node_id']} from {payload['role_template_id']}"
+    )
+    print_info(f"Hive template: {payload['hive_template_id'] or 'family_hive_v1'}")
+    print_info(f"Hive ID: {payload['assembly']['hive_id'] or '—'}")
+    print_info(f"Sovereignty: {payload['assembly']['sovereignty_level'] or '—'}")
+    print_info(f"Control plane: {payload['role_template']['governance'].get('control_plane', '—')}")
+
+
 # ---------------------------------------------------------------------------
 # Main dispatcher
 # ---------------------------------------------------------------------------
@@ -645,6 +703,15 @@ def handle_genesis(args: argparse.Namespace) -> None:
         else:
             print_error(f"Unknown work subcommand: {work_cmd}")
             sys.exit(1)
+    elif cmd == "health":
+        health_cmd = args.health_cmd
+        if health_cmd == "describe":
+            handle_genesis_health_describe(args)
+        elif health_cmd == "spawn":
+            handle_genesis_health_spawn(args)
+        else:
+            print_error(f"Unknown health subcommand: {health_cmd}")
+            sys.exit(1)
     else:
         print_error(f"Unknown genesis subcommand: {cmd}")
         sys.exit(1)
@@ -672,6 +739,7 @@ def register_genesis_parser(
             "  twin       - Digital twin MVP manifest and spawn flow\n\n"
             "  steward    - Digital steward MVP manifest and spawn flow\n\n"
             "  work       - Work assistant MVP manifest and spawn flow\n\n"
+            "  health     - Family health assistant MVP manifest and spawn flow\n\n"
             "Most operations require the daemon to be running; queen template\n"
             "operations run locally against the template library."
         ),
@@ -1062,6 +1130,73 @@ def register_genesis_parser(
         help="Explicit node identifier",
     )
     work_spawn_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    # ------------------------------------------------------------------
+    # health subcommand
+    # ------------------------------------------------------------------
+    health_parser = genesis_subparsers.add_parser(
+        "health",
+        help="Family health assistant MVP operations",
+    )
+    health_subparsers = health_parser.add_subparsers(
+        dest="health_cmd",
+        required=True,
+    )
+
+    health_describe_parser = health_subparsers.add_parser(
+        "describe",
+        help="Describe the default family health assistant template manifest",
+    )
+    health_describe_parser.add_argument(
+        "--hive-template-id",
+        default="family_hive_v1",
+        help="Hive template identifier to use as the family health context",
+    )
+    health_describe_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    health_spawn_parser = health_subparsers.add_parser(
+        "spawn",
+        help="Spawn a family health assistant node from the default template",
+    )
+    health_spawn_parser.add_argument(
+        "--created-by",
+        required=True,
+        help="Actor creating the family health assistant",
+    )
+    health_spawn_parser.add_argument(
+        "--hive-template-id",
+        default="family_hive_v1",
+        help="Hive template to use as the default template source",
+    )
+    health_spawn_parser.add_argument(
+        "--hive-id",
+        default="",
+        help="Explicit hive identity for the family health assistant",
+    )
+    health_spawn_parser.add_argument(
+        "--parent-node-id",
+        default="",
+        help="Explicit parent node identifier",
+    )
+    health_spawn_parser.add_argument(
+        "--owner-id",
+        default="",
+        help="Explicit owner identifier",
+    )
+    health_spawn_parser.add_argument(
+        "--node-id",
+        default="",
+        help="Explicit node identifier",
+    )
+    health_spawn_parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON",

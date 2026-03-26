@@ -576,6 +576,7 @@ HiveNode
 - 副原型：治理
 - 作用：健康档案、提醒、就医信息整理、风险分级
 - 注意：第一阶段不直接以“家庭医生”高自治形态落地
+- 实现入口：`bos genesis health describe/spawn`
 
 ### 9.5 Queen System
 
