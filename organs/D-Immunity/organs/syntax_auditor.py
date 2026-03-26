@@ -53,7 +53,7 @@ def _resolve_project_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def _load_base_membrane():
+def _load_base_membrane() -> type[object]:
     root = _resolve_project_root()
     bm_path = Path(root) / "nucleus" / "Z-Spore" / "init" / "base_membrane.py"
     spec = importlib.util.spec_from_file_location("_bos_base_membrane", str(bm_path))
@@ -87,7 +87,7 @@ class SyntaxAuditor(BaseMembrane):
     新增文件命名约定审计（基于R0-ACT-SYS-ST01-07_naming_convention.md）。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/syntax_auditor.py")
         self.layer = "syntax"
         # 项目根目录：SharedBrain 目录
