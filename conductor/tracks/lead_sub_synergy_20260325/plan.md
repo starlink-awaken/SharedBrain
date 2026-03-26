@@ -17,9 +17,9 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2 (681ea7d): Handovers' (Protocol in workflow.md)
 
 ## Phase 3: Synthesis & Verification
-- [ ] Task: Implement `SynthesisEngine` to merge sub-agent results.
+- [x] Task: Implement `SynthesisEngine` (d38da17) to merge sub-agent results.
 - [ ] Task: Integrate with `SovereignShield` for cross-agent auditing.
-- [ ] Task: TDD - Verify the system correctly identifies when a multi-agent task is fully completed.
+- [x] Task: TDD - Verify the system (d38da17) correctly identifies when a multi-agent task is fully completed.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Synthesis' (Protocol in workflow.md)
 
 ## Phase 4: Visualization - The Tree of Thought
