@@ -9,6 +9,7 @@ Summary: Real-time BOS-URI pulse monitor & system dashboard with Neuro-Viz.
 ---
 """
 
+import argparse
 import time
 from collections import Counter
 from collections.abc import Mapping
@@ -26,7 +27,7 @@ def _panel_for_daemon_error(title: str, prefix: str, error: Exception) -> Panel:
     return Panel(f"[red]{prefix}: {error}[/]", title=title)
 
 
-def register_pulse_parser(subparsers):
+def register_pulse_parser(subparsers: argparse._SubParsersAction) -> None:
     # bos pulse
     parser = subparsers.add_parser(
         "pulse",
@@ -281,7 +282,7 @@ def handle_export_grafana() -> None:
         sys.exit(1)
 
 
-def handle_pulse(args) -> None:
+def handle_pulse(args: argparse.Namespace) -> None:
     """Handle 'bos pulse' or 'bos monitor'."""
 
     # Handle standalone export-grafana
