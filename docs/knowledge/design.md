@@ -96,10 +96,10 @@ SharedBrain/
 ├── ui/                   # 兼容包装层
 │   └── cli.py            # 旧入口保留，逐步废弃
 │
-└── docs/knowledge/        # 文档 (新增)
-    ├── DESIGN.md         # 本文档
-    ├── QUICKSTART.md     # 快速开始
-    └── API.md            # API文档
+└── docs/knowledge/        # 文档入口
+    ├── README.md
+    ├── design.md
+    └── quickstart.md
 ```
 
 ## 技术栈
@@ -218,8 +218,8 @@ tag_hierarchy:
 
 ## 参考文档
 
-- [主设计文档](KNOWLEDGE_SYSTEM_DESIGN.md)
-- [快速开始](docs/QUICKSTART.md)
+- [知识域入口](README.md)
+- [快速开始](quickstart.md)
 - [B-OS 架构](../ARCHITECTURE.md)
 - [D-KnowledgeIntegration](../organs/D_KnowledgeIntegration/)
 

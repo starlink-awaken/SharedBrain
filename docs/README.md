@@ -1,55 +1,60 @@
 # 📚 SharedBrain B-OS Documentation
 
-> B-OS v8.0.0-OMEGA | 完整技术文档库 | 命名规范: kebab-case
+> B-OS v8.0.0-OMEGA | canonical docs index | kebab-case
 
-## 🗺️ 文档导航
+## 目录原则
 
-| 目录 | 内容 | 适合读者 |
-|------|------|---------|
-| [00-overview/](00-overview/) | 产品概览、快速开始、术语表 | 新用户 |
-| [10-strategy/](10-strategy/) | 策略规划、路线图、需求分析 | 决策者 |
-| [15-research/](15-research/) | 市场研究、竞争分析、技术评估 | 研究人员 |
-| [20-architecture/](20-architecture/) | 系统架构、RFC、设计蓝图 | 架构师 |
-| [25-implementation/](25-implementation/) | 实施计划、里程碑、团队计划 | 开发者 |
-| [30-user-guides/](30-user-guides/) | 用户手册、CLI指南、扩展开发 | 终端用户 |
-| [35-releases/](35-releases/) | 发布说明、变更日志 | 所有用户 |
-| [40-operations/](40-operations/) | 运维部署、故障排查 | 运维人员 |
-| [50-reference/](50-reference/) | 参考文档、API规范 | 开发者 |
-| [60-api/](60-api/) | API参考、OpenAPI定义 | 接口开发者 |
-| [90-internal/](90-internal/) | 内部文档、审计报告 | 核心团队 |
+`docs/` 只做文档导航和权威说明，不承载运行代码。当前结构按“对外入口 → 设计与实现 → 使用与参考 → 内部治理 → 归档”分层组织。
 
-## 🚀 快速开始
+## 主导航
 
-```bash
-# 新用户从这里开始
-cat docs/00-overview/02-quick-start.md
+| 目录 | 角色 | 读者 |
+|------|------|------|
+| [00-overview/](00-overview/) | 产品入口、快速开始、术语与贡献 | 新读者 |
+| [10-strategy/](10-strategy/) | 战略、路线图、需求与决策 | 决策者 |
+| [15-research/](15-research/) | 研究、评估、外部分析 | 研究人员 |
+| [20-architecture/](20-architecture/) | 当前架构、协议、蓝图 | 架构师 |
+| [25-implementation/](25-implementation/) | 活跃实施、里程碑、模板 | 开发者 |
+| [30-user-guides/](30-user-guides/) | 用户手册、CLI、扩展指南 | 操作用户 |
+| [35-releases/](35-releases/) | 发布说明、版本变更 | 所有人 |
+| [40-operations/](40-operations/) | 运维、部署、排障、演练 | 运维/SRE |
+| [50-reference/](50-reference/) | 稳定参考、标准、白皮书 | 开发者/架构师 |
+| [60-api/](60-api/) | API、OpenAPI、集成参考 | 集成开发者 |
+| [knowledge/](knowledge/) | 知识管理子系统入口 | 知识域读者 |
+| [verification/](verification/) | 验证与质量报告 | 质量/发布 |
+| [published/](published/) | 已发布文章 | 外部读者 |
+| [roadmap/](roadmap/) | 长期路线图 | 规划者 |
+| [comprehensive_analysis_2026/](comprehensive_analysis_2026/) | 年度综合分析 | 核心团队 |
+| [90-internal/](90-internal/) | 内部治理、审计、历史记录 | 核心团队 |
 
-# 了解架构
-cat docs/20-architecture/21-b-os-architecture.md
+## 推荐阅读顺序
 
-# API 参考
-cat docs/60-api/60-openapi-guide.md
-```
+1. [00-overview/README.md](00-overview/README.md) - 项目入口
+2. [20-architecture/README.md](20-architecture/README.md) - 架构总览
+3. [25-implementation/README.md](25-implementation/README.md) - 当前实施面
+4. [30-user-guides/README.md](30-user-guides/README.md) - 使用手册
+5. [50-reference/README.md](50-reference/README.md) - 稳定参考
+6. [90-internal/README.md](90-internal/README.md) - 内部治理与归档
 
-## 📝 命名规范
+## 目录规则
 
-本文档库采用统一的 **kebab-case** 命名规范：
+- 现行设计与协议优先放在 `20-architecture/`
+- 活跃工作放在 `25-implementation/active/`
+- 发布后的稳定参考放在 `50-reference/`
+- 内部审计与历史材料放在 `90-internal/`
+- 知识管理相关内容收敛到 `knowledge/`
 
-- ✅ 推荐: `quick-start.md`, `user-manual.md`, `api-reference.md`
-- ❌ 避免: `QuickStart.md`, `user_manual.md`, `API Reference.md`
-
-## 📊 文档统计
+## 快速检查
 
 ```bash
 # 统计文档数量
 find docs -name "*.md" | wc -l
 
-# 查看最近更新
-ls -lt docs/**/AGENTS.md | head -10
+# 查看各目录导航
+find docs -name "AGENTS.md" | sort
 ```
 
-## 🔄 更新记录
+## 命名规范
 
-- **2026-03-25**: 全面整理文档结构，统一命名规范为 kebab-case
-- **2026-03-25**: 合并重复目录 (conf, examples, blueprint, analysis)
-- **2026-03-25**: 为所有子目录添加 AGENTS.md 导航文件
+- 推荐：`quick-start.md`, `user-manual.md`, `api-reference.md`
+- 避免：`QuickStart.md`, `user_manual.md`, `API Reference.md`

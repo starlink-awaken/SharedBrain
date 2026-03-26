@@ -86,7 +86,7 @@ ollama serve
 ### Web界面
 
 Web UI 目前尚未落地。当前以 CLI 作为正式入口，后续如果需要再补
-Streamlit / FastAPI 前端，不再复用旧的 `ui/web.py` 路径。
+Streamlit / FastAPI 前端，不再复用旧的旧版 web UI 方案。
 
 ## 目录结构
 
@@ -122,6 +122,6 @@ pip install chromadb
 
 ## 参考文档
 
-- [设计文档](DESIGN.md)
-- [API文档](API.md)
-- [B-OS 文档](../../docs/)
+- [知识域入口](README.md)
+- [设计文档](design.md)
+- [B-OS 文档](../README.md)
