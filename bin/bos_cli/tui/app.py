@@ -20,7 +20,7 @@ from ..api_client import bos_call
 class MetabolicKnob(Static):
     """一个带标题的交互式数值展示组件。"""
 
-    def __init__(self, label: str, value: str, color: str = "green"):
+    def __init__(self, label: str, value: str, color: str = "green") -> None:
         super().__init__()
         self._label = label
         self._value = value
