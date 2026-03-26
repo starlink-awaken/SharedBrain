@@ -25,23 +25,21 @@ from __future__ import annotations
 # 功能 ⊢ {ExecuteCommand, ParseArgs, SystemOperation}
 # =============================================================================
 
-"""
-Architecture review tool for SharedBrain B-OS.
-
-This tool analyzes the architecture quality and identifies potential issues:
-1. Entropy calculation (structural disorder based on directory organization)
-2. Impact radius estimation (average reference depth across modules)
-3. Breaking change detection (API stability and backward compatibility)
-4. Dependency cycle detection (circular dependencies between modules)
-
-Architecture entropy metric:
-    H = -Σ (p_i × log₂(p_i))
-    where p_i = probability of finding a file in category i
-
-Impact radius metric:
-    R = Σ (Depth_i × Weight_i) / N
-    where Weight_i is based on reference type (import > call > semantic)
-"""
+# Architecture review tool for SharedBrain B-OS.
+#
+# This tool analyzes the architecture quality and identifies potential issues:
+# 1. Entropy calculation (structural disorder based on directory organization)
+# 2. Impact radius estimation (average reference depth across modules)
+# 3. Breaking change detection (API stability and backward compatibility)
+# 4. Dependency cycle detection (circular dependencies between modules)
+#
+# Architecture entropy metric:
+#     H = -Σ (p_i × log₂(p_i))
+#     where p_i = probability of finding a file in category i
+#
+# Impact radius metric:
+#     R = Σ (Depth_i × Weight_i) / N
+#     where Weight_i is based on reference type (import > call > semantic)
 
 import argparse
 import ast
@@ -134,11 +132,11 @@ class ArchitectureReport:
 class DependencyGraph:
     """Graph representation of module dependencies."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.graph: dict[str, set[str]] = defaultdict(set)
         self.reverse_graph: dict[str, set[str]] = defaultdict(set)
 
-    def add_edge(self, from_module: str, to_module: str):
+    def add_edge(self, from_module: str, to_module: str) -> None:
         """Add a dependency edge."""
         self.graph[from_module].add(to_module)
         self.reverse_graph[to_module].add(from_module)
@@ -150,7 +148,7 @@ class DependencyGraph:
         rec_stack = set()
         path = []
 
-        def dfs(node: str):
+        def dfs(node: str) -> None:
             if node in rec_stack:
                 # Found a cycle
                 cycle_start = path.index(node)
@@ -190,7 +188,7 @@ class DependencyGraph:
 class ArchitectureAnalyzer:
     """Main architecture analysis engine."""
 
-    def __init__(self, root_dir: Path):
+    def __init__(self, root_dir: Path) -> None:
         self.root_dir = root_dir
         self.issues: list[ArchitectureIssue] = []
         self.dependency_graph = DependencyGraph()
@@ -234,7 +232,7 @@ class ArchitectureAnalyzer:
             module_metrics=module_metrics,
         )
 
-    def _scan_files(self):
+    def _scan_files(self) -> None:
         """Scan all Python files and organize by module."""
         for file_path in self.root_dir.rglob("*.py"):
             # Skip test files and caches
@@ -256,7 +254,7 @@ class ArchitectureAnalyzer:
 
             self.module_files[module].append(file_path)
 
-    def _analyze_dependencies(self):
+    def _analyze_dependencies(self) -> None:
         """Analyze dependencies between modules."""
         for module, files in self.module_files.items():
             for file_path in files:
@@ -270,7 +268,7 @@ class ArchitectureAnalyzer:
                 except OSError:
                     continue
 
-    def _extract_dependencies(self, tree: ast.AST, module: str, file_path: Path):
+    def _extract_dependencies(self, tree: ast.AST, module: str, file_path: Path) -> None:
         """Extract module dependencies from AST."""
         # Simple module name extraction
         for node in ast.walk(tree):
@@ -339,7 +337,7 @@ class ArchitectureAnalyzer:
 
         return total_radius / count if count > 0 else 0.0
 
-    def _find_orphans(self):
+    def _find_orphans(self) -> None:
         """Find orphan modules (no dependencies and no dependents)."""
         for module in self.module_files:
             in_degree = self.dependency_graph.get_in_degree(module)
@@ -357,7 +355,7 @@ class ArchitectureAnalyzer:
                     )
                 )
 
-    def _find_deep_modules(self):
+    def _find_deep_modules(self) -> None:
         """Find modules with excessive depth."""
         for module, _files in self.module_files.items():
             depth = len(module.split("/"))
@@ -435,7 +433,7 @@ class ArchitectureAnalyzer:
         return sum(self._count_lines(f) for files in self.module_files.values() for f in files)
 
 
-def print_report(report: ArchitectureReport):
+def print_report(report: ArchitectureReport) -> None:
     """Print architecture review report."""
     click.echo("\n" + "=" * 60)
     click.echo("ARCHITECTURE REVIEW REPORT")
@@ -497,7 +495,7 @@ def print_report(report: ArchitectureReport):
         click.echo("\n✅ No issues found!")
 
 
-def print_json_report(report: ArchitectureReport):
+def print_json_report(report: ArchitectureReport) -> None:
     """Print report in JSON format."""
     click.echo(json.dumps(report.to_dict(), indent=2))
 
