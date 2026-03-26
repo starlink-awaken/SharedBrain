@@ -19,30 +19,11 @@ from __future__ import annotations
 # 功能 ⊢ {Compliance_Monitor, Init_Compliance, Validate_Monitor}
 # =============================================================================
 
-"""
----
-Type: Monitor
-Status: Active
-Layer: L3
-Summary: Compliance monitoring and trend analysis for architecture governance
-Owner: bos-core
-Version: 1.0.0
-module: compliance_monitor
-organ: D-Immunity
----
-
-Compliance Monitor Component
-
-This module provides the ComplianceMonitor class that calculates compliance metrics,
-tracks trends, and generates reports based on architecture violations logged in the
-AuditLedger.
-
-Key Features:
-- Calculate overall and category-specific compliance percentages
-- Track compliance trends over time
-- Identify top violations
-- Generate reports in multiple formats (Markdown, JSON, HTML)
-"""
+# Compliance Monitor Component
+#
+# This module provides the ComplianceMonitor class that calculates compliance
+# metrics, tracks trends, and generates reports based on architecture
+# violations logged in the AuditLedger.
 
 import json
 import logging
@@ -56,7 +37,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -111,7 +92,7 @@ class ComplianceMonitor(BaseMembrane):
     reports in multiple formats.
     """
 
-    def __init__(self, audit_ledger):
+    def __init__(self, audit_ledger: object) -> None:
         """Initialize ComplianceMonitor.
 
         super().__init__()
