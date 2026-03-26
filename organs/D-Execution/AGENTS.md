@@ -4,7 +4,7 @@ Layer: L2
 Domain: organs
 Module: D-Execution
 Status: ACTIVE
-Updated: 2026-03-10
+Updated: 2026-03-26
 Authority: 3
 Compiled-From: []
 Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent, agent, BOS-URI]
@@ -61,6 +61,8 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 | `organs/swarm_lifecycle_manager.py` | Swarm 生命周期管理器 | 修改多 Agent 群体管理 |
 | `organs/snapshot_manager.py` | 快照管理器 | 修改执行态快照 |
 | `organs/structural_merger.py` | 结构合并器 | 修改结构化输出合并 |
+| `organs/sub_agent_runner.py` | 子智能体运行器 | 修改子任务并行分发、最小权限上下文传递 |
+| `organs/synthesis_engine.py` | 结果合成引擎 | 修改多 agent / sub-agent 结果合成逻辑 |
 | `organs/output_reshaper.py` | 输出格式重塑器 | 修改执行结果格式化 |
 | `organs/metabolic_monitor.py` | 代谢监控器，管理进程隔离盾 (Cgroups/Nice) | 修改资源消耗监控与物理隔离逻辑时 |
 | `organs/nks_task_planner.py` | NKS 任务规划器 | 修改基于知识图的任务规划 |

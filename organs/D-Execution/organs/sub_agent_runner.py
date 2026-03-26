@@ -12,6 +12,7 @@ Summary: 'SubAgentRunner: Orchestrates the parallel execution of specialized sub
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 from typing import Any
 
@@ -30,12 +31,32 @@ class SubAgentRunner(BaseMembrane):
         super().__init__(metadata_path="organs/D-Execution/organs/sub_agent_runner.py")
         self.dispatcher = ToolDispatcher()
 
-    async def run_task(self, task: dict[str, Any], context: dict[str, Any] = None, allowed_keys: list[str] = None) -> dict[str, Any]:
+    async def run_task(
+        self,
+        task: dict[str, Any],
+        context: dict[str, Any] | None = None,
+        allowed_keys: list[str] | None = None,
+    ) -> dict[str, Any]:
         """
         运行单个子任务，应用最小权限上下文。
         """
+        tool_id = str(task.get("tool_id") or task.get("tool") or "").strip()
         action = task.get("action")
         params = task.get("params", {})
+
+        if not tool_id:
+            return {
+                "id": task.get("id"),
+                "status": "error",
+                "message": "tool_id is required for sub-agent dispatch",
+            }
+
+        if not action:
+            return {
+                "id": task.get("id"),
+                "status": "error",
+                "message": "action is required for sub-agent dispatch",
+            }
 
         # 1. 上下文过滤 (Least Privilege)
         restricted_context = {}
@@ -49,13 +70,29 @@ class SubAgentRunner(BaseMembrane):
 
         try:
             # 转发至 ToolDispatcher
-            result = await self.dispatcher.call(action, params, context=restricted_context)
+            result = self.dispatcher.call(
+                tool_id,
+                action,
+                params,
+                context=restricted_context or None,
+            )
+            if inspect.isawaitable(result):
+                result = await result
+            if restricted_context:
+                if isinstance(result, dict):
+                    result = {**result, "context": restricted_context}
+                else:
+                    result = {"result": result, "context": restricted_context}
             return {"id": task.get("id"), "status": "success", "result": result}
         except Exception as e:  # noqa: BLE001
-            _log.error("❌ [SubAgentRunner] Task %s failed: %s", action, e)
+            _log.error("❌ [SubAgentRunner] Task %s::%s failed: %s", tool_id, action, e)
             return {"id": task.get("id"), "status": "error", "message": str(e)}
 
-    async def run_batch(self, tasks: list[dict[str, Any]], context: dict[str, Any] = None) -> list[dict[str, Any]]:
+    async def run_batch(
+        self,
+        tasks: list[dict[str, Any]],
+        context: dict[str, Any] | None = None,
+    ) -> list[dict[str, Any]]:
         """
         并行执行一批任务。
         """

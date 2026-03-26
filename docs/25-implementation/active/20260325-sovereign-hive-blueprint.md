@@ -820,6 +820,24 @@ HiveNode
 - 你能通过驾驶舱调度整个蜂巢
 - 子蜂巢可以开始扩展到家庭成员
 
+### Phase 6: Collective Synthesis and Sub-Agent Orchestration
+
+目标：
+
+- 将群体执行从“能分发”推进到“能合成”
+
+工作：
+
+- 子智能体并行分发器
+- 结果合成引擎
+- 最小权限上下文传递
+- 多 agent / sub-agent 结果统一消费面
+
+验收：
+
+- 复杂任务可被拆分、并行执行、再合成
+- 上层 cockpit / CLI 能直接消费合成后的结果
+
 ---
 
 ## 14. Priority Matrix

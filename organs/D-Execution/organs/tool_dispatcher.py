@@ -110,7 +110,13 @@ class ToolDispatcher(BaseMembrane):
 
         _log.info("[*] ToolDispatcher initialized with {loaded_count} tools")
 
-    def call(self, tool_id: str, action: str, params: dict[str, Any] = None) -> dict[str, Any]:
+    def call(
+        self,
+        tool_id: str,
+        action: str,
+        params: dict[str, Any] = None,
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """
         调用指定的工具
 
@@ -223,6 +229,8 @@ class ToolDispatcher(BaseMembrane):
                 "exit_code": result.returncode,
                 "affordance": "",
             }
+            if context:
+                response["context"] = dict(context)
 
             # 引入输出整形器 (Cognitive Guardrails)
             try:

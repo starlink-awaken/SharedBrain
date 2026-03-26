@@ -36,9 +36,11 @@ __all__ = [
     "Arena",
     "BenchmarkResult",
     "InstallContext",
+    "SubAgentRunner",
     "ParameterSchema",
     "Scenario",
     "ScenarioResult",
+    "SynthesisEngine",
     "ToolCall",
     "ToolRegistry",
     "ToolResult",
@@ -52,6 +54,14 @@ def __getattr__(name: str) -> type[object]:
         from .extension_interface import InstallContext
 
         return InstallContext
+    if name == "SubAgentRunner":
+        from .sub_agent_runner import SubAgentRunner
+
+        return SubAgentRunner
+    if name == "SynthesisEngine":
+        from .synthesis_engine import SynthesisEngine
+
+        return SynthesisEngine
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

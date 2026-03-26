@@ -26,8 +26,8 @@ async def test_parallel_dispatch_logic():
     runner = SubAgentRunner()
 
     tasks = [
-        {"id": "t1", "action": "A", "params": {}},
-        {"id": "t2", "action": "B", "params": {}}
+        {"id": "t1", "tool_id": "test-tool", "action": "A", "params": {}},
+        {"id": "t2", "tool_id": "test-tool", "action": "B", "params": {}}
     ]
 
     # Mock ToolDispatcher
@@ -52,7 +52,11 @@ async def test_least_privilege_context_injection():
     with patch("organs.D_Execution.organs.tool_dispatcher.ToolDispatcher.call",
                new_callable=AsyncMock) as mock_call:
 
-        await runner.run_task({"action": "TEST"}, context=full_context, allowed_keys=restricted_keys)
+        await runner.run_task(
+            {"tool_id": "test-tool", "action": "TEST"},
+            context=full_context,
+            allowed_keys=restricted_keys,
+        )
 
         _, kwargs = mock_call.call_args
         passed_context = kwargs.get("context", {})
