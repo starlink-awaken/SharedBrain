@@ -19,28 +19,26 @@ from __future__ import annotations
 # 功能 ⊢ {Violation_Mapper, Init_Violation, Validate_Mapper}
 # =============================================================================
 
-"""
----
-Type: Guard
-Status: Active
-Layer: L3
-Summary: Maps architecture violations to immunity threat levels for ImmunityGuard
-Owner: bos-core
-Version: 1.0.0
-module: violation_mapper
-organ: D-Immunity
----
-
-Violation Mapper Component
-
-This module provides the ViolationMapper class that maps detected architecture
-violations to threat levels and formats them for the ImmunityGuard system.
-
-Key Features:
-- Maps violations to threat levels (TL1-TL5) using GovernanceRules
-- Formats violations for ImmunityGuard.respond_to_threat() interface
-- Provides ArchitectureViolation dataclass for violation representation
-"""
+# ---
+# Type: Guard
+# Status: Active
+# Layer: L3
+# Summary: Maps architecture violations to immunity threat levels for ImmunityGuard
+# Owner: bos-core
+# Version: 1.0.0
+# module: violation_mapper
+# organ: D-Immunity
+# ---
+#
+# Violation Mapper Component
+#
+# This module provides the ViolationMapper class that maps detected architecture
+# violations to threat levels and formats them for the ImmunityGuard system.
+#
+# Key Features:
+# - Maps violations to threat levels (TL1-TL5) using GovernanceRules
+# - Formats violations for ImmunityGuard.respond_to_threat() interface
+# - Provides ArchitectureViolation dataclass for violation representation
 
 import logging
 import uuid
@@ -55,7 +53,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -92,7 +90,7 @@ class ArchitectureViolation:
     line_number: int | None = None
     context: dict | None = field(default_factory=dict)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Validate violation data after initialization."""
         # Ensure threat_level is in valid range
         if not 1 <= self.threat_level <= 5:
@@ -119,7 +117,7 @@ class ViolationMapper(BaseMembrane):
     them for ImmunityGuard.respond_to_threat().
     """
 
-    def __init__(self, governance_rules: GovernanceRules):
+    def __init__(self, governance_rules: GovernanceRules) -> None:
         """Initialize ViolationMapper with governance rules.
 
         super().__init__()
