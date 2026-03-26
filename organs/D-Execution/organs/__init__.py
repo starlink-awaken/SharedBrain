@@ -18,6 +18,9 @@ from __future__ import annotations
 import importlib
 import logging
 
+from .arena_harness import Arena, BenchmarkResult, Scenario, ScenarioResult, make_standard_scenarios
+from .tool_registry import ParameterSchema, ToolCall, ToolRegistry, ToolResult, ToolSchema
+
 _log = logging.getLogger(__name__)
 
 # =============================================================================
@@ -28,8 +31,6 @@ _log = logging.getLogger(__name__)
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, Init)}
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
-from .arena_harness import Arena, BenchmarkResult, Scenario, ScenarioResult, make_standard_scenarios
-from .tool_registry import ParameterSchema, ToolCall, ToolRegistry, ToolResult, ToolSchema
 
 __all__ = [
     "Arena",
@@ -46,7 +47,7 @@ __all__ = [
 ]
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> type[object]:
     if name == "InstallContext":
         from .extension_interface import InstallContext
 
