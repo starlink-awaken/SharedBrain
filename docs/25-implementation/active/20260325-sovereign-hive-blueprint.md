@@ -589,6 +589,7 @@ HiveNode
 - 主原型：治理
 - 副原型：专业
 - 作用：长期事实编年、决策沉淀、谱系记录
+- 实现入口：`bos genesis historian describe/spawn`
 
 ---
 

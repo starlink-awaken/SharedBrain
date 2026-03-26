@@ -230,6 +230,11 @@ Tags:
 - [x] 为 `bos execution synthesize` 补齐 batch dispatch + synthesis CLI 契约测试
 - [x] 为 `SubAgentRunner.run_batch()` 增加 `allowed_keys` 透传支持，打通最小权限上下文链路
 
+## Phase 11 — P7 First Application Role Expansion
+
+- [x] 让 `bos genesis historian` 暴露为个人编年与谱系记录入口
+- [x] 为 `bos genesis historian` 补齐 describe / spawn CLI 契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力

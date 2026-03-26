@@ -574,12 +574,47 @@ def _seed_default_library() -> TemplateLibrary:
             mutation_policy={"allow_mutation": True, "scope": "hive"},
         )
     )
+    library.register_role(
+        RoleTemplate(
+            template_id="reserved_historian_v1",
+            role_id="reserved_historian",
+            prototype_id="governor_v1",
+            owner_id="",
+            description="Chronicle, lineage, and decision-record assistant.",
+            primary_archetype="governor",
+            secondary_archetypes=["specialist"],
+            identity_profile={
+                "decision_style": "observant",
+                "control_plane": "history",
+                "escalation_target": "root",
+            },
+            persona_profile={
+                "tone": "steady",
+                "strategy": "memory-first",
+            },
+            skill_bundle=["chronicle", "archive", "synthesize"],
+            tool_bundle=["docs", "archive", "timeline"],
+            memory_mounts=["history/chronicle", "history/lineage"],
+            governance={
+                "risk_tier": "medium",
+                "sovereignty_level": "governed",
+                "control_plane": "history",
+                "status": "ACTIVE",
+            },
+            spawn_policy={"allow_spawn": True},
+            mutation_policy={"allow_mutation": True, "scope": "history"},
+        )
+    )
 
     library.register_hive(
         HiveTemplate(
             template_id="personal_hive_v1",
             description="A single principal's private hive.",
-            default_role_templates=["digital_twin_v1", "work_assistant_v1"],
+            default_role_templates=[
+                "digital_twin_v1",
+                "work_assistant_v1",
+                "reserved_historian_v1",
+            ],
             shared_memory_mounts=["personal/shared"],
             governance={"sovereignty_level": "personal", "scope": "personal"},
             spawn_policy={"allow_member_spawn": False},
