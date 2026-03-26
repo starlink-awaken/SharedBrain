@@ -9,7 +9,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -65,7 +65,9 @@ class SignatureValidator(BaseMembrane):
     密钥管理：通过密钥管理系统 (KMS)
     """
 
-    def __init__(self, public_key_path: str | None = None, private_key_path: str | None = None):
+    def __init__(
+        self, public_key_path: str | None = None, private_key_path: str | None = None
+    ) -> None:
         super().__init__()
         self._public_key = None
         self._private_key = None
@@ -96,7 +98,7 @@ class SignatureValidator(BaseMembrane):
         if private_key_path:
             self._private_key = self._load_private_key(private_key_path)
 
-    def _load_public_key(self, path: str):
+    def _load_public_key(self, path: str) -> object | None:
         """加载公钥"""
         if not self._cryptography_available:
             return None
@@ -106,7 +108,7 @@ class SignatureValidator(BaseMembrane):
                 f.read(), backend=self._default_backend()
             )
 
-    def _load_private_key(self, path: str):
+    def _load_private_key(self, path: str) -> object | None:
         """加载私钥"""
         if not self._cryptography_available:
             return None
@@ -186,7 +188,7 @@ class SignatureValidator(BaseMembrane):
             _log.debug("signature verification error: %s", e)
             return False
 
-    def sign_yaml_file(self, yaml_path: str, signature_path: str):
+    def sign_yaml_file(self, yaml_path: str, signature_path: str) -> None:
         """
         对 YAML 文件生成签名
 
@@ -221,7 +223,7 @@ class SignatureValidator(BaseMembrane):
 
         return self.verify(content, signature)
 
-    def generate_key_pair(self, private_key_path: str, public_key_path: str):
+    def generate_key_pair(self, private_key_path: str, public_key_path: str) -> None:
         """
         生成新的密钥对
 
