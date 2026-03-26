@@ -147,6 +147,57 @@ def test_domain_capability_catalog_preserves_collective_runtime_metadata(tmp_pat
         "tool_permissions": ["search"],
         "memory_mounts": ["domain:work"],
     }
+    assert record.node_registration_metadata == {
+        "node_id": "collective-record",
+        "domain": "D-Execution",
+        "extension_type": "unified_extension",
+        "endpoint": "bos://execution/extension/collective-record",
+        "status": "active",
+        "owner_id": "@Prime",
+        "parent_node_id": "root-work",
+        "run_mode": "collective",
+        "risk_tier": "high",
+        "governance_scope": "work-hive",
+        "tool_permissions": ["search"],
+        "memory_mounts": ["domain:work"],
+    }
+
+
+def test_domain_capability_catalog_register_manifest_normalizes_node_registration(tmp_path):
+    """Manifest registration should project a node-governance view into the catalog."""
+
+    catalog = DomainCapabilityCatalog(db_path=str(tmp_path / "catalog.db"))
+    manifest = ExtensionManifest(
+        extension_id="collective-manifest",
+        version="1.0.0",
+        name="Collective Manifest",
+        description="Collective runtime aware extension",
+        author="Test",
+        capabilities=["analysis"],
+        endpoint="bos://execution/extension/collective-manifest",
+        owner_id="@Prime",
+        parent_node_id="work-root",
+        run_mode="collective",
+        risk_tier="medium",
+        governance_scope="work-hive",
+        tool_permissions=["search", "report"],
+        memory_mounts=["domain:work"],
+    )
+
+    assert catalog.register_manifest(
+        manifest,
+        domain="D-Execution",
+        extension_type="unified_extension",
+        metadata={"description": manifest.description},
+    )
+
+    record = catalog.get_extension("collective-manifest")
+
+    assert record is not None
+    assert record.metadata["description"] == "Collective runtime aware extension"
+    assert record.node_registration_metadata["node_id"] == "collective-manifest"
+    assert record.node_registration_metadata["governance_scope"] == "work-hive"
+    assert record.node_registration_metadata["tool_permissions"] == ["search", "report"]
 
 
 def test_installed_extension_supports_collective_runtime_metadata():

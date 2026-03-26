@@ -70,6 +70,19 @@ class ExtensionManifest:
     tool_permissions: list[str] = field(default_factory=list)
     memory_mounts: list[str] = field(default_factory=list)
 
+    @property
+    def registration_metadata(self) -> dict[str, Any]:
+        """Return the normalized governance registration view for catalog use."""
+        return {
+            "owner_id": self.owner_id,
+            "parent_node_id": self.parent_node_id,
+            "run_mode": self.run_mode,
+            "risk_tier": self.risk_tier,
+            "governance_scope": self.governance_scope,
+            "tool_permissions": list(self.tool_permissions),
+            "memory_mounts": list(self.memory_mounts),
+        }
+
 
 class UnifiedExtension(BosPlugin, ISynapseWorker):
     """
@@ -395,26 +408,16 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
 
             catalog = get_capability_catalog()
             manifest = self.get_manifest()
-
-            catalog.register_extension(
-                extension_id=manifest.extension_id,
+            catalog.register_manifest(
+                manifest,
                 domain="D-Execution",
                 extension_type="unified_extension",
-                capabilities=manifest.capabilities,
-                endpoint=manifest.endpoint,
                 metadata={
                     "version": manifest.version,
                     "author": manifest.author,
                     "description": manifest.description,
                     "cost_class": manifest.cost_class,
                     "mode": manifest.mode,
-                    "owner_id": manifest.owner_id,
-                    "parent_node_id": manifest.parent_node_id,
-                    "run_mode": manifest.run_mode,
-                    "risk_tier": manifest.risk_tier,
-                    "governance_scope": manifest.governance_scope,
-                    "tool_permissions": manifest.tool_permissions,
-                    "memory_mounts": manifest.memory_mounts,
                 },
             )
 

@@ -64,6 +64,18 @@ class ExtensionRecord:
         )
         return {key: self.metadata[key] for key in keys if key in self.metadata}
 
+    @property
+    def node_registration_metadata(self) -> dict[str, Any]:
+        """Return the normalized node-governance registration view."""
+        return {
+            "node_id": self.extension_id,
+            "domain": self.domain,
+            "extension_type": self.extension_type,
+            "endpoint": self.endpoint,
+            "status": self.status,
+            **self.governance_metadata,
+        }
+
 
 class DomainCapabilityCatalog(BaseMembrane):
     """
@@ -222,6 +234,28 @@ class DomainCapabilityCatalog(BaseMembrane):
             except sqlite3.Error as e:
                 _log.error("Failed to register extension %s: %s", extension_id, e)
                 return False
+
+    def register_manifest(
+        self,
+        manifest: Any,
+        *,
+        domain: str,
+        extension_type: str,
+        metadata: dict[str, Any] | None = None,
+    ) -> bool:
+        """Register an extension-like manifest through the normalized node view."""
+        merged_metadata = dict(metadata or {})
+        registration_view = getattr(manifest, "registration_metadata", {}) or {}
+        if isinstance(registration_view, dict):
+            merged_metadata.update(registration_view)
+        return self.register_extension(
+            extension_id=str(manifest.extension_id),
+            domain=domain,
+            extension_type=extension_type,
+            capabilities=list(manifest.capabilities),
+            endpoint=str(manifest.endpoint),
+            metadata=merged_metadata,
+        )
 
     def unregister_extension(self, extension_id: str) -> bool:
         """Unregister an extension."""
