@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-"""Regex-based input validation for BOS URIs and payloads."""
+# Regex-based input validation for BOS URIs and payloads.
 
 import re
 
