@@ -44,11 +44,11 @@ _log = logging.getLogger(__name__)
 
 
 class SelfHealer(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/self_healer.py")
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
 
-    def heal_file(self, rel_path: str):
+    def heal_file(self, rel_path: str) -> None:
         """执行单体修复逻辑"""
         full_path = self.root / rel_path
         if not full_path.exists():
