@@ -24,6 +24,8 @@ import argparse
 import sys
 from typing import Any
 
+import click
+
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback)
 # ---------------------------------------------------------------------------
@@ -57,15 +59,13 @@ except ImportError:
     def print_success(msg: str) -> None:
         click.echo(f"[OK] {msg}")
 
-    def create_table(title: str, columns: list[str]) -> Any:
+    def create_table(title: str, columns: list[str]) -> object | None:
         return None
 
 
 # ---------------------------------------------------------------------------
 # TenantManager import
 # ---------------------------------------------------------------------------
-import click
-
 from nucleus.interfaces.tenant import (  # noqa: E402
     TenantManager,
 )
