@@ -134,7 +134,7 @@ class ExtensionSecurityValidator(BaseMembrane):
     # Maximum score before failing
     MAX_ACCEPTABLE_SCORE = 30
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D_Immunity/organs/extension_security_validator.py")
 
         self._syntax_auditor = SyntaxAuditor()
@@ -471,7 +471,7 @@ class CodeSignatureValidator:
     Phase 2 placeholder - full implementation in Phase 4 with PKI.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._trusted_keys: set[str] = set()
 
     def add_trusted_key(self, public_key_pem: str) -> None:
