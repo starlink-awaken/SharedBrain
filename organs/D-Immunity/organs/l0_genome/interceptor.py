@@ -12,7 +12,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -73,7 +73,7 @@ class RuleInterceptor(BaseMembrane):
     不可旁路：是
     """
 
-    def __init__(self, rule_engine: RuleEngine):
+    def __init__(self, rule_engine: RuleEngine) -> None:
         super().__init__()
         self._rule_engine = rule_engine
         self._enabled = True
@@ -166,16 +166,16 @@ class RuleInterceptor(BaseMembrane):
 
         return None
 
-    def _log_violation(self, violation: RuleViolation):
+    def _log_violation(self, violation: RuleViolation) -> None:
         """记录违规日志"""
         self._violation_logger.log(violation)
 
-    def enable(self):
+    def enable(self) -> None:
         """启用拦截器"""
         self._enabled = True
         logger.info("规则拦截器已启用")
 
-    def disable(self):
+    def disable(self) -> None:
         """
         禁用拦截器
 
