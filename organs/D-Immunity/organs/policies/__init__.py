@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-"""D-Immunity security policies package."""
+# D-Immunity security policies package.
 
 import enum
 from dataclasses import dataclass, field
@@ -39,17 +39,6 @@ class PolicyResult:
         return self.verdict == PolicyVerdict.DENY
 
 
-from organs.D_Immunity.organs.policies.anomaly_detection_policy import AnomalyDetectionPolicy
-from organs.D_Immunity.organs.policies.audit_trail_policy import AuditTrailPolicy
-from organs.D_Immunity.organs.policies.input_sanitizer_policy import InputSanitizerPolicy
-from organs.D_Immunity.organs.policies.integrity_check_policy import IntegrityCheckPolicy
-from organs.D_Immunity.organs.policies.network_isolation_policy import NetworkIsolationPolicy
-from organs.D_Immunity.organs.policies.privilege_escalation_policy import PrivilegeEscalationPolicy
-from organs.D_Immunity.organs.policies.rate_limit_policy import RateLimitPolicy
-from organs.D_Immunity.organs.policies.resource_quota_policy import ResourceQuotaPolicy
-from organs.D_Immunity.organs.policies.secret_rotation_policy import SecretRotationPolicy
-from organs.D_Immunity.organs.policies.session_timeout_policy import SessionTimeoutPolicy
-
 __all__ = [
     "PolicyResult",
     "PolicyVerdict",
@@ -64,3 +53,47 @@ __all__ = [
     "IntegrityCheckPolicy",
     "AnomalyDetectionPolicy",
 ]
+
+
+def __getattr__(name: str) -> type[object]:
+    if name == "AnomalyDetectionPolicy":
+        from organs.D_Immunity.organs.policies.anomaly_detection_policy import AnomalyDetectionPolicy
+
+        return AnomalyDetectionPolicy
+    if name == "AuditTrailPolicy":
+        from organs.D_Immunity.organs.policies.audit_trail_policy import AuditTrailPolicy
+
+        return AuditTrailPolicy
+    if name == "InputSanitizerPolicy":
+        from organs.D_Immunity.organs.policies.input_sanitizer_policy import InputSanitizerPolicy
+
+        return InputSanitizerPolicy
+    if name == "IntegrityCheckPolicy":
+        from organs.D_Immunity.organs.policies.integrity_check_policy import IntegrityCheckPolicy
+
+        return IntegrityCheckPolicy
+    if name == "NetworkIsolationPolicy":
+        from organs.D_Immunity.organs.policies.network_isolation_policy import NetworkIsolationPolicy
+
+        return NetworkIsolationPolicy
+    if name == "PrivilegeEscalationPolicy":
+        from organs.D_Immunity.organs.policies.privilege_escalation_policy import PrivilegeEscalationPolicy
+
+        return PrivilegeEscalationPolicy
+    if name == "RateLimitPolicy":
+        from organs.D_Immunity.organs.policies.rate_limit_policy import RateLimitPolicy
+
+        return RateLimitPolicy
+    if name == "ResourceQuotaPolicy":
+        from organs.D_Immunity.organs.policies.resource_quota_policy import ResourceQuotaPolicy
+
+        return ResourceQuotaPolicy
+    if name == "SecretRotationPolicy":
+        from organs.D_Immunity.organs.policies.secret_rotation_policy import SecretRotationPolicy
+
+        return SecretRotationPolicy
+    if name == "SessionTimeoutPolicy":
+        from organs.D_Immunity.organs.policies.session_timeout_policy import SessionTimeoutPolicy
+
+        return SessionTimeoutPolicy
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
