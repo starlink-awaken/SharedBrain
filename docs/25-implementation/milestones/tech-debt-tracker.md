@@ -3,7 +3,7 @@ Type: Document
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-03-16'
+Updated: '2026-03-26'
 Layer: L1
 Authority: nucleus/Z-Core/L1-Intent/
 Created: 2026-03-07
@@ -38,6 +38,14 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-023 | 包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层） | 深度扫描 2026-03-10 | P1 | mypy/ruff 全量扫描可靠性 | PARTIAL — bin/check_import_topology.py 上线，检测到 32 处 nucleus→organs 反向引用 |
 | TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | OPEN |
 | TD-025 | config 包导入结构缺失导致测试失败 | 本次修复 | P0 | 测试可用性 / 系统稳定性 | ✅ RESOLVED |
+
+## 2026-03-26 剩余高价值 TODO 落盘
+
+- `TD-002` 仍处于 `IN_PROGRESS`：现有类型清理已经推进，但 `organs/` 历史模块仍需继续补注解和收束导入。
+- `TD-021` 仍为 `PARTIAL`：传统测试对顶层模块导入的依赖尚未完全清除，测试收集稳定性还不算彻底收官。
+- `TD-023` 仍为 `PARTIAL`：包拓扑 / 别名目录 / `D-*` 命名仍阻碍全仓静态分析可靠性。
+- `TD-024` 仍为 `OPEN`：测试收集环境纯度问题还在，后台线程副作用、磁盘配额泄漏和缺失 API 仍需继续清理。
+- Memory sovereignty 已完成第一阶段；第二阶段剩余目标是其余 memory service 读模型统一接入 `MemorySovereigntyContext`，优先候选为 `context_sandbox.py` 与 `memory_sifter.py`。
 
 ## TD-002 阶段进展（2026-03-10）
 
