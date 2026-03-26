@@ -9,7 +9,9 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Protocol
 
 import click
 from rich.console import Console
@@ -22,6 +24,21 @@ _HARVEST_RUNTIME_ERRORS = (
     RuntimeError,
     ValueError,
 )
+
+
+class _HarvestSourceLike(Protocol):
+    type: str
+    enabled: bool
+    schedule: str
+    source_id: str
+
+
+class _SingleSourceRegistryLike(Protocol):
+    def get_source(self, source_id: str) -> _HarvestSourceLike | None: ...
+
+
+class _AllSourcesRegistryLike(Protocol):
+    sources: Mapping[str, _HarvestSourceLike]
 
 
 def handle_harvest_run(args: argparse.Namespace) -> None:
@@ -74,7 +91,11 @@ def handle_harvest_run(args: argparse.Namespace) -> None:
         click.echo(f"[错误] 收割失败: {exc}")
 
 
-def _run_harvest_single(source_id: str, registry, markdown_storage) -> None:
+def _run_harvest_single(
+    source_id: str,
+    registry: _SingleSourceRegistryLike,
+    markdown_storage: object,
+) -> None:
     """运行单个数据源的收割
 
     Args:
@@ -105,7 +126,7 @@ def _run_harvest_single(source_id: str, registry, markdown_storage) -> None:
         click.echo(f"[错误] 收割 {source_id} 失败: {exc}")
 
 
-def _run_harvest_all(registry, markdown_storage) -> None:
+def _run_harvest_all(registry: _AllSourcesRegistryLike, markdown_storage: object) -> None:
     """运行所有启用数据源的收割
 
     Args:
