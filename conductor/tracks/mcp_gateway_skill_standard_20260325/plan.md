@@ -1,11 +1,11 @@
 # Implementation Plan: MCP Gateway & Skill Standard (TRK-029-SYS)
 
-## Phase 1: Skill Standard & Registry
+## Phase 1: Skill Standard & Registry [checkpoint: b5f343e]
 - [x] Task: Create top-level `skills/` (df1d51b) directory and `.skill` (Markdown) template.
 - [x] Task: Implement `SkillLoader` (df1d51b) in `nucleus/Z_Core/L0_Genome/skill_loader.py`.
     - [ ] Support parsing Markdown frontmatter and JSON tool schemas.
 - [x] Task: TDD - Verify loading (df1d51b) and validation of a `.skill` file.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Skills' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 1 (b5f343e): Skills' (Protocol in workflow.md)
 
 ## Phase 2: MCP Server (The Gateway)
 - [ ] Task: Implement `BOS-MCP-Server` in `organs/D_Gateway/organs/mcp_server.py`.
