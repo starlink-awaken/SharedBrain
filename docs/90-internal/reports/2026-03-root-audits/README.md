@@ -1,48 +1,59 @@
 ---
-Type: ReportIndex
+Type: DomainNavigator
+Layer: L3
+Domain: docs/internal/reports/2026-03-root-audits
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Codex'
-Updated: '2026-03-15'
-Authority: docs/AGENTS.md
-Layer: L4
-Domain: reports
-Summary: Root audit/report migration index for documents moved out of the repository root on 2026-03-15.
-Tags:
-- reports
-- audits
-- root-cleanup
-- migration
+Updated: 2026-03-26
+Authority: docs/90-internal/reports/README.md
+Keywords: [reports, audits, root, truth-freeze, health]
+Summary: Root audit report navigator for March 2026 audit materials.
 ---
 
-# 2026-03 Root Audit Migration Index
+# 🔎 docs/90-internal/reports/2026-03-root-audits/ — Root Audit Reports
 
-This directory contains audit and report documents that were previously stored in the repository root and were moved here during the 2026-03-15 root cleanup.
+## 🗺️ 位置与职责
 
-## Moved audit and report documents
+> 该目录存放根审计、健康检查、真值冻结与代码质量审阅材料。
 
-- `ARCHITECTURAL_AUDIT_2026-03-13.md`
-- `ARCHITECTURAL_AUDIT_REPORT_2026.md`
-- `CLI_TRUTH_FREEZE_AUDIT.md`
-- `CODE_QUALITY_ANALYSIS.md`
-- `DEBT_AUDIT_LIST.md`
-- `DEBT_AUDIT_REPORT.md`
-- `HEALTH_AUDIT_EVIDENCE.txt`
-- `HEALTH_AUDIT_INDEX.md`
-- `HEALTH_AUDIT_SUMMARY.md`
-- `HEALTH_STATUS_METRICS_AUDIT_2026-03-14.md`
-- `PHASE1_STABILITY_AUDIT.md`
-- `PHASE1_STABILITY_REPORT.md`
-- `TRUTH_FREEZE_AUDIT_2026-03-14.md`
+## 📁 路由表
 
-## Related generated artifacts
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 审计总入口 | 首次进入该报告目录 |
+| `architectural-audit-report-2026.md` | 架构审计报告 | 查看架构审计 |
+| `architectural-audit-2026-03-13.md` | 架构审计补充 | 查看审计细节 |
+| `health-audit-summary.md` | 健康审计摘要 | 查看健康检查 |
+| `health-status-metrics-audit-2026-03-14.md` | 健康状态指标审计 | 查看指标审计 |
+| `truth-freeze-audit-2026-03-14.md` | 真值冻结审计 | 查看真值冻结 |
+| `code-quality-analysis.md` | 代码质量分析 | 查看质量分析 |
+| `code-quality-improvements.md` | 代码质量改进 | 查看改进措施 |
+| `debt-audit-report.md` | 债务审计报告 | 查看债务审计 |
+| `phase1-stability-report.md` | Phase 1 稳定性报告 | 查看稳定性结论 |
 
-The following machine-generated artifacts were moved to `output/reports/2026-03-root-audits/`:
+## ✍️ 操作规范
 
-- `coverage.json`
-- `debt_audit_report.json`
+- 审计类文档以事实和结论为主，不写活跃任务
+- 新增审计材料时保持报告与证据文件一一对应
 
-## Notes
+## 🔗 依赖关系
 
-- `findings.md`, `progress.md`, and `task_plan.md` were intentionally left at the repository root because they are still used as active session/process artifacts.
-- `bin/` and `conductor/` were intentionally excluded from this cleanup because they are being modified by other agents in the current workspace.
+- 上级导航：`docs/90-internal/reports/README.md`
+- 内部治理：`docs/90-internal/governance/README.md`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/reports/2026-03-root-audits/README.md
+```
+
+## 📚 文档位置
+
+- [architectural-audit-report-2026.md](architectural-audit-report-2026.md)
+- [health-audit-summary.md](health-audit-summary.md)
+- [truth-freeze-audit-2026-03-14.md](truth-freeze-audit-2026-03-14.md)
+
+## 🔄 如何更新本文件
+
+- 新增审计文件时更新路由表
+- 审计结论变化时同步摘要
+- 每次修改后更新 `Updated:` 字段

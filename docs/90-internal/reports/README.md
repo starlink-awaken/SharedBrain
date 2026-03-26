@@ -1,134 +1,57 @@
 ---
-Type: Index
+Type: DomainNavigator
+Layer: L2
+Domain: docs/internal/reports
 Status: ACTIVE
-Layer: L4
-Summary: Internal Reports Index - Project completion reports and implementation summaries
-Created: '2026-03-07'
-Updated: '2026-03-07'
-Tags:
-  - reports
-  - index
-  - internal
-Authority: docs/AGENTS.md
+Updated: 2026-03-26
+Authority: docs/90-internal/AGENTS.md
+Keywords: [reports, internal, completion, summary, audit]
+Summary: Internal reports navigator for completion reports, audits, and implementation summaries.
 ---
 
-# Internal Reports
+# 📑 docs/90-internal/reports/ — Internal Reports
 
-Project completion reports and implementation summaries organized by date and task.
+## 🗺️ 位置与职责
 
-## 📂 Report Structure
+> `docs/90-internal/reports/` 存放内部完成报告、实施总结与审计报告。
 
-Reports are organized by date and task:
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 报告总入口 | 首次进入 reports 目录 |
+| `2026-03-07-file-management/` | 文件管理架构实施报告 | 查阅文件管理历史 |
+| `2026-03-07-cleanup/` | 代码清理报告 | 查阅清理历史 |
+| `2026-03-07-invalid-organ-directories/` | 无效目录修复报告 | 查阅目录修复历史 |
+| `2026-03-root-audits/` | 根审计报告 | 查阅根目录审计历史 |
+
+## ✍️ 操作规范
+
+- 报告记录事实、结论和遗留问题，不写成新的活跃计划
+- 每个任务目录保留 README 作为索引
+- 若报告内容演变为长期规范，应迁移到 governance 或 active docs
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/90-internal/README.md`
+- 相关归档：`docs/90-internal/archive/README.md`
+- 相关治理：`docs/90-internal/governance/README.md`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/reports/README.md
 ```
-reports/
-├── YYYY-MM-DD-{task-name}/
-│   ├── README.md                    # Task overview and index
-│   ├── {NN}-{report-name}.md        # Individual reports (numbered)
-│   └── {NN}-{report-name}-zh.md     # Chinese versions (with -zh suffix)
-└── README.md                        # This file
-```
 
-## 📊 Available Reports
+## 📚 文档位置
 
-### 2026-03-07: File Management Architecture
-**Directory**: `2026-03-07-file-management/`  
-**Status**: ✅ COMPLETE  
-**Duration**: ~2 hours (13:30 - 14:15)
+- [2026-03-07-file-management/README.md](2026-03-07-file-management/README.md)
+- [2026-03-07-cleanup/README.md](2026-03-07-cleanup/README.md)
+- [2026-03-07-invalid-organ-directories/README.md](2026-03-07-invalid-organ-directories/README.md)
+- [2026-03-root-audits/README.md](2026-03-root-audits/README.md)
 
-Complete 5-phase implementation of file management architecture:
-- Phase 1: Directory structure creation
-- Phase 2: File migration (21 databases, 1 log file)
-- Phase 3: Code reference updates (42 files, 55 replacements)
-- Phase 4: Automated governance (6 hooks, 3 scripts)
-- Phase 5: Validation and optimization
+## 🔄 如何更新本文件
 
-**Key Achievements**:
-- 21 databases migrated (148.1 MB)
-- Hardcoded paths reduced by 74%
-- 100% success rate, 0 errors
-
-**Documents**:
-- `00-proposal-zh.md` - 文件管理架构方案
-- `01-implementation-report.md` - Detailed implementation report
-- `02-final-migration-report.md` - Executive summary
-- `03-summary-zh.md` - 项目完成总结
-- `04-completion-notice-zh.md` - 项目完成通知
-
-### 2026-03-07: Code Cleanup
-**Directory**: `2026-03-07-cleanup/`  
-**Status**: ✅ COMPLETE  
-**Duration**: ~1 hour (14:00 - 14:35)
-
-Comprehensive cleanup of deprecated files and compatibility layers:
-- Deprecated file cleanup (14 files removed)
-- Compatibility layer removal (Role Permissions, URI)
-- Database migration verification and cleanup
-
-**Key Achievements**:
-- 14 deprecated redirect files removed
-- 10 empty directories cleaned
-- 3 database files cleaned (~53 KB)
-- 26 lines of deprecated code removed
-
-**Documents**:
-- `01-deprecated-files-cleanup.md` - Deprecated files cleanup report
-- `02-code-cleanup-notice-zh.md` - 代码清理完成通知
-- `03-compatibility-cleanup.md` - Compatibility layer cleanup report
-- `04-cleanup-completion-notice-zh.md` - 清理工作完成通知
-
-## 📋 Naming Conventions
-
-### Report Directories
-- Format: `YYYY-MM-DD-{task-name}/`
-- Example: `2026-03-07-file-management/`
-
-### Report Files
-- Format: `{NN}-{descriptive-name}.md`
-- Chinese: `{NN}-{descriptive-name}-zh.md`
-- Examples:
-  - `01-implementation-report.md`
-  - `02-code-cleanup-notice-zh.md`
-
-### Numbering
-- `00-` - Proposals and planning documents
-- `01-` - Primary implementation reports
-- `02-` - Secondary reports and summaries
-- `03-` - Additional analysis and details
-- `04-` - Completion notices and announcements
-
-## 🔍 Finding Reports
-
-### By Date
-Reports are organized chronologically by directory name (YYYY-MM-DD prefix).
-
-### By Task
-Each task has its own directory with a descriptive name.
-
-### By Language
-- English reports: Standard `.md` extension
-- Chinese reports: `-zh.md` suffix
-
-### By Type
-- Implementation reports: Detailed technical documentation
-- Completion notices: Brief summaries for team communication
-- Summaries: Executive overviews with key metrics
-
-## 📝 Adding New Reports
-
-1. Create task directory: `reports/YYYY-MM-DD-{task-name}/`
-2. Add README.md with task overview
-3. Add numbered reports: `{NN}-{report-name}.md`
-4. Use `-zh` suffix for Chinese documents
-5. Update this index
-
-## 🔗 Related Sections
-
-- **Plans**: `docs/90-internal/plans/` - Planning documents
-- **Archive**: `docs/90-internal/archive/` - Historical documents
-- **ADRs**: `docs/90-internal/adr/` - Architectural decisions
-- **Debt**: `docs/90-internal/debt/` - Technical debt tracking
-
----
-
-**Maintainer**: Architecture Team  
-**Last Updated**: 2026-03-07
+- 新增报告目录时更新路由表
+- 报告状态变化时同步目录 README
+- 每次修改后更新 `Updated:` 字段

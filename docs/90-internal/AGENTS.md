@@ -1,11 +1,11 @@
 ---
-Type: Guide
+Type: DomainNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-Layer: L2
+Layer: L1
 Domain: docs
 Module: 90-internal
 Summary: Navigator and operating guide for internal governance, ADR, debt, and report documents.

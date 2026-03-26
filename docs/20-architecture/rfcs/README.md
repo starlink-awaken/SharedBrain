@@ -1,57 +1,51 @@
 ---
-Type: Index
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Authority: docs/AGENTS.md
-Updated: '2026-03-14'
+Type: DomainNavigator
 Layer: L2
-Summary: Index of architecture RFC documents for significant cross-cutting changes.
-Tags:
-- architecture
-- rfc
-- index
-- governance
+Domain: docs/architecture/rfcs
+Status: ACTIVE
+Updated: 2026-03-26
+Authority: docs/20-architecture/AGENTS.md
+Keywords: [rfc, architecture, proposal, governance]
+Summary: RFC navigator for architecture proposals and cross-cutting change requests.
 ---
 
-## 0. 形式化摘要 ≝
+# 🧾 docs/20-architecture/rfcs/ — RFC Navigator
 
-```logic
-Document(ArchitectureRFCIndex) :
-    Define(Goal)    : 为重大架构提案与跨切面契约变更提供 RFC 导航入口
-    Define(Scope)   : architecture RFC 文档、提案状态与讨论入口
-□ (RFC_Index_Clear ↔ Readers_can_find_proposals_for_significant_architectural_change)
-Constraint: "[!!] RFC indexes must separate proposal-state documents from active canonical contracts"
+## 🗺️ 位置与职责
+
+> `docs/20-architecture/rfcs/` 存放需要讨论、审查或推进的架构 RFC 提案。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | RFC 总入口 | 首次进入 rfcs 目录 |
+| `RFC-003-Universal-Storage-DAL.md` | Universal Storage DAL | 通用存储数据访问层提案 |
+
+## ✍️ 操作规范
+
+- RFC 属于提案层，不等于已生效规范
+- 进入实施前应明确映射到协议或代码契约
+- 保持 RFC 与当前架构状态的边界清晰
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/20-architecture/README.md`
+- 协议入口：`docs/20-architecture/protocols/README.md`
+- 内部治理：`docs/90-internal/governance/README.md`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/rfcs/README.md
 ```
 
-## 🤖 AI Semantic Context
+## 📚 文档位置
 
-> **AI 指引**: 当任务需要查找架构提案而不是当前有效规范时，优先使用本页。
->
-> **使用时机**:
-> 1. 回溯重大架构提案时
-> 2. 区分 RFC 与 active contract docs 时
->
-> **禁止行为**:
-> - 不要把 RFC 内容直接当作已生效的系统规范
+- [RFC-003-Universal-Storage-DAL.md](RFC-003-Universal-Storage-DAL.md) — Universal Storage DAL
 
-# Architecture RFCs
+## 🔄 如何更新本文件
 
-This directory contains Request-for-Comments (RFC) documents proposing significant architectural changes or new cross-cutting contracts within SharedBrain.
-
-## RFCs
-
-| RFC | Title | Status |
-|-----|-------|--------|
-| [RFC-003](RFC-003-Universal-Storage-DAL.md) | Universal Storage DAL | Active |
-
-## RFC Lifecycle
-
-1. **Draft** – Author proposes design; open for comment
-2. **Active** – Accepted and being implemented or in force
-3. **Superseded** – Replaced by a later RFC (link provided)
-4. **Withdrawn** – Abandoned before acceptance
-
----
-
-**Maintainer**: Architecture Team
+- 新增 RFC 时更新路由表
+- RFC 状态变化时同步索引与正文
+- 每次修改后更新 `Updated:` 字段

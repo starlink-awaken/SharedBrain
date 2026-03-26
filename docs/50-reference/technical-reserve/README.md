@@ -1,40 +1,50 @@
 ---
-Type: Index
+Type: DomainNavigator
+Layer: L3
+Domain: docs/reference/technical-reserve
 Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Updated: '2026-03-14'
-Authority: docs/AGENTS.md
-Layer: L4
-Summary: Index of technical reserve ideas that are archived for future consideration, not current implementation.
-Tags:
-- reference
-- reserve
-- index
-- backlog
+Updated: 2026-03-26
+Authority: docs/50-reference/AGENTS.md
+Keywords: [technical-reserve, backlog, future, reference]
+Summary: Technical reserve navigator for future or deferred technical ideas.
 ---
 
-## 0. 形式化摘要 ≝
+# 🧪 docs/50-reference/technical-reserve/ — Technical Reserve
 
-```logic
-Document(TechnicalReserveIndex) :
-    Define(Goal)    : 为暂不实施的技术储备方案提供归档入口与边界说明
-    Define(Scope)   : reserve 目录下的候选能力、未来机制与延后实现议题
-□ (Reserve_Boundary_Clear ↔ Readers_can_distinguish_future_reserve_items_from_current_commitments)
-Constraint: "[!!] Technical reserve docs must be clearly non-committal about current implementation status"
+## 🗺️ 位置与职责
+
+> `docs/50-reference/technical-reserve/` 存放未来候选或暂缓实施的技术储备材料。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|------|------|---------|
+| `README.md` | 技术储备总入口 | 首次进入 technical-reserve 目录 |
+| `architecture-debt.md` | 架构债 | 查阅延期解决项 |
+
+## ✍️ 操作规范
+
+- 技术储备文档不代表当前实现承诺
+- 仅收录可复用但尚未进入活跃路径的想法
+- 与 active architecture 保持明确边界
+
+## 🔗 依赖关系
+
+- 上级导航：`docs/50-reference/README.md`
+- 内部治理：`docs/90-internal/governance/README.md`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/50-reference/technical-reserve/README.md
 ```
 
-## 🤖 AI Semantic Context
+## 📚 文档位置
 
-> **AI 指引**: 当需要查找未来候选方向而不是当前落地能力时，可先查看本页。
->
-> **使用时机**:
-> 1. 评估远期技术储备时
-> 2. 区分 backlog 概念与 active architecture 时
->
-> **禁止行为**:
-> - 不要把技术储备文档表述成当前已承诺或已上线功能
+- [architecture-debt.md](architecture-debt.md) — 架构债
 
-# 技术储备归档
+## 🔄 如何更新本文件
 
-这里是暂不实施的技术的归档处。
+- 新增储备项时更新路由表
+- 进入活跃实现后迁移到相应目录
+- 每次修改后更新 `Updated:` 字段

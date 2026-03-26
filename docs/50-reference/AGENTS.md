@@ -1,5 +1,5 @@
 ---
-Type: Guide
+Type: DomainNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
