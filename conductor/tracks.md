@@ -194,3 +194,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 仿生反思与高级搜索 (Biomimetic Reflection & Advanced Search)**
 *Link: [./tracks/biomimetic_reflection_20260325/](./tracks/biomimetic_reflection_20260325/)*
+
+---
+
+- [ ] **Track: HotLoader Security Hardening (AST Analysis)**
+*Link: [./tracks/hotloader_security_20260325/](./tracks/hotloader_security_20260325/)*

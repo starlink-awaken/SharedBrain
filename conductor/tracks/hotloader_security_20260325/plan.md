@@ -1,0 +1,20 @@
+# Implementation Plan: HotLoader Security Hardening (TRK-032-SEC)
+
+## Phase 1: AST Sanitizer
+- [ ] Task: Implement `SecuritySanitizer` in `nucleus/Z_Microkernel/infrastructure/security_sanitizer.py`.
+    - [ ] Create `ast.NodeVisitor` to detect forbidden calls and imports.
+    - [ ] Define the default "B-OS Safety Blacklist".
+- [ ] Task: TDD - Verify that malicious code snippets are correctly identified and rejected.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Sanitizer' (Protocol in workflow.md)
+
+## Phase 2: Microkernel Integration
+- [ ] Task: Update `SovereignShield` to include `verify_code_integrity(source_code)` method.
+- [ ] Task: Modify `HotLoader.validate_source()` to call the new sanitizer.
+- [ ] Task: TDD - Verify end-to-end block: `SporeDistiller` writes bad code -> `HotLoader` rejects it.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Integration' (Protocol in workflow.md)
+
+## Phase 3: Observability & Policy
+- [ ] Task: Update `reload-status` API to report security-related failures.
+- [ ] Task: Implement "Strict Mode" toggle in `config/core/security.yaml`.
+- [ ] Task: Final regression test: Ensure TRK-026/027/028/029/030/031 still function with the new guards.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Final' (Protocol in workflow.md)
