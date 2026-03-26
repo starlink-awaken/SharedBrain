@@ -161,6 +161,12 @@ assert incubator.get_status("my_service") == OrganState.DISPOSED
 | `refactoring_engine.py` | Applies structured refactoring plans |
 | `reinforcement_learning_engine.py` | RL-based self-improvement engine |
 
+### State databases
+
+| File | Canonical path | Purpose |
+|------|----------------|---------|
+| `learning_orchestrator.py` | `data/db/organs/genesis/learning_orchestrator.db` | Learning orchestrator state, tasks, policies and sessions |
+
 ---
 
 ## Running Tests

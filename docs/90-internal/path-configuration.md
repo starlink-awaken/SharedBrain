@@ -139,6 +139,7 @@ log_path = ProjectPaths.get_log_path("genesis", "evolution.log")
 |------|--------|--------|
 | evolution_forge.py | `~/.bos-mcp/messages.db` | `data/db/core/mcp_messages.db` |
 | memrl/memrl_engine.py | `~/.sharedbrain/memrl.db` | `data/db/organs/genesis/memrl.db` |
+| learning_orchestrator.py | `data/D-Genesis/data/learning_orchestrator.db` | `data/db/organs/genesis/learning_orchestrator.db` |
 
 ### D-Immunity（免疫系统）
 | 文件 | 旧路径 | 新路径 |

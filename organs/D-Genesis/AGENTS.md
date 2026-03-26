@@ -61,6 +61,7 @@ Keywords: [genesis, bootstrap, evolution, organ-lifecycle, archetype, differenti
 | `organs/core/` | 核心逻辑（预留扩展） | 下沉核心创世算法时 |
 | `data/` | 静态创世配置（器官模板、原型数据） | 加载预定义器官模板时 |
 | `rules/` | 域特定规则（进化约束、结晶化规则） | 应用进化边界规则时 |
+| `data/db/organs/genesis/learning_orchestrator.db` | 学习编排器状态数据库 | 持久化学习任务、策略与会话时 |
 
 ---
 
