@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 import sqlite3
 import time
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
@@ -79,7 +80,7 @@ class PersistentRateLimiter(BaseMembrane):
     Note: 使用file: URI模式支持命名共享内存数据库
     """
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         """
         初始化速率限制器
 
@@ -118,7 +119,9 @@ class PersistentRateLimiter(BaseMembrane):
         self._ensure_schema()
         logger.info(f"PersistentRateLimiter initialized: {db_path if db_path else default_path}")
 
-    def _get_connection(self, timeout: int = 5):
+    def _get_connection(
+        self, timeout: int = 5
+    ) -> AbstractContextManager[sqlite3.Connection]:
         """获取数据库连接（支持URI模式）"""
         if self._is_memory:
             # 使用URI模式支持共享内存
@@ -126,7 +129,7 @@ class PersistentRateLimiter(BaseMembrane):
         else:
             return managed_connection(sqlite3.connect(self.db_path, timeout=timeout))
 
-    def _ensure_schema(self):
+    def _ensure_schema(self) -> None:
         """确保数据库表结构存在"""
         with self._get_connection() as conn:
             conn.execute("PRAGMA journal_mode=WAL")
@@ -276,7 +279,7 @@ class PersistentRateLimiter(BaseMembrane):
             return max(1, retry_after)
         return 60
 
-    def _cleanup_old_records(self, conn: sqlite3.Connection, cutoff: float):
+    def _cleanup_old_records(self, conn: sqlite3.Connection, cutoff: float) -> None:
         """清理过期记录"""
         cursor = conn.execute("DELETE FROM rate_limits WHERE timestamp < ?", (cutoff,))
         if cursor.rowcount > 0:
