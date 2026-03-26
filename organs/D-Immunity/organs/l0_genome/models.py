@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import logging
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import yaml
 
@@ -45,6 +46,16 @@ L0-Genome 规则数据模型
 """
 
 _log = logging.getLogger(__name__)
+
+
+class _RequestLike(Protocol):
+    """Minimal request surface used to build an Action."""
+
+    method: str
+    path: str
+    params: dict[str, object]
+    body: dict[str, object] | None
+    headers: Mapping[str, str]
 
 
 class RuleLayer(Enum):
@@ -101,7 +112,7 @@ class Action:
     intent: str | None = None
 
     @classmethod
-    def from_request(cls, request: Any) -> Action:
+    def from_request(cls, request: _RequestLike) -> Action:
         """从 HTTP 请求创建动作"""
         return cls(
             type=getattr(request, "method", "UNKNOWN"),
@@ -266,7 +277,7 @@ class ValidationResult:
     violations: list[RuleViolation] = field(default_factory=list)
     message: str = ""
 
-    def add_violation(self, violation: RuleViolation):
+    def add_violation(self, violation: RuleViolation) -> None:
         """添加违规记录"""
         self.violations.append(violation)
         self.is_valid = False
