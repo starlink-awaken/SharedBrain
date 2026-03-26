@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-"""Statistical anomaly detection using z-score on metrics."""
+# Statistical anomaly detection using z-score on metrics.
 
 import math
 import threading
