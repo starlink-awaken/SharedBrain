@@ -49,7 +49,7 @@ class NodeRegistrationView:
         return asdict(self)
 
     @classmethod
-    def from_runtime_projection(cls, runtime_projection: dict[str, Any]) -> "NodeRegistrationView":
+    def from_runtime_projection(cls, runtime_projection: dict[str, Any]) -> NodeRegistrationView:
         """Build a registration view from a possession runtime projection."""
         node_identity = runtime_projection.get("node_identity", {})
         role_context = runtime_projection.get("role_context", {})

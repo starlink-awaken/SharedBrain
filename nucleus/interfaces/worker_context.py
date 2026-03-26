@@ -38,8 +38,8 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.interfaces.hive_node import HiveNode
-from nucleus.interfaces.node_registration_view import NodeRegistrationView
 from nucleus.interfaces.node_identity import NodeIdentity
+from nucleus.interfaces.node_registration_view import NodeRegistrationView
 
 
 @dataclass
