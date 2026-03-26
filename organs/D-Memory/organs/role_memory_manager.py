@@ -263,6 +263,20 @@ class RoleMemoryManager(BaseMembrane):
             "writable_mount_ids": [mount.mount_id for mount in mounts if mount.writable],
         }
 
+    def describe_role_runtime(self, role_id: str) -> dict[str, object]:
+        """Return a lightweight sovereign read model for a role runtime."""
+        context = self.load_context(role_id)
+        return {
+            "role_id": role_id,
+            "mount_summary": self.summarize_role_mounts(role_id),
+            "memory_counts": {
+                "working": len(context.working_memory),
+                "episodic": len(context.recent_episodic),
+                "semantic": len(context.relevant_semantic),
+                "procedural": len(context.active_procedural),
+            },
+        }
+
     def _row_to_memory(self, row) -> MemoryItem:
         data = dict(row)
         return MemoryItem(

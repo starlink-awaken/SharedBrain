@@ -90,6 +90,27 @@ def test_role_memory_manager_summarize_role_mounts_projects_role_view(tmp_path):
     assert summary["writable_mount_ids"] == ["role-runtime:role-architect"]
 
 
+def test_role_memory_manager_describe_role_runtime_projects_sovereign_read_model(tmp_path):
+    """Role memory describe view should expose summary plus lightweight memory counts."""
+
+    db_path = str(tmp_path / "role-memory.db")
+    manager = RoleMemoryManager(db_path)
+    manager.add_working_memory("role-architect", {"step": 1})
+    manager.add_episodic_memory("role-architect", {"event": "demo"})
+
+    desc = manager.describe_role_runtime("role-architect")
+
+    assert desc["role_id"] == "role-architect"
+    assert desc["mount_summary"]["owner_id"] == "role-architect"
+    assert desc["mount_summary"]["primary_scope"] == "role-architect"
+    assert desc["memory_counts"] == {
+        "working": 1,
+        "episodic": 1,
+        "semantic": 0,
+        "procedural": 0,
+    }
+
+
 def test_context_injector_prompt_exposes_memory_mount_policy():
     """Injected prompt should explain the memory mount policy it is using."""
 

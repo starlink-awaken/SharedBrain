@@ -93,6 +93,8 @@ class IRoleMemoryManager(Protocol):
 
     def clear_working_memory(self, role_id: str) -> None: ...
 
+    def describe_role_runtime(self, role_id: str) -> dict[str, Any]: ...
+
 
 class MappingError(Exception):
     """Base mapping error"""
@@ -258,6 +260,7 @@ class RoleWorkerMapper(BaseMembrane):
 
             # 4. Load memory context
             memory_loaded = False
+            memory_runtime_summary: dict[str, Any] | None = None
             if self.memory_manager:
                 try:
                     # In a real scenario, this context would be pushed to the worker
@@ -267,6 +270,16 @@ class RoleWorkerMapper(BaseMembrane):
                     memory_loaded = True
                 except (TypeError, ValueError, AttributeError) as e:
                     logger.error(f"Failed to load memory context: {e}")
+                try:
+                    memory_runtime_summary = self.memory_manager.describe_role_runtime(role_id)
+                except (TypeError, ValueError, AttributeError) as e:
+                    logger.debug(f"Role memory runtime summary unavailable: {e}")
+
+            state_snapshot = {
+                "current_task": context.get("task_id") if context else None,
+            }
+            if memory_runtime_summary:
+                state_snapshot["memory_runtime_summary"] = memory_runtime_summary
 
             # 5. Create session
             session_id = self._generate_session_id(role_id, worker.worker_id)
@@ -279,9 +292,7 @@ class RoleWorkerMapper(BaseMembrane):
                     worker_id=worker.worker_id,
                     started_at=now,
                     last_active=now,
-                    state_snapshot={
-                        "current_task": context.get("task_id") if context else None,
-                    },
+                    state_snapshot=state_snapshot,
                     memory_context_loaded=memory_loaded,
                     status="active",
                 )
@@ -298,9 +309,7 @@ class RoleWorkerMapper(BaseMembrane):
                     worker_id=worker.worker_id,
                     started_at=now,
                     last_active=now,
-                    state_snapshot={
-                        "current_task": context.get("task_id") if context else None,
-                    },
+                    state_snapshot=state_snapshot,
                     memory_context_loaded=memory_loaded,
                     status="active",
                 )

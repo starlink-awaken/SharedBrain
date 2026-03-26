@@ -51,6 +51,29 @@ class MockWorkerRegistry:
         pass
 
 
+class MockRoleMemoryManager:
+    def load_context(self, role_id):
+        return {"role_id": role_id}
+
+    def clear_working_memory(self, role_id):
+        return None
+
+    def describe_role_runtime(self, role_id):
+        return {
+            "role_id": role_id,
+            "mount_summary": {
+                "owner_id": role_id,
+                "primary_scope": role_id,
+            },
+            "memory_counts": {
+                "working": 1,
+                "episodic": 0,
+                "semantic": 0,
+                "procedural": 0,
+            },
+        }
+
+
 class MockWorker(WorkerAbstract):
     def __init__(self, worker_id, worker_type):
         super().__init__(worker_id, worker_type)
@@ -102,6 +125,19 @@ class TestRoleWorkerMapper(unittest.TestCase):
         success = self.mapper.release_role(session_id)
         self.assertTrue(success)
         self.assertNotIn(session_id, self.mapper._sessions)
+
+    def test_assume_role_captures_memory_runtime_summary_when_available(self):
+        self.worker_registry.find_available_workers = MagicMock(return_value=[self.worker])
+        self.mapper.memory_manager = MockRoleMemoryManager()
+
+        session_id = self.mapper.assume_role("role-1")
+
+        session = self.mapper._sessions[session_id]
+        assert session.state_snapshot["memory_runtime_summary"]["role_id"] == "role-1"
+        assert session.state_snapshot["memory_runtime_summary"]["mount_summary"] == {
+            "owner_id": "role-1",
+            "primary_scope": "role-1",
+        }
 
 
 if __name__ == "__main__":
