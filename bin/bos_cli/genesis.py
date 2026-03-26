@@ -25,11 +25,16 @@ from __future__ import annotations
 # - Archetype management (list/distill)
 # - Ego engine operations (spark/sense)
 # - Spore distillation
+# - Queen system operations (describe/spawn)
 #
-# All operations require daemon authentication and use bos_call().
+# Most operations require daemon authentication and use bos_call().
+# Queen template operations are local and use the in-memory template library.
 # =============================================================================
 import argparse
+import json
 import sys
+
+from organs.D_Genesis.organs.queen_system import QueenSystem
 
 from .api_client import DaemonConnectionError, bos_call
 
@@ -237,6 +242,90 @@ def handle_genesis_spore_distill(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Command handlers - Queen
+# ---------------------------------------------------------------------------
+
+
+def _print_queen_json(payload: object) -> None:
+    """Render a queen payload as stable JSON."""
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+
+
+def handle_genesis_queen_describe(args: argparse.Namespace) -> None:
+    """Describe a hive template from the queen template library."""
+    queen = QueenSystem()
+    description = queen.describe_hive_template(args.hive_template_id)
+
+    if getattr(args, "json", False):
+        _print_queen_json(description)
+        return
+
+    print_success(f"Hive template: {description['template_id']}")
+    print_info(f"Version: {description['version']}")
+    print_info(f"Owner: {description.get('owner_id', '') or '—'}")
+    print_info(f"Description: {description.get('description', '') or '—'}")
+    print_info(
+        "Default roles: "
+        + ", ".join(description.get("default_role_templates", []))
+    )
+    print_info(
+        "Shared memory mounts: "
+        + ", ".join(description.get("shared_memory_mounts", []))
+    )
+
+
+def handle_genesis_queen_spawn_role(args: argparse.Namespace) -> None:
+    """Spawn a single node from a role template."""
+    queen = QueenSystem()
+    result = queen.spawn_role(
+        args.role_template_id,
+        created_by=args.created_by,
+        hive_template_id=getattr(args, "hive_template_id", "") or "",
+        hive_id=getattr(args, "hive_id", "") or "",
+        parent_node_id=getattr(args, "parent_node_id", "") or "",
+        owner_id=getattr(args, "owner_id", "") or "",
+        node_id=getattr(args, "node_id", "") or "",
+    )
+
+    payload = result.to_dict()
+    if getattr(args, "json", False):
+        _print_queen_json(payload)
+        return
+
+    print_success(
+        f"Spawned node {payload['node_id']} from {payload['role_template_id']}"
+    )
+    print_info(f"Hive template: {payload['hive_template_id'] or '—'}")
+    print_info(f"Hive ID: {payload['assembly']['hive_id'] or '—'}")
+    print_info(f"Sovereignty: {payload['assembly']['sovereignty_level'] or '—'}")
+
+
+def handle_genesis_queen_spawn_hive(args: argparse.Namespace) -> None:
+    """Spawn the default roles for a hive template."""
+    queen = QueenSystem()
+    results = queen.spawn_hive(
+        args.hive_template_id,
+        created_by=args.created_by,
+        hive_id=getattr(args, "hive_id", "") or "",
+        parent_node_id=getattr(args, "parent_node_id", "") or "",
+        owner_id=getattr(args, "owner_id", "") or "",
+    )
+
+    payload = [result.to_dict() for result in results]
+    if getattr(args, "json", False):
+        _print_queen_json(payload)
+        return
+
+    print_success(
+        f"Spawned {len(payload)} node(s) from hive template {args.hive_template_id}"
+    )
+    for item in payload:
+        print_info(
+            f"- {item['node_id']} ← {item['role_template_id']} ({item['assembly']['sovereignty_level']})"
+        )
+
+
+# ---------------------------------------------------------------------------
 # Main dispatcher
 # ---------------------------------------------------------------------------
 
@@ -265,6 +354,17 @@ def handle_genesis(args: argparse.Namespace) -> None:
             sys.exit(1)
     elif cmd == "spore":
         handle_genesis_spore_distill(args)
+    elif cmd == "queen":
+        queen_cmd = args.queen_cmd
+        if queen_cmd == "describe":
+            handle_genesis_queen_describe(args)
+        elif queen_cmd == "spawn-role":
+            handle_genesis_queen_spawn_role(args)
+        elif queen_cmd == "spawn-hive":
+            handle_genesis_queen_spawn_hive(args)
+        else:
+            print_error(f"Unknown queen subcommand: {queen_cmd}")
+            sys.exit(1)
     else:
         print_error(f"Unknown genesis subcommand: {cmd}")
         sys.exit(1)
@@ -281,14 +381,16 @@ def register_genesis_parser(
     """Register 'bos genesis' subcommand with its sub-subcommands."""
     genesis_parser = subparsers.add_parser(
         "genesis",
-        help="Genesis system management (archetype, ego, spore)",
+        help="Genesis system management (archetype, ego, spore, queen)",
         description=(
             "Manage the B-OS Genesis system.\n\n"
             "The Genesis system provides:\n"
             "  archetype  - Prototype management (list/distill)\n"
             "  ego        - Ego engine operations (spark/sense)\n"
             "  spore      - Spore distillation\n\n"
-            "All operations require the daemon to be running."
+            "  queen      - Template-driven hive spawning\n\n"
+            "Most operations require the daemon to be running; queen template\n"
+            "operations run locally against the template library."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -375,4 +477,108 @@ def register_genesis_parser(
         "--source",
         required=True,
         help="Source for spore distillation",
+    )
+
+    # ------------------------------------------------------------------
+    # queen subcommand
+    # ------------------------------------------------------------------
+    queen_parser = genesis_subparsers.add_parser(
+        "queen",
+        help="Queen system operations",
+    )
+    queen_subparsers = queen_parser.add_subparsers(
+        dest="queen_cmd",
+        required=True,
+    )
+
+    queen_describe_parser = queen_subparsers.add_parser(
+        "describe",
+        help="Describe a hive template",
+    )
+    queen_describe_parser.add_argument(
+        "hive_template_id",
+        help="Hive template identifier",
+    )
+    queen_describe_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    queen_spawn_role_parser = queen_subparsers.add_parser(
+        "spawn-role",
+        help="Spawn a single node from a role template",
+    )
+    queen_spawn_role_parser.add_argument(
+        "role_template_id",
+        help="Role template identifier",
+    )
+    queen_spawn_role_parser.add_argument(
+        "--created-by",
+        required=True,
+        help="Actor creating the node",
+    )
+    queen_spawn_role_parser.add_argument(
+        "--hive-template-id",
+        default="",
+        help="Hive template to use as the default template source",
+    )
+    queen_spawn_role_parser.add_argument(
+        "--hive-id",
+        default="",
+        help="Explicit hive identity for the node",
+    )
+    queen_spawn_role_parser.add_argument(
+        "--parent-node-id",
+        default="",
+        help="Explicit parent node identifier",
+    )
+    queen_spawn_role_parser.add_argument(
+        "--owner-id",
+        default="",
+        help="Explicit owner identifier",
+    )
+    queen_spawn_role_parser.add_argument(
+        "--node-id",
+        default="",
+        help="Explicit node identifier",
+    )
+    queen_spawn_role_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    queen_spawn_hive_parser = queen_subparsers.add_parser(
+        "spawn-hive",
+        help="Spawn the default roles for a hive template",
+    )
+    queen_spawn_hive_parser.add_argument(
+        "hive_template_id",
+        help="Hive template identifier",
+    )
+    queen_spawn_hive_parser.add_argument(
+        "--created-by",
+        required=True,
+        help="Actor creating the hive",
+    )
+    queen_spawn_hive_parser.add_argument(
+        "--hive-id",
+        default="",
+        help="Explicit hive identity for the spawned nodes",
+    )
+    queen_spawn_hive_parser.add_argument(
+        "--parent-node-id",
+        default="",
+        help="Explicit parent node identifier for the spawned nodes",
+    )
+    queen_spawn_hive_parser.add_argument(
+        "--owner-id",
+        default="",
+        help="Explicit owner identifier for the spawned nodes",
+    )
+    queen_spawn_hive_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
     )

@@ -219,6 +219,11 @@ Tags:
 - [x] 让 `QueenSystem` 支持单角色孵化与 hive 默认角色批量孵化
 - [x] 为 `QueenSystem` 补齐模板孵化契约测试
 
+## Phase 9 — P5 Operational Rollout
+
+- [x] 让 `QueenSystem` 暴露为 `bos genesis queen` 本地孵化入口
+- [x] 为 `bos genesis queen` 补齐 describe / spawn-role / spawn-hive CLI 契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力

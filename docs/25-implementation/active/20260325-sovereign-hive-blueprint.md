@@ -815,6 +815,7 @@ HiveNode
 - 工作助手 MVP
 - 家庭健康助手 MVP
 - 驾驶舱 UX / CLI / MCP 控制面
+- `bos genesis queen` 本地孵化入口
 
 验收：
 
