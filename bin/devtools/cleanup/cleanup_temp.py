@@ -20,11 +20,9 @@ from __future__ import annotations
 # 功能 ⊢ {Cleanup_Temp, Init_Cleanup, Validate_Temp}
 # =============================================================================
 
-"""
-Cleanup Temporary Files
-
-Removes temporary files older than specified age.
-"""
+# Cleanup Temporary Files
+#
+# Removes temporary files older than specified age.
 import time
 from pathlib import Path
 
@@ -48,7 +46,9 @@ CLEANUP_RULES = {
 }
 
 
-def cleanup_directory(base_path: Path, max_age_days: int, patterns: list, dry_run: bool = False):
+def cleanup_directory(
+    base_path: Path, max_age_days: int, patterns: list[str], dry_run: bool = False
+) -> tuple[int, int]:
     """Clean up files in a directory based on age."""
     if not base_path.exists():
         return 0, 0
@@ -112,7 +112,7 @@ def format_size(size: int) -> str:
     return f"{size:.1f} TB"
 
 
-def main():
+def main() -> None:
     """Main cleanup function."""
     import argparse
 
