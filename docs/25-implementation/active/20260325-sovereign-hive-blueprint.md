@@ -687,7 +687,12 @@ HiveNode
 - 实现入口：`bos genesis hive list`
 - 作用：联动展示 personal / family / member / work 蜂巢模板及默认角色
 
-### 11.8 Assembly Order
+### 11.8 Hive Template Overview View
+
+- 实现入口：`bos genesis hive overview`
+- 作用：按 sovereignty 分组展示蜂巢模板与默认角色汇总
+
+### 11.9 Assembly Order
 
 ```text
 原型模板

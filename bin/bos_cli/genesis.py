@@ -277,6 +277,51 @@ def handle_genesis_hive_list(args: argparse.Namespace) -> None:
         print_info(f"  Shared memory mounts: {shared_mounts}")
 
 
+def handle_genesis_hive_overview(args: argparse.Namespace) -> None:
+    """Render a grouped hive template overview."""
+    queen = QueenSystem()
+    templates = [template.to_dict() for template in queen.get_template_library().list_hives()]
+
+    groups: dict[str, list[dict[str, object]]] = {}
+    for template in templates:
+        sovereignty = str(template.get("governance", {}).get("sovereignty_level", "unknown"))
+        groups.setdefault(sovereignty, []).append(template)
+
+    overview = {
+        "summary": {
+            "total_hives": len(templates),
+            "sovereignty_groups": len(groups),
+        },
+        "groups": {
+            sovereignty: {
+                "count": len(items),
+                "template_ids": [item["template_id"] for item in items],
+                "default_role_templates": sorted(
+                    {role for item in items for role in item.get("default_role_templates", [])}
+                ),
+            }
+            for sovereignty, items in sorted(groups.items())
+        },
+    }
+
+    if getattr(args, "json", False):
+        _print_queen_json(overview)
+        return
+
+    print_success("Hive template overview:")
+    print_info(
+        f"Total hives: {overview['summary']['total_hives']} | "
+        f"Sovereignty groups: {overview['summary']['sovereignty_groups']}"
+    )
+    for sovereignty, group in overview["groups"].items():
+        print_info(
+            f"- {sovereignty}: {group['count']} hive(s) → {', '.join(group['template_ids'])}"
+        )
+        print_info(
+            "  Roles: " + ", ".join(group["default_role_templates"]) if group["default_role_templates"] else "  Roles: —"
+        )
+
+
 def handle_genesis_queen_describe(args: argparse.Namespace) -> None:
     """Describe a hive template from the queen template library."""
     queen = QueenSystem()
@@ -898,6 +943,8 @@ def handle_genesis(args: argparse.Namespace) -> None:
         hive_cmd = args.hive_cmd
         if hive_cmd == "list":
             handle_genesis_hive_list(args)
+        elif hive_cmd == "overview":
+            handle_genesis_hive_overview(args)
         else:
             print_error(f"Unknown hive subcommand: {hive_cmd}")
             sys.exit(1)
@@ -1125,6 +1172,16 @@ def register_genesis_parser(
         help="List available hive templates",
     )
     hive_list_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
+    )
+
+    hive_overview_parser = hive_subparsers.add_parser(
+        "overview",
+        help="Render a grouped hive template overview",
+    )
+    hive_overview_parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON",

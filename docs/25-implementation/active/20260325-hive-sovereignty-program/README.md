@@ -154,6 +154,7 @@ Tags:
 - `bos genesis family describe/spawn`：家庭中枢入口
 - `bos genesis personal describe/spawn`：个人主蜂巢入口
 - `bos genesis hive list`：蜂巢模板联动视图
+- `bos genesis hive overview`：蜂巢模板分组总览
 
 下一步优先推进：
 
