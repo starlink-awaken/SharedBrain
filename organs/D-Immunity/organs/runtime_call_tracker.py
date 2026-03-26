@@ -5,10 +5,8 @@
 # ---
 from __future__ import annotations
 
-"""
-RuntimeCallTracker: per-agent sliding-window call frequency tracker.
-Provides the "Membrane Hook" layer of D-Immunity runtime defense.
-"""
+# RuntimeCallTracker: per-agent sliding-window call frequency tracker.
+# Provides the "Membrane Hook" layer of D-Immunity runtime defense.
 
 import collections
 import logging
