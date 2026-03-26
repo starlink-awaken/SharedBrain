@@ -22,7 +22,6 @@ Summary: Implementation section index for active work, milestones, templates, an
 | `README.md` | 实施层入口 | 需要总览实施目录时 |
 | `active/` | 进行中任务 | 查看当前开发任务 |
 | `milestones/` | 里程碑文档 | 查看各阶段完成情况 |
-| `team-plans/` | 团队计划 | 各团队执行计划 |
 | `templates/` | 文档模板 | 创建新实施文档 |
 | `baseline_report.json` | 基线报告 | 查看实施基线状态 |
 | `cluster-monitor-dashboard.md` | 集群监控看板 | 查看实施监控概览 |

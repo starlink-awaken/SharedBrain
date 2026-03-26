@@ -17,9 +17,11 @@
 | [25-implementation/](25-implementation/) | 活跃实施、里程碑、模板 | 开发者 |
 | [30-user-guides/](30-user-guides/) | 用户手册、CLI、扩展指南 | 操作用户 |
 | [35-releases/](35-releases/) | 发布说明、版本变更 | 所有人 |
+| [40-architecture/](40-architecture/) | 架构决策、补充架构文档 | 架构评审者 |
 | [40-operations/](40-operations/) | 运维、部署、排障、演练 | 运维/SRE |
 | [50-reference/](50-reference/) | 稳定参考、标准、白皮书 | 开发者/架构师 |
 | [60-api/](60-api/) | API、OpenAPI、集成参考 | 集成开发者 |
+| [plans/](plans/) | 临时计划、策略草案 | 规划者 |
 | [knowledge/](knowledge/) | 知识管理子系统入口 | 知识域读者 |
 | [verification/](verification/) | 验证与质量报告 | 质量/发布 |
 | [published/](published/) | 已发布文章 | 外部读者 |
@@ -31,15 +33,17 @@
 
 1. [00-overview/README.md](00-overview/README.md) - 项目入口
 2. [20-architecture/README.md](20-architecture/README.md) - 架构总览
-3. [25-implementation/README.md](25-implementation/README.md) - 当前实施面
-4. [30-user-guides/README.md](30-user-guides/README.md) - 使用手册
-5. [50-reference/README.md](50-reference/README.md) - 稳定参考
-6. [90-internal/README.md](90-internal/README.md) - 内部治理与归档
+3. [40-architecture/README.md](40-architecture/README.md) - 架构决策与补充视图
+4. [25-implementation/README.md](25-implementation/README.md) - 当前实施面
+5. [30-user-guides/README.md](30-user-guides/README.md) - 使用手册
+6. [50-reference/README.md](50-reference/README.md) - 稳定参考
+7. [90-internal/README.md](90-internal/README.md) - 内部治理与归档
 
 ## 目录规则
 
 - 现行设计与协议优先放在 `20-architecture/`
 - 活跃工作放在 `25-implementation/active/`
+- 架构决策与补充架构材料放在 `40-architecture/`
 - 发布后的稳定参考放在 `50-reference/`
 - 内部审计与历史材料放在 `90-internal/`
 - 知识管理相关内容收敛到 `knowledge/`
