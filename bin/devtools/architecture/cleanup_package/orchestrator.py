@@ -19,18 +19,14 @@ from __future__ import annotations
 # 功能 ⊢ {Init_Orchestrator, Execute_Orchestrator, Validate_Orchestrator}
 # =============================================================================
 
-"""
----
-Type: Module
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Orchestrator for coordinating architecture cleanup workflow'
----
-
-Orchestrator for managing phased cleanup operations with validation and rollback.
-"""
+# Type: Module
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Orchestrator for coordinating architecture cleanup workflow'
+#
+# Orchestrator for managing phased cleanup operations with validation and rollback.
 
 import logging
 from datetime import datetime
@@ -43,6 +39,7 @@ from .models import (
     CleanupConfig,
     CleanupMetrics,
     CleanupResult,
+    Operation,
     OperationResult,
     Phase,
     PhaseResult,
@@ -75,7 +72,7 @@ def _is_supported_cleanup_orchestrator_error(exc: BaseException) -> bool:
 class CleanupOrchestrator:
     """Coordinates the entire architecture cleanup workflow."""
 
-    def __init__(self, config: CleanupConfig, root_path: Path | None = None):
+    def __init__(self, config: CleanupConfig, root_path: Path | None = None) -> None:
         """
         Initialize orchestrator with configuration.
 
@@ -235,7 +232,7 @@ class CleanupOrchestrator:
             duration=duration,
         )
 
-    def _execute_operation(self, phase: Phase, operation) -> OperationResult:
+    def _execute_operation(self, phase: Phase, operation: Operation) -> OperationResult:
         """
         Execute a single operation with checkpoint, validation, and rollback.
 
