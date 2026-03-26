@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, CleanupTemp)}
 # 功能 ⊢ {Cleanup_Temp, Init_Cleanup, Validate_Temp}
 # =============================================================================
-
 # Cleanup Temporary Files
 #
 # Removes temporary files older than specified age.

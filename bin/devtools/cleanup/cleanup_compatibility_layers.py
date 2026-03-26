@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, CleanupCompatibilityLayers)}
 # 功能 ⊢ {Cleanup_Compatibility, Compatibility_Layers, Layers_Init}
 # =============================================================================
-
 # Cleanup Compatibility Layers
 #
 # This script removes all compatibility layers and updates code to use new APIs.

@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Models)}
 # 功能 ⊢ {Init_Models, Execute_Models, Validate_Models}
 # =============================================================================
-
 # Type: Module
 # Status: Active
 # Version: 1.0.0
@@ -27,7 +26,6 @@ from __future__ import annotations
 # Summary: 'Core data models for architecture cleanup system'
 #
 # Data models for architecture cleanup operations, validation, and reporting.
-
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime

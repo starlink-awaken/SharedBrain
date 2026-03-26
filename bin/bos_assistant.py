@@ -12,8 +12,8 @@ import argparse
 import asyncio
 import importlib.util
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 
 def _load_bootstrap_helper() -> Callable[[], None]:

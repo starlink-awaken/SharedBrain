@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, ValidatorEngine)}
 # 功能 ⊢ {Validator_Engine, Init_Validator, Validate_Engine}
 # =============================================================================
-
 # Type: Module
 # Status: Active
 # Version: 1.0.0
@@ -27,7 +26,6 @@ from __future__ import annotations
 # Summary: 'Architecture compliance validation engine'
 #
 # Validates directory structure against Microkernel Fractal Axioms (R0-ACT-SYS-AX01-05).
-
 import logging
 import re
 from pathlib import Path

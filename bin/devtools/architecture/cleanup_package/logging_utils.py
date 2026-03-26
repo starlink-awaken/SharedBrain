@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, LoggingUtils)}
 # 功能 ⊢ {Logging_Utils, Init_Logging, Validate_Utils}
 # =============================================================================
-
 # Type: Module
 # Status: Active
 # Version: 1.0.0
@@ -27,7 +26,6 @@ from __future__ import annotations
 # Summary: 'Logging infrastructure for cleanup operations'
 #
 # Structured logging for architecture cleanup with audit trail support.
-
 import logging
 from datetime import datetime
 from pathlib import Path

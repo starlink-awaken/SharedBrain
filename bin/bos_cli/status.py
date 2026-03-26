@@ -22,7 +22,6 @@ from __future__ import annotations
 # Functions  : {System_Health, Domain_Maturity, Alert_Summary}
 # =============================================================================
 # bos status — offline global health dashboard (no daemon required).
-
 import argparse
 import importlib.util
 import json

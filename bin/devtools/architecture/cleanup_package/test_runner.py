@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, TestRunner)}
 # 功能 ⊢ {Test_Runner, Init_Test, Validate_Runner}
 # =============================================================================
-
 # Type: Module
 # Status: Active
 # Version: 1.0.0
@@ -27,7 +26,6 @@ from __future__ import annotations
 # Summary: 'Test suite execution and result parsing for architecture cleanup'
 #
 # Test runner for executing pytest test suites and parsing results.
-
 import logging
 import re
 import subprocess

@@ -1162,7 +1162,7 @@ def handle_dashboard(args: argparse.Namespace) -> None:
     # 获取视图参数
     view = getattr(args, "view", None)
     interval = getattr(args, "interval", 2.0)
-    
+
     # 尝试使用 Dashboard v2.0
     try:
         from .dashboard_v2 import run_dashboard_v2
@@ -1171,7 +1171,7 @@ def handle_dashboard(args: argparse.Namespace) -> None:
     except ImportError as e:
         # 回退到旧版 dashboard
         print_info(f"Dashboard v2.0 not available ({e}), falling back to v1.0")
-    
+
     try:
         from .dashboard import run_dashboard
         run_dashboard()

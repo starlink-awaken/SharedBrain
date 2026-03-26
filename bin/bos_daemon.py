@@ -11,10 +11,10 @@ Summary: Legacy daemon shim. Redirects to the canonical daemon command while pre
 
 from __future__ import annotations
 
-from collections.abc import Callable
 import importlib.util
 import runpy
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from organs.D_Gateway.organs.mcp_server import MCPServerManager  # noqa: F401

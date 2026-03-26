@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Orchestrator)}
 # 功能 ⊢ {Init_Orchestrator, Execute_Orchestrator, Validate_Orchestrator}
 # =============================================================================
-
 # Type: Module
 # Status: Active
 # Version: 1.0.0
@@ -27,7 +26,6 @@ from __future__ import annotations
 # Summary: 'Orchestrator for coordinating architecture cleanup workflow'
 #
 # Orchestrator for managing phased cleanup operations with validation and rollback.
-
 import logging
 from datetime import datetime
 from pathlib import Path

@@ -15,8 +15,8 @@ from __future__ import annotations
 
 import importlib.util
 import runpy
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 
 def _load_bootstrap_helper() -> Callable[[], None]:

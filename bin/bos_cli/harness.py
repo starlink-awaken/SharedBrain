@@ -14,7 +14,6 @@ from __future__ import annotations
 #   - observability
 # Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # ---
-
 import argparse
 import json
 import sqlite3

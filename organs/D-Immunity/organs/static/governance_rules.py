@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, GovernanceRules)}
 # 功能 ⊢ {Governance_Rules, Init_Governance, Validate_Rules}
 # =============================================================================
-
 # ---
 # Type: Guard
 # Status: Active
@@ -42,7 +41,6 @@ from __future__ import annotations
 # - Threat level mapping (TL1-TL5) for violation types
 # - SACRED path protection checking
 # - Fix instructions and justification retrieval
-
 import logging
 from pathlib import Path
 

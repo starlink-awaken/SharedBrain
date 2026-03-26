@@ -480,7 +480,7 @@ class KnowledgeSyncEventBus:
                 self._stats.delivered_count += 1
                 return
 
-            except _EVENT_BUS_EXCEPTIONS as exc:
+            except _EVENT_BUS_EXCEPTIONS:
                 _log.warning(
                     "Notification attempt failed",
                     extra={

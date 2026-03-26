@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, ConfigLoader)}
 # 功能 ⊢ {Config_Loader, Init_Config, Validate_Loader}
 # =============================================================================
-
 # Type: Module
 # Status: Active
 # Version: 1.0.0
@@ -27,7 +26,6 @@ from __future__ import annotations
 # Summary: 'Configuration loader for cleanup operations'
 #
 # Loads and validates cleanup configuration from YAML files.
-
 import logging
 from pathlib import Path
 

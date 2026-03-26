@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, ViolationMapper)}
 # 功能 ⊢ {Violation_Mapper, Init_Violation, Validate_Mapper}
 # =============================================================================
-
 # ---
 # Type: Guard
 # Status: Active
@@ -39,7 +38,6 @@ from __future__ import annotations
 # - Maps violations to threat levels (TL1-TL5) using GovernanceRules
 # - Formats violations for ImmunityGuard.respond_to_threat() interface
 # - Provides ArchitectureViolation dataclass for violation representation
-
 import logging
 import uuid
 from dataclasses import dataclass, field

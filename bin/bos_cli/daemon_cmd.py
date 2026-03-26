@@ -21,7 +21,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, DaemonCmd)}
 # 功能 ⊢ {Start_Daemon, Stop_Daemon, Status_Daemon, Logs_Daemon}
 # =============================================================================
-
 import json
 import logging
 import os

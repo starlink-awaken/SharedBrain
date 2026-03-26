@@ -22,7 +22,6 @@ from __future__ import annotations
 # 功能 ⊢ {Phase_Plan, Cycle_Run, Gate_Review}
 # =============================================================================
 # bos conductor — CLI subcommand for cycle and gate-review operations.
-
 import argparse
 import json
 import sys

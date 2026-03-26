@@ -26,7 +26,7 @@
 | [verification/](verification/) | 验证与质量报告 | 质量/发布 |
 | [published/](published/) | 已发布文章 | 外部读者 |
 | [roadmap/](roadmap/) | 长期路线图 | 规划者 |
-| [comprehensive_analysis_2026/](comprehensive_analysis_2026/) | 年度综合分析 | 核心团队 |
+| ~~comprehensive_analysis_2026/~~ | 年度综合分析 | 核心团队 | ~~NOT_EXIST~~ (2026-03-26 清理) |
 | [90-internal/](90-internal/) | 内部治理、审计、历史记录 | 核心团队 |
 
 ## 推荐阅读顺序

@@ -448,6 +448,5 @@ if not exploration.success and ego._consecutive_failures > 3:
 ## See Also
 
 - [Reputation System API](reputation_system.md) - Detailed ReputationLedger reference
-- [Operations Manual](../40-operations/cognitive_functions_ops.md) - Operational procedures
 - [Architecture Documentation](../20-architecture/20-system-architecture.md) - System design overview
 - [Prometheus Alert Rules](./prometheus-alerts.md) - Monitoring setup

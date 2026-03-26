@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, ArchitectureCleanup)}
 # 功能 ⊢ {Architecture_Cleanup, Init_Architecture, Validate_Cleanup}
 # =============================================================================
-
 # Type: Script
 # Status: Active
 # Version: 1.0.0
@@ -44,7 +43,6 @@ from __future__ import annotations
 #
 #     # Execute with verbose logging
 #     python3 scripts/architecture_cleanup.py --all --verbose
-
 import argparse
 import logging
 import sys

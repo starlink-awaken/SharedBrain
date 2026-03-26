@@ -19,11 +19,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, ArchitectureConsolidation)}
 # 功能 ⊢ {Architecture_Consolidation, Init_Architecture, Validate_Consolidation}
 # =============================================================================
-
 # 架构整合执行脚本
 #
 # 执行 SharedBrain B-OS 的全面架构整合
-
 import shutil
 from pathlib import Path
 

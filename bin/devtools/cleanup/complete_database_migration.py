@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, CompleteDatabaseMigration)}
 # 功能 ⊢ {Complete_Database, Database_Migration, Migration_Init}
 # =============================================================================
-
 # Complete Database Migration Script
 #
 # This script completes the database migration by:

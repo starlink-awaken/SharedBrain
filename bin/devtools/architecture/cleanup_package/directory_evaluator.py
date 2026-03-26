@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, DirectoryEvaluator)}
 # 功能 ⊢ {Directory_Evaluator, Init_Directory, Validate_Evaluator}
 # =============================================================================
-
 # Type: Module
 # Status: Active
 # Version: 1.0.0
@@ -27,7 +26,6 @@ from __future__ import annotations
 # Summary: 'Directory evaluation logic for architecture cleanup'
 #
 # Evaluates directories to determine appropriate cleanup actions.
-
 import logging
 from pathlib import Path
 

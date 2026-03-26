@@ -31,7 +31,7 @@ import sys
 import threading
 import time
 import uuid
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Callable
 
 from nucleus.interfaces.bos_uri import _TRACE_CONTEXT
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
@@ -922,7 +922,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
             details=result.details,
         )
 
-    def _report_to_immunity(self, result) -> None:
+    def _report_to_immunity(self, result: Any) -> None:
         """报告到免疫系统"""
         try:
             _report_threat(

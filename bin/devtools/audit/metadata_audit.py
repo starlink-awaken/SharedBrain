@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, MetadataAudit)}
 # 功能 ⊢ {Metadata_Audit, Init_Metadata, Validate_Audit}
 # =============================================================================
-
 # Type: Tool
 # Status: ACTIVE
 # Version: 1.0.0
@@ -40,7 +39,6 @@ from __future__ import annotations
 #
 # 定期扫描系统中的所有 Python 和 Markdown 文件，检查元数据完整性。
 # 生成详细的审计报告，包括缺失元数据的文件、不完整的元数据等。
-
 import argparse
 import re
 from collections import defaultdict

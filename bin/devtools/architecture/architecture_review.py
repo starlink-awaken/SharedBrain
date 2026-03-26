@@ -24,7 +24,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ bin ∧ executes(e, CLI_Task)}
 # 功能 ⊢ {ExecuteCommand, ParseArgs, SystemOperation}
 # =============================================================================
-
 # Architecture review tool for SharedBrain B-OS.
 #
 # This tool analyzes the architecture quality and identifies potential issues:
@@ -40,7 +39,6 @@ from __future__ import annotations
 # Impact radius metric:
 #     R = Σ (Depth_i × Weight_i) / N
 #     where Weight_i is based on reference type (import > call > semantic)
-
 import argparse
 import ast
 import json
