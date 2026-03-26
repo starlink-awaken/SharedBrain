@@ -1,11 +1,11 @@
 # Implementation Plan: Lead-Sub Agent Synergy (TRK-030-EVO)
 
 ## Phase 1: Cognitive Core - The Lead Agent
-- [ ] Task: Create `LeadAgent` class in `organs/D-Execution/organs/lead_agent.py`.
+- [x] Task: Create `LeadAgent` (12d8750) class in `organs/D-Execution/organs/lead_agent.py`.
     - [ ] Implement `classify_intent(vision)` logic.
     - [ ] Implement `decompose_vision(vision)` using structured LLM output (JSON).
-- [ ] Task: Implement `SubTaskRegistry` to track parent-child relationships between task particles.
-- [ ] Task: TDD - Verify that a complex vision is correctly split into sub-tasks in isolation.
+- [~] Task: Implement `SubTaskRegistry` to track parent-child relationships between task particles.
+- [x] Task: TDD - Verify that a complex (12d8750) vision is correctly split into sub-tasks in isolation.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Lead Agent' (Protocol in workflow.md)
 
 ## Phase 2: Execution - Parallel Handovers
