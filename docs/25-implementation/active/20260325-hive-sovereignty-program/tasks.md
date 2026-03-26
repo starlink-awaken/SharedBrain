@@ -162,7 +162,7 @@ Tags:
 - [x] `governance cockpit` 已为本地附身态补齐 `bos unpossess` 本地控制建议
 - [x] `governance cockpit --json --compact` 已将本地附身控制命令并入统一 `commands.all` 聚合面
 - [x] `WorkerContext` 已补齐 `governance_status / governance_history / orchestration_goal`，并接通 lineage replay、`NodeAssemblySpec.to_worker_context()`、external onboarding 与 `hatcher` agent_cli 下发链路
-- [ ] memory 层主权视图模型已前进到 `MemoryMount.owner_id / governance_scope`、`summarize_*mounts()` 与 `MemoryManager.describe().mount_summary`，但服务读模型仍未完全脱离存储中心
+- [ ] memory 层主权视图模型已前进到 `MemoryMount.owner_id / governance_scope`、`summarize_*mounts()`、`MemoryManager.describe().mount_summary`，并接入 `bos memory stats` 的 `mount_summary / role_mount_summary` 消费面，但服务读模型仍未完全脱离存储中心
 - [x] extension/catalog 已补齐 `registration_metadata / register_manifest / node_registration_metadata`，不再只剩能力注册视图
 
 ## 验收原则

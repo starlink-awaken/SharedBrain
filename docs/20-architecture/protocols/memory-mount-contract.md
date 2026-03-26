@@ -64,6 +64,14 @@
 
 其 `describe()` 可进一步暴露 `mount_summary`，作为上层 observability / governance 的轻量主权视图摘要。
 
+`bos memory stats` 也可消费该摘要，在不触碰底层 storage/search service 的前提下，对 CLI observability 暴露最小主权视图：
+
+- `owner_id`
+- `primary_scope`
+- `writable_mount_ids`
+
+当显式指定 role 运行态时，同一 CLI 面可进一步消费 `summarize_role_mounts(role_id)`，暴露 role-scoped sovereign summary，而不必另起第二套 memory 观测命令。
+
 ### RoleMemoryManager
 
 提供：
