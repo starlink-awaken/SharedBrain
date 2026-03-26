@@ -19,18 +19,14 @@ from __future__ import annotations
 # 功能 ⊢ {Validator_Engine, Init_Validator, Validate_Engine}
 # =============================================================================
 
-"""
----
-Type: Module
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Architecture compliance validation engine'
----
-
-Validates directory structure against Microkernel Fractal Axioms (R0-ACT-SYS-AX01-05).
-"""
+# Type: Module
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Architecture compliance validation engine'
+#
+# Validates directory structure against Microkernel Fractal Axioms (R0-ACT-SYS-AX01-05).
 
 import logging
 import re
@@ -72,7 +68,7 @@ class ValidatorEngine:
         "nucleus/interfaces/",
     }
 
-    def __init__(self, root_path: Path | str = "."):
+    def __init__(self, root_path: Path | str = ".") -> None:
         """Initialize validator engine.
 
         Args:
