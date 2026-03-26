@@ -419,6 +419,7 @@ class MemoryManager(_BaseMembrane):
             ],
             "agent_id": self.agent_id,
             "bos_uri": f"bos://d-memory/manager/{self.agent_id}",
+            "mount_summary": self.summarize_mounts(),
         }
 
     def describe_mounts(
@@ -489,6 +490,28 @@ class MemoryManager(_BaseMembrane):
             )
 
         return mounts
+
+    def summarize_mounts(
+        self,
+        domain_id: str = "",
+        include_root: bool = False,
+        include_federated: bool = False,
+    ) -> dict[str, object]:
+        """Return a sovereign view summary for the currently exposed mounts."""
+        mounts = self.describe_mounts(
+            domain_id=domain_id,
+            include_root=include_root,
+            include_federated=include_federated,
+        )
+        return {
+            "owner_id": self.agent_id,
+            "primary_scope": self.task_id,
+            "mount_types": sorted({mount.mount_type for mount in mounts}),
+            "governance_scopes": sorted(
+                {mount.governance_scope for mount in mounts if mount.governance_scope}
+            ),
+            "writable_mount_ids": [mount.mount_id for mount in mounts if mount.writable],
+        }
 
     def heartbeat(self) -> dict:
         """Return liveness status for this MemoryManager instance.

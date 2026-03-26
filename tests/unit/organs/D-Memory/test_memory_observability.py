@@ -202,6 +202,14 @@ class TestMemoryManagerObservability:
         assert "memory.write_private" in caps
         assert "memory.read_unified" in caps
 
+    def test_describe_includes_mount_summary(self, mm):
+        desc = mm.describe()
+
+        assert "mount_summary" in desc
+        assert desc["mount_summary"]["owner_id"] == "agent-test"
+        assert desc["mount_summary"]["primary_scope"] == "task-001"
+        assert desc["mount_summary"]["mount_types"] == ["runtime", "shared"]
+
     def test_heartbeat_returns_alive(self, mm):
         hb = mm.heartbeat()
         assert hb["status"] == "alive"

@@ -39,6 +39,27 @@ def test_memory_manager_mounts_default_to_view_strategy(tmp_path):
     assert all(mount.strategy == "view" for mount in mounts)
 
 
+def test_memory_manager_summarize_mounts_projects_sovereign_view(tmp_path):
+    """MemoryManager should expose a sovereign summary, not just raw mount rows."""
+
+    manager = MemoryManager(agent_id="agent-mount", task_id="task-mount", base_dir=tmp_path)
+
+    summary = manager.summarize_mounts(
+        domain_id="work-hive",
+        include_root=True,
+        include_federated=True,
+    )
+
+    assert summary["owner_id"] == "agent-mount"
+    assert summary["primary_scope"] == "task-mount"
+    assert summary["mount_types"] == ["domain", "federated", "root", "runtime", "shared"]
+    assert summary["governance_scopes"] == ["root", "task-mount", "work-hive"]
+    assert summary["writable_mount_ids"] == [
+        "runtime:agent-mount:task-mount",
+        "shared:task-mount",
+    ]
+
+
 def test_role_memory_manager_describe_role_mounts_is_role_scoped(tmp_path):
     """Role memory should expose role-scoped mount metadata for orchestration."""
 
@@ -52,6 +73,21 @@ def test_role_memory_manager_describe_role_mounts_is_role_scoped(tmp_path):
     assert all(mount.strategy == "view" for mount in mounts)
     assert all(mount.owner_id == "role-architect" for mount in mounts)
     assert all(mount.governance_scope == "role-architect" for mount in mounts)
+
+
+def test_role_memory_manager_summarize_role_mounts_projects_role_view(tmp_path):
+    """Role memory summary should expose role-scoped sovereign mount metadata."""
+
+    db_path = str(tmp_path / "role-memory.db")
+    manager = RoleMemoryManager(db_path)
+
+    summary = manager.summarize_role_mounts("role-architect")
+
+    assert summary["owner_id"] == "role-architect"
+    assert summary["primary_scope"] == "role-architect"
+    assert summary["mount_types"] == ["domain", "runtime"]
+    assert summary["governance_scopes"] == ["role-architect"]
+    assert summary["writable_mount_ids"] == ["role-runtime:role-architect"]
 
 
 def test_context_injector_prompt_exposes_memory_mount_policy():

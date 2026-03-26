@@ -250,6 +250,19 @@ class RoleMemoryManager(BaseMembrane):
             ),
         ]
 
+    def summarize_role_mounts(self, role_id: str) -> dict[str, object]:
+        """Return a role-scoped sovereign summary for exposed memory mounts."""
+        mounts = self.describe_role_mounts(role_id)
+        return {
+            "owner_id": role_id,
+            "primary_scope": role_id,
+            "mount_types": sorted({mount.mount_type for mount in mounts}),
+            "governance_scopes": sorted(
+                {mount.governance_scope for mount in mounts if mount.governance_scope}
+            ),
+            "writable_mount_ids": [mount.mount_id for mount in mounts if mount.writable],
+        }
+
     def _row_to_memory(self, row) -> MemoryItem:
         data = dict(row)
         return MemoryItem(
