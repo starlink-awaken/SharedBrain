@@ -41,7 +41,7 @@ _log = logging.getLogger(__name__)
 
 
 class MatrixCore(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/matrix_core.py")
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.nodes: dict[str, dict] = {}
@@ -50,7 +50,7 @@ class MatrixCore(BaseMembrane):
             "BOS_HIFI_PATH", "support/docs/full_system.hifi.json"
         )
 
-    def load_reality(self):
+    def load_reality(self) -> None:
         """从 hifi 图谱加载物理现实"""
         _log.info("🦾 [Matrix] 正在加载物理现实: {self.hifi_path}")
         if not self.hifi_path.exists():
