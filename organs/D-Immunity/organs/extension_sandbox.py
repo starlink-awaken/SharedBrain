@@ -34,6 +34,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -122,7 +123,7 @@ class ExtensionSandbox(BaseMembrane):
             )
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D_Immunity/organs/extension_sandbox.py")
 
         self._isolation_level = self._detect_isolation_level()
@@ -164,7 +165,7 @@ class ExtensionSandbox(BaseMembrane):
         return "basic"
 
     @contextmanager
-    def create_isolation(self, config: SandboxConfig | None = None):
+    def create_isolation(self, config: SandboxConfig | None = None) -> Iterator[dict[str, object]]:
         """
         Create an isolated execution environment.
 
