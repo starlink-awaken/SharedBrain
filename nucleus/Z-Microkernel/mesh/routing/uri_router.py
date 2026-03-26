@@ -216,7 +216,8 @@ class URIRouter:
                 return {
                     "status": "success",
                     "generations": HotLoader.get_all_generations(),
-                    "patch_counts": HotLoader.get_patch_counts()
+                    "patch_counts": HotLoader.get_patch_counts(),
+                    "security_violations": HotLoader.get_security_violations()
                 }
 
             self.register("sys", "reload-status", _reload_status_handler)

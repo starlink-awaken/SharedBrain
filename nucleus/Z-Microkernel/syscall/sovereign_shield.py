@@ -87,7 +87,7 @@ class SovereignShield(IOrgan):
     def verify_code_integrity(self, source_code: str) -> bool:
         """
         [TRK-032] 验证源代码的安全性与完整性。
-        
+
         使用 SecuritySanitizer 进行静态分析。
         """
         try:

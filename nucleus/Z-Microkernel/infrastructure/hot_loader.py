@@ -30,6 +30,7 @@ class HotLoader:
     # 全局版本追踪 (In-Memory Registry)
     _generations: dict[str, int] = {}
     _patch_counts: dict[str, int] = {}
+    _security_violations: dict[str, int] = {}
 
     @classmethod
     def get_generation(cls, module_name: str) -> int:
@@ -45,6 +46,15 @@ class HotLoader:
     def get_patch_counts(cls) -> dict[str, int]:
         """获取所有已加载模块的实例修补计数。"""
         return dict(cls._patch_counts)
+
+    @classmethod
+    def get_security_violations(cls) -> dict[str, int]:
+        """获取所有模块的安全违规计数。"""
+        return dict(cls._security_violations)
+
+    def __init__(self):
+        # 默认开启严格模式
+        self._strict_mode = True
 
     def validate_source(self, code: str) -> bool:
         """
@@ -107,7 +117,9 @@ class HotLoader:
 
             with open(spec.origin, encoding="utf-8") as f:
                 source = f.read()
-                self.validate_source(source)
+                if not self.validate_source(source):
+                    self._security_violations[module_name] = self._security_violations.get(module_name, 0) + 1
+                    return None
 
             # Atomic swap using importlib.reload
             # Note: reload() updates the existing module object in place.
