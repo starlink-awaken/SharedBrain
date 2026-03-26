@@ -23,7 +23,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 3 (d53c8b5): Client' (Protocol in workflow.md)
 
 ## Phase 4: Legacy Migration
-- [ ] Task: Create `bin/ops/migrate_to_skill.py` auto-converter script.
-- [ ] Task: Migrate core tools (FileRead, Grep, MemoryQuery) to the new format.
-- [ ] Task: Final integration test: End-to-end flow using standardized skills.
+- [x] Task: Create `bin/ops/migrate_to_skill.py` (271f95b) auto-converter script.
+- [x] Task: Migrate core tools (271f95b) (FileRead, Grep, MemoryQuery) to the new format.
+- [x] Task: Final integration test (271f95b): End-to-end flow using standardized skills.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Migration' (Protocol in workflow.md)
