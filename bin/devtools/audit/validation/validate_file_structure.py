@@ -20,32 +20,30 @@ from __future__ import annotations
 # 功能 ⊢ {Validate_File, File_Structure, Structure_Init}
 # =============================================================================
 
-"""
-Validate File Structure
-
-Validates that the file management architecture is correctly implemented.
-"""
+# Validate File Structure
+#
+# Validates that the file management architecture is correctly implemented.
 import sys
 from pathlib import Path
-
-# Project root
-ROOT = Path(__file__).parent.parent.parent.parent
-# [PB-5] sys.path.insert(0, str(ROOT))
 
 import click
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
+# Project root
+ROOT = Path(__file__).parent.parent.parent.parent
+# [PB-5] sys.path.insert(0, str(ROOT))
+
 
 class FileStructureValidator:
     """Validate file structure implementation."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.errors = []
         self.warnings = []
         self.passed = []
 
-    def validate_directory_structure(self):
+    def validate_directory_structure(self) -> None:
         """Validate that all required directories exist."""
         click.echo("\n📁 Validating Directory Structure...")
 
@@ -69,7 +67,7 @@ class FileStructureValidator:
             else:
                 self.errors.append(f"✗ Missing directory: {directory.relative_to(ROOT)}")
 
-    def validate_database_migration(self):
+    def validate_database_migration(self) -> None:
         """Validate that databases are in correct locations."""
         click.echo("\n💾 Validating Database Migration...")
 
@@ -105,7 +103,7 @@ class FileStructureValidator:
                 else:
                     self.warnings.append(f"⚠ Organ database not found: {organ}/{db_name}")
 
-    def validate_no_old_databases(self):
+    def validate_no_old_databases(self) -> None:
         """Validate that old database locations are empty."""
         click.echo("\n🔍 Checking for Old Database Locations...")
 
@@ -133,7 +131,7 @@ class FileStructureValidator:
                 else:
                     self.passed.append(f"✓ Old location clean: {location.relative_to(ROOT)}")
 
-    def validate_gitignore(self):
+    def validate_gitignore(self) -> None:
         """Validate .gitignore rules."""
         click.echo("\n📝 Validating .gitignore Rules...")
 
@@ -156,7 +154,7 @@ class FileStructureValidator:
             else:
                 self.errors.append(f"✗ Missing .gitignore rule: {rule}")
 
-    def validate_paths_module(self):
+    def validate_paths_module(self) -> None:
         """Validate ProjectPaths module."""
         click.echo("\n🔧 Validating ProjectPaths Module...")
 
@@ -186,7 +184,7 @@ class FileStructureValidator:
         except (OSError, ValueError) as e:
             self.errors.append(f"✗ ProjectPaths module error: {e}")
 
-    def validate_hooks(self):
+    def validate_hooks(self) -> None:
         """Validate pre-commit hooks."""
         click.echo("\n🪝 Validating Pre-commit Hooks...")
 
@@ -217,7 +215,7 @@ class FileStructureValidator:
         else:
             self.errors.append("✗ .pre-commit-config.yaml missing")
 
-    def validate_cleanup_scripts(self):
+    def validate_cleanup_scripts(self) -> None:
         """Validate cleanup scripts."""
         click.echo("\n🧹 Validating Cleanup Scripts...")
 
@@ -238,7 +236,7 @@ class FileStructureValidator:
             else:
                 self.errors.append(f"✗ Cleanup script missing: {script}")
 
-    def print_summary(self):
+    def print_summary(self) -> bool:
         """Print validation summary."""
         click.echo("\n" + "=" * 80)
         click.echo("Validation Summary")
@@ -272,7 +270,7 @@ class FileStructureValidator:
             click.echo("✅ Validation PASSED - All checks successful!")
             return True
 
-    def run_all_validations(self):
+    def run_all_validations(self) -> bool:
         """Run all validation checks."""
         click.echo("=" * 80)
         click.echo("File Structure Validation")
@@ -289,7 +287,7 @@ class FileStructureValidator:
         return self.print_summary()
 
 
-def main():
+def main() -> None:
     """Main validation function."""
     validator = FileStructureValidator()
     success = validator.run_all_validations()
