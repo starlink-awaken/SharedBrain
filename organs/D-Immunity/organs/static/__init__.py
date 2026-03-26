@@ -48,7 +48,7 @@ __all__ = [
 
 
 # Lazy imports to avoid circular dependencies
-def __getattr__(name: str):
+def __getattr__(name: str) -> type[object]:
     if name == "ArchitectureValidator":
         from organs.D_Immunity.organs.static.architecture_validator import ArchitectureValidator
 
