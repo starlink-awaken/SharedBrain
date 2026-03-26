@@ -23,7 +23,7 @@ import socket
 import subprocess
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import click
 
@@ -52,6 +52,21 @@ _INIT_CLUSTER_SUPPORTED_ERROR_MODULE_PREFIXES = (
     "builtins",
     "organs.D_Execution.organs.swarm_lifecycle_manager",
 )
+
+
+class _StatusValueLike(Protocol):
+    value: str
+
+
+class _DoctorReportLike(Protocol):
+    overall_status: _StatusValueLike
+    passed: int
+    warned: int
+    failed: int
+
+
+class _SystemDoctorLike(Protocol):
+    def run(self) -> _DoctorReportLike: ...
 
 
 def _is_supported_init_cluster_error(exc: BaseException) -> bool:
@@ -104,7 +119,7 @@ def _detect_project_context(root: Path | None = None) -> dict[str, Any]:
     }
 
 
-def _get_system_doctor():
+def _get_system_doctor() -> _SystemDoctorLike:
     """Lazy-load the diagnostics entrypoint so tests can patch a stable seam."""
     from nucleus.interfaces.diagnostics import get_system_doctor  # noqa: PLC0415
 
