@@ -210,14 +210,14 @@ class StorageService:
 
         owner_id = str(metadata.get("owner_id", ""))
         governance_scope = str(metadata.get("governance_scope", ""))
-        if governance_scope and context.can_access(
-            owner_id=owner_id,
-            governance_scope=governance_scope,
-        ):
-            return True
+        if governance_scope:
+            return context.can_access(
+                owner_id=owner_id,
+                governance_scope=governance_scope,
+            )
 
         for scope in context.visible_scopes():
             if scope and (filepath.startswith(f"{scope}/") or f"/{scope}/" in filepath):
                 return True
 
-        return owner_id == context.owner_id if owner_id else False
+        return owner_id == context.owner_id if owner_id else True
