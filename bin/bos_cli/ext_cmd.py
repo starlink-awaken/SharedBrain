@@ -16,7 +16,9 @@ import argparse
 import asyncio
 import json
 import sys
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Protocol
 
 from .ui import console, create_table, print_error, print_info, print_success, print_warning
 
@@ -25,7 +27,130 @@ EXIT_ERROR = 1
 EXIT_USAGE = 2
 
 
-def _get_extension_manager():
+class _ValueFieldLike(Protocol):
+    value: str
+
+
+class _InstalledExtensionLike(Protocol):
+    id: str
+    name: str
+    version: str
+    description: str | None
+    author: str | None
+    source: _ValueFieldLike
+    source_ref: str
+    state: _ValueFieldLike
+    install_path: Path
+    capabilities: list[str]
+    tags: list[str]
+    eu_cost: float
+    installed_at: object
+    updated_at: object
+    total_invocations: int
+    current_eu_spent: float
+    last_error: str | None
+
+
+class _InstallResultLike(Protocol):
+    success: bool
+    extension: _InstalledExtensionLike
+    security_report: Mapping[str, object] | None
+    error: str | None
+
+
+class _UpdateResultLike(Protocol):
+    success: bool
+    updated: bool
+    new_version: str | None
+    error: str | None
+
+
+class _ExtensionManagerLike(Protocol):
+    def list_installed(self) -> Sequence[_InstalledExtensionLike]: ...
+    def get(self, extension_id: str) -> _InstalledExtensionLike | None: ...
+    async def install_from_git(
+        self, *, url: str, ref: str, auto_activate: bool
+    ) -> _InstallResultLike: ...
+    async def install_from_federation(
+        self, node_id: str, extension_id: str, auto_activate: bool
+    ) -> _InstallResultLike: ...
+    async def install_from_market(
+        self, *, extension_id: str, version: str | None, auto_activate: bool
+    ) -> _InstallResultLike: ...
+    async def update_all(self) -> Mapping[str, _UpdateResultLike]: ...
+    async def update(self, extension_id: str) -> _UpdateResultLike: ...
+    async def remove(self, extension_id: str, *, keep_data: bool) -> bool: ...
+    async def activate(self, extension_id: str) -> bool: ...
+    async def deactivate(self, extension_id: str) -> bool: ...
+
+
+class _MarketExtensionLike(Protocol):
+    id: str
+    name: str
+    version: str
+    author: str | None
+    description: str | None
+    rating: float
+    rating_count: int
+    downloads: int
+    eu_cost: float
+
+
+class _MarketSearchResultsLike(Protocol):
+    extensions: Sequence[_MarketExtensionLike]
+    total: int
+
+
+class _MarketClientLike(Protocol):
+    def search(
+        self,
+        *,
+        query: str,
+        capabilities: list[str] | None,
+        tags: list[str] | None,
+    ) -> _MarketSearchResultsLike: ...
+
+
+class _DiscoveredExtensionLike(Protocol):
+    extension_id: str
+    name: str
+    version: str
+    node_id: str
+    node_name: str | None
+    node_reputation: float
+    author: str | None
+    eu_cost: float
+
+
+class _DiscoveryLike(Protocol):
+    async def discover(self, query: object) -> Sequence[_DiscoveredExtensionLike]: ...
+
+
+class _GitCloneResultLike(Protocol):
+    success: bool
+    manifest: Mapping[str, object]
+    commit_hash: str
+    version_tag: str | None
+    error: str | None
+
+
+class _GitIntegrationLike(Protocol):
+    def clone(self, source: object, *, target_name: str | None) -> _GitCloneResultLike: ...
+    def list_cloned(self) -> Sequence[Mapping[str, str | None]]: ...
+
+
+class _TrustedAuthorLike(Protocol):
+    display_name: str
+    public_key: str
+
+
+class _SignatureVerifierLike(Protocol):
+    def list_trusted_authors(self, *, min_trust_level: int) -> Sequence[_TrustedAuthorLike]: ...
+    def generate_keypair(self, algorithm: str) -> tuple[str, str]: ...
+    def sign_extension(self, zip_path: Path, private_key: str) -> Path | str: ...
+
+
+def _get_extension_manager() -> _ExtensionManagerLike | None:
     """Get extension manager instance."""
     try:
         from organs.D_Execution.organs.extension_manager import get_extension_manager
@@ -35,7 +160,7 @@ def _get_extension_manager():
         return None
 
 
-def _get_market_client():
+def _get_market_client() -> _MarketClientLike | None:
     """Get market client instance."""
     try:
         from organs.D_Gateway.organs.extension_market_client import get_extension_market_client
@@ -45,7 +170,7 @@ def _get_market_client():
         return None
 
 
-def _get_git_integration():
+def _get_git_integration() -> _GitIntegrationLike | None:
     """Get git integration instance."""
     try:
         from organs.D_Gateway.organs.extension_git_integration import get_extension_git_integration
@@ -55,7 +180,7 @@ def _get_git_integration():
         return None
 
 
-def _get_discovery():
+def _get_discovery() -> _DiscoveryLike | None:
     """Get cross-node discovery instance."""
     try:
         from organs.D_Gateway.organs.cross_node_extension_discovery import (
@@ -67,7 +192,7 @@ def _get_discovery():
         return None
 
 
-def handle_ext_list(args):
+def handle_ext_list(args: argparse.Namespace) -> None:
     """List installed extensions."""
     manager = _get_extension_manager()
     if not manager:
@@ -127,7 +252,7 @@ def handle_ext_list(args):
     console.print(table)
 
 
-def handle_ext_info(args):
+def handle_ext_info(args: argparse.Namespace) -> None:
     """Show detailed extension information."""
     manager = _get_extension_manager()
     if not manager:
@@ -185,7 +310,7 @@ def handle_ext_info(args):
     console.print(panel)
 
 
-async def _install_async(args):
+async def _install_async(args: argparse.Namespace) -> bool:
     """Async install handler."""
     manager = _get_extension_manager()
     if not manager:
@@ -238,14 +363,14 @@ async def _install_async(args):
         return False
 
 
-def handle_ext_install(args):
+def handle_ext_install(args: argparse.Namespace) -> None:
     """Install an extension."""
     success = asyncio.run(_install_async(args))
     if not success:
         sys.exit(EXIT_ERROR)
 
 
-async def _update_async(args):
+async def _update_async(args: argparse.Namespace) -> bool:
     """Async update handler."""
     manager = _get_extension_manager()
     if not manager:
@@ -282,14 +407,14 @@ async def _update_async(args):
             return False
 
 
-def handle_ext_update(args):
+def handle_ext_update(args: argparse.Namespace) -> None:
     """Update an extension."""
     success = asyncio.run(_update_async(args))
     if not success:
         sys.exit(EXIT_ERROR)
 
 
-async def _remove_async(args):
+async def _remove_async(args: argparse.Namespace) -> bool:
     """Async remove handler."""
     manager = _get_extension_manager()
     if not manager:
@@ -306,14 +431,14 @@ async def _remove_async(args):
         return False
 
 
-def handle_ext_remove(args):
+def handle_ext_remove(args: argparse.Namespace) -> None:
     """Remove an extension."""
     success = asyncio.run(_remove_async(args))
     if not success:
         sys.exit(EXIT_ERROR)
 
 
-def handle_ext_search(args):
+def handle_ext_search(args: argparse.Namespace) -> None:
     """Search extensions in market."""
     market = _get_market_client()
     if not market:
@@ -367,13 +492,13 @@ def handle_ext_search(args):
     print_info("Install with: bos ext install <id>")
 
 
-def handle_ext_discover(args):
+def handle_ext_discover(args: argparse.Namespace) -> None:
     """Discover extensions from federated peers."""
     discovery = _get_discovery()
     if not discovery:
         sys.exit(EXIT_ERROR)
 
-    async def discover():
+    async def discover() -> Sequence[_DiscoveredExtensionLike]:
         from organs.D_Gateway.organs.cross_node_extension_discovery import DiscoveryQuery
 
         query = DiscoveryQuery(
@@ -430,13 +555,13 @@ def handle_ext_discover(args):
     print_info("Install with: bos ext install federation://node-id/extension-id")
 
 
-def handle_ext_activate(args):
+def handle_ext_activate(args: argparse.Namespace) -> None:
     """Activate an installed extension."""
     manager = _get_extension_manager()
     if not manager:
         sys.exit(EXIT_ERROR)
 
-    async def activate():
+    async def activate() -> bool:
         success = await manager.activate(args.extension_id)
         if success:
             print_success(f"✓ Activated: {args.extension_id}")
@@ -453,13 +578,13 @@ def handle_ext_activate(args):
         sys.exit(EXIT_ERROR)
 
 
-def handle_ext_deactivate(args):
+def handle_ext_deactivate(args: argparse.Namespace) -> None:
     """Deactivate an active extension."""
     manager = _get_extension_manager()
     if not manager:
         sys.exit(EXIT_ERROR)
 
-    async def deactivate():
+    async def deactivate() -> bool:
         success = await manager.deactivate(args.extension_id)
         if success:
             print_success(f"✓ Deactivated: {args.extension_id}")
@@ -472,7 +597,7 @@ def handle_ext_deactivate(args):
         sys.exit(EXIT_ERROR)
 
 
-def handle_ext_git_clone(args):
+def handle_ext_git_clone(args: argparse.Namespace) -> None:
     """Clone extension from Git repository."""
     git = _get_git_integration()
     if not git:
@@ -498,7 +623,7 @@ def handle_ext_git_clone(args):
         sys.exit(EXIT_ERROR)
 
 
-def handle_ext_git_list(args):
+def handle_ext_git_list(args: argparse.Namespace) -> None:
     """List cloned Git extensions."""
     git = _get_git_integration()
     if not git:
@@ -531,7 +656,7 @@ def handle_ext_git_list(args):
     console.print(table)
 
 
-def handle_ext_publish(args):
+def handle_ext_publish(args: argparse.Namespace) -> None:
     """Publish extension to market (placeholder)."""
     print_warning("Extension publishing is not yet implemented.")
     print_info("To publish an extension:")
@@ -540,7 +665,7 @@ def handle_ext_publish(args):
     print_info("  3. Submit to market via web interface or API")
 
 
-def handle_ext_sign(args):
+def handle_ext_sign(args: argparse.Namespace) -> None:
     """Sign an extension package."""
     try:
         from organs.D_Gateway.organs.extension_signature_verifier import (
@@ -550,7 +675,7 @@ def handle_ext_sign(args):
         print_error("Signature verifier not available")
         sys.exit(EXIT_ERROR)
 
-    verifier = get_extension_signature_verifier()
+    verifier: _SignatureVerifierLike = get_extension_signature_verifier()
 
     # Check for existing key
     authors = verifier.list_trusted_authors(min_trust_level=1)
@@ -707,7 +832,7 @@ def register_ext_parser(subparsers: argparse._SubParsersAction) -> None:  # type
     sign_p.set_defaults(func=handle_ext_sign)
 
 
-def handle_ext(args):
+def handle_ext(args: argparse.Namespace) -> None:
     """Main extension command handler."""
     if hasattr(args, "func"):
         args.func(args)
