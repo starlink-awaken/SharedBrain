@@ -250,6 +250,11 @@ Tags:
 - [x] 让 `bos genesis personal` 暴露为个人主蜂巢入口
 - [x] 为 `bos genesis personal` 补齐 describe / spawn CLI 契约测试
 
+## Phase 15 — P11 Hive Template Linkage View
+
+- [x] 让 `bos genesis hive list` 暴露为蜂巢模板联动视图
+- [x] 为 `bos genesis hive list` 补齐 list CLI 契约测试
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力

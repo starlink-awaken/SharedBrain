@@ -682,7 +682,12 @@ HiveNode
 - 实现入口：`bos genesis personal describe/spawn`
 - 作用：作为个人主蜂巢入口，承载个人专属角色、记忆与工作/历史挂载
 
-### 11.7 Assembly Order
+### 11.7 Hive Template List View
+
+- 实现入口：`bos genesis hive list`
+- 作用：联动展示 personal / family / member / work 蜂巢模板及默认角色
+
+### 11.8 Assembly Order
 
 ```text
 原型模板

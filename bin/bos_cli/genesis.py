@@ -26,6 +26,7 @@ from __future__ import annotations
 # - Ego engine operations (spark/sense)
 # - Spore distillation
 # - Queen system operations (describe/spawn)
+# - Hive template listing
 # - First application role MVP operations (digital twin / digital steward / work assistant / family health assistant / reserved historian)
 # - Family member sub-hive operations
 # - Family hub operations
@@ -254,6 +255,26 @@ def handle_genesis_spore_distill(args: argparse.Namespace) -> None:
 def _print_queen_json(payload: object) -> None:
     """Render a queen payload as stable JSON."""
     print(json.dumps(payload, indent=2, ensure_ascii=False))
+
+
+def handle_genesis_hive_list(args: argparse.Namespace) -> None:
+    """List available hive templates."""
+    queen = QueenSystem()
+    templates = [template.to_dict() for template in queen.get_template_library().list_hives()]
+
+    if getattr(args, "json", False):
+        _print_queen_json(templates)
+        return
+
+    print_success("Available hive templates:")
+    for template in templates:
+        default_roles = ", ".join(template.get("default_role_templates", [])) or "—"
+        shared_mounts = ", ".join(template.get("shared_memory_mounts", [])) or "—"
+        print_info(
+            f"- {template['template_id']} ({template['governance'].get('sovereignty_level', '—')}): {template.get('description', '') or '—'}"
+        )
+        print_info(f"  Default roles: {default_roles}")
+        print_info(f"  Shared memory mounts: {shared_mounts}")
 
 
 def handle_genesis_queen_describe(args: argparse.Namespace) -> None:
@@ -873,6 +894,13 @@ def handle_genesis(args: argparse.Namespace) -> None:
             sys.exit(1)
     elif cmd == "spore":
         handle_genesis_spore_distill(args)
+    elif cmd == "hive":
+        hive_cmd = args.hive_cmd
+        if hive_cmd == "list":
+            handle_genesis_hive_list(args)
+        else:
+            print_error(f"Unknown hive subcommand: {hive_cmd}")
+            sys.exit(1)
     elif cmd == "queen":
         queen_cmd = args.queen_cmd
         if queen_cmd == "describe":
@@ -979,6 +1007,8 @@ def register_genesis_parser(
             "  archetype  - Prototype management (list/distill)\n"
             "  ego        - Ego engine operations (spark/sense)\n"
             "  spore      - Spore distillation\n\n"
+            "  hive       - Hive template listing\n\n"
+
             "  queen      - Template-driven hive spawning\n\n"
             "  twin       - Digital twin MVP manifest and spawn flow\n\n"
             "  steward    - Digital steward MVP manifest and spawn flow\n\n"
@@ -1076,6 +1106,28 @@ def register_genesis_parser(
         "--source",
         required=True,
         help="Source for spore distillation",
+    )
+
+    # ------------------------------------------------------------------
+    # hive subcommand
+    # ------------------------------------------------------------------
+    hive_parser = genesis_subparsers.add_parser(
+        "hive",
+        help="Hive template listing",
+    )
+    hive_subparsers = hive_parser.add_subparsers(
+        dest="hive_cmd",
+        required=True,
+    )
+
+    hive_list_parser = hive_subparsers.add_parser(
+        "list",
+        help="List available hive templates",
+    )
+    hive_list_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON",
     )
 
     # ------------------------------------------------------------------

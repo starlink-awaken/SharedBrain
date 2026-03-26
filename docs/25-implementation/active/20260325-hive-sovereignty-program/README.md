@@ -153,6 +153,7 @@ Tags:
 - `bos genesis member describe/spawn`：家庭成员子蜂巢入口
 - `bos genesis family describe/spawn`：家庭中枢入口
 - `bos genesis personal describe/spawn`：个人主蜂巢入口
+- `bos genesis hive list`：蜂巢模板联动视图
 
 下一步优先推进：
 
