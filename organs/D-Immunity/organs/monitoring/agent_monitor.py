@@ -13,7 +13,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -128,7 +128,7 @@ class AgentMonitor(BaseMembrane):
     修复 GAP_ANALYSIS_REPORT.md 中识别的 8 项关键指标盲区
     """
 
-    def __init__(self, metrics_collector: MetricsCollector | None = None):
+    def __init__(self, metrics_collector: MetricsCollector | None = None) -> None:
         """
         super().__init__()
         初始化 Agent 监控器
