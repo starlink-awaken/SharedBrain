@@ -29,7 +29,7 @@ class TraceAnalyzer:
         max_burst: int = 20,
         burst_window: float = 0.1,
         max_depth: int = 10,
-    ):
+    ) -> None:
         self.window_seconds = window_seconds
         self.max_calls_per_second = max_calls_per_second
         self.max_burst = max_burst
@@ -99,7 +99,7 @@ class TraceAnalyzer:
     def is_quarantined(self, trace_id: str) -> bool:
         return trace_id in self._quarantined
 
-    def quarantine(self, trace_id: str, reason: str = "Manual quarantine"):
+    def quarantine(self, trace_id: str, reason: str = "Manual quarantine") -> None:
         """正式将 Trace 隔离。"""
         if trace_id:
             self._quarantined.add(trace_id)
@@ -107,7 +107,7 @@ class TraceAnalyzer:
                 "🚨 [Immunity] Trace %s formally QUARANTINED. Reason: %s", trace_id, reason
             )
 
-    def release(self, trace_id: str):
+    def release(self, trace_id: str) -> None:
         if trace_id in self._quarantined:
             self._quarantined.remove(trace_id)
             self._history.pop(trace_id, None)
