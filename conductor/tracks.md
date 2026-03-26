@@ -189,3 +189,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Lead-Sub Agent Synergy (Leviathan Brain)**
 *Link: [./tracks/lead_sub_synergy_20260325/](./tracks/lead_sub_synergy_20260325/)*
+
+---
+
+- [ ] **Track: 仿生反思与高级搜索 (Biomimetic Reflection & Advanced Search)**
+*Link: [./tracks/biomimetic_reflection_20260325/](./tracks/biomimetic_reflection_20260325/)*
