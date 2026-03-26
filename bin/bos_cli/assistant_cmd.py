@@ -15,15 +15,14 @@ Authority: docs/phase4_99percent_iteration/01_llm_integration.md
 ---
 """
 
-"""
-B-OS Intelligent Assistant CLI Module
-
-Provides natural language interface for B-OS management via CLI.
-Part of Phase 4: 99%+ Maturity Iteration
-"""
+# B-OS Intelligent Assistant CLI Module
+#
+# Provides natural language interface for B-OS management via CLI.
+# Part of Phase 4: 99%+ Maturity Iteration
 
 import argparse
 import asyncio
+from typing import Protocol, TypedDict
 
 from rich.console import Console
 from rich.markdown import Markdown
@@ -31,6 +30,22 @@ from rich.panel import Panel
 from rich.table import Table
 
 console = Console()
+
+
+class _PerformanceStats(TypedDict):
+    queries_processed: int
+    avg_response_time: float
+
+
+class _AssistantLike(Protocol):
+    llm_provider: str
+    model_name: str
+    _initialized: bool
+    _performance_stats: _PerformanceStats
+
+    async def process_query(
+        self, query: str, session_id: str | None = None
+    ) -> dict[str, object]: ...
 
 
 def register_assistant_parser(subparsers: argparse._SubParsersAction) -> None:
@@ -124,7 +139,7 @@ async def handle_assistant(args: argparse.Namespace) -> int:
     return 1
 
 
-def _show_status(assistant, json_output: bool) -> int:
+def _show_status(assistant: _AssistantLike, json_output: bool) -> int:
     """Display assistant status"""
     stats = assistant._performance_stats
 
@@ -159,7 +174,9 @@ def _show_status(assistant, json_output: bool) -> int:
     return 0
 
 
-async def _run_single_query(assistant, query: str, json_output: bool) -> int:
+async def _run_single_query(
+    assistant: _AssistantLike, query: str, json_output: bool
+) -> int:
     """Run a single query and display results"""
 
     with console.status(f"[bold blue]Processing: {query}..."):
@@ -200,7 +217,7 @@ async def _run_single_query(assistant, query: str, json_output: bool) -> int:
     return 0
 
 
-async def _run_interactive(assistant) -> int:
+async def _run_interactive(assistant: _AssistantLike) -> int:
     """Run interactive conversational session"""
 
     console.print(
