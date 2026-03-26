@@ -7,13 +7,13 @@
 - [x] Task: TDD - Verify loading (df1d51b) and validation of a `.skill` file.
 - [x] Task: Conductor - User Manual Verification .Phase 1 (b5f343e): Skills' (Protocol in workflow.md)
 
-## Phase 2: MCP Server (The Gateway)
+## Phase 2: MCP Server [checkpoint: 895fdfe] (The Gateway)
 - [x] Task: Implement `BOS-MCP-Server` (70815a1) in `organs/D_Gateway/organs/mcp_server.py`.
     - [ ] Use `mcp` Python SDK to expose FactGraph URIs.
     - [ ] Support `stdio` transport for local integration.
 - [x] Task: Register `BOS-MCP-Server` (70815a1) as a system service.
 - [x] Task: TDD - Verify that an external client (70815a1) can list B-OS tools.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Server' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 2 (895fdfe): Server' (Protocol in workflow.md)
 
 ## Phase 3: MCP Client & Proxy
 - [ ] Task: Implement `MCPClientManager` in `nucleus/Z_Microkernel/infrastructure/mcp_client.py`.
