@@ -48,7 +48,7 @@ from .ui import console
 class ClusterDataFetcher:
     """集群数据获取器 - 从Daemon获取集群状态数据"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._last_error: Exception | None = None
 
     def get_cluster_status(self) -> dict[str, Any]:
@@ -116,7 +116,7 @@ class ClusterDataFetcher:
 class ClusterMonitorPanels:
     """集群监控面板渲染器"""
 
-    def __init__(self, fetcher: ClusterDataFetcher):
+    def __init__(self, fetcher: ClusterDataFetcher) -> None:
         self._fetcher = fetcher
 
     def _error_panel(self, title: str) -> Panel:
@@ -338,7 +338,7 @@ class ClusterMonitorPanels:
 class ClusterMonitorLayout:
     """集群监控布局构建器"""
 
-    def __init__(self, fetcher: ClusterDataFetcher, panels: ClusterMonitorPanels):
+    def __init__(self, fetcher: ClusterDataFetcher, panels: ClusterMonitorPanels) -> None:
         self._fetcher = fetcher
         self._panels = panels
 
