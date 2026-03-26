@@ -69,9 +69,7 @@ Tags:
 
 ### 发布建议
 
-- [ ] Ready
-- [x] Ready with Risk Acceptance
-- [ ] Not Ready
+Ready with Risk Acceptance
 
 ### 风险接受记录
 
