@@ -1,21 +1,10 @@
-"""
----
-Type: Module
-Status: ACTIVE
-Layer: L3
----
-"""
+# ---
+# Type: Module
+# Status: ACTIVE
+# Layer: L3
+# ---
 
 from __future__ import annotations
-
-"""
----
-Type: Module
-Status: ACTIVE
-Layer: L3
----
-"""
-
 
 import json
 import logging
@@ -26,6 +15,8 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -35,17 +26,15 @@ from pathlib import Path
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
 
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
-Layer: L3
-Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
----
-"""
+# ---
+# Type: Organ
+# Status: ACTIVE
+# Version: 1.0.0
+# Owner: '@Prime'
+# Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+# Layer: L3
+# Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
+# ---
 # 🌀 因果共振引擎 (Causality Resonance Engine)
 # 职责:
 #   1. verify_authority_chain(path) — 校验文件 frontmatter 的 Authority 溯源链是否合法。
@@ -53,8 +42,6 @@ Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
 # 层级: L3 (微内核原语)，仅供 SyscallGateway / CapabilityMesh / WorkerOrchestrator 调用。
 
 _log = logging.getLogger(__name__)
-
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
 _BOS_ROOT = Path(os.environ.get("BOS_ROOT", ".")).resolve()
 
