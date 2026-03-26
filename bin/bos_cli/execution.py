@@ -34,7 +34,7 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeAlias
 
 import click
 
@@ -49,6 +49,9 @@ from .ui import (
 # ---------------------------------------------------------------------------
 # Command handlers
 # ---------------------------------------------------------------------------
+
+JSONScalar: TypeAlias = str | int | float | bool | None
+JSONValue: TypeAlias = JSONScalar | list["JSONValue"] | dict[str, "JSONValue"]
 
 
 def handle_execution_queue(args: argparse.Namespace) -> None:
@@ -350,7 +353,7 @@ def handle_execution_symphony(args: argparse.Namespace) -> None:
         print_info("Try: bos daemon start — Symphony status requires daemon connection")
 
 
-def _load_json_payload(raw: str | None, *, field_name: str) -> Any:
+def _load_json_payload(raw: str | None, *, field_name: str) -> JSONValue:
     """Load JSON either from an inline string or from a file path."""
     if raw is None:
         return None
@@ -374,11 +377,11 @@ def _normalize_allowed_keys(raw: str | None) -> list[str] | None:
 
 async def _run_collective_synthesis(
     vision: str,
-    tasks: list[dict[str, Any]],
+    tasks: list[dict[str, object]],
     *,
-    context: dict[str, Any] | None = None,
+    context: dict[str, object] | None = None,
     allowed_keys: list[str] | None = None,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     """Run sub-agent dispatch and synthesize the final response."""
     from organs.D_Execution.organs.sub_agent_runner import SubAgentRunner
     from organs.D_Execution.organs.synthesis_engine import SynthesisEngine
@@ -403,19 +406,24 @@ def handle_execution_synthesize(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     try:
-        tasks = _load_json_payload(getattr(args, "tasks_json", None), field_name="tasks_json")
-        context = _load_json_payload(getattr(args, "context_json", None), field_name="context_json")
+        raw_tasks = _load_json_payload(getattr(args, "tasks_json", None), field_name="tasks_json")
+        raw_context = _load_json_payload(getattr(args, "context_json", None), field_name="context_json")
         allowed_keys = _normalize_allowed_keys(getattr(args, "allowed_keys", None))
     except ValueError as exc:
         print_error_payload({"message": str(exc)}, "Invalid request")
         sys.exit(1)
 
-    if not isinstance(tasks, list):
+    if not isinstance(raw_tasks, list) or not all(isinstance(item, dict) for item in raw_tasks):
         print_error_payload({"message": "tasks_json must decode to a list"}, "Invalid request")
         sys.exit(1)
-    if context is not None and not isinstance(context, dict):
+    tasks: list[dict[str, object]] = [dict(item) for item in raw_tasks]
+
+    context: dict[str, object] | None = None
+    if raw_context is not None and not isinstance(raw_context, dict):
         print_error_payload({"message": "context_json must decode to an object"}, "Invalid request")
         sys.exit(1)
+    if isinstance(raw_context, dict):
+        context = dict(raw_context)
 
     try:
         payload = asyncio.run(
