@@ -17,16 +17,15 @@ Description: |
 ---
 """
 
-"""
-Quantum-Safe Cryptography Integration for B-OS
+from __future__ import annotations
 
-Integrates post-quantum cryptography with:
-- D-Memory: Encrypted storage
-- D-Gateway: Secure communication
-- D-Governance: Encrypted proposals/votes
-- D-Excretion: Secure log encryption
-"""
-
+# Quantum-Safe Cryptography Integration for B-OS
+#
+# Integrates post-quantum cryptography with:
+# - D-Memory: Encrypted storage
+# - D-Gateway: Secure communication
+# - D-Governance: Encrypted proposals/votes
+# - D-Excretion: Secure log encryption
 import asyncio
 import base64
 import json
@@ -51,7 +50,7 @@ class CryptoIntegration(BaseMembrane):
     - Migration utilities from traditional crypto
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         metadata_path = "organs/D-Immunity/organs/crypto_integration.py"
         super().__init__(metadata_path=metadata_path)
 
@@ -84,7 +83,7 @@ class CryptoIntegration(BaseMembrane):
             print(f"Error initializing crypto integration: {e}")
             return False
 
-    async def _initialize_domain_keys(self):
+    async def _initialize_domain_keys(self) -> None:
         """Initialize keys for each domain"""
         domains = ["D-Memory", "D-Gateway", "D-Governance", "D-Excretion"]
 
@@ -338,7 +337,7 @@ def decrypt_sensitive_data(package: dict[str, Any]) -> Any:
 # ============== Test ==============
 
 
-async def test_crypto_integration():
+async def test_crypto_integration() -> None:
     """Test crypto integration (simulation mode)"""
     print("Testing Crypto Integration (Simulation Mode)...")
 
