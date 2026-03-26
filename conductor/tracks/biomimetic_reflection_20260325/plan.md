@@ -4,8 +4,8 @@
 - [ ] Task: Implement `DreamEngine` in `organs/D-Memory/organs/dream_engine.py`.
     - [ ] Add `scan_knowledge_clusters()` using vector distance.
     - [ ] Implement `synthesize_mental_model()` using cognitive gateway.
-- [ ] Task: Integrate with `EvolutionScheduler` to trigger dreaming during idle cycles.
-- [ ] Task: TDD - Verify that clusters of facts are summarized into a single mental model.
+- [~] Task: Integrate with `EvolutionScheduler` to trigger dreaming during idle cycles.
+- [x] Task: TDD - Verify that clusters (e2c8341) of facts are summarized into a single mental model.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Dreaming' (Protocol in workflow.md)
 
 ## Phase 2: Monte Carlo Search
