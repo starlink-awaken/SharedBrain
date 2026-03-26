@@ -19,18 +19,14 @@ from __future__ import annotations
 # 功能 ⊢ {Backup_Manager, Init_Backup, Validate_Manager}
 # =============================================================================
 
-"""
----
-Type: Module
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Git-based backup and rollback manager'
----
-
-Manages Git checkpoints for safe rollback of cleanup operations.
-"""
+# Type: Module
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Git-based backup and rollback manager'
+#
+# Manages Git checkpoints for safe rollback of cleanup operations.
 
 import logging
 import subprocess
@@ -45,7 +41,7 @@ _log = logging.getLogger(__name__)
 class BackupManager:
     """Manages Git-based backups for rollback capability."""
 
-    def __init__(self, repo_path: Path | str = "."):
+    def __init__(self, repo_path: Path | str = ".") -> None:
         """Initialize backup manager.
 
         Args:
@@ -115,7 +111,7 @@ class BackupManager:
             _log.error(f"Failed to create checkpoint: {e.stderr}")
             raise RuntimeError(f"Git checkpoint failed: {e.stderr}") from e
 
-    def rollback_to_checkpoint(self, checkpoint: Checkpoint):
+    def rollback_to_checkpoint(self, checkpoint: Checkpoint) -> None:
         """Rollback to specific checkpoint using Git reset.
 
         Args:
