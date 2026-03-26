@@ -21,9 +21,12 @@ import logging
 import random
 import time
 from collections.abc import Callable
-from typing import Any
+from typing import ParamSpec, TypeVar
 
 logger = logging.getLogger(__name__)
+
+P = ParamSpec("P")
+R = TypeVar("R")
 
 _DEFAULT_RETRYABLE = (
     ConnectionError,
@@ -85,11 +88,11 @@ class ExponentialBackoff:
         jitter = capped * self.jitter_factor * (random.random() * 2 - 1)
         return max(0.0, capped + jitter)
 
-    def __call__(self, fn: Callable[..., Any]) -> Callable[..., Any]:
+    def __call__(self, fn: Callable[P, R]) -> Callable[P, R]:
         """Decorator: wrap *fn* with exponential backoff retry logic."""
 
         @functools.wraps(fn)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             last_exc: Exception | None = None
             for attempt in range(self.max_retries + 1):
                 try:
@@ -118,10 +121,10 @@ class ExponentialBackoff:
 
 
 def with_llm_retry(
-    fn: Callable[..., Any],
+    fn: Callable[[], R],
     max_retries: int = 3,
     base_delay: float = 2.0,
-) -> Any:
+) -> R:
     """Functional wrapper: call *fn* with exponential backoff retry.
 
     Args:
