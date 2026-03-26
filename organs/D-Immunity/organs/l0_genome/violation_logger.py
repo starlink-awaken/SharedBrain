@@ -65,12 +65,14 @@ class ViolationLogger:
     保留期：365 天 (可配置)
     """
 
-    def __init__(self, db_path: str = str(ProjectPaths.get_db_path("immunity", "violations.db"))):
+    def __init__(
+        self, db_path: str = str(ProjectPaths.get_db_path("immunity", "violations.db"))
+    ) -> None:
         self._db_path = Path(db_path)
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_database()
 
-    def _init_database(self):
+    def _init_database(self) -> None:
         """初始化数据库"""
         conn = sqlite3.connect(str(self._db_path))
         cursor = conn.cursor()
@@ -124,7 +126,7 @@ class ViolationLogger:
         conn.commit()
         conn.close()
 
-    def log(self, violation: RuleViolation):
+    def log(self, violation: RuleViolation) -> None:
         """
         记录违规日志
 
@@ -360,7 +362,7 @@ class ViolationLogger:
 
         return str(output)
 
-    def mark_handled(self, violation_id: str):
+    def mark_handled(self, violation_id: str) -> None:
         """标记违规为已处理"""
         conn = sqlite3.connect(str(self._db_path))
         cursor = conn.cursor()
@@ -375,7 +377,7 @@ class ViolationLogger:
         conn.commit()
         conn.close()
 
-    def cleanup_old_records(self, retention_days: int = 365):
+    def cleanup_old_records(self, retention_days: int = 365) -> int:
         """清理过期记录"""
         from datetime import timedelta
 
