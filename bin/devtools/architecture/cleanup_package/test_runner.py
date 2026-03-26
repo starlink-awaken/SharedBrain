@@ -19,18 +19,14 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Runner, Init_Test, Validate_Runner}
 # =============================================================================
 
-"""
----
-Type: Module
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Test suite execution and result parsing for architecture cleanup'
----
-
-Test runner for executing pytest test suites and parsing results.
-"""
+# Type: Module
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Test suite execution and result parsing for architecture cleanup'
+#
+# Test runner for executing pytest test suites and parsing results.
 
 import logging
 import re
@@ -67,7 +63,7 @@ def _is_supported_test_runner_error(exc: BaseException) -> bool:
 class TestRunner:
     """Executes test suite and parses results per AGENTS.md specifications."""
 
-    def __init__(self, root_path: Path | None = None):
+    def __init__(self, root_path: Path | None = None) -> None:
         """
         Initialize test runner.
 
