@@ -5,7 +5,7 @@ Authority: demos/AGENTS.md
 ---
 # 🚀 SharedBrain B-OS Demo Suite
 
-> **Version**: 2.1.0 &nbsp;|&nbsp; **Status**: Production Ready &nbsp;|&nbsp; **Updated**: 2026-03-25
+> **Version**: 2.1.0 &nbsp;|&nbsp; **Status**: Production Ready &nbsp;|&nbsp; **Updated**: 2026-03-26
 
 ## Quick Start
 
@@ -75,6 +75,96 @@ demos/
 | `run_phase4_demo.py` | Phase 4 功能演示 |
 | `bootstrap.py` | 共享导入辅助函数 |
 | `bos_demo.py` | B-OS 主演示脚本 |
+| `governance_cockpit_demo_flow.py` | Governance cockpit bundle → consumer 演示串联脚本 |
+| `governance_cockpit_demo_runner.py` | Governance cockpit consumer 产物一键生成脚本 |
+
+另外，统一总 runner 现在也会带一条内置的 governance cockpit demo step，
+用最小 manifest 自动验证：
+
+- bundle manifest 契约
+- consumer overview
+- consumer HTML / JSON 产物生成
+- local possession / local command 本地控制语义能否一路进入 consumer 产物
+
+如果你只想回归这条新链，不想把 01-14 全跑一遍，直接用：
+
+```bash
+python demos/tools/run_all_demos.py --list
+python demos/tools/run_all_demos.py --only governance-cockpit
+./demos/RUN_ALL.sh --list
+./demos/RUN_ALL.sh --only governance-cockpit
+```
+
+## Governance Cockpit Consumer Example
+
+如果你已经用 `bos governance cockpit --snapshot --html --bundle-dir ...` 生成了 demo bundle，
+现在可以直接用这个最小 consumer 验证上层接入：
+
+```bash
+python demos/examples/demos/governance_cockpit_manifest_consumer.py /tmp/cockpit-demo/manifest.json
+python demos/examples/demos/governance_cockpit_manifest_consumer.py --json /tmp/cockpit-demo/manifest.json
+python demos/examples/demos/governance_cockpit_manifest_consumer.py --task-id task-a /tmp/cockpit-demo/manifest.json
+python demos/examples/demos/governance_cockpit_manifest_consumer.py --html-summary /tmp/cockpit-demo/manifest.json
+python demos/examples/demos/governance_cockpit_manifest_consumer.py --html-summary --output /tmp/cockpit-summary.html /tmp/cockpit-demo/manifest.json
+```
+
+它会直接读取 `manifest.json`，输出：
+
+- site 元信息
+- 首页摘要
+- index / primary 页面入口
+- task 页面映射
+- 本地附身态摘要（如果 bundle 带了 `local_possession`）
+- 本地控制命令（如果 bundle 带了 `local_command`，例如 `bos unpossess`）
+
+如果你想把它串进别的脚本或 demo 流程，直接用 `--json` 就行，不用再解析终端文本。
+如果你只想盯一个 task，就加 `--task-id <task-id>`，这样它会只输出那个 task 的页面映射、hero 信息，以及相关本地附身态/本地控制命令。
+如果你想验证“只靠 manifest 不靠 bundle task 页”也能出展示面，就用 `--html-summary`。
+如果你想把这个轻量展示页直接落盘分享，就加 `--output <file>`。
+
+如果你想把 “bundle 生成结果 → manifest consumer → 轻量 HTML summary” 串成一把跑通，
+直接用：
+
+```bash
+python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_flow.py --task-id task-a /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_flow.py --json --task-id task-a /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo --html-out /tmp/cockpit-flow.html
+python demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_runner.py --task-id task-a /tmp/cockpit-demo
+```
+
+如果你想直接把 bundle 变成一套可分享的 consumer 产物，而不是自己拼 flow + consumer，
+直接用 runner：
+
+- 会打印 overview
+- 会生成 `consumer-summary.html`
+- 会生成 `consumer-summary.json`
+- 如果 manifest 里带了 `local_possession / local_command`，这些本地控制语义也会一起进入 overview / HTML / JSON 产物
+
+## Governance Cockpit Copy-Paste Flow
+
+如果你想从零开始一把跑完整个 Governance Cockpit demo 流，直接照抄下面这段：
+
+```bash
+bos governance cockpit \
+  --task-id task-a \
+  --snapshot --html \
+  --bundle-dir /tmp/cockpit-demo \
+  --bundle-tasks task-b
+
+python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_runner.py --task-id task-a /tmp/cockpit-demo
+```
+
+跑完以后，你会同时拿到：
+
+- bundle 页：`/tmp/cockpit-demo/index.html`
+- task 页：`/tmp/cockpit-demo/task-a.html`
+- 机器可读入口：`/tmp/cockpit-demo/manifest.json`
+- consumer summary：`/tmp/cockpit-demo/consumer-artifacts/consumer-summary.html`
+- consumer JSON：`/tmp/cockpit-demo/consumer-artifacts/consumer-summary.json`
 
 ---
 

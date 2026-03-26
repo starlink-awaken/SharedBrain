@@ -425,6 +425,17 @@ def test_registry_parses_digital_twin_yaml_format() -> None:
     assert role.permissions["access_level"] == 10
     assert role.eu_budget == 10000
 
+    assembly = role.assembly_contract
+    assert assembly["identity_profile"]["name"] == "老王"
+    assert assembly["identity_profile"]["ttl"] == 7200
+    assert assembly["identity_profile"]["created"] == "2026-03-21"
+    assert "暴躁" in assembly["persona_profile"]["traits"]
+    assert "Python全栈开发" in assembly["persona_profile"]["expertise_areas"]
+    assert assembly["memory_mounts"] == []
+    assert assembly["governance"]["resource_quota"]["memory_gb"] == 8
+    assert assembly["governance"]["level_system"]["current_level"] == 5
+    assert assembly["governance"]["xp_rules"]["architecture_design"] == 200
+
 
 def test_registry_builds_assembly_contract_for_flat_role(registry: RoleRegistry) -> None:
     """Flat markdown roles should still expose a normalized assembly contract."""
@@ -435,4 +446,5 @@ def test_registry_builds_assembly_contract_for_flat_role(registry: RoleRegistry)
     assert assembly["identity_profile"]["role_id"] == "engineer"
     assert assembly["persona_profile"]["persona"] == role.persona
     assert "write_code" in assembly["skill_bundle"]
+    assert "memory_mounts" in assembly
     assert "constraints" in assembly["governance"]

@@ -1880,6 +1880,7 @@ def test_governance_cockpit_copy_command_falls_back_to_next_command(
 
 def test_governance_cockpit_snapshot_renders_dashboard_preview(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
 ) -> None:
     printed_info: list[str] = []
     _install_result_bus(
@@ -1914,6 +1915,30 @@ def test_governance_cockpit_snapshot_renders_dashboard_preview(
         if uri == "bos://execution/swarm/radar"
         else _raise_daemon_error(),
     )
+    session_file = tmp_path / ".bos_session"
+    session_file.write_text(
+        json.dumps(
+            {
+                "session_id": "sess-local-snapshot",
+                "role_id": "role-local-snapshot",
+                "runtime_projection": {
+                    "session_id": "sess-local-snapshot",
+                    "node_identity": {
+                        "role_id": "role-local-snapshot",
+                        "owner_id": "@Prime",
+                        "governance_scope": "cockpit",
+                    },
+                    "role_context": {
+                        "role_id": "role-local-snapshot",
+                        "governance_scope": "cockpit",
+                        "cockpit_mode": True,
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", session_file)
     monkeypatch.setattr(cli_governance.console, "print", lambda _obj: None)
     monkeypatch.setattr(cli_governance, "print_info", lambda msg: printed_info.append(msg))
 
@@ -1925,6 +1950,8 @@ def test_governance_cockpit_snapshot_renders_dashboard_preview(
         "Snapshot: task-cockpit-snapshot",
         "Signals: risk=medium | severity=warning | stability=degraded",
         "Runtime: DEGRADED (1 live)",
+        "Local Possession: role-local-snapshot | scope=cockpit | owner=@Prime",
+        "Local Next: bos unpossess",
         "Hero: Enter Safe Mode",
         'Primary Command: bos governance apply-action --task-id task-cockpit-snapshot --action downgrade --actor-id <actor> --reason "enter safe mode"',
         "Next: Review Audit",
@@ -1934,6 +1961,7 @@ def test_governance_cockpit_snapshot_renders_dashboard_preview(
 
 def test_governance_cockpit_json_wraps_summary_and_hero_action(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
 ) -> None:
     captured: list[str] = []
     _install_result_bus(
@@ -1968,6 +1996,30 @@ def test_governance_cockpit_json_wraps_summary_and_hero_action(
         if uri == "bos://execution/swarm/radar"
         else _raise_daemon_error(),
     )
+    session_file = tmp_path / ".bos_session"
+    session_file.write_text(
+        json.dumps(
+            {
+                "session_id": "sess-local-json",
+                "role_id": "role-local-json",
+                "runtime_projection": {
+                    "session_id": "sess-local-json",
+                    "node_identity": {
+                        "role_id": "role-local-json",
+                        "owner_id": "@Prime",
+                        "governance_scope": "cockpit",
+                    },
+                    "role_context": {
+                        "role_id": "role-local-json",
+                        "governance_scope": "cockpit",
+                        "cockpit_mode": True,
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", session_file)
     monkeypatch.setattr(cli_governance.click, "echo", lambda data: captured.append(data))
 
     cli_governance.handle_governance_cockpit(
@@ -1976,12 +2028,102 @@ def test_governance_cockpit_json_wraps_summary_and_hero_action(
 
     payload = json.loads(captured[0])
     assert payload["summary"]["task_id"] == "task-cockpit-2"
+    assert payload["local_possession"] == {
+        "session_id": "sess-local-json",
+        "role_id": "role-local-json",
+        "owner_id": "@Prime",
+        "parent_node_id": "",
+        "governance_scope": "cockpit",
+        "cockpit_mode": True,
+        "persona": "",
+    }
     assert payload["hero_action"] == payload["summary"]["hero_action"]
     assert payload["next_commands"] == payload["summary"]["recommended_commands"]
 
 
+def test_governance_cockpit_card_renders_local_possession(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+) -> None:
+    tables: list[_FakeTable] = []
+    printed_info: list[str] = []
+    _install_result_bus(
+        monkeypatch,
+        [
+            {
+                "task_id": "task-cockpit-card-local",
+                "worker_id": "worker-z",
+                "orchestration_id": "orch-z",
+                "orchestration_target": "agent_cli:review",
+                "control_plane": "cockpit",
+                "governance_status": "DEGRADED",
+                "governance_history": [
+                    {
+                        "action": "DOWNGRADE",
+                        "actor_id": "governance-core",
+                        "reason": "safe mode",
+                    }
+                ],
+            },
+        ],
+    )
+    monkeypatch.setattr(
+        cli_governance,
+        "bos_call",
+        lambda uri: {
+            "status": "success",
+            "data": [
+                {"worker_id": "worker-z", "state": "STARVING", "governance_status": "DEGRADED"},
+            ],
+        }
+        if uri == "bos://execution/swarm/radar"
+        else _raise_daemon_error(),
+    )
+    session_file = tmp_path / ".bos_session"
+    session_file.write_text(
+        json.dumps(
+            {
+                "session_id": "sess-local-card",
+                "role_id": "role-local-card",
+                "runtime_projection": {
+                    "session_id": "sess-local-card",
+                    "node_identity": {
+                        "role_id": "role-local-card",
+                        "owner_id": "@Prime",
+                        "governance_scope": "cockpit",
+                    },
+                    "role_context": {
+                        "role_id": "role-local-card",
+                        "governance_scope": "cockpit",
+                        "cockpit_mode": True,
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", session_file)
+    monkeypatch.setattr(cli_governance.console, "print", lambda _obj: None)
+    monkeypatch.setattr(cli_governance, "print_info", lambda msg: printed_info.append(msg))
+
+    def _fake_create_table(*_args, **_kwargs) -> _FakeTable:
+        table = _FakeTable()
+        tables.append(table)
+        return table
+
+    monkeypatch.setattr(cli_governance, "create_table", _fake_create_table)
+
+    cli_governance.handle_governance_cockpit(
+        SimpleNamespace(task_id="task-cockpit-card-local", json=False, card=True)
+    )
+
+    assert len(tables) == 1
+    assert ("Local Possession", "role-local-card | scope=cockpit | owner=@Prime") in tables[0].rows
+
+
 def test_governance_cockpit_snapshot_json_wraps_dashboard_payload(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
 ) -> None:
     captured: list[str] = []
     _install_result_bus(
@@ -2016,6 +2158,30 @@ def test_governance_cockpit_snapshot_json_wraps_dashboard_payload(
         if uri == "bos://execution/swarm/radar"
         else _raise_daemon_error(),
     )
+    session_file = tmp_path / ".bos_session"
+    session_file.write_text(
+        json.dumps(
+            {
+                "session_id": "sess-local-snapshot-json",
+                "role_id": "role-local-snapshot-json",
+                "runtime_projection": {
+                    "session_id": "sess-local-snapshot-json",
+                    "node_identity": {
+                        "role_id": "role-local-snapshot-json",
+                        "owner_id": "@Prime",
+                        "governance_scope": "cockpit",
+                    },
+                    "role_context": {
+                        "role_id": "role-local-snapshot-json",
+                        "governance_scope": "cockpit",
+                        "cockpit_mode": True,
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", session_file)
     monkeypatch.setattr(cli_governance.click, "echo", lambda data: captured.append(data))
 
     cli_governance.handle_governance_cockpit(
@@ -2032,13 +2198,122 @@ def test_governance_cockpit_snapshot_json_wraps_dashboard_payload(
         "runtime_state": "DEGRADED (1 live)",
         "concern": "live_degraded_workers",
     }
+    assert payload["local_possession"] == {
+        "session_id": "sess-local-snapshot-json",
+        "role_id": "role-local-snapshot-json",
+        "owner_id": "@Prime",
+        "parent_node_id": "",
+        "governance_scope": "cockpit",
+        "cockpit_mode": True,
+        "persona": "",
+    }
+    assert payload["local_command"] == {
+        "kind": "local_possession",
+        "title": "Exit Local Possession",
+        "intent": "local-control",
+        "severity": "neutral",
+        "badge": "local-possession",
+        "args": {
+            "session_id": "sess-local-snapshot-json",
+            "role_id": "role-local-snapshot-json",
+        },
+        "command": "bos unpossess",
+        "label": "Exit Local Possession",
+        "description": "Exit Local Possession",
+        "group": "general",
+        "slot": "local",
+    }
     assert payload["hero_action"]["title"] == "Enter Safe Mode"
     assert payload["primary_command"]["title"] == "Enter Safe Mode"
     assert payload["next_command"]["title"] == "Review Audit"
+    assert payload["commands"]["primary"] == payload["primary_command"]
+    assert payload["commands"]["next"]["title"] == "Review Audit"
+    assert payload["commands"]["local"] == payload["local_command"]
+    assert payload["commands"]["all"][0] == payload["local_command"]
+    assert payload["commands"]["all"][1:] == payload["next_commands"]
+
+
+def test_governance_cockpit_compact_surfaces_local_possession(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+) -> None:
+    printed_info: list[str] = []
+    _install_result_bus(
+        monkeypatch,
+        [
+            {
+                "task_id": "task-cockpit-compact-local",
+                "worker_id": "worker-z",
+                "orchestration_id": "orch-z",
+                "orchestration_target": "agent_cli:review",
+                "control_plane": "cockpit",
+                "governance_status": "DEGRADED",
+                "governance_history": [
+                    {
+                        "action": "DOWNGRADE",
+                        "actor_id": "governance-core",
+                        "reason": "safe mode",
+                    }
+                ],
+            },
+        ],
+    )
+    monkeypatch.setattr(
+        cli_governance,
+        "bos_call",
+        lambda uri: {
+            "status": "success",
+            "data": [
+                {"worker_id": "worker-z", "state": "STARVING", "governance_status": "DEGRADED"},
+            ],
+        }
+        if uri == "bos://execution/swarm/radar"
+        else _raise_daemon_error(),
+    )
+    session_file = tmp_path / ".bos_session"
+    session_file.write_text(
+        json.dumps(
+            {
+                "session_id": "sess-local-compact",
+                "role_id": "role-local-compact",
+                "runtime_projection": {
+                    "session_id": "sess-local-compact",
+                    "node_identity": {
+                        "role_id": "role-local-compact",
+                        "owner_id": "@Prime",
+                        "governance_scope": "cockpit",
+                    },
+                    "role_context": {
+                        "role_id": "role-local-compact",
+                        "governance_scope": "cockpit",
+                        "cockpit_mode": True,
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", session_file)
+    monkeypatch.setattr(cli_governance.console, "print", lambda _obj: None)
+    monkeypatch.setattr(cli_governance, "print_info", lambda msg: printed_info.append(msg))
+
+    cli_governance.handle_governance_cockpit(
+        SimpleNamespace(task_id="task-cockpit-compact-local", json=False, compact=True)
+    )
+
+    assert printed_info == [
+        "Local Possession: role-local-compact | scope=cockpit | owner=@Prime",
+        "Local Next: bos unpossess",
+        "Hero: Enter Safe Mode | style=warning | emphasis=high",
+        "Hero Risk: safety=medium | confirmation=yes",
+        "Hero Prompt: Enter safe mode for impacted workers in task task-cockpit-compact-local?",
+        'Hero Command: bos governance apply-action --task-id task-cockpit-compact-local --action downgrade --actor-id <actor> --reason "enter safe mode"',
+    ]
 
 
 def test_governance_cockpit_snapshot_html_renders_dashboard_mock(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
 ) -> None:
     captured: list[str] = []
     _install_result_bus(
@@ -2073,6 +2348,30 @@ def test_governance_cockpit_snapshot_html_renders_dashboard_mock(
         if uri == "bos://execution/swarm/radar"
         else _raise_daemon_error(),
     )
+    session_file = tmp_path / ".bos_session"
+    session_file.write_text(
+        json.dumps(
+            {
+                "session_id": "sess-local-html",
+                "role_id": "role-local-html",
+                "runtime_projection": {
+                    "session_id": "sess-local-html",
+                    "node_identity": {
+                        "role_id": "role-local-html",
+                        "owner_id": "@Prime",
+                        "governance_scope": "cockpit",
+                    },
+                    "role_context": {
+                        "role_id": "role-local-html",
+                        "governance_scope": "cockpit",
+                        "cockpit_mode": True,
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", session_file)
     monkeypatch.setattr(cli_governance.click, "echo", lambda data: captured.append(data))
 
     cli_governance.handle_governance_cockpit(
@@ -2093,6 +2392,10 @@ def test_governance_cockpit_snapshot_html_renders_dashboard_mock(
     assert '<section class="governance-cockpit-snapshot warning">' in html
     assert "<h1>task-cockpit-snapshot-html</h1>" in html
     assert "<strong>Risk</strong><span>medium</span>" in html
+    assert "Local Possession" in html
+    assert "role-local-html | scope=cockpit | owner=@Prime" in html
+    assert "Local Next" in html
+    assert "bos unpossess" in html
     assert "<strong>Hero</strong><span>Enter Safe Mode</span>" in html
     assert "Primary Command" in html
     assert "bos governance apply-action --task-id task-cockpit-snapshot-html" in html
@@ -2203,6 +2506,30 @@ def test_governance_cockpit_snapshot_html_bundle_writes_demo_files(
         if uri == "bos://execution/swarm/radar"
         else _raise_daemon_error(),
     )
+    session_file = tmp_path / ".bos_session"
+    session_file.write_text(
+        json.dumps(
+            {
+                "session_id": "sess-local-bundle",
+                "role_id": "role-local-bundle",
+                "runtime_projection": {
+                    "session_id": "sess-local-bundle",
+                    "node_identity": {
+                        "role_id": "role-local-bundle",
+                        "owner_id": "@Prime",
+                        "governance_scope": "cockpit",
+                    },
+                    "role_context": {
+                        "role_id": "role-local-bundle",
+                        "governance_scope": "cockpit",
+                        "cockpit_mode": True,
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", session_file)
     monkeypatch.setattr(cli_governance, "print_success", lambda msg: infos.append(msg))
 
     cli_governance.handle_governance_cockpit(
@@ -2250,16 +2577,49 @@ def test_governance_cockpit_snapshot_html_bundle_writes_demo_files(
         "contained": 0,
         "stable": 0,
     }
-    assert manifest["tasks"] == [
-        {
-            "task_id": "task-cockpit-bundle",
-            "page_name": "task-cockpit-bundle.html",
-            "risk": "medium",
-            "severity": "warning",
-            "concern": "live_degraded_workers",
-            "hero": "Enter Safe Mode",
-        }
-    ]
+    assert len(manifest["tasks"]) == 1
+    task_entry = manifest["tasks"][0]
+    assert task_entry["task_id"] == "task-cockpit-bundle"
+    assert task_entry["page_name"] == "task-cockpit-bundle.html"
+    assert task_entry["risk"] == "medium"
+    assert task_entry["severity"] == "warning"
+    assert task_entry["concern"] == "live_degraded_workers"
+    assert task_entry["hero"] == "Enter Safe Mode"
+    assert task_entry["local_possession"] == {
+        "session_id": "sess-local-bundle",
+        "role_id": "role-local-bundle",
+        "owner_id": "@Prime",
+        "parent_node_id": "",
+        "governance_scope": "cockpit",
+        "cockpit_mode": True,
+        "persona": "",
+    }
+    assert task_entry["local_command"] == {
+        "kind": "local_possession",
+        "title": "Exit Local Possession",
+        "intent": "local-control",
+        "severity": "neutral",
+        "badge": "local-possession",
+        "args": {
+            "session_id": "sess-local-bundle",
+            "role_id": "role-local-bundle",
+        },
+        "command": "bos unpossess",
+        "label": "Exit Local Possession",
+        "description": "Exit Local Possession",
+        "group": "general",
+        "slot": "local",
+    }
+    assert task_entry["commands"]["local"] == task_entry["local_command"]
+    assert task_entry["commands"]["primary"]["title"] == "Enter Safe Mode"
+    assert task_entry["commands"]["primary"]["slot"] == "primary"
+    assert task_entry["commands"]["hero"]["title"] == "Enter Safe Mode"
+    assert task_entry["commands"]["hero"]["slot"] == "hero"
+    assert task_entry["commands"]["next"]["title"] == "Review Audit"
+    assert task_entry["commands"]["next"]["slot"] == "next"
+    assert task_entry["commands"]["all"][0] == task_entry["local_command"]
+    assert task_entry["commands"]["all"][1]["title"] == "Review Audit"
+    assert task_entry["commands"]["all"][-1]["title"] == "Restore Workers"
     assert infos == [f"Cockpit snapshot bundle written to {bundle_dir}"]
 
 
@@ -2372,24 +2732,31 @@ def test_governance_cockpit_snapshot_html_bundle_writes_multi_task_demo(
         "contained": 0,
         "stable": 1,
     }
-    assert manifest["tasks"] == [
-        {
-            "task_id": "task-cockpit-bundle-a",
-            "page_name": "task-cockpit-bundle-a.html",
-            "risk": "medium",
-            "severity": "warning",
-            "concern": "live_degraded_workers",
-            "hero": "Enter Safe Mode",
-        },
-        {
-            "task_id": "task-cockpit-bundle-b",
-            "page_name": "task-cockpit-bundle-b.html",
-            "risk": "low",
-            "severity": "success",
-            "concern": "stable",
-            "hero": "Review Audit",
-        },
-    ]
+    assert len(manifest["tasks"]) == 2
+    task_a, task_b = manifest["tasks"]
+    assert task_a["task_id"] == "task-cockpit-bundle-a"
+    assert task_a["page_name"] == "task-cockpit-bundle-a.html"
+    assert task_a["risk"] == "medium"
+    assert task_a["severity"] == "warning"
+    assert task_a["concern"] == "live_degraded_workers"
+    assert task_a["hero"] == "Enter Safe Mode"
+    assert task_a["local_possession"] == {}
+    assert task_a["local_command"] == {}
+    assert task_a["commands"]["primary"]["title"] == "Enter Safe Mode"
+    assert task_a["commands"]["next"]["title"] == "Review Audit"
+    assert task_a["commands"]["all"][0]["title"] == "Review Audit"
+
+    assert task_b["task_id"] == "task-cockpit-bundle-b"
+    assert task_b["page_name"] == "task-cockpit-bundle-b.html"
+    assert task_b["risk"] == "low"
+    assert task_b["severity"] == "success"
+    assert task_b["concern"] == "stable"
+    assert task_b["hero"] == "Review Audit"
+    assert task_b["local_possession"] == {}
+    assert task_b["local_command"] == {}
+    assert task_b["commands"]["primary"]["title"] == "Review Audit"
+    assert task_b["commands"]["next"]["title"] == "Review Audit"
+    assert task_b["commands"]["all"][0]["title"] == "Review Audit"
     assert infos == [f"Cockpit snapshot bundle written to {bundle_dir}"]
 
 
@@ -2445,6 +2812,7 @@ def test_governance_cockpit_json_hero_only_trims_summary_payload(
 
 def test_governance_cockpit_json_compact_matches_hero_only(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
 ) -> None:
     captured: list[str] = []
     _install_result_bus(
@@ -2479,6 +2847,30 @@ def test_governance_cockpit_json_compact_matches_hero_only(
         if uri == "bos://execution/swarm/radar"
         else _raise_daemon_error(),
     )
+    session_file = tmp_path / ".bos_session"
+    session_file.write_text(
+        json.dumps(
+            {
+                "session_id": "sess-local-compact-json",
+                "role_id": "role-local-compact-json",
+                "runtime_projection": {
+                    "session_id": "sess-local-compact-json",
+                    "node_identity": {
+                        "role_id": "role-local-compact-json",
+                        "owner_id": "@Prime",
+                        "governance_scope": "cockpit",
+                    },
+                    "role_context": {
+                        "role_id": "role-local-compact-json",
+                        "governance_scope": "cockpit",
+                        "cockpit_mode": True,
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", session_file)
     monkeypatch.setattr(cli_governance.click, "echo", lambda data: captured.append(data))
 
     cli_governance.handle_governance_cockpit(
@@ -2507,7 +2899,24 @@ def test_governance_cockpit_json_compact_matches_hero_only(
     assert payload["commands"]["next"]["group"] == "inspection"
     assert payload["commands"]["next"]["label"] == "Review Audit"
     assert payload["commands"]["next"]["slot"] == "next"
-    assert payload["commands"]["all"] == payload["next_commands"]
+    assert payload["commands"]["local"] == {
+        "kind": "local_possession",
+        "title": "Exit Local Possession",
+        "intent": "local-control",
+        "severity": "neutral",
+        "badge": "local-possession",
+        "args": {
+            "session_id": "sess-local-compact-json",
+            "role_id": "role-local-compact-json",
+        },
+        "command": "bos unpossess",
+        "label": "Exit Local Possession",
+        "description": "Exit Local Possession",
+        "group": "general",
+        "slot": "local",
+    }
+    assert payload["commands"]["all"][0] == payload["commands"]["local"]
+    assert payload["commands"]["all"][1:] == payload["next_commands"]
     assert payload["next_commands"][0]["kind"] == "audit"
     assert payload["next_commands"][-1]["title"] == "Restore Workers"
 

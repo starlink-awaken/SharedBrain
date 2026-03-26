@@ -137,12 +137,31 @@ Tags:
 - [x] 为 cockpit HTML demo bundle 的 `manifest.json` 增加 `summary` 摘要，降低上层首页统计成本
 - [x] 为 cockpit HTML demo bundle 的 `manifest.json` 增加 `index_page / primary_page / generated_at`，降低上层导航与 freshness 判断成本
 - [x] 为 cockpit HTML demo bundle 的 `manifest.json` 增加 `pages` 聚合区，统一上层页面资源消费方式
+- [x] 为 cockpit HTML demo bundle 的 `manifest.json` 增加 `site` 区块，统一站点级元信息消费方式
+- [x] 为 cockpit HTML demo bundle 的 `manifest.json.tasks[]` 增加 `local_possession / local_command / commands`，统一 demo consumer 与 JSON 控制面语义
+- [x] 在 `demos/examples/demos/` 增加最小 manifest consumer，验证上层无需解析 HTML 也能接入 cockpit demo bundle
+- [x] 为最小 manifest consumer 增加 `--json` 输出，便于串入其他 demo / automation 流程
+- [x] 为最小 manifest consumer 增加 `--task-id` 过滤，支持单 task 级上层消费
+- [x] 为最小 manifest consumer 增加 `--html-summary`，验证仅靠 manifest 也能驱动轻量展示面
+- [x] 为最小 manifest consumer 增加 `--output`，支持将 `--html-summary` 直接落盘分享
+- [x] 为最小 manifest consumer 增加 `local_possession / local_command` 消费，验证 demo consumer 能直接接住本地控制语义
+- [x] 在 `demos/tools/` 增加 governance cockpit flow runner，把 bundle → consumer → HTML summary 串成一条 demo 流
+- [x] 为 governance cockpit flow runner 增加 `--task-id` 与 `--json`，支持单 task 聚焦与脚本化结构化消费
+- [x] 在 `demos/tools/` 增加 governance cockpit demo runner，一把产出 overview / consumer HTML / consumer JSON
+- [x] 让 governance cockpit demo runner 复用 manifest consumer 的 `local_possession / local_command` 语义，打通 runner 终端与产物层的本地控制显示
+- [x] 将 governance cockpit demo 接入 `demos/tools/run_all_demos.py`，作为统一 demo 套件内置验证 step
+- [x] 让 unified demo runner 的 `governance-cockpit` step 守住 `local_possession / local_command` 本地控制语义
 
 ## 风险清单
 
 - [ ] 现有 `RoleRegistry` 与数字分身模板格式分叉
-- [ ] `PossessionManager` 仍以单会话 env 注入为主
-- [ ] `WorkerContext` 治理字段不完整
+- [x] `PossessionManager` 运行态已补齐 formal runtime projection，不再只靠单会话 env 注入
+- [x] `bos possess` 已优先消费并持久化 possession runtime projection 到 `.bos_session`
+- [x] `governance cockpit` 已开始消费本地 `.bos_session.runtime_projection`
+- [x] `governance cockpit` 的 `compact / snapshot / html` 视图已渲染本地附身态
+- [x] `governance cockpit` 已为本地附身态补齐 `bos unpossess` 本地控制建议
+- [x] `governance cockpit --json --compact` 已将本地附身控制命令并入统一 `commands.all` 聚合面
+- [x] `WorkerContext` 已补齐 `governance_status / governance_history / orchestration_goal`，并接通 lineage replay、`NodeAssemblySpec.to_worker_context()`、external onboarding 与 `hatcher` agent_cli 下发链路
 - [ ] memory 层仍偏存储模型，不是主权视图模型
 - [ ] extension/catalog 仍偏能力注册，不是节点治理注册
 

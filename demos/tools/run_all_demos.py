@@ -12,6 +12,7 @@ Summary: Unified demo runner — exercises all major B-OS subsystems.
 from __future__ import annotations
 
 import importlib
+import json
 import os
 import sys
 import tempfile
@@ -23,7 +24,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # Bootstrap
 # ---------------------------------------------------------------------------
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -33,6 +34,8 @@ os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
 _tmpdir = tempfile.mkdtemp(prefix="bos_demo_")
 os.environ.setdefault("BOS_REGISTRY_DB", os.path.join(_tmpdir, "registry.db"))
 os.environ.setdefault("BOS_ROUTER_DB", os.path.join(_tmpdir, "messages.db"))
+
+from demos.tools import governance_cockpit_demo_runner
 
 
 # ---------------------------------------------------------------------------
@@ -75,6 +78,34 @@ def run_step(category: str, module_path: str, results: list[StepResult]) -> bool
         return False
 
 
+def run_callable_step(
+    category: str,
+    label: str,
+    func,
+    results: list[StepResult],
+) -> bool:
+    """Run a plain callable step and record timing like module-backed demos."""
+    t0 = time.monotonic()
+    try:
+        func()
+        elapsed = (time.monotonic() - t0) * 1000
+        results.append(StepResult(category, label, "PASS", round(elapsed, 1)))
+        return True
+    except Exception as exc:  # noqa: BLE001
+        elapsed = (time.monotonic() - t0) * 1000
+        tb = traceback.format_exc()
+        results.append(
+            StepResult(
+                category,
+                label,
+                "FAIL",
+                round(elapsed, 1),
+                f"{type(exc).__name__}: {exc}\n{tb[-300:]}",
+            )
+        )
+        return False
+
+
 # ---------------------------------------------------------------------------
 # Demo registry — one canonical module per category
 # ---------------------------------------------------------------------------
@@ -94,6 +125,84 @@ DEMOS: list[tuple[str, str]] = [
     ("13-government",          "demos.13-government-solutions.demo_120_124_government"),
     ("14-education",           "demos.14-education-solutions.demo_130_134_education"),
 ]
+GOVERNANCE_COCKPIT_CATEGORY = "governance-cockpit"
+
+
+def _available_categories() -> list[str]:
+    """Return the full list of runnable categories in unified demo order."""
+    return [category for category, _ in DEMOS] + [GOVERNANCE_COCKPIT_CATEGORY]
+
+
+def _write_governance_cockpit_demo_manifest(bundle_dir: Path) -> Path:
+    """Seed a tiny governance cockpit bundle manifest for unified demo validation."""
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = bundle_dir / "manifest.json"
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "site": {
+                    "title": "Hive Sovereignty Cockpit Demo",
+                    "kind": "governance-cockpit-demo",
+                    "generated_at": "2026-03-26 10:00:00 UTC",
+                    "primary_task_id": "task-demo-suite",
+                },
+                "summary": {
+                    "total_tasks": 2,
+                    "critical": 0,
+                    "attention": 1,
+                    "contained": 0,
+                    "stable": 1,
+                },
+                "pages": {
+                    "index": "index.html",
+                    "primary": "task-demo-suite.html",
+                    "tasks": {
+                        "task-demo-suite": "task-demo-suite.html",
+                        "task-demo-stable": "task-demo-stable.html",
+                    },
+                },
+                "tasks": [
+                    {
+                        "task_id": "task-demo-suite",
+                        "page_name": "task-demo-suite.html",
+                        "risk": "medium",
+                        "severity": "warning",
+                        "concern": "live_degraded_workers",
+                        "hero": "Enter Safe Mode",
+                        "local_possession": {
+                            "role_id": "role-demo-suite",
+                            "governance_scope": "cockpit",
+                            "owner_id": "@Prime",
+                        },
+                        "local_command": {
+                            "title": "Exit Local Possession",
+                            "command": "bos unpossess",
+                        },
+                    },
+                    {
+                        "task_id": "task-demo-stable",
+                        "page_name": "task-demo-stable.html",
+                        "risk": "low",
+                        "severity": "success",
+                        "concern": "stable",
+                        "hero": "Review Audit",
+                    },
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    return manifest_path
+
+
+def _run_governance_cockpit_demo() -> None:
+    """Run the governance cockpit manifest demo as part of the unified demo suite."""
+    output_dir = Path(_tmpdir) / "governance-cockpit-demo"
+    _write_governance_cockpit_demo_manifest(output_dir)
+    exit_code = governance_cockpit_demo_runner.main([str(output_dir)])
+    if exit_code != 0:
+        raise RuntimeError(f"governance cockpit demo runner exited with {exit_code}")
 
 
 def _importable(module_path: str) -> str:
@@ -179,19 +288,44 @@ def print_summary(results: list[StepResult], total_ms: float):
 # Main
 # ---------------------------------------------------------------------------
 def main():
+    args = list(sys.argv[1:])
+    only_category = ""
+    if args and args[0] == "--list":
+        print("Available demo steps:")
+        for category in _available_categories():
+            print(f"- {category}")
+        return
+    if len(args) >= 2 and args[0] == "--only":
+        only_category = str(args[1]).strip()
+
     print("=" * 60)
     print("  🚀 SharedBrain B-OS — Unified Demo Runner")
     print(f"  Temp dir: {_tmpdir}")
+    if only_category:
+        print(f"  Filter: {only_category}")
     print("=" * 60)
 
     results: list[StepResult] = []
     t_start = time.monotonic()
 
     for category, module_path in DEMOS:
+        if only_category and category != only_category:
+            continue
         print(f"\n{'─' * 60}")
         print(f"▶ {category}")
         print(f"{'─' * 60}")
         _import_from_path(category, module_path, results)
+
+    if not only_category or only_category == GOVERNANCE_COCKPIT_CATEGORY:
+        print(f"\n{'─' * 60}")
+        print(f"▶ {GOVERNANCE_COCKPIT_CATEGORY}")
+        print(f"{'─' * 60}")
+        run_callable_step(
+            GOVERNANCE_COCKPIT_CATEGORY,
+            "demos.tools.governance_cockpit_demo_runner",
+            _run_governance_cockpit_demo,
+            results,
+        )
 
     total_ms = (time.monotonic() - t_start) * 1000
     print_summary(results, total_ms)

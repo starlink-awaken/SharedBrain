@@ -50,6 +50,7 @@ from .ui import console, create_table, print_error, print_info, print_success
 # Default paths
 # ---------------------------------------------------------------------------
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SESSION_FILE = Path.cwd() / ".bos_session"
 
 # Governance directories
 _EXEC_PLANS_DIR = _PROJECT_ROOT / "docs" / "exec-plans"
@@ -677,6 +678,79 @@ def _load_swarm_radar_workers() -> list[dict[str, object]]:
     return data if isinstance(data, list) else []
 
 
+def _load_local_possession_runtime_projection() -> dict[str, Any] | None:
+    """Best-effort read of the locally persisted possession runtime projection."""
+    try:
+        data = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError, TypeError, ValueError):
+        return None
+
+    runtime_projection = data.get("runtime_projection")
+    if not isinstance(runtime_projection, dict):
+        return None
+
+    node_identity = runtime_projection.get("node_identity", {})
+    role_context = runtime_projection.get("role_context", {})
+    if not isinstance(node_identity, dict):
+        node_identity = {}
+    if not isinstance(role_context, dict):
+        role_context = {}
+
+    session_id = str(runtime_projection.get("session_id", data.get("session_id", ""))).strip()
+    role_id = str(
+        role_context.get("role_id")
+        or node_identity.get("role_id")
+        or data.get("role_id", "")
+    ).strip()
+    governance_scope = str(
+        role_context.get("governance_scope") or node_identity.get("governance_scope", "")
+    ).strip()
+    owner_id = str(node_identity.get("owner_id", "")).strip()
+    if not session_id and not role_id:
+        return None
+    return {
+        "session_id": session_id,
+        "role_id": role_id,
+        "owner_id": owner_id,
+        "parent_node_id": str(node_identity.get("parent_node_id", "")).strip(),
+        "governance_scope": governance_scope,
+        "cockpit_mode": bool(role_context.get("cockpit_mode", False)),
+        "persona": str(role_context.get("persona", "")).strip(),
+    }
+
+
+def _local_possession_label(local_possession: dict[str, Any] | None) -> str:
+    """Render a compact local possession label for cockpit views."""
+    if not local_possession:
+        return "—"
+    role_id = str(local_possession.get("role_id", "—")).strip() or "—"
+    scope = str(local_possession.get("governance_scope", "")).strip() or "passive"
+    owner = str(local_possession.get("owner_id", "")).strip() or "local"
+    return f"{role_id} | scope={scope} | owner={owner}"
+
+
+def _local_possession_command(local_possession: dict[str, Any] | None) -> dict[str, Any]:
+    """Return the local cockpit control command derived from active possession state."""
+    if not local_possession:
+        return {}
+    session_id = str(local_possession.get("session_id", "")).strip()
+    role_id = str(local_possession.get("role_id", "")).strip()
+    if not session_id and not role_id:
+        return {}
+    return {
+        "kind": "local_possession",
+        "title": "Exit Local Possession",
+        "intent": "local-control",
+        "severity": "neutral",
+        "badge": "local-possession",
+        "args": {
+            "session_id": session_id,
+            "role_id": role_id,
+        },
+        "command": "bos unpossess",
+    }
+
+
 def _is_active_runtime_worker(worker: dict[str, object]) -> bool:
     """Return True when a swarm radar worker is still live enough for operator action."""
     state = str(worker.get("state", "")).strip().upper()
@@ -1143,16 +1217,27 @@ def _build_compact_cockpit_payload(summary: dict[str, Any], task_id: str) -> dic
     next_commands = list(summary.get("recommended_commands", []) or [])
     next_command = dict(next_commands[0]) if next_commands else {}
     hero_command = _decorate_cockpit_command(hero_action)
+    local_possession = _load_local_possession_runtime_projection()
+    local_command = _decorate_cockpit_command(
+        _local_possession_command(local_possession),
+        slot="local",
+    )
+    unified_commands = list(next_commands)
+    if local_command:
+        unified_commands = [local_command, *unified_commands]
     return {
         "task_id": summary.get("task_id", task_id),
+        "local_possession": local_possession,
+        "local_command": local_command,
         "hero_action": hero_action,
         "hero_command": hero_command,
         "next_command": next_command,
         "commands": {
             "primary": _decorate_cockpit_command(hero_action, slot="primary"),
             "hero": _decorate_cockpit_command(hero_action, slot="hero"),
+            "local": local_command,
             "next": _decorate_cockpit_command(next_command, slot="next"),
-            "all": next_commands,
+            "all": unified_commands,
         },
         "next_commands": next_commands,
     }
@@ -1171,18 +1256,23 @@ def _build_snapshot_cockpit_payload(summary: dict[str, Any], task_id: str) -> di
             "runtime_state": _runtime_state_label(summary),
             "concern": str(summary.get("primary_concern", "stable")).strip(),
         },
+        "local_possession": compact.get("local_possession"),
+        "local_command": compact.get("local_command"),
         "hero_action": compact["hero_action"],
         "primary_command": compact["commands"]["primary"],
         "next_command": compact["next_command"],
         "next_commands": compact["next_commands"],
+        "commands": compact["commands"],
     }
 
 
 def _render_snapshot_cockpit_html(payload: dict[str, Any]) -> str:
     """Render a minimal HTML dashboard mock from snapshot payload."""
     signals = payload.get("signals", {}) or {}
+    local_possession = payload.get("local_possession", {}) or {}
     hero_action = payload.get("hero_action", {}) or {}
     primary_command = payload.get("primary_command", {}) or {}
+    local_command = payload.get("local_command", {}) or {}
     next_command = payload.get("next_command", {}) or {}
     next_commands = list(payload.get("next_commands", []) or [])
     severity = str(signals.get("severity", "neutral")).strip() or "neutral"
@@ -1191,9 +1281,12 @@ def _render_snapshot_cockpit_html(payload: dict[str, Any]) -> str:
     stability = str(signals.get("stability", "stable")).strip()
     runtime_state = str(signals.get("runtime_state", "ACTIVE (0 live)")).strip()
     concern = str(signals.get("concern", "stable")).strip()
+    local_possession_label = _local_possession_label(local_possession)
     hero_title = str(hero_action.get("title", "—")).strip()
     primary_label = str(primary_command.get("title", primary_command.get("label", "—"))).strip()
     primary_cmd = str(primary_command.get("command", "")).strip()
+    local_label = str(local_command.get("title", local_command.get("label", "—"))).strip()
+    local_cmd = str(local_command.get("command", "")).strip()
     next_label = str(next_command.get("title", next_command.get("label", "—"))).strip()
     hero_status = (
         str(hero_action.get("button_style", "secondary")).strip()
@@ -1209,6 +1302,13 @@ def _render_snapshot_cockpit_html(payload: dict[str, Any]) -> str:
             f'      <article class="signal-card"><strong>Runtime</strong><span>{runtime_state}</span></article>',
             f'      <article class="signal-card"><strong>Concern</strong><span>{concern}</span></article>',
         ]
+    )
+    local_possession_card = (
+        '    <section class="local-possession">\n'
+        f'      <article class="signal-card"><strong>Local Possession</strong><span>{local_possession_label}</span></article>\n'
+        "    </section>"
+        if local_possession_label != "—"
+        else ""
     )
     action_cards = "\n".join(
         [
@@ -1244,7 +1344,7 @@ def _render_snapshot_cockpit_html(payload: dict[str, Any]) -> str:
             "    .governance-cockpit-snapshot.danger { border-top-color: #dc2626; }",
             "    .governance-cockpit-snapshot.success { border-top-color: #16a34a; }",
             "    h1 { margin: 0 0 20px; font-size: 28px; line-height: 1.2; }",
-            "    .hero-panel, .signals, .actions { display: grid; gap: 12px; margin-top: 20px; }",
+            "    .hero-panel, .signals, .actions, .local-possession { display: grid; gap: 12px; margin-top: 20px; }",
             "    .hero-panel { grid-template-columns: 1.2fr 1fr; align-items: stretch; }",
             "    .signals { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }",
             "    .hero-card, .command-card, .signal-card, .action-card { background: #f8fafc; border-radius: 14px; padding: 14px 16px; }",
@@ -1268,16 +1368,28 @@ def _render_snapshot_cockpit_html(payload: dict[str, Any]) -> str:
             '      <article class="hero-card">',
             f"        <strong>Hero</strong><span>{hero_title}</span>",
             f"        <strong>Hero Status</strong><span>{hero_status}</span>",
+            (
+                f"        <strong>Local Next</strong><span>{local_label}</span>"
+                if local_cmd
+                else ""
+            ),
             f"        <strong>Next</strong><span>{next_label}</span>",
             "      </article>",
             '      <article class="command-card">',
             f"        <strong>Primary Command</strong><span>{primary_label}</span>",
             f"        <code>{primary_cmd}</code>",
+            (
+                f"        <strong>Local Command</strong><span>{local_label}</span>"
+                if local_cmd
+                else ""
+            ),
+            (f"        <code>{local_cmd}</code>" if local_cmd else ""),
             "      </article>",
             "    </section>",
             '    <section class="signals">',
             signal_cards,
             "    </section>",
+            local_possession_card,
             '    <section class="actions">',
             action_cards,
             "    </section>",
@@ -1419,6 +1531,9 @@ def _build_snapshot_bundle_manifest(
             "severity": str(entry.get("severity", "neutral")).strip(),
             "concern": str(entry.get("concern", "stable")).strip(),
             "hero": str(entry.get("hero", "—")).strip(),
+            "local_possession": dict(entry.get("local_possession") or {}),
+            "local_command": dict(entry.get("local_command") or {}),
+            "commands": dict(entry.get("commands") or {}),
         }
         for entry in entries
     ]
@@ -1625,6 +1740,7 @@ def handle_governance_cockpit(args: argparse.Namespace) -> None:
     if summary is None:
         print_info(f"No governance cockpit found for task_id {task_id}")
         return
+    local_possession = _load_local_possession_runtime_projection()
 
     if as_json:
         if as_snapshot:
@@ -1649,6 +1765,7 @@ def handle_governance_cockpit(args: argparse.Namespace) -> None:
             json.dumps(
                 {
                     "summary": summary,
+                    "local_possession": local_possession,
                     "hero_action": summary.get("hero_action"),
                     "next_commands": summary.get("recommended_commands", []),
                 },
@@ -1674,7 +1791,7 @@ def handle_governance_cockpit(args: argparse.Namespace) -> None:
         if bundle_dir:
             bundle_path = Path(bundle_dir)
             bundle_path.mkdir(parents=True, exist_ok=True)
-            bundle_entries: list[dict[str, str]] = []
+            bundle_entries: list[dict[str, Any]] = []
             for bundled_task_id in _parse_bundle_task_ids(task_id, bundle_tasks):
                 bundled_summary = (
                     summary if bundled_task_id == task_id else _build_governance_task_summary(bundled_task_id)
@@ -1704,6 +1821,9 @@ def handle_governance_cockpit(args: argparse.Namespace) -> None:
                         "hero": str(
                             bundled_payload.get("hero_action", {}).get("title", "—")
                         ).strip(),
+                        "local_possession": dict(bundled_payload.get("local_possession") or {}),
+                        "local_command": dict(bundled_payload.get("local_command") or {}),
+                        "commands": dict(bundled_payload.get("commands") or {}),
                     }
                 )
             (bundle_path / "index.html").write_text(
@@ -1741,6 +1861,11 @@ def handle_governance_cockpit(args: argparse.Namespace) -> None:
             + str(summary.get("stability", "stable")).strip()
         )
         print_info("Runtime: " + _runtime_state_label(summary))
+        if local_possession:
+            print_info("Local Possession: " + _local_possession_label(local_possession))
+        local_command = str(compact.get("local_command", {}).get("command", "")).strip()
+        if local_command:
+            print_info("Local Next: " + local_command)
         print_info("Hero: " + str(hero_action.get("title", "—")).strip())
         primary_command = str(
             compact.get("commands", {}).get("primary", {}).get("command", "")
@@ -1766,6 +1891,15 @@ def handle_governance_cockpit(args: argparse.Namespace) -> None:
             table.add_row("Runtime State", runtime_state)
             table.add_row("Priority", str(summary.get("recommended_priority", "") or "—"))
             table.add_row("Severity", str(summary.get("severity", "neutral")))
+            if local_possession:
+                table.add_row("Local Possession", _local_possession_label(local_possession))
+                local_command = str(
+                    _build_compact_cockpit_payload(summary, task_id)
+                    .get("local_command", {})
+                    .get("command", "")
+                ).strip()
+                if local_command:
+                    table.add_row("Local Next", local_command)
             table.add_row("Hero", str(hero_action.get("title", "—")))
             table.add_row(
                 "Hero Status",
@@ -1792,6 +1926,13 @@ def handle_governance_cockpit(args: argparse.Namespace) -> None:
                 str(summary.get("primary_concern", "stable")),
             )
         console.print(table)
+    if local_possession:
+        print_info("Local Possession: " + _local_possession_label(local_possession))
+        local_command = str(
+            _build_compact_cockpit_payload(summary, task_id).get("local_command", {}).get("command", "")
+        ).strip()
+        if local_command:
+            print_info("Local Next: " + local_command)
     print_info(
         "Hero: "
         + str(hero_action.get("title", "—"))

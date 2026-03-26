@@ -12,7 +12,8 @@ Summary: >
 
 > **Version**: 5.5.0 (P10 target)
 > **Updated**: 2026-06-10
-> **Entry point**: `demos/RUN_ALL.sh` — runs all 14 bundles with pre-flight check
+> **Entry point**: `demos/RUN_ALL.sh` — shell wrapper entry
+> **Unified runner**: `python demos/tools/run_all_demos.py` — includes the built-in governance cockpit validation step
 
 ---
 
@@ -142,11 +143,37 @@ python3 demos/examples/committee_flow_demo.py
 
 ## `demos/RUN_ALL.sh` — Full Suite
 
+> 当前壳脚本仍然负责传统 demo 目录的分级运行。
+> 如果要跑包含 governance cockpit demo step 的统一套件，请直接用：
+>
+> ```bash
+> python demos/tools/run_all_demos.py
+> ```
+
+如果只想单独回归 cockpit 这条线：
+
+```bash
+python demos/tools/run_all_demos.py --list
+python demos/tools/run_all_demos.py --only governance-cockpit
+bash demos/RUN_ALL.sh --list
+bash demos/RUN_ALL.sh --only governance-cockpit
+```
+
 **P10 changes**:
 - Pre-flight check: verifies daemon health before any demo runs
 - Per-bundle timing and EU consumption
 - Pass/fail per bundle (non-zero exit = fail, counted)
 - Final summary line
+
+**Governance Cockpit add-on**:
+- Unified Python runner now includes a built-in `governance-cockpit` step
+- The step seeds a tiny manifest bundle, then runs the cockpit demo runner
+- Expected consumer artifacts include:
+  - `consumer-summary.html`
+  - `consumer-summary.json`
+- The runner also verifies local control semantics can survive end-to-end:
+  - `local_possession`
+  - `local_command` (for example `bos unpossess`)
 
 **Expected output (P10)**:
 ```

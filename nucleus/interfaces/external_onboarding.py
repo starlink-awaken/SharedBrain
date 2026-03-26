@@ -40,9 +40,13 @@ class ExternalAgentOnboarding:
     run_mode: str = "collective"
     risk_tier: str = "standard"
     governance_scope: str = ""
+    governance_status: str = ""
+    governance_history: list[dict[str, Any]] = field(default_factory=list)
     control_plane: str = ""
     controller_session_id: str = ""
     controller_node_id: str = ""
+    orchestration_goal: str = ""
+    orchestration_target: str = ""
     bootstrap_payload: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -61,9 +65,13 @@ def onboarding_from_worker_context(
     payload = {
         "tool_permissions": list(ctx.tool_permissions),
         "memory_mounts": list(ctx.memory_mounts),
+        "governance_status": ctx.governance_status,
+        "governance_history": list(ctx.governance_history),
         "control_plane": ctx.control_plane,
         "controller_session_id": ctx.controller_session_id,
         "controller_node_id": ctx.controller_node_id,
+        "orchestration_goal": ctx.orchestration_goal,
+        "orchestration_target": ctx.orchestration_target,
     }
     if bootstrap_payload:
         payload.update(bootstrap_payload)
@@ -81,8 +89,12 @@ def onboarding_from_worker_context(
         run_mode=ctx.run_mode,
         risk_tier=ctx.risk_tier,
         governance_scope=ctx.governance_scope,
+        governance_status=ctx.governance_status,
+        governance_history=list(ctx.governance_history),
         control_plane=ctx.control_plane,
         controller_session_id=ctx.controller_session_id,
         controller_node_id=ctx.controller_node_id,
+        orchestration_goal=ctx.orchestration_goal,
+        orchestration_target=ctx.orchestration_target,
         bootstrap_payload=payload,
     )

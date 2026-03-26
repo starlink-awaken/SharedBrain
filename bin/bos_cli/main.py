@@ -588,6 +588,40 @@ def handle_health(args):  # noqa: C901
 # =============================================================================
 
 
+def _soul_data_from_runtime_projection(
+    runtime_projection: dict[str, object] | None,
+    *,
+    role_id: str,
+) -> dict[str, object]:
+    """Rehydrate a minimal soul_data payload from persisted runtime projection."""
+    if not isinstance(runtime_projection, dict):
+        return {"identity": {"role_id": role_id}}
+
+    node_identity = runtime_projection.get("node_identity", {})
+    role_context = runtime_projection.get("role_context", {})
+    if not isinstance(node_identity, dict):
+        node_identity = {}
+    if not isinstance(role_context, dict):
+        role_context = {}
+
+    identity = {
+        "role_id": role_id,
+        "node_id": str(node_identity.get("node_id", "")),
+        "owner_id": str(node_identity.get("owner_id", "")),
+        "parent_node_id": str(node_identity.get("parent_node_id", "")),
+        "governance_scope": str(
+            role_context.get("governance_scope", node_identity.get("governance_scope", ""))
+        ),
+        "persona": str(role_context.get("persona", "")),
+        "capabilities": role_context.get("capabilities", []),
+        "cockpit_mode": bool(role_context.get("cockpit_mode", False)),
+    }
+    return {
+        "identity": identity,
+        "constraints": role_context.get("constraints", []),
+    }
+
+
 def handle_possess(args):
     """Load soul file and create a possession session in the daemon."""
 
@@ -699,7 +733,16 @@ def handle_possess(args):
 
         pm = PossessionManager()
         local_session = pm.enter_possession(soul_data)
-        role_ctx = local_session.role_context()
+        projection = None
+        if hasattr(pm, "get_current_runtime_projection"):
+            projection = pm.get_current_runtime_projection()
+        if projection is None and hasattr(local_session, "runtime_projection"):
+            projection = local_session.runtime_projection()
+        role_ctx = (
+            projection.get("role_context", {})
+            if isinstance(projection, dict)
+            else local_session.role_context()
+        )
         caps = role_ctx.get("capabilities", soul_caps)
         constraints = role_ctx.get("constraints", soul_constraints)
         print_info(
@@ -741,8 +784,21 @@ def handle_possess(args):
         sys.exit(EXIT_ERROR)
 
     # Save local session context
+    runtime_projection = (
+        projection if isinstance(projection, dict) else None
+    )
+    if isinstance(runtime_projection, dict):
+        runtime_projection = dict(runtime_projection)
+        runtime_projection["session_id"] = session_id
     with open(SESSION_FILE, "w") as f:
-        json.dump({"session_id": session_id, "role_id": role_id}, f)
+        json.dump(
+            {
+                "session_id": session_id,
+                "role_id": role_id,
+                "runtime_projection": runtime_projection,
+            },
+            f,
+        )
 
     print_success(f"🎭 [Possession] Possessed role: {role_id}")
     print_info(f"🔑 Session ID: {session_id}")
@@ -768,6 +824,7 @@ def handle_unpossess(args):
 
     session_id = session_data.get("session_id")
     role_id = session_data.get("role_id", "unknown")
+    runtime_projection = session_data.get("runtime_projection")
 
     if not session_id:
         print_error("Session file is corrupt — no session_id found.")
@@ -789,7 +846,7 @@ def handle_unpossess(args):
         pm._session = PossessionSession(
             session_id=session_id,
             role_id=role_id,
-            soul_data={"identity": {"role_id": role_id}},
+            soul_data=_soul_data_from_runtime_projection(runtime_projection, role_id=role_id),
             state=PossessionState.POSSESSED,
             started_at=time.time(),
             last_heartbeat=time.time(),

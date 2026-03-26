@@ -39,6 +39,46 @@ def test_lineage_from_worker_context_uses_collective_governance_surface():
     assert record.lineage_path == ["cockpit-root", "worker-42"]
 
 
+def test_lineage_from_worker_context_replays_governance_history_and_status():
+    """WorkerContext adapter should project governance history into lineage state."""
+
+    ctx = WorkerContext(
+        worker_id="worker-77",
+        role_id="work-assistant",
+        task_id="task-77",
+        mcp_endpoint="http://localhost:7421/mcp",
+        soul_md_path="/repo/SOUL.md",
+        owner_id="@Prime",
+        parent_node_id="cockpit-root",
+        run_mode="collective",
+        risk_tier="high",
+        governance_scope="cockpit",
+        governance_history=[
+            {
+                "action": "FREEZE",
+                "actor_id": "governance-core",
+                "reason": "manual freeze",
+            },
+            {
+                "action": "DOWNGRADE",
+                "actor_id": "governance-core",
+                "reason": "safe mode",
+            },
+        ],
+        governance_status="DEGRADED",
+    )
+
+    record = lineage_from_worker_context(
+        ctx,
+        template_id="work_assistant_v1",
+        created_by="queen-governor",
+    )
+
+    assert record.governance.status.value == "DEGRADED"
+    assert [event.action.value for event in record.governance.history] == ["FREEZE", "DOWNGRADE"]
+    assert record.governance.history[-1].reason == "safe mode"
+
+
 def test_lineage_from_possession_session_uses_possession_identity_defaults():
     """Possession adapter should preserve the possessed node's sovereignty chain."""
 

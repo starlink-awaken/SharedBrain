@@ -188,6 +188,11 @@ class RoleRegistry:
             permissions = (
                 fm.get("permissions", {}) if isinstance(fm.get("permissions"), dict) else {}
             )
+            mounts = fm.get("mounts", {}) if isinstance(fm.get("mounts"), dict) else {}
+            level_system = (
+                fm.get("level_system", {}) if isinstance(fm.get("level_system"), dict) else {}
+            )
+            xp_rules = fm.get("xp_rules", {}) if isinstance(fm.get("xp_rules"), dict) else {}
             role_id = fm.get("role_id") or identity.get("role_id")
             if not role_id:
                 _log.debug("Missing role_id in %s — skipping", path)
@@ -230,6 +235,9 @@ class RoleRegistry:
                         if isinstance(fm.get("personality"), dict)
                         else {}
                     ),
+                    mounts=mounts,
+                    level_system=level_system,
+                    xp_rules=xp_rules,
                 ),
                 source_path=path,
                 body=body,
@@ -369,6 +377,9 @@ def _build_assembly_contract(
     identity: dict[str, Any],
     permissions: dict[str, Any],
     personality: dict[str, Any],
+    mounts: dict[str, Any],
+    level_system: dict[str, Any],
+    xp_rules: dict[str, Any],
 ) -> dict[str, Any]:
     """Normalize flat and nested role formats into one assembly surface."""
     identity_profile = {
@@ -377,19 +388,32 @@ def _build_assembly_contract(
         "persona": persona,
         "avatar_type": identity.get("avatar_type", ""),
         "owner_id": identity.get("owner_id", identity.get("owner", "")),
+        "ttl": identity.get("ttl"),
+        "created": identity.get("created", ""),
     }
-    persona_profile = personality or {"persona": persona}
+    persona_profile = {"persona": persona}
+    if personality:
+        persona_profile.update(personality)
     tool_bundle = _as_str_list(permissions.get("allowed_operations", []))
+    memory_mounts = _as_str_list(mounts.get("memory", []))
     governance = {
         "constraints": constraints,
         "access_level": permissions.get("access_level"),
         "domain_access": _as_str_list(permissions.get("domain_access", [])),
+        "resource_quota": (
+            permissions.get("resource_quota", {})
+            if isinstance(permissions.get("resource_quota"), dict)
+            else {}
+        ),
+        "level_system": level_system,
+        "xp_rules": xp_rules,
     }
     return {
         "identity_profile": identity_profile,
         "persona_profile": persona_profile,
         "skill_bundle": capabilities,
         "tool_bundle": tool_bundle,
+        "memory_mounts": memory_mounts,
         "governance": governance,
     }
 

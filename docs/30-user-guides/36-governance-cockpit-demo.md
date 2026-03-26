@@ -118,8 +118,71 @@ bos governance cockpit \
 - `pages.index`
 - `pages.primary`
 - `pages.tasks`
+- `site.title`
+- `site.kind`
+- `site.generated_at`
+- `site.primary_task_id`
 
 这样上层如果要直接打开默认入口页、定位主 task 页面，或者判断产物新鲜度，也不用自己猜。
+
+如果只是想快速验证“上层 consumer 能不能直接接这份 manifest”，可以跑：
+
+```bash
+python demos/examples/demos/governance_cockpit_manifest_consumer.py /tmp/cockpit-demo/manifest.json
+python demos/examples/demos/governance_cockpit_manifest_consumer.py --json /tmp/cockpit-demo/manifest.json
+python demos/examples/demos/governance_cockpit_manifest_consumer.py --task-id task-a /tmp/cockpit-demo/manifest.json
+python demos/examples/demos/governance_cockpit_manifest_consumer.py --html-summary /tmp/cockpit-demo/manifest.json
+python demos/examples/demos/governance_cockpit_manifest_consumer.py --html-summary --output /tmp/cockpit-summary.html /tmp/cockpit-demo/manifest.json
+```
+
+它会把 bundle 里的：
+
+- site 元信息
+- summary
+- index / primary 页面
+- task 页面映射
+- 本地附身态摘要（如果 task 项带了 `local_possession`）
+- 本地控制命令（如果 task 项带了 `local_command`，例如 `bos unpossess`）
+
+直接打印出来，适合做最小接入验证。
+
+如果想把它接到别的 demo 或自动化流程里，直接走 `--json`，这样就不用再解析终端文本。
+如果只想聚焦单个 task，则直接加 `--task-id`，它会把摘要输出收窄到目标 task，并一并显示该 task 的本地附身态和本地控制建议。
+如果想快速验证“manifest 本身就足够驱动一个轻量展示页”，就直接用 `--html-summary`。
+如果想把这份轻量展示页直接产出成文件，便于分享或截图，就加 `--output`。
+
+如果你不想手动一步步执行 consumer，也可以直接跑 flow runner：
+
+```bash
+python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_flow.py --task-id task-a /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_flow.py --json --task-id task-a /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo --html-out /tmp/cockpit-flow.html
+```
+
+它会自动：
+
+- 找到 `manifest.json`
+- 打印 bundle 总览
+- 按需收窄到单个 task
+- 按需直接吐结构化 JSON
+- 按需生成一份轻量 HTML summary
+
+如果你想一步把 bundle 变成可分享的 consumer 产物，而不是分别跑 flow 和 consumer，
+可以直接用 demo runner：
+
+```bash
+python demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_runner.py --task-id task-a /tmp/cockpit-demo
+```
+
+它会自动产出：
+
+- `consumer-summary.html`
+- `consumer-summary.json`
+
+同时把 overview 打到终端，适合给上层 mock、demo 脚本或截图流程直接接。
+如果 bundle manifest 里已经带了 `local_possession / local_command`，runner 产出的终端 overview、HTML summary 和 JSON summary 也会把这层本地控制语义一起带上。
 
 ## 6. 建议的演示顺序
 
@@ -128,6 +191,27 @@ bos governance cockpit \
 1. 先跑 `--snapshot`，确认终端快照口径对
 2. 再跑 `--snapshot --html --output ...`，确认单页视觉对
 3. 最后跑 `--bundle-dir` 或 `--bundle-dir --bundle-tasks ...`，做目录式演示
+
+如果你懒得自己拼命令，直接照抄这段完整流程也行：
+
+```bash
+bos governance cockpit \
+  --task-id task-a \
+  --snapshot --html \
+  --bundle-dir /tmp/cockpit-demo \
+  --bundle-tasks task-b
+
+python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo
+python demos/tools/governance_cockpit_demo_runner.py --task-id task-a /tmp/cockpit-demo
+```
+
+跑完以后，核心产物会在：
+
+- `/tmp/cockpit-demo/manifest.json`
+- `/tmp/cockpit-demo/index.html`
+- `/tmp/cockpit-demo/consumer-artifacts/consumer-summary.html`
+- `/tmp/cockpit-demo/consumer-artifacts/consumer-summary.json`
 
 ## 7. 什么时候用哪种模式
 

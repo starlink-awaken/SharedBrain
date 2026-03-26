@@ -72,6 +72,7 @@ def test_worker_context_roundtrip_preserves_orchestration_payload(tmp_path):
         mcp_endpoint="http://localhost:7421/mcp",
         soul_md_path="/repo/SOUL.md",
         orchestration_id=envelope.orchestration_id,
+        orchestration_goal=envelope.goal,
         orchestration_target=envelope.target,
         orchestration_payload=envelope.to_dict(),
     )
@@ -81,5 +82,6 @@ def test_worker_context_roundtrip_preserves_orchestration_payload(tmp_path):
     loaded = read_worker_context(str(path))
 
     assert loaded.orchestration_id == "orch-123"
+    assert loaded.orchestration_goal == "Plan"
     assert loaded.orchestration_target == "work-assistant"
     assert loaded.orchestration_payload["control_plane"] == "cockpit"

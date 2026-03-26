@@ -24,6 +24,17 @@ Authority: docs/AGENTS.md
 | [36-governance-cockpit-demo.md](36-governance-cockpit-demo.md) | Governance Cockpit Demo 指南——生成 snapshot、HTML mock 与 demo bundle 的操作手册 |
 | [37-governance-cockpit-demo-showcase.html](37-governance-cockpit-demo-showcase.html) | Governance Cockpit Demo 静态样板页——仓库内置的 showcase 页面，可直接打开查看 cockpit demo 效果 |
 
+## Governance Cockpit 正式入口
+
+如果你想把 Governance Cockpit 当成一条正式 demo 链来跑，而不是临时拼命令，优先用这三个入口：
+
+1. 指南入口：
+   [36-governance-cockpit-demo.md](36-governance-cockpit-demo.md)
+2. 统一 demo runner：
+   `python demos/tools/run_all_demos.py --only governance-cockpit`
+3. 静态展示入口：
+   [37-governance-cockpit-demo-showcase.html](37-governance-cockpit-demo-showcase.html)
+
 ## 使用说明
 
 ### Masters / Architects

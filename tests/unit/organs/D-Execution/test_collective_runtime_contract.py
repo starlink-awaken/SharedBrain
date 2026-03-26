@@ -30,6 +30,15 @@ def test_worker_context_roundtrip_preserves_collective_runtime_metadata(tmp_path
         run_mode="collective",
         risk_tier="high",
         governance_scope="work-hive",
+        governance_status="DEGRADED",
+        governance_history=[
+            {
+                "action": "DOWNGRADE",
+                "actor_id": "governance-core",
+                "reason": "safe mode",
+            }
+        ],
+        orchestration_goal="Draft governance plan",
         tool_permissions=["search", "write"],
         memory_mounts=["domain:work", "shared:org"],
     )
@@ -41,6 +50,15 @@ def test_worker_context_roundtrip_preserves_collective_runtime_metadata(tmp_path
     assert loaded.tool_permissions == ["search", "write"]
     assert loaded.memory_mounts == ["domain:work", "shared:org"]
     assert loaded.run_mode == "collective"
+    assert loaded.governance_status == "DEGRADED"
+    assert loaded.governance_history == [
+        {
+            "action": "DOWNGRADE",
+            "actor_id": "governance-core",
+            "reason": "safe mode",
+        }
+    ]
+    assert loaded.orchestration_goal == "Draft governance plan"
 
 
 def test_extension_manifest_supports_collective_runtime_metadata():

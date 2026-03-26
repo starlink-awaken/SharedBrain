@@ -1054,6 +1054,13 @@ class Hatcher(BaseMembrane):
                     risk_tier=str(soul_context.get("risk_tier", "standard")),
                 ),
             )
+        if soul_context:
+            ctx.governance_status = str(soul_context.get("governance_status", ""))
+            raw_history = soul_context.get("governance_history", [])
+            if isinstance(raw_history, list):
+                ctx.governance_history = [
+                    item for item in raw_history if isinstance(item, dict)
+                ]
         onboarding = onboarding_from_worker_context(
             ctx,
             channel="agent_cli",
@@ -1074,6 +1081,7 @@ class Hatcher(BaseMembrane):
         ctx.onboarding_target = onboarding.target
         ctx.onboarding_payload = onboarding.to_dict()
         ctx.orchestration_id = orchestration.orchestration_id
+        ctx.orchestration_goal = orchestration.goal
         ctx.orchestration_target = orchestration.target
         ctx.orchestration_payload = orchestration.to_dict()
         write_worker_context(ctx, context_file)

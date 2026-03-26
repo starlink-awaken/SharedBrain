@@ -45,6 +45,7 @@ Tags:
 - [ ] 责任人、影响面、风险点已记录
 - [ ] 至少有一个最小 contract test 证明行为边界
 - [ ] 文档入口已建立，不依赖口头约定
+- [ ] 如果涉及 Governance Cockpit 演示面，已同步 `docs/30-user-guides/36-governance-cockpit-demo.md`、`demos/README.md` 与 unified demo runner 入口
 
 ## 5. Verification Gate
 
@@ -53,6 +54,7 @@ Tags:
 - [ ] `ruff check` 已通过
 - [ ] `context_compiler --validate` 已通过
 - [ ] 剩余风险和未覆盖面已明确记录
+- [ ] 如果涉及 Governance Cockpit 演示面，已验证 `python demos/tools/run_all_demos.py --list` 与 `python demos/tools/run_all_demos.py --only governance-cockpit`
 
 ## 6. Operational Readiness Gate
 

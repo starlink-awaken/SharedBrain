@@ -142,6 +142,7 @@ PY
   `manifest.json` 里的 `summary` 会同步暴露 `total_tasks / critical / attention / contained / stable`，降低上层首页摘要统计成本。
   同时还会暴露 `index_page / primary_page / generated_at`，让上层更容易完成 bundle 导航和时间判断。
   如果上层更喜欢统一页面资源视角，也可以直接读 `pages.index / pages.primary / pages.tasks`，不用自己拼顶层字段和 task 列表。
+  如果上层更喜欢统一站点元信息视角，也可以直接读 `site.title / site.kind / site.generated_at / site.primary_task_id`。
 - 轻量结构化消费：`bos governance cockpit --task-id <task-id> --json --compact`
   适合 dashboard / UI，只消费 `hero_action`、`hero_command`、`next_command` 和轻量 `commands` 区块。
 

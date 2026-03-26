@@ -142,6 +142,25 @@ class PossessionSession:
             source_type="possession_session",
         )
 
+    def runtime_projection(self) -> dict[str, Any]:
+        """Return a structured, JSON-safe runtime view of the active possession.
+
+        This projection is the formal runtime surface for consumers that need
+        current possession state without scraping process environment variables.
+        """
+        return {
+            "session_id": self.session_id,
+            "role_id": self.role_id,
+            "state": self.state.value,
+            "is_active": self.is_active,
+            "is_expired": self.is_expired,
+            "started_at": self.started_at,
+            "last_heartbeat": self.last_heartbeat,
+            "ttl_seconds": self.ttl_seconds,
+            "node_identity": self.to_node_identity().to_dict(),
+            "role_context": self.role_context(),
+        }
+
 
 class IPossessionManager(ABC):
     """Abstract contract for agent possession lifecycle management.
@@ -206,6 +225,11 @@ class IPossessionManager(ABC):
     @abstractmethod
     def get_current_session(self) -> PossessionSession | None:
         """Return the currently active session, or ``None`` if not possessed."""
+        ...
+
+    @abstractmethod
+    def get_current_runtime_projection(self) -> dict[str, Any] | None:
+        """Return the formal runtime projection for the active possession session."""
         ...
 
     @abstractmethod

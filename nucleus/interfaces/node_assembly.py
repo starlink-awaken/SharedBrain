@@ -67,18 +67,23 @@ class NodeAssemblySpec:
         task_payload: dict[str, Any] | None = None,
     ) -> WorkerContext:
         """Materialize the assembly spec as a runtime WorkerContext."""
+        payload = dict(task_payload or {})
         return WorkerContext(
             worker_id=worker_id,
             role_id=self.role_id,
             task_id=task_id,
             mcp_endpoint=mcp_endpoint,
             soul_md_path=soul_md_path,
-            task_payload=task_payload or {},
+            task_payload=payload,
             owner_id=self.owner_id,
             parent_node_id=self.parent_node_id,
             run_mode="collective",
             risk_tier=str(self.governance.get("risk_tier", "standard")),
             governance_scope=self.hive_id,
+            governance_status=str(self.governance.get("status", "")),
+            governance_history=list(self.governance.get("history", [])),
+            orchestration_goal=str(payload.get("goal", "")),
+            orchestration_target=str(payload.get("target", "")),
             tool_permissions=list(self.tool_bundle),
             memory_mounts=list(self.memory_mounts),
         )

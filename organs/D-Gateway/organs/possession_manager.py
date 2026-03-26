@@ -328,6 +328,18 @@ class PossessionManager(BaseMembrane, IPossessionManager):
             self._check_and_expire()
             return self._session
 
+    def get_current_runtime_projection(self) -> dict[str, Any] | None:
+        """Return the formal runtime projection for the active possession.
+
+        This gives callers a structured possession surface without requiring
+        them to read ``BOS_ROLE_CONTEXT`` from process environment variables.
+        """
+        with self._lock:
+            self._check_and_expire()
+            if self._session is None:
+                return None
+            return self._session.runtime_projection()
+
     def heartbeat(self, session_id: str) -> None:
         """Refresh the ``last_heartbeat`` for the active session.
 

@@ -87,6 +87,13 @@
    - `run_mode`
    - `risk_tier`
    - `governance_scope`
+4. `PossessionSession.runtime_projection()` 必须提供正式运行态投影视图，至少包含：
+   - `session_id`
+   - `state`
+   - `node_identity`
+   - `role_context`
+5. `PossessionManager` 必须暴露当前运行态投影读取口，而不只依赖环境变量：
+   - `get_current_runtime_projection()`
 
 ## 6. 非目标
 
@@ -104,4 +111,3 @@
 1. 附身上下文不再只表达 persona/capabilities，而是表达主权和治理语义
 2. 不破坏当前 `PossessionManager` 单会话运行机制
 3. 现有 swarm / worker 环境仍能兼容消费 `BOS_ROLE_CONTEXT`
-

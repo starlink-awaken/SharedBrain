@@ -310,6 +310,14 @@ class TestInjectIdentity:
             "node_id": "cockpit-node",
             "owner_id": "@Prime",
             "governance_scope": "cockpit",
+            "governance_status": "DEGRADED",
+            "governance_history": [
+                {
+                    "action": "DOWNGRADE",
+                    "actor_id": "queen-governor",
+                    "reason": "safe mode",
+                }
+            ],
             "cockpit_mode": True,
             "session_id": "sess-cockpit",
         }
@@ -323,7 +331,17 @@ class TestInjectIdentity:
             )
 
         loaded = read_worker_context(handle.context_file)
+        assert loaded.governance_status == "DEGRADED"
+        assert loaded.governance_history == [
+            {
+                "action": "DOWNGRADE",
+                "actor_id": "queen-governor",
+                "reason": "safe mode",
+            }
+        ]
+        assert loaded.onboarding_payload["governance_status"] == "DEGRADED"
         assert loaded.orchestration_target == "work-assistant"
+        assert loaded.orchestration_goal == "Draft the plan"
         assert loaded.orchestration_payload["goal"] == "Draft the plan"
         assert loaded.orchestration_payload["control_plane"] == "cockpit"
 

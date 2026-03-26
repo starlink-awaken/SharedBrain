@@ -17,6 +17,8 @@ Keywords: [demos, examples, scenarios, showcase, prototype, tutorial]
 - demo 文件命名 → `{序号}-{场景描述}.py` 或 `.md`
 - 完整可运行示例 → 每个 demo 必须独立可执行
 - 文档示例 → `docs/` 更合适（非可运行代码）
+- 想看 unified runner 可用 step → `python3 demos/tools/run_all_demos.py --list`
+- 只回归 Governance Cockpit demo 链 → `python3 demos/tools/run_all_demos.py --only governance-cockpit` 或 `bash demos/RUN_ALL.sh --only governance-cockpit`
 
 ## 🗺️ 位置与职责
 
@@ -64,6 +66,7 @@ Keywords: [demos, examples, scenarios, showcase, prototype, tutorial]
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
 | `RUN_ALL.sh` | 一键运行所有 Demo | CI 验证 / 全量演示 |
+| `tools/run_all_demos.py` | 统一 Python demo runner | 需要 `--list` / `--only governance-cockpit` 等精细控制时进入 |
 | `README.md` | Demo 体系说明 | Demo 总览与导航 |
 
 ## ✍️ 操作规范
@@ -131,6 +134,9 @@ python3 demos/01-quickstart/demo_01_system_boot.py
 
 # 运行所有 demo（CI 验证）
 bash demos/RUN_ALL.sh
+python3 demos/tools/run_all_demos.py --list
+python3 demos/tools/run_all_demos.py --only governance-cockpit
+bash demos/RUN_ALL.sh --only governance-cockpit
 
 # 运行 demo 专项测试
 python3 -m pytest demos/tests/ -v \

@@ -244,6 +244,9 @@ class TestPossessionToSoulContextFlow:
         assert ctx["role_id"] == "role-propagation-test"
         assert "cap.alpha" in ctx["capabilities"]
         assert "cap.beta" in ctx["capabilities"]
+        projection = pm.get_current_runtime_projection()
+        assert projection is not None
+        assert projection["role_context"] == ctx
 
         # Cleanup
         pm.exit_possession(pm.get_current_session().session_id)

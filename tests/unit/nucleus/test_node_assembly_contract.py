@@ -36,7 +36,18 @@ def test_assemble_node_from_agent_role_builds_runtime_ready_spec():
             "persona_profile": {"tone": "calm"},
             "skill_bundle": ["plan", "delegate"],
             "tool_bundle": ["search", "write"],
-            "governance": {"constraints": ["stay-aligned"], "risk_tier": "high"},
+            "governance": {
+                "constraints": ["stay-aligned"],
+                "risk_tier": "high",
+                "status": "ACTIVE",
+                "history": [
+                    {
+                        "action": "RESTORE",
+                        "actor_id": "queen-governor",
+                        "reason": "assembly bootstrap",
+                    }
+                ],
+            },
         },
     )
     mounts = [
@@ -56,6 +67,7 @@ def test_assemble_node_from_agent_role_builds_runtime_ready_spec():
         task_id="task-assembly",
         mcp_endpoint="http://localhost:7421/mcp",
         soul_md_path="/repo/SOUL.md",
+        task_payload={"goal": "Draft governance plan", "target": "work-assistant"},
     )
     lineage = spec.instantiate_lineage("worker-assembly")
 
@@ -66,6 +78,16 @@ def test_assemble_node_from_agent_role_builds_runtime_ready_spec():
     assert ctx.tool_permissions == ["search", "write"]
     assert ctx.memory_mounts == ["shared:org", "domain:work"]
     assert ctx.governance_scope == "work-hive"
+    assert ctx.governance_status == "ACTIVE"
+    assert ctx.governance_history == [
+        {
+            "action": "RESTORE",
+            "actor_id": "queen-governor",
+            "reason": "assembly bootstrap",
+        }
+    ]
+    assert ctx.orchestration_goal == "Draft governance plan"
+    assert ctx.orchestration_target == "work-assistant"
     assert lineage.template_version == "1.2.0"
     assert lineage.parent_node_id == "cockpit-root"
 

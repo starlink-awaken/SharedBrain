@@ -456,5 +456,60 @@ class TestRoleContext(unittest.TestCase):
             pm.exit_possession(session.session_id)
 
 
+class TestRuntimeProjection(unittest.TestCase):
+    """Formal possession runtime projection should be available without env scraping."""
+
+    def test_session_runtime_projection_contains_node_identity_and_role_context(self):
+        """PossessionSession should expose a structured runtime projection."""
+        pm = _make_manager()
+        session = pm.enter_possession(
+            _make_soul(
+                role_id="projection-role",
+                owner="@Prime",
+                parent_node_id="cockpit-root",
+                governance_scope="cockpit",
+            )
+        )
+        try:
+            projection = session.runtime_projection()
+            self.assertEqual(projection["session_id"], session.session_id)
+            self.assertEqual(projection["state"], "POSSESSED")
+            self.assertEqual(projection["role_context"]["role_id"], "projection-role")
+            self.assertEqual(projection["node_identity"]["owner_id"], "@Prime")
+            self.assertEqual(projection["node_identity"]["parent_node_id"], "cockpit-root")
+            self.assertEqual(projection["node_identity"]["governance_scope"], "cockpit")
+        finally:
+            pm.exit_possession(session.session_id)
+
+    def test_manager_current_runtime_projection_matches_active_session(self):
+        """PossessionManager should expose the current runtime projection directly."""
+        pm = _make_manager()
+        session = pm.enter_possession(_make_soul(role_id="manager-projection"))
+        try:
+            projection = pm.get_current_runtime_projection()
+            self.assertIsNotNone(projection)
+            assert projection is not None
+            self.assertEqual(projection["session_id"], session.session_id)
+            self.assertEqual(projection["role_context"]["role_id"], "manager-projection")
+            self.assertEqual(projection["state"], "POSSESSED")
+        finally:
+            pm.exit_possession(session.session_id)
+
+    def test_manager_current_runtime_projection_clears_after_exit(self):
+        """The formal runtime projection should clear when possession exits."""
+        pm = _make_manager()
+        session = pm.enter_possession(_make_soul())
+        pm.exit_possession(session.session_id)
+        self.assertIsNone(pm.get_current_runtime_projection())
+
+    def test_manager_current_runtime_projection_clears_after_expiry(self):
+        """Expired possession should not leave a stale runtime projection behind."""
+        pm = _make_manager()
+        session = pm.enter_possession(_make_soul())
+        session.ttl_seconds = 0.001
+        time.sleep(0.01)
+        self.assertIsNone(pm.get_current_runtime_projection())
+
+
 if __name__ == "__main__":
     unittest.main()

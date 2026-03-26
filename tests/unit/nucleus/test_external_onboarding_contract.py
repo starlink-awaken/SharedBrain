@@ -25,9 +25,19 @@ def test_onboarding_from_worker_context_preserves_governance_and_cockpit_surface
         run_mode="collective",
         risk_tier="high",
         governance_scope="work-hive",
+        governance_status="DEGRADED",
+        governance_history=[
+            {
+                "action": "DOWNGRADE",
+                "actor_id": "queen-governor",
+                "reason": "safe mode",
+            }
+        ],
         control_plane="cockpit",
         controller_session_id="sess-cockpit",
         controller_node_id="cockpit-node",
+        orchestration_goal="Draft delivery plan",
+        orchestration_target="work-assistant",
         tool_permissions=["search", "report"],
         memory_mounts=["domain:work"],
     )
@@ -43,6 +53,16 @@ def test_onboarding_from_worker_context_preserves_governance_and_cockpit_surface
     assert onboarding.owner_id == "@Prime"
     assert onboarding.control_plane == "cockpit"
     assert onboarding.controller_session_id == "sess-cockpit"
+    assert onboarding.bootstrap_payload["governance_status"] == "DEGRADED"
+    assert onboarding.bootstrap_payload["governance_history"] == [
+        {
+            "action": "DOWNGRADE",
+            "actor_id": "queen-governor",
+            "reason": "safe mode",
+        }
+    ]
+    assert onboarding.bootstrap_payload["orchestration_goal"] == "Draft delivery plan"
+    assert onboarding.bootstrap_payload["orchestration_target"] == "work-assistant"
     assert onboarding.bootstrap_payload["tool_permissions"] == ["search", "report"]
 
 

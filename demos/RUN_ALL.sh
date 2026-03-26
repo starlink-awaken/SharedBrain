@@ -1,6 +1,7 @@
 #!/bin/bash
 # SharedBrain B-OS Demo 一键运行脚本
-# 用法：./RUN_ALL.sh [--level 1-5] [--all] [--clean] [--health]
+# 用法：./RUN_ALL.sh [--level 1-5] [--all] [--clean] [--health] [--list] [--only <step>]
+# 说明：governance cockpit 内置验证 step 已并入 python demos/tools/run_all_demos.py，可通过 --list / --only 透传
 
 set -e
 
@@ -80,11 +81,15 @@ health_check() {
 
 main() {
     print_header "🚀 SharedBrain B-OS Demo 运行器"
+    log_info "提示：统一 Python runner 现在包含 governance cockpit 内置验证 step"
+    log_info "如需跑包含 cockpit step 的统一套件，请使用：python demos/tools/run_all_demos.py"
 
     LEVEL=""
     RUN_ALL=false
     DO_CLEAN=false
     DO_HEALTH=false
+    LIST_ONLY=false
+    ONLY_STEP=""
 
     while [[ $# -gt 0 ]]; do
         case $1 in
@@ -92,9 +97,21 @@ main() {
             --all) RUN_ALL=true; shift ;;
             --clean) DO_CLEAN=true; shift ;;
             --health) DO_HEALTH=true; shift ;;
+            --list) LIST_ONLY=true; shift ;;
+            --only) ONLY_STEP="$2"; shift 2 ;;
             *) echo "未知参数：$1"; exit 1 ;;
         esac
     done
+
+    if [ "$LIST_ONLY" = true ]; then
+        python3 tools/run_all_demos.py --list
+        exit $?
+    fi
+
+    if [ -n "$ONLY_STEP" ]; then
+        python3 tools/run_all_demos.py --only "$ONLY_STEP"
+        exit $?
+    fi
 
     if [ "$DO_HEALTH" = true ]; then
         health_check

@@ -68,6 +68,8 @@ class WorkerContext:
     run_mode: str = "collective"
     risk_tier: str = "standard"
     governance_scope: str = ""
+    governance_status: str = ""
+    governance_history: list[dict[str, Any]] = field(default_factory=list)
     control_plane: str = ""
     controller_session_id: str = ""
     controller_node_id: str = ""
@@ -75,6 +77,7 @@ class WorkerContext:
     onboarding_target: str = ""
     onboarding_payload: dict[str, Any] = field(default_factory=dict)
     orchestration_id: str = ""
+    orchestration_goal: str = ""
     orchestration_target: str = ""
     orchestration_payload: dict[str, Any] = field(default_factory=dict)
     tool_permissions: list[str] = field(default_factory=list)
@@ -175,6 +178,8 @@ def read_worker_context(path: str) -> WorkerContext:
         run_mode=data.get("run_mode", "collective"),
         risk_tier=data.get("risk_tier", "standard"),
         governance_scope=data.get("governance_scope", ""),
+        governance_status=data.get("governance_status", ""),
+        governance_history=data.get("governance_history", []),
         control_plane=data.get("control_plane", ""),
         controller_session_id=data.get("controller_session_id", ""),
         controller_node_id=data.get("controller_node_id", ""),
@@ -182,6 +187,7 @@ def read_worker_context(path: str) -> WorkerContext:
         onboarding_target=data.get("onboarding_target", ""),
         onboarding_payload=data.get("onboarding_payload", {}),
         orchestration_id=data.get("orchestration_id", ""),
+        orchestration_goal=data.get("orchestration_goal", ""),
         orchestration_target=data.get("orchestration_target", ""),
         orchestration_payload=data.get("orchestration_payload", {}),
         tool_permissions=data.get("tool_permissions", []),

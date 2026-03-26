@@ -45,13 +45,49 @@ def lineage_from_worker_context(
 ) -> LineageRecord:
     """Project a WorkerContext into a normalized lineage record."""
     identity = ctx.to_node_identity()
-    return LineageRecord.from_node_identity(
+    lineage = LineageRecord.from_node_identity(
         identity,
         template_id=template_id,
         template_version=template_version,
         created_by=created_by,
         hive_id=_coalesce_hive_id(hive_id, ctx.governance_scope),
     )
+    for item in list(ctx.governance_history):
+        if not isinstance(item, dict):
+            continue
+        action_name = item.get("action")
+        if not action_name:
+            continue
+        try:
+            lineage.record_action(
+                GovernanceAction(str(action_name)),
+                actor_id=str(item.get("actor_id", created_by or "worker-context")),
+                reason=str(item.get("reason", "projected governance history")),
+                occurred_at=str(item.get("occurred_at")) if item.get("occurred_at") else None,
+            )
+        except (InvalidGovernanceTransition, ValueError):
+            continue
+
+    status_hint = str(ctx.governance_status).strip().upper()
+    if status_hint and lineage.governance.status.value != status_hint:
+        action_map = {
+            GovernanceStatus.FROZEN.value: GovernanceAction.FREEZE,
+            GovernanceStatus.DEGRADED.value: GovernanceAction.DOWNGRADE,
+            GovernanceStatus.RECLAIMED.value: GovernanceAction.RECLAIM,
+            GovernanceStatus.ACTIVE.value: GovernanceAction.RESTORE,
+        }
+        action = action_map.get(status_hint)
+        if action:
+            try:
+                lineage.record_action(
+                    action,
+                    actor_id=created_by or "worker-context",
+                    reason="projected governance status",
+                )
+            except InvalidGovernanceTransition:
+                pass
+
+    return lineage
 
 
 def lineage_from_possession_session(
