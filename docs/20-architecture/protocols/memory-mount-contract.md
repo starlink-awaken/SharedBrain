@@ -58,14 +58,18 @@
 提供：
 
 - `describe_mounts(domain_id, include_root, include_federated)`
+- `summarize_mounts(domain_id, include_root, include_federated)`
 
 用于描述当前 manager 暴露的挂载视图。
+
+其 `describe()` 可进一步暴露 `mount_summary`，作为上层 observability / governance 的轻量主权视图摘要。
 
 ### RoleMemoryManager
 
 提供：
 
 - `describe_role_mounts(role_id)`
+- `summarize_role_mounts(role_id)`
 
 用于描述角色运行态可见的 role-scoped memory views。
 
