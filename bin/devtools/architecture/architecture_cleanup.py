@@ -20,43 +20,44 @@ from __future__ import annotations
 # 功能 ⊢ {Architecture_Cleanup, Init_Architecture, Validate_Cleanup}
 # =============================================================================
 
-"""
----
-Type: Script
-Status: Active
-Version: 1.0.0
-Owner: '@Architect'
-Layer: Scripts
-Summary: 'Main entry point for architecture cleanup operations'
----
-
-Architecture cleanup tool for SharedBrain B-OS.
-
-Executes phased cleanup operations (P0 → P1 → P2) to achieve 100% compliance
-with Microkernel Fractal Axioms.
-
-Usage:
-    # Dry-run mode (no changes, just report)
-    python3 scripts/architecture_cleanup.py --dry-run
-
-    # Execute P0 operations only
-    python3 scripts/architecture_cleanup.py --phase P0
-
-    # Execute all phases
-    python3 scripts/architecture_cleanup.py --all
-
-    # Execute with verbose logging
-    python3 scripts/architecture_cleanup.py --all --verbose
-"""
+# Type: Script
+# Status: Active
+# Version: 1.0.0
+# Owner: '@Architect'
+# Layer: Scripts
+# Summary: 'Main entry point for architecture cleanup operations'
+#
+# Architecture cleanup tool for SharedBrain B-OS.
+#
+# Executes phased cleanup operations (P0 → P1 → P2) to achieve 100% compliance
+# with Microkernel Fractal Axioms.
+#
+# Usage:
+#     # Dry-run mode (no changes, just report)
+#     python3 scripts/architecture_cleanup.py --dry-run
+#
+#     # Execute P0 operations only
+#     python3 scripts/architecture_cleanup.py --phase P0
+#
+#     # Execute all phases
+#     python3 scripts/architecture_cleanup.py --all
+#
+#     # Execute with verbose logging
+#     python3 scripts/architecture_cleanup.py --all --verbose
 
 import argparse
 import logging
 import sys
 from pathlib import Path
 
-from architecture_cleanup.config_loader import ConfigLoader
-from architecture_cleanup.models import Phase
-from architecture_cleanup.orchestrator import CleanupOrchestrator
+try:
+    from cleanup_package.config_loader import ConfigLoader
+    from cleanup_package.models import Phase
+    from cleanup_package.orchestrator import CleanupOrchestrator
+except ImportError:
+    from bin.devtools.architecture.cleanup_package.config_loader import ConfigLoader
+    from bin.devtools.architecture.cleanup_package.models import Phase
+    from bin.devtools.architecture.cleanup_package.orchestrator import CleanupOrchestrator
 
 _log = logging.getLogger(__name__)
 
