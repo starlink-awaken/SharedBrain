@@ -16,7 +16,7 @@ import time
 
 # mypy: disable-error-code=no-redef
 from contextlib import AbstractContextManager
-from typing import Any
+from typing import Any, Protocol
 
 from nucleus.interfaces import ISecurity
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
@@ -97,13 +97,19 @@ _WHITELIST_DB: str = os.path.join(BOS_DATA_DIR, "whitelist.db")
 _SAFE_MODE_DB: str = os.path.join(BOS_DATA_DIR, "safe_mode.db")
 """SQLite DB path for persisting Safe Mode activation state."""
 
+
+class _PermissionSetLike(Protocol):
+    """Minimal permission surface returned by RoleManager."""
+
+    allowed_operations: list[str]
+
 # 必须继承基础物理沙盒膜
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 except (SyntaxError, ImportError):
 
     class _BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown", **kwargs: Any) -> None:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: object) -> None:
             pass
 
         def validate_internal_state(self) -> bool:
@@ -131,7 +137,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
     _AUDIT_CACHE_TTL: float = 5.0
     """重复审计事件去重 TTL（秒）。相同 (agent_id, event) 在此窗口内只写一次 DB。"""
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         super().__init__(metadata_path="D-Immunity/organs/immunity_guard.py")
         self.db_path = db_path or os.environ.get("BOS_AUDIT_DB", _BOS_AUDIT_DB_DEFAULT)
         self.quarantine_dir = os.environ.get("BOS_QUARANTINE_DIR", _BOS_QUARANTINE_DIR_DEFAULT)
@@ -224,7 +230,7 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
     # Permission checking (RBAC + sacred paths)
     # ------------------------------------------------------------------
 
-    def check_permission(self, subject: Any, action: str, resource: str) -> bool:
+    def check_permission(self, subject: object, action: str, resource: str) -> bool:
         """Check if an agent is permitted to perform an operation on a resource.
 
         Evaluates RBAC rules, sacred paths, and threat level in sequence.
@@ -268,11 +274,11 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
         except (AttributeError, KeyError, ValueError):
             return False
 
-    def _get_cached_permission(self, subject: Any) -> Any | None:
+    def _get_cached_permission(self, subject: object) -> _PermissionSetLike | None:
         """Load role permissions for *subject* via RoleManager, with 300-second TTL cache."""
         cache_key = str(subject)
         if not hasattr(self, "_rbac_cache"):
-            self._rbac_cache: dict[str, tuple[Any, float]] = {}
+            self._rbac_cache: dict[str, tuple[_PermissionSetLike, float]] = {}
 
         if cache_key in self._rbac_cache:
             cached_perms, expire_at = self._rbac_cache[cache_key]
