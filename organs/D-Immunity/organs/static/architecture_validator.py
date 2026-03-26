@@ -19,31 +19,11 @@ from __future__ import annotations
 # 功能 ⊢ {Architecture_Validator, Init_Architecture, Validate_Validator}
 # =============================================================================
 
-"""
----
-Type: Guard
-Status: Active
-Layer: L3
-Summary: Core validation engine checking code structure against microkernel fractal axioms
-Owner: bos-core
-Version: 1.0.0
-module: architecture_validator
-organ: D-Immunity
----
-
-Architecture Validator Component
-
-This module provides the ArchitectureValidator class that validates code structure
-against Microkernel Fractal Axioms. It detects violations of architecture rules
-and integrates with ImmunityGuard for threat response.
-
-Key Features:
-- Validates all Microkernel Fractal Axioms (R0-ACT-SYS-AX01/02/03)
-- Detects test centralization violations
-- Detects root cleanliness violations
-- Detects documentation organization violations
-- Integrates with ImmunityGuard for violation responses
-"""
+# Architecture Validator Component
+#
+# This module provides the ArchitectureValidator class that validates code
+# structure against Microkernel Fractal Axioms. It detects architecture rule
+# violations and integrates with ImmunityGuard for threat response.
 
 import logging
 from dataclasses import dataclass
@@ -58,7 +38,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -115,7 +95,7 @@ class ArchitectureValidator(BaseMembrane):
     ImmunityGuard for automated threat response.
     """
 
-    def __init__(self, root_path: Path, immunity_guard=None):
+    def __init__(self, root_path: Path, immunity_guard: object | None = None) -> None:
         """Initialize ArchitectureValidator.
 
         super().__init__()
