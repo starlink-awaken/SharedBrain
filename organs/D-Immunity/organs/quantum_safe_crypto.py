@@ -40,7 +40,7 @@ from typing import ClassVar
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 
-def _load_feature_flags_class():
+def _load_feature_flags_class() -> object | None:
     try:
         module = importlib.import_module("organs.D_Genesis.config.feature_flags")
         return module.FeatureFlags
@@ -104,7 +104,7 @@ class KeyPair:
     algorithm: QuantumAlgorithm
     created_at: float = 0.0
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.created_at == 0.0:
             self.created_at = time.time()
 
@@ -180,7 +180,7 @@ class MLKEM:
         },
     }
 
-    def __init__(self, algorithm: QuantumAlgorithm = QuantumAlgorithm.ML_KEM_768):
+    def __init__(self, algorithm: QuantumAlgorithm = QuantumAlgorithm.ML_KEM_768) -> None:
         self.algorithm = algorithm
         self.params = self.PARAMS[algorithm]
 
@@ -357,7 +357,9 @@ class SLHDSA:
     otherwise falls back to simulation mode.
     """
 
-    def __init__(self, algorithm: QuantumAlgorithm = QuantumAlgorithm.SLH_DSA_SHA2_256S):
+    def __init__(
+        self, algorithm: QuantumAlgorithm = QuantumAlgorithm.SLH_DSA_SHA2_256S
+    ) -> None:
         self.algorithm = algorithm
         self.security_level = self._get_security_level()
 
@@ -503,7 +505,7 @@ class HybridEncryption:
     Combines traditional ECC and quantum-safe algorithms
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.ml_kem = MLKEM(QuantumAlgorithm.ML_KEM_768)
         self.traditional_cipher = TraditionalCipher()
 
@@ -607,7 +609,7 @@ class AES256GCM:
     Uses pycryptodome when available, otherwise falls back to XOR simulation.
     """
 
-    def __init__(self, key: bytes):
+    def __init__(self, key: bytes) -> None:
         self.key = key[:32]
 
     @property
@@ -698,7 +700,9 @@ class QuantumSafeCrypto(BaseMembrane):
     while adding pycryptodome support behind feature flags.
     """
 
-    def __init__(self, preferred_algorithm: QuantumAlgorithm = QuantumAlgorithm.ML_KEM_768):
+    def __init__(
+        self, preferred_algorithm: QuantumAlgorithm = QuantumAlgorithm.ML_KEM_768
+    ) -> None:
         metadata_path = "organs/D-Immunity/organs/quantum_safe_crypto.py"
         super().__init__(metadata_path=metadata_path)
 
@@ -927,7 +931,7 @@ class QuantumSafeCrypto(BaseMembrane):
         except (RuntimeError, ValueError):
             return False
 
-    async def _load_or_generate_master_keys(self):
+    async def _load_or_generate_master_keys(self) -> None:
         """Load or generate master keys"""
         if "master" not in self._key_store:
             self.generate_keypair(key_id="master")
@@ -943,7 +947,7 @@ class QuantumSafeCrypto(BaseMembrane):
         return 32
 
 
-def test_quantum_safe_crypto():
+def test_quantum_safe_crypto() -> None:
     """Test quantum-safe cryptography"""
     print("Testing Quantum-Safe Cryptography...")
 
