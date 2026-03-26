@@ -88,6 +88,17 @@ class AgentRole:
     source_path: Path | None = None
     body: str = ""
 
+    def to_assembly_contract(self) -> dict[str, Any]:
+        """Return the normalized assembly contract view for this role."""
+        return {
+            "identity_profile": dict(self.assembly_contract.get("identity_profile", {})),
+            "persona_profile": dict(self.assembly_contract.get("persona_profile", {})),
+            "skill_bundle": list(self.assembly_contract.get("skill_bundle", [])),
+            "tool_bundle": list(self.assembly_contract.get("tool_bundle", [])),
+            "memory_mounts": list(self.assembly_contract.get("memory_mounts", [])),
+            "governance": dict(self.assembly_contract.get("governance", {})),
+        }
+
 
 # ---------------------------------------------------------------------------
 # Registry

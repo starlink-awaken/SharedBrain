@@ -448,3 +448,19 @@ def test_registry_builds_assembly_contract_for_flat_role(registry: RoleRegistry)
     assert "write_code" in assembly["skill_bundle"]
     assert "memory_mounts" in assembly
     assert "constraints" in assembly["governance"]
+
+
+def test_agent_role_exposes_to_assembly_contract_for_digital_twin_yaml() -> None:
+    """AgentRole should provide the same assembly accessor shape as RoleProfile."""
+    real_roles_dir = _project_root / "config" / "roles"
+    r = RoleRegistry(built_in_dir=real_roles_dir, user_dir=Path("/nonexistent_xyz_user"))
+    r.load()
+
+    role = r.get("laowang")
+
+    assert role is not None
+    assembly = role.to_assembly_contract()
+    assert assembly["identity_profile"]["role_id"] == "laowang"
+    assert assembly["identity_profile"]["ttl"] == 7200
+    assert assembly["persona_profile"]["work_style"] == "高效务实，KISS原则，代码就是脸面"
+    assert assembly["governance"]["resource_quota"]["memory_gb"] == 8

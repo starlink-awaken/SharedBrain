@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 from nucleus.interfaces.memory_mount import MemoryMount
 from nucleus.interfaces.node_assembly import (
@@ -139,3 +140,29 @@ def test_assemble_node_from_profile_uses_profile_assembly_contract():
     assert spec.tool_bundle == ["notify", "summarize"]
     assert spec.memory_mounts == ["shared:family", "domain:health"]
     assert spec.governance["risk_tier"] == "medium"
+
+
+def test_assemble_node_from_agent_role_uses_role_assembly_accessor():
+    """Node assembly should consume AgentRole through the normalized assembly accessor."""
+    from nucleus.interfaces.role_registry import RoleRegistry
+
+    real_roles_dir = Path(__file__).resolve().parents[3] / "config" / "roles"
+    registry = RoleRegistry(
+        built_in_dir=real_roles_dir,
+        user_dir=Path("/nonexistent_xyz_user"),
+    )
+    registry.load()
+    role = registry.get("laowang")
+
+    assert role is not None
+
+    spec = assemble_node_from_agent_role(
+        role,
+        parent_node_id="cockpit-root",
+        hive_id="work-hive",
+        created_by="queen-governor",
+    )
+
+    assert spec.identity_profile["ttl"] == 7200
+    assert spec.persona_profile["work_style"] == "高效务实，KISS原则，代码就是脸面"
+    assert spec.governance["resource_quota"]["memory_gb"] == 8

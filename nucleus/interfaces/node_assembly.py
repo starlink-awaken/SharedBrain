@@ -118,7 +118,11 @@ def assemble_node_from_agent_role(
     created_by: str = "",
 ) -> NodeAssemblySpec:
     """Build a node assembly spec from an AgentRole-like object."""
-    assembly = getattr(role, "assembly_contract", {}) or {}
+    assembly_getter = getattr(role, "to_assembly_contract", None)
+    if callable(assembly_getter):
+        assembly = assembly_getter() or {}
+    else:
+        assembly = getattr(role, "assembly_contract", {}) or {}
     identity_profile = dict(assembly.get("identity_profile", {}))
     governance = dict(assembly.get("governance", {}))
     owner_id = str(identity_profile.get("owner_id", role.owner_id))
