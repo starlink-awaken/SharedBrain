@@ -1,20 +1,18 @@
 from __future__ import annotations
 
-"""
----
-Type: Tool
-Status: ACTIVE
-Version: 1.0.0
-Owner: "@Builder"
-Layer: L0
-Summary: bos daemon — start/stop/status/logs subcommands for the B-OS daemon process.
-Tags:
-  - cli
-  - daemon
-  - process-management
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
----
-"""
+# ---
+# Type: Tool
+# Status: ACTIVE
+# Version: 1.0.0
+# Owner: "@Builder"
+# Layer: L0
+# Summary: bos daemon — start/stop/status/logs subcommands for the B-OS daemon process.
+# Tags:
+#   - cli
+#   - daemon
+#   - process-management
+# Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+# ---
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
