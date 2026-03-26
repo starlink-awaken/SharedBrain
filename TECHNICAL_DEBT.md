@@ -64,6 +64,52 @@ This document preserves previously identified technical debt, mocks, and structu
   - P2/P3 (12 items): Logging improvements, config merge, environment variable support
 - ⚠️ Only remaining minor item: `test_bos_cli_has_daemon_command` pre-existing test assertion (non-blocking)
 
+## Layer Isolation Violations (P0, 2026-03-26)
+
+> **Severity: CRITICAL** — Violates B-OS layer dependency rules (Z-Spore L0, Z-Microkernel L1, Organs L2)
+> **Rule**: L0 may not import nucleus.interfaces; L1 should import via Z-Spore abstractions; L2 must go through Z-Microkernel facades.
+> **Action**: DO NOT modify import paths without an architectural refactor plan. Document only.
+
+### Z-Spore (L0) Violations — 1 found
+
+| File | Line | Import | Architecture Violation |
+|------|------|--------|------------------------|
+| `nucleus/Z-Spore/init/base_membrane.py` | 60 | `from nucleus.interfaces import IOrgan` | L0 (Z-Spore) must not import from nucleus.interfaces — violates layer boundary |
+
+### Z-Microkernel (L1) Violations — 11 found
+
+| File | Line | Import | Architecture Violation |
+|------|------|--------|------------------------|
+| `nucleus/Z-Microkernel/utilities/output_reshaper.py` | 42 | `from nucleus.interfaces import IOrgan` | L1 (Z-Microkernel) bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/syscall/security_manager.py` | 42 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/orchestrator/lifecycle/health_monitor.py` | 39 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/gateways/uri_router.py` | 38 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/syscall/sovereign_shield.py` | 36 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/infrastructure/config/config_loader.py` | 38 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/infrastructure/monitoring/metabolic_monitor.py` | 39 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/infrastructure/monitoring/system_logger.py` | 40 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/mesh/bus/domain_bus_client.py` | 41 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/infrastructure/monitoring/metrics_collector.py` | 77 | `from nucleus.interfaces import IOrgan` | L1 bypasses Z-Spore abstractions |
+| `nucleus/Z-Microkernel/organs/meta_protocol/worker.py` | 44–46 | `from nucleus.interfaces import AgentCard, ISynapseWorker, MessageEnvelope, Receipt` | L1 bypasses Z-Spore abstractions (multiple imports) |
+
+### Organs (L2) Violations — 2 found
+
+| File | Line | Import | Architecture Violation |
+|------|------|--------|------------------------|
+| `organs/D-Immunity/organs/immunity_guard.py` | 21 | `from nucleus.interfaces import ISecurity` | L2 (Organ) must not import nucleus directly — must go through Z-Microkernel facade |
+| `organs/D-Memory/organs/output_reshaper.py` | 21 | `from nucleus.interfaces import IOrgan` | L2 (Organ) must not import nucleus directly — must go through Z-Microkernel facade |
+
+### Total: 14 violations (1 L0, 11 L1, 2 L2)
+
+### Required Fix Strategy
+
+1. **Phase 1 (Immediate)**: Add `# TODO(ARCH): Layer isolation violation — see TECHNICAL_DEBT.md LAYER-2026-03-26` comment to each violating file at import line
+2. **Phase 2 (Short-term)**: Create Z-Microkernel facade modules that re-export nucleus.interfaces types, update L1 imports to use facades
+3. **Phase 3 (Long-term)**: Introduce formal layer boundary enforcement (e.g., `import-linter` tool in CI)
+4. **L0 special case**: `base_membrane.py` needs architectural review — Z-Spore should define its own types or use a shared contracts package
+
+---
+
 ## 4. Future Evolution & Stability (Post-TRK-026)
 
 | ID | Component | Description | Strategy |

@@ -482,7 +482,11 @@ for name in dir():
             ]
 
     def force_terminate(self, sandbox_id: str) -> bool:
-        """Force terminate a running sandbox."""
+        """Force terminate a running sandbox and its process tree.
+
+        Sends SIGTERM for graceful shutdown, waits up to 2 seconds,
+        then escalates to SIGKILL if the process is still alive.
+        """
         with self._lock:
             sandbox = self._active_sandboxes.get(sandbox_id)
             if not sandbox:
@@ -493,17 +497,79 @@ for name in dir():
                 _log.warning("Force terminate: no PID tracked for sandbox %s", sandbox_id)
                 return False
 
-        _log.warning("WARNING: Sandbox force_terminate is a stub - process termination not fully implemented")
+        killed = self._kill_process_tree(pid, graceful=True)
+        if killed:
+            _log.info("Successfully terminated sandbox %s (PID %d)", sandbox_id, pid)
+        return killed
+
+    def _kill_process_tree(self, pid: int, graceful: bool = True) -> bool:
+        """Kill a process and all its children.
+
+        Args:
+            pid: Process ID to terminate.
+            graceful: If True, try SIGTERM first and fall back to SIGKILL.
+
+        Returns:
+            True if the process was successfully terminated (or already dead).
+        """
         try:
-            os.kill(pid, signal.SIGTERM)
-            _log.info("Sent SIGTERM to PID %d for sandbox %s", pid, sandbox_id)
-            return True
+            # Collect child PIDs first (SIGTERM doesn't propagate to children)
+            children = self._get_child_pids(pid)
+        except (ProcessLookupError, OSError):
+            children = []
+
+        def _send_signal(sig: int) -> None:
+            """Send signal to process and all its children."""
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                pass
+            except OSError:
+                pass
+            for child in children:
+                try:
+                    os.kill(child, sig)
+                except (ProcessLookupError, OSError):
+                    pass
+
+        if graceful:
+            # Step 1: SIGTERM — graceful shutdown
+            _send_signal(signal.SIGTERM)
+            # Step 2: wait for graceful exit (2 seconds)
+            for _ in range(20):  # poll every 100ms
+                try:
+                    os.kill(pid, 0)  # check if alive
+                except ProcessLookupError:
+                    return True  # process exited gracefully
+                except OSError:
+                    return True  # process or zombie gone
+                time.sleep(0.1)
+            # Step 3: SIGKILL — forced termination
+            _send_signal(signal.SIGKILL)
+
+        try:
+            os.kill(pid, 0)
         except ProcessLookupError:
-            _log.warning("Process %d already gone for sandbox %s", pid, sandbox_id)
-            return False
-        except OSError as e:
-            _log.error("Failed to kill PID %d for sandbox %s: %s", pid, sandbox_id, e)
-            return False
+            return True  # already dead
+        except OSError:
+            return True  # zombie or inaccessible
+        return False
+
+    def _get_child_pids(self, pid: int) -> list[int]:
+        """Return direct child PIDs of the given process using psutil."""
+        try:
+            import psutil
+            return [p.pid for p in psutil.Process(pid).children(recursive=True)]
+        except Exception:
+            # Fallback: use pgid if psutil is unavailable
+            try:
+                result = subprocess.run(
+                    ["pgrep", "-P", str(pid)],
+                    capture_output=True, text=True, timeout=2,
+                )
+                return [int(line) for line in result.stdout.strip().split("\n") if line]
+            except Exception:
+                return []
 
 
 # Factory for creating platform-specific sandboxes

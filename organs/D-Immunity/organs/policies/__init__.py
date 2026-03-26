@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 # D-Immunity security policies package.
-
 import enum
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -52,12 +51,15 @@ __all__ = [
     "SecretRotationPolicy",
     "IntegrityCheckPolicy",
     "AnomalyDetectionPolicy",
+    "FaultTolerancePolicy",
 ]
 
 
 def __getattr__(name: str) -> type[object]:
     if name == "AnomalyDetectionPolicy":
-        from organs.D_Immunity.organs.policies.anomaly_detection_policy import AnomalyDetectionPolicy
+        from organs.D_Immunity.organs.policies.anomaly_detection_policy import (
+            AnomalyDetectionPolicy,
+        )
 
         return AnomalyDetectionPolicy
     if name == "AuditTrailPolicy":
@@ -73,11 +75,15 @@ def __getattr__(name: str) -> type[object]:
 
         return IntegrityCheckPolicy
     if name == "NetworkIsolationPolicy":
-        from organs.D_Immunity.organs.policies.network_isolation_policy import NetworkIsolationPolicy
+        from organs.D_Immunity.organs.policies.network_isolation_policy import (
+            NetworkIsolationPolicy,
+        )
 
         return NetworkIsolationPolicy
     if name == "PrivilegeEscalationPolicy":
-        from organs.D_Immunity.organs.policies.privilege_escalation_policy import PrivilegeEscalationPolicy
+        from organs.D_Immunity.organs.policies.privilege_escalation_policy import (
+            PrivilegeEscalationPolicy,
+        )
 
         return PrivilegeEscalationPolicy
     if name == "RateLimitPolicy":
@@ -96,4 +102,8 @@ def __getattr__(name: str) -> type[object]:
         from organs.D_Immunity.organs.policies.session_timeout_policy import SessionTimeoutPolicy
 
         return SessionTimeoutPolicy
+    if name == "FaultTolerancePolicy":
+        from organs.D_Immunity.organs.policies.fault_tolerance_policy import FaultTolerancePolicy
+
+        return FaultTolerancePolicy
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

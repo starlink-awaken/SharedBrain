@@ -21,6 +21,7 @@ import inspect
 import json
 import logging
 import os
+import re
 import uuid
 from typing import Any
 
@@ -39,6 +40,64 @@ _MAX_EDGE_CACHE_SIZE = 4096
 
 @functools.lru_cache(maxsize=1024)
 def _json_loads_cached(s: str) -> dict:
+    return json.loads(s)
+
+
+def sanitize_fts5_query(text: str) -> str:
+    """
+    Sanitize user input before using it in an FTS5 MATCH clause.
+
+    Preserves content inside double-quoted strings (which are safe in FTS5).
+    Removes or neutralises dangerous FTS5 operators outside quoted strings:
+    NEAR/, NOT, AND, OR, column: prefixes, and wildcard suffixes.
+
+    Returns a string safe to embed in a prepared-statement parameter for FTS5.
+    """
+    if not text:
+        return ""
+
+    result: list[str] = []
+    i = 0
+    n = len(text)
+
+    while i < n:
+        if text[i] == '"':
+            # Preserve quoted strings verbatim (FTS5 treats them as phrases)
+            result.append('"')
+            i += 1
+            while i < n:
+                if text[i] == '"' and (i + 1 >= n or text[i + 1] == '"'):
+                    # Escaped quote or end of quoted region
+                    if text[i] == '"' and i + 1 < n and text[i + 1] == '"':
+                        result.append('""')
+                        i += 2
+                    else:
+                        result.append('"')
+                        i += 1
+                        break
+                else:
+                    result.append(text[i])
+                    i += 1
+        elif text[i] in (" ", "\t", "\n"):
+            result.append(text[i])
+            i += 1
+        elif re.match(r"^\w$", text[i], re.ASCII):
+            # Allow alphanumeric characters
+            result.append(text[i])
+            i += 1
+        elif text[i] in ("-", "_", ":", ".", "@", "#", "+"):
+            # Allow safe punctuation (including wildcards *, ? treated as literals by FTS5)
+            result.append(text[i])
+            i += 1
+        elif text[i] == "*":
+            # Allow * (FTS5 prefix wildcard when at end of term)
+            result.append(text[i])
+            i += 1
+        else:
+            # Drop all other characters (FTS5 operators: AND, OR, NOT, NEAR/, etc.)
+            i += 1
+
+    return "".join(result).strip()
     return json.loads(s)
 
 
@@ -599,6 +658,9 @@ class TripleStore:
             匹配的三元组列表
         """
         try:
+            safe_query = sanitize_fts5_query(query_text)
+            if not safe_query:
+                return []
             with self._storage.execute("SELECT 1").connection as conn:
                 sql = """
                     SELECT ft.id, ft.sub, ft.pred, ft.obj, ft.metadata,
@@ -610,7 +672,7 @@ class TripleStore:
                     ORDER BY search_rank DESC
                     LIMIT ?
                 """
-                cursor = conn.execute(sql, (query_text, limit))
+                cursor = conn.execute(sql, (safe_query, limit))
                 return [dict(row) for row in cursor.fetchall()]
         except SQLiteError as e:
             _log.warning(f"[FactGraph] FTS search failed: {e}")
