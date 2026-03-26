@@ -14,8 +14,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import chromadb
-from chromadb.config import Settings
+from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+
+try:
+    import chromadb
+    from chromadb.config import Settings
+except ImportError:  # pragma: no cover - optional dependency for vector paths only
+    chromadb = None
+    Settings = None
 
 
 class SearchService:
@@ -29,20 +35,26 @@ class SearchService:
         self.knowledge_dir = Path(knowledge_dir)
         self.meta_dir = self.knowledge_dir / "_meta"
 
-        # 初始化ChromaDB
-        self.client = chromadb.PersistentClient(
-            path=vector_db_path,
-            settings=Settings(anonymized_telemetry=False)
-        )
+        self.client = None
+        self.collection = None
+        if chromadb is not None and Settings is not None:
+            # 初始化ChromaDB
+            self.client = chromadb.PersistentClient(
+                path=vector_db_path,
+                settings=Settings(anonymized_telemetry=False)
+            )
 
-        # 获取或创建collection
-        self.collection = self.client.get_or_create_collection(
-            name="sharedbrain",
-            metadata={"description": "SharedBrain knowledge base"}
-        )
+            # 获取或创建collection
+            self.collection = self.client.get_or_create_collection(
+                name="sharedbrain",
+                metadata={"description": "SharedBrain knowledge base"}
+            )
 
     def add_document(self, doc_id: str, content: str, metadata: dict):
         """添加文档到向量库"""
+        if self.collection is None:
+            raise RuntimeError("chromadb dependency is required for add_document")
+
         # 这里需要调用嵌入模型，暂时用占位符
         # 实际实现需要集成 sentence-transformers
         embedding = self._get_embedding(content)
@@ -58,7 +70,8 @@ class SearchService:
         self,
         query: str,
         top_k: int = 5,
-        search_type: str = "hybrid"
+        search_type: str = "hybrid",
+        context: MemorySovereigntyContext | None = None,
     ) -> list[dict]:
         """
         搜索知识库
@@ -72,14 +85,23 @@ class SearchService:
             搜索结果列表
         """
         if search_type == "vector":
-            return self._vector_search(query, top_k)
+            results = self._vector_search(query, top_k)
         elif search_type == "bm25":
-            return self._bm25_search(query, top_k)
+            results = self._bm25_search(query, top_k)
         else:  # hybrid
-            return self._hybrid_search(query, top_k)
+            results = self._hybrid_search(query, top_k)
+
+        if context is None:
+            return results
+
+        context_payload = context.to_dict()
+        return [{**result, "sovereignty_context": context_payload} for result in results]
 
     def _vector_search(self, query: str, top_k: int) -> list[dict]:
         """向量语义检索"""
+        if self.collection is None:
+            raise RuntimeError("chromadb dependency is required for vector search")
+
         query_embedding = self._get_embedding(query)
 
         results = self.collection.query(

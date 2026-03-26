@@ -16,7 +16,12 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-import frontmatter
+from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+
+try:
+    import frontmatter
+except ImportError:  # pragma: no cover - optional dependency for file IO paths only
+    frontmatter = None
 
 
 class StorageService:
@@ -58,6 +63,9 @@ class StorageService:
         Returns:
             保存的文件路径
         """
+        if frontmatter is None:
+            raise RuntimeError("frontmatter dependency is required for save_article")
+
         # 生成文件名（基于标题的slug）
         slug = self._generate_slug(title)
         filename = f"{slug}.md"
@@ -100,6 +108,9 @@ class StorageService:
 
     def load_article(self, filepath: str) -> dict:
         """加载文章内容"""
+        if frontmatter is None:
+            raise RuntimeError("frontmatter dependency is required for load_article")
+
         with open(filepath, encoding="utf-8") as f:
             post = frontmatter.load(f)
 
@@ -119,7 +130,7 @@ class StorageService:
 
         return results
 
-    def get_stats(self) -> dict:
+    def get_stats(self, context: MemorySovereigntyContext | None = None) -> dict:
         """获取知识库统计信息"""
         index = self._load_index()
 
@@ -143,6 +154,9 @@ class StorageService:
         # 保存统计信息
         with open(self.meta_dir / "stats.json", "w", encoding="utf-8") as f:
             json.dump(stats, f, indent=2, ensure_ascii=False)
+
+        if context is not None:
+            stats["sovereignty_context"] = context.to_dict()
 
         return stats
 
