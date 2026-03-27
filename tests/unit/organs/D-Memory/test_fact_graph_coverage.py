@@ -232,14 +232,10 @@ class TestImportEdgeCases:
     def test_importance_negative(self, fact_graph):
         """测试负重要性值"""
         metadata = {"importance": -0.5}
-        # 应该被处理或拒绝
-        try:
-            fact_id = fact_graph.add_fact("NEG-IMPORT", "has", "VALUE", metadata)
-            # 如果接受，应该继续
-            assert fact_id is not None
-        except Exception:  # noqa: BLE001
-            # 如果拒绝，也是合理的行为
-            pass
+        fact_id = fact_graph.add_fact("NEG-IMPORT", "has", "VALUE", metadata)
+        assert fact_id is not None
+        facts = fact_graph.query(sub="NEG-IMPORT")
+        assert len(facts) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -362,18 +358,14 @@ class TestErrorRecovery:
         # 添加有效事实
         fact_graph.add_fact("VALID-1", "before", "error")
 
-        try:
-            # 尝试添加无效事实
+        with pytest.raises(ValueError):
             fact_graph.add_fact("INVALID", "has", "VALUE", {"importance": "bad"})
-        except Exception:  # noqa: BLE001
-            pass  # 预期可能失败
 
         # 应该能继续添加
         fact_graph.add_fact("VALID-2", "after", "error")
 
-        # 验证至少有有效事实
-        facts = fact_graph.query(sub="VALID-1")
-        assert len(facts) >= 0
+        assert len(fact_graph.query(sub="VALID-1")) == 1
+        assert len(fact_graph.query(sub="VALID-2")) == 1
 
 
 # ---------------------------------------------------------------------------

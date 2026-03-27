@@ -1,6 +1,12 @@
+import io
+import logging
 import os
 
-from organs.D_Execution.organs.cgroup_controller import CgroupController
+from organs.D_Execution.organs.cgroup_controller import (
+    CgroupController,
+    LinuxCgroupProvider,
+    ProcessLevelProvider,
+)
 
 
 def test_cgroup_controller_telemetry():
@@ -29,6 +35,32 @@ def test_cgroup_controller_provider_selection():
 
         assert isinstance(controller.provider, LinuxCgroupProvider)
     else:
-        from organs.D_Execution.organs.cgroup_controller import ProcessLevelProvider
-
         assert isinstance(controller.provider, ProcessLevelProvider)
+
+
+def test_linux_cgroup_provider_usage_logs_invalid_telemetry(
+    monkeypatch, caplog
+):
+    monkeypatch.setattr(
+        "organs.D_Execution.organs.cgroup_controller.platform.system",
+        lambda: "Linux",
+    )
+    monkeypatch.setattr(
+        "organs.D_Execution.organs.cgroup_controller.os.makedirs",
+        lambda *_args, **_kwargs: None,
+    )
+    monkeypatch.setattr(LinuxCgroupProvider, "CGROUP_ROOT", "/virtual/cgroup")
+
+    def fake_open(path, *_args, **_kwargs):
+        assert path.endswith("memory.current")
+        return io.StringIO("not-a-number")
+
+    monkeypatch.setattr("builtins.open", fake_open)
+
+    provider = LinuxCgroupProvider()
+
+    with caplog.at_level(logging.WARNING):
+        usage = provider.get_usage()
+
+    assert usage == {"cpu_usage": 0.0, "mem_usage": 0}
+    assert "Invalid cgroup memory telemetry" in caplog.text

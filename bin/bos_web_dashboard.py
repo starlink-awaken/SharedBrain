@@ -66,6 +66,11 @@ except ImportError:
 
 _log = logging.getLogger(__name__)
 
+if httpx is not None:
+    _DAEMON_CLIENT_ERRORS = (httpx.HTTPError, OSError, ValueError)
+else:
+    _DAEMON_CLIENT_ERRORS = (OSError, ValueError)
+
 # ---------------------------------------------------------------------------
 # Tool Bundle Imports (lazy, graceful degradation)
 # ---------------------------------------------------------------------------
@@ -281,7 +286,7 @@ class DaemonClient:
                 if ok:
                     self._latency_ms = latency
             return ok, latency if ok else None
-        except Exception:
+        except _DAEMON_CLIENT_ERRORS:
             with self._lock:
                 self._online = False
             return False, None
@@ -296,7 +301,7 @@ class DaemonClient:
         try:
             resp = client.get("/health")
             return self._safe_json(resp.json())
-        except Exception as exc:
+        except _DAEMON_CLIENT_ERRORS as exc:
             return {"status": "error", "detail": str(exc)}
         finally:
             client.close()
@@ -309,7 +314,7 @@ class DaemonClient:
         try:
             resp = client.get("/bos/metrics_snapshot")
             return self._safe_json(resp.json())
-        except Exception:
+        except _DAEMON_CLIENT_ERRORS:
             return {}
         finally:
             client.close()
@@ -338,7 +343,7 @@ class DaemonClient:
                 timeout=self._timeout,
             )
             return self._safe_json(resp.json())
-        except Exception as exc:
+        except _DAEMON_CLIENT_ERRORS as exc:
             return {"status": "error", "detail": str(exc)}
         finally:
             client.close()

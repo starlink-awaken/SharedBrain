@@ -85,7 +85,7 @@ class IntentAuditor(BaseMembrane):
                 text = text.split("```")[1].split("```")[0]
 
             audit_result = json.loads(text.strip())
-            drift_score = audit_result.get("drift_score", 0.0)
+            drift_score = float(audit_result.get("drift_score", 0.0))
             reason = audit_result.get("reason", "Unknown")
 
             _log.info(

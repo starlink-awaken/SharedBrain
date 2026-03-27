@@ -138,6 +138,95 @@ class TestValidateAgentsFile:
         assert result.warning_count >= 1
         assert result.error_count == 0
 
+    def test_first_runtime_slice_without_required_vocabulary_warns(self, tmp_path: Path) -> None:
+        content = (
+            VALID_AGENTS_MD
+            + "\n### First runtime slice\n"
+            + "- `Multimodal Surface Mesh × Continuity Plane`\n"
+        )
+        agents = tmp_path / "AGENTS.md"
+        agents.write_text(content, encoding="utf-8")
+
+        result = validate_agents_file(agents)
+
+        assert result.is_valid
+        warning_messages = [issue.message for issue in result.issues]
+        assert any("truth object" in message for message in warning_messages)
+        assert any("owner domain" in message for message in warning_messages)
+        assert any("blast radius" in message for message in warning_messages)
+        assert any("seam rule" in message for message in warning_messages)
+
+    def test_first_runtime_slice_with_required_vocabulary_stays_clean(self, tmp_path: Path) -> None:
+        content = (
+            VALID_AGENTS_MD
+            + "\n### First runtime slice\n"
+            + "- slice name: `Multimodal Surface Mesh × Continuity Plane`\n"
+            + "- canonical truth objects: `TaskRecord`, `SessionState`\n"
+            + "- owner domain: `D-Execution`\n"
+            + "- blast radius: `node`\n"
+            + "- seam rules: `surface != truth`, `ingress != ownership`\n"
+        )
+        agents = tmp_path / "AGENTS.md"
+        agents.write_text(content, encoding="utf-8")
+
+        result = validate_agents_file(agents)
+
+        assert result.is_valid
+        assert result.warning_count == 0
+
+    def test_first_runtime_slice_plan_requires_explicit_value_freeze(self, tmp_path: Path) -> None:
+        plan = (
+            tmp_path
+            / "docs"
+            / "25-implementation"
+            / "active"
+            / "20260327-hive-next-phase-plan.md"
+        )
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.write_text(
+            VALID_AGENTS_MD
+            + "\n### First runtime slice\n"
+            + "- `Multimodal Surface Mesh × Continuity Plane`\n"
+            + "- continuity truth object, owner domain, and blast radius stay aligned\n"
+            + "- seam rules: `surface != truth`\n",
+            encoding="utf-8",
+        )
+
+        result = validate_agents_file(plan)
+
+        assert result.is_valid
+        warning_messages = [issue.message for issue in result.issues]
+        assert any("truth object: value freeze" in message for message in warning_messages)
+        assert any("owner domain: value freeze" in message for message in warning_messages)
+        assert any("blast radius: value freeze" in message for message in warning_messages)
+
+    def test_first_runtime_slice_plan_with_explicit_value_freeze_stays_clean(
+        self, tmp_path: Path
+    ) -> None:
+        plan = (
+            tmp_path
+            / "docs"
+            / "25-implementation"
+            / "active"
+            / "20260327-hive-next-phase-plan.md"
+        )
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.write_text(
+            VALID_AGENTS_MD
+            + "\n### First runtime slice\n"
+            + "- slice name: `Multimodal Surface Mesh × Continuity Plane`\n"
+            + "- truth objects: `TaskRecord`, `SessionState`\n"
+            + "- owner domain: `D-Execution`\n"
+            + "- blast radius: `node`\n"
+            + "- seam rules: `surface != truth`, `ingress != ownership`\n",
+            encoding="utf-8",
+        )
+
+        result = validate_agents_file(plan)
+
+        assert result.is_valid
+        assert result.warning_count == 0
+
     def test_all_sections_missing_all_errors_reported(self, tmp_path: Path) -> None:
         """Every missing required section produces one error."""
         from organs.D_Logos.organs.context_compiler import REQUIRED_SECTIONS

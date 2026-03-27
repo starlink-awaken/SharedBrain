@@ -23,6 +23,7 @@ import os
 import smtplib
 import ssl
 from datetime import datetime
+from email.errors import MessageError
 from email.header import decode_header
 from email.message import EmailMessage
 from typing import Any
@@ -148,16 +149,13 @@ def _decode_header_str(value: str | None) -> str:
     try:
         parts = decode_header(value)
         decoded = []
-        for part in parts:
-            if isinstance(part, bytes):
-                decoded.append(part.decode("utf-8", errors="replace"))
-            elif isinstance(part, tuple):
-                b, charset = part
-                decoded.append(b.decode(charset or "utf-8", errors="replace"))
+        for content, charset in parts:
+            if isinstance(content, bytes):
+                decoded.append(content.decode(charset or "utf-8", errors="replace"))
             else:
-                decoded.append(str(part))
-        return " ".join(decoded)
-    except Exception:  # noqa: BLE001
+                decoded.append(str(content))
+        return "".join(decoded)
+    except (LookupError, MessageError, TypeError, ValueError):
         return value
 
 

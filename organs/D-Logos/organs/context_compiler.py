@@ -55,6 +55,26 @@ REQUIRED_FRONTMATTER_KEYS = ["Type", "Layer", "Domain", "Status", "Updated"]
 VALID_TYPES = {"RootNavigator", "DomainNavigator", "ModuleNavigator", "LeafNavigator"}
 VALID_LAYERS = {"L0", "L1", "L2", "L3"}
 
+FIRST_RUNTIME_SLICE_MARKERS = (
+    "Multimodal Surface Mesh × Continuity Plane",
+    "First runtime slice",
+)
+FIRST_RUNTIME_SLICE_VOCAB_PATTERNS = {
+    "truth object": re.compile(r"\btruth object(?:s)?\b", re.IGNORECASE),
+    "owner domain": re.compile(r"\bowner domain\b", re.IGNORECASE),
+    "blast radius": re.compile(r"\bblast radius\b", re.IGNORECASE),
+}
+FIRST_RUNTIME_SLICE_STRUCTURED_VALUE_PATTERNS = {
+    "truth object": re.compile(r"\btruth object(?:s)?\s*[:：]\s*\S", re.IGNORECASE),
+    "owner domain": re.compile(r"\bowner domain\s*[:：]\s*\S", re.IGNORECASE),
+    "blast radius": re.compile(r"\bblast radius\s*[:：]\s*\S", re.IGNORECASE),
+}
+FIRST_RUNTIME_SLICE_SEAM_RULES = (
+    "surface != truth",
+    "ingress != ownership",
+    "continuity != silent fallback",
+)
+
 # Directories that SHOULD have AGENTS.md (top-level domains and key modules)
 REQUIRED_AGENTS_DIRS = [
     ".",  # root
@@ -201,6 +221,7 @@ def validate_agents_file(path: Path) -> ValidationResult:
     if ctx is None:
         result.issues.append(ValidationIssue(path, "error", "Failed to parse AGENTS.md"))
         return result
+    content = path.read_text(encoding="utf-8")
 
     # ── Frontmatter keys ───────────────────────────────────────────────────
     for key in REQUIRED_FRONTMATTER_KEYS:
@@ -236,7 +257,91 @@ def validate_agents_file(path: Path) -> ValidationResult:
                 ValidationIssue(path, "error", f"Missing required section: {required}")
             )
 
+    if _mentions_first_runtime_slice(content):
+        for label, pattern in FIRST_RUNTIME_SLICE_VOCAB_PATTERNS.items():
+            if not pattern.search(content):
+                result.issues.append(
+                    ValidationIssue(
+                        path,
+                        "warning",
+                        f"First runtime slice vocabulary missing explicit {label}",
+                    )
+                )
+
+        lowered = content.lower()
+        if not any(rule in lowered for rule in FIRST_RUNTIME_SLICE_SEAM_RULES):
+            result.issues.append(
+                ValidationIssue(
+                    path,
+                    "warning",
+                    "First runtime slice vocabulary missing explicit seam rule "
+                    "(`surface != truth`, `ingress != ownership`, or "
+                    "`continuity != silent fallback`)",
+                )
+            )
+
+        if _is_first_runtime_slice_planning_doc(path):
+            slice_block = _first_runtime_slice_block(content)
+            for label, pattern in FIRST_RUNTIME_SLICE_STRUCTURED_VALUE_PATTERNS.items():
+                if not pattern.search(slice_block):
+                    result.issues.append(
+                        ValidationIssue(
+                            path,
+                            "warning",
+                            "First runtime slice planning doc missing explicit "
+                            f"{label}: value freeze",
+                        )
+                    )
+
     return result
+
+
+def _mentions_first_runtime_slice(content: str) -> bool:
+    """Return whether a document declares the first runtime slice."""
+    lowered = content.lower()
+    return any(marker.lower() in lowered for marker in FIRST_RUNTIME_SLICE_MARKERS)
+
+
+def _is_first_runtime_slice_planning_doc(path: Path) -> bool:
+    """Return whether a path is a planning doc that should freeze slice values."""
+    normalized = path.as_posix().lower()
+    return "docs/25-implementation/" in normalized and "plan" in path.name.lower()
+
+
+def _first_runtime_slice_block(content: str) -> str:
+    """Extract the closest markdown block for the first runtime slice."""
+    heading_patterns = (
+        re.compile(r"^#{2,6}\s+.*first runtime slice.*$", re.IGNORECASE | re.MULTILINE),
+        re.compile(r"^#{2,6}\s+.*第一实施 slice.*$", re.MULTILINE),
+    )
+    start = None
+    for pattern in heading_patterns:
+        match = pattern.search(content)
+        if match is not None:
+            start = match.start()
+            break
+
+    if start is None:
+        lowered = content.lower()
+        start_positions = [
+            lowered.rfind(marker.lower())
+            for marker in FIRST_RUNTIME_SLICE_MARKERS
+            if marker.lower() in lowered
+        ]
+        if not start_positions:
+            return content
+        start = max(start_positions)
+
+    line_end = content.find("\n", start)
+    if line_end == -1:
+        return content[start:]
+
+    remaining = content[line_end + 1 :]
+    next_heading = re.search(r"^#{2,6}\s+.+", remaining, re.MULTILINE)
+    if next_heading is None:
+        return content[start:]
+    end = line_end + 1 + next_heading.start()
+    return content[start:end]
 
 
 # ---------------------------------------------------------------------------
@@ -492,6 +597,9 @@ def main() -> None:
         result = validate_agents_file(path)
         if result.is_valid:
             print(f"✅ {path}: valid ({result.warning_count} warnings)")
+            for issue in result.issues:
+                if issue.severity == "warning":
+                    print(f"  ⚠️ {issue.message}")
         else:
             print(f"❌ {path}: {result.error_count} errors, {result.warning_count} warnings")
             for issue in result.issues:

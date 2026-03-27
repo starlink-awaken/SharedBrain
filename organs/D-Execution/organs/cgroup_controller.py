@@ -73,8 +73,12 @@ class LinuxCgroupProvider(IResourceProvider):
             with open(os.path.join(self.CGROUP_ROOT, "memory.current")) as f:
                 usage["mem_usage"] = int(f.read().strip())
             # CPU usage requires more complex calculation in v2 (cpu.stat)
-        except Exception:  # noqa: BLE001
-            pass
+        except FileNotFoundError:
+            _log.debug("Cgroup memory telemetry unavailable at %s", self.CGROUP_ROOT)
+        except ValueError as exc:
+            _log.warning("Invalid cgroup memory telemetry: %s", exc)
+        except OSError as exc:
+            _log.warning("Failed to read cgroup telemetry: %s", exc)
         return usage
 
 
@@ -95,8 +99,8 @@ class ProcessLevelProvider(IResourceProvider):
     def set_limits(self, cpu_shares: int, mem_limit_bytes: int) -> bool:
         # psutil can set 'nice' value for CPU priority
         if self._psutil:
-            p = self._psutil.Process(os.getpid())
             try:
+                p = self._psutil.Process(os.getpid())
                 p.nice(10)  # Lower priority
                 return True
             except Exception:  # noqa: BLE001

@@ -214,6 +214,11 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 
 `Multimodal Surface Mesh × Continuity Plane`
 
+- truth objects: `TaskRecord` for live handoff execution, plus typed continuity artifacts such as `SessionState`, `MigrationManifest`, and `ConflictRecord`
+- owner domain: `D-Execution` owns canonical runtime / continuity truth; `D-Voice` / `D-Gateway` / `bin/` remain surface owners only
+- blast radius: every first-slice change must classify one of `local / device / node / family / cluster`; anything wider than `node` needs an explicit seam-review reason
+- seam rules: `surface != truth`, `ingress != ownership`, `continuity != silent fallback`
+
 成功标准：
 
 - voice / dashboard / cockpit / MCP surfaces 明确区分 perception / observability / sovereign control / ingress
@@ -237,6 +242,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 每一阶段都要验证：
 
 - 文档是否通过 `context_compiler --validate`
+- 对 first runtime slice planning docs，warning-safe 校验会提醒缺失的 `truth objects:` / `owner domain:` / `blast radius:` freeze
 - 相关 contract / truth object / owner domain 是否一致
 - CLI / tests / docs / PR template / workflow 是否描述同一件事
 - 是否显式回答 `surface != truth`

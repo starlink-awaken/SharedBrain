@@ -263,6 +263,27 @@ def test_web_dashboard_state_update_includes_voice_session_observability(
     assert state["data"]["voice_session_surface_error"] is None
 
 
+def test_web_dashboard_daemon_client_bubbles_unexpected_exception() -> None:
+    """Unexpected daemon client bugs must not be collapsed into generic error payloads."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    class UnexpectedClientError(Exception):
+        pass
+
+    class _BrokenClient:
+        def get(self, _path: str) -> dict[str, object]:
+            raise UnexpectedClientError("client boom")
+
+        def close(self) -> None:
+            return None
+
+    client = dashboard_web.DaemonClient()
+    client._get_client = lambda: _BrokenClient()  # type: ignore[method-assign]
+
+    with pytest.raises(UnexpectedClientError, match="client boom"):
+        client.get_health()
+
+
 def test_web_dashboard_html_contains_voice_session_panel() -> None:
     """Inline dashboard HTML should render the voice session observability panel."""
     import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
