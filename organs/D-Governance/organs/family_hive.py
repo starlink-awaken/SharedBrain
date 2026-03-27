@@ -90,7 +90,43 @@ class FamilyHiveNetwork(BaseMembrane):
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._nodes: dict[str, FamilyHiveNode] = {}
+        self._fact_graph: Any = None  # Lazy-loaded
         _log.info("FamilyHiveNetwork initialised")
+
+    def _get_fact_graph(self) -> Any:
+        """Lazily load FactGraph to avoid circular imports."""
+        if self._fact_graph is None:
+            try:
+                from organs.D_Memory.organs.fact_graph import FactGraph
+                self._fact_graph = FactGraph()
+            except (ImportError, OSError):
+                self._fact_graph = True  # Mark as unavailable
+        return self._fact_graph if self._fact_graph is not True else None
+
+    def _persist_to_fact_graph(self, node: FamilyHiveNode) -> None:
+        """Persist member registration to FactGraph."""
+        fg = self._get_fact_graph()
+        if fg is None:
+            return
+        try:
+            fg.add_fact(
+                sub=f"twin:{node.twin_id}",
+                pred="hive:memberOf",
+                obj="hive:FamilyHive",
+                metadata={
+                    "member_name": node.member_name,
+                    "role": node.role,
+                    "trust_level": node.trust_level.value,
+                    "registered_at": node.registered_at.isoformat(),
+                },
+            )
+            fg.add_fact(
+                sub=f"twin:{node.twin_id}",
+                pred="hive:hasTrustLevel",
+                obj=f"hive:{node.trust_level.value}",
+            )
+        except Exception:
+            pass  # Non-critical
 
     def register_member(
         self, twin_id: str, member_name: str, role: str = "member"
@@ -115,6 +151,7 @@ class FamilyHiveNetwork(BaseMembrane):
         )
         with self._lock:
             self._nodes[twin_id] = node
+        self._persist_to_fact_graph(node)
         _log.info("[FamilyHive] Registered member %s as %s", twin_id, role)
         return node
 
@@ -186,7 +223,44 @@ class CrossTwinMemory(BaseMembrane):
         self._lock = threading.RLock()
         # key: f"{source_twin_id}::{memory_id}"
         self._shares: dict[str, dict] = {}
+        self._fact_graph: Any = None  # Lazy-loaded
         _log.info("CrossTwinMemory initialised")
+
+    def _get_fact_graph(self) -> Any:
+        """Lazily load FactGraph to avoid circular imports."""
+        if self._fact_graph is None:
+            try:
+                from organs.D_Memory.organs.fact_graph import FactGraph
+                self._fact_graph = FactGraph()
+            except (ImportError, OSError):
+                self._fact_graph = True
+        return self._fact_graph if self._fact_graph is not True else None
+
+    def _persist_share_to_fact_graph(
+        self, source: str, target: str, memory_id: str, access_level: AccessLevel
+    ) -> None:
+        """Persist memory share to FactGraph."""
+        fg = self._get_fact_graph()
+        if fg is None:
+            return
+        try:
+            fg.add_fact(
+                sub=f"twin:{source}",
+                pred="hive:sharesMemoryWith",
+                obj=f"twin:{target}",
+                metadata={
+                    "memory_id": memory_id,
+                    "access_level": access_level.value,
+                    "shared_at": datetime.now(UTC).isoformat(),
+                },
+            )
+            fg.add_fact(
+                sub=f"twin:{source}",
+                pred="hive:sharedMemory",
+                obj=f"memory:{memory_id}",
+            )
+        except Exception:
+            pass  # Non-critical
 
     def share_memory(
         self,
@@ -215,6 +289,7 @@ class CrossTwinMemory(BaseMembrane):
                 "access_level": access_level.value,
                 "shared_at": datetime.now(UTC).isoformat(),
             }
+        self._persist_share_to_fact_graph(source_twin_id, target_twin_id, memory_id, access_level)
         _log.info(
             "[CrossTwin] %s shared %s with %s (%s)",
             source_twin_id,
