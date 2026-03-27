@@ -396,6 +396,43 @@ def tool_evolution_status(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG0
         return {"running": False, "trigger_count": 0, "status": "unavailable", "error": str(exc)}
 
 
+def tool_mail_handler(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+    """MCP handler for all mail_inbox actions — wraps MailTool."""
+    try:
+        from organs.D_Gateway.tools.mail_tool import MailTool
+    except ImportError:
+        return {"error": "MailTool not available (missing mail_tool.py)", "success": False}
+
+    try:
+        tool = MailTool()
+        action = params.pop("action", "list_mailboxes")
+        request = __import__(
+            "organs.D_Gateway.interfaces.tool_interface_contract",
+            fromlist=["ToolRequest"],
+        ).ToolRequest(
+            tool_name="mail_inbox",
+            action=action,
+            params=params,
+        )
+        result = tool.execute(request)
+        return {
+            "success": result.success,
+            "data": result.data,
+            "error": result.error,
+            "status": result.status.value,
+        }
+    except Exception as exc:  # noqa: BLE001
+        _log.error("[MCPToolRegistry] mail handler error: %s", exc)
+        return {"error": str(exc), "success": False}
+
+
+def tool_tasks_list(params: dict, ctx: ToolContext) -> dict:
+    """MCP handler for tasks_list — wraps TasksTool via tool_tasks_handler."""
+    from organs.D_Gateway.interfaces.tools.tasks_tool import tool_tasks_handler  # noqa: PLC0415
+
+    return tool_tasks_handler(params, ctx)
+
+
 def tool_swarm_dispatch(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     try:
         ArterialOrchestrator = __import__(  # noqa: PLC0415, N806
@@ -415,7 +452,63 @@ def tool_swarm_dispatch(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
 def build_default_registry() -> MCPToolRegistry:
     """Build the default MCP tool registry with all standard tools."""
     reg = MCPToolRegistry()
-    for name, handler, cat in [
+    # --- P5: digital_twin tool namespace ---
+    # Tool implementations are provided by organs/D-Gateway/interfaces/base_tool.py
+    # and registered here when their concrete adapters (mail, calendar, tasks) are ready.
+    # Expected tool names: mail_inbox, calendar_events, tasks_list
+    _dt_tool_registry: list = []
+
+    # --- Calendar Tool registration ---
+    try:
+        from organs.D_Gateway.tools.calendar_tool import (  # noqa: PLC0415
+            tool_calendar_list_calendars,
+            tool_calendar_get_events,
+            tool_calendar_create_event,
+            tool_calendar_update_event,
+            tool_calendar_delete_event,
+            tool_calendar_check_conflicts,
+        )
+        _dt_tool_registry.extend([
+            ("calendar/list_calendars", tool_calendar_list_calendars, "calendar_events"),
+            ("calendar/get_events", tool_calendar_get_events, "calendar_events"),
+            ("calendar/create_event", tool_calendar_create_event, "calendar_events"),
+            ("calendar/update_event", tool_calendar_update_event, "calendar_events"),
+            ("calendar/delete_event", tool_calendar_delete_event, "calendar_events"),
+            ("calendar/check_conflicts", tool_calendar_check_conflicts, "calendar_events"),
+        ])
+    except ImportError:
+        _log.warning("[MCPToolRegistry] Calendar tool could not be loaded (missing dependencies)")
+
+    # --- Mail Tool registration ---
+    _dt_tool_registry.extend([
+        ("mail/list_mailboxes", tool_mail_handler, "mail_inbox"),
+        ("mail/fetch_emails", tool_mail_handler, "mail_inbox"),
+        ("mail/send_email", tool_mail_handler, "mail_inbox"),
+        ("mail/mark_read", tool_mail_handler, "mail_inbox"),
+        ("mail/search_emails", tool_mail_handler, "mail_inbox"),
+    ])
+
+    # --- Mail Tool registration ---
+    _dt_tool_registry.extend([
+        ("mail/list_mailboxes", tool_mail_handler, "mail_inbox"),
+        ("mail/fetch_emails", tool_mail_handler, "mail_inbox"),
+        ("mail/send_email", tool_mail_handler, "mail_inbox"),
+        ("mail/mark_read", tool_mail_handler, "mail_inbox"),
+        ("mail/search_emails", tool_mail_handler, "mail_inbox"),
+    ])
+
+    # --- Tasks Tool registration ---
+    _dt_tool_registry.extend([
+        ("tasks/list", tool_tasks_list, "tasks_list"),
+        ("tasks/get", tool_tasks_list, "tasks_list"),
+        ("tasks/create", tool_tasks_list, "tasks_list"),
+        ("tasks/update", tool_tasks_list, "tasks_list"),
+        ("tasks/complete", tool_tasks_list, "tasks_list"),
+        ("tasks/delete", tool_tasks_list, "tasks_list"),
+        ("tasks/sources", tool_tasks_list, "tasks_list"),
+    ])
+
+    for name, handler, cat in _dt_tool_registry + [
         ("ping", tool_ping, "core"),
         ("post_result", tool_post_result, "core"),
         ("get_task_info", tool_get_task_info, "core"),

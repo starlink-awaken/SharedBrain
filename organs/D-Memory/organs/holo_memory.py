@@ -511,6 +511,70 @@ class HoloMemory(BaseMembrane):
         """获取最近的流动事件。"""
         return self._flow_tracker.get_recent_events(limit)
 
+    def _default_consolidate(self) -> dict[str, Any]:
+        """真正的 Ebbinghaus 遗忘曲线驱动的 WM→LTM 迁移。
+
+        对 WM 中的每个节点：
+        - 计算 Ebbinghaus 保留率 R(t) = e^(-λ·Δt)
+        - 计算当前权值 W = R(t) * importance * (1 - entropy)
+        - W >= THETA_CONSOLIDATE → 迁移到 LTM（从 WM 移除）
+        - W < THETA_CONSOLIDATE → 保留在 WM（短期活跃）
+
+        迁移后运行 GC 清理 LTM 中低于 THETA_FORGET 的节点。
+
+        Returns:
+            dict with consolidation and GC stats
+        """
+        import time as _time
+
+        now = _time.time()
+        wm_keys = list(self._wm.keys())
+
+        consolidated = 0
+        skipped = 0
+        failed = 0
+
+        for key in wm_keys:
+            node = self._wm.get(key)
+            if node is None:
+                continue
+
+            # 计算 Ebbinghaus 保留率
+            weight = node.calculate_weight(now)
+            if weight >= self.THETA_CONSOLIDATE and not node.sacred:
+                # 真实迁移：固化到 LTM 后从 WM 移除
+                success = self.consolidate(key)
+                if success:
+                    consolidated += 1
+                else:
+                    failed += 1
+            else:
+                skipped += 1
+
+        # GC: 清理 LTM 中低于遗忘阈值的节点
+        gc_result = self.run_gc()
+
+        result = {
+            "wm_size_before": len(wm_keys),
+            "wm_keys_evaluated": len(wm_keys),
+            "consolidated_to_ltm": consolidated,
+            "skipped_wm": skipped,
+            "consolidate_failed": failed,
+            "gc_deleted": gc_result.get("deleted", 0),
+            "gc_remaining": gc_result.get("remaining", 0),
+            "gc_duration_ms": gc_result.get("duration_ms", 0),
+        }
+
+        _log.info(
+            "[HoloMemory] Consolidation cycle: %d→LTM, %d skipped, "
+            "GC deleted %d, remaining %d",
+            consolidated,
+            skipped,
+            result["gc_deleted"],
+            result["gc_remaining"],
+        )
+        return result
+
     # 修改 consolidate 方法来触发流动追踪
     def consolidate(self, key: str) -> bool:
         """固化 WM 节点至 LTM。"""

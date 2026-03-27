@@ -300,13 +300,29 @@ class MemoryHarvestScheduler(BaseMembrane):
         self._callbacks.append(self._default_consolidate)
 
     def _default_consolidate(self) -> HarvestResult:
-        """Default stub: logs that a harvest cycle ran.
+        """真正的 Ebbinghaus 遗忘曲线驱动的 WM→LTM 迁移。
 
-        Replace via :meth:`register_harvest_callback` with a real implementation
-        that calls into :class:`VectorMemoryGateway`, :class:`FactGraph`, etc.
+        从 HoloMemory 获取 WM→LTM 迁移统计。
         """
-        _log.debug("[%s] Default harvest stub — no-op consolidation.", self._name)
-        return HarvestResult(items_consolidated=0, success=True)
+        try:
+            from .holo_memory import HoloMemory
+            hm = HoloMemory()
+            result = hm._default_consolidate()
+            items = result.get("consolidated_to_ltm", 0)
+            _log.debug(
+                "[%s] HoloMemory consolidation: %d items, GC deleted %d",
+                self._name,
+                items,
+                result.get("gc_deleted", 0),
+            )
+            return HarvestResult(
+                items_consolidated=items,
+                success=True,
+                details=result,
+            )
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("[%s] Consolidation failed: %s", self._name, exc)
+            return HarvestResult(items_consolidated=0, success=False, error=str(exc))
 
     def _run_loop(self) -> None:
         """Main daemon loop — sleep then harvest, repeat until stopped."""

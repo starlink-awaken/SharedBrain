@@ -242,4 +242,216 @@ def register_governance_routes(router: Any) -> None:
     router.register("governance", "xai/record_step", _xai_handler)
     router.register("governance", "xai/explain_decision", _xai_handler)
 
+    # ------------------------------------------------------------------
+    # User Control routes (embodies S5: loyalty > autonomy)
+    # ------------------------------------------------------------------
+
+    async def _approval_queue_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            from organs.D_Governance.organs.approval_queue import ApprovalQueue, RiskLevel
+            queue = ApprovalQueue()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "request":
+                item = queue.request_approval(
+                    action=params.get("action", {}),
+                    context=params.get("context", {}),
+                    requester=params.get("requester", "user"),
+                )
+                return {"status": "success", "item": item.to_dict()}
+            elif parsed.action == "approve":
+                result = queue.approve(
+                    action_id=params["action_id"],
+                    approver=params.get("approver", "@Prime"),
+                    reason=params.get("reason"),
+                )
+                return {"status": "success" if result.success else "error", "result": {
+                    "success": result.success,
+                    "item_id": result.item_id,
+                    "action": result.action,
+                    "reason": result.reason,
+                    "approver": result.approver,
+                }}
+            elif parsed.action == "reject":
+                result = queue.reject(
+                    action_id=params["action_id"],
+                    reason=params.get("reason", "Rejected by user"),
+                    approver=params.get("approver", "@Prime"),
+                )
+                return {"status": "success" if result.success else "error", "result": {
+                    "success": result.success,
+                    "item_id": result.item_id,
+                    "action": result.action,
+                    "reason": result.reason,
+                    "approver": result.approver,
+                }}
+            elif parsed.action == "pending":
+                items = queue.get_pending(
+                    risk_level=RiskLevel(params["risk_level"]) if params.get("risk_level") else None,
+                    requester=params.get("requester"),
+                )
+                return {"status": "success", "pending": [i.to_dict() for i in items]}
+            elif parsed.action == "history":
+                items = queue.get_history(
+                    limit=params.get("limit", 100),
+                    status=params.get("status"),
+                )
+                return {"status": "success", "history": [i.to_dict() for i in items]}
+            elif parsed.action == "stats":
+                stats = queue.get_queue_stats()
+                return {"status": "success", "stats": stats}
+            return {"status": "error", "message": f"Unknown approval action: {parsed.action}"}
+        except Exception as exc:  # noqa: BLE001
+            _log.error(f"[D-Governance URI] approval_queue_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _user_veto_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            from organs.D_Governance.organs.user_veto import UserVeto
+            veto = UserVeto()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "veto":
+                entry = veto.veto(
+                    action_id=params["action_id"],
+                    reason=params.get("reason", "User vetoed"),
+                    vetoer=params.get("vetoer", "@Prime"),
+                    metadata=params.get("metadata"),
+                )
+                return {"status": "success", "veto": entry.to_dict()}
+            elif parsed.action == "pending":
+                entries = veto.get_pending_veto()
+                return {"status": "success", "pending": [e.to_dict() for e in entries]}
+            elif parsed.action == "history":
+                entries = veto.get_veto_history(
+                    action_id=params.get("action_id"),
+                    vetoer=params.get("vetoer"),
+                    limit=params.get("limit", 100),
+                )
+                return {"status": "success", "history": [e.to_dict() for e in entries]}
+            elif parsed.action == "register":
+                action = veto.register_vetoable_action(
+                    action_id=params["action_id"],
+                    action_type=params.get("action_type", "generic"),
+                    description=params.get("description", ""),
+                    risk_level=params.get("risk_level", "medium"),
+                )
+                return {"status": "success", "action": {
+                    "action_id": action.action_id,
+                    "action_type": action.action_type,
+                    "risk_level": action.risk_level,
+                    "can_be_vetoed": action.can_be_vetoed,
+                }}
+            elif parsed.action == "stats":
+                stats = veto.get_veto_stats()
+                return {"status": "success", "stats": stats}
+            elif parsed.action == "is_vetoed":
+                is_vetoed = veto.is_action_vetoed(params["action_id"])
+                return {"status": "success", "is_vetoed": is_vetoed}
+            return {"status": "error", "message": f"Unknown veto action: {parsed.action}"}
+        except Exception as exc:  # noqa: BLE001
+            _log.error(f"[D-Governance URI] user_veto_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _emergency_stop_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            from organs.D_Governance.organs.emergency_stop import EmergencyStop
+            stop = EmergencyStop.get_instance()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "stop":
+                event = stop.emergency_stop(
+                    reason=params.get("reason", "User initiated"),
+                    actor=params.get("actor", "@Prime"),
+                )
+                return {"status": "success", "event": event.to_dict()}
+            elif parsed.action == "resume":
+                event = stop.resume(
+                    actor=params.get("actor", "@Prime"),
+                    reason=params.get("reason", "User initiated resume"),
+                )
+                return {"status": "success", "event": event.to_dict()}
+            elif parsed.action == "status":
+                status = stop.get_status()
+                return {"status": "success", "status": status}
+            elif parsed.action == "history":
+                events = stop.get_stop_history(limit=params.get("limit", 50))
+                return {"status": "success", "history": [e.to_dict() for e in events]}
+            elif parsed.action == "is_stopped":
+                is_stopped = stop.is_stopped()
+                return {"status": "success", "is_stopped": is_stopped}
+            return {"status": "error", "message": f"Unknown emergency action: {parsed.action}"}
+        except Exception as exc:  # noqa: BLE001
+            _log.error(f"[D-Governance URI] emergency_stop_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    def _xai_with_veto_handler(uri: str, params: dict | None = None) -> Any:
+        """XAI explain with user action buttons (veto/approve/reject)."""
+        try:
+            framework = _get_xai_framework()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "explain":
+                # Get the explanation
+                explanation = framework.get_explanation(params.get("decision_id", ""))
+                if explanation is None:
+                    return {"status": "error", "message": "Decision explanation not found"}
+                exp_dict = explanation.to_dict()
+                # Add user action buttons
+                exp_dict["user_actions"] = {
+                    "veto": {
+                        "available": True,
+                        "action": "bos governance user veto",
+                        "params": {
+                            "action_id": params.get("decision_id"),
+                            "reason": "<user reason here>",
+                        },
+                        "description": "Veto this AI decision immediately",
+                        "severity": "critical",
+                    },
+                    "request_review": {
+                        "available": True,
+                        "action": "bos governance approval request",
+                        "params": {
+                            "action": {"type": "ai_decision_review", "decision_id": params.get("decision_id")},
+                            "context": {"risk_level": "HIGH"},
+                        },
+                        "description": "Submit for human review",
+                    },
+                }
+                return {"status": "success", "explanation": exp_dict}
+
+            return {"status": "error", "message": f"Unknown xai explain action: {parsed.action}"}
+        except Exception as exc:  # noqa: BLE001
+            _log.error(f"[D-Governance URI] xai_with_veto_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    # Register user control routes
+    router.register("governance", "approval/request", _approval_queue_handler)
+    router.register("governance", "approval/approve", _approval_queue_handler)
+    router.register("governance", "approval/reject", _approval_queue_handler)
+    router.register("governance", "approval/pending", _approval_queue_handler)
+    router.register("governance", "approval/history", _approval_queue_handler)
+    router.register("governance", "approval/stats", _approval_queue_handler)
+
+    router.register("governance", "user/veto", _user_veto_handler)
+    router.register("governance", "user/veto/pending", _user_veto_handler)
+    router.register("governance", "user/veto/history", _user_veto_handler)
+    router.register("governance", "user/veto/register", _user_veto_handler)
+    router.register("governance", "user/veto/stats", _user_veto_handler)
+    router.register("governance", "user/veto/is_vetoed", _user_veto_handler)
+
+    router.register("governance", "emergency/stop", _emergency_stop_handler)
+    router.register("governance", "emergency/resume", _emergency_stop_handler)
+    router.register("governance", "emergency/status", _emergency_stop_handler)
+    router.register("governance", "emergency/history", _emergency_stop_handler)
+    router.register("governance", "emergency/is_stopped", _emergency_stop_handler)
+
+    # XAI explain with veto buttons
+    router.register("governance", "xai/explain", _xai_with_veto_handler)
+
     _log.info("[*] D-Governance domain resources registered")

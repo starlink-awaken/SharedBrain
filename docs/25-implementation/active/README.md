@@ -25,6 +25,7 @@ Summary: Active implementation navigator for ongoing projects and execution arti
 | `20260303-holo-swarm-evolution/` | Holo-Swarm 演进 | 查看 swarm 演进 |
 | `20260311-stability-governance-program/` | 稳定性治理专项 | 持续治理修复 |
 | `20260325-hive-sovereignty-program/` | Hive Sovereignty Program | 蜂巢主权计划 |
+| `20260327-hive-next-phase-plan.md` | Hive 下一阶段实施拆解 | 下一阶段蓝图/战略/战术/执行 |
 | `20260303-core-evolution/` | 核心演进 | 核心方案与迁移计划 |
 | 根级计划文件 | 直接执行入口 | 需要快速定位任务时 |
 
@@ -53,6 +54,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - [20260303-holo-swarm-evolution/README.md](20260303-holo-swarm-evolution/README.md)
 - [20260311-stability-governance-program/README.md](20260311-stability-governance-program/README.md)
 - [20260325-hive-sovereignty-program/README.md](20260325-hive-sovereignty-program/README.md)
+- [20260327-hive-next-phase-plan.md](20260327-hive-next-phase-plan.md)
 
 ## 🔄 如何更新本文件
 

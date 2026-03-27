@@ -49,6 +49,7 @@ from .mcp_tools import (
     tool_swarm_dispatch,
     tool_synapse_hello,
     tool_synapse_ping,
+    tool_tasks_list,
 )
 
 _log = logging.getLogger(__name__)
@@ -223,6 +224,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
     _tool_execution_submit_task = _make_delegate(tool_execution_submit_task)
     _tool_governance_submit_request = _make_delegate(tool_governance_submit_request)
     _tool_evolution_status = _make_delegate(tool_evolution_status)
+    _tool_tasks_list = _make_delegate(tool_tasks_list)
     _tool_swarm_dispatch = _make_delegate(tool_swarm_dispatch)
     _handle_resources_list = _make_delegate(handle_resources_list)
     _handle_resources_read = _make_delegate(handle_resources_read)

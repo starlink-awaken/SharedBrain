@@ -438,7 +438,7 @@ def _seed_default_library() -> TemplateLibrary:
                 "strategy": "risk-aware",
             },
             skill_bundle=["decision_synthesis", "delegated_action"],
-            tool_bundle=["mail", "calendar", "tasks"],
+            tool_bundle=["mail_inbox", "calendar_events", "tasks_list"],
             memory_mounts=["personal/root", "personal/history"],
             governance={
                 "risk_tier": "high",
