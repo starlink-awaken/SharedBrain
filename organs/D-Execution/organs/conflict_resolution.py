@@ -9,10 +9,13 @@ Summary: Multi-end conflict resolution (LWW, CRDT merge, and manual arbitration)
 Authority: organs/D-Execution/AGENTS.md
 ---
 
+"""
+
 from __future__ import annotations
 
 import json
 import logging
+import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -70,6 +73,79 @@ class ConflictEntry:
     resolution: str
     resolved: bool = False
     resolution_value: Any = None
+
+
+# === Real CRDT Implementations ===
+
+@dataclass
+class VectorClock:
+    """Vector clock for causal ordering across devices."""
+    clock: dict[str, int] = field(default_factory=dict)
+
+    def increment(self, node_id: str) -> None:
+        self.clock[node_id] = self.clock.get(node_id, 0) + 1
+
+    def merge(self, other: "VectorClock") -> "VectorClock":
+        merged = VectorClock()
+        all_nodes = set(self.clock.keys()) | set(other.clock.keys())
+        for node in all_nodes:
+            merged.clock[node] = max(self.clock.get(node, 0), other.clock.get(node, 0))
+        return merged
+
+    def happens_before(self, other: "VectorClock") -> bool:
+        """Returns True if self happened-before other (strict partial order)."""
+        dominates = False
+        for node in set(self.clock.keys()) | set(other.clock.keys()):
+            s_val = self.clock.get(node, 0)
+            o_val = other.clock.get(node, 0)
+            if s_val > o_val:
+                return False
+            if s_val < o_val:
+                dominates = True
+        return dominates and (self.clock != other.clock)
+
+
+@dataclass
+class LWWRegister:
+    """Last-Writer-Wins Register CRDT."""
+    key: str
+    value: Any = None
+    timestamp: float = 0.0
+    node_id: str = ""
+
+    def merge(self, other: "LWWRegister") -> "LWWRegister":
+        if not isinstance(other, LWWRegister):
+            return self
+        if other.timestamp > self.timestamp:
+            return other
+        if other.timestamp == self.timestamp and other.node_id > self.node_id:
+            return other
+        return self
+
+
+@dataclass
+class ORSet:
+    """Observed-Remove Set CRDT for collaborative lists."""
+    key: str
+    items: dict[str, Any] = field(default_factory=dict)  # tag -> value
+
+    def add(self, item: str) -> None:
+        tag = f"{item}_{time.time_ns()}"
+        self.items[tag] = item
+
+    def remove(self, item: str) -> None:
+        to_remove = [tag for tag, v in self.items.items() if v == item]
+        for tag in to_remove:
+            del self.items[tag]
+
+    def merge(self, other: "ORSet") -> "ORSet":
+        if not isinstance(other, ORSet):
+            return self
+        merged = ORSet(key=self.key, items=dict(self.items))
+        for tag, value in other.items.items():
+            if tag not in merged.items:
+                merged.items[tag] = value
+        return merged
 
 
 class ConflictResolution(BaseMembrane):
@@ -157,9 +233,9 @@ class ConflictResolution(BaseMembrane):
             conflict_id=conflict_id,
             entity_type=entity_type,
             entity_id=entity_id,
-            winner=result.get("winner"),
-            loser=self._find_loser(versions, result.get("winner")),
-            strategy=strategy.value,
+            winner_id=result.get("winner", {}).get("device_id") or result.get("winner", {}).get("source_node_id"),
+            loser_id=self._find_loser(versions, result.get("winner")),
+            strategy_used=strategy.value,
             resolution=result["resolution"],
             severity=self._assess_severity(versions),
             details={"version_count": len(versions)},
@@ -497,3 +573,14 @@ class ConflictResolution(BaseMembrane):
         except OSError as e:
             _log.warning("Failed to save conflict history: %s", e)
 
+
+__all__ = [
+    "ConflictResolution",
+    "ResolutionStrategy",
+    "ConflictSeverity",
+    "ConflictRecord",
+    "ConflictEntry",
+    "VectorClock",
+    "LWWRegister",
+    "ORSet",
+]

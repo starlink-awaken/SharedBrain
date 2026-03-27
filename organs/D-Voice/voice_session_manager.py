@@ -27,6 +27,11 @@ from typing import Any, Callable
 
 from .interfaces.voice_io import VoiceConfig, VoiceResult
 
+try:
+    from organs.D_Execution.organs.session_sync import SessionSync
+except ImportError:
+    SessionSync = None  # type: ignore
+
 _log = logging.getLogger(__name__)
 
 
@@ -98,6 +103,9 @@ class VoiceSessionManager:
         self._silence_threshold_db = config.metadata.get("silence_threshold_db", -40) if config else -40
         self._silence_duration_s = config.metadata.get("silence_duration_s", 1.5) if config else 1.5
         self._max_listen_seconds = config.metadata.get("max_listen_seconds", 30.0) if config else 30.0
+
+        # Session persistence for multi-device sync
+        self._session_sync = SessionSync() if SessionSync else None
 
     # ─── State management ────────────────────────────────────────────────
 
@@ -237,6 +245,14 @@ class VoiceSessionManager:
             # Parse intent
             intent = self._parse_intent(text)
             self._last_intent = intent
+
+            # When voice processing completes, persist session state for multi-device sync
+            if self._session_sync and self._session_id:
+                self._session_sync.save_session_state({
+                    "session_id": self._session_id,
+                    "state": self._state.value,
+                    "transcript": self._last_transcript,
+                })
 
             # Speak response
             self._speak_response(intent)

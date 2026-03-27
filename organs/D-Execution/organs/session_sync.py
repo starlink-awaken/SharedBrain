@@ -18,19 +18,27 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
+if TYPE_CHECKING:
+    from .conflict_resolution import ConflictResolution, ResolutionStrategy
+    from nucleus.Z_Microkernel.mesh.protocols.federation_state_syncer import VectorClock
+    from organs.D_Memory.organs.core.crdt_engine import ORSet
+
 try:
-    from .conflict_resolution import ConflictResolver, ResolutionStrategy, VectorClock
+    from .conflict_resolution import ConflictResolution, ResolutionStrategy
+    from nucleus.Z_Microkernel.mesh.protocols.federation_state_syncer import VectorClock
+    from organs.D_Memory.organs.core.crdt_engine import ORSet
     _HAS_CONFLICT_RESOLUTION = True
 except ImportError:
-    ConflictResolver = None
+    ConflictResolution = None
     ResolutionStrategy = None
     VectorClock = None
+    ORSet = None
     _HAS_CONFLICT_RESOLUTION = False
 
 
@@ -91,11 +99,11 @@ class SessionSync(BaseMembrane):
         self._device_sessions: dict[str, str | None] = {}  # device_id -> session_id
         self._lock = Lock()
         # Conflict resolution integration
-        self._conflict_resolver: ConflictResolver | None = None
-        self._vector_clocks: dict[str, VectorClock] = {}  # device_id -> VectorClock
-        if _HAS_CONFLICT_RESOLUTION and ConflictResolver is not None:
+        self._conflict_resolver: Any = None
+        self._vector_clocks: dict[str, Any] = {}  # device_id -> VectorClock
+        if _HAS_CONFLICT_RESOLUTION and ConflictResolution is not None:
             strat = conflict_strategy or ResolutionStrategy.CRDT_MERGE
-            self._conflict_resolver = ConflictResolver(strategy=strat)
+            self._conflict_resolver = ConflictResolution(strategy=strat)  # type: ignore[reportOptionalMemberAccess]
         self._load_registry()
 
     # --------------------------------------------------------------------------
@@ -355,7 +363,7 @@ class SessionSync(BaseMembrane):
             _log.warning("[SessionSync] No conflict resolver configured, using remote state")
             return remote_state
 
-        return self._conflict_resolver.resolve_session_conflict(
+        return self._conflict_resolver.resolve_session_state(
             session_id, local_state, remote_state, local_timestamp, remote_timestamp
         )
 
@@ -378,3 +386,28 @@ class SessionSync(BaseMembrane):
         vc = self.get_vector_clock(device_id)
         if vc is not None:
             vc.merge(vc.__class__(remote_clock))
+
+    # --------------------------------------------------------------------------
+    # Session state persistence
+    # --------------------------------------------------------------------------
+
+    def save_session_state(self, state: dict[str, Any]) -> None:
+        """
+        Persist voice session state to disk for cross-device sync.
+
+        Args:
+            state: Session state dict with keys like session_id, state, transcript, device_id
+        """
+        session_id = state.get("session_id")
+        if not session_id:
+            return
+
+        with self._lock:
+            if self._persist:
+                session_file = Path(f".session_{session_id}.json")
+                data = {
+                    **state,
+                    "saved_at": datetime.now(UTC).isoformat(),
+                }
+                session_file.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
+                _log.debug("[SessionSync] Session state saved for %s", session_id)
