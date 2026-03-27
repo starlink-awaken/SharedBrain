@@ -1,0 +1,44 @@
+# D-Gateway Organ Map
+
+| File | Organ | BOS-URI |
+|------|-------|---------|
+| `organs/D-Gateway/organs/api_gateway.py` | APIGateway | `bos://gateway/api` |
+| `organs/D-Gateway/organs/mcp_server.py` | MCPServer | `bos://gateway/mcp/server` |
+| `organs/D-Gateway/organs/mcp_tools.py` | MCPToolRegistry | `bos://gateway/mcp/tools` |
+| `organs/D-Gateway/organs/mcp_protocol.py` | MCPProtocol | `bos://gateway/mcp/protocol` |
+| `organs/D-Gateway/organs/mcp_transport.py` | MCPTransport | `bos://gateway/mcp/transport` |
+| `organs/D-Gateway/organs/mcp_auth.py` | MCPAuth | `bos://gateway/mcp/auth` |
+| `organs/D-Gateway/organs/api_routing_mixin.py` | APIRoutingMixin | `bos://gateway/api/routing` |
+| `organs/D-Gateway/organs/api_handlers_mixin.py` | APIHandlersMixin | `bos://gateway/api/handlers` |
+| `organs/D-Gateway/organs/api_types.py` | APITypes | `bos://gateway/api/types` |
+| `organs/D-Gateway/organs/api_docs_mixin.py` | APIDocsMixin | `bos://gateway/api/docs` |
+| `organs/D-Gateway/organs/ws_server.py` | WSServer | `bos://gateway/ws` |
+| `organs/D-Gateway/organs/a2a_transport.py` | A2ATransport | `bos://gateway/transport/a2a` |
+| `organs/D-Gateway/organs/oauth2_server.py` | OAuth2Server | `bos://gateway/auth/oauth2` |
+| `organs/D-Gateway/organs/auth_models.py` | AuthModels | `bos://gateway/auth/models` |
+| `organs/D-Gateway/organs/soul_handshake.py` | SoulHandshake | `bos://gateway/auth/soul` |
+| `organs/D-Gateway/organs/synapse_link.py` | SynapseLink | `bos://gateway/synapse` |
+| `organs/D-Gateway/organs/node_identity.py` | NodeIdentity | `bos://gateway/node/identity` |
+| `organs/D-Gateway/organs/peer_discovery.py` | PeerDiscovery | `bos://gateway/discovery/peer` |
+| `organs/D-Gateway/organs/p2p_discovery.py` | P2PDiscovery | `bos://gateway/discovery/p2p` |
+| `organs/D-Gateway/organs/dht_routing_table.py` | DHTRoutingTable | `bos://gateway/dht/table` |
+| `organs/D-Gateway/organs/cross_node_router.py` | CrossNodeRouter | `bos://gateway/route/cross-node` |
+| `organs/D-Gateway/organs/cross_node_synapse.py` | CrossNodeSynapse | `bos://gateway/synapse/cross-node` |
+| `organs/D-Gateway/organs/federation_router.py` | FederationRouter | `bos://gateway/federation` |
+| `organs/D-Gateway/organs/holo_memory_injector.py` | HoloMemoryInjector | `bos://gateway/inject/memory` |
+| `organs/D-Gateway/organs/knowledge_injector.py` | KnowledgeInjector | `bos://gateway/inject/knowledge` |
+| `organs/D-Gateway/organs/memory_sync.py` | MemorySync | `bos://gateway/sync/memory` |
+| `organs/D-Gateway/organs/rate_limiter.py` | RateLimiter | `bos://gateway/rate` |
+| `organs/D-Gateway/organs/redis_message_queue.py` | RedisMessageQueue | `bos://gateway/queue/redis` |
+| `organs/D-Gateway/organs/umbilical_protocol.py` | UmbilicalProtocol | `bos://gateway/protocol/umbilical` |
+| `organs/D-Gateway/organs/plugin_market_api.py` | PluginMarketAPI | `bos://gateway/plugin/market` |
+| `organs/D-Gateway/organs/extension_git_integration.py` | ExtensionGitIntegration | `bos://gateway/extension/git` |
+| `organs/D-Gateway/organs/extension_signature_verifier.py` | ExtensionSignatureVerifier | `bos://gateway/extension/signature` |
+| `organs/D-Gateway/organs/extension_market_client.py` | ExtensionMarketClient | `bos://gateway/extension/market` |
+| `organs/D-Gateway/organs/edge_computing.py` | EdgeComputing | `bos://gateway/edge` |
+| `organs/D-Gateway/organs/federated_healing_bridge.py` | FederatedHealingBridge | `bos://gateway/healing/federated` |
+| `organs/D-Gateway/organs/possession_manager.py` | PossessionManager | `bos://gateway/possession` |
+| `organs/D-Gateway/organs/interfaces.py` | Interfaces | `bos://gateway/interfaces` |
+| `organs/D-Gateway/organs/integrations.py` | Integrations | `bos://gateway/integrations` |
+| `organs/D-Gateway/organs/nks_mcp_bridge.py` | NKSMCPBridge | `bos://gateway/nks/mcp` |
+| `organs/D-Gateway/organs/uri_registrar.py` | URIRegistrar | `bos://gateway/uri` |

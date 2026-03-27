@@ -1,0 +1,44 @@
+# D-Governance Organ Map
+
+| File | Organ | BOS-URI |
+|------|-------|---------|
+| `organs/D-Governance/organs/governance_engine.py` | GovernanceEngine | `bos://governance/core/engine` |
+| `organs/D-Governance/organs/approval_queue.py` | ApprovalQueue | `bos://governance/approval/queue` |
+| `organs/D-Governance/organs/approval_router.py` | ApprovalRouter | `bos://governance/approval/router` |
+| `organs/D-Governance/organs/user_veto.py` | UserVeto | `bos://governance/control/veto` |
+| `organs/D-Governance/organs/emergency_stop.py` | EmergencyStop | `bos://governance/control/kill-switch` |
+| `organs/D-Governance/organs/human_in_the_loop.py` | HumanInTheLoop | `bos://governance/human/hitl` |
+| `organs/D-Governance/organs/risk_classifier.py` | RiskClassifier | `bos://governance/risk/classify` |
+| `organs/D-Governance/organs/action_rollback.py` | ActionRollback | `bos://governance/rollback` |
+| `organs/D-Governance/organs/audit_trail.py` | AuditTrail | `bos://governance/audit/trail` |
+| `organs/D-Governance/organs/audit_query.py` | AuditQuery | `bos://governance/audit/query` |
+| `organs/D-Governance/organs/committee.py` | Committee | `bos://governance/committee` |
+| `organs/D-Governance/organs/committee_hall.py` | CommitteeHall | `bos://governance/committee/hall` |
+| `organs/D-Governance/organs/ai_assisted_committee.py` | AIAssistedCommittee | `bos://governance/committee/ai` |
+| `organs/D-Governance/organs/consensus_mechanism.py` | ConsensusMechanism | `bos://governance/consensus` |
+| `organs/D-Governance/organs/cognitive_loop.py` | CognitiveLoop | `bos://governance/cognition` |
+| `organs/D-Governance/organs/cognition_loop_bridge.py` | CognitionLoopBridge | `bos://governance/cognition/bridge` |
+| `organs/D-Governance/organs/rl_cognitive_loop.py` | RLCognitiveLoop | `bos://governance/cognition/rl` |
+| `organs/D-Governance/organs/self_contained_cognitive_loop.py` | SelfContainedCognitiveLoop | `bos://governance/cognition/self-contained` |
+| `organs/D-Governance/organs/phase_manager.py` | PhaseManager | `bos://governance/phase` |
+| `organs/D-Governance/organs/cycle_runner.py` | CycleRunner | `bos://governance/cycle` |
+| `organs/D-Governance/organs/execution_strategy.py` | ExecutionStrategy | `bos://governance/strategy` |
+| `organs/D-Governance/organs/auto_executor.py` | AutoExecutor | `bos://governance/execute/auto` |
+| `organs/D-Governance/organs/delivery_loop_bridge.py` | DeliveryLoopBridge | `bos://governance/delivery` |
+| `organs/D-Governance/organs/governance_observability_bridge.py` | GovernanceObservabilityBridge | `bos://governance/observe` |
+| `organs/D-Governance/organs/collab_protocol.py` | CollabProtocol | `bos://governance/collab` |
+| `organs/D-Governance/organs/retrospective.py` | Retrospective | `bos://governance/retro` |
+| `organs/D-Governance/organs/evolution_metrics.py` | EvolutionMetrics | `bos://governance/metrics/evolution` |
+| `organs/D-Governance/organs/adr_storage.py` | ADRStorage | `bos://governance/adr` |
+| `organs/D-Governance/organs/permission_matrix.py` | PermissionMatrix | `bos://governance/permission/matrix` |
+| `organs/D-Governance/organs/role_rbac.py` | RoleRBAC | `bos://governance/rbac` |
+| `organs/D-Governance/organs/role_hot_swap.py` | RoleHotSwap | `bos://governance/role/hotswap` |
+| `organs/D-Governance/organs/thinking_paths.py` | ThinkingPaths | `bos://governance/thinking` |
+| `organs/D-Governance/organs/workflow_engine.py` | WorkflowEngine | `bos://governance/workflow` |
+| `organs/D-Governance/organs/ethical_governance.py` | EthicalGovernance | `bos://governance/ethical` |
+| `organs/D-Governance/organs/federated_learning.py` | FederatedLearning | `bos://governance/federated` |
+| `organs/D-Governance/organs/collective_mind.py` | CollectiveMind | `bos://governance/collective` |
+| `organs/D-Governance/organs/family_hive.py` | FamilyHive | `bos://governance/family` |
+| `organs/D-Governance/organs/xai_framework.py` | XAIFramework | `bos://governance/xai` |
+| `organs/D-Governance/organs/harvest_scheduler.py` | HarvestScheduler | `bos://governance/harvest` |
+| `organs/D-Governance/organs/uri_registrar.py` | URIRegistrar | `bos://governance/uri` |

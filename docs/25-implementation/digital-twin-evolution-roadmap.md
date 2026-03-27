@@ -1,7 +1,7 @@
 ---
 Type: Strategic Architecture Document
-Status: ACTIVE
-Version: 1.0.0
+Status: COMPLETED (P5–P8 Sprint Done)
+Version: 1.0.1
 Owner: '@Prime'
 Updated: '2026-03-27'
 Layer: L1-Strategic
@@ -9,6 +9,19 @@ Authority: nucleus/Z-Core/L1-Intent/
 Created: '2026-03-27'
 Summary: SharedBrain 数字分身从"AI工作台"到"第二生命"的体系化演进架构方案
 ---
+
+## 附录 C：P5–P8 Sprint 完成状态
+
+> 更新于 2026-03-27，以下各阶段均已实现并合入 main 分支。
+
+| 阶段 | 提交 | 状态 | 说明 |
+|------|------|------|------|
+| **P5** | `c81abea75` | ✅ DONE | tool_bundle (mail/calendar/tasks) + personal memory (FactGraph/HoloMemory) + user control (ApprovalQueue/UserVeto) |
+| **P6** | `cfc72cd8e` + `5683dadf1` | ✅ DONE | voice I/O (STT/TTS) + multi-device session sync (CRDT) + web dashboard (FastAPI) |
+| **P7** | `e8efc4af6` | ✅ DONE | self-evolution (PatternMiner/HabitLearner/CrystallizationGate) + safety controls (EmergencyStop/RiskClassifier) |
+| **P8** | `780c7b813` + `c32cf385a` | ✅ DONE | FamilyHiveNetwork + CrossTwinMemory + CollectiveMind + DigitalLegacy |
+
+> 最新修复提交：`c32cf385a` (fix P8 CrossTwin/FamilyHive FactGraph persistence) / `5683dadf1` (fix P6 CRDT session sync)
 
 # SharedBrain 数字分身演进架构方案
 ## 从"AI开发助手"到"第二生命"的战略路线图
