@@ -1,21 +1,23 @@
-# ---
-# domain: D-Execution
-# layer: organ
-# status: active
-# version: 1.0.0
-# owner: @Prime
-# authority: P6 Sprint
-# ---
-"""Multi-device conflict resolution for digital twin state synchronization."""
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Summary: Multi-end conflict resolution (LWW, CRDT merge, and manual arbitration)
+Authority: organs/D-Execution/AGENTS.md
+---
 
 from __future__ import annotations
 
-import hashlib
+import json
 import logging
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
+from threading import Lock
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -26,352 +28,472 @@ _log = logging.getLogger(__name__)
 class ResolutionStrategy(Enum):
     LAST_WRITE_WINS = "last_write_wins"
     CRDT_MERGE = "crdt_merge"
-    HUMAN_ARBITRATION = "human_arbitration"
-    VECTOR_CLOCK = "vector_clock"
+    MANUAL_ARBITRATION = "manual_arbitration"
 
 
-class ConflictType(Enum):
-    FIELD_UPDATE = "field_update"
-    CONCURRENT_EDIT = "concurrent_edit"
-    DELETED_MODIFIED = "deleted_modified"
-    SCHEMA_MISMATCH = "schema_mismatch"
+class ConflictSeverity(Enum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
 
 
 @dataclass
 class ConflictRecord:
     conflict_id: str
-    entity_id: str
     entity_type: str
-    conflict_type: ConflictType
-    strategy: ResolutionStrategy
-    detected_at: str
-    local_value: Any = None
-    remote_value: Any = None
-    local_timestamp: str = ""
-    remote_timestamp: str = ""
-    vector_clock: dict | None = None
-    resolved: bool = False
-    resolved_at: str | None = None
-    resolution: str | None = None
-    resolved_value: Any = None
+    entity_id: str
+    strategy_used: str
+    winner_id: str | None
+    loser_id: str | None
+    resolution: str
+    created_at: str
+    resolved_at: str | None
+    severity: str
+    details: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> dict:
-        d = asdict(self)
-        d["conflict_type"] = self.conflict_type.value
-        d["strategy"] = self.strategy.value
-        return d
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "ConflictRecord":
+        return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
 
 
 @dataclass
-class ResolutionResult:
+class ConflictEntry:
     conflict_id: str
-    strategy: ResolutionStrategy
-    resolved: bool
-    resolved_value: Any = None
-    discarded_local: bool = False
-    discarded_remote: bool = False
-    merged: bool = False
-    arbitration_required: bool = False
+    entity_type: str
+    entity_id: str
+    versions: list[dict[str, Any]]
+    timestamp: str
+    resolution: str
+    resolved: bool = False
+    resolution_value: Any = None
 
 
-class CRDTGSet:
-    def __init__(self) -> None:
-        self._items: set = set()
+class ConflictResolution(BaseMembrane):
+    """
+    Multi-end conflict resolution engine.
 
-    def add(self, item: str) -> None:
-        self._items.add(item)
+    Strategies:
+    1. LAST_WRITE_WINS - timestamp-based, deterministic
+    2. CRDT_MERGE - merge concurrent changes using vector clocks
+    3. MANUAL_ARBITRATION - flag for human resolution
 
-    def merge(self, other: "CRDTGSet") -> "CRDTGSet":
-        result = CRDTGSet()
-        result._items = self._items | other._items
-        return result
+    All conflicts are recorded in an in-memory history ring buffer.
+    """
 
-    def value(self) -> set:
-        return set(self._items)
+    DEFAULT_MAX_HISTORY = 1000
 
-
-class CRDTLWW:
-    def __init__(self, value: Any = None, timestamp: float = 0.0) -> None:
-        self._value = value
-        self._timestamp = timestamp
-
-    def set(self, value: Any, timestamp: float) -> None:
-        if timestamp > self._timestamp:
-            self._value = value
-            self._timestamp = timestamp
-
-    def merge(self, other: "CRDTLWW") -> "CRDTLWW":
-        if other._timestamp > self._timestamp:
-            return CRDTLWW(other._value, other._timestamp)
-        return self
-
-    def value(self) -> Any:
-        return self._value
-
-
-class CRDTORS:
-    def __init__(self) -> None:
-        self._adds: dict = {}
-        self._removes: set = set()
-
-    def add(self, value: str, timestamp: float) -> str:
-        tag = hashlib.sha256(f"{value}:{timestamp}".encode()).hexdigest()[:12]
-        self._adds[tag] = (value, timestamp)
-        return tag
-
-    def remove(self, tag: str) -> None:
-        self._removes.add(tag)
-
-    def merge(self, other: "CRDTORS") -> "CRDTORS":
-        result = CRDTORS()
-        result._adds = {**self._adds, **other._adds}
-        result._removes = self._removes | other._removes
-        return result
-
-    def value(self) -> set:
-        return {v for tag, (v, _) in self._adds.items() if tag not in self._removes}
-
-
-@dataclass
-class VectorClock:
-    clock: dict = field(default_factory=dict)
-
-    def increment(self, node_id: str) -> None:
-        self.clock[node_id] = self.clock.get(node_id, 0) + 1
-
-    def merge(self, other: "VectorClock") -> None:
-        for node, count in other.clock.items():
-            self.clock[node] = max(self.clock.get(node, 0), count)
-
-    def compare(self, other: "VectorClock") -> int:
-        dominated = False
-        dominates = False
-        for node in set(self.clock) | set(other.clock):
-            sc = self.clock.get(node, 0)
-            oc = other.clock.get(node, 0)
-            if sc > oc:
-                dominates = True
-            elif sc < oc:
-                dominated = True
-            if dominates and dominated:
-                break
-        if dominates and dominated:
-            return 0
-        if dominates:
-            return 1
-        if dominated:
-            return -1
-        return 0
-
-
-class ConflictResolver(BaseMembrane):
     def __init__(
         self,
         strategy: ResolutionStrategy = ResolutionStrategy.LAST_WRITE_WINS,
-        arbitration_callback: Any | None = None,
+        max_history: int = DEFAULT_MAX_HISTORY,
+        history_path: str | None = None,
     ) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/conflict_resolution.py")
         self._strategy = strategy
-        self._arbitration_callback = arbitration_callback
-        self._conflict_history: list = []
-        self._crdt_store: dict = {}
+        self._max_history = max_history
+        self._history_path = history_path
+        self._lock = Lock()
+        self._history: list[ConflictRecord] = []
+        self._pending: dict[str, ConflictEntry] = {}
+        self._load_history()
 
     def set_strategy(self, strategy: ResolutionStrategy) -> None:
-        _log.info("Switching strategy: %s -> %s", self._strategy.value, strategy.value)
-        self._strategy = strategy
+        with self._lock:
+            old = self._strategy
+            self._strategy = strategy
+            _log.info("Conflict strategy changed: %s -> %s", old.value, strategy.value)
 
-    def detect_conflict(
+    def get_strategy(self) -> ResolutionStrategy:
+        with self._lock:
+            return self._strategy
+
+    def resolve(
         self,
-        entity_id: str,
         entity_type: str,
-        local_value: Any,
-        remote_value: Any,
-        local_timestamp: str,
-        remote_timestamp: str,
-        vector_clock: dict | None = None,
-    ) -> ConflictRecord:
-        if local_value is None and remote_value is not None:
-            conflict_type = ConflictType.DELETED_MODIFIED
-        elif remote_value is None and local_value is not None:
-            conflict_type = ConflictType.DELETED_MODIFIED
-        elif isinstance(local_value, dict) and isinstance(remote_value, dict):
-            if set(local_value.keys()) != set(remote_value.keys()):
-                conflict_type = ConflictType.SCHEMA_MISMATCH
-            else:
-                conflict_type = ConflictType.CONCURRENT_EDIT
-        else:
-            conflict_type = ConflictType.CONCURRENT_EDIT
+        entity_id: str,
+        versions: list[dict[str, Any]],
+        force_strategy: ResolutionStrategy | None = None,
+    ) -> dict[str, Any]:
+        strategy = force_strategy or self._strategy
+        now = datetime.now(UTC).isoformat()
+        conflict_id = str(uuid.uuid4())
 
-        record = ConflictRecord(
-            conflict_id=f"CONF-{uuid.uuid4().hex[:12].upper()}",
-            entity_id=entity_id,
+        if len(versions) <= 1:
+            winner = versions[0] if versions else None
+            return {
+                "conflict_id": conflict_id,
+                "strategy": strategy.value,
+                "resolution": "winner",
+                "winner": winner,
+                "merged": None,
+                "pending": False,
+            }
+
+        if strategy == ResolutionStrategy.LAST_WRITE_WINS:
+            result = self._resolve_lww(versions)
+        elif strategy == ResolutionStrategy.CRDT_MERGE:
+            result = self._resolve_crdt(versions)
+        else:
+            result = self._resolve_manual()
+
+        entry = ConflictEntry(
+            conflict_id=conflict_id,
             entity_type=entity_type,
-            conflict_type=conflict_type,
-            strategy=self._strategy,
-            detected_at=datetime.now(UTC).isoformat(),
-            local_value=local_value,
-            remote_value=remote_value,
-            local_timestamp=local_timestamp,
-            remote_timestamp=remote_timestamp,
-            vector_clock=vector_clock,
+            entity_id=entity_id,
+            versions=versions,
+            timestamp=now,
+            resolution=result["resolution"],
+            resolved=result["pending"] is False,
+            resolution_value=result.get("winner") or result.get("merged"),
         )
-        self._conflict_history.append(record)
-        return record
+        with self._lock:
+            self._pending[conflict_id] = entry
 
-    def resolve(self, record: ConflictRecord) -> ResolutionResult:
-        if self._strategy == ResolutionStrategy.LAST_WRITE_WINS:
-            return self._resolve_lww(record)
-        elif self._strategy == ResolutionStrategy.CRDT_MERGE:
-            return self._resolve_crdt(record)
-        elif self._strategy == ResolutionStrategy.VECTOR_CLOCK:
-            return self._resolve_vector_clock(record)
-        elif self._strategy == ResolutionStrategy.HUMAN_ARBITRATION:
-            return self._resolve_human(record)
-        return self._resolve_lww(record)
-
-    def _resolve_lww(self, record: ConflictRecord) -> ResolutionResult:
-        local_ts = self._parse_timestamp(record.local_timestamp)
-        remote_ts = self._parse_timestamp(record.remote_timestamp)
-        if remote_ts >= local_ts:
-            winner = record.remote_value
-            discarded_local, discarded_remote = True, False
-        else:
-            winner = record.local_value
-            discarded_local, discarded_remote = False, True
-        self._mark_resolved(record, "last_write_wins", winner)
-        return ResolutionResult(
-            conflict_id=record.conflict_id,
-            strategy=ResolutionStrategy.LAST_WRITE_WINS,
-            resolved=True,
-            resolved_value=winner,
-            discarded_local=discarded_local,
-            discarded_remote=discarded_remote,
+        self._record_conflict(
+            conflict_id=conflict_id,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            winner=result.get("winner"),
+            loser=self._find_loser(versions, result.get("winner")),
+            strategy=strategy.value,
+            resolution=result["resolution"],
+            severity=self._assess_severity(versions),
+            details={"version_count": len(versions)},
         )
 
-    def _resolve_crdt(self, record: ConflictRecord) -> ResolutionResult:
-        local, remote = record.local_value, record.remote_value
-        if isinstance(local, dict) and isinstance(remote, dict):
-            merged: dict = {}
-            all_keys = set(local.keys()) | set(remote.keys())
-            for key in all_keys:
-                lv, rv = local.get(key), remote.get(key)
-                if lv is None:
-                    merged[key] = rv
-                elif rv is None:
-                    merged[key] = lv
-                elif lv == rv:
-                    merged[key] = lv
-                else:
-                    sub = self.detect_conflict(f"{record.entity_id}.{key}", record.entity_type, lv, rv, record.local_timestamp, record.remote_timestamp)
-                    merged[key] = self.resolve(sub).resolved_value
-            self._mark_resolved(record, "crdt_merge", merged)
-            return ResolutionResult(conflict_id=record.conflict_id, strategy=ResolutionStrategy.CRDT_MERGE, resolved=True, resolved_value=merged, merged=True)
-        elif isinstance(local, (list, set)) and isinstance(remote, (list, set)):
-            crdt = CRDTORS()
-            for item in local:
-                crdt.add(str(item), self._parse_timestamp(record.local_timestamp))
-            for item in remote:
-                crdt.add(str(item), self._parse_timestamp(record.remote_timestamp))
-            self._mark_resolved(record, "crdt_merge", list(crdt.value()))
-            return ResolutionResult(conflict_id=record.conflict_id, strategy=ResolutionStrategy.CRDT_MERGE, resolved=True, resolved_value=list(crdt.value()), merged=True)
-        return self._resolve_lww(record)
+        return {
+            "conflict_id": conflict_id,
+            "strategy": strategy.value,
+            "resolution": result["resolution"],
+            "winner": result.get("winner"),
+            "merged": result.get("merged"),
+            "pending": result["pending"],
+        }
 
-    def _resolve_vector_clock(self, record: ConflictRecord) -> ResolutionResult:
-        vc_local = VectorClock(record.vector_clock or {})
-        vc_remote = VectorClock(record.vector_clock or {})
-        cmp_ = vc_local.compare(vc_remote)
-        if cmp_ == 1:
-            winner, discarded_local, discarded_remote = record.local_value, False, True
-        elif cmp_ == -1:
-            winner, discarded_local, discarded_remote = record.remote_value, True, False
-        else:
-            return self._resolve_lww(record)
-        self._mark_resolved(record, "vector_clock", winner)
-        return ResolutionResult(conflict_id=record.conflict_id, strategy=ResolutionStrategy.VECTOR_CLOCK, resolved=True, resolved_value=winner, discarded_local=discarded_local, discarded_remote=discarded_remote)
+    def resolve_fact_triple(
+        self,
+        sub: str,
+        pred: str,
+        obj: str,
+        remote_versions: list[dict[str, Any]],
+        local_version: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        all_versions = remote_versions if local_version is None else remote_versions + [local_version]
 
-    def _resolve_human(self, record: ConflictRecord) -> ResolutionResult:
-        self._mark_resolved(record, "human_arbitration", None)
-        if self._arbitration_callback:
-            try:
-                self._arbitration_callback(record)
-            except Exception as exc:
-                _log.warning("[ConflictResolver] Arbitration callback error: %s", exc)
-        return ResolutionResult(conflict_id=record.conflict_id, strategy=ResolutionStrategy.HUMAN_ARBITRATION, resolved=False, arbitration_required=True)
+        if len(all_versions) <= 1:
+            return {
+                "apply": bool(all_versions),
+                "fact": all_versions[0] if all_versions else None,
+                "strategy": "singleton",
+            }
 
-    def crdt_get(self, entity_id: str) -> Any:
-        return self._crdt_store.get(entity_id)
+        def sort_key(v: dict[str, Any]) -> tuple:
+            vc = v.get("vector_clock", {})
+            return (
+                sum(vc.values()),
+                v.get("lamport_clock", 0),
+                v.get("importance", 1.0),
+                str(v.get("source_node_id", "")),
+            )
 
-    def crdt_put(self, entity_id: str, value: Any, timestamp: float) -> Any:
-        existing = self._crdt_store.get(entity_id)
-        if existing is None:
-            self._crdt_store[entity_id] = CRDTLWW(value, timestamp)
-            return value
-        if isinstance(existing, CRDTLWW):
-            existing.set(value, timestamp)
-            return existing.value()
-        return value
+        sorted_versions = sorted(all_versions, key=sort_key, reverse=True)
+        winner = sorted_versions[0]
 
-    def get_conflict_history(self, entity_id: str | None = None, resolved_only: bool = False) -> list:
-        records = self._conflict_history
-        if entity_id is not None:
-            records = [r for r in records if r.entity_id == entity_id]
-        if resolved_only:
-            records = [r for r in records if r.resolved]
-        return records
+        self._record_conflict(
+            conflict_id=str(uuid.uuid4()),
+            entity_type="fact_triple",
+            entity_id="{0}|{1}|{2}".format(sub, pred, obj),
+            winner_id=winner.get("source_node_id"),
+            loser_id=sorted_versions[1].get("source_node_id") if len(sorted_versions) > 1 else None,
+            strategy_used="crdt_priority",
+            resolution="winner",
+            severity=self._assess_severity(all_versions),
+            details={
+                "sub": sub,
+                "pred": pred,
+                "obj": obj,
+                "winner_vc": winner.get("vector_clock", {}),
+                "lamport_winner": winner.get("lamport_clock", 0),
+            },
+        )
 
-    def get_pending_conflicts(self) -> list:
-        return [r for r in self._conflict_history if not r.resolved]
+        return {
+            "apply": True,
+            "fact": winner,
+            "strategy": "crdt_priority",
+            "conflict_count": len(all_versions) - 1,
+        }
 
-    def resolve_pending(self, conflict_id: str, resolution: str, resolved_value: Any) -> bool:
-        for record in self._conflict_history:
-            if record.conflict_id == conflict_id:
-                record.resolved = True
-                record.resolved_at = datetime.now(UTC).isoformat()
-                record.resolution = resolution
-                record.resolved_value = resolved_value
-                return True
-        return False
-
-    def resolve_session_conflict(
+    def resolve_session_state(
         self,
         session_id: str,
-        local_state: dict,
-        remote_state: dict,
-        local_timestamp: str,
-        remote_timestamp: str,
-    ) -> dict:
-        result: dict = {}
-        all_keys = set(local_state.keys()) | set(remote_state.keys())
-        for key in all_keys:
-            lv, rv = local_state.get(key), remote_state.get(key)
-            if lv is None:
-                result[key] = rv
-            elif rv is None:
-                result[key] = lv
-            elif lv == rv:
-                result[key] = lv
-            else:
-                record = self.detect_conflict(f"{session_id}.{key}", "session", lv, rv, local_timestamp, remote_timestamp)
-                result[key] = self.resolve(record).resolved_value
-        return result
+        device_versions: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        if not device_versions:
+            return {"apply": False, "reason": "no_versions"}
 
-    def _parse_timestamp(self, ts: str) -> float:
-        if not ts:
-            return 0.0
+        def get_ts(v: dict[str, Any]) -> float:
+            raw = v.get("last_active", "1970-01-01T00:00:00+00:00")
+            try:
+                return datetime.fromisoformat(raw).timestamp()
+            except (ValueError, TypeError):
+                return 0.0
+
+        winner = max(device_versions, key=get_ts)
+        conflict_id = str(uuid.uuid4())
+        losers = [v for v in device_versions if v.get("device_id") != winner.get("device_id")]
+
+        self._record_conflict(
+            conflict_id=conflict_id,
+            entity_type="session_state",
+            entity_id=session_id,
+            winner_id=winner.get("device_id"),
+            loser_id=losers[0].get("device_id") if losers else None,
+            strategy_used="last_write_wins",
+            resolution="winner",
+            severity="low",
+            details={
+                "device_count": len(device_versions),
+                "winner_last_active": winner.get("last_active"),
+            },
+        )
+
+        return {
+            "apply": True,
+            "winner": winner,
+            "conflict_id": conflict_id,
+            "strategy": "last_write_wins",
+            "device_count": len(device_versions),
+        }
+
+    def _resolve_lww(self, versions: list[dict[str, Any]]) -> dict[str, Any]:
+        def ts(v: dict[str, Any]) -> float:
+            raw = v.get("updated_at") or v.get("timestamp") or 0
+            try:
+                return datetime.fromisoformat(str(raw).replace("Z", "+00:00")).timestamp()
+            except (ValueError, AttributeError, TypeError):
+                try:
+                    return float(raw)
+                except (ValueError, TypeError):
+                    return 0.0
+
+        winner = max(versions, key=ts)
+        return {"resolution": "winner", "winner": winner, "merged": None, "pending": False}
+
+    def _resolve_crdt(self, versions: list[dict[str, Any]]) -> dict[str, Any]:
+        merged: dict[str, Any] = {}
+        latest_ts: dict[str, float] = {}
+
+        for version in versions:
+            data = version.get("data", {})
+            ts_raw = version.get("updated_at", version.get("timestamp", 0))
+            try:
+                ts_val = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00")).timestamp()
+            except (ValueError, TypeError):
+                ts_val = float(ts_raw or 0)
+
+            for key, value in data.items():
+                if key not in latest_ts or ts_val > latest_ts[key]:
+                    merged[key] = value
+                    latest_ts[key] = ts_val
+
+            for key, value in version.get("metadata", {}).items():
+                meta_key = "_meta_{0}".format(key)
+                if meta_key not in latest_ts or ts_val > latest_ts[meta_key]:
+                    if meta_key not in merged:
+                        merged[meta_key] = {}
+                    merged[meta_key][key] = value
+                    latest_ts[meta_key] = ts_val
+
+        winner = versions[-1] if versions else {}
+        return {"resolution": "merged", "winner": winner, "merged": merged, "pending": False}
+
+    def _resolve_manual(self) -> dict[str, Any]:
+        return {"resolution": "pending_arbitration", "winner": None, "merged": None, "pending": True}
+
+    def list_pending(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [
+                {
+                    "conflict_id": e.conflict_id,
+                    "entity_type": e.entity_type,
+                    "entity_id": e.entity_id,
+                    "version_count": len(e.versions),
+                    "created_at": e.timestamp,
+                    "versions": e.versions,
+                }
+                for e in self._pending.values()
+                if not e.resolved
+            ]
+
+    def resolve_manual(
+        self,
+        conflict_id: str,
+        chosen_version: dict[str, Any],
+    ) -> bool:
+        with self._lock:
+            if conflict_id not in self._pending:
+                return False
+            entry = self._pending[conflict_id]
+            if entry.resolved:
+                return False
+
+            entry.resolved = True
+            entry.resolution_value = chosen_version
+            entry.resolution = "manual"
+
+            self._record_conflict(
+                conflict_id=conflict_id,
+                entity_type=entry.entity_type,
+                entity_id=entry.entity_id,
+                winner_id=chosen_version.get("device_id") or chosen_version.get("source_node_id"),
+                loser_id=None,
+                strategy_used="manual_arbitration",
+                resolution="manual",
+                severity="medium",
+                details={"chosen_by": "human"},
+            )
+
+            _log.info("Manual arbitration resolved: %s -> %s", conflict_id, entry.entity_id)
+            return True
+
+    def dismiss_pending(self, conflict_id: str) -> bool:
+        with self._lock:
+            if conflict_id not in self._pending:
+                return False
+            entry = self._pending[conflict_id]
+            if entry.resolved:
+                return False
+            entry.resolved = True
+            entry.resolution = "dismissed"
+            return True
+
+    def get_history(
+        self,
+        entity_type: str | None = None,
+        limit: int = 100,
+    ) -> list[ConflictRecord]:
+        with self._lock:
+            records = self._history
+            if entity_type:
+                records = [r for r in records if r.entity_type == entity_type]
+            return list(reversed(records))[:limit]
+
+    def get_conflict_stats(self) -> dict[str, Any]:
+        with self._lock:
+            total = len(self._history)
+            pending = sum(1 for e in self._pending.values() if not e.resolved)
+            by_strategy: dict[str, int] = {}
+            by_entity: dict[str, int] = {}
+            by_severity: dict[str, int] = {}
+            for r in self._history:
+                by_strategy[r.strategy_used] = by_strategy.get(r.strategy_used, 0) + 1
+                by_entity[r.entity_type] = by_entity.get(r.entity_type, 0) + 1
+                by_severity[r.severity] = by_severity.get(r.severity, 0) + 1
+
+            return {
+                "total_conflicts": total,
+                "pending_arbitration": pending,
+                "strategy_distribution": by_strategy,
+                "entity_distribution": by_entity,
+                "severity_distribution": by_severity,
+                "current_strategy": self._strategy.value,
+            }
+
+    def clear_history(self) -> None:
+        with self._lock:
+            self._history.clear()
+        _log.info("Conflict history cleared")
+
+    def _record_conflict(
+        self,
+        conflict_id: str,
+        entity_type: str,
+        entity_id: str,
+        winner_id: str | None,
+        loser_id: str | None,
+        strategy_used: str,
+        resolution: str,
+        severity: str,
+        details: dict[str, Any],
+    ) -> None:
+        now = datetime.now(UTC).isoformat()
+        record = ConflictRecord(
+            conflict_id=conflict_id,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            strategy_used=strategy_used,
+            winner_id=winner_id,
+            loser_id=loser_id,
+            resolution=resolution,
+            created_at=now,
+            resolved_at=now,
+            severity=severity,
+            details=details,
+        )
+        with self._lock:
+            self._history.append(record)
+            if len(self._history) > self._max_history:
+                self._history = self._history[-self._max_history :]
+        self._save_history()
+
+    def _assess_severity(self, versions: list[dict[str, Any]]) -> str:
+        if len(versions) >= 5:
+            return "critical"
+        if len(versions) >= 3:
+            return "high"
+        if len(versions) == 2:
+            data0 = versions[0].get("data", {})
+            data1 = versions[1].get("data", {})
+            if data0 and data1 and set(data0.keys()) != set(data1.keys()):
+                return "medium"
+            return "low"
+        return "low"
+
+    def _find_loser(
+        self,
+        versions: list[dict[str, Any]],
+        winner: dict[str, Any] | None,
+    ) -> str | None:
+        if winner is None or len(versions) < 2:
+            return None
+        winner_id = winner.get("device_id") or winner.get("source_node_id")
+        for v in versions:
+            vid = v.get("device_id") or v.get("source_node_id")
+            if vid and vid != winner_id:
+                return vid
+        return None
+
+    def _load_history(self) -> None:
+        if not self._history_path:
+            return
         try:
-            return datetime.fromisoformat(ts).timestamp()
-        except (ValueError, TypeError):
-            return 0.0
+            from pathlib import Path
 
-    def _mark_resolved(self, record: ConflictRecord, resolution: str, value: Any) -> None:
-        record.resolved = True
-        record.resolved_at = datetime.now(UTC).isoformat()
-        record.resolution = resolution
-        record.resolved_value = value
+            path = Path(self._history_path)
+            if path.exists():
+                raw = json.loads(path.read_text(encoding="utf-8"))
+                self._history = [ConflictRecord.from_dict(r) for r in raw]
+                _log.info("Conflict history loaded: %d records", len(self._history))
+        except (json.JSONDecodeError, OSError, KeyError) as e:
+            _log.warning("Failed to load conflict history: %s", e)
 
+    def _save_history(self) -> None:
+        if not self._history_path:
+            return
+        try:
+            from pathlib import Path
 
-__all__ = [
-    "ConflictRecord", "ConflictResolver", "ConflictType",
-    "CRDTGSet", "CRDTLWW", "CRDTORS",
-    "ResolutionResult", "ResolutionStrategy", "VectorClock",
-]
+            path = Path(self._history_path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                json.dumps([r.to_dict() for r in self._history], indent=2, default=str),
+                encoding="utf-8",
+            )
+        except OSError as e:
+            _log.warning("Failed to save conflict history: %s", e)
+
