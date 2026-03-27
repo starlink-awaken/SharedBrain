@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs/architecture
 Status: ACTIVE
-Updated: 2026-03-26
+Updated: 2026-03-27
 Authority: docs/AGENTS.md
 Keywords: [architecture, design, blueprint, system, structure]
 Summary: Active architecture navigator for system views, blueprints, protocols, and RFCs.
@@ -32,6 +32,7 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 | `36-possession-swarm-flow.mmd` | 附身蜂群流程图 | 查看交互流程 |
 | `blueprint/` | 架构蓝图 | 查阅详细架构规划 |
 | `protocols/` | 协议规范 | 实现协议对接 |
+| `40-vnext-layer-model.md` | vNext 分层模型 | 查看 Coordination / Sovereign Lifeform 正式表达 |
 | `rfcs/` | RFC 提案文档 | 审查架构决策 |
 
 ## ✍️ 操作规范
@@ -59,6 +60,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - [protocols/README.md](protocols/README.md) — 协议导航
 - [rfcs/README.md](rfcs/README.md) — RFC 导航
 - [21-b-os-architecture.md](21-b-os-architecture.md) — B-OS 核心架构
+- [40-vnext-layer-model.md](40-vnext-layer-model.md) — vNext 正式分层模型
 
 ## 🔄 如何更新本文件
 

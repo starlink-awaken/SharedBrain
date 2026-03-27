@@ -2,49 +2,73 @@
 
 ## Overview
 
-SharedBrain B-OS is a biologically-inspired operating system built on the principle of soft-coding and anatomical mapping. The system follows a strict layer dependency model: organs → Z-Microkernel → Z-Core → Z-Spore.
+SharedBrain B-OS is best understood as a **constitutional swarm operating system**. It preserves the strict runtime dependency law:
+
+`organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore`
+
+At the same time, the system now needs two explicit higher semantic overlays above the kernel/domain stack:
+
+- **Coordination Layer** — workflow, conductor, orchestration, scheduler, delegation, control plane
+- **Sovereign Lifeform Layer** — HiveNode, NodeAssembly, lineage, possession, cockpit, native / collective runtime modes
+
+Together the recommended architecture is expressed as:
+
+1. **Primal Substrate Layer** — `nucleus/Z-Spore`
+2. **Constitution & Law Layer** — `SOUL.md`, `nucleus/Z-Core`
+3. **Kernel Substrate Layer** — `nucleus/Z-Microkernel`
+4. **Capability Domains Layer** — `organs/D-*`
+5. **Coordination Layer** — cross-domain orchestration overlay
+6. **Sovereign Lifeform Layer** — cross-domain hive/lifeform overlay
+7. **External Surfaces Layer** — `bin/`, CLI, daemon, API, MCP, cockpit
 
 ## Core Principles
 
-### Single Source of Truth (SSOT)
-Configuration and state managed centrally through `nucleus/Z-Microkernel/` with logical path resolution to physical locations.
+### Constitution Before Capability
+Constitutional rules in `SOUL.md` and `nucleus/Z-Core` define the hard boundaries for every higher layer.
 
-### Thread-Safe State Management
-All shared state protected by locks or async primitives to prevent race conditions in concurrent agent execution.
+### Kernel Stays Thin
+`Z-Microkernel` provides substrate services such as routing, session management, event transport, and daemon infrastructure; it should not absorb domain logic.
 
-### Soft-Coding Axiom
-Behavior driven by configuration rather than hardcoded logic, enabling flexible runtime adaptation.
+### Contracts Before Implementations
+Coordination and lifeform concerns must be expressed through canonical contracts before proliferating runtime realizers.
 
-### Materialization Axiom
-Runtime behavior derived from the combination of code and configuration working together.
+### Local Mode as a Swarm Degenerate Case
+Single-node execution should remain compatible with future multi-machine, multi-role, multi-level swarm operation.
 
-## System Layers
+## Recommended Layer Model
 
+```mermaid
+flowchart TB
+    U["User / @Prime / External Agents"] --> SURF["External Surfaces Layer<br/>bin / CLI / daemon / API / MCP / cockpit"]
+
+    SURF --> COORD["Coordination Layer<br/>workflow / conductor / orchestration / scheduler / control plane"]
+    SURF --> LIFE["Sovereign Lifeform Layer<br/>HiveNode / NodeAssembly / lineage / possession / native / collective / cockpit"]
+
+    COORD --> DOM["Capability Domains Layer<br/>D-Execution / D-Memory / D-Gateway / D-Governance / D-Genesis / D-Immunity / D-Monitoring / D-Economy / D-Logos / D-Harvest / D-KnowledgeIntegration / D-Excretion"]
+    LIFE --> DOM
+
+    DOM --> MK["Kernel Substrate Layer<br/>Z-Microkernel<br/>routing / session / EventBus / syscall / rpc / transport"]
+    MK --> CORE["Constitution & Law Layer<br/>Z-Core<br/>axioms / intent / protocols / governance law"]
+    CORE --> SPORE["Primal Substrate Layer<br/>Z-Spore<br/>base membrane / base event / genome substrate"]
 ```
-┌─────────────────────────────────────────┐
-│         Organs (D-*)                │  ← Application Logic
-│  D-Execution, D-Memory, D-Economy    │
-│  D-Immunity, D-Logos, D-Excretion  │
-│  D-Gateway, D-Monitoring, D-Governance  │
-│  D-Genesis, D-KnowledgeIntegration │
-├─────────────────────────────────────────┤
-│      Z-Microkernel                 │  ← Cross-Domain Coordination
-│  PathResolver, EventBus, StateMgmt    │
-│  ResourceLock, CausalityEngine      │
-├─────────────────────────────────────────┤
-│        Z-Core                       │  ← Core Services
-│  BOSUri, ValidationHistory, Project  │
-│  PathResolver, FactGraph, Metrics    │
-├─────────────────────────────────────────┤
-│        Z-Spore                      │  ← Primordial Base
-│  BaseMembrane, BaseEvent, etc.     │
-└─────────────────────────────────────────┘
-```
+
+## Layer Responsibilities
+
+| Layer | Primary Role | Primary Code Surfaces |
+|---|---|---|
+| **External Surfaces Layer** | Public ingress for users and operators | `bin/`, daemon/API/MCP surfaces |
+| **Coordination Layer** | Workflow, conductor, orchestration, scheduler, control plane | `organs/D-Governance`, `organs/D-Execution`, `nucleus/interfaces` |
+| **Sovereign Lifeform Layer** | Nodes, hives, assembly, lineage, possession, cockpit | `nucleus/interfaces`, `organs/D-Genesis`, `organs/D-Memory`, `organs/D-Gateway` |
+| **Capability Domains Layer** | Domain-specific business/runtime capabilities | `organs/D-*` |
+| **Kernel Substrate Layer** | Routing, sessions, event transport, daemon substrate | `nucleus/Z-Microkernel` |
+| **Constitution & Law Layer** | Axioms, intent, governance law | `SOUL.md`, `nucleus/Z-Core` |
+| **Primal Substrate Layer** | Base membrane, events, primordial substrate | `nucleus/Z-Spore` |
 
 ## Key Architecture Documents
 
 ### Core Architecture
 - [B-OS Architecture](docs/20-architecture/README.md) - Detailed system design with layer decomposition, domain responsibilities, and communication patterns
+- [vNext Layer Model](docs/20-architecture/40-vnext-layer-model.md) - Recommended formal layering with Coordination and Sovereign Lifeform overlays
 
 ### Technical Blueprint
 - [Technical Blueprint](docs/20-architecture/38-technical-blueprint.md) - Implementation blueprint covering component specifications, data models, and integration patterns
@@ -194,14 +218,23 @@ See [Grafana Dashboard](monitoring/grafana/dashboards/cognitive-functions.json) 
 
 ## Layer Assignment Rules
 
-Each architectural component follows strict layer assignment:
+SharedBrain now distinguishes between **physical runtime layers** and **semantic overlays**.
 
-1. **Organs (D-*)** - Application logic and domain-specific behaviors
-2. **Z-Microkernel** - Cross-domain coordination and infrastructure
-3. **Z-Core** - Core shared services and state management
-4. **Z-Spore** - Primordial base types and interfaces
+### Physical runtime dependency law
 
-Components must only depend on layers at or below their own level in the hierarchy. This ensures clear separation of concerns and enables independent evolution of each layer.
+1. **Organs (D-*)** depend on **Z-Microkernel**
+2. **Z-Microkernel** depends on **Z-Core**
+3. **Z-Core** depends on **Z-Spore**
+
+This law remains mandatory and is the enforceable import/runtime hierarchy.
+
+### Semantic overlays
+
+4. **Coordination Layer** spans `D-Governance`, `D-Execution`, `nucleus/interfaces`, and kernel substrate seams for workflow, orchestration, scheduling, and control-plane propagation
+5. **Sovereign Lifeform Layer** spans `nucleus/interfaces`, `D-Genesis`, `D-Memory`, `D-Gateway`, and governance seams for nodes, hives, assembly, lineage, possession, cockpit, and runtime modes
+6. **External Surfaces Layer** is expressed through `bin/`, daemon, API, and MCP ingress surfaces and must not become a truth-source for contracts
+
+The rule of thumb is: **preserve the physical dependency law while elevating coordination and lifeform semantics through contracts, ownership, and review gates rather than ad hoc code paths.**
 
 ## Architecture Compliance
 

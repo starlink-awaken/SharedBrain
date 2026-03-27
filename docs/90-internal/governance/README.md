@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L2
 Domain: docs/internal/governance
 Status: ACTIVE
-Updated: 2026-03-26
+Updated: 2026-03-27
 Authority: docs/90-internal/AGENTS.md
 Keywords: [governance, adr, debt, reports, rfc, internal]
 Summary: Governance directory navigator for ADRs, debt tracking, RFCs, and internal reports.
@@ -54,6 +54,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/go
 - [tech-debt/architecture-debt.md](tech-debt/architecture-debt.md) — 技术债补充说明
 - [rfc/](rfc/) — RFC 文档
 - [reports/](reports/) — 治理报告
+- [reports/2026-03-27-vnext-architecture-program.md](reports/2026-03-27-vnext-architecture-program.md) — vNext 架构计划与 checklist
 
 ## 🔄 如何更新本文件
 

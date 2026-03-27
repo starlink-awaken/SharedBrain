@@ -1,0 +1,416 @@
+# ---
+# domain: D-Voice
+# layer: session
+# status: active
+# version: 1.0.0
+# owner: '@Prime'
+# authority: P6 voice I/O architecture
+# ---
+"""
+Voice Session Manager — state machine for managing voice interaction sessions.
+
+Handles:
+- Session lifecycle (IDLE → LISTENING → PROCESSING → SPEAKING → IDLE)
+- Continuous listening mode with VAD (Voice Activity Detection)
+- Wake word detection (optional, pluggable)
+- Speech → Intent routing through VoiceIntentDigestor
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+import uuid
+from enum import Enum
+from typing import Any, Callable
+
+from .interfaces.voice_io import VoiceConfig, VoiceResult
+
+_log = logging.getLogger(__name__)
+
+
+class SessionState(Enum):
+    """Voice session lifecycle states."""
+
+    IDLE = "idle"
+    LISTENING = "listening"
+    PROCESSING = "processing"
+    SPEAKING = "speaking"
+    WAIT_SPEECH = "wait_speech"
+    ERROR = "error"
+
+
+class VoiceSessionManager:
+    """
+    Voice interaction state machine.
+
+    Manages the full voice interaction loop:
+    1. Wait for activation (wake word or manual)
+    2. Listen for speech (continuous or single utterance)
+    3. Transcribe audio
+    4. Parse intent
+    5. Execute response
+    6. Speak response
+    7. Return to idle
+
+    Thread-safe: all public methods are safe to call from any thread.
+    """
+
+    def __init__(
+        self,
+        stt_provider: Any | None = None,
+        tts_provider: Any | None = None,
+        intent_digestor: Any | None = None,
+        config: VoiceConfig | None = None,
+    ) -> None:
+        self._session_id = str(uuid.uuid4())
+        self._state = SessionState.IDLE
+        self._state_lock = threading.RLock()
+        self._config = config or VoiceConfig(provider_type="voice_session")
+
+        # Providers
+        self._stt = stt_provider
+        self._tts = tts_provider
+        self._intent_digestor = intent_digestor
+
+        # Continuous listening
+        self._continuous_mode = False
+        self._continuous_thread: threading.Thread | None = None
+        self._stop_continuous = threading.Event()
+
+        # Wake word
+        self._wake_word: str | None = None
+        self._wake_callback: Callable[[], None] | None = None
+        self._wake_lock = threading.Lock()
+
+        # Audio buffer
+        self._audio_buffer: list[bytes] = []
+        self._buffer_lock = threading.Lock()
+
+        # Session metadata
+        self._turn_count = 0
+        self._last_transcript = ""
+        self._last_intent: dict[str, Any] | None = None
+        self._created_at = time.time()
+
+        # VAD (Voice Activity Detection) settings
+        self._silence_threshold_db = config.metadata.get("silence_threshold_db", -40) if config else -40
+        self._silence_duration_s = config.metadata.get("silence_duration_s", 1.5) if config else 1.5
+        self._max_listen_seconds = config.metadata.get("max_listen_seconds", 30.0) if config else 30.0
+
+    # ─── State management ────────────────────────────────────────────────
+
+    @property
+    def state(self) -> SessionState:
+        with self._state_lock:
+            return self._state
+
+    @property
+    def session_id(self) -> str:
+        return self._session_id
+
+    @property
+    def turn_count(self) -> int:
+        return self._turn_count
+
+    def _set_state(self, new_state: SessionState) -> None:
+        with self._state_lock:
+            old = self._state
+            self._state = new_state
+            _log.info("[VoiceSession] State transition: %s → %s", old.value, new_state.value)
+
+    # ─── Wake word ────────────────────────────────────────────────────────
+
+    def set_wake_word(self, word: str, callback: Callable[[], None] | None = None) -> None:
+        """Register a wake word and optional callback."""
+        with self._wake_lock:
+            self._wake_word = word.lower().strip()
+            self._wake_callback = callback
+        _log.info("[VoiceSession] Wake word set: '%s'", self._wake_word)
+
+    def check_wake_word(self, text: str) -> bool:
+        """Check if text contains the wake word."""
+        with self._wake_lock:
+            if not self._wake_word:
+                return False
+            return self._wake_word in text.lower()
+
+    # ─── Continuous listening ─────────────────────────────────────────────
+
+    def start_continuous(self) -> None:
+        """Start continuous listening mode in a background thread."""
+        if self._continuous_mode:
+            _log.warning("[VoiceSession] Continuous mode already running")
+            return
+
+        self._continuous_mode = True
+        self._stop_continuous.clear()
+        self._continuous_thread = threading.Thread(
+            target=self._continuous_listen_loop,
+            name=f"VoiceContinuous-{self._session_id[:8]}",
+            daemon=True,
+        )
+        self._continuous_thread.start()
+        _log.info("[VoiceSession] Continuous listening started")
+
+    def stop_continuous(self) -> None:
+        """Stop continuous listening mode."""
+        if not self._continuous_mode:
+            return
+        self._continuous_mode = False
+        self._stop_continuous.set()
+        if self._continuous_thread:
+            self._continuous_thread.join(timeout=5.0)
+            self._continuous_thread = None
+        _log.info("[VoiceSession] Continuous listening stopped")
+
+    def _continuous_listen_loop(self) -> None:
+        """Background loop for continuous listening with simple VAD."""
+        while not self._stop_continuous.is_set():
+            if self._state == SessionState.IDLE:
+                self._set_state(SessionState.LISTENING)
+                self._listen_for_speech()
+            elif self._state == SessionState.WAIT_SPEECH:
+                self._listen_for_speech()
+            time.sleep(0.05)
+
+    def _listen_for_speech(self) -> None:
+        """Wait for speech input with silence detection."""
+        silence_start: float | None = None
+        audio_chunks: list[bytes] = []
+        start_time = time.time()
+
+        while not self._stop_continuous.is_set():
+            # Check timeout
+            if time.time() - start_time > self._max_listen_seconds:
+                _log.debug("[VoiceSession] Listen timeout")
+                self._set_state(SessionState.IDLE)
+                return
+
+            # Check for VAD-ready audio chunks
+            if self._stt is not None and hasattr(self._stt, "get_audio_chunks"):
+                chunks = self._stt.get_audio_chunks()
+                if chunks:
+                    silence_start = None
+                    audio_chunks.extend(chunks)
+                elif audio_chunks:
+                    # Silence detected after speech
+                    if silence_start is None:
+                        silence_start = time.time()
+                    elif time.time() - silence_start > self._silence_duration_s:
+                        # End of utterance
+                        self._process_audio(audio_chunks)
+                        audio_chunks.clear()
+                        silence_start = None
+
+            time.sleep(0.01)
+
+    def _process_audio(self, audio_chunks: list[bytes]) -> None:
+        """Process collected audio chunks: transcribe → intent → respond."""
+        if not audio_chunks:
+            return
+
+        self._set_state(SessionState.PROCESSING)
+
+        try:
+            # Concatenate audio chunks
+            audio_data = b"".join(audio_chunks)
+
+            # Transcribe
+            if self._stt is not None:
+                result: VoiceResult = self._stt.transcribe(audio_data)
+            else:
+                _log.warning("[VoiceSession] No STT provider configured")
+                self._set_state(SessionState.ERROR)
+                return
+
+            text = result.text.strip()
+            if not text:
+                self._set_state(SessionState.IDLE)
+                return
+
+            self._last_transcript = text
+            self._turn_count += 1
+            _log.info("[VoiceSession] Turn %d: '%s'", self._turn_count, text[:80])
+
+            # Parse intent
+            intent = self._parse_intent(text)
+            self._last_intent = intent
+
+            # Speak response
+            self._speak_response(intent)
+
+        except Exception as exc:  # noqa: BLE001
+            _log.error("[VoiceSession] Processing error: %s", exc)
+            self._set_state(SessionState.ERROR)
+
+    # ─── Single-turn interaction ──────────────────────────────────────────
+
+    def listen_once(self) -> VoiceResult | None:
+        """
+        Perform a single listen-transcribe cycle.
+
+        Returns:
+            VoiceResult from transcription, or None if no audio captured.
+        """
+        if self._state not in (SessionState.IDLE, SessionState.WAIT_SPEECH):
+            _log.warning("[VoiceSession] listen_once called in state %s", self._state.value)
+            return None
+
+        self._set_state(SessionState.LISTENING)
+
+        try:
+            if self._stt is None:
+                _log.error("[VoiceSession] No STT provider")
+                self._set_state(SessionState.ERROR)
+                return None
+
+            # Gather audio until silence
+            silence_start: float | None = None
+            audio_chunks: list[bytes] = []
+            start_time = time.time()
+
+            while True:
+                if time.time() - start_time > self._max_listen_seconds:
+                    break
+
+                chunks = self._stt.get_audio_chunks()
+                if chunks:
+                    silence_start = None
+                    audio_chunks.extend(chunks)
+                elif audio_chunks:
+                    if silence_start is None:
+                        silence_start = time.time()
+                    elif time.time() - silence_start > self._silence_duration_s:
+                        break
+
+                time.sleep(0.01)
+
+            if not audio_chunks:
+                self._set_state(SessionState.IDLE)
+                return None
+
+            audio_data = b"".join(audio_chunks)
+            self._set_state(SessionState.PROCESSING)
+            result: VoiceResult = self._stt.transcribe(audio_data)
+
+            self._last_transcript = result.text
+            self._turn_count += 1
+            self._set_state(SessionState.IDLE)
+            return result
+
+        except Exception as exc:  # noqa: BLE001
+            _log.error("[VoiceSession] listen_once error: %s", exc)
+            self._set_state(SessionState.ERROR)
+            return None
+
+    # ─── Intent parsing ───────────────────────────────────────────────────
+
+    def _parse_intent(self, text: str) -> dict[str, Any]:
+        """
+        Parse transcribed text into an intent dict.
+
+        Routes to VoiceIntentDigestor if available, otherwise returns
+        a basic intent structure.
+        """
+        if self._intent_digestor is not None:
+            try:
+                particle = self._intent_digestor.ingest(text)
+                return {
+                    "raw_text": text,
+                    "particle_id": particle.id,
+                    "intent": particle.intent,
+                    "stage": particle.stage.value,
+                    "particle": particle,
+                }
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("[VoiceSession] Intent digestor error: %s", exc)
+
+        # Fallback: basic intent
+        return {
+            "raw_text": text,
+            "particle_id": f"VOICE-{uuid.uuid4().hex[:8].upper()}",
+            "intent": text,
+            "stage": "ingested",
+        }
+
+    # ─── TTS / Response ───────────────────────────────────────────────────
+
+    def speak(self, text: str) -> None:
+        """
+        Synthesize and play text as speech.
+
+        Args:
+            text: Text to speak.
+        """
+        if self._state == SessionState.SPEAKING:
+            _log.warning("[VoiceSession] Already speaking")
+            return
+
+        self._set_state(SessionState.SPEAKING)
+
+        try:
+            if self._tts is None:
+                _log.warning("[VoiceSession] No TTS provider configured")
+                self._set_state(SessionState.IDLE)
+                return
+
+            audio = self._tts.synthesize(text)
+            if audio:
+                self._tts.stream_audio(audio)
+            self._set_state(SessionState.IDLE)
+
+        except Exception as exc:  # noqa: BLE001
+            _log.error("[VoiceSession] speak error: %s", exc)
+            self._set_state(SessionState.ERROR)
+
+    def _speak_response(self, intent: dict[str, Any]) -> None:
+        """Generate and speak a response for a parsed intent."""
+        # Simple response: echo back the recognized intent
+        response_text = f"Understood: {intent.get('intent', 'no intent')}"
+        self.speak(response_text)
+
+    # ─── Session control ──────────────────────────────────────────────────
+
+    def activate(self) -> None:
+        """Activate session from idle (wake word or manual trigger)."""
+        if self._state != SessionState.IDLE:
+            return
+        self._set_state(SessionState.WAIT_SPEECH)
+        if self._wake_callback:
+            try:
+                self._wake_callback()
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("[VoiceSession] Wake callback error: %s", exc)
+
+    def reset(self) -> None:
+        """Reset session to idle state and clear buffers."""
+        self.stop_continuous()
+        with self._state_lock:
+            self._state = SessionState.IDLE
+        with self._buffer_lock:
+            self._audio_buffer.clear()
+        self._last_transcript = ""
+        self._last_intent = None
+        _log.info("[VoiceSession] Session reset")
+
+    def get_session_info(self) -> dict[str, Any]:
+        """Return current session metadata."""
+        with self._state_lock:
+            return {
+                "session_id": self._session_id,
+                "state": self._state.value,
+                "turn_count": self._turn_count,
+                "continuous_mode": self._continuous_mode,
+                "wake_word": self._wake_word,
+                "last_transcript": self._last_transcript,
+                "created_at": self._created_at,
+                "uptime_seconds": round(time.time() - self._created_at, 3),
+            }
+
+
+__all__ = [
+    "SessionState",
+    "VoiceSessionManager",
+]

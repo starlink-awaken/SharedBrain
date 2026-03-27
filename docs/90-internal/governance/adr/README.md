@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L3
 Domain: docs/internal/governance/adr
 Status: ACTIVE
-Updated: 2026-03-26
+Updated: 2026-03-27
 Authority: docs/90-internal/AGENTS.md
 Keywords: [adr, architecture-decision, governance, internal]
 Summary: ADR directory navigator for internal architecture decisions and related RFCs.
@@ -21,6 +21,7 @@ Summary: ADR directory navigator for internal architecture decisions and related
 |------|------|---------|
 | `README.md` | ADR 总入口 | 首次进入 ADR 目录 |
 | `ADR-*.md` | 架构决策记录 | 查阅或新增架构决策 |
+| `ADR-020-coordination-lifeform-layers.md` | Coordination / Lifeform 分层决策 | 引入 vNext 正式语义层 |
 | `RFC-*.md` | 治理提案 / 兼容 RFC | 需要讨论治理路径时 |
 
 ## ✍️ 操作规范
@@ -46,6 +47,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/go
 - [ADR-001-layer-dependency-arrow.md](ADR-001-layer-dependency-arrow.md) — 早期层依赖箭头决策
 - [ADR-006-bos-uri-protocol.md](ADR-006-bos-uri-protocol.md) — BOS-URI 协议
 - [ADR-019-llm-rate-limit-retry.md](ADR-019-llm-rate-limit-retry.md) — LLM 限流重试策略
+- [ADR-020-coordination-lifeform-layers.md](ADR-020-coordination-lifeform-layers.md) — Coordination / Sovereign Lifeform 正式分层
 - [RFC-001-unify-zcore-rfc-pipeline-path.md](RFC-001-unify-zcore-rfc-pipeline-path.md) — RFC 示例
 
 ## 🔄 如何更新本文件

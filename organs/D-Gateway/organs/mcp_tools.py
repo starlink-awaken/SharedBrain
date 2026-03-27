@@ -433,6 +433,62 @@ def tool_tasks_list(params: dict, ctx: ToolContext) -> dict:
     return tool_tasks_handler(params, ctx)
 
 
+def tool_voice_speak(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+    """MCP handler for voice/speak — synthesize and play text as speech."""
+    try:
+        from organs.D_Voice.tts.tts_provider import TTSProviderFactory
+        from organs.D_Voice.interfaces.voice_io import VoiceConfig
+    except ImportError:
+        return {"error": "D-Voice TTS not available", "success": False}
+
+    try:
+        provider_type = params.get("provider", "elevenlabs")
+        config = VoiceConfig(provider_type=provider_type, metadata=params.get("config", {}))
+        factory = TTSProviderFactory()
+        tts = factory.create(provider_type, config)
+        text = params.get("text", "")
+        audio = tts.synthesize(text)
+        if audio:
+            tts.stream_audio(audio)
+        return {"success": True, "provider": provider_type, "text_length": len(text)}
+    except Exception as exc:  # noqa: BLE001
+        _log.error("[MCPToolRegistry] voice/speak error: %s", exc)
+        return {"error": str(exc), "success": False}
+
+
+def tool_voice_session_info(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+    """MCP handler for voice/session_info — return current voice session state."""
+    try:
+        from organs.D_Voice.voice_session_manager import VoiceSessionManager
+    except ImportError:
+        return {"error": "VoiceSessionManager not available", "success": False}
+
+    try:
+        session = VoiceSessionManager()
+        return {"success": True, **session.get_session_info()}
+    except Exception as exc:  # noqa: BLE001
+        return {"error": str(exc), "success": False}
+
+
+def tool_voice_intent_digest(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+    """MCP handler for voice/intent_digest — convert transcribed text to intent."""
+    try:
+        from organs.D_Voice.voice_intent_digestor import VoiceIntentDigestor
+        from organs.D_Voice.interfaces.voice_io import VoiceResult
+    except ImportError:
+        return {"error": "VoiceIntentDigestor not available", "success": False}
+
+    try:
+        text = params.get("text", "")
+        result = VoiceResult(text=text, confidence=params.get("confidence", 1.0))
+        digestor = VoiceIntentDigestor()
+        intent_data = digestor.digest(result)
+        return {"success": True, **intent_data}
+    except Exception as exc:  # noqa: BLE001
+        _log.error("[MCPToolRegistry] voice/intent_digest error: %s", exc)
+        return {"error": str(exc), "success": False}
+
+
 def tool_swarm_dispatch(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     try:
         ArterialOrchestrator = __import__(  # noqa: PLC0415, N806
@@ -523,6 +579,10 @@ def build_default_registry() -> MCPToolRegistry:
         ("governance/submit_request", tool_governance_submit_request, "domain"),
         ("evolution/status", tool_evolution_status, "domain"),
         ("swarm/dispatch", tool_swarm_dispatch, "domain"),
+        # --- Voice Tool registration ---
+        ("voice/speak", tool_voice_speak, "voice"),
+        ("voice/session_info", tool_voice_session_info, "voice"),
+        ("voice/intent_digest", tool_voice_intent_digest, "voice"),
     ]:
         reg.register(name, handler, cat)
     return reg
