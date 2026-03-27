@@ -57,9 +57,25 @@ class SessionState:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "SessionState":
+    def from_dict(cls, data: dict[str, Any]) -> SessionState:
         """Deserialize a plain dict back into SessionState."""
         return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
+
+
+@dataclass
+class SessionContinuityArtifact:
+    """Explicit continuity contract for persisted session state."""
+
+    artifact_type: str
+    scope: str
+    owner_id: str
+    session_id: str
+    twin_id: str
+    integrity: dict[str, Any] = field(default_factory=dict)
+    status: str = "explicit"
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
 
 
 class SignatureError(Exception):
@@ -123,10 +139,40 @@ class SessionStore(BaseMembrane):
 
     def _compute_checksum(self, state: SessionState) -> str:
         """Compute SHA256 checksum of serialized session for integrity."""
-        payload = json.dumps(state.to_dict(), sort_keys=True, default=str)
-        import hashlib
-
+        data = state.to_dict()
+        metadata = dict(data.get("metadata") or {})
+        metadata.pop("_continuity", None)
+        data["metadata"] = metadata
+        payload = json.dumps(data, sort_keys=True, default=str)
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    def _build_continuity_artifact(
+        self,
+        state: SessionState,
+        *,
+        checksum: str,
+        signed: bool,
+        verified: bool = False,
+        storage_path: str | None = None,
+        status: str = "explicit",
+    ) -> SessionContinuityArtifact:
+        owner_id = str(state.metadata.get("owner_id") or state.twin_id)
+        integrity = {
+            "checksum": checksum,
+            "signed": signed,
+            "verified": verified,
+        }
+        if storage_path:
+            integrity["storage_path"] = storage_path
+        return SessionContinuityArtifact(
+            artifact_type="session_state",
+            scope="session",
+            owner_id=owner_id,
+            session_id=state.session_id,
+            twin_id=state.twin_id,
+            integrity=integrity,
+            status=status,
+        )
 
     # --------------------------------------------------------------------------
     # Core operations
@@ -152,7 +198,8 @@ class SessionStore(BaseMembrane):
             session.version += 1
 
             data = session.to_dict()
-            data["_checksum"] = self._compute_checksum(session)
+            checksum = self._compute_checksum(session)
+            data["_checksum"] = checksum
             data["_saved_at"] = datetime.now(UTC).isoformat()
 
             if sign:
@@ -161,6 +208,15 @@ class SessionStore(BaseMembrane):
                 data["_sig_version"] = self.SIGNATURE_VERSION
 
             path = self._session_path(session.session_id)
+            continuity = self._build_continuity_artifact(
+                session,
+                checksum=checksum,
+                signed=sign,
+                storage_path=str(path),
+            )
+            data.setdefault("metadata", {})
+            data["metadata"]["_continuity"] = continuity.to_dict()
+            session.metadata["_continuity"] = continuity.to_dict()
             path.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
 
             _log.info("Session %s saved (version=%d, device=%s)", session.session_id, session.version, session.device_id)
@@ -171,6 +227,7 @@ class SessionStore(BaseMembrane):
                 "checksum": data["_checksum"],
                 "signed": sign,
                 "path": str(path),
+                "continuity": continuity.to_dict(),
             }
 
     def restore(
@@ -202,24 +259,45 @@ class SessionStore(BaseMembrane):
             # Verify checksum
             stored_checksum = raw.pop("_checksum", None)
             data = {k: v for k, v in raw.items() if not k.startswith("_")}
-            recomputed = hashlib.sha256(
-                json.dumps(data, sort_keys=True, default=str).encode("utf-8")
-            ).hexdigest()
+            state = SessionState.from_dict(data)
+            recomputed = self._compute_checksum(state)
 
             if stored_checksum and stored_checksum != recomputed:
                 return None, "Session checksum mismatch — data may be corrupted"
 
+            checksum_verified = True
             # Verify signature if requested
             if verify and "_signature" in raw:
                 # Reconstruct signable from non-underscore fields
-                state = SessionState.from_dict(data)
                 signable = self._build_signable(state)
                 expected_sig = self._sign(signable)
 
                 if not hmac.compare_digest(expected_sig, raw["_signature"]):
                     return None, "Session signature verification failed"
 
-            state = SessionState.from_dict(data)
+            continuity_raw = state.metadata.get("_continuity")
+            if isinstance(continuity_raw, dict):
+                continuity = dict(continuity_raw)
+                continuity.setdefault("artifact_type", "session_state")
+                continuity.setdefault("scope", "session")
+                continuity.setdefault("owner_id", str(state.metadata.get("owner_id") or state.twin_id))
+                continuity.setdefault("session_id", state.session_id)
+                continuity.setdefault("twin_id", state.twin_id)
+                integrity = continuity.setdefault("integrity", {})
+                integrity.setdefault("checksum", stored_checksum or recomputed)
+                integrity["verified"] = checksum_verified
+                integrity["signed"] = "_signature" in raw
+                continuity.setdefault("status", "explicit")
+            else:
+                continuity = self._build_continuity_artifact(
+                    state,
+                    checksum=stored_checksum or recomputed,
+                    signed="_signature" in raw,
+                    verified=checksum_verified,
+                    storage_path=str(path),
+                    status="reconstructed",
+                ).to_dict()
+            state.metadata["_continuity"] = continuity
             return state, None
 
     def exists(self, session_id: str) -> bool:

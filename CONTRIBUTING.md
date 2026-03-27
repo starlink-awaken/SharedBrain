@@ -69,7 +69,7 @@ make docs           # 本地文档预览
 3. Keep changes surgical and architecture-safe.
 4. Re-run the relevant validation commands.
 5. Update user-facing docs when behavior changes.
-6. Open a PR with a concise summary, evidence, and rollout notes.
+6. Open a PR with a concise summary, evidence, rollout notes, and architecture impact classification.
 
 ## Architecture rules that contributors must keep
 
@@ -79,12 +79,24 @@ make docs           # 本地文档预览
 - New Python files must include YAML frontmatter
 - Cross-domain runtime calls should prefer `bos://` dispatch over direct coupling
 
+## Required architecture impact summary
+
+If your PR touches runtime behavior, contracts, operator surfaces, or architecture/governance docs, include this summary in the PR body:
+
+- impacted layer(s): `Surface / Coordination / Lifeform / Domain / Kernel / Constitution`
+- impacted HIVE-CONTINUUM seam(s): `Multimodal / Continuity / Federation / Legacy / N/A`
+- canonical contract / truth object touched
+- blast radius: `local / device / node / family / cluster`
+- a short note on why `surface != truth` still holds
+
 ## Pull request checklist
 
 - Tests added or updated for the behavior change
-- `ruff check` passes for touched files
+- `ruff check . 2>&1 | grep -v E902` passes
 - `python3 bin/metadata_audit.py --strict` stays green
 - README, CLI docs, or operator docs updated if needed
+- PR description identifies impacted layer(s) and HIVE-CONTINUUM seam(s)
+- PR description names the canonical contract / truth object and blast radius
 - No unrelated refactors bundled into the PR
 
 ## Maintainer and OSS readiness references

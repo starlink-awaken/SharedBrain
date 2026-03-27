@@ -19,9 +19,28 @@ import logging
 import re
 from typing import Any
 
-from .interfaces.voice_io import VoiceResult
+from .interfaces.voice_io import VoiceResult, voice_perception_surface_contract
 
 _log = logging.getLogger(__name__)
+
+
+def _voice_context_snapshot(context: dict[str, Any] | None) -> dict[str, Any]:
+    """Return the explicit, testable voice context passed across the boundary."""
+    ctx = context or {}
+    snapshot = {
+        "session_id": str(ctx.get("session_id", "")),
+        "controller_session_id": str(ctx.get("controller_session_id", "")),
+        "controller_node_id": str(ctx.get("controller_node_id", "")),
+        "control_plane": str(ctx.get("control_plane", "voice")),
+        "owner_id": str(ctx.get("owner_id", "")),
+        "hive_id": str(ctx.get("hive_id", "")),
+        "device_id": str(ctx.get("device_id", "")),
+        "twin_id": str(ctx.get("twin_id", "")),
+        "source": str(ctx.get("source", "")),
+        "surface_role": "voice",
+        "surface_classification": "perception",
+    }
+    return snapshot
 
 
 class VoiceIntentDigestor:
@@ -93,9 +112,26 @@ class VoiceIntentDigestor:
         Returns:
             Dict with intent classification, particle data, and routing hints.
         """
+        ctx = context or {}
+        context_snapshot = _voice_context_snapshot(ctx)
+        surface = voice_perception_surface_contract(
+            session_id=context_snapshot["session_id"],
+            owner_id=context_snapshot["owner_id"],
+            metadata={
+                key: ctx[key]
+                for key in ("source", "device_id", "channel")
+                if key in ctx and ctx[key] not in (None, "")
+            },
+        ).to_dict()
         text = voice_result.text.strip()
         if not text:
-            return {"intent": None, "classification": "empty", "particle": None}
+            return {
+                "intent": None,
+                "classification": "empty",
+                "particle": None,
+                "surface": surface,
+                "context_snapshot": context_snapshot,
+            }
 
         # Step 1: Fast-path voice command classification
         for cmd_name, pattern, capability in self.COMMAND_PATTERNS:
@@ -108,10 +144,11 @@ class VoiceIntentDigestor:
                     "capability": capability,
                     "confidence": voice_result.confidence,
                     "particle": None,
+                    "surface": surface,
+                    "context_snapshot": context_snapshot,
                 }
 
         # Step 2: Full ingestion through IntentDigestor
-        ctx = context or {}
         ctx.update({
             "voice_language": voice_result.language,
             "voice_duration_s": voice_result.duration_seconds,
@@ -134,6 +171,8 @@ class VoiceIntentDigestor:
                         "confidence": voice_result.confidence,
                         "duration_s": voice_result.duration_seconds,
                     },
+                    "surface": surface,
+                    "context_snapshot": context_snapshot,
                 }
             except Exception as exc:  # noqa: BLE001
                 _log.warning("[VoiceIntentDigestor] Digestor error: %s", exc)
@@ -150,6 +189,8 @@ class VoiceIntentDigestor:
                 "confidence": voice_result.confidence,
                 "duration_s": voice_result.duration_seconds,
             },
+            "surface": surface,
+            "context_snapshot": context_snapshot,
         }
 
     def ingest(

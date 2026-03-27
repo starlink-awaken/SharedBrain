@@ -45,15 +45,16 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
+from nucleus.interfaces.surface_contract import SurfaceContract
+
 # ---------------------------------------------------------------------------
 # FastAPI + WebSocket + HTTP client
 # ---------------------------------------------------------------------------
 
 try:
-    from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, status
+    from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
     from fastapi.responses import HTMLResponse, JSONResponse
     from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-    from starlette.routing import Route
 except ImportError:
     print("ERROR: fastapi is required. Install with: pip install fastapi uvicorn", file=sys.stderr)
     sys.exit(1)
@@ -133,6 +134,41 @@ _DASHBOARD_HOST = os.environ.get("BOS_DASHBOARD_HOST", "127.0.0.1")
 _DAEMON_URL = os.environ.get("BOS_DAEMON_URL", "http://127.0.0.1:7420")
 _JWT_SECRET = os.environ.get("BOS_DASHBOARD_JWT_SECRET", "")
 _JWT_ISSUER = os.environ.get("BOS_DASHBOARD_JWT_ISSUER", "sharedbrain-gateway")
+
+
+def dashboard_surface_contract(
+    *,
+    session_id: str = "",
+    owner_id: str = "",
+    metadata: dict[str, Any] | None = None,
+) -> SurfaceContract:
+    """Return the explicit, non-canonical dashboard ingress binding."""
+    return SurfaceContract.dashboard(
+        session_id=session_id,
+        owner_id=owner_id,
+        metadata=metadata,
+    )
+
+
+def _read_voice_session_snapshots(
+    session_id: str | None = None,
+) -> tuple[list[dict[str, Any]], str | None]:
+    """Return read-only voice session observability snapshots for dashboard surfaces."""
+    try:
+        from organs.D_Voice.voice_session_manager import (
+            get_voice_session_snapshot,
+            list_voice_session_snapshots,
+        )
+    except ImportError as exc:
+        return [], f"Voice session surface unavailable: {exc}"
+
+    try:
+        if session_id:
+            snapshot = get_voice_session_snapshot(session_id)
+            return ([] if snapshot is None else [snapshot], None)
+        return (list_voice_session_snapshots(), None)
+    except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+        return [], f"Voice session snapshot read failed: {exc}"
 
 # ---------------------------------------------------------------------------
 # JWT Authentication
@@ -415,12 +451,15 @@ async def _publish_state() -> None:
         try:
             health = _daemon.get_health()
             metrics = _daemon.get_metrics_snapshot()
+            voice_sessions, voice_surface_error = _read_voice_session_snapshots()
 
             state = {
                 "type": "state_update",
                 "data": {
                     "health": health,
                     "metrics": metrics,
+                    "voice_sessions": voice_sessions,
+                    "voice_session_surface_error": voice_surface_error,
                     "online": _daemon.get_online_status()[0],
                     "ts": time.time(),
                 },
@@ -737,6 +776,19 @@ DASHBOARD_HTML = """<!DOCTYPE html>
                 </div>
             </div>
 
+            <!-- Voice Session Observability -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Voice Sessions</span>
+                    <span id="voice-session-summary" style="font-size:12px;color:var(--text-secondary)">Waiting for runtime state...</span>
+                </div>
+                <div class="panel-body">
+                    <div id="voice-sessions-list" class="log-area" style="max-height:260px">
+                        <div class="log-entry info">Waiting for voice session state...</div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Control Panel -->
             <div class="panel">
                 <div class="panel-header">
@@ -988,6 +1040,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             // Components
             const comps = health.components || {};
             renderComponents(comps);
+            renderVoiceSessions(data.voice_sessions || [], data.voice_session_surface_error || null);
 
             // Economy bars
             const balance = eu.balance || 0;
@@ -1026,6 +1079,58 @@ DASHBOARD_HTML = """<!DOCTYPE html>
                     <span class="info-key">${name}</span>
                     <span><span class="badge ${badgeClass}">${s}</span>${extra}</span>
                 </div>`;
+            }).join('');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => (
+                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+            ));
+        }
+
+        function renderVoiceSessions(sessions, surfaceError) {
+            const summary = document.getElementById('voice-session-summary');
+            const list = document.getElementById('voice-sessions-list');
+            if (surfaceError) {
+                summary.textContent = 'Surface degraded';
+                list.innerHTML = '<div class="log-entry error">' + escapeHtml(surfaceError) + '</div>';
+                return;
+            }
+            if (!sessions.length) {
+                summary.textContent = '0 active sessions';
+                list.innerHTML = '<div class="log-entry info">No active voice sessions.</div>';
+                return;
+            }
+
+            summary.textContent = sessions.length + ' active session' + (sessions.length === 1 ? '' : 's');
+            list.innerHTML = sessions.map(session => {
+                const lastHandoff = session.last_handoff || {};
+                const execution = lastHandoff.execution || {};
+                const executionState = execution.state || (lastHandoff.error ? 'error' : 'pending');
+                const badgeClass =
+                    executionState === 'completed' ? 'badge-healthy' :
+                    executionState === 'running' ? 'badge-degraded' :
+                    executionState === 'failed' || executionState === 'error' ? 'badge-unhealthy' :
+                    'badge-offline';
+                const taskId = lastHandoff.task_id || '-';
+                const workerId = execution.worker_id || '-';
+                const queueDepth = Number(session.queue_depth || 0);
+                const subscriptions = Number(session.result_subscription_count || 0);
+                const state = session.state || 'unknown';
+                return `
+                    <div class="info-row">
+                        <span class="info-key">${escapeHtml(session.session_id || '-')}</span>
+                        <span><span class="badge ${badgeClass}">${escapeHtml(executionState)}</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">state / queue</span>
+                        <span>${escapeHtml(state)} · q=${queueDepth} · sub=${subscriptions}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">task / worker</span>
+                        <span>${escapeHtml(taskId)} · ${escapeHtml(workerId)}</span>
+                    </div>
+                `;
             }).join('');
         }
 
@@ -1621,6 +1726,36 @@ async def api_memory_relationships(
 # ---------------------------------------------------------------------------
 
 
+@app.get("/api/voice/sessions")
+async def api_voice_sessions(
+    _user: dict = Depends(_get_current_user),
+    session_id: str | None = None,
+) -> JSONResponse:
+    """Expose read-only voice session observability for dashboard operators."""
+    sessions, error = await asyncio.to_thread(_read_voice_session_snapshots, session_id)
+    if error is not None:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "detail": error},
+        )
+
+    surface = dashboard_surface_contract(
+        session_id=session_id or "voice-session-observability",
+        metadata={
+            "resource": "voice_sessions",
+            "query_scope": "single" if session_id else "all",
+        },
+    )
+    return JSONResponse(
+        content={
+            "status": "success",
+            "surface": surface.to_dict(),
+            "sessions": sessions,
+            "count": len(sessions),
+        }
+    )
+
+
 @app.get("/api/control/approvals")
 async def api_control_approvals(
     _user: dict = Depends(_get_current_user),
@@ -1660,8 +1795,19 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
         # Send initial state
         health = _daemon.get_health()
         metrics = _daemon.get_metrics_snapshot()
+        voice_sessions, voice_surface_error = _read_voice_session_snapshots()
         await websocket.send_text(
-            json.dumps({"type": "state_update", "data": {"health": health, "metrics": metrics}})
+            json.dumps(
+                {
+                    "type": "state_update",
+                    "data": {
+                        "health": health,
+                        "metrics": metrics,
+                        "voice_sessions": voice_sessions,
+                        "voice_session_surface_error": voice_surface_error,
+                    },
+                }
+            )
         )
 
         # Keep connection alive and handle ping/pong

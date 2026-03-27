@@ -12,6 +12,7 @@ Authority: organs/D-Execution/AGENTS.md
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from dataclasses import asdict, dataclass, field
@@ -25,14 +26,16 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 _log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from .conflict_resolution import ConflictResolution, ResolutionStrategy
     from nucleus.Z_Microkernel.mesh.protocols.federation_state_syncer import VectorClock
     from organs.D_Memory.organs.core.crdt_engine import ORSet
 
-try:
     from .conflict_resolution import ConflictResolution, ResolutionStrategy
+
+try:
     from nucleus.Z_Microkernel.mesh.protocols.federation_state_syncer import VectorClock
     from organs.D_Memory.organs.core.crdt_engine import ORSet
+
+    from .conflict_resolution import ConflictResolution, ResolutionStrategy
     _HAS_CONFLICT_RESOLUTION = True
 except ImportError:
     ConflictResolution = None
@@ -70,8 +73,32 @@ class DeviceInfo:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "DeviceInfo":
+    def from_dict(cls, data: dict[str, Any]) -> DeviceInfo:
         return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
+
+
+@dataclass
+class SessionContinuityProjection:
+    """Projected continuity artifact for persisted or resolved session state."""
+
+    artifact_type: str
+    scope: str
+    owner_id: str
+    truth_owner: str
+    session_id: str
+    controller_session_id: str | None = None
+    controller_node_id: str | None = None
+    control_plane: str | None = None
+    hive_id: str | None = None
+    device_id: str | None = None
+    twin_id: str | None = None
+    source_surface: str | None = None
+    integrity: dict[str, Any] = field(default_factory=dict)
+    status: str = "explicit"
+    requires_review: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
 
 
 class SessionSync(BaseMembrane):
@@ -360,11 +387,51 @@ class SessionSync(BaseMembrane):
             Merged/resolved state dict
         """
         if self._conflict_resolver is None:
-            _log.warning("[SessionSync] No conflict resolver configured, using remote state")
-            return remote_state
+            _log.warning("[SessionSync] No conflict resolver configured; marking continuity as degraded")
+            return self._attach_continuity_artifact(
+                session_id=session_id,
+                state=remote_state,
+                owner_id=remote_state.get("owner_id") or local_state.get("owner_id"),
+                status="degraded",
+                integrity={
+                    "strategy": "no_conflict_resolver",
+                    "local_timestamp": local_timestamp,
+                    "remote_timestamp": remote_timestamp,
+                    "resolved": False,
+                },
+                requires_review=True,
+            )
 
-        return self._conflict_resolver.resolve_session_state(
-            session_id, local_state, remote_state, local_timestamp, remote_timestamp
+        versions = [
+            {
+                **local_state,
+                "device_id": local_state.get("device_id", "local"),
+                "owner_id": local_state.get("owner_id") or remote_state.get("owner_id"),
+                "last_active": local_timestamp,
+                "scope": "session",
+            },
+            {
+                **remote_state,
+                "device_id": remote_state.get("device_id", "remote"),
+                "owner_id": remote_state.get("owner_id") or local_state.get("owner_id"),
+                "last_active": remote_timestamp,
+                "scope": "session",
+            },
+        ]
+        resolution = self._conflict_resolver.resolve_session_state(session_id, versions)
+        winner = resolution.get("winner") if resolution.get("apply") else None
+        resolved_state = dict(winner) if isinstance(winner, dict) else dict(remote_state)
+        return self._attach_continuity_artifact(
+            session_id=session_id,
+            state=resolved_state,
+            owner_id=resolved_state.get("owner_id"),
+            status="resolved" if resolution.get("apply") else "unresolved",
+            integrity={
+                "strategy": str(resolution.get("strategy", "unknown")),
+                "conflict_id": resolution.get("conflict_id"),
+                "resolved": bool(resolution.get("apply")),
+            },
+            requires_review=not bool(resolution.get("apply")),
         )
 
     def set_conflict_strategy(self, strategy: Any) -> None:
@@ -391,7 +458,7 @@ class SessionSync(BaseMembrane):
     # Session state persistence
     # --------------------------------------------------------------------------
 
-    def save_session_state(self, state: dict[str, Any]) -> None:
+    def save_session_state(self, state: dict[str, Any]) -> dict[str, Any] | None:
         """
         Persist voice session state to disk for cross-device sync.
 
@@ -403,11 +470,82 @@ class SessionSync(BaseMembrane):
             return
 
         with self._lock:
+            session_file = self._registry_path.parent / f".session_{session_id}.json"
+            checksum = hashlib.sha256(
+                json.dumps(state, sort_keys=True, default=str).encode("utf-8")
+            ).hexdigest()
+            continuity = self._build_continuity_projection(
+                state=state,
+                artifact_type="session_sync_state",
+                status="explicit" if self._persist else "ephemeral",
+                integrity={
+                    "checksum": checksum,
+                    "persisted": self._persist,
+                    "registry_path": str(session_file),
+                },
+            )
             if self._persist:
-                session_file = Path(f".session_{session_id}.json")
                 data = {
                     **state,
                     "saved_at": datetime.now(UTC).isoformat(),
                 }
+                data["_continuity"] = continuity
                 session_file.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
                 _log.debug("[SessionSync] Session state saved for %s", session_id)
+            return continuity
+
+    def _attach_continuity_artifact(
+        self,
+        *,
+        session_id: str,
+        state: dict[str, Any],
+        owner_id: str | None,
+        status: str,
+        integrity: dict[str, Any],
+        requires_review: bool,
+    ) -> dict[str, Any]:
+        resolved_state = dict(state)
+        resolved_state["_continuity"] = self._build_continuity_projection(
+            state={**resolved_state, "session_id": session_id, "owner_id": owner_id},
+            artifact_type="session_sync_resolution",
+            status=status,
+            integrity=integrity,
+            requires_review=requires_review,
+        )
+        return resolved_state
+
+    def _build_continuity_projection(
+        self,
+        *,
+        state: dict[str, Any],
+        artifact_type: str,
+        status: str,
+        integrity: dict[str, Any],
+        requires_review: bool = False,
+    ) -> dict[str, Any]:
+        runtime_context = state.get("continuity_context", {})
+        if not isinstance(runtime_context, dict):
+            runtime_context = {}
+
+        def pick(key: str) -> Any:
+            return state.get(key) if state.get(key) is not None else runtime_context.get(key)
+
+        session_id = str(pick("session_id") or "")
+        projection = SessionContinuityProjection(
+            artifact_type=artifact_type,
+            scope=str(pick("scope") or pick("continuity_scope") or "session"),
+            owner_id=str(pick("owner_id") or pick("twin_id") or session_id),
+            truth_owner="D-Execution",
+            session_id=session_id,
+            controller_session_id=pick("controller_session_id"),
+            controller_node_id=pick("controller_node_id"),
+            control_plane=pick("control_plane"),
+            hive_id=pick("hive_id"),
+            device_id=pick("device_id"),
+            twin_id=pick("twin_id"),
+            source_surface=pick("source_surface"),
+            integrity=integrity,
+            status=status,
+            requires_review=requires_review,
+        )
+        return projection.to_dict()

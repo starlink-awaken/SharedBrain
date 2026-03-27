@@ -59,7 +59,7 @@ class ConflictRecord:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ConflictRecord":
+    def from_dict(cls, data: dict[str, Any]) -> ConflictRecord:
         return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
 
 
@@ -85,14 +85,14 @@ class VectorClock:
     def increment(self, node_id: str) -> None:
         self.clock[node_id] = self.clock.get(node_id, 0) + 1
 
-    def merge(self, other: "VectorClock") -> "VectorClock":
+    def merge(self, other: VectorClock) -> VectorClock:
         merged = VectorClock()
         all_nodes = set(self.clock.keys()) | set(other.clock.keys())
         for node in all_nodes:
             merged.clock[node] = max(self.clock.get(node, 0), other.clock.get(node, 0))
         return merged
 
-    def happens_before(self, other: "VectorClock") -> bool:
+    def happens_before(self, other: VectorClock) -> bool:
         """Returns True if self happened-before other (strict partial order)."""
         dominates = False
         for node in set(self.clock.keys()) | set(other.clock.keys()):
@@ -113,7 +113,7 @@ class LWWRegister:
     timestamp: float = 0.0
     node_id: str = ""
 
-    def merge(self, other: "LWWRegister") -> "LWWRegister":
+    def merge(self, other: LWWRegister) -> LWWRegister:
         if not isinstance(other, LWWRegister):
             return self
         if other.timestamp > self.timestamp:
@@ -138,7 +138,7 @@ class ORSet:
         for tag in to_remove:
             del self.items[tag]
 
-    def merge(self, other: "ORSet") -> "ORSet":
+    def merge(self, other: ORSet) -> ORSet:
         if not isinstance(other, ORSet):
             return self
         merged = ORSet(key=self.key, items=dict(self.items))
@@ -282,7 +282,7 @@ class ConflictResolution(BaseMembrane):
         self._record_conflict(
             conflict_id=str(uuid.uuid4()),
             entity_type="fact_triple",
-            entity_id="{0}|{1}|{2}".format(sub, pred, obj),
+            entity_id=f"{sub}|{pred}|{obj}",
             winner_id=winner.get("source_node_id"),
             loser_id=sorted_versions[1].get("source_node_id") if len(sorted_versions) > 1 else None,
             strategy_used="crdt_priority",
@@ -378,7 +378,7 @@ class ConflictResolution(BaseMembrane):
                     latest_ts[key] = ts_val
 
             for key, value in version.get("metadata", {}).items():
-                meta_key = "_meta_{0}".format(key)
+                meta_key = f"_meta_{key}"
                 if meta_key not in latest_ts or ts_val > latest_ts[meta_key]:
                     if meta_key not in merged:
                         merged[meta_key] = {}

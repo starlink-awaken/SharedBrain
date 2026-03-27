@@ -9,22 +9,29 @@ this module provides the public interface expected by the orchestrator.
 
 from __future__ import annotations
 
+import sqlite3
 import threading
 import time
 import uuid
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol
+
+
+class _FactGraphLike(Protocol):
+    """Minimal protocol for FactGraph instances used by ArenaEngine."""
+
+    def query(self, *, sub: str, pred: str) -> list[dict[str, Any]] | None: ...
 
 
 @dataclass
 class ArenaTask:
     task_id: str
     agent_id: str
-    payload: dict = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
     status: str = "pending"  # pending | running | done | failed
     created_at: float = field(default_factory=time.time)
     completed_at: float | None = None
-    result: Any = None
+    result: object | None = None
 
 
 class ArenaEngine:
@@ -45,7 +52,7 @@ class ArenaEngine:
     # Task lifecycle
     # ------------------------------------------------------------------
 
-    def submit(self, payload: dict, agent_id: str | None = None) -> str:
+    def submit(self, payload: dict[str, Any], agent_id: str | None = None) -> str:
         """Submit a task to the arena. Returns task_id."""
         task_id = str(uuid.uuid4())
         task = ArenaTask(
@@ -58,7 +65,7 @@ class ArenaEngine:
             self._tasks[task_id] = task
         return task_id
 
-    def complete(self, task_id: str, result: Any = None) -> bool:
+    def complete(self, task_id: str, result: object | None = None) -> bool:
         with self._lock:
             task = self._tasks.get(task_id)
             if task is None:
@@ -86,9 +93,9 @@ class ArenaEngine:
         with self._lock:
             return [t for t in self._tasks.values() if t.status == "running"]
 
-    def stats(self) -> dict:
+    def stats(self) -> dict[str, int | str]:
         with self._lock:
-            statuses = {}
+            statuses: dict[str, int] = {}
             for t in self._tasks.values():
                 statuses[t.status] = statuses.get(t.status, 0) + 1
             return {
@@ -109,7 +116,7 @@ class ArenaEngine:
     # Final review — holographic quality assessment
     # ------------------------------------------------------------------
 
-    def _get_fact_graph(self):
+    def _get_fact_graph(self) -> _FactGraphLike | None:
         """Hook for injecting a FactGraph in tests. Override or monkey-patch."""
         try:
             from organs.D_Memory.organs.fact_graph import FactGraph

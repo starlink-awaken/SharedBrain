@@ -1,13 +1,13 @@
 ---
 Type: LeafNavigator
 Status: ACTIVE
-Version: 1.0.0
+Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-03-26'
+Updated: '2026-03-27'
 Layer: L1
 Domain: docs
 Authority: docs/AGENTS.md
-Summary: Task backlog for the Hive Sovereignty Program.
+Summary: Task backlog for the Hive Sovereignty Program under the HIVE-CONTINUUM execution frame.
 Tags:
 - tasks
 - backlog
@@ -19,20 +19,22 @@ Tags:
 
 ## 🗺️ 位置与职责
 
-本文件是 Hive Sovereignty Program 的活跃任务清单，负责记录当前协议收束、运行治理、记忆主权、模板体系与蜂巢落地的执行面状态。
+本文件是 Hive Sovereignty Program 的活跃任务清单，负责记录 sovereignty 基础、HIVE-CONTINUUM seams、运行治理与第一实施 slice 的执行面状态。
 
 ## 📁 路由表
 
-- 总蓝图：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+- 下一阶段计划：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260327-hive-next-phase-plan.md`
+- 形式分层：`/Volumes/Workspace/SharedBrain/docs/20-architecture/40-vnext-layer-model.md`
+- contract map：`/Volumes/Workspace/SharedBrain/docs/20-architecture/41-hive-continuum-contract-map.md`
 - 当前任务清单：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
 - 核心协议：`/Volumes/Workspace/SharedBrain/docs/20-architecture/protocols/`
-- 记忆恢复摘要：`/Volumes/Workspace/SharedBrain/MEMORY/WORK/20260325-sovereign-hive-blueprint/PRD.md`
+- 发布准备：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md`
 
 ## ✍️ 操作规范
 
 - 只把已完成且有实现/测试/文档支撑的事项标记为完成。
 - 该文件用于执行面追踪，不替代蓝图和协议文档本身。
-- 涉及主权、记忆、装配、附身、collective runtime 的变更，应优先同步本任务清单和对应 contract。
+- 涉及主权、记忆、装配、附身、collective runtime、multimodal、continuity、federation、legacy 的变更，应优先同步本任务清单和对应 contract。
 
 ## Phase 1 — 定义期
 
@@ -270,18 +272,39 @@ Tags:
 - [x] 让 `bos genesis hive linkage` 暴露为个人主蜂巢与家庭中枢联动视图
 - [x] 为 `bos genesis hive linkage` 补齐 linkage CLI 契约测试
 
+## Phase 19 — HIVE-CONTINUUM Wave-2 Convergence
+
+- [x] 将 `Project HIVE-CONTINUUM / 蜂巢连续体计划` 吸收到 active program 入口与 next-phase plan
+- [x] 为 `release-readiness-checklist.md`、`CONTRIBUTING.md`、`.github/PULL_REQUEST_TEMPLATE.md` 建立 seam-aware review vocabulary
+- [x] 为 `Multimodal Surface Mesh × Continuity Plane` 建立第一实施 slice 的 contract/test/run backlog
+- [x] 收束 `D-Voice / dashboard / cockpit / MCP` 的 surface ownership、truth boundary 与 blast radius
+- [x] 收束 `session_store / session_sync / context_migration / conflict_resolution` 的 continuity contract、scope 与 validation path
+- [x] 建立 `Voice Session Particle Registry × Worker Handoff Seam` 的 session-aware queue / dispatch backlog
+- [x] 收束 `voice_session_particle_queue / worker_dispatcher` 的 ownership、ephemeral queue boundary 与 validation path
+- [x] 将 queued handoff 的 continuity / `PossessionMultiSession` cohort context 投影到 dispatch envelope，并补齐 focused validation
+- [x] 打通 `VoiceSessionManager → queue → WorkerDispatcher` 的 live handoff path，并把 queue depth / handoff result 暴露到 session observability
+- [x] 为 live voice handoff bootstrap canonical `TaskRecord`，让 dispatch / recovery / future ack 共享 `D-Execution` truth object
+- [x] 将 worker execution result 回流到 session observability / continuity snapshot，并与 canonical `TaskRecord` 收敛
+- [x] 引入 task-scoped `ResultBus` drain，把真实 worker result event 收敛到 `TaskRecord + last_handoff + continuity snapshot`
+- [x] 基于 live dispatch 的 task→worker 绑定自动订阅 `ResultBus` callback，让 completion event 无需手工 converge 即可回流
+- [x] 为 dashboard 增加只读 voice session observability surface（`/api/voice/sessions` + `state_update.voice_sessions`），让 operator 能看到 live handoff/completion mirror 而不改变 truth ownership
+- [x] 为 callback-driven completion 加入 task-scoped unsubscribe / session reset cleanup，防止 `ResultBus` callback 在长生命周期 runtime 中泄漏
+- [x] 将 voice session observability 真正渲染到 dashboard inline panel，并暴露 active callback subscription count 供 operator 观察 callback lifecycle
+- [ ] 为 federation / legacy 后续 slices 建立 owner domain、success criteria 与 validation plan
+
 ## 验收原则
 
 - 不把终局愿景误写成当前已完成能力
 - 不用大规模重构替代协议收束
 - 每个阶段都必须有权威文档、测试策略和 gate 说明
+- 每个 HIVE-CONTINUUM 相关阶段都必须回答 impacted seam、truth object、owner domain 与 blast radius
 
 ## 🔗 依赖关系
 
 - 上位依赖：`/Volumes/Workspace/SharedBrain/SOUL.md`
-- 蓝图依赖：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
-- 协议依赖：`/Volumes/Workspace/SharedBrain/docs/20-architecture/protocols/`
-- 实现依赖：`nucleus/interfaces/`、`organs/D-Memory/`、`organs/D-Execution/`、`organs/D-Gateway/`
+- 蓝图依赖：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260327-hive-next-phase-plan.md`
+- 协议依赖：`/Volumes/Workspace/SharedBrain/docs/20-architecture/40-vnext-layer-model.md`、`/Volumes/Workspace/SharedBrain/docs/20-architecture/41-hive-continuum-contract-map.md`
+- 实现依赖：`nucleus/interfaces/`、`organs/D-Memory/`、`organs/D-Execution/`、`organs/D-Gateway/`、`organs/D-Voice/`
 
 ## ✅ 验证与测试
 
@@ -289,15 +312,16 @@ Tags:
   - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
 - 协议相关测试：
   - `python3 -m pytest tests/unit/nucleus/ tests/unit/organs/D-Memory/ tests/unit/organs/D-Execution/ -q --override-ini="addopts="`
+  - `python3 -m pytest tests/unit/organs/D-Governance/ tests/unit/nucleus/test_dashboard_enhancement.py -q --override-ini="addopts="`
 
 ## 📚 文档位置
 
-- 蓝图：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+- 下一阶段计划：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260327-hive-next-phase-plan.md`
 - 本任务清单：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
-- 协议目录：`/Volumes/Workspace/SharedBrain/docs/20-architecture/protocols/`
+- 协议目录：`/Volumes/Workspace/SharedBrain/docs/20-architecture/`
 
 ## 🔄 如何更新本文件
 
 - 执行状态变化时同步更新对应条目和 `Updated:` 字段。
-- 新增工作流或阶段时，优先保持与蓝图和协议命名一致。
+- 新增工作流或阶段时，优先保持与蓝图、seam 命名和协议命名一致。
 - 修改后至少重新运行本文件的 `context_compiler --validate`。

@@ -21,6 +21,14 @@ Together the recommended architecture is expressed as:
 6. **Sovereign Lifeform Layer** — cross-domain hive/lifeform overlay
 7. **External Surfaces Layer** — `bin/`, CLI, daemon, API, MCP, cockpit
 
+The current second-stage extension is now named **Project HIVE-CONTINUUM / 蜂巢连续体计划**.
+It keeps the same stack, but makes four additional seams explicit:
+
+- **Multimodal Surface Mesh** — `D-Voice`, dashboard, voice MCP ingress
+- **Continuity Plane** — session persistence, sync, migration, conflict convergence
+- **Federation & Collective Cognition Plane** — family hive, deliberation, federated cognition
+- **Legacy Continuity Subplane** — export, transfer, archive, restore
+
 ## Core Principles
 
 ### Constitution Before Capability
@@ -64,11 +72,23 @@ flowchart TB
 | **Constitution & Law Layer** | Axioms, intent, governance law | `SOUL.md`, `nucleus/Z-Core` |
 | **Primal Substrate Layer** | Base membrane, events, primordial substrate | `nucleus/Z-Spore` |
 
+## Active Extension — Project HIVE-CONTINUUM
+
+ADR-020 remains valid, but current code makes three wave-2 seams and one subplane explicit:
+
+- **Multimodal Surface Mesh** — `organs/D-Voice/**`, `bin/bos_web_dashboard.py`, voice handlers in `organs/D-Gateway/organs/mcp_tools.py`
+- **Continuity Plane** — `session_store.py`, `session_sync.py`, `context_migration.py`, `conflict_resolution.py`
+- **Federation & Collective Cognition Plane** — `family_hive.py`, `collective_mind.py`, `queen_system.py`
+- **Legacy Continuity Subplane** — `legacy_keeper.py`
+
+These are not new root runtime domains. They are reviewable semantic seams crossing External Surfaces, Coordination, Sovereign Lifeform, and their owning domains.
+
 ## Key Architecture Documents
 
 ### Core Architecture
 - [B-OS Architecture](docs/20-architecture/README.md) - Detailed system design with layer decomposition, domain responsibilities, and communication patterns
 - [vNext Layer Model](docs/20-architecture/40-vnext-layer-model.md) - Recommended formal layering with Coordination and Sovereign Lifeform overlays
+- [HIVE-CONTINUUM Contract Map](docs/20-architecture/41-hive-continuum-contract-map.md) - Contract routing for multimodal surfaces, continuity, federation, and legacy continuity
 
 ### Technical Blueprint
 - [Technical Blueprint](docs/20-architecture/38-technical-blueprint.md) - Implementation blueprint covering component specifications, data models, and integration patterns
@@ -100,6 +120,7 @@ flowchart TB
 | D-Governance | Decision making | CognitiveLoop, HarvestScheduler, Evolution Metrics |
 | D-Harvest | Knowledge harvesting | HarvestScheduler, Web/API/Document Harvesters |
 | D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (deprecated), KnowledgeToTripleTransformer |
+| D-Voice | Multimodal voice ingress | VoiceSessionManager, VoiceIntentDigestor, WhisperAdapter, TTS/STT provider factories |
 
 ## Cognitive Functions Architecture
 

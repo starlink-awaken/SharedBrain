@@ -82,6 +82,11 @@ ADR-020 已正式承认：
 - MCP-exposed voice actions
 - future multimodal ingress convergence
 
+术语约束：
+- `dashboard` 默认指 observability surface
+- `cockpit` 默认指 sovereign control surface
+- 二者不得再被当作同义词混用
+
 ### 2. Continuity Plane
 
 负责：

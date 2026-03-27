@@ -1,21 +1,57 @@
-## Description
-Please provide a brief summary of the changes in this pull request. Explain what you fixed or what new feature you added.
+## Summary
+Please provide a concise description of what changed and why.
 
 ## Related Issues
 Closes #[Issue Number]
 
-## 🧬 SOUL.md Philosophy & Physical Laws Check
-SharedBrain B-OS is not a normal software project; it is a digital lifeform built on strict physical laws.
-Please confirm your alignment before we review your code:
+## Architecture Impact
 
-- [ ] **Rule-A (Aesthetics)**: My code is highly symmetrical, cohesive, and does not introduce unnecessary entropy.
-- [ ] **BaseMembrane Compliance**: My code does NOT attempt to bypass the `BaseMembrane` or directly manipulate the `EnergyLedger` outside of standard `BOS-URI` protocols.
-- [ ] **No Hallucinations**: I have verified that this code executes deterministically and creates real physical value (no placeholders/slop).
+### Layer(s) impacted
+- [ ] Surface
+- [ ] Coordination
+- [ ] Lifeform
+- [ ] Domain
+- [ ] Kernel
+- [ ] Constitution
 
-## Checklist
-- [ ] My code follows the project's coding style (Black/Flake8).
-- [ ] I have added or updated tests to cover my changes.
-- [ ] All new and existing tests pass locally (`pytest`).
-- [ ] I have updated the documentation (and Archetype YAMLs if applicable) accordingly.
-- [ ] Tested against current version (v5.5.0+)
-- [ ] `make check` passes (lint + type-check + audit)
+### HIVE-CONTINUUM seam(s)
+- [ ] Multimodal Surface Mesh
+- [ ] Continuity Plane
+- [ ] Federation & Collective Cognition Plane
+- [ ] Legacy Continuity Subplane
+- [ ] N/A
+
+### Canonical contract / truth object touched
+- Contract / object:
+
+### Blast radius
+- [ ] local
+- [ ] device
+- [ ] node
+- [ ] family
+- [ ] cluster
+
+### `surface != truth` note
+- Explain how ingress / UI / MCP / CLI / dashboard / cockpit surfaces remain separate from canonical truth ownership.
+
+## 🧬 SOUL & Runtime Law Check
+
+- [ ] I preserved `organs/D-* -> nucleus/Z-Microkernel -> nucleus/Z-Core -> nucleus/Z-Spore`
+- [ ] I did not introduce a new root runtime domain, delete architecture symlinks, or add `sys.path.insert(...)`-style path hacks
+- [ ] If I touched surface code, I kept ingress separate from canonical state ownership
+- [ ] If I touched continuity / federation / legacy semantics, I documented owner domain and validation impact
+
+## Validation
+
+- [ ] I added or updated tests to cover the change
+- [ ] I ran the relevant `pytest` command(s)
+- [ ] `ruff check . 2>&1 | grep -v E902` passes
+- [ ] `python3 bin/metadata_audit.py --strict` passes
+- [ ] I updated relevant docs / navigators / CLI help
+- [ ] I ran the relevant `context_compiler --validate` command(s) when editing navigator docs
+
+## Rollout / Risk
+
+- Risk summary:
+- Rollback / downgrade path:
+- Observability / audit notes:

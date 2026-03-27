@@ -7,16 +7,22 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import json
 import logging
 import sqlite3
 import threading
 import time
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.arterial_orchestrator")
+
+if TYPE_CHECKING:
+    from organs.D_Execution.organs.engine.possession_multi_session import PossessionMultiSession
+    from organs.D_Execution.organs.voice_session_particle_queue import QueuedSessionParticle
 
 try:
     from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
@@ -31,12 +37,19 @@ class WorkerDispatcher:
 
     _DEGRADED_EU_BUDGET_CAP = 0.5
 
-    def __init__(self, store, registry, semantic_orchestrator=None) -> None:
+    def __init__(
+        self,
+        store,
+        registry,
+        semantic_orchestrator=None,
+        session_particle_queue=None,
+    ) -> None:
         self._store = store
         self._registry = registry
         self._semantic_orchestrator = semantic_orchestrator
         self._swarm_manager = None
         self._swarm_lock = threading.Lock()
+        self._session_particle_queue = session_particle_queue
 
     def recruit_symphony_master(self, vision_id: str) -> str | None:
         if self._semantic_orchestrator and hasattr(self._semantic_orchestrator, "_matcher"):
@@ -79,19 +92,106 @@ class WorkerDispatcher:
             _log.warning("SynapseRegistry query failed: %s", exc)
         return None
 
-    async def send_single_task(self, tid: str, summary: str, cap: str) -> bool:
+    def _build_handoff_payload(
+        self,
+        entry: QueuedSessionParticle,
+        *,
+        possession_session_manager: PossessionMultiSession | None = None,
+    ) -> dict[str, Any]:
+        handoff_payload: dict[str, Any] = {
+            "session_id": entry.session_id,
+            "source_surface": entry.source_surface,
+            "continuity_context": dict(entry.continuity_context),
+        }
+        context_snapshot = getattr(entry.particle, "context_snapshot", {})
+        if isinstance(context_snapshot, dict) and context_snapshot:
+            handoff_payload["context_snapshot"] = dict(context_snapshot)
+
+        controller_session_id = str(entry.continuity_context.get("controller_session_id", "")).strip()
+        if possession_session_manager is None or not controller_session_id:
+            return handoff_payload
+
+        worker_sessions = possession_session_manager.get_worker_sessions(controller_session_id)
+        worker_session_ids = [session.session_id for session in worker_sessions]
+        handoff_payload["controller_session_id"] = controller_session_id
+        handoff_payload["worker_cohort_session_ids"] = worker_session_ids
+        handoff_payload["worker_cohort_size"] = len(worker_session_ids)
+        return handoff_payload
+
+    def _bootstrap_handoff_task_record(
+        self,
+        tid: str,
+        summary: str,
+        cap: str,
+        *,
+        handoff_context: dict[str, Any] | None = None,
+    ) -> None:
+        store_get = getattr(self._store, "get", None)
+        store_save = getattr(self._store, "save", None)
+        if not callable(store_get) or not callable(store_save):
+            return
+        if store_get(tid) is not None:
+            return
+
+        from organs.D_Execution.organs.engine.task_store import TaskRecord, TaskState
+
+        source_surface = (
+            str(handoff_context.get("source_surface", "")).strip() if handoff_context else ""
+        )
+        task_type = f"{source_surface}_handoff" if source_surface else "session_handoff"
+        record = TaskRecord(
+            task_id=tid,
+            intent=summary,
+            state=TaskState.pending,
+            role_id=cap,
+            task_type=task_type,
+        )
+        store_save(record)
+
+    def get_task_snapshot(self, task_id: str) -> dict[str, Any] | None:
+        store_get = getattr(self._store, "get", None)
+        if not callable(store_get):
+            return None
+        record = store_get(task_id)
+        if record is None:
+            return None
+        return {
+            "task_id": record.task_id,
+            "state": record.state.value,
+            "worker_id": record.worker_id,
+            "role_id": record.role_id,
+            "task_type": record.task_type,
+        }
+
+    async def send_single_task(
+        self,
+        tid: str,
+        summary: str,
+        cap: str,
+        handoff_context: dict[str, Any] | None = None,
+    ) -> bool:
         from organs.D_Execution.organs.engine.task_store import TaskState
 
+        if handoff_context is not None:
+            self._bootstrap_handoff_task_record(
+                tid,
+                summary,
+                cap,
+                handoff_context=handoff_context,
+            )
         target = self.resolve_target(tid, cap)
         if target:
             _log.info("📡 [Orchestrator] 发射物理任务: %s → %s", summary, target)
             from nucleus.interfaces.synapse import MessageEnvelope
 
+            payload: dict[str, Any] = {"task_id": tid, "summary": summary, "action": "execute"}
+            if handoff_context:
+                payload["handoff"] = copy.deepcopy(handoff_context)
             envelope = MessageEnvelope(
                 source="Orchestrator",
                 target=target,
                 type="COMMAND",
-                payload={"task_id": tid, "summary": summary, "action": "execute"},
+                payload=payload,
                 eu_budget=50.0,
             )
             msg_id = await asyncio.get_running_loop().run_in_executor(
@@ -101,6 +201,80 @@ class WorkerDispatcher:
                 self._store.transition(tid, TaskState.running, worker_id=target)
                 return True
         return False
+
+    def record_execution_outcome(
+        self,
+        task_id: str,
+        *,
+        result: Any | None = None,
+        error: str | None = None,
+    ) -> dict[str, Any]:
+        from organs.D_Execution.organs.engine.task_store import TaskState
+
+        if not hasattr(self._store, "transition") or not hasattr(self._store, "get"):
+            raise RuntimeError("task store unavailable for execution outcome")
+
+        if error:
+            self._store.transition(task_id, TaskState.failed, error=str(error))
+        else:
+            if result is None:
+                serialized_result = ""
+            elif isinstance(result, str):
+                serialized_result = result
+            else:
+                serialized_result = json.dumps(result, sort_keys=True)
+            self._store.transition(task_id, TaskState.completed, result=serialized_result)
+
+        record = self._store.get(task_id)
+        if record is None:
+            raise KeyError(f"TaskStore: unknown task_id={task_id!r}")
+        return {
+            "task_id": record.task_id,
+            "state": record.state.value,
+            "result": record.result,
+            "error": record.error,
+            "worker_id": record.worker_id,
+            "task_type": record.task_type,
+        }
+
+    def consume_task_results(self, worker_id: str, *, task_id: str | None = None) -> list[dict[str, Any]]:
+        from organs.D_Execution.organs.engine.result_bus import ResultBus
+
+        bus = ResultBus.get_instance()
+        drained = (
+            bus.drain_task_results(worker_id, task_id)
+            if task_id is not None
+            else bus.drain_results(worker_id)
+        )
+        outcomes: list[dict[str, Any]] = []
+        for result in drained:
+            result_task_id = str(getattr(result, "task_id", "")).strip()
+            if not result_task_id:
+                continue
+
+            bus_result = {
+                "output": str(getattr(result, "output", "")),
+                "eu_consumed": float(getattr(result, "eu_consumed", 0.0)),
+                "duration_s": float(getattr(result, "duration_s", 0.0)),
+                "quality_score": float(getattr(result, "quality_score", 0.0)),
+                "worker_id": str(getattr(result, "worker_id", "")),
+                "control_plane": str(getattr(result, "control_plane", "")),
+                "controller_session_id": str(getattr(result, "controller_session_id", "")),
+                "controller_node_id": str(getattr(result, "controller_node_id", "")),
+                "orchestration_id": str(getattr(result, "orchestration_id", "")),
+                "orchestration_target": str(getattr(result, "orchestration_target", "")),
+                "orchestration_goal": str(getattr(result, "orchestration_goal", "")),
+            }
+            success = bool(getattr(result, "success", False))
+            outcome = self.record_execution_outcome(
+                result_task_id,
+                result=bus_result if success else None,
+                error=str(getattr(result, "error", "")) if not success else None,
+            )
+            outcome["success"] = success
+            outcome["bus_result"] = bus_result
+            outcomes.append(outcome)
+        return outcomes
 
     async def dispatch_tasks(self, vision_id: str) -> None:
         try:
@@ -120,6 +294,102 @@ class WorkerDispatcher:
                 sum(1 for r in results if r),
                 len(tasks),
             )
+
+    async def dispatch_queued_particles(
+        self,
+        session_id: str,
+        *,
+        possession_session_manager: PossessionMultiSession | None = None,
+    ) -> dict[str, Any]:
+        """Dispatch queued voice particles for a session without polling the DB."""
+        if self._session_particle_queue is None:
+            try:
+                from organs.D_Execution.organs.voice_session_particle_queue import (
+                    get_default_voice_session_particle_queue,
+                )
+
+                self._session_particle_queue = get_default_voice_session_particle_queue()
+            except ImportError:
+                return {
+                    "session_id": session_id,
+                    "dispatched": 0,
+                    "failed": 0,
+                    "pending": 0,
+                    "error": "voice session particle queue unavailable",
+                    "cohort_bindings": {},
+                    "topology_failures": {},
+                    "task_workers": {},
+                }
+
+        queued = self._session_particle_queue.peek_particles_for_session(session_id)
+        if not queued:
+            return {
+                "session_id": session_id,
+                "dispatched": 0,
+                "failed": 0,
+                "pending": 0,
+                "cohort_bindings": {},
+                "topology_failures": {},
+                "task_workers": {},
+            }
+
+        dispatched = 0
+        failed = 0
+        failed_ids: list[str] = []
+        dispatched_ids: list[str] = []
+        cohort_bindings: dict[str, list[str]] = {}
+        topology_failures: dict[str, str] = {}
+        task_workers: dict[str, str] = {}
+
+        for entry in queued:
+            capability = entry.particle.required_capabilities[0] if entry.particle.required_capabilities else "*"
+            try:
+                handoff_payload = self._build_handoff_payload(
+                    entry, possession_session_manager=possession_session_manager
+                )
+            except KeyError as exc:
+                _log.warning(
+                    "Queued particle %s topology resolution failed: %s",
+                    entry.particle_id,
+                    exc,
+                )
+                failed += 1
+                failed_ids.append(entry.particle_id)
+                topology_failures[entry.particle_id] = str(exc)
+                continue
+
+            worker_cohort_session_ids = handoff_payload.get("worker_cohort_session_ids")
+            if isinstance(worker_cohort_session_ids, list):
+                cohort_bindings[entry.particle_id] = list(worker_cohort_session_ids)
+
+            sent = await self.send_single_task(
+                entry.particle.id,
+                entry.particle.intent,
+                capability,
+                handoff_context=handoff_payload,
+            )
+            if sent:
+                self._session_particle_queue.remove_particle(session_id, entry.particle_id)
+                dispatched += 1
+                dispatched_ids.append(entry.particle_id)
+                snapshot = self.get_task_snapshot(entry.particle_id)
+                if snapshot is not None and str(snapshot.get("worker_id", "")).strip():
+                    task_workers[entry.particle_id] = str(snapshot["worker_id"])
+            else:
+                failed += 1
+                failed_ids.append(entry.particle_id)
+
+        return {
+            "session_id": session_id,
+            "dispatched": dispatched,
+            "failed": failed,
+            "pending": self._session_particle_queue.size(session_id),
+            "dispatched_ids": dispatched_ids,
+            "failed_ids": failed_ids,
+            "cohort_bindings": cohort_bindings,
+            "topology_failures": topology_failures,
+            "task_workers": task_workers,
+        }
 
     def get_swarm_manager(self):
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError

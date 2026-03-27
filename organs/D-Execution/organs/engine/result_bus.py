@@ -145,6 +145,21 @@ class ResultBus(BaseMembrane):
             self._callbacks[worker_id].append(callback)
         _log.debug("[ResultBus] Callback registered for worker='%s'.", worker_id)
 
+    def unsubscribe(self, worker_id: str, callback: Callable) -> bool:
+        """Remove a previously registered callback for ``worker_id``."""
+        with self._rlock:
+            callbacks = self._callbacks.get(worker_id)
+            if not callbacks:
+                return False
+            try:
+                callbacks.remove(callback)
+            except ValueError:
+                return False
+            if not callbacks:
+                self._callbacks.pop(worker_id, None)
+        _log.debug("[ResultBus] Callback removed for worker='%s'.", worker_id)
+        return True
+
     def drain_results(self, worker_id: str) -> list:
         """Pop and return all buffered results for *worker_id*.
 
@@ -160,6 +175,27 @@ class ResultBus(BaseMembrane):
         """
         with self._rlock:
             return self._pending.pop(worker_id, [])
+
+    def drain_task_results(self, worker_id: str, task_id: str) -> list:
+        """Pop and return only buffered results for ``task_id`` under ``worker_id``."""
+        with self._rlock:
+            worker_results = self._pending.get(worker_id, [])
+            if not worker_results:
+                return []
+
+            matched: list = []
+            remaining: list = []
+            for result in worker_results:
+                if str(getattr(result, "task_id", "")) == task_id:
+                    matched.append(result)
+                else:
+                    remaining.append(result)
+
+            if remaining:
+                self._pending[worker_id] = remaining
+            else:
+                self._pending.pop(worker_id, None)
+            return matched
 
     def list_results(self) -> list[dict[str, object]]:
         """Return a non-destructive snapshot of all buffered results.

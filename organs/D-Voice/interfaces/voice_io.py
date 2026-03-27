@@ -16,8 +16,11 @@ VoiceResult / VoiceConfig Pydantic models used throughout D-Voice.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Any
 
 from pydantic import BaseModel, Field
+
+from nucleus.interfaces.surface_contract import SurfaceContract
 
 
 class VoiceResult(BaseModel):
@@ -90,7 +93,7 @@ class VoiceInputProvider(ABC):
 
     def close(self) -> None:
         """Release provider resources. Override in subclasses."""
-        pass
+        return None
 
 
 class VoiceOutputProvider(ABC):
@@ -125,7 +128,21 @@ class VoiceOutputProvider(ABC):
 
     def close(self) -> None:
         """Release provider resources. Override in subclasses."""
-        pass
+        return None
+
+
+def voice_perception_surface_contract(
+    *,
+    session_id: str = "",
+    owner_id: str = "",
+    metadata: dict[str, Any] | None = None,
+) -> SurfaceContract:
+    """Return the non-canonical voice perception surface binding."""
+    return SurfaceContract.voice(
+        session_id=session_id,
+        owner_id=owner_id,
+        metadata=metadata,
+    )
 
 
 __all__ = [
@@ -133,4 +150,5 @@ __all__ = [
     "VoiceInputProvider",
     "VoiceOutputProvider",
     "VoiceResult",
+    "voice_perception_surface_contract",
 ]

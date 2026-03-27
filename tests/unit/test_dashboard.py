@@ -12,6 +12,8 @@ Covers:
 
 from __future__ import annotations
 
+import asyncio
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch  # noqa: F401 (used in monkeypatch tests)
@@ -167,6 +169,107 @@ def test_handle_dashboard_is_callable() -> None:
     import bin.bos_cli.main as m  # noqa: PLC0415
 
     assert callable(m.handle_dashboard)
+
+
+def test_web_dashboard_surface_contract_is_read_only_projection() -> None:
+    """Web dashboard should expose an observability-only surface contract."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    surface = dashboard_web.dashboard_surface_contract(session_id="dashboard-1")
+
+    assert surface.surface_role.value == "dashboard"
+    assert surface.ingress_kind.value == "observability"
+    assert surface.control_plane == "dashboard"
+    assert surface.canonical_truth is False
+    assert surface.allows_mutation() is False
+
+
+def test_web_dashboard_voice_sessions_endpoint_returns_read_only_projection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Voice session endpoint should expose observability snapshots without claiming truth."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        dashboard_web,
+        "_read_voice_session_snapshots",
+        lambda session_id=None: (
+            [
+                {
+                    "session_id": session_id or "voice-sess-1",
+                    "queue_depth": 0,
+                    "last_handoff": {"task_id": "task-1", "execution": {"state": "completed"}},
+                }
+            ],
+            None,
+        ),
+    )
+
+    response = asyncio.run(dashboard_web.api_voice_sessions(_user={"sub": "tester"}, session_id="voice-sess-1"))
+    payload = json.loads(response.body.decode())
+
+    assert payload["status"] == "success"
+    assert payload["count"] == 1
+    assert payload["surface"]["surface_role"] == "dashboard"
+    assert payload["surface"]["ingress_kind"] == "observability"
+    assert payload["surface"]["canonical_truth"] is False
+    assert payload["surface"]["metadata"]["resource"] == "voice_sessions"
+    assert payload["sessions"][0]["session_id"] == "voice-sess-1"
+    assert payload["sessions"][0]["last_handoff"]["task_id"] == "task-1"
+
+
+def test_web_dashboard_state_update_includes_voice_session_observability(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Periodic state updates should carry read-only voice session observability snapshots."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    messages: list[dict[str, object]] = []
+
+    async def _broadcast(message: str) -> None:
+        messages.append(json.loads(message))
+        dashboard_web._publisher_running = False
+
+    async def _sleep(_seconds: float) -> None:
+        return None
+
+    monkeypatch.setattr(
+        dashboard_web,
+        "_read_voice_session_snapshots",
+        lambda session_id=None: (
+            [
+                {
+                    "session_id": "voice-sess-2",
+                    "queue_depth": 1,
+                    "last_handoff": {"task_id": "task-2", "execution": {"state": "running"}},
+                }
+            ],
+            None,
+        ),
+    )
+    monkeypatch.setattr(dashboard_web._daemon, "get_health", lambda: {"status": "ok"})
+    monkeypatch.setattr(dashboard_web._daemon, "get_metrics_snapshot", lambda: {"workers": 1})
+    monkeypatch.setattr(dashboard_web._daemon, "get_online_status", lambda: (True, "online"))
+    monkeypatch.setattr(dashboard_web._ws_manager, "broadcast", _broadcast)
+    monkeypatch.setattr(dashboard_web.asyncio, "sleep", _sleep)
+
+    asyncio.run(dashboard_web._publish_state())
+
+    assert len(messages) == 1
+    state = messages[0]
+    assert state["type"] == "state_update"
+    assert state["data"]["voice_sessions"][0]["session_id"] == "voice-sess-2"
+    assert state["data"]["voice_sessions"][0]["queue_depth"] == 1
+    assert state["data"]["voice_session_surface_error"] is None
+
+
+def test_web_dashboard_html_contains_voice_session_panel() -> None:
+    """Inline dashboard HTML should render the voice session observability panel."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    assert 'id="voice-sessions-list"' in dashboard_web.DASHBOARD_HTML
+    assert "voice-session-summary" in dashboard_web.DASHBOARD_HTML
+    assert "function renderVoiceSessions" in dashboard_web.DASHBOARD_HTML
 
 
 # ---------------------------------------------------------------------------

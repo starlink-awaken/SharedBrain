@@ -57,6 +57,7 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 | `organs/worker_abstraction.py` | 工作节点抽象 | 修改工作节点基类 |
 | `organs/worker_node.py` | 工作节点实现 | 修改具体工作节点 |
 | `organs/worker_registry.py` | 工作节点注册表 | 修改节点注册/发现 |
+| `organs/voice_session_particle_queue.py` | voice 会话粒子 handoff 队列 | 修改 voice → execution session-aware handoff |
 | `organs/worker_profile.py` | 工作节点画像 | 修改节点能力描述 |
 | `organs/swarm_lifecycle_manager.py` | Swarm 生命周期管理器 | 修改多 Agent 群体管理 |
 | `organs/snapshot_manager.py` | 快照管理器 | 修改执行态快照 |

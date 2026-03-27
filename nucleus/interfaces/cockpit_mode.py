@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from nucleus.interfaces.possession import PossessionSession
+from nucleus.interfaces.surface_contract import SurfaceContract
 from nucleus.interfaces.worker_context import WorkerContext
 
 
@@ -91,4 +92,18 @@ def apply_cockpit_binding(ctx: WorkerContext, binding: CockpitBinding) -> Worker
         control_plane=binding.control_plane,
         controller_session_id=binding.controller_session_id,
         controller_node_id=binding.controller_node_id,
+    )
+
+
+def cockpit_surface_contract(binding: CockpitBinding) -> SurfaceContract:
+    """Project cockpit metadata into an explicit sovereign surface contract."""
+    return SurfaceContract.cockpit(
+        session_id=binding.controller_session_id,
+        node_id=binding.controller_node_id,
+        owner_id=binding.owner_id,
+        hive_id=binding.hive_id,
+        governance_scope=binding.governance_scope,
+        sovereignty_level=binding.sovereignty_level,
+        risk_tier=binding.risk_tier,
+        control_plane=binding.control_plane,
     )

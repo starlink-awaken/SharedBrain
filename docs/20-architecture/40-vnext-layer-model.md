@@ -244,10 +244,16 @@ Named seam for:
 - MCP-exposed voice actions
 - future multimodal ingress unification
 
+Subtype guidance:
+- `Perception Surface` — e.g. `D-Voice`
+- `Observability Surface` — e.g. dashboard
+- `Sovereign Control Surface` — e.g. cockpit / control-plane projection
+
 Primary code surfaces:
 - `organs/D-Voice/**`
 - `bin/bos_web_dashboard.py`
 - `organs/D-Gateway/organs/mcp_tools.py`
+- `nucleus/interfaces/cockpit_mode.py`
 
 ### 5.2 Continuity Plane
 Named seam for:

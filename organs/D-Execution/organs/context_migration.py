@@ -55,7 +55,7 @@ class MigrationManifest:
         return d
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any], checksum: str = "") -> "MigrationManifest":
+    def from_dict(cls, data: dict[str, Any], checksum: str = "") -> MigrationManifest:
         fields = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
         fields["checksum"] = checksum
         return cls(**fields)
@@ -81,7 +81,7 @@ class MigrationBundle:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "MigrationBundle":
+    def from_dict(cls, data: dict[str, Any]) -> MigrationBundle:
         manifest = MigrationManifest.from_dict(
             data.get("manifest", {}),
             checksum=data.get("manifest", {}).get("checksum", ""),

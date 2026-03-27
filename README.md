@@ -177,7 +177,9 @@ curl http://localhost:7420/health
 
 ## 🛠️ 核心架构
 
-SharedBrain 现在被正式表达为一个 **constitution + kernel + capability domains + coordination + sovereign lifeforms + external surfaces** 的系统。
+SharedBrain 现在被正式表达为一个 **constitutional swarm operating system**，具有稳定的物理 runtime stack、明确命名的 semantic overlays，以及由 **Project HIVE-CONTINUUM / 蜂巢连续体计划** 定义的 wave-2 seams。
+
+稳定 stack：
 
 - **Primal Substrate Layer** — `nucleus/Z-Spore`
 - **Constitution & Law Layer** — `SOUL.md`, `nucleus/Z-Core`
@@ -185,17 +187,33 @@ SharedBrain 现在被正式表达为一个 **constitution + kernel + capability 
 - **Capability Domains Layer** — `organs/D-*`
 - **Coordination Layer** — workflow / conductor / orchestration / scheduler / control plane
 - **Sovereign Lifeform Layer** — HiveNode / NodeAssembly / lineage / possession / cockpit
-- **External Surfaces Layer** — `bin/`, CLI, daemon, API, MCP
+- **External Surfaces Layer** — `bin/`, CLI, daemon, API, MCP, dashboard, cockpit
+
+wave-2 seams：
+
+- **Multimodal Surface Mesh** — `D-Voice`, dashboard, voice/MCP ingress
+- **Continuity Plane** — session persistence, sync, migration, conflict convergence
+- **Federation & Collective Cognition Plane** — family hive, delegation, deliberation, federated cognition
+- **Legacy Continuity Subplane** — export, transfer, archive, restore
 
 ```mermaid
 flowchart TB
-    U["User / @Prime / External Agents"] --> SURF["External Surfaces Layer<br/>bin / CLI / daemon / API / MCP / cockpit"]
+    U["User / @Prime / External Agents"] --> SURF["External Surfaces Layer<br/>CLI / daemon / API / MCP / dashboard / cockpit / voice"]
 
     SURF --> COORD["Coordination Layer<br/>workflow / conductor / orchestration / scheduler / control plane"]
-    SURF --> LIFE["Sovereign Lifeform Layer<br/>HiveNode / NodeAssembly / lineage / possession / native / collective / cockpit"]
+    SURF --> LIFE["Sovereign Lifeform Layer<br/>node / hive / lineage / possession / cockpit / assembly"]
 
-    COORD --> DOM["Capability Domains Layer<br/>D-Execution / D-Memory / D-Gateway / D-Governance / D-Genesis / D-Immunity / D-Monitoring / D-Economy / D-Logos / D-Harvest / D-KnowledgeIntegration / D-Excretion"]
+    SURF -.multimodal.-> MM["Multimodal Surface Mesh<br/>D-Voice / dashboard / MCP ingress"]
+    COORD -.continuity.-> CONT["Continuity Plane<br/>session / sync / migration / conflict convergence"]
+    LIFE -.federation.-> FED["Federation & Collective Cognition Plane<br/>family hive / deliberation / federated cognition"]
+    LIFE -.legacy.-> LEG["Legacy Continuity Subplane<br/>export / transfer / archive / restore"]
+
+    COORD --> DOM["Capability Domains Layer<br/>D-* organs"]
     LIFE --> DOM
+    MM --> DOM
+    CONT --> DOM
+    FED --> DOM
+    LEG --> DOM
 
     DOM --> MK["Kernel Substrate Layer<br/>Z-Microkernel<br/>routing / session / EventBus / syscall / rpc / transport"]
     MK --> CORE["Constitution & Law Layer<br/>Z-Core<br/>axioms / intent / protocols / governance law"]
@@ -205,7 +223,7 @@ flowchart TB
 **运行时物理依赖律仍保持不变：**
 `organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore`
 
-`Coordination Layer` 与 `Sovereign Lifeform Layer` 是跨域语义层，主要通过现有 organs、kernel substrate 与 contracts 实现，而不是新的 root runtime 包。更详细的推荐分层见 [`ARCHITECTURE.md`](./ARCHITECTURE.md) 与 [`docs/20-architecture/40-vnext-layer-model.md`](./docs/20-architecture/40-vnext-layer-model.md)。
+`Coordination Layer`、`Sovereign Lifeform Layer` 与 `HIVE-CONTINUUM` seams 都是跨域语义组织面，不是新的 root runtime 包。当前 active implementation frame 继续复用 `docs/25-implementation/active/20260325-hive-sovereignty-program/` 路径承载任务、门禁与第一实施 slice。更详细的推荐分层见 [`ARCHITECTURE.md`](./ARCHITECTURE.md)、[`docs/20-architecture/40-vnext-layer-model.md`](./docs/20-architecture/40-vnext-layer-model.md) 与 [`docs/20-architecture/41-hive-continuum-contract-map.md`](./docs/20-architecture/41-hive-continuum-contract-map.md)。
 
 ## 🔧 Development
 
@@ -227,10 +245,11 @@ make format
 
 - [宪法 (SOUL.md)](./SOUL.md) — 核心公理与主权承诺
 - [架构 (ARCHITECTURE.md)](./ARCHITECTURE.md) — 深度技术实现
-- [vNext Layer Model](./docs/20-architecture/40-vnext-layer-model.md) — 推荐的 Coordination / Sovereign Lifeform 正式分层
+- [vNext Layer Model](./docs/20-architecture/40-vnext-layer-model.md) — 推荐的 HIVE-CONTINUUM 正式分层
+- [HIVE-CONTINUUM Contract Map](./docs/20-architecture/41-hive-continuum-contract-map.md) — Multimodal / Continuity / Federation / Legacy 的 truth/ownership 路由
 - [导航 (AGENTS.md)](./AGENTS.md) — 自动化目录寻址指南
 - [文档总索引 (docs/README.md)](./docs/README.md) — 最新文档入口与分区导航
-- [活跃实施 (Hive Sovereignty Program)](./docs/25-implementation/active/20260325-hive-sovereignty-program/README.md) — 当前主线实施项目
+- [活跃实施 (Hive Sovereignty Program / HIVE-CONTINUUM)](./docs/25-implementation/active/20260325-hive-sovereignty-program/README.md) — 当前主线实施项目
 - [研究与分析 (docs/15-research/README.md)](./docs/15-research/README.md) — 研究、评估与技术审计
 - [贡献 (CONTRIBUTING.md)](./CONTRIBUTING.md) — 如何参与项目开发
 - [安全 (SECURITY.md)](./SECURITY.md) — 安全策略与漏洞上报
@@ -243,7 +262,7 @@ make format
 |--------|-------|
 | Python code | 550,000+ lines |
 | Tests | 13,248+ across 900+ files |
-| Domain organs | 12 |
+| Domain organs | 13 |
 | CLI commands | 43 |
 | Demo scripts | 132 (14 categories) |
 | Digital Twin Maturity | Self-assessed |

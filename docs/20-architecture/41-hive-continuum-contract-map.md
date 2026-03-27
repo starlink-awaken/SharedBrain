@@ -40,8 +40,8 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 
 | Seam | Canonical code surfaces | Ownership | Function |
 |---|---|---|---|
-| **Multimodal Surface Mesh** | `organs/D-Voice/interfaces/base_voice.py`, `organs/D-Voice/interfaces/voice_io.py`, `organs/D-Voice/voice_session_manager.py`, `bin/bos_web_dashboard.py`, `organs/D-Gateway/organs/mcp_tools.py` | `D-Voice` + `D-Gateway` + `bin/` surfaces | voice I/O, operator cockpit, surface ingress |
-| **Continuity Plane** | `organs/D-Execution/organs/session_store.py`, `session_sync.py`, `context_migration.py`, `conflict_resolution.py` | `D-Execution` | session persistence, device mobility, migration, conflict convergence |
+| **Multimodal Surface Mesh** | `organs/D-Voice/interfaces/base_voice.py`, `organs/D-Voice/interfaces/voice_io.py`, `organs/D-Voice/voice_session_manager.py`, `organs/D-Voice/voice_intent_digestor.py`, `bin/bos_web_dashboard.py`, `organs/D-Gateway/organs/mcp_tools.py`, `nucleus/interfaces/cockpit_mode.py` | `D-Voice` + `D-Gateway` + `bin/` surfaces | voice I/O, operator ingress, cockpit/control projection, read-only live handoff observability |
+| **Continuity Plane** | `organs/D-Execution/organs/session_store.py`, `session_sync.py`, `context_migration.py`, `conflict_resolution.py`, `voice_session_particle_queue.py`, `worker_dispatcher.py`, `engine/result_bus.py` | `D-Execution` | session persistence, device mobility, migration, conflict convergence, session-aware handoff, live dispatch bridge, result-event convergence, live cohort projection |
 | **Federation & Collective Cognition Plane** | `organs/D-Governance/organs/family_hive.py`, `collective_mind.py`, `organs/D-Genesis/organs/queen_system.py` | `D-Governance` + `D-Genesis` | membership, delegation, deliberation, federated cognition |
 | **Legacy Continuity Subplane** | `organs/D-Memory/organs/legacy_keeper.py` | `D-Memory` | export, transfer, archival continuity |
 
@@ -51,7 +51,10 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 |---|---|---|---|
 | Voice config/result | `VoiceConfig`, `VoiceResult` | `organs/D-Voice/interfaces/voice_io.py` | multimodal I/O payload model |
 | Voice session state | `SessionState` enum + `VoiceSessionManager` runtime | `organs/D-Voice/voice_session_manager.py` | conversational audio lifecycle |
+| Voice session observability snapshot | `get_session_info()` projection via `get_voice_session_snapshot`, `list_voice_session_snapshots` | `organs/D-Voice/voice_session_manager.py` | process-local, weakref-backed read-only mirror for operator surfaces; not canonical truth |
 | Session persistence | `SessionState` | `organs/D-Execution/organs/session_store.py` | signed, checksummed continuity object |
+| Voice session handoff queue | `QueuedSessionParticle`, `VoiceSessionParticleQueue` | `organs/D-Execution/organs/voice_session_particle_queue.py` | ephemeral dispatch accelerator and payload bridge; not canonical truth |
+| Execution task lifecycle | `TaskRecord` | `organs/D-Execution/organs/engine/task_store.py` | canonical dispatch / ack / recovery truth for live handoff execution |
 | Device registry | `DeviceInfo` | `organs/D-Execution/organs/session_sync.py` | twin↔device binding truth |
 | Migration protocol | `MigrationManifest`, `MigrationBundle`, `IntegrityReport` | `organs/D-Execution/organs/context_migration.py` | mobility / integrity truth |
 | Conflict record | `ConflictRecord`, `ConflictEntry`, `ResolutionStrategy` | `organs/D-Execution/organs/conflict_resolution.py` | convergence / arbitration truth |
@@ -65,10 +68,13 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 
 | Surface | File / endpoint | Classification |
 |---|---|---|
+| Voice perception | `organs/D-Voice/voice_intent_digestor.py` | perception surface |
 | Voice speak | `tool_voice_speak` in `organs/D-Gateway/organs/mcp_tools.py` | MCP surface |
 | Voice session info | `tool_voice_session_info` in `organs/D-Gateway/organs/mcp_tools.py` | MCP surface |
 | Voice intent digest | `tool_voice_intent_digest` in `organs/D-Gateway/organs/mcp_tools.py` | MCP surface |
 | Dashboard HTTP/WebSocket | `bin/bos_web_dashboard.py` | operator surface |
+| Dashboard voice session observability | `GET /api/voice/sessions` + `state_update.voice_sessions` + inline `Voice Sessions` panel in `bin/bos_web_dashboard.py` | operator surface |
+| Cockpit control semantics | `nucleus/interfaces/cockpit_mode.py` | sovereign control surface contract |
 | CLI / daemon / API | `bin/` + daemon | external surface |
 
 ### 3.2 BOS-URI surfaces
@@ -88,11 +94,20 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 - `D-Gateway` owns MCP exposure of voice actions
 - `bin/` owns operator surface composition
 - surface handlers must not become the canonical state store
+- dashboard may project process-local voice session observability for operator UX, but that projection remains a read-only mirror of runtime/session state rather than a truth object
 
 ### 4.2 Continuity Plane
 - `D-Execution` owns session persistence, device sync, migration, conflict resolution
+- `D-Execution` also owns session-aware particle handoff queues and worker dispatch acceleration
 - continuity state must remain reviewable as explicit typed artifacts
 - production continuity must not rely on undocumented process-local truth
+- handoff queue is ephemeral and accelerates dispatch; envelope payloads may project continuity/cohort metadata, but DB-backed execution truth still wins on divergence
+- voice runtimes may trigger live dispatch only through the queue/dispatcher bridge; worker policy still belongs to `D-Execution`
+- live voice handoff must bootstrap a canonical `TaskRecord` inside `D-Execution` before worker transition so dispatch, recovery, and future ack paths share one truth object
+- voice/session observability may mirror execution outcome for UX and continuity, but `TaskRecord` remains the canonical execution result owner
+- `ResultBus` is an event relay, not a truth store; task-scoped drains may target one completion event without consuming unrelated worker results
+- live handoff may auto-subscribe `ResultBus` callbacks using task→worker bindings from dispatch, but callback delivery still converges through `TaskRecord` before surfacing in voice/session observability
+- callback-driven completion must release task-scoped `ResultBus` subscriptions after convergence or session reset so operator surfaces do not accumulate stale listeners
 
 ### 4.3 Federation & Collective Cognition Plane
 - `D-Governance` owns membership / delegation / deliberation semantics

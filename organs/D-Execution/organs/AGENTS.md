@@ -25,6 +25,7 @@ Keywords: [execution-impl, worker-node, workflow-engine, synapse, ILS, harness, 
 - 改任务调度 → `execution_scheduler.py`
 - 改 Agent 编排 → `agent_orchestrator.py` / `agent_orchestrator_impl.py`
 - 新增文件 → 先读 **操作规范** 节的命名规则
+- 改 voice live handoff → `voice_session_particle_queue.py` + `worker_dispatcher.py`
 
 ## 🗺️ 位置与职责
 
@@ -59,6 +60,7 @@ SharedBrain/
 | 意图处理 | `intent_digestor.py`, `intent_particle.py` | 意图解析链 |
 | LLM 调用 | `synapse_anthropic.py`, `synapse_ollama.py`, `core/` | Synapse 是 LLM 适配层 |
 | 工作节点 | `worker_node.py`, `universal_worker.py`, `worker_abstraction.py` | 节点层级：abstraction > worker_node > universal |
+| Voice 粒子 handoff | `voice_session_particle_queue.py`, `worker_dispatcher.py` | 修改 voice → execution 会话级 handoff 队列与派发 |
 | 工作节点注册 | `worker_registry.py`, `worker_profile.py` | 注册表 + 档案 |
 | 能力匹配 | `capability_matcher.py`, `capability_registry.py` | 匹配 vs 注册 |
 | 状态管理 | `atomic_state_manager.py`, `snapshot_manager.py` | 原子状态 + 快照 |

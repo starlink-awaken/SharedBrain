@@ -1,13 +1,13 @@
 ---
 Type: LeafNavigator
 Status: ACTIVE
-Version: 1.0.0
+Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-03-25'
+Updated: '2026-03-27'
 Layer: L1
 Domain: docs
 Authority: docs/90-internal/governance/rfc/RFC-2026-005-Hive-Sovereignty-Operating-Model.md
-Summary: Release readiness checklist for Hive Sovereignty changes before integration or rollout.
+Summary: Seam-aware release readiness checklist for Hive Sovereignty and HIVE-CONTINUUM changes before integration or rollout.
 Tags:
 - release
 - readiness
@@ -16,7 +16,7 @@ Tags:
 - governance
 ---
 
-# Hive Sovereignty Release Readiness Checklist
+# Hive Sovereignty + HIVE-CONTINUUM Release Readiness Checklist
 
 ## 1. 适用范围
 
@@ -27,72 +27,119 @@ Tags:
 - 角色模板 / 节点装配
 - 记忆挂载 / 治理 / 谱系
 - 外部 AgentCLI / MCP / A2A 接入协议
+- Multimodal Surface Mesh
+- Continuity Plane
+- Federation & Collective Cognition Plane
+- Legacy Continuity Subplane
 
-## 2. Blueprint Gate
+## 2. Change Classification Gate
 
-- [x] 关键术语已经在权威文档中冻结
-- [x] 当前阶段能力与终局愿景有清晰边界
-- [x] 新增协议文档已经写明目标、约束、非目标和成功标准
+- [ ] 标明 impacted layer(s)：`Surface / Coordination / Lifeform / Domain / Kernel / Constitution`
+- [ ] 标明 impacted seam(s)：`Multimodal / Continuity / Federation / Legacy / N/A`
+- [ ] 标明 canonical contract / truth object
+- [ ] 标明 owner domain
+- [ ] 标明 blast radius：`local / device / node / family / cluster`
 
-## 3. Architecture Review Gate
+## 3. Blueprint Gate
 
-- [x] 没有违反层级依赖方向
-- [x] 没有新增直接跨域硬耦合
-- [x] 新能力优先复用了现有器官、事件总线和接口层
-- [x] 对现有 `SOUL.md`、`nucleus/`、`organs/D-*` 的兼容影响已评估
+- [ ] 关键术语已经在权威文档中冻结
+- [ ] 当前阶段能力与终局愿景有清晰边界
+- [ ] 新增协议文档已经写明目标、约束、非目标和成功标准
 
-## 4. Implementation Readiness Gate
+## 4. Architecture Review Gate
 
-- [x] `tasks.md` 已同步当前状态
-- [x] 责任人、影响面、风险点已记录
-- [x] 至少有一个最小 contract test 证明行为边界
-- [x] 文档入口已建立，不依赖口头约定
-- [x] 如果涉及 Governance Cockpit 演示面，已同步 `docs/30-user-guides/36-governance-cockpit-demo.md`、`demos/README.md` 与 unified demo runner 入口
+- [ ] 没有违反层级依赖方向
+- [ ] 没有新增未经批准的新 root runtime domain
+- [ ] 没有新增直接跨域硬耦合
+- [ ] 新能力优先复用了现有 organs、EventBus、kernel substrate 与接口层
+- [ ] 对现有 `SOUL.md`、`nucleus/`、`organs/D-*` 的兼容影响已评估
+- [ ] 显式回答 `surface != truth`
+- [ ] 显式回答 `ingress != ownership`
 
-## 5. Verification Gate
+## 5. HIVE-CONTINUUM Seam Gates
 
-- [x] 相关单元测试已通过
-- [x] 相关文档守门测试已通过
-- [x] `ruff check` 已通过
-- [x] `context_compiler --validate` 已通过
-- [x] 剩余风险和未覆盖面已明确记录
-- [x] 如果涉及 Governance Cockpit 演示面，已验证 `python demos/tools/run_all_demos.py --list` 与 `python demos/tools/run_all_demos.py --only governance-cockpit`
+### 5.1 Multimodal Surface Mesh
 
-## 6. Operational Readiness Gate
+- [ ] 已标明该改动是 `Perception Surface`、`Observability Surface`、`Sovereign Control Surface` 还是单纯 ingress
+- [ ] `D-Voice` / dashboard / cockpit / MCP handlers 没有被提升为隐藏 truth store
+- [ ] public surface 能追溯到 canonical owner domain
 
-- [x] 已定义降级路径
-- [x] 已定义冻结 / 回收或回滚路径
-- [x] 已补齐监控 / 审计 / 运行手册
-- [x] 新协议字段在日志、事件或上下文文件中可见
+### 5.2 Continuity Plane
 
-## 7. 发布结论
+- [ ] session / device / migration / conflict semantics 已明确
+- [ ] continuity artifact 为显式 typed object，而不是 undocumented process-local truth
+- [ ] integrity / checksum / signature / conflict-resolution 语义已说明
+- [ ] 没有使用 silent fallback 掩盖 continuity 失败
+
+### 5.3 Federation & Collective Cognition Plane
+
+- [ ] family hive / delegation / deliberation / federated cognition 的 owner domain 已明确
+- [ ] federation 建立在 sovereignty / consent / governance scope 之上
+- [ ] 没有通过 surface 或共享缓存绕过治理边界
+
+### 5.4 Legacy Continuity Subplane
+
+- [ ] export / transfer / archive / restore 语义已明确
+- [ ] continuity transfer 与 credential transfer 已明确分离
+- [ ] auditability / policy / reversibility 已明确
+
+## 6. Implementation Readiness Gate
+
+- [ ] `tasks.md` 已同步当前状态
+- [ ] 责任人、影响面、风险点已记录
+- [ ] 至少有一个最小 contract test 或明确的测试增补计划
+- [ ] 文档入口已建立，不依赖口头约定
+- [ ] 如果涉及 first slice，success criteria 与 validation commands 已冻结
+- [ ] 如果涉及演示面，已同步 demo / guide / runbook 入口
+- [ ] 如果涉及 Governance Cockpit 演示面，已同步 `docs/30-user-guides/36-governance-cockpit-demo.md`、`demos/README.md` 与 unified demo runner 入口
+
+## 7. Verification Gate
+
+- [ ] 相关单元测试已通过
+- [ ] 相关集成 / demo / journey 测试已通过
+- [ ] `ruff check . 2>&1 | grep -v E902` 已通过
+- [ ] `python3 bin/metadata_audit.py --strict` 已通过
+- [ ] 相关 `context_compiler --validate` 已通过
+- [ ] 剩余风险和未覆盖面已明确记录
+- [ ] 如果涉及 Governance Cockpit 演示面，已验证 `python demos/tools/run_all_demos.py --list` 与 `python demos/tools/run_all_demos.py --only governance-cockpit`
+
+## 8. Operational Readiness Gate
+
+- [ ] 已定义降级路径
+- [ ] 已定义冻结 / 回收或回滚路径
+- [ ] 已补齐监控 / 审计 / 运行手册
+- [ ] 新协议字段在日志、事件或上下文文件中可见
+- [ ] operator / on-call 能根据 gate 结论快速定位 impacted seam 和 truth object
+
+## 9. 发布结论
 
 ### 发布建议
 
-Ready with Risk Acceptance
+TBD
 
 ### 风险接受记录
 
-- 风险摘要：当前实现已完成主权、附身、群体、蜂后与运行契约收口，但 `PossessionMultiSession` 仍保留兼容轨语义，后续若切换真正多活控制面，需要再做一次系统级回归。
-- 接受人：@Prime
-- 观察窗口：发布后 1 个迭代周期
-- 回滚触发条件：控制链字段丢失、cockpit 视图与 runtime projection 不一致、主权过滤回归、demo runner 无法重放
+- 风险摘要：TBD
+- 接受人：TBD
+- 观察窗口：TBD
+- 回滚触发条件：TBD
 
 ### 最终签字
 
-- Prime / Product Sovereign: @Prime
-- Chief Architect: @Prime
-- Governance Owner: @Prime
-- Operations Owner: @Prime
+- Prime / Product Sovereign: TBD
+- Chief Architect: TBD
+- Governance Owner: TBD
+- Operations Owner: TBD
 
 ## 🗺️ 位置与职责
 
-本文件是 Hive Sovereignty Program 的发布准备入口，用于在进入集成、演示或 rollout 前确认协议、实现、测试与运行手册已收口。
+本文件是 Hive Sovereignty Program 的发布准备入口，用于在进入集成、演示或 rollout 前确认协议、实现、测试、seam classification 与运行手册已收口。
 
 ## 📁 路由表
 
 - 程序索引：`docs/25-implementation/active/20260325-hive-sovereignty-program/README.md`
-- 当前蓝图：`docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+- 下一阶段计划：`docs/25-implementation/active/20260327-hive-next-phase-plan.md`
+- HIVE-CONTINUUM contract map：`docs/20-architecture/41-hive-continuum-contract-map.md`
 - 当前任务：`docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
 - 运维手册：`docs/40-operations/hive-sovereignty-runbook.md`
 
@@ -101,27 +148,30 @@ Ready with Risk Acceptance
 - 发布前先用此清单复核，而不是只看代码是否已提交。
 - 若某项只能“部分满足”，必须在风险接受记录里写明原因。
 - 与 demo、runbook、audit 相关的变更，应优先确认文档入口和验证入口。
+- 若改动触及 HIVE-CONTINUUM seams，必须先完成 Change Classification Gate，再进入其余 gates。
 
 ## 🔗 依赖关系
 
 - 依赖 `SOUL.md`、`nucleus/`、`organs/D-*`、`docs/40-operations/`
-- 依赖蓝图、任务清单、验证结果与运行手册的一致性
+- 依赖蓝图、contract map、任务清单、验证结果与运行手册的一致性
 - 与 `governance cockpit` 演示面强相关时，依赖 `demos/README.md` 和 `run_all_demos.py`
 
 ## ✅ 验证与测试
 
-- 已验证相关单元测试、文档守门测试、`ruff check` 与 `context_compiler --validate`
-- 已验证 `python demos/tools/run_all_demos.py --list`
-- 已验证 `python demos/tools/run_all_demos.py --only governance-cockpit`
+- `python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md`
+- `python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+- `ruff check . 2>&1 | grep -v E902`
+- `python3 bin/metadata_audit.py --strict`
 
 ## 📚 文档位置
 
 - 当前清单：本文件
 - 运行索引：`docs/25-implementation/active/20260325-hive-sovereignty-program/README.md`
+- contract map：`docs/20-architecture/41-hive-continuum-contract-map.md`
 - 运行手册：`docs/40-operations/hive-sovereignty-runbook.md`
 
 ## 🔄 如何更新本文件
 
 - 每次完成一个发布阶段后，先更新勾选状态，再更新风险接受记录。
-- 若新增协议字段或演示入口，必须同步更新路由表和验证项。
+- 若新增协议字段、seam、truth object 或演示入口，必须同步更新路由表和验证项。
 - 修改后运行 `context_compiler --validate` 确认导航结构仍然有效。

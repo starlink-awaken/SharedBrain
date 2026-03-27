@@ -21,6 +21,12 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from nucleus.interfaces.surface_contract import (
+    SurfaceContract,
+    SurfaceContractError,
+    SurfaceIngressKind,
+)
+
 _log = logging.getLogger(__name__)
 
 try:
@@ -81,6 +87,45 @@ def _require(params: dict, key: str) -> Any:
     if key not in params:
         raise _ParamError(f"Missing required parameter: '{key}'")
     return params[key]
+
+
+def _surface_payload(surface: SurfaceContract) -> dict[str, Any]:
+    """Return a serializable surface snapshot for tool responses."""
+    return {"surface": surface.to_dict()}
+
+
+def _mcp_surface_contract(
+    params: dict,
+    *,
+    operation: str,
+    default_kind: SurfaceIngressKind,
+) -> SurfaceContract:
+    """Construct a typed MCP ingress contract from tool params."""
+    control_plane = str(params.get("control_plane", "mcp") or "mcp")
+    raw_kind = str(params.get("surface_kind", default_kind.value) or default_kind.value)
+    try:
+        ingress_kind = SurfaceIngressKind(raw_kind)
+    except ValueError as exc:
+        raise SurfaceContractError(f"{operation} received invalid surface_kind '{raw_kind}'") from exc
+    if control_plane == "cockpit":
+        ingress_kind = SurfaceIngressKind.SOVEREIGN_CONTROL
+    return SurfaceContract.mcp(
+        ingress_kind=ingress_kind,
+        session_id=str(params.get("session_id", "")),
+        node_id=str(params.get("controller_node_id", params.get("node_id", ""))),
+        owner_id=str(params.get("owner_id", "")),
+        hive_id=str(params.get("hive_id", "")),
+        governance_scope=str(params.get("governance_scope", "")),
+        sovereignty_level=str(params.get("sovereignty_level", "")),
+        risk_tier=str(params.get("risk_tier", "standard")),
+        control_plane=control_plane,
+        metadata={
+            key: params[key]
+            for key in ("controller_session_id", "operation")
+            if key in params and params[key] not in (None, "")
+        }
+        | {"operation": operation},
+    )
 
 
 @dataclasses.dataclass
@@ -435,11 +480,26 @@ def tool_tasks_list(params: dict, ctx: ToolContext) -> dict:
 
 def tool_voice_speak(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     """MCP handler for voice/speak — synthesize and play text as speech."""
+    surface: SurfaceContract | None = None
     try:
-        from organs.D_Voice.tts.tts_provider import TTSProviderFactory
         from organs.D_Voice.interfaces.voice_io import VoiceConfig
+        from organs.D_Voice.tts.tts_provider import TTSProviderFactory
     except ImportError:
         return {"error": "D-Voice TTS not available", "success": False}
+
+    try:
+        surface = _mcp_surface_contract(
+            params,
+            operation="voice/speak",
+            default_kind=SurfaceIngressKind.OBSERVABILITY,
+        )
+        surface.require(SurfaceIngressKind.SOVEREIGN_CONTROL, operation="voice/speak")
+    except SurfaceContractError as exc:
+        payload = _surface_payload(surface) if surface is not None else {}
+        error = str(exc)
+        if surface is not None and surface.ingress_kind is not SurfaceIngressKind.SOVEREIGN_CONTROL:
+            error = f"{error}; cockpit control_plane is required"
+        return {"error": error, "success": False, **payload}
 
     try:
         provider_type = params.get("provider", "elevenlabs")
@@ -450,43 +510,90 @@ def tool_voice_speak(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
         audio = tts.synthesize(text)
         if audio:
             tts.stream_audio(audio)
-        return {"success": True, "provider": provider_type, "text_length": len(text)}
+        return {
+            "success": True,
+            "provider": provider_type,
+            "text_length": len(text),
+            **_surface_payload(surface),
+        }
     except Exception as exc:  # noqa: BLE001
         _log.error("[MCPToolRegistry] voice/speak error: %s", exc)
-        return {"error": str(exc), "success": False}
+        return {"error": str(exc), "success": False, **_surface_payload(surface)}
 
 
 def tool_voice_session_info(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     """MCP handler for voice/session_info — return current voice session state."""
+    surface: SurfaceContract | None = None
+    try:
+        surface = _mcp_surface_contract(
+            params,
+            operation="voice/session_info",
+            default_kind=SurfaceIngressKind.OBSERVABILITY,
+        )
+        surface.require(
+            SurfaceIngressKind.OBSERVABILITY,
+            SurfaceIngressKind.SOVEREIGN_CONTROL,
+            operation="voice/session_info",
+        )
+    except SurfaceContractError as exc:
+        payload = _surface_payload(surface) if surface is not None else {}
+        return {"error": str(exc), "success": False, **payload}
+
     try:
         from organs.D_Voice.voice_session_manager import VoiceSessionManager
     except ImportError:
-        return {"error": "VoiceSessionManager not available", "success": False}
+        return {"error": "VoiceSessionManager not available", "success": False, **_surface_payload(surface)}
 
     try:
         session = VoiceSessionManager()
-        return {"success": True, **session.get_session_info()}
+        return {
+            "success": True,
+            "authoritative": False,
+            "truth_owner": "D-Execution",
+            **session.get_session_info(),
+            **_surface_payload(surface),
+        }
     except Exception as exc:  # noqa: BLE001
-        return {"error": str(exc), "success": False}
+        return {"error": str(exc), "success": False, **_surface_payload(surface)}
 
 
 def tool_voice_intent_digest(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     """MCP handler for voice/intent_digest — convert transcribed text to intent."""
+    surface: SurfaceContract | None = None
     try:
-        from organs.D_Voice.voice_intent_digestor import VoiceIntentDigestor
         from organs.D_Voice.interfaces.voice_io import VoiceResult
+        from organs.D_Voice.voice_intent_digestor import VoiceIntentDigestor
     except ImportError:
         return {"error": "VoiceIntentDigestor not available", "success": False}
+
+    try:
+        surface = _mcp_surface_contract(
+            params,
+            operation="voice/intent_digest",
+            default_kind=SurfaceIngressKind.PERCEPTION,
+        )
+        surface.require(
+            SurfaceIngressKind.PERCEPTION,
+            SurfaceIngressKind.SOVEREIGN_CONTROL,
+            operation="voice/intent_digest",
+        )
+    except SurfaceContractError as exc:
+        payload = _surface_payload(surface) if surface is not None else {}
+        return {"error": str(exc), "success": False, **payload}
 
     try:
         text = params.get("text", "")
         result = VoiceResult(text=text, confidence=params.get("confidence", 1.0))
         digestor = VoiceIntentDigestor()
         intent_data = digestor.digest(result)
-        return {"success": True, **intent_data}
+        return {
+            "success": True,
+            **intent_data,
+            "surface": intent_data.get("surface", surface.to_dict()),
+        }
     except Exception as exc:  # noqa: BLE001
         _log.error("[MCPToolRegistry] voice/intent_digest error: %s", exc)
-        return {"error": str(exc), "success": False}
+        return {"error": str(exc), "success": False, **_surface_payload(surface)}
 
 
 def tool_swarm_dispatch(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
@@ -517,12 +624,12 @@ def build_default_registry() -> MCPToolRegistry:
     # --- Calendar Tool registration ---
     try:
         from organs.D_Gateway.tools.calendar_tool import (  # noqa: PLC0415
-            tool_calendar_list_calendars,
-            tool_calendar_get_events,
-            tool_calendar_create_event,
-            tool_calendar_update_event,
-            tool_calendar_delete_event,
             tool_calendar_check_conflicts,
+            tool_calendar_create_event,
+            tool_calendar_delete_event,
+            tool_calendar_get_events,
+            tool_calendar_list_calendars,
+            tool_calendar_update_event,
         )
         _dt_tool_registry.extend([
             ("calendar/list_calendars", tool_calendar_list_calendars, "calendar_events"),
