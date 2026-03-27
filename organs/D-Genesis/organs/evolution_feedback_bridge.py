@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING, Any
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 if TYPE_CHECKING:
-    from organs.D_Memory.organs.fact_graph import FactGraph
+    from organs.D_Memory.organs import FactGraph
 
 logger = logging.getLogger(__name__)
 
@@ -94,9 +94,7 @@ class EvolutionFeedbackBridge(BaseMembrane):
     def _init_health_checker(self) -> None:
         """初始化健康检查器（延迟加载）"""
         try:
-            from organs.D_Memory.organs.fact_graph_health import (
-                get_fact_graph_health_checker,
-            )
+            from organs.D_Memory.organs import get_fact_graph_health_checker
 
             self._health_checker = get_fact_graph_health_checker(self._fact_graph)
             logger.info("EvolutionFeedbackBridge: health checker initialized")
@@ -614,7 +612,7 @@ def get_evolution_feedback_bridge() -> EvolutionFeedbackBridge:
     if _global_bridge is None:
         # Lazy-load FactGraph on first access
         try:
-            from organs.D_Memory.organs.fact_graph import get_fact_graph
+            from organs.D_Memory.organs import get_fact_graph
 
             fact_graph = get_fact_graph()
             _global_bridge = EvolutionFeedbackBridge(fact_graph)

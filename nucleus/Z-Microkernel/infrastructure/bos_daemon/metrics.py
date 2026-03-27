@@ -58,6 +58,21 @@ _METRIC_META: dict[str, tuple[str, str]] = {
     "bos_sqlite_wal_size_bytes": ("gauge", "SQLite WAL file size in bytes"),
     # ── Health / status ───────────────────────────────────────────────────────
     "bos_health_status": ("gauge", "BOS health status: 0=healthy 1=degraded 2=critical"),
+    "bos_event_stream_listeners": ("gauge", "Active SSE event stream listeners"),
+    "bos_event_stream_pending_events": ("gauge", "Queued SSE events across listeners"),
+    "bos_event_stream_max_queue_depth": ("gauge", "Deepest SSE listener backlog in events"),
+    "bos_event_stream_max_queue_fill_ratio": (
+        "gauge",
+        "Largest SSE listener queue fill ratio",
+    ),
+    "bos_event_stream_saturated_listeners": (
+        "gauge",
+        "SSE listeners currently at queue capacity",
+    ),
+    "bos_event_stream_dropped_events_total": (
+        "counter",
+        "Total SSE event deliveries dropped because listener queues were full",
+    ),
     # ── Agent tasks ───────────────────────────────────────────────────────────
     "bos_agent_task_duration_seconds": ("gauge", "Current agent task running duration in seconds"),
     "bos_agent_task_failure_total": ("counter", "Total agent task failures by task_type"),

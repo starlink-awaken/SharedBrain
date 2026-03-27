@@ -59,6 +59,33 @@ IMPORTABLE_TARGETS = (
     "nucleus.Z_Microkernel.infrastructure.monitoring.system_logger",
 )
 
+CANONICAL_INTERFACE_IMPORTS = {
+    "nucleus/Z-Microkernel/mesh/bus/domain_bus_client.py": (
+        "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"
+    ),
+    "nucleus/Z-Microkernel/utilities/output_reshaper.py": (
+        "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"
+    ),
+    "nucleus/Z-Microkernel/infrastructure/config/config_loader.py": (
+        "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"
+    ),
+    "nucleus/Z-Microkernel/orchestrator/lifecycle/health_monitor.py": (
+        "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"
+    ),
+    "nucleus/Z-Microkernel/orchestrator/lifecycle/metabolic_watchdog.py": (
+        "from nucleus.interfaces.swarm import ("
+    ),
+    "nucleus/Z-Microkernel/infrastructure/monitoring/metabolic_monitor.py": (
+        "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"
+    ),
+    "nucleus/Z-Microkernel/infrastructure/monitoring/system_logger.py": (
+        "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"
+    ),
+    "nucleus/Z-Microkernel/infrastructure/monitoring/metrics_collector.py": (
+        "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"
+    ),
+}
+
 
 def test_selected_microkernel_sources_do_not_mutate_sys_path() -> None:
     for rel_path in TARGETS:
@@ -68,9 +95,9 @@ def test_selected_microkernel_sources_do_not_mutate_sys_path() -> None:
 
 
 def test_selected_microkernel_sources_use_canonical_interface_imports() -> None:
-    for rel_path in TARGETS:
+    for rel_path, expected_import in CANONICAL_INTERFACE_IMPORTS.items():
         source = (PROJECT_ROOT / rel_path).read_text(encoding="utf-8")
-        assert "from nucleus.interfaces" in source
+        assert expected_import in source
 
 
 def test_selected_microkernel_sources_import_cleanly() -> None:

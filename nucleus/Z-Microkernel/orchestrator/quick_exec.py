@@ -28,6 +28,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HeadlessExecution)}
 # 功能 ⊢ {Exec_Quick, Classify_Intent, Route_Local, Complete_In_5s}
 # =============================================================================
+import importlib
 import logging
 import os
 import sys
@@ -44,6 +45,19 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 # Note: sys.path manipulation removed per ADR-010. Use proper imports.
 
 _log = logging.getLogger(__name__)
+
+
+def _create_intent_classifier() -> Any | None:
+    """Resolve the optional execution-domain intent classifier lazily."""
+    try:
+        module = importlib.import_module("organs.D_Execution.organs.intent_classifier")
+    except ImportError:
+        return None
+
+    classifier_cls = getattr(module, "IntentClassifier", None)
+    if classifier_cls is None:
+        return None
+    return classifier_cls(llm_enhance=False)
 
 
 # ---------------------------------------------------------------------------
@@ -337,12 +351,11 @@ class QuickExec:
     def intent_classifier(self):
         """延迟加载意图分类器"""
         if self._intent_classifier is None:
-            try:
-                from organs.D_Execution.organs.intent_classifier import IntentClassifier
-
-                self._intent_classifier = IntentClassifier(llm_enhance=False)
-            except ImportError as e:
-                _log.warning(f"[QuickExec] IntentClassifier unavailable: {e}")
+            classifier = _create_intent_classifier()
+            if classifier is not None:
+                self._intent_classifier = classifier
+            else:
+                _log.warning("[QuickExec] IntentClassifier unavailable")
                 # 创建一个简单的fallback
                 from dataclasses import dataclass
                 from enum import Enum
@@ -371,7 +384,6 @@ class QuickExec:
                             suggested_swarm_size=1,
                             suggested_roles=["executor"],
                         )
-
                 self._intent_classifier = SimpleClassifier()
 
         return self._intent_classifier

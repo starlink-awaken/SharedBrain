@@ -41,9 +41,9 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from nucleus.interfaces import AgentCard as _BaseAgentCard
-from nucleus.interfaces import ISynapseWorker, MessageEnvelope
-from nucleus.interfaces import Receipt as _BaseReceipt
+from nucleus.Z_Microkernel.organs.meta_protocol.contracts import AgentCard as _BaseAgentCard
+from nucleus.Z_Microkernel.organs.meta_protocol.contracts import ISynapseWorker, MessageEnvelope
+from nucleus.Z_Microkernel.organs.meta_protocol.contracts import Receipt as _BaseReceipt
 from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
 
 

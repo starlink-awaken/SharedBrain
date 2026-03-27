@@ -74,7 +74,7 @@ except ImportError:  # pragma: no cover
 
 _log = logging.getLogger(__name__)
 
-from nucleus.interfaces import IOrgan
+from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan
 
 # Define Prometheus metrics
 # Core system metrics

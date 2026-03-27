@@ -21,16 +21,19 @@ from typing import Any
 from nucleus.Z_Core.L0_Genome.skill_loader import SkillLoader
 from nucleus.Z_Microkernel.mesh.routing.uri_router import Router
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Gateway.organs.mcp_tools import build_default_registry
+from organs.D_Gateway.organs import mcp_tools as _mcp_tools
+from organs.D_Gateway.organs.mcp_tools import _ParamError, build_default_registry
 from organs.D_Gateway.organs.mcp_transport import _MCPRequestHandler, _ThreadingHTTPServer
 
 _log = logging.getLogger(__name__)
+_synapse_link = None
 
 
 __all__ = [
     "BosMcpServer",
     "MCPServerManager",
     "MCPClient",
+    "_ParamError",
 ]
 
 
@@ -97,7 +100,9 @@ class BosMcpServer(BaseMembrane):
 
 def _get_synapse_link():
     """Compatibility hook used by mcp_tools synapse handlers."""
-    return None
+    if _synapse_link is not None:
+        return _synapse_link
+    return _mcp_tools._get_synapse_link()
 
 
 class MCPServerManager(BaseMembrane):

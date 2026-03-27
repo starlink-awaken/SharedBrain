@@ -194,6 +194,9 @@ BOS_MCP_PORT: int = int(os.environ.get("BOS_MCP_PORT", "7421"))
 # Version & startup tracking
 # ---------------------------------------------------------------------------
 _STARTUP_TIME: float = time.monotonic()
+_LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS: float = float(
+    os.environ.get("BOS_DAEMON_SHUTDOWN_TIMEOUT_SECONDS", "5.0")
+)
 
 
 def _load_version() -> str:
@@ -309,23 +312,61 @@ def _start_local_worker() -> Any:
         return None
 
 
+async def _cancel_task_with_timeout(task: asyncio.Task[Any] | None, *, name: str) -> None:
+    """Cancel a background task without letting shutdown hang forever."""
+    if task is None or task.done():
+        return
+
+    task.cancel()
+    try:
+        # Shield the awaited handle so timeout remains bounded even when the
+        # task suppresses cancellation and keeps running.
+        await asyncio.wait_for(
+            asyncio.shield(task),
+            timeout=_LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS,
+        )
+    except TimeoutError:
+        _log.warning(
+            "⚠️ [Daemon] %s shutdown timed out after %.2fs",
+            name,
+            _LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS,
+        )
+    except asyncio.CancelledError:
+        pass
+
+
+async def _stop_worker_with_timeout(worker: Any) -> None:
+    """Stop the local worker with a bounded shutdown deadline."""
+    try:
+        async with asyncio.timeout(_LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS):
+            await worker.stop()
+    except TimeoutError:
+        _log.warning(
+            "⚠️ [Daemon] local worker shutdown timed out after %.2fs",
+            _LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS,
+        )
+
+
+def _start_heartbeat_task() -> asyncio.Task[Any]:
+    """Create the daemon heartbeat task via a narrow indirection for testing."""
+    return asyncio.create_task(heartbeat_loop(), name="bos-daemon-heartbeat")
+
+
 @asynccontextmanager
 async def _lifespan(application: FastAPI):  # noqa: ARG001
     """FastAPI lifespan context — starts the heartbeat task on startup."""
+    global _local_worker  # noqa: PLW0603
     _register_rate_limiter()
-    task = asyncio.create_task(heartbeat_loop())
+    task = _start_heartbeat_task()
     worker = _start_local_worker()
     _log.info("🚀 [Daemon] B-OS Heartbeat activated.")
     try:
         yield
     finally:
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
+        await _cancel_task_with_timeout(task, name="heartbeat")
         if worker:
-            await worker.stop()
+            await _stop_worker_with_timeout(worker)
+            _local_worker = None
 
 
 # ---------------------------------------------------------------------------

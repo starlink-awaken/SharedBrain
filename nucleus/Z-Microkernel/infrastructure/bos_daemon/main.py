@@ -30,6 +30,7 @@ project dependency but would be over-kill for a three-route health server.
 """
 
 import json
+import importlib
 import logging
 import os
 import signal
@@ -39,7 +40,7 @@ import time
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     pass
@@ -98,6 +99,43 @@ except (OSError, json.JSONDecodeError, ValueError):
 # Startup timestamp
 # ---------------------------------------------------------------------------
 _startup_time: float = time.time()
+
+
+def _load_optional_attr(module_path: str, attr_name: str) -> Any | None:
+    """Resolve an optional symbol from an organ module."""
+    try:
+        module = importlib.import_module(module_path)
+    except ImportError:
+        return None
+    return getattr(module, attr_name, None)
+
+
+def _load_llm_provider_components() -> tuple[type[Any], type[Any], type[Any] | None] | None:
+    """Resolve LLM provider types behind a single kernel-side seam."""
+    llm_config_cls = _load_optional_attr("organs.D_Execution.organs.llm_provider", "LLMConfig")
+    llm_provider_factory_cls = _load_optional_attr(
+        "organs.D_Execution.organs.llm_provider",
+        "LLMProviderFactory",
+    )
+    if llm_config_cls is None or llm_provider_factory_cls is None:
+        return None
+
+    mock_provider_cls = _load_optional_attr(
+        "organs.D_Execution.organs.engine.mock_provider",
+        "LocalMockProvider",
+    )
+    return llm_config_cls, llm_provider_factory_cls, mock_provider_cls
+
+
+def _create_arterial_orchestrator() -> Any | None:
+    """Instantiate the optional D-Execution orchestrator lazily."""
+    orchestrator_cls = _load_optional_attr(
+        "organs.D_Execution.organs.agent_orchestrator",
+        "ArterialOrchestrator",
+    )
+    if orchestrator_cls is None:
+        return None
+    return orchestrator_cls()
 
 # ---------------------------------------------------------------------------
 # In-process metrics registry
@@ -353,15 +391,17 @@ class BosDaemon:
         _log.info("B-OS Daemon v%s starting…", _VERSION)
 
         # --- [RFC-034] 启动 Prometheus 监控暴露层 ---
-        try:
-            from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
-
-            exporter = GrafanaExporter.get_instance(
+        exporter_cls = _load_optional_attr(
+            "organs.D_Monitoring.organs.grafana_exporter",
+            "GrafanaExporter",
+        )
+        if exporter_cls is not None:
+            exporter = exporter_cls.get_instance(
                 port=int(os.environ.get("BOS_PROMETHEUS_PORT", "9090"))
             )
             exporter.start()
-        except ImportError as e:
-            _log.warning(f"⚠️ [Daemon] GrafanaExporter unavailable (monitoring skipped): {e}")
+        else:
+            _log.warning("⚠️ [Daemon] GrafanaExporter unavailable (monitoring skipped)")
 
         # Initialise OpenTelemetry tracing (OPS-OTel-01)
         # NoOp fallback if opentelemetry-sdk is not installed
@@ -408,7 +448,12 @@ class BosDaemon:
         """Initialize InferenceOracle with LLM providers from environment."""
         try:
             from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
-            from organs.D_Execution.organs.llm_provider import LLMConfig, LLMProviderFactory
+
+            components = _load_llm_provider_components()
+            if components is None:
+                _log.warning("⚠️ InferenceOracle initialization skipped: LLM provider types unavailable")
+                return
+            LLMConfig, LLMProviderFactory, LocalMockProvider = components
 
             oracle = InferenceOracle.get_instance()
             factory = LLMProviderFactory()
@@ -455,15 +500,13 @@ class BosDaemon:
                 )
 
             # [RFC-028] Register Local Mock Provider as absolute safety net
-            try:
-                from organs.D_Execution.organs.engine.mock_provider import LocalMockProvider
-
+            if LocalMockProvider is not None:
                 mock_provider = LocalMockProvider()
                 oracle.register_provider("mock", mock_provider, priority=200)
                 _log.info(
                     "🔮 InferenceOracle: Registered 'mock' provider (Priority 200) for zero-config mode"
                 )
-            except ImportError:
+            else:
                 _log.debug("LocalMockProvider not found, skipping.")
 
         except ImportError as e:
@@ -490,9 +533,9 @@ class BosDaemon:
     def _process_pending_visions(self) -> None:
         """Process pending visions that haven't been decomposed yet."""
         try:
-            from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
-
-            orchestrator = ArterialOrchestrator()
+            orchestrator = _create_arterial_orchestrator()
+            if orchestrator is None:
+                return
 
             # Get pending visions
             import sqlite3

@@ -10,12 +10,43 @@ Version: 2.1.0 (Cognitive-Evolution)
 
 from __future__ import annotations
 
+import importlib
 import inspect
 import logging
 from collections.abc import AsyncIterator
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+
+def _create_semantic_reranker() -> Any | None:
+    """Resolve the optional D-Execution reranker lazily."""
+    try:
+        module = importlib.import_module("organs.D_Execution.organs.engine.reranker")
+    except ImportError:
+        return None
+
+    reranker_cls = getattr(module, "SemanticReranker", None)
+    if reranker_cls is None:
+        return None
+    return reranker_cls()
+
+
+def _load_association_engine() -> Any | None:
+    """Resolve the optional D-Execution association engine lazily."""
+    try:
+        module = importlib.import_module("organs.D_Execution.organs.engine.association_engine")
+    except ImportError:
+        return None
+
+    association_engine_cls = getattr(module, "AssociationEngine", None)
+    if association_engine_cls is None:
+        return None
+
+    get_instance = getattr(association_engine_cls, "get_instance", None)
+    if get_instance is None:
+        return None
+    return get_instance()
 
 
 class InferenceOracle:
@@ -55,23 +86,17 @@ class InferenceOracle:
     def _get_reranker(self) -> Any:
         """懒加载 Reranker 以避免循环依赖。"""
         if self._reranker is None:
-            try:
-                from organs.D_Execution.organs.engine.reranker import SemanticReranker
-
-                self._reranker = SemanticReranker()
-            except ImportError:
+            self._reranker = _create_semantic_reranker()
+            if self._reranker is None:
                 _log.debug("SemanticReranker not available, context compression skipped.")
         return self._reranker
 
     def _get_association_engine(self) -> Any:
         """懒加载 AssociationEngine。"""
-        try:
-            from organs.D_Execution.organs.engine.association_engine import AssociationEngine
-
-            return AssociationEngine.get_instance()
-        except ImportError:
+        association_engine = _load_association_engine()
+        if association_engine is None:
             _log.debug("AssociationEngine not available.")
-            return None
+        return association_engine
 
     async def _preprocess_context(self, prompt: str, kwargs: dict[str, Any]) -> str:
         """[RFC-029/030] 执行上下文重排序、压缩与跨语境联想。"""

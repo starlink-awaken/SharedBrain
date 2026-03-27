@@ -441,6 +441,34 @@ class TestSseStatusEndpoint:
         assert "status" in data
         assert data["status"] in {"active", "unavailable"}
 
+    def test_sse_status_reports_backpressure_details(self, client):
+        from organs.D_Execution.organs.engine.event_bus import EventBus, make_event
+
+        EventBus.reset_instance()
+        try:
+            bus = EventBus.get_instance()
+            bus.add_listener()
+            degraded_depth = int(EventBus.MAX_QUEUE_SIZE * 0.8)
+            for i in range(degraded_depth):
+                bus.publish(make_event("agent_started", "scheduler", {"seq": i}))
+
+            data = client.get("/bos/events/status").json()
+
+            assert data["status"] == "active"
+            assert data["health"] == "degraded"
+            assert data["listeners"] == 1
+            assert data["max_listeners"] == EventBus.MAX_LISTENERS
+            assert data["pending_events"] == degraded_depth
+            assert data["max_queue_depth"] == degraded_depth
+            assert data["max_queue_size"] == EventBus.MAX_QUEUE_SIZE
+            assert data["max_queue_fill_ratio"] == pytest.approx(
+                degraded_depth / EventBus.MAX_QUEUE_SIZE
+            )
+            assert data["saturated_listeners"] == 0
+            assert data["dropped_events_total"] == 0
+        finally:
+            EventBus.reset_instance()
+
 
 # =============================================================================
 # 404 for unknown routes (TEST-03-404-01)

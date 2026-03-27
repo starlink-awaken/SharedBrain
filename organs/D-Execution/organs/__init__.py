@@ -36,6 +36,10 @@ __all__ = [
     "Arena",
     "BenchmarkResult",
     "InstallContext",
+    "LLMConfig",
+    "LLMProvider",
+    "LLMProviderFactory",
+    "LLMResponse",
     "SubAgentRunner",
     "ParameterSchema",
     "Scenario",
@@ -62,6 +66,16 @@ def __getattr__(name: str) -> type[object]:
         from .synthesis_engine import SynthesisEngine
 
         return SynthesisEngine
+    if name in {"LLMConfig", "LLMProvider", "LLMProviderFactory", "LLMResponse"}:
+        from .llm_provider import LLMConfig, LLMProvider, LLMProviderFactory, LLMResponse
+
+        exports = {
+            "LLMConfig": LLMConfig,
+            "LLMProvider": LLMProvider,
+            "LLMProviderFactory": LLMProviderFactory,
+            "LLMResponse": LLMResponse,
+        }
+        return exports[name]
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

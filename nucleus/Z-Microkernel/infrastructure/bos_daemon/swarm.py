@@ -33,6 +33,7 @@ that lack the full nucleus/organs tree.
 import importlib
 import logging
 import multiprocessing
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -115,6 +116,26 @@ class WorkerProcessPool:
 _swarm_manager = None
 _cli_workers: list = []
 _process_pool: WorkerProcessPool | None = None
+
+
+def _load_evolution_forge():
+    module = sys.modules.get("organs.D_Genesis.organs.evolution_forge")
+    if module is None:
+        try:
+            module = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
+        except ImportError:
+            return None
+    return getattr(module, "global_forge", None)
+
+
+def _load_cli_avatar_worker_class():
+    module = sys.modules.get("organs.D_Execution.organs.engine.cli_avatar_worker")
+    if module is None:
+        try:
+            module = importlib.import_module("organs.D_Execution.organs.engine.cli_avatar_worker")
+        except ImportError:
+            return None
+    return getattr(module, "CliAvatarWorker", None)
 
 
 def get_lifecycle_manager():
@@ -238,14 +259,11 @@ def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -
                 eu_cost = round(elapsed * _EU_COST_PER_SECOND, 2)
 
                 # Try to score it via EvolutionForge if available
-                try:
-                    from organs.D_Genesis.organs.evolution_forge import global_forge
-
+                global_forge = _load_evolution_forge()
+                if global_forge is not None:
                     global_forge.evaluate_and_update_roster(
                         msg_id=msg["id"], source=worker_id, content=content_out, consumed_eu=eu_cost
                     )
-                except ImportError:
-                    pass
 
                 agent_ack(msg["id"])
                 agent_send(
@@ -308,12 +326,14 @@ def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
 
 
 def _load_swarm_lifecycle_manager_class():
-    try:
-        module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
-        return module.SwarmLifecycleManager
-    except ImportError:
-        logger.debug("SwarmLifecycleManager unavailable (D-Execution not installed)")
-        return None
+    module = sys.modules.get("organs.D_Execution.organs.swarm_lifecycle_manager")
+    if module is None:
+        try:
+            module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
+        except ImportError:
+            logger.debug("SwarmLifecycleManager unavailable (D-Execution not installed)")
+            return None
+    return getattr(module, "SwarmLifecycleManager", None)
 
 
 def start_swarm_standby_workers() -> None:
@@ -343,15 +363,9 @@ def start_swarm_standby_workers() -> None:
         logger.error("Failed to import swarm dependencies: %s", exc)
         return
 
-    # Dynamic import to avoid reverse-layer (nucleus → organs) violation
-    import importlib as _importlib
-
-    try:
-        _cli_mod = _importlib.import_module("organs.D_Execution.organs.engine.cli_avatar_worker")
-        CliAvatarWorker = _cli_mod.CliAvatarWorker
-    except ImportError as exc:
-        logger.warning("CliAvatarWorker unavailable (organs not installed): %s", exc)
-        CliAvatarWorker = None  # type: ignore[assignment,misc]
+    CliAvatarWorker = _load_cli_avatar_worker_class()
+    if CliAvatarWorker is None:
+        logger.warning("CliAvatarWorker unavailable (organs not installed)")
 
     registry = CapabilityRegistry()
     # Set the global registry singleton for worker processes to use
@@ -385,11 +399,15 @@ def start_swarm_standby_workers() -> None:
     # ------------------------------------------------------------------
     # 2. SwarmLifecycleManager singleton
     # ------------------------------------------------------------------
-    try:
-        _swarm_manager = _load_swarm_lifecycle_manager_class()()
-        logger.info("🧬 SwarmLifecycleManager initialised and ready for on-demand hatching.")
-    except (ImportError, OSError, ValueError) as exc:
-        logger.warning("SwarmLifecycleManager unavailable: %s", exc)
+    swarm_manager_cls = _load_swarm_lifecycle_manager_class()
+    if swarm_manager_cls is None:
+        logger.warning("SwarmLifecycleManager unavailable")
+    else:
+        try:
+            _swarm_manager = swarm_manager_cls()
+            logger.info("🧬 SwarmLifecycleManager initialised and ready for on-demand hatching.")
+        except (OSError, ValueError) as exc:
+            logger.warning("SwarmLifecycleManager unavailable: %s", exc)
 
     # ------------------------------------------------------------------
     # 3. CLI-avatar workers

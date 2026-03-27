@@ -18,7 +18,7 @@ import time
 from contextlib import AbstractContextManager
 from typing import Any, Protocol
 
-from nucleus.interfaces import ISecurity
+from nucleus.Z_Microkernel.organs.security_protocol import ISecurity
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 from .immunity_exceptions import ThreatLevelExceededError  # noqa: F401 (re-exported)

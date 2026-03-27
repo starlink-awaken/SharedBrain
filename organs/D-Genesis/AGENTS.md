@@ -51,6 +51,7 @@ Keywords: [genesis, bootstrap, evolution, organ-lifecycle, archetype, differenti
 | `crystallization_gate.py` | 结晶化门控，判断知识是否可以固化 | 决定是否将学习结果写入基因组时 |
 | `phagocyte.py` | 吞噬细胞，消化并吸收外部能力 | 集成外部模块或第三方能力时 |
 | `primordial_toolkit.py` | 原始工具集，最基础的创世工具 | 需要最底层创世原语时 |
+| `code_quality_checker.py` | 代码质量检查器，基于 AST 提取类型标注/长函数/文档字符串/裸 `except` 候选项 | 进化循环需要规则化扫描目标模块并生成演化候选时 |
 | `doc_evolution_helper.py` | 文档进化助手，自动更新模块文档 | 器官演化后同步更新文档时 |
 | `refactoring_engine.py` | 重构引擎，执行代码结构重组 | 触发自动代码重构时 |
 | `memrl/` | 记忆强化学习子模块 | 需要带长期记忆的 RL 时 |

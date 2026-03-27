@@ -126,6 +126,8 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
             "HoloMemory",
             "RoleManager",
             "RoleMemoryManager",
+            "SearchService",
+            "StorageService",
             "memory_gateway",
             "vector_memory_gateway",
             "nks",

@@ -15,8 +15,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from organs.D_Memory.organs.services.search_service import SearchService
-from organs.D_Memory.organs.services.storage_service import StorageService
+from organs.D_Memory.organs import SearchService, StorageService
 
 
 def cmd_add(args: argparse.Namespace) -> None:

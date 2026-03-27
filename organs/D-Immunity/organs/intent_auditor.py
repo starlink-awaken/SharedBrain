@@ -41,7 +41,7 @@ class IntentAuditor(BaseMembrane):
 
         # Load LLM Provider
         try:
-            from organs.D_Execution.organs.llm_provider import LLMProviderFactory
+            from organs.D_Execution.organs import LLMProviderFactory
 
             self.llm = LLMProviderFactory().create("ollama")
         except ImportError:
@@ -120,13 +120,10 @@ class IntentAuditor(BaseMembrane):
 
         # 1. Active Blocking: Trip the Circuit Breaker manually
         with BaseMembrane._acc_lock:
-            # We insert a massive energy spike to immediately trip the EU breaker
             history = BaseMembrane._energy_windows.get(agent_id, [])
             history.append((time.time(), 99999.0))
             BaseMembrane._energy_windows[agent_id] = history
-            _log.critical(
-                f"🛑 [Active Blocking] Circuit breaker forcefully tripped for {agent_id}."
-            )
+        _log.critical(f"🛑 [Active Blocking] Circuit breaker forcefully tripped for {agent_id}.")
 
         # 2. Reputation Penalty
         try:

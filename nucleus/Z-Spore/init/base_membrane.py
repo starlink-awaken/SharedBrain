@@ -31,10 +31,22 @@ import sys
 import threading
 import time
 import uuid
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
-from nucleus.interfaces.bos_uri import _TRACE_CONTEXT
+_MODULE_ALIASES = (
+    "nucleus.Z_Spore.init.base_membrane",
+    "nucleus.Z_Microkernel.organs.base_membrane",
+    "nucleus.Z_Microkernel.gateways.base_membrane",
+)
+_current_module = sys.modules.get(__name__)
+if _current_module is not None:
+    for _alias in _MODULE_ALIASES:
+        sys.modules[_alias] = _current_module
+
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.init.organ_protocol import IOrgan
+from nucleus.Z_Spore.init.trace_context import _TRACE_CONTEXT
 
 _log = logging.getLogger(__name__)
 
@@ -54,10 +66,6 @@ def _load_coordinator_class():
 
 
 # ──────────────────────────────────────────────────────────────────────────────────
-
-# Import Interface
-# DEBT-003: sys.path manipulation removed — use `pip install -e .` for proper package resolution
-from nucleus.interfaces import IOrgan
 
 # 导入读写锁
 try:

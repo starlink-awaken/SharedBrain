@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
-from nucleus.interfaces import IOrgan
+from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan
 
 _log = logging.getLogger(__name__)
 

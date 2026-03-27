@@ -34,6 +34,8 @@ router = APIRouter()
 
 _SSE_HEARTBEAT_INTERVAL: float = 15.0
 _SSE_POLL_INTERVAL: float = 0.1
+_EVENT_STREAM_DEGRADED_FILL_RATIO: float = 0.8
+_LAST_EVENT_STREAM_DROPPED_EVENTS_TOTAL: int = 0
 
 _HEARTBEAT_DISCOVERY_ERRORS = (sqlite3.Error, OSError, RuntimeError, ValueError)
 _HEARTBEAT_ROUTER_STATUS_ERRORS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
@@ -239,6 +241,79 @@ def _check_daemon_runtime(uptime_seconds: int) -> dict[str, Any]:
     }
 
 
+def _load_event_stream_snapshot() -> dict[str, Any]:
+    """Return SSE listener/backpressure stats from the D-Execution EventBus."""
+    from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_interface import (
+        _load_event_bus_class,
+    )
+
+    EventBus = _load_event_bus_class()  # noqa: N806
+    if EventBus is None:
+        return {
+            "status": "unavailable",
+            "health": "unavailable",
+            "listeners": 0,
+            "max_listeners": 0,
+            "pending_events": 0,
+            "max_queue_depth": 0,
+            "max_queue_size": 0,
+            "max_queue_fill_ratio": 0.0,
+            "saturated_listeners": 0,
+            "dropped_events_total": 0,
+            "delivery_loss_detected": False,
+        }
+
+    bus = EventBus.get_instance()
+    snapshot_method = getattr(bus, "snapshot", None)
+    if callable(snapshot_method):
+        snapshot = dict(snapshot_method())
+    else:
+        max_listeners = int(getattr(EventBus, "MAX_LISTENERS", 0))
+        max_queue_size = int(getattr(EventBus, "MAX_QUEUE_SIZE", 0))
+        listeners = int(bus.listener_count())
+        snapshot = {
+            "listeners": listeners,
+            "max_listeners": max_listeners,
+            "pending_events": 0,
+            "max_queue_depth": 0,
+            "max_queue_size": max_queue_size,
+            "max_queue_fill_ratio": 0.0,
+            "saturated_listeners": 0,
+            "dropped_events_total": 0,
+        }
+
+    max_queue_fill_ratio = float(snapshot.get("max_queue_fill_ratio", 0.0))
+    dropped_events_total = int(snapshot.get("dropped_events_total", 0))
+    health = (
+        "degraded"
+        if int(snapshot.get("saturated_listeners", 0)) > 0
+        or max_queue_fill_ratio >= _EVENT_STREAM_DEGRADED_FILL_RATIO
+        else "healthy"
+    )
+
+    return {
+        "status": "active",
+        "health": health,
+        "listeners": int(snapshot.get("listeners", 0)),
+        "max_listeners": int(snapshot.get("max_listeners", 0)),
+        "pending_events": int(snapshot.get("pending_events", 0)),
+        "max_queue_depth": int(snapshot.get("max_queue_depth", 0)),
+        "max_queue_size": int(snapshot.get("max_queue_size", 0)),
+        "max_queue_fill_ratio": max_queue_fill_ratio,
+        "saturated_listeners": int(snapshot.get("saturated_listeners", 0)),
+        "dropped_events_total": dropped_events_total,
+        "delivery_loss_detected": dropped_events_total > 0,
+    }
+
+
+def _check_event_stream() -> dict[str, Any]:
+    """Expose event stream backpressure as a health component."""
+    snapshot = _load_event_stream_snapshot()
+    component = dict(snapshot)
+    component["status"] = snapshot["health"] if snapshot["status"] == "active" else "unavailable"
+    return component
+
+
 def _overall_status(components: dict[str, dict[str, Any]]) -> str:
     """Derive overall health from component statuses."""
     statuses = {v.get("status") for v in components.values()}
@@ -247,6 +322,15 @@ def _overall_status(components: dict[str, dict[str, Any]]) -> str:
     if "degraded" in statuses or "unavailable" in statuses or "unknown" in statuses:
         return "degraded"
     return "healthy"
+
+
+def _health_status_code(status: str) -> float:
+    """Map textual health states onto bos_health_status gauge values."""
+    return {
+        "healthy": 0.0,
+        "degraded": 1.0,
+        "unhealthy": 2.0,
+    }.get(status, 2.0)
 
 
 # ---------------------------------------------------------------------------
@@ -271,6 +355,7 @@ async def health_endpoint() -> dict[str, Any]:
             "mcp_server": _api._check_mcp_server(),
             "database": _api._check_database(),
             "workers": _api._check_workers(),
+            "event_stream": _check_event_stream(),
         }
 
         overall = _api._overall_status(components)
@@ -346,11 +431,34 @@ async def status_endpoint() -> dict[str, Any]:
 
 def _update_live_gauges() -> float:
     """Refresh daemon-level gauges and return uptime seconds."""
+    global _LAST_EVENT_STREAM_DROPPED_EVENTS_TOTAL  # noqa: PLW0603
     collector = get_metrics_collector()
     uptime = time.monotonic() - _api._STARTUP_TIME
     collector.set("bos_daemon_uptime_seconds", uptime)
     workers_info = _check_workers()
     collector.set("bos_workers_active", float(workers_info.get("active_count", 0)))
+    event_stream = _load_event_stream_snapshot()
+    collector.set("bos_event_stream_listeners", float(event_stream["listeners"]))
+    collector.set("bos_event_stream_pending_events", float(event_stream["pending_events"]))
+    collector.set("bos_event_stream_max_queue_depth", float(event_stream["max_queue_depth"]))
+    collector.set("bos_event_stream_max_queue_fill_ratio", event_stream["max_queue_fill_ratio"])
+    collector.set("bos_event_stream_saturated_listeners", float(event_stream["saturated_listeners"]))
+    dropped_events_total = int(event_stream["dropped_events_total"])
+    dropped_delta = max(0, dropped_events_total - _LAST_EVENT_STREAM_DROPPED_EVENTS_TOTAL)
+    if dropped_delta:
+        collector.inc("bos_event_stream_dropped_events_total", value=float(dropped_delta))
+    _LAST_EVENT_STREAM_DROPPED_EVENTS_TOTAL = dropped_events_total
+    event_stream_status = event_stream["health"] if event_stream["status"] == "active" else "unavailable"
+    overall = _overall_status(
+        {
+            "daemon": _check_daemon_runtime(int(uptime)),
+            "mcp_server": _check_mcp_server(),
+            "database": _check_database(),
+            "workers": workers_info,
+            "event_stream": {"status": event_stream_status},
+        }
+    )
+    collector.set("bos_health_status", _health_status_code(overall))
     try:
         collector.set("bos_eu_balance", float(os.environ.get("BOS_EU_BALANCE", "0")))
     except ValueError:
@@ -407,6 +515,15 @@ async def metrics_snapshot() -> dict[str, Any]:
         "total": collector.get_counter_sum("bos_workers_total"),
     }
 
+    snapshot["event_stream"] = {
+        "listeners": collector.get_value("bos_event_stream_listeners"),
+        "pending_events": collector.get_value("bos_event_stream_pending_events"),
+        "max_queue_depth": collector.get_value("bos_event_stream_max_queue_depth"),
+        "max_queue_fill_ratio": collector.get_value("bos_event_stream_max_queue_fill_ratio"),
+        "saturated_listeners": collector.get_value("bos_event_stream_saturated_listeners"),
+        "dropped_events_total": collector.get_counter_sum("bos_event_stream_dropped_events_total"),
+    }
+
     snapshot["health"] = {
         "status": "healthy" if collector.get_value("bos_health_status") < 1 else "degraded",
     }
@@ -420,7 +537,9 @@ async def metrics_snapshot() -> dict[str, Any]:
 
     snapshot["memory_rss_bytes"] = collector.get_value("process_resident_memory_bytes")
 
-    snapshot["metrics"] = snapshot  # backward-compatible key
+    snapshot["metrics"] = {
+        key: value for key, value in snapshot.items() if key != "metrics"
+    }  # backward-compatible key
     return snapshot
 
 
@@ -525,12 +644,7 @@ async def sse_events_stream_endpoint(
 )
 async def sse_status_endpoint() -> dict:
     """Return EventBus health: active listener count and availability status."""
-    from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_interface import (
-        _load_event_bus_class,
-    )
-
-    EventBus = _load_event_bus_class()  # noqa: N806
-    if EventBus is None:
+    snapshot = _load_event_stream_snapshot()
+    if snapshot["status"] == "unavailable":
         return {"listeners": 0, "status": "unavailable"}
-    bus = EventBus.get_instance()
-    return {"listeners": bus.listener_count(), "status": "active"}
+    return snapshot

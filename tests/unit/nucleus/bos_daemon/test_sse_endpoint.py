@@ -156,7 +156,51 @@ class TestSSEFormat:
 
 
 # ---------------------------------------------------------------------------
-# 3. Heartbeat
+# 3. Backpressure visibility
+# ---------------------------------------------------------------------------
+
+
+class TestSSEBackpressureStats:
+    def test_snapshot_reports_queue_depth_and_fill_ratio(self) -> None:
+        """EventBus snapshot must surface queue depth and fill ratio."""
+        bus = EventBus.get_instance()
+        bus.add_listener()
+
+        for i in range(5):
+            bus.publish(_make_bos_event("agent_started", "test", {"seq": i}))
+
+        snapshot = bus.snapshot()
+
+        assert snapshot["listeners"] == 1
+        assert snapshot["max_listeners"] == EventBus.MAX_LISTENERS
+        assert snapshot["pending_events"] == 5
+        assert snapshot["max_queue_depth"] == 5
+        assert snapshot["max_queue_size"] == EventBus.MAX_QUEUE_SIZE
+        assert snapshot["max_queue_fill_ratio"] == pytest.approx(5 / EventBus.MAX_QUEUE_SIZE)
+        assert snapshot["saturated_listeners"] == 0
+        assert snapshot["dropped_events_total"] == 0
+
+    def test_snapshot_tracks_dropped_events_after_listener_overflow(self) -> None:
+        """EventBus snapshot must count dropped deliveries once queues overflow."""
+        bus = EventBus.get_instance()
+        bus.add_listener()
+
+        overflow = EventBus.MAX_QUEUE_SIZE + 10
+        for i in range(overflow):
+            bus.publish(_make_bos_event("agent_started", "test", {"seq": i}))
+
+        snapshot = bus.snapshot()
+
+        assert snapshot["listeners"] == 1
+        assert snapshot["pending_events"] == EventBus.MAX_QUEUE_SIZE
+        assert snapshot["max_queue_depth"] == EventBus.MAX_QUEUE_SIZE
+        assert snapshot["max_queue_fill_ratio"] == 1.0
+        assert snapshot["saturated_listeners"] == 1
+        assert snapshot["dropped_events_total"] == 10
+
+
+# ---------------------------------------------------------------------------
+# 4. Heartbeat
 # ---------------------------------------------------------------------------
 
 
@@ -186,7 +230,7 @@ class TestSSEHeartbeat:
 
 
 # ---------------------------------------------------------------------------
-# 4. Listener cleanup on disconnect
+# 5. Listener cleanup on disconnect
 # ---------------------------------------------------------------------------
 
 
@@ -209,7 +253,7 @@ class TestListenerCleanup:
 
 
 # ---------------------------------------------------------------------------
-# 5. Task-ID filter
+# 6. Task-ID filter
 # ---------------------------------------------------------------------------
 
 

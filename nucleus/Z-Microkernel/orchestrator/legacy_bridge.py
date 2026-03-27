@@ -11,6 +11,7 @@ Summary: LegacyBridge — Compatibility bridge for distributed core migration wi
 
 from __future__ import annotations
 
+import importlib
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -18,6 +19,19 @@ if TYPE_CHECKING:
     from nucleus.Z_Microkernel.orchestrator.connectivity_state import ConnectivityManager
 
 _log = logging.getLogger(__name__)
+
+
+def _create_distributed_pool() -> Any | None:
+    """Create the optional distributed pool without a direct organ import."""
+    try:
+        module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
+    except ImportError:
+        return None
+
+    manager_cls = getattr(module, "SwarmLifecycleManager", None)
+    if manager_cls is None:
+        return None
+    return manager_cls()
 
 
 class LegacyBridge:
@@ -77,13 +91,11 @@ class LegacyBridge:
 
     def _init_distributed_pool(self) -> None:
         """Initialize distributed pool lazily."""
-        try:
-            from organs.D_Execution.organs.swarm_lifecycle_manager import SwarmLifecycleManager
-
-            self._distributed_pool = SwarmLifecycleManager()
+        self._distributed_pool = _create_distributed_pool()
+        if self._distributed_pool is not None:
             _log.info("[LegacyBridge] Distributed pool initialized")
-        except ImportError as e:
-            _log.warning(f"[LegacyBridge] SwarmLifecycleManager not available: {e}")
+        else:
+            _log.warning("[LegacyBridge] SwarmLifecycleManager not available")
             self._distributed_pool = None
 
     @property

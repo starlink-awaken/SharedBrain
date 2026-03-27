@@ -33,12 +33,11 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-_log = logging.getLogger(__name__)
-
-from nucleus.interfaces import IOrgan
-
 # Import LRUCache from mesh routing module
 from nucleus.Z_Microkernel.mesh.routing import LRUCache
+from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan
+
+_log = logging.getLogger(__name__)
 
 
 # LRUCache imported from shared module

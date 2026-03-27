@@ -16,7 +16,7 @@ import inspect
 import logging
 from typing import Any
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
 
 _log = logging.getLogger(__name__)

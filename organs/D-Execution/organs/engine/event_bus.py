@@ -124,6 +124,7 @@ class EventBus:
         self._rlock: threading.RLock = threading.RLock()
         # listener_id → deque[BOSEvent]
         self._listeners: dict[str, deque[BOSEvent]] = {}
+        self._dropped_events_total: int = 0
 
     # ── Singleton factory ─────────────────────────────────────────────────────
 
@@ -171,6 +172,8 @@ class EventBus:
         """
         with self._rlock:
             for q in self._listeners.values():
+                if len(q) >= self.MAX_QUEUE_SIZE:
+                    self._dropped_events_total += 1
                 q.append(event)
         _log.debug(
             "[EventBus] Published event type=%r source=%r id=%s",
@@ -239,6 +242,28 @@ class EventBus:
         """Return the number of currently active SSE connections."""
         with self._rlock:
             return len(self._listeners)
+
+    def snapshot(self) -> dict[str, int | float]:
+        """Return listener/backpressure stats for runtime observability."""
+        with self._rlock:
+            queue_depths = [len(q) for q in self._listeners.values()]
+            listeners = len(queue_depths)
+            pending_events = sum(queue_depths)
+            max_queue_depth = max(queue_depths, default=0)
+            saturated_listeners = sum(1 for depth in queue_depths if depth >= self.MAX_QUEUE_SIZE)
+
+            return {
+                "listeners": listeners,
+                "max_listeners": self.MAX_LISTENERS,
+                "pending_events": pending_events,
+                "max_queue_depth": max_queue_depth,
+                "max_queue_size": self.MAX_QUEUE_SIZE,
+                "max_queue_fill_ratio": (
+                    max_queue_depth / self.MAX_QUEUE_SIZE if self.MAX_QUEUE_SIZE else 0.0
+                ),
+                "saturated_listeners": saturated_listeners,
+                "dropped_events_total": self._dropped_events_total,
+            }
 
     # ── TopologyGraph integration (optional) ────────────────────────────────
 

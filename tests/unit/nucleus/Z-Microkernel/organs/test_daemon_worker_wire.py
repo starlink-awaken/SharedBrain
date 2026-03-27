@@ -144,3 +144,81 @@ class TestLifespanWorkerIntegration:
 
         async with daemon_api._lifespan(daemon_api.app):
             pass  # should not raise
+
+    @pytest.mark.asyncio
+    async def test_lifespan_shutdown_times_out_stubborn_heartbeat_and_still_stops_worker(
+        self, monkeypatch, caplog
+    ):
+        """Heartbeat shutdown should be bounded so worker stop still runs."""
+        monkeypatch.setattr(daemon_api, "_register_rate_limiter", lambda: None)
+        monkeypatch.setattr(daemon_api, "_LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS", 0.01)
+
+        mock_worker = AsyncMock()
+        mock_worker._running = True
+        mock_worker._tasks = set()
+        mock_worker.stop = AsyncMock()
+        heartbeat_can_exit = asyncio.Event()
+        heartbeat_task: asyncio.Task[None] | None = None
+
+        monkeypatch.setattr(daemon_api, "_start_local_worker", lambda: mock_worker)
+
+        async def _stubborn_heartbeat() -> None:
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                await heartbeat_can_exit.wait()
+
+        def _start_stubborn_heartbeat_task() -> asyncio.Task[None]:
+            nonlocal heartbeat_task
+            heartbeat_task = asyncio.create_task(_stubborn_heartbeat(), name="stubborn-heartbeat")
+            return heartbeat_task
+
+        monkeypatch.setattr(
+            daemon_api,
+            "_start_heartbeat_task",
+            _start_stubborn_heartbeat_task,
+        )
+        caplog.set_level("WARNING", logger=daemon_api._log.name)
+
+        async def _run_lifespan() -> None:
+            async with daemon_api._lifespan(daemon_api.app):
+                await asyncio.sleep(0)
+
+        await asyncio.wait_for(_run_lifespan(), timeout=0.5)
+        heartbeat_can_exit.set()
+        assert heartbeat_task is not None
+        await asyncio.wait_for(heartbeat_task, timeout=0.1)
+
+        mock_worker.stop.assert_awaited_once()
+        assert "heartbeat shutdown timed out" in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_lifespan_shutdown_times_out_slow_worker_stop(self, monkeypatch, caplog):
+        """Worker shutdown should be bounded instead of hanging forever."""
+        monkeypatch.setattr(daemon_api, "_register_rate_limiter", lambda: None)
+        monkeypatch.setattr(daemon_api, "_LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS", 0.01)
+
+        mock_worker = AsyncMock()
+        mock_worker._running = True
+        mock_worker._tasks = set()
+
+        async def _hang_forever() -> None:
+            await asyncio.Event().wait()
+
+        mock_worker.stop = AsyncMock(side_effect=_hang_forever)
+
+        monkeypatch.setattr(daemon_api, "_start_local_worker", lambda: mock_worker)
+        monkeypatch.setattr(
+            daemon_api,
+            "heartbeat_loop",
+            AsyncMock(side_effect=asyncio.CancelledError),
+        )
+        caplog.set_level("WARNING", logger=daemon_api._log.name)
+
+        async def _run_lifespan() -> None:
+            async with daemon_api._lifespan(daemon_api.app):
+                pass
+
+        await asyncio.wait_for(_run_lifespan(), timeout=0.5)
+
+        assert "local worker shutdown timed out" in caplog.text

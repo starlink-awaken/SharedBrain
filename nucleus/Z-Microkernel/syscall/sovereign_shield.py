@@ -33,7 +33,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from nucleus.interfaces import IOrgan
+from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan
 from nucleus.Z_Microkernel.organs.sovereign_shield.rule_interceptor import (
     RuleInterceptor as _RuleInterceptor,
 )

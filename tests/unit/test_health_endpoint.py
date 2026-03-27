@@ -148,6 +148,34 @@ def test_health_components_structure() -> None:
         assert key in components, f"Missing component: {key}"
 
 
+def test_health_reports_event_stream_backpressure() -> None:
+    """GET /health must expose event stream lag when listener queues back up."""
+    from organs.D_Execution.organs.engine.event_bus import EventBus, make_event
+
+    EventBus.reset_instance()
+    try:
+        bus = EventBus.get_instance()
+        bus.add_listener()
+        degraded_depth = int(EventBus.MAX_QUEUE_SIZE * 0.8)
+        for i in range(degraded_depth):
+            bus.publish(make_event("agent_started", "test", {"seq": i}))
+
+        response = client.get("/health")
+        event_stream = response.json()["components"]["event_stream"]
+
+        assert event_stream["status"] == "degraded"
+        assert event_stream["listeners"] == 1
+        assert event_stream["pending_events"] == degraded_depth
+        assert event_stream["max_queue_depth"] == degraded_depth
+        assert event_stream["max_queue_size"] == EventBus.MAX_QUEUE_SIZE
+        assert event_stream["max_queue_fill_ratio"] == pytest.approx(
+            degraded_depth / EventBus.MAX_QUEUE_SIZE
+        )
+        assert event_stream["dropped_events_total"] == 0
+    finally:
+        EventBus.reset_instance()
+
+
 def test_health_daemon_always_healthy() -> None:
     """daemon component must always report healthy."""
     response = client.get("/health")
@@ -203,6 +231,55 @@ def test_metrics_placeholder() -> None:
     assert response.status_code == 200
     # M3: full Prometheus format — must contain HELP/TYPE lines
     assert "# HELP" in response.text or "# TYPE" in response.text or "bos_" in response.text
+
+
+def test_metrics_report_event_stream_backpressure_gauges() -> None:
+    """GET /metrics must surface event stream queue depth and delivery loss."""
+    from organs.D_Execution.organs.engine.event_bus import EventBus, make_event
+
+    EventBus.reset_instance()
+    try:
+        bus = EventBus.get_instance()
+        bus.add_listener()
+        overflow = EventBus.MAX_QUEUE_SIZE + 10
+        for i in range(overflow):
+            bus.publish(make_event("agent_failed", "test", {"seq": i}))
+
+        response = client.get("/metrics")
+
+        assert response.status_code == 200
+        assert "bos_event_stream_listeners 1" in response.text
+        assert f"bos_event_stream_pending_events {EventBus.MAX_QUEUE_SIZE}" in response.text
+        assert "bos_event_stream_saturated_listeners 1" in response.text
+        assert "bos_event_stream_dropped_events_total 10" in response.text
+        assert "bos_health_status 1" in response.text
+    finally:
+        EventBus.reset_instance()
+
+
+def test_metrics_snapshot_health_degrades_when_event_stream_is_backed_up() -> None:
+    """GET /bos/metrics_snapshot must reflect degraded health under queue pressure."""
+    from organs.D_Execution.organs.engine.event_bus import EventBus, make_event
+
+    EventBus.reset_instance()
+    try:
+        bus = EventBus.get_instance()
+        bus.add_listener()
+        degraded_depth = int(EventBus.MAX_QUEUE_SIZE * 0.8)
+        for i in range(degraded_depth):
+            bus.publish(make_event("agent_started", "test", {"seq": i}))
+
+        response = client.get("/bos/metrics_snapshot")
+        body = response.json()
+
+        assert response.status_code == 200
+        assert body["health"]["status"] == "degraded"
+        assert body["event_stream"]["max_queue_depth"] == degraded_depth
+        assert body["event_stream"]["max_queue_fill_ratio"] == pytest.approx(
+            degraded_depth / EventBus.MAX_QUEUE_SIZE
+        )
+    finally:
+        EventBus.reset_instance()
 
 
 # ---------------------------------------------------------------------------

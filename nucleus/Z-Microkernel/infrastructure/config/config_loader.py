@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from nucleus.interfaces import IOrgan
+from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan
 
 _log = logging.getLogger(__name__)
 

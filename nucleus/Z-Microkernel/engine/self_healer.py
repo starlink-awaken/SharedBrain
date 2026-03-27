@@ -11,11 +11,39 @@ Summary: SelfHealer - Orchestrates D-Genesis and D-Logos for autonomous recovery
 
 from __future__ import annotations
 
+import importlib
 import logging
 
 from .health_trigger import HealthThresholdTrigger
 
 _log = logging.getLogger(__name__)
+
+
+def _load_global_forge() -> object | None:
+    """Resolve the optional D-Genesis forge lazily."""
+    try:
+        module = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
+    except ImportError:
+        return None
+    return getattr(module, "global_forge", None)
+
+
+def _load_fact_graph_class() -> object | None:
+    """Resolve the optional D-Memory fact graph class lazily."""
+    try:
+        module = importlib.import_module("organs.D_Memory.organs.fact_graph")
+    except ImportError:
+        return None
+    return getattr(module, "Graph", None)
+
+
+def _load_auto_fix_engine_class() -> object | None:
+    """Resolve the optional D-Logos metadata fixer lazily."""
+    try:
+        module = importlib.import_module("organs.D_Logos.organs.auto_fix_engine")
+    except ImportError:
+        return None
+    return getattr(module, "AutoFixEngine", None)
 
 
 class SelfHealer:
@@ -52,7 +80,9 @@ class SelfHealer:
 
         # 1. 联动 D-Genesis 生成自愈策略
         try:
-            from organs.D_Genesis.organs.evolution_forge import global_forge
+            global_forge = _load_global_forge()
+            if global_forge is None:
+                raise ImportError("global_forge unavailable")
 
             # [PB-5] 调用真实的 LLM 分析逻辑 (Phase 2 Task 1)
             strategy = global_forge.analyze_and_propose_healing(score, context)
@@ -75,10 +105,12 @@ class SelfHealer:
 
         try:
             if action == "AUTO_FIX_SQL_INDEX":
-                from organs.D_Memory.organs.fact_graph import Graph
+                graph_cls = _load_fact_graph_class()
+                if graph_cls is None:
+                    raise ImportError("Graph unavailable")
 
                 # 假设 target 是列名
-                success = Graph.create_index(target)
+                success = graph_cls.create_index(target)
                 if success:
                     _log.info(f"✅ [SelfHealer] SQL Index '{target}' created successfully.")
                 else:
@@ -87,9 +119,11 @@ class SelfHealer:
             elif action == "AUTO_FIX_METADATA":
                 from pathlib import Path
 
-                from organs.D_Logos.organs.auto_fix_engine import AutoFixEngine
+                auto_fix_engine_cls = _load_auto_fix_engine_class()
+                if auto_fix_engine_cls is None:
+                    raise ImportError("AutoFixEngine unavailable")
 
-                engine = AutoFixEngine()
+                engine = auto_fix_engine_cls()
 
                 # [PB-5] Enhanced URI -> File mapping
                 URI_MAP = {

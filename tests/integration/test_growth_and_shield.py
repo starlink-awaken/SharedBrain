@@ -14,6 +14,13 @@ ToolFactory = import_module("organs.D_Logos.organs.tool_factory").ToolFactory
 BaseMembrane = import_module("nucleus.Z_Microkernel.gateways.base_membrane").BaseMembrane
 
 
+def test_legacy_gateway_basemembrane_aliases_canonical_class():
+    legacy_module = import_module("nucleus.Z_Microkernel.gateways.base_membrane")
+    canonical_module = import_module("nucleus.Z_Microkernel.organs.base_membrane")
+
+    assert legacy_module.BaseMembrane is canonical_module.BaseMembrane
+
+
 def test_shield():
     print("🛡️ Testing Sovereign Shield (Intent Drift)...")
     auditor = IntentAuditor()
