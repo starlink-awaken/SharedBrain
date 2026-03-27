@@ -22,6 +22,7 @@ Summary: ADR directory navigator for internal architecture decisions and related
 | `README.md` | ADR 总入口 | 首次进入 ADR 目录 |
 | `ADR-*.md` | 架构决策记录 | 查阅或新增架构决策 |
 | `ADR-020-coordination-lifeform-layers.md` | Coordination / Lifeform 分层决策 | 引入 vNext 正式语义层 |
+| `ADR-021-hive-continuum-extension.md` | HIVE-CONTINUUM 扩展决策 | 命名 wave-2 seams 与治理边界 |
 | `RFC-*.md` | 治理提案 / 兼容 RFC | 需要讨论治理路径时 |
 
 ## ✍️ 操作规范
@@ -48,6 +49,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/go
 - [ADR-006-bos-uri-protocol.md](ADR-006-bos-uri-protocol.md) — BOS-URI 协议
 - [ADR-019-llm-rate-limit-retry.md](ADR-019-llm-rate-limit-retry.md) — LLM 限流重试策略
 - [ADR-020-coordination-lifeform-layers.md](ADR-020-coordination-lifeform-layers.md) — Coordination / Sovereign Lifeform 正式分层
+- [ADR-021-hive-continuum-extension.md](ADR-021-hive-continuum-extension.md) — HIVE-CONTINUUM 第二阶段扩展
 - [RFC-001-unify-zcore-rfc-pipeline-path.md](RFC-001-unify-zcore-rfc-pipeline-path.md) — RFC 示例
 
 ## 🔄 如何更新本文件

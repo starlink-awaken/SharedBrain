@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs/implementation
 Status: ACTIVE
-Updated: 2026-03-26
+Updated: 2026-03-27
 Authority: docs/AGENTS.md
 Keywords: [implementation, development, milestones, templates, execution]
 Summary: Implementation section index for active work, milestones, templates, and execution notes.
@@ -21,6 +21,7 @@ Summary: Implementation section index for active work, milestones, templates, an
 |------|------|---------|
 | `README.md` | 实施层入口 | 需要总览实施目录时 |
 | `active/` | 进行中任务 | 查看当前开发任务 |
+| `digital-twin-evolution-roadmap.md` | P5–P8 实施完成状态 | 查看数字分身演进路线图已完成状态 |
 | `milestones/` | 里程碑文档 | 查看各阶段完成情况 |
 | `templates/` | 文档模板 | 创建新实施文档 |
 | `baseline_report.json` | 基线报告 | 查看实施基线状态 |
@@ -53,6 +54,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 
 - [active/README.md](active/README.md) — 当前活跃项目索引
 - [milestones/README.md](milestones/README.md) — 里程碑执行计划中心
+- [digital-twin-evolution-roadmap.md](digital-twin-evolution-roadmap.md) — P5–P8 数字分身演进路线图（含完成状态）
 - [templates/](templates/) — 实施文档模板
 
 ## 🔄 如何更新本文件

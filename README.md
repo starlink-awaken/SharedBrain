@@ -26,7 +26,7 @@
 ## ✨ Features
 
 - 🧬 **Constitutional AI** — SOUL.md governance with immutable axioms and sovereign commitments
-- 🔒 **12 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis, Governance, Harvest, KnowledgeIntegration, Logos, Monitoring, Excretion)
+- 🔒 **13 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis, Governance, Harvest, KnowledgeIntegration, Logos, Monitoring, Excretion, Voice)
 - ⚡ **URI-based Routing** — `bos://` protocol for unified resource addressing
 - 🛡️ **Immune System** — Self-healing & federated defense with cross-node patch broadcast
 - 📊 **Full Observability** — Real-time neuro-topology dashboard, tracing, metrics, and events
@@ -151,6 +151,29 @@ docker compose up -d
 # Verify
 curl http://localhost:7420/health
 ```
+
+## 🆕 P5–P8: Digital Twin Evolution (2026-03-27)
+
+### P5 — Digital Twin Core Loop
+- **Tool bundle** — structured tool registry with sandboxed execution (bos://gateway/mcp/*)
+- **Personal memory** — FactGraph + HoloMemory persistent store with episodic/semantic layers
+- **User control** — ApprovalQueue + UserVeto + EmergencyStop sovereignty mechanisms
+
+### P6 — Voice I/O, Multi-Device Sync & Web Dashboard
+- **Voice I/O** — voice input/output pipeline (STT/TTS)
+- **Multi-device sync** — session sync with real CRDT (VectorClock, LWWRegister, ORSet)
+- **Web dashboard** — real-time FastAPI + WebSocket dashboard (bin/bos_web_dashboard.py)
+
+### P7 — Self-Evolution & Safety Controls
+- **Self-evolution loop** — PatternMiner → HabitLearner → CrystallizationGate autonomous learning
+- **Safety controls** — EmergencyStop, RiskClassifier, EthicalGovernance
+
+### P8 — Federated Ecosystem
+- **Family hive** — FamilyHiveNetwork + CrossTwinMemory with FactGraph persistence
+- **Digital legacy** — LegacyKeeper for long-term identity continuity
+- **Collective mind** — shared reasoning across agent instances
+
+→ See [CHANGELOG.md](./CHANGELOG.md) for full details.
 
 ## 🛠️ 核心架构
 

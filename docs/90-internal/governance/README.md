@@ -54,7 +54,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/go
 - [tech-debt/architecture-debt.md](tech-debt/architecture-debt.md) — 技术债补充说明
 - [rfc/](rfc/) — RFC 文档
 - [reports/](reports/) — 治理报告
-- [reports/2026-03-27-vnext-architecture-program.md](reports/2026-03-27-vnext-architecture-program.md) — vNext 架构计划与 checklist
+- [adr/ADR-021-hive-continuum-extension.md](adr/ADR-021-hive-continuum-extension.md) — HIVE-CONTINUUM 第二阶段扩展 ADR
+- [reports/2026-03-27-vnext-architecture-program.md](reports/2026-03-27-vnext-architecture-program.md) — HIVE-CONTINUUM program / checklist / roadmap
 
 ## 🔄 如何更新本文件
 

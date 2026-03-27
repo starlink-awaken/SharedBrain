@@ -33,6 +33,7 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 | `blueprint/` | 架构蓝图 | 查阅详细架构规划 |
 | `protocols/` | 协议规范 | 实现协议对接 |
 | `40-vnext-layer-model.md` | vNext 分层模型 | 查看 Coordination / Sovereign Lifeform 正式表达 |
+| `41-hive-continuum-contract-map.md` | HIVE-CONTINUUM contract map | 查看 wave-2 seams 与 contract ownership |
 | `rfcs/` | RFC 提案文档 | 审查架构决策 |
 
 ## ✍️ 操作规范
@@ -61,6 +62,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - [rfcs/README.md](rfcs/README.md) — RFC 导航
 - [21-b-os-architecture.md](21-b-os-architecture.md) — B-OS 核心架构
 - [40-vnext-layer-model.md](40-vnext-layer-model.md) — vNext 正式分层模型
+- [41-hive-continuum-contract-map.md](41-hive-continuum-contract-map.md) — HIVE-CONTINUUM contract map
 
 ## 🔄 如何更新本文件
 

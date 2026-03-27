@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs/releases
 Status: ACTIVE
-Updated: 2026-03-26
+Updated: 2026-03-27
 Authority: docs/AGENTS.md
 Keywords: [release, changelog, version, announcement]
 Summary: Releases navigator for changelog and version announcement documents.
@@ -21,6 +21,7 @@ Summary: Releases navigator for changelog and version announcement documents.
 |------|------|---------|
 | `README.md` | 发布层总入口 | 首次进入 releases 目录 |
 | `changelog.md` | 变更日志 | 查看版本变更 |
+| `CHANGELOG.md` | [P5-P8 完整变更日志](../../CHANGELOG.md) | 查看 P5–P8 Digital Twin Evolution |
 | `RELEASE-v8.0.0-OMEGA.md` | v8.0.0 发布说明 | 查看当前正式发布 |
 
 ## ✍️ 操作规范
@@ -44,6 +45,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/35-releases/RE
 ## 📚 文档位置
 
 - [changelog.md](changelog.md) — 变更日志
+- [CHANGELOG.md](../CHANGELOG.md) — P5-P8 完整变更日志
 - [RELEASE-v8.0.0-OMEGA.md](RELEASE-v8.0.0-OMEGA.md) — 正式发布说明
 
 ## 🔄 如何更新本文件

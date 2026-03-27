@@ -82,6 +82,17 @@ This part explains what the system *means*:
 
 The main insight is: the repo already has the last two layers in fragments; vNext gives them official names.
 
+The current second-stage extension also has a formal name:
+
+- **Project HIVE-CONTINUUM / 蜂巢连续体计划**
+
+It makes four additional seams explicit without changing the physical runtime law:
+
+- **Multimodal Surface Mesh** — voice, dashboard, operator cockpit, voice MCP handlers
+- **Continuity Plane** — session persistence, device sync, migration, conflict convergence
+- **Federation & Collective Cognition Plane** — family hive, deliberation, collective inference
+- **Legacy Continuity Subplane** — export, transfer, archive, restore
+
 ## What the Coordination Layer means
 
 Think of it as the equivalent of a biological organ system.
@@ -140,6 +151,19 @@ If SharedBrain stays framed only as “kernel + organs”, it will be hard to re
 
 The new framing solves that by making **coordination** and **lifeform realization** explicit architectural concerns.
 
+## What changed in the current repo
+
+Recent code pushed the architecture one step further:
+
+- `D-Voice` means SharedBrain now has a real multimodal ingress organ
+- `bin/bos_web_dashboard.py` means cockpit/dashboard is now a concrete operator surface
+- `session_store.py`, `session_sync.py`, `context_migration.py`, and `conflict_resolution.py` mean continuity is no longer theoretical
+- `family_hive.py`, `collective_mind.py`, and `legacy_keeper.py` mean family/federation/legacy semantics are now explicit runtime concerns
+
+So the updated mental model is:
+
+`base stack + Coordination + Sovereign Lifeform + HIVE-CONTINUUM seams`
+
 ## Directory guide
 
 | Layer | Primary locations |
@@ -152,6 +176,15 @@ The new framing solves that by making **coordination** and **lifeform realizatio
 | Constitution & Law | `SOUL.md`, `nucleus/Z-Core/` |
 | Primal Substrate | `nucleus/Z-Spore/` |
 
+## Wave-2 seam guide
+
+| Seam | Primary locations |
+|---|---|
+| Multimodal Surface Mesh | `organs/D-Voice/`, `bin/bos_web_dashboard.py`, `organs/D-Gateway/organs/mcp_tools.py` |
+| Continuity Plane | `organs/D-Execution/organs/session_store.py`, `session_sync.py`, `context_migration.py`, `conflict_resolution.py` |
+| Federation & Collective Cognition Plane | `organs/D-Governance/organs/family_hive.py`, `collective_mind.py`, `organs/D-Genesis/organs/queen_system.py` |
+| Legacy Continuity Subplane | `organs/D-Memory/organs/legacy_keeper.py` |
+
 ## What not to confuse
 
 - `bin/` is a surface, not the source of truth.
@@ -163,5 +196,7 @@ The new framing solves that by making **coordination** and **lifeform realizatio
 
 - [`ARCHITECTURE.md`](../../ARCHITECTURE.md) — canonical architecture overview
 - [`docs/20-architecture/40-vnext-layer-model.md`](../20-architecture/40-vnext-layer-model.md) — formal vNext layer model
+- [`docs/20-architecture/41-hive-continuum-contract-map.md`](../20-architecture/41-hive-continuum-contract-map.md) — wave-2 contract map
 - [`docs/90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md`](../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md) — decision record
+- [`docs/90-internal/governance/adr/ADR-021-hive-continuum-extension.md`](../90-internal/governance/adr/ADR-021-hive-continuum-extension.md) — wave-2 extension
 - [`SOUL.md`](../../SOUL.md) — constitutional source

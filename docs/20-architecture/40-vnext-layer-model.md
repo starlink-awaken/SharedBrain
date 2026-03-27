@@ -1,62 +1,74 @@
 ---
 Type: ArchitectureSpec
 Status: ACTIVE
-Version: 1.0.0
+Version: 2.0.0
 Owner: '@Prime'
 Updated: '2026-03-27'
 Authority: ARCHITECTURE.md
 Layer: L3
-Summary: Recommended vNext layer model for SharedBrain, including Coordination Layer and Sovereign Lifeform Layer overlays.
+Summary: Recommended vNext layer model for SharedBrain, extended by Project HIVE-CONTINUUM to cover multimodal surfaces, continuity, federation, and legacy continuity.
 Tags:
 - architecture
 - layering
 - coordination
 - hive
 - sovereignty
-- swarm
+- continuity
+- federation
+- multimodal
 ---
 
 ## 0. 形式化摘要 ≝
 
 ```logic
-Document(SharedBrainVNextLayerModel) :
-    Define(Goal)    : 给出 SharedBrain 从 current 到 better 的正式分层表达与 contract map
-    Define(Scope)   : 当前形态、推荐形态、远期理想态、两层 overlay、边界与映射
-□ (Layer_Model_Useful ↔ Architecture_reviews_can_locate_coordination_and_lifeform_changes)
-Constraint: "[!!] Preserve the physical dependency law while elevating semantic overlays"
+Document(SharedBrainVNextLayerModelV2) :
+    Define(Goal)    : 给出 SharedBrain 从 overlay formalization 进入 HIVE-CONTINUUM 的正式分层表达
+    Define(Scope)   : stable stack, semantic overlays, wave-2 seams, constraints, contract routing
+□ (Layer_Model_Useful ↔ Reviews_can_locate_surface_continuity_federation_lifeform_changes_without_replatforming)
+Constraint: "[!!] Preserve the physical runtime dependency law while extending semantic overlays"
 ```
 
 ## 🤖 AI Semantic Context
 
-> **AI 指引**: 当用户或 agent 需要判断某项能力属于哪个层、是否应该新增 root runtime 包、是否是 orchestration concern 还是 lifeform concern 时，优先使用本页。
+> **AI 指引**: 当用户或 agent 需要判断某项变更属于哪个层、是否只是新增 surface、是否触及 continuity/federation/lifeform semantics、是否应该新增 root runtime 包时，优先使用本页。
 >
 > **使用时机**:
-> 1. 评估架构方向、ADR 或 swarm 演进方案时
-> 2. 需要把 `Z-* / D-* / bin` 与 Coordination / Lifeform overlay 联系起来时
+> 1. 评估架构方向、ADR、swarm / hive 演进方案时
+> 2. 需要把 `Z-* / D-* / bin` 与 `Coordination / Lifeform / Continuity / Federation` 联系起来时
 >
 > **禁止行为**:
 > - 不要把本页误解为“必须马上重排所有目录”
+> - 不要把 wave-2 seams 误解为新的物理 root runtime domain
 
 # SharedBrain vNext Layer Model
 
 ## 1. Why this document exists
 
-SharedBrain 当前的物理分层是稳定且必要的：
+SharedBrain 当前的物理分层仍然稳定且必要：
 
 `organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore`
 
 但系统语义已经不止于 “microkernel + organs”。
-仓库中已经出现两类更高阶能力：
-
-- **跨器官的 workflow / orchestration / conductor / control plane**
-- **节点 / 蜂巢 / 附身 / 驾驶舱 / 谱系 / 装配 的数字生命模型**
-
-本页将它们正式命名为：
+第一阶段已经把两类高阶语义正式命名：
 
 - **Coordination Layer**
 - **Sovereign Lifeform Layer**
 
-## 2. Current vs Better vs Ideal
+最近 P6-P8 代码又把第二阶段能力推成了可观测现实：
+
+- `D-Voice` + dashboard + MCP voice handlers 让 **multimodal surfaces** 成为实义对象
+- `session_store` / `session_sync` / `context_migration` / `conflict_resolution` 让 **continuity plane** 成为 runtime concern
+- `family_hive` / `collective_mind` / `legacy_keeper` 让 **federation / collective cognition / legacy continuity** 从构想进入代码
+
+因此，当前推荐模型不再只是：
+
+`Coordination + Sovereign Lifeform`
+
+而是：
+
+`Coordination + Sovereign Lifeform + HIVE-CONTINUUM seams`
+
+## 2. Current vs Better vs HIVE-CONTINUUM vs Ideal
 
 ### 2.1 Current
 
@@ -71,7 +83,7 @@ flowchart TB
     ORG -.implicit.-> LIFE["node / hive / possession / cockpit"]
 ```
 
-### 2.2 Better (recommended)
+### 2.2 Better (phase 1)
 
 ```mermaid
 flowchart TB
@@ -80,8 +92,7 @@ flowchart TB
     SURF --> COORD["Coordination Layer<br/>workflow / conductor / orchestration / scheduler / control plane"]
     SURF --> LIFE["Sovereign Lifeform Layer<br/>HiveNode / NodeAssembly / lineage / possession / native / collective / cockpit"]
 
-    COORD --> DOM["Capability Domains Layer
-D-* organs"]
+    COORD --> DOM["Capability Domains Layer<br/>D-* organs"]
     LIFE --> DOM
 
     DOM --> MK["Kernel Substrate Layer<br/>Z-Microkernel"]
@@ -89,23 +100,51 @@ D-* organs"]
     CORE --> SPORE["Primal Substrate Layer<br/>Z-Spore"]
 ```
 
-### 2.3 Ideal (long-term v2)
+### 2.3 HIVE-CONTINUUM (phase 2 / current recommendation)
+
+```mermaid
+flowchart TB
+    U["User / @Prime / External Agents"] --> SURF["External Surfaces Layer<br/>CLI / daemon / API / MCP / cockpit / dashboard / voice"]
+
+    SURF --> COORD["Coordination Layer<br/>workflow / conductor / orchestration / scheduler / control plane"]
+    SURF --> LIFE["Sovereign Lifeform Layer<br/>node / hive / possession / cockpit / lineage / assembly"]
+
+    SURF -.multimodal.-> MM["Multimodal Surface Mesh<br/>D-Voice / dashboard / voice MCP"]
+    COORD -.continuity.-> CONT["Continuity Plane<br/>session store / session sync / context migration / conflict resolution"]
+    LIFE -.federation.-> FED["Federation & Collective Cognition Plane<br/>family hive / collective mind / federated deliberation"]
+    LIFE -.legacy.-> LEG["Legacy Continuity Subplane<br/>memory export / identity transfer / archive / restore"]
+
+    COORD --> DOM["Capability Domains Layer<br/>D-* organs"]
+    LIFE --> DOM
+    MM --> DOM
+    CONT --> DOM
+    FED --> DOM
+    LEG --> DOM
+
+    DOM --> MK["Kernel Substrate Layer<br/>Z-Microkernel"]
+    MK --> CORE["Constitution & Law Layer<br/>Z-Core + SOUL"]
+    CORE --> SPORE["Primal Substrate Layer<br/>Z-Spore"]
+```
+
+### 2.4 Ideal (long-term v2)
 
 ```mermaid
 flowchart TB
     U["Users / External / Cockpit"] --> SURF["surfaces/"]
     SURF --> LIFE["lifeforms/"]
     LIFE --> COORD["systems/coordination/"]
-    COORD --> FED["systems/federation/"]
+    LIFE --> CONT["systems/continuity/"]
+    LIFE --> FED["systems/federation/"]
     COORD --> CAPS["capabilities/"]
+    CONT --> CAPS
     FED --> CAPS
     CAPS --> KERNEL["kernel/"]
     KERNEL --> CONST["constitution/"]
 ```
 
-## 3. Recommended formal model
+## 3. Stable formal model
 
-The recommended architecture is:
+The stable architecture stack remains:
 
 1. **Primal Substrate Layer** — `nucleus/Z-Spore`
 2. **Constitution & Law Layer** — `SOUL.md`, `nucleus/Z-Core`
@@ -115,11 +154,23 @@ The recommended architecture is:
 6. **Sovereign Lifeform Layer** — node, hive, assembly, lineage, possession, cockpit
 7. **External Surfaces Layer** — `bin/`, CLI, daemon, API, MCP
 
-## 4. Layer definitions
+This stack is now extended by the named phase-2 program:
+
+**Project HIVE-CONTINUUM / 蜂巢连续体计划**
+
+Project HIVE-CONTINUUM does **not** add a new physical root layer.
+It adds named semantic seams that must be reviewable and ownable:
+
+- **Multimodal Surface Mesh**
+- **Continuity Plane**
+- **Federation & Collective Cognition Plane**
+- **Legacy Continuity Subplane**
+
+## 4. Base layer definitions
 
 ### 4.1 Primal Substrate Layer
-- Base membrane
-- Base event
+- base membrane
+- base event
 - primordial substrate
 - genome-like foundational primitives
 
@@ -152,6 +203,7 @@ The recommended architecture is:
 - D-Harvest
 - D-KnowledgeIntegration
 - D-Excretion
+- D-Voice
 
 ### 4.5 Coordination Layer
 Cross-domain layer for:
@@ -180,73 +232,102 @@ Cross-domain layer for:
 - API
 - MCP
 - cockpit ingress
+- dashboard ingress
+- operator-facing surfaces
 
-## 5. Coordination Layer contract map
+## 5. HIVE-CONTINUUM seam definitions
 
-### Canonical contracts
+### 5.1 Multimodal Surface Mesh
+Named seam for:
+- voice I/O
+- dashboard / cockpit operator view
+- MCP-exposed voice actions
+- future multimodal ingress unification
+
+Primary code surfaces:
+- `organs/D-Voice/**`
+- `bin/bos_web_dashboard.py`
+- `organs/D-Gateway/organs/mcp_tools.py`
+
+### 5.2 Continuity Plane
+Named seam for:
+- cross-device session persistence
+- device registry
+- session mobility
+- context migration
+- conflict arbitration for converging state
+
+Primary code surfaces:
+- `organs/D-Execution/organs/session_store.py`
+- `organs/D-Execution/organs/session_sync.py`
+- `organs/D-Execution/organs/context_migration.py`
+- `organs/D-Execution/organs/conflict_resolution.py`
+
+### 5.3 Federation & Collective Cognition Plane
+Named seam for:
+- family hive membership
+- cross-twin sharing / delegation
+- deliberation / federated learning / collective inference
+- collective governance semantics above single node sovereignty
+
+Primary code surfaces:
+- `organs/D-Governance/organs/family_hive.py`
+- `organs/D-Governance/organs/collective_mind.py`
+- `organs/D-Genesis/organs/queen_system.py`
+
+### 5.4 Legacy Continuity Subplane
+Named seam for:
+- memory export
+- identity transfer
+- archival persistence
+- restoration semantics
+
+Primary code surfaces:
+- `organs/D-Memory/organs/legacy_keeper.py`
+
+## 6. Contract routing map (condensed)
+
+### 6.1 Phase-1 contracts stay valid
+
+#### Coordination Layer
 - `nucleus/interfaces/collective_orchestration.py`
 - `nucleus/interfaces/worker_context.py`
 - `nucleus/interfaces/external_onboarding.py`
-
-### Governance / workflow SSOT
 - `organs/D-Governance/organs/workflow_engine.py`
-- `organs/D-Governance/organs/phase_manager.py`
-- `organs/D-Governance/organs/cycle_runner.py`
-- `organs/D-Governance/organs/collab_protocol.py`
-- `organs/D-Governance/organs/committee.py`
-
-### Runtime realizers
 - `organs/D-Execution/organs/agent_orchestrator.py`
-- `organs/D-Execution/organs/semantic_orchestrator.py`
-- `organs/D-Execution/organs/workflow_engine_v4.py`
-- `organs/D-Execution/organs/swarm_lifecycle_manager.py`
-- `organs/D-Execution/organs/transfer_orchestrator.py`
-- `organs/D-Execution/organs/engine/a2a_protocol.py`
 
-### Kernel substrate
-- `nucleus/Z-Microkernel/organs/event_bus.py`
-- `nucleus/Z-Microkernel/organs/domain/domain_bus.py`
-- `nucleus/Z-Microkernel/infrastructure/session/session_manager.py`
-- `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py`
-- `nucleus/Z-Microkernel/infrastructure/bos_daemon/rpc_dispatcher.py`
-
-### External surfaces
-- `bin/bos_cli/workflow_cmd.py`
-- `bin/bos_cli/conductor_cmd.py`
-- `bin/bos_cli/task_cmd.py`
-- `bin/bos_cli/daemon_cmd.py`
-
-## 6. Sovereign Lifeform Layer contract map
-
-### Canonical truth objects
+#### Sovereign Lifeform Layer
 - `nucleus/interfaces/hive_node.py`
 - `nucleus/interfaces/node_assembly.py`
 - `nucleus/interfaces/node_identity.py`
-- `nucleus/interfaces/node_registration_view.py`
-
-### Sovereignty / lifecycle / mode contracts
 - `nucleus/interfaces/possession.py`
-- `nucleus/interfaces/possession_binding.py`
 - `nucleus/interfaces/cockpit_mode.py`
-- `nucleus/interfaces/lineage_governance.py`
-- `nucleus/interfaces/template_contracts.py`
-- `nucleus/interfaces/memory_mount.py`
-
-### Runtime carrier seam
-- `nucleus/interfaces/worker_context.py`
-- `nucleus/interfaces/external_onboarding.py`
-
-### Lifeform realizers
 - `organs/D-Genesis/organs/queen_system.py`
-- `organs/D-Genesis/organs/organ_incubator.py`
-- `organs/D-Genesis/organs/autonomous_evolver.py`
-- `organs/D-Gateway/organs/possession_manager.py`
-- `organs/D-Execution/organs/engine/possession_multi_session.py`
 
-### Continuity / memory realizers
-- `organs/D-Memory/organs/role_profile.py`
-- `organs/D-Memory/organs/role_memory_manager.py`
-- `organs/D-Memory/organs/unified_memory_api.py`
+### 6.2 Phase-2 contracts become explicit
+
+#### Surface contracts
+- `organs/D-Voice/interfaces/base_voice.py`
+- `organs/D-Voice/interfaces/voice_io.py`
+- `bin/bos_web_dashboard.py`
+- `organs/D-Gateway/organs/mcp_tools.py`
+
+#### Continuity contracts
+- `SessionState` in `session_store.py`
+- `DeviceInfo` in `session_sync.py`
+- `MigrationManifest` / `MigrationBundle` in `context_migration.py`
+- `ConflictRecord` / `ResolutionStrategy` in `conflict_resolution.py`
+
+#### Federation contracts
+- `FamilyHiveNode` in `family_hive.py`
+- `DeliberationSession` / `DeliberationOutcome` in `collective_mind.py`
+
+#### Legacy contracts
+- `MemoryExportRecord` in `legacy_keeper.py`
+
+Detailed ownership and public-surface mapping live in:
+
+- [`41-hive-continuum-contract-map.md`](./41-hive-continuum-contract-map.md)
 
 ## 7. Shared seam rules
 
@@ -256,7 +337,23 @@ The following concepts must not splinter into multiple incompatible truths:
 - `node_identity`
 - `collective_orchestration`
 - `external_onboarding`
-- `node_registration_view`
+- `session_state`
+- `device_registry`
+- `migration_manifest`
+- `family_hive_membership`
+- `collective_deliberation`
+- `legacy_export_record`
+
+Rule of thumb:
+
+`surface != truth`
+
+Meaning:
+
+- dashboard is not the truth object
+- MCP handler is not the truth object
+- CLI payload is not the truth object
+- truth must live in owned domain contracts or canonical interfaces
 
 ## 8. Preserved constraints
 
@@ -264,22 +361,31 @@ The following concepts must not splinter into multiple incompatible truths:
 `organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore`
 
 ### 8.2 No new root runtime domain by default
-Coordination and Sovereign Lifeform are **architectural overlays**, not immediate filesystem replatforming.
+Coordination, Sovereign Lifeform, and all HIVE-CONTINUUM seams are **architectural overlays / named seams**, not immediate filesystem replatforming.
 
 ### 8.3 `bin/` stays a surface
-External surfaces must not become the canonical truth for contracts or lifecycle semantics.
+External surfaces must not become the canonical truth for contracts, continuity state, or lifecycle semantics.
+
+### 8.4 Continuity artifacts require explicit integrity semantics
+Checksums, signatures, vector clocks, or equivalent integrity metadata are protocol concerns, not incidental implementation details.
+
+### 8.5 Federation extends sovereignty; it does not replace it
+Family hive / collective cognition semantics must be layered on top of node sovereignty rather than bypassing it.
 
 ## 9. Why this model is the current recommendation
 
 This model is recommended because it:
 
 - preserves the current working runtime law
-- makes the already-emergent higher-order semantics explicit
-- creates a cleaner path toward multi-machine, multi-role, multi-level swarm operation
+- keeps ADR-020 valid
+- explains why recent P6-P8 code is not “random feature growth”
+- creates reviewable nouns for voice, dashboard, session continuity, federation, and legacy continuity
 - avoids a high-risk physical replatform too early
 
 ## 10. See also
 
 - [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md)
+- [`./41-hive-continuum-contract-map.md`](./41-hive-continuum-contract-map.md)
 - [`../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md`](../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md)
+- [`../90-internal/governance/adr/ADR-021-hive-continuum-extension.md`](../90-internal/governance/adr/ADR-021-hive-continuum-extension.md)
 - [`../90-internal/governance/reports/2026-03-27-vnext-architecture-program.md`](../90-internal/governance/reports/2026-03-27-vnext-architecture-program.md)
