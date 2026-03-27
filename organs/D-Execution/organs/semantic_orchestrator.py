@@ -52,10 +52,8 @@ _log = logging.getLogger(__name__)
 
 # Use centralized path resolver
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
 _project_root = str(ProjectPaths.ROOT)
-try:
-    _log.error("%s: %s", type(e).__name__, e)
-    _project_root = None
 
 # ── WorkerHandle (optional — only needed when assigning from explicit lists) ──
 try:

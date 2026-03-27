@@ -51,9 +51,6 @@ _log = logging.getLogger(__name__)
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _project_root = str(ProjectPaths.ROOT)
-try:
-    _log.error("%s: %s", type(e).__name__, e)
-    _project_root = None
 
 try:
     import yaml

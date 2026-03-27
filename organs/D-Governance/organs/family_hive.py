@@ -373,11 +373,38 @@ class DelegationChainManager(BaseMembrane):
 
     MAX_CHAIN_DEPTH: int = 3
 
-    def __init__(self, metadata_path: str = "organs/D-Governance/organs/family_hive.py") -> None:
+    def __init__(
+        self,
+        metadata_path: str = "organs/D-Governance/organs/family_hive.py",
+        _hive_network: "FamilyHiveNetwork | None" = None,
+    ) -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._chains: dict[str, DelegationChain] = {}
+        self._hive_network = _hive_network
         _log.info("DelegationChainManager initialised")
+
+    def initialize(self) -> None:
+        pass
+
+    def shutdown(self) -> None:
+        pass
+
+    def validate_access(self, operation: str, context: dict[str, Any]) -> bool:
+        return True
+
+    def get_metadata(self) -> dict[str, Any]:
+        return {
+            "organ": "DelegationChainManager",
+            "domain": "D-Governance",
+            "max_chain_depth": self.MAX_CHAIN_DEPTH,
+        }
+
+    def get_registry_info(self) -> dict[str, Any]:
+        return {
+            "bos_uri": ["bos://hive/delegate", "bos://hive/revoke"],
+            "status": "active",
+        }
 
     def delegate(
         self,
@@ -409,9 +436,17 @@ class DelegationChainManager(BaseMembrane):
             PermissionError: If _permission_check returns False for any
                 permission being delegated (S5 axiom: user sovereignty).
         """
-        if _permission_check is not None:
+        # Build permission checker: explicit callback > hive_network > skip
+        effective_checker: Callable[[str, str], bool] | None = _permission_check
+        if effective_checker is None and self._hive_network is not None:
+            def _hive_checker(from_id: str, perm: str) -> bool:
+                node = self._hive_network._nodes.get(from_id)
+                return node is not None and perm in node.permissions
+            effective_checker = _hive_checker
+
+        if effective_checker is not None:
             for perm in permissions:
-                if not _permission_check(from_twin_id, perm):
+                if not effective_checker(from_twin_id, perm):
                     _log.warning(
                         "[Delegation] Permission denied: %s lacks '%s' (tried to delegate to %s)",
                         from_twin_id,

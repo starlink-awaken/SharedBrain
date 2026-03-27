@@ -204,3 +204,6 @@ data/db/nucleus/*/
 # Corrupted DB backups - never commit
 *.db.bak
 *.db.corrupted.bak
+
+# Session files
+.session_*.json

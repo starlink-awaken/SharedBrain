@@ -15,6 +15,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _ConcreteBaseMembrane
+
 
 class IBaseMembrane(ABC):
     """B-OS器官基础膜层接口
@@ -95,5 +97,5 @@ class IBaseMembrane(ABC):
         pass
 
 
-# 向后兼容的别名
-BaseMembrane = IBaseMembrane
+# Stable facade for callers that need the concrete membrane implementation.
+BaseMembrane = _ConcreteBaseMembrane

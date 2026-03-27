@@ -41,19 +41,19 @@ class AgentOrchestratorInterface(BaseMembrane):
     def track_session(self, session_id: str) -> dict[str, Any]: ...
 
 
-def _build_semantic_orchestrator():
+def _build_semantic_orchestrator() -> "SemanticOrchestrator":
     from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
 
     return SemanticOrchestrator()
 
 
-def _build_arena_engine():
+def _build_arena_engine() -> "ArenaEngine":
     from bin.devtools.arena_engine import ArenaEngine
 
     return ArenaEngine(agent_id="Orchestrator-Master")
 
 
-def _load_evolver():
+def _load_evolver() -> type | None:
     try:
         return __import__(
             "organs.D_Genesis.organs.autonomous_evolver", fromlist=["Evolver"]

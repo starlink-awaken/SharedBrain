@@ -44,7 +44,7 @@ DB_PATH = str(ProjectPaths.get_db_path("execution", "tasks.db"))
 DB_PATH = str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
 
-def init_db():
+def init_db() -> None:
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
