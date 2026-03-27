@@ -43,6 +43,9 @@ Keywords: [organs, D-domain, execution, memory, logos, gateway, immunity, genesi
 | `D-Economy/` | 资源管理、代谢调度 | 修改资源预算、能量分配、代谢锁 |
 | `D-Excretion/` | 日志、清理、输出管理 | 修改日志管道、输出清洗、清理任务 |
 | `D-Governance/` | 元治理能力域：委员会、执行策略、思考路径、协作协议、工作流 | 修改开发周期治理、委员会决策、阶段计划、协作机制 |
+| `D-Continuity/` | **🆕 连续性域**（从 D-Execution 拆分）| 会话存储、同步、迁移、冲突解决 |
+| `D-Harness/` | **🆕 测试框架域**（从 D-Execution 拆分）| Arena、验证、快照、结晶化 |
+| `D-Extension/` | **🆕 扩展域**（从 D-Execution 拆分）| 扩展管理、插件系统、适配器 |
 | `D-Test/` | 测试专用域 | 查看测试工具、测试夹具 |
 | `cognitive_bus.py` | 跨域认知消息总线 | 修改域间消息路由 |
 | `cognitive_gateway.py` | 认知网关协调器 | 修改域间协调逻辑 |
