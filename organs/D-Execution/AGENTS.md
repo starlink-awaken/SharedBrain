@@ -46,10 +46,10 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 | `organs/semantic_index.py` | 语义索引 | 修改语义检索索引 |
 | `organs/mapping_engine.py` | 映射引擎 | 修改能力↔任务映射 |
 | `organs/llm_provider.py` | LLM 提供商适配 | 修改 LLM 后端切换逻辑 |
-| `organs/model_validator.py` | 模型验证器 | 修改 LLM 输出验证 |
+| ~~`organs/model_validator.py`~~ | ~~已迁移至 D-Harness~~ | 参见 `organs/D-Harness/organs/validation/` |
 | `organs/perception_manager.py` | 感知管理器 | 修改环境感知逻辑 |
 | `organs/knowledge_extractor.py` | 知识提取器 | 修改执行过程知识抽取 |
-| `organs/crystallization_engine.py` | 结晶化引擎（知识固化） | 修改知识固化流程 |
+| ~~`organs/crystallization_engine.py`~~ | ~~已迁移至 D-Harness~~ | 参见 `organs/D-Harness/organs/validation/` |
 | ~~`organs/transfer_orchestrator.py`~~ | ~~已迁移至 D-Continuity~~ | 参见 `organs/D-Continuity/organs/continuity/` |
 | `organs/message_janitor.py` | 消息清洁器 | 修改消息队列清理 |
 | `organs/distributed_message_janitor.py` | 分布式消息清洁器 | 修改分布式清理 |
@@ -60,7 +60,7 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 | ~~`organs/voice_session_particle_queue.py`~~ | ~~已迁移至 D-Continuity~~ | 参见 `organs/D-Continuity/organs/session/` |
 | `organs/worker_profile.py` | 工作节点画像 | 修改节点能力描述 |
 | `organs/swarm_lifecycle_manager.py` | Swarm 生命周期管理器 | 修改多 Agent 群体管理 |
-| `organs/snapshot_manager.py` | 快照管理器 | 修改执行态快照 |
+| ~~`organs/snapshot_manager.py`~~ | ~~已迁移至 D-Harness~~ | 参见 `organs/D-Harness/organs/snapshot/` |
 | `organs/structural_merger.py` | 结构合并器 | 修改结构化输出合并 |
 | `organs/sub_agent_runner.py` | 子智能体运行器 | 修改子任务并行分发、最小权限上下文传递 |
 | `organs/synthesis_engine.py` | 结果合成引擎 | 修改多 agent / sub-agent 结果合成逻辑 |
@@ -72,11 +72,11 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 | `organs/workspace_sandbox.py` | 工作空间沙箱 | 修改沙箱隔离策略 |
 | `organs/uri_router.py` | URI 路由器 | 修改资源 URI 路由 |
 | `organs/init_task_db.py` | 任务数据库初始化 | 修改任务 DB Schema |
-| `organs/harness_config.py` | 测试夹具配置 | 修改执行域测试夹具 |
-| `organs/harness_controller.py` | 测试夹具控制器 | 修改测试控制逻辑 |
-| `organs/harness_logger.py` | 测试夹具日志 | 修改测试日志采集 |
-| `organs/harness_metrics.py` | 测试夹具指标 | 修改测试指标采集 |
-| `organs/arena_harness.py` | Arena 评估 harness 正式实现 | 修改 benchmark、self-review、bug replay 评估逻辑 |
+| ~~`organs/harness_config.py`~~ | ~~已迁移至 D-Harness~~ | 参见 `organs/D-Harness/organs/core/` |
+| ~~`organs/harness_controller.py`~~ | ~~已迁移至 D-Harness~~ | 参见 `organs/D-Harness/organs/core/` |
+| ~~`organs/harness_logger.py`~~ | ~~已迁移至 D-Harness~~ | 参见 `organs/D-Harness/organs/core/` |
+| ~~`organs/harness_metrics.py`~~ | ~~已迁移至 D-Harness~~ | 参见 `organs/D-Harness/organs/core/` |
+| ~~`organs/arena_harness.py`~~ | ~~已迁移至 D-Harness~~ | 参见 `organs/D-Harness/organs/arena/` |
 | `organs/synapse_anthropic.py` | Anthropic Claude 突触 | 修改 Claude API 集成 |
 | `organs/synapse_github.py` | GitHub 突触 | 修改 GitHub API 集成 |
 | `organs/synapse_ollama.py` | Ollama 突触 | 修改本地 LLM 集成 |

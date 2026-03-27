@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 
-from organs.D_Execution.organs.crystallization_engine import CrystallizationEngine
+from organs.D_Harness.organs.validation.crystallization_engine import CrystallizationEngine
 from organs.D_Execution.organs.semantic_matcher import SemanticMatcher
 
 """

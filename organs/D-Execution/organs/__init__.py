@@ -18,7 +18,7 @@ from __future__ import annotations
 import importlib
 import logging
 
-from .arena_harness import Arena, BenchmarkResult, Scenario, ScenarioResult, make_standard_scenarios
+from organs.D_Harness.organs.arena.arena_harness import Arena, BenchmarkResult, Scenario, ScenarioResult, make_standard_scenarios
 from .tool_registry import ParameterSchema, ToolCall, ToolRegistry, ToolResult, ToolSchema
 
 _log = logging.getLogger(__name__)

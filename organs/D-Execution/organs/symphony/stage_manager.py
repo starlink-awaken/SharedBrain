@@ -460,7 +460,7 @@ class PolishingStageHelper(BaseMembrane):
             results (list), detail (str)
         """
         try:
-            from organs.D_Execution.organs.arena_harness import Arena, Scenario  # noqa: PLC0415
+            from organs.D_Harness.organs.arena.arena_harness import Arena, Scenario  # noqa: PLC0415
         except ImportError:
             return {
                 "arena_score": 0.0,
