@@ -93,7 +93,8 @@ def get_workers(limit: int = 8) -> list:
             conn = sqlite3.connect(f"file:{DB_REGISTRY}?mode=ro", uri=True, timeout=2.0)
             cursor = conn.cursor()
             cursor.execute(
-                f"SELECT agent_id, persona, status, last_seen FROM agents ORDER BY last_seen DESC LIMIT {limit}"
+                "SELECT agent_id, persona, status, last_seen FROM agents ORDER BY last_seen DESC LIMIT ?",
+                (limit,),
             )
             for row in cursor.fetchall():
                 workers.append(
@@ -118,7 +119,8 @@ def get_tasks(limit: int = 10) -> list:
             conn = sqlite3.connect(f"file:{DB_TASKS}?mode=ro", uri=True, timeout=2.0)
             cursor = conn.cursor()
             cursor.execute(
-                f"SELECT id, summary, status, assigned_worker, created_at FROM tasks ORDER BY created_at DESC LIMIT {limit}"
+                "SELECT id, summary, status, assigned_worker, created_at FROM tasks ORDER BY created_at DESC LIMIT ?",
+                (limit,),
             )
             for row in cursor.fetchall():
                 tasks.append(

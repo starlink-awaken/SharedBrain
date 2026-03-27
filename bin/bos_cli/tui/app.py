@@ -9,12 +9,18 @@ Summary: Leviathan Command Center - Interactive Textual TUI.
 
 from __future__ import annotations
 
+import asyncio
 from textual.app import App, ComposeResult
 from textual.containers import Container, Vertical
 from textual.css.query import NoMatches, TooManyMatches
 from textual.widgets import Footer, Header, Label, ListView, Sparkline, Static
 
 from ..api_client import bos_call
+
+try:
+    import psutil
+except ImportError:
+    psutil = None
 
 
 class MetabolicKnob(Static):
@@ -70,6 +76,11 @@ class LeviathanApp(App):
         ("r", "refresh", "Force Refresh"),
     ]
 
+    def __init__(self) -> None:
+        super().__init__()
+        self._cpu_history: list[float] = [0.0] * 8
+        self._task_cache: list[dict] = []
+
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
         with Container(id="main-container"):
@@ -83,7 +94,7 @@ class LeviathanApp(App):
                 yield Label("🧬 System Generations", classes="title")
                 yield Static(id="generation-list")
                 yield Label("📈 System Load", classes="title")
-                yield Sparkline([1, 4, 3, 8, 2, 9, 5, 7], summary_function=max)
+                yield Sparkline(self._cpu_history, summary_function=max)
         yield Footer()
 
     async def on_mount(self) -> None:
@@ -92,37 +103,81 @@ class LeviathanApp(App):
         self.set_interval(2.0, self.refresh_data)
 
     async def refresh_data(self) -> None:
-        """从后端获取真实数据并更新 UI。"""
+        """从后端获取真实数据并更新 UI（P0: 同步bos_call改为后台执行）。"""
+        loop = asyncio.get_event_loop()
         try:
-            # 刷新任务列表
-            res = bos_call("bos://execution/task/list", {"limit": 10})
-            if res.get("status") == "success":
-                # ... 任务列表逻辑 ...
-                pass
+            # P0-5: 在后台线程执行同步HTTP调用，避免阻塞UI事件循环
+            task_data, gen_data, cpu_data = await asyncio.gather(
+                loop.run_in_executor(None, bos_call, "bos://execution/task/list", {"limit": 10}),
+                loop.run_in_executor(None, bos_call, "bos://sys/reload-status"),
+                loop.run_in_executor(None, self._get_cpu_load),
+            )
+
+            # P0-3: 刷新任务列表
+            if task_data.get("status") == "success":
+                tasks = task_data.get("data", {}).get("tasks", []) if isinstance(task_data.get("data"), dict) else []
+                self._task_cache = tasks
+                lv = self.query_one("#task-list", ListView)
+                lv.clear()
+                if tasks:
+                    for task in tasks[:10]:
+                        summary = task.get("summary", task.get("intent", "unknown"))[:40]
+                        status = task.get("status", "PENDING")
+                        lv.append(Static(f"[dim]{status}[/]  {summary}"))
+                else:
+                    lv.append(Static("[dim]No active tasks[/]"))
 
             # 刷新代际信息 (TRK-026/027)
-            gen_res = bos_call("bos://sys/reload-status")
-            if gen_res.get("status") == "success":
-                gens = gen_res.get("generations", {})
-                patches = gen_res.get("patch_counts", {})
+            if gen_data.get("status") == "success":
+                gens = gen_data.get("generations", {})
+                patches = gen_data.get("patch_counts", {})
                 if gens:
                     rows = []
                     for k, v in gens.items():
                         mod_name = k.split(".")[-1]
                         p_count = patches.get(k, 0)
                         rows.append(f"• {mod_name}: [magenta]Gen {v}[/] ([cyan]Patched {p_count}[/])")
-
                     self.query_one("#generation-list", Static).update("\n".join(rows))
                 else:
                     self.query_one("#generation-list", Static).update("[grey]No evolution detected.[/]")
 
+            # P0-4: 用真实CPU负载替换假Sparkline数据
+            self._cpu_history = cpu_data
+            self.query_one(Sparkline).data = self._cpu_history
+
         except (AttributeError, NoMatches, RuntimeError, TooManyMatches, TypeError):
             pass
 
+    def _get_cpu_load(self) -> list[float]:
+        """获取最近8次CPU负载采样"""
+        if psutil is None:
+            return [0.0] * 8
+        try:
+            cpu = psutil.cpu_percent(interval=0.1)
+            self._cpu_history.append(cpu)
+            if len(self._cpu_history) > 20:
+                self._cpu_history = self._cpu_history[-20:]
+            return self._cpu_history[-8:]
+        except Exception:
+            return self._cpu_history[-8:] if self._cpu_history else [0.0] * 8
+
     def action_kill_task(self) -> None:
         """物理干预：杀死选中的任务粒子。"""
-        self.notify("Executing physical kill signal...", title="COMMAND ISSUED")
-        # 实际逻辑将调用 bos://execution/task/kill
+        lv = self.query_one("#task-list", ListView)
+        if not self._task_cache:
+            self.notify("No tasks to kill.", title="KILL TASK")
+            return
+        task = self._task_cache[lv.index] if lv.index < len(self._task_cache) else self._task_cache[-1]
+        task_id = task.get("id", "unknown")
+        try:
+            result = bos_call("bos://execution/task/kill", {"task_id": task_id})
+            if result.get("status") == "success":
+                self.notify(f"Killed task {task_id[:8]}...", title="KILL TASK")
+                self.action_refresh()
+            else:
+                self.notify(f"Failed: {result.get('message', 'unknown error')}", title="KILL TASK")
+        except Exception as e:
+            self.notify(f"Kill failed: {e}", title="KILL TASK")
 
 
 if __name__ == "__main__":

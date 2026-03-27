@@ -192,7 +192,7 @@ class BOSDashboard(App):
                     self.query_one("#eu-plot").update_plot(abs(row[1]))
                 conn.close()
         except (sqlite3.Error, OSError):
-            pass
+            self.query_one("#eu-balance-label").update("[red]⚠ DB Error[/]")
 
         # 2. 刷新免疫日志 (增量)
         try:
@@ -211,7 +211,8 @@ class BOSDashboard(App):
                     self.last_immune_id = row[0]
                 conn.close()
         except (sqlite3.Error, OSError):
-            pass
+            self.query_one("#immune-log").write("[red]⚠ DB connection failed[/]")
+            self.query_one("#immune-log").write("[dim]Check: data/db/immunity/audit_log.db[/]")
 
         # 3. 刷新 Trace 流 (增量)
         try:
@@ -230,7 +231,8 @@ class BOSDashboard(App):
                     self.last_trace_id = row[0]
                 conn.close()
         except (sqlite3.Error, OSError):
-            pass
+            self.query_one("#trace-stream").write("[red]⚠ DB connection failed[/]")
+            self.query_one("#trace-stream").write("[dim]Check: data/db/memory/traces.db[/]")
 
 
 def main(argv=None):

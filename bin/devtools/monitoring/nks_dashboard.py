@@ -696,16 +696,22 @@ class NKSDashboard:
     # =============================================================================
 
     def _get_health_status(self) -> str:
-        """Get system health status."""
+        """Get system health status based on real metrics."""
         try:
             stats = self._get_graph_stats()
+            # DB error: system cannot function
+            if stats.get("error"):
+                return "Error"
             entity_count = stats.get("entity_count", 0)
-            if entity_count > 1000:
-                return "Healthy"
-            elif entity_count > 100:
-                return "Degraded"
-            else:
+            candidate_count = stats.get("candidate_count", 0)
+            # High candidate ratio suggests heavy ingestion pipeline active
+            if entity_count > 0 and candidate_count > entity_count * 0.5:
+                return "Processing"
+            # Zero entities: system hasn't started indexing yet
+            elif entity_count == 0:
                 return "Initializing"
+            else:
+                return "Healthy"
         except sqlite3.Error:
             return "Error"
 

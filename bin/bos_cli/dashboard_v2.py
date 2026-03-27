@@ -271,11 +271,8 @@ class DashboardV2:
 
     def _panel_logs(self) -> Panel:
         """渲染日志面板"""
-        try:
-            logs_raw = bos_call("bos://execution/log", {"limit": 8})
-            log_entries = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
-        except (DaemonConnectionError, OSError):
-            log_entries = []
+        logs_raw = self._safe_bos_call("bos://execution/log", {"limit": 8})
+        log_entries = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
 
         lines = []
         for entry in log_entries:
@@ -490,11 +487,8 @@ class DashboardV2:
 
     def _panel_security_events(self) -> Panel:
         """渲染安全事件面板"""
-        try:
-            logs_raw = bos_call("bos://execution/log", {"limit": 6, "filter": "security,immunity,quarantine"})
-            logs = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
-        except (DaemonConnectionError, OSError):
-            logs = []
+        logs_raw = self._safe_bos_call("bos://execution/log", {"limit": 6, "filter": "security,immunity,quarantine"})
+        logs = logs_raw.get("logs", []) if isinstance(logs_raw, dict) else []
 
         if not logs:
             return Panel(
@@ -542,25 +536,21 @@ class DashboardV2:
 
     def _panel_evolution_metrics(self) -> Panel:
         """渲染进化指标面板"""
-        # 获取进化指标
-        try:
-            from pathlib import Path
-            archetypes_dir = Path("nucleus/Z-Spore/archetypes")
-            adr_dir = Path("docs/90-internal/governance/adr")
-
-            archetype_count = sum(1 for p in archetypes_dir.rglob("*") if p.is_file()) if archetypes_dir.exists() else 0
-            adr_count = sum(1 for p in adr_dir.glob("*.md")) if adr_dir.exists() else 0
-        except Exception:
-            archetype_count = 0
-            adr_count = 0
+        # 从真实API获取进化指标
+        evolution_data = self._fetch_evolution_data()
+        state = evolution_data.get("state", {}) if isinstance(evolution_data, dict) else {}
 
         table = Table.grid(expand=True)
         table.add_column(style="cyan")
         table.add_column(justify="right")
 
-        table.add_row("Archetypes", f"[cyan]{archetype_count}[/]")
-        table.add_row("ADRs", f"[cyan]{adr_count}[/]")
-        table.add_row("Evolution Gen", "[dim]N/A[/]")  # 需要更多数据
+        if state:
+            table.add_row("Failed Tasks", f"[red]{state.get('failed_tasks_count', 0)}[/]")
+            table.add_row("Total Evals", f"[cyan]{state.get('total_evaluations', 0)}[/]")
+            table.add_row("Avg Fitness", f"[green]{state.get('avg_fitness', 0.0):.3f}[/]")
+        else:
+            table.add_row("[dim]Evolution API[/]", "[dim]not available[/]")
+            table.add_row("[dim]Use: bos evolution[/]", "[dim]to view[/]")
 
         return Panel(table, title="[bold green]EVOLUTION METRICS[/]", border_style="green")
 

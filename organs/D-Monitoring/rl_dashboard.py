@@ -287,6 +287,14 @@ class QLearningAgent(BaseMembrane):
         """Number of (state, action) pairs in the Q-table."""
         return sum(len(v) for v in self._q_table.values())
 
+    def stats(self) -> dict:
+        """Return agent statistics for dashboard rendering."""
+        return {
+            "epsilon": self.epsilon,
+            "q_table_size": self.q_table_size(),
+            "exploring": self.epsilon > self.epsilon_min,
+        }
+
 
 # ---------------------------------------------------------------------------
 # RLDashboard
