@@ -21,7 +21,7 @@ import logging
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from ..base_tool import BaseTool
@@ -35,7 +35,7 @@ _log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-class TaskPriority(str, Enum):
+class TaskPriority(StrEnum):
     P1 = "p1"
     P2 = "p2"
     P3 = "p3"
@@ -43,7 +43,7 @@ class TaskPriority(str, Enum):
     NONE = "none"
 
 
-class TaskStatusEnum(str, Enum):
+class TaskStatusEnum(StrEnum):
     ACTIVE = "active"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
@@ -315,7 +315,7 @@ class LinearAdapter(TaskSourceAdapter):
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
-            return json.loads(resp.read.decode())
+            return json.loads(resp.read().decode())
 
     def list_tasks(self, task_filter: str | None = None, project_id: str | None = None) -> list[Task]:  # type: ignore[override]
         query = """
@@ -425,8 +425,10 @@ class LinearAdapter(TaskSourceAdapter):
             return Task(id=task_id, title="", source=self.name)
 
     def complete_task(self, task_id: str) -> Task:
-        mutation = "mutation($id: String!) { issueUpdate(id: $id, input: { completedAt: \"%s\" }) { issue { id title status } } }" % (
-            time.strftime("%Y-%m-%dT%H:%M:%SZ")
+        completed_at = time.strftime("%Y-%m-%dT%H:%M:%SZ")
+        mutation = (
+            f'mutation($id: String!) {{ issueUpdate(id: $id, input: {{ completedAt: "{completed_at}" }}) '
+            "{ issue { id title status } } }"
         )
         try:
             self._graphql(mutation, {"id": task_id})
@@ -480,7 +482,7 @@ class NotionAdapter(TaskSourceAdapter):
         if task_filter:
             data["filter"] = {"property": "Name", "title": {"contains": task_filter}}
         try:
-            result = self._post("/databases/{}/query".format(project_id or "todoist"), data)
+            result = self._post(f"/databases/{project_id or 'todoist'}/query", data)
             return [_notion_page_to_task(p) for p in result.get("results", [])]
         except Exception:  # noqa: BLE001
             return []
@@ -570,10 +572,10 @@ class AppleRemindersAdapter(TaskSourceAdapter):
     name = "apple_reminders"
 
     def list_tasks(self, task_filter: str | None = None, project_id: str | None = None) -> list[Task]:  # type: ignore[override]
-        return _run_reminders_script('get tasks of list "{}"'.format(project_id or "Reminders"))
+        return _run_reminders_script(f'get tasks of list "{project_id or "Reminders"}"')
 
     def get_task(self, task_id: str) -> Task | None:
-        script = 'get tasks whose id is "{}"'.format(task_id)
+        script = f'get tasks whose id is "{task_id}"'
         tasks = _run_reminders_script(script)
         return tasks[0] if tasks else None
 
@@ -587,10 +589,15 @@ class AppleRemindersAdapter(TaskSourceAdapter):
     ) -> Task:
         import subprocess
 
-        due_part = 'due date "{}"'.format(due_date) if due_date else ""
+        due_part = f'due date "{due_date}"' if due_date else ""
         priority_val = {TaskPriority.P1: 10, TaskPriority.P2: 5, TaskPriority.P3: 1, TaskPriority.P4: 0, TaskPriority.NONE: 0}.get(priority, 0)
-        script = 'tell application "Reminders"\n  set t to make new reminder at end of list "{}"\n  set name of t to "{}"\n  set body of t to "{}"\n  {}set priority of t to {}\nend tell'.format(
-            project or "Reminders", title, description, due_part, priority_val
+        script = (
+            'tell application "Reminders"\n'
+            f'  set t to make new reminder at end of list "{project or "Reminders"}"\n'
+            f'  set name of t to "{title}"\n'
+            f'  set body of t to "{description}"\n'
+            f"  {due_part}set priority of t to {priority_val}\n"
+            "end tell"
         )
         try:
             subprocess.run(["osascript", "-e", script], capture_output=True, timeout=5)
@@ -602,13 +609,19 @@ class AppleRemindersAdapter(TaskSourceAdapter):
     def update_task(self, task_id: str, updates: dict) -> Task:
         parts = []
         if "title" in updates:
-            parts.append('set name of t to "{}"'.format(updates["title"]))
+            parts.append(f'set name of t to "{updates["title"]}"')
         if "description" in updates:
-            parts.append('set body of t to "{}"'.format(updates["description"]))
+            parts.append(f'set body of t to "{updates["description"]}"')
         if "due_date" in updates:
-            parts.append('set due date of t to "{}"'.format(updates["due_date"]))
+            parts.append(f'set due date of t to "{updates["due_date"]}"')
         if parts:
-            script = 'tell application "Reminders"\n  set t to first reminder whose id is "{}"\n  {}\nend tell'.format(task_id, "\n  ".join(parts))
+            joined_parts = "\n  ".join(parts)
+            script = (
+                'tell application "Reminders"\n'
+                f'  set t to first reminder whose id is "{task_id}"\n'
+                f"  {joined_parts}\n"
+                "end tell"
+            )
             import subprocess
 
             try:
@@ -620,7 +633,12 @@ class AppleRemindersAdapter(TaskSourceAdapter):
     def complete_task(self, task_id: str) -> Task:
         import subprocess
 
-        script = 'tell application "Reminders"\n  set t to first reminder whose id is "{}"\n  set completed of t to true\nend tell'.format(task_id)
+        script = (
+            'tell application "Reminders"\n'
+            f'  set t to first reminder whose id is "{task_id}"\n'
+            "  set completed of t to true\n"
+            "end tell"
+        )
         try:
             subprocess.run(["osascript", "-e", script], capture_output=True, timeout=5)
         except Exception:  # noqa: BLE001
@@ -630,7 +648,11 @@ class AppleRemindersAdapter(TaskSourceAdapter):
     def delete_task(self, task_id: str) -> bool:
         import subprocess
 
-        script = 'tell application "Reminders"\n  delete first reminder whose id is "{}"\nend tell'.format(task_id)
+        script = (
+            'tell application "Reminders"\n'
+            f'  delete first reminder whose id is "{task_id}"\n'
+            "end tell"
+        )
         try:
             subprocess.run(["osascript", "-e", script], capture_output=True, timeout=5)
             return True
@@ -716,7 +738,7 @@ def _run_reminders_script(script_str: str) -> list[Task]:
     """Execute an osascript command against Apple Reminders and parse results."""
     import subprocess
 
-    full = 'tell application "Reminders"\n{}end tell'.format(script_str)
+    full = f'tell application "Reminders"\n{script_str}end tell'
     try:
         out = subprocess.run(["osascript", "-e", full], capture_output=True, text=True, timeout=10)
         lines = out.stdout.strip().splitlines()

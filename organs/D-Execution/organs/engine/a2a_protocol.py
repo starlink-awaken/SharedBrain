@@ -84,7 +84,7 @@ class DeliveryResult(dict, BaseMembrane):
                     "result": result,
                     "id": self.get("id"),
                 }
-        except Exception:  # noqa: BLE001 — transport is best-effort, never block callers
+        except (ConnectionError, TimeoutError, OSError):  # noqa: BLE001 — transport is best-effort, never block callers
             pass
         return dict(self)
 

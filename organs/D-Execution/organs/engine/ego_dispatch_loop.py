@@ -101,7 +101,7 @@ class EgoDispatchLoop:
 
         try:
             self._ego.reward(ego_task_id, success)
-        except Exception:  # noqa: BLE001
+        except (RuntimeError, ValueError, AttributeError):  # noqa: BLE001
             logger.warning("EgoEngine.reward() failed for %s", ego_task_id)
 
     # ------------------------------------------------------------------

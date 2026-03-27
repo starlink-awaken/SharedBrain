@@ -90,7 +90,7 @@ def _emit_hatcher_event(event_type: str, payload: dict) -> None:
 
         _eb = _il.import_module("organs.D_Execution.organs.engine.event_bus")
         _eb.EventBus.get_instance().publish(_eb.make_event(event_type, "hatcher", payload))
-    except Exception:  # noqa: BLE001
+    except (ImportError, ModuleNotFoundError, RuntimeError):  # noqa: BLE001
         pass
 
 

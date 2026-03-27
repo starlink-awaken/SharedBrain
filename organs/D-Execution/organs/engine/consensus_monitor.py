@@ -49,7 +49,7 @@ def _emit(event_type: str, payload: dict) -> None:
 
         bus = EventBus.get_instance()
         bus.publish(make_event(event_type, "consensus_monitor", payload))
-    except Exception:  # noqa: BLE001 — telemetry is best-effort; never disrupts core logic
+    except (ImportError, RuntimeError, ConnectionError):  # noqa: BLE001 — telemetry is best-effort; never disrupts core logic
         pass
 
 

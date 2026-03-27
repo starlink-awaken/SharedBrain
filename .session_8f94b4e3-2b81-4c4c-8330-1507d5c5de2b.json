@@ -1,0 +1,75 @@
+{
+  "session_id": "8f94b4e3-2b81-4c4c-8330-1507d5c5de2b",
+  "state": "processing",
+  "transcript": "help",
+  "particle_id": "INTENT-0E43A910",
+  "device_id": "",
+  "twin_id": "",
+  "owner_id": "",
+  "controller_session_id": "",
+  "controller_node_id": "",
+  "control_plane": "voice",
+  "hive_id": "",
+  "continuity_scope": "",
+  "source_surface": "voice",
+  "continuity_context": {
+    "session_id": "8f94b4e3-2b81-4c4c-8330-1507d5c5de2b",
+    "control_plane": "voice",
+    "controller_session_id": "",
+    "controller_node_id": "",
+    "owner_id": "",
+    "hive_id": "",
+    "governance_scope": "",
+    "sovereignty_level": "",
+    "risk_tier": "standard",
+    "device_id": "",
+    "twin_id": "",
+    "scope": "",
+    "continuity_scope": ""
+  },
+  "handoff_result": {
+    "session_id": "8f94b4e3-2b81-4c4c-8330-1507d5c5de2b",
+    "dispatched": 1,
+    "failed": 0,
+    "pending": 0,
+    "dispatched_ids": [
+      "INTENT-0E43A910"
+    ],
+    "failed_ids": [],
+    "cohort_bindings": {},
+    "topology_failures": {},
+    "task_workers": {
+      "INTENT-0E43A910": "worker-1"
+    },
+    "result_subscriptions": {
+      "INTENT-0E43A910": {
+        "task_id": "INTENT-0E43A910",
+        "worker_id": "worker-1",
+        "mode": "result_bus_callback",
+        "subscribed": true
+      }
+    }
+  },
+  "saved_at": "2026-03-27T12:41:36.273677+00:00",
+  "_continuity": {
+    "artifact_type": "session_sync_state",
+    "scope": "session",
+    "owner_id": "8f94b4e3-2b81-4c4c-8330-1507d5c5de2b",
+    "truth_owner": "D-Execution",
+    "session_id": "8f94b4e3-2b81-4c4c-8330-1507d5c5de2b",
+    "controller_session_id": "",
+    "controller_node_id": "",
+    "control_plane": "voice",
+    "hive_id": "",
+    "device_id": "",
+    "twin_id": "",
+    "source_surface": "voice",
+    "integrity": {
+      "checksum": "a122f263b2fc9d876f23310f670fc02507b8fb2687822362f2d3aa129d28a472",
+      "persisted": true,
+      "registry_path": ".session_8f94b4e3-2b81-4c4c-8330-1507d5c5de2b.json"
+    },
+    "status": "explicit",
+    "requires_review": false
+  }
+}

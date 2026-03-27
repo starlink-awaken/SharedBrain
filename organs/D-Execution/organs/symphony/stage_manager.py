@@ -188,7 +188,7 @@ class StageManager(BaseMembrane):
                         if self._state_machine._current_stage_entry is not None:  # noqa: SLF001
                             note = f"thinking:{path.name}|mode:{path.mode.value if path.mode else 'none'}"
                             self._state_machine._current_stage_entry.notes = note  # noqa: SLF001
-            except Exception:  # noqa: BLE001
+            except (AttributeError, TypeError, ValueError):  # noqa: BLE001
                 pass  # never break stage transitions
 
             # 检查是否完成

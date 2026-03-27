@@ -20,7 +20,7 @@ import logging
 import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 
 from ..interfaces.base_tool import BaseTool
@@ -286,7 +286,7 @@ class AppleICloudAdapter(BaseCalendarAdapter):
             "METHOD:REQUEST",
             "BEGIN:VEVENT",
             f"UID:{uid}",
-            f"DTSTAMP:{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+            f"DTSTAMP:{datetime.now(datetime.UTC).strftime('%Y%m%dT%H%M%SZ')}",
             f"DTSTART:{start.strftime('%Y%m%dT%H%M%SZ')}",
             f"DTEND:{end.strftime('%Y%m%dT%H%M%SZ')}",
             f"SUMMARY:{title}",
@@ -332,16 +332,16 @@ class AppleICloudAdapter(BaseCalendarAdapter):
                             raw_ics=ve,
                         )
                     )
-        except Exception as exc:
+        except (TypeError, ValueError, re.error) as exc:
             _log.warning("[iCloud] ICS parse error: %s", exc)
         return events
 
     def _parse_ical_dt(self, value: str) -> datetime:
         value = value.strip()
         if len(value) == 15 and "T" in value:
-            return datetime.strptime(value, "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+            return datetime.strptime(value, "%Y%m%dT%H%M%S").replace(tzinfo=datetime.UTC)
         if len(value) == 8:
-            return datetime.strptime(value, "%Y%m%d").replace(tzinfo=timezone.utc)
+            return datetime.strptime(value, "%Y%m%d").replace(tzinfo=datetime.UTC)
         return datetime.fromisoformat(value)
 
 
@@ -366,12 +366,10 @@ class GoogleCalendarAdapter(BaseCalendarAdapter):
             from google.auth.transport.requests import Request
             from google.oauth2.credentials import Credentials
             from googleapiclient.discovery import build
-        except ImportError:
-            raise ImportError("google-api-python-client is required for Google Calendar")
+        except ImportError as exc:
+            raise ImportError("google-api-python-client is required for Google Calendar") from exc
         creds = None
         if self.token_path:
-            import os
-
             creds = Credentials.from_authorized_user_file(self.token_path)
         if not creds or not creds.valid:
             if creds and creds.expired and creds.refresh_token:
@@ -939,9 +937,9 @@ class CalendarTool(BaseTool):
             end = parse_dt(end_str)
             # Normalize to UTC-aware datetimes for comparison
             if start.tzinfo is None:
-                start = start.replace(tzinfo=timezone.utc)
+                start = start.replace(tzinfo=datetime.UTC)
             if end.tzinfo is None:
-                end = end.replace(tzinfo=timezone.utc)
+                end = end.replace(tzinfo=datetime.UTC)
         except (ValueError, TypeError) as exc:
             return ToolResult(
                 success=False,

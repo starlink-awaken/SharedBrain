@@ -66,7 +66,7 @@ def _emit(event_type: str, payload: dict) -> None:
 
         bus = EventBus.get_instance()
         bus.publish(make_event(event_type, "arena_harness", payload))
-    except Exception:  # noqa: BLE001
+    except (ImportError, RuntimeError, ConnectionError):  # noqa: BLE001
         pass
 
 

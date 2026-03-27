@@ -199,5 +199,5 @@ class SwarmStateStore:
         """Close DB connection."""
         try:
             self._conn.close()
-        except Exception:  # noqa: BLE001
+        except (IOError, OSError, sqlite3.Error):  # noqa: BLE001
             pass

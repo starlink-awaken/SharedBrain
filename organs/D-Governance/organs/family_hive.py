@@ -36,15 +36,17 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.interfaces.base_membrane import BaseMembrane
 else:
     try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+        from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
     except ImportError:
         # Fallback for environments where nucleus is not yet initialized
-        class BaseMembrane:
-            def __init__(self, metadata_path: str = "") -> None:
-                self.metadata_path = metadata_path
+        class BaseMembrane:  # type: ignore[no-redef, abstract]
+            def __init__(self, **kwargs: object) -> None:
+                self.metadata_path = str(kwargs.get("metadata_path", "unknown"))
+                self.organ_name = self.metadata_path.split("/")[-1].replace(".py", "")
+                self.organ_id = ""
 
 _log = logging.getLogger(__name__)
 _FACT_GRAPH_OPERATIONAL_ERRORS = (OSError, RuntimeError, sqlite3.Error)

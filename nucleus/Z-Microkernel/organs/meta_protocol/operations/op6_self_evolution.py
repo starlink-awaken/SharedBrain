@@ -36,6 +36,7 @@ for continuous improvement.
 """
 
 import logging
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -48,6 +49,41 @@ from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import (
 )
 
 _log = logging.getLogger(__name__)
+
+# SOUL.md S6 — Human-in-the-loop approval threshold
+_IMPACT_APPROVAL_THRESHOLD = 0.3
+
+
+@dataclass
+class OptimizationProposal:
+    """优化建议数据结构，对应 SOUL.md S6 审批门要求。
+
+    Attributes:
+        suggestion_id:    唯一标识符
+        description:      建议描述
+        impact:           影响分数 (0.0-1.0)，>0.3 时必须经过人工审批
+        confidence:       置信度 (0.0-1.0)
+        bounds:           影响范围上下界元组
+    """
+
+    suggestion_id: str
+    description: str
+    impact: float
+    confidence: float = 0.75
+    bounds: tuple[float, float] = (0.0, 1.0)
+    category: str = "general"
+    priority: str = "medium"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "suggestion_id": self.suggestion_id,
+            "description": self.description,
+            "impact": self.impact,
+            "confidence": self.confidence,
+            "bounds": self.bounds,
+            "category": self.category,
+            "priority": self.priority,
+        }
 
 
 class SelfEvolutionOperation(ICognitiveOperation):
@@ -77,14 +113,21 @@ class SelfEvolutionOperation(ICognitiveOperation):
         return True
 
     def execute(
-        self, historical_data: dict, optimization_goals: list[str] | None, context: dict
+        self,
+        historical_data: dict,
+        optimization_goals: list[str] | None,
+        context: dict,
+        dry_run: bool = False,
     ) -> CognitiveResult:
-        """Execute self evolution analysis.
+        """Execute self evolution analysis with optional pre-audit approval gate.
 
         Args:
             historical_data: Historical execution data
             optimization_goals: Optimization goals (optional)
             context: Additional context information
+            dry_run: If True, report suggestions without submitting to ApprovalQueue.
+                     If False (default), high-impact suggestions (impact > 0.3) are
+                     routed through ApprovalQueue per SOUL.md S6 requirements.
 
         Returns:
             CognitiveResult with evolution suggestions
@@ -95,7 +138,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
             if not self.validate_input(historical_data, optimization_goals, context):
                 raise ValueError("Invalid input parameters")
 
-            _log.info("Executing self evolution analysis")
+            _log.info("Executing self evolution analysis (dry_run=%s)", dry_run)
 
             # Use default goals if not provided
             if optimization_goals is None:
@@ -108,6 +151,11 @@ class SelfEvolutionOperation(ICognitiveOperation):
             optimization_suggestions = self._generate_optimizations(
                 historical_data, pattern_analysis, optimization_goals
             )
+
+            # SOUL.md S6 — route high-impact suggestions through ApprovalQueue
+            submitted_ids: list[str] = []
+            if not dry_run:
+                submitted_ids = self._route_to_approval_queue(optimization_suggestions)
 
             # Rank suggestions by priority
             priority_ranking = self._rank_by_priority(optimization_suggestions)
@@ -161,6 +209,9 @@ class SelfEvolutionOperation(ICognitiveOperation):
                             [s for s in optimization_suggestions if s.get("priority") == "high"]
                         ),
                     },
+                    # SOUL.md S6 — report submitted proposals
+                    "approval_submitted_ids": submitted_ids,
+                    "approval_gate_active": not dry_run,
                 },
                 transparency=transparency,
                 execution_time_ms=self._calculate_execution_time(),
@@ -242,7 +293,8 @@ class SelfEvolutionOperation(ICognitiveOperation):
                         "title": "Reduce recurring errors",
                         "description": f"Address {pattern['description']}",
                         "priority": "high" if pattern["severity"] == "high" else "medium",
-                        "estimated_impact": 0.3,
+                        "estimated_impact": 0.35,
+                        "confidence": 0.75,
                         "implementation_steps": [
                             "Analyze error root causes",
                             "Implement error prevention mechanisms",
@@ -260,6 +312,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
                         "description": f"Address {pattern['description']}",
                         "priority": "medium",
                         "estimated_impact": 0.2,
+                        "confidence": 0.7,
                         "implementation_steps": [
                             "Profile slow operations",
                             "Optimize critical paths",
@@ -315,3 +368,66 @@ class SelfEvolutionOperation(ICognitiveOperation):
             suggestion["rank"] = i + 1
 
         return ranked
+
+    def _route_to_approval_queue(self, suggestions: list[dict]) -> list[str]:
+        """Submit high-impact optimization suggestions to ApprovalQueue.
+
+        Per SOUL.md S6, suggestions with estimated_impact > _IMPACT_APPROVAL_THRESHOLD
+        (0.3) must pass through human review before execution.
+
+        Args:
+            suggestions: List of optimization suggestion dicts
+
+        Returns:
+            List of submitted ApprovalItem IDs
+        """
+        from organs.D_Governance.organs.approval_queue import ApprovalQueue
+
+        submitted_ids: list[str] = []
+        queue: ApprovalQueue | None = None
+
+        for suggestion in suggestions:
+            impact = suggestion.get("estimated_impact", 0.0)
+            if impact > _IMPACT_APPROVAL_THRESHOLD:
+                if queue is None:
+                    queue = ApprovalQueue()
+
+                proposal = OptimizationProposal(
+                    suggestion_id=suggestion.get("suggestion_id", "unknown"),
+                    description=f"{suggestion.get('title', 'Optimization')}: {suggestion.get('description', '')}",
+                    impact=impact,
+                    confidence=suggestion.get("confidence", 0.75),
+                    bounds=(impact * 0.5, min(1.0, impact * 1.5)),
+                    category=suggestion.get("category", "general"),
+                    priority=suggestion.get("priority", "medium"),
+                )
+
+                action = {
+                    "type": "optimization_proposal",
+                    "suggestion_id": proposal.suggestion_id,
+                    "description": proposal.description,
+                    "category": proposal.category,
+                    "implementation_steps": suggestion.get("implementation_steps", []),
+                }
+                context = {
+                    "risk_level": "high",
+                    "impact": proposal.impact,
+                    "confidence": proposal.confidence,
+                    "bounds": proposal.bounds,
+                    "priority": proposal.priority,
+                    "proposal_data": proposal.to_dict(),
+                }
+
+                item = queue.request_approval(
+                    action=action,
+                    context=context,
+                    requester="op6_self_evolution",
+                )
+                submitted_ids.append(item.id)
+                _log.info(
+                    "[op6] Submitted optimization proposal %s to ApprovalQueue (impact=%.2f)",
+                    proposal.suggestion_id,
+                    impact,
+                )
+
+        return submitted_ids

@@ -233,7 +233,7 @@ class PluginRegistry(BaseMembrane):
             try:
                 loaded = self._load_file(py_file)
                 count += loaded
-            except Exception:  # noqa: BLE001
+            except (SyntaxError, ImportError, IOError, OSError):  # noqa: BLE001
                 logger.exception("Failed to load plugins from %s", py_file)
 
         logger.debug("load_from_directory(%r): registered %d plugins", path, count)

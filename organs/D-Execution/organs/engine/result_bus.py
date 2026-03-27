@@ -38,12 +38,14 @@ except ImportError:
     TaskResult = None  # type: ignore[assignment,misc]
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
 except (ImportError, ModuleNotFoundError):
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            pass
+    class BaseMembrane:  # type: ignore[no-redef, abstract]
+        def __init__(self, metadata_path: str = "unknown") -> None:
+            self.metadata_path = metadata_path
+            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+            self.organ_id = ""
 
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
