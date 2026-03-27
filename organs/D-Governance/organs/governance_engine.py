@@ -192,6 +192,49 @@ class GovernanceEngine:
         conn.row_factory = sqlite3.Row
         return managed_connection(conn)
 
+    # ------------------------------------------------------------------
+    # Op6 Self-Evolution threshold policy
+    # ------------------------------------------------------------------
+
+    def seed_op6_policy(
+        self,
+        error_threshold: int = 5,
+        slow_execution_threshold_ms: int = 1000,
+    ) -> GovernancePolicy:
+        """Register or update the op6_self_evolution governance policy with threshold values.
+
+        Args:
+            error_threshold: Max error count before triggering recurring-error pattern (default 5).
+            slow_execution_threshold_ms: Avg execution time (ms) above which slow pattern fires (default 1000).
+
+        Returns:
+            The registered GovernancePolicy.
+        """
+        rules = [
+            {
+                "name": "error_threshold",
+                "value": error_threshold,
+                "description": "Max historical error count before recurring-error pattern fires",
+            },
+            {
+                "name": "slow_execution_threshold_ms",
+                "value": slow_execution_threshold_ms,
+                "description": "Avg execution time (ms) above which slow-execution pattern fires",
+            },
+        ]
+        # Upsert: update if exists, register if not
+        policies = self.list_policies(policy_type=None, status=None)
+        for policy in policies:
+            if policy.name == "op6_self_evolution":
+                updated = self.update_policy(policy.id, rules=rules)
+                return updated if updated is not None else policy
+        return self.register_policy(
+            name="op6_self_evolution",
+            policy_type=PolicyType.CUSTOM,
+            rules=rules,
+            priority=Priority.LOW,
+        )
+
     def _init_db(self) -> None:
         with self._lock, self._connect() as conn:
             conn.execute(

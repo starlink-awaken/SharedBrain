@@ -70,7 +70,7 @@ def __getattr__(name: str) -> object:
 
         return SynthesisEngine
     if name == "SessionSync":
-        from .session_sync import SessionSync
+        from organs.D_Continuity.organs.session.session_sync import SessionSync
 
         return SessionSync
     if name == "ResultBus":
@@ -78,7 +78,7 @@ def __getattr__(name: str) -> object:
 
         return ResultBus
     if name == "get_default_voice_session_particle_queue":
-        from .voice_session_particle_queue import get_default_voice_session_particle_queue
+        from organs.D_Continuity.organs.session.voice_session_particle_queue import get_default_voice_session_particle_queue
 
         return get_default_voice_session_particle_queue
     if name in {"LLMConfig", "LLMProvider", "LLMProviderFactory", "LLMResponse"}:

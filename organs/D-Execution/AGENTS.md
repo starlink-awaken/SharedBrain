@@ -30,7 +30,7 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 |------|------|---------|
 | `organs/agent_orchestrator.py` | Agent 编排器接口与入口 | 修改 Agent 调度逻辑 |
 | `organs/agent_orchestrator_impl.py` | Agent 编排器实现 | 修改编排实现细节 |
-| `organs/atomic_state_manager.py` | 原子状态机（PENDING/RUNNING/COMPLETED/FAILED/CANCELLED） | 修改状态转换规则 |
+| ~~`organs/atomic_state_manager.py`~~ | ~~已迁移至 D-Continuity~~ | 参见 `organs/D-Continuity/organs/state/` |
 | `organs/intent_digestor.py` | 意图消化器（NLP → 结构化任务） | 修改意图解析逻辑 |
 | `organs/intent_particle.py` | 意图粒子数据结构 | 修改意图数据模型 |
 | `organs/task_manager.py` | 任务生命周期管理 | 修改任务创建/销毁 |
@@ -50,14 +50,14 @@ Keywords: [execution, orchestration, worker, symphony, task, scheduling, intent,
 | `organs/perception_manager.py` | 感知管理器 | 修改环境感知逻辑 |
 | `organs/knowledge_extractor.py` | 知识提取器 | 修改执行过程知识抽取 |
 | `organs/crystallization_engine.py` | 结晶化引擎（知识固化） | 修改知识固化流程 |
-| `organs/transfer_orchestrator.py` | 迁移编排器 | 修改知识迁移逻辑 |
+| ~~`organs/transfer_orchestrator.py`~~ | ~~已迁移至 D-Continuity~~ | 参见 `organs/D-Continuity/organs/continuity/` |
 | `organs/message_janitor.py` | 消息清洁器 | 修改消息队列清理 |
 | `organs/distributed_message_janitor.py` | 分布式消息清洁器 | 修改分布式清理 |
 | `organs/universal_worker.py` | 通用工作节点 | 修改工作节点实现 |
 | `organs/worker_abstraction.py` | 工作节点抽象 | 修改工作节点基类 |
 | `organs/worker_node.py` | 工作节点实现 | 修改具体工作节点 |
 | `organs/worker_registry.py` | 工作节点注册表 | 修改节点注册/发现 |
-| `organs/voice_session_particle_queue.py` | voice 会话粒子 handoff 队列 | 修改 voice → execution session-aware handoff |
+| ~~`organs/voice_session_particle_queue.py`~~ | ~~已迁移至 D-Continuity~~ | 参见 `organs/D-Continuity/organs/session/` |
 | `organs/worker_profile.py` | 工作节点画像 | 修改节点能力描述 |
 | `organs/swarm_lifecycle_manager.py` | Swarm 生命周期管理器 | 修改多 Agent 群体管理 |
 | `organs/snapshot_manager.py` | 快照管理器 | 修改执行态快照 |

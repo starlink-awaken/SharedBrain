@@ -104,6 +104,7 @@ class MetaProtocolService:
         # Lazy-initialized private attributes
         self._operations: dict[str, Any] | None = None
         self._memory = None
+        self._governance_engine = None
 
         _log.info("MetaProtocolService initialization complete")
 
@@ -188,11 +189,27 @@ class MetaProtocolService:
                 "op3": CounterfactualTestOperation(self.config),
                 "op4": CloseLoopValidationOperation(self.config),
                 "op5": ProcessAuditOperation(self.config),
-                "op6": SelfEvolutionOperation(self.config),
+                "op6": SelfEvolutionOperation(self.config, self.governance_engine),
                 "op7": KnowledgeFirstOperation(self.config, self.memory),
             }
             _log.info("Initialized all 7 cognitive operations")
         return self._operations
+
+    @property
+    def governance_engine(self):
+        """Lazy-load D-Governance GovernanceEngine.
+
+        Returns:
+            GovernanceEngine instance or None if not available
+        """
+        if self._governance_engine is None:
+            try:
+                from organs.D_Governance.organs.governance_engine import GovernanceEngine
+                self._governance_engine = GovernanceEngine()
+                _log.info("GovernanceEngine initialized for MetaProtocolService")
+            except ImportError:
+                _log.warning("D-Governance not available, op6 thresholds will use defaults")
+        return self._governance_engine
 
     @property
     def memory(self):

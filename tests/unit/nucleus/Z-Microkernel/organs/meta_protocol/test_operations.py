@@ -25,6 +25,9 @@ Unit tests for Meta-Protocol Engine cognitive operations.
 Tests edge cases and error conditions.
 """
 
+import sqlite3
+from types import SimpleNamespace
+
 import pytest
 
 from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
@@ -110,6 +113,58 @@ class TestCognitiveOperationsEdgeCases:
 
         assert result.success, "Should succeed with empty data"
         assert "optimization_suggestions" in result.output_data
+
+    def test_op6_thresholds_fall_back_on_governance_db_errors(self):
+        """Policy-store sqlite errors should fall back to op6 defaults."""
+        from nucleus.Z_Microkernel.organs.meta_protocol.operations.op6_self_evolution import (
+            SelfEvolutionOperation,
+        )
+
+        class BrokenGovernance:
+            def list_policies(self, policy_type=None, status=None):
+                raise sqlite3.OperationalError("db unavailable")
+
+        op = SelfEvolutionOperation(config={"test_mode": True}, governance_engine=BrokenGovernance())
+
+        assert op._get_thresholds() == (5, 1000)
+
+    def test_op6_thresholds_fall_back_on_malformed_policy_values(self):
+        """Malformed numeric policy values should fall back to defaults."""
+        from nucleus.Z_Microkernel.organs.meta_protocol.operations.op6_self_evolution import (
+            SelfEvolutionOperation,
+        )
+
+        policy = SimpleNamespace(
+            name="op6_self_evolution",
+            rules=[
+                {"name": "error_threshold", "value": "not-an-int"},
+                {"name": "slow_execution_threshold_ms", "value": 2500},
+            ],
+        )
+        governance = SimpleNamespace(
+            list_policies=lambda policy_type=None, status=None: [policy]
+        )
+        op = SelfEvolutionOperation(config={"test_mode": True}, governance_engine=governance)
+
+        assert op._get_thresholds() == (5, 1000)
+
+    def test_op6_thresholds_propagate_custom_runtime_errors(self):
+        """Unexpected custom governance runtime failures should bubble up."""
+        from nucleus.Z_Microkernel.organs.meta_protocol.operations.op6_self_evolution import (
+            SelfEvolutionOperation,
+        )
+
+        class ExternalGovernanceRuntimeError(RuntimeError):
+            pass
+
+        class BrokenGovernance:
+            def list_policies(self, policy_type=None, status=None):
+                raise ExternalGovernanceRuntimeError("unexpected governance failure")
+
+        op = SelfEvolutionOperation(config={"test_mode": True}, governance_engine=BrokenGovernance())
+
+        with pytest.raises(ExternalGovernanceRuntimeError):
+            op._get_thresholds()
 
     def test_op7_empty_query(self, service):
         """Test op7 with empty query string."""

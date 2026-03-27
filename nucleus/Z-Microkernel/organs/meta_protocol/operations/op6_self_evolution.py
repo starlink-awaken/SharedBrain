@@ -36,6 +36,7 @@ for continuous improvement.
 """
 
 import logging
+import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -52,6 +53,11 @@ _log = logging.getLogger(__name__)
 
 # SOUL.md S6 — Human-in-the-loop approval threshold
 _IMPACT_APPROVAL_THRESHOLD = 0.3
+
+# Default thresholds (used when GovernanceEngine policy not present)
+_DEFAULT_ERROR_THRESHOLD = 5
+_DEFAULT_SLOW_EXECUTION_THRESHOLD_MS = 1000
+_THRESHOLD_FALLBACK_ERRORS = (sqlite3.Error, TypeError, ValueError)
 
 
 @dataclass
@@ -92,6 +98,44 @@ class SelfEvolutionOperation(ICognitiveOperation):
     Proposes system optimizations based on analysis of historical execution
     data and identified patterns.
     """
+
+    def __init__(self, config: Any, governance_engine: Any = None) -> None:  # type: ignore[override]
+        """Initialize self evolution operation.
+
+        Args:
+            config: Configuration object
+            governance_engine: GovernanceEngine instance for reading op6 policy thresholds.
+                               If None, falls back to hardcoded defaults.
+        """
+        super().__init__(config)
+        self._governance_engine = governance_engine
+
+    def _get_thresholds(self) -> tuple[int, int]:
+        """Load thresholds from GovernanceEngine policy or fall back to defaults.
+
+        Policy path: GovernanceEngine → op6_self_evolution policy →
+                     rule {error_threshold, slow_execution_threshold_ms}
+
+        Returns:
+            Tuple of (error_threshold, slow_execution_threshold_ms)
+        """
+        if self._governance_engine is not None:
+            try:
+                policies = self._governance_engine.list_policies(
+                    policy_type=None, status=None
+                )
+                for policy in policies:
+                    if policy.name == "op6_self_evolution":
+                        rules = {r.get("name", ""): r for r in policy.rules}
+                        error_th = rules.get("error_threshold", {}).get("value", _DEFAULT_ERROR_THRESHOLD)
+                        slow_th = rules.get("slow_execution_threshold_ms", {}).get("value", _DEFAULT_SLOW_EXECUTION_THRESHOLD_MS)
+                        return int(error_th), int(slow_th)
+            except _THRESHOLD_FALLBACK_ERRORS as exc:
+                _log.warning(
+                    "Failed to load op6 self-evolution thresholds from governance policy: %s",
+                    exc,
+                )
+        return _DEFAULT_ERROR_THRESHOLD, _DEFAULT_SLOW_EXECUTION_THRESHOLD_MS
 
     def validate_input(
         self, historical_data: dict, optimization_goals: list[str] | None, context: dict
@@ -231,18 +275,19 @@ class SelfEvolutionOperation(ICognitiveOperation):
             Dict: Pattern analysis results
         """
         patterns = []
+        error_threshold, slow_threshold = self._get_thresholds()
 
         # Detect recurring issues
         if "errors" in historical_data:
             error_count = len(historical_data["errors"])
-            if error_count > 5:
+            if error_count > error_threshold:
                 patterns.append(
                     {
                         "pattern_id": "recurring_errors",
                         "pattern_type": "error_pattern",
                         "description": f"Recurring errors detected ({error_count} instances)",
                         "frequency": error_count,
-                        "severity": "high" if error_count > 10 else "medium",
+                        "severity": "high" if error_count > error_threshold * 2 else "medium",
                     }
                 )
 
@@ -251,7 +296,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
             avg_time = sum(historical_data["execution_times"]) / len(
                 historical_data["execution_times"]
             )
-            if avg_time > 1000:  # > 1 second
+            if avg_time > slow_threshold:  # configurable threshold
                 patterns.append(
                     {
                         "pattern_id": "slow_execution",

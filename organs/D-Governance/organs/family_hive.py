@@ -30,10 +30,11 @@ import logging
 import sqlite3
 import threading
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any, Callable
+from typing import Any
 
 from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
 
@@ -84,6 +85,7 @@ class FamilyHiveNetwork(BaseMembrane):
         self._lock = threading.RLock()
         self._nodes: dict[str, FamilyHiveNode] = {}
         self._fact_graph: Any = None  # Lazy-loaded
+        self._persist_failure_count: int = 0  # 降级计数器
         _log.info("FamilyHiveNetwork initialised")
 
     def _get_fact_graph(self) -> Any:
@@ -119,6 +121,7 @@ class FamilyHiveNetwork(BaseMembrane):
                 obj=f"hive:{node.trust_level.value}",
             )
         except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
+            self._persist_failure_count += 1
             _log.warning(
                 "[FamilyHive] FactGraph persistence degraded for %s: %s",
                 node.twin_id,
@@ -204,6 +207,13 @@ class FamilyHiveNetwork(BaseMembrane):
                 _log.info("[FamilyHive] Updated trust level for %s to %s", twin_id, new_level.value)
                 return True
         return False
+
+    def get_metrics(self) -> dict[str, Any]:
+        """Return degradation and operational metrics."""
+        return {
+            "persist_failure_count": self._persist_failure_count,
+            "registered_members": len(self._nodes),
+        }
 
 
 # === CrossTwinMemory ===
@@ -376,7 +386,7 @@ class DelegationChainManager(BaseMembrane):
     def __init__(
         self,
         metadata_path: str = "organs/D-Governance/organs/family_hive.py",
-        _hive_network: "FamilyHiveNetwork | None" = None,
+        _hive_network: FamilyHiveNetwork | None = None,
     ) -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()

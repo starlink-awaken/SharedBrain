@@ -51,8 +51,6 @@ Tags:
 _log = logging.getLogger(__name__)
 
 # Use centralized path resolver
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-
 _project_root = str(ProjectPaths.ROOT)
 
 # ── WorkerHandle (optional — only needed when assigning from explicit lists) ──

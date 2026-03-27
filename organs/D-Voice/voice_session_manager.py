@@ -30,12 +30,12 @@ from typing import Any
 from .interfaces.voice_io import VoiceConfig, VoiceResult
 
 try:
-    from organs.D_Execution.organs import SessionSync
+    from organs.D_Continuity.organs.session.session_sync import SessionSync
 except ImportError:
     SessionSync = None  # type: ignore
 
 try:
-    from organs.D_Execution.organs import get_default_voice_session_particle_queue
+    from organs.D_Continuity.organs.session.voice_session_particle_queue import get_default_voice_session_particle_queue
 except ImportError:
     get_default_voice_session_particle_queue = None  # type: ignore
 
@@ -732,9 +732,23 @@ class VoiceSessionManager:
             self._set_state(SessionState.ERROR)
 
     def _speak_response(self, intent: dict[str, Any]) -> None:
-        """Generate and speak a response for a parsed intent."""
-        # Simple response: echo back the recognized intent
-        response_text = f"Understood: {intent.get('intent', 'no intent')}"
+        """
+        Speak a response for a parsed intent using real TTS.
+
+        Uses the response_text from the IntentDigestor pipeline, or the
+        original transcribed text as fallback. Raises NotImplementedError
+        if neither is available.
+        """
+        # D-Execution IntentDigestor generates the actual response text
+        response_text = (
+            intent.get("response_text")
+            or intent.get("text", "")
+        ).strip()
+        if not response_text:
+            raise NotImplementedError(
+                f"[VoiceSession] No response text available for intent "
+                f"'{intent.get('intent', 'unknown')}' — TTS cannot proceed."
+            )
         self.speak(response_text)
 
     # ─── Session control ──────────────────────────────────────────────────
