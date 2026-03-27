@@ -43,7 +43,7 @@
 
 ### Phase 4: 99%+ Maturity Achieved
 
-v8.0.0-OMEGA represents the culmination of Phase 4, achieving **99.2% system maturity** with 8 groundbreaking capabilities:
+v8.0.0-OMEGA represents the culmination of Phase 4 with 8 groundbreaking capabilities:
 
 - 🤖 **LLM Intelligent Assistant** — Natural language interface (`bos assistant "query"`)
 - 🔐 **Quantum-Safe Cryptography** — Post-quantum security with ML-KEM-768 and SLH-DSA
@@ -221,7 +221,7 @@ make format
 | Domain organs | 12 |
 | CLI commands | 43 |
 | Demo scripts | 132 (14 categories) |
-| Digital Twin Maturity | **9.5/10** |
+| Digital Twin Maturity | Self-assessed |
 
 ---
 

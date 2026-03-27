@@ -71,7 +71,7 @@ SOUL : Constitution ∧ Manifesto ∧ Covenant
 承诺  ≝ 绝不糊弄，严禁幻觉胜利，保持极致严谨，在实事求是中寻找演化真理
 前置  ⊣ {nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md, nucleus/Z-Core/L0-Genome/, nucleus/Z-Core/L2-Law/}
 架构  ≝ {Z-Spore, Z-Core, Z-Microkernel} ∪ {D-Domains}
-状态  🟢 EPOCH OMEGA — Phase 4 完成，99.2% 成熟度达成，v8.0.0-OMEGA 发布
+状态  🟢 EPOCH OMEGA — Phase 4 完成，v8.0.0-OMEGA 发布
 ```
 
 ---
@@ -93,7 +93,7 @@ SOUL : Constitution ∧ Manifesto ∧ Covenant
 
 ## 🚀 Phase 4: 99%+ Maturity Achieved (v8.0.0-OMEGA)
 
-在 **Phase 4** 中，SharedBrain 完成了从 98% 到 **99.2% 成熟度**的跨越，实现了以下 8 大核心能力：
+在 **Phase 4** 中，SharedBrain 实现了以下 8 大核心能力：
 
 ### 4. 自然语言界面 (Natural Language Interface)
 通过 `bos assistant`，用户可以使用自然语言与系统交互，实现意图识别、命令生成和智能建议。
