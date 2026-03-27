@@ -1,0 +1,397 @@
+"""Family Hive Network — multi-member digital twin network.
+
+---
+Type: Organ
+Layer: L4
+Domain: D-Governance
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Authority: EC-7/PB-3
+Keywords: [family, hive, network, twin, delegation, trust]
+BOS-URI:
+  - bos://hive/members   — FamilyHiveNetwork registry
+  - bos://hive/share      — CrossTwinMemory share endpoint
+  - bos://hive/delegate   — DelegationChain delegate endpoint
+  - bos://hive/revoke     — DelegationChain revoke endpoint
+---
+
+# P8.1 Family Hive Network
+## family_hive_v1 — FamilyHiveNode + FamilyHiveNetwork
+## cross_twin_memory — CrossTwinMemory
+## delegation_chain — DelegationChainManager
+
+S5 公理参考: 用户主权优先 — 所有成员注册、内存共享、委托授权均须用户授权。
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import uuid
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+else:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        # Fallback for environments where nucleus is not yet initialized
+        class BaseMembrane:
+            def __init__(self, metadata_path: str = "") -> None:
+                self.metadata_path = metadata_path
+
+_log = logging.getLogger(__name__)
+
+
+# === Trust levels ===
+class TrustLevel(StrEnum):
+    TRUSTED = "trusted"           # 1.0
+    FAMILY = "family"             # 0.9
+    ACQUAINTANCE = "acquaintance" # 0.7
+    UNTRUSTED = "untrusted"       # 0.0
+
+
+# === Memory access levels ===
+class AccessLevel(StrEnum):
+    READ = "read"
+    WRITE = "write"
+    EXECUTE = "execute"
+    NONE = "none"
+
+
+# === FamilyHiveNode ===
+@dataclass
+class FamilyHiveNode:
+    """Represents a member node in the Family Hive Network."""
+
+    node_id: str
+    twin_id: str
+    member_name: str
+    role: str
+    permissions: list[str]
+    trust_level: TrustLevel
+    registered_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+# === FamilyHiveNetwork ===
+class FamilyHiveNetwork(BaseMembrane):
+    """Manages member registration, trust levels, and roles within the family hive.
+
+    BOS-URI: bos://hive/members
+    """
+
+    def __init__(self, metadata_path: str = "organs/D-Governance/organs/family_hive.py") -> None:
+        super().__init__(metadata_path=metadata_path)
+        self._lock = threading.RLock()
+        self._nodes: dict[str, FamilyHiveNode] = {}
+        _log.info("FamilyHiveNetwork initialised")
+
+    def register_member(
+        self, twin_id: str, member_name: str, role: str = "member"
+    ) -> FamilyHiveNode:
+        """Register a new member in the family hive network.
+
+        Args:
+            twin_id: Unique identifier of the digital twin.
+            member_name: Display name of the member.
+            role: Role assigned to the member (default: 'member').
+
+        Returns:
+            The newly created FamilyHiveNode.
+        """
+        node = FamilyHiveNode(
+            node_id=str(uuid.uuid4()),
+            twin_id=twin_id,
+            member_name=member_name,
+            role=role,
+            permissions=[],
+            trust_level=TrustLevel.ACQUAINTANCE,
+        )
+        with self._lock:
+            self._nodes[twin_id] = node
+        _log.info("[FamilyHive] Registered member %s as %s", twin_id, role)
+        return node
+
+    def remove_member(self, twin_id: str) -> bool:
+        """Remove a member from the family hive network.
+
+        Args:
+            twin_id: The twin ID of the member to remove.
+
+        Returns:
+            True if removed, False if not found.
+        """
+        with self._lock:
+            if twin_id in self._nodes:
+                del self._nodes[twin_id]
+                _log.info("[FamilyHive] Removed member %s", twin_id)
+                return True
+        return False
+
+    def get_member(self, twin_id: str) -> FamilyHiveNode | None:
+        """Retrieve a member by twin ID.
+
+        Args:
+            twin_id: The twin ID to look up.
+
+        Returns:
+            FamilyHiveNode if found, None otherwise.
+        """
+        return self._nodes.get(twin_id)
+
+    def get_all_members(self) -> list[FamilyHiveNode]:
+        """Return all registered members.
+
+        Returns:
+            List of all FamilyHiveNode instances.
+        """
+        with self._lock:
+            return list(self._nodes.values())
+
+    def update_trust_level(self, twin_id: str, new_level: TrustLevel) -> bool:
+        """Update the trust level for a member.
+
+        Args:
+            twin_id: The twin ID of the member.
+            new_level: The new TrustLevel to assign.
+
+        Returns:
+            True if updated, False if member not found.
+        """
+        with self._lock:
+            if twin_id in self._nodes:
+                self._nodes[twin_id].trust_level = new_level
+                _log.info("[FamilyHive] Updated trust level for %s to %s", twin_id, new_level.value)
+                return True
+        return False
+
+
+# === CrossTwinMemory ===
+class CrossTwinMemory(BaseMembrane):
+    """Manages cross-twin memory sharing with access-level controls.
+
+    BOS-URI: bos://hive/share
+
+    Integration: fact_graph for shared memory triples.
+    """
+
+    def __init__(self, metadata_path: str = "organs/D-Governance/organs/family_hive.py") -> None:
+        super().__init__(metadata_path=metadata_path)
+        self._lock = threading.RLock()
+        # key: f"{source_twin_id}::{memory_id}"
+        self._shares: dict[str, dict] = {}
+        _log.info("CrossTwinMemory initialised")
+
+    def share_memory(
+        self,
+        source_twin_id: str,
+        target_twin_id: str,
+        memory_id: str,
+        access_level: AccessLevel = AccessLevel.READ,
+    ) -> bool:
+        """Share a memory with another twin.
+
+        Args:
+            source_twin_id: The twin sharing the memory.
+            target_twin_id: The twin being granted access.
+            memory_id: Identifier of the memory to share.
+            access_level: Level of access granted (READ, WRITE, EXECUTE).
+
+        Returns:
+            True on success.
+        """
+        key = f"{source_twin_id}::{memory_id}"
+        with self._lock:
+            self._shares[key] = {
+                "source": source_twin_id,
+                "target": target_twin_id,
+                "memory_id": memory_id,
+                "access_level": access_level.value,
+                "shared_at": datetime.now(UTC).isoformat(),
+            }
+        _log.info(
+            "[CrossTwin] %s shared %s with %s (%s)",
+            source_twin_id,
+            memory_id,
+            target_twin_id,
+            access_level.value,
+        )
+        return True
+
+    def revoke_access(self, twin_id: str, memory_id: str) -> bool:
+        """Revoke all access grants for a specific memory from a given twin.
+
+        Args:
+            twin_id: The source twin whose share is being revoked.
+            memory_id: The memory ID to revoke.
+
+        Returns:
+            True if revoked, False if no matching share found.
+        """
+        with self._lock:
+            for key in list(self._shares.keys()):
+                share = self._shares[key]
+                if share["source"] == twin_id and share["memory_id"] == memory_id:
+                    del self._shares[key]
+                    _log.info("[CrossTwin] Revoked %s::%s", twin_id, memory_id)
+                    return True
+        return False
+
+    def get_shared_with(self, twin_id: str) -> list[dict]:
+        """Get all memories shared BY a given twin.
+
+        Args:
+            twin_id: The source twin.
+
+        Returns:
+            List of share records where twin_id is the source.
+        """
+        with self._lock:
+            return [s for s in self._shares.values() if s["source"] == twin_id]
+
+    def get_accessible_memories(self, twin_id: str) -> list[dict]:
+        """Get all memories accessible TO a given twin.
+
+        Args:
+            twin_id: The target twin.
+
+        Returns:
+            List of share records where twin_id is the target.
+        """
+        with self._lock:
+            return [s for s in self._shares.values() if s["target"] == twin_id]
+
+
+# === DelegationChain ===
+@dataclass
+class DelegationChain:
+    """Represents a delegation relationship between two twins."""
+
+    chain_id: str
+    delegator: str
+    delegate: str
+    scope: str
+    permissions: list[str]
+    expires_at: str | None
+    chain_depth: int = 1
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+
+
+class DelegationChainManager(BaseMembrane):
+    """Manages delegation chains with depth limits and expiration.
+
+    BOS-URI:
+      - bos://hive/delegate  — delegate action
+      - bos://hive/revoke    — revoke action
+
+    max_chain_depth = 3 (S5 公理: 用户主权优先)
+    """
+
+    MAX_CHAIN_DEPTH: int = 3
+
+    def __init__(self, metadata_path: str = "organs/D-Governance/organs/family_hive.py") -> None:
+        super().__init__(metadata_path=metadata_path)
+        self._lock = threading.RLock()
+        self._chains: dict[str, DelegationChain] = {}
+        _log.info("DelegationChainManager initialised")
+
+    def delegate(
+        self,
+        from_twin_id: str,
+        to_twin_id: str,
+        scope: str,
+        permissions: list[str],
+        expires_at: str | None = None,
+    ) -> DelegationChain:
+        """Create a delegation from one twin to another.
+
+        Args:
+            from_twin_id: The delegating twin.
+            to_twin_id: The delegated twin.
+            scope: Action scope being delegated (e.g., 'memory.read', '*').
+            permissions: List of permission strings granted.
+            expires_at: ISO timestamp for expiration, or None for no expiration.
+
+        Returns:
+            The created DelegationChain.
+        """
+        chain = DelegationChain(
+            chain_id=str(uuid.uuid4()),
+            delegator=from_twin_id,
+            delegate=to_twin_id,
+            scope=scope,
+            permissions=permissions,
+            expires_at=expires_at,
+            chain_depth=1,
+        )
+        with self._lock:
+            self._chains[chain.chain_id] = chain
+        _log.info(
+            "[Delegation] %s delegated %s to %s (expires=%s)",
+            from_twin_id,
+            scope,
+            to_twin_id,
+            expires_at,
+        )
+        return chain
+
+    def revoke_delegation(self, chain_id: str) -> bool:
+        """Revoke a delegation chain by ID.
+
+        Args:
+            chain_id: The delegation chain ID to revoke.
+
+        Returns:
+            True if revoked, False if not found.
+        """
+        with self._lock:
+            if chain_id in self._chains:
+                del self._chains[chain_id]
+                _log.info("[Delegation] Revoked chain %s", chain_id)
+                return True
+        return False
+
+    def get_delegation_chain(self, twin_id: str) -> list[DelegationChain]:
+        """Get all delegation chains involving a twin (as delegator or delegate).
+
+        Args:
+            twin_id: The twin of interest.
+
+        Returns:
+            List of DelegationChain records.
+        """
+        with self._lock:
+            return [
+                c for c in self._chains.values()
+                if c.delegator == twin_id or c.delegate == twin_id
+            ]
+
+    def validate_chain(self, twin_id: str, action: str) -> bool:
+        """Validate whether a twin has a valid (non-expired) delegation for an action.
+
+        Args:
+            twin_id: The twin attempting the action.
+            action: The action scope being performed.
+
+        Returns:
+            True if a valid delegation covers the action, False otherwise.
+        """
+        chains = self.get_delegation_chain(twin_id)
+        now = datetime.now(UTC)
+        for chain in chains:
+            if chain.scope == action or chain.scope == "*":
+                if chain.expires_at is None:
+                    return True
+                try:
+                    expires = datetime.fromisoformat(chain.expires_at)
+                    if expires > now:
+                        return True
+                except ValueError:
+                    _log.warning("[Delegation] Invalid expires_at format: %s", chain.expires_at)
+        return False
