@@ -43,11 +43,11 @@ Constraint: "[!!] REALIZED_ORCHESTRATOR"
 # 职责: 负责多智能体任务的拆解、指派与生命周期管理。
 
 _log = logging.getLogger(__name__)
-ROOT = pathlib.Path(__file__).parent.parent.parent.parent  # SharedBrain root
-WORKERS_DIR = ROOT / "nucleus" / "Z-Spore" / "archetypes" / "workers"
 
+# Use centralized path resolver
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
-ROOT = pathlib.Path(__file__).parent.parent.parent.parent  # SharedBrain root
+ROOT = ProjectPaths.ROOT
 WORKERS_DIR = ROOT / "nucleus" / "Z-Spore" / "archetypes" / "workers"
 
 

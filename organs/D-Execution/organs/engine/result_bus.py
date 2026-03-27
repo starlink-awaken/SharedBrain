@@ -27,28 +27,17 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 _log = logging.getLogger(__name__)
 
-# Lazy import — avoid circular dependency at module load time
-try:
+# TYPE_CHECKING guard keeps TaskResult out of the runtime namespace
+# (it is referenced only in docstrings via ~nucleus.interfaces.swarm.TaskResult).
+if TYPE_CHECKING:
     from nucleus.interfaces.swarm import TaskResult  # noqa: F401
-except ImportError:
-    TaskResult = None  # type: ignore[assignment,misc]
 
-try:
-    from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
-except (ImportError, ModuleNotFoundError):
-
-    class BaseMembrane:  # type: ignore[no-redef, abstract]
-        def __init__(self, metadata_path: str = "unknown") -> None:
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = ""
-
-
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
+from nucleus.interfaces.paths import ProjectPaths
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,14 +65,23 @@ class ResultBus(BaseMembrane):
     _instance: ClassVar[ResultBus | None] = None
     _lock: ClassVar[threading.Lock] = threading.Lock()
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        max_pending_per_worker: int = 1000,
+        result_ttl_seconds: float = 3600.0,
+    ) -> None:
         # worker_id → list[TaskResult]
         super().__init__()
         self._pending: dict[str, list] = {}
+        # worker_id → list of post timestamps (float seconds since epoch)
+        self._pending_timestamps: dict[str, list[float]] = {}
         # worker_id → list[_ResultBusSubscription]
         self._callbacks: dict[str, list[_ResultBusSubscription]] = {}
         self._rlock = threading.RLock()
         self._db_path = ProjectPaths.get_db_path("execution", "tasks.db")
+        self._max_pending = max_pending_per_worker
+        self._result_ttl = result_ttl_seconds
         self._ensure_schema()
 
     # ─── Singleton factory ────────────────────────────────────────────────────
@@ -123,7 +121,13 @@ class ResultBus(BaseMembrane):
         with self._rlock:
             if worker_id not in self._pending:
                 self._pending[worker_id] = []
+                self._pending_timestamps[worker_id] = []
             self._pending[worker_id].append(result)
+            self._pending_timestamps[worker_id].append(time.time())
+            # Enforce max_pending: evict oldest results if limit exceeded
+            while len(self._pending[worker_id]) > self._max_pending:
+                self._pending[worker_id].pop(0)
+                self._pending_timestamps[worker_id].pop(0)
             # Copy callbacks before releasing the lock so we don't hold it
             # while executing potentially slow user callbacks.
             callbacks = [
@@ -230,11 +234,29 @@ class ResultBus(BaseMembrane):
                 return sum(len(callbacks) for callbacks in self._callbacks.values())
             return len(self._callbacks.get(worker_id, []))
 
+    def _evict_expired(self, worker_id: str) -> None:
+        """Remove TTL-exceeded results for *worker_id* (internal, caller holds _rlock)."""
+        timestamps = self._pending_timestamps.get(worker_id)
+        if not timestamps:
+            return
+        cutoff = time.time() - self._result_ttl
+        expired = sum(1 for ts in timestamps if ts < cutoff)
+        if expired:
+            self._pending[worker_id] = self._pending[worker_id][expired:]
+            self._pending_timestamps[worker_id] = timestamps[expired:]
+            _log.debug(
+                "[ResultBus] Evicted %d expired result(s) for worker='%s'.",
+                expired,
+                worker_id,
+            )
+
     def drain_results(self, worker_id: str) -> list:
         """Pop and return all buffered results for *worker_id*.
 
         Returns an empty list if no results are pending.  After draining,
         no results remain buffered for the given worker (they are consumed).
+
+        Stale entries (TTL-exceeded) are evicted before draining.
 
         Args:
             worker_id: Target worker identifier.
@@ -244,11 +266,13 @@ class ResultBus(BaseMembrane):
             (may be empty).
         """
         with self._rlock:
+            self._evict_expired(worker_id)
             return self._pending.pop(worker_id, [])
 
     def drain_task_results(self, worker_id: str, task_id: str) -> list:
         """Pop and return only buffered results for ``task_id`` under ``worker_id``."""
         with self._rlock:
+            self._evict_expired(worker_id)
             worker_results = self._pending.get(worker_id, [])
             if not worker_results:
                 return []
@@ -294,6 +318,7 @@ class ResultBus(BaseMembrane):
         """
         with self._rlock:
             self._pending.pop(worker_id, None)
+            self._pending_timestamps.pop(worker_id, None)
             self._callbacks.pop(worker_id, None)
         _log.debug("[ResultBus] State cleared for worker='%s'.", worker_id)
 

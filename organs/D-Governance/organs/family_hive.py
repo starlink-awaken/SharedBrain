@@ -33,20 +33,9 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any
+from typing import Any, Callable
 
-if TYPE_CHECKING:
-    from nucleus.interfaces.base_membrane import BaseMembrane
-else:
-    try:
-        from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
-    except ImportError:
-        # Fallback for environments where nucleus is not yet initialized
-        class BaseMembrane:  # type: ignore[no-redef, abstract]
-            def __init__(self, **kwargs: object) -> None:
-                self.metadata_path = str(kwargs.get("metadata_path", "unknown"))
-                self.organ_name = self.metadata_path.split("/")[-1].replace(".py", "")
-                self.organ_id = ""
+from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
 
 _log = logging.getLogger(__name__)
 _FACT_GRAPH_OPERATIONAL_ERRORS = (OSError, RuntimeError, sqlite3.Error)
@@ -397,6 +386,9 @@ class DelegationChainManager(BaseMembrane):
         scope: str,
         permissions: list[str],
         expires_at: str | None = None,
+        _permission_check: (
+            Callable[[str, str], bool] | None
+        ) = None,  # noqa: N803
     ) -> DelegationChain:
         """Create a delegation from one twin to another.
 
@@ -406,10 +398,29 @@ class DelegationChainManager(BaseMembrane):
             scope: Action scope being delegated (e.g., 'memory.read', '*').
             permissions: List of permission strings granted.
             expires_at: ISO timestamp for expiration, or None for no expiration.
+            _permission_check: Optional callable(from_twin_id, permission) -> bool.
+                Must return True if from_twin holds that permission.
+                If not provided, permission check is skipped (backward-compatible).
 
         Returns:
             The created DelegationChain.
+
+        Raises:
+            PermissionError: If _permission_check returns False for any
+                permission being delegated (S5 axiom: user sovereignty).
         """
+        if _permission_check is not None:
+            for perm in permissions:
+                if not _permission_check(from_twin_id, perm):
+                    _log.warning(
+                        "[Delegation] Permission denied: %s lacks '%s' (tried to delegate to %s)",
+                        from_twin_id,
+                        perm,
+                        to_twin_id,
+                    )
+                    raise PermissionError(
+                        f"Twin '{from_twin_id}' does not hold permission '{perm}' and cannot delegate it"
+                    )
         chain = DelegationChain(
             chain_id=str(uuid.uuid4()),
             delegator=from_twin_id,

@@ -49,19 +49,11 @@ Tags:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _log = logging.getLogger(__name__)
-# ── _project_root resolution (for path construction — no sys.path mutation) ──
+
+# Use centralized path resolver
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+_project_root = str(ProjectPaths.ROOT)
 try:
-    _project_root = os.environ.get("BOS_ROOT")
-    if not _project_root:
-        _cur = os.path.dirname(os.path.abspath(__file__))
-        while _cur != "/":
-            if os.path.exists(os.path.join(_cur, "nucleus")) and os.path.exists(
-                os.path.join(_cur, "organs")
-            ):
-                _project_root = _cur
-                break
-            _cur = os.path.dirname(_cur)
-except (TypeError, ValueError, AttributeError) as e:
     _log.error("%s: %s", type(e).__name__, e)
     _project_root = None
 

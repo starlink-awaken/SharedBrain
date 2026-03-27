@@ -27,6 +27,19 @@ class IBaseMembrane(ABC):
     - 注册中心通信
     """
 
+    # Shared base state set by concrete implementations; exposed so
+    # SessionSync can call super().__init__(metadata_path=...) through
+    # the interface without knowing the concrete class.
+    metadata_path: str
+    organ_name: str
+    organ_id: str
+
+    def __init__(self, metadata_path: str = "unknown") -> None:
+        """Base initialiser — concrete subclasses MUST call super().__init__()."""
+        self.metadata_path = metadata_path
+        self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+        self.organ_id = ""
+
     @abstractmethod
     def initialize(self) -> None:
         """初始化膜层和器官

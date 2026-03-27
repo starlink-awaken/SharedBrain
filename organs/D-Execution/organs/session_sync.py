@@ -21,7 +21,7 @@ from pathlib import Path
 from threading import Lock
 from typing import TYPE_CHECKING, Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.interfaces.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

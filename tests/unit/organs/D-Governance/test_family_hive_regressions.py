@@ -157,3 +157,51 @@ def test_fact_graph_import_fallback_remains_optional(monkeypatch: pytest.MonkeyP
 
     assert network._get_fact_graph() is None
     assert network._fact_graph is True
+
+
+# === DelegationChain permission tests ===
+
+from organs.D_Governance.organs.family_hive import DelegationChainManager
+
+
+def test_delegate_without_permission_check_allows_delegation() -> None:
+    """Without _permission_check, delegate() proceeds (backward-compatible)."""
+    mgr = DelegationChainManager()
+    chain = mgr.delegate("twin-alpha", "twin-beta", "memory.write", ["write"])
+    assert chain.delegator == "twin-alpha"
+    assert chain.delegate == "twin-beta"
+
+
+def test_delegate_raises_permission_error_when_from_twin_lacks_permission() -> None:
+    """A twin without the permission cannot delegate it (S5: user sovereignty)."""
+    mgr = DelegationChainManager()
+    # Simulate: twin-alpha has no permissions at all
+    no_perms = lambda twin, perm: False  # noqa: E731
+
+    with pytest.raises(PermissionError, match="does not hold permission 'write'"):
+        mgr.delegate("twin-alpha", "twin-beta", "memory.write", ["write"], _permission_check=no_perms)
+
+
+def test_delegate_succeeds_when_from_twin_has_all_permissions() -> None:
+    """Delegation succeeds when _permission_check confirms from_twin holds all perms."""
+    mgr = DelegationChainManager()
+    has_write = lambda _twin, perm: perm == "write"  # noqa: E731
+
+    chain = mgr.delegate("twin-alpha", "twin-beta", "memory.write", ["write"], _permission_check=has_write)
+    assert chain.delegator == "twin-alpha"
+
+
+def test_delegate_raises_on_first_missing_permission() -> None:
+    """If from_twin holds only one of two permissions, delegation fails."""
+    mgr = DelegationChainManager()
+    # twin-alpha only has "read", not "write"
+    has_read_only = lambda twin, perm: perm == "read"  # noqa: E731
+
+    with pytest.raises(PermissionError, match="does not hold permission 'write'"):
+        mgr.delegate(
+            "twin-alpha",
+            "twin-beta",
+            "memory.write",
+            ["read", "write"],
+            _permission_check=has_read_only,
+        )

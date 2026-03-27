@@ -78,12 +78,9 @@ class VectorMemoryGateway(BaseMembrane):
         # Use BOS_ROOT environment variable if available, otherwise assume we are in organs/D-Memory/organs
         from pathlib import Path
 
-        bos_root = os.environ.get("BOS_ROOT")
-        if not bos_root:
-            # Fallback: resolve from current file location
-            # current: organs/D-Memory/organs/vector_memory_gateway.py
-            # root: ../../../
-            bos_root = str(Path(__file__).parent.parent.parent.parent.resolve())
+        # Use centralized path resolver
+        from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+        bos_root = str(ProjectPaths.ROOT)
 
         # Use a directory within the workspace for data, avoiding permission issues with ~/.bos-mcp
         self.base_dir = os.path.join(bos_root, "organs", "D-Memory", "data", "vector_memories")

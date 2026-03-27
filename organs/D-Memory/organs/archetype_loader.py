@@ -61,12 +61,10 @@ Summary: 'ArchetypeLoader: 读取 Z-Spore 原型库，提供 Layer 0 基因记�
 #   skills/*.md     → Skill 原型
 
 _log = logging.getLogger(__name__)
-# 项目根目录（支持环境变量覆盖）
-_PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", str(Path(__file__).parent.parent.parent)))
 
-
-# 项目根目录（支持环境变量覆盖）
-_PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", str(Path(__file__).parent.parent.parent)))
+# Use centralized path resolver
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+_PROJECT_ROOT = ProjectPaths.ROOT
 _ARCHETYPES_ROOT = _PROJECT_ROOT / "nucleus" / "Z-Spore" / "archetypes"
 
 

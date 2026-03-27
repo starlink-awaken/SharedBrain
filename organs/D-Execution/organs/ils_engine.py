@@ -92,7 +92,8 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
         self.event_logger = event_logger or DefaultEventLogger()
 
         # ILS state
-        self._root_dir = Path(__file__).resolve().parent.parent.parent.parent
+        from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+        self._root_dir = ProjectPaths.ROOT
         self.name = "ILS"
         self.version = "1.1"
         self.initialized_at = datetime.now()

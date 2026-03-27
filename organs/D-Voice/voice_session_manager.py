@@ -23,7 +23,6 @@ import logging
 import threading
 import time
 import uuid
-import weakref
 from collections.abc import Callable
 from enum import Enum
 from typing import Any
@@ -47,7 +46,7 @@ except ImportError:
 
 _log = logging.getLogger(__name__)
 _SESSION_REGISTRY_LOCK = threading.RLock()
-_SESSION_REGISTRY: weakref.WeakValueDictionary[str, Any] = weakref.WeakValueDictionary()
+_SESSION_REGISTRY: dict[str, Any] = {}
 
 
 class SessionState(Enum):
@@ -763,6 +762,16 @@ class VoiceSessionManager:
         self._last_intent = None
         _log.info("[VoiceSession] Session reset")
 
+    def unregister_session(self) -> None:
+        """Explicitly remove this session from the global registry.
+
+        Call this when the session is no longer needed so it is not
+        silently collected by GC.
+        """
+        with _SESSION_REGISTRY_LOCK:
+            _SESSION_REGISTRY.pop(self._session_id, None)
+        _log.info("[VoiceSession] Session %s unregistered", self._session_id)
+
     def get_session_info(self) -> dict[str, Any]:
         """Return current session metadata."""
         with self._state_lock:
@@ -801,9 +810,16 @@ def list_voice_session_snapshots() -> list[dict[str, Any]]:
     return snapshots
 
 
+def unregister_voice_session(session_id: str) -> None:
+    """Explicitly remove a session from the global registry by session_id."""
+    with _SESSION_REGISTRY_LOCK:
+        _SESSION_REGISTRY.pop(session_id, None)
+
+
 __all__ = [
     "SessionState",
     "VoiceSessionManager",
     "get_voice_session_snapshot",
     "list_voice_session_snapshots",
+    "unregister_voice_session",
 ]

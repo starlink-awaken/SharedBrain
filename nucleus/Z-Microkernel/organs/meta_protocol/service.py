@@ -328,6 +328,7 @@ class MetaProtocolService:
         historical_data: dict,
         optimization_goals: list[str] | None = None,
         context: dict | None = None,
+        dry_run: bool = False,
     ) -> CognitiveResult:
         """Propose system optimizations based on historical data.
 
@@ -335,15 +336,21 @@ class MetaProtocolService:
             historical_data: Historical execution data
             optimization_goals: Optimization goals (optional)
             context: Optional context information
+            dry_run: If True, skip ApprovalQueue submission (report only).
+                     If False, high-impact suggestions (impact > 0.3) are routed
+                     through the ApprovalQueue per SOUL.md S6 requirements.
 
         Returns:
             CognitiveResult containing:
             - optimization_suggestions: List of optimization suggestions
             - pattern_analysis: Pattern analysis
             - priority_ranking: Priority ranking
-            - transparency: Transparency annotation
+            - approval_submitted_ids: IDs of proposals submitted to ApprovalQueue
+            - approval_gate_active: True when approval gate is enforced
         """
-        return self.operations["op6"].execute(historical_data, optimization_goals, context or {})
+        return self.operations["op6"].execute(
+            historical_data, optimization_goals, context or {}, dry_run=dry_run
+        )
 
     def op7_knowledge_first(
         self, query: str, knowledge_sources: list[str] | None = None, context: dict | None = None

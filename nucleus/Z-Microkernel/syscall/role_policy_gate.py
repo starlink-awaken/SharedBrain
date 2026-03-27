@@ -13,9 +13,9 @@ contract-layer role state and policy records. It does not import any organ
 implementation and therefore preserves the nucleus -> organs dependency rule.
 """
 
-import fnmatch
 from dataclasses import dataclass
 
+from nucleus.interfaces.bos_uri_parser import match_bos_pattern
 from nucleus.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
 
 
@@ -105,7 +105,7 @@ class RolePolicyGate:
         action_match = policy["action"] in {"*", action}
         if not action_match:
             return False
-        return fnmatch.fnmatch(resource, policy["resource"])
+        return match_bos_pattern(policy["resource"], resource)
 
 
 __all__ = ["RolePolicyDecision", "RolePolicyGate"]

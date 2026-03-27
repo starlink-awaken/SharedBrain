@@ -39,7 +39,8 @@ def migrate(db_path: str) -> None:
     _log.info("Migrating database at %s...", db_path)
 
     # Read schema file
-    schema_path = os.path.join(os.path.dirname(__file__), "../data/schema/roles_schema.sql")
+    from pathlib import Path
+    schema_path = Path(__file__).resolve().parent.parent / "data" / "schema" / "roles_schema.sql"
     with open(schema_path) as f:
         schema_sql = f.read()
 

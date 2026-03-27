@@ -79,9 +79,9 @@ class PhagocyteCore(BaseMembrane):
                 except (ImportError, AttributeError):
                     Auditor = None
             else:
-                from pathlib import Path as _Path
+                from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
-                _real_root = str(_Path(__file__).parents[4])
+                _real_root = str(ProjectPaths.ROOT)
                 _orig = os.environ.get("BOS_ROOT")
                 os.environ["BOS_ROOT"] = _real_root
                 try:

@@ -67,7 +67,10 @@ Tags:
 #   - Metrics/Logging     → 可观测性
 
 _log = logging.getLogger(__name__)
-BOS_ROOT = Path(__file__).parent.parent.parent.parent
+
+# Use centralized path resolver
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+BOS_ROOT = ProjectPaths.ROOT
 
 # BOS_ROOT available for downstream absolute-import bootstrap when needed
 

@@ -48,17 +48,14 @@ Override any value by setting the corresponding BOS_* / SHAREDBRAIN_* env var.
 """
 
 _log = logging.getLogger(__name__)
-# Project root: 3 levels up from nucleus/Z-Microkernel/organs/config.py
-_DEFAULT_ROOT = Path(__file__).resolve().parents[3]
 
-
-# Project root: 3 levels up from nucleus/Z-Microkernel/organs/config.py
-_DEFAULT_ROOT = Path(__file__).resolve().parents[3]
+# Use centralized path resolver
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 
 class BosConfig(BaseMembrane):
     # ── Core paths ────────────────────────────────────────────────────────
-    ROOT: Path = Path(os.environ.get("BOS_ROOT", str(_DEFAULT_ROOT)))
+    ROOT: Path = ProjectPaths.ROOT
 
     # ── Daemon ────────────────────────────────────────────────────────────
     DAEMON_HOST: str = os.environ.get("BOS_DAEMON_HOST", "127.0.0.1")

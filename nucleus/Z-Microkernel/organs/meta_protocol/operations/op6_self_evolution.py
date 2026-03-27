@@ -247,7 +247,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
                 )
 
         # Detect performance patterns
-        if "execution_times" in historical_data:
+        if "execution_times" in historical_data and historical_data["execution_times"]:
             avg_time = sum(historical_data["execution_times"]) / len(
                 historical_data["execution_times"]
             )
@@ -331,6 +331,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
                     "description": "Refactor complex components for better maintainability",
                     "priority": "low",
                     "estimated_impact": 0.15,
+                    "confidence": 0.65,
                     "implementation_steps": [
                         "Identify complex components",
                         "Refactor for clarity",

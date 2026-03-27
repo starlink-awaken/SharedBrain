@@ -73,6 +73,46 @@ def test_gate_returns_require_approval_for_guarded_policy() -> None:
     assert decision.approval_type == "architecture"
 
 
+def test_gate_star_does_not_match_multi_segment() -> None:
+    """Security regression: bos://workers/* must NOT match bos://workers/foo/bar."""
+    decision = RolePolicyGate().evaluate(
+        _role_state(),
+        [
+            {
+                "role_id": "@architect",
+                "resource": "bos://workers/*",
+                "action": "*",
+                "effect": "allow",
+            }
+        ],
+        resource="bos://workers/foo/bar",
+        action="read",
+    )
+
+    assert decision.allowed is False
+    assert decision.effect == "deny"
+
+
+def test_gate_star_matches_single_segment() -> None:
+    """bos://workers/* SHOULD match bos://workers/foo (single segment)."""
+    decision = RolePolicyGate().evaluate(
+        _role_state(),
+        [
+            {
+                "role_id": "@architect",
+                "resource": "bos://workers/*",
+                "action": "*",
+                "effect": "allow",
+            }
+        ],
+        resource="bos://workers/foo",
+        action="read",
+    )
+
+    assert decision.allowed is True
+    assert decision.effect == "allow"
+
+
 def test_gate_preserves_explicit_deny_precedence() -> None:
     decision = RolePolicyGate().evaluate(
         _role_state(),

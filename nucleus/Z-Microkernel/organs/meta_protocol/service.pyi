@@ -45,6 +45,7 @@ class MetaProtocolService:
         historical_data: dict,
         optimization_goals: list[str] | None = None,
         context: dict | None = None,
+        dry_run: bool = False,
     ) -> CognitiveResult: ...
     def op7_knowledge_first(
         self, query: str, knowledge_sources: list[str] | None = None, context: dict | None = None
