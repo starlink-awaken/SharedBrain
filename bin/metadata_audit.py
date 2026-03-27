@@ -137,7 +137,14 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
         "deconomy": ["get_ledger"],
         "dgenesis": ["global_forge"],
         "dgovernance": ["ApprovalRouter"],
-        "dexecution": ["execution_coordinator", "Coordinator", "LLMProviderFactory"],
+        "dexecution": [
+            "execution_coordinator",
+            "Coordinator",
+            "LLMProviderFactory",
+            "ResultBus",
+            "SessionSync",
+            "get_default_voice_session_particle_queue",
+        ],
         "dgateway": [
             "get_extension_market_client",
             "get_extension_git_integration",
@@ -146,6 +153,13 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
         ],
         "dharvest": ["get_global_collector"],
         "dimmunity": ["DevilAuditGate", "get_extension_security_validator"],
+        "dvoice": [
+            "TTSProviderFactory",
+            "VoiceConfig",
+            "VoiceIntentDigestor",
+            "VoiceResult",
+            "VoiceSessionManager",
+        ],
     }
 
     base = Path("organs")

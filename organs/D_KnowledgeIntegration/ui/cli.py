@@ -15,12 +15,22 @@ import argparse
 import sys
 from pathlib import Path
 
-from organs.D_Memory.organs import SearchService, StorageService
+
+def _get_search_service_class():
+    from organs.D_Memory.organs import SearchService
+
+    return SearchService
+
+
+def _get_storage_service_class():
+    from organs.D_Memory.organs import StorageService
+
+    return StorageService
 
 
 def cmd_add(args: argparse.Namespace) -> None:
     """Add an article to the knowledge base."""
-    storage = StorageService(args.knowledge_dir)
+    storage = _get_storage_service_class()(args.knowledge_dir)
 
     if args.file:
         content = Path(args.file).read_text(encoding="utf-8")
@@ -42,7 +52,7 @@ def cmd_add(args: argparse.Namespace) -> None:
 
 def cmd_search(args: argparse.Namespace) -> None:
     """Search the knowledge base."""
-    search = SearchService(args.knowledge_dir)
+    search = _get_search_service_class()(args.knowledge_dir)
     results = search.search(
         query=args.query,
         top_k=args.top_k,
@@ -64,7 +74,7 @@ def cmd_search(args: argparse.Namespace) -> None:
 
 def cmd_stats(args: argparse.Namespace) -> None:
     """Show knowledge base statistics."""
-    storage = StorageService(args.knowledge_dir)
+    storage = _get_storage_service_class()(args.knowledge_dir)
     stats = storage.get_stats()
 
     print("\n📊 SharedBrain 知识库统计\n")

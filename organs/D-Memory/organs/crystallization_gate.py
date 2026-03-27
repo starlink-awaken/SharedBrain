@@ -34,11 +34,26 @@ import logging
 import time
 import uuid
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from importlib import import_module
+from typing import Any
+
+_log = logging.getLogger(__name__)
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane  # type: ignore[attr-defined]
+    from nucleus.Z_Microkernel.organs.base_membrane import (
+        BaseMembrane,  # type: ignore[attr-defined]
+    )
 except (ModuleNotFoundError, ImportError):
+    BaseMembrane = None  # type: ignore[assignment]
+
+try:
+    from nuclei.C_Evolution.organs.archetype_mutator import (
+        ArchetypeMutator,  # type: ignore[attr-defined]
+    )
+except (ModuleNotFoundError, ImportError):  # noqa: F401
+    ArchetypeMutator = None  # type: ignore[assignment,unused]
+
+if BaseMembrane is None:
 
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
@@ -70,21 +85,22 @@ except (ModuleNotFoundError, ImportError):
             self._status = v
 
 
-try:
-    from organs.D_Governance.organs.audit_trail import AuditSeverity  # noqa: F401
-except (ModuleNotFoundError, ImportError):
-    AuditSeverity = None  # type: ignore[assignment]
-
 # AuditTrail 是运行时注入的依赖，不需要直接导入
 AuditTrail: Any = None  # type: ignore[valid-type]
 
-try:
-    from nuclei.C_Evolution.organs.archetype_mutator import ArchetypeMutator  # type: ignore[attr-defined]
-except (ModuleNotFoundError, ImportError):  # noqa: F401
-    ArchetypeMutator = None  # type: ignore[assignment,unused]
+_CRYSTALLIZATION_GATE_OPERATIONAL_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    ValueError,
+)
 
-
-_log = logging.getLogger(__name__)
+def _get_audit_severity_enum() -> Any | None:
+    try:
+        module = import_module("organs.D_Governance.organs.audit_trail")
+    except (AttributeError, ImportError, ModuleNotFoundError):
+        return None
+    return getattr(module, "AuditSeverity", None)
 
 
 # ---------------------------------------------------------------------------
@@ -100,7 +116,7 @@ class KnowledgeUnit:
     content: str
     source_event: str
     context: dict[str, Any] = field(default_factory=dict)
-    embedding: Optional[list[float]] = None
+    embedding: list[float] | None = None
     importance: float = 0.5
     confidence: float = 0.5
     repetition_count: int = 0
@@ -181,8 +197,8 @@ class CrystallizationGate(BaseMembrane):
 
     def __init__(
         self,
-        audit_trail: Optional[Any] = None,
-        archetype_mutator: Optional[Any] = None,
+        audit_trail: Any | None = None,
+        archetype_mutator: Any | None = None,
         metadata_path: str = __file__,
     ):
         super().__init__(metadata_path=metadata_path)
@@ -234,7 +250,7 @@ class CrystallizationGate(BaseMembrane):
     def should_crystallize(
         self,
         learning_event: LearningEvent,
-        criteria: Optional[CrystallizationCriteria] = None,
+        criteria: CrystallizationCriteria | None = None,
     ) -> tuple[bool, str]:
         """判断学习事件是否满足结晶条件。
 
@@ -289,7 +305,7 @@ class CrystallizationGate(BaseMembrane):
         self,
         knowledge_unit: KnowledgeUnit,
         target_archetype: str,
-        criteria: Optional[CrystallizationCriteria] = None,
+        criteria: CrystallizationCriteria | None = None,
     ) -> CrystalRecord:
         """将知识单元结晶为目标原型的稳定知识。
 
@@ -337,7 +353,7 @@ class CrystallizationGate(BaseMembrane):
                     f"[CrystallizationGate] archetype_mutator triggered: "
                     f"archetype={target_archetype} record={record_id}"
                 )
-            except Exception as e:
+            except _CRYSTALLIZATION_GATE_OPERATIONAL_ERRORS as e:
                 _log.warning(
                     f"[CrystallizationGate] mutator evolve_archetype failed: {e}"
                 )
@@ -447,7 +463,8 @@ class CrystallizationGate(BaseMembrane):
         self, record: CrystalRecord, action: str
     ) -> None:
         """写入审计日志。"""
-        if self._audit is None or AuditSeverity is None:
+        audit_severity = _get_audit_severity_enum()
+        if self._audit is None or audit_severity is None:
             return
         try:
             self._audit.log_operation(
@@ -461,7 +478,7 @@ class CrystallizationGate(BaseMembrane):
                     "unit_id": record.knowledge_unit.unit_id,
                     "status": record.status,
                 },
-                severity=AuditSeverity.INFO,
+                severity=audit_severity.INFO,
             )
-        except Exception as e:
+        except _CRYSTALLIZATION_GATE_OPERATIONAL_ERRORS as e:
             _log.warning(f"[CrystallizationGate] audit log failed: {e}")

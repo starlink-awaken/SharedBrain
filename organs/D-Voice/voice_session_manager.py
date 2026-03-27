@@ -31,19 +31,17 @@ from typing import Any
 from .interfaces.voice_io import VoiceConfig, VoiceResult
 
 try:
-    from organs.D_Execution.organs.session_sync import SessionSync
+    from organs.D_Execution.organs import SessionSync
 except ImportError:
     SessionSync = None  # type: ignore
 
 try:
-    from organs.D_Execution.organs.voice_session_particle_queue import (
-        get_default_voice_session_particle_queue,
-    )
+    from organs.D_Execution.organs import get_default_voice_session_particle_queue
 except ImportError:
     get_default_voice_session_particle_queue = None  # type: ignore
 
 try:
-    from organs.D_Execution.organs.engine.result_bus import ResultBus
+    from organs.D_Execution.organs import ResultBus
 except ImportError:
     ResultBus = None  # type: ignore
 

@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
+import subprocess
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
@@ -42,6 +43,16 @@ except ImportError:
     _yaml = None  # type: ignore[assignment]
 
 _log = logging.getLogger(__name__)
+
+_GOVERNANCE_ORCHESTRATOR_OPERATIONAL_ERRORS = (
+    ConnectionError,
+    OSError,
+    RuntimeError,
+    TimeoutError,
+    UnicodeError,
+    ValueError,
+    subprocess.SubprocessError,
+)
 
 from . import AuditRecord, Diagnosis, FixResult, GovernanceAction, Issue, Policy, ScanContext
 from .auditors import Auditor
@@ -124,15 +135,12 @@ class GovernanceOrchestrator:
         scanner_names: list[str] = []
 
         for scanner in self.scanners:
-            try:
-                result = self._run_scanner(scanner, context)
-                all_issues.extend(result)
-                if result:
-                    scanner_names.append(result[0].scanner if result else scanner.get_name())
-                else:
-                    scanner_names.append(scanner.get_name())
-            except Exception as e:  # noqa: BLE001
-                click.echo(f"⚠️ Scanner {scanner.get_name()} error: {e}")
+            result = self._run_scanner(scanner, context)
+            all_issues.extend(result)
+            if result:
+                scanner_names.append(result[0].scanner if result else scanner.get_name())
+            else:
+                scanner_names.append(scanner.get_name())
 
         # Update action
         action.issues = all_issues
@@ -200,7 +208,7 @@ class GovernanceOrchestrator:
                     issues_fixed.append(issue.id)
                 else:
                     issues_failed.append(issue.id)
-            except Exception as e:  # noqa: BLE001
+            except _GOVERNANCE_ORCHESTRATOR_OPERATIONAL_ERRORS as e:
                 issues_failed.append(issue.id)
                 fixes_applied.append(
                     FixResult(
@@ -273,7 +281,7 @@ class GovernanceOrchestrator:
         """Run a single scanner."""
         try:
             return scanner.scan(context)
-        except Exception as e:  # noqa: BLE001
+        except _GOVERNANCE_ORCHESTRATOR_OPERATIONAL_ERRORS as e:
             click.echo(f"⚠️ Scanner {scanner.get_name()} error: {e}")
             return []
 

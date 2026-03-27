@@ -72,8 +72,8 @@ def test_cmd_add_and_search_delegate_to_services(tmp_path: Path, monkeypatch, ca
                 }
             ]
 
-    monkeypatch.setattr(knowledge_cli, "StorageService", FakeStorageService)
-    monkeypatch.setattr(knowledge_cli, "SearchService", FakeSearchService)
+    monkeypatch.setattr(knowledge_cli, "_get_storage_service_class", lambda: FakeStorageService)
+    monkeypatch.setattr(knowledge_cli, "_get_search_service_class", lambda: FakeSearchService)
 
     add_args = SimpleNamespace(
         knowledge_dir=str(tmp_path),

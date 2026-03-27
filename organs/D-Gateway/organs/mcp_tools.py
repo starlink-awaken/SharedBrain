@@ -482,8 +482,7 @@ def tool_voice_speak(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     """MCP handler for voice/speak — synthesize and play text as speech."""
     surface: SurfaceContract | None = None
     try:
-        from organs.D_Voice.interfaces.voice_io import VoiceConfig
-        from organs.D_Voice.tts.tts_provider import TTSProviderFactory
+        from organs.D_Voice import TTSProviderFactory, VoiceConfig
     except ImportError:
         return {"error": "D-Voice TTS not available", "success": False}
 
@@ -540,7 +539,7 @@ def tool_voice_session_info(params: dict, ctx: ToolContext) -> dict:  # noqa: AR
         return {"error": str(exc), "success": False, **payload}
 
     try:
-        from organs.D_Voice.voice_session_manager import VoiceSessionManager
+        from organs.D_Voice import VoiceSessionManager
     except ImportError:
         return {"error": "VoiceSessionManager not available", "success": False, **_surface_payload(surface)}
 
@@ -561,8 +560,7 @@ def tool_voice_intent_digest(params: dict, ctx: ToolContext) -> dict:  # noqa: A
     """MCP handler for voice/intent_digest — convert transcribed text to intent."""
     surface: SurfaceContract | None = None
     try:
-        from organs.D_Voice.interfaces.voice_io import VoiceResult
-        from organs.D_Voice.voice_intent_digestor import VoiceIntentDigestor
+        from organs.D_Voice import VoiceIntentDigestor, VoiceResult
     except ImportError:
         return {"error": "VoiceIntentDigestor not available", "success": False}
 

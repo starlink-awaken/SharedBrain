@@ -27,13 +27,11 @@ _log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from nucleus.Z_Microkernel.mesh.protocols.federation_state_syncer import VectorClock
-    from organs.D_Memory.organs.core.crdt_engine import ORSet
 
     from .conflict_resolution import ConflictResolution, ResolutionStrategy
 
 try:
     from nucleus.Z_Microkernel.mesh.protocols.federation_state_syncer import VectorClock
-    from organs.D_Memory.organs.core.crdt_engine import ORSet
 
     from .conflict_resolution import ConflictResolution, ResolutionStrategy
     _HAS_CONFLICT_RESOLUTION = True
@@ -41,7 +39,6 @@ except ImportError:
     ConflictResolution = None
     ResolutionStrategy = None
     VectorClock = None
-    ORSet = None
     _HAS_CONFLICT_RESOLUTION = False
 
 

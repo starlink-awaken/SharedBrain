@@ -42,18 +42,21 @@ __all__ = [
     "LLMResponse",
     "SubAgentRunner",
     "ParameterSchema",
+    "ResultBus",
     "Scenario",
     "ScenarioResult",
+    "SessionSync",
     "SynthesisEngine",
     "ToolCall",
     "ToolRegistry",
     "ToolResult",
     "ToolSchema",
+    "get_default_voice_session_particle_queue",
     "make_standard_scenarios",
 ]
 
 
-def __getattr__(name: str) -> type[object]:
+def __getattr__(name: str) -> object:
     if name == "InstallContext":
         from .extension_interface import InstallContext
 
@@ -66,6 +69,18 @@ def __getattr__(name: str) -> type[object]:
         from .synthesis_engine import SynthesisEngine
 
         return SynthesisEngine
+    if name == "SessionSync":
+        from .session_sync import SessionSync
+
+        return SessionSync
+    if name == "ResultBus":
+        from .engine.result_bus import ResultBus
+
+        return ResultBus
+    if name == "get_default_voice_session_particle_queue":
+        from .voice_session_particle_queue import get_default_voice_session_particle_queue
+
+        return get_default_voice_session_particle_queue
     if name in {"LLMConfig", "LLMProvider", "LLMProviderFactory", "LLMResponse"}:
         from .llm_provider import LLMConfig, LLMProvider, LLMProviderFactory, LLMResponse
 
