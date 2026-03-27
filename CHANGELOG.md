@@ -6,14 +6,42 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased]
+## [Unreleased] — 2026-03-27
 
 ### Added
-- CODEOWNERS for automated PR review routing
-- Blueprint documentation (MASTER-BLUEPRINT.md, EXECUTION-SUMMARY.md, organization.md, etc.)
-- GitHub workflow documentation
-- Phase 1 specification
-- Retrospective and review process documentation
+
+#### P5 — Digital Twin Core Loop
+- **Tool bundle system** — structured tool_bundle for agentic execution with tool registry and execution sandbox
+- **Personal memory** — persistent personal_memory store with episodic + semantic memory layers
+- **User control panel** — explicit user_control mechanisms for data ownership and consent management
+
+#### P6 — Voice I/O, Multi-Device Sync & Web Dashboard
+- **Voice I/O** — voice input/output pipeline with real-time audio capture and synthesis
+- **Multi-device sync** — cross-device session synchronization with conflict-aware CRDT merge
+- **Web dashboard** — real-time web dashboard for monitoring agent state, memory, and tool execution
+
+#### P7 — Self-Evolution & Safety Controls
+- **Self-evolution loop** — autonomous learning and improvement cycle driven by outcome feedback
+- **Safety controls** — built-in safety guardrails, content filtering, and permission boundaries for autonomous operation
+
+#### P8 — Federated Ecosystem
+- **Family hive network** — FamilyHiveNetwork for shared memory and collective context across family members
+- **Digital legacy** — digital twin persistence and inheritance for long-term identity continuity
+- **Collective mind** — shared reasoning and memory aggregation across agent instances
+
+### Changed
+
+- **P0 UX fixes** — addressed critical UX issues across all dashboard implementations
+- **Maturity claims** — removed unverifiable 99.2% maturity self-assessment claims from documentation
+
+### Fixed
+
+- **P6 CRDT conflict_resolution** — replaced mock CRDT stubs with real CRDT classes; fixed session sync and voice persistence
+- **P8 CrossTwinMemory + FamilyHiveNetwork** — replaced mock FactGraph with real persistent FactGraph storage
+
+### Security
+
+- **P7 safety controls** — hardened autonomous operation boundaries with explicit permission gates
 
 ---
 
