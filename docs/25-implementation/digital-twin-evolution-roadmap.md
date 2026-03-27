@@ -599,5 +599,48 @@ SharedBrain 的**基础架构是数字分身的最优解之一**：
 
 ---
 
-*本文档为战略架构方案，需经 @Prime 审批后进入实施阶段。*
-*版本：1.0.0 | 创建日期：2026-03-27 | 状态：待审批*
+---
+
+## 十一、实施状态（2026-03-27 更新）
+
+### P5 ✅ 已完成（2026-03-27）
+**c81abea75** — feat(P5): digital twin core loop — tool_bundle + personal memory + user control
+- **+7,353 行 Python**
+- Mail Tool: IMAP/SMTP/OAuth2, 5 MCP methods, FactGraph 上下文
+- Calendar Tool: CalDAV (Apple/Google/Outlook), 6 MCP methods, 冲突检测
+- Tasks Tool: Todoist/Linear/Notion/Apple Reminders, 7 MCP methods
+- Personal Context Memory: PreferenceStore, RelationshipTracker, EmotionalMemory, HoloMemory 遗忘曲线
+- User Control: ApprovalQueue, UserVeto, EmergencyStop, 18条 governance routes
+
+### P6 ✅ 已完成（2026-03-27）
+**cfc72cd8e** — feat(P6): voice I/O + multi-device sync + web dashboard
+- **+4,937 行 Python**
+- D-Voice: Whisper STT, ElevenLabs/Google/Azure TTS, 语音状态机, voice/* MCP (3 methods)
+- Session 持久化: HMAC-SHA256, 跨设备恢复
+- Conflict Resolution: LWW/CRDT Merge/Manual 策略
+- Web Dashboard: FastAPI+WebSocket (端口 7422), JWT, 11 路由
+
+### P7 ✅ 已完成（2026-03-27）
+**e8efc4af6** — feat(P7): self-evolution + safety controls — full autonomous learning loop
+- **+5,429 行 Python**
+- Autonomous Learning: behavior_logger, pattern_miner, habit_learner, preference_learner, crystallization_gate, knowledge_distiller
+- Safety Controls: risk_classifier (5维度风险评分), human_in_the_loop (HITL确认队列), action_rollback (SQLite持久化+审计)
+
+### P8 ✅ 已完成（2026-03-27）
+**780c7b813** + **c32cf385a** (fix) — feat(P8): federated ecosystem — family hive + digital legacy + collective mind
+- **+1,545 行** (feat) + **111 行** (fix) = **+1,656 行 Python**
+- Family Hive: FamilyHiveNetwork, CrossTwinMemory, DelegationChainManager (MAX_DEPTH=3)
+- Digital Legacy: MemoryExporter (4格式), IdentityTransfer (HMAC-SHA256), EternalPersistence (SHA-256归档)
+- Collective Mind: MultiTwinDeliberation (4种投票策略), FederatedLearning (DP-SGD), EmergentIntelligence
+
+### MCP Gateway 集成验证 ✅ PASS
+- `MCPToolRegistry`: 35 工具已注册（含 BOS-URI 路由）
+- `tool_mail_handler` → `MailTool` → MCP: mail/* 5 methods ✅
+- `tool_calendar_*` → `CalendarTool` → MCP: calendar/* 6 methods ✅
+- `tool_tasks_*` → `TasksTool` → MCP: tasks/* 7 methods ✅
+- `tool_voice_*` → D-Voice → MCP: voice/* 3 methods ✅
+- 路由测试: mail/list_mailboxes ✅, calendar/list_calendars ✅, tasks/list ✅
+
+---
+
+*版本：1.1.0 | 创建日期：2026-03-27 | 更新日期：2026-03-27 | 状态：P5-P8 已完成实施*
