@@ -3,7 +3,7 @@ Type: Runbook
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: '2026-03-26'
+Updated: '2026-03-27'
 Authority: docs/90-internal/governance/rfc/RFC-2026-005-Hive-Sovereignty-Operating-Model.md
 Summary: Monitoring, audit, and operations runbook for Hive Sovereignty protocol changes.
 Tags:
@@ -246,7 +246,42 @@ python3 -m bin.bos_cli.main governance audit-results --task-id <task-id>
 - freeze / downgrade / reclaim 执行
 - 采用风险接受方式继续发布
 
-## 9. 升级后复盘
+## 9. Federation / Legacy 后续 slice 预检
+
+本节用于 docs-ready / pre-runtime validation，不表示 federation 或 legacy runtime slice 已经完成实现。
+
+### 9.1 Federation & Collective Cognition Plane
+
+- owner domain：`D-Governance`；`D-Genesis` 只负责 queen / assembly bridge
+- blast radius：默认 `family`；跨 family hive federation 才升级到 `cluster`
+- 与第一运行时 slice 的关系：必须复用 `Multimodal Surface Mesh × Continuity Plane` 已冻结的 continuity vocabulary，不改写 `TaskRecord` / continuity truth owner
+- 验证命令：
+
+```bash
+python3 -m pytest tests/unit/organs/D-Genesis/test_queen_system.py -q --override-ini="addopts="
+rg -n "class FamilyHiveNode|class DeliberationSession|bos://hive/members|bos://hive/delegate|bos://hive/revoke|bos://hive/deliberate|bos://hive/federate|bos://hive/insights" \
+  organs/D-Governance/organs/family_hive.py \
+  organs/D-Governance/organs/collective_mind.py \
+  organs/D-Genesis/organs/queen_system.py
+```
+
+- 若上述 evidence 漂移，先更新 contract map / active program / release checklist，再启动 runtime work
+
+### 9.2 Legacy Continuity Subplane
+
+- owner domain：`D-Memory`
+- blast radius：默认 `node`；governed transfer / restore 才扩大到 `family`；`cluster` 级 archive / restore 需单独治理审批
+- 与第一运行时 slice 的关系：沿用 typed continuity artifact discipline，但不把 credential transfer 并入 continuity slice
+- 验证命令：
+
+```bash
+rg -n "class MemoryExportRecord|bos://memory/export|bos://transfer|bos://archive|bos://restore" \
+  organs/D-Memory/organs/legacy_keeper.py
+```
+
+- runtime slice 启动后，退出门槛要补齐 `tests/unit/organs/D-Memory/` 下针对 `legacy_keeper.py` 的 focused unit tests
+
+## 10. 升级后复盘
 
 发布后 24 小时内至少完成一次：
 

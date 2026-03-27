@@ -100,10 +100,24 @@ jobs:
               '### Layer(s) impacted',
               '### HIVE-CONTINUUM seam(s)',
               '### Canonical contract / truth object touched',
+              '### Owner domain',
+              '### Blast radius',
+              '### First runtime slice',
               '### `surface != truth` note',
               '## Validation'
             ];
             const missing = required.filter((token) => !body.includes(token));
+            const hasFirstSlice =
+              body.includes('- [x] `Multimodal Surface Mesh × Continuity Plane`');
+            const hasNotInFirstSlice =
+              body.includes('- [x] Not in the first runtime slice');
+            if (!hasFirstSlice && !hasNotInFirstSlice) {
+              missing.push('an explicit first runtime slice classification');
+            } else if (hasFirstSlice && hasNotInFirstSlice) {
+              core.setFailed(
+                'First runtime slice classification must select exactly one option.'
+              );
+            }
             if (missing.length > 0) {
               core.setFailed(
                 'PR body is missing required architecture review sections: ' +

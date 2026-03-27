@@ -113,11 +113,15 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 - `D-Governance` owns membership / delegation / deliberation semantics
 - `D-Genesis` remains assembly / hive-template bridge where needed
 - federation cannot bypass sovereignty, consent, or governance scope
+- default blast radius is `family`; `cluster` requires explicit federated governance scope
+- federation follow-up slices may consume typed continuity artifacts from `D-Execution`, but must not reassign `TaskRecord` or continuity truth ownership
 
 ### 4.4 Legacy Continuity Subplane
 - `D-Memory` owns export / transfer / archive / restore semantics
 - continuity is transferable; credentials are not
 - archival continuity must remain governed, auditable, and policy-aware
+- default blast radius is `node`; `family` transfer / restore stays policy-gated; `cluster` archive / restore needs separate approval
+- legacy follow-up slices reuse continuity artifact discipline from `D-Execution`, but export / restore truth remains in `D-Memory`
 
 ## 5. Cross-seam invariants
 

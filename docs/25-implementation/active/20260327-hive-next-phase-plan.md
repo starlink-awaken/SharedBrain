@@ -156,6 +156,17 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - delegation / revoke
 - deliberation / collective inference
 - queen / assembly 对 federated ownership 的桥接
+- owner domain：`D-Governance` 持有 `FamilyHiveNode`、`DeliberationSession`、`Proposal`、`Vote`、`DeliberationOutcome`；`D-Genesis` 只保留 queen / assembly bootstrap bridge
+- blast radius：默认 `family`；只有跨 family hive 的 deliberation / federation 才升级到 `cluster`
+- 与第一运行时 slice 的关系：建立在 `Multimodal Surface Mesh × Continuity Plane` 已冻结的 continuity vocabulary 之上，消费 typed continuity artifacts，但不改写 `TaskRecord` 或 `D-Execution` continuity ownership
+- success criteria：
+  - family membership / delegation / deliberation / federation 都能回溯到 canonical owner domain 与 BOS-URI surface
+  - sovereignty / consent / governance scope 在任何 `family` / `cluster` 级动作前都已显式声明
+  - validation evidence 在 runtime work 开始前已冻结，不依赖口头假设
+- validation plan：
+  - `python3 -m pytest tests/unit/organs/D-Genesis/test_queen_system.py -q --override-ini="addopts="`
+  - `rg -n "class FamilyHiveNode|class DeliberationSession|bos://hive/members|bos://hive/delegate|bos://hive/revoke|bos://hive/deliberate|bos://hive/federate|bos://hive/insights" organs/D-Governance/organs/family_hive.py organs/D-Governance/organs/collective_mind.py organs/D-Genesis/organs/queen_system.py`
+  - `rg -n "FamilyHiveNode|DeliberationSession|default blast radius is \`family\`|TaskRecord" docs/20-architecture/41-hive-continuum-contract-map.md`
 
 ### 3.4 Legacy Continuity Subplane
 
@@ -165,6 +176,17 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - archive / restore
 - policy / audit
 - credential-transfer exclusion
+- owner domain：`D-Memory` 持有 `MemoryExportRecord` 与 export / transfer / archive / restore 语义；credential transfer 明确不在该 slice 内
+- blast radius：默认 `node`；governed transfer / restore 可扩大到 `family`；`cluster` 级 archive / restore 需要单独治理审批
+- 与第一运行时 slice 的关系：沿用 `Multimodal Surface Mesh × Continuity Plane` 的 typed continuity artifact discipline，但不把 session / execution truth 从 `D-Execution` 迁走
+- success criteria：
+  - export / transfer / archive / restore 语义显式、可审计、可回滚
+  - credential transfer 继续被排除在 continuity slice 之外
+  - validation evidence 在 runtime work 开始前已冻结，并写明 `D-Memory` focused tests 的增补要求
+- validation plan：
+  - `rg -n "class MemoryExportRecord|bos://memory/export|bos://transfer|bos://archive|bos://restore" organs/D-Memory/organs/legacy_keeper.py`
+  - `rg -n "MemoryExportRecord|default blast radius is \`node\`|continuity is transferable; credentials are not" docs/20-architecture/41-hive-continuum-contract-map.md`
+  - runtime kickoff 前补齐 `tests/unit/organs/D-Memory/` 下针对 `legacy_keeper.py` 的 focused unit coverage
 
 ### 3.5 Active Program Integration
 
@@ -196,7 +218,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 
 - voice / dashboard / cockpit / MCP surfaces 明确区分 perception / observability / sovereign control / ingress
 - continuity truth object、owner domain 与 blast radius 可追踪
-- active tasks、PR 模板、CI workflow 都能表达这一 slice 的影响面
+- `D-Execution` 作为 continuity truth owner 可定位，`D-Voice` / `D-Gateway` / `bin/` 继续只承担 surface ownership
+- active tasks、release checklist、PR 模板、CI workflow 都用同一套 seam / truth object / owner domain / blast radius vocabulary 表达这一 slice 的影响面
 - 验证命令在文档中明确，后续实现可以直接照表执行
 
 ### 4.2 文档落点

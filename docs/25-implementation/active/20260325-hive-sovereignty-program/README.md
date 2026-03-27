@@ -75,18 +75,34 @@ Tags:
 - migration integrity semantics
 - conflict convergence semantics
 
+### Program A × B — First runtime slice
+
+- slice name: `Multimodal Surface Mesh × Continuity Plane`
+- canonical truth objects: `TaskRecord` for live handoff execution, plus typed continuity artifacts for session / migration / conflict state
+- owner domain: `D-Execution` owns canonical runtime and continuity truth; `D-Voice` / `D-Gateway` / `bin/` stay as surface owners only
+- blast radius vocabulary: `local / device / node / family / cluster`
+- gate vocabulary: active program, release readiness, PR template, and architecture workflow must classify this slice with the same seam / truth object / owner domain / blast radius nouns
+
 ### Program C — Federation & Collective Cognition
 
 - family hive membership / delegation semantics
 - collective deliberation / federated cognition semantics
 - queen / assembly bridge for federated ownership
 - governance scope above single-node sovereignty
+- follow-up slice owner domain: `D-Governance` owns membership / delegation / deliberation truth; `D-Genesis` stays only as queen / assembly bootstrap bridge
+- follow-up slice blast radius: default `family`, escalate to `cluster` only for explicit cross-family federation
+- relation to first runtime slice: federation consumes the `Multimodal Surface Mesh × Continuity Plane` vocabulary and typed continuity artifacts, but does not take ownership of `TaskRecord` or `D-Execution` continuity truth
+- success / validation entrypoints: freeze criteria and commands in `20260327-hive-next-phase-plan.md`, `release-readiness-checklist.md`, and `hive-sovereignty-runbook.md` before runtime work starts
 
 ### Program D — Legacy Continuity
 
 - export / transfer / archive / restore semantics
 - continuity transfer vs credential transfer boundary
 - audit / policy / reversibility semantics
+- follow-up slice owner domain: `D-Memory` owns `MemoryExportRecord` and export / transfer / archive / restore truth
+- follow-up slice blast radius: default `node`, expand to `family` only for governed transfer / restore; any `cluster` archive campaign needs separate approval
+- relation to first runtime slice: legacy continuity reuses the typed continuity discipline from `Multimodal Surface Mesh × Continuity Plane`, but keeps execution/session truth in `D-Execution` and keeps credentials out of scope
+- success / validation entrypoints: freeze criteria and commands in `20260327-hive-next-phase-plan.md`, `release-readiness-checklist.md`, and `hive-sovereignty-runbook.md` before runtime work starts
 
 ### Program E — Cross-cutting gates
 
@@ -168,7 +184,7 @@ Tags:
 
 - `Multimodal Surface Mesh × Continuity Plane` 第一实施 slice
 - seam-aware tasks / readiness gates / PR classification
-- federation / legacy deeper runtime slices 的后继排期
+- federation / legacy 后续 slices 的 owner / blast radius / success / validation freeze
 
 ## 🗺️ 位置与职责
 

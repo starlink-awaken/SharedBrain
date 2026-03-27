@@ -24,6 +24,9 @@ Closes #[Issue Number]
 ### Canonical contract / truth object touched
 - Contract / object:
 
+### Owner domain
+- Owner domain:
+
 ### Blast radius
 - [ ] local
 - [ ] device
@@ -31,8 +34,14 @@ Closes #[Issue Number]
 - [ ] family
 - [ ] cluster
 
+### First runtime slice
+Select exactly one:
+- [ ] `Multimodal Surface Mesh × Continuity Plane`
+- [ ] Not in the first runtime slice
+- Slice note:
+
 ### `surface != truth` note
-- Explain how ingress / UI / MCP / CLI / dashboard / cockpit surfaces remain separate from canonical truth ownership.
+- Explain how ingress / UI / MCP / CLI / dashboard / cockpit surfaces remain separate from canonical truth ownership, especially when the first runtime slice is in scope.
 
 ## 🧬 SOUL & Runtime Law Check
 

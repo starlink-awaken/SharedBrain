@@ -36,6 +36,7 @@ Tags:
 
 - [ ] 标明 impacted layer(s)：`Surface / Coordination / Lifeform / Domain / Kernel / Constitution`
 - [ ] 标明 impacted seam(s)：`Multimodal / Continuity / Federation / Legacy / N/A`
+- [ ] 如果属于第一运行时 slice，标明 `first runtime slice = Multimodal Surface Mesh × Continuity Plane`
 - [ ] 标明 canonical contract / truth object
 - [ ] 标明 owner domain
 - [ ] 标明 blast radius：`local / device / node / family / cluster`
@@ -71,17 +72,28 @@ Tags:
 - [ ] integrity / checksum / signature / conflict-resolution 语义已说明
 - [ ] 没有使用 silent fallback 掩盖 continuity 失败
 
-### 5.3 Federation & Collective Cognition Plane
+### 5.3 First runtime slice — `Multimodal Surface Mesh × Continuity Plane`
+
+- [ ] surface owner（`D-Voice` / `D-Gateway` / `bin/`）与 continuity truth owner（`D-Execution`）边界已明确
+- [ ] canonical truth object 仍收敛到 `TaskRecord` 或 typed continuity artifact，而不是 dashboard / cockpit / MCP / queue projection
+- [ ] blast radius、success criteria 与 validation evidence 已按该 slice 单独记录
+
+### 5.4 Federation & Collective Cognition Plane
 
 - [ ] family hive / delegation / deliberation / federated cognition 的 owner domain 已明确
 - [ ] federation 建立在 sovereignty / consent / governance scope 之上
 - [ ] 没有通过 surface 或共享缓存绕过治理边界
+- [ ] follow-up slice 已说明对 `Multimodal Surface Mesh × Continuity Plane` 第一运行时 slice 的依赖关系，且不会改写 `TaskRecord` / continuity truth ownership
+- [ ] blast radius（默认 `family`，扩展到 `cluster` 的条件）、success criteria 与 validation commands 已冻结
 
-### 5.4 Legacy Continuity Subplane
+### 5.5 Legacy Continuity Subplane
 
 - [ ] export / transfer / archive / restore 语义已明确
 - [ ] continuity transfer 与 credential transfer 已明确分离
 - [ ] auditability / policy / reversibility 已明确
+- [ ] follow-up slice 已说明如何沿用第一运行时 slice 的 typed continuity discipline，而不把 credential transfer 并入 continuity truth
+- [ ] blast radius（默认 `node`，扩展到 `family` / `cluster` 的条件）、success criteria 与 validation commands 已冻结
+- [ ] 如果当前只有 contract/token evidence，已写明启动 runtime slice 时必须补齐 `tests/unit/organs/D-Memory/` focused coverage
 
 ## 6. Implementation Readiness Gate
 
@@ -89,7 +101,7 @@ Tags:
 - [ ] 责任人、影响面、风险点已记录
 - [ ] 至少有一个最小 contract test 或明确的测试增补计划
 - [ ] 文档入口已建立，不依赖口头约定
-- [ ] 如果涉及 first slice，success criteria 与 validation commands 已冻结
+- [ ] 如果涉及 `Multimodal Surface Mesh × Continuity Plane` first runtime slice，success criteria、owner domain 与 validation commands 已冻结
 - [ ] 如果涉及演示面，已同步 demo / guide / runbook 入口
 - [ ] 如果涉及 Governance Cockpit 演示面，已同步 `docs/30-user-guides/36-governance-cockpit-demo.md`、`demos/README.md` 与 unified demo runner 入口
 

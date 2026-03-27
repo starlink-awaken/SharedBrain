@@ -543,6 +543,7 @@ class EternalPersistence(BaseMembrane):
                 )
                 _log.info("[Eternal] Integrity OK — archive_id=%s", archive_id)
             else:
+                archive.integrity_verified = False
                 _log.warning(
                     "[Eternal] INTEGRITY FAIL — archive_id=%s expected=%s got=%s",
                     archive_id,

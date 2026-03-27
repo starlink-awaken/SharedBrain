@@ -776,6 +776,41 @@ class TestResultBusPostAndDrain:
 
         assert fired == []
 
+    def test_result_bus_unsubscribe_task_removes_only_matching_subscription(self):
+        """Task-scoped cleanup should preserve unrelated subscriptions for the same worker."""
+        bus = ResultBus.get_instance()
+        fired: list[str] = []
+
+        bus.subscribe("w-task", lambda r: fired.append("task-a"), task_id="task-a")
+        bus.subscribe("w-task", lambda r: fired.append("task-b"), task_id="task-b")
+
+        assert bus.subscription_count("w-task") == 2
+        assert bus.unsubscribe_task("w-task", "task-a") is True
+        assert bus.subscription_count("w-task") == 1
+
+        result = _make_task_result("w-task")
+        result.task_id = "task-b"
+        bus.post_result(result)
+
+        assert fired == ["task-b"]
+
+    def test_result_bus_unsubscribe_by_callback_preserves_legacy_semantics(self):
+        """Callback-based unsubscribe remains available for existing callers."""
+        bus = ResultBus.get_instance()
+        fired: list[str] = []
+
+        def _callback(result: TaskResult) -> None:
+            fired.append(result.task_id)
+
+        bus.subscribe("w-unsub", _callback)
+
+        assert bus.unsubscribe("w-unsub", _callback) is True
+        assert bus.subscription_count("w-unsub") == 0
+
+        bus.post_result(_make_task_result("w-unsub"))
+
+        assert fired == []
+
     def test_result_bus_clear_removes_state(self):
         """clear() removes both buffered results and callbacks for a worker."""
         bus = ResultBus.get_instance()

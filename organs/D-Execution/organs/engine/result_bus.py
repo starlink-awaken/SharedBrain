@@ -26,6 +26,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import ClassVar
 
 _log = logging.getLogger(__name__)
@@ -46,6 +47,12 @@ except (ImportError, ModuleNotFoundError):
 
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+
+@dataclass(frozen=True, slots=True)
+class _ResultBusSubscription:
+    callback: Callable[[object], None]
+    task_id: str | None = None
 
 
 class ResultBus(BaseMembrane):
@@ -71,8 +78,8 @@ class ResultBus(BaseMembrane):
         # worker_id → list[TaskResult]
         super().__init__()
         self._pending: dict[str, list] = {}
-        # worker_id → list[Callable[[TaskResult], None]]
-        self._callbacks: dict[str, list[Callable]] = {}
+        # worker_id → list[_ResultBusSubscription]
+        self._callbacks: dict[str, list[_ResultBusSubscription]] = {}
         self._rlock = threading.RLock()
         self._db_path = ProjectPaths.get_db_path("execution", "tasks.db")
         self._ensure_schema()
@@ -117,7 +124,10 @@ class ResultBus(BaseMembrane):
             self._pending[worker_id].append(result)
             # Copy callbacks before releasing the lock so we don't hold it
             # while executing potentially slow user callbacks.
-            callbacks = list(self._callbacks.get(worker_id, []))
+            callbacks = [
+                subscription.callback
+                for subscription in self._callbacks.get(worker_id, [])
+            ]
 
         _log.debug("[ResultBus] Posted result for worker='%s'.", worker_id)
         self._persist_result(self._serialize_result(result))
@@ -132,33 +142,91 @@ class ResultBus(BaseMembrane):
                     exc,
                 )
 
-    def subscribe(self, worker_id: str, callback: Callable) -> None:
+    def subscribe(
+        self,
+        worker_id: str,
+        callback: Callable[[object], None],
+        *,
+        task_id: str | None = None,
+    ) -> None:
         """Register a callback invoked whenever a result arrives for *worker_id*.
 
         Args:
             worker_id: ID of the worker to subscribe to.
             callback:  Callable accepting a single :class:`TaskResult` argument.
+            task_id: Optional task-scoped metadata used only for deterministic
+                lifecycle cleanup. Delivery remains worker-scoped.
         """
+        normalized_task_id: str | None = None
+        if task_id is not None:
+            normalized_task_id = str(task_id).strip() or None
         with self._rlock:
             if worker_id not in self._callbacks:
                 self._callbacks[worker_id] = []
-            self._callbacks[worker_id].append(callback)
+            self._callbacks[worker_id].append(
+                _ResultBusSubscription(callback=callback, task_id=normalized_task_id)
+            )
         _log.debug("[ResultBus] Callback registered for worker='%s'.", worker_id)
 
-    def unsubscribe(self, worker_id: str, callback: Callable) -> bool:
+    def unsubscribe(self, worker_id: str, callback: Callable[[object], None]) -> bool:
         """Remove a previously registered callback for ``worker_id``."""
         with self._rlock:
             callbacks = self._callbacks.get(worker_id)
             if not callbacks:
                 return False
-            try:
-                callbacks.remove(callback)
-            except ValueError:
+            index = next(
+                (
+                    idx
+                    for idx, subscription in enumerate(callbacks)
+                    if subscription.callback == callback
+                ),
+                None,
+            )
+            if index is None:
                 return False
+            callbacks.pop(index)
             if not callbacks:
                 self._callbacks.pop(worker_id, None)
         _log.debug("[ResultBus] Callback removed for worker='%s'.", worker_id)
         return True
+
+    def unsubscribe_task(self, worker_id: str, task_id: str) -> bool:
+        """Remove all task-scoped subscriptions for ``task_id`` under ``worker_id``."""
+        normalized_task_id = str(task_id).strip()
+        if not normalized_task_id:
+            return False
+
+        with self._rlock:
+            callbacks = self._callbacks.get(worker_id)
+            if not callbacks:
+                return False
+
+            remaining = [
+                subscription
+                for subscription in callbacks
+                if subscription.task_id != normalized_task_id
+            ]
+            if len(remaining) == len(callbacks):
+                return False
+
+            if remaining:
+                self._callbacks[worker_id] = remaining
+            else:
+                self._callbacks.pop(worker_id, None)
+
+        _log.debug(
+            "[ResultBus] Task callback removed for worker='%s', task='%s'.",
+            worker_id,
+            normalized_task_id,
+        )
+        return True
+
+    def subscription_count(self, worker_id: str | None = None) -> int:
+        """Return the number of active callback subscriptions."""
+        with self._rlock:
+            if worker_id is None:
+                return sum(len(callbacks) for callbacks in self._callbacks.values())
+            return len(self._callbacks.get(worker_id, []))
 
     def drain_results(self, worker_id: str) -> list:
         """Pop and return all buffered results for *worker_id*.

@@ -11,6 +11,10 @@ Summary: "Voice session continuity tests for config-backed context projection."
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from organs.D_Execution.organs.engine.result_bus import ResultBus
 from organs.D_Voice.interfaces.voice_io import VoiceConfig, VoiceResult
 from organs.D_Voice.voice_session_manager import VoiceSessionManager
 
@@ -90,3 +94,38 @@ def test_voice_session_manager_projects_continuity_context_into_digest_and_sync(
     assert sync.saved_state["controller_session_id"] == "sess-cockpit"
     assert sync.saved_state["control_plane"] == "cockpit"
     assert sync.saved_state["owner_id"] == "@Prime"
+
+
+def test_voice_session_manager_reset_releases_result_bus_subscriptions() -> None:
+    ResultBus.reset_instance()
+    bus = ResultBus.get_instance()
+    manager = VoiceSessionManager(
+        stt_provider=None,
+        tts_provider=None,
+        intent_digestor=None,
+        config=VoiceConfig(provider_type="voice-session"),
+    )
+
+    try:
+        with (
+            patch.object(bus, "_persist_result", return_value=None),
+            patch.object(manager, "converge_result_bus_outcome") as converge,
+        ):
+            manager._subscribe_result_bus("task-a", "worker-1")
+            manager._subscribe_result_bus("task-b", "worker-2")
+
+            assert manager.get_session_info()["result_subscription_count"] == 2
+            assert bus.subscription_count() == 2
+
+            manager.reset()
+
+            assert manager.get_session_info()["result_subscription_count"] == 0
+            assert bus.subscription_count() == 0
+
+            bus.post_result(SimpleNamespace(task_id="task-a", worker_id="worker-1"))
+            bus.post_result(SimpleNamespace(task_id="task-b", worker_id="worker-2"))
+
+        converge.assert_not_called()
+    finally:
+        ResultBus.reset_instance()
+

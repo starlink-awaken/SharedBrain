@@ -129,7 +129,7 @@ class VoiceSessionManager:
         )
         self._worker_dispatcher: Any | None = None
         self._possession_session_manager: Any | None = None
-        self._result_bus_subscriptions: dict[tuple[str, str], Callable[[object], None]] = {}
+        self._result_bus_subscriptions: set[tuple[str, str]] = set()
         with _SESSION_REGISTRY_LOCK:
             _SESSION_REGISTRY[self._session_id] = self
 
@@ -263,8 +263,8 @@ class VoiceSessionManager:
             except Exception as exc:  # noqa: BLE001
                 _log.error("[VoiceSession] ResultBus callback convergence error: %s", exc)
 
-        ResultBus.get_instance().subscribe(worker_id, _callback)
-        self._result_bus_subscriptions[key] = _callback
+        ResultBus.get_instance().subscribe(worker_id, _callback, task_id=task_id)
+        self._result_bus_subscriptions.add(key)
         return {
             "task_id": task_id,
             "worker_id": worker_id,
@@ -276,10 +276,10 @@ class VoiceSessionManager:
         if ResultBus is None or not task_id or not worker_id:
             return False
         key = (worker_id, task_id)
-        callback = self._result_bus_subscriptions.pop(key, None)
-        if callback is None:
+        if key not in self._result_bus_subscriptions:
             return False
-        return ResultBus.get_instance().unsubscribe(worker_id, callback)
+        self._result_bus_subscriptions.discard(key)
+        return ResultBus.get_instance().unsubscribe_task(worker_id, task_id)
 
     def _unsubscribe_all_result_bus(self) -> None:
         subscriptions = list(self._result_bus_subscriptions)

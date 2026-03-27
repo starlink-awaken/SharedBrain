@@ -11,6 +11,10 @@ Summary: "Voice session join-point tests for continuity context projection."
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from organs.D_Execution.organs.engine.result_bus import ResultBus
 from organs.D_Voice.interfaces.voice_io import VoiceConfig, VoiceResult
 from organs.D_Voice.voice_session_manager import (
     VoiceSessionManager,
@@ -133,3 +137,66 @@ def test_voice_session_manager_registers_read_only_snapshot_helpers() -> None:
     assert snapshot["surface_role"] == "voice"
     assert snapshot["queue_depth"] == 0
     assert any(item["session_id"] == manager.session_id for item in listed)
+
+
+def test_voice_session_reset_cleans_result_bus_subscriptions() -> None:
+    """Voice session cleanup should release task-scoped ResultBus subscriptions."""
+    from organs.D_Execution.organs.engine.result_bus import ResultBus
+
+    ResultBus.reset_instance()
+    try:
+        manager = VoiceSessionManager(
+            stt_provider=None,
+            tts_provider=None,
+            intent_digestor=None,
+            config=VoiceConfig(provider_type="voice-session"),
+        )
+        bus = ResultBus.get_instance()
+
+        manager._subscribe_result_bus("task-a", "worker-a")
+        manager._subscribe_result_bus("task-b", "worker-a")
+
+        assert bus.subscription_count("worker-a") == 2
+        assert manager.get_session_info()["result_subscription_count"] == 2
+
+        assert manager._unsubscribe_result_bus("task-a", "worker-a") is True
+        assert bus.subscription_count("worker-a") == 1
+
+        manager.reset()
+
+        assert bus.subscription_count("worker-a") == 0
+        assert manager.get_session_info()["result_subscription_count"] == 0
+    finally:
+        ResultBus.reset_instance()
+
+
+def test_voice_session_manager_cleans_task_scoped_result_bus_subscription_only() -> None:
+    ResultBus.reset_instance()
+    bus = ResultBus.get_instance()
+    manager = VoiceSessionManager(
+        stt_provider=None,
+        tts_provider=None,
+        intent_digestor=None,
+        config=VoiceConfig(provider_type="voice-session"),
+    )
+
+    try:
+        with (
+            patch.object(bus, "_persist_result", return_value=None),
+            patch.object(manager, "converge_result_bus_outcome") as converge,
+        ):
+            manager._subscribe_result_bus("task-a", "worker-1")
+            manager._subscribe_result_bus("task-b", "worker-1")
+
+            assert manager.get_session_info()["result_subscription_count"] == 2
+            assert bus.subscription_count("worker-1") == 2
+
+            assert manager._unsubscribe_result_bus("task-a", "worker-1") is True
+            assert manager.get_session_info()["result_subscription_count"] == 1
+            assert bus.subscription_count("worker-1") == 1
+
+            bus.post_result(SimpleNamespace(task_id="task-b", worker_id="worker-1"))
+
+        converge.assert_called_once_with("worker-1", task_id="task-b")
+    finally:
+        ResultBus.reset_instance()

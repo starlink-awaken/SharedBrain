@@ -27,6 +27,7 @@ S5 公理参考: 用户主权优先 — 所有成员注册、内存共享、委�
 from __future__ import annotations
 
 import logging
+import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass, field
@@ -46,6 +47,7 @@ else:
                 self.metadata_path = metadata_path
 
 _log = logging.getLogger(__name__)
+_FACT_GRAPH_OPERATIONAL_ERRORS = (OSError, RuntimeError, sqlite3.Error)
 
 
 # === Trust levels ===
@@ -125,8 +127,12 @@ class FamilyHiveNetwork(BaseMembrane):
                 pred="hive:hasTrustLevel",
                 obj=f"hive:{node.trust_level.value}",
             )
-        except Exception:
-            pass  # Non-critical
+        except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
+            _log.warning(
+                "[FamilyHive] FactGraph persistence degraded for %s: %s",
+                node.twin_id,
+                exc,
+            )
 
     def register_member(
         self, twin_id: str, member_name: str, role: str = "member"
@@ -259,8 +265,14 @@ class CrossTwinMemory(BaseMembrane):
                 pred="hive:sharedMemory",
                 obj=f"memory:{memory_id}",
             )
-        except Exception:
-            pass  # Non-critical
+        except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
+            _log.warning(
+                "[CrossTwin] FactGraph persistence degraded for %s -> %s (%s): %s",
+                source,
+                target,
+                memory_id,
+                exc,
+            )
 
     def share_memory(
         self,

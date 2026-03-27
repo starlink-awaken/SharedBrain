@@ -277,6 +277,7 @@ Tags:
 - [x] 将 `Project HIVE-CONTINUUM / 蜂巢连续体计划` 吸收到 active program 入口与 next-phase plan
 - [x] 为 `release-readiness-checklist.md`、`CONTRIBUTING.md`、`.github/PULL_REQUEST_TEMPLATE.md` 建立 seam-aware review vocabulary
 - [x] 为 `Multimodal Surface Mesh × Continuity Plane` 建立第一实施 slice 的 contract/test/run backlog
+- [x] 让 active program / release checklist / PR template / architecture workflow 用同一口径分类 `Multimodal Surface Mesh × Continuity Plane` 第一运行时 slice（seam / truth object / owner domain / blast radius）
 - [x] 收束 `D-Voice / dashboard / cockpit / MCP` 的 surface ownership、truth boundary 与 blast radius
 - [x] 收束 `session_store / session_sync / context_migration / conflict_resolution` 的 continuity contract、scope 与 validation path
 - [x] 建立 `Voice Session Particle Registry × Worker Handoff Seam` 的 session-aware queue / dispatch backlog
@@ -290,7 +291,9 @@ Tags:
 - [x] 为 dashboard 增加只读 voice session observability surface（`/api/voice/sessions` + `state_update.voice_sessions`），让 operator 能看到 live handoff/completion mirror 而不改变 truth ownership
 - [x] 为 callback-driven completion 加入 task-scoped unsubscribe / session reset cleanup，防止 `ResultBus` callback 在长生命周期 runtime 中泄漏
 - [x] 将 voice session observability 真正渲染到 dashboard inline panel，并暴露 active callback subscription count 供 operator 观察 callback lifecycle
-- [ ] 为 federation / legacy 后续 slices 建立 owner domain、success criteria 与 validation plan
+- [x] 为 federation / legacy 后续 slices 建立 owner domain、success criteria 与 validation plan
+  - federation follow-up slice：`D-Governance` + `D-Genesis` bridge，blast radius `family → cluster`，并明确依赖第一运行时 slice 已冻结 continuity vocabulary
+  - legacy follow-up slice：`D-Memory`，blast radius `node → family`（`cluster` 需单独审批），并明确沿用第一运行时 slice 的 typed continuity discipline 但不触碰 credential transfer
 
 ## 验收原则
 
@@ -309,7 +312,13 @@ Tags:
 ## ✅ 验证与测试
 
 - 文档结构校验：
+  - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260325-hive-sovereignty-program/README.md`
   - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260325-hive-sovereignty-program/tasks.md`
+  - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md`
+  - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260327-hive-next-phase-plan.md`
+- contract / runbook token evidence：
+  - `rg -n "default blast radius is \`family\`|default blast radius is \`node\`|TaskRecord|export / restore truth remains in \`D-Memory\`" docs/20-architecture/41-hive-continuum-contract-map.md`
+  - `rg -n "Federation / Legacy 后续 slice 预检|test_queen_system.py|MemoryExportRecord|credential transfer" docs/40-operations/hive-sovereignty-runbook.md`
 - 协议相关测试：
   - `python3 -m pytest tests/unit/nucleus/ tests/unit/organs/D-Memory/ tests/unit/organs/D-Execution/ -q --override-ini="addopts="`
   - `python3 -m pytest tests/unit/organs/D-Governance/ tests/unit/nucleus/test_dashboard_enhancement.py -q --override-ini="addopts="`
