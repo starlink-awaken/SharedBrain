@@ -275,7 +275,7 @@ class NumpyVectorStore:
         )
         provider.execute("DELETE FROM vectors")
         for entry in self._vectors.values():
-            provider.execute(
+            provider.execute_write(
                 "INSERT INTO vectors (entry_id, vector, metadata, text, created_at) "
                 "VALUES (?, ?, ?, ?, ?)",
                 (
@@ -354,7 +354,7 @@ class NumpyVectorStore:
             "  created_at REAL NOT NULL"
             ")"
         )
-        self._provider.execute(
+        self._provider.execute_write(
             "INSERT OR REPLACE INTO vectors (entry_id, vector, metadata, text, created_at) "
             "VALUES (?, ?, ?, ?, ?)",
             (
@@ -368,7 +368,7 @@ class NumpyVectorStore:
 
     def _delete_entry(self, entry_id: str) -> None:
         assert self._provider is not None
-        self._provider.execute("DELETE FROM vectors WHERE entry_id = ?", (entry_id,))
+        self._provider.execute_write("DELETE FROM vectors WHERE entry_id = ?", (entry_id,))
 
     def _clear_table(self) -> None:
         assert self._provider is not None

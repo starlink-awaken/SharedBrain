@@ -81,7 +81,7 @@ def test_requires_approval_returns_202_with_proposal_id(monkeypatch):
     response = client.post(
         "/bos/rpc",
         json={
-            "uri": "bos://execution/task/run",
+            "uri": "bos://execution/task",
             "params": {
                 "_control_plane": _control_plane_envelope("require_approval"),
                 "goal": "test",
@@ -106,7 +106,7 @@ def test_requires_approval_returns_202_with_proposal_id(monkeypatch):
 
 
 def test_denied_request_returns_403(monkeypatch):
-    client, _bridge = _setup(monkeypatch)
+    client, _ = _setup(monkeypatch)
 
     response = client.post(
         "/bos/rpc",
@@ -133,7 +133,7 @@ def test_approve_submission_executes_original_request(monkeypatch):
     rpc_resp = client.post(
         "/bos/rpc",
         json={
-            "uri": "bos://execution/task/run",
+            "uri": "bos://execution/task",
             "params": {
                 "_control_plane": _control_plane_envelope("require_approval"),
                 "goal": "approved-test",
@@ -159,7 +159,7 @@ def test_approve_submission_executes_original_request(monkeypatch):
     assert body["proposal_id"] == proposal_id
     assert "decision_id" in body
     assert "result" in body
-    assert _RouterStub.last_uri == "bos://execution/task/run"
+    assert _RouterStub.last_uri == "bos://execution/task"
     assert _RouterStub.last_params == {"goal": "approved-test"}
 
     decisions = [
@@ -177,7 +177,7 @@ def test_deny_submission_records_denial(monkeypatch):
     rpc_resp = client.post(
         "/bos/rpc",
         json={
-            "uri": "bos://execution/task/run",
+            "uri": "bos://execution/task",
             "params": {
                 "_control_plane": _control_plane_envelope("require_approval"),
                 "goal": "deny-test",

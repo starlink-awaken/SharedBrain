@@ -470,7 +470,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         if entity.embedding is not None:
             embedding_blob = entity.embedding.tobytes()
 
-        self._db.execute(
+        self._db.execute_write(
             """
             INSERT OR REPLACE INTO kg_entities
             (entity_id, entity_type, name, properties, domain, embedding, created_at, updated_at)
@@ -491,7 +491,7 @@ class KnowledgeGraphEngine(BaseMembrane):
 
     def _save_relation(self, relation: Relation):
         """保存关系到数据库"""
-        self._db.execute(
+        self._db.execute_write(
             """
             INSERT OR REPLACE INTO kg_relations
             (relation_id, source_entity, target_entity, relation_type, properties, weight, confidence, created_at, updated_at)

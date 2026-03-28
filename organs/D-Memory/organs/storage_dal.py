@@ -81,7 +81,8 @@ class SQLiteRelationalProvider(IRelationalProvider):
             db_dir = os.path.dirname(self.db_path)
             if db_dir:
                 os.makedirs(db_dir, exist_ok=True)
-            self._conn = sqlite3.connect(self.db_path, timeout=10, check_same_thread=False)
+            self._conn = sqlite3.connect(self.db_path, timeout=30.0, check_same_thread=False)
+            self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.row_factory = sqlite3.Row
 
     def disconnect(self) -> None:
