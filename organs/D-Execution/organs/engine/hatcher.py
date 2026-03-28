@@ -8,7 +8,6 @@ Layer: L3
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 import shlex
@@ -23,8 +22,26 @@ from threading import RLock
 from typing import Any
 
 from nucleus.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
-from nucleus.interfaces.worker_context import generate_possession_prompt
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Execution.organs.engine.agent_cli_bootstrap import (
+    build_agent_cli_handle,
+    inject_agent_cli_soul_env,
+    prepare_agent_cli_bootstrap,
+    resolve_agent_cli_command,
+    spawn_agent_cli_process,
+)
+from organs.D_Execution.organs.engine.hatch_runtime import (
+    WorkerProcessExitedError,
+    WorkerProcessStartTimeoutError,
+    build_active_worker_handle,
+    inject_soul_env,
+    spawn_worker_process,
+    wait_for_worker_process_start,
+)
+from organs.D_Execution.organs.engine.hatcher_events import (
+    emit_worker_hatched,
+    emit_worker_terminated,
+)
 from organs.D_Execution.organs.engine.retry_policy import (
     RetryExhaustedError,
     RetryPolicy,
@@ -565,6 +582,25 @@ class Hatcher(BaseMembrane):
             filtered["PATH"] = os.environ.get("PATH", "/usr/bin:/bin")
         return filtered
 
+    def _register_handle(self, handle: WorkerHandle) -> WorkerHandle:
+        """Track a live worker handle under the shared handle registry."""
+        with self._lock:
+            self._handles[handle.worker_id] = handle
+        return handle
+
+    def _register_internal_thread_runtime(
+        self,
+        handle: WorkerHandle,
+        thread: threading.Thread,
+        cancel_event: threading.Event,
+    ) -> WorkerHandle:
+        """Track the handle plus thread-specific runtime state."""
+        with self._lock:
+            self._handles[handle.worker_id] = handle
+            self._threads[handle.worker_id] = thread
+            self._cancel_events[handle.worker_id] = cancel_event
+        return handle
+
     def _hatch_cli_subprocess(
         self,
         spore_config: dict[str, Any],
@@ -586,14 +622,7 @@ class Hatcher(BaseMembrane):
 
         # ── Soul role context injection ───────────────────────────────────────
         if soul_context:
-            soul_env: dict[str, str] = {
-                "BOS_SOUL_ROLE_ID": str(soul_context.get("role_id", "")),
-                "BOS_SOUL_PERSONA": str(soul_context.get("persona", "")),
-                "BOS_SOUL_CAPABILITIES": json.dumps(soul_context.get("capabilities", [])),
-                "BOS_SOUL_CONSTRAINTS": json.dumps(soul_context.get("constraints", [])),
-                "BOS_SOUL_CONTEXT": json.dumps(soul_context),
-            }
-            env = {**env, **soul_env}
+            inject_soul_env(env, soul_context)
             logger.info(
                 f"[Hatcher] Injecting soul context role_id={soul_context.get('role_id')!r} "
                 f"into worker env."
@@ -678,12 +707,9 @@ class Hatcher(BaseMembrane):
 
         # ── Launch process ────────────────────────────────────────────────────
         try:
-            process = subprocess.Popen(
-                cmd,
+            process = spawn_worker_process(
+                cmd=cmd,
                 env=env,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                # No shell=True — security invariant
             )
         except (FileNotFoundError, PermissionError) as exc:
             logger.error(f"[Hatcher] Failed to spawn '{cmd[0]}': {exc}")
@@ -693,59 +719,45 @@ class Hatcher(BaseMembrane):
             ) from exc
 
         # ── Hatch timeout: poll until process is confirmed running ─────────────
-        deadline = time.monotonic() + hatch_timeout
-        while time.monotonic() < deadline:
-            rc = process.poll()
-            if rc is None:
-                # Process still running — hatch succeeded
-                break
-            # Process exited already
-            stdout_bytes = process.stdout.read() if process.stdout else b""
-            stderr_bytes = process.stderr.read() if process.stderr else b""
-            stdout = stdout_bytes.decode("utf-8", errors="replace")
-            stderr = stderr_bytes.decode("utf-8", errors="replace")
+        try:
+            wait_for_worker_process_start(
+                process=process,
+                worker_id=worker_id,
+                hatch_timeout=hatch_timeout,
+                poll_interval_s=_PROCESS_POLL_INTERVAL_S,
+            )
+        except WorkerProcessExitedError as exc:
             logger.error(
-                f"[Hatcher] Worker '{worker_id}' exited immediately rc={rc}. "
-                f"stdout={stdout[:200]!r} stderr={stderr[:200]!r}"
+                f"[Hatcher] Worker '{worker_id}' exited immediately rc={exc.returncode}. "
+                f"stdout={exc.stdout[:200]!r} stderr={exc.stderr[:200]!r}"
             )
-            raise HatchError(
-                f"[Hatcher] Worker '{worker_id}' exited immediately with rc={rc}. "
-                f"stderr: {stderr[:500]}"
-            )
-            time.sleep(_PROCESS_POLL_INTERVAL_S)
-        else:
-            # Deadline passed without confirmation
-            process.kill()
+            raise HatchError(f"[Hatcher] {exc}") from exc
+        except WorkerProcessStartTimeoutError as exc:
             logger.error(f"[Hatcher] Worker '{worker_id}' failed to start within {hatch_timeout}s")
             raise HatchTimeoutError(
-                f"[Hatcher] Worker '{worker_id}' did not start within {hatch_timeout}s "
-                f"(spore='{spore_config.get('id')}')"
-            )
+                f"[Hatcher] {exc} (spore='{spore_config.get('id')}')"
+            ) from exc
 
         now = time.time()
-        handle = WorkerHandle(
+        handle = build_active_worker_handle(
             worker_id=worker_id,
             spore_id=spore_config.get("id", "unknown"),
             pid=process.pid,
-            state=WorkerState.ACTIVE,
             eu_budget=eu_budget,
-            eu_consumed=0.0,
             started_at=now,
-            last_heartbeat=now,
             capabilities=capabilities,
             process=process,
         )
 
-        with self._lock:
-            self._handles[worker_id] = handle
+        self._register_handle(handle)
 
-        logger.info(
-            f"[Hatcher] ✅ Worker '{worker_id}' hatched successfully "
-            f"(pid={process.pid}, eu_budget={eu_budget})"
-        )
-        _emit_hatcher_event(
-            "hatcher.worker.hatched",
-            {"worker_id": worker_id, "pid": process.pid, "handler": "cli_subprocess"},
+        emit_worker_hatched(
+            worker_id=worker_id,
+            handler="cli_subprocess",
+            pid=process.pid,
+            eu_budget=eu_budget,
+            logger=logger,
+            emit_event=_emit_hatcher_event,
         )
         return handle
 
@@ -819,30 +831,25 @@ class Hatcher(BaseMembrane):
         thread.start()
 
         now = time.time()
-        handle = WorkerHandle(
+        handle = build_active_worker_handle(
             worker_id=worker_id,
             spore_id=spore_id,
             pid=thread.ident or 0,  # thread.ident is set after start()
-            state=WorkerState.ACTIVE,
             eu_budget=eu_budget,
-            eu_consumed=0.0,
             started_at=now,
-            last_heartbeat=now,
             capabilities=capabilities,
             process=None,  # no subprocess for internal threads
         )
 
-        with self._lock:
-            self._handles[worker_id] = handle
-            self._threads[worker_id] = thread
-            self._cancel_events[worker_id] = cancel_event
+        self._register_internal_thread_runtime(handle, thread, cancel_event)
 
-        logger.info(
-            f"[Hatcher] ✅ Internal thread worker '{worker_id}' hatched "
-            f"(thread_ident={thread.ident}, eu_budget={eu_budget})"
-        )
-        _emit_hatcher_event(
-            "hatcher.worker.hatched", {"worker_id": worker_id, "handler": "internal_thread"}
+        emit_worker_hatched(
+            worker_id=worker_id,
+            handler="internal_thread",
+            thread_ident=thread.ident,
+            eu_budget=eu_budget,
+            logger=logger,
+            emit_event=_emit_hatcher_event,
         )
         return handle
 
@@ -995,104 +1002,18 @@ class Hatcher(BaseMembrane):
             ValueError:  ``spore_config`` is missing the ``"command"`` key.
             HatchError:  The subprocess could not be spawned.
         """
-        # Lazy import to avoid circular deps at module load time
-        try:
-            from nucleus.interfaces.worker_context import WorkerContext, write_worker_context
-        except ImportError:
-            from worker_context import WorkerContext, write_worker_context  # type: ignore[no-redef]
-        from nucleus.interfaces.collective_orchestration import (
-            orchestration_from_worker_context,
-        )
-        from nucleus.interfaces.external_onboarding import onboarding_from_worker_context
-        try:
-            from nucleus.interfaces.cockpit_mode import (
-                CockpitBinding,
-                apply_cockpit_binding,
-            )
-        except ImportError:
-            CockpitBinding = None  # type: ignore[assignment]
-            apply_cockpit_binding = None  # type: ignore[assignment]
-
         spore_id = spore_config.get("id", "unknown")
         capabilities: list[str] = spore_config.get("capabilities", [])
-        worker_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
-
-        # ── Resolve MCP endpoint ──────────────────────────────────────────────
-        mcp_endpoint = os.environ.get("BOS_MCP_ENDPOINT", "http://localhost:7421/mcp")
-        try:
-            MCPServerManager = __import__(
-                "organs.D_Gateway.organs.mcp_server", fromlist=["MCPServerManager"]
-            ).MCPServerManager
-            _mgr = MCPServerManager.__new__(MCPServerManager)
-            # Only call get_endpoint if the manager exposes it without requiring start()
-            if hasattr(_mgr, "get_endpoint") and hasattr(_mgr, "actual_port"):
-                _mgr.actual_port = int(os.environ.get("BOS_MCP_PORT", "7421"))
-                mcp_endpoint = _mgr.get_endpoint()
-        except (ImportError, ValueError, TypeError):
-            pass  # Fall back to env var / default
-
-        # ── Build context file path ───────────────────────────────────────────
-        context_file = f"/tmp/.bos_worker_{worker_id}.json"
-
-        # ── Resolve SOUL.md path ──────────────────────────────────────────────
-        soul_md_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
-
-        # ── Write WorkerContext to temp file ──────────────────────────────────
-        ctx = WorkerContext(
-            worker_id=worker_id,
-            role_id=spore_config.get("role_id", spore_id),
-            task_id=spore_config.get("task_id", f"task-{worker_id[:8]}"),
-            mcp_endpoint=mcp_endpoint,
-            soul_md_path=soul_md_path,
-            task_payload=dict(spore_config),  # full spore dict as payload
+        bootstrap = prepare_agent_cli_bootstrap(
+            spore_config=spore_config,
+            task_prompt=task_prompt,
+            soul_context=soul_context,
+            project_root=_project_root,
         )
-        orchestration_hint = {}
-        if soul_context:
-            raw_orchestration_hint = soul_context.get("orchestration", {})
-            if isinstance(raw_orchestration_hint, dict):
-                orchestration_hint = dict(raw_orchestration_hint)
-        if soul_context and soul_context.get("cockpit_mode") and CockpitBinding and apply_cockpit_binding:
-            ctx = apply_cockpit_binding(
-                ctx,
-                CockpitBinding(
-                    controller_session_id=str(soul_context.get("session_id", "")),
-                    controller_node_id=str(soul_context.get("node_id", "")),
-                    owner_id=str(soul_context.get("owner_id", "")),
-                    governance_scope=str(soul_context.get("governance_scope", "")),
-                    risk_tier=str(soul_context.get("risk_tier", "standard")),
-                ),
-            )
-        if soul_context:
-            ctx.governance_status = str(soul_context.get("governance_status", ""))
-            raw_history = soul_context.get("governance_history", [])
-            if isinstance(raw_history, list):
-                ctx.governance_history = [
-                    item for item in raw_history if isinstance(item, dict)
-                ]
-        onboarding = onboarding_from_worker_context(
-            ctx,
-            channel="agent_cli",
-            target=str(spore_config.get("command", "")),
-        )
-        orchestration = orchestration_from_worker_context(
-            ctx,
-            goal=str(orchestration_hint.get("goal", task_prompt)),
-            target=str(orchestration_hint.get("target", spore_config.get("role_id", spore_id))),
-            input_payload=dict(orchestration_hint.get("input_payload", dict(spore_config))),
-            orchestration_id=(
-                str(orchestration_hint["orchestration_id"])
-                if "orchestration_id" in orchestration_hint
-                else None
-            ),
-        )
-        ctx.onboarding_channel = onboarding.channel
-        ctx.onboarding_target = onboarding.target
-        ctx.onboarding_payload = onboarding.to_dict()
-        ctx.orchestration_id = orchestration.orchestration_id
-        ctx.orchestration_goal = orchestration.goal
-        ctx.orchestration_target = orchestration.target
-        ctx.orchestration_payload = orchestration.to_dict()
-        write_worker_context(ctx, context_file)
+        worker_id = bootstrap.worker_id
+        mcp_endpoint = bootstrap.mcp_endpoint
+        context_file = bootstrap.context_file
+        full_prompt = bootstrap.full_prompt
         logger.info(
             f"[Hatcher] agent_cli context written to '{context_file}' worker_id='{worker_id}'"
         )
@@ -1112,51 +1033,20 @@ class Hatcher(BaseMembrane):
         )
 
         # ── Soul role context injection (optional) ────────────────────────────
-        if soul_context:
-            env.update(
-                {
-                    "BOS_SOUL_ROLE_ID": str(soul_context.get("role_id", "")),
-                    "BOS_SOUL_PERSONA": str(soul_context.get("persona", "")),
-                    "BOS_SOUL_CAPABILITIES": json.dumps(soul_context.get("capabilities", [])),
-                    "BOS_SOUL_CONSTRAINTS": json.dumps(soul_context.get("constraints", [])),
-                    "BOS_SOUL_CONTEXT": json.dumps(soul_context),
-                }
-            )
+        inject_agent_cli_soul_env(env, soul_context)
 
         # ── Resolve command ───────────────────────────────────────────────────
-        raw_cmd = spore_config.get("command", "")
-        if not raw_cmd:
-            raise ValueError(
-                f"[Hatcher] agent_cli spore '{spore_id}' is missing the 'command' key."
-            )
-
-        # FIX 5-STAR: Generate soul possession prompt for external agent
-        possession_prompt = generate_possession_prompt(
-            soul_path=soul_md_path,
-            context_file=context_file,
-            worker_id=worker_id,
-            role_id=spore_config.get("role_id", spore_id),
-            task_id=spore_config.get("task_id", f"task-{worker_id[:8]}"),
-            mcp_endpoint=mcp_endpoint,
+        cmd = resolve_agent_cli_command(
+            spore_config=spore_config,
+            full_prompt=full_prompt,
+            build_command=self._build_command,
         )
-
-        # Inject possession prompt into task_prompt
-        full_prompt = f"{possession_prompt}\n\n---\n\n## Your Task\n{task_prompt}"
-
-        if isinstance(raw_cmd, str):
-            # Support {TASK_PROMPT} in agent_cli command strings
-            cmd = self._build_command(raw_cmd, full_prompt)
-        else:
-            cmd = list(raw_cmd)
 
         # ── Spawn non-blocking subprocess ─────────────────────────────────────
         try:
-            process = subprocess.Popen(
-                cmd,
+            process = spawn_agent_cli_process(
+                cmd=cmd,
                 env=env,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                # No shell=True — security invariant
             )
         except (FileNotFoundError, PermissionError) as exc:
             logger.error(f"[Hatcher] Failed to spawn agent_cli '{cmd[0]}': {exc}")
@@ -1165,30 +1055,26 @@ class Hatcher(BaseMembrane):
             ) from exc
 
         now = time.time()
-        handle = WorkerHandle(
+        handle = build_agent_cli_handle(
             worker_id=worker_id,
             spore_id=spore_id,
-            pid=process.pid,
-            state=WorkerState.ACTIVE,
-            eu_budget=eu_budget,
-            eu_consumed=0.0,
-            started_at=now,
-            last_heartbeat=now,
-            capabilities=capabilities,
             process=process,
+            eu_budget=eu_budget,
+            started_at=now,
+            capabilities=capabilities,
             context_file=context_file,
         )
 
-        with self._lock:
-            self._handles[worker_id] = handle
+        self._register_handle(handle)
 
-        logger.info(
-            f"[Hatcher] ✅ agent_cli worker '{worker_id}' hatched "
-            f"(pid={process.pid}, eu_budget={eu_budget}, context_file='{context_file}')"
-        )
-        _emit_hatcher_event(
-            "hatcher.worker.hatched",
-            {"worker_id": worker_id, "pid": process.pid, "handler": "agent_cli"},
+        emit_worker_hatched(
+            worker_id=worker_id,
+            handler="agent_cli",
+            pid=process.pid,
+            eu_budget=eu_budget,
+            context_file=context_file,
+            logger=logger,
+            emit_event=_emit_hatcher_event,
         )
         return handle
 
@@ -1341,10 +1227,13 @@ class Hatcher(BaseMembrane):
             if handle is not None:
                 handle.state = WorkerState.REAPED
 
-        logger.info(f"[Hatcher] Thread worker '{worker_id}' terminated (reason='{reason}').")
-        _emit_hatcher_event(
-            "hatcher.worker.terminated",
-            {"worker_id": worker_id, "reason": reason, "handler": "internal_thread"},
+        emit_worker_terminated(
+            worker_id=worker_id,
+            reason=reason,
+            handler="internal_thread",
+            logger=logger,
+            log_message=f"[Hatcher] Thread worker '{worker_id}' terminated (reason='{reason}').",
+            emit_event=_emit_hatcher_event,
         )
 
     def _terminate_process(self, handle: WorkerHandle, reason: str) -> None:
@@ -1385,9 +1274,11 @@ class Hatcher(BaseMembrane):
         with self._lock:
             if handle.worker_id in self._handles:
                 self._handles[handle.worker_id].state = WorkerState.REAPED
-        _emit_hatcher_event(
-            "hatcher.worker.terminated",
-            {"worker_id": handle.worker_id, "reason": reason, "handler": "cli_subprocess"},
+        emit_worker_terminated(
+            worker_id=handle.worker_id,
+            reason=reason,
+            handler="cli_subprocess",
+            emit_event=_emit_hatcher_event,
         )
 
     # ─── BaseMembrane.call dispatch ───────────────────────────────────────────

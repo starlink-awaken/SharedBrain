@@ -31,7 +31,7 @@ import pytest
 # ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.swarm import WorkerState
+from nucleus.interfaces.swarm import WorkerHandle, WorkerState
 from organs.D_Execution.organs.engine.hatcher import Hatcher, HatchError, HatchTimeoutError
 
 # ---------------------------------------------------------------------------
@@ -125,6 +125,42 @@ class TestHatchCliSubprocess:
         with patch("subprocess.Popen", return_value=mock_proc):
             handle = hatcher.hatch(_spore(), "task", eu_budget=333.0)
         assert handle.eu_budget == 333.0
+
+
+class TestHandleRegistrationHelpers:
+    """Tests for shared Hatcher runtime bookkeeping helpers."""
+
+    def test_register_handle_tracks_worker(self, hatcher):
+        handle = _mock_popen(pid=42424)
+        worker = hatcher._register_handle(
+            WorkerHandle(
+                worker_id="worker_register_1234",
+                spore_id="register-spore",
+                pid=handle.pid,
+                state=WorkerState.ACTIVE,
+                eu_budget=12.0,
+            )
+        )
+
+        assert worker.worker_id in hatcher._handles
+        assert hatcher._handles[worker.worker_id] is worker
+
+    def test_register_internal_thread_runtime_tracks_thread_and_cancel_event(self, hatcher):
+        worker = WorkerHandle(
+            worker_id="worker_thread_register_1234",
+            spore_id="thread-spore",
+            pid=10101,
+            state=WorkerState.ACTIVE,
+            eu_budget=7.0,
+        )
+        thread = MagicMock()
+        cancel_event = MagicMock()
+
+        hatcher._register_internal_thread_runtime(worker, thread, cancel_event)
+
+        assert hatcher._handles[worker.worker_id] is worker
+        assert hatcher._threads[worker.worker_id] is thread
+        assert hatcher._cancel_events[worker.worker_id] is cancel_event
 
 
 # ===========================================================================
