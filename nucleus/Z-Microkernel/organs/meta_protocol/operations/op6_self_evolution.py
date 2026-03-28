@@ -51,6 +51,16 @@ from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import (
 
 _log = logging.getLogger(__name__)
 
+
+class ExternalGovernanceRuntimeError(RuntimeError):
+    """Raised when the governance engine fails in an unexpected way during threshold loading.
+
+    Unlike expected governance failures (e.g. policy not found), this represents an
+    unexpected runtime error that should propagate rather than be silently swallowed.
+    """
+    pass
+
+
 # SOUL.md S6 — Human-in-the-loop approval threshold
 _IMPACT_APPROVAL_THRESHOLD = 0.3
 
@@ -132,6 +142,8 @@ class SelfEvolutionOperation(ICognitiveOperation):
                         slow_th = rules.get("slow_execution_threshold_ms", {}).get("value", _DEFAULT_SLOW_EXECUTION_THRESHOLD_MS)
                         return int(error_th), int(slow_th)
             except _THRESHOLD_FALLBACK_ERRORS as exc:
+                if isinstance(exc, ExternalGovernanceRuntimeError):
+                    raise  # propagate unexpected governance failures
                 _log.warning(
                     "Failed to load op6 self-evolution thresholds from governance policy: %s",
                     exc,

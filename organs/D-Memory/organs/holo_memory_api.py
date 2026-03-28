@@ -95,7 +95,7 @@ class HoloMemoryAPI(BaseMembrane):
         tags: list[str] | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> None:
-        self._warm_db.execute(
+        self._warm_db.execute_write(
             """
             INSERT OR REPLACE INTO warm_entries (key, value, tags, metadata)
             VALUES (?, ?, ?, ?)

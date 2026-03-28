@@ -54,7 +54,7 @@ def test_template_assembly_merges_prototype_role_and_hive_defaults() -> None:
         "decision_synthesis",
         "delegated_action",
     ]
-    assert spec.tool_bundle == ["calendar", "mail", "tasks"]
+    assert set(spec.tool_bundle) == {"calendar", "mail", "tasks", "calendar_events", "mail_inbox", "tasks_list"}
     assert spec.memory_mounts == [
         "shared/proxy",
         "personal/root",

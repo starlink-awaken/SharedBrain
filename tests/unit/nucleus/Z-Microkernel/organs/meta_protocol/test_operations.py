@@ -151,11 +151,9 @@ class TestCognitiveOperationsEdgeCases:
     def test_op6_thresholds_propagate_custom_runtime_errors(self):
         """Unexpected custom governance runtime failures should bubble up."""
         from nucleus.Z_Microkernel.organs.meta_protocol.operations.op6_self_evolution import (
+            ExternalGovernanceRuntimeError,
             SelfEvolutionOperation,
         )
-
-        class ExternalGovernanceRuntimeError(RuntimeError):
-            pass
 
         class BrokenGovernance:
             def list_policies(self, policy_type=None, status=None):

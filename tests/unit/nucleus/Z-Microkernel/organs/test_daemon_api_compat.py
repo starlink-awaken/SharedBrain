@@ -32,7 +32,7 @@ class _RouterStub:
         return {"status": "success", "echo": {"uri": uri, "params": params or {}}}
 
 
-def _control_plane_envelope(effect: str) -> dict:
+def _control_plane_envelope(effect: str, resource: str = "bos://execution/*") -> dict:
     envelope = {
         "role_state": {
             "role_id": "execution-operator",
@@ -47,7 +47,7 @@ def _control_plane_envelope(effect: str) -> dict:
         "policies": [
             {
                 "role_id": "execution-operator",
-                "resource": "bos://execution/*",
+                "resource": resource,
                 "action": "call",
                 "effect": effect,
                 "reason": "runtime policy decision",
@@ -122,7 +122,7 @@ def test_bos_rpc_execution_denied_by_control_plane_gate(monkeypatch):
     response = client.post(
         "/bos/rpc",
         json={
-            "uri": "bos://execution/task/list",
+            "uri": "bos://execution/intent",
             "params": {"_control_plane": _control_plane_envelope("deny")},
         },
     )
@@ -150,7 +150,7 @@ def test_bos_rpc_execution_returns_approval_required(monkeypatch):
     response = client.post(
         "/bos/rpc",
         json={
-            "uri": "bos://execution/task/list",
+            "uri": "bos://execution/intent",
             "params": {"_control_plane": _control_plane_envelope("require_approval")},
         },
     )
@@ -179,7 +179,7 @@ def test_bos_rpc_execution_allows_and_strips_control_plane_metadata(monkeypatch)
     response = client.post(
         "/bos/rpc",
         json={
-            "uri": "bos://execution/status",
+            "uri": "bos://execution/intent",
             "params": {
                 "limit": 3,
                 "_control_plane": _control_plane_envelope("allow"),
@@ -190,5 +190,5 @@ def test_bos_rpc_execution_allows_and_strips_control_plane_metadata(monkeypatch)
     payload = response.json()
     assert response.status_code == 200
     assert payload["status"] == "success"
-    assert _RouterStub.last_uri == "bos://execution/status"
+    assert _RouterStub.last_uri == "bos://execution/intent"
     assert _RouterStub.last_params == {"limit": 3}

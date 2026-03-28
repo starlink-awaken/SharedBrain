@@ -29,7 +29,7 @@ import pytest
 
 @pytest.fixture()
 def resolver():
-    from organs.D_Execution.organs.conflict_resolver import DeterministicConflictResolver
+    from organs.D_Continuity.organs.continuity.conflict_resolver import DeterministicConflictResolver
 
     return DeterministicConflictResolver()
 
