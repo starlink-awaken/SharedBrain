@@ -167,6 +167,8 @@ class UniversalWorker(AgentDaemonBase):
         "find", "grep", "awk", "sed", "sort", "uniq", "wc", "head", "tail",
         "diff", "cmp", "stat", "file", "dirname", "basename", "realpath",
         "python3", "python", "node", "ruby", "perl", "bash", "sh", "zsh",
+        "sleep", "kill", "date", "uptime", "df", "free", "uname", "hostname",
+        "id", "whoami", "ps", "top",
     })
 
     # 危险 shell metacharacters（命令注入检测）
@@ -198,7 +200,7 @@ class UniversalWorker(AgentDaemonBase):
             # 但拒绝 ; & $ ` 等直接 shell 注入
             dangerous_found = set(command) & set("$`\\\"';&|<>")
             if dangerous_found:
-                return False, f"Dangerous characters found: {dangous_found!r}"
+                return False, f"Dangerous characters found: {dangerous_found!r}"
 
         return True, ""
 

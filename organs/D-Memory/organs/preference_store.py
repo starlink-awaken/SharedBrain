@@ -21,9 +21,10 @@ from __future__ import annotations
 import json
 import logging
 import math
-import os
-import sqlite3
 import time
+
+from storage_dal import SQLiteRelationalProvider
+from storage_dal import SQLiteError
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -112,6 +113,7 @@ class PreferenceStore(BaseMembrane):
         db_path: str | None = None,
         holo_memory=None,
         fact_graph=None,
+        provider: SQLiteRelationalProvider | None = None,
         metadata_path: str = "organs/D-Memory/organs/preference_store.py",
     ) -> None:
         super().__init__(metadata_path=metadata_path)
@@ -119,6 +121,7 @@ class PreferenceStore(BaseMembrane):
         self._holo_memory = holo_memory
         self._fact_graph = fact_graph
         self._db_path = db_path
+        self._provider = provider
         self._lock_fields: dict[str, bool] = {}  # key -> locked (won't be inferred-over)
         self._observation_buffer: list[tuple[str, Any, float, float]] = []  # (behavior, value, timestamp, weight)
         self._observation_max = 200
@@ -433,16 +436,24 @@ class PreferenceStore(BaseMembrane):
     # Persistence
     # ------------------------------------------------------------------
 
+    def _get_provider(self) -> SQLiteRelationalProvider | None:
+        """Get or create the SQLiteRelationalProvider instance."""
+        if self._provider is not None:
+            return self._provider
+        if self._db_path is None:
+            return None
+        self._provider = SQLiteRelationalProvider(self._db_path)
+        return self._provider
+
     def _init_db(self) -> None:
         """Initialize the SQLite preference table."""
         if self._db_initialized or self._db_path is None:
             return
         try:
-            import sqlite3
-
-            os.makedirs(os.path.dirname(self._db_path), exist_ok=True)
-            conn = sqlite3.connect(self._db_path, timeout=10.0)
-            conn.execute(
+            provider = self._get_provider()
+            if provider is None:
+                return
+            provider.execute(
                 """
                 CREATE TABLE IF NOT EXISTS preferences (
                     key TEXT PRIMARY KEY,
@@ -458,11 +469,11 @@ class PreferenceStore(BaseMembrane):
                 )
             """
             )
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_pref_confidence ON preferences(confidence)")
-            conn.commit()
-            conn.close()
+            provider.execute(
+                "CREATE INDEX IF NOT EXISTS idx_pref_confidence ON preferences(confidence)"
+            )
             self._db_initialized = True
-        except (ImportError, OSError) as e:
+        except (ImportError, OSError, SQLiteError) as e:
             _log.warning("[PreferenceStore] DB init failed (non-fatal): %s", e)
 
     def _persist_preference(self, entry: PreferenceEntry) -> None:
@@ -470,12 +481,10 @@ class PreferenceStore(BaseMembrane):
         self._init_db()
 
         # SQLite persistence
-        if self._db_path:
+        provider = self._get_provider()
+        if provider is not None:
             try:
-                import sqlite3
-
-                conn = sqlite3.connect(self._db_path, timeout=10.0)
-                conn.execute(
+                provider.execute_write(
                     """
                     INSERT OR REPLACE INTO preferences
                     (key, value, confidence, source, created_at, last_updated, access_count, decay_factor, tags, locked)
@@ -494,9 +503,7 @@ class PreferenceStore(BaseMembrane):
                         1 if self.is_locked(entry.key) else 0,
                     ),
                 )
-                conn.commit()
-                conn.close()
-            except (ImportError, OSError, sqlite3.Error) as e:
+            except (ImportError, OSError, SQLiteError) as e:
                 _log.debug("[PreferenceStore] SQLite persist failed: %s", e)
 
         # FactGraph persistence (Triple-based)
@@ -535,28 +542,21 @@ class PreferenceStore(BaseMembrane):
 
     def _delete_from_persistence(self, key: str) -> None:
         """Remove preference from all persistence layers."""
-        if self._db_path:
+        provider = self._get_provider()
+        if provider is not None:
             try:
-                import sqlite3
-
-                conn = sqlite3.connect(self._db_path, timeout=10.0)
-                conn.execute("DELETE FROM preferences WHERE key = ?", (key,))
-                conn.commit()
-                conn.close()
-            except (ImportError, OSError, sqlite3.Error):
+                provider.execute_write("DELETE FROM preferences WHERE key = ?", (key,))
+            except (ImportError, OSError, SQLiteError):
                 pass
 
     def load_from_db(self) -> int:
         """Load preferences from SQLite on startup."""
         self._init_db()
         loaded = 0
-        if self._db_path:
+        provider = self._get_provider()
+        if provider is not None:
             try:
-                if not os.path.exists(self._db_path):
-                    return 0
-                conn = sqlite3.connect(self._db_path, timeout=10.0)
-                conn.row_factory = sqlite3.Row
-                rows = conn.execute("SELECT * FROM preferences").fetchall()
+                rows = provider.fetch_all("SELECT * FROM preferences")
                 for row in rows:
                     entry = PreferenceEntry(
                         key=row["key"],
@@ -573,9 +573,8 @@ class PreferenceStore(BaseMembrane):
                     if row["locked"]:
                         self._lock_fields[row["key"]] = True
                     loaded += 1
-                conn.close()
                 self._log(f"Loaded {loaded} preferences from database")
-            except (ImportError, OSError, sqlite3.Error, json.JSONDecodeError) as e:
+            except (ImportError, OSError, SQLiteError, json.JSONDecodeError) as e:
                 _log.warning("[PreferenceStore] Load from DB failed: %s", e)
         return loaded
 
@@ -603,13 +602,16 @@ _preference_store_singleton: PreferenceStore | None = None
 
 
 def get_preference_store(
-    db_path: str | None = None, holo_memory=None, fact_graph=None
+    db_path: str | None = None,
+    holo_memory=None,
+    fact_graph=None,
+    provider: SQLiteRelationalProvider | None = None,
 ) -> PreferenceStore:
     """Get the global PreferenceStore singleton."""
     global _preference_store_singleton
     if _preference_store_singleton is None:
         _preference_store_singleton = PreferenceStore(
-            db_path=db_path, holo_memory=holo_memory, fact_graph=fact_graph
+            db_path=db_path, holo_memory=holo_memory, fact_graph=fact_graph, provider=provider
         )
         _preference_store_singleton.load_from_db()
     return _preference_store_singleton

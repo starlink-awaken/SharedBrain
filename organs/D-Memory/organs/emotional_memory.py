@@ -21,9 +21,7 @@ from __future__ import annotations
 
 import json
 import logging
-import math
 import os
-import sqlite3
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -43,6 +41,8 @@ except (ImportError, ModuleNotFoundError):
         def validate_internal_state(self) -> bool:
             return True
 
+
+from storage_dal import SQLiteError, SQLiteOperationalError, SQLiteRelationalProvider
 
 _log = logging.getLogger(__name__)
 
@@ -194,6 +194,9 @@ class EmotionalMemory(BaseMembrane):
         self._fact_graph = fact_graph
         self._holo_memory = holo_memory
         self._db_path = db_path
+        self._db_provider: SQLiteRelationalProvider | None = (
+            SQLiteRelationalProvider(db_path) if db_path else None
+        )
         self._db_initialized = False
         self._history_locked = False  # When True, don't auto-update current state
 
@@ -459,14 +462,12 @@ class EmotionalMemory(BaseMembrane):
 
     def _init_db(self) -> None:
         """Initialize SQLite tables."""
-        if self._db_initialized or self._db_path is None:
+        if self._db_initialized or self._db_provider is None:
             return
         try:
-            import sqlite3
-
             os.makedirs(os.path.dirname(self._db_path), exist_ok=True)
-            conn = sqlite3.connect(self._db_path, timeout=10.0)
-            conn.execute(
+            provider = self._db_provider
+            provider.execute(
                 """
                 CREATE TABLE IF NOT EXISTS emotion_snapshots (
                     snapshot_id TEXT PRIMARY KEY,
@@ -483,26 +484,21 @@ class EmotionalMemory(BaseMembrane):
                 )
             """
             )
-            conn.execute(
+            provider.execute(
                 "CREATE INDEX IF NOT EXISTS idx_emo_timestamp ON emotion_snapshots(timestamp DESC)"
             )
-            conn.execute(
+            provider.execute(
                 "CREATE INDEX IF NOT EXISTS idx_emo_emotion ON emotion_snapshots(primary_emotion)"
             )
-            conn.commit()
-            conn.close()
             self._db_initialized = True
-        except (ImportError, OSError) as e:
+        except (SQLiteError, OSError) as e:
             _log.warning("[EmotionalMemory] DB init failed (non-fatal): %s", e)
 
     def _persist_snapshot(self, snapshot: EmotionSnapshot) -> None:
         self._init_db()
-        if self._db_path:
+        if self._db_provider is not None:
             try:
-                import sqlite3
-
-                conn = sqlite3.connect(self._db_path, timeout=10.0)
-                conn.execute(
+                self._db_provider.execute(
                     """
                     INSERT OR REPLACE INTO emotion_snapshots
                     (snapshot_id, timestamp, primary_emotion, valence, arousal, intensity,
@@ -523,9 +519,7 @@ class EmotionalMemory(BaseMembrane):
                         json.dumps(snapshot.metadata),
                     ),
                 )
-                conn.commit()
-                conn.close()
-            except (ImportError, OSError) as e:
+            except (SQLiteError, OSError) as e:
                 _log.debug("[EmotionalMemory] Snapshot persist failed: %s", e)
 
     def _persist_to_fact_graph(self, snapshot: EmotionSnapshot) -> None:
@@ -545,17 +539,13 @@ class EmotionalMemory(BaseMembrane):
         """Load emotional history from SQLite on startup."""
         self._init_db()
         loaded = 0
-        if self._db_path:
+        if self._db_provider is not None:
             try:
-                import sqlite3
-
-                if not os.path.exists(self._db_path):
+                if self._db_path and not os.path.exists(self._db_path):
                     return 0
-                conn = sqlite3.connect(self._db_path, timeout=10.0)
-                conn.row_factory = sqlite3.Row
-                rows = conn.execute(
+                rows = self._db_provider.fetch_all(
                     "SELECT * FROM emotion_snapshots ORDER BY timestamp DESC"
-                ).fetchall()
+                )
                 for row in rows:
                     secondary_list = []
                     for e_str in json.loads(row["secondary_emotions"]):
@@ -583,9 +573,8 @@ class EmotionalMemory(BaseMembrane):
                 if self._history:
                     self._current_state = self._history[-1]
 
-                conn.close()
                 self._log(f"Loaded {loaded} emotional snapshots")
-            except (ImportError, OSError, sqlite3.Error, json.JSONDecodeError) as e:
+            except (SQLiteError, OSError, json.JSONDecodeError) as e:
                 _log.warning("[EmotionalMemory] Load from DB failed: %s", e)
         return loaded
 

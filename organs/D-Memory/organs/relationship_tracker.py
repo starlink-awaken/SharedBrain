@@ -22,12 +22,14 @@ from __future__ import annotations
 import json
 import logging
 import os
-import sqlite3
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
+
+from storage_dal import SQLiteRelationalProvider
+from storage_dal import SQLiteError
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
@@ -150,6 +152,9 @@ class RelationshipTracker(BaseMembrane):
         self._fact_graph = fact_graph
         self._holo_memory = holo_memory
         self._db_path = db_path
+        self._db: SQLiteRelationalProvider | None = (
+            SQLiteRelationalProvider(db_path) if db_path else None
+        )
         self._db_initialized = False
 
     # ------------------------------------------------------------------
@@ -392,122 +397,110 @@ class RelationshipTracker(BaseMembrane):
 
     def _init_db(self) -> None:
         """Initialize SQLite tables."""
-        if self._db_initialized or self._db_path is None:
+        if self._db_initialized or self._db is None:
             return
         try:
-            import sqlite3
-
-            os.makedirs(os.path.dirname(self._db_path), exist_ok=True)
-            conn = sqlite3.connect(self._db_path, timeout=10.0)
-            conn.execute(
+            os.makedirs(os.path.dirname(self._db.db_path), exist_ok=True)
+            with self._db:
+                self._db.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS people (
+                        person_id TEXT PRIMARY KEY,
+                        name TEXT NOT NULL DEFAULT '',
+                        role TEXT NOT NULL DEFAULT '',
+                        relationship_type TEXT NOT NULL DEFAULT 'unknown',
+                        affinity_score REAL NOT NULL DEFAULT 0.5,
+                        trust_score REAL NOT NULL DEFAULT 0.5,
+                        interaction_count INTEGER NOT NULL DEFAULT 0,
+                        last_interaction REAL NOT NULL,
+                        created_at REAL NOT NULL,
+                        tags TEXT NOT NULL DEFAULT '[]',
+                        properties TEXT NOT NULL DEFAULT '{}'
+                    )
                 """
-                CREATE TABLE IF NOT EXISTS people (
-                    person_id TEXT PRIMARY KEY,
-                    name TEXT NOT NULL DEFAULT '',
-                    role TEXT NOT NULL DEFAULT '',
-                    relationship_type TEXT NOT NULL DEFAULT 'unknown',
-                    affinity_score REAL NOT NULL DEFAULT 0.5,
-                    trust_score REAL NOT NULL DEFAULT 0.5,
-                    interaction_count INTEGER NOT NULL DEFAULT 0,
-                    last_interaction REAL NOT NULL,
-                    created_at REAL NOT NULL,
-                    tags TEXT NOT NULL DEFAULT '[]',
-                    properties TEXT NOT NULL DEFAULT '{}'
                 )
-            """
-            )
-            conn.execute(
+                self._db.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS interactions (
+                        interaction_id TEXT PRIMARY KEY,
+                        person_id TEXT NOT NULL,
+                        timestamp REAL NOT NULL,
+                        channel TEXT NOT NULL DEFAULT 'unknown',
+                        direction TEXT NOT NULL DEFAULT 'bidirectional',
+                        sentiment REAL NOT NULL DEFAULT 0.5,
+                        topics TEXT NOT NULL DEFAULT '[]',
+                        summary TEXT NOT NULL DEFAULT '',
+                        duration_minutes REAL NOT NULL DEFAULT 0.0,
+                        outcome TEXT NOT NULL DEFAULT 'neutral',
+                        metadata TEXT NOT NULL DEFAULT '{}'
+                    )
                 """
-                CREATE TABLE IF NOT EXISTS interactions (
-                    interaction_id TEXT PRIMARY KEY,
-                    person_id TEXT NOT NULL,
-                    timestamp REAL NOT NULL,
-                    channel TEXT NOT NULL DEFAULT 'unknown',
-                    direction TEXT NOT NULL DEFAULT 'bidirectional',
-                    sentiment REAL NOT NULL DEFAULT 0.5,
-                    topics TEXT NOT NULL DEFAULT '[]',
-                    summary TEXT NOT NULL DEFAULT '',
-                    duration_minutes REAL NOT NULL DEFAULT 0.0,
-                    outcome TEXT NOT NULL DEFAULT 'neutral',
-                    metadata TEXT NOT NULL DEFAULT '{}'
                 )
-            """
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_interactions_person ON interactions(person_id)"
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_interactions_timestamp ON interactions(timestamp DESC)"
-            )
-            conn.commit()
-            conn.close()
+                self._db.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_interactions_person ON interactions(person_id)"
+                )
+                self._db.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_interactions_timestamp ON interactions(timestamp DESC)"
+                )
             self._db_initialized = True
         except (ImportError, OSError) as e:
             _log.warning("[RelationshipTracker] DB init failed (non-fatal): %s", e)
 
     def _persist_person(self, person: PersonNode) -> None:
         self._init_db()
-        if self._db_path:
+        if self._db is not None:
             try:
-                import sqlite3
-
-                conn = sqlite3.connect(self._db_path, timeout=10.0)
-                conn.execute(
-                    """
-                    INSERT OR REPLACE INTO people
-                    (person_id, name, role, relationship_type, affinity_score, trust_score,
-                     interaction_count, last_interaction, created_at, tags, properties)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        person.person_id,
-                        person.name,
-                        person.role,
-                        person.relationship_type.value,
-                        person.affinity_score,
-                        person.trust_score,
-                        person.interaction_count,
-                        person.last_interaction,
-                        person.created_at,
-                        json.dumps(person.tags),
-                        json.dumps(person.properties),
-                    ),
-                )
-                conn.commit()
-                conn.close()
+                with self._db:
+                    self._db.execute(
+                        """
+                        INSERT OR REPLACE INTO people
+                        (person_id, name, role, relationship_type, affinity_score, trust_score,
+                         interaction_count, last_interaction, created_at, tags, properties)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            person.person_id,
+                            person.name,
+                            person.role,
+                            person.relationship_type.value,
+                            person.affinity_score,
+                            person.trust_score,
+                            person.interaction_count,
+                            person.last_interaction,
+                            person.created_at,
+                            json.dumps(person.tags),
+                            json.dumps(person.properties),
+                        ),
+                    )
             except (ImportError, OSError) as e:
                 _log.debug("[RelationshipTracker] Person persist failed: %s", e)
 
     def _persist_interaction(self, record: InteractionRecord) -> None:
         self._init_db()
-        if self._db_path:
+        if self._db is not None:
             try:
-                import sqlite3
-
-                conn = sqlite3.connect(self._db_path, timeout=10.0)
-                conn.execute(
-                    """
-                    INSERT OR REPLACE INTO interactions
-                    (interaction_id, person_id, timestamp, channel, direction, sentiment,
-                     topics, summary, duration_minutes, outcome, metadata)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        record.interaction_id,
-                        record.person_id,
-                        record.timestamp,
-                        record.channel,
-                        record.direction,
-                        record.sentiment,
-                        json.dumps(record.topics),
-                        record.summary,
-                        record.duration_minutes,
-                        record.outcome,
-                        json.dumps(record.metadata),
-                    ),
-                )
-                conn.commit()
-                conn.close()
+                with self._db:
+                    self._db.execute(
+                        """
+                        INSERT OR REPLACE INTO interactions
+                        (interaction_id, person_id, timestamp, channel, direction, sentiment,
+                         topics, summary, duration_minutes, outcome, metadata)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            record.interaction_id,
+                            record.person_id,
+                            record.timestamp,
+                            record.channel,
+                            record.direction,
+                            record.sentiment,
+                            json.dumps(record.topics),
+                            record.summary,
+                            record.duration_minutes,
+                            record.outcome,
+                            json.dumps(record.metadata),
+                        ),
+                    )
             except (ImportError, OSError) as e:
                 _log.debug("[RelationshipTracker] Interaction persist failed: %s", e)
 
@@ -531,17 +524,13 @@ class RelationshipTracker(BaseMembrane):
         """Load people and interactions from SQLite on startup."""
         self._init_db()
         loaded = 0
-        if self._db_path:
+        if self._db is not None:
             try:
-                import sqlite3
-
-                if not os.path.exists(self._db_path):
+                if not os.path.exists(self._db.db_path):
                     return 0
-                conn = sqlite3.connect(self._db_path, timeout=10.0)
-                conn.row_factory = sqlite3.Row
 
                 # Load people
-                rows = conn.execute("SELECT * FROM people").fetchall()
+                rows = self._db.fetch_all("SELECT * FROM people")
                 for row in rows:
                     node = PersonNode(
                         person_id=row["person_id"],
@@ -560,9 +549,9 @@ class RelationshipTracker(BaseMembrane):
                     loaded += 1
 
                 # Load interactions
-                ixn_rows = conn.execute(
+                ixn_rows = self._db.fetch_all(
                     "SELECT * FROM interactions ORDER BY timestamp DESC"
-                ).fetchall()
+                )
                 for row in ixn_rows:
                     record = InteractionRecord(
                         interaction_id=row["interaction_id"],
@@ -582,9 +571,8 @@ class RelationshipTracker(BaseMembrane):
                         self._interactions_by_person[record.person_id] = []
                     self._interactions_by_person[record.person_id].append(record.interaction_id)
 
-                conn.close()
                 self._log(f"Loaded {loaded} people and {len(self._interactions)} interactions")
-            except (ImportError, OSError, sqlite3.Error, json.JSONDecodeError) as e:
+            except (ImportError, OSError, SQLiteError, json.JSONDecodeError) as e:
                 _log.warning("[RelationshipTracker] Load from DB failed: %s", e)
         return loaded
 
