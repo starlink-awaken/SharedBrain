@@ -89,10 +89,15 @@ class SQLiteRelationalProvider(IRelationalProvider):
             self._conn.close()
             self._conn = None
 
-    def execute(self, sql: str, params: tuple = ()) -> Any:
+    def execute_write(self, sql: str, params: tuple = ()) -> Any:
+        """Execute a write statement (INSERT/UPDATE/DELETE) with auto-commit."""
         self.connect()
         with self._conn:  # type: ignore
             return self._conn.execute(sql, params)  # type: ignore
+
+    def execute(self, sql: str, params: tuple = ()) -> Any:
+        self.connect()
+        return self._conn.execute(sql, params)  # type: ignore
 
     def fetch_all(self, sql: str, params: tuple = ()) -> list[dict[str, Any]]:
         self.connect()
