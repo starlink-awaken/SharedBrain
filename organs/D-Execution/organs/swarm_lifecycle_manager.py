@@ -38,6 +38,22 @@ from nucleus.interfaces.swarm import (
     WorkerState,
 )
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Execution.organs.engine.worker_cluster_coordinator import (
+    WorkerClusterCoordinator,
+)
+from organs.D_Execution.organs.engine.worker_hatch_attempt import WorkerHatchAttempt
+from organs.D_Execution.organs.engine.worker_hatch_finalizer import (
+    WorkerHatchFinalizer,
+)
+from organs.D_Execution.organs.engine.worker_hatch_gatekeeper import (
+    WorkerHatchGatekeeper,
+)
+from organs.D_Execution.organs.engine.worker_reap_orchestrator import (
+    WorkerReapOrchestrator,
+)
+from organs.D_Execution.organs.swarm_worker_governance_controller import (
+    WorkerGovernanceController,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -226,6 +242,12 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         # ConsensusMonitor — lazy-initialised for parallel dispatch batches
         self._consensus_monitor: Any | None = None
 
+        # Cluster/federation coordinator
+        self._cluster_coordinator = WorkerClusterCoordinator()
+        self._connectivity = self._cluster_coordinator.connectivity
+        self._nodes = self._cluster_coordinator.nodes
+        self._bootstrap_nodes = self._cluster_coordinator.bootstrap_nodes
+
         self.initialize()
 
     # ─── IOrgan lifecycle ─────────────────────────────────────────────────────
@@ -280,47 +302,12 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             >>> manager.init_cluster(["node1:8080", "node2:8080"])
             True
         """
-        try:
-            from nucleus.Z_Microkernel.orchestrator.connectivity_state import (
-                ConnectivityManager,
-                ConnectivityState,
-            )
-
-            self._connectivity = ConnectivityManager()
-        except ImportError:
-            logger.warning("[SwarmLifecycleManager] ConnectivityManager not available")
-            self._connectivity = None
-
-        # Initialize node registry
-        self._nodes: dict[str, dict] = {}
-        self._bootstrap_nodes = bootstrap_nodes or []
-
-        if not self._bootstrap_nodes:
-            logger.info("[SwarmLifecycleManager] Starting in STANDALONE mode (no bootstrap nodes)")
-            if self._connectivity:
-                self._connectivity.transition(
-                    ConnectivityState.STANDALONE  # type: ignore[name-defined]
-                )
-            return True
-
-        # Attempt to connect to bootstrap nodes
-        if self._connectivity:
-            self._connectivity.transition(ConnectivityState.CONNECTING)  # type: ignore[name-defined]
-
-        discovered = self.discover_peers()
-        if discovered:
-            if self._connectivity:
-                self._connectivity.transition(ConnectivityState.ONLINE)  # type: ignore[name-defined]
-            logger.info(f"[SwarmLifecycleManager] Cluster initialized with {len(discovered)} peers")
-            return True
-        else:
-            # Fall back to standalone mode
-            if self._connectivity:
-                self._connectivity.transition(ConnectivityState.STANDALONE)  # type: ignore[name-defined]
-            logger.warning(
-                "[SwarmLifecycleManager] No peers discovered, falling back to STANDALONE"
-            )
-            return False
+        result = self._cluster_coordinator.initialize_cluster(
+            bootstrap_nodes=bootstrap_nodes,
+            logger=logger,
+        )
+        self._sync_cluster_fields()
+        return result
 
     def discover_peers(self) -> list[str]:
         """
@@ -333,24 +320,8 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             This is a placeholder implementation. Full DHT discovery
             requires integration with D-Gateway federation router.
         """
-        logger.info("Peer discovery using bootstrap probing (DHT not yet integrated)")
-        discovered: list[str] = []
-
-        # Try each bootstrap node
-        for node_addr in self._bootstrap_nodes:
-            try:
-                logger.debug(f"[SwarmLifecycleManager] Probing bootstrap node: {node_addr}")
-                # For now, assume node is reachable if address is valid
-                if ":" in node_addr:
-                    discovered.append(node_addr)
-                    self._nodes[node_addr] = {
-                        "status": "reachable",
-                        "last_seen": time.time(),
-                    }
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.warning(f"[SwarmLifecycleManager] Failed to probe {node_addr}: {exc}")
-
-        logger.info(f"[SwarmLifecycleManager] Discovered {len(discovered)} peers")
+        discovered = self._cluster_coordinator.discover_peers(logger=logger)
+        self._sync_cluster_fields()
         return discovered
 
     def sync_state(self, node_id: str) -> bool:
@@ -367,21 +338,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             This is a placeholder for CRDT-based state synchronization.
             Full implementation requires integration with D-Memory CRDT layer.
         """
-        if node_id not in self._nodes:
-            logger.warning(f"[SwarmLifecycleManager] Unknown node: {node_id}")
-            return False
-
-        try:
-            logger.info("State sync using direct transfer (CRDT integration pending)")
-            logger.debug(f"[SwarmLifecycleManager] Syncing state with {node_id}")
-
-            # Update last sync time
-            self._nodes[node_id]["last_sync"] = time.time()
-            return True
-
-        except (TypeError, ValueError, AttributeError) as exc:
-            logger.error(f"[SwarmLifecycleManager] State sync failed with {node_id}: {exc}")
-            return False
+        result = self._cluster_coordinator.sync_state(node_id, logger=logger)
+        self._sync_cluster_fields()
+        return result
 
     def get_cluster_status(self) -> dict:
         """
@@ -390,12 +349,10 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         Returns:
             Dictionary with cluster status information.
         """
-        return {
-            "connectivity": self._connectivity.get_status_dict() if self._connectivity else None,
-            "nodes": dict(self._nodes),
-            "bootstrap_nodes": list(self._bootstrap_nodes),
-            "active_workers": len([w for w in self._workers.values() if w.state.name == "ACTIVE"]),
-        }
+        self._sync_cluster_fields()
+        return self._cluster_coordinator.get_cluster_status(
+            active_worker_count=len([w for w in self._workers.values() if w.state.name == "ACTIVE"])
+        )
 
     def _ensure_watchdog(self) -> None:
         """Lazily start MetabolicWatchdog only when worker lifecycle tracking is needed."""
@@ -763,78 +720,30 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             f"reason='{reason}'"
         )
 
-        # Unwatch from MetabolicWatchdog BEFORE process termination (prevents kill race)
-        if self._watchdog is not None:
-            try:
-                self._watchdog.unwatch(worker_id)
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.debug(f"[SwarmLifecycleManager] Watchdog.unwatch skipped: {exc}")
+        bundle = WorkerReapOrchestrator().orchestrate_reap(
+            worker_id=worker_id,
+            reason=reason,
+            unwatch_worker=(self._watchdog.unwatch if self._watchdog is not None else None),
+            terminate_worker=lambda wid, reap_reason: self._hatcher.terminate(
+                wid, reason=reap_reason
+            ),
+            unregister_synapse=self._synapse_unregister,
+            build_bundle=self._build_bundle,
+            ensure_reward_engines=self._ensure_reward_engines,
+            get_nectar_engine=lambda: self._nectar_engine,
+            get_crystal_gate=lambda: self._crystal_gate,
+            transition_state=lambda wid, new_state: self._transition_state(
+                wid, new_state, _from=None
+            ),
+            mark_reaped=(
+                self._state_store.mark_reaped if self._state_store is not None else None
+            ),
+            logger=logger,
+            crystallizing_transition_errors=(InvalidTransitionError, WorkerNotFoundError),
+        )
 
-        # Terminate the subprocess
-        try:
-            self._hatcher.terminate(worker_id, reason=reason)
-        except KeyError:
-            logger.debug(
-                f"[SwarmLifecycleManager] Hatcher doesn't own '{worker_id}' — may be internal_thread"
-            )
-        except (TypeError, ValueError, AttributeError) as exc:
-            logger.warning(f"[SwarmLifecycleManager] Terminate error for '{worker_id}': {exc}")
-
-        # Unregister from SynapseRegistry
-        self._synapse_unregister(worker_id)
-
-        # Build and cache bundle
-        bundle = self._build_bundle(worker_id)
         with self._lock:
             self._bundles[worker_id] = bundle
-
-        # Calculate and distribute nectar rewards
-        self._ensure_reward_engines()
-        if self._nectar_engine is not None and bundle.task_results:
-            try:
-                total_nectar = 0.0
-                for result in bundle.task_results:
-                    task_budget = result.eu_consumed * 1.5  # estimate from consumed EU
-                    nectar = self._nectar_engine.calculate_reward(result, task_budget)
-                    total_nectar += nectar
-                if total_nectar > 0:
-                    self._nectar_engine.distribute(worker_id, total_nectar)
-                    bundle.nectar_earned = total_nectar
-                    logger.info(
-                        f"[SwarmLifecycleManager] 💰 Nectar {total_nectar:.1f} EU "
-                        f"distributed to '{worker_id}'"
-                    )
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.warning(f"[SwarmLifecycleManager] Nectar calculation skipped: {exc}")
-
-        # Evaluate worker bundle for crystallization (before terminal REAPED state)
-        if self._crystal_gate is not None:
-            try:
-                self._transition_state(worker_id, WorkerState.CRYSTALLIZING, _from=None)
-            except (InvalidTransitionError, WorkerNotFoundError):
-                pass  # state not compatible — skip crystallization phase
-
-            try:
-                proposal = self._crystal_gate.propose(bundle)
-                if proposal.approved:
-                    committed = self._crystal_gate.commit_with_bundle(proposal, bundle)
-                    if committed:
-                        logger.info(
-                            f"[SwarmLifecycleManager] 💎 Worker '{worker_id}' "
-                            f"crystallized (Ω={proposal.omega_score:.3f})"
-                        )
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.warning(f"[SwarmLifecycleManager] Crystallization skipped: {exc}")
-
-        # Terminal state — REAPED
-        self._transition_state(worker_id, WorkerState.REAPED, _from=None)
-
-        # Persist reap to SQLite
-        if self._state_store is not None:
-            try:
-                self._state_store.mark_reaped(worker_id)
-            except (AttributeError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error):
-                logger.debug("[SwarmLifecycleManager] State store mark_reaped failed")
 
         logger.info(
             f"[SwarmLifecycleManager] ✅ Worker '{worker_id}' reaped. "
@@ -1006,6 +915,12 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     # ─── Internal helpers ─────────────────────────────────────────────────────
 
+    def _sync_cluster_fields(self) -> None:
+        """Mirror cluster coordinator state onto legacy manager attributes."""
+        self._connectivity = self._cluster_coordinator.connectivity
+        self._nodes = self._cluster_coordinator.nodes
+        self._bootstrap_nodes = self._cluster_coordinator.bootstrap_nodes
+
     def _do_hatch(
         self,
         spore_config: dict[str, Any],
@@ -1016,108 +931,60 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         """Common hatch path: register handle, run watchdog hooks."""
         spore_id = spore_config.get("id", "unknown")
 
-        # Enforce max_instances per spore type
-        max_instances = int(spore_config.get("max_instances", 99))
-        with self._lock:
-            current = sum(
-                1
-                for h in self._workers.values()
-                if h.spore_id == spore_id
-                and h.state in (WorkerState.HATCHING, WorkerState.ACTIVE, WorkerState.STARVING)
-            )
-        if current >= max_instances:
-            raise RuntimeError(
-                f"[SwarmLifecycleManager] Max instances ({max_instances}) reached for "
-                f"spore='{spore_id}'. Cannot hatch another worker."
-            )
-
-        # Approval gate — enforced when spore metadata declares requires_approval
-        if spore_config.get("requires_approval", False):
-            try:
-                approval_mod = importlib.import_module("organs.D_Governance.organs.approval_router")
-                router = approval_mod.ApprovalRouter()
-                result = router.request_approval(
-                    task_id=spore_id,
-                    plan=spore_config,
-                    requester="SwarmLifecycleManager",
-                )
-                if not result.approved:
-                    raise PermissionError(
-                        f"[SwarmLifecycleManager] Worker hatch denied by ApprovalRouter: "
-                        f"spore='{spore_id}' reason='{result.reason}'"
-                    )
-                _log.info(
-                    "[SwarmLifecycleManager] Approval granted for spore='%s' req_id='%s'",
-                    spore_id,
-                    result.request_id,
-                )
-            except (ImportError, AttributeError) as exc:
-                _log.debug("[SwarmLifecycleManager] ApprovalRouter unavailable, skipping: %s", exc)
+        WorkerHatchGatekeeper().enforce_hatch_gates(
+            spore_id=spore_id,
+            spore_config=spore_config,
+            workers=self._workers,
+            lock=self._lock,
+            load_approval_router=lambda: importlib.import_module(
+                "organs.D_Governance.organs.approval_router"
+            ),
+            logger=_log,
+        )
 
         # Register a placeholder in HATCHING state
         placeholder_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
-        placeholder = WorkerHandle(
-            worker_id=placeholder_id,
+        handle = WorkerHatchAttempt().run_hatch(
+            placeholder_id=placeholder_id,
             spore_id=spore_id,
-            pid=-1,
-            state=WorkerState.HATCHING,
+            spore_config=spore_config,
+            task_prompt=task_prompt,
             eu_budget=eu_budget,
-        )
-        with self._lock:
-            self._workers[placeholder_id] = placeholder
-
-        try:
-            self._ensure_result_collector()
-            self._ensure_watchdog()
-            handle = self._hatcher.hatch(
-                spore_config, task_prompt, eu_budget, soul_context=soul_context
-            )
-        except (TypeError, ValueError, AttributeError) as exc:
-            # Remove failed placeholder and propagate
-            with self._lock:
-                self._workers.pop(placeholder_id, None)
-            logger.error(f"[SwarmLifecycleManager] Hatch failed for spore='{spore_id}': {exc}")
-            raise
-
-        # Replace placeholder with the real handle
-        with self._lock:
-            self._workers.pop(placeholder_id, None)
-            self._workers[handle.worker_id] = handle
-            # Track internal-thread workers for list_active_threads()
-            if spore_config.get("handler_type") == "internal_thread":
-                self._thread_worker_ids.add(handle.worker_id)
-
-        # Persist worker to SQLite
-        if self._state_store is not None:
-            try:
-                self._state_store.save_worker(handle)
-            except (AttributeError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error):
-                logger.debug("[SwarmLifecycleManager] State store save_worker failed")
-
-        # Wire watchdog monitoring for this worker
-        self._ensure_watchdog()
-        if self._watchdog is not None:
-            try:
-                self._watchdog.watch(handle)
-            except (TypeError, ValueError, AttributeError) as exc:
-                logger.warning(
-                    f"[SwarmLifecycleManager] Watchdog.watch failed for '{handle.worker_id}': {exc}"
-                )
-
-        logger.info(
-            f"[SwarmLifecycleManager] ✅ Spawned worker='{handle.worker_id}' "
-            f"spore='{spore_id}' pid={handle.pid}"
-        )
-        self._emit_lifecycle_event(
-            "worker.spawned",
-            {"worker_id": handle.worker_id, "spore_id": spore_id, "pid": handle.pid},
+            soul_context=soul_context,
+            workers=self._workers,
+            lock=self._lock,
+            ensure_result_collector=self._ensure_result_collector,
+            ensure_watchdog=self._ensure_watchdog,
+            hatch_worker=lambda config, prompt, budget, context: self._hatcher.hatch(
+                config,
+                prompt,
+                budget,
+                soul_context=context,
+            ),
+            logger=logger,
         )
 
-        # Wire bos://D-Memory/store — persist agent metadata cross-domain.
-        # Uses importlib so D-Memory remains an optional dependency.
-        self._store_agent_metadata_via_bos(handle.worker_id, spore_id, handle.pid)
-
-        return handle
+        return WorkerHatchFinalizer().finalize_hatch(
+            placeholder_id=placeholder_id,
+            handle=handle,
+            spore_id=spore_id,
+            handler_type=spore_config.get("handler_type"),
+            workers=self._workers,
+            thread_worker_ids=self._thread_worker_ids,
+            lock=self._lock,
+            persist_worker=(
+                self._state_store.save_worker if self._state_store is not None else None
+            ),
+            ensure_watchdog=self._ensure_watchdog,
+            watch_worker=(
+                (lambda worker: self._watchdog.watch(worker))
+                if self._watchdog is not None
+                else (lambda worker: self._watchdog.watch(worker) if self._watchdog else None)
+            ),
+            emit_lifecycle_event=self._emit_lifecycle_event,
+            store_agent_metadata=self._store_agent_metadata_via_bos,
+            logger=logger,
+        )
 
     def _store_agent_metadata_via_bos(self, worker_id: str, spore_id: str, pid: int) -> None:
         """Persist spawned-worker metadata via bos://D-Memory/store.
@@ -1156,48 +1023,12 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def _governance_state_from_handle(self, handle: WorkerHandle):
         """Rebuild a GovernanceState from handle attributes."""
-        from nucleus.interfaces.lineage_governance import (
-            GovernanceAction,
-            GovernanceState,
-            GovernanceStatus,
-            InvalidGovernanceTransition,
-        )
-
-        status_raw = str(getattr(handle, "governance_status", "") or "ACTIVE").upper()
-        try:
-            status = GovernanceStatus(status_raw)
-        except ValueError:
-            status = GovernanceStatus.ACTIVE
-
-        state = GovernanceState(status=status)
-        history = getattr(handle, "governance_history", [])
-        if not isinstance(history, list):
-            return state
-        if history and status is not GovernanceStatus.ACTIVE:
-            state = GovernanceState()
-        for item in history:
-            if not isinstance(item, dict) or "action" not in item:
-                continue
-            try:
-                state.apply_action(
-                    GovernanceAction(str(item["action"]).upper()),
-                    actor_id=str(item.get("actor_id", "")),
-                    reason=str(item.get("reason", "")),
-                    occurred_at=str(item.get("occurred_at", "")) or None,
-                )
-            except (InvalidGovernanceTransition, ValueError):
-                continue
-        if not history:
-            state.status = status
-        return state
+        return WorkerGovernanceController.rebuild_governance_state(handle)
 
     @staticmethod
     def _project_governance_state_onto_handle(handle: WorkerHandle, governance_state) -> None:
         """Persist governance status/history back onto a live handle."""
-        handle.governance_status = governance_state.status.value
-        handle.governance_history = [
-            event.to_dict() for event in governance_state.history
-        ]
+        WorkerGovernanceController.project_onto_handle(handle, governance_state)
 
     def _emit_lifecycle_event(self, event_type: str, payload: dict) -> None:
         """Emit a lifecycle event on the EventBus. Best-effort; never disrupts core logic."""

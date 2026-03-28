@@ -210,6 +210,40 @@ class TestHatch:
         eu_passed = call_args[0][2]  # third positional: eu_budget
         assert eu_passed == 999.0
 
+    def test_hatch_rejects_when_max_instances_reached(self, mgr):
+        """hatch() blocks when the live worker count already meets max_instances."""
+        limited_spore = _make_spore_config()
+        limited_spore["max_instances"] = 1
+        mgr._spore_registry.get_spore.return_value = limited_spore
+        existing = _make_handle(worker_id="worker_existing", spore_id="test-spore")
+        mgr._workers[existing.worker_id] = existing
+
+        with pytest.raises(RuntimeError, match="Max instances \\(1\\) reached"):
+            mgr.hatch("test-spore", "task", eu_budget=100.0)
+
+        mgr._hatcher.hatch.assert_not_called()
+
+    def test_hatch_raises_permission_error_when_approval_denied(self, mgr):
+        """hatch() respects ApprovalRouter denial when the spore requires approval."""
+        gated_spore = _make_spore_config()
+        gated_spore["requires_approval"] = True
+        mgr._spore_registry.get_spore.return_value = gated_spore
+        approval_module = MagicMock()
+        approval_module.ApprovalRouter.return_value.request_approval.return_value = MagicMock(
+            approved=False,
+            reason="review denied",
+            request_id="req-42",
+        )
+
+        with patch(
+            "organs.D_Execution.organs.swarm_lifecycle_manager.importlib.import_module",
+            return_value=approval_module,
+        ):
+            with pytest.raises(PermissionError, match="review denied"):
+                mgr.hatch("test-spore", "task", eu_budget=100.0)
+
+        mgr._hatcher.hatch.assert_not_called()
+
 
 # ===========================================================================
 # 2. spawn()
