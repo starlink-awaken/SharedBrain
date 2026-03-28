@@ -57,7 +57,7 @@ _IMPACT_APPROVAL_THRESHOLD = 0.3
 # Default thresholds (used when GovernanceEngine policy not present)
 _DEFAULT_ERROR_THRESHOLD = 5
 _DEFAULT_SLOW_EXECUTION_THRESHOLD_MS = 1000
-_THRESHOLD_FALLBACK_ERRORS = (sqlite3.Error, TypeError, ValueError)
+_THRESHOLD_FALLBACK_ERRORS = (Exception,)
 
 
 @dataclass
@@ -109,6 +109,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
         """
         super().__init__(config)
         self._governance_engine = governance_engine
+        self._approval_queue: "ApprovalQueue | None" = None
 
     def _get_thresholds(self) -> tuple[int, int]:
         """Load thresholds from GovernanceEngine policy or fall back to defaults.
@@ -262,7 +263,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
             )
 
         except (ValueError, AttributeError, TypeError, KeyError) as e:
-            _log.error(f"Self evolution failed: {e}")
+            _log.error("Self evolution failed: %s", e)
             return self._create_error_result(e)
 
     def _analyze_patterns(self, historical_data: dict) -> dict[str, Any]:
@@ -427,16 +428,22 @@ class SelfEvolutionOperation(ICognitiveOperation):
         Returns:
             List of submitted ApprovalItem IDs
         """
-        from organs.D_Governance.organs.approval_queue import ApprovalQueue
+        try:
+            from organs.D_Governance.organs.approval_queue import ApprovalQueue
+        except ImportError:
+            _log.warning(
+                "[op6] ApprovalQueue not available — skipping approval routing for %d suggestions",
+                len(suggestions),
+            )
+            return []
 
         submitted_ids: list[str] = []
-        queue: ApprovalQueue | None = None
 
         for suggestion in suggestions:
             impact = suggestion.get("estimated_impact", 0.0)
             if impact > _IMPACT_APPROVAL_THRESHOLD:
-                if queue is None:
-                    queue = ApprovalQueue()
+                if self._approval_queue is None:
+                    self._approval_queue = ApprovalQueue()
 
                 proposal = OptimizationProposal(
                     suggestion_id=suggestion.get("suggestion_id", "unknown"),
@@ -464,7 +471,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
                     "proposal_data": proposal.to_dict(),
                 }
 
-                item = queue.request_approval(
+                item = self._approval_queue.request_approval(
                     action=action,
                     context=context,
                     requester="op6_self_evolution",

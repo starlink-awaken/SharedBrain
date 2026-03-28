@@ -230,22 +230,33 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
     # Permission checking (RBAC + sacred paths)
     # ------------------------------------------------------------------
 
-    def check_permission(self, subject: object, action: str, resource: str) -> bool:
+    def check_permission(
+        self, subject: object, action: str, resource: str, *, fast_track: bool = False
+    ) -> bool:
         """Check if an agent is permitted to perform an operation on a resource.
 
         Evaluates RBAC rules, sacred paths, and threat level in sequence.
+
+        Args:
+            subject:     Agent identifier (e.g. worker_id, user principal).
+            action:     Operation being requested (e.g. "write", "crystallize").
+            resource:    Target resource path or URI.
+            fast_track:  When True, sacred-path violations are logged but not
+                         blocked, and Safe-Mode restrictions are waived. Use
+                         this for high-confidence, low-risk operations (e.g.
+                         crystallization with Ω ≥ 0.90).
 
         **Fail-closed semantics**: any error during RBAC evaluation — including
         missing role definitions, DB failures, and unexpected exceptions — causes
         the method to return ``False``.
         """
         # ── Safe-Mode guard: only @Prime may act under TL5 ──────────────────
-        if ImmunityGuard._safe_mode_active and subject != "@Prime":
+        if ImmunityGuard._safe_mode_active and subject != "@Prime" and not fast_track:
             _log.warning("⛔ [D-Immunity] Safe Mode: blocking %s %s %s", subject, action, resource)
             return False
 
         # ── Sacred-path write-protect ─────────────────────────────────────
-        if action in ("write", "execute", "delete", "modify"):
+        if action in ("write", "execute", "delete", "modify", "crystallize"):
             for sacred in SACRED_PATHS:
                 if sacred in resource:
                     try:
@@ -257,7 +268,9 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
                         )
                     except (sqlite3.Error, OSError, RuntimeError, AttributeError):
                         pass
-                    return False
+                    # Fast-track: log but do not block
+                    if not fast_track:
+                        return False
 
         # ── RBAC evaluation ───────────────────────────────────────────────
         try:

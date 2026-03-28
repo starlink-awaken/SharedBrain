@@ -129,7 +129,11 @@ class FamilyHiveNetwork(BaseMembrane):
             )
 
     def register_member(
-        self, twin_id: str, member_name: str, role: str = "member"
+        self,
+        twin_id: str,
+        member_name: str,
+        role: str = "member",
+        permissions: list[str] | None = None,
     ) -> FamilyHiveNode:
         """Register a new member in the family hive network.
 
@@ -137,6 +141,7 @@ class FamilyHiveNetwork(BaseMembrane):
             twin_id: Unique identifier of the digital twin.
             member_name: Display name of the member.
             role: Role assigned to the member (default: 'member').
+            permissions: List of permission strings granted to the member.
 
         Returns:
             The newly created FamilyHiveNode.
@@ -146,7 +151,7 @@ class FamilyHiveNetwork(BaseMembrane):
             twin_id=twin_id,
             member_name=member_name,
             role=role,
-            permissions=[],
+            permissions=permissions if permissions is not None else [],
             trust_level=TrustLevel.ACQUAINTANCE,
         )
         with self._lock:
@@ -377,11 +382,9 @@ class DelegationChainManager(BaseMembrane):
     BOS-URI:
       - bos://hive/delegate  — delegate action
       - bos://hive/revoke    — revoke action
-
-    max_chain_depth = 3 (S5 公理: 用户主权优先)
     """
 
-    MAX_CHAIN_DEPTH: int = 3
+    CHAIN_DEPTH_MAX: int = 5  # S5 公理: 用户主权优先
 
     def __init__(
         self,
@@ -407,7 +410,7 @@ class DelegationChainManager(BaseMembrane):
         return {
             "organ": "DelegationChainManager",
             "domain": "D-Governance",
-            "max_chain_depth": self.MAX_CHAIN_DEPTH,
+            "max_chain_depth": self.CHAIN_DEPTH_MAX,
         }
 
     def get_registry_info(self) -> dict[str, Any]:
@@ -450,7 +453,10 @@ class DelegationChainManager(BaseMembrane):
         effective_checker: Callable[[str, str], bool] | None = _permission_check
         if effective_checker is None and self._hive_network is not None:
             def _hive_checker(from_id: str, perm: str) -> bool:
-                node = self._hive_network._nodes.get(from_id)
+                nodes = getattr(self._hive_network, "_nodes", None)
+                if nodes is None:
+                    return False
+                node = nodes.get(from_id)
                 return node is not None and perm in node.permissions
             effective_checker = _hive_checker
 
@@ -466,6 +472,21 @@ class DelegationChainManager(BaseMembrane):
                     raise PermissionError(
                         f"Twin '{from_twin_id}' does not hold permission '{perm}' and cannot delegate it"
                     )
+        # Validate chain depth before adding
+        existing_chains = self.get_delegation_chain(from_twin_id)
+        current_depth = max((c.chain_depth for c in existing_chains if c.delegator == from_twin_id), default=0)
+        proposed_depth = current_depth + 1
+        if proposed_depth > self.CHAIN_DEPTH_MAX:
+            _log.warning(
+                "[Delegation] Chain depth limit exceeded: %s (max=%d, proposed=%d)",
+                from_twin_id,
+                self.CHAIN_DEPTH_MAX,
+                proposed_depth,
+            )
+            raise ValueError(
+                f"Delegation chain depth limit exceeded for '{from_twin_id}' "
+                f"(max={self.CHAIN_DEPTH_MAX}, proposed={proposed_depth})"
+            )
         chain = DelegationChain(
             chain_id=str(uuid.uuid4()),
             delegator=from_twin_id,
@@ -473,7 +494,7 @@ class DelegationChainManager(BaseMembrane):
             scope=scope,
             permissions=permissions,
             expires_at=expires_at,
-            chain_depth=1,
+            chain_depth=proposed_depth,
         )
         with self._lock:
             self._chains[chain.chain_id] = chain

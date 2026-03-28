@@ -249,7 +249,7 @@ def register_governance_routes(router: Any) -> None:
     async def _approval_queue_handler(uri: str, params: dict | None = None) -> Any:
         try:
             from organs.D_Governance.organs.approval_queue import ApprovalQueue, RiskLevel
-            queue = ApprovalQueue()
+            queue = ApprovalQueue.get_instance()
             parsed = BOSUri.parse(uri)
             params = params or {}
 

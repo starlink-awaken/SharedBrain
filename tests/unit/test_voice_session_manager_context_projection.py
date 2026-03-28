@@ -128,15 +128,17 @@ def test_voice_session_manager_registers_read_only_snapshot_helpers() -> None:
         intent_digestor=None,
         config=VoiceConfig(provider_type="voice-session"),
     )
+    try:
+        snapshot = get_voice_session_snapshot(manager.session_id)
+        listed = list_voice_session_snapshots()
 
-    snapshot = get_voice_session_snapshot(manager.session_id)
-    listed = list_voice_session_snapshots()
-
-    assert snapshot is not None
-    assert snapshot["session_id"] == manager.session_id
-    assert snapshot["surface_role"] == "voice"
-    assert snapshot["queue_depth"] == 0
-    assert any(item["session_id"] == manager.session_id for item in listed)
+        assert snapshot is not None
+        assert snapshot["session_id"] == manager.session_id
+        assert snapshot["surface_role"] == "voice"
+        assert snapshot["queue_depth"] == 0
+        assert any(item["session_id"] == manager.session_id for item in listed)
+    finally:
+        manager.unregister_session()
 
 
 def test_voice_session_reset_cleans_result_bus_subscriptions() -> None:

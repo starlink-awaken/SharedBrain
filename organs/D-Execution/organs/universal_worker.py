@@ -161,11 +161,65 @@ class UniversalWorker(AgentDaemonBase):
     # Real execution handlers
     # ------------------------------------------------------------------
 
+    # 允许的命令白名单（可扩展）
+    _ALLOWED_COMMANDS: frozenset[str] = frozenset({
+        "ls", "cat", "echo", "pwd", "cd", "mkdir", "rmdir", "cp", "mv", "rm",
+        "find", "grep", "awk", "sed", "sort", "uniq", "wc", "head", "tail",
+        "diff", "cmp", "stat", "file", "dirname", "basename", "realpath",
+        "python3", "python", "node", "ruby", "perl", "bash", "sh", "zsh",
+    })
+
+    # 危险 shell metacharacters（命令注入检测）
+    _DANGEROUS_CHARS = frozenset(";|&$`\\\"'<>(){}[]!#*?")
+
+    def _is_command_safe(self, command: str) -> tuple[bool, str]:
+        """验证命令安全性。
+
+        Returns:
+            (is_safe, error_message)
+        """
+        import shlex
+
+        # 提取第一个 token 作为命令名
+        parts = shlex.split(command, posix=True)
+        if not parts:
+            return False, "Empty command"
+
+        cmd_name = parts[0]
+        # 支持绝对路径命令（如 /usr/bin/python3）
+        cmd_base = cmd_name.split("/")[-1] if "/" in cmd_name else cmd_name
+
+        if cmd_base not in self._ALLOWED_COMMANDS:
+            return False, f"Command '{cmd_base}' not in whitelist"
+
+        # 检查危险字符
+        if any(char in command for char in self._DANGEROUS_CHARS):
+            # 允许 | (管道) 和 && (组合) 在特定情况下
+            # 但拒绝 ; & $ ` 等直接 shell 注入
+            dangerous_found = set(command) & set("$`\\\"';&|<>")
+            if dangerous_found:
+                return False, f"Dangerous characters found: {dangous_found!r}"
+
+        return True, ""
+
     def _handle_direct_exec(self, payload: dict[str, Any]) -> dict[str, Any]:
-        """直接执行 shell 命令 (shell=True)"""
+        """直接执行 shell 命令 (shell=True)，带输入验证"""
         command = payload["command"]
         cwd = payload.get("cwd", ".")
         timeout = payload.get("timeout", 30)
+
+        # 安全验证
+        is_safe, error_msg = self._is_command_safe(command)
+        if not is_safe:
+            _log.warning("[!] direct_exec blocked: %s (command=%r)", error_msg, command)
+            return {
+                "status": "FAILED",
+                "stdout": "",
+                "stderr": f"Command rejected: {error_msg}",
+                "returncode": -1,
+                "agent_id": self.agent_id,
+                "timestamp": time.time(),
+            }
 
         _log.info("[>] direct_exec: %s (cwd=%s, timeout=%ss)", command, cwd, timeout)
         try:

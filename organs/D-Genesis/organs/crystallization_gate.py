@@ -215,28 +215,33 @@ class CrystallizationGate(
                 f"allowed archetypes tree '{_ARCHETYPE_BASE}'."
             )
 
-        # ── Fast-track: skip guard for Ω ≥ 0.90 ──────────────────────────────
+        # ── Guard check: always runs; fast-track uses relaxed policy ──────────
         fast_track = proposal.omega_score >= FAST_TRACK_THRESHOLD
 
-        if not fast_track and _guard is not None:
+        if _guard is not None:
             try:
                 allowed = _guard.check_permission(
                     subject=proposal.worker_id,
-                    action="write",
+                    action="crystallize",
                     resource=proposal.target_path,
+                    fast_track=fast_track,
                 )
                 if not allowed:
                     _log.info(
-                        f"🛑 [CrystallizationGate] ImmunityGuard denied write for "
+                        f"🛑 [CrystallizationGate] ImmunityGuard denied crystallize for "
                         f"worker={proposal.worker_id} path={proposal.target_path}"
                     )
                     return False
             except (AttributeError, RuntimeError, OSError) as exc:
-                # Guard unavailable — log and proceed cautiously (non-fast-track)
                 if os.environ.get("BOS_DEBUG"):
                     _log.info("⚠️ [CrystallizationGate] Guard check error: %s", exc)
-                # Fail safe: deny commit if guard throws
-                return False
+                # Fail safe: deny commit if guard throws (non-fast-track)
+                if not fast_track:
+                    return False
+                _log.info(
+                    f"⚠️ [CrystallizationGate] Fast-track proceeding despite guard error "
+                    f"for worker={proposal.worker_id}"
+                )
 
         # ── Delegate to ArchetypeWriter ───────────────────────────────────────
         try:
@@ -275,17 +280,29 @@ class CrystallizationGate(
 
         fast_track = proposal.omega_score >= FAST_TRACK_THRESHOLD
 
-        if not fast_track and _guard is not None:
+        if _guard is not None:
             try:
                 allowed = _guard.check_permission(
                     subject=proposal.worker_id,
-                    action="write",
+                    action="crystallize",
                     resource=proposal.target_path,
+                    fast_track=fast_track,
                 )
                 if not allowed:
+                    _log.info(
+                        f"🛑 [CrystallizationGate] ImmunityGuard denied crystallize for "
+                        f"worker={proposal.worker_id} path={proposal.target_path}"
+                    )
                     return False
-            except (AttributeError, RuntimeError, OSError):
-                return False
+            except (AttributeError, RuntimeError, OSError) as exc:
+                if os.environ.get("BOS_DEBUG"):
+                    _log.info("⚠️ [CrystallizationGate] Guard check error: %s", exc)
+                if not fast_track:
+                    return False
+                _log.info(
+                    f"⚠️ [CrystallizationGate] Fast-track proceeding despite guard error "
+                    f"for worker={proposal.worker_id}"
+                )
 
         try:
             written_path = self._writer.write(proposal, bundle)

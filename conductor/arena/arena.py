@@ -11,13 +11,23 @@ Summary: Backward-compatible import shim for the arena harness now owned by D-Ex
 ---
 """
 
-from organs.D_Execution.organs.arena_harness import (
-    Arena,
-    BenchmarkResult,
-    Scenario,
-    ScenarioResult,
-    make_standard_scenarios,
-)
+try:
+    from organs.D_Execution.organs.arena_harness import (
+        Arena,
+        BenchmarkResult,
+        Scenario,
+        ScenarioResult,
+        make_standard_scenarios,
+    )
+except ImportError:
+    # Fallback: real implementation lives under D-Harness
+    from organs.D_Harness.organs.arena.arena_harness import (
+        Arena,
+        BenchmarkResult,
+        Scenario,
+        ScenarioResult,
+        make_standard_scenarios,
+    )
 
 __all__ = [
     "Arena",

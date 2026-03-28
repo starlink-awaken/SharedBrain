@@ -1,8 +1,14 @@
+import os
 import time
 
 import pytest
 
 from organs.D_Execution.organs.hybrid_classifier import HybridIntentClassifier
+
+
+def _has_ollama() -> bool:
+    """Check if Ollama service is configured via BOS_OLLAMA_URL."""
+    return bool(os.environ.get("BOS_OLLAMA_URL"))
 
 
 class TestHybridClassifierPerformance:
@@ -72,10 +78,7 @@ class TestHybridClassifierPerformance:
         qps = len(queries) / duration
         assert qps > 10, f"Throughput too low: {qps} QPS"
 
-    @pytest.mark.skipif(
-        True,  # Skip by default (requires Ollama)
-        reason="Requires Ollama service to be running"
-    )
+    @pytest.mark.skipif(not _has_ollama(), reason="Requires Ollama (set BOS_OLLAMA_URL)")
     def test_l2_path_latency_with_llm(self):
         """Test that L2 (LLM) path completes in <500ms P50."""
         classifier = HybridIntentClassifier(enable_llm=True)

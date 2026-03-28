@@ -49,6 +49,8 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
+_shared_instance: "ApprovalQueue | None" = None
+
 
 # ---------------------------------------------------------------------------
 # Risk level enum
@@ -193,6 +195,20 @@ class ApprovalQueue(BaseMembrane):
         self._audit_trail: Any = None  # Lazy-loaded
         self.status = "ACTIVE"
         _log.info("ApprovalQueue initialised")
+
+    @staticmethod
+    def get_instance() -> "ApprovalQueue":
+        """Return the shared ApprovalQueue singleton."""
+        global _shared_instance
+        if _shared_instance is None:
+            _shared_instance = ApprovalQueue()
+        return _shared_instance
+
+    @staticmethod
+    def reset_instance() -> None:
+        """Reset the shared instance (for testing)."""
+        global _shared_instance
+        _shared_instance = None
 
     # ------------------------------------------------------------------
     # Audit trail lazy loader

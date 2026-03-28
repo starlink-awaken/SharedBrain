@@ -279,6 +279,54 @@ class GovernanceEngine:
     def _now() -> str:
         return datetime.now(UTC).isoformat()
 
+    @staticmethod
+    def evaluate_condition(actual: Any, condition_str: str) -> bool:
+        """Evaluate a comparison condition against an actual value.
+
+        Supports: ==, !=, >, <, >=, <=
+
+        Args:
+            actual: The actual value from context.
+            condition_str: Condition specifier, e.g. ">= 5", "== high", "!= 0".
+
+        Returns:
+            True if the condition passes, False otherwise.
+        """
+        import re
+
+        # 匹配操作符和值，支持 >= <= != > < 等
+        match = re.match(r"^(==|!=|>=|<=|>|<)\s*(.+)$", condition_str.strip())
+        if not match:
+            # fallback: 无操作符时按相等判断
+            return actual == condition_str
+
+        op, raw_value = match.group(1), match.group(2).strip()
+
+        # 尝试将值解析为数字（int 或 float）
+        try:
+            expected = int(raw_value)
+        except ValueError:
+            try:
+                expected = float(raw_value)
+            except ValueError:
+                expected = raw_value
+
+        # 根据操作符执行对应比较
+        if op == "==":
+            return actual == expected
+        if op == "!=":
+            return actual != expected
+        if op == ">":
+            return actual > expected
+        if op == "<":
+            return actual < expected
+        if op == ">=":
+            return actual >= expected
+        if op == "<=":
+            return actual <= expected
+
+        return False
+
     def _row_to_policy(self, row: sqlite3.Row) -> GovernancePolicy:
         return GovernancePolicy(
             id=row["id"],
@@ -469,12 +517,12 @@ class GovernanceEngine:
             "timestamp": self._now(),
         }
 
-        # Evaluate conditions
-        for key, expected in conditions.items():
+        # Evaluate conditions — supports ==, !=, >, <, >=, <=
+        for key, condition_spec in conditions.items():
             actual = context.get(key)
-            if actual != expected:
+            if not self.evaluate_condition(actual, str(condition_spec)):
                 result["matched"] = False
-                result["reason"] = f"Condition mismatch: {key}={actual} != {expected}"
+                result["reason"] = f"Condition failed: {key}={actual}, condition={condition_spec}"
                 break
 
         # Execute actions if matched
