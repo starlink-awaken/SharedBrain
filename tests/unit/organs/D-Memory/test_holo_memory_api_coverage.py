@@ -12,6 +12,18 @@ from pathlib import Path
 from organs.D_Memory.organs.holo_memory_api import HoloMemoryAPI
 
 
+def _make_api() -> HoloMemoryAPI:
+    """Create a HoloMemoryAPI with isolated temp DB paths (avoids SQLite lock conflicts)."""
+    tmp = tempfile.TemporaryDirectory()
+    hot = Path(tmp.name) / "hot.db"
+    warm = Path(tmp.name) / "warm.db"
+    cold = Path(tmp.name) / "cold.db"
+    api = HoloMemoryAPI(hot_db_path=str(hot), warm_db_path=str(warm), cold_db_path=str(cold))
+    # Attach cleanup so the temp dir is freed after each test
+    api._test_tmpdir = tmp  # type: ignore[attr-defined]
+    return api
+
+
 class TestHoloMemoryAPIInit:
     """Test HoloMemoryAPI initialization."""
 
@@ -45,7 +57,7 @@ class TestHoloMemoryAPIStoreHot:
 
     def test_store_hot_basic(self):
         """Test basic hot memory storage."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("test_key", "test_value")
 
         result = api.recall("test_key")
@@ -56,7 +68,7 @@ class TestHoloMemoryAPIStoreHot:
 
     def test_store_hot_with_importance(self):
         """Test hot storage with importance parameter."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("key1", "value1", importance=0.9)
 
         result = api.recall("key1")
@@ -64,7 +76,7 @@ class TestHoloMemoryAPIStoreHot:
 
     def test_store_hot_with_tags(self):
         """Test hot storage with tags."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("key2", "value2", tags=["tag1", "tag2"])
 
         result = api.recall("key2")
@@ -73,7 +85,7 @@ class TestHoloMemoryAPIStoreHot:
 
     def test_store_hot_sacred(self):
         """Test hot storage with sacred flag."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("key3", "value3", sacred=True)
 
         result = api.recall("key3")
@@ -85,7 +97,7 @@ class TestHoloMemoryAPIStoreWarm:
 
     def test_store_warm_basic(self):
         """Test basic warm memory storage."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_warm("warm_key", "warm_value")
 
         result = api.recall("warm_key")
@@ -96,7 +108,7 @@ class TestHoloMemoryAPIStoreWarm:
 
     def test_store_warm_with_tags(self):
         """Test warm storage with tags."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_warm("warm2", "value2", tags=["warm_tag"])
 
         result = api.recall("warm2")
@@ -104,7 +116,7 @@ class TestHoloMemoryAPIStoreWarm:
 
     def test_store_warm_with_metadata(self):
         """Test warm storage with metadata."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_warm("warm3", "value3", metadata={"meta": "data"})
 
         result = api.recall("warm3")
@@ -117,7 +129,7 @@ class TestHoloMemoryAPIRecordFact:
 
     def test_record_fact_basic(self):
         """Test basic fact recording."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         fact_id = api.record_fact("subject", "predicate", "object")
 
         assert fact_id is not None
@@ -125,7 +137,7 @@ class TestHoloMemoryAPIRecordFact:
 
     def test_record_fact_with_metadata(self):
         """Test fact recording with metadata."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         fact_id = api.record_fact("sub2", "pred2", "obj2", metadata={"key": "value"})
 
         assert fact_id is not None
@@ -136,7 +148,7 @@ class TestHoloMemoryAPIPromote:
 
     def test_promote_existing_key(self):
         """Test promoting an existing hot key to warm."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("promo_key", "promo_value")
 
         success = api.promote_to_warm("promo_key")
@@ -144,12 +156,12 @@ class TestHoloMemoryAPIPromote:
 
         # Note: promote_to_warm copies to warm but hot may still have the key
         # Verify warm has the data by checking warm DB directly
-        row = api._warm_db.fetch_one("SELECT key FROM warm_entries WHERE key = ?", ("promo_key",))
+        row = api._warm_db.fetch_one("SELECT key FROM warm_entries WHERE key = ?", ("promo_key",))  # type: ignore[attr-defined]
         assert row is not None
 
     def test_promote_nonexistent_key(self):
         """Test promoting a non-existent key."""
-        api = HoloMemoryAPI()
+        api = _make_api()
 
         success = api.promote_to_warm("nonexistent")
         assert success is False
@@ -160,7 +172,7 @@ class TestHoloMemoryAPIRecall:
 
     def test_recall_from_hot(self):
         """Test recalling data from hot tier."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("recall_hot", "value_hot")
 
         result = api.recall("recall_hot")
@@ -169,7 +181,7 @@ class TestHoloMemoryAPIRecall:
 
     def test_recall_from_warm(self):
         """Test recalling data from warm tier."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_warm("recall_warm", "value_warm")
 
         result = api.recall("recall_warm")
@@ -178,7 +190,7 @@ class TestHoloMemoryAPIRecall:
 
     def test_recall_nonexistent(self):
         """Test recalling non-existent data."""
-        api = HoloMemoryAPI()
+        api = _make_api()
 
         result = api.recall("nonexistent_key")
         assert result is None
@@ -189,7 +201,7 @@ class TestHoloMemoryAPISearch:
 
     def test_search_hot(self):
         """Test searching hot memory."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("search_key", "search_value", tags=["search_tag"])
 
         results = api.search("search")
@@ -198,7 +210,7 @@ class TestHoloMemoryAPISearch:
 
     def test_search_warm(self):
         """Test searching warm memory."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_warm("search_warm_key", "search_warm_value")
 
         results = api.search("search_warm")
@@ -206,7 +218,7 @@ class TestHoloMemoryAPISearch:
 
     def test_search_with_limit(self):
         """Test search with limit parameter."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("limit_key", "limit_value")
 
         results = api.search("limit", limit=5)
@@ -218,7 +230,7 @@ class TestHoloMemoryAPIStats:
 
     def test_get_stats(self):
         """Test getting statistics."""
-        api = HoloMemoryAPI()
+        api = _make_api()
         api.store_hot("stat_key", "stat_value")
         api.store_warm("stat_warm", "stat_warm_value")
 
@@ -235,7 +247,7 @@ class TestHoloMemoryAPIHealth:
 
     def test_health_check(self):
         """Test health check returns valid status."""
-        api = HoloMemoryAPI()
+        api = _make_api()
 
         health = api.health_check()
         assert "status" in health

@@ -37,6 +37,10 @@ ALLOWED_CROSS_DOMAIN_IMPORTS = frozenset({
     ("organs/D-Execution/organs/engine/event_bus.py", "organs.D_Monitoring.organs.topology_graph"),
     # D-Harvest -> D-Execution: 事件类型与 EventBus BOSEvent 契约对齐
     ("organs/D_Harvest/integration/events.py", "organs.D_Execution.organs.engine.event_bus"),
+    # D-Execution -> D-Harness: workflow_engine_v4 使用 CrystallizationEngine 进行结果验证
+    ("organs/D-Execution/organs/workflow_engine_v4.py", "organs.D_Harness.organs.validation.crystallization_engine"),
+    # D-Execution -> D-Harness: __init__ 导出 arena harness 公开类型 (合法集成点)
+    ("organs/D-Execution/organs/__init__.py", "organs.D_Harness.organs.arena.arena_harness"),
 })
 
 

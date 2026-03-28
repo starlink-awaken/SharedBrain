@@ -54,7 +54,10 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/30-user-guides
 - [31-holo-swarm-manual.md](31-holo-swarm-manual.md)
 - [32-operator-manual.md](32-operator-manual.md)
 - [33-cli-guide.md](33-cli-guide.md)
-- [36-governance-cockpit-demo.md](36-governance-cockpit-demo.md)
+- [36-governance-cockpit-demo.md](36-governance-cockpit-demo.md) — Governance Cockpit 正式入口
+- [37-governance-cockpit-demo-showcase.html](37-governance-cockpit-demo-showcase.html) — 静态样板页
+
+> 运行示例：`python demos/tools/run_all_demos.py --only governance-cockpit`
 
 ## 🔄 如何更新本文件
 

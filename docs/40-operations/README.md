@@ -59,6 +59,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/40-operations/
 
 - [41-bootstrap-usage.md](41-bootstrap-usage.md) — 启动使用
 - [42-deployment-guide.md](42-deployment-guide.md) — 部署指南
+- [43-slo-baseline.md](43-slo-baseline.md) — SLO 基线
 - [46-runbook.md](46-runbook.md) — 运维手册
 - [60-troubleshooting-guide.md](60-troubleshooting-guide.md) — 故障排查
 
