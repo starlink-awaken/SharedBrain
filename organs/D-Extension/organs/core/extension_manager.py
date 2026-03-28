@@ -5,10 +5,10 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
-Domain: D-Execution
+Domain: D-Extension
 Summary: 'Extension Manager - Unified management for all extension sources'
 Tags: [extension, manager, lifecycle, orchestration, cli]
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Extension/AGENTS.md
 ---
 """
 
@@ -19,7 +19,7 @@ from __future__ import annotations
 # =============================================================================
 # Execution_Organ ≡ Extension_Manager
 # 内涵 ≝ {Install, Update, Remove, Configure, Monitor}
-# 外延 ≝ {m | m ∈ D-Execution ∧ manages(m, Extension_Lifecycle)}
+# 外延 ≝ {m | m ∈ D-Extension ∧ manages(m, Extension_Lifecycle)}
 # 功能 ⊢ {Unified_Lifecycle, Source_Abstraction, Health_Monitoring, EU_Tracking}
 # =============================================================================
 import asyncio
@@ -33,6 +33,8 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Extension.organs.core.extension_registry_store import ExtensionRegistryStore
+from organs.D_Extension.organs.core.extension_state_reader import ExtensionStateReader
 
 # from nucleus.Z_Microkernel.organs.uri_registrar import URIRoutingTable
 
@@ -122,7 +124,7 @@ class ExtensionManager(BaseMembrane):
     Extension Manager - Unified management for all extension sources.
 
     Architecture Compliance:
-    - Located in D-Execution (L3) ✅
+    - Located in D-Extension (L3) ✅
     - Integrates ExtensionLoader, MarketClient, GitIntegration, Discovery ✅
     - Uses BOS-URI for cross-domain calls ✅
     - Tracks EU consumption ✅
@@ -144,7 +146,7 @@ class ExtensionManager(BaseMembrane):
         registry_file: Path | None = None,
         auto_security: bool = True,
     ):
-        super().__init__(metadata_path="organs/D_Execution/organs/extension_manager.py")
+        super().__init__(metadata_path="organs/D-Extension/organs/core/extension_manager.py")
 
         self.extensions_dir = extensions_dir or self.EXTENSIONS_DIR
         self.extensions_dir.mkdir(parents=True, exist_ok=True)
@@ -154,6 +156,8 @@ class ExtensionManager(BaseMembrane):
 
         # Extension registry
         self._extensions: dict[str, InstalledExtension] = {}
+        self._registry_store = ExtensionRegistryStore(self.registry_file)
+        self._state_reader = ExtensionStateReader(self._extensions, self._save_registry)
         self._load_registry()
 
         # Component references (lazy loaded)
@@ -170,84 +174,12 @@ class ExtensionManager(BaseMembrane):
 
     def _load_registry(self) -> None:
         """Load extension registry from disk."""
-        if not self.registry_file.exists():
-            return
-
-        try:
-            with open(self.registry_file, encoding="utf-8") as f:
-                data = json.load(f)
-
-            for ext_data in data.get("extensions", []):
-                ext = InstalledExtension(
-                    id=ext_data["id"],
-                    name=ext_data["name"],
-                    version=ext_data["version"],
-                    source=ExtensionSource(ext_data["source"]),
-                    source_ref=ext_data["source_ref"],
-                    state=ExtensionState(ext_data["state"]),
-                    install_path=Path(ext_data["install_path"]),
-                    author=ext_data.get("author", ""),
-                    description=ext_data.get("description", ""),
-                    capabilities=ext_data.get("capabilities", []),
-                    tags=ext_data.get("tags", []),
-                    eu_cost=ext_data.get("eu_cost", 0.0),
-                    installed_at=ext_data.get("installed_at", time.time()),
-                    updated_at=ext_data.get("updated_at"),
-                    last_error=ext_data.get("last_error"),
-                    instance_id=ext_data.get("instance_id"),
-                    current_eu_spent=ext_data.get("current_eu_spent", 0.0),
-                    total_invocations=ext_data.get("total_invocations", 0),
-                    owner_id=ext_data.get("owner_id", ""),
-                    parent_node_id=ext_data.get("parent_node_id", ""),
-                    run_mode=ext_data.get("run_mode", "collective"),
-                    risk_tier=ext_data.get("risk_tier", "standard"),
-                    governance_scope=ext_data.get("governance_scope", ""),
-                    tool_permissions=ext_data.get("tool_permissions", []),
-                    memory_mounts=ext_data.get("memory_mounts", []),
-                )
-                self._extensions[ext.id] = ext
-
-        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as e:
-            _log.error("Failed to load registry: %s", e)
+        self._extensions = self._registry_store.load()
+        self._state_reader = ExtensionStateReader(self._extensions, self._save_registry)
 
     def _save_registry(self) -> None:
         """Save extension registry to disk."""
-        data = {
-            "extensions": [
-                {
-                    "id": ext.id,
-                    "name": ext.name,
-                    "version": ext.version,
-                    "source": ext.source.value,
-                    "source_ref": ext.source_ref,
-                    "state": ext.state.value,
-                    "install_path": str(ext.install_path),
-                    "author": ext.author,
-                    "description": ext.description,
-                    "capabilities": ext.capabilities,
-                    "tags": ext.tags,
-                    "eu_cost": ext.eu_cost,
-                    "installed_at": ext.installed_at,
-                    "updated_at": ext.updated_at,
-                    "last_error": ext.last_error,
-                    "instance_id": ext.instance_id,
-                    "current_eu_spent": ext.current_eu_spent,
-                    "total_invocations": ext.total_invocations,
-                    "owner_id": ext.owner_id,
-                    "parent_node_id": ext.parent_node_id,
-                    "run_mode": ext.run_mode,
-                    "risk_tier": ext.risk_tier,
-                    "governance_scope": ext.governance_scope,
-                    "tool_permissions": ext.tool_permissions,
-                    "memory_mounts": ext.memory_mounts,
-                }
-                for ext in self._extensions.values()
-            ]
-        }
-
-        self.registry_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.registry_file, "w") as f:
-            json.dump(data, f, indent=2)
+        self._registry_store.save(self._extensions)
 
     # =====================================================================
     # Component Accessors
@@ -257,7 +189,7 @@ class ExtensionManager(BaseMembrane):
         """Lazy load extension loader."""
         if self._extension_loader is None:
             try:
-                from organs.D_Execution.organs.extension_loader import ExtensionLoader
+                from organs.D_Extension.organs.core.extension_loader import ExtensionLoader
                 self._extension_loader = ExtensionLoader()
             except ImportError:
                 _log.error("Extension loader not available")
@@ -772,7 +704,7 @@ class ExtensionManager(BaseMembrane):
             return False
 
         try:
-            from organs.D_Execution.organs.extension_loader import ExtensionSource
+            from organs.D_Extension.organs.core.extension_loader import ExtensionSource
 
             source = ExtensionSource(
                 source_type="local",
@@ -821,25 +753,19 @@ class ExtensionManager(BaseMembrane):
 
     def list_installed(self) -> list[InstalledExtension]:
         """List all installed extensions."""
-        return list(self._extensions.values())
+        return self._state_reader.list_installed()
 
     def get(self, extension_id: str) -> InstalledExtension | None:
         """Get installed extension by ID."""
-        return self._extensions.get(extension_id)
+        return self._state_reader.get(extension_id)
 
     def find_by_capability(self, capability: str) -> list[InstalledExtension]:
         """Find extensions by capability."""
-        return [
-            ext for ext in self._extensions.values()
-            if capability in ext.capabilities
-        ]
+        return self._state_reader.find_by_capability(capability)
 
     def find_by_tag(self, tag: str) -> list[InstalledExtension]:
         """Find extensions by tag."""
-        return [
-            ext for ext in self._extensions.values()
-            if tag in ext.tags
-        ]
+        return self._state_reader.find_by_tag(tag)
 
     # =====================================================================
     # EU Tracking
@@ -847,25 +773,11 @@ class ExtensionManager(BaseMembrane):
 
     def record_eu_consumption(self, extension_id: str, eu_spent: float) -> None:
         """Record EU consumption for an extension."""
-        if extension_id in self._extensions:
-            self._extensions[extension_id].current_eu_spent += eu_spent
-            self._extensions[extension_id].total_invocations += 1
-            self._save_registry()
+        self._state_reader.record_eu_consumption(extension_id, eu_spent)
 
     def get_eu_stats(self, extension_id: str) -> dict[str, float] | None:
         """Get EU consumption stats for an extension."""
-        ext = self._extensions.get(extension_id)
-        if not ext:
-            return None
-
-        return {
-            "current_eu_spent": ext.current_eu_spent,
-            "total_invocations": ext.total_invocations,
-            "avg_eu_per_invocation": (
-                ext.current_eu_spent / ext.total_invocations
-                if ext.total_invocations > 0 else 0
-            ),
-        }
+        return self._state_reader.get_eu_stats(extension_id)
 
     # =====================================================================
     # Monitoring
