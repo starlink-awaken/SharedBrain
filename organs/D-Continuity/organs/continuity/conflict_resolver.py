@@ -4,7 +4,7 @@ Type: Organ
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Devil'
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Continuity/AGENTS.md
 Layer: L3
 Constraint: '[!!] DETERMINISTIC_CONFLICT_RESOLUTION'
 Summary: 'Deterministic conflict resolution engine — rule-based fallback for @Devil review when LLM is unavailable.'
@@ -31,7 +31,7 @@ _log = logging.getLogger(__name__)
 # =============================================================================
 # DeterministicConflictResolver ≡ Module
 # 内涵 ≝ {Deterministic, Conflict, Resolution, Scoring}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, DeterministicConflictResolver)}
+# 外延 ≝ {e | e ∈ D-Continuity ∧ implements(e, DeterministicConflictResolver)}
 # 功能 ⊢ {Role_Authority, Code_Quality, File_Criticality, Composite_Score,
 #          Deterministic_Review, Resolve_Conflict, Review_With_Fallback}
 # =============================================================================

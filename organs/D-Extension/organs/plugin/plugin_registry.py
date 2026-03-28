@@ -5,7 +5,7 @@ Status: ACTIVE
 Version: 0.0.1
 Owner: '@Forge'
 Layer: L3
-Domain: D-Execution
+Domain: D-Extension
 Summary: 'Plugin registry — centralized discovery, validation, and lifecycle management'
 Tags: [plugin, registry, ecosystem, lifecycle]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
@@ -19,7 +19,7 @@ from __future__ import annotations
 # =============================================================================
 # PluginRegistry ≡ Module
 # 内涵 ≝ {PluginRegistry, RegistryEntry}
-# 外延 ≝ {e | e ∈ D-Execution ∧ uses(e, PluginRegistry)}
+# 外延 ≝ {e | e ∈ D-Extension ∧ uses(e, PluginRegistry)}
 # 功能 ⊢ {Register, Unregister, Discover, Lifecycle, Stats}
 # =============================================================================
 import importlib.util
@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Execution.organs.plugin_base import BosPlugin, PluginState
+from organs.D_Extension.organs.plugin.plugin_base import BosPlugin, PluginState
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +61,7 @@ class PluginRegistry(BaseMembrane):
     """
 
     def __init__(self) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/plugin_registry.py")
+        super().__init__(metadata_path="organs/D-Extension/organs/plugin/plugin_registry.py")
         self._entries: dict[str, RegistryEntry] = {}
         self._stats: dict[str, int] = {
             "total_registered": 0,
@@ -233,7 +233,7 @@ class PluginRegistry(BaseMembrane):
             try:
                 loaded = self._load_file(py_file)
                 count += loaded
-            except (SyntaxError, ImportError, IOError, OSError):  # noqa: BLE001
+            except (SyntaxError, ImportError, OSError):  # noqa: BLE001
                 logger.exception("Failed to load plugins from %s", py_file)
 
         logger.debug("load_from_directory(%r): registered %d plugins", path, count)

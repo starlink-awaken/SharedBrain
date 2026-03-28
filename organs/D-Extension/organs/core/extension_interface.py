@@ -5,10 +5,10 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
-Domain: D-Execution
+Domain: D-Extension
 Summary: 'Unified Extension Interface - Bridges BosPlugin and ISynapseWorker'
 Tags: [extension, interface, bridge, plugin, worker]
-Authority: organs/D_Execution/AGENTS.md
+Authority: organs/D-Extension/AGENTS.md
 ---
 """
 
@@ -19,7 +19,7 @@ from __future__ import annotations
 # =============================================================================
 # D_Execution_Component ≡ Unified_Extension
 # 内涵 ≝ {BosPlugin, ISynapseWorker, Extension_Lifecycle}
-# 外延 ≝ {e | e ∈ D-Execution ∧ extends(e, UnifiedExtension)}
+# 外延 ≝ {e | e ∈ D-Extension ∧ extends(e, UnifiedExtension)}
 # 功能 ⊢ {Unified_Lifecycle, Cross_Domain_Communication, Capability_Registration}
 # =============================================================================
 import logging
@@ -37,7 +37,7 @@ from nucleus.interfaces.synapse import (
 )
 
 # Import BosPlugin base (L3 base)
-from organs.D_Execution.organs.plugin_base import BosPlugin
+from organs.D_Extension.organs.plugin.plugin_base import BosPlugin
 
 _log = logging.getLogger(__name__)
 
@@ -131,7 +131,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     Unified Extension Interface - Bridges Plugin and Worker paradigms.
 
     Architecture Compliance:
-    - Located in D-Execution (L3) ✅
+    - Located in D-Extension (L3) ✅
     - Inherits BosPlugin (L3 lifecycle) ✅
     - Implements ISynapseWorker (L2 interface) ✅
     - Communicates via BOS-URI (no direct D-* imports) ✅

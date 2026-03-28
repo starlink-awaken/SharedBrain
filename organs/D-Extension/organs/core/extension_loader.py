@@ -5,10 +5,10 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
-Domain: D-Execution
+Domain: D-Extension
 Summary: 'Extension Loader - Dynamic loading and lifecycle management for unified extensions'
 Tags: [extension, loader, dynamic, lifecycle, sandbox]
-Authority: organs/D_Execution/AGENTS.md
+Authority: organs/D-Extension/AGENTS.md
 ---
 """
 
@@ -19,7 +19,7 @@ from __future__ import annotations
 # =============================================================================
 # D_Execution_Component ≡ Extension_Loader
 # 内涵 ≝ {Load, Validate, Instantiate, Lifecycle}
-# 外延 ≝ {e | e ∈ D-Execution ∧ loads(e, UnifiedExtension)}
+# 外延 ≝ {e | e ∈ D-Extension ∧ loads(e, UnifiedExtension)}
 # 功能 ⊢ {Dynamic_Loading, Security_Validation, Sandbox_Execution}
 # =============================================================================
 import hashlib
@@ -39,7 +39,7 @@ from typing import Any
 import yaml
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Execution.organs.extension_interface import (
+from organs.D_Extension.organs.core.extension_interface import (
     ExtensionManifest,
     UnifiedExtension,
 )
@@ -102,7 +102,7 @@ class ExtensionLoader(BaseMembrane):
     Extension Loader - Dynamic loading and lifecycle management.
 
     Architecture Compliance:
-    - Located in D-Execution (L3) ✅
+    - Located in D-Extension (L3) ✅
     - Uses BaseMembrane for security integration ✅
     - Communicates via BOS-URI (no direct D-* imports) ✅
     - Integrates with D-Immunity security (Phase 2) ✅
@@ -128,7 +128,7 @@ class ExtensionLoader(BaseMembrane):
     SECURITY_PERMISSIVE = "permissive"  # Reject only critical
 
     def __init__(self, security_policy: str = SECURITY_MODERATE):
-        super().__init__(metadata_path="organs/D_Execution/organs/extension_loader.py")
+        super().__init__(metadata_path="organs/D-Extension/organs/core/extension_loader.py")
 
         self._loaded_extensions: dict[str, UnifiedExtension] = {}
         self._extension_modules: dict[str, Any] = {}

@@ -6,7 +6,7 @@ Version: 1.0.0
 Owner: '@Sisyphus'
 Layer: L3
 Summary: Multi-end conflict resolution (LWW, CRDT merge, and manual arbitration)
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Continuity/AGENTS.md
 ---
 
 """
@@ -168,7 +168,7 @@ class ConflictResolution(BaseMembrane):
         max_history: int = DEFAULT_MAX_HISTORY,
         history_path: str | None = None,
     ) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/conflict_resolution.py")
+        super().__init__(metadata_path="organs/D-Continuity/organs/continuity/conflict_resolution.py")
         self._strategy = strategy
         self._max_history = max_history
         self._history_path = history_path

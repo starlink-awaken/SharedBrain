@@ -6,7 +6,7 @@ Version: 1.0.0
 Owner: '@Sisyphus'
 Layer: L3
 Summary: Context migration protocol with integrity validation
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Continuity/AGENTS.md
 ---
 """
 
@@ -29,7 +29,7 @@ _log = logging.getLogger(__name__)
 # =============================================================================
 # ContextMigration ≡ Context_Transfer
 # 内涵 ≝ {Migrate, Validate, Transfer}
-# 外延 ≝ {m | m ∈ D-Execution ∧ migrates(m, Context)}
+# 外延 ≝ {m | m ∈ D-Continuity ∧ migrates(m, Context)}
 # 功能 ⊢ {Migrate_Memory, Migrate_Preferences, Migrate_Emotion, Validate_Integrity}
 # =============================================================================
 
@@ -125,7 +125,7 @@ class ContextMigration(BaseMembrane):
     """
 
     def __init__(self) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/context_migration.py")
+        super().__init__(metadata_path="organs/D-Continuity/organs/continuity/context_migration.py")
 
     # --------------------------------------------------------------------------
     # Build migration bundle

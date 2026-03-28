@@ -6,7 +6,7 @@ Layer: L3
 Summary: Filesystem-based snapshot manager for workspace state capture and rollback.
 Owner: bos-core
 Version: 1.0.0
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 ---
 """
 
@@ -17,7 +17,7 @@ from __future__ import annotations
 # =============================================================================
 # Snapshot Manager ≡ Manager
 # 内涵 ≝ {Snapshot, Manager}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SnapshotManager)}
+# 外延 ≝ {e | e ∈ D-Harness ∧ implements(e, SnapshotManager)}
 # 功能 ⊢ {Snapshot_Manager, Init_Snapshot, Validate_Manager}
 # =============================================================================
 import json
@@ -102,7 +102,7 @@ class OptimizedSnapshotManager(BaseMembrane):
         storage_path: str | None = None,
         **_: Any,
     ) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/snapshot_manager.py")
+        super().__init__(metadata_path="organs/D-Harness/organs/snapshot/snapshot_manager.py")
         self.base_path = Path(base_path)
         self.base_path.mkdir(parents=True, exist_ok=True)
 

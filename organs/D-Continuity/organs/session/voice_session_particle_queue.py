@@ -33,7 +33,7 @@ class VoiceSessionParticleQueue(BaseMembrane):
     """Execution-owned, in-memory queue for session-aware voice particle handoff."""
 
     def __init__(self) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/voice_session_particle_queue.py")
+        super().__init__(metadata_path="organs/D-Continuity/organs/session/voice_session_particle_queue.py")
         self._lock = threading.RLock()
         self._session_queues: dict[str, list[QueuedSessionParticle]] = {}
 

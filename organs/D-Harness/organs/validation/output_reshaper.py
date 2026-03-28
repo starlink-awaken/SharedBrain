@@ -48,7 +48,7 @@ Constraint: '[!!] AUTO_ADDED_METADATA'
 Summary: 'Auto-generated metadata for output_reshaper.py'
 Tags:
 - auto-metadata
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 ---
 """
 # =============================================================================
@@ -56,7 +56,7 @@ Authority: organs/D-Execution/AGENTS.md
 # =============================================================================
 # Output Reshaper ≡ Module
 # 内涵 ≝ {Output, Reshaper}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, OutputReshaper)}
+# 外延 ≝ {e | e ∈ D-Harness ∧ implements(e, OutputReshaper)}
 # 功能 ⊢ {Output_Reshaper, Init_Output, Validate_Reshaper}
 # =============================================================================
 
@@ -103,7 +103,7 @@ class _LegacyReshaper(BaseMembrane):
     CHARS_PER_TOKEN = 4
 
     def __init__(self) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/output_reshaper.py")
+        super().__init__(metadata_path="organs/D-Harness/organs/validation/output_reshaper.py")
         self.max_chars = self.MAX_TOKENS_ESTIMATE * self.CHARS_PER_TOKEN
 
     def reshape(self, response: dict[str, Any], cmd_executed: str) -> dict[str, Any]:
