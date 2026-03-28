@@ -47,7 +47,7 @@ _slo_recorder: Any = None
 _log = logging.getLogger(__name__)
 
 # Import from mesh routing module
-from nucleus.interfaces.bos_uri import BOSUri
+from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 from nucleus.Z_Microkernel.mesh.routing import LRUCache
 
 

@@ -22,7 +22,7 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 try:
-    from nucleus.interfaces.trace_context import TraceContext, get_current_trace
+    from nucleus.Z_Spore.interfaces.trace_context import TraceContext, get_current_trace
     from nucleus.Z_Microkernel.organs.traced_decorator import traced
 
     _TRACING_AVAILABLE = True

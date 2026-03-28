@@ -24,7 +24,7 @@ import time
 from abc import abstractmethod
 from typing import Any
 
-from nucleus.interfaces.bos_uri import BOSUri
+from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 from .tool_interface_contract import ToolConfig, ToolRequest, ToolResult, ToolStatus
 

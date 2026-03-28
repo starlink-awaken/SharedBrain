@@ -17,7 +17,7 @@ import uuid
 from datetime import UTC, datetime
 from enum import Enum
 
-from nucleus.interfaces.contracts.control_plane_work_items import (
+from nucleus.Z_Spore.interfaces.contracts.control_plane_work_items import (
     DecisionRecord,
 )
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge

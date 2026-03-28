@@ -30,7 +30,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
-from nucleus.interfaces.swarm import (
+from nucleus.Z_Spore.interfaces.swarm import (
     ISwarmLifecycle,
     TaskResult,
     WorkerBundle,
@@ -684,7 +684,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         reason: str,
     ) -> dict[str, Any]:
         """Apply a runtime governance action to a currently tracked worker."""
-        from nucleus.interfaces.lineage_governance import GovernanceAction
+        from nucleus.Z_Spore.interfaces.lineage_governance import GovernanceAction
 
         normalized_action = GovernanceAction(str(action).upper())
 
@@ -1156,7 +1156,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def _governance_state_from_handle(self, handle: WorkerHandle):
         """Rebuild a GovernanceState from handle attributes."""
-        from nucleus.interfaces.lineage_governance import (
+        from nucleus.Z_Spore.interfaces.lineage_governance import (
             GovernanceAction,
             GovernanceState,
             GovernanceStatus,

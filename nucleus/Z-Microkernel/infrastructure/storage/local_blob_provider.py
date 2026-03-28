@@ -23,7 +23,7 @@ from __future__ import annotations
 import logging
 import os
 
-from nucleus.interfaces.storage import IBlobProvider
+from nucleus.Z_Spore.interfaces.storage import IBlobProvider
 
 from .storage_exceptions import EntityNotFoundError, StorageConnectionError
 

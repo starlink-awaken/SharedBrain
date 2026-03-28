@@ -275,7 +275,7 @@ def _register_rate_limiter() -> None:
     """
     try:
         mod = importlib.import_module("organs.D_Immunity.organs.persistent_rate_limiter")
-        from nucleus.interfaces.rate_limiter import register_rate_limiter  # noqa: PLC0415
+        from nucleus.Z_Spore.interfaces.rate_limiter import register_rate_limiter  # noqa: PLC0415
 
         register_rate_limiter(mod.PersistentRateLimiter())
         _log.info("✅ [Daemon] Rate limiter registered (PersistentRateLimiter).")

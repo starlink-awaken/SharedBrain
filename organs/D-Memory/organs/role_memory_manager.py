@@ -14,7 +14,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from nucleus.interfaces.memory_mount import MemoryMount
+from nucleus.Z_Spore.interfaces.memory_mount import MemoryMount
 from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
 from .role_memory_model import MemoryItem, MemoryType, RoleMemoryContext

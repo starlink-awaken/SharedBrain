@@ -196,8 +196,8 @@ def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -
     synapse_id = None
 
     try:
-        from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
-        from nucleus.interfaces.synapse import ISynapseWorker
+        from nucleus.Z_Spore.interfaces.synapse import AgentCard as SynapseAgentCard
+        from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker
         from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
 
         # Create a minimal ISynapseWorker adapter for this process worker
@@ -212,7 +212,7 @@ def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -
                 )
 
             def accept(self, envelope):
-                from nucleus.interfaces.synapse import Receipt
+                from nucleus.Z_Spore.interfaces.synapse import Receipt
 
                 return Receipt(envelope_id=envelope.id)
 

@@ -39,7 +39,7 @@ _log = logging.getLogger(__name__)
 
 # Try to import BOSUri, fallback to simple parser
 try:
-    from nucleus.interfaces.bos_uri import BOSUri
+    from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 except ImportError:
     BOSUri = None
 

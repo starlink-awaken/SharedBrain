@@ -3,7 +3,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.bos_uri import BOSUri as BOSUri
+from nucleus.Z_Spore.interfaces.bos_uri import BOSUri as BOSUri
 from nucleus.Z_Spore.engine.metrics import counter as counter
 from nucleus.Z_Spore.engine.metrics import gauge as gauge
 from nucleus.Z_Spore.engine.metrics import histogram as histogram

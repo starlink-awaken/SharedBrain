@@ -39,6 +39,6 @@ def test_organs_llm_synapse_adapter_source_avoids_path_hacks() -> None:
     assert "sys.path.insert" not in source
     assert re.search(r"^\s*from synapse import", source, re.MULTILINE) is None
     assert (
-        "from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt"
+        "from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt"
         in source
     )

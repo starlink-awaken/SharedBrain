@@ -1,0 +1,43 @@
+name: Architecture Layer Validation
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  validate-layers:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Validate Architecture Layers
+      run: |
+        echo "🔍 Validating architecture layer isolation..."
+        python bin/validate_layer_isolation.py
+        exit_code=$?
+        if [ $exit_code -ne 0 ]; then
+          echo ""
+          echo "❌ Architecture layer violations detected!"
+          echo "Please fix the violations or update the baseline if intentional."
+          exit 1
+        fi
+        echo "✅ All architecture layer checks passed!"
+    
+    - name: Check L0 Violations Only
+      run: |
+        echo "🔍 Checking for L0 (Z-Spore) violations..."
+        output=$(python bin/validate_layer_isolation.py 2>&1)
+        l0_violations=$(echo "$output" | grep "L0 (Z-Spore):" | awk '{print $3}')
+        if [ "$l0_violations" -ne 0 ]; then
+          echo "❌ L0 violations found: $l0_violations"
+          echo "L0 (Z-Spore) must have 0 violations - this is a hard requirement!"
+          exit 1
+        fi
+        echo "✅ No L0 violations - architecture foundation is clean!"

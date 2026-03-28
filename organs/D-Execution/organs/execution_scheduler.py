@@ -137,7 +137,7 @@ class QueueFullError(Exception):
 # Structured error support (TD-004) — import best-effort to keep scheduler
 # self-contained in environments where nucleus path isn't configured yet.
 try:
-    from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
+    from nucleus.Z_Spore.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
 
     _STRUCTURED_ERRORS_AVAILABLE = True
 except ImportError:  # pragma: no cover

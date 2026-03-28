@@ -27,7 +27,7 @@ import logging
 import threading
 from typing import Any
 
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 from nucleus.Z_Microkernel.organs.async_utils import run_sync
 

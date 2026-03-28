@@ -712,7 +712,7 @@ class CommitteeFactory:
     @classmethod
     def from_role_files(cls, role_dir: str | Path, name: str, purpose: str) -> Committee:
         """Build a committee from role YAML/MD files in a directory."""
-        from nucleus.interfaces.role_registry import get_role_registry  # noqa: PLC0415
+        from nucleus.Z_Spore.interfaces.role_registry import get_role_registry  # noqa: PLC0415
 
         registry = get_role_registry()
         roles_data = registry.list_roles()

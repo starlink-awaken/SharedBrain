@@ -168,7 +168,7 @@ class ExecutionCoordinator(BaseMembrane):
         # Downstream organs still perform their own membrane checks.
 
         try:
-            from nucleus.interfaces.bos_uri import BOSUri
+            from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
             parsed = BOSUri.parse(uri)
             domain = parsed.domain

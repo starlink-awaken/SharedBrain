@@ -1,105 +1,25 @@
-# ---
-# domain: nucleus
-# layer: Z-Microkernel
-# type: interface_facade
-# status: active
-# ---
-"""
-Facade for nucleus.interfaces exports.
-
-This module provides a stable import path for internal components
-that need to access interfaces without directly importing from
-nucleus.interfaces, maintaining layer isolation.
-
-TODO(ARCH): All imports should migrate to BOS-URI based interfaces.
-"""
-
-from __future__ import annotations
-
-from . import (
-    ActionType as ActionType,
-)
-from . import (
-    AgentCard as AgentCard,
-)
-from . import (
-    BosError as BosError,
-)
-from . import (
-    EntityNotFoundError as EntityNotFoundError,
-)
-from . import (
-    ErrorCatalog as ErrorCatalog,
-)
-from . import (
-    ErrorDomain as ErrorDomain,
-)
-from . import (
-    ErrorSeverity as ErrorSeverity,
-)
-from . import (
-    IBlobProvider as IBlobProvider,
-)
-from . import (
-    IMemory as IMemory,
-)
-from . import (
-    IOrgan as IOrgan,
-)
-from . import (
-    IRelationalProvider as IRelationalProvider,
-)
-from . import (
-    IRole as IRole,
-)
-from . import (
-    ISecurity as ISecurity,
-)
-from . import (
-    ISynapseWorker as ISynapseWorker,
-)
-from . import (
-    IWorker as IWorker,
-)
-from . import (
-    MessageEnvelope as MessageEnvelope,
-)
-from . import (
-    Permission as Permission,
-)
-from . import (
-    Receipt as Receipt,
-)
-from . import (
-    Role as Role,
-)
-from . import (
-    SoulSchema as SoulSchema,
-)
-from . import (
-    TransactionFailedError as TransactionFailedError,
+"""Facade: Re-export from Z-Spore interfaces (TD-023 migration)."""
+from nucleus.Z_Spore.interfaces.facade import (  # noqa: F401
+    ActionType,
+    AgentCard,
+    BosError,
+    EntityNotFoundError,
+    ErrorCatalog,
+    ErrorDomain,
+    ErrorSeverity,
+    IBlobProvider,
+    IMemory,
+    IOrgan,
+    IRelationalProvider,
+    IRole,
+    ISecurity,
+    ISynapseWorker,
+    IWorker,
+    MessageEnvelope,
+    Permission,
+    Receipt,
+    Role,
+    SoulSchema,
+    TransactionFailedError,
 )
 
-__all__ = [
-    "IOrgan",
-    "IWorker",
-    "IMemory",
-    "ISecurity",
-    "ActionType",
-    "IRole",
-    "Role",
-    "SoulSchema",
-    "Permission",
-    "BosError",
-    "EntityNotFoundError",
-    "TransactionFailedError",
-    "ErrorCatalog",
-    "ErrorDomain",
-    "ErrorSeverity",
-    "IBlobProvider",
-    "IRelationalProvider",
-    "ISynapseWorker",
-    "AgentCard",
-    "MessageEnvelope",
-    "Receipt",
-]

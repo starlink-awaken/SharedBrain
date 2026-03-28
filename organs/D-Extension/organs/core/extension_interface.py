@@ -28,8 +28,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 # Import ISynapseWorker from nucleus (L2 interface)
-from nucleus.interfaces.node_registration_view import NodeRegistrationView
-from nucleus.interfaces.synapse import (
+from nucleus.Z_Spore.interfaces.node_registration_view import NodeRegistrationView
+from nucleus.Z_Spore.interfaces.synapse import (
     AgentCard,
     ISynapseWorker,
     MessageEnvelope,
@@ -305,7 +305,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
 
         Optional async counterpart to accept().
         """
-        from nucleus.interfaces.synapse import MessageEnvelope as ME
+        from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope as ME
 
         self._active_tasks += 1
         self._current_load = self._active_tasks / self._max_concurrency

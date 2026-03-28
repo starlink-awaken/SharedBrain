@@ -13,7 +13,7 @@ import logging
 import os
 from pathlib import Path
 
-from nucleus.interfaces.swarm import (
+from nucleus.Z_Spore.interfaces.swarm import (
     CrystalProposal,
     ICrystallizationEngine,
     WorkerBundle,

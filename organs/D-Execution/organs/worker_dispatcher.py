@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from organs.D_Execution.organs.voice_session_particle_queue import QueuedSessionParticle
 
 try:
-    from nucleus.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
+    from nucleus.Z_Spore.interfaces.structured_error import ErrorCatalog as _ErrorCatalog
 
     _STRUCTURED_ERRORS_AVAILABLE = True
 except ImportError:  # pragma: no cover
@@ -182,7 +182,7 @@ class WorkerDispatcher:
         target = self.resolve_target(tid, cap)
         if target:
             _log.info("📡 [Orchestrator] 发射物理任务: %s → %s", summary, target)
-            from nucleus.interfaces.synapse import MessageEnvelope
+            from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
             payload: dict[str, Any] = {"task_id": tid, "summary": summary, "action": "execute"}
             if handoff_context:
@@ -594,7 +594,7 @@ class WorkerDispatcher:
         if self._swarm_manager is None:
             return None
         try:
-            from nucleus.interfaces.swarm import WorkerBundle, WorkerState
+            from nucleus.Z_Spore.interfaces.swarm import WorkerBundle, WorkerState
 
             handle = self._swarm_manager.get_handle(worker_id)
             if handle.state in (WorkerState.REAPED, WorkerState.CRYSTALLIZING):

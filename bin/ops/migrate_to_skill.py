@@ -24,7 +24,6 @@ def migrate_file(file_path: str, output_dir: str):
         return
 
     # Load module dynamically to inspect it
-    sys.path.insert(0, str(p.parent))
     module_name = p.stem
     try:
         # Import directly from file path

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 
-from nucleus.interfaces.swarm import WorkerBundle
+from nucleus.Z_Spore.interfaces.swarm import WorkerBundle
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================

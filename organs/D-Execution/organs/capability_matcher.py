@@ -46,7 +46,7 @@ _log = logging.getLogger(__name__)
 
 # ── Swarm interface imports ────────────────────────────────────────────────────
 try:
-    from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+    from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 except ImportError:
     # Graceful degradation for isolated test runs
     import time as _time

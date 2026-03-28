@@ -15,7 +15,7 @@ from collections.abc import Callable
 from aiohttp import web
 
 try:
-    from nucleus.interfaces.trace_context import (
+    from nucleus.Z_Spore.interfaces.trace_context import (
         TraceContext,
         clear_trace,
         start_trace,
@@ -215,7 +215,7 @@ class _APIRoutingMixin:
                 raw_trace_header = request.headers.get("X-Trace-ID")
                 if raw_trace_header:
                     trace_ctx = TraceContext.from_header(raw_trace_header)
-                    from nucleus.interfaces.trace_context import _current_trace as _tc_var
+                    from nucleus.Z_Spore.interfaces.trace_context import _current_trace as _tc_var
 
                     _tc_var.set(trace_ctx)
                 else:

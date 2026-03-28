@@ -182,7 +182,7 @@ def agent_send_envelope(envelope) -> str:
     # organs.D_Immunity wires the concrete limiter at startup via
     # register_rate_limiter(); if not yet wired we fail-open (no import violation).
     try:
-        from nucleus.interfaces.rate_limiter import get_registered_rate_limiter  # noqa: PLC0415
+        from nucleus.Z_Spore.interfaces.rate_limiter import get_registered_rate_limiter  # noqa: PLC0415
 
         limiter = get_registered_rate_limiter()
         if limiter is not None:
@@ -244,7 +244,7 @@ def agent_send_envelope(envelope) -> str:
 
 def agent_receive_envelopes(target) -> list:
     """Receive pending MessageEnvelopes for target"""
-    from nucleus.interfaces.synapse import MessageEnvelope
+    from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
     envelopes = []
     try:

@@ -30,7 +30,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from nucleus.interfaces.node_registration_view import NodeRegistrationView
+from nucleus.Z_Spore.interfaces.node_registration_view import NodeRegistrationView
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 

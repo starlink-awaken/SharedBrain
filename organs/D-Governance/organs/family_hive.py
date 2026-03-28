@@ -36,7 +36,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
-from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
+from nucleus.Z_Spore.interfaces.base_membrane import BaseMembrane  # noqa: F401
 
 _log = logging.getLogger(__name__)
 _FACT_GRAPH_OPERATIONAL_ERRORS = (OSError, RuntimeError, sqlite3.Error)

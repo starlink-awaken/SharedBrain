@@ -235,11 +235,51 @@ print(f"\n🧹 Disposed. Final state: {final_state}")   # OrganState.DISPOSED
 | Goal | Where to look |
 |------|--------------|
 | Full API reference | [API Reference](../60-api/) |
+| Dashboard 2.0 API | [Dashboard API](../60-api/dashboard-v2-api.md) |
+| Smart Assistant API | [Assistant API](../60-api/smart-assistant-api.md) |
 | In-depth developer guide | [Developer Guide](../50-reference/51-developer-guide.md) |
 | Architecture diagrams | [Architecture](../20-architecture/) |
 | CLI tool reference | [CLI Guide](../30-user-guides/33-cli-guide.md) |
 | Contributing guidelines | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | System soul / mission | [`SOUL.md`](../SOUL.md) |
+
+## New in v8.1.0 — Try Dashboard 2.0 & Smart Assistant
+
+### Dashboard 2.0
+
+Real-time monitoring with <10ms load time:
+
+```bash
+# Open dashboard in browser
+open http://localhost:7420/dashboard-v2/
+
+# Or use the CLI
+bin/bos dashboard open
+```
+
+Features:
+- Live metrics from all organs (D-Execution, D-Harvest, D-Gateway, D-Voice)
+- WebSocket streaming for real-time updates
+- Intelligent alerting with configurable rules
+
+### Smart Assistant
+
+Natural language interface for B-OS:
+
+```bash
+# Start interactive assistant mode
+bin/bos assistant
+
+# Or send a single command
+bin/bos assistant ask "What's the status of D-Harvest?"
+```
+
+Try these commands:
+- `"Hello"` — Greeting
+- `"What's the system status?"` — Overall health
+- `"What is D-Execution?"` — Organ information
+- `"Start D-Gateway"` — Execute action (requires operator role)
+- `"help"` — List available commands
 
 ### Suggested Exploration Order
 

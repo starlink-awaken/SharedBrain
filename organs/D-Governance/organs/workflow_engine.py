@@ -36,7 +36,7 @@ from typing import Any, TypeVar
 F = TypeVar("F", bound=Callable[..., object])
 
 try:
-    from nucleus.interfaces.trace_context import (
+    from nucleus.Z_Spore.interfaces.trace_context import (
         TraceContext,
         get_current_trace,
         start_trace,

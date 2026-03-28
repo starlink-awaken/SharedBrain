@@ -20,7 +20,7 @@ import time
 
 import httpx
 
-from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
 from organs.D_Memory.organs.config import BosConfig
 from organs.D_Memory.organs.holo_memory import MNode
 from organs.D_Memory.organs.services.prompts import (

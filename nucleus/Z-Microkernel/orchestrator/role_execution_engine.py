@@ -38,7 +38,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
 
 def _get_synapse_registry_factory() -> Any:

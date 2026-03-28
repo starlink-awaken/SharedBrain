@@ -15,7 +15,7 @@ from collections.abc import Iterator
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from nucleus.interfaces.synapse import MessageEnvelope
+    from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
     from organs.D_Immunity.organs.persistent_rate_limiter import PersistentRateLimiter
 
 try:
@@ -357,7 +357,7 @@ class RedisEventBus(BaseMembrane):
         Yields:
             MessageEnvelope
         """
-        from nucleus.interfaces.synapse import MessageEnvelope
+        from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
         # 创建消费者组
         group_name = f"consumers:{target}"

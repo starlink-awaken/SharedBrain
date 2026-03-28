@@ -43,7 +43,7 @@ import logging
 from collections.abc import Callable
 from typing import Any, TypeVar
 
-from nucleus.interfaces.trace_context import (
+from nucleus.Z_Spore.interfaces.trace_context import (
     TraceContext,
     TraceSpan,
     clear_trace,

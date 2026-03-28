@@ -338,7 +338,7 @@ class A2AProtocol(BaseMembrane):
         返回 MessageEnvelope 实例，或在无法导入时返回 None。
         """
         try:
-            from nucleus.interfaces.synapse import MessageEnvelope
+            from ...interfaces.synapse import MessageEnvelope
         except ImportError:
             try:
                 from synapse import MessageEnvelope  # type: ignore[no-redef]

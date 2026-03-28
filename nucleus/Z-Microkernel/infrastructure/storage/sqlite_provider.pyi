@@ -2,7 +2,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.storage import IRelationalProvider as IRelationalProvider
+from nucleus.Z_Spore.interfaces.storage import IRelationalProvider as IRelationalProvider
 
 from .storage_exceptions import StorageConnectionError as StorageConnectionError
 from .storage_exceptions import TransactionFailedError as TransactionFailedError

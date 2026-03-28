@@ -33,7 +33,7 @@ import logging
 import os
 import time
 
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
 _log = logging.getLogger(__name__)
 

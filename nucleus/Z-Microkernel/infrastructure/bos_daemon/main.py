@@ -57,7 +57,7 @@ except ImportError:
 # Logging — structured JSON via logging_config (OPS-03)
 # ---------------------------------------------------------------------------
 try:
-    from nucleus.interfaces.logging_config import setup_logging as _setup_logging
+    from nucleus.Z_Spore.interfaces.logging_config import setup_logging as _setup_logging
 
     _bos_log_level = os.environ.get("BOS_LOG_LEVEL", "INFO")
     _log = _setup_logging("bos_daemon", level=_bos_log_level, json_output=True)

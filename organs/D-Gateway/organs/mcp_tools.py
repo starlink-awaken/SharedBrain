@@ -21,7 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from nucleus.interfaces.surface_contract import (
+from nucleus.Z_Spore.interfaces.surface_contract import (
     SurfaceContract,
     SurfaceContractError,
     SurfaceIngressKind,
@@ -37,7 +37,7 @@ except ImportError:
     _psutil = None  # type: ignore[assignment]
     _HAS_PSUTIL = False
 try:
-    from nucleus.interfaces.swarm import TaskResult  # noqa: F401
+    from nucleus.Z_Spore.interfaces.swarm import TaskResult  # noqa: F401
 
     ResultBus = __import__(
         "organs.D_Execution.organs.engine.result_bus", fromlist=["ResultBus"]

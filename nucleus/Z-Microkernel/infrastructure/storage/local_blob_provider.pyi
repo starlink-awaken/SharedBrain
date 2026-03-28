@@ -1,6 +1,6 @@
 from _typeshed import Incomplete
 
-from nucleus.interfaces.storage import IBlobProvider as IBlobProvider
+from nucleus.Z_Spore.interfaces.storage import IBlobProvider as IBlobProvider
 
 from .storage_exceptions import EntityNotFoundError as EntityNotFoundError
 from .storage_exceptions import StorageConnectionError as StorageConnectionError

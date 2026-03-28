@@ -27,7 +27,7 @@ import threading
 from contextlib import contextmanager
 from typing import Any
 
-from nucleus.interfaces.storage import IRelationalProvider
+from nucleus.Z_Spore.interfaces.storage import IRelationalProvider
 
 from .storage_exceptions import StorageConnectionError, TransactionFailedError
 

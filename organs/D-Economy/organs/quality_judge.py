@@ -13,7 +13,7 @@ import re
 
 _log = logging.getLogger(__name__)
 
-from nucleus.interfaces.swarm import TaskResult
+from nucleus.Z_Spore.interfaces.swarm import TaskResult
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================

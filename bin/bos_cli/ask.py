@@ -2,15 +2,16 @@
 ---
 Type: Tool
 Status: ACTIVE
-Version: 1.0.0
+Version: 2.0.0
 Owner: "@Builder"
 Layer: L0
-Summary: "bos ask — natural language interface to B-OS (NL → BOS-URI routing)."
+Summary: "bos ask — natural language interface to B-OS with LLM-based intent classification."
 Tags:
   - cli
   - ask
   - nlp
   - routing
+  - llm
 Authority: bin/bos_cli/AGENTS.md
 ---
 """
@@ -94,11 +95,39 @@ class NLRouter:
 # ---------------------------------------------------------------------------
 
 
+async def _classify_with_llm(query: str) -> dict:
+    """Classify intent using LLMIntentClassifier.
+    
+    Args:
+        query: Natural language query.
+        
+    Returns:
+        Classification result dictionary.
+    """
+    try:
+        from nucleus.Z_Spore.archetypes.intent_classifier_llm import LLMIntentClassifier
+        from organs.D_Execution.organs.llm.intent_adapter import create_intent_classifier
+        
+        # Create LLM-powered classifier
+        llm_provider = create_intent_classifier()
+        classifier = LLMIntentClassifier(llm=llm_provider)
+        
+        result = await classifier.classify(query)
+        return {
+            "intent": result.intent.name,
+            "confidence": result.confidence,
+            "entities": result.entities,
+            "method": result.method,
+        }
+    except ImportError as e:
+        return {"intent": "UNKNOWN", "confidence": 0.0, "error": str(e), "method": "fallback"}
+
+
 def handle_ask(args: object) -> None:
     """Handle ``bos ask "<natural language query>" [--json]``.
 
     Workflow:
-    1. Classify intent complexity.
+    1. Classify intent using LLMIntentClassifier (hybrid rules + LLM).
     2. Route to the appropriate BOS endpoint via :class:`NLRouter`.
     3. Display the result with rich formatting or raw JSON.
 
@@ -106,22 +135,26 @@ def handle_ask(args: object) -> None:
         args: Parsed argument namespace.  Expected attributes:
               ``query`` (str), ``json`` (bool).
     """
+    import asyncio
+    
     query: str = getattr(args, "query", "")
     as_json: bool = getattr(args, "json", False)
+    use_llm: bool = getattr(args, "llm", True)
 
     if not query:
         print_error('No query provided. Usage: bos ask "What is my EU balance?"')
         sys.exit(1)
 
     # --- classify intent ------------------------------------------------
-    try:
-        from nucleus.interfaces.intent_classifier import IntentClassifier
-
-        classifier = IntentClassifier()
-        result = classifier.classify(query)
-        complexity_label = result.complexity.value
-    except ImportError:
-        complexity_label = "unknown"
+    if use_llm:
+        try:
+            classification = asyncio.run(_classify_with_llm(query))
+            complexity_label = f"{classification['intent']}({classification['confidence']:.2f})"
+        except (RuntimeError, TypeError, ValueError) as e:
+            complexity_label = f"error: {e}"
+    else:
+        # Fallback to simple rule-based
+        complexity_label = "rule-based"
 
     # --- route to endpoint ----------------------------------------------
     router = NLRouter()
@@ -212,7 +245,7 @@ def register_ask_parser(subparsers: object) -> None:
     """
     ask_parser = subparsers.add_parser(
         "ask",
-        help="Natural language interface to B-OS",
+        help="Natural language interface to B-OS (LLM-powered intent classification)",
     )
     ask_parser.add_argument(
         "query",
@@ -224,4 +257,17 @@ def register_ask_parser(subparsers: object) -> None:
         action="store_true",
         default=False,
         help="Output raw JSON instead of formatted display",
+    )
+    ask_parser.add_argument(
+        "--llm",
+        dest="llm",
+        action="store_true",
+        default=True,
+        help="Use LLM for intent classification (default: enabled)",
+    )
+    ask_parser.add_argument(
+        "--no-llm",
+        dest="llm",
+        action="store_false",
+        help="Disable LLM, use rule-based classification only",
     )

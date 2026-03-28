@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
 
 try:
     import chromadb

@@ -22,8 +22,8 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from nucleus.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
-from nucleus.interfaces.contracts.control_plane_work_items import (
+from nucleus.Z_Spore.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
+from nucleus.Z_Spore.interfaces.contracts.control_plane_work_items import (
     DecisionProposalRecord,
     DecisionRecord,
 )

@@ -18,8 +18,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from nucleus.interfaces.memory_mount import MemoryMount
-from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+from nucleus.Z_Spore.interfaces.memory_mount import MemoryMount
+from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 
 from .archetype_loader import ArchetypeLoader, get_archetype_loader

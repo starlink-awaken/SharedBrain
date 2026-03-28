@@ -40,7 +40,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
-from nucleus.interfaces.swarm import (
+from nucleus.Z_Spore.interfaces.swarm import (
     IMetabolicMonitor,
     MetabolicReport,
     WorkerHandle,

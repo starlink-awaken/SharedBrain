@@ -15,8 +15,8 @@ implementation and therefore preserves the nucleus -> organs dependency rule.
 
 from dataclasses import dataclass
 
-from nucleus.interfaces.bos_uri_parser import match_bos_pattern
-from nucleus.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
+from nucleus.Z_Spore.interfaces.bos_uri_parser import match_bos_pattern
+from nucleus.Z_Spore.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
 
 
 @dataclass(frozen=True)

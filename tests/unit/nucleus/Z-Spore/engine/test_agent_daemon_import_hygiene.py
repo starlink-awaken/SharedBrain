@@ -39,7 +39,7 @@ def test_agent_daemon_base_source_avoids_synapse_path_hacks() -> None:
     assert 'sys.path.insert(0, _os.path.join(_os.getcwd(), "nucleus/interfaces"))' not in source
     assert "sys.path.append(os.path.join(_root" not in source
     assert re.search(r"^\s*from synapse import", source, re.MULTILINE) is None
-    assert "from nucleus.interfaces.synapse import (" in source
+    assert re.search(r"from \.\.\.interfaces\.synapse import \(", source) is not None
     assert "from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (" in source
     assert "from nucleus.Z_Microkernel.organs.sovereign_shield.rule_interceptor import (" in source
     assert "nucleus.Z_Microkernel.infrastructure.session.workspace_manager" in source

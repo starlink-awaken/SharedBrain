@@ -16,7 +16,7 @@ every decision via DurableMessageBridge for audit trail.
 import logging
 from typing import Any
 
-from nucleus.interfaces.contracts import RolePolicyRecord
+from nucleus.Z_Spore.interfaces.contracts import RolePolicyRecord
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 from nucleus.Z_Microkernel.syscall.role_policy_gate import RolePolicyDecision, RolePolicyGate
 

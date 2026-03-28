@@ -73,7 +73,7 @@ CANONICAL_INTERFACE_IMPORTS = {
         "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"
     ),
     "nucleus/Z-Microkernel/orchestrator/lifecycle/metabolic_watchdog.py": (
-        "from nucleus.interfaces.swarm import ("
+        "from nucleus.Z_Spore.interfaces.swarm import ("
     ),
     "nucleus/Z-Microkernel/infrastructure/monitoring/metabolic_monitor.py": (
         "from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan"

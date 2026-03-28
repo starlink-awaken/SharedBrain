@@ -4,7 +4,7 @@ from typing import Any, TypeVar
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces import IOrgan as IOrgan
+from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 
 class _MockMetric:
     def __init__(self, *args, **kwargs) -> None: ...

@@ -13,7 +13,7 @@ import os
 import time
 from pathlib import Path
 
-from nucleus.interfaces.swarm import CrystalProposal, WorkerBundle
+from nucleus.Z_Spore.interfaces.swarm import CrystalProposal, WorkerBundle
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================

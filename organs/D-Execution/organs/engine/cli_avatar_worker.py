@@ -15,8 +15,8 @@ import os
 import threading
 import time
 
-from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
-from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Spore.interfaces.synapse import AgentCard as SynapseAgentCard
+from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
     agent_ack,
     agent_receive,

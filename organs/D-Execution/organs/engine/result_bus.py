@@ -34,10 +34,10 @@ _log = logging.getLogger(__name__)
 # TYPE_CHECKING guard keeps TaskResult out of the runtime namespace
 # (it is referenced only in docstrings via ~nucleus.interfaces.swarm.TaskResult).
 if TYPE_CHECKING:
-    from nucleus.interfaces.swarm import TaskResult  # noqa: F401
+    from nucleus.Z_Spore.interfaces.swarm import TaskResult  # noqa: F401
 
-from nucleus.interfaces.base_membrane import BaseMembrane  # noqa: F401
-from nucleus.interfaces.paths import ProjectPaths
+from nucleus.Z_Spore.interfaces.base_membrane import BaseMembrane  # noqa: F401
+from nucleus.Z_Spore.interfaces.paths import ProjectPaths
 
 
 @dataclass(frozen=True, slots=True)
@@ -332,8 +332,8 @@ class ResultBus(BaseMembrane):
         reason: str,
     ) -> dict[str, object]:
         """Apply a governance action to persisted/in-memory result records."""
-        from nucleus.interfaces.lineage_compat import lineage_from_result_record
-        from nucleus.interfaces.lineage_governance import GovernanceAction
+        from nucleus.Z_Spore.interfaces.lineage_compat import lineage_from_result_record
+        from nucleus.Z_Spore.interfaces.lineage_governance import GovernanceAction
 
         with sqlite3.connect(self._db_path) as conn:
             conn.row_factory = sqlite3.Row

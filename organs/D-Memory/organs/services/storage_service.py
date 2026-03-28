@@ -16,7 +16,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
 
 try:
     import frontmatter

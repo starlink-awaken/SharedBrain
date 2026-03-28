@@ -16,7 +16,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
 from organs.D_Memory.organs.config import BosConfig
 
 try:

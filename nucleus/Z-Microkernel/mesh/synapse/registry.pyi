@@ -4,7 +4,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker
 
 __all__ = ["SynapseStatus", "SynapseRecord", "SynapseRegistry", "get_synapse_registry"]
 

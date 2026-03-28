@@ -20,7 +20,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from nucleus.interfaces.surface_contract import SurfaceContract
+from nucleus.Z_Spore.interfaces.surface_contract import SurfaceContract
 
 
 class VoiceResult(BaseModel):

@@ -7,6 +7,6 @@
 
 from __future__ import annotations
 
-from nucleus.interfaces.facade import IOrgan as IOrgan  # TODO(ARCH): migrate to BOS-URI
+from ..interfaces.facade import IOrgan as IOrgan  # Migrated to relative import (Phase 4)
 
 __all__ = ["IOrgan"]

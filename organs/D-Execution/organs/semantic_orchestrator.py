@@ -55,7 +55,7 @@ _project_root = str(ProjectPaths.ROOT)
 
 # ── WorkerHandle (optional — only needed when assigning from explicit lists) ──
 try:
-    from nucleus.interfaces.swarm import WorkerHandle  # type: ignore[import]
+    from nucleus.Z_Spore.interfaces.swarm import WorkerHandle  # type: ignore[import]
 except ImportError:
     WorkerHandle = None  # type: ignore[assignment,misc]
 

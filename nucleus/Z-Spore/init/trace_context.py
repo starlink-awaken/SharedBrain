@@ -7,6 +7,6 @@
 
 from __future__ import annotations
 
-from nucleus.interfaces.bos_uri import _TRACE_CONTEXT as _TRACE_CONTEXT
+from ..interfaces.bos_uri import _TRACE_CONTEXT as _TRACE_CONTEXT
 
 __all__ = ["_TRACE_CONTEXT"]

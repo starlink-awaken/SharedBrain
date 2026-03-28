@@ -18,7 +18,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from nucleus.interfaces.contracts import (
+from nucleus.Z_Spore.interfaces.contracts import (
     DeadLetterRecord,
     InboxRecord,
     OutboxRecord,

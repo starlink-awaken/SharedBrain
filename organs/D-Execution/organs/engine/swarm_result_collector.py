@@ -163,7 +163,7 @@ class SwarmResultCollector(BaseMembrane):
         so unrelated traffic routed to this inbox is benign.
         """
         # Resolve TaskResult – deferred import to avoid circular dependencies
-        from nucleus.interfaces.swarm import TaskResult
+        from nucleus.Z_Spore.interfaces.swarm import TaskResult
 
         content = msg.get("content", "")
         payload: dict = {}

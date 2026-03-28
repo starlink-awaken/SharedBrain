@@ -4,7 +4,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces import IOrgan as IOrgan
+from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 
 @dataclass
 class MicrokernelConfig:

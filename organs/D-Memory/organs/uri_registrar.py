@@ -17,7 +17,7 @@ import inspect
 import logging
 from typing import Any
 
-from nucleus.interfaces.bos_uri import BOSUri
+from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 

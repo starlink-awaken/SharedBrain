@@ -61,7 +61,7 @@ def test_register_rate_limiter_wires_implementation():
     with (
         patch.object(importlib, "import_module", side_effect=fake_import),
         patch(
-            "nucleus.interfaces.rate_limiter.register_rate_limiter",
+            "nucleus.Z_Spore.interfaces.rate_limiter.register_rate_limiter",
             side_effect=fake_register,
         ),
     ):

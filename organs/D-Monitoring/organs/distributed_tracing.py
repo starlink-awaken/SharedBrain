@@ -26,7 +26,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from nucleus.interfaces.trace_context import TraceContext, get_current_trace
+from nucleus.Z_Spore.interfaces.trace_context import TraceContext, get_current_trace
 
 if TYPE_CHECKING:
     from collections.abc import Callable

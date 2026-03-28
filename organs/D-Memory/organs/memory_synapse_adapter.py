@@ -26,7 +26,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from nucleus.interfaces.synapse import (
+from nucleus.Z_Spore.interfaces.synapse import (
     AgentCard,
     ISynapseWorker,
     MessageEnvelope,

@@ -73,10 +73,10 @@ __all__ = ["AgentDaemonBase"]
 # for B-OS agent daemon processes.  Subclasses MUST override ``process_task()``.
 
 try:
-    from nucleus.interfaces.synapse import (
+    from ...interfaces.synapse import (
         AgentCard as SynapseAgentCard,
     )
-    from nucleus.interfaces.synapse import (
+    from ...interfaces.synapse import (
         ISynapseWorker,
         MessageEnvelope,
         Receipt,
@@ -553,7 +553,7 @@ class AgentDaemonBase(ISynapseWorker):
             original_summary: Summary string from the incoming envelope payload.
         """
         h = result["handover"]
-        from nucleus.interfaces.synapse import MessageEnvelope
+        from ...interfaces.synapse import MessageEnvelope
 
         reply_env = MessageEnvelope(
             source=self.agent_id,

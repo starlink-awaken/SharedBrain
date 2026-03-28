@@ -81,7 +81,7 @@ except ImportError:
 
 
 try:
-    from nucleus.interfaces.trace_context import (
+    from nucleus.Z_Spore.interfaces.trace_context import (
         TraceContext,
         clear_trace,
         get_current_trace,

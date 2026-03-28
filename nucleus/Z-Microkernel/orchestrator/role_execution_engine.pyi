@@ -4,7 +4,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.synapse import MessageEnvelope as MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope as MessageEnvelope
 
 @dataclass
 class RoleSession:

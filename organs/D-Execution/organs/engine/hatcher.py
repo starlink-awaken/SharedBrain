@@ -22,8 +22,8 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
-from nucleus.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
-from nucleus.interfaces.worker_context import generate_possession_prompt
+from nucleus.Z_Spore.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.worker_context import generate_possession_prompt
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.retry_policy import (
     RetryExhaustedError,
@@ -997,15 +997,15 @@ class Hatcher(BaseMembrane):
         """
         # Lazy import to avoid circular deps at module load time
         try:
-            from nucleus.interfaces.worker_context import WorkerContext, write_worker_context
+            from nucleus.Z_Spore.interfaces.worker_context import WorkerContext, write_worker_context
         except ImportError:
             from worker_context import WorkerContext, write_worker_context  # type: ignore[no-redef]
-        from nucleus.interfaces.collective_orchestration import (
+        from nucleus.Z_Spore.interfaces.collective_orchestration import (
             orchestration_from_worker_context,
         )
-        from nucleus.interfaces.external_onboarding import onboarding_from_worker_context
+        from nucleus.Z_Spore.interfaces.external_onboarding import onboarding_from_worker_context
         try:
-            from nucleus.interfaces.cockpit_mode import (
+            from nucleus.Z_Spore.interfaces.cockpit_mode import (
                 CockpitBinding,
                 apply_cockpit_binding,
             )

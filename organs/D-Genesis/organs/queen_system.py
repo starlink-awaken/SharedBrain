@@ -15,9 +15,9 @@ import logging
 from dataclasses import dataclass
 from typing import Any
 
-from nucleus.interfaces.lineage_governance import LineageRecord
-from nucleus.interfaces.node_assembly import NodeAssemblySpec
-from nucleus.interfaces.template_contracts import (
+from nucleus.Z_Spore.interfaces.lineage_governance import LineageRecord
+from nucleus.Z_Spore.interfaces.node_assembly import NodeAssemblySpec
+from nucleus.Z_Spore.interfaces.template_contracts import (
     HiveTemplate,
     PrototypeTemplate,
     RoleTemplate,

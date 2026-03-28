@@ -55,7 +55,7 @@ def _emit(event_type: str, payload: dict) -> None:
 
 # Lazy imports — avoid circular dependency at module load time
 try:
-    from nucleus.interfaces.swarm import TaskResult  # noqa: F401
+    from nucleus.Z_Spore.interfaces.swarm import TaskResult  # noqa: F401
 except ImportError:
     TaskResult = None  # type: ignore[assignment,misc]
 

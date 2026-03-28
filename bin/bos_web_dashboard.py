@@ -41,9 +41,9 @@ from typing import Any
 # Bootstrap: ensure project root on sys.path
 # ---------------------------------------------------------------------------
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(_PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_PROJECT_ROOT))
+from bin.bos_daemon.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from nucleus.interfaces.surface_contract import SurfaceContract
 

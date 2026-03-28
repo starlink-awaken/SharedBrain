@@ -73,7 +73,7 @@ import uuid
 from collections.abc import Callable
 from typing import Any
 
-from nucleus.interfaces.possession import (
+from nucleus.Z_Spore.interfaces.possession import (
     IPossessionManager,
     PossessionSession,
     PossessionState,

@@ -1,9 +1,9 @@
 from typing import Any
 
-from nucleus.interfaces.synapse import AgentCard as AgentCard
-from nucleus.interfaces.synapse import ISynapseWorker as ISynapseWorker
-from nucleus.interfaces.synapse import MessageEnvelope as MessageEnvelope
-from nucleus.interfaces.synapse import Receipt as Receipt
+from nucleus.Z_Spore.interfaces.synapse import AgentCard as AgentCard
+from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker as ISynapseWorker
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope as MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import Receipt as Receipt
 
 class LLMSynapseAdapter(ISynapseWorker):
     DEFAULT_EU_BUDGET: float

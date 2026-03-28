@@ -10,8 +10,8 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
-from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Spore.interfaces.synapse import AgentCard as SynapseAgentCard
+from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 
 try:

@@ -33,7 +33,7 @@ from enum import Enum
 from threading import Lock
 from typing import Any
 
-from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from nucleus.Z_Microkernel.mesh.synapse.registry import (
     SynapseRecord,
     SynapseRegistry,
