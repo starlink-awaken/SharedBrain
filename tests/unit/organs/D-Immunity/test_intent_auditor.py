@@ -90,3 +90,17 @@ def test_audit_agent_coerces_string_drift_score_below_threshold() -> None:
         "blocked": False,
     }
     assert "agent-string-allowed" not in BaseMembrane._energy_windows
+
+
+def test_intent_auditor_uses_injected_llm_factory() -> None:
+    calls: list[str] = []
+
+    class _Factory:
+        def create(self, provider_name: str) -> _StaticLLM:
+            calls.append(provider_name)
+            return _StaticLLM('{"drift_score": 0.0, "reason": "Aligned actions"}')
+
+    auditor = IntentAuditor(llm_factory=lambda: _Factory())
+
+    assert auditor.llm is not None
+    assert calls == ["ollama"]

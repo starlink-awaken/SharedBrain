@@ -39,9 +39,9 @@ Keywords: [tools, runner, bootstrap, demo-tools]
 
 ```bash
 # 运行所有 demo
-python demos/tools/run_all_demos.py
-python demos/tools/run_all_demos.py --list
-python demos/tools/run_all_demos.py --only governance-cockpit
+python3 demos/tools/run_all_demos.py
+python3 demos/tools/run_all_demos.py --list
+python3 demos/tools/run_all_demos.py --only governance-cockpit
 
 # 运行 Phase 4 demo
 python demos/tools/run_phase4_demo.py
@@ -69,7 +69,8 @@ python demos/01-quickstart/demo_01_system_boot.py
 
 - 依赖：`demos/AGENTS.md`
 - 关联：`demos/examples/`
-- 关联：`docs/30-user-guides/36-governance-cockpit-demo.md`
+- 关联：`demos/README.md`
+- 关联：`demos/tools/DEMO_PACKAGE.md`
 - 可消费：`bin/bos_cli/` 生成的 cockpit bundle / manifest
 
 ## ✅ 验证与测试
@@ -83,7 +84,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate demos/tools/AGENTS.
 ## 📚 文档位置
 
 - Demo 总览：`demos/README.md`
-- Cockpit 指南：`docs/30-user-guides/36-governance-cockpit-demo.md`
+- Cockpit Flow / Runner：`demos/tools/governance_cockpit_demo_flow.py`、`demos/tools/governance_cockpit_demo_runner.py`
 - Demo 包说明：`demos/tools/DEMO_PACKAGE.md`
 
 ## 🔄 如何更新本文件

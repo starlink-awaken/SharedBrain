@@ -757,3 +757,138 @@ State management components emit metrics:
 - `dht_node_count` - DHT ring node count
 
 See [Prometheus Exporter](monitoring/prometheus_exporter.py) for implementation.
+
+---
+
+## Configuration & Database Management (v9.0.0+)
+
+### Overview
+
+Unified configuration and database path management for consistent, maintainable, and observable B-OS deployments.
+
+### Components
+
+| Component | Purpose | Location |
+|-----------|---------|----------|
+| **DatabaseConfig** | Unified database path management | `nucleus/Z_Microkernel/constants/database_config.py` |
+| **SQLiteConfig** | SQLite optimization settings | `nucleus/Z_Microkernel/constants/database_config.py` |
+| **ConnectionPoolConfig** | Connection pool defaults | `nucleus/Z_Microkernel/constants/database_config.py` |
+| **bos_config_validate** | Configuration validation CLI | `bin/bos_config_validate.py` |
+
+### Database Path Management
+
+**Unified Database Directory Structure:**
+```
+~/.bos/data/db/
+├── core/              # Core system databases
+│   └── registry.db
+├── state/             # State management databases
+│   └── state_mgmt.db
+└── organs/            # Domain-specific databases
+    ├── memory/memory.db
+    ├── economy/metabolic.db
+    ├── immunity/audit_log.db
+    └── execution/task_state.db
+```
+
+**Environment Variables:**
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `BOS_ROOT` | `~/.bos` | BOS root directory |
+| `BOS_STATEMGMT_DB` | `~/.bos/data/db/state/state_mgmt.db` | StateMgmt database path |
+| `BOS_REGISTRY_DB` | `~/.bos/data/db/core/registry.db` | Registry database |
+| `BOS_MEMORY_DB` | `~/.bos/data/db/organs/memory/memory.db` | Memory database |
+| `BOS_TEST_MODE` | `0` | Test mode (uses :memory: databases) |
+
+**Usage:**
+```python
+from nucleus.Z_Microkernel.constants import DatabaseConfig
+
+# Get unified database path
+db_path = DatabaseConfig.get_state_mgmt_db()
+# Returns: ~/.bos/data/db/state/state_mgmt.db
+
+# Get component database
+db_path = DatabaseConfig.get_component_db("memory")
+# Returns: ~/.bos/data/db/state/memory/memory.db
+
+# Get custom path via environment
+import os
+os.environ["BOS_STATEMGMT_DB"] = "/custom/path/state.db"
+db_path = DatabaseConfig.get_state_mgmt_db()
+# Returns: /custom/path/state.db
+```
+
+### SQLite Configuration
+
+**Centralized PRAGMA Settings:**
+
+| Setting | Value | Purpose |
+|---------|-------|---------|
+| `journal_mode` | `WAL` | Write-ahead logging for concurrency |
+| `synchronous` | `NORMAL` | Balance between safety and speed |
+| `busy_timeout` | `5000ms` | Wait for locks instead of failing |
+| `cache_size` | `-64000` | 64MB page cache |
+| `journal_size_limit` | `67108864` | 64MB WAL size limit |
+
+**Usage:**
+```python
+from nucleus.Z_Microkernel.constants import SQLiteConfig
+
+# Apply optimizations to connection
+conn = sqlite3.connect(db_path)
+SQLiteConfig.apply_optimizations(conn)
+```
+
+### Configuration Validation
+
+**CLI Tool:**
+```bash
+# Validate all configurations
+python bin/bos_config_validate.py
+
+# Check specific areas
+python bin/bos_config_validate.py --check-db
+python bin/bos_config_validate.py --check-env
+python bin/bos_config_validate.py --check-constants
+```
+
+**Validation Output:**
+```
+============================================================
+  Database Configuration
+============================================================
+  Status: OK
+============================================================
+  Paths:
+    bos_root: /Users/xiamingxing/.bos
+    state_mgmt_db: /Users/xiamingxing/.bos/data/db/state/state_mgmt.db
+    ...
+============================================================
+  ✅ All checks passed!
+============================================================
+```
+
+### Migration from Hardcoded Paths
+
+**Before:**
+```python
+# Hardcoded path
+db_path = str(Path.home() / ".bos" / "state_mgmt.db")
+```
+
+**After:**
+```python
+# Unified configuration
+from nucleus.Z_Microkernel.constants import DatabaseConfig
+db_path = DatabaseConfig.get_state_mgmt_db()
+```
+
+### Benefits
+
+1. **Consistency**: All components use unified path management
+2. **Configurability**: Environment variables for customization
+3. **Testability**: Easy switch to in-memory databases for testing
+4. **Observability**: Validation tools for quick diagnostics
+5. **Performance**: Centralized SQLite optimizations

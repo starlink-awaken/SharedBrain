@@ -14,6 +14,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
+
 from organs.D_Execution.organs.engine.result_bus import ResultBus
 from organs.D_Voice.interfaces.voice_io import VoiceConfig, VoiceResult
 from organs.D_Voice.voice_session_manager import (
@@ -141,6 +143,47 @@ def test_voice_session_manager_registers_read_only_snapshot_helpers() -> None:
         manager.unregister_session()
 
 
+def test_voice_session_snapshot_exposes_continuity_summary_and_last_particle() -> None:
+    digestor = _RecordingDigestor()
+    manager = VoiceSessionManager(
+        stt_provider=_FakeSTT(),
+        tts_provider=None,
+        intent_digestor=digestor,
+        config=VoiceConfig(
+            provider_type="voice-session",
+            metadata={
+                "owner_id": "@Prime",
+                "governance_scope": "cockpit",
+                "sovereignty_level": "root-delegated",
+                "risk_tier": "high",
+            },
+        ),
+    )
+
+    try:
+        manager._process_audio([b"audio"])
+        snapshot = get_voice_session_snapshot(manager.session_id)
+
+        assert snapshot is not None
+        assert snapshot["last_particle_id"] == "VOICE-PARTICLE-JOIN"
+        assert snapshot["last_intent_stage"] == "ingested"
+        assert snapshot["continuity_context"] == {
+            "session_id": manager.session_id,
+            "controller_session_id": "sess-join",
+            "controller_node_id": "node-join",
+            "control_plane": "cockpit",
+            "owner_id": "@Prime",
+            "hive_id": "hive-join",
+            "device_id": "device-b",
+            "twin_id": "twin-b",
+            "source": "headset",
+            "scope": "",
+            "continuity_scope": "",
+        }
+    finally:
+        manager.unregister_session()
+
+
 def test_voice_session_reset_cleans_result_bus_subscriptions() -> None:
     """Voice session cleanup should release task-scoped ResultBus subscriptions."""
     from organs.D_Execution.organs.engine.result_bus import ResultBus
@@ -200,5 +243,58 @@ def test_voice_session_manager_cleans_task_scoped_result_bus_subscription_only()
             bus.post_result(SimpleNamespace(task_id="task-b", worker_id="worker-1"))
 
         converge.assert_called_once_with("worker-1", task_id="task-b")
+    finally:
+        ResultBus.reset_instance()
+
+
+def test_voice_session_manager_result_bus_callback_isolates_runtime_errors() -> None:
+    ResultBus.reset_instance()
+    bus = ResultBus.get_instance()
+    manager = VoiceSessionManager(
+        stt_provider=None,
+        tts_provider=None,
+        intent_digestor=None,
+        config=VoiceConfig(provider_type="voice-session"),
+    )
+
+    try:
+        with (
+            patch.object(bus, "_persist_result", return_value=None),
+            patch.object(
+                manager,
+                "converge_result_bus_outcome",
+                side_effect=RuntimeError("dispatcher temporarily unavailable"),
+            ),
+        ):
+            manager._subscribe_result_bus("task-a", "worker-1")
+            bus.post_result(SimpleNamespace(task_id="task-a", worker_id="worker-1"))
+
+        assert bus.subscription_count("worker-1") == 1
+    finally:
+        ResultBus.reset_instance()
+
+
+def test_voice_session_manager_result_bus_callback_bubbles_programming_errors() -> None:
+    ResultBus.reset_instance()
+    bus = ResultBus.get_instance()
+    manager = VoiceSessionManager(
+        stt_provider=None,
+        tts_provider=None,
+        intent_digestor=None,
+        config=VoiceConfig(provider_type="voice-session"),
+    )
+
+    try:
+        with (
+            patch.object(bus, "_persist_result", return_value=None),
+            patch.object(
+                manager,
+                "converge_result_bus_outcome",
+                side_effect=TypeError("bad callback wiring"),
+            ),
+        ):
+            manager._subscribe_result_bus("task-a", "worker-1")
+            with pytest.raises(TypeError, match="bad callback wiring"):
+                bus.post_result(SimpleNamespace(task_id="task-a", worker_id="worker-1"))
     finally:
         ResultBus.reset_instance()

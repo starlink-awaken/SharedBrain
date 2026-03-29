@@ -39,7 +39,7 @@ from typing import Any
 import yaml
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Execution.organs.extension_interface import (
+from organs.D_Extension.organs.core.extension_interface import (
     ExtensionManifest,
     UnifiedExtension,
 )

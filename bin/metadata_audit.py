@@ -137,13 +137,26 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
         "deconomy": ["get_ledger"],
         "dgenesis": ["global_forge"],
         "dgovernance": ["ApprovalRouter"],
+        "dcontinuity": [
+            "SessionSync",
+            "get_default_voice_session_particle_queue",
+        ],
         "dexecution": [
             "execution_coordinator",
             "Coordinator",
+            "EventBus",
+            "ICliAdapter",
             "LLMProviderFactory",
             "ResultBus",
             "SessionSync",
+            "ToolDispatcher",
             "get_default_voice_session_particle_queue",
+            "make_event",
+        ],
+        "dextension": [
+            "BosPlugin",
+            "PluginState",
+            "PluginRegistry",
         ],
         "dgateway": [
             "get_extension_market_client",

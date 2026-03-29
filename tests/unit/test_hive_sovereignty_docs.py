@@ -3,28 +3,17 @@ from __future__ import annotations
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-CHECKLIST_PATH = (
-    PROJECT_ROOT
-    / "docs/25-implementation/active/20260325-hive-sovereignty-program/release-readiness-checklist.md"
-)
-RUNBOOK_PATH = PROJECT_ROOT / "docs/40-operations/hive-sovereignty-runbook.md"
-REVIEW_TEMPLATE_PATH = (
-    PROJECT_ROOT
-    / "docs/25-implementation/active/20260325-hive-sovereignty-program/quarterly-review-template.md"
-)
-COCKPIT_DEMO_GUIDE_PATH = (
-    PROJECT_ROOT / "docs/30-user-guides/36-governance-cockpit-demo.md"
-)
-COCKPIT_DEMO_SHOWCASE_PATH = (
-    PROJECT_ROOT / "docs/30-user-guides/37-governance-cockpit-demo-showcase.html"
-)
-USER_GUIDES_INDEX_PATH = PROJECT_ROOT / "docs/30-user-guides/README.md"
-USER_GUIDES_AGENTS_PATH = PROJECT_ROOT / "docs/30-user-guides/AGENTS.md"
+ACTIVE_HIVE_DOCS_PATH = PROJECT_ROOT / "docs/99-internal/05-wip/active"
+CHECKLIST_PATH = ACTIVE_HIVE_DOCS_PATH / "release-readiness-checklist.md"
+NEXT_PHASE_PLAN_PATH = ACTIVE_HIVE_DOCS_PATH / "20260327-hive-next-phase-plan.md"
+REVIEW_TEMPLATE_PATH = ACTIVE_HIVE_DOCS_PATH / "quarterly-review-template.md"
+GLOSSARY_PATH = ACTIVE_HIVE_DOCS_PATH / "glossary.md"
 DEMOS_README_PATH = PROJECT_ROOT / "demos/README.md"
 DEMOS_RUN_ALL_PATH = PROJECT_ROOT / "demos/RUN_ALL.sh"
 DEMO_PACKAGE_PATH = PROJECT_ROOT / "demos/tools/DEMO_PACKAGE.md"
-DEMOS_AGENTS_PATH = PROJECT_ROOT / "demos/AGENTS.md"
+DEMO_TOOLS_AGENTS_PATH = PROJECT_ROOT / "demos/tools/AGENTS.md"
+GOVERNANCE_WORKFLOW_PATH = PROJECT_ROOT / ".github/workflows/architecture-governance.yml"
+ROOT_README_PATH = PROJECT_ROOT / "README.md"
 
 
 def test_release_readiness_checklist_covers_all_five_gates() -> None:
@@ -35,100 +24,152 @@ def test_release_readiness_checklist_covers_all_five_gates() -> None:
     assert "Implementation Readiness Gate" in content
     assert "Verification Gate" in content
     assert "Operational Readiness Gate" in content
-    assert "docs/30-user-guides/36-governance-cockpit-demo.md" in content
     assert "demos/README.md" in content
     assert "python demos/tools/run_all_demos.py --list" in content
     assert "python demos/tools/run_all_demos.py --only governance-cockpit" in content
 
 
-def test_hive_sovereignty_runbook_covers_cockpit_onboarding_and_lineage() -> None:
-    content = RUNBOOK_PATH.read_text(encoding="utf-8")
+def test_release_readiness_checklist_records_explicit_blocked_release_state() -> None:
+    content = CHECKLIST_PATH.read_text(encoding="utf-8")
 
-    assert "驾驶舱模式异常处置" in content
-    assert "cockpit 视图选型" in content
-    assert "bos governance cockpit --task-id <task-id>" in content
-    assert "bos governance cockpit --task-id <task-id> --compact" in content
-    assert "bos governance cockpit --task-id <task-id> --card" in content
-    assert "bos governance cockpit --task-id <task-id> --card --copy-command" in content
-    assert "bos governance cockpit --task-id <task-id> --snapshot" in content
-    assert "bos governance cockpit --task-id <task-id> --snapshot --html" in content
-    assert "bos governance cockpit --task-id <task-id> --snapshot --html --output /tmp/cockpit.html" in content
-    assert "bos governance cockpit --task-id <task-id> --snapshot --html --bundle-dir /tmp/cockpit-demo" in content
-    assert "bos governance cockpit --task-id <task-id> --snapshot --html --bundle-dir /tmp/cockpit-demo --bundle-tasks task-a,task-b" in content
-    assert "manifest.json" in content
-    assert "total_tasks / critical / attention / contained / stable" in content
-    assert "index_page / primary_page / generated_at" in content
-    assert "pages.index / pages.primary / pages.tasks" in content
-    assert "site.title / site.kind / site.generated_at / site.primary_task_id" in content
-    assert "bos governance cockpit --task-id <task-id> --json --compact" in content
-    assert "Onboarding / Orchestration 载荷异常" in content
-    assert "orchestration_metadata" in content
-    assert "谱系 / 治理异常" in content
-    assert "bos governance apply-action" in content
-    assert "FROZEN / RECLAIMED" in content
-    assert "dispatch_to_swarm()" in content
-    assert "回滚与降级" in content
+    assert "TBD" not in content
+    assert "Blocked — integration-candidate only" in content
+    assert "未授予风险接受；发布阻塞，直到剩余 gate 证据补齐。" in content
+    assert "Prime / Product Sovereign: Pending — blocked until release evidence closes" in content
+    assert "Chief Architect: Pending — blocked until release evidence closes" in content
+    assert "Governance Owner: Pending — blocked until release evidence closes" in content
+    assert "Operations Owner: Pending — blocked until release evidence closes" in content
 
 
-def test_operating_model_mentions_governance_action_feedback_loop() -> None:
-    content = (
-        PROJECT_ROOT
-        / "docs/90-internal/governance/rfc/RFC-2026-005-Hive-Sovereignty-Operating-Model.md"
-    ).read_text(encoding="utf-8")
+def test_release_readiness_checklist_routes_to_current_hive_docs_and_acceptance_bundle() -> None:
+    content = CHECKLIST_PATH.read_text(encoding="utf-8")
 
-    assert "freeze / downgrade / reclaim / restore" in content
-    assert "audit-results" in content
-
-
-def test_governance_cockpit_demo_guide_covers_snapshot_and_bundle_workflows() -> None:
-    content = COCKPIT_DEMO_GUIDE_PATH.read_text(encoding="utf-8")
-
-    assert "bos governance cockpit --task-id <task-id> --snapshot" in content
-    assert "bos governance cockpit --task-id <task-id> --snapshot --html" in content
-    assert "bos governance cockpit --task-id <task-id> --snapshot --html --output /tmp/cockpit.html" in content
-    assert "bos governance cockpit --task-id <task-id> --snapshot --html --bundle-dir /tmp/cockpit-demo" in content
-    assert "--bundle-tasks task-a,task-b" in content
-    assert "manifest.json" in content
-    assert "total_tasks" in content
-    assert "critical" in content
-    assert "index_page" in content
-    assert "primary_page" in content
-    assert "generated_at" in content
-    assert "pages.index" in content
-    assert "pages.primary" in content
-    assert "pages.tasks" in content
-    assert "site.title" in content
-    assert "site.kind" in content
-    assert "site.generated_at" in content
-    assert "Total Tasks / Critical / Attention / Stable" in content
-    assert "Last Updated / Generated At" in content
-    assert "python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo" in content
-    assert "python demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo" in content
-    assert "python demos/tools/governance_cockpit_demo_runner.py --task-id task-a /tmp/cockpit-demo" in content
-    assert "local_possession" in content
-    assert "local_command" in content
-    assert "/tmp/cockpit-demo/consumer-artifacts/consumer-summary.html" in content
-    assert "/tmp/cockpit-demo/consumer-artifacts/consumer-summary.json" in content
+    required_snippets = (
+        "docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md",
+        "docs/99-internal/05-wip/active/release-readiness-checklist.md",
+        "demos/README.md",
+        "demos/tools/DEMO_PACKAGE.md",
+        "tests/integration/test_e2e_pipeline.py",
+        "test_full_pipeline_possess_classify_swarm_aggregate",
+        "tests/integration/test_acceptance_matrix.py",
+        "test_ac3_mcp_server_health",
+        "test_ac4_cross_process_result_posting",
+        "test_ac5_worker_context_serialization",
+        "test_ac6_result_aggregator_markdown",
+    )
+    for snippet in required_snippets:
+        assert snippet in content
 
 
-def test_governance_cockpit_demo_showcase_is_linked_and_self_describing() -> None:
-    content = COCKPIT_DEMO_SHOWCASE_PATH.read_text(encoding="utf-8")
+def test_release_readiness_checklist_freezes_multimodal_voice_dashboard_validation_bundle() -> None:
+    content = CHECKLIST_PATH.read_text(encoding="utf-8")
 
-    assert "Governance Cockpit Demo Showcase" in content
-    assert "bos governance cockpit --task-id task-cockpit-bundle-a --snapshot --html --output /tmp/cockpit.html" in content
-    assert "bos governance cockpit --task-id task-cockpit-bundle-a --snapshot --html --bundle-dir /tmp/cockpit-demo --bundle-tasks task-cockpit-bundle-b" in content
-    assert "./36-governance-cockpit-demo.md" in content
+    required_snippets = (
+        "tests/unit/test_voice_session_continuity_join.py",
+        "tests/unit/test_voice_session_manager_context_projection.py",
+        "tests/unit/test_dashboard.py",
+        'python3 -m pytest tests/unit/test_dashboard.py -q --override-ini="addopts=" --timeout=60 -k "voice_session"',
+        "last_particle_id",
+        "continuity_context",
+        "particle / continuity",
+    )
+    for snippet in required_snippets:
+        assert snippet in content
 
 
-def test_user_guides_index_links_governance_cockpit_demo_guide() -> None:
-    content = USER_GUIDES_INDEX_PATH.read_text(encoding="utf-8")
+def test_next_phase_plan_routes_to_current_hive_docs_and_seam_rules() -> None:
+    content = NEXT_PHASE_PLAN_PATH.read_text(encoding="utf-8")
 
-    assert "36-governance-cockpit-demo.md" in content
-    assert "Governance Cockpit Demo" in content
-    assert "37-governance-cockpit-demo-showcase.html" in content
-    assert "静态样板页" in content
-    assert "Governance Cockpit 正式入口" in content
-    assert "python demos/tools/run_all_demos.py --only governance-cockpit" in content
+    required_snippets = (
+        "docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md",
+        "docs/99-internal/05-wip/active/release-readiness-checklist.md",
+        "docs/99-internal/05-wip/active/glossary.md",
+        "docs/99-internal/05-wip/active/quarterly-review-template.md",
+        "surface != truth",
+        "ingress != ownership",
+        "continuity != silent fallback",
+    )
+    for snippet in required_snippets:
+        assert snippet in content
+
+
+def test_next_phase_plan_records_multimodal_observability_baseline() -> None:
+    content = NEXT_PHASE_PLAN_PATH.read_text(encoding="utf-8")
+
+    required_snippets = (
+        "tests/unit/test_voice_session_continuity_join.py",
+        "tests/unit/test_voice_session_manager_context_projection.py",
+        'python3 -m pytest tests/unit/test_dashboard.py -q --override-ini="addopts=" --timeout=60 -k "voice_session"',
+        "last_particle_id",
+        "continuity_context",
+        "particle / continuity",
+        "ResultBus callback",
+    )
+    for snippet in required_snippets:
+        assert snippet in content
+
+
+def test_architecture_governance_workflow_validates_actual_hive_release_docs_and_blocks_tbd() -> None:
+    content = GOVERNANCE_WORKFLOW_PATH.read_text(encoding="utf-8")
+
+    required_validations = (
+        "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/99-internal/05-wip/active/release-readiness-checklist.md",
+        "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md",
+        "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/99-internal/05-wip/active/quarterly-review-template.md",
+        "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/99-internal/05-wip/active/glossary.md",
+    )
+    for command in required_validations:
+        assert command in content
+
+    assert "grep -n \"TBD\" docs/99-internal/05-wip/active/release-readiness-checklist.md" in content
+    assert "Release readiness checklist still contains TBD placeholders." in content
+
+
+def test_architecture_governance_workflow_runs_governance_cockpit_release_smoke() -> None:
+    content = GOVERNANCE_WORKFLOW_PATH.read_text(encoding="utf-8")
+
+    assert (
+        "python3 -m pytest tests/integration/test_governance_cockpit_release_smoke.py "
+        "-q --override-ini=\"addopts=\" --timeout=60"
+    ) in content
+
+
+def test_architecture_governance_workflow_runs_e2e_pipeline_acceptance_with_isolated_bos_root() -> None:
+    content = GOVERNANCE_WORKFLOW_PATH.read_text(encoding="utf-8")
+
+    assert "tmpdir=$(mktemp -d)" in content
+    assert "BOS_ROOT=\"$tmpdir\" python3 -m pytest tests/integration/test_e2e_pipeline.py" in content
+    assert "test_full_pipeline_possess_classify_swarm_aggregate" in content
+    assert "rm -rf \"$tmpdir\"" in content
+
+
+def test_architecture_governance_workflow_runs_acceptance_matrix_anchor() -> None:
+    content = GOVERNANCE_WORKFLOW_PATH.read_text(encoding="utf-8")
+
+    assert "python3 -m pytest tests/integration/test_acceptance_matrix.py" in content
+    assert "test_ac3_mcp_server_health" in content
+    assert "test_ac4_cross_process_result_posting" in content
+    assert "test_ac5_worker_context_serialization" in content
+    assert "test_ac6_result_aggregator_markdown" in content
+
+
+def test_architecture_governance_workflow_runs_multimodal_surface_anchor() -> None:
+    content = GOVERNANCE_WORKFLOW_PATH.read_text(encoding="utf-8")
+
+    assert "tests/unit/test_voice_session_continuity_join.py" in content
+    assert "tests/unit/test_voice_session_manager_context_projection.py" in content
+    assert 'tests/unit/test_dashboard.py -q --override-ini="addopts=" --timeout=60 -k "voice_session"' in content
+
+
+def test_root_readme_links_current_hive_continuum_entrypoint() -> None:
+    content = ROOT_README_PATH.read_text(encoding="utf-8")
+
+    assert "./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md" in content
+    assert "当前主线实施项目" in content
 
 
 def test_demos_readme_includes_copy_paste_governance_cockpit_flow() -> None:
@@ -151,13 +192,15 @@ def test_demos_run_all_shell_mentions_unified_governance_cockpit_runner() -> Non
     assert "--only <step>" in content
 
 
-def test_demos_agents_routes_governance_cockpit_runner_entrypoints() -> None:
-    content = DEMOS_AGENTS_PATH.read_text(encoding="utf-8")
+def test_demos_tools_agents_routes_governance_cockpit_runner_entrypoints_without_dead_docs_links() -> None:
+    content = DEMO_TOOLS_AGENTS_PATH.read_text(encoding="utf-8")
 
     assert "python3 demos/tools/run_all_demos.py --list" in content
     assert "python3 demos/tools/run_all_demos.py --only governance-cockpit" in content
-    assert "bash demos/RUN_ALL.sh --only governance-cockpit" in content
-    assert "tools/run_all_demos.py" in content
+    assert "python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo" in content
+    assert "python demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo" in content
+    assert "demos/README.md" in content
+    assert "docs/30-user-guides/36-governance-cockpit-demo.md" not in content
 
 
 def test_demo_package_mentions_governance_cockpit_step_and_artifacts() -> None:
@@ -176,18 +219,41 @@ def test_demo_package_mentions_governance_cockpit_step_and_artifacts() -> None:
     assert "local_command" in content
 
 
-def test_user_guides_agents_routes_cockpit_demo_assets() -> None:
-    content = USER_GUIDES_AGENTS_PATH.read_text(encoding="utf-8")
-
-    assert "36-governance-cockpit-demo.md" in content
-    assert "37-governance-cockpit-demo-showcase.html" in content
-
-
-
 def test_quarterly_review_template_covers_maturity_metrics_and_decisions() -> None:
     content = REVIEW_TEMPLATE_PATH.read_text(encoding="utf-8")
 
+    assert "Type: LeafNavigator" in content
+    assert "Layer: L1" in content
+    assert "Domain: docs" in content
+    assert "## 🗺️ 位置与职责" in content
+    assert "## 📁 路由表" in content
+    assert "## ✍️ 操作规范" in content
+    assert "## 🔗 依赖关系" in content
+    assert "## ✅ 验证与测试" in content
+    assert "## 📚 文档位置" in content
+    assert "## 🔄 如何更新本文件" in content
     assert "运行成熟度" in content
     assert "指标回顾" in content
     assert "风险接受与未完成项" in content
     assert "下季度决策" in content
+
+
+def test_hive_glossary_is_a_valid_navigator_and_freezes_governance_terms() -> None:
+    content = GLOSSARY_PATH.read_text(encoding="utf-8")
+
+    assert "Type: LeafNavigator" in content
+    assert "Layer: L1" in content
+    assert "Domain: docs" in content
+    assert "## 🗺️ 位置与职责" in content
+    assert "## 📁 路由表" in content
+    assert "## ✍️ 操作规范" in content
+    assert "## 🔗 依赖关系" in content
+    assert "## ✅ 验证与测试" in content
+    assert "## 📚 文档位置" in content
+    assert "## 🔄 如何更新本文件" in content
+    assert "Node Identity" in content
+    assert "Collective Orchestration" in content
+    assert "FREEZE" in content
+    assert "DOWNGRADE" in content
+    assert "RECLAIM" in content
+    assert "RESTORE" in content

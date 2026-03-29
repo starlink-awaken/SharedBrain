@@ -84,11 +84,12 @@ class BOSMetricsCollector:
             lines.append(f"{metric_name} {value}")
 
         # Histograms (simplified - just expose count and sum)
-        for key, stats in histogram_stats.items():
-            metric_name = key.replace(":", "_").replace(" ", "_")
-            lines.append(f"# TYPE {metric_name} summary")
-            lines.append(f"{metric_name}_count {stats['count']}")
-            lines.append(f"{metric_name}_sum {stats['sum']}")
+        for key, values in self._histograms.items():
+            if values:
+                metric_name = key.replace(":", "_").replace(" ", "_")
+                lines.append(f"# TYPE {metric_name} summary")
+                lines.append(f"{metric_name}_count {len(values)}")
+                lines.append(f"{metric_name}_sum {sum(values)}")
 
         return "\n".join(lines)
 

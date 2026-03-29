@@ -18,7 +18,14 @@ from __future__ import annotations
 import importlib
 import logging
 
-from organs.D_Harness.organs.arena.arena_harness import Arena, BenchmarkResult, Scenario, ScenarioResult, make_standard_scenarios
+from organs.D_Harness.organs.arena.arena_harness import (
+    Arena,
+    BenchmarkResult,
+    Scenario,
+    ScenarioResult,
+    make_standard_scenarios,
+)
+
 from .tool_registry import ParameterSchema, ToolCall, ToolRegistry, ToolResult, ToolSchema
 
 _log = logging.getLogger(__name__)
@@ -35,6 +42,7 @@ _log = logging.getLogger(__name__)
 __all__ = [
     "Arena",
     "BenchmarkResult",
+    "EventBus",
     "InstallContext",
     "LLMConfig",
     "LLMProvider",
@@ -48,10 +56,12 @@ __all__ = [
     "SessionSync",
     "SynthesisEngine",
     "ToolCall",
+    "ToolDispatcher",
     "ToolRegistry",
     "ToolResult",
     "ToolSchema",
     "get_default_voice_session_particle_queue",
+    "make_event",
     "make_standard_scenarios",
 ]
 
@@ -65,10 +75,22 @@ def __getattr__(name: str) -> object:
         from .sub_agent_runner import SubAgentRunner
 
         return SubAgentRunner
+    if name == "ToolDispatcher":
+        from .tool_dispatcher import ToolDispatcher
+
+        return ToolDispatcher
     if name == "SynthesisEngine":
         from .synthesis_engine import SynthesisEngine
 
         return SynthesisEngine
+    if name in {"EventBus", "make_event"}:
+        from .engine.event_bus import EventBus, make_event
+
+        exports = {
+            "EventBus": EventBus,
+            "make_event": make_event,
+        }
+        return exports[name]
     if name == "SessionSync":
         from organs.D_Continuity.organs.session.session_sync import SessionSync
 
@@ -78,7 +100,9 @@ def __getattr__(name: str) -> object:
 
         return ResultBus
     if name == "get_default_voice_session_particle_queue":
-        from organs.D_Continuity.organs.session.voice_session_particle_queue import get_default_voice_session_particle_queue
+        from organs.D_Continuity.organs.session.voice_session_particle_queue import (
+            get_default_voice_session_particle_queue,
+        )
 
         return get_default_voice_session_particle_queue
     if name in {"LLMConfig", "LLMProvider", "LLMProviderFactory", "LLMResponse"}:

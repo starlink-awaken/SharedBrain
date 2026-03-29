@@ -16,6 +16,7 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 
 | Task | Path |
 |------|------|
+| **🤖 AI Agent Entry** | **`AGENTS/`** ← **Start here if you're an AI Agent** |
 | Core routing / law rules | `nucleus/` |
 | Business logic / workers | `organs/` |
 | Governance / workflow | `organs/D-Governance/` |

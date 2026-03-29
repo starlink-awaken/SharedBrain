@@ -257,7 +257,7 @@ class ExtensionManager(BaseMembrane):
         """Lazy load extension loader."""
         if self._extension_loader is None:
             try:
-                from organs.D_Execution.organs.extension_loader import ExtensionLoader
+                from organs.D_Extension.organs.core.extension_loader import ExtensionLoader
                 self._extension_loader = ExtensionLoader()
             except ImportError:
                 _log.error("Extension loader not available")
@@ -772,7 +772,7 @@ class ExtensionManager(BaseMembrane):
             return False
 
         try:
-            from organs.D_Execution.organs.extension_loader import ExtensionSource
+            from organs.D_Extension.organs.core.extension_loader import ExtensionSource
 
             source = ExtensionSource(
                 source_type="local",

@@ -23,28 +23,15 @@ prometheus_client = pytest.importorskip(
 )
 REGISTRY = prometheus_client.REGISTRY
 
-# Import the metrics and FactGraph
-from organs.D_Memory.organs.fact_graph import FactGraph
-
-# Prometheus metrics are planned but not yet wired into fact_graph.
-# Define lazy sentinel objects so the test module loads without ImportError.
-try:
-    from organs.D_Memory.organs.fact_graph import (
-        crdt_sync_facts_per_snapshot,
-        crdt_sync_snapshots_generated_total,
-        crdt_sync_snapshots_merged_total,
-        fact_freshness_score,
-        freshness_decay_executions_total,
-        freshness_decay_updated_facts,
-    )
-except ImportError:
-    pytestmark = pytest.mark.skip(reason="FactGraph Prometheus metrics not yet wired")
-    crdt_sync_facts_per_snapshot = None
-    crdt_sync_snapshots_generated_total = None
-    crdt_sync_snapshots_merged_total = None
-    fact_freshness_score = None
-    freshness_decay_executions_total = None
-    freshness_decay_updated_facts = None
+from organs.D_Memory.organs.fact_graph import (
+    FactGraph,
+    crdt_sync_facts_per_snapshot,
+    crdt_sync_snapshots_generated_total,
+    crdt_sync_snapshots_merged_total,
+    fact_freshness_score,
+    freshness_decay_executions_total,
+    freshness_decay_updated_facts,
+)
 
 
 class TestFactGraphPrometheusMetrics(unittest.TestCase):

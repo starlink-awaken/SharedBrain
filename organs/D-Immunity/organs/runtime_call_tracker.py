@@ -150,8 +150,9 @@ class RuntimeCallTracker(BaseMembrane):
         * ``'BLOCK'``– rate ≥ CALL_RATE_BLOCK  (also triggers freeze)
         """
         rate = self.get_call_rate(agent_id)
+        level = self._classify_rate(rate)
 
-        if rate >= self.CALL_RATE_BLOCK:
+        if level == "BLOCK":
             _log.warning(
                 "[RuntimeCallTracker] BLOCK-level call rate for agent=%s rate=%.1f/min",
                 agent_id,
@@ -160,7 +161,7 @@ class RuntimeCallTracker(BaseMembrane):
             self._trigger_freeze(agent_id)
             return ("BLOCK", rate)
 
-        if rate >= self.CALL_RATE_WARN:
+        if level == "WARN":
             _log.warning(
                 "[RuntimeCallTracker] WARN-level call rate for agent=%s rate=%.1f/min",
                 agent_id,
@@ -169,6 +170,13 @@ class RuntimeCallTracker(BaseMembrane):
             return ("WARN", rate)
 
         return ("OK", rate)
+
+    def _classify_rate(self, rate: float) -> str:
+        if rate >= self.CALL_RATE_BLOCK:
+            return "BLOCK"
+        if rate >= self.CALL_RATE_WARN:
+            return "WARN"
+        return "OK"
 
     def _trigger_freeze(self, agent_id: str) -> None:
         """Attempt to freeze *agent_id* via ImmunityGuard.
@@ -207,7 +215,7 @@ class RuntimeCallTracker(BaseMembrane):
 
         for agent_id in agent_ids:
             rate = self.get_call_rate(agent_id)
-            level, _ = self.check_anomaly(agent_id)
+            level = self._classify_rate(rate)
 
             with self._lock:
                 if agent_id in self._windows:

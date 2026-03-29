@@ -35,7 +35,9 @@ except ImportError:
     SessionSync = None  # type: ignore
 
 try:
-    from organs.D_Continuity.organs.session.voice_session_particle_queue import get_default_voice_session_particle_queue
+    from organs.D_Continuity.organs.session.voice_session_particle_queue import (
+        get_default_voice_session_particle_queue,
+    )
 except ImportError:
     get_default_voice_session_particle_queue = None  # type: ignore
 
@@ -47,6 +49,7 @@ except ImportError:
 _log = logging.getLogger(__name__)
 _SESSION_REGISTRY_LOCK = threading.RLock()
 _SESSION_REGISTRY: dict[str, Any] = {}
+_VOICE_RESULT_BUS_RUNTIME_ERRORS = (OSError, RuntimeError, TimeoutError, ValueError)
 
 
 class SessionState(Enum):
@@ -259,7 +262,7 @@ class VoiceSessionManager:
                 return
             try:
                 self.converge_result_bus_outcome(_worker_id, task_id=_task_id)
-            except Exception as exc:  # noqa: BLE001
+            except _VOICE_RESULT_BUS_RUNTIME_ERRORS as exc:
                 _log.error("[VoiceSession] ResultBus callback convergence error: %s", exc)
 
         ResultBus.get_instance().subscribe(worker_id, _callback, task_id=task_id)
@@ -681,11 +684,13 @@ class VoiceSessionManager:
                     text,
                     context=continuity_context,
                 )
+                stage = getattr(particle, "stage", "")
+                normalized_stage = getattr(stage, "value", stage)
                 return {
                     "raw_text": text,
                     "particle_id": particle.id,
                     "intent": particle.intent,
-                    "stage": particle.stage.value,
+                    "stage": str(normalized_stage),
                     "particle": particle,
                     "continuity_context": continuity_context,
                 }
@@ -743,6 +748,8 @@ class VoiceSessionManager:
         response_text = (
             intent.get("response_text")
             or intent.get("text", "")
+            or intent.get("raw_text", "")
+            or intent.get("intent", "")
         ).strip()
         if not response_text:
             raise NotImplementedError(
@@ -789,6 +796,23 @@ class VoiceSessionManager:
     def get_session_info(self) -> dict[str, Any]:
         """Return current session metadata."""
         with self._state_lock:
+            continuity_context = {}
+            if self._last_intent is not None:
+                raw_context = self._last_intent.get("continuity_context")
+                if isinstance(raw_context, dict):
+                    continuity_context = {
+                        "session_id": str(raw_context.get("session_id", "")),
+                        "controller_session_id": str(raw_context.get("controller_session_id", "")),
+                        "controller_node_id": str(raw_context.get("controller_node_id", "")),
+                        "control_plane": str(raw_context.get("control_plane", "")),
+                        "owner_id": str(raw_context.get("owner_id", "")),
+                        "hive_id": str(raw_context.get("hive_id", "")),
+                        "device_id": str(raw_context.get("device_id", "")),
+                        "twin_id": str(raw_context.get("twin_id", "")),
+                        "source": str(raw_context.get("source", "")),
+                        "scope": str(raw_context.get("scope", "")),
+                        "continuity_scope": str(raw_context.get("continuity_scope", "")),
+                    }
             return {
                 "session_id": self._session_id,
                 "state": self._state.value,
@@ -802,6 +826,13 @@ class VoiceSessionManager:
                 "last_handoff": (
                     dict(self._last_handoff_result) if self._last_handoff_result is not None else None
                 ),
+                "last_particle_id": (
+                    str(self._last_intent.get("particle_id", "")) if self._last_intent is not None else ""
+                ),
+                "last_intent_stage": (
+                    str(self._last_intent.get("stage", "")) if self._last_intent is not None else ""
+                ),
+                "continuity_context": continuity_context,
                 "result_subscription_count": len(self._result_bus_subscriptions),
                 "surface_role": "voice",
                 "surface_classification": "session_runtime",

@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pyyaml
+          pip install pyyaml pytest
 
       - name: Run architecture compliance check
         run: |
@@ -89,9 +89,46 @@ jobs:
         run: |
           python bin/devtools/governance/governance.py adr list
 
-      - name: Validate first runtime slice planning vocabulary
+      - name: Validate Hive sovereignty doc set
         run: |
-          python organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260327-hive-next-phase-plan.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/release-readiness-checklist.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/quarterly-review-template.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/glossary.md
+
+      - name: Block unresolved Hive release placeholders
+        run: |
+          if grep -n "TBD" docs/99-internal/05-wip/active/release-readiness-checklist.md; then
+            echo "Release readiness checklist still contains TBD placeholders."
+            exit 1
+          fi
+
+      - name: Run governance cockpit release smoke
+        run: |
+          python3 -m pytest tests/integration/test_governance_cockpit_release_smoke.py -q --override-ini="addopts=" --timeout=60
+
+      - name: Run multimodal surface anchor
+        run: |
+          python3 -m pytest tests/unit/test_voice_session_continuity_join.py tests/unit/test_voice_session_manager_context_projection.py -q --override-ini="addopts=" --timeout=60 --tb=short
+          python3 -m pytest tests/unit/test_dashboard.py -q --override-ini="addopts=" --timeout=60 -k "voice_session"
+
+      - name: Run e2e pipeline acceptance anchor
+        run: |
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          mkdir -p "$tmpdir/data" "$tmpdir/logs" "$tmpdir/run" "$tmpdir/tmp"
+          BOS_ROOT="$tmpdir" python3 -m pytest tests/integration/test_e2e_pipeline.py -q --override-ini="addopts=" --timeout=60 --tb=short -k "test_full_pipeline_possess_classify_swarm_aggregate"
+          rm -rf "$tmpdir"
+          trap - EXIT
+
+      - name: Run acceptance matrix anchor
+        run: |
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          mkdir -p "$tmpdir/data" "$tmpdir/logs" "$tmpdir/run" "$tmpdir/tmp"
+          BOS_ROOT="$tmpdir" python3 -m pytest tests/integration/test_acceptance_matrix.py -q --override-ini="addopts=" --timeout=60 --tb=short -k "test_ac3_mcp_server_health or test_ac4_cross_process_result_posting or test_ac5_worker_context_serialization or test_ac6_result_aggregator_markdown"
+          rm -rf "$tmpdir"
+          trap - EXIT
 
       - name: Validate PR architecture classification
         if: github.event_name == 'pull_request'

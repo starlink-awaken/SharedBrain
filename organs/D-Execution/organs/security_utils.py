@@ -103,4 +103,76 @@ def get_safe_execution_globals() -> dict[str, object]:
     return {"__builtins__": SAFE_BUILTINS}
 
 
-__all__ = ["SAFE_BUILTINS", "get_safe_execution_globals"]
+def safe_exec_sandbox(
+    code: str,
+    local_ns: dict[str, Any] | None = None,
+    capture_stdout: bool = False,
+) -> dict[str, Any]:
+    """
+    在受限沙箱中安全地执行 Python 代码。
+    
+    这是 centralized 的 exec() 包装器，所有沙箱执行都应该使用此函数。
+    
+    Args:
+        code: 要执行的 Python 代码
+        local_ns: 局部命名空间（可选）
+        capture_stdout: 是否捕获 stdout
+        
+    Returns:
+        包含执行结果的字典:
+        {
+            "success": bool,
+            "output": str,  # stdout 内容（如果 capture_stdout=True）
+            "result": Any,  # local_ns.get("result")
+            "locals": dict,  # 执行后的局部命名空间
+            "error": str | None,  # 错误信息（如果失败）
+        }
+        
+    Example:
+        >>> result = safe_exec_sandbox("x = 1 + 2; result = x * 3")
+        >>> print(result["result"])  # 9
+    """
+    import io
+    import sys
+    
+    result = {
+        "success": False,
+        "output": "",
+        "result": None,
+        "locals": local_ns if local_ns is not None else {},
+        "error": None,
+    }
+    
+    if local_ns is None:
+        local_ns = {}
+        
+    globals_dict = get_safe_execution_globals()
+    
+    original_stdout = sys.stdout
+    stdout_capture = io.StringIO() if capture_stdout else None
+    
+    try:
+        if capture_stdout:
+            sys.stdout = stdout_capture
+            
+        exec(code, globals_dict, local_ns)  # noqa: S102 - safe exec with restricted globals
+        
+        if capture_stdout:
+            result["output"] = stdout_capture.getvalue()
+            
+        result["success"] = True
+        result["result"] = local_ns.get("result")
+        result["locals"] = local_ns
+        
+    except Exception as e:
+        result["error"] = str(e)
+        if capture_stdout:
+            result["output"] = stdout_capture.getvalue()
+    finally:
+        if capture_stdout:
+            sys.stdout = original_stdout
+            
+    return result
+
+
+__all__ = ["SAFE_BUILTINS", "get_safe_execution_globals", "safe_exec_sandbox"]

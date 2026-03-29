@@ -1122,6 +1122,10 @@ DASHBOARD_HTML = """<!DOCTYPE html>
                 const queueDepth = Number(session.queue_depth || 0);
                 const subscriptions = Number(session.result_subscription_count || 0);
                 const state = session.state || 'unknown';
+                const continuity = session.continuity_context || {};
+                const particleId = session.last_particle_id || '-';
+                const controlPlane = continuity.control_plane || '-';
+                const deviceId = continuity.device_id || '-';
                 return `
                     <div class="info-row">
                         <span class="info-key">${escapeHtml(session.session_id || '-')}</span>
@@ -1134,6 +1138,10 @@ DASHBOARD_HTML = """<!DOCTYPE html>
                     <div class="info-row">
                         <span class="info-key">task / worker</span>
                         <span>${escapeHtml(taskId)} · ${escapeHtml(workerId)}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">particle / continuity</span>
+                        <span>${escapeHtml(particleId)} · ${escapeHtml(controlPlane)} · ${escapeHtml(deviceId)}</span>
                     </div>
                 `;
             }).join('');

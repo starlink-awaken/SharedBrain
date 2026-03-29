@@ -223,29 +223,18 @@ class LocalWorker:
 
     async def _execute_python(self, code: str) -> dict[str, Any]:
         """Execute Python code/expression in a restricted namespace."""
-        buf = io.StringIO()
-        local_ns: dict[str, Any] = {}
         loop = asyncio.get_running_loop()
 
-        def _run() -> None:
-            with contextlib.redirect_stdout(buf):
-                # Security: Restrict builtins to safe subset only
-                safe_builtins = {
-                    "abs": abs, "all": all, "any": any, "bin": bin, "bool": bool,
-                    "dict": dict, "enumerate": enumerate, "filter": filter, "float": float,
-                    "hex": hex, "int": int, "isinstance": isinstance, "issubclass": issubclass,
-                    "iter": iter, "len": len, "list": list, "map": map, "max": max,
-                    "min": min, "next": next, "oct": oct, "ord": ord, "pow": pow,
-                    "print": print, "range": range, "reversed": reversed, "round": round,
-                    "set": set, "slice": slice, "sorted": sorted, "str": str, "sum": sum,
-                    "tuple": tuple, "zip": zip,
-                }
-                exec(code, {"__builtins__": safe_builtins}, local_ns)  # noqa: S102
+        # Security: Use centralized sandbox execution
+        from organs.D_Execution.organs.security_utils import safe_exec_sandbox
 
-        await loop.run_in_executor(None, _run)
+        def _run() -> dict[str, Any]:
+            return safe_exec_sandbox(code, capture_stdout=True)
+
+        exec_result = await loop.run_in_executor(None, _run)
         return {
-            "stdout": buf.getvalue().strip(),
-            "result": local_ns.get("result"),
+            "stdout": exec_result["output"].strip(),
+            "result": exec_result["result"],
         }
 
     async def _execute_echo(self, message: str) -> dict[str, Any]:

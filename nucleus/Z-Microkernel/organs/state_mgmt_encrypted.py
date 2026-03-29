@@ -18,6 +18,10 @@ import logging
 import os
 from typing import Any
 
+from nucleus.Z_Microkernel.constants import (
+    EncryptionDefaults,
+    StateMgmtDefaults,
+)
 from nucleus.Z_Microkernel.organs.state_mgmt import (
     StateMgmt,
     StateTransition,
@@ -88,7 +92,7 @@ class EncryptedStateMgmt(StateMgmt):
 
         # Get or derive encryption key
         key_material = encryption_key or os.environ.get(
-            'BOS_STATEMGMT_ENCRYPTION_KEY'
+            EncryptionDefaults.ENV_ENCRYPTION_KEY
         )
 
         if not key_material:
@@ -103,17 +107,17 @@ class EncryptedStateMgmt(StateMgmt):
         # Derive key if string password provided
         if isinstance(key_material, str):
             salt = key_derivation_salt or os.environ.get(
-                'BOS_STATEMGMT_SALT',
-                b'sharedbrain_default_salt_32bytes!'
+                EncryptionDefaults.ENV_SALT,
+                EncryptionDefaults.DEFAULT_SALT
             )
             if isinstance(salt, str):
                 salt = salt.encode('utf-8')
 
             kdf = PBKDF2HMAC(
                 algorithm=hashes.SHA256(),
-                length=32,
-                salt=salt[:16].ljust(16, b'\0'),  # Ensure 16-byte salt
-                iterations=100000,
+                length=EncryptionDefaults.PBKDF2_KEY_LENGTH,
+                salt=salt[:EncryptionDefaults.PBKDF2_SALT_LENGTH].ljust(EncryptionDefaults.PBKDF2_SALT_LENGTH, b'\0'),
+                iterations=EncryptionDefaults.PBKDF2_ITERATIONS,
             )
             key = base64.urlsafe_b64encode(kdf.derive(key_material.encode()))
         else:
@@ -222,7 +226,7 @@ class EncryptedStateMgmt(StateMgmt):
     def get_history(
         self,
         entity_id: str,
-        limit: int = 100,
+        limit: int = StateMgmtDefaults.DEFAULT_HISTORY_LIMIT,
     ) -> list[StateTransition]:
         """Get transition history with decrypted metadata."""
         transitions = []

@@ -211,7 +211,7 @@ class BehavioralFingerprintEngine(BaseMembrane):
 
             guard = ImmunityGuard()
             guard._freeze_agent(agent_id, reason=reason)
-        except (ImportError, AttributeError, OSError) as exc:
+        except (ImportError, AttributeError, OSError, RuntimeError, ValueError) as exc:
             _log.warning("trigger_freeze: could not freeze %s via ImmunityGuard: %s", agent_id, exc)
 
         # Always mark in-memory regardless of ImmunityGuard success

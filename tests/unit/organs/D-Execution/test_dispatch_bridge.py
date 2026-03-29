@@ -766,6 +766,36 @@ class TestResultBusPostAndDrain:
 
         assert len(fired) == 5
 
+    def test_result_bus_isolates_runtime_callback_failures(self):
+        """Runtime callback failures should be logged and isolated, not stop other subscribers."""
+        bus = ResultBus.get_instance()
+        fired: list[str] = []
+
+        def _runtime_failure(_result: TaskResult) -> None:
+            raise RuntimeError("callback offline")
+
+        bus.subscribe("w-runtime", _runtime_failure)
+        bus.subscribe("w-runtime", lambda r: fired.append(r.task_id))
+
+        with patch.object(sys.modules[ResultBus.__module__]._log, "warning") as log_warning:
+            result = _make_task_result("w-runtime")
+            bus.post_result(result)
+
+        assert fired == [result.task_id]
+        log_warning.assert_called_once()
+
+    def test_result_bus_bubbles_programming_callback_bug(self):
+        """Programming bugs in callbacks should surface instead of being flattened into warnings."""
+        bus = ResultBus.get_instance()
+
+        def _buggy_callback(_result: TaskResult) -> None:
+            raise TypeError("callback programming bug")
+
+        bus.subscribe("w-buggy", _buggy_callback)
+
+        with pytest.raises(TypeError, match="callback programming bug"):
+            bus.post_result(_make_task_result("w-buggy"))
+
     def test_result_bus_callback_not_called_for_other_worker(self):
         """Callback registered for 'w-4' is NOT called when 'w-5' posts a result."""
         bus = ResultBus.get_instance()

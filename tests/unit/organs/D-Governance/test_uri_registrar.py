@@ -34,6 +34,154 @@ def test_register_governance_routes_includes_cognitive_loop_handler() -> None:
         assert callable(router.routes["governance"][route])
 
 
+def test_register_governance_routes_includes_hive_surface() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+
+    assert "hive" in router.routes
+    for route in ("members", "share", "delegate", "revoke", "deliberate", "federate", "insights"):
+        assert route in router.routes["hive"]
+        assert callable(router.routes["hive"][route])
+
+
+@pytest.mark.asyncio
+async def test_hive_members_handler_registers_and_lists_members() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["members"]
+
+    register_result = await handler(
+        "bos://hive/members/register",
+        {
+            "twin_id": "twin-alpha",
+            "member_name": "Alice",
+            "role": "parent",
+            "permissions": ["memory.share"],
+        },
+    )
+    get_result = await handler("bos://hive/members/get", {"twin_id": "twin-alpha"})
+    list_result = await handler("bos://hive/members/list", {})
+
+    assert register_result["status"] == "success"
+    assert register_result["member"]["twin_id"] == "twin-alpha"
+    assert register_result["member"]["role"] == "parent"
+    assert get_result["member"]["member_name"] == "Alice"
+    assert list_result["members"] == [register_result["member"]]
+
+
+@pytest.mark.asyncio
+async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["deliberate"]
+
+    create_result = await handler(
+        "bos://hive/deliberate/create_session",
+        {
+            "topic": "shared-memory-policy",
+            "participant_twin_ids": ["twin-alpha", "twin-beta"],
+            "consensus_mode": "majority",
+        },
+    )
+    session_id = create_result["session"]["session_id"]
+
+    proposal_result = await handler(
+        "bos://hive/deliberate/submit_proposal",
+        {
+            "session_id": session_id,
+            "twin_id": "twin-alpha",
+            "content": "Allow governed family sharing",
+        },
+    )
+    proposal_id = proposal_result["proposal"]["proposal_id"]
+
+    vote_result = await handler(
+        "bos://hive/deliberate/vote",
+        {
+            "session_id": session_id,
+            "twin_id": "twin-beta",
+            "proposal_id": proposal_id,
+            "vote_type": "yes",
+        },
+    )
+    resolve_result = await handler(
+        "bos://hive/deliberate/resolve",
+        {"session_id": session_id},
+    )
+
+    assert create_result["status"] == "success"
+    assert proposal_result["status"] == "success"
+    assert vote_result["status"] == "success"
+    assert resolve_result["status"] == "success"
+    assert resolve_result["outcome"]["decision"] == "Passed"
+
+
+@pytest.mark.asyncio
+async def test_hive_federate_cluster_scope_requires_explicit_approval() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["federate"]
+
+    result = await handler(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha", "family-beta"],
+            "governance_scope": "cluster",
+        },
+    )
+
+    assert result["status"] == "error"
+    assert "approval" in result["message"]
+
+
+@pytest.mark.asyncio
+async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["federate"]
+
+    init_result = await handler(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha", "family-beta"],
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+        },
+    )
+    round_id = init_result["round"]["round_id"]
+
+    submit_result = await handler(
+        "bos://hive/federate/submit_gradient",
+        {
+            "round_id": round_id,
+            "twin_id": "family-alpha",
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+            "gradient": [0.1] * 10,
+        },
+    )
+    status_result = await handler(
+        "bos://hive/federate/status",
+        {
+            "round_id": round_id,
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+        },
+    )
+
+    assert init_result["status"] == "success"
+    assert init_result["governance_scope"] == "family"
+    assert submit_result == {"status": "success", "accepted": True, "governance_scope": "family"}
+    assert status_result["status"] == "success"
+    assert status_result["round"]["round_id"] == round_id
+    assert status_result["round"]["gradients_received"] == 1
+
+
 @pytest.mark.asyncio
 async def test_cognitive_loop_handler_runs_iteration_and_serializes() -> None:
     router = _CapturingRouter()

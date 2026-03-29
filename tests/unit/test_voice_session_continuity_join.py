@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 from organs.D_Execution.organs.engine.result_bus import ResultBus
 from organs.D_Voice.interfaces.voice_io import VoiceConfig, VoiceResult
-from organs.D_Voice.voice_session_manager import VoiceSessionManager
+from organs.D_Voice.voice_session_manager import SessionState, VoiceSessionManager
 
 
 class _FakeSTT:
@@ -43,6 +43,16 @@ class _RecordingDigestor:
         return _Particle()
 
 
+class _StringStageDigestor:
+    def ingest(self, text: str, context: dict[str, object] | None = None) -> object:
+        class _Particle:
+            id = "VOICE-STRING-STAGE"
+            intent = text
+            stage = "ingested"
+
+        return _Particle()
+
+
 class _RecordingSessionSync:
     def __init__(self) -> None:
         self.saved_state: dict[str, object] | None = None
@@ -50,6 +60,19 @@ class _RecordingSessionSync:
     def save_session_state(self, state: dict[str, object]) -> dict[str, object]:
         self.saved_state = dict(state)
         return dict(state)
+
+
+class _RecordingTTS:
+    def __init__(self) -> None:
+        self.synthesized: list[str] = []
+        self.streamed: list[bytes] = []
+
+    def synthesize(self, text: str) -> bytes:
+        self.synthesized.append(text)
+        return text.encode("utf-8")
+
+    def stream_audio(self, audio_data: bytes) -> None:
+        self.streamed.append(audio_data)
 
 
 def test_voice_session_manager_projects_continuity_context_into_digest_and_sync() -> None:
@@ -96,6 +119,43 @@ def test_voice_session_manager_projects_continuity_context_into_digest_and_sync(
     assert sync.saved_state["owner_id"] == "@Prime"
 
 
+def test_voice_session_manager_uses_transcript_as_response_fallback_without_digestor() -> None:
+    tts = _RecordingTTS()
+    manager = VoiceSessionManager(
+        stt_provider=_FakeSTT(),
+        tts_provider=tts,
+        intent_digestor=None,
+        config=VoiceConfig(provider_type="voice-session"),
+    )
+
+    manager._process_audio([b"audio"])
+
+    assert manager.state is SessionState.IDLE
+    assert manager.get_session_info()["state"] == SessionState.IDLE.value
+    assert manager.get_session_info()["last_transcript"] == "help"
+    assert manager._last_intent is not None
+    assert manager._last_intent["raw_text"] == "help"
+    assert tts.synthesized == ["help"]
+    assert tts.streamed == [b"help"]
+
+
+def test_voice_session_manager_accepts_digestor_particles_with_string_stage() -> None:
+    manager = VoiceSessionManager(
+        stt_provider=_FakeSTT(),
+        tts_provider=None,
+        intent_digestor=_StringStageDigestor(),
+        config=VoiceConfig(provider_type="voice-session"),
+    )
+
+    manager._process_audio([b"audio"])
+
+    assert manager.state is SessionState.IDLE
+    assert manager._last_intent is not None
+    assert manager._last_intent["particle_id"] == "VOICE-STRING-STAGE"
+    assert manager._last_intent["stage"] == "ingested"
+    assert manager._last_intent["particle"].id == "VOICE-STRING-STAGE"
+
+
 def test_voice_session_manager_reset_releases_result_bus_subscriptions() -> None:
     ResultBus.reset_instance()
     bus = ResultBus.get_instance()
@@ -128,4 +188,3 @@ def test_voice_session_manager_reset_releases_result_bus_subscriptions() -> None
         converge.assert_not_called()
     finally:
         ResultBus.reset_instance()
-

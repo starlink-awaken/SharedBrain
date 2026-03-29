@@ -30,13 +30,14 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
 _log = logging.getLogger(__name__)
+_RESULT_CALLBACK_RUNTIME_ERRORS = (OSError, RuntimeError, TimeoutError, ValueError)
 
 # TYPE_CHECKING guard keeps TaskResult out of the runtime namespace
 # (it is referenced only in docstrings via ~nucleus.interfaces.swarm.TaskResult).
 if TYPE_CHECKING:
     from nucleus.Z_Spore.interfaces.swarm import TaskResult  # noqa: F401
 
-from nucleus.Z_Spore.interfaces.base_membrane import BaseMembrane  # noqa: F401
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane  # noqa: F401
 from nucleus.Z_Spore.interfaces.paths import ProjectPaths
 
 
@@ -141,7 +142,7 @@ class ResultBus(BaseMembrane):
         for cb in callbacks:
             try:
                 cb(result)
-            except Exception as exc:  # noqa: BLE001
+            except _RESULT_CALLBACK_RUNTIME_ERRORS as exc:
                 _log.warning(
                     "[ResultBus] Subscriber callback error for worker '%s': %s",
                     worker_id,

@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Execution.organs.plugin_base import BosPlugin, PluginState
+from organs.D_Extension.organs.plugin.plugin_base import BosPlugin, PluginState
 
 logger = logging.getLogger(__name__)
 
@@ -233,7 +233,7 @@ class PluginRegistry(BaseMembrane):
             try:
                 loaded = self._load_file(py_file)
                 count += loaded
-            except (SyntaxError, ImportError, IOError, OSError):  # noqa: BLE001
+            except (SyntaxError, ImportError, OSError):  # noqa: BLE001
                 logger.exception("Failed to load plugins from %s", py_file)
 
         logger.debug("load_from_directory(%r): registered %d plugins", path, count)

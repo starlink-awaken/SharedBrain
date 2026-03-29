@@ -1,3 +1,9 @@
+# ---
+# Type: Interface
+# Status: ACTIVE
+# Layer: L1
+# Domain: nucleus.interfaces
+# ---
 """Facade: Re-export from Z-Spore interfaces.
 
 This module exists for backward compatibility during the nucleus.interfaces

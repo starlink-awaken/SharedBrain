@@ -11,18 +11,31 @@ Summary: 'Sovereign Shield Intent Drift Detector. Uses LLM to audit agent action
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import time
-from typing import Any, TYPE_CHECKING
+from collections.abc import Callable
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.uri_router import Router
 
-if TYPE_CHECKING:
-    from organs.D_Execution.organs.llm.provider import LLMProvider
-
 _log = logging.getLogger(__name__)
+
+
+def _default_llm_factory() -> Any:
+    try:
+        module = importlib.import_module("organs.D_Execution.organs.llm.provider_factory")
+    except ImportError as exc:
+        raise RuntimeError("LLM provider factory unavailable") from exc
+
+    try:
+        provider_factory_cls = module.LLMProviderFactory
+    except AttributeError as exc:
+        raise RuntimeError("LLM provider factory unavailable") from exc
+
+    return provider_factory_cls()
 
 
 class IntentAuditor(BaseMembrane):
@@ -36,21 +49,18 @@ class IntentAuditor(BaseMembrane):
     4. Escalate to Human-In-The-Loop (HITL).
     """
 
-    def __init__(self) -> None:
+    def __init__(self, llm_factory: Callable[[], Any] | None = None) -> None:
         super().__init__()
         self.metadata_path: str = "organs/D-Immunity/organs/intent_auditor.py"
         self.organ_name: str = "IntentAuditor"
         self.organ_id: str = f"IA-{id(self):x}"
-        self.llm: LLMProvider | None = None
+        self.llm: Any | None = None
+        self._llm_factory = llm_factory or _default_llm_factory
 
         # Load LLM Provider
         try:
-            from organs.D_Execution.organs.llm.provider_factory import (
-                LLMProviderFactory,
-            )
-
-            self.llm = LLMProviderFactory().create("ollama")
-        except ImportError:
+            self.llm = self._llm_factory().create("ollama")
+        except RuntimeError:
             _log.warning("[IntentAuditor] Failed to load LLM provider.")
 
     def audit_agent(

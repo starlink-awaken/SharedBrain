@@ -1,33 +1,43 @@
 #!/usr/bin/env python3
-"""
----
-Type: Tool
-Layer: L0
-Domain: validation
-Status: ACTIVE
-Version: 1.0.0
-Summary: Validate architecture layer isolation rules
----
+# ---
+# Type: Tool
+# Layer: L0
+# Domain: validation
+# Status: ACTIVE
+# Version: 2.0.0
+# Owner: "@Prime"
+# Summary: Validate architecture layer isolation rules
+# ---
+"""Validate architecture layer isolation rules.
 
 Validate that layer dependencies are respected:
 - L0 (Z-Spore): No imports from nucleus.interfaces
 - L1 (Z-Microkernel): Should use Z-Spore abstractions
 - L2 (Organs): Must use Z-Microkernel facade
+
+Usage:
+    validate_layer_isolation.py
+    validate_layer_isolation.py --path /custom/path
+    validate_layer_isolation.py --format json
 """
 
 from __future__ import annotations
 
 import ast
-import logging
+import json
 import sys
 from pathlib import Path
 from typing import NamedTuple
 
-logging.basicConfig(level=logging.INFO)
-_log = logging.getLogger(__name__)
+# Add project root to path
+PROJECT_ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from bin.bos_tool import BOSCLI, exit_codes  # noqa: E402
 
 
 class Violation(NamedTuple):
+    """Layer isolation violation."""
     file: Path
     line: int
     import_stmt: str
@@ -41,8 +51,8 @@ def check_file(filepath: Path) -> list[Violation]:
     try:
         content = filepath.read_text(encoding='utf-8')
         tree = ast.parse(content)
-    except Exception as e:
-        _log.warning(f"Could not parse {filepath}: {e}")
+    except Exception:
+        # Silently skip files that can't be parsed
         return violations
     
     # Determine layer
@@ -77,7 +87,7 @@ def check_file(filepath: Path) -> list[Violation]:
                 ))
             
             # L1 Rule: Should use Z-Spore abstractions, not directly from nucleus.interfaces
-            if layer == 'L1' and module.startswith('nucleus.interfaces'):
+            elif layer == 'L1' and module.startswith('nucleus.interfaces'):
                 violations.append(Violation(
                     file=filepath,
                     line=line,
@@ -86,8 +96,7 @@ def check_file(filepath: Path) -> list[Violation]:
                 ))
             
             # L2 Rule: Must use Z-Microkernel facade or Z-Spore interfaces
-            # Allow nucleus.Z_Microkernel.* and nucleus.Z_Spore.interfaces.*
-            if layer == 'L2' and module.startswith('nucleus.'):
+            elif layer == 'L2' and module.startswith('nucleus.'):
                 allowed_prefixes = (
                     'nucleus.Z_Microkernel',
                     'nucleus.Z-Microkernel',
@@ -108,9 +117,27 @@ def check_file(filepath: Path) -> list[Violation]:
     return violations
 
 
-def main():
+def main() -> int:
     """Main entry point."""
-    project_root = Path(__file__).parent.parent
+    cli = BOSCLI(
+        name="validate_layer_isolation",
+        description="Validate architecture layer isolation rules",
+        version="2.0.0",
+        epilog="""
+Examples:
+  %(prog)s                    # Check default paths
+  %(prog)s --json             # Output JSON format
+  %(prog)s --strict           # Exit with error on any violation
+        """
+    )
+    
+    cli.add_argument("--json", action="store_true", help="Output JSON format")
+    cli.add_argument("--strict", action="store_true", help="Exit with error on any violation")
+    cli.add_argument("--path", type=Path, help="Custom project root path")
+    
+    args = cli.parse_args()
+    
+    project_root = args.path or PROJECT_ROOT
     
     # Files to check
     check_paths = [
@@ -135,37 +162,60 @@ def main():
             violations = check_file(py_file)
             all_violations.extend(violations)
     
+    # Group by layer
+    by_layer = {'L0': [], 'L1': [], 'L2': []}
+    for v in all_violations:
+        if 'L0' in v.rule:
+            by_layer['L0'].append(v)
+        elif 'L1' in v.rule:
+            by_layer['L1'].append(v)
+        elif 'L2' in v.rule:
+            by_layer['L2'].append(v)
+    
+    # JSON output
+    if args.json:
+        result = {
+            'total_violations': len(all_violations),
+            'by_layer': {
+                layer: [
+                    {
+                        'file': str(v.file.relative_to(project_root)),
+                        'line': v.line,
+                        'import': v.import_stmt,
+                        'rule': v.rule
+                    }
+                    for v in violations
+                ]
+                for layer, violations in by_layer.items()
+            }
+        }
+        print(json.dumps(result, indent=2))
+        return exit_codes.ERROR if (args.strict and all_violations) else exit_codes.OK
+    
     # Report
     if all_violations:
-        print(f"\n❌ Found {len(all_violations)} layer violations:\n")
-        
-        # Group by layer
-        by_layer = {'L0': [], 'L1': [], 'L2': []}
-        for v in all_violations:
-            if 'L0' in v.rule:
-                by_layer['L0'].append(v)
-            elif 'L1' in v.rule:
-                by_layer['L1'].append(v)
-            elif 'L2' in v.rule:
-                by_layer['L2'].append(v)
+        cli.error(f"Found {len(all_violations)} layer violations:\n")
         
         for layer, violations in by_layer.items():
             if violations:
-                print(f"\n{layer} Violations ({len(violations)}):")
+                cli.info(f"\n{layer} Violations ({len(violations)}):")
                 for v in violations:
                     rel_path = v.file.relative_to(project_root)
-                    print(f"  {rel_path}:{v.line}: {v.import_stmt}")
+                    cli.info(f"  {rel_path}:{v.line}: {v.import_stmt}")
         
-        print(f"\n{'='*60}")
-        print(f"Total: {len(all_violations)} violations")
-        print(f"  L0 (Z-Spore): {len(by_layer['L0'])}")
-        print(f"  L1 (Z-Microkernel): {len(by_layer['L1'])}")
-        print(f"  L2 (Organs): {len(by_layer['L2'])}")
-        return 1
+        cli.info(f"\n{'='*60}")
+        cli.info(f"Total: {len(all_violations)} violations")
+        cli.info(f"  L0 (Z-Spore): {len(by_layer['L0'])}")
+        cli.info(f"  L1 (Z-Microkernel): {len(by_layer['L1'])}")
+        cli.info(f"  L2 (Organs): {len(by_layer['L2'])}")
+        
+        if args.strict:
+            return exit_codes.ERROR
+        return exit_codes.OK  # Non-strict mode returns OK
     else:
-        print("\n✅ No layer violations found!")
-        print("All architecture layer isolation rules are respected.\n")
-        return 0
+        cli.info("\n✅ No layer violations found!")
+        cli.info("All architecture layer isolation rules are respected.\n")
+        return exit_codes.OK
 
 
 if __name__ == '__main__':

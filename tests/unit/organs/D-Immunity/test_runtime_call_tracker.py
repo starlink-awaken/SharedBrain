@@ -244,6 +244,17 @@ class TestGetStats:
         assert "call_count" in entry
         assert "anomaly_level" in entry
 
+    def test_get_stats_reports_block_level_without_refreezing_agent(self):
+        """get_stats() must stay read-only and not trigger freeze side effects."""
+        t = _make_tracker()
+        _inject_calls(t, "agent-blocked", count=int(RuntimeCallTracker.CALL_RATE_BLOCK))
+
+        with patch.object(t, "_trigger_freeze") as mock_freeze:
+            stats = t.get_stats()
+
+        assert stats["agent-blocked"]["anomaly_level"] == "BLOCK"
+        mock_freeze.assert_not_called()
+
 
 class TestResetAgent:
     def test_reset_agent_clears_history(self):

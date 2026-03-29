@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 import time
+import types
 from importlib import import_module
 from pathlib import Path
 
@@ -247,6 +248,28 @@ class TestTriggerFreeze:
         agent_id = "agent-frozen"
         engine.update(agent_id, "op:read")
         engine.trigger_freeze(agent_id)
+        fp = engine.get_fingerprint(agent_id)
+        assert fp is not None
+        assert fp.is_frozen is True
+
+    def test_trigger_freeze_graceful_on_runtime_error(self, monkeypatch):
+        """trigger_freeze() must keep in-memory freeze when ImmunityGuard fails at runtime."""
+        engine = _make_engine()
+        agent_id = "agent-runtime-guard-failure"
+        engine.update(agent_id, "op:read")
+
+        guard_module = types.ModuleType("organs.D_Immunity.organs.immunity_guard")
+
+        class _BrokenGuard:
+            def _freeze_agent(self, agent_id: str, *, reason: str) -> None:
+                raise RuntimeError("registry temporarily unavailable")
+
+        guard_module.ImmunityGuard = _BrokenGuard
+        monkeypatch.setitem(sys.modules, "organs.D_Immunity.organs.immunity_guard", guard_module)
+
+        result = engine.trigger_freeze(agent_id, reason="test")
+
+        assert result is True
         fp = engine.get_fingerprint(agent_id)
         assert fp is not None
         assert fp.is_frozen is True

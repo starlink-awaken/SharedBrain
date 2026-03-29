@@ -1,28 +1,176 @@
-# D-Execution Organ Map
+# D-Execution Code Map
 
-- `organs/D-Execution/organs/agent_orchestrator.py` — ArterialOrchestrator — bos://execution/orchestrate/*
-- `organs/D-Execution/organs/agent_orchestrator_impl.py` — ArterialOrchestratorImpl — bos://execution/orchestrate/impl/*
-- `organs/D-Execution/organs/execution_scheduler.py` — ExecutionScheduler — bos://execution/schedule/*
-- `organs/D-Execution/organs/execution_coordinator.py` — ExecutionCoordinator — bos://execution/coordinate/*
-- `organs/D-Execution/organs/tool_dispatcher.py` — ToolDispatcher — bos://execution/dispatch/tool/*
-- `organs/D-Execution/organs/tool_registry.py` — ToolRegistry — bos://execution/tool/registry/*
-- `organs/D-Execution/organs/intent_digestor.py` — IntentDigestor — bos://execution/intent/*
-- `organs/D-Execution/organs/intent_classifier.py` — IntentClassifier — bos://execution/intent/classify/*
-- `organs/D-Execution/organs/intent_particle.py` — IntentParticle — bos://execution/intent/particle/*
-- `organs/D-Execution/organs/task_manager.py` — TaskManager — bos://execution/task/*
-- `organs/D-Execution/organs/task_decomposer.py` — TaskDecomposer — bos://execution/task/decompose/*
-- `organs/D-Execution/organs/vision_manager.py` — VisionManager — bos://execution/vision/*
-- `organs/D-Execution/organs/vision_metabolizer.py` — VisionMetabolizer — bos://execution/vision/metabolize/*
-- `organs/D-Execution/organs/session_store.py` — SessionStore — bos://execution/session/*
-- `organs/D-Execution/organs/session_sync.py` — SessionSync — bos://execution/session/sync/*
-- `organs/D-Execution/organs/context_migration.py` — ContextMigration — bos://execution/session/migrate/*
-- `organs/D-Execution/organs/conflict_resolution.py` — ConflictResolver — bos://execution/conflict/*
-- `organs/D-Execution/organs/crystallization_engine.py` — CrystallizationEngine — bos://execution/crystallize/*
-- `organs/D-Execution/organs/result_aggregator.py` — ResultAggregator — bos://execution/result/*
-- `organs/D-Execution/organs/result_summarizer.py` — ResultSummarizer — bos://execution/result/summarize/*
-- `organs/D-Execution/organs/worker_registry.py` — WorkerRegistry — bos://execution/worker/*
-- `organs/D-Execution/organs/worker_node.py` — WorkerNode — bos://execution/worker/node/*
-- `organs/D-Execution/organs/worker_dispatcher.py` — WorkerDispatcher — bos://execution/worker/dispatch/*
-- `organs/D-Execution/organs/swarm_lifecycle_manager.py` — SwarmLifecycleManager — bos://execution/swarm/*
-- `organs/D-Execution/organs/perception_manager.py` — PerceptionManager — bos://execution/perception/*
-- `organs/D-Execution/organs/workflow_engine_v4.py` — WorkflowEngine — bos://execution/workflow/*
+> Task execution and orchestration system
+
+## Overview
+
+D-Execution is responsible for:
+- Task submission and scheduling
+- Worker pool management
+- Swarm orchestration
+- Intent classification and routing
+
+**Location:** `organs/D_Execution/`  
+**Layer:** L2  
+**Domain:** Execution
+
+## Directory Structure
+
+```
+organs/D_Execution/
+├── README.md
+├── AGENTS.md
+├── organs/
+│   ├── __init__.py
+│   ├── agent_orchestrator.py      # Main orchestrator
+│   ├── execution_coordinator.py   # Coordination logic
+│   ├── worker_pool.py             # Worker management
+│   ├── task_scheduler.py          # Task scheduling
+│   ├── intent_adapter.py          # Intent processing
+│   └── engine/
+│       ├── __init__.py
+│       ├── a2a_protocol.py        # Agent-to-agent protocol
+│       ├── rule_matrix_compiler.py # Rule compilation
+│       └── agent_daemon_base.py   # Daemon base class
+├── tests/
+│   ├── __init__.py
+│   ├── test_orchestrator.py
+│   ├── test_worker_pool.py
+│   └── test_scheduler.py
+└── config/
+    └── execution.yaml
+```
+
+## Key Classes
+
+### AgentOrchestrator
+
+Main entry point for task execution.
+
+**File:** `organs/agent_orchestrator.py`
+
+```python
+class AgentOrchestrator(BaseMembrane):
+    async def submit_task(self, task: Task) -> TaskId
+    async def cancel_task(self, task_id: TaskId) -> bool
+    async def get_task_status(self, task_id: TaskId) -> TaskStatus
+    async def list_active_tasks(self) -> List[Task]
+```
+
+### WorkerPool
+
+Manages worker processes.
+
+**File:** `organs/worker_pool.py`
+
+```python
+class WorkerPool(BaseMembrane):
+    async def scale(self, count: int)
+    async def get_worker(self) -> Worker
+    async def release_worker(self, worker: Worker)
+    async def get_metrics(self) -> PoolMetrics
+```
+
+### TaskScheduler
+
+Schedules tasks based on priority and resources.
+
+**File:** `organs/task_scheduler.py`
+
+```python
+class TaskScheduler(BaseMembrane):
+    async def schedule(self, task: Task) -> ScheduleResult
+    async def prioritize(self, task_id: TaskId, priority: Priority)
+    async def get_queue_status(self) -> QueueStatus
+```
+
+## BOS-URI Endpoints
+
+| URI | Action | Description |
+|-----|--------|-------------|
+| `bos://D-Execution/task/submit` | POST | Submit new task |
+| `bos://D-Execution/task/cancel` | POST | Cancel task |
+| `bos://D-Execution/task/status` | GET | Get task status |
+| `bos://D-Execution/worker/scale` | POST | Scale worker pool |
+| `bos://D-Execution/schedule/list` | GET | List scheduled tasks |
+
+## Dependencies
+
+### Upstream (Uses)
+- `nucleus.Z_Microkernel.facades.state_facade`
+- `nucleus.Z_Microkernel.facades.economy_facade`
+- `bos://D-Memory/*`
+- `bos://D-Governance/policy/*`
+
+### Downstream (Used By)
+- `D-Gateway` - External task submission
+- `D-Monitoring` - Metrics collection
+- `D-Logos` - Intent logging
+
+## Configuration
+
+**File:** `config/execution.yaml`
+
+```yaml
+execution:
+  worker_pool:
+    min_workers: 2
+    max_workers: 32
+    scaling_threshold: 0.8
+  
+  scheduler:
+    default_priority: normal
+    queue_size: 1000
+    
+  a2a_protocol:
+    timeout: 30
+    retry_count: 3
+```
+
+## Testing
+
+```bash
+# Run all D-Execution tests
+python3 -m pytest organs/D_Execution/tests/ -v
+
+# Run specific test
+python3 -m pytest organs/D_Execution/tests/test_orchestrator.py -v
+
+# With coverage
+python3 -m pytest organs/D_Execution/tests/ --cov=organs.D_Execution
+```
+
+## Common Tasks
+
+### Add New Task Type
+
+1. Define task schema in `schemas/tasks.py`
+2. Add handler in `organs/handlers/`
+3. Register in `AgentOrchestrator`
+4. Add tests
+
+### Debug Task Execution
+
+```python
+# Enable debug logging
+import logging
+logging.getLogger("D-Execution").setLevel(logging.DEBUG)
+
+# Check task status
+task = await orchestrator.get_task_status(task_id)
+print(f"Status: {task.status}, Worker: {task.worker_id}")
+```
+
+## API Documentation
+
+- [Worker Pool API](../02-developers/03-api/62-worker-pool-scaling-guide.md)
+- [A2A Protocol](../20-architecture/protocols/)
+
+## Related Architecture
+
+- [Intent Metabolism](../20-architecture/22-intent-metabolism-system.md)
+- [Rule Matrix](../20-architecture/28-rule-matrix-architecture.md)
+
+---
+
+*Last updated: 2026-03-29*

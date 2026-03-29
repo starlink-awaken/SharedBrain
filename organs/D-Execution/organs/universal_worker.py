@@ -306,39 +306,31 @@ class UniversalWorker(AgentDaemonBase):
             }
 
     def _handle_python(self, payload: dict[str, Any]) -> dict[str, Any]:
-        """在沙箱 exec() 中执行 Python 代码，捕获 stdout"""
+        """在沙箱中执行 Python 代码，捕获 stdout"""
         code = payload["code"]
         _log.info("[>] python exec (%d chars)", len(code))
 
-        stdout_capture = io.StringIO()
-        local_ns: dict[str, Any] = {}
+        # Security: Use centralized sandbox execution
+        from organs.D_Execution.organs.security_utils import safe_exec_sandbox
 
-        original_stdout = sys.stdout
-        try:
-            sys.stdout = stdout_capture
-            # Security: Use safe builtins from centralized security utility
-            from organs.D_Execution.organs.security_utils import get_safe_execution_globals
+        exec_result = safe_exec_sandbox(code, capture_stdout=True)
 
-            safe_globals = get_safe_execution_globals()
-            exec(code, safe_globals, local_ns)  # noqa: S102
-            output = stdout_capture.getvalue()
+        if exec_result["success"]:
             return {
                 "status": "SUCCESS",
-                "output": output,
+                "output": exec_result["output"],
                 "error": "",
                 "agent_id": self.agent_id,
                 "timestamp": time.time(),
             }
-        except Exception as exc:  # noqa: BLE001
+        else:
             return {
                 "status": "FAILED",
-                "output": stdout_capture.getvalue(),
-                "error": str(exc),
+                "output": exec_result["output"],
+                "error": exec_result["error"],
                 "agent_id": self.agent_id,
                 "timestamp": time.time(),
             }
-        finally:
-            sys.stdout = original_stdout
 
     def get_health_report(self) -> dict[str, Any]:
         """返回 worker 健康状态报告"""

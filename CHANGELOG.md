@@ -180,6 +180,14 @@ This release delivers enterprise-grade features for semantic understanding, data
 - **Foundation for Raft consensus** (future enhancement)
 - **Location**: `nucleus/Z_Microkernel/organs/state_mgmt_distributed.py`
 
+#### 4. Configuration & Database Management
+- **Unified database path management** via `DatabaseConfig`
+- **Standardized directory structure** (`~/.bos/data/db/{core,state,organs}/`)
+- **Environment variable support** (`BOS_ROOT`, `BOS_STATEMGMT_DB`, etc.)
+- **SQLite optimization defaults** (WAL mode, cache_size, busy_timeout)
+- **Configuration validation CLI** (`bin/bos_config_validate.py`)
+- **Location**: `nucleus/Z_Microkernel/constants/database_config.py`
+
 ### Enhanced
 
 #### StateMgmt Performance (v9.1.0)

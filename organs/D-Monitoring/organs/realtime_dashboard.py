@@ -31,13 +31,14 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from nucleus.Z_Spore.interfaces.managed_connection import managed_connection
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Spore.interfaces.managed_connection import managed_connection
 
 if TYPE_CHECKING:
     pass
 
 logger = logging.getLogger(__name__)
+_REALTIME_DASHBOARD_RUNTIME_ERRORS = (OSError, RuntimeError, TimeoutError, sqlite3.Error)
 
 # Database schema for time-series cache
 _DDL = """
@@ -399,7 +400,7 @@ class RealtimeDashboard(BaseMembrane):
             for snapshot in snapshots:
                 try:
                     await websocket.send(snapshot.to_json())
-                except Exception:
+                except _REALTIME_DASHBOARD_RUNTIME_ERRORS:
                     logger.exception("Failed to send snapshot to client %s", client_id)
                     break
 
@@ -444,7 +445,7 @@ class RealtimeDashboard(BaseMembrane):
 
             except asyncio.CancelledError:
                 break
-            except Exception:
+            except _REALTIME_DASHBOARD_RUNTIME_ERRORS:
                 logger.exception("Error in aggregation loop")
                 await asyncio.sleep(5)
 

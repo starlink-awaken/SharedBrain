@@ -36,8 +36,8 @@ from nucleus.Z_Spore.interfaces.synapse import (
     Receipt,
 )
 
-# Import BosPlugin base (L3 base)
-from organs.D_Execution.organs.plugin_base import BosPlugin
+# Import BosPlugin base from the local D-Extension plugin layer
+from organs.D_Extension.organs.plugin.plugin_base import BosPlugin
 
 _log = logging.getLogger(__name__)
 

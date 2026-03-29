@@ -59,10 +59,7 @@ from typing import Any
 def _emit(event_type: str, payload: dict) -> None:
     """Emit an arena event on the EventBus. Best-effort; never disrupts benchmarking."""
     try:
-        from organs.D_Execution.organs.engine.event_bus import (  # noqa: PLC0415
-            EventBus,
-            make_event,
-        )
+        from organs.D_Execution.organs import EventBus, make_event  # noqa: PLC0415
 
         bus = EventBus.get_instance()
         bus.publish(make_event(event_type, "arena_harness", payload))

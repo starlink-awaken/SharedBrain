@@ -8,10 +8,13 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Execution.organs.intent_particle import IntentParticle
+
+
+class SessionParticleLike(Protocol):
+    id: str
 
 
 @dataclass
@@ -19,7 +22,7 @@ class QueuedSessionParticle:
     """Ephemeral session-aware handoff record for a queued voice particle."""
 
     session_id: str
-    particle: IntentParticle
+    particle: SessionParticleLike
     continuity_context: dict[str, Any] = field(default_factory=dict)
     source_surface: str = "voice"
     enqueued_at: float = field(default_factory=time.time)
@@ -41,7 +44,7 @@ class VoiceSessionParticleQueue(BaseMembrane):
         self,
         *,
         session_id: str,
-        particle: IntentParticle,
+        particle: SessionParticleLike,
         continuity_context: dict[str, Any] | None = None,
         source_surface: str = "voice",
     ) -> QueuedSessionParticle:

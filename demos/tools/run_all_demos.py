@@ -31,7 +31,8 @@ if str(PROJECT_ROOT) not in sys.path:
 os.environ["BOS_ENV"] = "test"
 os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
 
-_tmpdir = tempfile.mkdtemp(prefix="bos_demo_")
+_tmpdir = os.environ.get("BOS_DEMO_TMPDIR") or tempfile.mkdtemp(prefix="bos_demo_")
+os.makedirs(_tmpdir, exist_ok=True)
 os.environ.setdefault("BOS_REGISTRY_DB", os.path.join(_tmpdir, "registry.db"))
 os.environ.setdefault("BOS_ROUTER_DB", os.path.join(_tmpdir, "messages.db"))
 

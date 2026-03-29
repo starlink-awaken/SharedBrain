@@ -17,6 +17,7 @@ import logging
 import time
 from typing import Any, Protocol
 
+from nucleus.Z_Microkernel.constants import SemanticCacheDefaults
 from nucleus.Z_Spore.archetypes.intent_classifier_llm import (
     IntentClassification,
     SemanticCache,
@@ -55,7 +56,7 @@ class SimpleEmbeddingProvider:
     vectors for testing and fallback scenarios.
     """
 
-    def __init__(self, vector_size: int = 128) -> None:
+    def __init__(self, vector_size: int = SemanticCacheDefaults.DEFAULT_VECTOR_SIZE) -> None:
         self._vector_size = vector_size
 
     def encode(self, text: str) -> list[float]:
@@ -66,10 +67,10 @@ class SimpleEmbeddingProvider:
         text_bytes = text.lower().strip().encode('utf-8')
         vector = []
 
-        for i in range(self._vector_size // 4):
+        for i in range(self._vector_size // SemanticCacheDefaults.EMBEDDING_HASH_BYTES):
             # Mix in position-dependent salt
             salted = text_bytes + struct.pack('<I', i)
-            hash_val = int(hashlib.sha256(salted).hexdigest()[:8], 16)
+            hash_val = int(hashlib.sha256(salted).hexdigest()[:SemanticCacheDefaults.EMBEDDING_HASH_BYTES], SemanticCacheDefaults.EMBEDDING_HASH_BASE)
             # Normalize to [-1, 1]
             vector.append((hash_val / 0xFFFFFFFF) * 2 - 1)
 
@@ -94,9 +95,9 @@ class SemanticCacheV2(SemanticCache):
 
     def __init__(
         self,
-        similarity_threshold: float = 0.85,
-        ttl_seconds: int = 3600,
-        max_size: int = 10000,
+        similarity_threshold: float = SemanticCacheDefaults.DEFAULT_SIMILARITY_THRESHOLD,
+        ttl_seconds: int = SemanticCacheDefaults.DEFAULT_TTL_SECONDS,
+        max_size: int = SemanticCacheDefaults.DEFAULT_MAX_SIZE,
         embedding_provider: EmbeddingProvider | None = None,
         lazy_load_model: bool = True,
     ) -> None:
@@ -217,8 +218,8 @@ class SemanticCacheV2(SemanticCache):
 
         if best_match:
             _log.debug(
-                f"[SemanticCacheV2] Semantic hit: '{text[:30]}...' ~ "
-                f"'{best_match[:30]}...' (score={best_score:.3f})"
+                f"[SemanticCacheV2] Semantic hit: '{text[:SemanticCacheDefaults.EMBEDDING_HASH_BYTES]}...' ~ "
+                f"'{best_match[:SemanticCacheDefaults.EMBEDDING_DISPLAY_CHARS]}...' (score={best_score:.3f})"
             )
             return self._cache.get(best_match)
 

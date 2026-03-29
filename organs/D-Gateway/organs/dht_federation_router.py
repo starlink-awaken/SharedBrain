@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.constants import DHTDefaults
 
 _log = logging.getLogger(__name__)
 
@@ -131,11 +132,11 @@ discovery and routing. It enables:
         # Create persistent HTTP client with connection pooling
         if _HAS_HTTPX:
             limits = httpx.Limits(
-                max_keepalive_connections=10,
-                max_connections=20,
+                max_keepalive_connections=DHTDefaults.HTTP_KEEPALIVE_CONNECTIONS,
+                max_connections=DHTDefaults.HTTP_MAX_CONNECTIONS,
             )
             self._http_client = httpx.AsyncClient(
-                timeout=httpx.Timeout(30.0),
+                timeout=httpx.Timeout(DHTDefaults.HTTP_TIMEOUT_SECONDS),
                 limits=limits,
             )
             _log.debug(f"[DHTFederationRouter] HTTP connection pool initialized")
@@ -144,7 +145,7 @@ discovery and routing. It enables:
 
         _log.info(
             f"[DHTFederationRouter] Initialized node={local_node_id}, "
-            f"hash={local_hash[:16]}..., replication={replication_factor}"
+            f"hash={local_hash[:DHTDefaults.HASH_PREFIX_LENGTH]}..., replication={replication_factor}"
         )
 
     def is_local_domain(self, domain: str) -> bool:
@@ -166,12 +167,12 @@ discovery and routing. It enables:
         """
         if not domain or not isinstance(domain, str):
             raise ValueError(f"Invalid domain: must be non-empty string, got {type(domain).__name__}")
-        if len(domain) > 128:
-            raise ValueError(f"Invalid domain: exceeds max length 128, got {len(domain)}")
+        if len(domain) > DHTDefaults.MAX_DOMAIN_LENGTH:
+            raise ValueError(f"Invalid domain: exceeds max length {DHTDefaults.MAX_DOMAIN_LENGTH}, got {len(domain)}")
         if not resource or not isinstance(resource, str):
             raise ValueError(f"Invalid resource: must be non-empty string, got {type(resource).__name__}")
-        if len(resource) > 256:
-            raise ValueError(f"Invalid resource: exceeds max length 256, got {len(resource)}")
+        if len(resource) > DHTDefaults.MAX_RESOURCE_LENGTH:
+            raise ValueError(f"Invalid resource: exceeds max length {DHTDefaults.MAX_RESOURCE_LENGTH}, got {len(resource)}")
 
     def find_responsible_node(self, domain: str, resource: str) -> DHTNode | None:
         """Find the node responsible for a given domain/resource.
@@ -202,7 +203,7 @@ discovery and routing. It enables:
             if node.node_hash >= key.hash:
                 _log.debug(
                     f"[DHTFederationRouter] Key {key.hash[:16]}... -> "
-                    f"Node {node.node_id} ({node.node_hash[:16]}...)"
+                    f"Node {node.node_id} ({node.node_hash[:DHTDefaults.HASH_PREFIX_LENGTH]}...)"
                 )
                 return node
 
@@ -271,8 +272,8 @@ discovery and routing. It enables:
         self._validate_domain_resource(domain, resource)
         if not action or not isinstance(action, str):
             raise ValueError(f"Invalid action: must be non-empty string, got {type(action).__name__}")
-        if len(action) > 128:
-            raise ValueError(f"Invalid action: exceeds max length 128, got {len(action)}")
+        if len(action) > DHTDefaults.MAX_ACTION_LENGTH:
+            raise ValueError(f"Invalid action: exceeds max length {DHTDefaults.MAX_ACTION_LENGTH}, got {len(action)}")
         if not isinstance(payload, dict):
             raise ValueError(f"Invalid payload: must be dict, got {type(payload).__name__}")
         
@@ -410,7 +411,7 @@ discovery and routing. It enables:
                 {
                     "node_id": n.node_id,
                     "endpoint": n.endpoint,
-                    "hash_prefix": n.node_hash[:16],
+                    "hash_prefix": n.node_hash[:DHTDefaults.HASH_PREFIX_LENGTH],
                     "capabilities": n.capabilities,
                 }
                 for n in self._routing_table.values()

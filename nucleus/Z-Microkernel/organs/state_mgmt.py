@@ -23,6 +23,13 @@ from enum import Enum, auto
 from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Microkernel.constants import (
+    DatabaseConfig,
+    SQLiteConfig,
+    StateMgmtDefaults,
+    TimeoutDefaults,
+)
+
 _log = logging.getLogger(__name__)
 
 
@@ -101,22 +108,29 @@ class StateMgmt:
         """Initialize StateMgmt with optional custom database path.
 
         Args:
-            db_path: Path to SQLite database. Defaults to ~/.bos/state_mgmt.db
+            db_path: Path to SQLite database. Defaults to DatabaseConfig.get_state_mgmt_db()
         """
+        # Use unified database configuration
         if db_path is None:
-            db_path = str(Path.home() / ".bos" / "state_mgmt.db")
+            db_path = DatabaseConfig.get_state_mgmt_db()
 
         self._db_path = db_path
         self._transitions: list[StateTransition] = []
         self._hooks: dict[str, list[Callable[[StateTransition], None]]] = {}
 
-        # Ensure directory exists
-        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        # Ensure directory exists (if not in-memory)
+        if db_path != ":memory:":
+            Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
         # Create persistent connection for better performance
-        self._connection = sqlite3.connect(db_path, check_same_thread=False)
-        self._connection.execute("PRAGMA journal_mode=WAL")
-        self._connection.execute("PRAGMA synchronous=NORMAL")
+        self._connection = sqlite3.connect(
+            db_path, 
+            check_same_thread=SQLiteConfig.DEFAULT_CHECK_SAME_THREAD,
+            timeout=SQLiteConfig.DEFAULT_TIMEOUT
+        )
+        
+        # Apply SQLite optimizations
+        SQLiteConfig.apply_optimizations(self._connection)
         
         # Initialize schema
         self._init_schema()
@@ -176,12 +190,12 @@ class StateMgmt:
         # Input validation
         if not entity_id or not isinstance(entity_id, str):
             raise ValueError(f"Invalid entity_id: must be non-empty string, got {type(entity_id).__name__}")
-        if len(entity_id) > 256:
-            raise ValueError(f"Invalid entity_id: exceeds max length 256, got {len(entity_id)}")
+        if len(entity_id) > StateMgmtDefaults.MAX_ENTITY_ID_LENGTH:
+            raise ValueError(f"Invalid entity_id: exceeds max length {StateMgmtDefaults.MAX_ENTITY_ID_LENGTH}, got {len(entity_id)}")
         if not to_state or not isinstance(to_state, str):
             raise ValueError(f"Invalid to_state: must be non-empty string, got {type(to_state).__name__}")
-        if len(to_state) > 128:
-            raise ValueError(f"Invalid to_state: exceeds max length 128, got {len(to_state)}")
+        if len(to_state) > StateMgmtDefaults.MAX_STATE_LENGTH:
+            raise ValueError(f"Invalid to_state: exceeds max length {StateMgmtDefaults.MAX_STATE_LENGTH}, got {len(to_state)}")
         if not isinstance(state_type, StateType):
             raise ValueError(f"Invalid state_type: must be StateType enum, got {type(state_type).__name__}")
         
@@ -222,7 +236,7 @@ class StateMgmt:
 
             # Add to in-memory history
             self._transitions.append(transition)
-            if len(self._transitions) > 1000:  # Keep last 1000
+            if len(self._transitions) > StateMgmtDefaults.MAX_IN_MEMORY_TRANSITIONS:
                 self._transitions.pop(0)
 
             # Trigger hooks
@@ -267,7 +281,7 @@ class StateMgmt:
     def get_history(
         self,
         entity_id: str,
-        limit: int = 100,
+        limit: int = StateMgmtDefaults.DEFAULT_HISTORY_LIMIT,
     ) -> list[StateTransition]:
         """Get transition history for an entity.
 

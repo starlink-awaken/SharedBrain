@@ -264,11 +264,12 @@ make format
 
 - [宪法 (SOUL.md)](./SOUL.md) — 核心公理与主权承诺
 - [架构 (ARCHITECTURE.md)](./ARCHITECTURE.md) — 深度技术实现
+- [🤖 AI Agent 专属入口 (AGENTS/)](./AGENTS/) — **如果您是 AI Agent，从这里开始**
 - [vNext Layer Model](./docs/20-architecture/40-vnext-layer-model.md) — 推荐的 HIVE-CONTINUUM 正式分层
 - [HIVE-CONTINUUM Contract Map](./docs/20-architecture/41-hive-continuum-contract-map.md) — Multimodal / Continuity / Federation / Legacy 的 truth/ownership 路由
 - [导航 (AGENTS.md)](./AGENTS.md) — 自动化目录寻址指南
 - [文档总索引 (docs/README.md)](./docs/README.md) — 最新文档入口与分区导航
-- [活跃实施 (Hive Sovereignty Program / HIVE-CONTINUUM)](./docs/25-implementation/active/20260325-hive-sovereignty-program/README.md) — 当前主线实施项目
+- [活跃实施 (Hive Sovereignty Program / HIVE-CONTINUUM)](./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md) — 当前主线实施项目
 - [研究与分析 (docs/15-research/README.md)](./docs/15-research/README.md) — 研究、评估与技术审计
 - [贡献 (CONTRIBUTING.md)](./CONTRIBUTING.md) — 如何参与项目开发
 - [安全 (SECURITY.md)](./SECURITY.md) — 安全策略与漏洞上报

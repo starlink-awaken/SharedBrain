@@ -293,6 +293,16 @@ def test_web_dashboard_html_contains_voice_session_panel() -> None:
     assert "function renderVoiceSessions" in dashboard_web.DASHBOARD_HTML
 
 
+def test_web_dashboard_voice_session_panel_renders_particle_and_continuity_summary() -> None:
+    """Voice session panel should expose multimodal particle and continuity summary fields."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    assert "particle / continuity" in dashboard_web.DASHBOARD_HTML
+    assert "last_particle_id" in dashboard_web.DASHBOARD_HTML
+    assert "control_plane" in dashboard_web.DASHBOARD_HTML
+    assert "device_id" in dashboard_web.DASHBOARD_HTML
+
+
 # ---------------------------------------------------------------------------
 # Layout building with empty / offline API responses
 # ---------------------------------------------------------------------------

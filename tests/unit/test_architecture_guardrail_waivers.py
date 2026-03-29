@@ -24,7 +24,6 @@ REVIEWED_KERNEL_FILES = (
 
 REVIEWED_CROSS_ORGAN_FILES = (
     "organs/D-Genesis/organs/evolution_feedback_bridge.py",
-    "organs/D-Immunity/organs/intent_auditor.py",
 )
 
 REVIEWED_INTERFACE_PENETRATION_FILES = (
@@ -154,6 +153,19 @@ def _cross_organ_deep_import_findings() -> set[tuple[str, str]]:
                 findings.add(finding)
 
     return findings
+
+
+def test_intent_auditor_cross_organ_waiver_retired() -> None:
+    _, cross_organ_waivers, _ = _load_waivers()
+
+    assert (
+        "organs/D-Immunity/organs/intent_auditor.py",
+        "organs.D_Execution.organs.llm.provider",
+    ) not in cross_organ_waivers
+    assert (
+        "organs/D-Immunity/organs/intent_auditor.py",
+        "organs.D_Execution.organs.llm.provider_factory",
+    ) not in cross_organ_waivers
 
 
 def _direct_nucleus_interfaces_findings() -> set[tuple[str, str]]:

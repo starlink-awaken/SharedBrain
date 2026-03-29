@@ -12,11 +12,6 @@ from __future__ import annotations
 
 KERNEL_TO_ORGAN_IMPORT_WAIVERS = frozenset()
 
-CROSS_ORGAN_DEEP_IMPORT_WAIVERS = frozenset({
-    # TD-023 remediation: D-Immunity intent_auditor needs LLM provider from D-Execution
-    # TODO: Decouple via interface/super-layer to eliminate cross-organ dependency
-    ("organs/D-Immunity/organs/intent_auditor.py", "organs.D_Execution.organs.llm.provider"),
-    ("organs/D-Immunity/organs/intent_auditor.py", "organs.D_Execution.organs.llm.provider_factory"),
-})
+CROSS_ORGAN_DEEP_IMPORT_WAIVERS = frozenset()
 
 INTERFACE_LAYER_PENETRATION_WAIVERS = frozenset()

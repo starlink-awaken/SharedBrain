@@ -16,6 +16,9 @@ from organs.D_Execution import organs as execution_organs
 
 
 def test_execution_organs_exports_voice_continuity_helpers():
+    assert execution_organs.ToolDispatcher.__name__ == "ToolDispatcher"
+    assert execution_organs.EventBus.__name__ == "EventBus"
+    assert callable(execution_organs.make_event)
     assert execution_organs.SessionSync.__name__ == "SessionSync"
     assert execution_organs.ResultBus.__name__ == "ResultBus"
     assert callable(execution_organs.get_default_voice_session_particle_queue)

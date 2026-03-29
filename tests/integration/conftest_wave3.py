@@ -10,14 +10,41 @@ imported explicitly by both test modules.
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
 import sys
+import tempfile
 import types
 from pathlib import Path
 
 from tests.integration.bootstrap import ensure_project_root_on_sys_path
 
 _PROJECT_ROOT = Path(__file__).parents[2]  # tests/integration → project root
+_WAVE3_RUNTIME_ROOT: Path | None = None
+
+
+def ensure_wave3_runtime_root() -> Path:
+    """Provision an isolated BOS_ROOT for Wave 3 tests when none is preconfigured."""
+    configured_root = os.environ.get("BOS_ROOT")
+    if configured_root:
+        runtime_root = Path(configured_root).resolve()
+        if runtime_root == _PROJECT_ROOT.resolve():
+            configured_root = None
+    if configured_root:
+        runtime_root = Path(configured_root).resolve()
+    else:
+        global _WAVE3_RUNTIME_ROOT
+        if _WAVE3_RUNTIME_ROOT is None:
+            _WAVE3_RUNTIME_ROOT = Path(tempfile.mkdtemp(prefix="sharedbrain-wave3-"))
+            atexit.register(shutil.rmtree, _WAVE3_RUNTIME_ROOT, ignore_errors=True)
+        runtime_root = _WAVE3_RUNTIME_ROOT
+        os.environ["BOS_ROOT"] = str(runtime_root)
+
+    for directory in ("data", "logs", "run", "tmp"):
+        (runtime_root / directory).mkdir(parents=True, exist_ok=True)
+
+    return runtime_root
 
 
 def inject_base_membrane_stub() -> None:
@@ -28,6 +55,7 @@ def inject_base_membrane_stub() -> None:
             ↑                        ↓
         nucleus.Z_Microkernel.organs.__init__  (imports BaseMembrane)
     """
+    runtime_root = ensure_wave3_runtime_root()
 
     class _BaseMembrane:
         def __init__(self, metadata_path: str = "unknown") -> None:
@@ -47,7 +75,7 @@ def inject_base_membrane_stub() -> None:
             return handler(params or {})
 
     class _ProjectPaths:
-        _root: Path = Path(os.environ.get("BOS_ROOT", str(_PROJECT_ROOT)))
+        _root: Path = runtime_root
 
         @classmethod
         def get_root(cls) -> Path:
@@ -90,8 +118,8 @@ def inject_base_membrane_stub() -> None:
 
     ensure_project_root_on_sys_path(_PROJECT_ROOT)
 
-    def _ensure(name: str, factory):
-        if name not in sys.modules:
+    def _ensure(name: str, factory, *, override: bool = False):
+        if override or name not in sys.modules:
             sys.modules[name] = factory()
 
     _ensure(
@@ -101,6 +129,7 @@ def inject_base_membrane_stub() -> None:
             str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel"),
             BaseMembrane=_BaseMembrane,
         ),
+        override=True,
     )
     _ensure(
         "nucleus.Z_Microkernel.gateways",
@@ -109,6 +138,7 @@ def inject_base_membrane_stub() -> None:
             str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "gateways"),
             BaseMembrane=_BaseMembrane,
         ),
+        override=True,
     )
     _ensure(
         "nucleus.Z_Microkernel.gateways.base_membrane",
@@ -116,6 +146,7 @@ def inject_base_membrane_stub() -> None:
             "nucleus.Z_Microkernel.gateways.base_membrane",
             BaseMembrane=_BaseMembrane,
         ),
+        override=True,
     )
     _ensure(
         "nucleus.Z_Microkernel.organs",
@@ -124,6 +155,7 @@ def inject_base_membrane_stub() -> None:
             str(_PROJECT_ROOT / "nucleus" / "Z_Microkernel" / "organs"),
             BaseMembrane=_BaseMembrane,
         ),
+        override=True,
     )
     _ensure(
         "nucleus.Z_Microkernel.organs.paths",
@@ -131,6 +163,7 @@ def inject_base_membrane_stub() -> None:
             "nucleus.Z_Microkernel.organs.paths",
             ProjectPaths=_ProjectPaths,
         ),
+        override=True,
     )
     _ensure(
         "nucleus.interfaces",
@@ -139,6 +172,7 @@ def inject_base_membrane_stub() -> None:
             str(_PROJECT_ROOT / "nucleus" / "interfaces"),
             IOrgan=_IOrgan,
         ),
+        override=True,
     )
 
     # SynapseRegistry stub
