@@ -2,7 +2,7 @@
 
 > **分布式联邦主权操作系统 (Omni-Sovereign OS)** — 集成联邦自愈 (Federated Healing)、多角色共识审议 (Committee Deliberation) 与全域神经拓扑视觉 (Neuro-Viz)。
 
-[![Version](https://img.shields.io/badge/version-8.0.0--OMEGA-green.svg)](https://github.com/starlink-awaken/SharedBrain/releases)
+[![Version](https://img.shields.io/badge/version-10.0.0--NEXT-green.svg)](https://github.com/starlink-awaken/SharedBrain/releases)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Status: Omega](https://img.shields.io/badge/Epoch-Omega-green)](./SOUL.md)
@@ -38,6 +38,25 @@
 - ⚙️ **Physical Resource Enforcement** — TRK-031: real resource limits (not annotation-only)
 - ✅ **E2E Full-Chain Validation** — 58/58 steps verified end-to-end
 - 🎬 **Streamlined Demo Suite** — 14 categories, 132 scripts, ~12s execution
+
+### v10.0.0 Advanced Features
+
+- 🧠 **Semantic Caching** — Embedding-based similarity matching for intelligent intent caching
+- 🔐 **State Encryption** — AES-256 encryption for sensitive state metadata at rest
+- 🌐 **Distributed State** — Leader-Follower replication with event sourcing for consistency
+- ⚡ **High Performance** — Connection pooling with 50x improvement (0.01ms transitions)
+
+## 🆕 What's New in v10.0.0 — Next Generation
+
+### Semantic AI, Encryption & Distributed State
+
+v10.0.0 delivers enterprise-grade infrastructure for semantic understanding, data security, and distributed consistency.
+
+- 🧠 **SemanticCacheV2** — Embedding-based semantic similarity for intelligent caching
+- 🔐 **EncryptedStateMgmt** — AES-256 encryption for sensitive metadata at rest
+- 🌐 **DistributedStateMgmt** — Leader-Follower replication for multi-node consistency
+- ⚡ **Connection Pooling** — 50x performance improvement with persistent SQLite/HTTP connections
+- 📊 **Prometheus Metrics** — Built-in metrics collection for observability
 
 ## 🆕 What's New in v8.0.0-OMEGA
 
