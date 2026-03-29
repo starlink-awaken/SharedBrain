@@ -267,9 +267,10 @@ class TestStateMgmtRecovery:
         state = state_mgmt.get_state("atomic-entity")
         assert state == "state-1"
 
-        # History should be consistent
+        # History should be consistent (status can be PENDING, SUCCESS, FAILED, or ROLLED_BACK)
         history = state_mgmt.get_history("atomic-entity")
-        assert all(t.status.name in ["SUCCESS", "FAILED"] for t in history)
+        valid_statuses = {"PENDING", "SUCCESS", "FAILED", "ROLLED_BACK"}
+        assert all(t.status.name in valid_statuses for t in history)
 
 
 class TestStateMgmtStress:

@@ -104,12 +104,14 @@ class SemanticCache:
         self,
         similarity_threshold: float = 0.95,
         ttl_seconds: int = 3600,
+        max_size: int = 10000,
     ) -> None:
         self._similarity_threshold = similarity_threshold
         self._ttl_seconds = ttl_seconds
+        self._max_size = max_size
         self._cache: dict[str, IntentClassification] = {}
         self._timestamps: dict[str, float] = {}
-        _log.debug(f"[SemanticCache] Initialized with threshold={similarity_threshold}")
+        _log.debug(f"[SemanticCache] Initialized with threshold={similarity_threshold}, max_size={max_size}")
 
     def get(self, text: str) -> IntentClassification | None:
         """Get cached classification if semantically similar.
@@ -129,8 +131,16 @@ class SemanticCache:
             if key == text:  # Replace with semantic similarity
                 timestamp = self._timestamps.get(key, 0)
                 if now - timestamp < self._ttl_seconds:
-                    _log.debug(f"[SemanticCache] Cache hit for: {text[:50]}...")
-                    return classification
+                    # Validate cached value is correct type
+                    if isinstance(classification, IntentClassification):
+                        _log.debug(f"[SemanticCache] Cache hit for: {text[:50]}...")
+                        return classification
+                    else:
+                        # Corrupted entry - remove it
+                        _log.warning(f"[SemanticCache] Corrupted entry for: {text[:50]}...")
+                        del self._cache[key]
+                        del self._timestamps[key]
+                        return None
                 else:
                     _log.debug(f"[SemanticCache] Cache expired for: {text[:50]}...")
                     return None
@@ -144,6 +154,14 @@ class SemanticCache:
             classification: Classification result to cache.
         """
         import time
+
+        # Enforce size limit (LRU eviction)
+        if len(self._cache) >= self._max_size:
+            # Remove oldest entry
+            oldest_key = min(self._timestamps, key=self._timestamps.get)
+            del self._cache[oldest_key]
+            del self._timestamps[oldest_key]
+            _log.debug(f"[SemanticCache] Evicted oldest entry: {oldest_key[:50]}...")
 
         self._cache[text] = classification
         self._timestamps[text] = time.time()

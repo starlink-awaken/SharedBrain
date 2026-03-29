@@ -20,6 +20,16 @@ from pathlib import Path
 import pytest
 
 PROJECT_ROOT = Path(__file__).parent.parent
+
+
+def pytest_configure(config):
+    """Register custom pytest markers."""
+    config.addinivalue_line(
+        "markers", "chaos: mark test as chaos engineering test"
+    )
+    config.addinivalue_line(
+        "markers", "benchmark: mark test as performance benchmark"
+    )
 ensure_legacy_test_paths_on_sys_path = importlib.import_module(
     "tests.unit.bootstrap"
 ).ensure_legacy_test_paths_on_sys_path

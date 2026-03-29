@@ -220,16 +220,11 @@ class TestMemoryLeakDetection:
 
     @pytest.mark.chaos
     def test_cache_memory_bounded(self):
-        """Test that cache memory usage is bounded."""
-        import sys
+        """Test that cache memory usage is bounded (LRU eviction)."""
+        cache = SemanticCache(max_size=100)
 
-        cache = SemanticCache()
-
-        # Get initial size
-        initial_size = sys.getsizeof(cache._cache)
-
-        # Add many entries
-        for i in range(1000):
+        # Add many entries exceeding max_size
+        for i in range(200):
             classification = IntentClassification(
                 intent=IntentType.GREETING,
                 confidence=0.95,
@@ -239,29 +234,35 @@ class TestMemoryLeakDetection:
             )
             cache.set(f"query-{i}", classification)
 
-        # Size should not grow unbounded (dict may resize but not infinitely)
-        final_size = sys.getsizeof(cache._cache)
+        # Cache should respect max_size
+        assert len(cache._cache) <= 100
+        assert len(cache._timestamps) <= 100
 
-        # Should be reasonable growth
-        assert final_size < initial_size * 100  # Not 100x growth
+        # Verify recent entries are preserved
+        recent = cache.get("query-199")
+        assert recent is not None
+        assert recent.raw_text == "Query 199"
 
     @pytest.mark.chaos
     @pytest.mark.asyncio
     async def test_classifier_memory_bounded(self):
         """Test that classifier doesn't leak memory."""
-        import sys
-
         classifier = LLMIntentClassifier(llm=None)
 
-        # Get initial state
-        initial_transitions = len(classifier._transitions)
+        # Get initial cache size
+        initial_cache_size = len(classifier._cache._cache)
 
         # Do many classifications
         for i in range(1000):
             await classifier.classify(f"Query {i}")
 
-        # Memory structures should be bounded
-        assert len(classifier._transitions) <= 1000
+        # Cache should respect max_size (default 10000)
+        assert len(classifier._cache._cache) <= 10000
+        assert len(classifier._cache._timestamps) <= 10000
+
+        # Verify classifier still works
+        result = await classifier.classify("hello")
+        assert result is not None
 
 
 class TestRateLimiting:

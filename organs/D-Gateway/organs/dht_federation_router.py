@@ -21,6 +21,14 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
+# Optional httpx import - connection pool only available if installed
+try:
+    import httpx
+    _HAS_HTTPX = True
+except ImportError:
+    _HAS_HTTPX = False
+    httpx = None
+
 
 @dataclass(frozen=True)
 class DHTKey:
@@ -120,6 +128,20 @@ discovery and routing. It enables:
         # Add self to routing table
         self._routing_table[local_hash] = self._local_node
 
+        # Create persistent HTTP client with connection pooling
+        if _HAS_HTTPX:
+            limits = httpx.Limits(
+                max_keepalive_connections=10,
+                max_connections=20,
+            )
+            self._http_client = httpx.AsyncClient(
+                timeout=httpx.Timeout(30.0),
+                limits=limits,
+            )
+            _log.debug(f"[DHTFederationRouter] HTTP connection pool initialized")
+        else:
+            self._http_client = None
+
         _log.info(
             f"[DHTFederationRouter] Initialized node={local_node_id}, "
             f"hash={local_hash[:16]}..., replication={replication_factor}"
@@ -136,6 +158,21 @@ discovery and routing. It enables:
         """
         return domain in self._local_node.capabilities
 
+    def _validate_domain_resource(self, domain: str, resource: str) -> None:
+        """Validate domain and resource inputs.
+        
+        Raises:
+            ValueError: If inputs are invalid.
+        """
+        if not domain or not isinstance(domain, str):
+            raise ValueError(f"Invalid domain: must be non-empty string, got {type(domain).__name__}")
+        if len(domain) > 128:
+            raise ValueError(f"Invalid domain: exceeds max length 128, got {len(domain)}")
+        if not resource or not isinstance(resource, str):
+            raise ValueError(f"Invalid resource: must be non-empty string, got {type(resource).__name__}")
+        if len(resource) > 256:
+            raise ValueError(f"Invalid resource: exceeds max length 256, got {len(resource)}")
+
     def find_responsible_node(self, domain: str, resource: str) -> DHTNode | None:
         """Find the node responsible for a given domain/resource.
 
@@ -147,7 +184,12 @@ discovery and routing. It enables:
 
         Returns:
             Responsible DHTNode or None if no nodes available.
+            
+        Raises:
+            ValueError: If inputs are invalid.
         """
+        self._validate_domain_resource(domain, resource)
+        
         if not self._routing_table:
             return None
 
@@ -176,7 +218,12 @@ discovery and routing. It enables:
 
         Returns:
             List of replica nodes (up to replication_factor).
+            
+        Raises:
+            ValueError: If inputs are invalid.
         """
+        self._validate_domain_resource(domain, resource)
+        
         key = DHTKey.from_uri(domain, resource)
         sorted_nodes = sorted(self._routing_table.values(), key=lambda n: n.node_hash)
 
@@ -218,7 +265,17 @@ discovery and routing. It enables:
 
         Raises:
             RuntimeError: If routing fails.
+            ValueError: If inputs are invalid.
         """
+        # Validate inputs
+        self._validate_domain_resource(domain, resource)
+        if not action or not isinstance(action, str):
+            raise ValueError(f"Invalid action: must be non-empty string, got {type(action).__name__}")
+        if len(action) > 128:
+            raise ValueError(f"Invalid action: exceeds max length 128, got {len(action)}")
+        if not isinstance(payload, dict):
+            raise ValueError(f"Invalid payload: must be dict, got {type(payload).__name__}")
+        
         # Check if local
         if self.is_local_domain(domain):
             _log.debug(f"[DHTFederationRouter] Local routing: {domain}/{resource}")
@@ -283,7 +340,8 @@ discovery and routing. It enables:
         Returns:
             Remote execution result.
         """
-        import httpx
+        if not _HAS_HTTPX:
+            raise RuntimeError("httpx is required for federation routing")
 
         url = f"{node.endpoint}/api/v1/federation/route"
         request_payload = {
@@ -295,13 +353,27 @@ discovery and routing. It enables:
         }
 
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.post(url, json=request_payload)
-                response.raise_for_status()
-                return response.json()
+            # Use persistent client with connection pooling
+            response = await self._http_client.post(url, json=request_payload)
+            response.raise_for_status()
+            return response.json()
         except httpx.HTTPError as e:
             _log.error(f"[DHTFederationRouter] Forward failed: {e}")
             raise RuntimeError(f"Failed to forward to {node.node_id}: {e}")
+
+    async def close(self) -> None:
+        """Close HTTP client and cleanup resources."""
+        if self._http_client is not None:
+            await self._http_client.aclose()
+            _log.info("[DHTFederationRouter] HTTP client closed")
+
+    async def __aenter__(self):
+        """Async context manager entry."""
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Async context manager exit."""
+        await self.close()
 
     def register_node(self, node: DHTNode) -> None:
         """Register a new node in the DHT ring.

@@ -113,40 +113,44 @@ class StateMgmt:
         # Ensure directory exists
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
+        # Create persistent connection for better performance
+        self._connection = sqlite3.connect(db_path, check_same_thread=False)
+        self._connection.execute("PRAGMA journal_mode=WAL")
+        self._connection.execute("PRAGMA synchronous=NORMAL")
+        
         # Initialize schema
         self._init_schema()
 
-        _log.info(f"[StateMgmt] Initialized with db={db_path}")
+        _log.info(f"[StateMgmt] Initialized with db={db_path} (persistent connection)")
 
     def _init_schema(self) -> None:
         """Initialize SQLite schema for state management."""
-        with sqlite3.connect(self._db_path) as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS states (
-                    entity_id TEXT PRIMARY KEY,
-                    state TEXT NOT NULL,
-                    state_type TEXT NOT NULL,
-                    updated_at REAL NOT NULL,
-                    metadata TEXT
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS transitions (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    entity_id TEXT NOT NULL,
-                    from_state TEXT NOT NULL,
-                    to_state TEXT NOT NULL,
-                    state_type TEXT NOT NULL,
-                    timestamp REAL NOT NULL,
-                    metadata TEXT,
-                    status TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE INDEX IF NOT EXISTS idx_transitions_entity 
-                ON transitions(entity_id, timestamp DESC)
-            """)
-            conn.commit()
+        self._connection.execute("""
+            CREATE TABLE IF NOT EXISTS states (
+                entity_id TEXT PRIMARY KEY,
+                state TEXT NOT NULL,
+                state_type TEXT NOT NULL,
+                updated_at REAL NOT NULL,
+                metadata TEXT
+            )
+        """)
+        self._connection.execute("""
+            CREATE TABLE IF NOT EXISTS transitions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_id TEXT NOT NULL,
+                from_state TEXT NOT NULL,
+                to_state TEXT NOT NULL,
+                state_type TEXT NOT NULL,
+                timestamp REAL NOT NULL,
+                metadata TEXT,
+                status TEXT NOT NULL
+            )
+        """)
+        self._connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_transitions_entity
+            ON transitions(entity_id, timestamp DESC)
+        """)
+        self._connection.commit()
 
     async def transition(
         self,
@@ -169,6 +173,18 @@ class StateMgmt:
         Raises:
             ValueError: If transition is invalid.
         """
+        # Input validation
+        if not entity_id or not isinstance(entity_id, str):
+            raise ValueError(f"Invalid entity_id: must be non-empty string, got {type(entity_id).__name__}")
+        if len(entity_id) > 256:
+            raise ValueError(f"Invalid entity_id: exceeds max length 256, got {len(entity_id)}")
+        if not to_state or not isinstance(to_state, str):
+            raise ValueError(f"Invalid to_state: must be non-empty string, got {type(to_state).__name__}")
+        if len(to_state) > 128:
+            raise ValueError(f"Invalid to_state: exceeds max length 128, got {len(to_state)}")
+        if not isinstance(state_type, StateType):
+            raise ValueError(f"Invalid state_type: must be StateType enum, got {type(state_type).__name__}")
+        
         metadata = metadata or {}
 
         # Get current state
@@ -242,12 +258,11 @@ class StateMgmt:
         Returns:
             Current state value or None if not found.
         """
-        with sqlite3.connect(self._db_path) as conn:
-            row = conn.execute(
-                "SELECT state FROM states WHERE entity_id = ?",
-                (entity_id,),
-            ).fetchone()
-            return row[0] if row else None
+        row = self._connection.execute(
+            "SELECT state FROM states WHERE entity_id = ?",
+            (entity_id,),
+        ).fetchone()
+        return row[0] if row else None
 
     def get_history(
         self,
@@ -264,31 +279,30 @@ class StateMgmt:
             List of state transitions, most recent first.
         """
         transitions = []
-        with sqlite3.connect(self._db_path) as conn:
-            rows = conn.execute(
-                """
-                SELECT entity_id, from_state, to_state, state_type,
-                       timestamp, metadata, status
-                FROM transitions
-                WHERE entity_id = ?
-                ORDER BY timestamp DESC
-                LIMIT ?
-                """,
-                (entity_id, limit),
-            ).fetchall()
+        rows = self._connection.execute(
+            """
+            SELECT entity_id, from_state, to_state, state_type,
+                   timestamp, metadata, status
+            FROM transitions
+            WHERE entity_id = ?
+            ORDER BY timestamp DESC
+            LIMIT ?
+            """,
+            (entity_id, limit),
+        ).fetchall()
 
-            for row in rows:
-                transitions.append(
-                    StateTransition(
-                        entity_id=row[0],
-                        from_state=row[1],
-                        to_state=row[2],
-                        state_type=StateType[row[3]],
-                        timestamp=row[4],
-                        metadata=json.loads(row[5]) if row[5] else {},
-                        status=TransitionStatus[row[6]],
-                    )
+        for row in rows:
+            transitions.append(
+                StateTransition(
+                    entity_id=row[0],
+                    from_state=row[1],
+                    to_state=row[2],
+                    state_type=StateType[row[3]],
+                    timestamp=row[4],
+                    metadata=json.loads(row[5]) if row[5] else {},
+                    status=TransitionStatus[row[6]],
                 )
+            )
 
         return transitions
 
@@ -311,24 +325,23 @@ class StateMgmt:
 
     def _persist_transition(self, transition: StateTransition) -> None:
         """Persist transition to database."""
-        with sqlite3.connect(self._db_path) as conn:
-            conn.execute(
-                """
-                INSERT INTO transitions 
-                (entity_id, from_state, to_state, state_type, timestamp, metadata, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    transition.entity_id,
-                    transition.from_state,
-                    transition.to_state,
-                    transition.state_type.name,
-                    transition.timestamp,
-                    json.dumps(transition.metadata),
-                    transition.status.name,
-                ),
-            )
-            conn.commit()
+        self._connection.execute(
+            """
+            INSERT INTO transitions
+            (entity_id, from_state, to_state, state_type, timestamp, metadata, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                transition.entity_id,
+                transition.from_state,
+                transition.to_state,
+                transition.state_type.name,
+                transition.timestamp,
+                json.dumps(transition.metadata),
+                transition.status.name,
+            ),
+        )
+        self._connection.commit()
 
     def _update_state(
         self,
@@ -338,22 +351,34 @@ class StateMgmt:
         metadata: dict[str, Any],
     ) -> None:
         """Update current state in database."""
-        with sqlite3.connect(self._db_path) as conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO states 
-                (entity_id, state, state_type, updated_at, metadata)
-                VALUES (?, ?, ?, ?, ?)
-                """,
-                (
-                    entity_id,
-                    state,
-                    state_type.name,
-                    time.time(),
-                    json.dumps(metadata),
-                ),
-            )
-            conn.commit()
+        self._connection.execute(
+            """
+            INSERT OR REPLACE INTO states
+            (entity_id, state, state_type, updated_at, metadata)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                entity_id,
+                state,
+                state_type.name,
+                time.time(),
+                json.dumps(metadata),
+            ),
+        )
+        self._connection.commit()
+
+    def close(self) -> None:
+        """Close database connection.
+        
+        Should be called when StateMgmt is no longer needed.
+        """
+        if hasattr(self, '_connection'):
+            self._connection.close()
+            _log.info(f"[StateMgmt] Closed connection to {self._db_path}")
+
+    def __del__(self) -> None:
+        """Destructor to ensure connection is closed."""
+        self.close()
 
     def _trigger_hooks(self, transition: StateTransition) -> None:
         """Execute registered hooks for a transition."""
