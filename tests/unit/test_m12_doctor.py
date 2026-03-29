@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
 import time
 from pathlib import Path
 from unittest.mock import patch
@@ -207,7 +206,6 @@ class TestSystemDoctor:
         assert result.status == CheckStatus.PASS
 
     def test_config_dir_check_fail_when_missing(self, tmp_path: Path) -> None:
-        pytest.skip("TD-023 facade migration: patch target needs update to Z-Spore module")
         with patch("nucleus.Z_Spore.interfaces.diagnostics.Path") as mock_path:
             real_path = Path
 
