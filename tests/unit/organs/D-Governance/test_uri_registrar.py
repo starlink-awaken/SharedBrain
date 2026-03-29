@@ -183,6 +183,26 @@ async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
 
 
 @pytest.mark.asyncio
+async def test_emergency_status_handler_preserves_success_envelope() -> None:
+    router = _CapturingRouter()
+    fake_stop = MagicMock()
+    fake_stop.get_status.return_value = {"is_stopped": False}
+
+    with patch(
+        "organs.D_Governance.organs.emergency_stop.EmergencyStop.get_instance",
+        return_value=fake_stop,
+    ):
+        register_governance_routes(router)
+        handler = router.routes["governance"]["emergency/status"]
+        result = await handler("bos://governance/emergency/status", {})
+
+    assert result == {
+        "status": "success",
+        "emergency_status": {"is_stopped": False},
+    }
+
+
+@pytest.mark.asyncio
 async def test_cognitive_loop_handler_runs_iteration_and_serializes() -> None:
     router = _CapturingRouter()
     fake_loop = MagicMock()
