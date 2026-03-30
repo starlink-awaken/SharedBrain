@@ -16,6 +16,11 @@ from .mcp_protocol_handler import (
     MCPResourceManager,
     MCPToolManager,
 )
+from .cross_node_extension_discovery import (
+    get_cross_node_extension_discovery,
+)
+from .extension_git_integration import GitSource, get_extension_git_integration
+from .extension_market_client import get_extension_market_client
 
 __all__ = [
     "UnifiedProtocolAdapter",
@@ -26,4 +31,8 @@ __all__ = [
     "MCPResponse",
     "MCPResourceManager",
     "MCPToolManager",
+    "get_extension_market_client",
+    "get_extension_git_integration",
+    "get_cross_node_extension_discovery",
+    "GitSource",
 ]

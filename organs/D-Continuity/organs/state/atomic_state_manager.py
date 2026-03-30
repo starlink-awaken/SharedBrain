@@ -25,7 +25,7 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 # =============================================================================
 # AtomicStateManager ≡ Atomic_State_Management
 # 内涵 ≝ {Acquire, Update, Commit, Rollback}
-# 外延 ≝ {s | s ∈ D-Execution ∧ manages(s, State)}
+# 外延 ≝ {s | s ∈ D-Continuity ∧ manages(s, State)}
 # 功能 ⊢ {AtomicUpdate, TransactionSupport, RollbackSupport}
 # =============================================================================
 
@@ -43,7 +43,7 @@ Tags:
 - transaction
 - rollback
 - state
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Continuity/AGENTS.md
 ---
 """
 
@@ -117,7 +117,7 @@ class AtomicStateManager(BaseMembrane):
         session_storage: Any | None = None,
         worker_registry: Any | None = None,
     ):
-        super().__init__(metadata_path="organs/D-Execution/organs/atomic_state_manager.py")
+        super().__init__(metadata_path="organs/D-Continuity/organs/state/atomic_state_manager.py")
         self.role_state_storage = role_state_storage
         self.session_storage = session_storage
         self.worker_registry = worker_registry

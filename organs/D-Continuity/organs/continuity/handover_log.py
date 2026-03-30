@@ -6,7 +6,7 @@ Version: 1.0.0
 Owner: '@Sisyphus'
 Layer: L3
 Summary: 'Handover logging for federated node transitions.'
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Continuity/AGENTS.md
 ---
 """
 
@@ -41,7 +41,7 @@ class HandoverLog(BaseMembrane):
         Args:
             db_path: SQLite 数据库路径
         """
-        super().__init__(metadata_path="organs/D-Execution/organs/handover_log.py")
+        super().__init__(metadata_path="organs/D-Continuity/organs/continuity/handover_log.py")
         self.db_path = db_path
         # 处理 :memory: 特殊路径
         if db_path != ":memory:":

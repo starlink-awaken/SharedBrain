@@ -6,7 +6,7 @@ Layer: L3
 Summary: Lightweight metrics collector for HarnessController observability.
 Owner: bos-core
 Version: 1.0.0
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 ---
 """
 
@@ -17,7 +17,7 @@ from __future__ import annotations
 # =============================================================================
 # Harness Metrics ≡ Module
 # 内涵 ≝ {Harness, Metrics}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, HarnessMetrics)}
+# 外延 ≝ {e | e ∈ D-Harness ∧ implements(e, HarnessMetrics)}
 # 功能 ⊢ {Harness_Metrics, Init_Harness, Validate_Metrics}
 # =============================================================================
 import logging

@@ -19,7 +19,7 @@ Constraint: "[!!] AUTO_ADDED_METADATA"
 Summary: 'Auto-added metadata for nucleus/Z-Microkernel/organs/crystallization_engine.py'
 Tags:
 - auto-metadata
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 ---
 """
 # =============================================================================
@@ -27,7 +27,7 @@ Authority: organs/D-Execution/AGENTS.md
 # =============================================================================
 # Crystallization Engine ≡ Engine
 # 内涵 ≝ {Crystallization, Engine}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, CrystallizationEngine)}
+# 外延 ≝ {e | e ∈ D-Harness ∧ implements(e, CrystallizationEngine)}
 # 功能 ⊢ {Crystallization_Engine, Init_Crystallization, Validate_Engine}
 # =============================================================================
 
@@ -58,7 +58,7 @@ class CrystallizationEngine(BaseMembrane):
         omega_threshold: float = 0.85,
         roles_path: str | None = None,
     ) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/crystallization_engine.py")
+        super().__init__(metadata_path="organs/D-Harness/organs/validation/crystallization_engine.py")
         self.omega_threshold = omega_threshold
         self.roles_path: str = roles_path if roles_path is not None else _DEFAULT_ROLES_PATH
         os.makedirs(self.roles_path, exist_ok=True)
