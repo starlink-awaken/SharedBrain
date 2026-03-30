@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import threading
+import time
 from typing import get_type_hints
 
+import organs.D_Execution.organs.security_utils as security_utils
 import pytest
 
 """
@@ -310,6 +313,39 @@ class TestSecurityUtils:
         hints = get_type_hints(safe_exec_sandbox)
         assert "local_ns" in hints
         assert "return" in hints
+
+    def test_capture_stdout_does_not_swap_process_stdout(self, monkeypatch):
+        original_stdout = sys.stdout
+        original_validate = security_utils._validate_exec_ast
+        entered = threading.Event()
+        release = threading.Event()
+        result_box: dict[str, object] = {}
+
+        def _slow_validate(code: str) -> None:
+            entered.set()
+            release.wait(timeout=1)
+            original_validate(code)
+
+        def _run() -> None:
+            result_box["result"] = safe_exec_sandbox(
+                "print('captured_output')",
+                capture_stdout=True,
+            )
+
+        monkeypatch.setattr(security_utils, "_validate_exec_ast", _slow_validate)
+        thread = threading.Thread(target=_run)
+        thread.start()
+
+        assert entered.wait(timeout=1)
+        time.sleep(0.01)
+        assert sys.stdout is original_stdout
+
+        release.set()
+        thread.join(timeout=1)
+        assert thread.is_alive() is False
+        sandbox_result = result_box["result"]
+        assert isinstance(sandbox_result, dict)
+        assert sandbox_result["output"] == "captured_output\n"
 
 
 # ---------------------------------------------------------------------------

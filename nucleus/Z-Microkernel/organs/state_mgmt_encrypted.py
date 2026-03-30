@@ -70,6 +70,20 @@ def _normalize_key_derivation_salt(salt: bytes | str | None) -> bytes:
     ].ljust(EncryptionDefaults.PBKDF2_SALT_LENGTH, b"\0")
 
 
+def _derive_fernet_key_from_password(
+    key_material: str,
+    salt: bytes | str | None,
+) -> bytes:
+    normalized_salt = _normalize_key_derivation_salt(salt)
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=EncryptionDefaults.PBKDF2_KEY_LENGTH,
+        salt=normalized_salt,
+        iterations=EncryptionDefaults.PBKDF2_ITERATIONS,
+    )
+    return base64.urlsafe_b64encode(kdf.derive(key_material.encode()))
+
+
 class EncryptedStateMgmt(StateMgmt):
     """StateMgmt with AES-256 encryption at rest.
 
@@ -135,20 +149,15 @@ class EncryptedStateMgmt(StateMgmt):
         # Accept generated Fernet key strings directly; only derive password-like
         # text when an explicit deployment salt is present.
         if isinstance(key_material, str):
-            if _looks_like_fernet_key(key_material):
+            explicit_salt = key_derivation_salt or os.environ.get(
+                EncryptionDefaults.ENV_SALT
+            )
+            if explicit_salt is not None:
+                key = _derive_fernet_key_from_password(key_material, explicit_salt)
+            elif _looks_like_fernet_key(key_material):
                 key = key_material.encode("ascii")
             else:
-                salt = _normalize_key_derivation_salt(
-                    key_derivation_salt
-                    or os.environ.get(EncryptionDefaults.ENV_SALT)
-                )
-                kdf = PBKDF2HMAC(
-                    algorithm=hashes.SHA256(),
-                    length=EncryptionDefaults.PBKDF2_KEY_LENGTH,
-                    salt=salt,
-                    iterations=EncryptionDefaults.PBKDF2_ITERATIONS,
-                )
-                key = base64.urlsafe_b64encode(kdf.derive(key_material.encode()))
+                key = _derive_fernet_key_from_password(key_material, explicit_salt)
         else:
             key = key_material
 

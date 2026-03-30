@@ -143,6 +143,22 @@ class TestEncryptedStateMgmt:
         finally:
             mgmt.close()
 
+    def test_fernet_like_string_with_explicit_salt_still_uses_derivation(self):
+        fernet_like_key = generate_encryption_key()
+        salted = EncryptedStateMgmt(
+            ":memory:",
+            encryption_key=fernet_like_key,
+            key_derivation_salt=b"deployment-salt",
+        )
+        direct = EncryptedStateMgmt(":memory:", encryption_key=fernet_like_key)
+        try:
+            ciphertext = salted._encrypt_metadata({"secret": "value123"})
+            assert direct._decrypt_metadata(ciphertext) == {"_decryption_error": True}
+            assert salted._decrypt_metadata(ciphertext)["secret"] == "value123"
+        finally:
+            salted.close()
+            direct.close()
+
 
 class TestEncryptedStateMgmtFallback:
     """Test fallback to plaintext mode."""

@@ -9,10 +9,39 @@ import asyncio
 import contextlib
 import json
 import logging
+import os
+from pathlib import Path
+import sys
 from dataclasses import dataclass
 from typing import Any
 
 _log = logging.getLogger(__name__)
+_PROJECT_ROOT = Path(__file__).resolve().parents[4]
+_PYTHON_SANDBOX_RUNNER = """from __future__ import annotations
+import json
+import sys
+
+from organs.D_Execution.organs.security_utils import safe_exec_sandbox
+
+
+def _json_safe(value):
+    try:
+        json.dumps(value)
+    except TypeError:
+        return repr(value)
+    return value
+
+
+payload = json.loads(sys.stdin.read())
+exec_result = safe_exec_sandbox(payload["code"], capture_stdout=True)
+response = {
+    "success": exec_result["success"],
+    "output": exec_result["output"],
+    "result": _json_safe(exec_result["result"]),
+    "error": exec_result["error"],
+}
+sys.stdout.write(json.dumps(response))
+"""
 
 
 @dataclass
@@ -179,7 +208,7 @@ class LocalWorker:
                 payload.get("command", ""),
                 timeout,
             ),
-            "python": lambda: self._execute_python(payload.get("code", "")),
+            "python": lambda: self._execute_python(payload.get("code", ""), timeout),
             "echo": lambda: self._execute_echo(payload.get("message", "")),
         }
 
@@ -220,22 +249,53 @@ class LocalWorker:
             "returncode": proc.returncode,
         }
 
-    async def _execute_python(self, code: str) -> dict[str, Any]:
-        """Execute Python code/expression in a restricted namespace."""
-        loop = asyncio.get_running_loop()
+    async def _execute_python(self, code: str, timeout: float) -> dict[str, Any]:
+        """Execute Python code in a sandboxed subprocess with timeout enforcement."""
+        env = os.environ.copy()
+        existing_pythonpath = env.get("PYTHONPATH")
+        env["PYTHONPATH"] = (
+            f"{_PROJECT_ROOT}{os.pathsep}{existing_pythonpath}"
+            if existing_pythonpath
+            else str(_PROJECT_ROOT)
+        )
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            _PYTHON_SANDBOX_RUNNER,
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            cwd=str(_PROJECT_ROOT),
+            env=env,
+        )
+        payload = json.dumps({"code": code}).encode("utf-8")
+        try:
+            stdout, stderr = await asyncio.wait_for(
+                proc.communicate(payload),
+                timeout=timeout,
+            )
+        except TimeoutError:
+            proc.kill()
+            await proc.communicate()
+            msg = f"Python code timed out after {timeout}s"
+            raise TimeoutError(msg) from None
 
-        # Security: Use centralized sandbox execution
-        from organs.D_Execution.organs.security_utils import safe_exec_sandbox
+        stdout_str = stdout.decode(errors="replace") if stdout else ""
+        stderr_str = stderr.decode(errors="replace").strip() if stderr else ""
+        if proc.returncode != 0:
+            msg = stderr_str or stdout_str or "Python subprocess execution failed"
+            raise RuntimeError(msg)
 
-        def _run() -> dict[str, Any]:
-            return safe_exec_sandbox(code, capture_stdout=True)
-
-        exec_result = await loop.run_in_executor(None, _run)
+        try:
+            exec_result = json.loads(stdout_str or "{}")
+        except json.JSONDecodeError as exc:
+            msg = f"Python execution returned invalid sandbox payload: {stdout_str}"
+            raise RuntimeError(msg) from exc
         if not exec_result["success"]:
             msg = exec_result["error"] or "Python execution failed"
             raise RuntimeError(msg)
         return {
-            "stdout": exec_result["output"].strip(),
+            "stdout": str(exec_result["output"]).strip(),
             "result": exec_result["result"],
         }
 

@@ -171,6 +171,30 @@ async def test_python_task_executes() -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.integration
+async def test_python_task_timeout_transitions_to_failure_state() -> None:
+    """Python task timeout lands in a failure-state with a timeout error."""
+    store = TaskStore(db_path=":memory:")
+    worker = LocalWorker(config=_make_config(task_timeout=5.0))
+    worker.store = store
+
+    tid = _new_id()
+    intent = json.dumps(
+        {"type": "python", "code": "result = sum(range(500000000))", "timeout": 0.01}
+    )
+    store.save(TaskRecord(task_id=tid, intent=intent))
+
+    await worker.start()
+    try:
+        rec = await _wait_for_failure_state(store, tid, timeout=15.0)
+    finally:
+        await worker.stop()
+
+    assert rec.state in FAILURE_STATES
+    assert "timed out" in rec.error.lower()
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
 async def test_failed_python_task_transitions_to_failed() -> None:
     """Python task exceptions land in a failure-state instead of completed."""
     store = TaskStore(db_path=":memory:")

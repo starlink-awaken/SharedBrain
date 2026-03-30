@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import ast
 import io
-import sys
 from typing import Any
 
 # Safe builtins for code execution
@@ -163,7 +162,29 @@ def _validate_exec_ast(code: str) -> None:
             _validate_assignment_target(node.target)
 
 
-def get_safe_execution_globals() -> dict[str, object]:
+def _build_safe_print(stdout_capture: io.StringIO | None) -> Any:
+    if stdout_capture is None:
+        return print
+
+    def _safe_print(
+        *values: Any,
+        sep: str = " ",
+        end: str = "\n",
+        file: Any = None,
+        flush: bool = False,
+    ) -> None:
+        if file is not None:
+            msg = "Custom print file targets are not allowed in sandboxed code"
+            raise ValueError(msg)
+        stdout_capture.write(sep.join(str(value) for value in values))
+        stdout_capture.write(end)
+        if flush:
+            stdout_capture.flush()
+
+    return _safe_print
+
+
+def get_safe_execution_globals(print_fn: Any | None = None) -> dict[str, object]:
     """
     Return a safe globals dictionary for exec() calls.
 
@@ -179,7 +200,10 @@ def get_safe_execution_globals() -> dict[str, object]:
         >>> globals_dict = get_safe_execution_globals()
         >>> exec(code, globals_dict, local_ns)
     """
-    return {"__builtins__": SAFE_BUILTINS}
+    builtins = dict(SAFE_BUILTINS)
+    if print_fn is not None:
+        builtins["print"] = print_fn
+    return {"__builtins__": builtins}
 
 
 def safe_exec_sandbox(
@@ -223,15 +247,12 @@ def safe_exec_sandbox(
     if local_ns is None:
         local_ns = {}
 
-    globals_dict = get_safe_execution_globals()
-
-    original_stdout = sys.stdout
     stdout_capture = io.StringIO() if capture_stdout else None
+    globals_dict = get_safe_execution_globals(
+        print_fn=_build_safe_print(stdout_capture),
+    )
 
     try:
-        if capture_stdout:
-            sys.stdout = stdout_capture
-
         _validate_exec_ast(code)
         exec(code, globals_dict, local_ns)  # noqa: S102 - safe exec with restricted globals
 
@@ -246,9 +267,6 @@ def safe_exec_sandbox(
         result["error"] = str(e)
         if capture_stdout:
             result["output"] = stdout_capture.getvalue()
-    finally:
-        if capture_stdout:
-            sys.stdout = original_stdout
 
     return result
 

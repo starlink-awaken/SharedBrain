@@ -129,6 +129,12 @@ async def test_task_timeout(worker, store):
     assert "timed out" in rec.error.lower()
 
 
+@pytest.mark.asyncio
+async def test_python_timeout_enforced(worker):
+    with pytest.raises(TimeoutError, match="Python code timed out"):
+        await worker._execute_python("result = sum(range(500000000))", timeout=0.01)
+
+
 # -- lifecycle --------------------------------------------------------------
 
 

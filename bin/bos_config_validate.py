@@ -12,12 +12,18 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
 # Add project root to path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
+_DIRECT_KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]{43}=$")
+
+
+def _looks_like_direct_encryption_key(value: str) -> bool:
+    return bool(_DIRECT_KEY_PATTERN.fullmatch(value))
 
 
 def check_database_paths() -> dict[str, any]:
@@ -112,7 +118,20 @@ def check_environment_variables() -> dict[str, any]:
                 results["env_vars"][var] = value
         else:
             results["env_vars"][var] = f"(default: {default})"
-    
+
+    encryption_key = os.environ.get("BOS_STATEMGMT_ENCRYPTION_KEY")
+    derivation_salt = os.environ.get("BOS_STATEMGMT_SALT")
+    if (
+        encryption_key
+        and derivation_salt is None
+        and not _looks_like_direct_encryption_key(encryption_key)
+    ):
+        results["errors"].append(
+            "BOS_STATEMGMT_SALT is required when "
+            "BOS_STATEMGMT_ENCRYPTION_KEY is password-like"
+        )
+        results["status"] = "ERROR"
+
     return results
 
 
