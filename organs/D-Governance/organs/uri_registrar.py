@@ -24,6 +24,12 @@ _log = logging.getLogger(__name__)
 def register_governance_routes(router: Any) -> None:
     """Register all governance endpoints locally."""
     xai_framework: Any = None
+    family_hive_network: Any = None
+    cross_twin_memory: Any = None
+    delegation_manager: Any = None
+    deliberation: Any = None
+    federated_learning: Any = None
+    emergent_intelligence: Any = None
 
     def _serialize_iteration(iteration: Any) -> dict[str, Any]:
         phase = getattr(iteration, "phase", None)
@@ -46,6 +52,165 @@ def register_governance_routes(router: Any) -> None:
             mod = importlib.import_module("organs.D_Governance.organs.xai_framework")
             xai_framework = mod.XAIFramework()
         return xai_framework
+
+    def _serialize_hive_member(member: Any) -> dict[str, Any] | None:
+        if member is None:
+            return None
+
+        trust_level = getattr(member, "trust_level", None)
+        if hasattr(trust_level, "value"):
+            trust_level = trust_level.value
+
+        registered_at = getattr(member, "registered_at", None)
+        if hasattr(registered_at, "isoformat"):
+            registered_at = registered_at.isoformat()
+
+        return {
+            "node_id": getattr(member, "node_id", ""),
+            "twin_id": getattr(member, "twin_id", ""),
+            "member_name": getattr(member, "member_name", ""),
+            "role": getattr(member, "role", ""),
+            "permissions": list(getattr(member, "permissions", [])),
+            "trust_level": trust_level,
+            "registered_at": registered_at,
+        }
+
+    def _serialize_proposal(proposal: Any) -> dict[str, Any]:
+        return {
+            "proposal_id": getattr(proposal, "proposal_id", ""),
+            "twin_id": getattr(proposal, "twin_id", ""),
+            "content": getattr(proposal, "content", ""),
+            "submitted_at": getattr(proposal, "submitted_at", None),
+        }
+
+    def _serialize_vote(vote: Any) -> dict[str, Any]:
+        vote_type = getattr(vote, "vote_type", None)
+        if hasattr(vote_type, "value"):
+            vote_type = vote_type.value
+
+        return {
+            "twin_id": getattr(vote, "twin_id", ""),
+            "proposal_id": getattr(vote, "proposal_id", ""),
+            "vote_type": vote_type,
+            "weight": getattr(vote, "weight", 1.0),
+            "voted_at": getattr(vote, "voted_at", None),
+        }
+
+    def _serialize_deliberation_session(session: Any) -> dict[str, Any] | None:
+        if session is None:
+            return None
+
+        status = getattr(session, "status", None)
+        if hasattr(status, "value"):
+            status = status.value
+
+        consensus_mode = getattr(session, "consensus_mode", None)
+        if hasattr(consensus_mode, "value"):
+            consensus_mode = consensus_mode.value
+
+        return {
+            "session_id": getattr(session, "session_id", ""),
+            "topic": getattr(session, "topic", ""),
+            "participants": list(getattr(session, "participants", [])),
+            "proposals": [
+                _serialize_proposal(proposal)
+                for proposal in getattr(session, "proposals", [])
+            ],
+            "votes": [_serialize_vote(vote) for vote in getattr(session, "votes", [])],
+            "status": status,
+            "consensus_mode": consensus_mode,
+            "anonymous": getattr(session, "anonymous", False),
+            "created_at": getattr(session, "created_at", None),
+        }
+
+    def _serialize_deliberation_outcome(outcome: Any) -> dict[str, Any] | None:
+        if outcome is None:
+            return None
+
+        return {
+            "outcome_id": getattr(outcome, "outcome_id", ""),
+            "session_id": getattr(outcome, "session_id", ""),
+            "decision": getattr(outcome, "decision", ""),
+            "consensus_level": getattr(outcome, "consensus_level", 0.0),
+            "minority_position": getattr(outcome, "minority_position", ""),
+        }
+
+    def _serialize_federated_round(round_state: Any) -> dict[str, Any] | None:
+        if round_state is None:
+            return None
+
+        return {
+            "round_id": getattr(round_state, "round_id", ""),
+            "participants": list(getattr(round_state, "participants", [])),
+            "gradients_received": len(getattr(round_state, "gradients", {})),
+            "aggregated_at": getattr(round_state, "aggregated_at", None),
+            "loss": getattr(round_state, "loss", 0.0),
+        }
+
+    def _serialize_emergent_insight(insight: Any) -> dict[str, Any]:
+        return {
+            "insight_id": getattr(insight, "insight_id", ""),
+            "description": getattr(insight, "description", ""),
+            "supporting_evidence": list(getattr(insight, "supporting_evidence", [])),
+            "confidence": getattr(insight, "confidence", 0.0),
+            "emerged_at": getattr(insight, "emerged_at", None),
+        }
+
+    def _serialize_delegation_chain(chain: Any) -> dict[str, Any]:
+        return {
+            "chain_id": getattr(chain, "chain_id", ""),
+            "delegator": getattr(chain, "delegator", ""),
+            "delegate": getattr(chain, "delegate", ""),
+            "scope": getattr(chain, "scope", ""),
+            "permissions": list(getattr(chain, "permissions", [])),
+            "expires_at": getattr(chain, "expires_at", None),
+            "chain_depth": getattr(chain, "chain_depth", 1),
+            "created_at": getattr(chain, "created_at", None),
+        }
+
+    def _get_family_hive_network() -> Any:
+        nonlocal family_hive_network
+        if family_hive_network is None:
+            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            family_hive_network = mod.FamilyHiveNetwork()
+        return family_hive_network
+
+    def _get_cross_twin_memory() -> Any:
+        nonlocal cross_twin_memory
+        if cross_twin_memory is None:
+            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            cross_twin_memory = mod.CrossTwinMemory()
+        return cross_twin_memory
+
+    def _get_delegation_manager() -> Any:
+        nonlocal delegation_manager
+        if delegation_manager is None:
+            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            delegation_manager = mod.DelegationChainManager(
+                _hive_network=_get_family_hive_network()
+            )
+        return delegation_manager
+
+    def _get_deliberation() -> Any:
+        nonlocal deliberation
+        if deliberation is None:
+            mod = importlib.import_module("organs.D_Governance.organs.collective_mind")
+            deliberation = mod.MultiTwinDeliberation()
+        return deliberation
+
+    def _get_federated_learning() -> Any:
+        nonlocal federated_learning
+        if federated_learning is None:
+            mod = importlib.import_module("organs.D_Governance.organs.collective_mind")
+            federated_learning = mod.FederatedLearning()
+        return federated_learning
+
+    def _get_emergent_intelligence() -> Any:
+        nonlocal emergent_intelligence
+        if emergent_intelligence is None:
+            mod = importlib.import_module("organs.D_Governance.organs.collective_mind")
+            emergent_intelligence = mod.EmergentIntelligence()
+        return emergent_intelligence
 
     async def _committee_handler(uri: str, params: dict | None = None) -> Any:
         try:
@@ -227,6 +392,245 @@ def register_governance_routes(router: Any) -> None:
             return {"status": "error", "message": f"Unknown XAI action: {parsed.action}"}
         except Exception as exc:  # noqa: BLE001
             _log.error(f"[D-Governance URI] xai_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _hive_members_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            network = _get_family_hive_network()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "register":
+                member = network.register_member(
+                    twin_id=params["twin_id"],
+                    member_name=params["member_name"],
+                    role=params.get("role", "member"),
+                    permissions=params.get("permissions", []),
+                )
+                return {"status": "success", "member": _serialize_hive_member(member)}
+            if parsed.action == "get":
+                member = network.get_member(params["twin_id"])
+                return {"status": "success", "member": _serialize_hive_member(member)}
+            if parsed.action == "list":
+                members = [_serialize_hive_member(member) for member in network.get_all_members()]
+                return {"status": "success", "members": members}
+
+            return {"status": "error", "message": f"Unknown hive member action: {parsed.action}"}
+        except (ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            _log.error(f"[D-Governance URI] hive_members_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _hive_share_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            memory = _get_cross_twin_memory()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "share":
+                shared = memory.share_memory(
+                    source_twin_id=params["source_twin_id"],
+                    target_twin_id=params["target_twin_id"],
+                    memory_id=params["memory_id"],
+                    access_level=mod.AccessLevel(params.get("access_level", "read")),
+                )
+                return {"status": "success" if shared else "error", "shared": shared}
+            if parsed.action == "revoke":
+                revoked = memory.revoke_access(
+                    twin_id=params["source_twin_id"],
+                    memory_id=params["memory_id"],
+                )
+                return {"status": "success" if revoked else "error", "revoked": revoked}
+            if parsed.action == "shared_with":
+                return {
+                    "status": "success",
+                    "shares": memory.get_shared_with(params["twin_id"]),
+                }
+            if parsed.action == "accessible":
+                return {
+                    "status": "success",
+                    "shares": memory.get_accessible_memories(params["twin_id"]),
+                }
+
+            return {"status": "error", "message": f"Unknown hive share action: {parsed.action}"}
+        except (ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            _log.error(f"[D-Governance URI] hive_share_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _hive_delegate_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            manager = _get_delegation_manager()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "delegate":
+                chain = manager.delegate(
+                    from_twin_id=params["from_twin_id"],
+                    to_twin_id=params["to_twin_id"],
+                    scope=params["scope"],
+                    permissions=params.get("permissions", []),
+                    expires_at=params.get("expires_at"),
+                )
+                return {"status": "success", "chain": _serialize_delegation_chain(chain)}
+            if parsed.action == "list":
+                chains = [
+                    _serialize_delegation_chain(chain)
+                    for chain in manager.get_delegation_chain(params["twin_id"])
+                ]
+                return {"status": "success", "chains": chains}
+            if parsed.action == "validate":
+                allowed = manager.validate_chain(
+                    params["twin_id"],
+                    params["action_scope"],
+                )
+                return {"status": "success", "allowed": allowed}
+
+            return {"status": "error", "message": f"Unknown hive delegate action: {parsed.action}"}
+        except (
+            ImportError,
+            KeyError,
+            OSError,
+            PermissionError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as exc:
+            _log.error(f"[D-Governance URI] hive_delegate_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _hive_revoke_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            manager = _get_delegation_manager()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "delegation":
+                revoked = manager.revoke_delegation(params["chain_id"])
+                return {"status": "success" if revoked else "error", "revoked": revoked}
+
+            return {"status": "error", "message": f"Unknown hive revoke action: {parsed.action}"}
+        except (ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            _log.error(f"[D-Governance URI] hive_revoke_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _hive_deliberate_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            mod = importlib.import_module("organs.D_Governance.organs.collective_mind")
+            collective = _get_deliberation()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "create_session":
+                session = collective.create_session(
+                    topic=params["topic"],
+                    participant_twin_ids=params["participant_twin_ids"],
+                    consensus_mode=mod.ConsensusMode(params.get("consensus_mode", "majority")),
+                    anonymous=params.get("anonymous", False),
+                )
+                return {"status": "success", "session": _serialize_deliberation_session(session)}
+            if parsed.action == "submit_proposal":
+                submitted = collective.submit_proposal(
+                    params["session_id"],
+                    params["twin_id"],
+                    params["content"],
+                )
+                if not submitted:
+                    return {"status": "error", "message": "Unable to submit proposal"}
+                session = collective.get_session(params["session_id"])
+                proposal = session.proposals[-1] if session and session.proposals else None
+                return {"status": "success", "proposal": _serialize_proposal(proposal)}
+            if parsed.action == "vote":
+                voted = collective.vote(
+                    params["session_id"],
+                    params["twin_id"],
+                    params["proposal_id"],
+                    mod.VoteType(params["vote_type"]),
+                )
+                return {"status": "success" if voted else "error"}
+            if parsed.action == "resolve":
+                outcome = collective.resolve_session(params["session_id"])
+                return {"status": "success", "outcome": _serialize_deliberation_outcome(outcome)}
+
+            return {
+                "status": "error",
+                "message": f"Unknown hive deliberate action: {parsed.action}",
+            }
+        except (ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            _log.error(f"[D-Governance URI] hive_deliberate_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _hive_federate_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            federated = _get_federated_learning()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+            governance_scope = params.get("governance_scope", "family")
+
+            if governance_scope == "cluster" and not params.get("explicit_approval", False):
+                return {
+                    "status": "error",
+                    "message": "Cluster-scope federation requires explicit approval",
+                }
+
+            if parsed.action == "init_round":
+                round_state = federated.init_round(params["participant_twin_ids"])
+                return {
+                    "status": "success",
+                    "round": _serialize_federated_round(round_state),
+                    "governance_scope": governance_scope,
+                }
+            if parsed.action == "submit_gradient":
+                accepted = federated.submit_gradient(
+                    params["round_id"],
+                    params["twin_id"],
+                    params.get("gradient"),
+                )
+                if not accepted:
+                    return {"status": "error", "accepted": False, "governance_scope": governance_scope}
+                return {"status": "success", "accepted": True, "governance_scope": governance_scope}
+            if parsed.action == "status":
+                round_status = federated.get_round_status(params["round_id"])
+                if not round_status:
+                    return {"status": "error", "message": "Federated round not found"}
+                return {
+                    "status": "success",
+                    "round": round_status,
+                    "governance_scope": governance_scope,
+                }
+
+            return {"status": "error", "message": f"Unknown hive federate action: {parsed.action}"}
+        except (ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            _log.error(f"[D-Governance URI] hive_federate_handler error: {exc}")
+            return {"status": "error", "message": str(exc)}
+
+    async def _hive_insights_handler(uri: str, params: dict | None = None) -> Any:
+        try:
+            insights = _get_emergent_intelligence()
+            parsed = BOSUri.parse(uri)
+            params = params or {}
+
+            if parsed.action == "detect":
+                detected = insights.detect_insights(params.get("pattern_cluster", []))
+                return {
+                    "status": "success",
+                    "insights": [_serialize_emergent_insight(insight) for insight in detected],
+                }
+            if parsed.action == "list":
+                all_insights = insights.get_all_insights()
+                return {
+                    "status": "success",
+                    "insights": [_serialize_emergent_insight(insight) for insight in all_insights],
+                }
+            if parsed.action == "recommend":
+                recommendation = insights.generate_recommendation(insights.get_all_insights())
+                return {"status": "success", "recommendation": recommendation}
+            if parsed.action == "wisdom":
+                score = insights.evaluate_collective_wisdom(params["deliberation_id"])
+                return {"status": "success", "score": score}
+
+            return {"status": "error", "message": f"Unknown hive insights action: {parsed.action}"}
+        except (ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            _log.error(f"[D-Governance URI] hive_insights_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
     # Register routes
@@ -453,5 +857,12 @@ def register_governance_routes(router: Any) -> None:
 
     # XAI explain with veto buttons
     router.register("governance", "xai/explain", _xai_with_veto_handler)
+    router.register("hive", "members", _hive_members_handler)
+    router.register("hive", "share", _hive_share_handler)
+    router.register("hive", "delegate", _hive_delegate_handler)
+    router.register("hive", "revoke", _hive_revoke_handler)
+    router.register("hive", "deliberate", _hive_deliberate_handler)
+    router.register("hive", "federate", _hive_federate_handler)
+    router.register("hive", "insights", _hive_insights_handler)
 
     _log.info("[*] D-Governance domain resources registered")
