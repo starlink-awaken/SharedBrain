@@ -535,3 +535,98 @@ def test_approval_submit_aborts_when_decision_persistence_fails(monkeypatch):
     assert payload["status"] == "error"
     assert payload["error"]["code"] == "approval_persistence_error"
     assert _HiveApprovalRouter.call_count == 1
+
+
+def test_approval_pending_lists_queued_proposals(monkeypatch):
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+
+    bridge.stage_delivery(
+        source_id="governance:hive-federation",
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload={
+            "proposal_id": "proposal-hive-1",
+            "work_id": "gate:bos://hive/federate/init_round",
+            "requested_by": "governance:hive-federation",
+            "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+            "created_at": "2026-03-30T00:00:00+00:00",
+            "payload": {
+                "uri": "bos://hive/federate/init_round",
+                "params": {"participant_twin_ids": ["family-alpha", "family-beta"]},
+                "approval_type": "governance",
+                "governance_scope": "cluster",
+                "required_fields": ["consent_acknowledged", "approval_receipt"],
+            },
+            "approval_required": True,
+        },
+    )
+    bridge.stage_delivery(
+        source_id="control-plane:daemon-gate",
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload={
+            "proposal_id": "proposal-runtime-2",
+            "work_id": "gate:bos://execution/task/kill",
+            "requested_by": "worker-ops",
+            "summary": "Approval required for execution kill",
+            "created_at": "2026-03-30T00:01:00+00:00",
+            "payload": {
+                "uri": "bos://execution/task/kill",
+                "params": {"task_id": "task-2"},
+                "approval_type": "governance",
+            },
+            "approval_required": True,
+        },
+    )
+
+    client = TestClient(daemon_api.app)
+    response = client.get("/approval/pending")
+
+    payload = response.json()
+    assert response.status_code == 200
+    assert payload["status"] == "success"
+    assert payload["count"] == 2
+    proposal_ids = [item["proposal_id"] for item in payload["approvals"]]
+    assert proposal_ids == ["proposal-hive-1", "proposal-runtime-2"]
+    assert payload["approvals"][0]["uri"] == "bos://hive/federate/init_round"
+    assert payload["approvals"][0]["governance_scope"] == "cluster"
+
+
+def test_approval_pending_show_returns_specific_proposal(monkeypatch):
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+
+    bridge.stage_delivery(
+        source_id="governance:hive-federation",
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload={
+            "proposal_id": "proposal-hive-1",
+            "work_id": "gate:bos://hive/federate/init_round",
+            "requested_by": "governance:hive-federation",
+            "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+            "created_at": "2026-03-30T00:00:00+00:00",
+            "payload": {
+                "uri": "bos://hive/federate/init_round",
+                "params": {"participant_twin_ids": ["family-alpha", "family-beta"]},
+                "approval_type": "governance",
+                "governance_scope": "cluster",
+                "required_fields": ["consent_acknowledged", "approval_receipt"],
+            },
+            "approval_required": True,
+        },
+    )
+
+    client = TestClient(daemon_api.app)
+    response = client.get("/approval/pending/proposal-hive-1")
+
+    payload = response.json()
+    assert response.status_code == 200
+    assert payload["status"] == "success"
+    assert payload["proposal"]["proposal_id"] == "proposal-hive-1"
+    assert payload["proposal"]["uri"] == "bos://hive/federate/init_round"
+    assert payload["proposal"]["required_fields"] == [
+        "consent_acknowledged",
+        "approval_receipt",
+    ]

@@ -218,6 +218,36 @@ def test_web_dashboard_voice_sessions_endpoint_returns_read_only_projection(
     assert payload["sessions"][0]["last_handoff"]["task_id"] == "task-1"
 
 
+def test_web_dashboard_control_approvals_endpoint_uses_pending_approval_surface(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Control approvals endpoint should use the daemon pending-approval surface."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        dashboard_web._daemon,
+        "get_pending_approvals",
+        lambda limit=20: {
+            "status": "success",
+            "count": 1,
+            "approvals": [
+                {
+                    "proposal_id": "proposal-hive-1",
+                    "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+                }
+            ],
+        },
+        raising=False,
+    )
+
+    response = asyncio.run(dashboard_web.api_control_approvals(_user={"sub": "tester"}))
+    payload = json.loads(response.body.decode())
+
+    assert payload["status"] == "success"
+    assert payload["count"] == 1
+    assert payload["approvals"][0]["proposal_id"] == "proposal-hive-1"
+
+
 def test_web_dashboard_state_update_includes_voice_session_observability(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -319,6 +319,19 @@ class DaemonClient:
         finally:
             client.close()
 
+    def get_pending_approvals(self, limit: int = 20) -> dict[str, Any]:
+        """Fetch pending approval proposals via control-plane HTTP surface."""
+        client = self._get_client()
+        if client is None:
+            return {"status": "error", "detail": "httpx not available"}
+        try:
+            resp = client.get("/approval/pending", params={"limit": limit})
+            return self._safe_json(resp.json())
+        except _DAEMON_CLIENT_ERRORS as exc:
+            return {"status": "error", "detail": str(exc)}
+        finally:
+            client.close()
+
     def get_memory_digest(self) -> dict[str, Any]:
         """Fetch memory digest via RPC."""
         return self.rpc_call("bos://memory/fact/digest", {})
@@ -1774,7 +1787,7 @@ async def api_control_approvals(
     _user: dict = Depends(_get_current_user),
 ) -> JSONResponse:
     """Get pending approval proposals from the control plane."""
-    result = _daemon.rpc_call("bos://control/approvals/list", {})
+    result = _daemon.get_pending_approvals()
     if result.get("status") == "error":
         # Fallback: return empty queue if control plane unavailable
         return JSONResponse(content={"status": "success", "approvals": [], "count": 0})
