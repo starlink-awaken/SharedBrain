@@ -121,7 +121,7 @@ def _detect_project_context(root: Path | None = None) -> dict[str, Any]:
 
 def _get_system_doctor() -> _SystemDoctorLike:
     """Lazy-load the diagnostics entrypoint so tests can patch a stable seam."""
-    from nucleus.interfaces.diagnostics import get_system_doctor  # noqa: PLC0415
+    from nucleus.Z_Spore.interfaces.diagnostics import get_system_doctor  # noqa: PLC0415
 
     return get_system_doctor()
 

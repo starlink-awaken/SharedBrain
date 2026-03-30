@@ -164,10 +164,12 @@ class MultiTwinDeliberation(BaseMembrane):
     def submit_proposal(
         self, session_id: str, twin_id: str, content: str
     ) -> bool:
-        """Submit a proposal to a session. Returns False if session not active."""
+        """Submit a proposal to a session. Returns False unless the twin is a participant."""
         with self._lock:
             session = self._sessions.get(session_id)
             if not session or session.status != SessionStatus.ACTIVE:
+                return False
+            if twin_id not in session.participants:
                 return False
             proposal = Proposal(
                 proposal_id=str(uuid.uuid4()),
@@ -185,10 +187,14 @@ class MultiTwinDeliberation(BaseMembrane):
         vote_type: VoteType,
         weight: float = 1.0,
     ) -> bool:
-        """Record a vote. Returns False if session not active or twin not in session."""
+        """Record a vote. Returns False if the session, participant, or proposal is invalid."""
         with self._lock:
             session = self._sessions.get(session_id)
             if not session or session.status != SessionStatus.ACTIVE:
+                return False
+            if twin_id not in session.participants:
+                return False
+            if proposal_id not in {proposal.proposal_id for proposal in session.proposals}:
                 return False
             vote = Vote(
                 twin_id=twin_id,

@@ -49,7 +49,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 def _get_role_registry_class() -> type[object]:
     try:
-        module = import_module("nucleus.interfaces.role_registry")
+        module = import_module("nucleus.Z_Spore.interfaces.role_registry")
     except ImportError as exc:  # pragma: no cover
         raise ImportError(f"Cannot import role_registry: {exc}") from exc
     return module.RoleRegistry

@@ -876,7 +876,7 @@ def handle_unpossess(args: argparse.Namespace) -> None:
         #  session_id from the file to provide a proper lifecycle record.)
         pm._session = None  # ensure clean state
         # Synthesise a minimal PossessionSession for exit bookkeeping
-        from nucleus.interfaces.possession import PossessionSession, PossessionState
+        from nucleus.Z_Spore.interfaces.possession import PossessionSession, PossessionState
 
         pm._session = PossessionSession(
             session_id=session_id,
@@ -1289,7 +1289,7 @@ def handle_results_show(args: argparse.Namespace) -> None:
     # namespace is sufficient when the full nucleus.interfaces.swarm import
     # is unavailable in the CLI context.
     try:
-        from nucleus.interfaces.swarm import TaskResult as _TaskResult  # type: ignore
+        from nucleus.Z_Spore.interfaces.swarm import TaskResult as _TaskResult  # type: ignore
 
         def _to_task_result(d: dict[str, object]) -> object:
             return _TaskResult(

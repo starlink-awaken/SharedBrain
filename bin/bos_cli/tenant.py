@@ -66,7 +66,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # TenantManager import
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.tenant import (  # noqa: E402
+from nucleus.Z_Spore.interfaces.tenant import (  # noqa: E402
     TenantManager,
 )
 

@@ -40,7 +40,7 @@ from typing import Any
 
 import click
 
-from nucleus.interfaces.lineage_compat import lineage_from_result_record
+from nucleus.Z_Spore.interfaces.lineage_compat import lineage_from_result_record
 
 # Local imports
 from .api_client import DaemonConnectionError, bos_call

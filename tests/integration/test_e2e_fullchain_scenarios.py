@@ -321,9 +321,9 @@ def scenario_1_possession(report: ScenarioReport) -> ScenarioReport:
     if scorer is not None:
 
         def _score_bundle():
-            WorkerHandle = _safe_import("nucleus.interfaces.swarm", "WorkerHandle")
-            WorkerBundle = _safe_import("nucleus.interfaces.swarm", "WorkerBundle")
-            WorkerState = _safe_import("nucleus.interfaces.swarm", "WorkerState")
+            WorkerHandle = _safe_import("nucleus.Z_Spore.interfaces.swarm", "WorkerHandle")
+            WorkerBundle = _safe_import("nucleus.Z_Spore.interfaces.swarm", "WorkerBundle")
+            WorkerState = _safe_import("nucleus.Z_Spore.interfaces.swarm", "WorkerState")
             handle = WorkerHandle(
                 worker_id="e2e-worker",
                 spore_id="test-spore",
