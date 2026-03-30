@@ -163,6 +163,18 @@ async def test_failed_task(worker, store):
 
 
 @pytest.mark.asyncio
+async def test_failed_python_task_surfaces_error(worker, store):
+    _submit(store, "py-fail-1", "python", code="raise ValueError('boom')")
+    await worker._poll_and_execute()
+    await _drain(worker)
+
+    rec = store.get("py-fail-1")
+    assert rec is not None
+    assert rec.state == TaskState.retrying
+    assert "boom" in rec.error
+
+
+@pytest.mark.asyncio
 async def test_unknown_task_type(worker, store):
     _submit(store, "unk-1", "unknown_type")
     await worker._poll_and_execute()

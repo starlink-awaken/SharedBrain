@@ -44,21 +44,47 @@ except ImportError:
     hashes = None
 
 
+def _looks_like_fernet_key(candidate: str) -> bool:
+    try:
+        Fernet(candidate.encode("ascii"))
+    except (TypeError, UnicodeEncodeError, ValueError):
+        return False
+    return True
+
+
+def _normalize_key_derivation_salt(salt: bytes | str | None) -> bytes:
+    if salt is None:
+        msg = (
+            "Password-like encryption keys require an explicit "
+            "key_derivation_salt or BOS_STATEMGMT_SALT"
+        )
+        raise ValueError(msg)
+
+    if isinstance(salt, str):
+        salt_bytes = salt.encode("utf-8")
+    else:
+        salt_bytes = salt
+
+    return salt_bytes[
+        : EncryptionDefaults.PBKDF2_SALT_LENGTH
+    ].ljust(EncryptionDefaults.PBKDF2_SALT_LENGTH, b"\0")
+
+
 class EncryptedStateMgmt(StateMgmt):
     """StateMgmt with AES-256 encryption at rest.
-    
+
     This class extends StateMgmt to provide transparent encryption
     for sensitive metadata stored in SQLite. The encryption is
     applied to:
     - Metadata in transitions
     - Metadata in state records
-    
+
     Non-encrypted fields:
     - entity_id (needed for lookups)
     - state values (needed for state machine logic)
     - timestamps (needed for querying)
     - status (needed for state tracking)
-    
+
     Attributes:
         _cipher: Fernet cipher instance for encryption/decryption.
         _encryption_enabled: Whether encryption is active.
@@ -71,13 +97,15 @@ class EncryptedStateMgmt(StateMgmt):
         key_derivation_salt: bytes | None = None,
     ) -> None:
         """Initialize encrypted state management.
-        
+
         Args:
             db_path: Path to SQLite database.
-            encryption_key: Encryption key (string password or bytes).
+            encryption_key: Encryption key material. A generated Fernet key
+                string/bytes can be used directly. Password-like strings
+                require an explicit derivation salt.
                 If None, reads from BOS_STATEMGMT_ENCRYPTION_KEY env var.
             key_derivation_salt: Salt for PBKDF2 key derivation.
-                If None, uses default or generates from env.
+                Required when encryption_key is password-like text.
         """
         super().__init__(db_path=db_path)
 
@@ -104,22 +132,23 @@ class EncryptedStateMgmt(StateMgmt):
             self._encryption_enabled = False
             return
 
-        # Derive key if string password provided
+        # Accept generated Fernet key strings directly; only derive password-like
+        # text when an explicit deployment salt is present.
         if isinstance(key_material, str):
-            salt = key_derivation_salt or os.environ.get(
-                EncryptionDefaults.ENV_SALT,
-                EncryptionDefaults.DEFAULT_SALT
-            )
-            if isinstance(salt, str):
-                salt = salt.encode('utf-8')
-
-            kdf = PBKDF2HMAC(
-                algorithm=hashes.SHA256(),
-                length=EncryptionDefaults.PBKDF2_KEY_LENGTH,
-                salt=salt[:EncryptionDefaults.PBKDF2_SALT_LENGTH].ljust(EncryptionDefaults.PBKDF2_SALT_LENGTH, b'\0'),
-                iterations=EncryptionDefaults.PBKDF2_ITERATIONS,
-            )
-            key = base64.urlsafe_b64encode(kdf.derive(key_material.encode()))
+            if _looks_like_fernet_key(key_material):
+                key = key_material.encode("ascii")
+            else:
+                salt = _normalize_key_derivation_salt(
+                    key_derivation_salt
+                    or os.environ.get(EncryptionDefaults.ENV_SALT)
+                )
+                kdf = PBKDF2HMAC(
+                    algorithm=hashes.SHA256(),
+                    length=EncryptionDefaults.PBKDF2_KEY_LENGTH,
+                    salt=salt,
+                    iterations=EncryptionDefaults.PBKDF2_ITERATIONS,
+                )
+                key = base64.urlsafe_b64encode(kdf.derive(key_material.encode()))
         else:
             key = key_material
 
@@ -133,10 +162,10 @@ class EncryptedStateMgmt(StateMgmt):
 
     def _encrypt_metadata(self, metadata: dict[str, Any]) -> str:
         """Encrypt metadata dictionary.
-        
+
         Args:
             metadata: Dictionary to encrypt.
-            
+
         Returns:
             Base64-encoded encrypted string, or JSON if encryption disabled.
         """
@@ -149,10 +178,10 @@ class EncryptedStateMgmt(StateMgmt):
 
     def _decrypt_metadata(self, data: str) -> dict[str, Any]:
         """Decrypt metadata string.
-        
+
         Args:
             data: Base64-encoded encrypted string or JSON.
-            
+
         Returns:
             Decrypted dictionary, or JSON parsed if not encrypted.
         """
@@ -167,7 +196,7 @@ class EncryptedStateMgmt(StateMgmt):
             ciphertext = base64.urlsafe_b64decode(data.encode('ascii'))
             plaintext = self._cipher.decrypt(ciphertext)
             return json.loads(plaintext.decode('utf-8'))
-        except Exception:
+        except Exception:  # noqa: BLE001 - decryption can fail via multiple crypto/codec paths
             # If decryption fails, assume plaintext JSON (migration case)
             try:
                 return json.loads(data)
@@ -259,7 +288,7 @@ class EncryptedStateMgmt(StateMgmt):
 
     def get_encryption_status(self) -> dict[str, Any]:
         """Get encryption status information.
-        
+
         Returns:
             Dictionary with encryption configuration.
         """
@@ -272,9 +301,10 @@ class EncryptedStateMgmt(StateMgmt):
 
 def generate_encryption_key() -> str:
     """Generate a new random encryption key.
-    
+
     Returns:
-        Base64-encoded encryption key suitable for BOS_STATEMGMT_ENCRYPTION_KEY.
+        Base64-encoded Fernet key suitable for BOS_STATEMGMT_ENCRYPTION_KEY
+        without requiring BOS_STATEMGMT_SALT.
     """
     if not _HAS_CRYPTOGRAPHY:
         raise RuntimeError("cryptography package required")

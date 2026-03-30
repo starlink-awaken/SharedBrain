@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import get_type_hints
+
 import pytest
 
 """
@@ -113,6 +115,8 @@ _spec = importlib.util.spec_from_file_location("universal_worker", _src)
 _mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_mod)
 UniversalWorker = _mod.UniversalWorker
+
+from organs.D_Execution.organs.security_utils import safe_exec_sandbox
 
 # Restore sys.modules so we don't pollute other tests
 if _orig_adb is None:
@@ -292,6 +296,20 @@ class TestPythonHandler:
         result = worker.process_task({"code": "x = 1"})
         assert result["agent_id"] == "test-worker"
         assert isinstance(result["timestamp"], float)
+
+
+class TestSecurityUtils:
+    def test_attribute_introspection_is_rejected(self):
+        result = safe_exec_sandbox(
+            "result = (1).__class__.__mro__[1].__subclasses__()[:5]"
+        )
+        assert result["success"] is False
+        assert "Attribute access is not allowed" in result["error"]
+
+    def test_type_hints_resolve(self):
+        hints = get_type_hints(safe_exec_sandbox)
+        assert "local_ns" in hints
+        assert "return" in hints
 
 
 # ---------------------------------------------------------------------------

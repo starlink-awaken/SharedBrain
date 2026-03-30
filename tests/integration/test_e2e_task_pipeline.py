@@ -143,6 +143,42 @@ async def test_python_task_executes() -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.integration
+async def test_failed_python_task_transitions_to_failed() -> None:
+    """Python task exceptions land in a failure-state instead of completed."""
+    store = TaskStore(db_path=":memory:")
+    worker = LocalWorker(config=_make_config())
+    worker.store = store
+
+    tid = _new_id()
+    intent = json.dumps({"type": "python", "code": "raise ValueError('boom')"})
+    store.save(TaskRecord(task_id=tid, intent=intent))
+
+    await worker.start()
+    try:
+        failure_states = {
+            TaskState.failed,
+            TaskState.retrying,
+            TaskState.dead_letter,
+        }
+        deadline = asyncio.get_event_loop().time() + 10.0
+        rec = None
+        while asyncio.get_event_loop().time() < deadline:
+            rec = store.get(tid)
+            if rec is not None and rec.state in failure_states:
+                break
+            await asyncio.sleep(0.05)
+    finally:
+        await worker.stop()
+
+    assert rec is not None
+    assert rec.error
+    assert "boom" in rec.error
+    assert rec.state in failure_states
+    assert rec.state != TaskState.completed
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
 async def test_failed_task_transitions_to_failed() -> None:
     """Task with invalid command transitions to failed with error message."""
     store = TaskStore(db_path=":memory:")

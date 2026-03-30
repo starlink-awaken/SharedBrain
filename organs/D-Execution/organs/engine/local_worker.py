@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import io
 import json
 import logging
 from dataclasses import dataclass
@@ -232,6 +231,9 @@ class LocalWorker:
             return safe_exec_sandbox(code, capture_stdout=True)
 
         exec_result = await loop.run_in_executor(None, _run)
+        if not exec_result["success"]:
+            msg = exec_result["error"] or "Python execution failed"
+            raise RuntimeError(msg)
         return {
             "stdout": exec_result["output"].strip(),
             "result": exec_result["result"],

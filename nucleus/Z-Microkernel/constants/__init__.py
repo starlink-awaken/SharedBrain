@@ -77,10 +77,7 @@ class EncryptionDefaults:
     PBKDF2_ITERATIONS: int = 100000
     PBKDF2_SALT_LENGTH: int = 16
     PBKDF2_KEY_LENGTH: int = 32
-    
-    # Algorithm
-    DEFAULT_SALT: bytes = b'sharedbrain_default_salt_32bytes!'
-    
+
     # Environment Variables
     ENV_ENCRYPTION_KEY: str = "BOS_STATEMGMT_ENCRYPTION_KEY"
     ENV_SALT: str = "BOS_STATEMGMT_SALT"

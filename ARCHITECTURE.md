@@ -687,12 +687,15 @@ from nucleus.Z_Microkernel.organs.state_mgmt_encrypted import (
 
 key = generate_encryption_key()
 sm = EncryptedStateMgmt(db_path="state.db", encryption_key=key)
+
+# If you use a password-like string instead, set BOS_STATEMGMT_SALT
+# (or pass key_derivation_salt) explicitly.
 ```
 
 **Security Features:**
 - AES-256 encryption for metadata at rest
-- PBKDF2 key derivation (100,000 iterations)
-- Environment variable key storage (`BOS_STATEMGMT_ENCRYPTION_KEY`)
+- Direct Fernet key storage (`BOS_STATEMGMT_ENCRYPTION_KEY`)
+- PBKDF2 key derivation (100,000 iterations) for password-like key material with explicit `BOS_STATEMGMT_SALT`
 - Backward compatible with unencrypted data
 
 ### DistributedStateMgmt

@@ -53,7 +53,7 @@
 v10.0.0 delivers enterprise-grade infrastructure for semantic understanding, data security, and distributed consistency.
 
 - 🧠 **SemanticCacheV2** — Embedding-based semantic similarity for intelligent caching
-- 🔐 **EncryptedStateMgmt** — AES-256 encryption for sensitive metadata at rest
+- 🔐 **EncryptedStateMgmt** — AES-256 encryption for sensitive metadata at rest (`generate_encryption_key()` direct-key mode, or password mode + `BOS_STATEMGMT_SALT`)
 - 🌐 **DistributedStateMgmt** — Leader-Follower replication for multi-node consistency
 - ⚡ **Connection Pooling** — 50x performance improvement with persistent SQLite/HTTP connections
 - 📊 **Prometheus Metrics** — Built-in metrics collection for observability

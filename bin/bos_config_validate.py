@@ -90,6 +90,7 @@ def check_environment_variables() -> dict[str, any]:
         "BOS_ROOT": "~/.bos",
         "BOS_STATEMGMT_DB": "(auto)",
         "BOS_STATEMGMT_ENCRYPTION_KEY": "(optional)",
+        "BOS_STATEMGMT_SALT": "(required when BOS_STATEMGMT_ENCRYPTION_KEY is password-like)",
         "BOS_TEST_MODE": "0",
     }
     

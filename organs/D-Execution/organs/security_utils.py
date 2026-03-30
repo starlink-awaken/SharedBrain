@@ -28,6 +28,11 @@ Usage:
 
 from __future__ import annotations
 
+import ast
+import io
+import sys
+from typing import Any
+
 # Safe builtins for code execution
 # Excludes dangerous functions: __import__, open, eval, exec, __loader__, __spec__
 SAFE_BUILTINS = {
@@ -83,6 +88,80 @@ SAFE_BUILTINS = {
     "StopIteration": StopIteration,
 }
 
+_BLOCKED_AST_MESSAGES: dict[type[ast.AST], str] = {
+    ast.Attribute: "Attribute access is not allowed in sandboxed code",
+    ast.Import: "Imports are not allowed in sandboxed code",
+    ast.ImportFrom: "Imports are not allowed in sandboxed code",
+    ast.FunctionDef: "Function definitions are not allowed in sandboxed code",
+    ast.AsyncFunctionDef: "Function definitions are not allowed in sandboxed code",
+    ast.ClassDef: "Class definitions are not allowed in sandboxed code",
+    ast.Lambda: "Lambda expressions are not allowed in sandboxed code",
+    ast.With: "Context managers are not allowed in sandboxed code",
+    ast.AsyncWith: "Context managers are not allowed in sandboxed code",
+    ast.Try: "Exception handling blocks are not allowed in sandboxed code",
+    ast.For: "Loops are not allowed in sandboxed code",
+    ast.AsyncFor: "Loops are not allowed in sandboxed code",
+    ast.While: "Loops are not allowed in sandboxed code",
+    ast.ListComp: "Comprehensions are not allowed in sandboxed code",
+    ast.SetComp: "Comprehensions are not allowed in sandboxed code",
+    ast.DictComp: "Comprehensions are not allowed in sandboxed code",
+    ast.GeneratorExp: "Comprehensions are not allowed in sandboxed code",
+    ast.Await: "Async operations are not allowed in sandboxed code",
+    ast.Yield: "Generator operations are not allowed in sandboxed code",
+    ast.YieldFrom: "Generator operations are not allowed in sandboxed code",
+    ast.Delete: "Deletion is not allowed in sandboxed code",
+    ast.Global: "Global declarations are not allowed in sandboxed code",
+    ast.Nonlocal: "Nonlocal declarations are not allowed in sandboxed code",
+}
+
+
+def _validate_assignment_target(target: ast.expr) -> None:
+    if isinstance(target, ast.Name):
+        if target.id.startswith("__"):
+            msg = "Dunder names are not allowed in sandboxed code"
+            raise ValueError(msg)
+        return
+    if isinstance(target, (ast.Tuple, ast.List)):
+        for element in target.elts:
+            _validate_assignment_target(element)
+        return
+
+    msg = "Only name-based assignments are allowed in sandboxed code"
+    raise ValueError(msg)
+
+
+def _validate_exec_ast(code: str) -> None:
+    try:
+        tree = ast.parse(code, mode="exec")
+    except SyntaxError as exc:
+        raise ValueError(str(exc)) from exc
+
+    for node in ast.walk(tree):
+        for blocked_type, message in _BLOCKED_AST_MESSAGES.items():
+            if isinstance(node, blocked_type):
+                raise ValueError(message)
+
+        if isinstance(node, ast.Name) and node.id.startswith("__"):
+            msg = "Dunder names are not allowed in sandboxed code"
+            raise ValueError(msg)
+
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Attribute):
+                msg = "Attribute access is not allowed in sandboxed code"
+                raise ValueError(msg)
+            if not isinstance(node.func, ast.Name):
+                msg = "Only direct builtin calls are allowed in sandboxed code"
+                raise ValueError(msg)
+            if node.func.id not in SAFE_BUILTINS:
+                msg = f"Call to '{node.func.id}' is not allowed in sandboxed code"
+                raise ValueError(msg)
+
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                _validate_assignment_target(target)
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+            _validate_assignment_target(node.target)
+
 
 def get_safe_execution_globals() -> dict[str, object]:
     """
@@ -109,15 +188,16 @@ def safe_exec_sandbox(
     capture_stdout: bool = False,
 ) -> dict[str, Any]:
     """
-    在受限沙箱中安全地执行 Python 代码。
-    
-    这是 centralized 的 exec() 包装器，所有沙箱执行都应该使用此函数。
-    
+    在受限的 AST + builtin allowlist 中执行 Python 代码。
+
+    这是 centralized 的 exec() 包装器。它不是通用 Python runtime；
+    仅允许无 attribute 访问、无 import、无定义/循环的最小执行子集。
+
     Args:
         code: 要执行的 Python 代码
         local_ns: 局部命名空间（可选）
         capture_stdout: 是否捕获 stdout
-        
+
     Returns:
         包含执行结果的字典:
         {
@@ -127,14 +207,11 @@ def safe_exec_sandbox(
             "locals": dict,  # 执行后的局部命名空间
             "error": str | None,  # 错误信息（如果失败）
         }
-        
+
     Example:
         >>> result = safe_exec_sandbox("x = 1 + 2; result = x * 3")
         >>> print(result["result"])  # 9
     """
-    import io
-    import sys
-    
     result = {
         "success": False,
         "output": "",
@@ -142,36 +219,37 @@ def safe_exec_sandbox(
         "locals": local_ns if local_ns is not None else {},
         "error": None,
     }
-    
+
     if local_ns is None:
         local_ns = {}
-        
+
     globals_dict = get_safe_execution_globals()
-    
+
     original_stdout = sys.stdout
     stdout_capture = io.StringIO() if capture_stdout else None
-    
+
     try:
         if capture_stdout:
             sys.stdout = stdout_capture
-            
+
+        _validate_exec_ast(code)
         exec(code, globals_dict, local_ns)  # noqa: S102 - safe exec with restricted globals
-        
+
         if capture_stdout:
             result["output"] = stdout_capture.getvalue()
-            
+
         result["success"] = True
         result["result"] = local_ns.get("result")
         result["locals"] = local_ns
-        
-    except Exception as e:
+
+    except Exception as e:  # noqa: BLE001 - sandbox must surface arbitrary execution errors
         result["error"] = str(e)
         if capture_stdout:
             result["output"] = stdout_capture.getvalue()
     finally:
         if capture_stdout:
             sys.stdout = original_stdout
-            
+
     return result
 
 
