@@ -229,16 +229,23 @@ def _error_response(
     retryable: bool = False,
     detail: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    detail_payload = detail or {}
     return {
         "status": "error",
+        "code": code,
         "message": message,
+        "component": component,
+        "detail": detail_payload,
+        "hint": hint,
+        "retryable": retryable,
+        "severity": "error",
         "error": {
             "code": code,
             "component": component,
             "message": message,
             "hint": hint,
             "retryable": retryable,
-            "detail": detail or {},
+            "detail": detail_payload,
         },
     }
 

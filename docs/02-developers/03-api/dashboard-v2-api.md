@@ -33,6 +33,55 @@ Dashboard 2.0 uses the standard B-OS authentication mechanism. Include the sessi
 Authorization: Bearer <session_token>
 ```
 
+## Runtime Error / Approval Contract
+
+Dashboard-adjacent callers that consume control-plane or governance responses must branch on the runtime `status` field:
+
+- `success` — normal successful response
+- `approval_required` — render an action-required/pending-decision state
+- `error` — render a denied, invalid, or degraded state based on `code`, `component`, `detail`, and `severity`
+
+For runtime error taxonomy and the frozen mapping used by approval/dashboard/governance work, see:
+
+- [`docs/99-internal/03-adrs/ADR-015-runtime-error-taxonomy.md`](../../../99-internal/03-adrs/ADR-015-runtime-error-taxonomy.md)
+
+Daemon-backed consumers should prefer the top-level error fields below and only fall back to the nested legacy `error` object for compatibility:
+
+```json
+{
+  "status": "error",
+  "code": "role_policy_denied",
+  "message": "runtime policy decision",
+  "component": "bos_daemon.rpc",
+  "detail": {
+    "effect": "deny",
+    "role_id": "execution-operator"
+  },
+  "hint": "Optional operator hint",
+  "retryable": false,
+  "severity": "error",
+  "error": {
+    "code": "role_policy_denied",
+    "component": "bos_daemon.rpc",
+    "message": "runtime policy decision",
+    "detail": {
+      "effect": "deny",
+      "role_id": "execution-operator"
+    }
+  }
+}
+```
+
+Approval-gated flows are not errors and should preserve the proposal context:
+
+```json
+{
+  "status": "approval_required",
+  "proposal_id": "proposal-123",
+  "approval_type": "operations"
+}
+```
+
 ## HTTP Endpoints
 
 ### Get Dashboard Page
