@@ -50,7 +50,7 @@ Version: 1.0.0
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 class TestOrgan(BaseMembrane):
     def validate_internal_state(self): return True
 '''

@@ -283,7 +283,7 @@ def test_checkpoint_round_trip_data_consistency():
 
 def test_base_membrane_discover_env_var():
     """Environment variable takes highest priority."""
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
     class ConcreteOrgan(BaseMembrane):
         def __init__(self):
@@ -297,7 +297,7 @@ def test_base_membrane_discover_env_var():
 
 def test_base_membrane_discover_registry_fallback():
     """Falls back to SynapseRegistry when env var is absent."""
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
     class ConcreteOrgan(BaseMembrane):
         def __init__(self):
@@ -325,7 +325,7 @@ def test_base_membrane_discover_registry_fallback():
 
 def test_base_membrane_discover_returns_none_when_no_registry():
     """Returns None gracefully when no env var and registry unavailable."""
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
     class ConcreteOrgan(BaseMembrane):
         def __init__(self):
