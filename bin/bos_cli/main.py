@@ -52,6 +52,8 @@ from .conductor_cmd import handle_conductor
 from .doctor import handle_doctor
 from .ext_cmd import handle_ext
 from .federation import (
+    handle_federation_approval_pending,
+    handle_federation_approval_show,
     handle_federation_approval_submit,
     handle_federation_connect,
     handle_federation_disconnect,
@@ -1596,6 +1598,10 @@ def main() -> None:
             handle_federation_connect(args)
         elif args.federation_cmd == "disconnect":
             handle_federation_disconnect(args)
+        elif args.federation_cmd == "approval-pending":
+            handle_federation_approval_pending(args)
+        elif args.federation_cmd == "approval-show":
+            handle_federation_approval_show(args)
         elif args.federation_cmd == "approval-submit":
             handle_federation_approval_submit(args)
     elif args.command == "plugin":

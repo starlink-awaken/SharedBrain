@@ -28,7 +28,12 @@ from pathlib import Path
 
 import click
 
-from .api_client import DaemonConnectionError, submit_approval
+from .api_client import (
+    DaemonConnectionError,
+    get_pending_approval,
+    list_pending_approvals,
+    submit_approval,
+)
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback for bare environments)
@@ -397,6 +402,71 @@ def handle_federation_approval_submit(args: object) -> None:
     sys.exit(1)
 
 
+def handle_federation_approval_pending(args: object) -> None:
+    """List pending federation approval proposals."""
+    limit = int(getattr(args, "limit", 20))
+    try:
+        result = list_pending_approvals(limit=limit)
+    except DaemonConnectionError:
+        print_error("Daemon unreachable")
+        print_info("Try: bos daemon start")
+        sys.exit(1)
+
+    if getattr(args, "json", False):
+        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
+
+    approvals = result.get("approvals", [])
+    if result.get("status") != "success":
+        print_error(f"Approval list failed: {result.get('message', 'Unknown error')}")
+        sys.exit(1)
+    if not approvals:
+        print_info("No pending federation approvals.")
+        return
+
+    for approval in approvals:
+        console.print(f"Proposal ID: {approval.get('proposal_id', 'unknown')}")
+        console.print(f"Summary: {approval.get('summary', 'n/a')}")
+        if approval.get("uri"):
+            console.print(f"URI: {approval['uri']}")
+        if approval.get("requested_by"):
+            console.print(f"Requested by: {approval['requested_by']}")
+        console.print("")
+
+
+def handle_federation_approval_show(args: object) -> None:
+    """Show one pending federation approval proposal."""
+    proposal_id: str = getattr(args, "proposal_id", "")
+    if not proposal_id:
+        print_error("Usage: bos federation approval-show <proposal_id>")
+        sys.exit(2)
+
+    try:
+        result = get_pending_approval(proposal_id)
+    except DaemonConnectionError:
+        print_error("Daemon unreachable")
+        print_info("Try: bos daemon start")
+        sys.exit(1)
+
+    if getattr(args, "json", False):
+        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
+
+    if result.get("status") != "success":
+        print_error(f"Approval lookup failed: {result.get('message', 'Unknown error')}")
+        sys.exit(1)
+
+    proposal = result.get("proposal", {})
+    console.print(f"Proposal ID: {proposal.get('proposal_id', proposal_id)}")
+    console.print(f"Summary: {proposal.get('summary', 'n/a')}")
+    if proposal.get("uri"):
+        console.print(f"URI: {proposal['uri']}")
+    if proposal.get("requested_by"):
+        console.print(f"Requested by: {proposal['requested_by']}")
+    if proposal.get("governance_scope"):
+        console.print(f"Scope: {proposal['governance_scope']}")
+
+
 # ---------------------------------------------------------------------------
 # Parser registration
 # ---------------------------------------------------------------------------
@@ -464,4 +534,33 @@ def register_federation_parser(subparsers: object) -> None:
         action="store_true",
         default=False,
         help="Print the raw approval response as JSON",
+    )
+
+    approval_pending_parser = fed_subparsers.add_parser(
+        "approval-pending",
+        help="List pending federation approval proposals",
+    )
+    approval_pending_parser.add_argument(
+        "--limit",
+        type=int,
+        default=20,
+        help="Maximum number of pending proposals to display",
+    )
+    approval_pending_parser.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Print the raw pending approval payload as JSON",
+    )
+
+    approval_show_parser = fed_subparsers.add_parser(
+        "approval-show",
+        help="Show one pending federation approval proposal",
+    )
+    approval_show_parser.add_argument("proposal_id", help="Pending proposal identifier")
+    approval_show_parser.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Print the raw approval proposal payload as JSON",
     )

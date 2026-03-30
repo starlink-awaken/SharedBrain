@@ -393,6 +393,32 @@ class TestFederationCLI:
         assert args.reason == "approved"
         assert args.decision == "approve"
 
+    def test_register_federation_approval_pending_subcommand(self) -> None:
+        import argparse
+
+        from bin.bos_cli.federation import register_federation_parser  # type: ignore[import]
+
+        parser = argparse.ArgumentParser()
+        subparsers = parser.add_subparsers(dest="command")
+        register_federation_parser(subparsers)
+
+        args = parser.parse_args(["federation", "approval-pending", "--limit", "5"])
+        assert args.federation_cmd == "approval-pending"
+        assert args.limit == 5
+
+    def test_register_federation_approval_show_subcommand(self) -> None:
+        import argparse
+
+        from bin.bos_cli.federation import register_federation_parser  # type: ignore[import]
+
+        parser = argparse.ArgumentParser()
+        subparsers = parser.add_subparsers(dest="command")
+        register_federation_parser(subparsers)
+
+        args = parser.parse_args(["federation", "approval-show", "proposal-hive-1"])
+        assert args.federation_cmd == "approval-show"
+        assert args.proposal_id == "proposal-hive-1"
+
     def test_handle_federation_approval_submit_prints_result(
         self,
         monkeypatch,
@@ -440,3 +466,68 @@ class TestFederationCLI:
         }
         assert "proposal-hive-1" in output
         assert "decision-1" in output
+
+    def test_handle_federation_approval_pending_prints_results(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_list_pending_approvals(*, limit: int = 20) -> dict:
+            assert limit == 5
+            return {
+                "status": "success",
+                "count": 1,
+                "approvals": [
+                    {
+                        "proposal_id": "proposal-hive-1",
+                        "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+                        "uri": "bos://hive/federate/init_round",
+                        "requested_by": "governance:hive-federation",
+                    }
+                ],
+            }
+
+        monkeypatch.setattr(fed, "list_pending_approvals", _fake_list_pending_approvals)
+
+        class _Args:
+            limit = 5
+            json = False
+
+        fed.handle_federation_approval_pending(_Args())
+
+        output = capsys.readouterr().out
+        assert "proposal-hive-1" in output
+        assert "bos://hive/federate/init_round" in output
+
+    def test_handle_federation_approval_show_prints_result(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_get_pending_approval(proposal_id: str) -> dict:
+            assert proposal_id == "proposal-hive-1"
+            return {
+                "status": "success",
+                "proposal": {
+                    "proposal_id": proposal_id,
+                    "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+                    "uri": "bos://hive/federate/init_round",
+                    "requested_by": "governance:hive-federation",
+                },
+            }
+
+        monkeypatch.setattr(fed, "get_pending_approval", _fake_get_pending_approval)
+
+        class _Args:
+            proposal_id = "proposal-hive-1"
+            json = False
+
+        fed.handle_federation_approval_show(_Args())
+
+        output = capsys.readouterr().out
+        assert "proposal-hive-1" in output
+        assert "governance:hive-federation" in output

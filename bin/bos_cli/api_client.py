@@ -352,3 +352,11 @@ def submit_approval(
             "reason": reason,
         },
     )
+
+
+def list_pending_approvals(*, limit: int = 20) -> dict:
+    return make_request(f"/approval/pending?limit={limit}")
+
+
+def get_pending_approval(proposal_id: str) -> dict:
+    return make_request(f"/approval/pending/{proposal_id}")

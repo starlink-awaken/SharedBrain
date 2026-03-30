@@ -282,12 +282,78 @@ def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
     return record["payload"]
 
 
+def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
+    payload = proposal.get("payload", {})
+    return {
+        "proposal_id": proposal.get("proposal_id", ""),
+        "work_id": proposal.get("work_id", ""),
+        "requested_by": proposal.get("requested_by", ""),
+        "summary": proposal.get("summary", ""),
+        "created_at": proposal.get("created_at", ""),
+        "uri": payload.get("uri", ""),
+        "approval_type": payload.get("approval_type", ""),
+        "governance_scope": payload.get("governance_scope", ""),
+        "required_fields": list(payload.get("required_fields", []))
+        if isinstance(payload.get("required_fields"), list)
+        else [],
+    }
+
+
+def _list_pending_proposals(*, limit: int = 20) -> list[dict[str, Any]]:
+    bridge = _api._get_control_plane_bridge()
+    proposals: list[dict[str, Any]] = []
+    for record in bridge.list_outbox(statuses={"queued"}):
+        if record.get("topic") != "control_plane.proposals":
+            continue
+        proposal = record.get("payload", {})
+        if isinstance(proposal, dict):
+            proposals.append(_serialize_pending_proposal(proposal))
+    return proposals[: max(limit, 0)]
+
+
 def _proposal_has_decision(proposal_id: str) -> bool:
     bridge = _api._get_control_plane_bridge()
     return any(
         record.get("topic") == "control_plane.decisions"
         and record.get("payload", {}).get("proposal_id") == proposal_id
         for record in bridge.list_outbox()
+    )
+
+
+@router.get(
+    "/approval/pending",
+    summary="List pending approval proposals",
+    description="Return currently queued approval proposals from the control-plane bridge.",
+    tags=["Governance"],
+)
+async def approval_pending(limit: int = 20) -> JSONResponse:
+    approvals = _list_pending_proposals(limit=limit)
+    return JSONResponse(
+        status_code=200,
+        content={"status": "success", "approvals": approvals, "count": len(approvals)},
+    )
+
+
+@router.get(
+    "/approval/pending/{proposal_id}",
+    summary="Show a pending approval proposal",
+    description="Return the details of a single queued approval proposal by id.",
+    tags=["Governance"],
+)
+async def approval_pending_show(proposal_id: str) -> JSONResponse:
+    proposal = _retrieve_proposal(proposal_id)
+    if proposal is None:
+        return JSONResponse(
+            status_code=404,
+            content=_api._error_response(
+                "proposal_not_found",
+                f"No pending proposal with id '{proposal_id}'",
+                component="bos_daemon.approval",
+            ),
+        )
+    return JSONResponse(
+        status_code=200,
+        content={"status": "success", "proposal": _serialize_pending_proposal(proposal)},
     )
 
 

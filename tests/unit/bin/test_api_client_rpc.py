@@ -228,3 +228,23 @@ def test_submit_approval_posts_to_approval_submit_endpoint():
             "reason": "Cluster federation approved",
         },
     )
+
+
+def test_list_pending_approvals_requests_pending_endpoint():
+    import bin.bos_cli.api_client as client
+
+    with patch.object(client, "make_request", return_value={"status": "success"}) as mock_request:
+        result = client.list_pending_approvals(limit=5)
+
+    assert result == {"status": "success"}
+    mock_request.assert_called_once_with("/approval/pending?limit=5")
+
+
+def test_get_pending_approval_requests_specific_endpoint():
+    import bin.bos_cli.api_client as client
+
+    with patch.object(client, "make_request", return_value={"status": "success"}) as mock_request:
+        result = client.get_pending_approval("proposal-hive-1")
+
+    assert result == {"status": "success"}
+    mock_request.assert_called_once_with("/approval/pending/proposal-hive-1")
