@@ -52,6 +52,7 @@ from .conductor_cmd import handle_conductor
 from .doctor import handle_doctor
 from .ext_cmd import handle_ext
 from .federation import (
+    handle_federation_approval_submit,
     handle_federation_connect,
     handle_federation_disconnect,
     handle_federation_ping,
@@ -1595,6 +1596,8 @@ def main() -> None:
             handle_federation_connect(args)
         elif args.federation_cmd == "disconnect":
             handle_federation_disconnect(args)
+        elif args.federation_cmd == "approval-submit":
+            handle_federation_approval_submit(args)
     elif args.command == "plugin":
         from .plugin import handle_plugin
 

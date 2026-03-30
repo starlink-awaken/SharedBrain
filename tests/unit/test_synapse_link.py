@@ -366,3 +366,77 @@ class TestFederationCLI:
         args = parser.parse_args(["federation", "ping", "10.0.0.1:7433"])
         assert args.federation_cmd == "ping"
         assert args.target == "10.0.0.1:7433"
+
+    def test_register_federation_approval_submit_subcommand(self) -> None:
+        import argparse
+
+        from bin.bos_cli.federation import register_federation_parser  # type: ignore[import]
+
+        parser = argparse.ArgumentParser()
+        subparsers = parser.add_subparsers(dest="command")
+        register_federation_parser(subparsers)
+
+        args = parser.parse_args(
+            [
+                "federation",
+                "approval-submit",
+                "proposal-hive-1",
+                "--approver",
+                "ops@bos",
+                "--reason",
+                "approved",
+            ]
+        )
+        assert args.federation_cmd == "approval-submit"
+        assert args.proposal_id == "proposal-hive-1"
+        assert args.approver == "ops@bos"
+        assert args.reason == "approved"
+        assert args.decision == "approve"
+
+    def test_handle_federation_approval_submit_prints_result(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        captured: dict[str, str] = {}
+
+        def _fake_submit_approval(
+            proposal_id: str,
+            *,
+            approver: str,
+            reason: str,
+            decision: str = "approve",
+        ) -> dict:
+            captured["proposal_id"] = proposal_id
+            captured["approver"] = approver
+            captured["reason"] = reason
+            captured["decision"] = decision
+            return {
+                "status": "approved",
+                "proposal_id": proposal_id,
+                "decision_id": "decision-1",
+                "result": {"status": "success"},
+            }
+
+        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+
+        class _Args:
+            proposal_id = "proposal-hive-1"
+            approver = "ops@bos"
+            reason = "approved"
+            decision = "approve"
+            json = False
+
+        fed.handle_federation_approval_submit(_Args())
+
+        output = capsys.readouterr().out
+        assert captured == {
+            "proposal_id": "proposal-hive-1",
+            "approver": "ops@bos",
+            "reason": "approved",
+            "decision": "approve",
+        }
+        assert "proposal-hive-1" in output
+        assert "decision-1" in output

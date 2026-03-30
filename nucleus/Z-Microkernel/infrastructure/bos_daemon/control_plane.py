@@ -12,6 +12,7 @@ Handles role-policy evaluation for execution URIs and the approval proposal /
 decision lifecycle.
 """
 
+import asyncio
 import inspect
 import sqlite3
 import uuid
@@ -22,16 +23,17 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from nucleus.Z_Microkernel.syscall import RolePolicyGate
 from nucleus.Z_Spore.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
 from nucleus.Z_Spore.interfaces.contracts.control_plane_work_items import (
     DecisionProposalRecord,
     DecisionRecord,
 )
-from nucleus.Z_Microkernel.syscall import RolePolicyGate
 
 from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
 
 router = APIRouter()
+_approval_submit_lock = asyncio.Lock()
 
 
 # ---------------------------------------------------------------------------
@@ -218,20 +220,75 @@ def _maybe_gate_control_plane_execution(
 
 
 # ---------------------------------------------------------------------------
-# Approval submission
+# Approval submission / router-level resume proposals
 # ---------------------------------------------------------------------------
 
 
-def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
-    """Look up a pending approval proposal by ID from the durable message bridge."""
+def stage_router_approval_proposal(
+    *,
+    uri: str,
+    params: dict[str, Any],
+    approval_result: dict[str, Any],
+) -> None:
+    """Persist a router-originated approval request for later `/approval/submit` replay."""
+    proposal_id = approval_result.get("proposal_id")
+    if not isinstance(proposal_id, str) or not proposal_id:
+        return
+
+    approval_type = str(approval_result.get("approval_type", ""))
+    governance_scope = str(approval_result.get("governance_scope", ""))
+    required_fields = approval_result.get("required_fields", [])
+    requested_by = "governance:hive-federation" if uri.startswith("bos://hive/federate/") else "router"
+    summary_scope = f" ({governance_scope})" if governance_scope else ""
+    proposal: DecisionProposalRecord = {
+        "proposal_id": proposal_id,
+        "work_id": f"gate:{uri}",
+        "requested_by": requested_by,
+        "summary": f"Approval required for {uri}{summary_scope}",
+        "created_at": datetime.now(UTC).isoformat(),
+        "payload": {
+            "uri": uri,
+            "params": dict(params),
+            "approval_type": approval_type,
+            "governance_scope": governance_scope,
+            "required_fields": list(required_fields) if isinstance(required_fields, list) else [],
+        },
+        "approval_required": True,
+    }
+    _api._get_control_plane_bridge().stage_delivery(
+        source_id=requested_by,
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload=dict(proposal),
+    )
+
+
+def _retrieve_proposal_record(proposal_id: str) -> dict[str, Any] | None:
+    """Look up a queued approval proposal record by ID from the durable message bridge."""
     bridge = _api._get_control_plane_bridge()
-    for record in bridge.list_outbox(source_id="control-plane:daemon-gate"):
+    for record in bridge.list_outbox(statuses={"queued"}):
         if (
             record.get("topic") == "control_plane.proposals"
             and record.get("payload", {}).get("proposal_id") == proposal_id
         ):
-            return record["payload"]
+            return record
     return None
+
+
+def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
+    record = _retrieve_proposal_record(proposal_id)
+    if record is None:
+        return None
+    return record["payload"]
+
+
+def _proposal_has_decision(proposal_id: str) -> bool:
+    bridge = _api._get_control_plane_bridge()
+    return any(
+        record.get("topic") == "control_plane.decisions"
+        and record.get("payload", {}).get("proposal_id") == proposal_id
+        for record in bridge.list_outbox()
+    )
 
 
 @router.post(
@@ -248,45 +305,78 @@ def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
 )
 async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
     """Accept or reject a pending approval proposal."""
-    proposal_data = _retrieve_proposal(req.proposal_id)
-    if proposal_data is None:
-        return JSONResponse(
-            status_code=404,
-            content=_api._error_response(
-                "proposal_not_found",
-                f"No pending proposal with id '{req.proposal_id}'",
-                component="bos_daemon.approval",
-            ),
-        )
+    async with _approval_submit_lock:
+        if _proposal_has_decision(req.proposal_id):
+            return JSONResponse(
+                status_code=409,
+                content=_api._error_response(
+                    "proposal_already_decided",
+                    f"Proposal '{req.proposal_id}' has already been decided",
+                    component="bos_daemon.approval",
+                ),
+            )
 
-    bridge = _api._get_control_plane_bridge()
-    now = datetime.now(UTC).isoformat()
-    decision_id = str(uuid.uuid4())
+        proposal_record = _retrieve_proposal_record(req.proposal_id)
+        if proposal_record is None:
+            return JSONResponse(
+                status_code=404,
+                content=_api._error_response(
+                    "proposal_not_found",
+                    f"No pending proposal with id '{req.proposal_id}'",
+                    component="bos_daemon.approval",
+                ),
+            )
 
-    decision_record: DecisionRecord = {
-        "decision_id": decision_id,
-        "proposal_id": req.proposal_id,
-        "work_id": proposal_data.get("work_id", ""),
-        "outcome": "approved" if req.decision == "approve" else "rejected",
-        "approver": req.approver,
-        "reason": req.reason,
-        "decided_at": now,
-    }
+        bridge = _api._get_control_plane_bridge()
+        proposal_data = proposal_record["payload"]
+        now = datetime.now(UTC).isoformat()
+        decision_id = str(uuid.uuid4())
 
-    try:
-        bridge.stage_delivery(
-            source_id=f"approver:{req.approver}",
-            target_id="control-plane:daemon-gate",
-            topic="control_plane.decisions",
-            payload=dict(decision_record),
-        )
-    except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
-        _api._log.warning("Failed to record approval decision: %s", exc)
+        decision_record: DecisionRecord = {
+            "decision_id": decision_id,
+            "proposal_id": req.proposal_id,
+            "work_id": proposal_data.get("work_id", ""),
+            "outcome": "approved" if req.decision == "approve" else "rejected",
+            "approver": req.approver,
+            "reason": req.reason,
+            "decided_at": now,
+        }
+
+        try:
+            bridge.stage_delivery(
+                source_id=f"approver:{req.approver}",
+                target_id="control-plane:daemon-gate",
+                topic="control_plane.decisions",
+                payload=dict(decision_record),
+            )
+        except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
+            _api._log.warning("Failed to record approval decision: %s", exc)
+            return JSONResponse(
+                status_code=503,
+                content=_api._error_response(
+                    "approval_persistence_error",
+                    "Failed to persist approval decision",
+                    component="bos_daemon.approval",
+                    detail={"proposal_id": req.proposal_id},
+                ),
+            )
+
+        try:
+            bridge.ack_delivery(
+                message_id=proposal_record["message_id"],
+                target_id="governance:approval-router",
+            )
+        except (KeyError, OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
+            _api._log.warning(
+                "Failed to acknowledge approval proposal %s: %s", req.proposal_id, exc
+            )
 
     if req.decision == "approve":
         original = proposal_data.get("payload", {})
         uri = original.get("uri", "")
-        params = original.get("params", {})
+        params = dict(original.get("params", {}))
+        if uri.startswith("bos://hive/federate/"):
+            params["approval_receipt"] = decision_id
 
         router_inst = _api._get_router()
         if router_inst is None:

@@ -205,3 +205,26 @@ def test_daemon_connection_error_exposes_structured_payload():
         'Run `PYTHONPATH="$PWD/nucleus/Z-Microkernel/infrastructure:$PWD" uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420`'
         in payload["error"]["hint"]
     )
+
+
+def test_submit_approval_posts_to_approval_submit_endpoint():
+    import bin.bos_cli.api_client as client
+
+    with patch.object(client, "make_request", return_value={"status": "approved"}) as mock_request:
+        result = client.submit_approval(
+            "proposal-hive-1",
+            approver="ops@bos",
+            reason="Cluster federation approved",
+        )
+
+    assert result == {"status": "approved"}
+    mock_request.assert_called_once_with(
+        "/approval/submit",
+        method="POST",
+        payload={
+            "proposal_id": "proposal-hive-1",
+            "decision": "approve",
+            "approver": "ops@bos",
+            "reason": "Cluster federation approved",
+        },
+    )

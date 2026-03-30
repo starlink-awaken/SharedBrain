@@ -28,6 +28,8 @@ from pathlib import Path
 
 import click
 
+from .api_client import DaemonConnectionError, submit_approval
+
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback for bare environments)
 # ---------------------------------------------------------------------------
@@ -351,6 +353,50 @@ def handle_federation_disconnect(args: object) -> None:
     console.print(f"📋 Config saved to [dim]{_FEDERATION_CONFIG}[/dim]")
 
 
+def handle_federation_approval_submit(args: object) -> None:
+    """Submit an approval/denial for a pending federation proposal."""
+    proposal_id: str = getattr(args, "proposal_id", "")
+    approver: str = getattr(args, "approver", "")
+    reason: str = getattr(args, "reason", "")
+    decision: str = getattr(args, "decision", "approve")
+
+    if not proposal_id or not approver or not reason:
+        print_error(
+            "Usage: bos federation approval-submit <proposal_id> --approver <name> --reason <text>"
+        )
+        sys.exit(2)
+
+    try:
+        result = submit_approval(
+            proposal_id,
+            approver=approver,
+            reason=reason,
+            decision=decision,
+        )
+    except DaemonConnectionError:
+        print_error("Daemon unreachable")
+        print_info("Try: bos daemon start")
+        sys.exit(1)
+
+    if getattr(args, "json", False):
+        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
+
+    status = result.get("status", "unknown")
+    if status in {"approved", "denied"}:
+        print_success(
+            f"Federation proposal {result.get('proposal_id', proposal_id)} {status}"
+        )
+        if "decision_id" in result:
+            console.print(f"Decision ID: {result['decision_id']}")
+        if isinstance(result.get("result"), dict):
+            console.print(json.dumps(result["result"], indent=2, ensure_ascii=False))
+        return
+
+    print_error(f"Approval submission failed: {result.get('message', 'Unknown error')}")
+    sys.exit(1)
+
+
 # ---------------------------------------------------------------------------
 # Parser registration
 # ---------------------------------------------------------------------------
@@ -391,3 +437,31 @@ def register_federation_parser(subparsers: object) -> None:
         "disconnect", help="Remove a peer node from the federation"
     )
     disconnect_parser.add_argument("node_id", help="node_id of the peer to remove")
+
+    approval_submit_parser = fed_subparsers.add_parser(
+        "approval-submit",
+        help="Submit an approval decision for a pending federation proposal",
+    )
+    approval_submit_parser.add_argument("proposal_id", help="Pending proposal identifier")
+    approval_submit_parser.add_argument(
+        "--approver",
+        required=True,
+        help="Approver identity recorded in the decision receipt",
+    )
+    approval_submit_parser.add_argument(
+        "--reason",
+        required=True,
+        help="Reason recorded in the decision receipt",
+    )
+    approval_submit_parser.add_argument(
+        "--decision",
+        choices=["approve", "deny"],
+        default="approve",
+        help="Decision to submit (default: approve)",
+    )
+    approval_submit_parser.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Print the raw approval response as JSON",
+    )

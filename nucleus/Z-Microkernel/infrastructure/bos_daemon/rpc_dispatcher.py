@@ -62,7 +62,7 @@ async def _fallback_execution_dispatch(uri: str, params: dict[str, Any]) -> dict
 
 async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     """Forward a ``bos://`` URI call through the organ router."""
-    from .control_plane import _maybe_gate_control_plane_execution
+    from .control_plane import _maybe_gate_control_plane_execution, stage_router_approval_proposal
 
     _api._log.debug("📥 [Daemon] Received RPC: %s", req.uri)
     try:
@@ -94,6 +94,8 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
                 fallback = await _fallback_execution_dispatch(req.uri, params)
                 if fallback is not None:
                     result = fallback
+        if isinstance(result, dict) and result.get("status") == "approval_required":
+            stage_router_approval_proposal(uri=req.uri, params=params, approval_result=result)
         if isinstance(result, dict):
             return _api._normalize_error_result(result, component="bos_daemon.rpc")
         return result  # type: ignore[return-value]
