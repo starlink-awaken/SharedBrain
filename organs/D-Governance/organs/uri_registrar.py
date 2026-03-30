@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib
 import inspect
 import logging
+import uuid
 from typing import Any
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
@@ -166,6 +167,27 @@ def register_governance_routes(router: Any) -> None:
             "expires_at": getattr(chain, "expires_at", None),
             "chain_depth": getattr(chain, "chain_depth", 1),
             "created_at": getattr(chain, "created_at", None),
+        }
+
+    def _cluster_approval_required_response(params: dict[str, Any]) -> dict[str, Any] | None:
+        governance_scope = params.get("governance_scope", "family")
+        if governance_scope != "cluster":
+            return None
+
+        explicit_approval = bool(params.get("explicit_approval", False))
+        consent_acknowledged = params.get("consent_acknowledged", False)
+        approval_receipt = params.get("approval_receipt")
+        has_receipt = isinstance(approval_receipt, str) and bool(approval_receipt)
+
+        if explicit_approval or (consent_acknowledged is True and has_receipt):
+            return None
+
+        return {
+            "status": "approval_required",
+            "proposal_id": f"hive-federate-{uuid.uuid4().hex[:12]}",
+            "approval_type": "governance",
+            "governance_scope": "cluster",
+            "required_fields": ["consent_acknowledged", "approval_receipt"],
         }
 
     def _get_family_hive_network() -> Any:
@@ -565,12 +587,12 @@ def register_governance_routes(router: Any) -> None:
             parsed = BOSUri.parse(uri)
             params = params or {}
             governance_scope = params.get("governance_scope", "family")
+            if governance_scope not in {"family", "cluster"}:
+                return {"status": "error", "message": "governance_scope must be one of: family, cluster"}
 
-            if governance_scope == "cluster" and not params.get("explicit_approval", False):
-                return {
-                    "status": "error",
-                    "message": "Cluster-scope federation requires explicit approval",
-                }
+            approval_required = _cluster_approval_required_response(params)
+            if approval_required is not None:
+                return approval_required
 
             if parsed.action == "init_round":
                 round_state = federated.init_round(params["participant_twin_ids"])
@@ -595,6 +617,16 @@ def register_governance_routes(router: Any) -> None:
                 return {
                     "status": "success",
                     "round": round_status,
+                    "governance_scope": governance_scope,
+                }
+            if parsed.action == "apply":
+                result = federated.apply_aggregation(
+                    params["round_id"],
+                    params["global_model"],
+                )
+                return {
+                    "status": "success",
+                    "result": result,
                     "governance_scope": governance_scope,
                 }
 
@@ -780,7 +812,7 @@ def register_governance_routes(router: Any) -> None:
                 return {"status": "success", "event": event.to_dict()}
             elif parsed.action == "status":
                 status = stop.get_status()
-                return {"status": "success", "status": status}
+                return {"status": "success", "emergency_status": status}
             elif parsed.action == "history":
                 events = stop.get_stop_history(limit=params.get("limit", 50))
                 return {"status": "success", "history": [e.to_dict() for e in events]}

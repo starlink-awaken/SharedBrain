@@ -120,7 +120,7 @@ async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
 
 
 @pytest.mark.asyncio
-async def test_hive_federate_cluster_scope_requires_explicit_approval() -> None:
+async def test_hive_federate_cluster_scope_returns_approval_required() -> None:
     router = _CapturingRouter()
 
     register_governance_routes(router)
@@ -134,8 +134,10 @@ async def test_hive_federate_cluster_scope_requires_explicit_approval() -> None:
         },
     )
 
-    assert result["status"] == "error"
-    assert "approval" in result["message"]
+    assert result["status"] == "approval_required"
+    assert result["approval_type"] == "governance"
+    assert result["governance_scope"] == "cluster"
+    assert result["required_fields"] == ["consent_acknowledged", "approval_receipt"]
 
 
 @pytest.mark.asyncio
@@ -180,6 +182,26 @@ async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
     assert status_result["status"] == "success"
     assert status_result["round"]["round_id"] == round_id
     assert status_result["round"]["gradients_received"] == 1
+
+
+@pytest.mark.asyncio
+async def test_emergency_status_handler_preserves_success_envelope() -> None:
+    router = _CapturingRouter()
+    fake_stop = MagicMock()
+    fake_stop.get_status.return_value = {"is_stopped": False}
+
+    with patch(
+        "organs.D_Governance.organs.emergency_stop.EmergencyStop.get_instance",
+        return_value=fake_stop,
+    ):
+        register_governance_routes(router)
+        handler = router.routes["governance"]["emergency/status"]
+        result = await handler("bos://governance/emergency/status", {})
+
+    assert result == {
+        "status": "success",
+        "emergency_status": {"is_stopped": False},
+    }
 
 
 @pytest.mark.asyncio

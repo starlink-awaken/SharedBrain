@@ -170,6 +170,47 @@ def test_bos_rpc_execution_returns_approval_required(monkeypatch):
     assert proposal_records[0]["payload"]["proposal_id"] == payload["proposal_id"]
 
 
+def test_bos_rpc_passes_through_router_approval_required(monkeypatch):
+    class _ApprovalRequiredRouter:
+        last_uri = None
+        last_params = None
+
+        @classmethod
+        async def call(cls, uri: str, params: dict | None = None):
+            cls.last_uri = uri
+            cls.last_params = params
+            return {
+                "status": "approval_required",
+                "proposal_id": "proposal-hive-1",
+                "approval_type": "governance",
+                "governance_scope": "cluster",
+                "required_fields": ["consent_acknowledged", "approval_receipt"],
+            }
+
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _ApprovalRequiredRouter)
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://hive/federate/init_round",
+            "params": {
+                "participant_twin_ids": ["family-alpha", "family-beta"],
+                "governance_scope": "cluster",
+                "consent_acknowledged": True,
+            },
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 202
+    assert payload["status"] == "approval_required"
+    assert payload["approval_type"] == "governance"
+    assert payload["governance_scope"] == "cluster"
+    assert payload["required_fields"] == ["consent_acknowledged", "approval_receipt"]
+    assert _ApprovalRequiredRouter.last_uri == "bos://hive/federate/init_round"
+
+
 def test_bos_rpc_execution_allows_and_strips_control_plane_metadata(monkeypatch):
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
     _RouterStub.last_uri = None
