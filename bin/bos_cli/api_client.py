@@ -333,3 +333,22 @@ def bos_call(
     if control_plane is not None:
         params["_control_plane"] = control_plane
     return make_request("/bos/rpc", method="POST", payload={"uri": uri, "params": params})
+
+
+def submit_approval(
+    proposal_id: str,
+    *,
+    approver: str,
+    reason: str,
+    decision: str = "approve",
+) -> dict:
+    return make_request(
+        "/approval/submit",
+        method="POST",
+        payload={
+            "proposal_id": proposal_id,
+            "decision": decision,
+            "approver": approver,
+            "reason": reason,
+        },
+    )
