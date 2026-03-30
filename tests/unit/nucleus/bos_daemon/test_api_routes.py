@@ -361,6 +361,43 @@ class TestRpcEndpoint:
             },
         }
 
+    def test_rpc_error_exposes_top_level_runtime_contract(self, client):
+        resp = client.post(
+            "/bos/rpc",
+            json={"uri": "bad://uri", "params": {}},
+        )
+
+        assert resp.status_code == 200
+        payload = resp.json()
+        assert payload["status"] == "error"
+        assert payload["code"] == "rpc_dispatch_error"
+        assert payload["component"] == "bos_daemon.rpc"
+        assert payload["severity"] == "error"
+        assert payload["detail"]["raw_result"]["status"] == "error"
+        assert "Invalid scheme" in payload["detail"]["raw_result"]["message"]
+        assert payload["error"]["code"] == "rpc_dispatch_error"
+
+    def test_error_response_keeps_legacy_nested_error_and_top_level_aliases(self):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+
+        payload = _api_mod._error_response(
+            "role_policy_denied",
+            "runtime policy decision",
+            component="bos_daemon.rpc",
+            hint="Use approval flow.",
+            retryable=False,
+            detail={"effect": "deny"},
+        )
+
+        assert payload["status"] == "error"
+        assert payload["code"] == "role_policy_denied"
+        assert payload["component"] == "bos_daemon.rpc"
+        assert payload["hint"] == "Use approval flow."
+        assert payload["retryable"] is False
+        assert payload["detail"]["effect"] == "deny"
+        assert payload["error"]["code"] == "role_policy_denied"
+        assert payload["error"]["detail"]["effect"] == "deny"
+
 
 # =============================================================================
 # POST /call — legacy RPC alias (TEST-03-RPC-02)
