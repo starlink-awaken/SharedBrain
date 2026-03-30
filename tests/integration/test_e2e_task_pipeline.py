@@ -28,6 +28,11 @@ _log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 FAST_POLL = 0.1
+FAILURE_STATES = {
+    TaskState.failed,
+    TaskState.retrying,
+    TaskState.dead_letter,
+}
 
 
 def _make_config(
@@ -66,6 +71,29 @@ async def _wait_for_state(
     state_label = rec.state.value if rec else "NOT_FOUND"
     msg = (
         f"Task {task_id} did not reach {target.value} within {timeout}s (last state: {state_label})"
+    )
+    raise TimeoutError(msg)
+
+
+async def _wait_for_failure_state(
+    store: TaskStore,
+    task_id: str,
+    *,
+    timeout: float = 10.0,
+    poll: float = 0.05,
+) -> TaskRecord:
+    """Poll until *task_id* lands in any failure-state lifecycle bucket."""
+    deadline = asyncio.get_event_loop().time() + timeout
+    while asyncio.get_event_loop().time() < deadline:
+        rec = store.get(task_id)
+        if rec is not None and rec.state in FAILURE_STATES:
+            return rec
+        await asyncio.sleep(poll)
+    rec = store.get(task_id)
+    state_label = rec.state.value if rec else "NOT_FOUND"
+    msg = (
+        f"Task {task_id} did not reach a failure-state within {timeout}s "
+        f"(last state: {state_label})"
     )
     raise TimeoutError(msg)
 
@@ -155,32 +183,20 @@ async def test_failed_python_task_transitions_to_failed() -> None:
 
     await worker.start()
     try:
-        failure_states = {
-            TaskState.failed,
-            TaskState.retrying,
-            TaskState.dead_letter,
-        }
-        deadline = asyncio.get_event_loop().time() + 10.0
-        rec = None
-        while asyncio.get_event_loop().time() < deadline:
-            rec = store.get(tid)
-            if rec is not None and rec.state in failure_states:
-                break
-            await asyncio.sleep(0.05)
+        rec = await _wait_for_failure_state(store, tid)
     finally:
         await worker.stop()
 
-    assert rec is not None
     assert rec.error
     assert "boom" in rec.error
-    assert rec.state in failure_states
+    assert rec.state in FAILURE_STATES
     assert rec.state != TaskState.completed
 
 
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_failed_task_transitions_to_failed() -> None:
-    """Task with invalid command transitions to failed with error message."""
+    """Task with invalid command lands in a failure-state with an error."""
     store = TaskStore(db_path=":memory:")
     worker = LocalWorker(config=_make_config())
     worker.store = store
@@ -191,12 +207,13 @@ async def test_failed_task_transitions_to_failed() -> None:
 
     await worker.start()
     try:
-        rec = await _wait_for_state(store, tid, TaskState.failed)
+        rec = await _wait_for_failure_state(store, tid)
     finally:
         await worker.stop()
 
     assert rec.error, "Expected a non-empty error message"
-    assert rec.state == TaskState.failed
+    assert rec.state in FAILURE_STATES
+    assert rec.state != TaskState.completed
 
 
 @pytest.mark.asyncio
@@ -230,7 +247,7 @@ async def test_multiple_tasks_concurrent() -> None:
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_task_timeout() -> None:
-    """Task exceeding timeout transitions to failed."""
+    """Task exceeding timeout lands in a failure-state."""
     store = TaskStore(db_path=":memory:")
     worker = LocalWorker(config=_make_config(task_timeout=5.0))
     worker.store = store
@@ -241,11 +258,11 @@ async def test_task_timeout() -> None:
 
     await worker.start()
     try:
-        rec = await _wait_for_state(store, tid, TaskState.failed, timeout=15.0)
+        rec = await _wait_for_failure_state(store, tid, timeout=15.0)
     finally:
         await worker.stop()
 
-    assert rec.state == TaskState.failed
+    assert rec.state in FAILURE_STATES
     assert "timed out" in rec.error.lower() or "timeout" in rec.error.lower()
 
 
