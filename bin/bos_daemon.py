@@ -16,7 +16,7 @@ Usage:
     bos_daemon.py start
     bos_daemon.py stop
     bos_daemon.py status
-    
+
 Note: This script is deprecated. Use 'bin/bos daemon' instead.
 """
 
@@ -28,18 +28,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-# Add project root to path
-PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
 
-from bin.bos_tool import BOSCLI, exit_codes  # noqa: E402
-
-_PACKAGE_DIR = Path(__file__).resolve().with_name("bos_daemon")
-if _PACKAGE_DIR.is_dir():
-    __path__ = [str(_PACKAGE_DIR)]
-
-
-def _load_bootstrap_helper() -> Callable[[], None]:
+def _load_bootstrap_helper() -> Callable[[], Path]:
     """Load bootstrap helper."""
     bootstrap_path = Path(__file__).resolve().with_name("bos_daemon").joinpath("bootstrap.py")
     spec = importlib.util.spec_from_file_location("bos_daemon_bootstrap", bootstrap_path)
@@ -50,6 +40,16 @@ def _load_bootstrap_helper() -> Callable[[], None]:
     return module.ensure_project_root_on_sys_path
 
 
+if __name__ == "__main__" and __package__ is None:
+    _load_bootstrap_helper()()
+
+from bin.bos_tool import BOSCLI, exit_codes  # noqa: E402
+
+_PACKAGE_DIR = Path(__file__).resolve().with_name("bos_daemon")
+if _PACKAGE_DIR.is_dir():
+    __path__ = [str(_PACKAGE_DIR)]
+
+
 def main() -> int:
     """Main entry point."""
     cli = BOSCLI(
@@ -57,15 +57,15 @@ def main() -> int:
         description="B-OS Daemon Shim (DEPRECATED - Use 'bin/bos daemon' instead)",
         version="2.2.0",
     )
-    
+
     cli.add_argument("command", nargs="?", help="Daemon command (start, stop, status)")
     cli.add_argument("args", nargs="*", help="Additional arguments")
-    
+
     args = cli.parse_args()
-    
+
     cli.warning("'bin/bos_daemon.py' is deprecated and will be removed.")
     cli.info("👉 Use 'bin/bos daemon' for process lifecycle management.\n")
-    
+
     try:
         ensure_project_root_on_sys_path = _load_bootstrap_helper()
         ensure_project_root_on_sys_path()

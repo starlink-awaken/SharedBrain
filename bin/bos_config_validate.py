@@ -11,15 +11,29 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
-# Add project root to path
-PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
 _DIRECT_KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]{43}=$")
+
+
+def _load_bootstrap_helper() -> Callable[[], Path]:
+    """Load the shared CLI bootstrap helper for direct script execution."""
+    bootstrap_path = Path(__file__).resolve().with_name("bos_cli").joinpath("bootstrap.py")
+    spec = importlib.util.spec_from_file_location("bos_cli_bootstrap", bootstrap_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ensure_project_root_on_sys_path
+
+
+if __name__ == "__main__" and __package__ is None:
+    _load_bootstrap_helper()()
 
 
 def _looks_like_direct_encryption_key(value: str) -> bool:
@@ -34,24 +48,24 @@ def check_database_paths() -> dict[str, any]:
         "warnings": [],
         "paths": {}
     }
-    
+
     try:
         from nucleus.Z_Microkernel.constants import DatabaseConfig
-        
+
         # Check BOS root
         bos_root = DatabaseConfig.get_bos_root()
         results["paths"]["bos_root"] = str(bos_root)
-        
+
         if bos_root.exists():
             results["paths"]["bos_root_exists"] = True
         else:
             results["warnings"].append(f"BOS_ROOT does not exist: {bos_root}")
             results["paths"]["bos_root_exists"] = False
-        
+
         # Check StateMgmt database path
         state_mgmt_db = DatabaseConfig.get_state_mgmt_db()
         results["paths"]["state_mgmt_db"] = state_mgmt_db
-        
+
         if state_mgmt_db == ":memory:":
             results["paths"]["in_memory"] = True
         else:
@@ -61,21 +75,17 @@ def check_database_paths() -> dict[str, any]:
                 results["paths"]["state_mgmt_dir_exists"] = True
             else:
                 results["warnings"].append(f"StateMgmt directory does not exist: {db_dir}")
-        
+
         # Check component databases
         components = ["state", "memory", "economy", "immunity", "execution"]
         for component in components:
-            try:
-                db_path = DatabaseConfig.get_component_db(component)
-                results["paths"][f"{component}_db"] = db_path
-            except Exception as e:
-                results["errors"].append(f"Failed to get {component} db path: {e}")
-                results["status"] = "ERROR"
-    
+            db_path = DatabaseConfig.get_component_db(component)
+            results["paths"][f"{component}_db"] = db_path
+
     except ImportError as e:
         results["status"] = "ERROR"
         results["errors"].append(f"Failed to import DatabaseConfig: {e}")
-    
+
     return results
 
 
@@ -87,10 +97,10 @@ def check_environment_variables() -> dict[str, any]:
         "errors": [],
         "warnings": []
     }
-    
+
     # Required variables
     required_vars = []
-    
+
     # Optional variables with defaults
     optional_vars = {
         "BOS_ROOT": "~/.bos",
@@ -99,7 +109,7 @@ def check_environment_variables() -> dict[str, any]:
         "BOS_STATEMGMT_SALT": "(required when BOS_STATEMGMT_ENCRYPTION_KEY is password-like)",
         "BOS_TEST_MODE": "0",
     }
-    
+
     for var in required_vars:
         value = os.environ.get(var)
         if value:
@@ -107,7 +117,7 @@ def check_environment_variables() -> dict[str, any]:
         else:
             results["errors"].append(f"Required environment variable not set: {var}")
             results["status"] = "ERROR"
-    
+
     for var, default in optional_vars.items():
         value = os.environ.get(var)
         if value:
@@ -142,10 +152,10 @@ def check_constants_module() -> dict[str, any]:
         "constants": {},
         "errors": []
     }
-    
+
     try:
         from nucleus.Z_Microkernel import constants
-        
+
         # Check all expected classes exist
         expected_classes = [
             "DatabaseConfig",
@@ -156,7 +166,7 @@ def check_constants_module() -> dict[str, any]:
             "EncryptionDefaults",
             "SemanticCacheDefaults",
         ]
-        
+
         for cls_name in expected_classes:
             if hasattr(constants, cls_name):
                 results["constants"][cls_name] = "✅"
@@ -164,15 +174,15 @@ def check_constants_module() -> dict[str, any]:
                 results["constants"][cls_name] = "❌"
                 results["errors"].append(f"Missing constant class: {cls_name}")
                 results["status"] = "ERROR"
-        
+
         # Check specific values
         results["constants"]["PBKDF2_ITERATIONS"] = constants.EncryptionDefaults.PBKDF2_ITERATIONS
         results["constants"]["MAX_ENTITY_ID_LENGTH"] = constants.StateMgmtDefaults.MAX_ENTITY_ID_LENGTH
-        
+
     except ImportError as e:
         results["status"] = "ERROR"
         results["errors"].append(f"Failed to import constants module: {e}")
-    
+
     return results
 
 
@@ -183,27 +193,27 @@ def print_results(results: dict[str, any], title: str) -> None:
     print(f"{'='*60}")
     print(f"  Status: {results.get('status', 'UNKNOWN')}")
     print(f"{'='*60}")
-    
+
     if "paths" in results:
         print("\n  Paths:")
         for key, value in results["paths"].items():
             print(f"    {key}: {value}")
-    
+
     if "env_vars" in results:
         print("\n  Environment Variables:")
         for key, value in results["env_vars"].items():
             print(f"    {key}: {value}")
-    
+
     if "constants" in results:
         print("\n  Constants:")
         for key, value in results["constants"].items():
             print(f"    {key}: {value}")
-    
+
     if results.get("warnings"):
         print("\n  Warnings:")
         for warning in results["warnings"]:
             print(f"    ⚠️  {warning}")
-    
+
     if results.get("errors"):
         print("\n  Errors:")
         for error in results["errors"]:
@@ -223,7 +233,7 @@ Examples:
     %(prog)s --check-constants   # Check constants module only
         """
     )
-    
+
     parser.add_argument(
         "--check-db",
         action="store_true",
@@ -239,39 +249,39 @@ Examples:
         action="store_true",
         help="Check constants module only"
     )
-    
+
     args = parser.parse_args()
-    
+
     # If no specific check requested, run all
     run_all = not (args.check_db or args.check_env or args.check_constants)
-    
+
     exit_code = 0
-    
+
     if run_all or args.check_db:
         db_results = check_database_paths()
         print_results(db_results, "Database Configuration")
         if db_results["status"] == "ERROR":
             exit_code = 1
-    
+
     if run_all or args.check_env:
         env_results = check_environment_variables()
         print_results(env_results, "Environment Variables")
         if env_results["status"] == "ERROR":
             exit_code = 1
-    
+
     if run_all or args.check_constants:
         const_results = check_constants_module()
         print_results(const_results, "Constants Module")
         if const_results["status"] == "ERROR":
             exit_code = 1
-    
+
     print(f"\n{'='*60}")
     if exit_code == 0:
         print("  ✅ All checks passed!")
     else:
         print("  ❌ Some checks failed!")
     print(f"{'='*60}\n")
-    
+
     return exit_code
 
 

@@ -19,12 +19,25 @@ Usage:
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
-# Add project root to path (must be before other imports)
-PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+
+def _load_bootstrap_helper() -> Callable[[], Path]:
+    """Load the shared CLI bootstrap helper for direct script execution."""
+    bootstrap_path = Path(__file__).resolve().with_name("bos_cli").joinpath("bootstrap.py")
+    spec = importlib.util.spec_from_file_location("bos_cli_bootstrap", bootstrap_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ensure_project_root_on_sys_path
+
+
+if __name__ == "__main__" and __package__ is None:
+    _load_bootstrap_helper()()
 
 from bin.bos_tool import BOSCLI, exit_codes  # noqa: E402
 
@@ -108,22 +121,22 @@ Examples:
   %(prog)s --status
         """
     )
-    
+
     cli.add_argument("query", nargs="?", help="Natural language query")
     cli.add_argument("-i", "--interactive", action="store_true", help="Interactive mode")
     cli.add_argument("--status", action="store_true", help="Show assistant status")
-    
+
     args = cli.parse_args()
-    
+
     # Import after path setup
     from organs.D_Logos.organs.llm_intelligent_assistant import LLMIntelligentAssistant
-    
+
     assistant = LLMIntelligentAssistant()
-    
+
     if not await assistant.initialize():
         cli.error("Failed to initialize assistant")
         return exit_codes.ERROR
-    
+
     if args.status:
         return await handle_status(assistant, cli)
     elif args.interactive:

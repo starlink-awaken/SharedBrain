@@ -24,14 +24,29 @@ Usage:
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
-# Add project root to path
-PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+
+def _load_bootstrap_helper() -> Callable[[], Path]:
+    """Load the shared CLI bootstrap helper for direct script execution."""
+    bootstrap_path = Path(__file__).resolve().with_name("bos_cli").joinpath("bootstrap.py")
+    spec = importlib.util.spec_from_file_location("bos_cli_bootstrap", bootstrap_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ensure_project_root_on_sys_path
+
+
+if __name__ == "__main__" and __package__ is None:
+    PROJECT_ROOT = _load_bootstrap_helper()()
+else:
+    PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 from bin.bos_tool import BOSCLI, exit_codes  # noqa: E402
 
@@ -47,14 +62,14 @@ class Violation(NamedTuple):
 def check_file(filepath: Path) -> list[Violation]:
     """Check a Python file for layer violations."""
     violations = []
-    
+
     try:
         content = filepath.read_text(encoding='utf-8')
         tree = ast.parse(content)
-    except Exception:
+    except (OSError, SyntaxError, UnicodeDecodeError, ValueError):
         # Silently skip files that can't be parsed
         return violations
-    
+
     # Determine layer
     layer = None
     path_str = str(filepath)
@@ -64,19 +79,19 @@ def check_file(filepath: Path) -> list[Violation]:
         layer = 'L1'
     elif 'organs/' in path_str:
         layer = 'L2'
-    
+
     if not layer:
         return violations
-    
+
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
             module = node.module or ''
             line = node.lineno
-            
+
             # Get import statement text
             import_names = [alias.name for alias in node.names]
             import_stmt = f"from {module} import {', '.join(import_names)}"
-            
+
             # L0 Rule: No imports from nucleus.interfaces
             if layer == 'L0' and module.startswith('nucleus.interfaces'):
                 violations.append(Violation(
@@ -85,7 +100,7 @@ def check_file(filepath: Path) -> list[Violation]:
                     import_stmt=import_stmt,
                     rule='L0: Z-Spore must not import from nucleus.interfaces'
                 ))
-            
+
             # L1 Rule: Should use Z-Spore abstractions, not directly from nucleus.interfaces
             elif layer == 'L1' and module.startswith('nucleus.interfaces'):
                 violations.append(Violation(
@@ -94,7 +109,7 @@ def check_file(filepath: Path) -> list[Violation]:
                     import_stmt=import_stmt,
                     rule='L1: Z-Microkernel should import via Z-Spore abstractions'
                 ))
-            
+
             # L2 Rule: Must use Z-Microkernel facade or Z-Spore interfaces
             elif layer == 'L2' and module.startswith('nucleus.'):
                 allowed_prefixes = (
@@ -113,7 +128,7 @@ def check_file(filepath: Path) -> list[Violation]:
                         import_stmt=import_stmt,
                         rule='L2: Organs must use Z-Microkernel facade or Z-Spore interfaces'
                     ))
-    
+
     return violations
 
 
@@ -130,15 +145,15 @@ Examples:
   %(prog)s --strict           # Exit with error on any violation
         """
     )
-    
+
     cli.add_argument("--json", action="store_true", help="Output JSON format")
     cli.add_argument("--strict", action="store_true", help="Exit with error on any violation")
     cli.add_argument("--path", type=Path, help="Custom project root path")
-    
+
     args = cli.parse_args()
-    
+
     project_root = args.path or PROJECT_ROOT
-    
+
     # Files to check
     check_paths = [
         project_root / 'nucleus' / 'Z-Spore',
@@ -147,21 +162,21 @@ Examples:
         project_root / 'nucleus' / 'Z_Microkernel',
         project_root / 'organs',
     ]
-    
+
     all_violations = []
-    
+
     for base_path in check_paths:
         if not base_path.exists():
             continue
-        
+
         for py_file in base_path.rglob('*.py'):
             # Skip __pycache__ and tests
             if '__pycache__' in str(py_file) or 'tests' in str(py_file):
                 continue
-            
+
             violations = check_file(py_file)
             all_violations.extend(violations)
-    
+
     # Group by layer
     by_layer = {'L0': [], 'L1': [], 'L2': []}
     for v in all_violations:
@@ -171,7 +186,7 @@ Examples:
             by_layer['L1'].append(v)
         elif 'L2' in v.rule:
             by_layer['L2'].append(v)
-    
+
     # JSON output
     if args.json:
         result = {
@@ -191,24 +206,24 @@ Examples:
         }
         print(json.dumps(result, indent=2))
         return exit_codes.ERROR if (args.strict and all_violations) else exit_codes.OK
-    
+
     # Report
     if all_violations:
         cli.error(f"Found {len(all_violations)} layer violations:\n")
-        
+
         for layer, violations in by_layer.items():
             if violations:
                 cli.info(f"\n{layer} Violations ({len(violations)}):")
                 for v in violations:
                     rel_path = v.file.relative_to(project_root)
                     cli.info(f"  {rel_path}:{v.line}: {v.import_stmt}")
-        
+
         cli.info(f"\n{'='*60}")
         cli.info(f"Total: {len(all_violations)} violations")
         cli.info(f"  L0 (Z-Spore): {len(by_layer['L0'])}")
         cli.info(f"  L1 (Z-Microkernel): {len(by_layer['L1'])}")
         cli.info(f"  L2 (Organs): {len(by_layer['L2'])}")
-        
+
         if args.strict:
             return exit_codes.ERROR
         return exit_codes.OK  # Non-strict mode returns OK
