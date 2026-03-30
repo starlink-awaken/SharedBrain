@@ -34,7 +34,6 @@ import sys
 import threading
 import time
 import uuid
-from pathlib import Path
 from typing import Any
 
 # ---------------------------------------------------------------------------
@@ -54,7 +53,7 @@ from nucleus.interfaces.surface_contract import SurfaceContract
 try:
     from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
     from fastapi.responses import HTMLResponse, JSONResponse
-    from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+    from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 except ImportError:
     print("ERROR: fastapi is required. Install with: pip install fastapi uvicorn", file=sys.stderr)
     sys.exit(1)
@@ -153,6 +152,39 @@ def dashboard_surface_contract(
         owner_id=owner_id,
         metadata=metadata,
     )
+
+
+def _dashboard_approval_metadata(approval: dict[str, Any]) -> list[dict[str, str]]:
+    """Return operator-facing metadata rows for a pending approval entry."""
+    required_fields = approval.get("required_fields", [])
+    normalized_required_fields = [
+        field for field in required_fields if isinstance(field, str) and field
+    ] if isinstance(required_fields, list) else []
+
+    metadata: list[dict[str, str]] = []
+    if isinstance(approval.get("uri"), str) and approval["uri"]:
+        metadata.append({"label": "URI", "value": approval["uri"]})
+    if isinstance(approval.get("governance_scope"), str) and approval["governance_scope"]:
+        metadata.append({"label": "Scope", "value": approval["governance_scope"]})
+    if isinstance(approval.get("approval_type"), str) and approval["approval_type"]:
+        metadata.append({"label": "Approval", "value": approval["approval_type"]})
+    if normalized_required_fields:
+        metadata.append(
+            {"label": "Required", "value": ", ".join(normalized_required_fields)}
+        )
+    return metadata
+
+
+def _normalize_dashboard_approval(approval: dict[str, Any]) -> dict[str, Any]:
+    """Normalize pending approval entries for dashboard rendering."""
+    normalized = dict(approval)
+    required_fields = normalized.get("required_fields", [])
+    normalized["required_fields"] = [
+        field for field in required_fields if isinstance(field, str) and field
+    ] if isinstance(required_fields, list) else []
+    normalized["receipt_required"] = "approval_receipt" in normalized["required_fields"]
+    normalized["metadata"] = _dashboard_approval_metadata(normalized)
+    return normalized
 
 
 def _read_voice_session_snapshots(
@@ -1106,6 +1138,18 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             ));
         }
 
+        function renderApprovalMetadata(approval) {
+            const metadata = Array.isArray(approval.metadata) ? approval.metadata : [];
+            const chips = metadata.map(item => (
+                `<span class="badge badge-active">${escapeHtml(item.label)}: ${escapeHtml(item.value)}</span>`
+            )).join('');
+            const receipt = approval.receipt_required
+                ? '<span class="badge badge-degraded">receipt required</span>'
+                : '';
+            if (!chips && !receipt) return '';
+            return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${chips}${receipt}</div>`;
+        }
+
         function renderVoiceSessions(sessions, surfaceError) {
             const summary = document.getElementById('voice-session-summary');
             const list = document.getElementById('voice-sessions-list');
@@ -1396,8 +1440,9 @@ DASHBOARD_HTML = """<!DOCTYPE html>
                     return;
                 }
                 el.innerHTML = approvals.map(a => `<div class="log-entry info" style="padding:8px 0;border-bottom:1px solid var(--border)">
-                    <strong>${a.summary || a.work_id || 'Approval'}</strong>
-                    <div style="font-size:12px;color:var(--text-secondary);margin-top:2px">Requested by: ${a.requested_by || '?'} · Created: ${a.created_at || ''}</div>
+                    <strong>${escapeHtml(a.summary || a.work_id || 'Approval')}</strong>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-top:2px">Requested by: ${escapeHtml(a.requested_by || '?')} · Created: ${escapeHtml(a.created_at || '')}</div>
+                    ${renderApprovalMetadata(a)}
                 </div>`).join('');
             } catch (e) {
                 el.innerHTML = '<div class="log-entry error">Error: ' + e.message + '</div>';
@@ -1792,6 +1837,13 @@ async def api_control_approvals(
         # Fallback: return empty queue if control plane unavailable
         return JSONResponse(content={"status": "success", "approvals": [], "count": 0})
     approvals = result.get("data", {}).get("approvals", result.get("approvals", []))
+    if not isinstance(approvals, list):
+        approvals = []
+    approvals = [
+        _normalize_dashboard_approval(approval)
+        for approval in approvals
+        if isinstance(approval, dict)
+    ]
     return JSONResponse(content={"status": "success", "approvals": approvals, "count": len(approvals)})
 
 

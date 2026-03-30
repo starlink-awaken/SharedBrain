@@ -234,6 +234,10 @@ def test_web_dashboard_control_approvals_endpoint_uses_pending_approval_surface(
                 {
                     "proposal_id": "proposal-hive-1",
                     "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+                    "uri": "bos://hive/federate/init_round",
+                    "approval_type": "governance",
+                    "governance_scope": "cluster",
+                    "required_fields": ["consent_acknowledged", "approval_receipt"],
                 }
             ],
         },
@@ -246,6 +250,18 @@ def test_web_dashboard_control_approvals_endpoint_uses_pending_approval_surface(
     assert payload["status"] == "success"
     assert payload["count"] == 1
     assert payload["approvals"][0]["proposal_id"] == "proposal-hive-1"
+    assert payload["approvals"][0]["uri"] == "bos://hive/federate/init_round"
+    assert payload["approvals"][0]["required_fields"] == [
+        "consent_acknowledged",
+        "approval_receipt",
+    ]
+    assert payload["approvals"][0]["receipt_required"] is True
+    assert payload["approvals"][0]["metadata"] == [
+        {"label": "URI", "value": "bos://hive/federate/init_round"},
+        {"label": "Scope", "value": "cluster"},
+        {"label": "Approval", "value": "governance"},
+        {"label": "Required", "value": "consent_acknowledged, approval_receipt"},
+    ]
 
 
 def test_web_dashboard_state_update_includes_voice_session_observability(
@@ -331,6 +347,15 @@ def test_web_dashboard_voice_session_panel_renders_particle_and_continuity_summa
     assert "last_particle_id" in dashboard_web.DASHBOARD_HTML
     assert "control_plane" in dashboard_web.DASHBOARD_HTML
     assert "device_id" in dashboard_web.DASHBOARD_HTML
+
+
+def test_web_dashboard_html_contains_federation_approval_metadata_renderer() -> None:
+    """Approvals tab should render federated proposal metadata when the daemon provides it."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    assert "function renderApprovalMetadata" in dashboard_web.DASHBOARD_HTML
+    assert "approval.metadata" in dashboard_web.DASHBOARD_HTML
+    assert "receipt required" in dashboard_web.DASHBOARD_HTML
 
 
 # ---------------------------------------------------------------------------
