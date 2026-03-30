@@ -402,6 +402,14 @@ get_graph = get_fact_graph
 def reset_graph():
     """Reset the global singleton (mainly for tests)."""
     global _fact_graph_singleton
+    if _fact_graph_singleton is not None:
+        storage = getattr(_fact_graph_singleton, "_storage", None)
+        disconnect = getattr(storage, "disconnect", None)
+        if callable(disconnect):
+            try:
+                disconnect()
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+                _log.debug("[FactGraph] Failed to disconnect storage during reset", exc_info=True)
     _fact_graph_singleton = None
     _fact_graph_overrides.clear()
 

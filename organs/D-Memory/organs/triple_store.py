@@ -22,6 +22,7 @@ import json
 import logging
 import os
 import re
+import sqlite3
 import uuid
 from typing import Any
 
@@ -548,7 +549,13 @@ class TripleStore:
             from .embedding_engine import EmbeddingEngine
 
             engine = EmbeddingEngine()
-            with self._storage.execute("SELECT 1").connection as conn:
+            db_path = getattr(self._storage, "db_path", None)
+            if db_path is None:
+                _log.debug("[FactGraph] Background embedding update skipped: storage has no db_path")
+                return
+
+            with sqlite3.connect(db_path, timeout=30.0) as conn:
+                conn.row_factory = sqlite3.Row
                 for fid in fact_ids:
                     row = conn.execute(
                         "SELECT sub, pred, obj FROM fact_triples WHERE id=?", (fid,)
@@ -561,13 +568,13 @@ class TripleStore:
                                 "INSERT OR REPLACE INTO fact_embeddings (fact_id, embedding) VALUES (?, ?)",
                                 (fid, vector.astype("float32").tobytes()),
                             )
-                conn.commit()
         except (
             ImportError,
             AttributeError,
             LookupError,
             OSError,
             RuntimeError,
+            sqlite3.Error,
             TypeError,
             ValueError,
             SQLiteError,
