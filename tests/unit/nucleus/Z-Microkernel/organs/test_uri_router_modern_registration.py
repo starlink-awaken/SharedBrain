@@ -87,6 +87,54 @@ def test_router_registers_memory_routes_via_domain_registrar() -> None:
         assert resource in routes["memory"]
 
 
+def test_router_registers_hive_routes_via_governance_registrar() -> None:
+    router = URIRouter()
+    router._register_domain_routes()
+    routes = router.list_routes()
+
+    assert "hive" in routes
+    for resource in ("members", "share", "delegate", "revoke", "deliberate", "federate", "insights"):
+        assert resource in routes["hive"]
+
+
+@pytest.mark.asyncio
+async def test_router_call_returns_approval_required_for_cluster_federation_without_receipt() -> None:
+    router = URIRouter()
+
+    result = await router.call(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha", "family-beta"],
+            "governance_scope": "cluster",
+            "consent_acknowledged": True,
+        },
+    )
+
+    assert result["status"] == "approval_required"
+    assert result["approval_type"] == "governance"
+    assert result["governance_scope"] == "cluster"
+    assert "proposal_id" in result
+
+
+@pytest.mark.asyncio
+async def test_router_call_allows_cluster_federation_with_explicit_receipt() -> None:
+    router = URIRouter()
+
+    result = await router.call(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha", "family-beta"],
+            "governance_scope": "cluster",
+            "consent_acknowledged": True,
+            "approval_receipt": "approval-123",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["governance_scope"] == "cluster"
+    assert result["round"]["participants"] == ["family-alpha", "family-beta"]
+
+
 def test_router_source_delegates_memory_registration_to_registrar() -> None:
     source = (PROJECT_ROOT / "nucleus/Z-Microkernel/organs/uri_router.py").read_text(
         encoding="utf-8"

@@ -120,7 +120,7 @@ async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
 
 
 @pytest.mark.asyncio
-async def test_hive_federate_cluster_scope_requires_explicit_approval() -> None:
+async def test_hive_federate_cluster_scope_returns_approval_required() -> None:
     router = _CapturingRouter()
 
     register_governance_routes(router)
@@ -134,8 +134,10 @@ async def test_hive_federate_cluster_scope_requires_explicit_approval() -> None:
         },
     )
 
-    assert result["status"] == "error"
-    assert "approval" in result["message"]
+    assert result["status"] == "approval_required"
+    assert result["approval_type"] == "governance"
+    assert result["governance_scope"] == "cluster"
+    assert result["required_fields"] == ["consent_acknowledged", "approval_receipt"]
 
 
 @pytest.mark.asyncio
