@@ -5,7 +5,7 @@ Status: ACTIVE
 Version: 0.0.1
 Owner: '@Forge'
 Layer: L3
-Domain: D-Execution
+Domain: D-Extension
 Summary: 'BosPlugin base class — lifecycle contract for all B-OS plugins'
 Tags: [plugin, base, lifecycle, ecosystem]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
@@ -19,7 +19,7 @@ from __future__ import annotations
 # =============================================================================
 # BosPlugin ≡ Module
 # 内涵 ≝ {BosPlugin, PluginState}
-# 外延 ≝ {e | e ∈ D-Execution ∧ extends(e, BosPlugin)}
+# 外延 ≝ {e | e ∈ D-Extension ∧ extends(e, BosPlugin)}
 # 功能 ⊢ {Define_Contract, Lifecycle_Management, Health_Reporting}
 # =============================================================================
 import logging
@@ -91,7 +91,7 @@ class BosPlugin(BaseMembrane):
     plugin_description: str = ""
 
     def __init__(self) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/plugin_base.py")
+        super().__init__(metadata_path="organs/D-Extension/organs/plugin/plugin_base.py")
         self._state: PluginState = PluginState.INACTIVE
         self._config: dict[str, Any] = {}
         self._error: str | None = None

@@ -6,7 +6,7 @@ Layer: L3
 Summary: Model validation stubs for supply-chain integrity checking.
 Owner: bos-core
 Version: 1.0.0
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 ---
 """
 
@@ -17,7 +17,7 @@ from __future__ import annotations
 # =============================================================================
 # Model Validator ≡ Validator
 # 内涵 ≝ {Model, Validator}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, ModelValidator)}
+# 外延 ≝ {e | e ∈ D-Harness ∧ implements(e, ModelValidator)}
 # 功能 ⊢ {Model_Validator, Init_Model, Validate_Validator}
 # =============================================================================
 import hashlib
@@ -122,7 +122,7 @@ class ModelValidator(BaseMembrane):
         trusted_registry_url: str | None = None,
         **_: Any,
     ) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/model_validator.py")
+        super().__init__(metadata_path="organs/D-Harness/organs/validation/model_validator.py")
         self.mode = signature_verification or mode
         self.cache_dir = cache_dir
         self.trusted_registry_url = trusted_registry_url

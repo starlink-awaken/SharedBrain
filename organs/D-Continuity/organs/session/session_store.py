@@ -6,7 +6,7 @@ Version: 1.0.0
 Owner: '@Sisyphus'
 Layer: L3
 Summary: Cross-device session persistence with signature verification
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Continuity/AGENTS.md
 ---
 """
 
@@ -31,7 +31,7 @@ _log = logging.getLogger(__name__)
 # =============================================================================
 # SessionStore ≡ Session_Persistence
 # 内涵 ≝ {Serialize, Deserialize, Sign, Verify}
-# 外延 ≝ {s | s ∈ D-Execution ∧ persists(s, Session)}
+# 外延 ≝ {s | s ∈ D-Continuity ∧ persists(s, Session)}
 # 功能 ⊢ {Save_Session, Restore_Session, Sign_Session, Verify_Session}
 # =============================================================================
 
@@ -103,7 +103,7 @@ class SessionStore(BaseMembrane):
         storage_dir: str = ".sessions",
         signature_key: bytes | None = None,
     ) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/session_store.py")
+        super().__init__(metadata_path="organs/D-Continuity/organs/session/session_store.py")
         self._storage_dir = Path(storage_dir)
         self._storage_dir.mkdir(parents=True, exist_ok=True)
         self._signature_key = signature_key or b"default-dev-key-replace-in-production"

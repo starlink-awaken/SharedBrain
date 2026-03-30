@@ -4,7 +4,7 @@ Type: Module
 Status: ACTIVE
 Version: 1.0.0
 Layer: L3
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 ---
 """
 

@@ -3,7 +3,7 @@
 Type: Module
 Status: ACTIVE
 Version: 1.0.0
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 Layer: L3
 ---
 """
@@ -15,7 +15,7 @@ from __future__ import annotations
 # =============================================================================
 # Harness Logger ≡ Module
 # 内涵 ≝ {Harness, Logger}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, HarnessLogger)}
+# 外延 ≝ {e | e ∈ D-Harness ∧ implements(e, HarnessLogger)}
 # 功能 ⊢ {Harness_Logger, Init_Harness, Validate_Logger}
 # =============================================================================
 

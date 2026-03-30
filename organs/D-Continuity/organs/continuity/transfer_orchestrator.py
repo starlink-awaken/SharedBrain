@@ -18,10 +18,10 @@ Version: 0.0.0
 Owner: '@Sisyphus'
 Layer: L3
 Constraint: "[!!] AUTO_ADDED_METADATA"
-Summary: 'Auto-added metadata for organs/D-Execution/organs/transfer_orchestrator.py'
+Summary: 'Auto-added metadata for organs/D-Continuity/organs/continuity/transfer_orchestrator.py'
 Tags:
 - auto-metadata
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Continuity/AGENTS.md
 ---
 """
 # =============================================================================
@@ -29,7 +29,7 @@ Authority: organs/D-Execution/AGENTS.md
 # =============================================================================
 # Transfer Orchestrator ≡ Orchestrator
 # 内涵 ≝ {Transfer, Orchestrator}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TransferOrchestrator)}
+# 外延 ≝ {e | e ∈ D-Continuity ∧ implements(e, TransferOrchestrator)}
 # 功能 ⊢ {Transfer_Orchestrator, Init_Transfer, Validate_Orchestrator}
 # =============================================================================
 

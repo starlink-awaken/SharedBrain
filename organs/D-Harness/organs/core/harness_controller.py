@@ -26,6 +26,13 @@ from organs.D_Harness.organs.validation.model_validator import ModelValidator, V
 if TYPE_CHECKING:
     pass  # cross-organ type refs removed; annotations are lazy via PEP-563
 
+from organs.D_Execution.organs.llm_provider import LLMConfig, LLMProviderFactory
+from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
+from organs.D_Harness.organs.core.harness_config import HarnessConfig
+from organs.D_Harness.organs.core.harness_logger import HarnessLogger
+from organs.D_Harness.organs.core.harness_metrics import HarnessMetrics
+from organs.D_Harness.organs.snapshot.snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
+from organs.D_Harness.organs.validation.model_validator import ModelValidator, ValidationResult
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -41,7 +48,7 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Builder'
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 Layer: L3
 Constraint: "[!!] HARNESS_V2_INTEGRATION: Unified interface for all harness components"
 Summary: "Harness V2 控制器 - 集成所有Harness组件的统一接口"
@@ -68,6 +75,7 @@ Tags:
 _log = logging.getLogger(__name__)
 
 # Use centralized path resolver
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 BOS_ROOT = ProjectPaths.ROOT
 
 # BOS_ROOT available for downstream absolute-import bootstrap when needed
@@ -136,7 +144,7 @@ class HarnessController(BaseMembrane):
             enable_metrics: 是否启用指标收集
             enable_logging: 是否启用结构化日志
         """
-        super().__init__(metadata_path="organs/D-Execution/organs/harness_controller.py")
+        super().__init__(metadata_path="organs/D-Harness/organs/core/harness_controller.py")
         self.metadata_path = "nucleus/Z-Microkernel/organs/harness_controller.py"
         self.version = "2.0.0"
         self.status = "INITIALIZING"

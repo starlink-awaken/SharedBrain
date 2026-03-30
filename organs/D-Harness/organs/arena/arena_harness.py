@@ -5,7 +5,7 @@ from __future__ import annotations
 Type: Module
 Status: ACTIVE
 Version: 1.0.0
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Harness/AGENTS.md
 Layer: L3
 ---
 """

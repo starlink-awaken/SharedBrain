@@ -5,10 +5,10 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
-Domain: D-Execution
+Domain: D-Extension
 Summary: 'Plugin-Worker Bridge - Backward compatibility layer for existing plugins'
 Tags: [extension, bridge, compatibility, migration]
-Authority: organs/D_Execution/AGENTS.md
+Authority: organs/D-Extension/AGENTS.md
 ---
 """
 
@@ -19,7 +19,7 @@ from __future__ import annotations
 # =============================================================================
 # D_Execution_Component ≡ Plugin_Worker_Bridge
 # 内涵 ≝ {Adapt, Wrap, Migrate}
-# 外延 ≝ {e | e ∈ D-Execution ∧ wraps(e, BosPlugin)}
+# 外延 ≝ {e | e ∈ D-Extension ∧ wraps(e, BosPlugin)}
 # 功能 ⊢ {Backward_Compatibility, Gradual_Migration, Unified_Interface}
 # =============================================================================
 import logging

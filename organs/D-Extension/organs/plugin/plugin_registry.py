@@ -5,7 +5,7 @@ Status: ACTIVE
 Version: 0.0.1
 Owner: '@Forge'
 Layer: L3
-Domain: D-Execution
+Domain: D-Extension
 Summary: 'Plugin registry — centralized discovery, validation, and lifecycle management'
 Tags: [plugin, registry, ecosystem, lifecycle]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
@@ -19,7 +19,7 @@ from __future__ import annotations
 # =============================================================================
 # PluginRegistry ≡ Module
 # 内涵 ≝ {PluginRegistry, RegistryEntry}
-# 外延 ≝ {e | e ∈ D-Execution ∧ uses(e, PluginRegistry)}
+# 外延 ≝ {e | e ∈ D-Extension ∧ uses(e, PluginRegistry)}
 # 功能 ⊢ {Register, Unregister, Discover, Lifecycle, Stats}
 # =============================================================================
 import importlib.util
@@ -61,7 +61,7 @@ class PluginRegistry(BaseMembrane):
     """
 
     def __init__(self) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/plugin_registry.py")
+        super().__init__(metadata_path="organs/D-Extension/organs/plugin/plugin_registry.py")
         self._entries: dict[str, RegistryEntry] = {}
         self._stats: dict[str, int] = {
             "total_registered": 0,

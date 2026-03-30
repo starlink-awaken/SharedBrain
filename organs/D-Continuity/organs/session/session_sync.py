@@ -6,7 +6,7 @@ Version: 1.0.0
 Owner: '@Sisyphus'
 Layer: L3
 Summary: Multi-device session synchronization with active tracking
-Authority: organs/D-Execution/AGENTS.md
+Authority: organs/D-Continuity/AGENTS.md
 ---
 """
 
@@ -47,7 +47,7 @@ except ImportError:
 # =============================================================================
 # SessionSync ≡ Multi_Device_Sync
 # 内涵 ≝ {Register, Unregister, Track, Sync}
-# 外延 ≝ {s | s ∈ D-Execution ∧ syncs(s, Session)}
+# 外延 ≝ {s | s ∈ D-Continuity ∧ syncs(s, Session)}
 # 功能 ⊢ {Register_Device, Unregister_Device, Get_Last_Active, Sync_Session}
 # =============================================================================
 
@@ -115,7 +115,7 @@ class SessionSync(BaseMembrane):
         persist: bool = True,
         conflict_strategy: Any = None,
     ) -> None:
-        super().__init__(metadata_path="organs/D-Execution/organs/session_sync.py")
+        super().__init__(metadata_path="organs/D-Continuity/organs/session/session_sync.py")
         self._registry_path = Path(registry_path)
         self._persist = persist
         self._devices: dict[str, DeviceInfo] = {}

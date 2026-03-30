@@ -3,7 +3,7 @@
 Type: Adapter
 Status: ACTIVE
 Layer: L3
-Domain: D-Execution
+Domain: D-Extension
 Owner: '@Prime'
 Created: '2026-03-09'
 ---
