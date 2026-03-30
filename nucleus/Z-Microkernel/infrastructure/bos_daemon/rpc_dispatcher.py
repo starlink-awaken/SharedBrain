@@ -18,6 +18,7 @@ import sqlite3
 from typing import Any
 
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
@@ -120,10 +121,13 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     ),
     tags=["RPC"],
 )
-async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
+async def rpc_endpoint(req: RpcRequest) -> Any:
     with _api._tracer.start_as_current_span("bos.rpc_dispatch") as span:
         span.set_attribute("rpc.uri", req.uri)
-        return await _dispatch_rpc(req)
+        result = await _dispatch_rpc(req)
+        if isinstance(result, dict) and result.get("status") == "approval_required":
+            return JSONResponse(status_code=202, content=result)
+        return result
 
 
 @router.post(
@@ -136,12 +140,15 @@ async def rpc_endpoint(req: RpcRequest) -> dict[str, Any]:
     ),
     tags=["RPC"],
 )
-async def rpc_endpoint_legacy(req: RpcRequest) -> dict[str, Any]:
+async def rpc_endpoint_legacy(req: RpcRequest) -> Any:
     """Legacy RPC alias kept for CLI compatibility."""
     with _api._tracer.start_as_current_span("bos.rpc_dispatch") as span:
         span.set_attribute("rpc.uri", req.uri)
         span.set_attribute("rpc.legacy_alias", True)
-        return await _dispatch_rpc(req)
+        result = await _dispatch_rpc(req)
+        if isinstance(result, dict) and result.get("status") == "approval_required":
+            return JSONResponse(status_code=202, content=result)
+        return result
 
 
 # ---------------------------------------------------------------------------
