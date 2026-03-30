@@ -44,6 +44,8 @@ from typing import Any
 
 import click
 
+from .api_client import bos_call
+
 # ---------------------------------------------------------------------------
 # Default DB paths — resolved relative to the project root (offline mode)
 # ---------------------------------------------------------------------------
@@ -816,6 +818,107 @@ def handle_kg_export(args: argparse.Namespace) -> None:
         click.echo(output)
 
 
+def _emit_legacy_response(result: dict[str, Any], *, as_json: bool) -> None:
+    if as_json:
+        payload = result.get("data", result) if result.get("status") == "success" else result
+        click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+        return
+
+    if result.get("status") != "success":
+        click.echo(f"[error] {result.get('message', 'legacy continuity request failed')}")
+        return
+
+    data = result.get("data", {})
+    policy = result.get("policy", {})
+    audit = result.get("audit", {})
+
+    click.echo(json.dumps(data, indent=2, ensure_ascii=False))
+    if policy:
+        click.echo()
+        click.echo(
+            f"Policy: owner={policy.get('owner_domain', '?')} "
+            f"blast_radius={policy.get('requested_blast_radius', '?')}"
+        )
+    if audit:
+        click.echo(
+            f"Audit: artifact={audit.get('artifact_type', '?')} "
+            f"operation={audit.get('operation', '?')}"
+        )
+
+
+def _parse_json_argument(value: str | None) -> dict[str, Any]:
+    if not value:
+        return {}
+    parsed = json.loads(value)
+    if not isinstance(parsed, dict):
+        raise click.ClickException("JSON payload must decode to an object")
+    return parsed
+
+
+def handle_memory_legacy_export(args: argparse.Namespace) -> None:
+    result = bos_call(
+        "bos://memory/export",
+        {
+            "user_id": args.user_id,
+            "category": args.category,
+            "format": args.format,
+            "blast_radius": args.blast_radius,
+        },
+    )
+    _emit_legacy_response(result, as_json=args.json)
+
+
+def handle_memory_legacy_transfer(args: argparse.Namespace) -> None:
+    payload: dict[str, Any] = {
+        "action": args.action,
+        "blast_radius": args.blast_radius,
+        "governed": args.governed,
+    }
+
+    if args.action == "create":
+        if not args.source_user_id:
+            raise click.ClickException("--source-user-id is required for transfer create")
+        payload["source_user_id"] = args.source_user_id
+        payload["target_user_id"] = args.target_user_id
+        payload["contents"] = _parse_json_argument(args.contents_json)
+    elif args.action in {"apply", "validate"}:
+        if not args.package_id:
+            raise click.ClickException("--package-id is required for transfer apply/validate")
+        payload["package_id"] = args.package_id
+        if args.action == "apply":
+            if not args.target_user_id:
+                raise click.ClickException("--target-user-id is required for transfer apply")
+            payload["target_user_id"] = args.target_user_id
+    else:
+        raise click.ClickException(f"Unsupported transfer action: {args.action}")
+
+    result = bos_call("bos://memory/transfer", payload)
+    _emit_legacy_response(result, as_json=args.json)
+
+
+def handle_memory_legacy_archive(args: argparse.Namespace) -> None:
+    result = bos_call(
+        "bos://memory/archive",
+        {
+            "memory_id": args.memory_id,
+            "replication_factor": args.replication_factor,
+        },
+    )
+    _emit_legacy_response(result, as_json=args.json)
+
+
+def handle_memory_legacy_restore(args: argparse.Namespace) -> None:
+    result = bos_call(
+        "bos://memory/restore",
+        {
+            "archive_id": args.archive_id,
+            "blast_radius": args.blast_radius,
+            "governed": args.governed,
+        },
+    )
+    _emit_legacy_response(result, as_json=args.json)
+
+
 # ---------------------------------------------------------------------------
 # Parser registration
 # ---------------------------------------------------------------------------
@@ -859,6 +962,104 @@ def register_memory_parser(subparsers: argparse._SubParsersAction) -> None:  # t
     p_query.add_argument("--limit", type=int, default=20, help="Maximum results per tier")
     p_query.add_argument("--json", action="store_true", help="Output as JSON")
     p_query.set_defaults(func=handle_memory_query)
+
+    # bos memory legacy
+    p_legacy = mem_sub.add_parser(
+        "legacy",
+        help="Legacy continuity surfaces via BOS-URI runtime routes",
+    )
+    legacy_sub = p_legacy.add_subparsers(dest="memory_legacy_cmd", metavar="<legacy-command>")
+    legacy_sub.required = True
+
+    p_legacy_export = legacy_sub.add_parser(
+        "export",
+        help="Export typed continuity artifacts for a user",
+    )
+    p_legacy_export.add_argument("--user-id", required=True, help="User identifier to export")
+    p_legacy_export.add_argument(
+        "--category",
+        choices=["preferences", "habits", "relationships", "knowledge", "skills"],
+        help="Optional export category",
+    )
+    p_legacy_export.add_argument(
+        "--format",
+        choices=["json", "markdown", "graphql", "encrypted_json"],
+        default="json",
+        help="Export format",
+    )
+    p_legacy_export.add_argument(
+        "--blast-radius",
+        choices=["node", "family", "cluster"],
+        default="node",
+        help="Requested blast radius (default: node)",
+    )
+    p_legacy_export.add_argument("--json", action="store_true", help="Output as JSON")
+    p_legacy_export.set_defaults(func=handle_memory_legacy_export)
+
+    p_legacy_transfer = legacy_sub.add_parser(
+        "transfer",
+        help="Create/apply governed legacy continuity transfer packages",
+    )
+    p_legacy_transfer.add_argument(
+        "--action",
+        choices=["create", "apply", "validate"],
+        default="create",
+        help="Transfer action",
+    )
+    p_legacy_transfer.add_argument("--source-user-id", help="Source user identifier")
+    p_legacy_transfer.add_argument("--target-user-id", help="Target user identifier")
+    p_legacy_transfer.add_argument("--package-id", help="Existing package identifier")
+    p_legacy_transfer.add_argument(
+        "--contents-json",
+        default="{}",
+        help="JSON object with transferable continuity contents",
+    )
+    p_legacy_transfer.add_argument(
+        "--blast-radius",
+        choices=["node", "family", "cluster"],
+        default="node",
+        help="Requested blast radius (default: node)",
+    )
+    p_legacy_transfer.add_argument(
+        "--governed",
+        action="store_true",
+        help="Acknowledge governed family-scope transfer/restore",
+    )
+    p_legacy_transfer.add_argument("--json", action="store_true", help="Output as JSON")
+    p_legacy_transfer.set_defaults(func=handle_memory_legacy_transfer)
+
+    p_legacy_archive = legacy_sub.add_parser(
+        "archive",
+        help="Archive a continuity artifact into eternal persistence",
+    )
+    p_legacy_archive.add_argument("--memory-id", required=True, help="Memory identifier")
+    p_legacy_archive.add_argument(
+        "--replication-factor",
+        type=int,
+        default=3,
+        help="Replication factor for archive durability",
+    )
+    p_legacy_archive.add_argument("--json", action="store_true", help="Output as JSON")
+    p_legacy_archive.set_defaults(func=handle_memory_legacy_archive)
+
+    p_legacy_restore = legacy_sub.add_parser(
+        "restore",
+        help="Restore a continuity archive back into active memory space",
+    )
+    p_legacy_restore.add_argument("--archive-id", required=True, help="Archive identifier")
+    p_legacy_restore.add_argument(
+        "--blast-radius",
+        choices=["node", "family", "cluster"],
+        default="node",
+        help="Requested blast radius (default: node)",
+    )
+    p_legacy_restore.add_argument(
+        "--governed",
+        action="store_true",
+        help="Acknowledge governed family-scope transfer/restore",
+    )
+    p_legacy_restore.add_argument("--json", action="store_true", help="Output as JSON")
+    p_legacy_restore.set_defaults(func=handle_memory_legacy_restore)
 
     # ========================================================================
     # Knowledge Graph Commands (KG-UI)

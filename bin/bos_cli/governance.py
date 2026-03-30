@@ -473,6 +473,259 @@ def handle_governance_committee(args: argparse.Namespace) -> None:
             console.print(f"  • {m.get('name', '?')} ({m.get('role', '?')})")
 
 
+def handle_governance_hive_members(args: argparse.Namespace) -> None:
+    """Family hive membership surface."""
+    action = str(getattr(args, "action", "list"))
+    payload: dict[str, Any] = {"action": action}
+
+    if action == "register":
+        twin_id = str(getattr(args, "twin_id", "") or "").strip()
+        member_name = str(getattr(args, "member_name", "") or "").strip()
+        if not twin_id or not member_name:
+            print_error("register requires --twin-id and --member-name")
+            return
+        payload["twin_id"] = twin_id
+        payload["member_name"] = member_name
+        payload["role"] = str(getattr(args, "role", "member") or "member")
+    elif action == "remove":
+        twin_id = str(getattr(args, "twin_id", "") or "").strip()
+        if not twin_id:
+            print_error("remove requires --twin-id")
+            return
+        payload["twin_id"] = twin_id
+    elif action == "trust":
+        twin_id = str(getattr(args, "twin_id", "") or "").strip()
+        trust_level = str(getattr(args, "trust_level", "") or "").strip()
+        if not twin_id or not trust_level:
+            print_error("trust requires --twin-id and --trust-level")
+            return
+        payload["twin_id"] = twin_id
+        payload["trust_level"] = trust_level
+    elif action == "get":
+        twin_id = str(getattr(args, "twin_id", "") or "").strip()
+        if not twin_id:
+            print_error("get requires --twin-id")
+            return
+        payload["twin_id"] = twin_id
+
+    result = bos_call("bos://hive/members", payload)
+    if result.get("status") != "success":
+        print_error(str(result.get("message", "Hive member request failed")))
+        return
+
+    data = result.get("data", result)
+    if getattr(args, "json", False):
+        click.echo(json.dumps(data, indent=2, ensure_ascii=False))
+        return
+
+    if action == "list":
+        members = data.get("members", []) if isinstance(data, dict) else []
+        table = create_table("Hive Members", ["Twin", "Name", "Role", "Trust"])
+        for member in members:
+            if isinstance(member, dict):
+                table.add_row(
+                    str(member.get("twin_id", "")),
+                    str(member.get("member_name", "")),
+                    str(member.get("role", "")),
+                    str(member.get("trust_level", "")),
+                )
+        console.print(table)
+        print_info(f"Summary: {len(members)} members")
+        return
+
+    print_success(json.dumps(data, ensure_ascii=False))
+
+
+def handle_governance_hive_deliberate(args: argparse.Namespace) -> None:
+    """Collective deliberation surface."""
+    action = str(getattr(args, "action", "create"))
+    payload: dict[str, Any] = {"action": action}
+
+    if action == "create":
+        topic = str(getattr(args, "topic", "") or "").strip()
+        participants = [
+            str(participant).strip()
+            for participant in getattr(args, "participant", []) or []
+            if str(participant).strip()
+        ]
+        if not topic or not participants:
+            print_error("create requires --topic and at least one --participant")
+            return
+        payload["topic"] = topic
+        payload["participants"] = participants
+        payload["consensus_mode"] = str(getattr(args, "consensus_mode", "majority"))
+        payload["anonymous"] = bool(getattr(args, "anonymous", False))
+    elif action == "submit_proposal":
+        session_id = str(getattr(args, "session_id", "") or "").strip()
+        twin_id = str(getattr(args, "twin_id", "") or "").strip()
+        content = str(getattr(args, "content", "") or "").strip()
+        if not session_id or not twin_id or not content:
+            print_error("submit_proposal requires --session-id, --twin-id, and --content")
+            return
+        payload["session_id"] = session_id
+        payload["twin_id"] = twin_id
+        payload["content"] = content
+    elif action == "vote":
+        session_id = str(getattr(args, "session_id", "") or "").strip()
+        twin_id = str(getattr(args, "twin_id", "") or "").strip()
+        proposal_id = str(getattr(args, "proposal_id", "") or "").strip()
+        vote_type = str(getattr(args, "vote_type", "") or "").strip()
+        if not session_id or not twin_id or not proposal_id or not vote_type:
+            print_error("vote requires --session-id, --twin-id, --proposal-id, and --vote-type")
+            return
+        payload["session_id"] = session_id
+        payload["twin_id"] = twin_id
+        payload["proposal_id"] = proposal_id
+        payload["vote_type"] = vote_type
+        payload["weight"] = float(getattr(args, "weight", 1.0))
+    elif action == "resolve":
+        session_id = str(getattr(args, "session_id", "") or "").strip()
+        if not session_id:
+            print_error("resolve requires --session-id")
+            return
+        payload["session_id"] = session_id
+
+    result = bos_call("bos://hive/deliberate", payload)
+    if result.get("status") != "success":
+        print_error(str(result.get("message", "Hive deliberation request failed")))
+        return
+
+    data = result.get("data", result)
+    if getattr(args, "json", False):
+        click.echo(json.dumps(data, indent=2, ensure_ascii=False))
+        return
+
+    if action == "active" and isinstance(data, dict):
+        print_info(f"Active deliberations: {data.get('count', 0)}")
+        return
+
+    if action == "submit_proposal" and isinstance(data, dict):
+        proposal = data.get("proposal", {}) if isinstance(data.get("proposal"), dict) else {}
+        print_success("Submitted proposal " + str(proposal.get("proposal_id", "")))
+        return
+
+    if action == "vote" and isinstance(data, dict):
+        print_success("Vote recorded" if data.get("recorded") else "Vote rejected")
+        return
+
+    if action == "resolve" and isinstance(data, dict):
+        print_success(
+            "Resolved deliberation "
+            + str(data.get("session_id", ""))
+            + " => "
+            + str(data.get("decision", ""))
+        )
+        return
+
+    if isinstance(data, dict):
+        print_success(
+            "Created deliberation "
+            + str(data.get("session_id", ""))
+            + " for "
+            + str(data.get("topic", ""))
+        )
+        return
+
+    print_success("Hive deliberation request completed")
+
+
+def _parse_json_list_arg(raw: str | None, flag_name: str) -> list[Any] | None:
+    if raw is None:
+        return None
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError:
+        print_error(f"{flag_name} must be valid JSON")
+        return None
+    if not isinstance(value, list):
+        print_error(f"{flag_name} must decode to a JSON list")
+        return None
+    return value
+
+
+def handle_governance_hive_federate(args: argparse.Namespace) -> None:
+    """Federated learning surface."""
+    action = str(getattr(args, "action", "status"))
+    payload: dict[str, Any] = {"action": action}
+
+    if action == "init":
+        participants = [
+            str(participant).strip()
+            for participant in getattr(args, "participant", []) or []
+            if str(participant).strip()
+        ]
+        if not participants:
+            print_error("init requires at least one --participant")
+            return
+        payload["participants"] = participants
+    elif action == "submit_gradient":
+        round_id = str(getattr(args, "round_id", "") or "").strip()
+        twin_id = str(getattr(args, "twin_id", "") or "").strip()
+        if not round_id or not twin_id:
+            print_error("submit_gradient requires --round-id and --twin-id")
+            return
+        payload["round_id"] = round_id
+        payload["twin_id"] = twin_id
+        gradient = _parse_json_list_arg(getattr(args, "gradient_json", None), "--gradient-json")
+        if getattr(args, "gradient_json", None) is not None and gradient is None:
+            return
+        if gradient is not None:
+            payload["gradient"] = gradient
+    elif action in {"aggregate", "status"}:
+        round_id = str(getattr(args, "round_id", "") or "").strip()
+        if not round_id:
+            print_error(f"{action} requires --round-id")
+            return
+        payload["round_id"] = round_id
+    elif action == "apply":
+        round_id = str(getattr(args, "round_id", "") or "").strip()
+        if not round_id:
+            print_error("apply requires --round-id")
+            return
+        global_model = _parse_json_list_arg(
+            getattr(args, "global_model_json", None),
+            "--global-model-json",
+        )
+        if global_model is None:
+            return
+        payload["round_id"] = round_id
+        payload["global_model"] = global_model
+
+    result = bos_call("bos://hive/federate", payload)
+    if result.get("status") != "success":
+        print_error(str(result.get("message", "Hive federation request failed")))
+        return
+
+    data = result.get("data", result)
+    if getattr(args, "json", False):
+        click.echo(json.dumps(data, indent=2, ensure_ascii=False))
+        return
+    print_success(json.dumps(data, ensure_ascii=False))
+
+
+def handle_governance_hive_insights(args: argparse.Namespace) -> None:
+    """Emergent insights surface."""
+    action = str(getattr(args, "action", "detect"))
+    patterns = _parse_json_list_arg(getattr(args, "patterns_json", None), "--patterns-json")
+    if patterns is None:
+        return
+
+    payload: dict[str, Any] = {
+        "action": action,
+        "patterns": patterns,
+    }
+    result = bos_call("bos://hive/insights", payload)
+    if result.get("status") != "success":
+        print_error(str(result.get("message", "Hive insights request failed")))
+        return
+
+    data = result.get("data", result)
+    if getattr(args, "json", False):
+        click.echo(json.dumps(data, indent=2, ensure_ascii=False))
+        return
+    print_success(json.dumps(data, ensure_ascii=False))
+
+
 def _load_execution_results() -> list[dict[str, object]]:
     """Load execution results from daemon and local ResultBus, preferring richer records."""
     daemon_results: list[dict[str, object]] = []
@@ -2238,6 +2491,84 @@ def register_governance_parser(subparsers: argparse._SubParsersAction) -> None: 
     p_committee = gov_sub.add_parser("committee", help="委员会状态")
     p_committee.add_argument("--json", action="store_true", help="JSON格式输出")
     p_committee.set_defaults(func=handle_governance_committee)
+
+    p_hive = gov_sub.add_parser("hive", help="Hive runtime operator surfaces")
+    hive_sub = p_hive.add_subparsers(dest="governance_hive_cmd", metavar="<hive-command>")
+    hive_sub.required = True
+
+    p_hive_members = hive_sub.add_parser("members", help="Family hive membership surface")
+    p_hive_members.add_argument(
+        "--action",
+        choices=["list", "register", "remove", "trust", "get"],
+        default="list",
+        help="Membership action",
+    )
+    p_hive_members.add_argument("--twin-id", help="Twin identifier")
+    p_hive_members.add_argument("--member-name", help="Member display name")
+    p_hive_members.add_argument("--role", default="member", help="Member role")
+    p_hive_members.add_argument("--trust-level", help="Trust level")
+    p_hive_members.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_hive_members.set_defaults(func=handle_governance_hive_members)
+
+    p_hive_deliberate = hive_sub.add_parser("deliberate", help="Hive deliberation surface")
+    p_hive_deliberate.add_argument(
+        "--action",
+        choices=["create", "submit_proposal", "vote", "resolve", "active"],
+        default="create",
+        help="Deliberation action",
+    )
+    p_hive_deliberate.add_argument("--topic", help="Deliberation topic")
+    p_hive_deliberate.add_argument(
+        "--participant",
+        action="append",
+        default=[],
+        help="Participant twin_id (repeatable)",
+    )
+    p_hive_deliberate.add_argument("--consensus-mode", default="majority", help="Consensus mode")
+    p_hive_deliberate.add_argument("--anonymous", action="store_true", help="Anonymous voting")
+    p_hive_deliberate.add_argument("--session-id", help="Session identifier")
+    p_hive_deliberate.add_argument("--twin-id", help="Twin identifier")
+    p_hive_deliberate.add_argument("--content", help="Proposal content")
+    p_hive_deliberate.add_argument("--proposal-id", help="Proposal identifier")
+    p_hive_deliberate.add_argument("--vote-type", help="Vote type")
+    p_hive_deliberate.add_argument("--weight", type=float, default=1.0, help="Vote weight")
+    p_hive_deliberate.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_hive_deliberate.set_defaults(func=handle_governance_hive_deliberate)
+
+    p_hive_federate = hive_sub.add_parser("federate", help="Hive federated learning surface")
+    p_hive_federate.add_argument(
+        "--action",
+        choices=["init", "submit_gradient", "aggregate", "status", "apply"],
+        default="status",
+        help="Federated learning action",
+    )
+    p_hive_federate.add_argument(
+        "--participant",
+        action="append",
+        default=[],
+        help="Participant twin_id (repeatable)",
+    )
+    p_hive_federate.add_argument("--round-id", help="Round identifier")
+    p_hive_federate.add_argument("--twin-id", help="Twin identifier")
+    p_hive_federate.add_argument("--gradient-json", help="Gradient vector as JSON list")
+    p_hive_federate.add_argument("--global-model-json", help="Global model as JSON list")
+    p_hive_federate.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_hive_federate.set_defaults(func=handle_governance_hive_federate)
+
+    p_hive_insights = hive_sub.add_parser("insights", help="Hive emergent insights surface")
+    p_hive_insights.add_argument(
+        "--action",
+        choices=["detect", "recommend"],
+        default="detect",
+        help="Insight action",
+    )
+    p_hive_insights.add_argument(
+        "--patterns-json",
+        required=True,
+        help="JSON list of patterns to inspect",
+    )
+    p_hive_insights.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_hive_insights.set_defaults(func=handle_governance_hive_insights)
 
     # bos governance audit-results
     p_audit_results = gov_sub.add_parser(
