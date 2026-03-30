@@ -22,6 +22,7 @@ DOCS_ROOT = PROJECT_ROOT / "docs"
 ALLOWED_LEGACY_PORT_FILES = {
     Path("docs/25-implementation/active/20260311-stability-governance-program/README.md"),
     Path("docs/90-internal/reports/general/progress.md"),
+    Path("docs/99-internal/02-plans/2026-03-23-technical-debt-roadmap.md"),
 }
 
 

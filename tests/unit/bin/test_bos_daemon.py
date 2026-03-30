@@ -38,7 +38,7 @@ def test_bos_cli_has_daemon_command():
 
 def test_bos_daemon_mcp_runner_uses_canonical_imports():
     """MCP runner bootstrap should rely on PYTHONPATH, not inline sys.path hacks."""
-    daemon_script = Path(__file__).parent.parent.parent.parent / "bin" / "bos_daemon.py"
-    content = daemon_script.read_text()
+    daemon_command = Path(__file__).parent.parent.parent.parent / "bin" / "bos_cli" / "daemon_cmd.py"
+    content = daemon_command.read_text()
     assert "from organs.D_Gateway.organs.mcp_server import MCPServerManager" in content
     assert "sys.path.insert(0, {str(bos_root)!r})" not in content

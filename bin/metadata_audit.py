@@ -105,6 +105,36 @@ def scan_root() -> list[Path]:
 # ---------------------------------------------------------------------------
 
 
+def _iter_cross_organ_import_statements(text: str) -> list[tuple[int, str]]:
+    """Yield import statements, joining simple parenthesized multiline imports."""
+    statements: list[tuple[int, str]] = []
+    lines = text.splitlines()
+    index = 0
+
+    while index < len(lines):
+        line = lines[index]
+        statement = line
+
+        if (
+            line.lstrip().startswith("from ")
+            and " import " in line
+            and "(" in line
+            and ")" not in line
+        ):
+            next_index = index + 1
+            while next_index < len(lines):
+                statement = f"{statement} {lines[next_index].strip()}"
+                if ")" in lines[next_index]:
+                    break
+                next_index += 1
+            index = next_index
+
+        statements.append((index + 1, statement))
+        index += 1
+
+    return statements
+
+
 def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
     """Return violation strings for direct cross-organ imports.
 
@@ -188,8 +218,8 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
             text = f.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        for lineno, line in enumerate(text.splitlines(), 1):
-            m = _CROSS_ORGAN_RE.search(line)
+        for lineno, statement in _iter_cross_organ_import_statements(text):
+            m = _CROSS_ORGAN_RE.search(statement)
             if not m:
                 continue
             imp_domain = re.sub(r"[-_]", "", m.group(1)).lower()
@@ -199,14 +229,14 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
                 is_allowed = False
                 if imp_domain in ALLOWED_SHARED:
                     for shared in ALLOWED_SHARED[imp_domain]:
-                        if shared in line:
+                        if shared in statement:
                             is_allowed = True
                             break
 
                 if not is_allowed:
                     violations.append(
                         f"{f}:{lineno}: cross-organ import "
-                        f"({src_domain} → {imp_domain}): {line.strip()}"
+                        f"({src_domain} → {imp_domain}): {statement.strip()}"
                     )
     return violations
 
