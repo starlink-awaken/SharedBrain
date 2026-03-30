@@ -1,11 +1,12 @@
 ---
-Type: Reference
+Type: LeafNavigator
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-03-27'
+Updated: '2026-03-30'
+Domain: docs/reference
 Authority: docs/20-architecture/40-vnext-layer-model.md
-Layer: L4
+Layer: L3
 Summary: Plain-English guide to the recommended SharedBrain architecture, including the Coordination Layer and Sovereign Lifeform Layer.
 Tags:
 - reference
@@ -34,9 +35,51 @@ Constraint: "[!!] Plain-English docs must stay aligned with canonical architectu
 > 2. 需要把复杂架构翻译成 plain-English 时
 >
 > **禁止行为**:
-> - 不要让本页与 `ARCHITECTURE.md`、ADR-020 或 vNext layer model 产生语义冲突
+> - 不要让本页与 `ARCHITECTURE.md`、`docs/20-architecture/40-vnext-layer-model.md` 或 `docs/20-architecture/41-hive-continuum-contract-map.md` 产生语义冲突
 
 # Architecture Guide (Plain English)
+
+## 🗺️ 位置与职责
+
+本页用 plain-English 方式解释 SharedBrain 的 current-state 架构表达，帮助新读者快速理解 layer model、owner domains 与 federation approval surface。
+
+## 📁 路由表
+
+| 关注点 | 主路径 | 说明 |
+|---|---|---|
+| canonical layer model | ../../20-architecture/40-vnext-layer-model.md | current-state layer / owner-domain map |
+| contract map | ../../20-architecture/41-hive-continuum-contract-map.md | truth objects、blast radius、approval journey |
+| root overview | ../../../ARCHITECTURE.md | 顶层 architecture summary |
+
+## ✍️ 操作规范
+
+- 本页负责解释，不负责定义 truth ownership
+- 需要 authoritative contract / owner answer 时，跳转到 vNext layer model 或 contract map
+- 保持与 canonical docs 同步，不要在此页引入新的 owner-domain 说法
+
+## 🔗 依赖关系
+
+- 上游：../../../ARCHITECTURE.md, ../../20-architecture/README.md, ../../20-architecture/40-vnext-layer-model.md, ../../20-architecture/41-hive-continuum-contract-map.md
+- 下游：onboarding、plain-English architecture explanation
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/50-reference/53-architecture-simplified.md
+```
+
+## 📚 文档位置
+
+- [../../20-architecture/README.md](../../20-architecture/README.md) — architecture navigator
+- [../../20-architecture/40-vnext-layer-model.md](../../20-architecture/40-vnext-layer-model.md) — formal current-state layer model
+- [../../20-architecture/41-hive-continuum-contract-map.md](../../20-architecture/41-hive-continuum-contract-map.md) — control-plane and federation contract map
+- [../../../SOUL.md](../../../SOUL.md) — constitutional source
+
+## 🔄 如何更新本文件
+
+- canonical architecture packet 更新时同步更新本页语言表达
+- 不新增独立 truth-object 定义；只解释 canonical docs
+- 每次修改后重新运行 `context_compiler --validate`
 
 ## SharedBrain in one sentence
 
@@ -181,8 +224,8 @@ So the updated mental model is:
 | Seam | Primary locations |
 |---|---|
 | Multimodal Surface Mesh | `organs/D-Voice/`, `bin/bos_web_dashboard.py`, `organs/D-Gateway/organs/mcp_tools.py` |
-| Continuity Plane | `organs/D-Execution/organs/session_store.py`, `session_sync.py`, `context_migration.py`, `conflict_resolution.py` |
-| Federation & Collective Cognition Plane | `organs/D-Governance/organs/family_hive.py`, `collective_mind.py`, `organs/D-Genesis/organs/queen_system.py` |
+| Continuity Plane | `organs/D-Continuity/organs/session/session_store.py`, `organs/D-Continuity/organs/session/session_sync.py`, `organs/D-Continuity/organs/continuity/context_migration.py`, `organs/D-Continuity/organs/continuity/conflict_resolution.py` |
+| Federation & Collective Cognition Plane | `organs/D-Governance/organs/family_hive.py`, `organs/D-Governance/organs/collective_mind.py`, `organs/D-Genesis/organs/queen_system.py` |
 | Legacy Continuity Subplane | `organs/D-Memory/organs/legacy_keeper.py` |
 
 ## What not to confuse
@@ -192,11 +235,16 @@ So the updated mental model is:
 - `HiveNode`, `NodeAssembly`, `possession`, and `cockpit` should not become separate incompatible models.
 - A local single-node setup should be treated as the smallest case of a future swarm, not a separate philosophy.
 
+## Post-PR13 / current federation approval journey
+
+- Cluster-scope `bos://hive/federate/*` calls can now return `approval_required` with a durable `DecisionProposalRecord`.
+- `bos federation approval-pending`, `bos federation approval-show`, and the dashboard approvals panel are current read surfaces over the same queued proposal truth.
+- `bos federation approval-submit` and `POST /approval/submit` are the current operator write surfaces.
+
 ## See also
 
-- [`ARCHITECTURE.md`](../../ARCHITECTURE.md) — canonical architecture overview
-- [`docs/20-architecture/40-vnext-layer-model.md`](../20-architecture/40-vnext-layer-model.md) — formal vNext layer model
-- [`docs/20-architecture/41-hive-continuum-contract-map.md`](../20-architecture/41-hive-continuum-contract-map.md) — wave-2 contract map
-- [`docs/90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md`](../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md) — decision record
-- [`docs/90-internal/governance/adr/ADR-021-hive-continuum-extension.md`](../90-internal/governance/adr/ADR-021-hive-continuum-extension.md) — wave-2 extension
-- [`SOUL.md`](../../SOUL.md) — constitutional source
+- [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) — canonical architecture overview
+- [`docs/20-architecture/README.md`](../../20-architecture/README.md) — architecture navigator
+- [`docs/20-architecture/40-vnext-layer-model.md`](../../20-architecture/40-vnext-layer-model.md) — formal current-state layer model
+- [`docs/20-architecture/41-hive-continuum-contract-map.md`](../../20-architecture/41-hive-continuum-contract-map.md) — control-plane and federation contract map
+- [`SOUL.md`](../../../SOUL.md) — constitutional source

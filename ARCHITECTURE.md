@@ -52,7 +52,7 @@ flowchart TB
     SURF --> COORD["Coordination Layer<br/>workflow / conductor / orchestration / scheduler / control plane"]
     SURF --> LIFE["Sovereign Lifeform Layer<br/>HiveNode / NodeAssembly / lineage / possession / native / collective / cockpit"]
 
-    COORD --> DOM["Capability Domains Layer<br/>D-Execution / D-Memory / D-Gateway / D-Governance / D-Genesis / D-Immunity / D-Monitoring / D-Economy / D-Logos / D-Harvest / D-KnowledgeIntegration / D-Excretion"]
+    COORD --> DOM["Capability Domains Layer<br/>D-Execution / D-Continuity / D-Memory / D-Gateway / D-Governance / D-Genesis / D-Immunity / D-Monitoring / D-Economy / D-Logos / D-Harvest / D-KnowledgeIntegration / D-Excretion / D-Voice"]
     LIFE --> DOM
 
     DOM --> MK["Kernel Substrate Layer<br/>Z-Microkernel<br/>routing / session / EventBus / syscall / rpc / transport"]
@@ -74,12 +74,12 @@ flowchart TB
 
 ## Active Extension — Project HIVE-CONTINUUM
 
-ADR-020 remains valid, but current code makes three wave-2 seams and one subplane explicit:
+The current layer model remains valid, and current code makes three wave-2 seams and one subplane explicit:
 
 - **Multimodal Surface Mesh** — `organs/D-Voice/**`, `bin/bos_web_dashboard.py`, voice handlers in `organs/D-Gateway/organs/mcp_tools.py`
-- **Continuity Plane** — `session_store.py`, `session_sync.py`, `context_migration.py`, `conflict_resolution.py`
-- **Federation & Collective Cognition Plane** — `family_hive.py`, `collective_mind.py`, `queen_system.py`
-- **Legacy Continuity Subplane** — `legacy_keeper.py`
+- **Continuity Plane** — `organs/D-Continuity/organs/session/session_store.py`, `organs/D-Continuity/organs/session/session_sync.py`, `organs/D-Continuity/organs/continuity/context_migration.py`, `organs/D-Continuity/organs/continuity/conflict_resolution.py`
+- **Federation & Collective Cognition Plane** — `organs/D-Governance/organs/family_hive.py`, `organs/D-Governance/organs/collective_mind.py`, `organs/D-Genesis/organs/queen_system.py`
+- **Legacy Continuity Subplane** — `organs/D-Memory/organs/legacy_keeper.py`
 
 These are not new root runtime domains. They are reviewable semantic seams crossing External Surfaces, Coordination, Sovereign Lifeform, and their owning domains.
 
@@ -104,6 +104,16 @@ These are not new root runtime domains. They are reviewable semantic seams cross
   - Universal Synapse architecture (29-universal-synapse-architecture.md)
   - BOS-URI protocol (30-bos-uri-contract-protocol.md)
 
+## Current-State Packet
+
+Use the packet below before changing runtime control-plane or federation behavior:
+
+- `docs/20-architecture/40-vnext-layer-model.md` — current layer names, owner domains, and surface-vs-truth boundaries
+- `docs/20-architecture/41-hive-continuum-contract-map.md` — current truth objects, blast radius, and the federation approval journey
+- `ARCHITECTURE.md` — root overview and domain catalog
+
+The current operator surface set now includes `GET /approval/pending`, `GET /approval/pending/{proposal_id}`, `bos federation approval-pending`, `bos federation approval-show`, and `bos federation approval-submit`, all mapped back to the control-plane truth objects documented in `41-hive-continuum-contract-map.md`.
+
 ## Domain Architecture
 
 | Domain | Purpose | Key Components |
@@ -117,7 +127,8 @@ These are not new root runtime domains. They are reviewable semantic seams cross
 | D-Excretion | Archive & cleanup | ArchiveManager, KnowledgeDistiller |
 | D-Genesis | Metabolic learning | MemRL Engine, ExplorationEngine, TaskRewardComputer, AutoDeployer, RetroDnaPersister |
 | D-Monitoring | Observability | MetricsCollector, AlertRouter, SLA Calculator |
-| D-Governance | Decision making | CognitiveLoop, HarvestScheduler, Evolution Metrics |
+| D-Governance | Governance, approvals, and federation policy | ApprovalQueue, FamilyHiveNode, DeliberationSession, approval_router |
+| D-Continuity | Session and migration continuity | SessionState, SessionSync, MigrationManifest, ConflictRecord |
 | D-Harvest | Knowledge harvesting | HarvestScheduler, Web/API/Document Harvesters |
 | D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (deprecated), KnowledgeToTripleTransformer |
 | D-Voice | Multimodal voice ingress | VoiceSessionManager, VoiceIntentDigestor, WhisperAdapter, TTS/STT provider factories |
@@ -234,7 +245,7 @@ See [Grafana Dashboard](monitoring/grafana/dashboards/cognitive-functions.json) 
 
 - [Quick Start](docs/00-overview/02-quick-start.md) - Get started with B-OS
 - [Developer Guide](docs/50-reference/51-developer-guide.md) - Development workflow
-- [Operator Manual](docs/30-user-guides/32-operator-manual.md) - Operations guide
+- [Operations Guide](docs/40-operations/README.md) - Operations guide
 - [API Reference](docs/60-api/) - API documentation
 
 ## Layer Assignment Rules
@@ -454,10 +465,10 @@ enable_incremental_sync = true
 
 ### Documentation References
 
-- [Phase 3 Operations Manual](docs/operations/phase3_operations_manual.md)
-- [Phase 3 Alert Runbook](docs/monitoring/phase3_alerts_runbook.md)
-- [Canary Deployment Plan](docs/deployment/phase3_canary_plan.md)
-- [Rollback Runbook](docs/deployment/phase3_rollback_runbook.md)
+- [Operations Guide](docs/40-operations/README.md)
+- [Runbook](docs/40-operations/46-runbook.md)
+- [Deployment Guide](docs/40-operations/42-deployment-guide.md)
+- [SLO Baseline](docs/40-operations/43-slo-baseline.md)
 - [Grafana Dashboard](monitoring/grafana/dashboards/phase3_overview.json)
 
 ---
