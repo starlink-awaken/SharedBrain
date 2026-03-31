@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import importlib
-import pytest
 
 _mod = importlib.import_module("organs.D_Governance.organs.reasoning_chain_auditor")
 ReasoningChainAuditor = _mod.ReasoningChainAuditor

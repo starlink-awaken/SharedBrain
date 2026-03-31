@@ -1,8 +1,8 @@
 from typing import Any
 
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, Receipt
 from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope as MessageEnvelope
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 from .holo_memory import HoloMemory as HoloMemory
 

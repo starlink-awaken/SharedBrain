@@ -5,10 +5,9 @@
 # ---
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any
 import copy
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -23,7 +22,7 @@ except ImportError:
 class SessionContext:
     """Represents a single session's context data."""
     session_id: str
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     data: dict = field(default_factory=dict)
     parent_session: str | None = None
     tags: list[str] = field(default_factory=list)
@@ -70,7 +69,7 @@ class SessionContextStore(BaseMembrane):
             "data": copy.deepcopy(ctx.data),
             "parent_session": ctx.parent_session,
             "tags": list(ctx.tags),
-            "snapshot_at": datetime.now(timezone.utc).isoformat(),
+            "snapshot_at": datetime.now(UTC).isoformat(),
         }
         self._snapshots.setdefault(session_id, []).append(snap)
         return snap

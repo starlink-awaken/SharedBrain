@@ -5,12 +5,9 @@
 # ---
 from __future__ import annotations
 
-import time
-
 import pytest
 
 from nucleus.Z_Microkernel.organs.trace_context import (
-    Span,
     TraceContext,
     TraceContextManager,
 )

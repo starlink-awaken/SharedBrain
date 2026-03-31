@@ -7,10 +7,9 @@ from __future__ import annotations
 
 import json
 import re
-import time
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -61,7 +60,7 @@ class StructuredLogger(BaseMembrane):
 
     def _emit(self, level: str, msg: str, **kwargs: Any) -> LogEntry:
         entry = LogEntry(
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
             level=level,
             message=msg,
             domain=self.domain,

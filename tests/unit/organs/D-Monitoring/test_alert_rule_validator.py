@@ -10,7 +10,6 @@ import pytest
 from organs.D_Monitoring.organs.alert_rule_validator import (
     AlertRule,
     AlertRuleValidator,
-    ValidationResult,
 )
 
 

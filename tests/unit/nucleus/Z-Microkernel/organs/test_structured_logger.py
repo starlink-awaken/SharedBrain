@@ -10,7 +10,6 @@ import json
 import pytest
 
 from nucleus.Z_Microkernel.organs.structured_logger import (
-    LogEntry,
     StructuredLogger,
 )
 

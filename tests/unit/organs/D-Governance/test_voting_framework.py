@@ -5,13 +5,9 @@
 # ---
 from __future__ import annotations
 
-import time
-
 import pytest
 
 from organs.D_Governance.organs.voting_framework import (
-    Ballot,
-    Vote,
     VoteType,
     VotingFramework,
 )

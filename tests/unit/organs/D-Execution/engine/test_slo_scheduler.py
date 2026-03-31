@@ -5,14 +5,14 @@
 # ---
 from __future__ import annotations
 
-import pytest
-import sys
 import os
-import time
+import sys
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
 
-from organs.D_Execution.organs.engine.slo_scheduler import TaskSLO, ScheduleResult, SLOScheduler
+from organs.D_Execution.organs.engine.slo_scheduler import SLOScheduler, TaskSLO
 
 
 class TestTaskSLO:

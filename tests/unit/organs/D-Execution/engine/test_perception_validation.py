@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import importlib
 import time
-import pytest
 
 _mod = importlib.import_module("organs.D_Execution.organs.engine.perception_validation")
 PerceptionValidation = _mod.PerceptionValidation

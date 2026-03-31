@@ -127,7 +127,7 @@ def scan_file(filepath: Path) -> list[SecurityIssue]:
     except SyntaxError as e:
         print(f"Syntax error in {filepath}: {e}")
         return []
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Error scanning {filepath}: {e}")
         return []
 

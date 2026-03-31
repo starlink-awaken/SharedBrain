@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import pytest
+
 from organs.D_Governance.organs.policy_registry import Policy, PolicyEvalResult, PolicyRegistry
 
 

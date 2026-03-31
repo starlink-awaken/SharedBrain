@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
@@ -96,7 +96,7 @@ class VotingFramework(BaseMembrane):
 
     def get_results(self, ballot_id: str) -> dict[str, float]:
         ballot = self._get_ballot(ballot_id)
-        results: dict[str, float] = {opt: 0.0 for opt in ballot.options}
+        results: dict[str, float] = dict.fromkeys(ballot.options, 0.0)
         for vote in self._votes[ballot_id]:
             if ballot.vote_type == VoteType.WEIGHTED:
                 results[vote.option] += vote.weight

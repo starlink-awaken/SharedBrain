@@ -30,7 +30,7 @@ ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
 try:
     from organs.D_Governance.organs.competency_tracker import (
         CompetencyLevel,
-        CompetencyRecord,
+        CompetencyRecord,  # noqa: F401
         CompetencyTracker,
     )
 

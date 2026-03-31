@@ -8,7 +8,6 @@ from __future__ import annotations
 import bisect
 import logging
 import time
-import uuid
 from dataclasses import dataclass, field
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

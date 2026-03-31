@@ -8,9 +8,9 @@ from __future__ import annotations
 import pytest
 
 from organs.D_Governance.organs.retrospective_automation import (
+    RetroItem,
     Retrospective,
     RetrospectiveAutomation,
-    RetroItem,
 )
 
 

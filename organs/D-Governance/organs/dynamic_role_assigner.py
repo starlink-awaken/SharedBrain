@@ -18,7 +18,7 @@ Usage:
 """
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

@@ -5,9 +5,8 @@
 # ---
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass, field
-from collections import defaultdict, deque
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -62,7 +61,7 @@ class TaskDAG(BaseMembrane):
         if cycles:
             raise ValueError(f"Cannot compute execution order: cycles detected: {cycles}")
 
-        in_degree: dict[str, int] = {tid: 0 for tid in self._nodes}
+        in_degree: dict[str, int] = dict.fromkeys(self._nodes, 0)
         for tid, deps in self._edges.items():
             if tid in in_degree:
                 in_degree[tid] = len([d for d in deps if d in self._nodes])
@@ -117,7 +116,7 @@ class TaskDAG(BaseMembrane):
     def detect_cycles(self) -> list[list[str]]:
         """Detect and return all cycles in the graph using DFS."""
         WHITE, GRAY, BLACK = 0, 1, 2
-        color: dict[str, int] = {tid: WHITE for tid in self._nodes}
+        color: dict[str, int] = dict.fromkeys(self._nodes, WHITE)
         path: list[str] = []
         cycles: list[list[str]] = []
 
@@ -146,8 +145,8 @@ class TaskDAG(BaseMembrane):
             return []
 
         order = self.get_execution_order()
-        dist: dict[str, int] = {tid: 0 for tid in order}
-        parent: dict[str, str | None] = {tid: None for tid in order}
+        dist: dict[str, int] = dict.fromkeys(order, 0)
+        parent: dict[str, str | None] = dict.fromkeys(order)
 
         for tid in order:
             for other_tid in self._nodes:

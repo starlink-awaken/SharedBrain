@@ -5,12 +5,11 @@
 # ---
 from __future__ import annotations
 
-import fnmatch
 import logging
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
