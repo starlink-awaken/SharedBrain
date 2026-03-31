@@ -5,5 +5,20 @@
 # ---
 from __future__ import annotations
 
-from organs.D_Harness.organs.validation.output_reshaper import *  # noqa: F401,F403
-from organs.D_Harness.organs.validation.output_reshaper import _LegacyReshaper  # noqa: F401
+"""Compatibility facade for the migrated D-Harness output-reshaper surface."""
+
+from importlib import import_module
+
+_TARGET_MODULE = "organs.D_Harness.organs.validation.output_reshaper"
+_PRIVATE_EXPORTS = {'_LegacyReshaper'}
+__all__ = ['get_legacy_reshaper', 'Reshaper', '_LegacyReshaper']
+
+
+def __getattr__(name: str) -> object:
+    if name in _PRIVATE_EXPORTS or not name.startswith("_"):
+        return getattr(import_module(_TARGET_MODULE), name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

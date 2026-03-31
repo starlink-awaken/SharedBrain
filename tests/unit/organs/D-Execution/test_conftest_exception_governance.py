@@ -22,6 +22,13 @@ _EXECUTION_CONFTST_KEYS = (
     "nucleus.Z_Microkernel.organs.paths",
     "nucleus.Z_Microkernel.organs.base_membrane",
     "nucleus.interfaces",
+    "nucleus.interfaces.lineage_governance",
+    "nucleus.interfaces.plugin_interface",
+    "nucleus.interfaces.possession",
+    "nucleus.interfaces.structured_error",
+    "nucleus.interfaces.swarm",
+    "nucleus.interfaces.synapse",
+    "nucleus.interfaces.worker_context",
     "nucleus.Z_Microkernel.organs.synapse_registry",
     "nucleus.Z_Microkernel.organs.metabolic_watchdog",
 )
@@ -56,7 +63,7 @@ def test_inject_stubs_preserves_nucleus_interfaces_stub_fallback(
     def fake_import_module(name: str, package: str | None = None):
         if name == "nucleus.Z_Microkernel":
             raise ImportError("missing microkernel")
-        if name == "nucleus.interfaces":
+        if name == "nucleus.Z_Spore.interfaces":
             raise ImportError("missing interfaces")
         return original_import_module(name, package)
 
@@ -105,7 +112,7 @@ def test_inject_stubs_propagates_external_real_path_syntax_auditor_error(
     }
 
     def fake_import_module(name: str, package: str | None = None):
-        if name in real_microkernel_modules | {"nucleus.interfaces"}:
+        if name in real_microkernel_modules | {"nucleus.Z_Spore.interfaces"}:
             return types.ModuleType(name)
         if name == "organs.D_Immunity.organs.syntax_auditor":
             raise ExternalConftestError("syntax auditor precache failed")
@@ -129,7 +136,7 @@ def test_inject_stubs_propagates_external_nucleus_interfaces_error(
     def fake_import_module(name: str, package: str | None = None):
         if name == "nucleus.Z_Microkernel":
             raise ImportError("missing microkernel")
-        if name == "nucleus.interfaces":
+        if name == "nucleus.Z_Spore.interfaces":
             raise ExternalConftestError("interfaces import failed")
         return original_import_module(name, package)
 

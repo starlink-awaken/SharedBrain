@@ -73,6 +73,10 @@ class GovernanceContract:
     as a guard import in tests and type annotations.
     """
 
-    #: Expose constants so callers can do ``GovernanceContract.VALID_STATUSES``
+    #: Specification-only constants. ADR_VALID_STATUSES and ADR_TRANSITION_MAP
+    #: are NOT currently enforced by SQLiteADRStorage.transition(); they serve
+    #: as living documentation for the allowed ADR state machine. Consumers
+    #: should validate transitions against these constants before calling
+    #: .transition() to ensure forward-compatibility with future enforcement.
     VALID_STATUSES: list[str] = ADR_VALID_STATUSES
     TRANSITION_MAP: dict[str, list[str]] = ADR_TRANSITION_MAP

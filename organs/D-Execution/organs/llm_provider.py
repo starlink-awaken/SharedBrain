@@ -88,9 +88,16 @@ class LLMProvider(BaseMembrane):
     async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
         """Generate a complete response."""
 
-    @abstractmethod
     async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
-        """Stream response tokens."""
+        """Stream response tokens.
+
+        Legacy custom providers sometimes implement only ``generate``.
+        Fall back to a single-chunk stream in that case.
+        """
+        response = self.generate(prompt, max_tokens=max_tokens, **kwargs)
+        if asyncio.iscoroutine(response):
+            response = await response
+        yield response.text
 
     @abstractmethod
     def health_check(self) -> bool:
@@ -301,6 +308,11 @@ class LLMProviderFactory(BaseMembrane):
             "longcat": LongcatProvider,
             "openai": LongcatProvider,
         }
+
+    def register(self, name: str, provider_cls: type[LLMProvider]) -> None:
+        if not name:
+            raise ValueError("provider name must not be empty")
+        self._providers[name] = provider_cls
 
     def create(
         self, name: str | None = None, config: LLMConfig | None = None, **kwargs

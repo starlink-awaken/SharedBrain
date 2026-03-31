@@ -42,7 +42,7 @@ from typing import Any
 # Note: Using __import__ to handle module names with hyphens
 try:
     ContextInjector = __import__(
-        "organs.D-Execution.organs.engine.context_injector",
+        "organs.D_Execution.organs.engine.context_injector",
         fromlist=["ContextInjector"],
     ).ContextInjector
     HAS_CONTEXT_INJECTOR = True

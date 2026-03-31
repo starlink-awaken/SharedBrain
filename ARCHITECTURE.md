@@ -111,6 +111,8 @@ Use the packet below before changing runtime control-plane or federation behavio
 - `docs/20-architecture/40-vnext-layer-model.md` — current layer names, owner domains, and surface-vs-truth boundaries
 - `docs/20-architecture/41-hive-continuum-contract-map.md` — current truth objects, blast radius, and the federation approval journey
 - `ARCHITECTURE.md` — root overview and domain catalog
+- `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md` — active implementation / next-slice companion packet
+- `docs/99-internal/05-wip/active/release-readiness-checklist.md` — active seam-aware release gate
 
 The current operator surface set now includes `GET /approval/pending`, `GET /approval/pending/{proposal_id}`, `bos federation approval-pending`, `bos federation approval-show`, and `bos federation approval-submit`, all mapped back to the control-plane truth objects documented in `41-hive-continuum-contract-map.md`.
 
@@ -131,7 +133,16 @@ The current operator surface set now includes `GET /approval/pending`, `GET /app
 | D-Continuity | Session and migration continuity | SessionState, SessionSync, MigrationManifest, ConflictRecord |
 | D-Harvest | Knowledge harvesting | HarvestScheduler, Web/API/Document Harvesters |
 | D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (deprecated), KnowledgeToTripleTransformer |
-| D-Voice | Multimodal voice ingress | VoiceSessionManager, VoiceIntentDigestor, WhisperAdapter, TTS/STT provider factories |
+| D-Voice | Multimodal voice ingress | VoiceSessionManager, VoiceIntentDigestor, WhisperAdapter, TTS/STT provider factories. **Note:** D-Voice uses a flat structure (no `organs/` sub-nesting) by design — it is a leaf-surface organ that publishes its submodules (`interfaces/`, `stt/`, `tts/`) directly without the organ-of-organs layering used by orchestration domains. |
+
+### Domain Naming and Import Convention
+
+All `organs/D-*` directories support **both** hyphen and underscore import paths via symlinks in `organs/`:
+
+- `D_Execution → D-Execution` (and 15 others): allow `from organs.D_Execution.organs import …` from external code that uses Python-safe underscore identifiers.
+- `D-Harvest → D_Harvest` and `D-KnowledgeIntegration → D_KnowledgeIntegration`: the hyphenated names are symlinks to the underscore-prefixed canonical directories — the underscore versions are the actual code roots.
+
+The two canonical underscore directories (`D_Harvest`, `D_KnowledgeIntegration`) are the real code locations. Do not delete the hyphen→underscore symlinks.
 
 ## Cognitive Functions Architecture
 

@@ -197,7 +197,7 @@ eu_cost_per_call: 0.1
         # Create __init__.py with extension class
         init_content = '''
 from organs.D_Execution.organs.extension_interface import UnifiedExtension
-from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
 class TestExtension(UnifiedExtension):
     extension_id = "test-extension"

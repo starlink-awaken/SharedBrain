@@ -18,7 +18,7 @@ from __future__ import annotations
 import importlib
 import logging
 
-from organs.D_Harness.organs.arena.arena_harness import (
+from .arena_harness import (
     Arena,
     BenchmarkResult,
     Scenario,

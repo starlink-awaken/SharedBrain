@@ -108,15 +108,14 @@ class BehaviorLogger(BaseMembrane):
         summary = logger.get_user_activity_summary("@Prime", days=7)
     """
 
-    # 内存回退存储（线程安全）
-    _memory_store: list[BehaviorEvent] = []
-    _memory_lock = threading.Lock()
-    _MAX_MEMORY_STORE = 10000  # 内存存储上限
-
     def __init__(self):
         super().__init__(metadata_path="organs/D-Memory/organs/behavior_logger.py")
         self._fact_graph = None
         self._fg_available = True
+        # 实例级内存回退存储（避免多实例共享状态）
+        self._memory_store: list[BehaviorEvent] = []
+        self._memory_lock = threading.Lock()
+        self._MAX_MEMORY_STORE = 10000  # 内存存储上限
         self._try_init_fact_graph()
 
     def _try_init_fact_graph(self) -> None:
@@ -240,17 +239,17 @@ class BehaviorLogger(BaseMembrane):
         Args:
             event: 要存储的行为事件。
         """
-        with BehaviorLogger._memory_lock:
+        with self._memory_lock:
             # 超过上限时移除最旧的记录
-            if len(BehaviorLogger._memory_store) >= BehaviorLogger._MAX_MEMORY_STORE:
+            if len(self._memory_store) >= self._MAX_MEMORY_STORE:
                 # 移除最早的一半记录
-                BehaviorLogger._memory_store = BehaviorLogger._memory_store[
-                    BehaviorLogger._MAX_MEMORY_STORE // 2 :
+                self._memory_store = self._memory_store[
+                    self._MAX_MEMORY_STORE // 2 :
                 ]
                 _log.warning(
                     "[BehaviorLogger] Memory store overflow, trimmed oldest half."
                 )
-            BehaviorLogger._memory_store.append(event)
+            self._memory_store.append(event)
 
     def query_events(
         self,
@@ -372,9 +371,9 @@ class BehaviorLogger(BaseMembrane):
         Returns:
             list[BehaviorEvent]: 查询结果列表，按时间倒序排列。
         """
-        with BehaviorLogger._memory_lock:
+        with self._memory_lock:
             filtered = []
-            for event in reversed(BehaviorLogger._memory_store):
+            for event in reversed(self._memory_store):
                 # 类型过滤
                 if event_type is not None:
                     ev_type = (

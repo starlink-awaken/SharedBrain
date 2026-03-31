@@ -5,6 +5,7 @@
 # ---
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 
@@ -77,9 +78,9 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
         try:
             registry = get_synapse_registry()
             self.synapse_id = registry.register(self)
-            _log.info("✅ HitlWorker registered with SynapseRegistry: {self.synapse_id}")
-        except (TypeError, ValueError, AttributeError):
-            _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
+            _log.info(f"✅ HitlWorker registered with SynapseRegistry: {self.synapse_id}")
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.info(f"⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
     def _unregister_from_registry(self):
@@ -90,43 +91,63 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             registry = get_synapse_registry()
             registry.unregister(self.synapse_id)
             _log.info("✅ HitlWorker unregistered from SynapseRegistry")
-        except (TypeError, ValueError, AttributeError):
-            _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
+        except (TypeError, ValueError, AttributeError) as e:
+            _log.info(f"⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         """
         Process task by asking human for input.
+
+        Non-blocking strategy:
+        - If a thread-safe _input_queue is attached (via set_input_queue()),
+          read from it without touching the event loop.
+        - Otherwise, only call input() when no event loop is running,
+          so daemon threads are never blocked.
         """
-        _log.info("\n🔔 [HITL Alert] {self.agent_id} requires human intervention!")
+        _log.info(f"\n🔔 [HITL Alert] {self.agent_id} requires human intervention!")
 
-        task_payload.get("content", str(task_payload))
-        task_payload.get("summary", "No summary provided")
+        content = task_payload.get("content", str(task_payload))
+        summary = task_payload.get("summary", "No summary provided")
 
-        _log.info("Task Summary: {summary}")
-        _log.info("Task Details: {prompt}")
+        _log.info(f"Task Summary: {summary}")
+        _log.info(f"Task Details: {content}")
         _log.info("Please provide your input (or type 'reject' to fail the task):")
 
-        try:
-            # In a real system, this might be an HTTP API or a Slack bot.
-            # For this MVP, we use standard input.
-            user_input = input("> ")
+        user_input = ""
+        if hasattr(self, "_input_queue") and not self._input_queue.empty():
+            user_input = self._input_queue.get_nowait()
+        else:
+            # Only call synchronous input() when there is NO running event loop.
+            # In daemon/async contexts, _input_queue should be used instead.
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                user_input = input("> ")
 
-            if user_input.strip().lower() == "reject":
-                return {
-                    "status": "FAILED",
-                    "error": "Human rejected the task.",
-                    "worker_type": "HitlWorker",
-                }
-
+        if not user_input:
             return {
-                "status": "SUCCESS",
-                "result": user_input,
+                "status": "ERROR",
+                "error": "No input received (event loop was running and queue was empty).",
                 "worker_type": "HitlWorker",
-                "handover": {"content": user_input, "summary": "Human Input Provided"},
             }
-        except (TypeError, ValueError, AttributeError) as e:
-            _log.info("❌ [{self.agent_id}] Error getting human input: {e}")
-            return {"status": "ERROR", "error": str(e), "worker_type": "HitlWorker"}
+
+        if user_input.strip().lower() == "reject":
+            return {
+                "status": "FAILED",
+                "error": "Human rejected the task.",
+                "worker_type": "HitlWorker",
+            }
+
+        return {
+            "status": "SUCCESS",
+            "result": user_input,
+            "worker_type": "HitlWorker",
+            "handover": {"content": user_input, "summary": "Human Input Provided"},
+        }
+
+    def set_input_queue(self, queue):
+        """Attach a thread-safe queue for async-compatible input delivery."""
+        self._input_queue = queue
 
     def _execute_task_in_sandbox(self, payload, msg_id, summary):
         """Override to bypass file sandbox for HITL worker."""
@@ -148,15 +169,10 @@ if __name__ == "__main__":
         persona="You are a human-in-the-loop gateway.",
         capabilities=["human.approval", "human.input"],
     )
-    _log.info("🚀 Starting HitlWorker: {worker.agent_id}")
+    _log.info(f"🚀 Starting HitlWorker: {worker.agent_id}")
     try:
         worker.run()
     except KeyboardInterrupt:
         _log.info("\nWorker stopped.")
     finally:
         worker.shutdown()
-    _log.info("🚀 Starting HitlWorker: {worker.agent_id}")
-    try:
-        worker.run()
-    except KeyboardInterrupt:
-        _log.info("\nWorker stopped.")
