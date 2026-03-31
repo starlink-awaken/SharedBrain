@@ -52,16 +52,16 @@ class ReplicationEvent:
 
 class DistributedStateMgmt(StateMgmt):
     """StateMgmt with distributed replication.
-    
+
     This implementation provides:
     1. Event-sourced replication log
     2. Leader-follower architecture
     3. Async replication to peers
     4. Automatic failover support hooks
-    
+
     Note: This is a foundational implementation. Full Raft consensus
     would require additional coordination protocols.
-    
+
     Attributes:
         node_id: Unique identifier for this node.
         peers: List of peer node endpoints.
@@ -76,7 +76,7 @@ class DistributedStateMgmt(StateMgmt):
         peers: list[str] | None = None,
     ) -> None:
         """Initialize distributed state management.
-        
+
         Args:
             db_path: Path to SQLite database.
             node_id: Unique node identifier (defaults to hostname).
@@ -119,7 +119,7 @@ class DistributedStateMgmt(StateMgmt):
 
     def become_follower(self, leader_id: str | None = None) -> None:
         """Demote this node to follower.
-        
+
         Args:
             leader_id: ID of the new leader.
         """
@@ -132,7 +132,7 @@ class DistributedStateMgmt(StateMgmt):
         callback: Callable[[ReplicationEvent], None],
     ) -> None:
         """Register callback for replication events.
-        
+
         Args:
             callback: Function called when replication event occurs.
         """
@@ -146,7 +146,7 @@ class DistributedStateMgmt(StateMgmt):
         metadata: dict[str, Any] | None = None,
     ) -> StateTransition:
         """Execute state transition with replication.
-        
+
         If this node is leader, replicates to peers.
         If follower, forwards to leader (not implemented in base).
         """
@@ -190,7 +190,7 @@ class DistributedStateMgmt(StateMgmt):
 
     async def _replicate_to_peers(self, event: ReplicationEvent) -> None:
         """Replicate event to peer nodes.
-        
+
         Args:
             event: Replication event to broadcast.
         """
@@ -215,12 +215,12 @@ class DistributedStateMgmt(StateMgmt):
 
     def apply_replicated_event(self, event: ReplicationEvent) -> StateTransition:
         """Apply a replicated event from the leader.
-        
+
         This is called on followers when they receive replication.
-        
+
         Args:
             event: Replication event to apply.
-            
+
         Returns:
             Applied transition.
         """
@@ -255,7 +255,7 @@ class DistributedStateMgmt(StateMgmt):
 
     def get_cluster_status(self) -> dict[str, Any]:
         """Get current cluster status.
-        
+
         Returns:
             Dictionary with cluster state information.
         """
@@ -272,7 +272,7 @@ class DistributedStateMgmt(StateMgmt):
 
     async def sync_with_peers(self) -> dict[str, Any]:
         """Synchronize state with peer nodes.
-        
+
         Returns:
             Sync results summary.
         """

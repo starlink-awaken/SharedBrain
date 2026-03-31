@@ -161,7 +161,7 @@ discovery and routing. It enables:
 
     def _validate_domain_resource(self, domain: str, resource: str) -> None:
         """Validate domain and resource inputs.
-        
+
         Raises:
             ValueError: If inputs are invalid.
         """
@@ -185,7 +185,7 @@ discovery and routing. It enables:
 
         Returns:
             Responsible DHTNode or None if no nodes available.
-            
+
         Raises:
             ValueError: If inputs are invalid.
         """
@@ -219,7 +219,7 @@ discovery and routing. It enables:
 
         Returns:
             List of replica nodes (up to replication_factor).
-            
+
         Raises:
             ValueError: If inputs are invalid.
         """

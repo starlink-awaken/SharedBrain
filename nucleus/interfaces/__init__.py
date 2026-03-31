@@ -41,7 +41,7 @@ try:
     __all__ = _z_spore_all
 except ImportError as e:
     # Fallback for during migration
-    warnings.warn(f"Could not import from nucleus.Z_Spore.interfaces: {e}", ImportWarning)
+    warnings.warn(f"Could not import from nucleus.Z_Spore.interfaces: {e}", ImportWarning, stacklevel=2)
     __all__ = []
 
 # Create module-level proxy for lazy attribute access

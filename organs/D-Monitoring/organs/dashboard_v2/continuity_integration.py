@@ -35,7 +35,7 @@ class SnapshotMetadata:
 
 class ContinuitySnapshotIntegration:
     """Integrate D-Continuity snapshots with Dashboard V2.
-    
+
     Features:
     1. Snapshot capture from dashboard state
     2. Snapshot comparison visualization
@@ -240,7 +240,7 @@ class ContinuitySnapshotIntegration:
             }
 
         timestamps = [m.timestamp for m in self._metadata.values()]
-        sessions = set(m.session_id for m in self._metadata.values() if m.session_id)
+        sessions = {m.session_id for m in self._metadata.values() if m.session_id}
 
         return {
             "total_snapshots": len(self._snapshots),
@@ -287,7 +287,7 @@ class AutoSnapshotManager:
         while self._running:
             now = time.time()
 
-            for schedule_id, config in self._scheduled_snapshots.items():
+            for _schedule_id, config in self._scheduled_snapshots.items():
                 if now - config["last_snapshot"] >= config["interval"]:
                     self.integration.capture_snapshot(
                         tags=config["tags"],

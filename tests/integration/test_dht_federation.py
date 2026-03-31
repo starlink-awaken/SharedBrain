@@ -216,7 +216,7 @@ class TestConsistentHashing:
 
         # Key with very high hash should wrap to node-a
         high_key = "f" * 64
-        mock_key = DHTKey("test", "resource", high_key)
+        DHTKey("test", "resource", high_key)
 
         # The highest node should get very high keys
         responsible = router.find_responsible_node("test", "resource")

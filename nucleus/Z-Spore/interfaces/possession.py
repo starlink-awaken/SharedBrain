@@ -158,24 +158,24 @@ class PossessionSession:
     def to_possession_binding(self) -> PossessionBinding:
         """Project the current session into the normalized possession-binding surface."""
         role_context = self.role_context()
-        common = dict(
-            session_id=self.session_id,
-            role_id=self.role_id,
-            owner_id=str(role_context.get("owner_id", "")),
-            parent_node_id=str(role_context.get("parent_node_id", "")),
-            hive_id=str(role_context.get("hive_id", "")),
-            governance_scope=str(role_context.get("governance_scope", "")),
-            sovereignty_level=str(role_context.get("sovereignty_level", "")),
-            cockpit_mode=bool(role_context.get("cockpit_mode", False)),
-            control_plane=str(role_context.get("control_plane", "passive")),
-            controller_session_id=str(role_context.get("controller_session_id", "")),
-            controller_node_id=str(role_context.get("controller_node_id", "")),
-            controlled_worker_ids=list(role_context.get("controlled_worker_ids", [])),
-            run_mode="possession",
-            state=self.state.value,
-            binding_mode=str(role_context.get("binding_mode", "exclusive-single-session")),
-            session_kind=str(role_context.get("session_kind", "worker-bound")),
-        )
+        common = {
+            "session_id": self.session_id,
+            "role_id": self.role_id,
+            "owner_id": str(role_context.get("owner_id", "")),
+            "parent_node_id": str(role_context.get("parent_node_id", "")),
+            "hive_id": str(role_context.get("hive_id", "")),
+            "governance_scope": str(role_context.get("governance_scope", "")),
+            "sovereignty_level": str(role_context.get("sovereignty_level", "")),
+            "cockpit_mode": bool(role_context.get("cockpit_mode", False)),
+            "control_plane": str(role_context.get("control_plane", "passive")),
+            "controller_session_id": str(role_context.get("controller_session_id", "")),
+            "controller_node_id": str(role_context.get("controller_node_id", "")),
+            "controlled_worker_ids": list(role_context.get("controlled_worker_ids", [])),
+            "run_mode": "possession",
+            "state": self.state.value,
+            "binding_mode": str(role_context.get("binding_mode", "exclusive-single-session")),
+            "session_kind": str(role_context.get("session_kind", "worker-bound")),
+        }
         if common["cockpit_mode"]:
             return CockpitSession(**common)
         return PossessionBinding(**common)

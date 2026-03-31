@@ -48,7 +48,7 @@ class ProtocolVersion:
 
 class UnifiedProtocolAdapter:
     """Protocol unification layer for MCP/HTTP/WebSocket adapters.
-    
+
     Features:
     1. Protocol auto-detection and routing
     2. Schema validation middleware

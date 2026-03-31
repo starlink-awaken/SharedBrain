@@ -59,7 +59,7 @@ class TestCommandParserExtended:
         parser = CommandParser()
 
         # First query
-        result1 = parser.parse("What's the system status?")
+        parser.parse("What's the system status?")
 
         # Create context
         context = MagicMock()
@@ -179,9 +179,9 @@ class TestSessionManagerExtended:
         manager = SessionManager()
 
         # Create sessions for different users
-        session1 = manager.get_or_create_session("sess-1", user_id="user-a")
-        session2 = manager.get_or_create_session("sess-2", user_id="user-a")
-        session3 = manager.get_or_create_session("sess-3", user_id="user-b")
+        manager.get_or_create_session("sess-1", user_id="user-a")
+        manager.get_or_create_session("sess-2", user_id="user-a")
+        manager.get_or_create_session("sess-3", user_id="user-b")
 
         # Get user sessions
         user_a_sessions = manager.get_user_sessions("user-a")

@@ -249,7 +249,7 @@ class TestMemoryLeakDetection:
         classifier = LLMIntentClassifier(llm=None)
 
         # Get initial cache size
-        initial_cache_size = len(classifier._cache._cache)
+        len(classifier._cache._cache)
 
         # Do many classifications
         for i in range(1000):

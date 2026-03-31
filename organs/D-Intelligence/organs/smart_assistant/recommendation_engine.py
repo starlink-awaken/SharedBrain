@@ -35,7 +35,7 @@ class Recommendation:
 
 class RecommendationEngine:
     """Generate intelligent recommendations based on context.
-    
+
     Features:
     1. Context-aware suggestions
     2. Proactive recommendations

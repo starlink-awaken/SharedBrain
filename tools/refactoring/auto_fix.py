@@ -46,7 +46,6 @@ def fix_file(filepath: Path) -> tuple[str, list[str]]:
         return content, [f"Error reading file: {e}"]
 
     changes = []
-    original = content
 
     # Fix 1: Replace eval() patterns (text-based for simplicity)
     if re.search(r'\beval\s*\(', content):

@@ -19,7 +19,7 @@ from typing import Any
 
 class DatabaseConfig:
     """Centralized database configuration.
-    
+
     Provides unified database path management and connection settings
     across all B-OS components.
     """
@@ -45,7 +45,7 @@ class DatabaseConfig:
     @classmethod
     def get_bos_root(cls) -> Path:
         """Get BOS root directory.
-        
+
         Returns:
             Path to BOS root, defaults to ~/.bos
         """
@@ -54,11 +54,11 @@ class DatabaseConfig:
     @classmethod
     def get_db_path(cls, db_name: str, subdir: str | None = None) -> str:
         """Get full database path.
-        
+
         Args:
             db_name: Database filename (e.g., 'state_mgmt.db')
             subdir: Optional subdirectory under db path
-            
+
         Returns:
             Full path to database file
         """
@@ -79,11 +79,11 @@ class DatabaseConfig:
     @classmethod
     def get_state_mgmt_db(cls) -> str:
         """Get StateMgmt database path.
-        
+
         Priority:
         1. BOS_STATEMGMT_DB environment variable
         2. Default path: ~/.bos/data/db/state/state_mgmt.db
-        
+
         Returns:
             Path to StateMgmt database
         """
@@ -98,11 +98,11 @@ class DatabaseConfig:
     @classmethod
     def get_component_db(cls, component: str, db_name: str | None = None) -> str:
         """Get component-specific database path.
-        
+
         Args:
             component: Component name (e.g., 'memory', 'economy', 'immunity')
             db_name: Optional custom database name
-            
+
         Returns:
             Path to component database
         """
@@ -137,7 +137,7 @@ class SQLiteConfig:
     @classmethod
     def apply_optimizations(cls, connection: Any) -> None:
         """Apply SQLite performance optimizations.
-        
+
         Args:
             connection: SQLite connection object
         """

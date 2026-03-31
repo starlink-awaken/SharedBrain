@@ -21,7 +21,7 @@ from typing import Any
 
 class LoggingConfig:
     """Centralized logging configuration.
-    
+
     Provides unified logging setup with structured formatting
     and configurable levels per component.
     """
@@ -86,10 +86,10 @@ class LoggingConfig:
     @classmethod
     def setup_logging(cls, logger_name: str | None = None) -> logging.Logger:
         """Setup logging for a component.
-        
+
         Args:
             logger_name: Logger name (uses __name__ if None)
-            
+
         Returns:
             Configured logger instance
         """
@@ -124,13 +124,13 @@ class LoggingConfig:
 
 class ComponentLogger:
     """Logger wrapper for B-OS components.
-    
+
     Provides consistent logging interface with component context.
     """
 
     def __init__(self, component: str, logger: logging.Logger | None = None) -> None:
         """Initialize component logger.
-        
+
         Args:
             component: Component name (e.g., "StateMgmt", "DHTRouter")
             logger: Optional existing logger

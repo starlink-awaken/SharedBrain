@@ -22,7 +22,7 @@ import threading
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -30,7 +30,7 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 _log = logging.getLogger(__name__)
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
     """用户行为事件类型枚举。"""
 
     TOOL_USAGE = "tool_usage"

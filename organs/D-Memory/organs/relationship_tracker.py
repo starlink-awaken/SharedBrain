@@ -25,7 +25,7 @@ import os
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from storage_dal import SQLiteError, SQLiteRelationalProvider
@@ -51,7 +51,7 @@ PRED_RELATIONSHIP = ":personRelationship"
 PRED_INTERACTION = ":interactedWith"
 
 # Relationship types
-class RelationshipType(str, Enum):
+class RelationshipType(StrEnum):
     FAMILY = "family"
     FRIEND = "friend"
     COLLEAGUE = "colleague"

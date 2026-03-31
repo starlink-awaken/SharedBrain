@@ -54,7 +54,7 @@ except ImportError:
     def start_trace(name: str = "root") -> None:  # type: ignore[misc]
         return None
 
-    def traced(
+    def traced[F: Callable[..., object]](
         func: F | None = None,
         *,
         domain: str = "",

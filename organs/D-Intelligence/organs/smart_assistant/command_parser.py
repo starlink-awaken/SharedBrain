@@ -37,7 +37,7 @@ class ParsedCommand:
 
 class CommandParser:
     """Natural language command parser.
-    
+
     Features:
     1. Pattern-based intent recognition
     2. Entity extraction
@@ -51,11 +51,11 @@ class CommandParser:
 
     def parse(self, text: str, context: ConversationContext | None = None) -> ParsedCommand:
         """Parse natural language text into command.
-        
+
         Args:
             text: User input text
             context: Optional conversation context
-            
+
         Returns:
             ParsedCommand with intent, parameters, and confidence
         """

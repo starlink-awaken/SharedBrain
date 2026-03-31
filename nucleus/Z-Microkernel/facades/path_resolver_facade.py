@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 class PathResolverFacade:
     """Facade for path resolution services.
-    
+
     This facade provides path resolution for Organs (L2) without
     requiring direct imports from nucleus.Z_Core.
     """

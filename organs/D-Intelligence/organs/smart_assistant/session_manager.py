@@ -49,7 +49,7 @@ class AssistantSession:
 
 class SessionManager:
     """Manage assistant sessions.
-    
+
     Features:
     1. Session lifecycle management
     2. Idle timeout handling
@@ -72,11 +72,11 @@ class SessionManager:
         user_id: str | None = None
     ) -> AssistantSession:
         """Get existing session or create new one.
-        
+
         Args:
             session_id: Existing session ID or None for new
             user_id: User ID to associate with session
-            
+
         Returns:
             AssistantSession instance
         """
@@ -207,7 +207,7 @@ class SessionManager:
                 "avg_commands_per_session": 0
             }
 
-        users = set(s.user_id for s in self._sessions.values() if s.user_id)
+        users = {s.user_id for s in self._sessions.values() if s.user_id}
         total_commands = sum(s.command_count for s in self._sessions.values())
 
         return {

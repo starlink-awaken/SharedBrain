@@ -27,7 +27,7 @@ _log = LoggingConfig.setup_logging("my_first_plugin")
 class MyFirstOrgan(BaseMembrane):
     """
     My First Organ - A simple example plugin.
-    
+
     This organ demonstrates:
     - Basic lifecycle (on_birth, on_death)
     - Energy pulse handling
@@ -44,7 +44,7 @@ class MyFirstOrgan(BaseMembrane):
     async def on_birth(self, config: dict = None):
         """
         Called when the organ is initialized.
-        
+
         Args:
             config: Optional configuration dictionary
         """
@@ -61,7 +61,7 @@ class MyFirstOrgan(BaseMembrane):
     async def on_pulse(self, eu: float):
         """
         Called periodically with energy units.
-        
+
         Args:
             eu: Energy units available for this pulse
         """

@@ -120,7 +120,7 @@ class ExponentialBackoff:
         return wrapper
 
 
-def with_llm_retry(
+def with_llm_retry[R](
     fn: Callable[[], R],
     max_retries: int = 3,
     base_delay: float = 2.0,

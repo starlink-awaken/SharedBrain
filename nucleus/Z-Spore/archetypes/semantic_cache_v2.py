@@ -51,7 +51,7 @@ class EmbeddingProvider(Protocol):
 
 class SimpleEmbeddingProvider:
     """Simple fallback embedding using hash-based vectors.
-    
+
     This is not semantically meaningful but provides consistent
     vectors for testing and fallback scenarios.
     """
@@ -79,14 +79,14 @@ class SimpleEmbeddingProvider:
 
 class SemanticCacheV2(SemanticCache):
     """Enhanced semantic cache with embedding-based similarity.
-    
+
     Features:
     1. Embedding-based semantic similarity (when available)
     2. Configurable similarity threshold
     3. LRU eviction with max size limit
     4. TTL-based expiration
     5. Graceful fallback to exact match
-    
+
     Attributes:
         similarity_threshold: Minimum cosine similarity for cache hit.
         ttl_seconds: Time-to-live for cached entries.
@@ -102,7 +102,7 @@ class SemanticCacheV2(SemanticCache):
         lazy_load_model: bool = True,
     ) -> None:
         """Initialize semantic cache V2.
-        
+
         Args:
             similarity_threshold: Minimum cosine similarity for cache hit.
             ttl_seconds: Time-to-live for cached entries.
@@ -179,10 +179,10 @@ class SemanticCacheV2(SemanticCache):
 
     def get(self, text: str) -> IntentClassification | None:
         """Get cached classification using semantic similarity.
-        
+
         Args:
             text: Input text to look up.
-            
+
         Returns:
             Cached classification if found with sufficient similarity,
             None otherwise.
@@ -227,7 +227,7 @@ class SemanticCacheV2(SemanticCache):
 
     def set(self, text: str, classification: IntentClassification) -> None:
         """Cache a classification with its embedding.
-        
+
         Args:
             text: Input text.
             classification: Classification result to cache.
@@ -243,7 +243,7 @@ class SemanticCacheV2(SemanticCache):
 
     def get_stats(self) -> dict[str, Any]:
         """Get cache statistics.
-        
+
         Returns:
             Dictionary with cache metrics.
         """

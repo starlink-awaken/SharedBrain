@@ -43,7 +43,7 @@ class TestNodePartitionRecovery:
             ("node-delta", "http://delta:7420"),
         ]
 
-        for i, (node_id, endpoint) in enumerate(nodes):
+        for _i, (node_id, endpoint) in enumerate(nodes):
             import hashlib
 
             node_hash = hashlib.sha256(node_id.encode()).hexdigest()

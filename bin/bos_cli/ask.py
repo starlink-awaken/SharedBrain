@@ -97,10 +97,10 @@ class NLRouter:
 
 async def _classify_with_llm(query: str) -> dict:
     """Classify intent using LLMIntentClassifier.
-    
+
     Args:
         query: Natural language query.
-        
+
     Returns:
         Classification result dictionary.
     """

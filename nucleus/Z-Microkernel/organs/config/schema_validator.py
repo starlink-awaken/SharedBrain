@@ -256,7 +256,7 @@ class SchemaValidator:
     def _safe_eval_expression(self, expression: str, context: dict) -> Any:
         """
         安全地求值表达式 - 使用纯 AST 解释器，完全避免 eval()
-        
+
         仅允许以下操作：
         - 基本运算: +, -, *, /, //, %, **
         - 比较: ==, !=, <, <=, >, >=, in, not in
@@ -264,14 +264,14 @@ class SchemaValidator:
         - 常量: True, False, None, 数字, 字符串
         - 安全的函数: len(), set()
         - 变量访问（来自 context）
-        
+
         Args:
             expression: 要求值的表达式字符串
             context: 变量上下文
-            
+
         Returns:
             表达式求值结果
-            
+
         Raises:
             ValueError: 如果表达式包含不安全操作
         """

@@ -108,7 +108,7 @@ class TestDashboardPerformance:
     async def test_end_to_end_dashboard_load(self):
         """Complete dashboard load should be <1.5s."""
         dashboard = DashboardV2()
-        profiler = DashboardProfiler()
+        DashboardProfiler()
 
         # Profile complete load sequence
         start = time.perf_counter()
@@ -146,7 +146,7 @@ class TestDashboardProfiler:
         profiler = DashboardProfiler()
 
         # Record multiple operations
-        for i in range(5):
+        for _i in range(5):
             profiler.start_timer("op1")
             time.sleep(0.001)
             profiler.end_timer("op1")

@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 class PerformanceOptimizer:
     """Performance optimization utilities for Dashboard 2.0.
-    
+
     Optimizations:
     1. Response caching with TTL
     2. Gzip compression for large responses
@@ -89,7 +89,7 @@ class PerformanceOptimizer:
         sampling_mode: str = "adaptive"
     ) -> dict[str, list]:
         """Optimize metric data size through downsampling.
-        
+
         Sampling modes:
         - adaptive: Keep recent data dense, older data sparse
         - uniform: Uniform sampling across all points
@@ -348,7 +348,7 @@ class ConnectionPool:
 
 def optimize_dashboard_for_fast_load() -> dict[str, Any]:
     """Apply all optimizations for < 2s dashboard load time.
-    
+
     Returns optimization configuration.
     """
     config = {

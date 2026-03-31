@@ -33,7 +33,7 @@ class PerformanceMetrics:
 
 class DashboardProfiler:
     """Profile Dashboard 2.0 performance.
-    
+
     Features:
     1. Operation timing
     2. Memory usage tracking
@@ -86,7 +86,7 @@ class DashboardProfiler:
 
         # Profile snapshot generation
         self.start_timer("snapshot")
-        snapshot = dashboard.get_snapshot()
+        dashboard.get_snapshot()
         results["snapshot"] = self.end_timer("snapshot").duration_ms
 
         # Profile alert evaluation
@@ -133,7 +133,7 @@ class DashboardProfiler:
 
 class DashboardOptimizer:
     """Optimize Dashboard 2.0 performance.
-    
+
     Optimizations:
     1. Metric aggregation caching
     2. Lazy loading for charts

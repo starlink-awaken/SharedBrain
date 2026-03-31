@@ -18,12 +18,12 @@ BOS-URI scheme: bos://tool/{name}/{action}
 from __future__ import annotations
 
 import uuid
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ToolStatus(str, Enum):
+class ToolStatus(StrEnum):
     """Enumeration of possible tool execution states."""
 
     IDLE = "idle"

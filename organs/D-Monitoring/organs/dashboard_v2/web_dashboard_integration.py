@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 class WebDashboardIntegration:
     """Integrate Dashboard V2 with existing Web Dashboard.
-    
+
     Features:
     1. WebSocket endpoint for real-time updates
     2. REST API for metrics and alerts

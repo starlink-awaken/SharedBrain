@@ -76,7 +76,7 @@ class ConversationContext:
 
 class ContextManager:
     """Manage conversation contexts for multi-turn dialogues.
-    
+
     Features:
     1. Context persistence across turns
     2. Automatic context summarization

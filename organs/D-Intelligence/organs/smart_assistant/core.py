@@ -52,7 +52,7 @@ class AssistantResponse:
 
 class SmartAssistant:
     """Smart Assistant - Natural language interface for B-OS.
-    
+
     Features:
     1. Natural language command parsing
     2. Context-aware multi-turn conversations
@@ -100,13 +100,13 @@ class SmartAssistant:
         context: dict[str, Any] | None = None
     ) -> AssistantResponse:
         """Process a user message and return response.
-        
+
         Args:
             message: User input message
             session_id: Optional session ID for continuity
             user_id: User ID for governance checks
             context: Additional context data
-            
+
         Returns:
             AssistantResponse with text and optional actions
         """

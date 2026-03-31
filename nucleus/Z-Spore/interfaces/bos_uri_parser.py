@@ -51,7 +51,6 @@ def parse_bos_pattern(pattern: str) -> tuple[str, list[str]]:
             f"Invalid BOS-URI pattern scheme — expected 'bos://', got: {pattern!r}"
         )
 
-    raw = pattern
     path_part = pattern[len("bos://") :]
 
     if "?" in path_part:

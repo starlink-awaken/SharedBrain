@@ -1016,8 +1016,7 @@ class Hatcher(BaseMembrane):
                 apply_cockpit_binding,
             )
         except ImportError:
-            CockpitBinding = None  # type: ignore[assignment]
-            apply_cockpit_binding = None  # type: ignore[assignment]
+            pass  # type: ignore[assignment]
         spore_id = spore_config.get("id", "unknown")
         capabilities: list[str] = spore_config.get("capabilities", [])
         bootstrap = prepare_agent_cli_bootstrap(

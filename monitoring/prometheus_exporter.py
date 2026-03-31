@@ -20,7 +20,7 @@ _log = logging.getLogger(__name__)
 
 class BOSMetricsCollector:
     """Simple metrics collector for B-OS.
-    
+
     This is a lightweight implementation that can be extended
     to use prometheus_client for production deployments.
     """

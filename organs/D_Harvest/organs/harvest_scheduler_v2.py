@@ -54,7 +54,7 @@ class HarvestResult:
 
 class ParallelHarvestScheduler:
     """Parallel knowledge harvest scheduler — v2.0.
-    
+
     Improvements over v1:
     1. Async/await based parallelism (not threaded)
     2. Configurable max concurrent jobs

@@ -76,7 +76,7 @@ class TestStateMgmtDatabaseChaos:
         # Monitor for proper error handling
         # In real scenario, SQLite would return SQLITE_FULL
 
-        transitions_before = len(state_mgmt._transitions)
+        len(state_mgmt._transitions)
 
         try:
             # Attempt many transitions

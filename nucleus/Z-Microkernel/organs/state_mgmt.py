@@ -382,7 +382,7 @@ class StateMgmt:
 
     def close(self) -> None:
         """Close database connection.
-        
+
         Should be called when StateMgmt is no longer needed.
         """
         if hasattr(self, '_connection'):

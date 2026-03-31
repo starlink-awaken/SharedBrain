@@ -25,7 +25,7 @@ import os
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 try:
@@ -50,7 +50,7 @@ _log = logging.getLogger(__name__)
 PRED_EMOTIONAL_STATE = ":emotionalState"
 
 
-class EmotionLabel(str, Enum):
+class EmotionLabel(StrEnum):
     """Core emotion categories (circumplex model based)."""
 
     JOY = "joy"

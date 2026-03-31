@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 class DashboardV2:
     """Dashboard 2.0 — Real-time visualization with alerting.
-    
+
     Features:
     1. Real-time metrics streaming via WebSocket
     2. Intelligent alerting with rule engine

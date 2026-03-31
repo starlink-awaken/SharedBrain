@@ -64,7 +64,7 @@ class MCPResponse:
 
 class MCPProtocolHandler:
     """MCP protocol handler with full spec compliance.
-    
+
     Features:
     1. JSON-RPC 2.0 compliance
     2. Batch request support
@@ -102,7 +102,7 @@ class MCPProtocolHandler:
 
     async def handle(self, request_data: dict[str, Any] | list) -> dict[str, Any] | list:
         """Handle MCP request(s).
-        
+
         Supports single requests and batch requests.
         """
         # Batch request

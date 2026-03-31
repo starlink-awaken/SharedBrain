@@ -58,7 +58,7 @@ class TestSmartAssistantIntegration:
     async def test_governance_enforcement(self, assistant):
         """Test role-based access control."""
         # Admin should be able to execute actions
-        admin_response = await assistant.process_message(
+        await assistant.process_message(
             "Start D-Gateway",
             user_id="admin-user"
         )
@@ -107,7 +107,7 @@ class TestSmartAssistantIntegration:
             ("configure timeout=30", CommandType.CONFIG),
         ]
 
-        for message, expected_type in test_cases:
+        for message, _expected_type in test_cases:
             response = await assistant.process_message(message)
             assert response.confidence > 0, f"Failed for: {message}"
 
@@ -181,7 +181,7 @@ class TestSmartAssistantWithRealComponents:
             assert "D-Harvest" in r3.response_text
 
             # User requests action
-            r4 = await assistant.process_message("Start D-Voice", session_id=session)
+            await assistant.process_message("Start D-Voice", session_id=session)
             # This might fail permission check without admin role
 
             # Verify session was tracked

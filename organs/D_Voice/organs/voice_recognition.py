@@ -11,14 +11,14 @@ from __future__ import annotations
 import logging
 import tempfile
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
 logger = logging.getLogger(__name__)
 
 
-class LanguageCode(str, Enum):
+class LanguageCode(StrEnum):
     """Supported language codes."""
     EN = "en"  # English
     ZH = "zh"  # Chinese
@@ -52,7 +52,7 @@ class RecognitionConfig:
 
 class WhisperVoiceRecognizer:
     """Whisper-based voice recognizer with multilingual support.
-    
+
     Features:
     1. Real-time speech-to-text
     2. Multi-language support (EN/ZH/JP/DE/FR/ES)
