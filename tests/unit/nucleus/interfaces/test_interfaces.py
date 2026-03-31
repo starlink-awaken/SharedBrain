@@ -146,7 +146,7 @@ class TestIMemoryInterfaceExists:
 
     def test_imemory_interface_exists(self):
         """nucleus.interfaces.storage exposes storage provider interfaces."""
-        from nucleus.interfaces import storage as storage_mod
+        from nucleus.Z_Spore.interfaces import storage as storage_mod
 
         # IBlobProvider acts as the memory-like blob storage contract
         assert hasattr(storage_mod, "IBlobProvider"), (
@@ -171,7 +171,7 @@ class TestISecurityInterfaceExists:
 
     def test_isecurity_interface_exists(self):
         """nucleus.interfaces.role provides Role / Permission security interfaces."""
-        from nucleus.interfaces import role as role_mod
+        from nucleus.Z_Spore.interfaces import role as role_mod
 
         assert hasattr(role_mod, "Role"), "nucleus.interfaces.role must define Role"
         assert hasattr(role_mod, "Permission"), "nucleus.interfaces.role must define Permission"

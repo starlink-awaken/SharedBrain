@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from nucleus.interfaces import rbac as rbac_module
+from nucleus.Z_Spore.interfaces import rbac as rbac_module
 from organs.D_Governance.organs import evolution_metrics as evolution_metrics_module
 from organs.D_Governance.organs import harvest_scheduler as harvest_scheduler_module
 

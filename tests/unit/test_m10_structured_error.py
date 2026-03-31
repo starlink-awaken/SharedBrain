@@ -362,16 +362,16 @@ class TestEnumValues:
 
 class TestPackageExports:
     def test_error_catalog_importable_from_package(self) -> None:
-        from nucleus.interfaces import ErrorCatalog as EC
+        from nucleus.Z_Spore.interfaces import ErrorCatalog as EC
 
         assert EC is ErrorCatalog
 
     def test_error_domain_importable_from_package(self) -> None:
-        from nucleus.interfaces import ErrorDomain as ED
+        from nucleus.Z_Spore.interfaces import ErrorDomain as ED
 
         assert ED is ErrorDomain
 
     def test_error_severity_importable_from_package(self) -> None:
-        from nucleus.interfaces import ErrorSeverity as ES
+        from nucleus.Z_Spore.interfaces import ErrorSeverity as ES
 
         assert ES is ErrorSeverity
