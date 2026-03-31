@@ -3,12 +3,12 @@ from typing import Any
 
 from _typeshed import Incomplete
 
+from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane as BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 from nucleus.Z_Spore.interfaces.swarm import IMetabolicMonitor as IMetabolicMonitor
 from nucleus.Z_Spore.interfaces.swarm import MetabolicReport as MetabolicReport
 from nucleus.Z_Spore.interfaces.swarm import WorkerHandle as WorkerHandle
 from nucleus.Z_Spore.interfaces.swarm import WorkerState as WorkerState
-from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane as BaseMembrane
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 
 logger: Incomplete
 EU_STARVATION_THRESHOLD: float

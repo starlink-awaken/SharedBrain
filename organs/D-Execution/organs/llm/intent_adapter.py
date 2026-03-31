@@ -17,7 +17,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from nucleus.Z_Spore.archetypes.intent_classifier_llm import (
         IntentClassification,
-        IntentType,
     )
     from organs.D_Execution.organs.llm_provider import OllamaProvider
 

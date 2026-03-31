@@ -3,10 +3,10 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 from nucleus.Z_Microkernel.organs.sovereign_shield.rule_interceptor import (
     interceptor_instance as interceptor_instance,
 )
+from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 
 RuleInterceptor: Incomplete
 

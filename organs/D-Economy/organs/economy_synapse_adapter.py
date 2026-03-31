@@ -26,8 +26,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
 _log = logging.getLogger(__name__)
 

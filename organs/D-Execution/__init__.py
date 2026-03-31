@@ -23,36 +23,17 @@ Key exports:
 
 from __future__ import annotations
 
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-#   Init   ≡ Module
-# 内涵 ≝ {Intent, Execution, Result, Protocol, Worker, Synapse}
-# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, Init)}
-# 功能 ⊢ {Execute, Orchestrate, Route, Abstract, Drive}
-# =============================================================================
+# ─── Interfaces / Adapters ──────────────────────────────────────────────────
+from organs.D_Execution.interfaces.cli_adapter import ICliAdapter as IClientAdapter
 
-# ─── Intent Particle (core domain model) ────────────────────────────────────
-from organs.D_Execution.organs.intent_particle import (
-    IntentParticle,
-    MetabolicStage,
-    VisionParticle,
+# ─── LLM Provider Registry ───────────────────────────────────────────────────
+from organs.D_Execution.llm_registry import (
+    LLMProviderRegistry,
+    get_registry,
 )
 
-# ─── Symphony Protocol ───────────────────────────────────────────────────────
-from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
-
-# ─── Result Bus ──────────────────────────────────────────────────────────────
-from organs.D_Execution.organs.engine.result_bus import ResultBus
-
-# ─── Worker Abstraction ──────────────────────────────────────────────────────
-from organs.D_Execution.organs.worker_abstraction import (
-    WorkerAbstract,
-    WorkerCapability,
-    WorkerMetrics,
-    WorkerStatus,
-    WorkerType,
-)
+# ─── Orchestrator ────────────────────────────────────────────────────────────
+from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 
 # ─── Synapse / CLI Driver ────────────────────────────────────────────────────
 from organs.D_Execution.organs.base_synapse import (
@@ -60,56 +41,11 @@ from organs.D_Execution.organs.base_synapse import (
     SynapseResult,
 )
 
-# ─── Tool & Skill System ─────────────────────────────────────────────────────
-from organs.D_Execution.organs.tool_registry import (
-    ParameterSchema,
-    ToolCall,
-    ToolRegistry,
-    ToolResult,
-    ToolSchema,
-    get_default_registry,
-)
-from organs.D_Execution.organs.skill_extractor import SkillExtractor
-from organs.D_Execution.organs.intent_classifier import ComplexityLevel
+# ─── Communication ────────────────────────────────────────────────────────────
+from organs.D_Execution.organs.communication.message_broker import MessageBroker
 
-# ─── Intent Classification ────────────────────────────────────────────────────
-from organs.D_Execution.organs.intent_classifier import (
-    ClassificationResult,
-    IntentClassifier,
-)
-
-# ─── Task Management ─────────────────────────────────────────────────────────
-from organs.D_Execution.organs.task_context import (
-    TaskConstraints,
-    TaskPriority,
-    TaskStatus,
-    TaskType,
-    create_symphony_task,
-)
-from organs.D_Execution.organs.task_decomposer import TaskDecomposer
-
-# ─── Universal Worker ─────────────────────────────────────────────────────────
-from organs.D_Execution.organs.universal_worker import (
-    UniversalWorker,
-    WorkerManager,
-)
-
-# ─── Worker Profiles ─────────────────────────────────────────────────────────
-from organs.D_Execution.organs.worker_profile import (
-    BaseWorkerProfile,
-    ClaudeWorkerProfile,
-    GenericWorkerProfile,
-    GeminiWorkerProfile,
-    KiroWorkerProfile,
-    OpenCodeWorkerProfile,
-    get_worker_profile,
-)
-
-# ─── LLM Provider Registry ───────────────────────────────────────────────────
-from organs.D_Execution.llm_registry import (
-    LLMProviderRegistry,
-    get_registry,
-)
+# ─── Result Bus ──────────────────────────────────────────────────────────────
+from organs.D_Execution.organs.engine.result_bus import ResultBus
 
 # ─── ILS / Governance Types ─────────────────────────────────────────────────
 from organs.D_Execution.organs.ils_types import (
@@ -126,14 +62,77 @@ from organs.D_Execution.organs.ils_types import (
     ValidationResult,
 )
 
-# ─── Orchestrator ────────────────────────────────────────────────────────────
-from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
+# ─── Intent Classification ────────────────────────────────────────────────────
+from organs.D_Execution.organs.intent_classifier import (
+    ClassificationResult,
+    ComplexityLevel,
+    IntentClassifier,
+)
 
-# ─── Communication ────────────────────────────────────────────────────────────
-from organs.D_Execution.organs.communication.message_broker import MessageBroker
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {Intent, Execution, Result, Protocol, Worker, Synapse}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, Init)}
+# 功能 ⊢ {Execute, Orchestrate, Route, Abstract, Drive}
+# =============================================================================
+# ─── Intent Particle (core domain model) ────────────────────────────────────
+from organs.D_Execution.organs.intent_particle import (
+    IntentParticle,
+    MetabolicStage,
+    VisionParticle,
+)
+from organs.D_Execution.organs.skill_extractor import SkillExtractor
 
-# ─── Interfaces / Adapters ──────────────────────────────────────────────────
-from organs.D_Execution.interfaces.cli_adapter import ICliAdapter as IClientAdapter
+# ─── Symphony Protocol ───────────────────────────────────────────────────────
+from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
+
+# ─── Task Management ─────────────────────────────────────────────────────────
+from organs.D_Execution.organs.task_context import (
+    TaskConstraints,
+    TaskPriority,
+    TaskStatus,
+    TaskType,
+    create_symphony_task,
+)
+from organs.D_Execution.organs.task_decomposer import TaskDecomposer
+
+# ─── Tool & Skill System ─────────────────────────────────────────────────────
+from organs.D_Execution.organs.tool_registry import (
+    ParameterSchema,
+    ToolCall,
+    ToolRegistry,
+    ToolResult,
+    ToolSchema,
+    get_default_registry,
+)
+
+# ─── Universal Worker ─────────────────────────────────────────────────────────
+from organs.D_Execution.organs.universal_worker import (
+    UniversalWorker,
+    WorkerManager,
+)
+
+# ─── Worker Abstraction ──────────────────────────────────────────────────────
+from organs.D_Execution.organs.worker_abstraction import (
+    WorkerAbstract,
+    WorkerCapability,
+    WorkerMetrics,
+    WorkerStatus,
+    WorkerType,
+)
+
+# ─── Worker Profiles ─────────────────────────────────────────────────────────
+from organs.D_Execution.organs.worker_profile import (
+    BaseWorkerProfile,
+    ClaudeWorkerProfile,
+    GeminiWorkerProfile,
+    GenericWorkerProfile,
+    KiroWorkerProfile,
+    OpenCodeWorkerProfile,
+    get_worker_profile,
+)
 
 __all__: list[str] = [
     # Intent Particle (core domain model)

@@ -13,13 +13,12 @@ Authority: D-Intelligence/AGENTS.md
 from __future__ import annotations
 
 import logging
-import time
 from dataclasses import dataclass
 from typing import Any
 
-from .types import CommandType
 from .command_parser import ParsedCommand
 from .context_manager import ConversationContext
+from .types import CommandType
 
 logger = logging.getLogger(__name__)
 
@@ -43,11 +42,11 @@ class RecommendationEngine:
     3. Action-based follow-ups
     4. Usage pattern learning
     """
-    
+
     def __init__(self) -> None:
         self._command_patterns: dict[str, int] = {}
         self._action_chains: dict[str, list[str]] = self._load_action_chains()
-        
+
     def get_recommendations(
         self,
         session: Any,
@@ -56,26 +55,26 @@ class RecommendationEngine:
     ) -> list[Recommendation]:
         """Generate recommendations based on current state."""
         recommendations = []
-        
+
         # Add command-specific follow-ups
         if last_command:
             recommendations.extend(self._get_follow_up_recommendations(last_command))
-        
+
         # Add context-based recommendations
         if conversation:
             recommendations.extend(self._get_context_recommendations(conversation))
-        
+
         # Add proactive system recommendations
         recommendations.extend(self._get_proactive_recommendations())
-        
+
         # Sort by confidence and return top 5
         recommendations.sort(key=lambda r: r.confidence, reverse=True)
         return recommendations[:5]
-    
+
     def _get_follow_up_recommendations(self, command: ParsedCommand) -> list[Recommendation]:
         """Get recommendations based on last command."""
         recommendations = []
-        
+
         # Action-specific follow-ups
         if command.command_type == CommandType.STATUS:
             recommendations.append(Recommendation(
@@ -92,11 +91,11 @@ class RecommendationEngine:
                 category="follow_up",
                 reason="Visual status might be helpful"
             ))
-        
+
         elif command.command_type == CommandType.ACTION:
             action = command.parameters.get("action", "")
             target = command.parameters.get("target", "")
-            
+
             if action in ["start", "restart"]:
                 recommendations.append(Recommendation(
                     text=f"Check {target} status",
@@ -112,7 +111,7 @@ class RecommendationEngine:
                     category="follow_up",
                     reason="Watch performance after start"
                 ))
-            
+
             elif action == "stop":
                 recommendations.append(Recommendation(
                     text=f"Confirm {target} stopped",
@@ -121,7 +120,7 @@ class RecommendationEngine:
                     category="follow_up",
                     reason="Verify stop was successful"
                 ))
-        
+
         elif command.command_type == CommandType.QUERY:
             if "organ" in command.parameters or "organ" in command.entities:
                 recommendations.append(Recommendation(
@@ -131,13 +130,13 @@ class RecommendationEngine:
                     category="follow_up",
                     reason="After querying organ information"
                 ))
-        
+
         return recommendations
-    
+
     def _get_context_recommendations(self, conversation: ConversationContext) -> list[Recommendation]:
         """Get recommendations based on conversation context."""
         recommendations = []
-        
+
         # New user guidance
         if conversation.turn_count <= 2:
             recommendations.append(Recommendation(
@@ -154,7 +153,7 @@ class RecommendationEngine:
                 category="onboarding",
                 reason="Common first action"
             ))
-        
+
         # Long conversation - suggest starting fresh
         elif conversation.turn_count > 8:
             recommendations.append(Recommendation(
@@ -164,7 +163,7 @@ class RecommendationEngine:
                 category="workflow",
                 reason="Long conversation - might want to start fresh"
             ))
-        
+
         # Check for repeated patterns
         recent_commands = [t.command_type for t in conversation.turns[-3:] if t.command_type]
         if len(recent_commands) >= 2 and recent_commands[-1] == recent_commands[-2]:
@@ -175,13 +174,13 @@ class RecommendationEngine:
                 category="workflow",
                 reason="Repeating similar commands"
             ))
-        
+
         return recommendations
-    
+
     def _get_proactive_recommendations(self) -> list[Recommendation]:
         """Get proactive system recommendations."""
         recommendations = []
-        
+
         # Common useful actions
         recommendations.append(Recommendation(
             text="View system dashboard",
@@ -190,7 +189,7 @@ class RecommendationEngine:
             category="common",
             reason="Always useful"
         ))
-        
+
         recommendations.append(Recommendation(
             text="Check recent alerts",
             action="alerts",
@@ -198,7 +197,7 @@ class RecommendationEngine:
             category="common",
             reason="Stay informed"
         ))
-        
+
         recommendations.append(Recommendation(
             text="View D-Harvest throughput",
             action="metrics D-Harvest",
@@ -206,9 +205,9 @@ class RecommendationEngine:
             category="common",
             reason="Key metric"
         ))
-        
+
         return recommendations
-    
+
     def _load_action_chains(self) -> dict[str, list[str]]:
         """Load common action chains."""
         return {
@@ -217,12 +216,12 @@ class RecommendationEngine:
             "deploy": ["verify_deployment", "run_tests", "monitor"],
             "config_change": ["validate_config", "apply_change", "verify"],
         }
-    
+
     def record_command(self, command_type: CommandType, intent: str) -> None:
         """Record command usage for pattern learning."""
         key = f"{command_type.value}:{intent}"
         self._command_patterns[key] = self._command_patterns.get(key, 0) + 1
-    
+
     def get_popular_commands(self, limit: int = 5) -> list[tuple[str, int]]:
         """Get most popular commands."""
         sorted_commands = sorted(
@@ -231,11 +230,11 @@ class RecommendationEngine:
             reverse=True
         )
         return sorted_commands[:limit]
-    
+
     def suggest_next_action(self, last_action: str) -> list[Recommendation]:
         """Suggest next actions based on common chains."""
         recommendations = []
-        
+
         for chain_name, chain_actions in self._action_chains.items():
             if last_action in chain_actions:
                 current_idx = chain_actions.index(last_action)
@@ -248,13 +247,13 @@ class RecommendationEngine:
                         category="chain",
                         reason=f"Part of {chain_name} workflow"
                     ))
-        
+
         return recommendations
-    
+
     def get_help_suggestions(self, query: str) -> list[Recommendation]:
         """Get contextual help suggestions."""
         suggestions = []
-        
+
         # Match query to topics
         topics = {
             "organ": [
@@ -272,12 +271,12 @@ class RecommendationEngine:
                 Recommendation("Update setting", "config set key=value", 0.85, "help", "Configuration"),
             ],
         }
-        
+
         query_lower = query.lower()
         for keyword, recs in topics.items():
             if keyword in query_lower:
                 suggestions.extend(recs)
-        
+
         if not suggestions:
             # General help
             suggestions = [
@@ -285,5 +284,5 @@ class RecommendationEngine:
                 Recommendation("List available commands", "help commands", 0.75, "help", "General"),
                 Recommendation("Show examples", "help examples", 0.7, "help", "General"),
             ]
-        
+
         return suggestions

@@ -7,14 +7,14 @@ Demonstrates orchestrating work across multiple domains.
 
 import asyncio
 import sys
-from pathlib import Path
-from typing import List, Dict, Any
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.constants import LoggingConfig
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = LoggingConfig.setup_logging("multi_domain_workflow")
 
@@ -25,42 +25,42 @@ class WorkflowStep:
     name: str
     domain: str
     action: str
-    params: Dict[str, Any]
-    depends_on: List[str] = None
+    params: dict[str, Any]
+    depends_on: list[str] = None
 
 
 class WorkflowOrchestrator(BaseMembrane):
     """Orchestrates multi-domain workflows."""
-    
+
     async def on_birth(self, config: dict = None):
-        self.workflows: Dict[str, List[WorkflowStep]] = {}
-    
-    async def define_workflow(self, name: str, steps: List[WorkflowStep]):
+        self.workflows: dict[str, list[WorkflowStep]] = {}
+
+    async def define_workflow(self, name: str, steps: list[WorkflowStep]):
         """Define a new workflow."""
         self.workflows[name] = steps
         _log.info(f"Defined workflow '{name}' with {len(steps)} steps")
-    
+
     async def execute_workflow(self, workflow_name: str, context: dict = None) -> dict:
         """Execute a defined workflow."""
         if workflow_name not in self.workflows:
             raise ValueError(f"Workflow '{workflow_name}' not found")
-        
+
         steps = self.workflows[workflow_name]
         results = {}
         context = context or {}
-        
+
         _log.info(f"Executing workflow '{workflow_name}'")
-        
+
         for step in steps:
             # Check dependencies
             if step.depends_on:
                 for dep in step.depends_on:
                     if dep not in results:
                         raise Exception(f"Dependency '{dep}' not satisfied for step '{step.name}'")
-            
+
             # Execute step
             _log.info(f"Executing step: {step.name} ({step.domain})")
-            
+
             try:
                 result = await self._execute_step(step, context)
                 results[step.name] = {
@@ -68,46 +68,46 @@ class WorkflowOrchestrator(BaseMembrane):
                     "result": result
                 }
                 _log.info(f"Step '{step.name}' completed successfully")
-                
+
             except Exception as e:
                 results[step.name] = {
                     "status": "failed",
                     "error": str(e)
                 }
                 _log.error(f"Step '{step.name}' failed: {e}")
-                
+
                 # Decide whether to continue or abort
                 if step.params.get("abort_on_failure", True):
                     _log.warning(f"Aborting workflow '{workflow_name}' due to step failure")
                     break
-        
+
         return {
             "workflow": workflow_name,
             "steps_executed": len(results),
             "results": results,
             "success": all(r["status"] == "success" for r in results.values())
         }
-    
+
     async def _execute_step(self, step: WorkflowStep, context: dict) -> Any:
         """Execute a single workflow step."""
         uri = f"bos://{step.domain}/{step.action}"
         params = {**step.params, "context": context}
-        
+
         result = await self.call_uri(uri, params)
-        
+
         if not result.get("success"):
             raise Exception(result.get("error", "Unknown error"))
-        
+
         return result.get("data")
 
 
 async def demonstrate_workflow():
     """Demonstrate multi-domain workflow."""
     print("\n🔄 Multi-Domain Workflow Example\n")
-    
+
     orchestrator = WorkflowOrchestrator()
     await orchestrator.on_birth()
-    
+
     # Define a content processing workflow
     workflow_steps = [
         WorkflowStep(
@@ -145,20 +145,20 @@ async def demonstrate_workflow():
             depends_on=["create_embedding"],
         )
     ]
-    
+
     # Define the workflow
     await orchestrator.define_workflow("content_processing", workflow_steps)
-    
+
     # Execute the workflow (simulated)
     print("Workflow: Content Processing")
     print("Steps:")
     for i, step in enumerate(workflow_steps, 1):
         deps = f" (depends on: {', '.join(step.depends_on)})" if step.depends_on else ""
         print(f"  {i}. {step.name} → {step.domain}{deps}")
-    
+
     print("\nNote: This example shows the workflow pattern.")
     print("Actual execution requires running B-OS services.")
-    
+
     print("\n✅ Workflow pattern demonstrated!")
 
 

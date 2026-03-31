@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
-from nucleus.Z_Spore.interfaces.facade import ISecurity as ISecurity  # TODO(ARCH): migrate to BOS-URI
+from nucleus.Z_Spore.interfaces.facade import (
+    ISecurity as ISecurity,  # TODO(ARCH): migrate to BOS-URI
+)
 
 __all__ = ["ISecurity"]

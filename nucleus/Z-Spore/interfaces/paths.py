@@ -12,9 +12,9 @@ Authority: nucleus/Z-Core/L0-Genom
 
 from __future__ import annotations
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
-
 from pathlib import Path
+
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
 
 class _classproperty(property):

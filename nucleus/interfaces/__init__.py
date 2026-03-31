@@ -21,8 +21,8 @@ Please update your imports:
 This shim will be removed in a future version.
 """
 
-import warnings
 import sys
+import warnings
 from types import ModuleType
 
 # Emit deprecation warning on first import
@@ -47,7 +47,7 @@ except ImportError as e:
 # Create module-level proxy for lazy attribute access
 class _CompatibilityModule(ModuleType):
     """Proxy module that forwards to Z_Spore.interfaces."""
-    
+
     def __getattr__(self, name):
         try:
             from nucleus.Z_Spore import interfaces as _z_interfaces

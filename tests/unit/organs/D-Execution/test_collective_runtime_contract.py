@@ -2,16 +2,17 @@ from __future__ import annotations
 
 # D-Extension Phase 3: extension_interface and extension_manager not implemented
 import pytest
+
 pytest.skip("D-Extension Phase 3 incomplete: extension_interface depends on missing plugin_base", allow_module_level=True)
 
 from pathlib import Path
 
+from nucleus.Z_Microkernel.organs.domain_capability_catalog import DomainCapabilityCatalog
 from nucleus.Z_Spore.interfaces.worker_context import (
     WorkerContext,
     read_worker_context,
     write_worker_context,
 )
-from nucleus.Z_Microkernel.organs.domain_capability_catalog import DomainCapabilityCatalog
 from organs.D_Execution.organs.extension_interface import ExtensionManifest, UnifiedExtension
 from organs.D_Execution.organs.extension_manager import (
     ExtensionSource,

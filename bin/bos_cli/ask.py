@@ -107,11 +107,11 @@ async def _classify_with_llm(query: str) -> dict:
     try:
         from nucleus.Z_Spore.archetypes.intent_classifier_llm import LLMIntentClassifier
         from organs.D_Execution.organs.llm.intent_adapter import create_intent_classifier
-        
+
         # Create LLM-powered classifier
         llm_provider = create_intent_classifier()
         classifier = LLMIntentClassifier(llm=llm_provider)
-        
+
         result = await classifier.classify(query)
         return {
             "intent": result.intent.name,
@@ -136,7 +136,7 @@ def handle_ask(args: object) -> None:
               ``query`` (str), ``json`` (bool).
     """
     import asyncio
-    
+
     query: str = getattr(args, "query", "")
     as_json: bool = getattr(args, "json", False)
     use_llm: bool = getattr(args, "llm", True)

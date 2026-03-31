@@ -21,7 +21,7 @@ import logging
 import threading
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Any
 
@@ -165,7 +165,7 @@ class BehaviorLogger(BaseMembrane):
         if not event_data:
             raise ValueError("event_data cannot be empty.")
 
-        timestamp = datetime.now(timezone.utc).isoformat()
+        timestamp = datetime.now(UTC).isoformat()
         event_id = str(uuid.uuid4())
 
         event = BehaviorEvent(
@@ -448,7 +448,7 @@ class BehaviorLogger(BaseMembrane):
                 - top_sessions: 最活跃的会话
                 - time_range_days: 统计时间范围（天）
         """
-        end_time = datetime.now(timezone.utc)
+        end_time = datetime.now(UTC)
         start_time = end_time - timedelta(days=days)
 
         events = self.query_events(

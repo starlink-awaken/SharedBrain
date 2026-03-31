@@ -37,8 +37,8 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
-from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker
 
 __all__ = ["SynapseStatus", "SynapseRecord", "SynapseRegistry", "get_synapse_registry"]
 

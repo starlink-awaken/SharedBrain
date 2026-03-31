@@ -21,6 +21,7 @@ Tags:
 """
 
 import pytest
+
 pytest.skip("arena_harness not yet implemented (D-Extension Phase 3)", allow_module_level=True)
 
 from conductor.arena.arena import (

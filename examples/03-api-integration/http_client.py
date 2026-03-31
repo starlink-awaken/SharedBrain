@@ -6,7 +6,6 @@ Demonstrates how to interact with B-OS HTTP API.
 """
 
 import asyncio
-import json
 import sys
 
 # Using httpx for async HTTP (install: pip install httpx)
@@ -23,21 +22,21 @@ API_KEY = None  # Set if authentication required
 
 class BOSClient:
     """B-OS HTTP API Client."""
-    
+
     def __init__(self, base_url: str = BASE_URL, api_key: str = None):
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.client = httpx.AsyncClient()
-    
+
     async def close(self):
         """Close the HTTP client."""
         await self.client.aclose()
-    
+
     async def health_check(self) -> dict:
         """Check API health."""
         response = await self.client.get(f"{self.base_url}/health")
         return response.json()
-    
+
     async def get_status(self) -> dict:
         """Get system status."""
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
@@ -46,7 +45,7 @@ class BOSClient:
             headers=headers
         )
         return response.json()
-    
+
     async def submit_task(self, task_type: str, payload: dict) -> dict:
         """Submit a task to the system."""
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
@@ -60,7 +59,7 @@ class BOSClient:
             headers=headers
         )
         return response.json()
-    
+
     async def get_task(self, task_id: str) -> dict:
         """Get task status."""
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
@@ -74,16 +73,16 @@ class BOSClient:
 async def main():
     """Run API client examples."""
     print("\n🌐 B-OS HTTP API Client Example\n")
-    
+
     client = BOSClient()
-    
+
     try:
         # Example 1: Health check
         print("1️⃣  Checking API health...")
         health = await client.health_check()
         print(f"   Status: {health.get('status', 'unknown')}")
         print(f"   Version: {health.get('version', 'unknown')}")
-        
+
         # Example 2: Get system status
         print("\n2️⃣  Getting system status...")
         try:
@@ -92,7 +91,7 @@ async def main():
             print(f"   Uptime: {status.get('uptime', 'unknown')}s")
         except httpx.HTTPError as e:
             print(f"   ⚠️  Could not get status: {e}")
-        
+
         # Example 3: Submit a task
         print("\n3️⃣  Submitting example task...")
         try:
@@ -102,26 +101,26 @@ async def main():
             )
             task_id = result.get('task_id')
             print(f"   Task submitted: {task_id}")
-            
+
             # Example 4: Check task status
             print("\n4️⃣  Checking task status...")
             task = await client.get_task(task_id)
             print(f"   Task status: {task.get('status', 'unknown')}")
-            
+
         except httpx.HTTPError as e:
             print(f"   ⚠️  Could not submit task: {e}")
-        
+
         print("\n✅ API client examples completed!")
-        
+
     except httpx.ConnectError:
         print("\n❌ Error: Could not connect to B-OS API")
         print(f"   Make sure the server is running at {BASE_URL}")
         print("   Start with: ./bin/bos daemon start")
         return 1
-    
+
     finally:
         await client.close()
-    
+
     return 0
 
 

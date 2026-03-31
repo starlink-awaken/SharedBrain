@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import collections
 import logging
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -64,6 +63,7 @@ _log = logging.getLogger(__name__)
 
 # Use centralized path resolver
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
 _PROJECT_ROOT = ProjectPaths.ROOT
 _ARCHETYPES_ROOT = _PROJECT_ROOT / "nucleus" / "Z-Spore" / "archetypes"
 

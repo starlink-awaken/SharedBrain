@@ -6,7 +6,7 @@
 # ---
 """Facade: Re-export from Z-Spore interfaces (TD-023 migration)."""
 from nucleus.Z_Spore.interfaces.possession_binding import (  # noqa: F401
-    PossessionBinding,
     CockpitSession,
+    PossessionBinding,
 )
 

@@ -24,12 +24,11 @@ import logging
 import os
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
-from storage_dal import SQLiteRelationalProvider
-from storage_dal import SQLiteError
+from storage_dal import SQLiteError, SQLiteRelationalProvider
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
@@ -357,7 +356,7 @@ class RelationshipTracker(BaseMembrane):
                 "trust": round(person.trust_score, 3),
                 "interaction_count": person.interaction_count,
                 "last_interaction": datetime.fromtimestamp(
-                    person.last_interaction, tz=timezone.utc
+                    person.last_interaction, tz=UTC
                 ).isoformat(),
                 "recent_interactions": [r.to_dict() for r in recent_interactions],
                 "topics": list(

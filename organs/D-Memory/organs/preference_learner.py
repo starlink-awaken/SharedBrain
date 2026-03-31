@@ -90,7 +90,7 @@ class Preference:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "Preference":
+    def from_dict(cls, d: dict[str, Any]) -> Preference:
         """Reconstruct from a dict (e.g., loaded from FactGraph)."""
         return cls(
             user_id=d["user_id"],
@@ -128,7 +128,7 @@ class BehaviorEvent:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "BehaviorEvent":
+    def from_dict(cls, d: dict[str, Any]) -> BehaviorEvent:
         ts = d.get("timestamp")
         if isinstance(ts, datetime):
             dt = ts

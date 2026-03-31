@@ -11,7 +11,6 @@ Layer: L3
 from __future__ import annotations
 
 import bin.bos_config_validate as validator
-
 from nucleus.Z_Microkernel.organs.state_mgmt_encrypted import generate_encryption_key
 
 

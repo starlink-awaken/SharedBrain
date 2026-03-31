@@ -19,7 +19,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, ValidateFileStructure)}
 # 功能 ⊢ {Validate_File, File_Structure, Structure_Init}
 # =============================================================================
-
 # Validate File Structure
 #
 # Validates that the file management architecture is correctly implemented.

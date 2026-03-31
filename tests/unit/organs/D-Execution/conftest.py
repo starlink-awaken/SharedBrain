@@ -162,7 +162,7 @@ def _install_nucleus_interfaces_alias(project_root: Path) -> None:
     sys.modules["nucleus.interfaces"] = interfaces_mod
     nucleus_pkg = sys.modules.get("nucleus")
     if nucleus_pkg is not None:
-        setattr(nucleus_pkg, "interfaces", interfaces_mod)
+        nucleus_pkg.interfaces = interfaces_mod
 
     for submodule in _COMPAT_INTERFACE_SUBMODULES:
         alias_name = f"nucleus.interfaces.{submodule}"

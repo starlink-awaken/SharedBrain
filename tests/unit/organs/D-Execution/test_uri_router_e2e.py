@@ -27,6 +27,7 @@ import os
 from unittest.mock import MagicMock
 
 import pytest
+
 pytest.skip("atomic_state_manager not yet implemented (D-Extension Phase 3)", allow_module_level=True)
 
 from organs.D_Execution.organs.atomic_state_manager import (

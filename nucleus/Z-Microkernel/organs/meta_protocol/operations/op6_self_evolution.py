@@ -36,7 +36,6 @@ for continuous improvement.
 """
 
 import logging
-import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -119,7 +118,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
         """
         super().__init__(config)
         self._governance_engine = governance_engine
-        self._approval_queue: "ApprovalQueue | None" = None
+        self._approval_queue: ApprovalQueue | None = None
 
     def _get_thresholds(self) -> tuple[int, int]:
         """Load thresholds from GovernanceEngine policy or fall back to defaults.

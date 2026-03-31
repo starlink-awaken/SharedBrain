@@ -6,17 +6,17 @@
 # ---
 """Facade: Re-export from Z-Spore interfaces (TD-023 migration)."""
 from nucleus.Z_Spore.interfaces.structured_errors import (  # noqa: F401
-    ErrorCode,
     BOSError,
-    NotFoundError,
-    QuotaExceededBOSError,
-    PluginError,
+    ErrorCode,
     FederationError,
-    WorkerError,
+    NotFoundError,
+    PluginError,
+    QuotaExceededBOSError,
+    RoleAssignmentError,
     StructuredError,
+    WorkerError,
+    WorkerExecutionError,
     WorkerNotFoundError,
     WorkerTimeoutError,
-    WorkerExecutionError,
-    RoleAssignmentError,
 )
 

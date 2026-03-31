@@ -36,8 +36,8 @@ from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 logger = logging.getLogger(__name__)
 
 try:
-    from nucleus.Z_Spore.interfaces.trace_context import TraceContext, get_current_trace
     from nucleus.Z_Microkernel.organs.traced_decorator import traced
+    from nucleus.Z_Spore.interfaces.trace_context import TraceContext, get_current_trace
 
     _TRACING_AVAILABLE = True
 except ImportError:

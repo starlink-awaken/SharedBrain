@@ -12,14 +12,13 @@ Authority: D-Intelligence/AGENTS.md
 
 from __future__ import annotations
 
-import json
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..core import SmartAssistant, AssistantResponse
     from ..command_parser import ParsedCommand
     from ..context_manager import ConversationContext
+    from ..core import AssistantResponse, SmartAssistant
     from ..session_manager import AssistantSession
 
 logger = logging.getLogger(__name__)
@@ -33,22 +32,22 @@ async def handle_query(
 ) -> AssistantResponse:
     """Handle query commands."""
     from ..core import AssistantResponse
-    
+
     target = parsed.parameters.get("target", "")
-    
+
     # Handle specific queries
     if "organ" in parsed.raw_text.lower() or target.startswith("D-"):
         return await _query_organ(target or "all", parsed)
-    
+
     if "status" in parsed.raw_text.lower():
         return await handle_status(parsed, session, conversation, assistant)
-    
+
     if "metric" in parsed.raw_text.lower():
         return await _query_metrics(target, parsed)
-    
+
     if "session" in parsed.raw_text.lower() or "conversation" in parsed.raw_text.lower():
         return _query_session(session, conversation)
-    
+
     # Generic query
     return AssistantResponse(
         response_text=f"I found information about '{parsed.raw_text}'. What specific details would you like?",
@@ -69,10 +68,10 @@ async def handle_action(
 ) -> AssistantResponse:
     """Handle action commands."""
     from ..core import AssistantResponse
-    
+
     action = parsed.parameters.get("action", "")
     target = parsed.parameters.get("target", "")
-    
+
     # Simulate action execution
     action_results = {
         "start": f"✅ Started {target}" if target else "✅ Operation started",
@@ -81,9 +80,9 @@ async def handle_action(
         "create": f"✅ Created {target}" if target else "✅ Created successfully",
         "delete": f"✅ Deleted {target}" if target else "✅ Deleted successfully",
     }
-    
+
     result_text = action_results.get(action, f"✅ Executed {action}")
-    
+
     return AssistantResponse(
         response_text=result_text,
         action_taken=True,
@@ -105,9 +104,9 @@ async def handle_status(
 ) -> AssistantResponse:
     """Handle status commands."""
     from ..core import AssistantResponse
-    
+
     target = parsed.parameters.get("target", "")
-    
+
     # Build status report
     status_data = {
         "system": "B-OS v8.0.0",
@@ -121,7 +120,7 @@ async def handle_status(
             "D-Intelligence": {"status": "healthy", "assistant": "active"},
         }
     }
-    
+
     if target and target.startswith("D-"):
         organ_status = status_data["organs"].get(target)
         if organ_status:
@@ -135,7 +134,7 @@ async def handle_status(
         for organ, info in status_data["organs"].items():
             emoji = "🟢" if info["status"] == "healthy" else "🟡" if info["status"] == "degraded" else "🔴"
             response_text += f"{emoji} **{organ}**: {info['status']}\n"
-    
+
     return AssistantResponse(
         response_text=response_text,
         confidence=parsed.confidence,
@@ -155,10 +154,10 @@ async def handle_config(
 ) -> AssistantResponse:
     """Handle configuration commands."""
     from ..core import AssistantResponse
-    
+
     # Extract config changes from parameters
     config_changes = {k: v for k, v in parsed.parameters.items() if k not in ["target", "action"]}
-    
+
     if not config_changes:
         # Show current config
         return AssistantResponse(
@@ -170,10 +169,10 @@ async def handle_config(
                          "Use 'set <key>=<value>' to change settings.",
             confidence=parsed.confidence
         )
-    
+
     # Apply config changes
     changes_text = "\n".join(f"• {k} = {v}" for k, v in config_changes.items())
-    
+
     return AssistantResponse(
         response_text=f"✅ **Configuration Updated**\n\n{changes_text}",
         action_taken=True,
@@ -190,7 +189,7 @@ async def handle_help(
 ) -> AssistantResponse:
     """Handle help commands."""
     from ..core import AssistantResponse
-    
+
     help_text = """🤖 **Smart Assistant Help**
 
 **Available Commands:**
@@ -221,7 +220,7 @@ async def handle_help(
 - I remember context from our conversation
 - I can suggest next steps based on what you're doing
 """
-    
+
     return AssistantResponse(
         response_text=help_text,
         confidence=parsed.confidence,
@@ -238,7 +237,7 @@ async def handle_help(
 async def _query_organ(organ: str, parsed: ParsedCommand) -> AssistantResponse:
     """Query organ information."""
     from ..core import AssistantResponse
-    
+
     organ_info = {
         "D-Execution": {
             "description": "Task execution and agent orchestration",
@@ -265,7 +264,7 @@ async def _query_organ(organ: str, parsed: ParsedCommand) -> AssistantResponse:
             "features": ["real-time metrics", "alerting", "snapshots"]
         }
     }
-    
+
     if organ == "all":
         response = "📋 **Available Organs:**\n\n"
         for name, info in organ_info.items():
@@ -277,12 +276,12 @@ async def _query_organ(organ: str, parsed: ParsedCommand) -> AssistantResponse:
         response += f"Description: {info['description']}\n"
         response += f"Status: {info['status']}\n"
         if 'stats' in info:
-            response += f"\nStats:\n"
+            response += "\nStats:\n"
             for key, value in info['stats'].items():
                 response += f"  • {key}: {value}\n"
     else:
         response = f"❌ Organ '{organ}' not found. Available: {', '.join(organ_info.keys())}"
-    
+
     return AssistantResponse(
         response_text=response,
         confidence=parsed.confidence
@@ -292,7 +291,7 @@ async def _query_organ(organ: str, parsed: ParsedCommand) -> AssistantResponse:
 async def _query_metrics(target: str, parsed: ParsedCommand) -> AssistantResponse:
     """Query system metrics."""
     from ..core import AssistantResponse
-    
+
     metrics = {
         "cpu_usage": "45%",
         "memory_usage": "62%",
@@ -301,11 +300,11 @@ async def _query_metrics(target: str, parsed: ParsedCommand) -> AssistantRespons
         "requests_per_minute": 156,
         "average_response_time": "120ms"
     }
-    
+
     response = "📈 **System Metrics**\n\n"
     for key, value in metrics.items():
         response += f"• {key.replace('_', ' ').title()}: {value}\n"
-    
+
     return AssistantResponse(
         response_text=response,
         confidence=parsed.confidence,
@@ -323,17 +322,17 @@ def _query_session(
 ) -> AssistantResponse:
     """Query session information."""
     from ..core import AssistantResponse
-    
-    response = f"📱 **Session Information**\n\n"
+
+    response = "📱 **Session Information**\n\n"
     response += f"Session ID: {session.session_id}\n"
     response += f"User ID: {session.user_id or 'anonymous'}\n"
     response += f"Commands issued: {session.command_count}\n"
     response += f"Session age: {session.duration_seconds:.0f}s\n"
-    
+
     if conversation:
         response += f"\nConversation turns: {conversation.turn_count}\n"
         response += f"Context entities: {list(conversation.last_entities.keys())}\n"
-    
+
     return AssistantResponse(
         response_text=response,
         confidence=1.0

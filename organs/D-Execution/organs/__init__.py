@@ -25,7 +25,6 @@ from .arena_harness import (
     ScenarioResult,
     make_standard_scenarios,
 )
-
 from .tool_registry import ParameterSchema, ToolCall, ToolRegistry, ToolResult, ToolSchema
 
 _log = logging.getLogger(__name__)

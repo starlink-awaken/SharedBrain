@@ -8,7 +8,6 @@
 
 from __future__ import annotations
 
-import io
 import logging
 import tempfile
 from dataclasses import dataclass
@@ -61,25 +60,25 @@ class WhisperVoiceRecognizer:
     4. Timestamp alignment
     5. Streaming support (chunked processing)
     """
-    
+
     SUPPORTED_FORMATS = {".wav", ".mp3", ".m4a", ".flac", ".ogg"}
-    
+
     def __init__(self, config: RecognitionConfig | None = None) -> None:
         self.config = config or RecognitionConfig()
         self._model = None
         self._is_initialized = False
-        
+
     def initialize(self) -> bool:
         """Initialize the Whisper model."""
         try:
             import whisper
-            
+
             logger.info(
                 "Loading Whisper model: %s (device=%s)",
                 self.config.model_size,
                 self.config.device
             )
-            
+
             self._model = whisper.load_model(
                 self.config.model_size,
                 device=self.config.device
@@ -87,41 +86,41 @@ class WhisperVoiceRecognizer:
             self._is_initialized = True
             logger.info("Whisper model loaded successfully")
             return True
-            
+
         except ImportError:
             logger.error("Whisper not installed. Run: pip install openai-whisper")
             return False
         except Exception as e:
             logger.error("Failed to load Whisper model: %s", str(e))
             return False
-    
+
     def recognize_file(self, audio_path: str | Path) -> RecognitionResult | None:
         """Recognize speech from an audio file."""
         if not self._is_initialized:
             if not self.initialize():
                 return None
-        
+
         audio_path = Path(audio_path)
         if audio_path.suffix.lower() not in self.SUPPORTED_FORMATS:
             logger.error("Unsupported audio format: %s", audio_path.suffix)
             return None
-        
+
         try:
             import time
             start_time = time.time()
-            
+
             # Transcribe
             language = None if self.config.language == LanguageCode.AUTO else self.config.language.value
-            
+
             result = self._model.transcribe(
                 str(audio_path),
                 language=language,
                 task="transcribe",
                 verbose=False,
             )
-            
+
             duration = time.time() - start_time
-            
+
             # Calculate confidence (average of segment probabilities)
             segments = result.get("segments", [])
             if segments:
@@ -132,9 +131,9 @@ class WhisperVoiceRecognizer:
                 confidence = max(0.0, min(1.0, 1.0 + avg_confidence))
             else:
                 confidence = 0.0
-            
+
             detected_language = result.get("language", "unknown")
-            
+
             logger.info(
                 "Recognition complete: lang=%s, confidence=%.2f, duration=%.2fs, text_len=%d",
                 detected_language,
@@ -142,7 +141,7 @@ class WhisperVoiceRecognizer:
                 duration,
                 len(result["text"])
             )
-            
+
             return RecognitionResult(
                 text=result["text"].strip(),
                 language=detected_language,
@@ -154,23 +153,23 @@ class WhisperVoiceRecognizer:
                     "text": seg["text"],
                 } for seg in segments] if self.config.enable_timestamps else [],
             )
-            
+
         except Exception as e:
             logger.error("Recognition failed: %s", str(e))
             return None
-    
+
     def recognize_bytes(self, audio_bytes: bytes, format: str = "wav") -> RecognitionResult | None:
         """Recognize speech from audio bytes."""
         with tempfile.NamedTemporaryFile(suffix=f".{format}", delete=False) as f:
             f.write(audio_bytes)
             temp_path = f.name
-        
+
         try:
             result = self.recognize_file(temp_path)
             return result
         finally:
             Path(temp_path).unlink(missing_ok=True)
-    
+
     def get_supported_languages(self) -> list[str]:
         """Get list of supported language codes."""
         return [lang.value for lang in LanguageCode if lang != LanguageCode.AUTO]
@@ -178,7 +177,7 @@ class WhisperVoiceRecognizer:
 
 class VoiceIntentParser:
     """Parse voice text into structured intents."""
-    
+
     def __init__(self) -> None:
         self._patterns = {
             "create_task": ["create", "add", "new", "启动", "创建"],
@@ -186,19 +185,19 @@ class VoiceIntentParser:
             "execute_command": ["run", "execute", "执行", "运行"],
             "get_recommendation": ["recommend", "suggest", "建议", "推荐"],
         }
-    
+
     def parse_intent(self, text: str) -> tuple[str, float]:
         """Parse intent from recognized text."""
         text_lower = text.lower()
         scores = {}
-        
+
         for intent, keywords in self._patterns.items():
             score = sum(1 for kw in keywords if kw in text_lower)
             if score > 0:
                 scores[intent] = score / len(keywords)
-        
+
         if not scores:
             return "unknown", 0.0
-        
+
         best_intent = max(scores, key=scores.get)
         return best_intent, scores[best_intent]

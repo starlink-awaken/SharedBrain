@@ -11,8 +11,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from nucleus.Z_Microkernel.facades.state_facade import StateFacade
 from nucleus.Z_Microkernel.constants import LoggingConfig
+from nucleus.Z_Microkernel.facades.state_facade import StateFacade
 
 _log = LoggingConfig.setup_logging("state_example")
 
@@ -20,15 +20,15 @@ _log = LoggingConfig.setup_logging("state_example")
 async def demonstrate_state_management():
     """Demonstrate state management operations."""
     print("\n💾 State Management Examples\n")
-    
+
     # Get state manager for our domain
     state = StateFacade.get_manager(domain="D-Example")
-    
+
     # Example 1: Store simple value
     print("1️⃣  Storing simple value...")
     await state.store("username", "alice")
     print("   Stored: username = alice")
-    
+
     # Example 2: Store complex object
     print("\n2️⃣  Storing complex object...")
     user_profile = {
@@ -38,36 +38,36 @@ async def demonstrate_state_management():
         "settings": {"theme": "dark", "notifications": True}
     }
     await state.store("user:123", user_profile)
-    print(f"   Stored: user profile for ID 123")
-    
+    print("   Stored: user profile for ID 123")
+
     # Example 3: Retrieve values
     print("\n3️⃣  Retrieving values...")
     username = await state.retrieve("username")
     print(f"   username = {username}")
-    
+
     user = await state.retrieve("user:123")
     print(f"   user.name = {user.get('name')}")
     print(f"   user.roles = {user.get('roles')}")
-    
+
     # Example 4: Check existence
     print("\n4️⃣  Checking key existence...")
     exists = await state.exists("username")
     print(f"   'username' exists: {exists}")
-    
+
     not_exists = await state.exists("nonexistent_key")
     print(f"   'nonexistent_key' exists: {not_exists}")
-    
+
     # Example 5: Delete value
     print("\n5️⃣  Deleting value...")
     await state.delete("username")
     exists_after = await state.exists("username")
     print(f"   'username' exists after delete: {exists_after}")
-    
+
     # Example 6: List keys
     print("\n6️⃣  Listing keys...")
     keys = await state.list_keys(prefix="user:")
     print(f"   Keys with prefix 'user:': {keys}")
-    
+
     print("\n✅ State management examples completed!")
 
 

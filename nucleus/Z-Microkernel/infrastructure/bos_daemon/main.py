@@ -29,8 +29,8 @@ thread so we add zero new runtime dependencies.  FastAPI/uvicorn is already a
 project dependency but would be over-kill for a three-route health server.
 """
 
-import json
 import importlib
+import json
 import logging
 import os
 import signal

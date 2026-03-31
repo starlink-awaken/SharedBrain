@@ -11,11 +11,11 @@ Authority: D-Intelligence/AGENTS.md
 """
 
 from .system_handlers import (
-    handle_query,
     handle_action,
-    handle_help,
-    handle_status,
     handle_config,
+    handle_help,
+    handle_query,
+    handle_status,
 )
 
 __all__ = [

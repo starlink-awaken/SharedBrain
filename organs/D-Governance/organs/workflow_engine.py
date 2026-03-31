@@ -36,12 +36,12 @@ from typing import Any, TypeVar
 F = TypeVar("F", bound=Callable[..., object])
 
 try:
+    from nucleus.Z_Microkernel.organs.traced_decorator import traced
     from nucleus.Z_Spore.interfaces.trace_context import (
         TraceContext,
         get_current_trace,
         start_trace,
     )
-    from nucleus.Z_Microkernel.organs.traced_decorator import traced
 
     _TRACING_AVAILABLE = True
 except ImportError:

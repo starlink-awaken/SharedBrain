@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 pytest.skip("output_reshaper relocated to nucleus.Z_Microkernel during Phase 2", allow_module_level=True)
 
 """

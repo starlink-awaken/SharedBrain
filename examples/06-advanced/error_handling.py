@@ -7,26 +7,24 @@ Demonstrates robust error handling patterns in B-OS.
 
 import asyncio
 import sys
-from pathlib import Path
-from typing import Optional
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.constants import LoggingConfig
-from nucleus.Z_Microkernel.facades.state_facade import StateFacade
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = LoggingConfig.setup_logging("error_handling_example")
 
 
 class ErrorHandlingOrgan(BaseMembrane):
     """Demonstrates error handling patterns."""
-    
+
     async def on_birth(self, config: dict = None):
         self.retry_count = 3
         self.retry_delay = 1.0
-    
+
     # Pattern 1: Retry with exponential backoff
     async def retry_with_backoff(self, operation, max_retries: int = 3):
         """Execute operation with retry logic."""
@@ -36,13 +34,13 @@ class ErrorHandlingOrgan(BaseMembrane):
             except Exception as e:
                 if attempt == max_retries - 1:
                     raise
-                
+
                 delay = (2 ** attempt) * self.retry_delay
                 _log.warning(f"Attempt {attempt + 1} failed: {e}. Retrying in {delay}s...")
                 await asyncio.sleep(delay)
-    
+
     # Pattern 2: Graceful degradation
-    async def fetch_data_with_fallback(self, key: str) -> Optional[dict]:
+    async def fetch_data_with_fallback(self, key: str) -> dict | None:
         """Fetch data with multiple fallback strategies."""
         # Try primary source
         try:
@@ -54,7 +52,7 @@ class ErrorHandlingOrgan(BaseMembrane):
                 return result["data"]
         except Exception as e:
             _log.warning(f"Primary fetch failed: {e}")
-        
+
         # Try cache
         try:
             result = await self.call_uri(
@@ -66,41 +64,41 @@ class ErrorHandlingOrgan(BaseMembrane):
                 return result["data"]
         except Exception:
             pass
-        
+
         # Return default
         _log.warning(f"All fetch methods failed for {key}, returning default")
         return {"default": True, "key": key}
-    
+
     # Pattern 3: Circuit breaker
     def __init__(self):
         super().__init__()
         self.failure_count = 0
         self.circuit_open = False
         self.circuit_threshold = 5
-    
+
     async def call_with_circuit_breaker(self, operation):
         """Execute with circuit breaker pattern."""
         if self.circuit_open:
             raise Exception("Circuit breaker is OPEN")
-        
+
         try:
             result = await operation()
             self.failure_count = 0  # Reset on success
             return result
-        except Exception as e:
+        except Exception:
             self.failure_count += 1
             if self.failure_count >= self.circuit_threshold:
                 self.circuit_open = True
                 _log.error(f"Circuit breaker OPENED after {self.failure_count} failures")
             raise
-    
+
     # Pattern 4: Transaction rollback
     @asynccontextmanager
     async def transaction(self):
         """Context manager for transactional operations."""
         committed = False
         operations = []
-        
+
         try:
             yield operations
             committed = True
@@ -115,7 +113,7 @@ class ErrorHandlingOrgan(BaseMembrane):
         finally:
             if not committed:
                 _log.warning("Transaction rolled back")
-    
+
     async def _rollback_operation(self, op: dict):
         """Rollback a single operation."""
         op_type = op.get("type")
@@ -124,7 +122,7 @@ class ErrorHandlingOrgan(BaseMembrane):
                 "bos://D-Memory/delete",
                 {"key": op["key"]}
             )
-    
+
     # Pattern 5: Comprehensive error logging
     async def operation_with_logging(self, task_id: str):
         """Execute with comprehensive error context."""
@@ -133,26 +131,26 @@ class ErrorHandlingOrgan(BaseMembrane):
             "organ": self.__class__.__name__,
             "timestamp": asyncio.get_event_loop().time()
         }
-        
+
         try:
-            _log.info(f"Starting operation", extra={"context": context})
-            
+            _log.info("Starting operation", extra={"context": context})
+
             # Simulate work
             result = await self._do_work(task_id)
-            
-            _log.info(f"Operation completed", extra={
+
+            _log.info("Operation completed", extra={
                 "context": context,
                 "result": result
             })
             return result
-            
+
         except Exception as e:
             context["error"] = str(e)
             context["error_type"] = type(e).__name__
-            
-            _log.error(f"Operation failed", extra={"context": context}, exc_info=True)
+
+            _log.error("Operation failed", extra={"context": context}, exc_info=True)
             raise
-    
+
     async def _do_work(self, task_id: str):
         """Simulate work."""
         await asyncio.sleep(0.1)
@@ -162,10 +160,10 @@ class ErrorHandlingOrgan(BaseMembrane):
 async def demonstrate_patterns():
     """Demonstrate all error handling patterns."""
     print("\n🛡️ Error Handling Patterns\n")
-    
+
     organ = ErrorHandlingOrgan()
     await organ.on_birth()
-    
+
     # Pattern 1: Retry
     print("1️⃣  Retry with exponential backoff")
     try:
@@ -175,12 +173,12 @@ async def demonstrate_patterns():
         print(f"   Result: {result}")
     except Exception as e:
         print(f"   Failed after retries: {e}")
-    
+
     # Pattern 2: Graceful degradation
     print("\n2️⃣  Graceful degradation")
     data = await organ.fetch_data_with_fallback("nonexistent_key")
     print(f"   Data: {data}")
-    
+
     # Pattern 3: Circuit breaker
     print("\n3️⃣  Circuit breaker")
     for i in range(7):
@@ -190,7 +188,7 @@ async def demonstrate_patterns():
             )
         except Exception as e:
             print(f"   Attempt {i+1}: {e}")
-    
+
     # Pattern 4: Transaction
     print("\n4️⃣  Transaction with rollback")
     async with organ.transaction() as ops:
@@ -198,14 +196,14 @@ async def demonstrate_patterns():
         ops.append({"type": "store", "key": "temp1"})
         ops.append({"type": "store", "key": "temp2"})
         print(f"   Operations: {ops}")
-    
+
     # Pattern 5: Error logging
     print("\n5️⃣  Comprehensive error logging")
     try:
         await organ.operation_with_logging("task-123")
     except Exception as e:
         print(f"   Error caught: {e}")
-    
+
     print("\n✅ Error handling patterns demonstrated!")
 
 

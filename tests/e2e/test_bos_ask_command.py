@@ -17,8 +17,7 @@ import logging
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -60,10 +59,10 @@ class TestAskCommandRouting:
         """Mock daemon responses for testing."""
         with patch("bin.bos_cli.ask.bos_call") as mock_bos_call, \
              patch("bin.bos_cli.ask.make_request") as mock_request:
-            
+
             mock_bos_call.return_value = {"status": "success", "data": "mocked"}
             mock_request.return_value = {"status": "success", "data": "mocked"}
-            
+
             yield {"bos_call": mock_bos_call, "make_request": mock_request}
 
     def test_ask_health_query_routing(self):

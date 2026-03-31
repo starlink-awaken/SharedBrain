@@ -50,7 +50,6 @@ Override any value by setting the corresponding BOS_* / SHAREDBRAIN_* env var.
 _log = logging.getLogger(__name__)
 
 # Use centralized path resolver
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 
 class BosConfig(BaseMembrane):

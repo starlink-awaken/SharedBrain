@@ -6,8 +6,8 @@
 # ---
 """Facade: Re-export from Z-Spore interfaces (TD-023 migration)."""
 from nucleus.Z_Spore.interfaces.role_registry import (  # noqa: F401
-    _parse_frontmatter,
     AgentRole,
     RoleRegistry,
+    _parse_frontmatter,
     get_role_registry,
 )

@@ -24,7 +24,7 @@ import logging
 import os
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -42,7 +42,7 @@ except (ImportError, ModuleNotFoundError):
             return True
 
 
-from storage_dal import SQLiteError, SQLiteOperationalError, SQLiteRelationalProvider
+from storage_dal import SQLiteError, SQLiteRelationalProvider
 
 _log = logging.getLogger(__name__)
 
@@ -127,7 +127,7 @@ class EmotionSnapshot:
         intensity: float = 0.5,
         triggers: list[str] | None = None,
         secondary: list[EmotionLabel] | None = None,
-    ) -> "EmotionSnapshot":
+    ) -> EmotionSnapshot:
         """Create a snapshot from an emotion label using circumplex mapping."""
         if isinstance(label, str):
             try:
@@ -416,7 +416,7 @@ class EmotionalMemory(BaseMembrane):
     def get_timestamp_series(self, limit: int = 100) -> list[str]:
         """Get ISO timestamp series."""
         return [
-            datetime.fromtimestamp(s.timestamp, tz=timezone.utc).isoformat()
+            datetime.fromtimestamp(s.timestamp, tz=UTC).isoformat()
             for s in self._history[-limit:]
         ]
 

@@ -21,8 +21,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from nucleus.Z_Spore.interfaces.trace_context import TraceContext
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from nucleus.Z_Spore.interfaces.trace_context import TraceContext
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -174,7 +174,10 @@ class MetricsCollector(BaseMembrane):
         """
         import uuid  # already available in stdlib — fine as no-op
 
-        from nucleus.Z_Spore.interfaces.trace_context import TraceContext, TraceSpan  # noqa: PLC0415
+        from nucleus.Z_Spore.interfaces.trace_context import (  # noqa: PLC0415
+            TraceContext,
+            TraceSpan,
+        )
 
         trace = TraceContext(trace_id=str(uuid.uuid4()), root_span=endpoint)
         now = time.monotonic()

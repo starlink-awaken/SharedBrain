@@ -12,18 +12,18 @@ Authority: D-Intelligence/AGENTS.md
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import time
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
-from typing import Any, AsyncIterator, Callable
+from typing import Any
 
-from .types import CommandType
 from .command_parser import CommandParser, ParsedCommand
 from .context_manager import ContextManager, ConversationContext
-from .recommendation_engine import RecommendationEngine
 from .governance_integration import GovernanceIntegration
+from .recommendation_engine import RecommendationEngine
 from .session_manager import SessionManager
+from .types import CommandType
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +60,7 @@ class SmartAssistant:
     4. Intelligent recommendations
     5. Integration with all B-OS organs
     """
-    
+
     def __init__(self, config: AssistantConfig | None = None) -> None:
         self.config = config or AssistantConfig()
         self.command_parser = CommandParser()
@@ -68,30 +68,30 @@ class SmartAssistant:
         self.recommendation_engine = RecommendationEngine()
         self.governance = GovernanceIntegration(enabled=self.config.governance_check)
         self.session_manager = SessionManager()
-        
+
         self._command_handlers: dict[CommandType, Callable] = {}
         self._running = False
-        
+
     async def initialize(self) -> None:
         """Initialize the smart assistant."""
         logger.info("[SmartAssistant] Initializing...")
-        
+
         # Register default command handlers
         self._register_default_handlers()
-        
+
         # Initialize sub-components
         await self.governance.initialize()
-        
+
         self._running = True
         logger.info("[SmartAssistant] Initialized successfully")
-    
+
     async def shutdown(self) -> None:
         """Shutdown the smart assistant."""
         logger.info("[SmartAssistant] Shutting down...")
         self._running = False
         await self.governance.shutdown()
         logger.info("[SmartAssistant] Shutdown complete")
-    
+
     async def process_message(
         self,
         message: str,
@@ -111,22 +111,22 @@ class SmartAssistant:
             AssistantResponse with text and optional actions
         """
         start_time = time.time()
-        
+
         # Get or create session
         session = self.session_manager.get_or_create_session(session_id, user_id)
-        
+
         # Build conversation context
         conversation = self.context_manager.get_context(session.session_id)
-        
+
         # Parse command from message
         parsed = self.command_parser.parse(message, conversation)
-        
+
         logger.info(
             "[SmartAssistant] Parsed command: %s (confidence: %.2f)",
             parsed.command_type.value,
             parsed.confidence
         )
-        
+
         # Check governance permissions
         if self.config.governance_check and user_id:
             allowed = await self.governance.check_permission(
@@ -137,20 +137,20 @@ class SmartAssistant:
                     response_text="I don't have permission to perform this action. Please check your role permissions.",
                     confidence=1.0
                 )
-        
+
         # Handle low confidence
         if parsed.confidence < self.config.command_confidence_threshold:
             suggestions = self._generate_clarification_suggestions(parsed)
             return AssistantResponse(
-                response_text=f"I'm not sure what you mean. Did you want to:\n" + "\n".join(f"- {s}" for s in suggestions),
+                response_text="I'm not sure what you mean. Did you want to:\n" + "\n".join(f"- {s}" for s in suggestions),
                 suggestions=suggestions,
                 confidence=parsed.confidence,
                 context_used=bool(conversation)
             )
-        
+
         # Execute command
         response = await self._execute_command(parsed, session, conversation)
-        
+
         # Update context
         self.context_manager.add_turn(
             session.session_id,
@@ -158,19 +158,19 @@ class SmartAssistant:
             assistant_response=response.response_text,
             action_taken=response.action_taken
         )
-        
+
         # Add recommendations if enabled
         if self.config.enable_recommendations:
             recommendations = self.recommendation_engine.get_recommendations(
                 session, conversation, parsed
             )
             response.suggestions.extend([r.text for r in recommendations[:3]])
-        
+
         elapsed = time.time() - start_time
         logger.info("[SmartAssistant] Processed message in %.2fs", elapsed)
-        
+
         return response
-    
+
     async def process_message_stream(
         self,
         message: str,
@@ -182,7 +182,7 @@ class SmartAssistant:
         # For now, just yield the full response
         response = await self.process_message(message, session_id, user_id)
         yield response.response_text
-    
+
     def register_command_handler(
         self,
         command_type: CommandType,
@@ -191,17 +191,17 @@ class SmartAssistant:
         """Register a handler for a specific command type."""
         self._command_handlers[command_type] = handler
         logger.info("[SmartAssistant] Registered handler for %s", command_type.value)
-    
+
     def _register_default_handlers(self) -> None:
         """Register default command handlers."""
         from .handlers import (
-            handle_query,
             handle_action,
-            handle_help,
-            handle_status,
             handle_config,
+            handle_help,
+            handle_query,
+            handle_status,
         )
-        
+
         self._command_handlers = {
             CommandType.QUERY: handle_query,
             CommandType.ACTION: handle_action,
@@ -211,7 +211,7 @@ class SmartAssistant:
             CommandType.GREETING: self._handle_greeting,
             CommandType.UNKNOWN: self._handle_unknown,
         }
-    
+
     async def _execute_command(
         self,
         parsed: ParsedCommand,
@@ -220,20 +220,20 @@ class SmartAssistant:
     ) -> AssistantResponse:
         """Execute a parsed command."""
         handler = self._command_handlers.get(parsed.command_type)
-        
+
         if not handler:
             return AssistantResponse(
                 response_text=f"I'm not sure how to handle '{parsed.raw_text}'",
                 confidence=0.5
             )
-        
+
         try:
             import inspect
             if inspect.iscoroutinefunction(handler):
                 result = await handler(parsed, session, conversation, self)
             else:
                 result = handler(parsed, session, conversation, self)
-            
+
             if isinstance(result, AssistantResponse):
                 return result
             else:
@@ -243,14 +243,14 @@ class SmartAssistant:
                     action_result=result,
                     confidence=parsed.confidence
                 )
-                
+
         except Exception as e:
             logger.error("[SmartAssistant] Command execution error: %s", str(e))
             return AssistantResponse(
                 response_text=f"Sorry, I encountered an error: {str(e)}",
                 confidence=0.0
             )
-    
+
     def _handle_greeting(
         self,
         parsed: ParsedCommand,
@@ -269,7 +269,7 @@ class SmartAssistant:
             response_text=random.choice(greetings),
             confidence=1.0
         )
-    
+
     def _handle_unknown(
         self,
         parsed: ParsedCommand,
@@ -283,21 +283,21 @@ class SmartAssistant:
             suggestions=["help", "status", "list commands"],
             confidence=0.3
         )
-    
+
     def _generate_clarification_suggestions(self, parsed: ParsedCommand) -> list[str]:
         """Generate clarification suggestions for ambiguous commands."""
         suggestions = []
-        
+
         # Based on intent matching scores
         for intent, score in parsed.intent_scores.items():
             if score > 0.3 and score < self.config.command_confidence_threshold:
                 suggestions.append(f"{intent.value}? (confidence: {score:.0%})")
-        
+
         if not suggestions:
             suggestions = ["Get system status", "Show help", "List active organs"]
-        
+
         return suggestions[:3]
-    
+
     def get_stats(self) -> dict[str, Any]:
         """Get assistant statistics."""
         return {

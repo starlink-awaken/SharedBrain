@@ -15,8 +15,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -39,42 +40,42 @@ class DashboardProfiler:
     3. Bottleneck identification
     4. Optimization recommendations
     """
-    
+
     def __init__(self) -> None:
         self._metrics: list[PerformanceMetrics] = []
         self._active_timers: dict[str, float] = {}
-        
+
     def start_timer(self, operation: str) -> None:
         """Start timing an operation."""
         self._active_timers[operation] = time.perf_counter()
-        
+
     def end_timer(self, operation: str, metadata: dict | None = None) -> PerformanceMetrics:
         """End timing and record metrics."""
         if operation not in self._active_timers:
             raise ValueError(f"Timer not started for: {operation}")
-            
+
         start = self._active_timers.pop(operation)
         duration = (time.perf_counter() - start) * 1000
-        
+
         metric = PerformanceMetrics(
             operation=operation,
             duration_ms=duration,
             metadata=metadata or {}
         )
         self._metrics.append(metric)
-        
+
         logger.debug("[Profiler] %s took %.2fms", operation, duration)
         return metric
-    
+
     async def profile_dashboard_load(self, dashboard: Any) -> dict[str, Any]:
         """Profile complete dashboard load sequence."""
         results = {}
-        
+
         # Profile initialization
         self.start_timer("init")
         await dashboard.initialize()
         results["init"] = self.end_timer("init").duration_ms
-        
+
         # Profile metrics collection
         self.start_timer("metrics_collect")
         if hasattr(dashboard, 'metrics'):
@@ -82,36 +83,36 @@ class DashboardProfiler:
             await asyncio.sleep(0.2)
             dashboard.metrics.stop_collection()
         results["metrics_collect"] = self.end_timer("metrics_collect").duration_ms
-        
+
         # Profile snapshot generation
         self.start_timer("snapshot")
         snapshot = dashboard.get_snapshot()
         results["snapshot"] = self.end_timer("snapshot").duration_ms
-        
+
         # Profile alert evaluation
         self.start_timer("alerts")
         if hasattr(dashboard, 'alerts'):
             for rule in dashboard.alerts._rules.values():
                 dashboard.alerts.evaluate(rule.metric_path, 50.0)
         results["alerts"] = self.end_timer("alerts").duration_ms
-        
+
         return results
-    
+
     def get_slow_operations(self, threshold_ms: float = 100.0) -> list[PerformanceMetrics]:
         """Get operations slower than threshold."""
         return [m for m in self._metrics if m.duration_ms > threshold_ms]
-    
+
     def get_summary(self) -> dict[str, Any]:
         """Get performance summary."""
         if not self._metrics:
             return {"error": "No metrics recorded"}
-        
+
         operations = {}
         for m in self._metrics:
             if m.operation not in operations:
                 operations[m.operation] = []
             operations[m.operation].append(m.duration_ms)
-        
+
         summary = {}
         for op, times in operations.items():
             summary[op] = {
@@ -121,9 +122,9 @@ class DashboardProfiler:
                 "min_ms": min(times),
                 "max_ms": max(times),
             }
-        
+
         return summary
-    
+
     def reset(self) -> None:
         """Clear all metrics."""
         self._metrics.clear()
@@ -139,11 +140,11 @@ class DashboardOptimizer:
     3. Connection pooling
     4. Compression for WebSocket messages
     """
-    
+
     def __init__(self) -> None:
         self._cache: dict[str, tuple[Any, float]] = {}
         self._cache_ttl = 5.0
-        
+
     def optimize_metrics_data(
         self,
         metrics: dict[str, list],
@@ -151,17 +152,17 @@ class DashboardOptimizer:
     ) -> dict[str, list]:
         """Aggressive downsampling for performance."""
         optimized = {}
-        
+
         for path, points in metrics.items():
             if len(points) <= max_points:
                 optimized[path] = points
                 continue
-            
+
             # Keep only last N points for performance
             optimized[path] = points[-max_points:]
-        
+
         return optimized
-    
+
     def cached_metric_collection(
         self,
         collector: Callable,
@@ -171,27 +172,27 @@ class DashboardOptimizer:
         """Cache metric collection results."""
         now = time.time()
         ttl = ttl or self._cache_ttl
-        
+
         # Check cache
         if cache_key in self._cache:
             result, expiry = self._cache[cache_key]
             if now < expiry:
                 return result
-        
+
         # Collect and cache
         result = collector()
         self._cache[cache_key] = (result, now + ttl)
         return result
-    
+
     def clear_cache(self) -> None:
         """Clear all caches."""
         self._cache.clear()
-    
+
     def get_optimization_recommendations(self, profiler: DashboardProfiler) -> list[str]:
         """Generate optimization recommendations based on profiling."""
         recommendations = []
         slow_ops = profiler.get_slow_operations(threshold_ms=50.0)
-        
+
         for op in slow_ops:
             if "metrics" in op.operation.lower():
                 recommendations.append(
@@ -205,5 +206,5 @@ class DashboardOptimizer:
                 recommendations.append(
                     f"Optimize alert rule evaluation ({op.duration_ms:.1f}ms)"
                 )
-        
+
         return recommendations

@@ -12,19 +12,18 @@ Authority: D-Monitoring/AGENTS.md
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import Any
 
 try:
-    from fastapi import FastAPI, WebSocket, WebSocketDisconnect, APIRouter, Request
+    from fastapi import APIRouter, FastAPI, Request, WebSocket, WebSocketDisconnect
     from fastapi.responses import HTMLResponse, JSONResponse
     FASTAPI_AVAILABLE = True
 except ImportError:
     FASTAPI_AVAILABLE = False
 
-from .dashboard_v2 import DashboardV2
 from .alert_engine import AlertRule, AlertSeverity
+from .dashboard_v2 import DashboardV2
 from .frontend_components import DashboardFrontend
 
 logger = logging.getLogger(__name__)
@@ -39,53 +38,53 @@ class WebDashboardIntegration:
     3. Default alert rules
     4. Organ metric collectors
     """
-    
+
     def __init__(self, dashboard_v2: DashboardV2 | None = None) -> None:
         self.dashboard = dashboard_v2 or DashboardV2()
         self.frontend = DashboardFrontend()
         self._started = False
-        
+
     async def start(self) -> None:
         """Start Dashboard V2 services."""
         if self._started:
             return
-            
+
         # Register default organ collectors
         self._register_organ_collectors()
-        
+
         # Register default alert rules
         self._register_default_alert_rules()
-        
+
         # Start dashboard
         await self.dashboard.start()
         self._started = True
         logger.info("[WebDashboardIntegration] Started")
-    
+
     async def stop(self) -> None:
         """Stop Dashboard V2 services."""
         if not self._started:
             return
-            
+
         await self.dashboard.stop()
         self._started = False
         logger.info("[WebDashboardIntegration] Stopped")
-    
+
     def _register_organ_collectors(self) -> None:
         """Register metric collectors for all organs."""
         # D-Execution metrics
         self.dashboard.metrics.register_collector("D-Execution", self._collect_execution_metrics)
-        
+
         # D-Harvest metrics
         self.dashboard.metrics.register_collector("D-Harvest", self._collect_harvest_metrics)
-        
+
         # D-Gateway metrics
         self.dashboard.metrics.register_collector("D-Gateway", self._collect_gateway_metrics)
-        
+
         # D-Voice metrics
         self.dashboard.metrics.register_collector("D-Voice", self._collect_voice_metrics)
-        
+
         logger.info("[WebDashboardIntegration] Registered organ collectors")
-    
+
     def _register_default_alert_rules(self) -> None:
         """Register default alert rules."""
         rules = [
@@ -122,12 +121,12 @@ class WebDashboardIntegration:
                 severity=AlertSeverity.CRITICAL
             ),
         ]
-        
+
         for rule in rules:
             self.dashboard.alerts.register_rule(rule)
-        
+
         logger.info("[WebDashboardIntegration] Registered %d alert rules", len(rules))
-    
+
     def _collect_execution_metrics(self) -> dict[str, float]:
         """Collect D-Execution metrics."""
         try:
@@ -144,7 +143,7 @@ class WebDashboardIntegration:
                 "memory_usage": 0.0,
                 "disk_usage": 0.0,
             }
-    
+
     def _collect_harvest_metrics(self) -> dict[str, float]:
         """Collect D-Harvest metrics."""
         # Placeholder - in production would query actual harvest system
@@ -154,7 +153,7 @@ class WebDashboardIntegration:
             "failure_rate": 0.05,
             "throughput": 0.0,
         }
-    
+
     def _collect_gateway_metrics(self) -> dict[str, float]:
         """Collect D-Gateway metrics."""
         # Placeholder - in production would query actual gateway system
@@ -164,7 +163,7 @@ class WebDashboardIntegration:
             "error_rate": 0.0,
             "latency_ms": 0.0,
         }
-    
+
     def _collect_voice_metrics(self) -> dict[str, float]:
         """Collect D-Voice metrics."""
         # Placeholder - in production would query actual voice system
@@ -173,36 +172,36 @@ class WebDashboardIntegration:
             "active_sessions": 0.0,
             "processing_latency_ms": 0.0,
         }
-    
+
     def get_router(self) -> Any:
         """Get FastAPI router with Dashboard V2 endpoints."""
         if not FASTAPI_AVAILABLE:
             raise ImportError("FastAPI is required for Web Dashboard integration")
-        
-        from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-        
+
+        from fastapi import APIRouter, WebSocketDisconnect
+
         router = APIRouter(prefix="/dashboard-v2", tags=["dashboard-v2"])
-        
+
         @router.get("/", response_class=HTMLResponse)
         async def dashboard_page():
             """Serve Dashboard V2 HTML page."""
             return self.frontend.get_dashboard_html()
-        
+
         @router.websocket("/ws")
         async def websocket_endpoint(websocket: WebSocket):
             """WebSocket endpoint for real-time updates."""
             await websocket.accept()
             self.dashboard.register_websocket(websocket)
-            
+
             # Send initial snapshot
             snapshot = self.dashboard.get_snapshot()
             await websocket.send_json(snapshot)
-            
+
             try:
                 while True:
                     # Keep connection alive and handle client messages
                     data = await websocket.receive_json()
-                    
+
                     if data.get("action") == "ping":
                         await websocket.send_json({"type": "pong"})
                     elif data.get("action") == "get_snapshot":
@@ -213,18 +212,18 @@ class WebDashboardIntegration:
                         if alert_id:
                             self.dashboard.alerts.acknowledge_alert(alert_id)
                             await websocket.send_json({"type": "alert_acknowledged", "id": alert_id})
-                            
+
             except WebSocketDisconnect:
                 self.dashboard.unregister_websocket(websocket)
             except Exception as e:
                 logger.error("[WebSocket] Error: %s", str(e))
                 self.dashboard.unregister_websocket(websocket)
-        
+
         @router.get("/api/metrics")
         async def get_metrics():
             """Get current metrics snapshot."""
             return self.dashboard.get_snapshot()
-        
+
         @router.get("/api/alerts")
         async def get_alerts(active_only: bool = True, severity: str | None = None):
             """Get alerts."""
@@ -245,7 +244,7 @@ class WebDashboardIntegration:
                     for a in alerts
                 ]
             }
-        
+
         @router.post("/api/alerts/acknowledge")
         async def acknowledge_alert(request: Request):
             """Acknowledge an alert."""
@@ -253,15 +252,15 @@ class WebDashboardIntegration:
             alert_id = data.get("alert_id")
             if not alert_id:
                 return JSONResponse({"error": "alert_id required"}, status_code=400)
-            
+
             success = self.dashboard.alerts.acknowledge_alert(alert_id)
             return {"success": success}
-        
+
         @router.post("/api/alerts/rules")
         async def create_alert_rule(request: Request):
             """Create a new alert rule."""
             data = await request.json()
-            
+
             rule = AlertRule(
                 rule_id=data["rule_id"],
                 name=data["name"],
@@ -272,10 +271,10 @@ class WebDashboardIntegration:
                 cooldown_seconds=data.get("cooldown_seconds", 300),
                 enabled=data.get("enabled", True)
             )
-            
+
             self.dashboard.alerts.register_rule(rule)
             return {"success": True, "rule_id": rule.rule_id}
-        
+
         return router
 
 

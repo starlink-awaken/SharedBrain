@@ -20,6 +20,7 @@ from pathlib import Path
 # D-Extension Phase 3 依赖链未完成 - 这些模块尚未实现
 # 待办: plugin_base.py -> extension_interface.py -> extension_loader.py
 import pytest
+
 pytest.skip("D-Extension Phase 3 not complete: extension_interface depends on missing plugin_base", allow_module_level=True)
 
 # Add project root to path

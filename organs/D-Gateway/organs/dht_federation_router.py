@@ -17,8 +17,8 @@ import logging
 from dataclasses import dataclass
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.constants import DHTDefaults
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
@@ -139,7 +139,7 @@ discovery and routing. It enables:
                 timeout=httpx.Timeout(DHTDefaults.HTTP_TIMEOUT_SECONDS),
                 limits=limits,
             )
-            _log.debug(f"[DHTFederationRouter] HTTP connection pool initialized")
+            _log.debug("[DHTFederationRouter] HTTP connection pool initialized")
         else:
             self._http_client = None
 
@@ -190,7 +190,7 @@ discovery and routing. It enables:
             ValueError: If inputs are invalid.
         """
         self._validate_domain_resource(domain, resource)
-        
+
         if not self._routing_table:
             return None
 
@@ -224,7 +224,7 @@ discovery and routing. It enables:
             ValueError: If inputs are invalid.
         """
         self._validate_domain_resource(domain, resource)
-        
+
         key = DHTKey.from_uri(domain, resource)
         sorted_nodes = sorted(self._routing_table.values(), key=lambda n: n.node_hash)
 
@@ -276,7 +276,7 @@ discovery and routing. It enables:
             raise ValueError(f"Invalid action: exceeds max length {DHTDefaults.MAX_ACTION_LENGTH}, got {len(action)}")
         if not isinstance(payload, dict):
             raise ValueError(f"Invalid payload: must be dict, got {type(payload).__name__}")
-        
+
         # Check if local
         if self.is_local_domain(domain):
             _log.debug(f"[DHTFederationRouter] Local routing: {domain}/{resource}")

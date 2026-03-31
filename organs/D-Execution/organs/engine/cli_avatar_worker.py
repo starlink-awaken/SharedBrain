@@ -15,8 +15,6 @@ import os
 import threading
 import time
 
-from nucleus.Z_Spore.interfaces.synapse import AgentCard as SynapseAgentCard
-from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
     agent_ack,
     agent_receive,
@@ -27,6 +25,8 @@ from nucleus.Z_Microkernel.organs.capability_registry import (
     AgentCard as RegistryAgentCard,
 )
 from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+from nucleus.Z_Spore.interfaces.synapse import AgentCard as SynapseAgentCard
+from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 from organs.D_Execution.organs.engine.context_injector import ContextInjector
 from organs.D_Execution.organs.workspace_manager import WorkspaceManager
 

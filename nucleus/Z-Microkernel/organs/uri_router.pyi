@@ -3,11 +3,11 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Spore.interfaces.bos_uri import BOSUri as BOSUri
 from nucleus.Z_Microkernel.mesh.routing import LRUCache as LRUCache
 from nucleus.Z_Spore.engine.metrics import counter as counter
 from nucleus.Z_Spore.engine.metrics import gauge as gauge
 from nucleus.Z_Spore.engine.metrics import histogram as histogram
+from nucleus.Z_Spore.interfaces.bos_uri import BOSUri as BOSUri
 
 class CounterFallback:
     name: Incomplete

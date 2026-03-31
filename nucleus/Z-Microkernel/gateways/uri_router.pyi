@@ -3,8 +3,8 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 from nucleus.Z_Microkernel.mesh.routing import LRUCache as LRUCache
+from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 
 class URIRouter(IOrgan):
     metadata_path: str

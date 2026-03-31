@@ -18,13 +18,13 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.event_store import EventStore
 from nucleus.Z_Spore.interfaces.contracts import (
     DeadLetterRecord,
     InboxRecord,
     OutboxRecord,
     RetryRecord,
 )
-from nucleus.Z_Microkernel.organs.event_store import EventStore
 
 
 class DurableMessageBridge:

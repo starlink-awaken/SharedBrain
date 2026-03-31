@@ -147,7 +147,11 @@ class UserVeto(BaseMembrane):
     def _get_audit_trail(self) -> Any:
         if self._audit_trail is None:
             try:
-                from organs.D_Governance.organs.audit_trail import AuditTrail, AuditSeverity, OperationType
+                from organs.D_Governance.organs.audit_trail import (
+                    AuditSeverity,
+                    AuditTrail,
+                    OperationType,
+                )
                 self._audit_trail = AuditTrail()
                 self._audit_severity = AuditSeverity
                 self._audit_op_type = OperationType

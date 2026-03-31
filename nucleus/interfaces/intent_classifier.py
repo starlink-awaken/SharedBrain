@@ -6,8 +6,8 @@
 # ---
 """Facade: Re-export from Z-Spore interfaces (TD-023 migration)."""
 from nucleus.Z_Spore.interfaces.intent_classifier import (  # noqa: F401
-    ComplexityLevel,
     ClassificationResult,
+    ComplexityLevel,
     IntentClassifier,
 )
 

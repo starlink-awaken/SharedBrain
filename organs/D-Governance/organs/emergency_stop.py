@@ -119,11 +119,11 @@ class EmergencyStop(BaseMembrane):
     Use ``EmergencyStop.get_instance()`` for global shared state across the process.
     """
 
-    _instance: "EmergencyStop | None" = None
+    _instance: EmergencyStop | None = None
     _instance_lock = threading.Lock()
 
     @classmethod
-    def get_instance(cls) -> "EmergencyStop":
+    def get_instance(cls) -> EmergencyStop:
         """Get or create the singleton instance."""
         if cls._instance is None:
             with cls._instance_lock:
@@ -156,7 +156,11 @@ class EmergencyStop(BaseMembrane):
     def _get_audit_trail(self) -> Any:
         if self._audit_trail is None:
             try:
-                from organs.D_Governance.organs.audit_trail import AuditTrail, AuditSeverity, OperationType
+                from organs.D_Governance.organs.audit_trail import (
+                    AuditSeverity,
+                    AuditTrail,
+                    OperationType,
+                )
                 self._audit_trail = AuditTrail()
                 self._audit_severity = AuditSeverity
                 self._audit_op_type = OperationType

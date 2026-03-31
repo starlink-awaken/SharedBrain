@@ -15,7 +15,7 @@ Supported providers: elevenlabs, google, azure.
 from __future__ import annotations
 
 import logging
-from typing import Callable
+from collections.abc import Callable
 
 from ..interfaces.voice_io import VoiceConfig, VoiceOutputProvider
 

@@ -28,7 +28,6 @@ from organs.D_Governance.organs.ethical_governance import (
     TransparencyEngine,
 )
 
-
 # =============================================================================
 # FairnessAuditor — demographic parity
 # =============================================================================

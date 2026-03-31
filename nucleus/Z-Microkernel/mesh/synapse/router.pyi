@@ -4,8 +4,8 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
 __all__ = [
     "SynapseRouter",

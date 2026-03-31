@@ -49,7 +49,7 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
-_shared_instance: "ApprovalQueue | None" = None
+_shared_instance: ApprovalQueue | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -66,7 +66,7 @@ class RiskLevel(StrEnum):
     CRITICAL = "critical"
 
     @classmethod
-    def from_value(cls, value: str | None) -> "RiskLevel":
+    def from_value(cls, value: str | None) -> RiskLevel:
         """Parse a risk level from a string, defaulting to MEDIUM."""
         if value is None:
             return cls.MEDIUM
@@ -197,7 +197,7 @@ class ApprovalQueue(BaseMembrane):
         _log.info("ApprovalQueue initialised")
 
     @staticmethod
-    def get_instance() -> "ApprovalQueue":
+    def get_instance() -> ApprovalQueue:
         """Return the shared ApprovalQueue singleton."""
         global _shared_instance
         if _shared_instance is None:
@@ -218,7 +218,11 @@ class ApprovalQueue(BaseMembrane):
         """Lazily load AuditTrail to avoid circular imports."""
         if self._audit_trail is None:
             try:
-                from organs.D_Governance.organs.audit_trail import AuditTrail, AuditSeverity, OperationType
+                from organs.D_Governance.organs.audit_trail import (
+                    AuditSeverity,
+                    AuditTrail,
+                    OperationType,
+                )
 
                 self._audit_trail = AuditTrail()
                 self._audit_trail_severity = AuditSeverity

@@ -27,7 +27,6 @@ from nucleus.Z_Microkernel.constants import (
     DatabaseConfig,
     SQLiteConfig,
     StateMgmtDefaults,
-    TimeoutDefaults,
 )
 
 _log = logging.getLogger(__name__)
@@ -124,14 +123,14 @@ class StateMgmt:
 
         # Create persistent connection for better performance
         self._connection = sqlite3.connect(
-            db_path, 
+            db_path,
             check_same_thread=SQLiteConfig.DEFAULT_CHECK_SAME_THREAD,
             timeout=SQLiteConfig.DEFAULT_TIMEOUT
         )
-        
+
         # Apply SQLite optimizations
         SQLiteConfig.apply_optimizations(self._connection)
-        
+
         # Initialize schema
         self._init_schema()
 
@@ -198,7 +197,7 @@ class StateMgmt:
             raise ValueError(f"Invalid to_state: exceeds max length {StateMgmtDefaults.MAX_STATE_LENGTH}, got {len(to_state)}")
         if not isinstance(state_type, StateType):
             raise ValueError(f"Invalid state_type: must be StateType enum, got {type(state_type).__name__}")
-        
+
         metadata = metadata or {}
 
         # Get current state

@@ -76,7 +76,6 @@ class VectorMemoryGateway(BaseMembrane):
         self.secret_key = os.environ.get("BOS_MEMORY_SECRET", "dev_secret_key_123").encode()
 
         # Use BOS_ROOT environment variable if available, otherwise assume we are in organs/D-Memory/organs
-        from pathlib import Path
 
         # Use centralized path resolver
         from nucleus.Z_Microkernel.organs.paths import ProjectPaths

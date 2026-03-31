@@ -10,6 +10,7 @@ Summary: Leviathan Command Center - Interactive Textual TUI.
 from __future__ import annotations
 
 import asyncio
+
 from textual.app import App, ComposeResult
 from textual.containers import Container, Vertical
 from textual.css.query import NoMatches, TooManyMatches

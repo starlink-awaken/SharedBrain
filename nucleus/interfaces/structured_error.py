@@ -6,8 +6,8 @@
 # ---
 """Facade: Re-export from Z-Spore interfaces (TD-023 migration)."""
 from nucleus.Z_Spore.interfaces.structured_error import (  # noqa: F401
-    ErrorSeverity,
-    ErrorDomain,
     BosError,
     ErrorCatalog,
+    ErrorDomain,
+    ErrorSeverity,
 )

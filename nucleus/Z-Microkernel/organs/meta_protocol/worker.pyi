@@ -3,13 +3,13 @@ from typing import Any
 
 from _typeshed import Incomplete
 
+from nucleus.Z_Microkernel.organs.meta_protocol.service import (
+    MetaProtocolService as MetaProtocolService,
+)
 from nucleus.Z_Spore.interfaces import AgentCard as _BaseAgentCard
 from nucleus.Z_Spore.interfaces import ISynapseWorker as ISynapseWorker
 from nucleus.Z_Spore.interfaces import MessageEnvelope as MessageEnvelope
 from nucleus.Z_Spore.interfaces import Receipt as _BaseReceipt
-from nucleus.Z_Microkernel.organs.meta_protocol.service import (
-    MetaProtocolService as MetaProtocolService,
-)
 
 @dataclass
 class AgentCard(_BaseAgentCard):

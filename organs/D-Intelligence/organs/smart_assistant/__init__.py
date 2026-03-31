@@ -11,13 +11,13 @@ Authority: D-Intelligence/AGENTS.md
 ---
 """
 
-from .core import SmartAssistant, AssistantConfig
 from .command_parser import CommandParser, ParsedCommand
-from .types import CommandType
 from .context_manager import ContextManager, ConversationContext
-from .recommendation_engine import RecommendationEngine, Recommendation
+from .core import AssistantConfig, SmartAssistant
 from .governance_integration import GovernanceIntegration
-from .session_manager import SessionManager, AssistantSession
+from .recommendation_engine import Recommendation, RecommendationEngine
+from .session_manager import AssistantSession, SessionManager
+from .types import CommandType
 
 __all__ = [
     "SmartAssistant",

@@ -40,10 +40,11 @@ from typing import Any
 # ---------------------------------------------------------------------------
 # Bootstrap: ensure project root on sys.path
 # ---------------------------------------------------------------------------
-
 from bin.bos_daemon.bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
+
+from datetime import UTC
 
 from nucleus.Z_Spore.interfaces.surface_contract import SurfaceContract
 
@@ -1665,12 +1666,12 @@ async def api_calendar_list(
             content={"status": "error", "detail": "CalendarTool not configured"},
         )
 
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     if not start_date:
-        start_date = datetime.now(timezone.utc).isoformat()
+        start_date = datetime.now(UTC).isoformat()
     if not end_date:
-        end_date = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
+        end_date = (datetime.now(UTC) + timedelta(days=7)).isoformat()
 
     try:
         from organs.D_Gateway.tools.calendar_tool import tool_calendar_get_events
@@ -1739,7 +1740,7 @@ async def api_tasks_list(
 
     def _list() -> dict:
         try:
-            from organs.D_Gateway.interfaces.tools.tasks_tool import ToolRequest as _TR, ToolConfig as _TC
+            from organs.D_Gateway.interfaces.tools.tasks_tool import ToolRequest as _TR
             tr = _TR(tool_name="tasks", action="list", params={"filter": filter}, context={})
             result = tool.execute(tr)
             return {"success": result.success, "data": result.data, "count": len(result.data) if result.data else 0}
@@ -1922,7 +1923,7 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                 await websocket.send_text(json.dumps({"type": "auth_error", "message": "Invalid token"}))
                 await websocket.close(code=4001)
                 return
-        except asyncio.TimeoutError:
+        except TimeoutError:
             await websocket.close(code=4002, reason="Auth timeout")
             return
 
@@ -1951,7 +1952,7 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                 data = json.loads(msg)
                 if data.get("type") == "ping":
                     await websocket.send_text(json.dumps({"type": "pong", "ts": time.time()}))
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 # Send heartbeat
                 await websocket.send_text(json.dumps({"type": "heartbeat", "ts": time.time()}))
     except WebSocketDisconnect:

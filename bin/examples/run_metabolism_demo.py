@@ -36,7 +36,6 @@ import threading
 import time
 
 from bin.examples.bootstrap import ensure_project_root_on_sys_path
-from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
     _ensure_db,
     agent_receive_envelopes,
@@ -44,6 +43,7 @@ from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
 )
 from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from organs.D_Execution.organs.engine.internal_llm_worker import InternalLlmWorker
 
 BOS_ROOT = str(ensure_project_root_on_sys_path())

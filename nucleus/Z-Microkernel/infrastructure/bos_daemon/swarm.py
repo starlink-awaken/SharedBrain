@@ -196,9 +196,9 @@ def _run_passive_worker(worker_id: str, persona: str, capabilities: list[str]) -
     synapse_id = None
 
     try:
+        from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
         from nucleus.Z_Spore.interfaces.synapse import AgentCard as SynapseAgentCard
         from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker
-        from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
 
         # Create a minimal ISynapseWorker adapter for this process worker
         class ProcessWorkerAdapter(ISynapseWorker):

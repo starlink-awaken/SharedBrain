@@ -73,12 +73,12 @@ import uuid
 from collections.abc import Callable
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Spore.interfaces.possession import (
     IPossessionManager,
     PossessionSession,
     PossessionState,
 )
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 __all__ = [
     "PossessionManager",

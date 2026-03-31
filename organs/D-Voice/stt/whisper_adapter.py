@@ -98,7 +98,6 @@ class WhisperAdapter:
 
         try:
             if _fwhisper is not None:
-                import numpy as np
 
                 audio_np = self._bytes_to_np(audio_data)
                 segments, info = self._model.transcribe(
@@ -114,7 +113,6 @@ class WhisperAdapter:
                     language=info.language,
                 )
             else:
-                import numpy as np
 
                 audio_np = self._bytes_to_np(audio_data)
                 result = self._model.transcribe(
@@ -182,7 +180,7 @@ class WhisperAdapter:
             _log.info("Whisper model unloaded")
 
     @staticmethod
-    def _bytes_to_np(audio_bytes: bytes) -> "np.ndarray":
+    def _bytes_to_np(audio_bytes: bytes) -> np.ndarray:
         """Convert PCM 16-bit audio bytes to a float32 numpy array."""
         import numpy as np
 

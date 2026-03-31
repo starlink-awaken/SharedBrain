@@ -8,6 +8,7 @@ from nucleus.interfaces.lineage_compat import (
 )
 from nucleus.interfaces.possession import PossessionSession
 from nucleus.interfaces.worker_context import WorkerContext
+
 # D-Extension Phase 3: extension_interface depends on missing plugin_base
 # extension_interface was moved to D-Extension but its dependency chain is incomplete
 # This test requires ExtensionManifest which is blocked by D-Extension Phase 3

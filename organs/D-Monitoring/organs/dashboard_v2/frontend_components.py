@@ -15,7 +15,7 @@ from __future__ import annotations
 
 class DashboardFrontend:
     """Dashboard 2.0 frontend components."""
-    
+
     @staticmethod
     def get_dashboard_html() -> str:
         """Get complete dashboard HTML with embedded JS/CSS."""
@@ -74,7 +74,7 @@ class DashboardFrontend:
     {DashboardFrontend._get_js()}
 </body>
 </html>"""
-    
+
     @staticmethod
     def _get_css() -> str:
         """Get embedded CSS styles."""
@@ -201,7 +201,7 @@ class DashboardFrontend:
             
             .updating { animation: pulse 0.5s ease-in-out; }
         </style>"""
-    
+
     @staticmethod
     def _get_js() -> str:
         """Get embedded JavaScript."""

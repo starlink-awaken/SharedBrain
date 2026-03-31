@@ -276,7 +276,7 @@ class SchemaValidator:
             ValueError: 如果表达式包含不安全操作
         """
         import operator
-        
+
         try:
             tree = ast.parse(expression.strip(), mode='eval')
         except SyntaxError as e:

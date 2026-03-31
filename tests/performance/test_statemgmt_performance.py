@@ -17,7 +17,6 @@ import logging
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -30,7 +29,7 @@ class TestStateTransitionPerformance:
     @pytest.fixture
     def state_mgmt(self, tmp_path):
         """Create StateMgmt with temporary database."""
-        from nucleus.Z_Microkernel.organs.state_mgmt import StateMgmt, StateType
+        from nucleus.Z_Microkernel.organs.state_mgmt import StateMgmt
 
         db_path = str(tmp_path / "state_mgmt.db")
         mgmt = StateMgmt(db_path=db_path)
@@ -137,7 +136,7 @@ class TestStateQueryPerformance:
         Target: < 50ms for 1000 records
         """
         from nucleus.Z_Microkernel.organs.state_mgmt import StateType
-        
+
         mgmt = state_mgmt_with_data
 
         # Add more history to one entity

@@ -81,13 +81,13 @@ except ImportError:
 
 
 try:
+    from nucleus.Z_Microkernel.organs.traced_decorator import traced as _traced
     from nucleus.Z_Spore.interfaces.trace_context import (
         TraceContext,
         clear_trace,
         get_current_trace,
         start_trace,
     )
-    from nucleus.Z_Microkernel.organs.traced_decorator import traced as _traced
 
     _TRACING_AVAILABLE = True
 except ImportError:  # pragma: no cover

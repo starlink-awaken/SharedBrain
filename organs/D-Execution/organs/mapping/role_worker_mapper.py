@@ -45,7 +45,9 @@ except ImportError:  # pragma: no cover
     _STRUCTURED_ERRORS_AVAILABLE = False
 
 try:
-    from nucleus.Z_Spore.interfaces.structured_errors import WorkerExecutionError as _WorkerExecutionError
+    from nucleus.Z_Spore.interfaces.structured_errors import (
+        WorkerExecutionError as _WorkerExecutionError,
+    )
 
     _TD004_AVAILABLE = True
 except ImportError:  # pragma: no cover

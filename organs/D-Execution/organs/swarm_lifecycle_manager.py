@@ -30,6 +30,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Spore.interfaces.swarm import (
     ISwarmLifecycle,
     TaskResult,
@@ -37,7 +38,6 @@ from nucleus.Z_Spore.interfaces.swarm import (
     WorkerHandle,
     WorkerState,
 )
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.engine.worker_cluster_coordinator import (
     WorkerClusterCoordinator,
 )

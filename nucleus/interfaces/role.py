@@ -16,7 +16,7 @@ from __future__ import annotations
 from nucleus.Z_Spore.interfaces.role import (  # noqa: F401
     ActionType,
     IRole,
+    Permission,
     Role,
     SoulSchema,
-    Permission,
 )

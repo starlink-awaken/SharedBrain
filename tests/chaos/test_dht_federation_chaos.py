@@ -12,9 +12,7 @@ Summary: 'Chaos engineering tests for DHT Federation resilience.'
 
 from __future__ import annotations
 
-import asyncio
 import logging
-from typing import Any
 
 import pytest
 
@@ -92,7 +90,7 @@ class TestNodePartitionRecovery:
         # Re-add node
         import hashlib
 
-        node_hash = hashlib.sha256("node-beta".encode()).hexdigest()
+        node_hash = hashlib.sha256(b"node-beta").hexdigest()
         node = DHTNode(
             node_id="node-beta",
             endpoint="http://beta:7420",
@@ -244,7 +242,7 @@ class TestRingInconsistency:
         # Ring should contain all nodes (order in storage doesn't matter)
         hashes = [n.node_hash for n in router._routing_table.values()]
         assert len(hashes) == 11  # local + 10 added
-        
+
         # Verify find_responsible_node works correctly
         for i in range(10):
             node = router.find_responsible_node("D-Execution", f"task-{i}")
@@ -309,7 +307,7 @@ class TestSplitBrain:
         # Add same node to both (simulating inconsistent state)
         import hashlib
 
-        node_hash = hashlib.sha256("shared-node".encode()).hexdigest()
+        node_hash = hashlib.sha256(b"shared-node").hexdigest()
         node = DHTNode(
             node_id="shared-node",
             endpoint="http://shared:7420",
@@ -397,7 +395,7 @@ class TestEdgeCases:
 
         import hashlib
 
-        node_hash = hashlib.sha256("node-b".encode()).hexdigest()
+        node_hash = hashlib.sha256(b"node-b").hexdigest()
         node = DHTNode(
             node_id="node-b",
             endpoint="http://b:7420",

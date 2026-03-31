@@ -27,9 +27,9 @@ import sqlite3
 import uuid
 from typing import Any
 
-from nucleus.Z_Spore.interfaces.role import Role
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+from nucleus.Z_Spore.interfaces.role import Role
 
 _log = logging.getLogger(__name__)
 

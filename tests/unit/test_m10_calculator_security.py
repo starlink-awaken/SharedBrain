@@ -27,7 +27,7 @@ import pytest
 if importlib.util.find_spec("config.plugins.examples.calculator") is None:
     pytest.skip("Calculator plugin not yet implemented (D-Extension Phase 3)", allow_module_level=True)
 
-from config.plugins.examples.calculator import CalculatorPlugin, safe_eval
+from config.plugins.examples.calculator import CalculatorPlugin
 
 # ---------------------------------------------------------------------------
 # Helpers

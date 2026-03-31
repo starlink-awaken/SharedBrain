@@ -48,11 +48,9 @@ Tags:
 执行模式: direct_exec (shell) | subprocess (args) | python (exec) | mcp_bridge
 """
 
-import io
 import logging
 import os
 import subprocess
-import sys
 import threading
 import time
 from typing import Any

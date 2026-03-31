@@ -18,10 +18,8 @@ import logging
 import time
 from typing import Any
 
+from .alert_engine import AlertEngine
 from .metrics_collector import MetricsCollector
-from .alert_engine import AlertEngine, AlertRule
-from .performance_optimizer import PerformanceOptimizer
-from .performance_profiler import DashboardProfiler
 
 logger = logging.getLogger(__name__)
 
@@ -35,30 +33,30 @@ class DashboardV2:
     3. Customizable layouts
     4. Multi-organ visibility
     """
-    
+
     def __init__(self) -> None:
         self.metrics = MetricsCollector()
         self.alerts = AlertEngine()
         self._websockets: set[Any] = set()
         self._running = False
         self._broadcast_interval = 1.0
-        
+
     async def start(self) -> None:
         """Start dashboard services."""
         self._running = True
-        
+
         asyncio.create_task(self.metrics.start_collection(interval_seconds=5.0))
         asyncio.create_task(self._alert_loop())
         asyncio.create_task(self._websocket_broadcaster())
-        
+
         logger.info("[DashboardV2] Started")
-    
+
     async def stop(self) -> None:
         """Stop dashboard services."""
         self._running = False
         self.metrics.stop_collection()
         logger.info("[DashboardV2] Stopped")
-    
+
     async def _alert_loop(self) -> None:
         """Continuously evaluate metrics against alert rules."""
         while self._running:
@@ -67,12 +65,12 @@ class DashboardV2:
                     if points:
                         latest = points[-1]
                         self.alerts.evaluate(metric_path, latest.value)
-                
+
                 await asyncio.sleep(1.0)
             except Exception as e:
                 logger.error("[DashboardV2] Alert loop error: %s", str(e))
                 await asyncio.sleep(5.0)
-    
+
     async def _websocket_broadcaster(self) -> None:
         """Broadcast metrics to connected WebSocket clients."""
         while self._running:
@@ -80,7 +78,7 @@ class DashboardV2:
                 if self._websockets:
                     data = self._build_broadcast_data()
                     message = json.dumps(data)
-                    
+
                     disconnected = set()
                     for ws in self._websockets:
                         try:
@@ -90,14 +88,14 @@ class DashboardV2:
                                 await ws.send(message)
                         except Exception:
                             disconnected.add(ws)
-                    
+
                     self._websockets -= disconnected
-                
+
                 await asyncio.sleep(self._broadcast_interval)
             except Exception as e:
                 logger.error("[DashboardV2] Broadcaster error: %s", str(e))
                 await asyncio.sleep(5.0)
-    
+
     def _build_broadcast_data(self) -> dict[str, Any]:
         """Build broadcast message."""
         return {
@@ -118,17 +116,17 @@ class DashboardV2:
                 for a in self.alerts.get_active_alerts()
             ]
         }
-    
+
     def register_websocket(self, websocket: Any) -> None:
         """Register a WebSocket connection."""
         self._websockets.add(websocket)
         logger.info("[DashboardV2] WebSocket registered (total=%d)", len(self._websockets))
-    
+
     def unregister_websocket(self, websocket: Any) -> None:
         """Unregister a WebSocket connection."""
         self._websockets.discard(websocket)
         logger.info("[DashboardV2] WebSocket unregistered (total=%d)", len(self._websockets))
-    
+
     def get_snapshot(self) -> dict[str, Any]:
         """Get current dashboard snapshot."""
         return {
