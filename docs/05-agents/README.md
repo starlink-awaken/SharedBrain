@@ -28,34 +28,34 @@ SharedBrain 支持多 Agent 协作，本指南帮助您配置和使用各类 AI 
 | [快速配置](01-getting-started/quick-setup.md) | 5 分钟配置第一个 Agent | 5 min |
 
 ### 📖 使用指南
-各类 Agent 的详细使用说明：
+> ⚠️ **Under Construction** — 详细使用指南暂未完成，预计在下个版本提供。
 
 | 文档 | 描述 | 适用场景 |
 |------|------|---------|
-| [Claude 使用指南](02-guides/claude-guide.md) | Claude 最佳实践 | 代码开发 |
-| [Gemini 使用指南](02-guides/gemini-guide.md) | Gemini 配置与使用 | 分析研究 |
-| [多 Agent 协作](02-guides/multi-agent.md) | Agent 间协作模式 | 复杂任务 |
-| [Agent 选择指南](02-guides/agent-selection.md) | 如何选择合适的 Agent | 任务分配 |
+| Claude 使用指南 | Claude 最佳实践 | 代码开发 |
+| Gemini 使用指南 | Gemini 配置与使用 | 分析研究 |
+| 多 Agent 协作 | Agent 间协作模式 | 复杂任务 |
+| Agent 选择指南 | 如何选择合适的 Agent | 任务分配 |
 
 ### ⚙️ 配置参考
-配置文件模板和示例：
+> ⚠️ **Under Construction** — 详细配置参考暂未完成，预计在下个版本提供。
 
 | 文档 | 描述 |
 |------|------|
-| [Claude 配置](03-configs/claude-config.md) | `.claude/settings.local.json` |
-| [Gemini 配置](03-configs/gemini-config.md) | `.gemini/settings.json` |
-| [Serena 配置](03-configs/serena-config.md) | `.serena/project.yml` |
-| [MCP 配置](03-configs/mcp-config.md) | MCP 工具配置 |
+| Claude 配置 | `.claude/settings.local.json` |
+| Gemini 配置 | `.gemini/settings.json` |
+| Serena 配置 | `.serena/project.yml` |
+| MCP 配置 | MCP 工具配置 |
 
 ### 🤖 Agent 列表
-系统中注册的 Agent：
+> ⚠️ **Under Construction** — Agent 详细文档暂未实现。
 
 | Agent | 角色 | 文档 |
 |-------|------|------|
-| @Prime | 架构师 | [prime.md](04-agents/prime.md) |
-| @Builder | 开发者 | [builder.md](04-agents/builder.md) |
-| @SRE | 运维工程师 | [sre.md](04-agents/sre.md) |
-| @Researcher | 研究员 | [researcher.md](04-agents/researcher.md) |
+| @Prime | 架构师 | `TODO: implement` |
+| @Builder | 开发者 | `TODO: implement` |
+| @SRE | 运维工程师 | `TODO: implement` |
+| @Researcher | 研究员 | `TODO: implement` |
 
 ---
 
@@ -64,10 +64,10 @@ SharedBrain 支持多 Agent 协作，本指南帮助您配置和使用各类 AI 
 | 我想... | 查看 |
 |--------|------|
 | 了解 Agent 系统 | [Agent 概述](01-getting-started/overview.md) |
-| 配置 Claude | [Claude 使用指南](02-guides/claude-guide.md) |
-| 配置 Gemini | [Gemini 使用指南](02-guides/gemini-guide.md) |
-| 多 Agent 协作 | [多 Agent 协作](02-guides/multi-agent.md) |
-| 查看配置示例 | [配置参考](03-configs/) |
+| 配置 Claude | [快速配置](01-getting-started/quick-setup.md) |
+| 配置 Gemini | [快速配置](01-getting-started/quick-setup.md) |
+| 多 Agent 协作 | 详见 Agent 概述（即将推出） |
+| 查看配置示例 | [开发者文档](../../02-developers/README.md) |
 
 ---
 

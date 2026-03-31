@@ -58,9 +58,8 @@ export GEMINI_API_KEY="your-api-key"
 
 ## 🎯 下一步
 
-- [Claude 使用指南](../02-guides/claude-guide.md)
-- [Gemini 使用指南](../02-guides/gemini-guide.md)
-- [多 Agent 协作](../02-guides/multi-agent.md)
+> ⚠️ **Under Construction** — 详细使用指南暂未完成，预计在下个版本提供。
+> 如需进一步配置，请参考 [Agent 概述](overview.md) 或 [开发者文档](../../02-developers/README.md)。
 
 ---
 

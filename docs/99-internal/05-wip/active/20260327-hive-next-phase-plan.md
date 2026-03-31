@@ -157,7 +157,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 - queen / assembly 对 federated ownership 的桥接
 - owner domain：`D-Governance` 持有 `FamilyHiveNode`、`DeliberationSession`、`Proposal`、`Vote`、`DeliberationOutcome`；`D-Genesis` 只保留 queen / assembly bootstrap bridge
 - blast radius：默认 `family`；只有跨 family hive 的 deliberation / federation 才升级到 `cluster`
-- 与第一运行时 slice 的关系：建立在 `Multimodal Surface Mesh × Continuity Plane` 已冻结的 continuity vocabulary 之上，消费 typed continuity artifacts，但不改写 `TaskRecord` 或 `D-Execution` continuity ownership
+- 与第一运行时 slice 的关系：建立在 `Multimodal Surface Mesh × Continuity Plane` 已冻结的 continuity vocabulary 之上，消费 `D-Continuity` 的 typed continuity artifacts，并保持 live handoff execution truth（`TaskRecord`）仍由 `D-Execution` 持有
 - success criteria：
   - family membership / delegation / deliberation / federation 都能回溯到 canonical owner domain 与 BOS-URI surface
   - sovereignty / consent / governance scope 在任何 `family` / `cluster` 级动作前都已显式声明
@@ -165,7 +165,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 - validation plan：
   - `python3 -m pytest tests/unit/organs/D-Genesis/test_queen_system.py -q --override-ini="addopts="`
   - `rg -n "class FamilyHiveNode|class DeliberationSession|bos://hive/members|bos://hive/delegate|bos://hive/revoke|bos://hive/deliberate|bos://hive/federate|bos://hive/insights" organs/D-Governance/organs/family_hive.py organs/D-Governance/organs/collective_mind.py organs/D-Genesis/organs/queen_system.py`
-  - `rg -n "FamilyHiveNode|DeliberationSession|default blast radius is \`family\`|TaskRecord" docs/20-architecture/41-hive-continuum-contract-map.md`
+  - `rg -n "FamilyHiveNode|DeliberationSession|DecisionProposalRecord|default blast radius is \`family\`" docs/20-architecture/41-hive-continuum-contract-map.md`
 
 ### 3.4 Legacy Continuity Subplane
 
@@ -177,13 +177,13 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 - credential-transfer exclusion
 - owner domain：`D-Memory` 持有 `MemoryExportRecord` 与 export / transfer / archive / restore 语义；credential transfer 明确不在该 slice 内
 - blast radius：默认 `node`；governed transfer / restore 可扩大到 `family`；`cluster` 级 archive / restore 需要单独治理审批
-- 与第一运行时 slice 的关系：沿用 `Multimodal Surface Mesh × Continuity Plane` 的 typed continuity artifact discipline，但不把 session / execution truth 从 `D-Execution` 迁走
+- 与第一运行时 slice 的关系：沿用 `Multimodal Surface Mesh × Continuity Plane` 的 typed continuity artifact discipline，但不重写 `D-Continuity` continuity truth ownership，也不把 credential transfer 并入 continuity truth
 - success criteria：
   - export / transfer / archive / restore 语义显式、可审计、可回滚
   - credential transfer 继续被排除在 continuity slice 之外
   - validation evidence 在 runtime work 开始前已冻结，并写明 `D-Memory` focused tests 的增补要求
 - validation plan：
-  - `rg -n "class MemoryExportRecord|bos://memory/export|bos://transfer|bos://archive|bos://restore" organs/D-Memory/organs/legacy_keeper.py`
+  - `rg -n "class MemoryExportRecord|class IdentityTransferPackage|class EternalArchive|bos://memory/export|bos://memory/transfer|bos://memory/archive|bos://memory/restore" organs/D-Memory/organs/legacy_keeper.py`
   - `rg -n "MemoryExportRecord|default blast radius is \`node\`|continuity is transferable; credentials are not" docs/20-architecture/41-hive-continuum-contract-map.md`
   - runtime kickoff 前补齐 `tests/unit/organs/D-Memory/` 下针对 `legacy_keeper.py` 的 focused unit coverage
 
@@ -214,8 +214,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 
 `Multimodal Surface Mesh × Continuity Plane`
 
-- truth objects: `TaskRecord` for live handoff execution, plus typed continuity artifacts such as `SessionState`, `MigrationManifest`, and `ConflictRecord`
-- owner domain: `D-Execution` owns canonical runtime / continuity truth; `D-Voice` / `D-Gateway` / `bin/` remain surface owners only
+- truth objects: `D-Continuity` typed continuity artifacts such as `SessionState`, `SessionContinuityArtifact`, `SessionContinuityProjection`, `MigrationManifest`, and `ConflictRecord`; live handoff execution continues to use `TaskRecord` in `D-Execution`
+- owner domain: `D-Continuity` owns canonical continuity truth; `D-Execution` retains live task dispatch truth; `D-Voice` / `D-Gateway` / `bin/` remain surface owners only
 - blast radius: every first-slice change must classify one of `local / device / node / family / cluster`; anything wider than `node` needs an explicit seam-review reason
 - seam rules: `surface != truth`, `ingress != ownership`, `continuity != silent fallback`
 
@@ -223,7 +223,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 
 - voice / dashboard / cockpit / MCP surfaces 明确区分 perception / observability / sovereign control / ingress
 - continuity truth object、owner domain 与 blast radius 可追踪
-- `D-Execution` 作为 continuity truth owner 可定位，`D-Voice` / `D-Gateway` / `bin/` 继续只承担 surface ownership
+- `D-Continuity` 作为 continuity truth owner 可定位，`D-Execution` 作为 live handoff execution truth owner 可定位，`D-Voice` / `D-Gateway` / `bin/` 继续只承担 surface ownership
 - next-phase plan、release checklist、PR 模板、CI workflow 都用同一套 seam / truth object / owner domain / blast radius vocabulary 表达这一 slice 的影响面
 - 验证命令在文档中明确，后续实现可以直接照表执行
 - voice session read-only snapshot 已显式暴露 `last_particle_id`、`last_intent_stage`、`continuity_context`
@@ -244,7 +244,34 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
   - `tests/unit/test_dashboard.py`
   - contract vocabulary: `last_particle_id`, `continuity_context`, `particle / continuity`, `ResultBus callback`
 
-### 4.2 文档落点
+### 4.3 当前冻结的 follow-up slice
+
+当前推荐的下一条 runtime slice：
+
+`Federation & Legacy Approval Journey`
+
+- truth objects: `DecisionProposalRecord` / `DecisionRecord`、`ApprovalRequest` / `Decision`、`ApprovalItem`、`FamilyHiveNode` / `DeliberationSession` / `Proposal` / `Vote` / `DeliberationOutcome`、`MemoryExportRecord` / `IdentityTransferPackage` / `EternalArchive`
+- owner domain: `D-Governance` 持有 approval routing、approval queue 与 federation semantics；`D-Memory` 持有 legacy export / transfer / archive / restore truth；CLI / daemon / dashboard / MCP 继续只做 ingress 或 read-model
+- blast radius: 默认 `family`；只要升级到 `cluster`，就必须显式携带 governance scope、approval proposal / decision evidence 与 operator-visible receipt
+- seam rules: `surface != truth`、`ingress != ownership`、`approval surface != approval truth`、`legacy continuity != credential transfer`
+
+成功标准：
+
+- cluster-scope `bos://hive/federate/*` 动作会稳定产出 `approval_required` 与可追踪 proposal truth
+- `GET /approval/pending`、`GET /approval/pending/{proposal_id}`、`POST /approval/submit` 与 `bos federation approval-*` surfaces 共同收敛到同一条 approval journey
+- `bos://memory/export|transfer|archive|restore` 的 blast radius / governance gate 与 `D-Memory` policy 语义保持一致
+- federation / legacy follow-up work 只消费 `D-Continuity` continuity artifacts，不回退成 `surface-owned` 状态
+- packet docs、active glossary 与 release checklist 对该 slice 使用同一套 owner domain / truth object / blast radius 词汇
+
+validation plan：
+
+- `python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/41-hive-continuum-contract-map.md`
+- `python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- `python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/release-readiness-checklist.md`
+- `python3 -m pytest tests/unit/bin/test_governance_hive_cli.py tests/unit/bin/test_memory_legacy_cli.py tests/unit/organs/D-Governance/test_uri_registrar.py tests/unit/organs/D-Memory/test_memory_uri_registrar.py tests/unit/organs/D-Memory/test_legacy_keeper.py -q --timeout=60 --override-ini="addopts=" --tb=no`
+- `python3 -m pytest tests/integration/test_hive_cross_plane_voice_journey.py -q --timeout=60 --override-ini="addopts=" --tb=no`
+
+### 4.4 文档落点
 
 执行时所有新内容都应该优先回写到：
 
@@ -255,7 +282,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 - `.github/PULL_REQUEST_TEMPLATE.md`
 - `.github/workflows/architecture-governance.yml`
 
-### 4.3 验证方式
+### 4.5 验证方式
 
 每一阶段都要验证：
 

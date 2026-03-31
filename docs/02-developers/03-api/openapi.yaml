@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SharedBrain B-OS API
-  version: 2.4.0
+  version: 1.0.0
   description: Multi-domain AI agent orchestration platform API
 
 servers:

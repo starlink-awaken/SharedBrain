@@ -593,7 +593,7 @@ bos ext publish ./my-extension
 
 ## See Also
 
-- [Extension User Guide](../30-user-guides/extension-framework-guide.md)
+- [Extension User Guide](../30-user-guides/README.md)
 - [Extension CLI Reference](../50-reference/extension-cli.md)
 - [Extension API Reference](../60-api/extension-api.md)
 - [Security Best Practices](../40-operations/security.md)

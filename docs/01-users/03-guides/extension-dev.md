@@ -578,8 +578,6 @@ class APIClientExtension(UnifiedExtension):
 
 - [Extension Framework Architecture](../../20-architecture/)
 - [BOS-URI Protocol](../../20-architecture/30-bos-uri-contract-protocol.md)
-- [Plugin Specification](../../25-implementation/active/EXTENSION_FRAMEWORK_PHASE1.md)
-- [Example: Counter Extension](../../../config/extensions/example_counter/)
 
 ---
 
