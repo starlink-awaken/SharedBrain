@@ -111,9 +111,10 @@ class SecureAggregation:
 
     def create_mask(self, client_id: str, round_num: int) -> list[float]:
         """Create random mask for client"""
-        # Deterministic mask from client_id and round
-        random.seed(f"{client_id}:{round_num}")
-        mask = [random.uniform(-1, 1) for _ in range(10)]
+        # Deterministic mask from client_id and round — use isolated RNG to avoid
+        # polluting the global random state seen by other code in the same thread.
+        rng = random.Random(f"{client_id}:{round_num}")
+        mask = [rng.uniform(-1, 1) for _ in range(10)]
         self.masks[client_id] = mask
         return mask
 

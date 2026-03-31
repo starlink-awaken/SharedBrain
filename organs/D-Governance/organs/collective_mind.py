@@ -353,12 +353,8 @@ class FederatedLearning(BaseMembrane):
                 grad = [random.uniform(-0.1, 0.1) for _ in range(self.GRADIENT_DIM)]
 
             # Apply Gaussian noise for differential privacy
-            noise_seed = hash(twin_id) % 1000
-            random.seed(noise_seed)
-            noisy = [
-                g + random.gauss(0.0, self.NOISE_FACTOR)
-                for g in grad
-            ]
+            rng = random.Random(hash(twin_id) % (2**32))
+            noisy = [g + rng.gauss(0.0, self.NOISE_FACTOR) for g in grad]
             rnd.gradients[twin_id] = noisy
             return True
 

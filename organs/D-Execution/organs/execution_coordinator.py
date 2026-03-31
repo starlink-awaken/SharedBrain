@@ -900,6 +900,9 @@ class ExecutionCoordinator(BaseMembrane):
         return self.agent_orchestrator is not None and self.tool_dispatcher is not None
 
 
+# Design intent: global singleton for cross-domain execution coordination.
+# Callers who need isolated coordinator state should instantiate
+# ExecutionCoordinator directly.
 # 全局单例
 Coordinator = ExecutionCoordinator()
 

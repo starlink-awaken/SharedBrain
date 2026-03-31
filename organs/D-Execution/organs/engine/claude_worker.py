@@ -60,7 +60,9 @@ class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
         # Enhanced context injection from FactGraph using KnowledgeEnhancementMixin
         self.enhance_task_with_knowledge(task_payload, self.persona, os.getcwd())
 
-        # 物理兜底逻辑：如果包含路径和内容，直接尝试写入 (绕过 LLM 故障点)
+        # TODO (tech-debt): This is a temporary physics-level fallback that bypasses
+        # the normal LLM execution path. It writes directly when the legacy identity
+        # rule file is detected. Remove once the root LLM failure point is fixed.
         if "nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md" in content:
             _log.info(
                 "[{self.agent_id}] 🚀 Detected Legacy Migration Command. Executing Physics..."

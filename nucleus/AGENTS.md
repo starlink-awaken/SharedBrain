@@ -67,3 +67,4 @@ This will report any layer violations that need to be fixed.
 - `Z-Spore/` - L0 Base interfaces and protocols
 - `Z-Microkernel/` - L1 Microkernel services
 - `Z-Core/` - Core utilities
+- `Z-Genesis/` - L0 Genesis/primordial seed

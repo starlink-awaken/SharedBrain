@@ -430,4 +430,6 @@ class _LazyFactGraphProxy:
         setattr(_fact_graph_singleton, key, value)
 
 
+# Design intent: implicit global singleton — hard to trace, prefer get_fact_graph().
+# TODO (tech-debt): deprecate this alias; update all callers to use get_fact_graph().
 Graph = _LazyFactGraphProxy()
