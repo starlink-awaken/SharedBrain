@@ -191,7 +191,7 @@ class TestSystemDoctor:
 
     def test_config_dir_check_pass(self, tmp_path: Path) -> None:
         (tmp_path / "config").mkdir()
-        with patch("nucleus.interfaces.diagnostics.Path") as mock_path:
+        with patch("nucleus.Z_Spore.interfaces.diagnostics.Path") as mock_path:
             # Only intercept "config" path, pass through others
             real_path = Path
 

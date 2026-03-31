@@ -42,12 +42,25 @@ class TranscriptionItem:
     processed: bool = False
 
 
+@dataclass
+class ExperienceRecord:
+    """Record ingested by lifecycle orchestrator's retrotranscribe stage."""
+
+    record_id: str
+    source: str
+    context: dict = field(default_factory=dict)
+    outcome: str = "neutral"
+    confidence: float = 0.5
+
+
 class RetrotranscriptionPipeline(BaseMembrane):
     """Pipeline for retrotranscribing runtime insights back into the system genome."""
 
-    def __init__(self) -> None:
+    def __init__(self, config: dict | None = None) -> None:
         super().__init__()
+        self._config = config or {}
         self._items: dict[str, TranscriptionItem] = {}
+        self._records: list[ExperienceRecord] = []
 
     def capture(self, source: str, content: dict) -> TranscriptionItem:
         item_id = uuid.uuid4().hex[:12]
@@ -117,3 +130,23 @@ class RetrotranscriptionPipeline(BaseMembrane):
             for s in _STAGE_ORDER[: idx + 1]:
                 per_stage[s.value] += 1
         return {"total": total, "processed": processed, "per_stage": per_stage}
+
+    def ingest(self, record: ExperienceRecord) -> bool:
+        """Ingest an experience record from lifecycle orchestrator."""
+        self._records.append(record)
+        item = self.capture(record.source, record.context)
+        logger.info("Ingested record %s as item %s", record.record_id, item.item_id)
+        return True
+
+    def extract_patterns(self) -> list[dict]:
+        """Extract patterns from ingested records."""
+        patterns: list[dict] = []
+        for rec in self._records:
+            if rec.confidence >= 0.5:
+                patterns.append({
+                    "record_id": rec.record_id,
+                    "source": rec.source,
+                    "outcome": rec.outcome,
+                    "confidence": rec.confidence,
+                })
+        return patterns
