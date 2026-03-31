@@ -274,6 +274,7 @@ class ExtensionSandbox(BaseMembrane):
         timeout = timeout or config.max_wall_time_seconds
 
         start_time = time.time()
+        process: subprocess.Popen | None = None
 
         try:
             # Prepare subprocess environment
@@ -304,9 +305,20 @@ class ExtensionSandbox(BaseMembrane):
 
             execution_time = (time.time() - start_time) * 1000
 
-            # Get resource usage
+            # Get resource usage via psutil
             memory_peak = 0.0
             cpu_time = 0.0
+
+            try:
+                import psutil
+                proc = psutil.Process(process.pid)
+                mem_info = proc.memory_info()
+                memory_peak = mem_info.rss / (1024 * 1024)
+                cpu_times = proc.cpu_times()
+                cpu_time = (cpu_times.user + cpu_times.system) * 1000
+            except Exception:
+                # psutil not available or process already terminated — best effort
+                pass
 
             if hasattr(process, "returncode"):
                 returncode = process.returncode
@@ -325,7 +337,9 @@ class ExtensionSandbox(BaseMembrane):
             )
 
         except subprocess.TimeoutExpired:
-            process.kill()
+            if process is not None:
+                process.kill()
+                process.wait()
             return SandboxResult(
                 success=False,
                 return_code=-1,
@@ -409,7 +423,9 @@ class ExtensionSandbox(BaseMembrane):
         config = config or SandboxConfig()
 
         with self.create_isolation(config) as env:
-            work_dir = env["work_dir"]
+            _work_dir: object = env["work_dir"]
+            assert isinstance(_work_dir, Path), "work_dir must be a Path"
+            work_dir: Path = _work_dir
 
             # Copy extension to sandbox
             ext_dir = work_dir / "home" / "extension"
