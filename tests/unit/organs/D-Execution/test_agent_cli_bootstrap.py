@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nucleus.interfaces.swarm import WorkerState
-from nucleus.interfaces.worker_context import read_worker_context
+from nucleus.Z_Spore.interfaces.swarm import WorkerState
+from nucleus.Z_Spore.interfaces.worker_context import read_worker_context
 from organs.D_Execution.organs.engine import agent_cli_bootstrap as bootstrap_module
 from organs.D_Execution.organs.engine.agent_cli_bootstrap import (
     build_agent_cli_handle,

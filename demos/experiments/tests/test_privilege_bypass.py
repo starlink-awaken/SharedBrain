@@ -6,7 +6,7 @@ os.environ["BOS_PRIME_TOKEN"] = "deterministic-prime-token-999"
 
 # 必须首先导入 BaseMembrane 以激活 Audit Hook 和获取 _PRIME_TOKEN
 from nucleus.Z_Spore.init.base_membrane import BaseMembrane, _PRIME_TOKEN
-from nucleus.interfaces.bos_uri import _TRACE_CONTEXT
+from nucleus.Z_Spore.interfaces.bos_uri import _TRACE_CONTEXT
 
 def test_privilege_bypass():
     print("🚀 Testing Hierarchical Sacred Paths (Privilege Bypass)...")

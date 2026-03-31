@@ -47,7 +47,7 @@ def _make_mock_hatcher(handle):
 
 
 def _make_handle():
-    from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+    from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 
     return WorkerHandle(
         worker_id="worker_test_abc12345",

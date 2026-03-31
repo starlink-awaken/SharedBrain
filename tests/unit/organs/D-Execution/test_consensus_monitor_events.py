@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from unittest.mock import MagicMock, patch
 
 # ---------------------------------------------------------------------------
-# Minimal TaskResult stub — mirrors nucleus.interfaces.swarm.TaskResult
+# Minimal TaskResult stub — mirrors nucleus.Z_Spore.interfaces.swarm.TaskResult
 # ---------------------------------------------------------------------------
 
 

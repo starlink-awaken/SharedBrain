@@ -35,7 +35,7 @@ ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_pa
 ensure_project_root_on_sys_path(os.getcwd())
 
 from bin.devtools.arena_engine import ArenaEngine
-from nucleus.interfaces.role import Role
+from nucleus.Z_Spore.interfaces.role import Role
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 from organs.D_Execution.organs.intent_particle import MetabolicStage, VisionParticle
 from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator

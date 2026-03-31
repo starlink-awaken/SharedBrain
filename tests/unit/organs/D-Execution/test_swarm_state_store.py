@@ -20,7 +20,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nucleus.interfaces.swarm import (
+from nucleus.Z_Spore.interfaces.swarm import (
     TaskResult,
     WorkerHandle,
     WorkerState,

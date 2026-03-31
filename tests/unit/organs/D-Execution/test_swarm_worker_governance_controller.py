@@ -5,8 +5,8 @@
 # ---
 from __future__ import annotations
 
-from nucleus.interfaces.lineage_governance import GovernanceAction, GovernanceStatus
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.lineage_governance import GovernanceAction, GovernanceStatus
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 from organs.D_Execution.organs.swarm_worker_governance_controller import (
     WorkerGovernanceController,
 )

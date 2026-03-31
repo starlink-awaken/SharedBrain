@@ -6,7 +6,7 @@ pytest.skip("D-Extension Phase 3 incomplete: extension_interface depends on miss
 
 from pathlib import Path
 
-from nucleus.interfaces.worker_context import (
+from nucleus.Z_Spore.interfaces.worker_context import (
     WorkerContext,
     read_worker_context,
     write_worker_context,

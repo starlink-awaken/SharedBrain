@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from nucleus.interfaces.swarm import TaskResult, WorkerBundle, WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.swarm import TaskResult, WorkerBundle, WorkerHandle, WorkerState
 from organs.D_Execution.organs.engine.worker_reap_orchestrator import (
     WorkerReapOrchestrator,
 )

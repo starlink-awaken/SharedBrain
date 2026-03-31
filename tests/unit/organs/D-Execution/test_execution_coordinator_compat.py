@@ -19,7 +19,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nucleus.interfaces.swarm import TaskResult
+from nucleus.Z_Spore.interfaces.swarm import TaskResult
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.engine.result_bus import ResultBus
 from organs.D_Execution.organs.engine.task_store import TaskRecord, TaskState, TaskStore

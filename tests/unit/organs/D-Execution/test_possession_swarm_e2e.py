@@ -35,16 +35,16 @@ import pytest
 # Core interface imports
 # ---------------------------------------------------------------------------
 import organs.D_Gateway.organs.possession_manager as _pm_mod
-from nucleus.interfaces.possession import (
+from nucleus.Z_Spore.interfaces.possession import (
     PossessionState,
 )
-from nucleus.interfaces.swarm import (
+from nucleus.Z_Spore.interfaces.swarm import (
     TaskResult,
     WorkerBundle,
     WorkerHandle,
     WorkerState,
 )
-from nucleus.interfaces.worker_context import read_worker_context
+from nucleus.Z_Spore.interfaces.worker_context import read_worker_context
 
 # ---------------------------------------------------------------------------
 # Dispatch layer import
