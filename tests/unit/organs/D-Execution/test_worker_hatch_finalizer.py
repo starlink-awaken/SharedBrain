@@ -8,7 +8,7 @@ from __future__ import annotations
 from threading import RLock
 from unittest.mock import MagicMock
 
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 from organs.D_Execution.organs.engine.worker_hatch_finalizer import (
     WorkerHatchFinalizer,
 )

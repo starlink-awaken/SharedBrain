@@ -29,6 +29,9 @@ import logging
 from enum import StrEnum
 from typing import Any
 
+# Pydantic is intentional: provides declarative validation, serialization, and
+# open-schema extensibility (extra="allow") needed for runtime worker profile
+# overrides.  No circular import issues detected; safe to keep.
 from pydantic import BaseModel, Field
 
 _log = logging.getLogger(__name__)

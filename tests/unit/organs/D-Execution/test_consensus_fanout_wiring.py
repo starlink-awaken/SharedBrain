@@ -23,7 +23,7 @@ def _make_slm():
 
 
 def _build_handle(worker_id: str = "w1"):
-    from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+    from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 
     return WorkerHandle(
         worker_id=worker_id,
@@ -35,7 +35,7 @@ def _build_handle(worker_id: str = "w1"):
 
 
 def _build_result(worker_id: str = "w1", success: bool = True):
-    from nucleus.interfaces.swarm import TaskResult
+    from nucleus.Z_Spore.interfaces.swarm import TaskResult
 
     return TaskResult(
         task_id="t1",

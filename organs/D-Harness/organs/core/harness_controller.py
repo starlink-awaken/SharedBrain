@@ -25,7 +25,6 @@ from organs.D_Harness.organs.validation.model_validator import ModelValidator, V
 
 if TYPE_CHECKING:
     pass  # cross-organ type refs removed; annotations are lazy via PEP-563
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -71,6 +70,8 @@ _log = logging.getLogger(__name__)
 BOS_ROOT = ProjectPaths.ROOT
 
 # BOS_ROOT available for downstream absolute-import bootstrap when needed
+
+# Import Harness V2 components
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):

@@ -52,7 +52,7 @@ with patch("sqlite3.connect", return_value=_sqlite_mock):
         SwarmDispatchError,
     )
 
-from nucleus.interfaces.swarm import (
+from nucleus.Z_Spore.interfaces.swarm import (
     TaskResult,
     WorkerBundle,
     WorkerHandle,

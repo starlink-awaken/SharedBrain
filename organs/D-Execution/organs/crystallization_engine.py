@@ -5,22 +5,23 @@
 # ---
 from __future__ import annotations
 
-import importlib
-from typing import Any
+from importlib import import_module
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    CrystallizationEngine: Any
 
 
-def _load_exports() -> tuple[dict[str, Any], list[str]]:
+def __getattr__(name: str) -> Any:
+    if name != "CrystallizationEngine":
+        raise AttributeError(name)
+
     try:
-        module = importlib.import_module("organs.D_Harness.organs.validation.crystallization_engine")
+        module = import_module("organs.D_Harness.organs.validation.crystallization_engine")
+        value = getattr(module, name)
     except (ImportError, ModuleNotFoundError, AttributeError) as exc:
-        raise ImportError("Unable to load compatibility seam for organs.D_Harness.organs.validation.crystallization_engine") from exc
+        raise AttributeError(name) from exc
 
-    export_names = getattr(module, "__all__", None)
-    if export_names is None:
-        export_names = [name for name in vars(module) if not name.startswith("_")]
-    exports = {name: getattr(module, name) for name in export_names}
-    return exports, list(export_names)
+    return value
 
-
-_EXPORTS, __all__ = _load_exports()
-globals().update(_EXPORTS)
+__all__ = ["CrystallizationEngine"]

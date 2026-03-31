@@ -1,6 +1,6 @@
 ---
 Type: LeafNavigator
-Layer: L3
+Layer: L0
 Domain: nucleus
 Module: Z-Core/L0-Genome
 Status: ACTIVE

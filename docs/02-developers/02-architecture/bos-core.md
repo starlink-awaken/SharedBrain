@@ -112,6 +112,13 @@ SharedBrain B-OS is a biologically-inspired operating system built on the princi
 
 ## Architecture Layers
 
+> **Naming note**: This document uses the **L1–L5** layer model (legacy). The current
+> codebase uses **Z-Spore / Z-Core / Z-Microkernel** naming:
+> - Z-Spore (Genome/Seed) ≈ L3 Infrastructure + L4 Execution
+> - Z-Core (Constitutional DNA) ≈ governance & constraints
+> - Z-Microkernel (Runtime) ≈ L1 Physical + L2 Metabolic
+> See [system-architecture.md](./system-architecture.md) for the Z-layer model.
+
 ### L1: Physical Layer
 
 **Purpose**: Hardware and operating system abstraction.

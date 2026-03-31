@@ -5,22 +5,20 @@
 # ---
 from __future__ import annotations
 
-import importlib
-from typing import Any
+"""Compatibility facade for the migrated D-Continuity conflict-resolver surface."""
+
+from importlib import import_module
+
+_TARGET_MODULE = "organs.D_Continuity.organs.continuity.conflict_resolver"
+_PRIVATE_EXPORTS = set()
+__all__ = ['ROLE_AUTHORITY', 'W_ROLE', 'W_QUALITY', 'W_CRITICALITY', 'W_RECENCY', 'DeterministicConflictResolver']
 
 
-def _load_exports() -> tuple[dict[str, Any], list[str]]:
-    try:
-        module = importlib.import_module("organs.D_Continuity.organs.continuity.conflict_resolver")
-    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
-        raise ImportError("Unable to load compatibility seam for organs.D_Continuity.organs.continuity.conflict_resolver") from exc
-
-    export_names = getattr(module, "__all__", None)
-    if export_names is None:
-        export_names = [name for name in vars(module) if not name.startswith("_")]
-    exports = {name: getattr(module, name) for name in export_names}
-    return exports, list(export_names)
+def __getattr__(name: str) -> object:
+    if name in _PRIVATE_EXPORTS or not name.startswith("_"):
+        return getattr(import_module(_TARGET_MODULE), name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-_EXPORTS, __all__ = _load_exports()
-globals().update(_EXPORTS)
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

@@ -49,7 +49,7 @@ _PLUGINS_LOADER_OPERATIONAL_ERRORS = (
 )
 _PLUGINS_LOADER_SUPPORTED_ERROR_MODULE_PREFIXES = (
     "builtins",
-    "nucleus.interfaces.plugin_loader",
+    "nucleus.Z_Spore.interfaces.plugin_loader",
     "yaml",
 )
 
@@ -98,7 +98,7 @@ def _loader_plugins() -> list[dict]:
     Falls back gracefully if discovery fails (e.g. import errors, missing dirs).
     """
     try:
-        from nucleus.interfaces.plugin_loader import PluginLoader
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
         loader = PluginLoader()
         names = loader.discover()

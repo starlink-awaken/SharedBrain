@@ -12,7 +12,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from bin.bos_web_dashboard import _read_voice_session_snapshots
-from nucleus.interfaces.swarm import TaskResult
+from nucleus.Z_Spore.interfaces.swarm import TaskResult
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
 from nucleus.Z_Microkernel.organs.event_store import EventStore

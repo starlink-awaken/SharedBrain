@@ -45,9 +45,9 @@ ensure_legacy_test_paths_on_sys_path(PROJECT_ROOT)
 # ---------------------------------------------------------------------------
 try:
     import nucleus as _n  # noqa: F401
-    import nucleus.interfaces as _ni  # noqa: F401
-    import nucleus.interfaces.exceptions  # noqa: F401
     import nucleus.Z_Microkernel as _nzm  # noqa: F401
+    import nucleus.Z_Spore.interfaces as _ni  # noqa: F401
+    import nucleus.Z_Spore.interfaces.exceptions  # noqa: F401
 except ImportError:
     pass  # nucleus may have issues; individual test suites will surface them
 

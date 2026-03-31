@@ -31,7 +31,7 @@ import pytest
 # ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 from organs.D_Execution.organs.engine.hatcher import Hatcher, HatchError, HatchTimeoutError
 
 # ---------------------------------------------------------------------------

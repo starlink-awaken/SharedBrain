@@ -70,6 +70,22 @@ class RoleRBAC:
             )
             """
         )
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS audit_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                role_id TEXT NOT NULL,
+                resource TEXT NOT NULL,
+                action TEXT NOT NULL,
+                allowed INTEGER NOT NULL,
+                reason TEXT NOT NULL,
+                timestamp TEXT NOT NULL
+            )
+            """
+        )
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_audit_role ON audit_events(role_id)"
+        )
         self._conn.commit()
 
     def close(self) -> None:
@@ -137,15 +153,22 @@ class RoleRBAC:
                     matched,
                     "Access granted" if matched else "No matching permission rule",
                 )
-            self._audit_log.append(
-                AuditEntry(
-                    role_id=role_id,
-                    resource=resource,
-                    action=action,
-                    allowed=decision.allowed,
-                    reason=decision.reason,
-                )
+            entry = AuditEntry(
+                role_id=role_id,
+                resource=resource,
+                action=action,
+                allowed=decision.allowed,
+                reason=decision.reason,
             )
+            self._audit_log.append(entry)
+            self._conn.execute(
+                """
+                INSERT INTO audit_events(role_id, resource, action, allowed, reason, timestamp)
+                VALUES(?, ?, ?, ?, ?, ?)
+                """,
+                (entry.role_id, entry.resource, entry.action, entry.allowed, entry.reason, entry.timestamp),
+            )
+            self._conn.commit()
             return decision
 
     def check_budget(self, role_id: str, amount: float) -> AccessDecision:

@@ -26,7 +26,7 @@ from __future__ import annotations
 # =============================================================================
 from pathlib import Path
 
-from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
+from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
 
 METADATA = PluginMetadata(
     name="file-reader",

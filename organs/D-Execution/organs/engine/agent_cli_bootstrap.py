@@ -13,10 +13,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from nucleus.interfaces.collective_orchestration import orchestration_from_worker_context
-from nucleus.interfaces.external_onboarding import onboarding_from_worker_context
-from nucleus.interfaces.swarm import WorkerHandle
-from nucleus.interfaces.worker_context import (
+from nucleus.Z_Spore.interfaces.collective_orchestration import orchestration_from_worker_context
+from nucleus.Z_Spore.interfaces.external_onboarding import onboarding_from_worker_context
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle
+from nucleus.Z_Spore.interfaces.worker_context import (
     WorkerContext,
     generate_possession_prompt,
     write_worker_context,
@@ -125,7 +125,7 @@ def prepare_agent_cli_bootstrap(
 ) -> AgentCliBootstrap:
     """Prepare the bootstrap payload for an agent_cli worker and persist its context file."""
     try:
-        from nucleus.interfaces.cockpit_mode import (
+        from nucleus.Z_Spore.interfaces.cockpit_mode import (
             CockpitBinding,
             apply_cockpit_binding,
         )

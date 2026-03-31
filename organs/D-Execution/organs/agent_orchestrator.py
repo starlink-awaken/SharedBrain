@@ -329,4 +329,8 @@ class ArterialOrchestrator(BaseMembrane):
         await self._get_symphony_runner().post_symphony(vision_id)
 
 
+# Design intent: global singleton for organ-local task/orchestration coordination.
+# Not a true system-wide singleton — callers who need independent state should
+# instantiate ArterialOrchestrator directly rather than importing this module-level
+# instance.
 Orchestrator = ArterialOrchestrator()

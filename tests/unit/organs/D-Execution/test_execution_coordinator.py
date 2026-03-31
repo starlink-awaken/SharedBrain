@@ -38,6 +38,7 @@ import pytest
 os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 os.makedirs("/tmp/sharedbrain-test/data/db/organs/execution", exist_ok=True)
 
+import organs.D_Execution.organs.agent_orchestrator_impl as agent_orchestrator_impl_module
 from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
 from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
 from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
@@ -106,6 +107,41 @@ class TestExecutionCoordinator(unittest.IsolatedAsyncioTestCase):
         self.assertIn("logs", result)
         self.assertIsInstance(result["logs"], list)
         self.assertGreater(len(result["logs"]), 0)
+
+    @pytest.mark.asyncio
+    async def test_default_agent_seam_uses_lifecycle_orchestrator(self):
+        """默认 agent seam 应退回到 lifecycle orchestrator 实现。"""
+
+        class VisionOnlyOrchestrator:
+            def get_status(self):
+                return {"status": "ACTIVE", "recent_tasks": [], "active_visions": [], "agents": []}
+
+        lifecycle = AgentOrchestrator()
+        self.addCleanup(lifecycle.stop_all)
+
+        with patch.object(
+            agent_orchestrator_impl_module,
+            "AgentOrchestrator",
+            return_value=lifecycle,
+            create=True,
+        ):
+            coordinator = ExecutionCoordinator(VisionOnlyOrchestrator(), self.dispatcher)
+
+        agent_id = next(iter(lifecycle.archetypes))
+
+        started = await coordinator.call(f"bos://agent/{agent_id}/start")
+        self.assertEqual(started["status"], "success")
+        self.assertEqual(started["agent_id"], agent_id)
+        self.assertEqual(started["instance_id"], agent_id)
+
+        status = await coordinator.call(f"bos://agent/{agent_id}/status")
+        self.assertEqual(status["status"], "success")
+        self.assertEqual(status["agent"]["id"], agent_id)
+        self.assertEqual(status["agent"]["status"], "running")
+
+        stopped = await coordinator.call(f"bos://agent/{agent_id}/stop")
+        self.assertEqual(stopped["status"], "success")
+        self.assertEqual(stopped["agent_id"], agent_id)
 
     def test_get_execution_log(self):
         """测试 get_execution_log 方法"""

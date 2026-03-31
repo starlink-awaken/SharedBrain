@@ -99,6 +99,15 @@ class CognitiveLoop:
 
     Iterations are persisted to SQLite so history survives restarts.
     All phase transitions are protected by a threading.Lock.
+
+    Phase cycling design intent: after every full run_iteration() call the
+    internal ``_current_phase`` is reset to OBSERVE.  This means
+    get_current_phase() will always report OBSERVE *between* active
+    iterations — it reflects the idle/idle-ready state, not the phase that
+    was most recently completed.  The completed phase is stored in the
+    LoopIteration record (persisted to SQLite) and retrieved via
+    get_history().  Callers that need the last completed phase should
+    consult the history, not get_current_phase().
     """
 
     _DEFAULT_DB: str = "data/db/organs/governance/cognitive_loop.db"

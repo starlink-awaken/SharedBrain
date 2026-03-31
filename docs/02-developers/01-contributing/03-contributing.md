@@ -186,6 +186,6 @@ Run `bin/bos-dev check` to verify your changes comply with architecture rules be
 
 ## Questions?
 
-- Check `docs/DEVTOOLS_CATALOG.md` for available tools
-- Check `docs/ARCHITECTURE_SIMPLIFIED.md` for system overview
+- Check [开发工具目录](../05-reference/52-devtools-catalog.md) for available tools
+- Check [简化架构说明](../05-reference/53-architecture-simplified.md) for system overview
 - Open an issue or start a discussion in the repository

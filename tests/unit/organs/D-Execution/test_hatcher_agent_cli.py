@@ -32,8 +32,8 @@ import pytest
 # ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
-from nucleus.interfaces.worker_context import (
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.worker_context import (
     WorkerIdentity,
     read_worker_context,
 )

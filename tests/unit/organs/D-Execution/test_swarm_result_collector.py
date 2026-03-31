@@ -32,7 +32,7 @@ import pytest
 # ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.swarm import TaskResult
+from nucleus.Z_Spore.interfaces.swarm import TaskResult
 from organs.D_Execution.organs.engine.swarm_result_collector import SwarmResultCollector
 
 # ---------------------------------------------------------------------------

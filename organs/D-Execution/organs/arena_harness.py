@@ -5,22 +5,26 @@
 # ---
 from __future__ import annotations
 
-import importlib
-from typing import Any
+"""Compatibility facade for the migrated D-Harness arena surface."""
+
+from importlib import import_module
+
+_TARGET_MODULE = "organs.D_Harness.organs.arena.arena_harness"
+
+__all__ = [
+    "Arena",
+    "BenchmarkResult",
+    "Scenario",
+    "ScenarioResult",
+    "make_standard_scenarios",
+]
 
 
-def _load_exports() -> tuple[dict[str, Any], list[str]]:
-    try:
-        module = importlib.import_module("organs.D_Harness.organs.arena.arena_harness")
-    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
-        raise ImportError("Unable to load compatibility seam for organs.D_Harness.organs.arena.arena_harness") from exc
-
-    export_names = getattr(module, "__all__", None)
-    if export_names is None:
-        export_names = [name for name in vars(module) if not name.startswith("_")]
-    exports = {name: getattr(module, name) for name in export_names}
-    return exports, list(export_names)
+def __getattr__(name: str) -> object:
+    if name.startswith("_"):
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    return getattr(import_module(_TARGET_MODULE), name)
 
 
-_EXPORTS, __all__ = _load_exports()
-globals().update(_EXPORTS)
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

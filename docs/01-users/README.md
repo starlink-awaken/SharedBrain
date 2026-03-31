@@ -11,7 +11,7 @@
 
 | 文档 | 描述 | 阅读时间 |
 |------|------|---------|
-| [快速开始](01-getting-started/quick-start.md) | 5 分钟快速上手 | 5 min |
+| [快速开始](01-getting-started/02-quick-start.md) | 5 分钟快速上手 | 5 min |
 | [详细入门](01-getting-started/detailed-start.md) | 系统了解项目 | 20 min |
 
 ### 📖 用户手册
@@ -45,7 +45,7 @@
 
 | 我想... | 查看 |
 |--------|------|
-| 了解这是什么 | [快速开始](01-getting-started/quick-start.md) |
+| 了解这是什么 | [快速开始](01-getting-started/02-quick-start.md) |
 | 安装和启动 | [详细入门](01-getting-started/detailed-start.md) |
 | 使用命令行 | [CLI 指南](03-guides/cli-guide.md) |
 | 理解某个术语 | [术语表](04-faq/glossary.md) |

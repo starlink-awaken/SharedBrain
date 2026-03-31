@@ -11,7 +11,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 from organs.D_Execution.organs.engine.worker_hatch_gatekeeper import (
     WorkerHatchGatekeeper,
 )

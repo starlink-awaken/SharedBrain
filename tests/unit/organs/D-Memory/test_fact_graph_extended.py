@@ -219,6 +219,26 @@ class TestIndexCreation:
         result = fact_graph.create_index("access_count")
         assert result is True
 
+
+class TestLegacyDeleteSeam:
+    """Lock the legacy FactGraph.delete() compatibility surface."""
+
+    def test_delete_removes_matching_triples(self, fact_graph):
+        fact_graph.add_fact("twin:alpha", "hive:memberOf", "family:root")
+        fact_graph.add_fact("twin:alpha", "hive:trust", "trusted")
+        fact_graph.add_fact("twin:beta", "hive:memberOf", "family:root")
+
+        deleted = fact_graph.delete(sub="twin:alpha")
+
+        assert deleted == 2
+        assert fact_graph.query(sub="twin:alpha") == []
+        remaining = fact_graph.query(sub="twin:beta", pred="hive:memberOf", obj="family:root")
+        assert len(remaining) == 1
+
+    def test_delete_requires_at_least_one_filter(self, fact_graph):
+        with pytest.raises(ValueError, match="requires at least one"):
+            fact_graph.delete()
+
     def test_create_index_invalid_column(self, fact_graph):
         """测试无效列创建索引"""
         result = fact_graph.create_index("invalid_column")

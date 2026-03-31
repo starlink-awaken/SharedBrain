@@ -4,7 +4,7 @@ Type: Interface
 Layer: L2
 Domain: nucleus
 Status: ACTIVE
-Updated: 2026-03-08
+Updated: 2026-03-31
 Authority: 2
 Keywords: [governance, adr, cognitive-loop, contract]
 ---
@@ -69,10 +69,14 @@ class GovernanceContract:
     the D-Governance contract surface documented above.
 
     Not instantiated directly; serves as a documentation anchor and allows
-    ``from ..contracts import GovernanceContract`` to be used
+    ``from nucleus.interfaces.contracts import GovernanceContract`` to be used
     as a guard import in tests and type annotations.
     """
 
-    #: Expose constants so callers can do ``GovernanceContract.VALID_STATUSES``
+    #: Specification-only constants. ADR_VALID_STATUSES and ADR_TRANSITION_MAP
+    #: are NOT currently enforced by SQLiteADRStorage.transition(); they serve
+    #: as living documentation for the allowed ADR state machine. Consumers
+    #: should validate transitions against these constants before calling
+    #: .transition() to ensure forward-compatibility with future enforcement.
     VALID_STATUSES: list[str] = ADR_VALID_STATUSES
     TRANSITION_MAP: dict[str, list[str]] = ADR_TRANSITION_MAP

@@ -243,7 +243,7 @@ print(f"\n🧹 Disposed. Final state: {final_state}")   # OrganState.DISPOSED
 | Contributing guidelines | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | System soul / mission | [`SOUL.md`](../SOUL.md) |
 
-## New in v8.1.0 — Try Dashboard 2.0 & Smart Assistant
+## New in v5.5.0 — Try Dashboard 2.0 & Smart Assistant
 
 ### Dashboard 2.0
 

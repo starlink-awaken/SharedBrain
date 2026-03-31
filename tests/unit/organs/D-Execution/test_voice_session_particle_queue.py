@@ -7,7 +7,7 @@ import asyncio
 from typing import Any
 from unittest.mock import patch
 
-from nucleus.interfaces.swarm import TaskResult
+from nucleus.Z_Spore.interfaces.swarm import TaskResult
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
 from organs.D_Execution.organs.engine.possession_multi_session import (
     PossessionMultiSession,

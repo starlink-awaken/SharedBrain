@@ -86,6 +86,7 @@ class FamilyHiveNetwork(BaseMembrane):
         self._nodes: dict[str, FamilyHiveNode] = {}
         self._fact_graph: Any = None  # Lazy-loaded
         self._persist_failure_count: int = 0  # 降级计数器
+        self._persist_retry_queue: list[dict] = []  # 重试队列
         _log.info("FamilyHiveNetwork initialised")
 
     def _get_fact_graph(self) -> Any:
@@ -122,9 +123,42 @@ class FamilyHiveNetwork(BaseMembrane):
             )
         except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
             self._persist_failure_count += 1
+            self._persist_retry_queue.append({"type": "node", "node": node})
             _log.warning(
-                "[FamilyHive] FactGraph persistence degraded for %s: %s",
+                "[FamilyHive] FactGraph persistence degraded for %s, queued for retry (queue size=%d): %s",
                 node.twin_id,
+                len(self._persist_retry_queue),
+                exc,
+            )
+
+    @staticmethod
+    def _member_subject(twin_id: str) -> str:
+        return f"twin:{twin_id}"
+
+    def _delete_member_facts(self, node: FamilyHiveNode) -> None:
+        """Delete only FamilyHive-owned facts for a member."""
+        fg = self._get_fact_graph()
+        if fg is None:
+            return
+        member_subject = self._member_subject(node.twin_id)
+        fg.delete(sub=member_subject, pred="hive:memberOf", obj="hive:FamilyHive")
+        fg.delete(sub=member_subject, pred="hive:hasTrustLevel", obj=None)
+
+    def _refresh_member_in_fact_graph(self, node: FamilyHiveNode) -> None:
+        """Replace FamilyHive-owned facts for a member with current state."""
+        fg = self._get_fact_graph()
+        if fg is None:
+            return
+        try:
+            self._delete_member_facts(node)
+            self._persist_to_fact_graph(node)
+        except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
+            self._persist_failure_count += 1
+            self._persist_retry_queue.append({"type": "node", "node": node})
+            _log.warning(
+                "[FamilyHive] FactGraph trust sync degraded for %s, queued for retry (queue size=%d): %s",
+                node.twin_id,
+                len(self._persist_retry_queue),
                 exc,
             )
 
@@ -170,11 +204,27 @@ class FamilyHiveNetwork(BaseMembrane):
             True if removed, False if not found.
         """
         with self._lock:
-            if twin_id in self._nodes:
-                del self._nodes[twin_id]
-                _log.info("[FamilyHive] Removed member %s", twin_id)
-                return True
-        return False
+            if twin_id not in self._nodes:
+                return False
+            node = self._nodes[twin_id]
+            del self._nodes[twin_id]
+        self._delete_from_fact_graph(node)
+        _log.info("[FamilyHive] Removed member %s", twin_id)
+        return True
+
+    def _delete_from_fact_graph(self, node: FamilyHiveNode) -> None:
+        """Delete all FG records for a member node."""
+        fg = self._get_fact_graph()
+        if fg is None:
+            return
+        try:
+            self._delete_member_facts(node)
+        except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
+            _log.warning(
+                "[FamilyHive] Failed to delete FG records for %s: %s",
+                node.twin_id,
+                exc,
+            )
 
     def get_member(self, twin_id: str) -> FamilyHiveNode | None:
         """Retrieve a member by twin ID.
@@ -208,7 +258,9 @@ class FamilyHiveNetwork(BaseMembrane):
         """
         with self._lock:
             if twin_id in self._nodes:
-                self._nodes[twin_id].trust_level = new_level
+                node = self._nodes[twin_id]
+                node.trust_level = new_level
+                self._refresh_member_in_fact_graph(node)
                 _log.info("[FamilyHive] Updated trust level for %s to %s", twin_id, new_level.value)
                 return True
         return False
@@ -233,10 +285,23 @@ class CrossTwinMemory(BaseMembrane):
     def __init__(self, metadata_path: str = "organs/D-Governance/organs/family_hive.py") -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
-        # key: f"{source_twin_id}::{memory_id}"
+        # key: f"{source_twin_id}::{target_twin_id}::{memory_id}"
         self._shares: dict[str, dict] = {}
         self._fact_graph: Any = None  # Lazy-loaded
+        self._persist_retry_queue: list[dict] = []  # 重试队列
         _log.info("CrossTwinMemory initialised")
+
+    @staticmethod
+    def _share_key(source_twin_id: str, target_twin_id: str, memory_id: str) -> str:
+        return f"{source_twin_id}::{target_twin_id}::{memory_id}"
+
+    @staticmethod
+    def _share_target_object(target_twin_id: str, memory_id: str) -> str:
+        return f"twin:{target_twin_id}#memory:{memory_id}"
+
+    @staticmethod
+    def _shared_memory_object(target_twin_id: str, memory_id: str) -> str:
+        return f"memory:{memory_id}#target:{target_twin_id}"
 
     def _get_fact_graph(self) -> Any:
         """Lazily load FactGraph to avoid circular imports."""
@@ -259,7 +324,7 @@ class CrossTwinMemory(BaseMembrane):
             fg.add_fact(
                 sub=f"twin:{source}",
                 pred="hive:sharesMemoryWith",
-                obj=f"twin:{target}",
+                obj=self._share_target_object(target, memory_id),
                 metadata={
                     "memory_id": memory_id,
                     "access_level": access_level.value,
@@ -269,14 +334,22 @@ class CrossTwinMemory(BaseMembrane):
             fg.add_fact(
                 sub=f"twin:{source}",
                 pred="hive:sharedMemory",
-                obj=f"memory:{memory_id}",
+                obj=self._shared_memory_object(target, memory_id),
             )
         except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
+            self._persist_retry_queue.append({
+                "type": "share",
+                "source": source,
+                "target": target,
+                "memory_id": memory_id,
+                "access_level": access_level,
+            })
             _log.warning(
-                "[CrossTwin] FactGraph persistence degraded for %s -> %s (%s): %s",
+                "[CrossTwin] FactGraph persistence degraded for %s -> %s (%s), queued for retry (queue size=%d): %s",
                 source,
                 target,
                 memory_id,
+                len(self._persist_retry_queue),
                 exc,
             )
 
@@ -298,7 +371,7 @@ class CrossTwinMemory(BaseMembrane):
         Returns:
             True on success.
         """
-        key = f"{source_twin_id}::{memory_id}"
+        key = self._share_key(source_twin_id, target_twin_id, memory_id)
         with self._lock:
             self._shares[key] = {
                 "source": source_twin_id,
@@ -327,14 +400,44 @@ class CrossTwinMemory(BaseMembrane):
         Returns:
             True if revoked, False if no matching share found.
         """
+        revoked_shares: list[dict[str, Any]] = []
         with self._lock:
             for key in list(self._shares.keys()):
                 share = self._shares[key]
                 if share["source"] == twin_id and share["memory_id"] == memory_id:
+                    revoked_shares.append(share)
                     del self._shares[key]
-                    _log.info("[CrossTwin] Revoked %s::%s", twin_id, memory_id)
-                    return True
-        return False
+        for share_data in revoked_shares:
+            self._delete_share_from_fact_graph(
+                share_data["source"], share_data["target"], share_data["memory_id"]
+            )
+        if revoked_shares:
+            _log.info("[CrossTwin] Revoked %s::%s", twin_id, memory_id)
+        return bool(revoked_shares)
+
+    def _delete_share_from_fact_graph(self, source: str, target: str, memory_id: str) -> None:
+        """Delete all FG records for a revoked memory share."""
+        fg = self._get_fact_graph()
+        if fg is None:
+            return
+        try:
+            share_subject = f"twin:{source}"
+            fg.delete(
+                sub=share_subject,
+                pred="hive:sharesMemoryWith",
+                obj=self._share_target_object(target, memory_id),
+            )
+            fg.delete(
+                sub=share_subject,
+                pred="hive:sharedMemory",
+                obj=self._shared_memory_object(target, memory_id),
+            )
+        except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
+            _log.warning(
+                "[CrossTwin] Failed to delete FG records for share %s: %s",
+                source,
+                exc,
+            )
 
     def get_shared_with(self, twin_id: str) -> list[dict]:
         """Get all memories shared BY a given twin.

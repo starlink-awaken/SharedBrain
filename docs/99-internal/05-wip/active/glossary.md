@@ -159,3 +159,49 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 ## 10. Compatibility Track
 
 兼容轨，指在不推翻现有 B-OS 架构的前提下，通过 contract、adapter 和渐进式字段扩展，把现有实现收束到新的统一对象模型下。
+
+## 11. Blast Radius
+
+描述某个动作影响面的标准分级，而不是 UI 标签。
+
+当前冻结取值：
+
+- `local`
+- `device`
+- `node`
+- `family`
+- `cluster`
+
+其中：
+
+- `family` 表示仍在家族蜂巢治理边界内
+- `cluster` 表示跨 hive 或更宽的联邦治理范围，必须绑定显式 approval / governance evidence
+
+## 12. Approval Proposal Record
+
+控制面要求人工或治理确认时产生的显式提案真相对象，而不是 surface 上的一次提示框。
+
+当前关联对象：
+
+- `DecisionProposalRecord`
+- `DecisionRecord`
+- `ApprovalRequest`
+- `ApprovalItem`
+
+语义要求：
+
+- proposal / decision 必须可追溯
+- CLI / daemon / dashboard 只暴露 ingress 或 read-model
+- proposal truth 不得退化为隐藏布尔值或临时缓存
+
+## 13. Approval Journey
+
+从 `approval_required` 到 operator 决策回写的完整控制面路径。
+
+当前典型路径：
+
+1. runtime action 触发 `approval_required`
+2. control plane 写入 `DecisionProposalRecord`
+3. operator 通过 `GET /approval/pending` 或 `bos federation approval-pending` 读取
+4. operator 通过 `POST /approval/submit` 或 `bos federation approval-submit` 回写决策
+5. `D-Governance` approval routing / queue 更新 decision state

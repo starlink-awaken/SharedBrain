@@ -135,6 +135,47 @@ class _ISecurity:
     """Minimal ISecurity stub for suites that import security interfaces during collection."""
 
 
+_COMPAT_INTERFACE_SUBMODULES = (
+    "lineage_governance",
+    "plugin_interface",
+    "possession",
+    "structured_error",
+    "swarm",
+    "synapse",
+    "worker_context",
+)
+
+
+def _install_nucleus_interfaces_alias(project_root: Path) -> None:
+    """Bind the deprecated ``nucleus.interfaces`` name to the canonical package."""
+    try:
+        interfaces_mod = importlib.import_module("nucleus.Z_Spore.interfaces")
+    except ImportError:
+        ni = types.ModuleType("nucleus.interfaces")
+        ni.__path__ = [str(project_root / "nucleus" / "interfaces")]
+        ni.__package__ = "nucleus.interfaces"
+        ni.IOrgan = _IOrgan
+        ni.ISecurity = _ISecurity
+        sys.modules["nucleus.interfaces"] = ni
+        return
+
+    sys.modules["nucleus.interfaces"] = interfaces_mod
+    nucleus_pkg = sys.modules.get("nucleus")
+    if nucleus_pkg is not None:
+        setattr(nucleus_pkg, "interfaces", interfaces_mod)
+
+    for submodule in _COMPAT_INTERFACE_SUBMODULES:
+        alias_name = f"nucleus.interfaces.{submodule}"
+        if alias_name in sys.modules:
+            continue
+        try:
+            sys.modules[alias_name] = importlib.import_module(
+                f"nucleus.Z_Spore.interfaces.{submodule}"
+            )
+        except ImportError:
+            continue
+
+
 # ---------------------------------------------------------------------------
 # Inject stubs into sys.modules BEFORE any test module imports the organs
 # ---------------------------------------------------------------------------
@@ -180,7 +221,7 @@ def _inject_stubs() -> None:
         pass
     else:
         if "nucleus.interfaces" not in sys.modules:
-            importlib.import_module("nucleus.interfaces")
+            _install_nucleus_interfaces_alias(_PROJECT_ROOT)
         try:
             importlib.import_module("organs.D_Immunity.organs.syntax_auditor")
         except ImportError:
@@ -235,18 +276,10 @@ def _inject_stubs() -> None:
         paths_mod.ProjectPaths = _ProjectPaths
         sys.modules["nucleus.Z_Microkernel.organs.paths"] = paths_mod
 
-    # ── 7. nucleus.interfaces — prefer the real package to avoid leaking an
-    # incomplete stub into unrelated test suites during collection.
+    # ── 7. nucleus.interfaces compatibility alias — prefer the canonical
+    # Z-Spore package to avoid leaking the deprecated shim into test collection.
     if "nucleus.interfaces" not in sys.modules:
-        try:
-            importlib.import_module("nucleus.interfaces")
-        except ImportError:
-            ni = types.ModuleType("nucleus.interfaces")
-            ni.__path__ = [str(_PROJECT_ROOT / "nucleus" / "interfaces")]
-            ni.__package__ = "nucleus.interfaces"
-            ni.IOrgan = _IOrgan
-            ni.ISecurity = _ISecurity
-            sys.modules["nucleus.interfaces"] = ni
+        _install_nucleus_interfaces_alias(_PROJECT_ROOT)
 
     # ── 8. Optional organs the managers try to lazy-import ──────────────────
     # SynapseRegistry — expose get_synapse_registry so other test suites

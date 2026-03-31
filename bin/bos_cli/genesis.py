@@ -40,7 +40,7 @@ import argparse
 import json
 import sys
 
-from nucleus.interfaces.template_contracts import assemble_node_from_templates
+from nucleus.Z_Spore.interfaces.template_contracts import assemble_node_from_templates
 from organs.D_Genesis.organs.queen_system import QueenSystem
 
 from .api_client import DaemonConnectionError, bos_call

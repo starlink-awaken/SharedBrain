@@ -617,6 +617,8 @@ class StructuralMerger(BaseMembrane):
         return True
 
 
+# Design intent: global singleton for Symphony-protocol structural merges.
+# Callers who need an independent merger should instantiate StructuralMerger directly.
 # 全局单例
 Merger = StructuralMerger()
 

@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 
 
 class WorkerProcessExitedError(RuntimeError):

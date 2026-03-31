@@ -1,6 +1,6 @@
 ---
 Type: LeafNavigator
-Layer: L3
+Layer: L2
 Domain: nucleus
 Module: Z-Core/L2-Law
 Status: ACTIVE

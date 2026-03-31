@@ -30,7 +30,7 @@ from rich.console import Console
 # ── Subject Under Test ────────────────────────────────────────────────────────
 from organs.D_Execution.organs.result_aggregator import AggregatedReport, ResultAggregator
 
-# ─── Minimal TaskResult stub (mirrors nucleus.interfaces.swarm.TaskResult) ────
+# ─── Minimal TaskResult stub (mirrors nucleus.Z_Spore.interfaces.swarm.TaskResult) ────
 
 
 @dataclass

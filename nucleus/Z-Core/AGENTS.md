@@ -1,6 +1,6 @@
 ---
 Type: ModuleNavigator
-Layer: L2
+Layer: L0
 Domain: nucleus
 Module: Z-Core
 Status: ACTIVE

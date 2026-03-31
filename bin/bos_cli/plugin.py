@@ -47,7 +47,7 @@ _PLUGIN_LIST_OPERATIONAL_ERRORS = (
 )
 _PLUGIN_LIST_SUPPORTED_ERROR_MODULE_PREFIXES = (
     "builtins",
-    "nucleus.interfaces.plugin_loader",
+    "nucleus.Z_Spore.interfaces.plugin_loader",
     "yaml",
 )
 
@@ -67,7 +67,7 @@ def _is_supported_plugin_list_error(exc: BaseException) -> bool:
 
 def handle_plugin_list(args: argparse.Namespace) -> None:
     """List installed plugins with name / version / description."""
-    from nucleus.interfaces.plugin_loader import PluginLoader
+    from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
     is_json = getattr(args, "json", False)
     loader = PluginLoader()
@@ -295,7 +295,7 @@ def handle_plugin_search(args: argparse.Namespace) -> None:
 
 def handle_plugin_info(args: argparse.Namespace) -> None:
     """Show plugin details: ``bos plugin info <name>``."""
-    from nucleus.interfaces.plugin_loader import PluginLoader
+    from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
     is_json = getattr(args, "json", False)
 

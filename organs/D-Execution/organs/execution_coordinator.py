@@ -66,6 +66,15 @@ class _FallbackAgentOrchestrator(BaseMembrane):
         return False
 
 
+def _supports_agent_lifecycle(candidate: Any) -> bool:
+    """Return True when *candidate* exposes the lifecycle API used by bos://agent/*."""
+
+    return all(
+        callable(getattr(candidate, attr, None))
+        for attr in ("start_agent", "stop_agent", "get_status")
+    )
+
+
 class _FallbackToolDispatcher(BaseMembrane):
     """Minimal fallback used when the full tool dispatcher import is unavailable."""
 
@@ -116,6 +125,9 @@ class ExecutionCoordinator(BaseMembrane):
                 tool_dispatcher = _FallbackToolDispatcher()
 
         self.agent_orchestrator = agent_orchestrator
+        self.agent_lifecycle_orchestrator = self._resolve_agent_lifecycle_orchestrator(
+            agent_orchestrator
+        )
         self.tool_dispatcher = tool_dispatcher
         self.execution_log: list[dict[str, Any]] = []
 
@@ -129,6 +141,50 @@ class ExecutionCoordinator(BaseMembrane):
             self.lock_registry = None
 
         _log.info("[*] ExecutionCoordinator (Async) initialized")
+
+    def _resolve_agent_lifecycle_orchestrator(self, agent_orchestrator: Any) -> Any:
+        """Resolve the seam used by bos://agent/* lifecycle calls."""
+
+        if _supports_agent_lifecycle(agent_orchestrator):
+            return agent_orchestrator
+
+        try:
+            from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
+
+            return AgentOrchestrator()
+        except (ImportError, TypeError, ValueError, AttributeError) as exc:
+            _log.warning("Agent lifecycle orchestrator unavailable during init: %s", exc)
+            return _FallbackAgentOrchestrator()
+
+    def _normalize_agent_start_result(
+        self, agent_id: str, raw_result: Any
+    ) -> dict[str, Any]:
+        if isinstance(raw_result, dict):
+            instance_id = raw_result.get("instance_id") or raw_result.get("agent_id") or agent_id
+            return {
+                "status": "success",
+                "instance_id": instance_id,
+                "agent_id": agent_id,
+                "agent": raw_result,
+            }
+
+        return {"status": "success", "instance_id": raw_result or agent_id, "agent_id": agent_id}
+
+    def _lookup_agent_status(self, agent_id: str, status_snapshot: Any) -> dict[str, Any] | None:
+        if isinstance(status_snapshot, dict):
+            agents = status_snapshot.get("agents")
+            if isinstance(agents, list):
+                for agent in agents:
+                    if not isinstance(agent, dict):
+                        continue
+                    if agent.get("id") == agent_id or agent.get("agent_id") == agent_id:
+                        return agent
+
+        running = getattr(self.agent_lifecycle_orchestrator, "_running", None)
+        if isinstance(running, dict) and agent_id in running:
+            return {"id": agent_id, "status": "running"}
+
+        return None
 
     def check_threat_level(self, threat_level: int) -> dict[str, str | bool]:
         """Evaluate system threat level and apply protective response.
@@ -315,14 +371,24 @@ class ExecutionCoordinator(BaseMembrane):
         self, agent_id: str, action: str, params: dict[str, Any]
     ) -> dict[str, Any]:
         if action == "start":
-            instance_id = self.agent_orchestrator.start_agent(agent_id)
-            return {"status": "success", "instance_id": instance_id, "agent_id": agent_id}
+            try:
+                raw_result = self.agent_lifecycle_orchestrator.start_agent(agent_id)
+            except (OSError, ValueError, RuntimeError, AttributeError) as exc:
+                return {"status": "error", "message": str(exc), "agent_id": agent_id}
+            return self._normalize_agent_start_result(agent_id, raw_result)
         elif action == "stop":
-            success = self.agent_orchestrator.stop_agent(agent_id)
+            try:
+                raw_result = self.agent_lifecycle_orchestrator.stop_agent(agent_id)
+            except (OSError, ValueError, RuntimeError, AttributeError) as exc:
+                return {"status": "error", "message": str(exc), "agent_id": agent_id}
+            success = raw_result if isinstance(raw_result, bool) else bool(raw_result)
             return {"status": "success" if success else "error", "agent_id": agent_id}
         elif action == "status":
-            status = self.agent_orchestrator.get_status()
-            agent_info = next((a for a in status["agents"] if a["id"] == agent_id), None)
+            try:
+                status = self.agent_lifecycle_orchestrator.get_status()
+            except (OSError, ValueError, RuntimeError, AttributeError) as exc:
+                return {"status": "error", "message": str(exc), "agent_id": agent_id}
+            agent_info = self._lookup_agent_status(agent_id, status)
             return (
                 {"status": "success", "agent": agent_info}
                 if agent_info
@@ -404,8 +470,8 @@ class ExecutionCoordinator(BaseMembrane):
 
         try:
             task_id = self.agent_orchestrator.receive_vision(goal)
-        except (OSError, ValueError, RuntimeError):
-            task_id = f"VIS-{int(time.time())}"
+        except (AttributeError, OSError, ValueError, RuntimeError) as exc:
+            return {"status": "error", "message": f"Intent digest failed: {exc}"}
 
         return {
             "status": "success",
@@ -900,6 +966,9 @@ class ExecutionCoordinator(BaseMembrane):
         return self.agent_orchestrator is not None and self.tool_dispatcher is not None
 
 
+# Design intent: global singleton for cross-domain execution coordination.
+# Callers who need isolated coordinator state should instantiate
+# ExecutionCoordinator directly.
 # 全局单例
 Coordinator = ExecutionCoordinator()
 

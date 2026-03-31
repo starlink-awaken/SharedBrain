@@ -19,7 +19,7 @@ import ast
 import math
 import operator
 
-from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
+from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
 
 # ---------------------------------------------------------------------------
 # Safe AST-based math expression evaluator (replaces eval — TD-014 fix)

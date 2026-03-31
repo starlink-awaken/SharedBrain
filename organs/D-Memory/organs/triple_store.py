@@ -542,6 +542,37 @@ class TripleStore:
             )
             conn.commit()
 
+    def delete(
+        self, sub: str | None = None, pred: str | None = None, obj: str | None = None
+    ) -> int:
+        """Delete fact triples matching the provided pattern and return the row count."""
+        conditions: list[str] = []
+        params: list[str] = []
+        if sub:
+            conditions.append("sub = ?")
+            params.append(sub)
+        if pred:
+            conditions.append("pred = ?")
+            params.append(pred)
+        if obj:
+            conditions.append("obj = ?")
+            params.append(obj)
+
+        if not conditions:
+            raise ValueError("FactGraph.delete requires at least one of sub, pred, or obj")
+
+        where_clause = " WHERE " + " AND ".join(conditions)
+        with self._storage.execute("SELECT 1").connection as conn:
+            cursor = conn.execute(f"DELETE FROM fact_triples{where_clause}", tuple(params))
+            conn.commit()
+
+        if self._edge_cache is not None and hasattr(self._edge_cache, "invalidate_all"):
+            self._edge_cache.invalidate_all()
+        else:
+            self._invalidate_edge("fact:")
+
+        return int(cursor.rowcount or 0)
+
     def _update_embeddings_background(self, fact_ids: list[str]):
         """后台更新事实的向量嵌入。"""
         try:

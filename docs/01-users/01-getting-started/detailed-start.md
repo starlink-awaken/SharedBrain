@@ -74,8 +74,7 @@ pip install -r requirements/memory.txt
 At the repository root you will also see hidden directories such as `.agent/`, `.claude/`,
 `.gemini/`, `.kiro/`, `.omc/`, `.serena/`, `.sisyphus/`, and `.plan/`. These are local or
 external agent workflow/configuration directories, not core B-OS runtime modules. Treat them
-as tool state unless a canonical document explicitly tells you to interact with one. For the
-full whitelist and boundary rules, see [`08-repository-boundaries.md`](./08-repository-boundaries.md).
+as tool state unless a canonical document explicitly tells you to interact with one.
 
 ### 3. Verify the installation
 
@@ -94,6 +93,7 @@ Z-Spore is ever modified at runtime.
 ### 2. The Brain-stem (`nucleus/Z-Core/`)
 Holds the constitution (governance laws, layer hierarchy L0–L4) and long-term memory
 pointers. It answers: *"What rules must I never break?"*
+> **Note:** The full layer model (L0–L4) is documented in the Architecture section. The [Extended FAQ](../04-faq/extended-faq.md) uses a simplified L0–L2 view for clarity; both describe the same system.
 
 ### 3. The Microkernel (`nucleus/Z_Microkernel/`)
 A minimal dispatcher. Every request — whether from the CLI or another node — arrives as a
@@ -101,7 +101,7 @@ A minimal dispatcher. Every request — whether from the CLI or another node —
 knowing the organ's internals.
 
 ### 4. The Organs (`organs/D-*/`)
-Seven independent functional domains, each responsible for one area:
+The system has **7 core Domain Organs** (listed below). The full system includes additional organs for specialized functions; see the [FAQ](../04-faq/faq.md) for the complete list of 12 Domain Organs.
 
 | Organ | Role |
 |---|---|
@@ -168,4 +168,4 @@ uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420
 | Daemon starts then crashes | Port 7420 in use | `lsof -i :7420` then kill the conflicting process |
 | `Permission denied` on `bin/bos` | Not executable | `chmod +x bin/bos` |
 
-See the [Deployment Guide](../40-operations/42-deployment-guide.md) for a full troubleshooting section.
+See the [Extended FAQ](../04-faq/extended-faq.md) for more troubleshooting topics.

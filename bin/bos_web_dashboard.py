@@ -34,6 +34,7 @@ import sys
 import threading
 import time
 import uuid
+from contextlib import asynccontextmanager
 from typing import Any
 
 # ---------------------------------------------------------------------------
@@ -44,7 +45,7 @@ from bin.bos_daemon.bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
 
-from nucleus.interfaces.surface_contract import SurfaceContract
+from nucleus.Z_Spore.interfaces.surface_contract import SurfaceContract
 
 # ---------------------------------------------------------------------------
 # FastAPI + WebSocket + HTTP client
@@ -452,6 +453,7 @@ _ws_manager = WSConnectionManager()
 # ---------------------------------------------------------------------------
 
 _sse_reader_running = False
+_sse_reader_task: asyncio.Task[Any] | None = None
 
 
 async def _read_sse_broadcast() -> None:
@@ -490,6 +492,8 @@ async def _read_sse_broadcast() -> None:
 # ---------------------------------------------------------------------------
 
 _publisher_running = False
+_publisher_task: asyncio.Task[Any] | None = None
+_BACKGROUND_TASK_SHUTDOWN_TIMEOUT_SECONDS = 3.0
 
 
 async def _publish_state() -> None:
@@ -520,14 +524,66 @@ async def _publish_state() -> None:
         await asyncio.sleep(3.0)
 
 
+async def _cancel_background_task(task: asyncio.Task[Any] | None, *, name: str) -> None:
+    """Cancel a dashboard background task without hanging shutdown."""
+    if task is None or task.done():
+        return
+
+    task.cancel()
+    try:
+        await asyncio.wait_for(
+            asyncio.shield(task),
+            timeout=_BACKGROUND_TASK_SHUTDOWN_TIMEOUT_SECONDS,
+        )
+    except TimeoutError:
+        _log.warning(
+            "[Dashboard] %s shutdown timed out after %.1fs",
+            name,
+            _BACKGROUND_TASK_SHUTDOWN_TIMEOUT_SECONDS,
+        )
+    except asyncio.CancelledError:
+        pass
+
+
 # ---------------------------------------------------------------------------
 # FastAPI Application
 # ---------------------------------------------------------------------------
+
+@asynccontextmanager
+async def _lifespan(application: FastAPI):  # noqa: ARG001
+    """FastAPI lifespan context for dashboard background tasks."""
+    global _publisher_running, _publisher_task, _sse_reader_running, _sse_reader_task
+
+    ok, latency = _daemon.preflight()
+    if ok:
+        _log.info("Dashboard started. Daemon reachable (latency=%.1fms)", latency)
+    else:
+        _log.warning("Dashboard started. Daemon unreachable — running in offline mode")
+
+    _sse_reader_task = asyncio.create_task(
+        _read_sse_broadcast(),
+        name="bos-dashboard-sse-reader",
+    )
+    _publisher_task = asyncio.create_task(
+        _publish_state(),
+        name="bos-dashboard-state-publisher",
+    )
+    try:
+        yield
+    finally:
+        _sse_reader_running = False
+        _publisher_running = False
+        await _cancel_background_task(_sse_reader_task, name="sse reader")
+        await _cancel_background_task(_publisher_task, name="state publisher")
+        _sse_reader_task = None
+        _publisher_task = None
+
 
 app = FastAPI(
     title="B-OS Web Dashboard",
     description="Real-time visualization of digital twin status",
     version="1.0.0",
+    lifespan=_lifespan,
 )
 
 # ---------------------------------------------------------------------------
@@ -1904,27 +1960,6 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
         pass
     finally:
         _ws_manager.disconnect(websocket)
-
-
-@app.on_event("startup")
-async def startup() -> None:
-    """Start background tasks on app startup."""
-    ok, latency = _daemon.preflight()
-    if ok:
-        _log.info(f"Dashboard started. Daemon reachable (latency={latency:.1f}ms)")
-    else:
-        _log.warning("Dashboard started. Daemon unreachable — running in offline mode")
-    asyncio.create_task(_read_sse_broadcast())
-    asyncio.create_task(_publish_state())
-
-
-@app.on_event("shutdown")
-async def shutdown() -> None:
-    """Stop background tasks on shutdown."""
-    global _sse_reader_running, _publisher_running
-    _sse_reader_running = False
-    _publisher_running = False
-
 
 # ---------------------------------------------------------------------------
 # Entry Point

@@ -305,8 +305,6 @@ class HabitLearner(BaseMembrane):
             return self._count_sequence_occurrences(uid, behavior_sequence) >= threshold_days
 
         # Re-evaluate confidence from stored habit
-        if not matching:
-            return False
         top = max(matching, key=lambda h: h.frequency)
         return top.frequency >= threshold_days
 

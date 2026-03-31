@@ -76,8 +76,8 @@ Tags:
 
 ### 5.3 First runtime slice — `Multimodal Surface Mesh × Continuity Plane`
 
-- [ ] surface owner（`D-Voice` / `D-Gateway` / `bin/`）与 continuity truth owner（`D-Execution`）边界已明确
-- [ ] canonical truth object 仍收敛到 `TaskRecord` 或 typed continuity artifact，而不是 dashboard / cockpit / MCP / queue projection
+- [ ] surface owner（`D-Voice` / `D-Gateway` / `bin/`）与 continuity truth owner（`D-Continuity`）边界已明确
+- [ ] canonical continuity truth object 仍收敛到 `SessionState` / `SessionContinuityArtifact` / other typed continuity artifacts；`TaskRecord` 仅作为 live handoff execution truth，而不是 dashboard / cockpit / MCP / queue projection
 - [ ] blast radius、success criteria 与 validation evidence 已按该 slice 单独记录
 - [ ] focused validation bundle 已冻结到 `tests/unit/test_voice_session_continuity_join.py`、`tests/unit/test_voice_session_manager_context_projection.py` 与 `tests/unit/test_dashboard.py -k "voice_session"`
 
@@ -86,7 +86,7 @@ Tags:
 - [ ] family hive / delegation / deliberation / federated cognition 的 owner domain 已明确
 - [ ] federation 建立在 sovereignty / consent / governance scope 之上
 - [ ] 没有通过 surface 或共享缓存绕过治理边界
-- [ ] follow-up slice 已说明对 `Multimodal Surface Mesh × Continuity Plane` 第一运行时 slice 的依赖关系，且不会改写 `TaskRecord` / continuity truth ownership
+- [ ] follow-up slice 已说明对 `Multimodal Surface Mesh × Continuity Plane` 第一运行时 slice 的依赖关系，且不会改写 `D-Continuity` continuity truth ownership 或 `D-Execution` live handoff execution truth
 - [ ] blast radius（默认 `family`，扩展到 `cluster` 的条件）、success criteria 与 validation commands 已冻结
 
 ### 5.5 Legacy Continuity Subplane
@@ -97,6 +97,14 @@ Tags:
 - [ ] follow-up slice 已说明如何沿用第一运行时 slice 的 typed continuity discipline，而不把 credential transfer 并入 continuity truth
 - [ ] blast radius（默认 `node`，扩展到 `family` / `cluster` 的条件）、success criteria 与 validation commands 已冻结
 - [ ] 如果当前只有 contract/token evidence，已写明启动 runtime slice 时必须补齐 `tests/unit/organs/D-Memory/` focused coverage
+
+### 5.6 Follow-up slice — `Federation & Legacy Approval Journey`
+
+- [ ] `DecisionProposalRecord` / `ApprovalRequest` / `ApprovalItem` 与 federation / legacy actions 的关系已冻结
+- [ ] `D-Governance` 作为 approval routing / federation owner 与 `D-Memory` 作为 legacy truth owner 的边界已明确
+- [ ] `GET /approval/pending`、`GET /approval/pending/{proposal_id}`、`POST /approval/submit` 与 `bos federation approval-*` surfaces 已明确为 ingress/read-model，而不是 truth store
+- [ ] cluster-scope federation / legacy actions 需要显式 proposal / decision evidence 的规则已写明
+- [ ] validation bundle 已冻结到 governance / legacy focused tests 与 current-state packet validation
 
 ## 6. Implementation Readiness Gate
 

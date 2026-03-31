@@ -10,7 +10,7 @@ import sqlite3
 from collections.abc import Callable
 from typing import Any
 
-from nucleus.interfaces.swarm import WorkerBundle, WorkerState
+from nucleus.Z_Spore.interfaces.swarm import WorkerBundle, WorkerState
 
 
 class WorkerReapOrchestrator:

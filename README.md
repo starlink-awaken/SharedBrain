@@ -242,7 +242,7 @@ flowchart TB
 **运行时物理依赖律仍保持不变：**
 `organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore`
 
-`Coordination Layer`、`Sovereign Lifeform Layer` 与 `HIVE-CONTINUUM` seams 都是跨域语义组织面，不是新的 root runtime 包。当前 active implementation frame 继续复用 `docs/25-implementation/active/20260325-hive-sovereignty-program/` 路径承载任务、门禁与第一实施 slice。更详细的推荐分层见 [`ARCHITECTURE.md`](./ARCHITECTURE.md)、[`docs/20-architecture/40-vnext-layer-model.md`](./docs/20-architecture/40-vnext-layer-model.md) 与 [`docs/20-architecture/41-hive-continuum-contract-map.md`](./docs/20-architecture/41-hive-continuum-contract-map.md)。
+`Coordination Layer`、`Sovereign Lifeform Layer` 与 `HIVE-CONTINUUM` seams 都是跨域语义组织面，不是新的 root runtime 包。当前 active implementation frame 以 `docs/99-internal/05-wip/active/` 承载任务、门禁与当前 implementation slice；`docs/25-implementation/active/20260325-hive-sovereignty-program/` 仅保留为 legacy compatibility packet。更详细的推荐分层见 [`ARCHITECTURE.md`](./ARCHITECTURE.md)、[`docs/20-architecture/40-vnext-layer-model.md`](./docs/20-architecture/40-vnext-layer-model.md) 与 [`docs/20-architecture/41-hive-continuum-contract-map.md`](./docs/20-architecture/41-hive-continuum-contract-map.md)。
 
 ## 🔧 Development
 

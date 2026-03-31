@@ -9,11 +9,11 @@ Keywords: [api, reference, openapi, capabilities]
 Summary: API reference navigator for BOS capabilities, OpenAPI, memory, tools, and monitoring interfaces.
 ---
 
-# 🔌 docs/60-api/ — API Reference
+# 🔌 docs/02-developers/03-api/ — API Reference
 
 ## 🗺️ 位置与职责
 
-> `docs/60-api/` 存放对外 API、能力目录和接口参考文档。
+> `docs/02-developers/03-api/` 存放对外 API、能力目录和接口参考文档。
 
 ## 📁 路由表
 
@@ -43,9 +43,9 @@ Summary: API reference navigator for BOS capabilities, OpenAPI, memory, tools, a
 ## 🔗 依赖关系
 
 - 上级导航：`docs/README.md`
-- 架构入口：`docs/20-architecture/README.md`
-- 用户指南：`docs/30-user-guides/README.md`
-- 参考资料：`docs/50-reference/README.md`
+- 架构入口：`../02-architecture/README.md`
+- 用户指南：`../../30-user-guides/README.md`
+- 参考资料：`../05-reference/`
 
 ## ✅ 验证与测试
 

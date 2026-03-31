@@ -238,8 +238,8 @@ So the updated mental model is:
 ## Post-PR13 / current federation approval journey
 
 - Cluster-scope `bos://hive/federate/*` calls can now return `approval_required` with a durable `DecisionProposalRecord`.
-- `bos federation approval-pending`, `bos federation approval-show`, and the dashboard approvals panel are current read surfaces over the same queued proposal truth.
-- `bos federation approval-submit` and `POST /approval/submit` are the current operator write surfaces.
+- `GET /approval/pending`, `GET /approval/pending/{proposal_id}`, `bos federation approval-pending`, and `bos federation approval-show` are current read surfaces over the same queued proposal truth.
+- `POST /approval/submit` and `bos federation approval-submit` are the current operator write surfaces; `DecisionProposalRecord` / `ApprovalRequest` remain the control-plane truth contracts.
 
 ## See also
 

@@ -7,10 +7,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from nucleus.interfaces.swarm import WorkerHandle
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle
 
 if TYPE_CHECKING:
-    from nucleus.interfaces.lineage_governance import GovernanceState
+    from nucleus.Z_Spore.interfaces.lineage_governance import GovernanceState
 
 
 class WorkerGovernanceController:
@@ -19,7 +19,7 @@ class WorkerGovernanceController:
     @staticmethod
     def rebuild_governance_state(handle: WorkerHandle) -> GovernanceState:
         """Rebuild a GovernanceState from handle attributes."""
-        from nucleus.interfaces.lineage_governance import (
+        from nucleus.Z_Spore.interfaces.lineage_governance import (
             GovernanceAction,
             GovernanceState,
             GovernanceStatus,
