@@ -57,6 +57,9 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/60-api/README.
 
 - [60-bos-capabilities-catalog.md](60-bos-capabilities-catalog.md) — 能力目录
 - [60-openapi-guide.md](60-openapi-guide.md) — OpenAPI 指南
+- [bos-uri-v1-endpoints.md](../60-api/bos-uri-v1-endpoints.md) — v1 HTTP 端点清单（已冻结）
+- [bos-uri-v1-reference.md](../60-api/bos-uri-v1-reference.md) — v1 API 人类可读参考
+- [bos-uri-v1-versioning.md](../60-api/bos-uri-v1-versioning.md) — v1 冻结策略与升级路径
 - [61-nks-api-reference.md](61-nks-api-reference.md) — NKS API
 - [67-memory-api-reference.md](67-memory-api-reference.md) — Memory API
 

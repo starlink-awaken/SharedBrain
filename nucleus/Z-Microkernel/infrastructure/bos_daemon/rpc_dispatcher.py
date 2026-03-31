@@ -224,3 +224,33 @@ async def get_session(session_id: str) -> dict[str, Any]:
         component="bos_daemon.session",
         detail={"session_id": session_id},
     )
+
+
+# ---------------------------------------------------------------------------
+# Version endpoint
+# ---------------------------------------------------------------------------
+
+import json as _json
+from pathlib import Path as _Path
+
+
+@router.get(
+    "/api/version",
+    summary="API version information",
+    description="Return the current API and platform version information.",
+    tags=["Info"],
+)
+async def get_version() -> dict[str, Any]:
+    """Return version info from version.json."""
+    version_file = _Path("version.json")
+    if version_file.exists():
+        try:
+            with open(version_file) as f:
+                return _json.load(f)
+        except Exception:  # noqa: BLE001
+            pass
+    return {
+        "version": "unknown",
+        "codename": "unknown",
+        "status": "unknown",
+    }
