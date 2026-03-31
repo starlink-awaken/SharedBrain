@@ -63,6 +63,7 @@ class EgoEngine:
     DOPAMINE_COOLDOWN: float = 60.0
     MAX_CONCURRENT_TASKS: int = 3
     ENABLE_FUTURE_LOOKBACK: bool = True
+    ENTROPY_MEMORY_THRESHOLD_MB: float = 512.0
 
     def __init__(self, config: dict | None = None) -> None:
         cfg = config or {}
@@ -76,6 +77,12 @@ class EgoEngine:
         )
         self.ENABLE_FUTURE_LOOKBACK = bool(
             cfg.get("enable_future_lookback", EgoEngine.ENABLE_FUTURE_LOOKBACK)
+        )
+        self.ENTROPY_MEMORY_THRESHOLD_MB = float(
+            cfg.get(
+                "entropy_memory_threshold_mb",
+                EgoEngine.ENTROPY_MEMORY_THRESHOLD_MB,
+            )
         )
 
         self._lock = threading.Lock()
@@ -115,7 +122,7 @@ class EgoEngine:
 
                     mem_usage_mb = psutil.Process().memory_info().rss / 1024 / 1024
 
-                    if mem_usage_mb > 512.0:
+                    if mem_usage_mb > self.ENTROPY_MEMORY_THRESHOLD_MB:
                         _log.warning(
                             f"🔥 [EgoEngine] High Entropy Detected ({mem_usage_mb:.1f}MB). Triggering Auto-Pruning."
                         )

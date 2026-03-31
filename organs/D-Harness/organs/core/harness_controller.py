@@ -26,13 +26,6 @@ from organs.D_Harness.organs.validation.model_validator import ModelValidator, V
 if TYPE_CHECKING:
     pass  # cross-organ type refs removed; annotations are lazy via PEP-563
 
-from organs.D_Execution.organs.llm_provider import LLMConfig, LLMProviderFactory
-from organs.D_Execution.organs.tool_dispatcher import ToolDispatcher
-from organs.D_Harness.organs.core.harness_config import HarnessConfig
-from organs.D_Harness.organs.core.harness_logger import HarnessLogger
-from organs.D_Harness.organs.core.harness_metrics import HarnessMetrics
-from organs.D_Harness.organs.snapshot.snapshot_manager import OptimizedSnapshotManager, SnapshotInfo
-from organs.D_Harness.organs.validation.model_validator import ModelValidator, ValidationResult
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -75,15 +68,9 @@ Tags:
 _log = logging.getLogger(__name__)
 
 # Use centralized path resolver
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 BOS_ROOT = ProjectPaths.ROOT
 
 # BOS_ROOT available for downstream absolute-import bootstrap when needed
-
-# Import Harness V2 components
-_log = logging.getLogger(__name__)
-
-
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
