@@ -16,7 +16,7 @@
 # =============================================================================
 
 # ── Stage 1: builder ──────────────────────────────────────────────────────────
-FROM python:3.11-slim AS builder
+FROM python:3.14-slim AS builder
 
 WORKDIR /build
 
@@ -58,7 +58,7 @@ RUN venv_python="/build/venv/bin/python" && \
 
 
 # ── Stage 2: runtime ──────────────────────────────────────────────────────────
-FROM python:3.11-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 # OCI labels (GitHub Container Registry reads these for display)
 LABEL org.opencontainers.image.title="SharedBrain B-OS"
