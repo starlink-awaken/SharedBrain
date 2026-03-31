@@ -223,6 +223,7 @@ class ApprovalRouter(BaseMembrane):
         self,
         db_path: str | None = None,
         metadata_path: str = "organs/D_Governance/organs/approval_router.py",
+        audit_trail: object | None = None,
     ) -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
@@ -231,6 +232,9 @@ class ApprovalRouter(BaseMembrane):
         self._requests: dict[str, ApprovalRequest] = {}
         self._history: dict[str, list[Decision]] = {}  # request_id → decisions
 
+        # Optional audit trail integration
+        self._audit_trail = audit_trail
+
         # Optional SQLite persistence
         self._db_path = db_path
         self._db_conn: sqlite3.Connection | None = None
@@ -238,7 +242,7 @@ class ApprovalRouter(BaseMembrane):
             self._init_db(db_path)
 
         self.status = "ACTIVE"
-        _log.info("ApprovalRouter initialised (db=%s)", db_path or "in-memory")
+        _log.info("ApprovalRouter initialised (db=%s, audit=%s)", db_path or "in-memory", bool(audit_trail))
 
     # ------------------------------------------------------------------
     # Public API
@@ -477,6 +481,16 @@ class ApprovalRouter(BaseMembrane):
                 "approver": resolved_approver,
             },
         )
+        self._log_to_audit(
+            operation_type=f"decision.{decision}",
+            actor=resolved_approver.strip(),
+            target=request_id,
+            changes={
+                "decision": decision,
+                "reason": resolved_reason.strip(),
+                "request_id": request_id,
+            },
+        )
         if legacy_return:
             return dec
         return True
@@ -599,6 +613,34 @@ class ApprovalRouter(BaseMembrane):
             reason="manual approval required; set BOS_AUTO_APPROVE=true to bypass",
             request_id=req.id,
         )
+
+    # ------------------------------------------------------------------
+    # Audit trail integration (optional)
+    # ------------------------------------------------------------------
+
+    def _log_to_audit(
+        self,
+        operation_type: str,
+        actor: str,
+        target: str,
+        changes: dict[str, Any],
+    ) -> None:
+        """Log governance operation to audit trail if configured.
+
+        This is a best-effort helper — audit failures are logged but never
+        propagate to callers.
+        """
+        if self._audit_trail is None:
+            return
+        try:
+            self._audit_trail.log_operation(
+                operation_type=operation_type,
+                actor=actor,
+                target=target,
+                changes=changes,
+            )
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("Audit trail logging failed: %s", exc)
 
     # ------------------------------------------------------------------
     # SQLite persistence (optional)
