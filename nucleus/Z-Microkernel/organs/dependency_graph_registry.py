@@ -57,8 +57,8 @@ class DependencyGraphRegistry(BaseMembrane):
         return result
 
     def detect_cycles(self) -> list[list[str]]:
-        color: dict[str, int] = {name: WHITE for name in self._nodes}
-        parent: dict[str, str | None] = {name: None for name in self._nodes}
+        color: dict[str, int] = dict.fromkeys(self._nodes, WHITE)
+        parent: dict[str, str | None] = dict.fromkeys(self._nodes)
         cycles: list[list[str]] = []
 
         def _dfs(u: str) -> None:

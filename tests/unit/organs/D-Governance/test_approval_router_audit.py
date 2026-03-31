@@ -7,10 +7,8 @@ from __future__ import annotations
 
 """Tests for ApprovalRouter audit trail integration."""
 
-import pytest
 
 from organs.D_Governance.organs.approval_router import ApprovalRouter
-
 
 # ---------------------------------------------------------------------------
 # Minimal audit trail stub

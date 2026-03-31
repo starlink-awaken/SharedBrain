@@ -8,7 +8,6 @@ from __future__ import annotations
 import pytest
 
 from organs.D_Governance.organs.consolidation_state_machine import (
-    ConsolidationItem,
     ConsolidationState,
     ConsolidationStateMachine,
 )

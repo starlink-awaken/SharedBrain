@@ -4,9 +4,6 @@ Tests for plugin_rating_engine.py
 
 from __future__ import annotations
 
-import pytest
-import tempfile
-import shutil
 from pathlib import Path
 
 

@@ -6,11 +6,12 @@
 from __future__ import annotations
 
 import time
+
 import pytest
 
 from nucleus.Z_Microkernel.organs.idempotency_tracker import (
-    IdempotencyTracker,
     IdempotencyRecord,
+    IdempotencyTracker,
 )
 
 

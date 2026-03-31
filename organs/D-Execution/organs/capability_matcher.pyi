@@ -5,8 +5,8 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Spore.interfaces.swarm import WorkerHandle as SwarmWorkerHandle
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle as SwarmWorkerHandle
 
 class WorkerState:
     ACTIVE: str

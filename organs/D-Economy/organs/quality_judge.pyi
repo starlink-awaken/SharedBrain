@@ -1,7 +1,7 @@
 from _typeshed import Incomplete
 
-from nucleus.Z_Spore.interfaces.swarm import TaskResult as TaskResult
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Spore.interfaces.swarm import TaskResult as TaskResult
 
 class QualityJudge(BaseMembrane):
     EU_L1: float

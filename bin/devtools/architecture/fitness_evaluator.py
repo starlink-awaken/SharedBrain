@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 logger = logging.getLogger(__name__)
 
@@ -115,7 +115,7 @@ class ArchitectureFitnessEvaluator:
 
         scores = [coupling, cohesion, complexity, layering]
         overall = sum(s.score for s in scores) / len(scores)
-        timestamp = datetime.now(timezone.utc).isoformat()
+        timestamp = datetime.now(UTC).isoformat()
 
         recommendations: list[str] = []
         if coupling.score < 7.0:

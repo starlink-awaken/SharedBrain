@@ -1,7 +1,7 @@
 from _typeshed import Incomplete
 
-from nucleus.Z_Spore.interfaces.swarm import WorkerBundle as WorkerBundle
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Spore.interfaces.swarm import WorkerBundle as WorkerBundle
 
 CRYSTAL_THRESHOLD: float
 FAST_TRACK_THRESHOLD: float

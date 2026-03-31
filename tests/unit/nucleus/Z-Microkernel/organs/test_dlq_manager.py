@@ -6,9 +6,10 @@
 from __future__ import annotations
 
 import time
+
 import pytest
 
-from nucleus.Z_Microkernel.organs.dlq_manager import DLQManager, DeadLetter
+from nucleus.Z_Microkernel.organs.dlq_manager import DeadLetter, DLQManager
 
 
 @pytest.fixture()

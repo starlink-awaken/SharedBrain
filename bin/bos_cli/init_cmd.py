@@ -378,7 +378,7 @@ def _apply_preset(preset_name: str, *, verbose: bool = False, json: bool = False
                 )
             )
         else:
-            click.echo(f"  ✅ All required preset fields are set.")
+            click.echo("  ✅ All required preset fields are set.")
     else:
         import json as _json
 

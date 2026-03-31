@@ -8,7 +8,6 @@ from __future__ import annotations
 import pytest
 
 from organs.D_Governance.organs.rfc_lifecycle_manager import (
-    RFC,
     RFCLifecycleManager,
     RFCState,
 )

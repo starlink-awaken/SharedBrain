@@ -5,13 +5,14 @@
 # ---
 from __future__ import annotations
 
-import pytest
-import sys
 import os
+import sys
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
 
-from organs.D_Execution.organs.engine.task_dependency_dag import TaskNode, TaskDAG
+from organs.D_Execution.organs.engine.task_dependency_dag import TaskDAG, TaskNode
 
 
 class TestTaskNode:

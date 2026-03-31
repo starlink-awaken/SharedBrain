@@ -5,11 +5,11 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths as ProjectPaths
 from nucleus.Z_Spore.init.lifecycle_mixin import LifecycleMixin as LifecycleMixin
 from nucleus.Z_Spore.init.metadata_mixin import MetadataLoaderMixin as MetadataLoaderMixin
 from nucleus.Z_Spore.init.registry_mixin import RegistryClientMixin as RegistryClientMixin
+from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 from nucleus.Z_Spore.membrane.audit_logger import AuditLogger as AuditLogger
 from nucleus.Z_Spore.membrane.exceptions import MembraneViolationError as MembraneViolationError
 from nucleus.Z_Spore.membrane.membrane_validator import MembraneValidator as MembraneValidator

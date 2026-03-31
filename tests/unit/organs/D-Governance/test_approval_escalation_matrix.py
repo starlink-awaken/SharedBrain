@@ -5,7 +5,6 @@
 # ---
 from __future__ import annotations
 
-import pytest
 from organs.D_Governance.organs.approval_escalation_matrix import (
     EscalationMatrix,
     EscalationRule,

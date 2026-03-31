@@ -8,7 +8,6 @@ from __future__ import annotations
 import heapq
 import logging
 import time
-import uuid
 from dataclasses import dataclass, field
 from enum import IntEnum
 
@@ -49,9 +48,7 @@ class PriorityEventQueue(BaseMembrane):
             "dequeued": 0,
             "dropped": 0,
         }
-        self._dropped_by_priority: dict[PriorityLevel, int] = {
-            p: 0 for p in PriorityLevel
-        }
+        self._dropped_by_priority: dict[PriorityLevel, int] = dict.fromkeys(PriorityLevel, 0)
 
     # ------------------------------------------------------------------
     # Core API
@@ -75,7 +72,7 @@ class PriorityEventQueue(BaseMembrane):
         return len(self._heap)
 
     def size_by_priority(self) -> dict[PriorityLevel, int]:
-        counts: dict[PriorityLevel, int] = {p: 0 for p in PriorityLevel}
+        counts: dict[PriorityLevel, int] = dict.fromkeys(PriorityLevel, 0)
         for ev in self._heap:
             counts[ev.priority] += 1
         return counts

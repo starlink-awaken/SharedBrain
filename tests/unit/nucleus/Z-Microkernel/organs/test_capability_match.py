@@ -25,8 +25,8 @@ Tests for CAPABILITY_MATCH routing strategy in SynapseRouter.
 
 from unittest.mock import MagicMock
 
-from nucleus.Z_Spore.interfaces import AgentCard, MessageEnvelope
 from nucleus.Z_Microkernel.organs.synapse_router import RoutingStrategy, SynapseRouter
+from nucleus.Z_Spore.interfaces import AgentCard, MessageEnvelope
 
 
 def _make_registry():

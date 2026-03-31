@@ -1,0 +1,47 @@
+flowchart LR
+    subgraph "Input"
+        A[User Intent]
+        B[API Request]
+        C[Scheduled Job]
+    end
+    
+    subgraph "Processing"
+        D[Intent Parser]
+        E[Task Planner]
+        F[Resource Allocator]
+        G[Worker Assignment]
+    end
+    
+    subgraph "Execution"
+        H[Task Execution]
+        I[Monitoring]
+        J[Logging]
+    end
+    
+    subgraph "Output"
+        K[Result Storage]
+        L[Memory Indexing]
+        M[Notification]
+    end
+    
+    A --> D
+    B --> D
+    C --> D
+    
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    
+    H --> I
+    H --> J
+    H --> K
+    
+    K --> L
+    K --> M
+    
+    style A fill:#E1F5FE
+    style B fill:#E1F5FE
+    style C fill:#E1F5FE
+    style K fill:#C8E6C9
+    style M fill:#C8E6C9

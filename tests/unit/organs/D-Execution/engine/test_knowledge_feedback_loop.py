@@ -5,13 +5,15 @@
 # ---
 from __future__ import annotations
 
-import pytest
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
 
-from organs.D_Execution.organs.engine.knowledge_feedback_loop import TaskResult, KnowledgeFeedbackLoop
+from organs.D_Execution.organs.engine.knowledge_feedback_loop import (
+    KnowledgeFeedbackLoop,
+    TaskResult,
+)
 
 
 class TestTaskResult:

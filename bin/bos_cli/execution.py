@@ -34,7 +34,11 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
-from typing import Any
+
+# ---------------------------------------------------------------------------
+# Command handlers
+# ---------------------------------------------------------------------------
+from typing import Any, TypeAlias
 
 import click
 
@@ -46,12 +50,8 @@ from .ui import (
     print_info,
 )
 
-# ---------------------------------------------------------------------------
-# Command handlers
-# ---------------------------------------------------------------------------
-
-type JSONScalar = str | int | float | bool | None
-type JSONValue = JSONScalar | list["JSONValue"] | dict[str, "JSONValue"]
+JSONScalar: TypeAlias = "str | int | float | bool | None"
+JSONValue: TypeAlias = "JSONScalar | list[JSONValue] | dict[str, JSONValue]"
 
 
 def handle_execution_queue(args: argparse.Namespace) -> None:

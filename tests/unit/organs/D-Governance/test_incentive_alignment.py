@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import importlib
+
 import pytest
 
 _mod = importlib.import_module("organs.D_Governance.organs.incentive_alignment")

@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import pytest
 
-from organs.D_Governance.organs.rfc_promotion_orchestrator import RFCPromotionOrchestrator
-from organs.D_Governance.organs.policy_registry import Policy, PolicyRegistry
 from organs.D_Governance.organs.decision_receipt import DecisionReceiptManager
+from organs.D_Governance.organs.policy_registry import PolicyRegistry
+from organs.D_Governance.organs.rfc_promotion_orchestrator import RFCPromotionOrchestrator
 
 
 @pytest.fixture()

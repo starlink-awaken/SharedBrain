@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import time
 import uuid
+
 import pytest
 
 from nucleus.Z_Microkernel.organs.priority_event_queue import (
-    PriorityEventQueue,
     PriorityEvent,
+    PriorityEventQueue,
     PriorityLevel,
 )
 
@@ -21,7 +22,7 @@ def queue():
     q = PriorityEventQueue.__new__(PriorityEventQueue)
     q._heap = []
     q._stats = {"enqueued": 0, "dequeued": 0, "dropped": 0}
-    q._dropped_by_priority = {p: 0 for p in PriorityLevel}
+    q._dropped_by_priority = dict.fromkeys(PriorityLevel, 0)
     return q
 
 
