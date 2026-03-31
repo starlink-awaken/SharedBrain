@@ -34,7 +34,7 @@ def test_capability_match_uses_canonical_imports() -> None:
     assert "sys.path.insert" not in source
     assert re.search(r"^\s*import os$", source, re.MULTILINE) is None
     assert re.search(r"^\s*import sys$", source, re.MULTILINE) is None
-    assert "from nucleus.interfaces import AgentCard, MessageEnvelope" in source
+    assert "from nucleus.Z_Spore.interfaces import AgentCard, MessageEnvelope" in source
     assert (
         "from nucleus.Z_Microkernel.organs.synapse_router import RoutingStrategy, SynapseRouter"
         in source

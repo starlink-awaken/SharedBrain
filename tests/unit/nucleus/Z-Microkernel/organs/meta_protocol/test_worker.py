@@ -26,7 +26,7 @@ Unit tests for MetaProtocolWorker ISynapseWorker implementation.
 
 import pytest
 
-from nucleus.interfaces import MessageEnvelope
+from nucleus.Z_Spore.interfaces import MessageEnvelope
 from nucleus.Z_Microkernel.organs.meta_protocol.worker import MetaProtocolWorker
 
 

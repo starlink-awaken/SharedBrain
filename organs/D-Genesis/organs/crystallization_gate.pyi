@@ -1,7 +1,7 @@
 from _typeshed import Incomplete
 
-from nucleus.interfaces.swarm import CrystalProposal, ICrystallizationEngine
-from nucleus.interfaces.swarm import WorkerBundle as WorkerBundle
+from nucleus.Z_Spore.interfaces.swarm import CrystalProposal, ICrystallizationEngine
+from nucleus.Z_Spore.interfaces.swarm import WorkerBundle as WorkerBundle
 from organs.D_Genesis.organs.archetype_writer import ArchetypeWriter as ArchetypeWriter
 from organs.D_Genesis.organs.archetype_writer import Writer as Writer
 from organs.D_Genesis.organs.performance_scorer import FAST_TRACK_THRESHOLD as FAST_TRACK_THRESHOLD

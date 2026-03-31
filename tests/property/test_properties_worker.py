@@ -30,7 +30,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from nucleus.interfaces import MessageEnvelope
+from nucleus.Z_Spore.interfaces import MessageEnvelope
 
 # Configure Hypothesis profile
 settings.register_profile("meta_protocol", max_examples=100, deadline=None)
