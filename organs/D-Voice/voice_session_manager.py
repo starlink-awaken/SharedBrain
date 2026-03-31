@@ -813,6 +813,43 @@ class VoiceSessionManager:
                         "scope": str(raw_context.get("scope", "")),
                         "continuity_scope": str(raw_context.get("continuity_scope", "")),
                     }
+            surface_context = self._build_surface_context()
+            surface_context = {
+                "control_plane": str(surface_context.get("control_plane", "")),
+                "controller_session_id": str(surface_context.get("controller_session_id", "")),
+                "controller_node_id": str(surface_context.get("controller_node_id", "")),
+                "owner_id": str(surface_context.get("owner_id", "")),
+                "hive_id": str(surface_context.get("hive_id", "")),
+                "governance_scope": str(surface_context.get("governance_scope", "")),
+                "sovereignty_level": str(surface_context.get("sovereignty_level", "")),
+                "risk_tier": str(surface_context.get("risk_tier", "")),
+                "device_id": str(surface_context.get("device_id", "")),
+                "twin_id": str(surface_context.get("twin_id", "")),
+                "continuity_scope": str(surface_context.get("continuity_scope", "")),
+            }
+            last_handoff = dict(self._last_handoff_result) if self._last_handoff_result is not None else None
+            last_response = None
+            if isinstance(last_handoff, dict):
+                execution = last_handoff.get("execution")
+                if isinstance(execution, dict):
+                    bus_result = execution.get("bus_result")
+                    if isinstance(bus_result, dict) and str(bus_result.get("output", "")).strip():
+                        last_response = {
+                            "status": "completed",
+                            "text": str(bus_result.get("output", "")),
+                            "task_id": str(last_handoff.get("task_id", "")),
+                            "worker_id": str(execution.get("worker_id", "")),
+                            "source": "worker_result",
+                        }
+                    elif str(execution.get("error", "")).strip():
+                        last_response = {
+                            "status": "error",
+                            "text": str(execution.get("error", "")),
+                            "task_id": str(last_handoff.get("task_id", "")),
+                            "worker_id": str(execution.get("worker_id", "")),
+                            "source": "worker_result",
+                        }
+
             return {
                 "session_id": self._session_id,
                 "state": self._state.value,
@@ -823,9 +860,7 @@ class VoiceSessionManager:
                 "created_at": self._created_at,
                 "uptime_seconds": round(time.time() - self._created_at, 3),
                 "queue_depth": self._particle_queue.size(self._session_id) if self._particle_queue else 0,
-                "last_handoff": (
-                    dict(self._last_handoff_result) if self._last_handoff_result is not None else None
-                ),
+                "last_handoff": last_handoff,
                 "last_particle_id": (
                     str(self._last_intent.get("particle_id", "")) if self._last_intent is not None else ""
                 ),
@@ -833,6 +868,8 @@ class VoiceSessionManager:
                     str(self._last_intent.get("stage", "")) if self._last_intent is not None else ""
                 ),
                 "continuity_context": continuity_context,
+                "surface_context": surface_context,
+                "last_response": last_response,
                 "result_subscription_count": len(self._result_bus_subscriptions),
                 "surface_role": "voice",
                 "surface_classification": "session_runtime",

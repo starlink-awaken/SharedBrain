@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from unittest.mock import patch
 
+from bin.bos_cli.api_client import DaemonConnectionError
 from bin.bos_cli.main import main
 
 
@@ -16,34 +17,31 @@ def test_governance_hive_members_json_calls_hive_members_route(capsys) -> None:
         "bin.bos_cli.governance.bos_call",
         return_value={
             "status": "success",
-            "data": {
-                "count": 1,
-                "members": [
-                    {
-                        "twin_id": "twin-1",
-                        "member_name": "Alice",
-                        "role": "guardian",
-                        "trust_level": "acquaintance",
-                    }
-                ],
-            },
+            "members": [
+                {
+                    "twin_id": "twin-1",
+                    "member_name": "Alice",
+                    "role": "guardian",
+                    "trust_level": "acquaintance",
+                }
+            ],
         },
     ) as bos_call_mock:
         with patch("sys.argv", ["bos_cli", "governance", "hive", "members", "--json"]):
             main()
 
-    bos_call_mock.assert_called_once_with("bos://hive/members", {"action": "list"})
+    bos_call_mock.assert_called_once_with("bos://hive/members/list", {})
     payload = json.loads(capsys.readouterr().out)
     assert payload["count"] == 1
     assert payload["members"][0]["twin_id"] == "twin-1"
 
 
-def test_governance_hive_deliberate_json_calls_hive_deliberate_route(capsys) -> None:
+def test_governance_hive_deliberate_json_calls_hive_create_session_route(capsys) -> None:
     with patch(
         "bin.bos_cli.governance.bos_call",
         return_value={
             "status": "success",
-            "data": {
+            "session": {
                 "session_id": "sess-1",
                 "topic": "Next move",
                 "participants": ["twin-a", "twin-b"],
@@ -71,11 +69,10 @@ def test_governance_hive_deliberate_json_calls_hive_deliberate_route(capsys) -> 
             main()
 
     bos_call_mock.assert_called_once_with(
-        "bos://hive/deliberate",
+        "bos://hive/deliberate/create_session",
         {
-            "action": "create",
             "topic": "Next move",
-            "participants": ["twin-a", "twin-b"],
+            "participant_twin_ids": ["twin-a", "twin-b"],
             "consensus_mode": "majority",
             "anonymous": False,
         },
@@ -85,18 +82,15 @@ def test_governance_hive_deliberate_json_calls_hive_deliberate_route(capsys) -> 
     assert payload["participants"] == ["twin-a", "twin-b"]
 
 
-def test_governance_hive_deliberate_submit_proposal_json_calls_route(capsys) -> None:
+def test_governance_hive_deliberate_submit_proposal_json_calls_canonical_route(capsys) -> None:
     with patch(
         "bin.bos_cli.governance.bos_call",
         return_value={
             "status": "success",
-            "data": {
-                "submitted": True,
-                "proposal": {
-                    "proposal_id": "prop-1",
-                    "twin_id": "twin-a",
-                    "content": "Approve the migration",
-                },
+            "proposal": {
+                "proposal_id": "prop-1",
+                "twin_id": "twin-a",
+                "content": "Approve the migration",
             },
         },
     ) as bos_call_mock:
@@ -121,9 +115,8 @@ def test_governance_hive_deliberate_submit_proposal_json_calls_route(capsys) -> 
             main()
 
     bos_call_mock.assert_called_once_with(
-        "bos://hive/deliberate",
+        "bos://hive/deliberate/submit_proposal",
         {
-            "action": "submit_proposal",
             "session_id": "sess-1",
             "twin_id": "twin-a",
             "content": "Approve the migration",
@@ -134,15 +127,16 @@ def test_governance_hive_deliberate_submit_proposal_json_calls_route(capsys) -> 
     assert payload["proposal"]["proposal_id"] == "prop-1"
 
 
-def test_governance_hive_federate_init_json_calls_route(capsys) -> None:
+def test_governance_hive_federate_init_json_calls_canonical_route(capsys) -> None:
     with patch(
         "bin.bos_cli.governance.bos_call",
         return_value={
             "status": "success",
-            "data": {
+            "round": {
                 "round_id": "round-1",
                 "participants": ["twin-a", "twin-b"],
             },
+            "governance_scope": "family",
         },
     ) as bos_call_mock:
         with patch(
@@ -164,18 +158,18 @@ def test_governance_hive_federate_init_json_calls_route(capsys) -> None:
             main()
 
     bos_call_mock.assert_called_once_with(
-        "bos://hive/federate",
+        "bos://hive/federate/init_round",
         {
-            "action": "init",
-            "participants": ["twin-a", "twin-b"],
+            "participant_twin_ids": ["twin-a", "twin-b"],
         },
     )
     payload = json.loads(capsys.readouterr().out)
     assert payload["round_id"] == "round-1"
     assert payload["participants"] == ["twin-a", "twin-b"]
+    assert payload["governance_scope"] == "family"
 
 
-def test_governance_hive_insights_detect_json_calls_route(capsys) -> None:
+def test_governance_hive_insights_detect_json_calls_canonical_route(capsys) -> None:
     patterns = [
         {
             "name": "stable federation quorum",
@@ -188,16 +182,13 @@ def test_governance_hive_insights_detect_json_calls_route(capsys) -> None:
         "bin.bos_cli.governance.bos_call",
         return_value={
             "status": "success",
-            "data": {
-                "count": 1,
-                "insights": [
-                    {
-                        "insight_id": "ins-1",
-                        "description": "Emerging pattern: stable federation quorum",
-                        "confidence": 0.9,
-                    }
-                ],
-            },
+            "insights": [
+                {
+                    "insight_id": "ins-1",
+                    "description": "Emerging pattern: stable federation quorum",
+                    "confidence": 0.9,
+                }
+            ],
         },
     ) as bos_call_mock:
         with patch(
@@ -217,12 +208,49 @@ def test_governance_hive_insights_detect_json_calls_route(capsys) -> None:
             main()
 
     bos_call_mock.assert_called_once_with(
-        "bos://hive/insights",
+        "bos://hive/insights/detect",
         {
-            "action": "detect",
-            "patterns": patterns,
+            "pattern_cluster": patterns,
         },
     )
     payload = json.loads(capsys.readouterr().out)
     assert payload["count"] == 1
     assert payload["insights"][0]["insight_id"] == "ins-1"
+
+
+def test_governance_hive_insights_recommend_without_patterns_uses_canonical_route(capsys) -> None:
+    with patch(
+        "bin.bos_cli.governance.bos_call",
+        return_value={
+            "status": "success",
+            "recommendation": "Hold the current family scope until quorum stabilizes.",
+        },
+    ) as bos_call_mock:
+        with patch(
+            "sys.argv",
+            [
+                "bos_cli",
+                "governance",
+                "hive",
+                "insights",
+                "--action",
+                "recommend",
+                "--json",
+            ],
+        ):
+            main()
+
+    bos_call_mock.assert_called_once_with("bos://hive/insights/recommend", {})
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["recommendation"].startswith("Hold the current family scope")
+
+
+def test_governance_hive_members_handles_daemon_connection_error(capsys) -> None:
+    with patch(
+        "bin.bos_cli.governance.bos_call",
+        side_effect=DaemonConnectionError("daemon offline"),
+    ):
+        with patch("sys.argv", ["bos_cli", "governance", "hive", "members"]):
+            main()
+
+    assert "daemon offline" in capsys.readouterr().out
