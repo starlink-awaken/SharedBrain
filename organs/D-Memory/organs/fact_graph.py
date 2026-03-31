@@ -193,6 +193,12 @@ class FactGraph(BaseMembrane):
     def record_access(self, fact_id: str) -> None:
         self._store.record_access(fact_id)
 
+    def delete(
+        self, sub: str | None = None, pred: str | None = None, obj: str | None = None
+    ) -> int:
+        """Legacy deletion seam retained for governance and hive cleanup flows."""
+        return self._store.delete(sub=sub, pred=pred, obj=obj)
+
     def validate_internal_state(self) -> bool:
         return self._store.validate_internal_state()
 
