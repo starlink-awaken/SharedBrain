@@ -404,7 +404,7 @@ _OPENAPI_TAGS = [
 ]
 
 app = FastAPI(
-    title="SharedBrain B-OS Daemon API",
+    title="SharedBrain B-OS API v1",
     description=(
         "Internal RPC gateway for the B-OS multi-agent operating system. "
         "Exposes BOS-URI routing, session management, health checks, "
