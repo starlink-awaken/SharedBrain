@@ -60,7 +60,7 @@ import threading
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 
@@ -71,12 +71,184 @@ from .schema_validator import SchemaValidator
 __all__ = [
     "ConfigLoader",
     "ConfigSchema",
+    "ConfigPresetLoader",
     "ConfigValidationError",
     "Config",
     "FileConfigLoader",
     "ValidationError",
     "ValidationResult",
 ]
+
+
+# ---------------------------------------------------------------------------
+# Config preset loader — minimal / standard / full
+# ---------------------------------------------------------------------------
+
+
+class ConfigPresetLoader:
+    """
+    Load B-OS configuration presets from config/presets.yaml.
+
+    Supported presets: minimal | standard | full
+
+    Priority chain (final value)::
+
+        explicit env var  >  preset default  >  hard-coded default
+
+    Usage::
+
+        loader = ConfigPresetLoader()
+        preset = loader.load_preset("minimal")
+
+        # Apply preset defaults to ConfigLoader singleton
+        loader.apply_to_config_loader(preset, bos_root="/path/to/root")
+
+        # Get env vars that differ from hard-coded defaults
+        env_diff = loader.get_env_diff(preset, bos_root="/path/to/root")
+
+        # Print what the user needs to set
+        required = loader.get_required_fields(preset)
+    """
+
+    PRESETS_PATH = Path(__file__).resolve().parents[5] / "config" / "presets.yaml"
+    SUPPORTED_PRESETS = ("minimal", "standard", "full")
+
+    def __init__(self) -> None:
+        self._presets: dict[str, object] | None = None
+
+    # ------------------------------------------------------------------
+    # Loading
+    # ------------------------------------------------------------------
+
+    def _load_presets(self) -> dict[str, object]:
+        """Lazy-load presets.yaml from disk (cached)."""
+        if self._presets is None:
+            if not self.PRESETS_PATH.exists():
+                raise FileNotFoundError(
+                    f"Presets file not found: {self.PRESETS_PATH}. "
+                    "Run 'bos init' to create it."
+                )
+            data = yaml.safe_load(self.PRESETS_PATH.read_text(encoding="utf-8"))
+            self._presets = dict(data) if data else {}
+        return self._presets  # type: ignore[return-value]
+
+    def load_preset(self, preset_name: str) -> dict[str, object]:
+        """Load a named preset. Raises ValueError if unknown."""
+        presets = self._load_presets()
+        if preset_name not in self.SUPPORTED_PRESETS:
+            raise ValueError(
+                f"Unknown preset '{preset_name}'. "
+                f"Supported: {', '.join(self.SUPPORTED_PRESETS)}"
+            )
+        raw = presets.get(preset_name)
+        if not isinstance(raw, dict):
+            raise ValueError(f"Preset '{preset_name}' is not a valid mapping in presets.yaml")
+        return raw
+
+    def list_presets(self) -> list[str]:
+        """Return all available preset names."""
+        return list(self.SUPPORTED_PRESETS)
+
+    # ------------------------------------------------------------------
+    # Field inspection
+    # ------------------------------------------------------------------
+
+    def get_required_fields(self, preset_name: str) -> list[str]:
+        """Return the list of required field names for a preset."""
+        preset = self.load_preset(preset_name)
+        return list(preset.get("required_fields") or [])
+
+    def get_description(self, preset_name: str) -> str:
+        """Return the human-readable description of a preset."""
+        preset = self.load_preset(preset_name)
+        desc = preset.get("description", "")
+        if isinstance(desc, list):
+            desc = " ".join(desc)
+        return str(desc).strip()
+
+    def get_defaults(
+        self, preset_name: str, *, bos_root: str | Path | None = None
+    ) -> dict[str, str]:
+        """
+        Return a dict of key→value strings for all preset defaults,
+        resolving {BOS_ROOT} placeholders if bos_root is given.
+        """
+        preset = self.load_preset(preset_name)
+        defaults: dict[str, str] = {}
+        raw_defaults: dict[str, Any] = cast(dict[str, Any], preset.get("defaults") or {})
+        root = str(bos_root) if bos_root else ""
+
+        for key, val in raw_defaults.items():
+            if isinstance(val, str) and root and "{" in val:
+                # Simple placeholder: "{BOS_ROOT}/workspace"
+                val = val.replace("{BOS_ROOT}", root)
+            defaults[key] = str(val) if val is not None else ""
+        return defaults
+
+    # ------------------------------------------------------------------
+    # ConfigLoader integration
+    # ------------------------------------------------------------------
+
+    def apply_to_config_loader(
+        self,
+        preset_name: str,
+        *,
+        bos_root: str | Path | None = None,
+        dry_run: bool = False,
+    ) -> dict[str, str]:
+        """
+        Apply preset defaults to the process environment (os.environ).
+
+        Only sets env vars that are NOT already set, so explicit user
+        env vars always take precedence over presets.
+
+        Returns the dict of vars that were (or would be) set.
+        """
+        defaults = self.get_defaults(preset_name, bos_root=bos_root)
+        applied: dict[str, str] = {}
+
+        for key, val in defaults.items():
+            if key not in os.environ:
+                applied[key] = val
+                if not dry_run:
+                    os.environ[key] = val
+                _log.debug("[ConfigPresetLoader] applying %s=%s (preset=%s)", key, val, preset_name)
+
+        return applied
+
+    def get_env_diff(
+        self, preset_name: str, *, bos_root: str | Path | None = None
+    ) -> dict[str, str]:
+        """
+        Return preset defaults that are NOT already in os.environ.
+        Useful for printing what the user still needs to set.
+        """
+        defaults = self.get_defaults(preset_name, bos_root=bos_root)
+        return {k: v for k, v in defaults.items() if k not in os.environ}
+
+    # ------------------------------------------------------------------
+    # Wizard / init helpers
+    # ------------------------------------------------------------------
+
+    def validate_required_fields(self, preset_name: str) -> list[str]:
+        """
+        Return names of required fields that are NOT currently set in env.
+        Empty list means all required fields are satisfied.
+        """
+        required = self.get_required_fields(preset_name)
+        missing = [k for k in required if os.environ.get(k) in (None, "")]
+        return missing
+
+    def print_preset_summary(self, preset_name: str) -> None:
+        """Print a human-readable summary of a preset (for CLI output)."""
+        desc = self.get_description(preset_name)
+        required = self.get_required_fields(preset_name)
+        defaults = self.get_defaults(preset_name)
+        print(f"Preset: [bold]{preset_name}[/bold]")
+        print(f"Description: {desc}")
+        print(f"Required fields ({len(required)}): {', '.join(required)}")
+        print(f"Total default fields: {len(defaults)}")
+
 
 _log = logging.getLogger(__name__)
 

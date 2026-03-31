@@ -326,6 +326,76 @@ def _run_wizard(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Preset configuration helpers
+# ---------------------------------------------------------------------------
+
+
+def _apply_preset(preset_name: str, *, verbose: bool = False, json: bool = False) -> None:
+    """
+    Load and apply a named configuration preset to the current environment.
+
+    Strategy: env var > preset default > hard-coded default.
+    Existing env vars are NEVER overwritten.
+    """
+    try:
+        from nucleus.Z_Microkernel.organs.config.config_loader import (
+            ConfigPresetLoader,
+        )
+    except ImportError as exc:
+        if not json:
+            click.echo(click.style(f"  ⚠️  Preset loader unavailable: {exc}", fg="yellow"))
+        return
+
+    loader = ConfigPresetLoader()
+    bos_root = os.environ.get("BOS_ROOT", str(PROJECT_ROOT))
+
+    try:
+        preset_data = loader.load_preset(preset_name)
+    except (FileNotFoundError, ValueError) as exc:
+        if not json:
+            click.echo(click.style(f"  ⚠️  Preset error: {exc}", fg="red"))
+        return
+
+    if not json:
+        desc = loader.get_description(preset_name)
+        click.echo(f"  📦 Applying preset: [bold]{preset_name}[/bold]")
+        click.echo(f"     {desc}")
+        click.echo()
+
+    # Apply defaults to os.environ (env vars already set take precedence)
+    applied = loader.apply_to_config_loader(preset_name, bos_root=bos_root)
+    missing = loader.validate_required_fields(preset_name)
+
+    if not json:
+        if applied:
+            click.echo(f"  ✅ Applied {len(applied)} default values from preset.")
+        if missing:
+            click.echo(
+                click.style(
+                    f"  ⚠️  Required fields still unset ({len(missing)}): "
+                    f"{', '.join(missing)}",
+                    fg="yellow",
+                )
+            )
+        else:
+            click.echo(f"  ✅ All required preset fields are set.")
+    else:
+        import json as _json
+
+        print(
+            _json.dumps(
+                {
+                    "preset": preset_name,
+                    "applied_count": len(applied),
+                    "missing_required": missing,
+                    "applied_keys": list(applied.keys()),
+                },
+                indent=2,
+            )
+        )
+
+
+# ---------------------------------------------------------------------------
 # Public command entry-point
 # ---------------------------------------------------------------------------
 
@@ -339,6 +409,11 @@ def handle_init(args: argparse.Namespace) -> None:
     is_cluster = getattr(args, "cluster", False)
     is_verbose = getattr(args, "verbose", False) or os.environ.get("BOS_VERBOSE") == "1"
     bootstrap_nodes = getattr(args, "bootstrap", [])
+    preset_name: str | None = getattr(args, "preset", None)
+
+    # ── ISC-6: Apply configuration preset ────────────────────────────────────
+    if preset_name:
+        _apply_preset(preset_name, verbose=is_verbose, json=is_json)
 
     # Resolve marker path (supports monkeypatching MARKER_FILE in tests)
     marker_file: Path = MARKER_FILE

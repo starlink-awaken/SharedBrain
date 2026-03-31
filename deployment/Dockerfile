@@ -6,7 +6,7 @@
 # =============================================================================
 
 # ── Stage 1: builder ──────────────────────────────────────────────────────────
-FROM python:3.13-slim AS builder
+FROM python:3.11-slim AS builder
 
 WORKDIR /build
 
@@ -40,7 +40,7 @@ RUN pip install --no-cache-dir --no-deps .
 
 
 # ── Stage 2: runtime ──────────────────────────────────────────────────────────
-FROM python:3.13-slim AS runtime
+FROM python:3.11-slim AS runtime
 
 LABEL org.opencontainers.image.title="SharedBrain B-OS"
 LABEL org.opencontainers.image.description="Digital Life Operating System — B-OS Daemon"
