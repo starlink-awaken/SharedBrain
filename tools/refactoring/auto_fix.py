@@ -42,7 +42,7 @@ def fix_file(filepath: Path) -> tuple[str, list[str]]:
     try:
         with open(filepath, encoding='utf-8') as f:
             content = f.read()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return content, [f"Error reading file: {e}"]
 
     changes = []

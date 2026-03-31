@@ -31,7 +31,7 @@ try:
     from organs.D_Governance.organs.role_slo_registry import (
         RoleSLO,
         RoleSLORegistry,
-        RoleSLOViolation,
+        RoleSLOViolation,  # noqa: F401
     )
 
     _HAS_MODULE = True

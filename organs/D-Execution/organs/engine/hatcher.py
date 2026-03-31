@@ -1005,15 +1005,15 @@ class Hatcher(BaseMembrane):
         # Lazy import to avoid circular deps at module load time
         try:
             from nucleus.Z_Spore.interfaces.worker_context import (
-                WorkerContext,
-                write_worker_context,
+                WorkerContext,  # noqa: F401
+                write_worker_context,  # noqa: F401
             )
         except ImportError:
             pass  # type: ignore[no-redef]
         try:
             from nucleus.Z_Spore.interfaces.cockpit_mode import (
-                CockpitBinding,
-                apply_cockpit_binding,
+                CockpitBinding,  # noqa: F401
+                apply_cockpit_binding,  # noqa: F401
             )
         except ImportError:
             pass  # type: ignore[assignment]

@@ -82,7 +82,7 @@ class QualityDashboard:
             )
             data = json.loads(result.stdout)
             return data.get('total_violations', 0)
-        except:
+        except Exception:  # noqa: BLE001
             return -1
     
     def _count_security_issues(self) -> int:
@@ -103,7 +103,7 @@ class QualityDashboard:
             exec_count = len(result.stdout.decode().strip().split('\n'))
             
             return eval_count + exec_count
-        except:
+        except Exception:  # noqa: BLE001
             return -1
     
     def _calculate_grade(self, violations: int, security: int, avg_size: float) -> str:

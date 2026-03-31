@@ -16,7 +16,7 @@ import logging
 from typing import Any
 
 try:
-    from fastapi import APIRouter, FastAPI, Request, WebSocket, WebSocketDisconnect
+    from fastapi import APIRouter, FastAPI, Request, WebSocket, WebSocketDisconnect  # noqa: F401
     from fastapi.responses import HTMLResponse, JSONResponse
     FASTAPI_AVAILABLE = True
 except ImportError:
