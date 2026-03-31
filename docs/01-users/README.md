@@ -1,56 +1,157 @@
-# 👤 用户文档
+---
+Type: Index
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Updated: '2026-03-21'
+Authority: docs/AGENTS.md
+Layer: L1
+Summary: User documentation index - getting started guides, core concepts, tutorials, and FAQ for SharedBrain B-OS users.
+Tags:
+  - users
+  - index
+  - getting-started
+---
 
-面向最终用户的文档，帮助您快速上手和高效使用 SharedBrain B-OS。
+# 👤 User Documentation
+
+Welcome to SharedBrain B-OS! This section contains everything you need to get started and use the system effectively.
 
 ---
 
-## 📚 文档导航
+## 📚 Documentation Sections
 
-### 🚀 快速开始
-适合首次使用的用户：
+### [01-getting-started/](01-getting-started/) - Start Here
 
-| 文档 | 描述 | 阅读时间 |
-|------|------|---------|
-| [快速开始](01-getting-started/02-quick-start.md) | 5 分钟快速上手 | 5 min |
-| [详细入门](01-getting-started/detailed-start.md) | 系统了解项目 | 20 min |
+New to B-OS? Start here:
 
-### 📖 用户手册
-全面了解系统功能：
+| Document | Description | Time |
+|----------|-------------|------|
+| [01-installation.md](01-getting-started/01-installation.md) | Complete installation guide | 15 min |
+| [02-quick-start.md](01-getting-started/02-quick-start.md) | 5-minute quick start | 5 min |
+| [03-first-task.md](01-getting-started/03-first-task.md) | Run your first task | 5 min |
 
-| 文档 | 描述 |
-|------|------|
-| [用户手册](02-user-manual/user-manual.md) | 完整的使用说明 |
+### [02-core-concepts/](02-core-concepts/) - Understand the System
 
-### 🛠️ 操作指南
-特定功能的使用指南：
+Learn the fundamentals:
 
-| 文档 | 描述 | 适用场景 |
-|------|------|---------|
-| [CLI 指南](03-guides/cli-guide.md) | 命令行操作指南 | 使用 bos 命令 |
-| [Holo Swarm 指南](03-guides/holo-swarm.md) | 蜂群编排手册 | 多代理编排 |
-| [扩展开发](03-guides/extension-dev.md) | 插件扩展指南 | 开发扩展 |
+| Document | Description | For |
+|----------|-------------|-----|
+| [what-is-sharedbrain.md](02-core-concepts/what-is-sharedbrain.md) | System overview | Everyone |
+| [key-concepts.md](02-core-concepts/key-concepts.md) | Essential terminology | Everyone |
+| [architecture-intro.md](02-core-concepts/architecture-intro.md) | How it works | Curious users |
 
-### ❓ 常见问题
-问题解答和术语：
+### [03-tutorials/](03-tutorials/) - Learn by Doing
 
-| 文档 | 描述 |
-|------|------|
-| [FAQ](04-faq/faq.md) | 常见问题解答 |
-| [术语表](04-faq/glossary.md) | 关键概念解释 |
-| [用户术语表](04-faq/glossary-user.md) | 用户视角术语 |
+Hands-on tutorials:
 
----
+| Tutorial | Level | Time | Topic |
+|----------|-------|------|-------|
+| [tutorial-01-basic.md](03-tutorials/tutorial-01-basic.md) | Beginner | 10 min | CLI basics |
+| [tutorial-02-swarm.md](03-tutorials/tutorial-02-swarm.md) | Beginner | 15 min | Distributed execution |
+| [tutorial-03-custom.md](03-tutorials/tutorial-03-custom.md) | Intermediate | 20 min | Custom roles |
 
-## 🎯 快速问题定位
+### [04-faq/](04-faq/) - Common Questions
 
-| 我想... | 查看 |
-|--------|------|
-| 了解这是什么 | [快速开始](01-getting-started/02-quick-start.md) |
-| 安装和启动 | [详细入门](01-getting-started/detailed-start.md) |
-| 使用命令行 | [CLI 指南](03-guides/cli-guide.md) |
-| 理解某个术语 | [术语表](04-faq/glossary.md) |
-| 解决使用问题 | [FAQ](04-faq/faq.md) |
+- [common-issues.md](04-faq/common-issues.md) - Troubleshooting guide
+- [glossary.md](04-faq/glossary.md) - Terminology reference
 
 ---
 
-*返回 [文档中心](/docs/README.md)*
+## 🎯 Quick Start Paths
+
+### Path 1: Just Want to Try It
+
+```
+Installation → First Task → Done!
+```
+
+1. [Install B-OS](01-getting-started/01-installation.md)
+2. [Run First Task](01-getting-started/03-first-task.md)
+
+**Time**: 20 minutes
+
+### Path 2: Want to Understand It
+
+```
+Installation → Core Concepts → Tutorials → User Manual
+```
+
+1. [Install B-OS](01-getting-started/01-installation.md)
+2. [What is SharedBrain?](02-core-concepts/what-is-sharedbrain.md)
+3. [Key Concepts](02-core-concepts/key-concepts.md)
+4. [Tutorials](03-tutorials/)
+5. [User Manual](02-user-manual/user-manual.md)
+
+**Time**: 2-3 hours
+
+### Path 3: Need It for Work
+
+```
+Installation → Quick Start → CLI Guide → Operations
+```
+
+1. [Install B-OS](01-getting-started/01-installation.md)
+2. [Quick Start](01-getting-started/02-quick-start.md)
+3. [CLI Guide](../03-guides/cli-guide.md)
+4. [Operations](../../03-operations/)
+
+**Time**: 1-2 hours
+
+---
+
+## 📖 Essential Reading
+
+### Must Read (Everyone)
+
+- ✅ [Installation](01-getting-started/01-installation.md)
+- ✅ [First Task](01-getting-started/03-first-task.md)
+- ✅ [What is SharedBrain?](02-core-concepts/what-is-sharedbrain.md)
+
+### Should Read (Regular Users)
+
+- 📖 [Key Concepts](02-core-concepts/key-concepts.md)
+- 📖 [Basic CLI Tutorial](03-tutorials/tutorial-01-basic.md)
+- 📖 [CLI Guide](../03-guides/cli-guide.md)
+
+### Nice to Have (Power Users)
+
+- 📚 [Architecture Intro](02-core-concepts/architecture-intro.md)
+- 📚 [Swarm Tutorial](03-tutorials/tutorial-02-swarm.md)
+- 📚 [User Manual](02-user-manual/user-manual.md)
+
+---
+
+## 🔍 Find What You Need
+
+| I want to... | See |
+|--------------|-----|
+| Install B-OS | [Installation](01-getting-started/01-installation.md) |
+| Run my first task | [First Task](01-getting-started/03-first-task.md) |
+| Understand terminology | [Key Concepts](02-core-concepts/key-concepts.md) |
+| Learn CLI commands | [CLI Guide](../03-guides/cli-guide.md) |
+| Fix a problem | [Common Issues](04-faq/common-issues.md) |
+| Deploy to production | [Operations](../../03-operations/) |
+
+---
+
+## 💬 Getting Help
+
+- 📖 [Documentation](../README.md) - Full docs index
+- 💬 [GitHub Discussions](https://github.com/starlink-awaken/SharedBrain/discussions) - Community help
+- 🐛 [Issue Tracker](https://github.com/starlink-awaken/SharedBrain/issues) - Report bugs
+- 🤖 Run `bos help` - CLI assistance
+
+---
+
+## 🆕 Recently Added
+
+- 🆕 [Installation Guide](01-getting-started/01-installation.md) - Complete setup instructions
+- 🆕 [First Task Tutorial](01-getting-started/03-first-task.md) - Step-by-step first task
+- 🆕 [Core Concepts](02-core-concepts/) - Understand B-OS fundamentals
+- 🆕 [Tutorials](03-tutorials/) - Hands-on learning
+
+---
+
+*Last Updated: 2026-03-21*  
+*Return to [Documentation Center](../README.md)*
