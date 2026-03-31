@@ -58,6 +58,13 @@ from organs.D_Execution.organs.swarm_worker_governance_controller import (
 _log = logging.getLogger(__name__)
 
 
+def _load_approval_router_module() -> Any:
+    try:
+        return importlib.import_module("organs.D_Governance.organs.approval_router")
+    except (ImportError, ModuleNotFoundError, AttributeError):
+        raise
+
+
 # ─── Lazy imports (avoid hard dependency on optional organs) ──────────────────
 try:
     from organs.D_Execution.organs.engine.spore_registry import (  # noqa: F401
@@ -936,9 +943,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             spore_config=spore_config,
             workers=self._workers,
             lock=self._lock,
-            load_approval_router=lambda: importlib.import_module(
-                "organs.D_Governance.organs.approval_router"
-            ),
+            load_approval_router=_load_approval_router_module,
             logger=_log,
         )
 

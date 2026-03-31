@@ -32,6 +32,7 @@ class TestInit:
         assert engine.CURIOSITY_THRESHOLD == 0.7
         assert engine.DOPAMINE_COOLDOWN == 60.0
         assert engine.MAX_CONCURRENT_TASKS == 3
+        assert engine.ENTROPY_MEMORY_THRESHOLD_MB == 512.0
         assert engine.get_dopamine_level() == 50.0
 
     def test_init_custom_config(self) -> None:
@@ -40,12 +41,14 @@ class TestInit:
             "curiosity_threshold": 0.5,
             "dopamine_cooldown": 30,
             "max_concurrent_tasks": 5,
+            "entropy_memory_threshold_mb": 4096,
         }
         engine = EgoEngine(config=cfg)
         assert engine.BOREDOM_THRESHOLD == 120.0
         assert engine.CURIOSITY_THRESHOLD == 0.5
         assert engine.DOPAMINE_COOLDOWN == 30.0
         assert engine.MAX_CONCURRENT_TASKS == 5
+        assert engine.ENTROPY_MEMORY_THRESHOLD_MB == 4096.0
 
 
 # ------------------------------------------------------------------
@@ -128,7 +131,12 @@ class TestBoredom:
 
 class TestHeartbeat:
     def test_heartbeat_when_idle_generates_tasks(self) -> None:
-        engine = EgoEngine(config={"boredom_threshold": 0.01})
+        engine = EgoEngine(
+            config={
+                "boredom_threshold": 0.01,
+                "entropy_memory_threshold_mb": 4096,
+            }
+        )
         engine._last_activity = time.time() - 1.0
         engine.register_interest("ai_safety", 0.8)
         tasks = engine.heartbeat()
