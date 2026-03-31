@@ -4,7 +4,7 @@ Type: Interface
 Layer: L2
 Domain: nucleus
 Status: ACTIVE
-Updated: 2026-03-08
+Updated: 2026-03-31
 Authority: 2
 Keywords: [governance, adr, cognitive-loop, contract]
 ---
@@ -69,7 +69,7 @@ class GovernanceContract:
     the D-Governance contract surface documented above.
 
     Not instantiated directly; serves as a documentation anchor and allows
-    ``from ..contracts import GovernanceContract`` to be used
+    ``from nucleus.interfaces.contracts import GovernanceContract`` to be used
     as a guard import in tests and type annotations.
     """
 

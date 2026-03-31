@@ -5,7 +5,10 @@
 # ---
 from __future__ import annotations
 
+import pytest
+
 from organs.D_Governance.organs.collective_mind import (
+    ConsensusMode,
     EmergentIntelligence,
     FederatedLearning,
     MultiTwinDeliberation,
@@ -86,6 +89,69 @@ def test_resolve_session_records_minority_position_for_rejected_decision() -> No
     assert "Require explicit family approval" in outcome.minority_position
 
 
+def test_resolve_session_majority_uses_eligible_participants_not_submitted_weight() -> None:
+    deliberation = MultiTwinDeliberation()
+    session = deliberation.create_session(
+        topic="family-memory-policy",
+        participant_twin_ids=["twin-alpha", "twin-beta", "twin-gamma"],
+        consensus_mode=ConsensusMode.MAJORITY,
+    )
+    assert deliberation.submit_proposal(
+        session.session_id,
+        "twin-alpha",
+        "Require two-family approval",
+    )
+    proposal = deliberation.get_session(session.session_id).proposals[0]
+    assert deliberation.vote(
+        session.session_id,
+        "twin-alpha",
+        proposal.proposal_id,
+        VoteType.YES,
+        weight=99.0,
+    )
+
+    outcome = deliberation.resolve_session(session.session_id)
+
+    assert outcome is not None
+    assert outcome.decision == "Rejected"
+    assert outcome.consensus_level == pytest.approx(0.3333, rel=1e-6)
+
+
+def test_resolve_session_supermajority_uses_eligible_participants_not_submitted_weight() -> None:
+    deliberation = MultiTwinDeliberation()
+    session = deliberation.create_session(
+        topic="family-memory-policy",
+        participant_twin_ids=["twin-alpha", "twin-beta", "twin-gamma", "twin-delta"],
+        consensus_mode=ConsensusMode.SUPERMAJORITY,
+    )
+    assert deliberation.submit_proposal(
+        session.session_id,
+        "twin-alpha",
+        "Require broader approval",
+    )
+    proposal = deliberation.get_session(session.session_id).proposals[0]
+    assert deliberation.vote(
+        session.session_id,
+        "twin-alpha",
+        proposal.proposal_id,
+        VoteType.YES,
+        weight=10.0,
+    )
+    assert deliberation.vote(
+        session.session_id,
+        "twin-beta",
+        proposal.proposal_id,
+        VoteType.YES,
+        weight=10.0,
+    )
+
+    outcome = deliberation.resolve_session(session.session_id)
+
+    assert outcome is not None
+    assert outcome.decision == "Rejected"
+    assert outcome.consensus_level == pytest.approx(0.5, rel=1e-6)
+
+
 def test_federated_learning_rejects_unknown_participants_and_aggregates_known_gradients() -> None:
     learning = FederatedLearning()
     round_state = learning.init_round(["family-alpha", "family-beta"])
@@ -101,6 +167,23 @@ def test_federated_learning_rejects_unknown_participants_and_aggregates_known_gr
     assert aggregation["num_participants"] == 1
     assert len(aggregation["aggregated"]) == 10
     assert status_after["aggregated"] is True
+
+
+def test_submit_gradient_rejects_dimension_mismatch() -> None:
+    learning = FederatedLearning()
+    round_state = learning.init_round(["family-alpha"])
+
+    with pytest.raises(ValueError, match="Gradient dimension 2 does not match expected 10"):
+        learning.submit_gradient(round_state.round_id, "family-alpha", [0.1, 0.2])
+
+
+def test_apply_aggregation_rejects_global_model_dimension_mismatch() -> None:
+    learning = FederatedLearning()
+    round_state = learning.init_round(["family-alpha"])
+    assert learning.submit_gradient(round_state.round_id, "family-alpha", [0.1] * 10)
+
+    with pytest.raises(ValueError, match="Global model dimension 3 does not match aggregated gradient dimension 10"):
+        learning.apply_aggregation(round_state.round_id, [1.0, 2.0, 3.0])
 
 
 def test_emergent_intelligence_promotes_high_confidence_patterns_and_recommends() -> None:

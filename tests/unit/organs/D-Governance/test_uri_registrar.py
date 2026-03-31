@@ -122,6 +122,16 @@ async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
             "weight": 1.5,
         },
     )
+    second_vote_result = await handler(
+        "bos://hive/deliberate/vote",
+        {
+            "session_id": session_id,
+            "twin_id": "twin-alpha",
+            "proposal_id": proposal_id,
+            "vote_type": "yes",
+            "weight": 1.0,
+        },
+    )
     resolve_result = await handler(
         "bos://hive/deliberate/resolve",
         {"session_id": session_id},
@@ -133,6 +143,7 @@ async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
     assert active_result["sessions"][0]["session_id"] == session_id
     assert proposal_result["proposal"]["proposal_id"] == proposal_id
     assert vote_result["status"] == "success"
+    assert second_vote_result["status"] == "success"
     assert resolve_result["status"] == "success"
     assert resolve_result["outcome"]["decision"] == "Passed"
 
@@ -210,6 +221,38 @@ async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
     assert status_result["status"] == "success"
     assert status_result["round"]["round_id"] == round_id
     assert status_result["round"]["gradients_received"] == 1
+
+
+@pytest.mark.asyncio
+async def test_hive_federate_submit_gradient_reports_dimension_errors() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["federate"]
+
+    init_result = await handler(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha"],
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+        },
+    )
+    round_id = init_result["round"]["round_id"]
+
+    result = await handler(
+        "bos://hive/federate/submit_gradient",
+        {
+            "round_id": round_id,
+            "twin_id": "family-alpha",
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+            "gradient": [0.1, 0.2],
+        },
+    )
+
+    assert result["status"] == "error"
+    assert result["message"] == "Gradient dimension 2 does not match expected 10"
 
 
 @pytest.mark.asyncio

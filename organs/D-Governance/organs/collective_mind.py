@@ -236,11 +236,13 @@ class MultiTwinDeliberation(BaseMembrane):
                 consensus = yes_w / total_w
 
             elif session.consensus_mode == ConsensusMode.MAJORITY:
-                consensus = yes_w / total_w
+                eligible_participants = len(session.participants) or 1
+                consensus = len(yes_votes) / eligible_participants
                 passed = consensus > 0.5
 
             elif session.consensus_mode == ConsensusMode.SUPERMAJORITY:
-                consensus = yes_w / total_w
+                eligible_participants = len(session.participants) or 1
+                consensus = len(yes_votes) / eligible_participants
                 passed = consensus > 2 / 3
 
             else:  # WEIGHTED
@@ -301,6 +303,19 @@ class FederatedLearning(BaseMembrane):
         self._rounds: dict[str, FederatedRound] = {}
         _log.info("[Federated] FederatedLearning initialised")
 
+    @classmethod
+    def _validate_gradient_dimension(
+        cls,
+        gradient: list[float],
+        *,
+        label: str = "Gradient",
+    ) -> None:
+        actual_dim = len(gradient)
+        if actual_dim != cls.GRADIENT_DIM:
+            raise ValueError(
+                f"{label} dimension {actual_dim} does not match expected {cls.GRADIENT_DIM}"
+            )
+
     # ── Round lifecycle ────────────────────────────────────────────────────────
 
     def init_round(self, participant_twin_ids: list[str]) -> FederatedRound:
@@ -351,6 +366,8 @@ class FederatedLearning(BaseMembrane):
             if grad is None:
                 # Simulated gradient — uniform [-0.1, 0.1]
                 grad = [random.uniform(-0.1, 0.1) for _ in range(self.GRADIENT_DIM)]
+            else:
+                self._validate_gradient_dimension(grad)
 
             # Apply Gaussian noise for differential privacy
             rng = random.Random(hash(twin_id) % (2**32))
@@ -374,6 +391,8 @@ class FederatedLearning(BaseMembrane):
             grads = list(rnd.gradients.values())
             n = len(grads)
             dim = len(grads[0])
+            for gradient in grads:
+                self._validate_gradient_dimension(gradient)
             result = [sum(g[i] for g in grads) / n for i in range(dim)]
 
             rnd.aggregated_at = datetime.now(UTC).isoformat()
@@ -395,8 +414,13 @@ class FederatedLearning(BaseMembrane):
             return {"weights": global_model, "applied": False}
 
         delta = agg["aggregated"]
+        if len(global_model) != len(delta):
+            raise ValueError(
+                "Global model dimension "
+                f"{len(global_model)} does not match aggregated gradient dimension {len(delta)}"
+            )
         updated = [
-            w + d for w, d in zip(global_model, delta, strict=False)
+            w + d for w, d in zip(global_model, delta, strict=True)
         ]
 
         # Update stored round loss (simulated)

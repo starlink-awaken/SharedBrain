@@ -19,11 +19,11 @@ class ExternalPluginMetadataError(TypeError):
 def test_loader_plugins_propagates_external_type_error() -> None:
     with (
         patch(
-            "nucleus.interfaces.plugin_loader.PluginLoader.discover",
+            "nucleus.Z_Spore.interfaces.plugin_loader.PluginLoader.discover",
             return_value=["demo-plugin"],
         ),
         patch(
-            "nucleus.interfaces.plugin_loader.PluginLoader.load",
+            "nucleus.Z_Spore.interfaces.plugin_loader.PluginLoader.load",
             side_effect=ExternalPluginMetadataError("plugin boom"),
         ),
         pytest.raises(ExternalPluginMetadataError, match="plugin boom"),
@@ -34,11 +34,11 @@ def test_loader_plugins_propagates_external_type_error() -> None:
 def test_loader_plugins_wraps_supported_file_not_found_error() -> None:
     with (
         patch(
-            "nucleus.interfaces.plugin_loader.PluginLoader.discover",
+            "nucleus.Z_Spore.interfaces.plugin_loader.PluginLoader.discover",
             return_value=["demo-plugin"],
         ),
         patch(
-            "nucleus.interfaces.plugin_loader.PluginLoader.load",
+            "nucleus.Z_Spore.interfaces.plugin_loader.PluginLoader.load",
             side_effect=FileNotFoundError("missing plugin manifest"),
         ),
     ):

@@ -21,7 +21,7 @@ class TestHybridUXPhase3:
 
     def test_plugin_list_json_empty(self, capsys):
         args = MagicMock(json=True)
-        with patch("nucleus.interfaces.plugin_loader.PluginLoader.discover", return_value=[]):
+        with patch("nucleus.Z_Spore.interfaces.plugin_loader.PluginLoader.discover", return_value=[]):
             handle_plugin_list(args)
 
         captured = capsys.readouterr()

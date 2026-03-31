@@ -108,6 +108,22 @@ async def test_compat_intent_digest_returns_task_id(coordinator):
 
 
 @pytest.mark.asyncio
+async def test_compat_intent_digest_returns_error_when_receive_vision_fails(coordinator):
+    coordinator.agent_orchestrator.receive_vision = lambda _content: (_ for _ in ()).throw(
+        RuntimeError("vision store unavailable")
+    )
+
+    result = await coordinator.call(
+        "bos://execution/intent/digest",
+        {"goal": "This should fail cleanly"},
+    )
+
+    assert result["status"] == "error"
+    assert "Intent digest failed" in result["message"]
+    assert "vision store unavailable" in result["message"]
+
+
+@pytest.mark.asyncio
 async def test_compat_task_list_returns_data_list(coordinator):
     await coordinator.call("bos://execution/intent/digest", {"goal": "Seed one task for list"})
 

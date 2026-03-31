@@ -45,6 +45,7 @@ from organs.D_Governance.organs.family_hive import (
     AccessLevel,
     CrossTwinMemory,
     FamilyHiveNetwork,
+    TrustLevel,
 )
 
 
@@ -56,6 +57,37 @@ class _RaisingFactGraph:
     def add_fact(self, **kwargs: Any) -> None:
         self.calls.append(kwargs)
         raise self.error
+
+
+@dataclass
+class _RecordingFactGraph:
+    facts: list[dict[str, Any]] = field(default_factory=list)
+    delete_calls: list[dict[str, Any]] = field(default_factory=list)
+
+    def add_fact(self, **kwargs: Any) -> None:
+        self.facts.append(kwargs)
+
+    def delete(
+        self,
+        sub: str | None = None,
+        pred: str | None = None,
+        obj: str | None = None,
+    ) -> int:
+        self.delete_calls.append({"sub": sub, "pred": pred, "obj": obj})
+        retained: list[dict[str, Any]] = []
+        deleted = 0
+        for fact in self.facts:
+            matches = (
+                (sub is None or fact["sub"] == sub)
+                and (pred is None or fact["pred"] == pred)
+                and (obj is None or fact["obj"] == obj)
+            )
+            if matches:
+                deleted += 1
+                continue
+            retained.append(fact)
+        self.facts = retained
+        return deleted
 
 
 @pytest.mark.parametrize(
@@ -136,6 +168,84 @@ def test_share_memory_bubbles_programming_errors_from_fact_graph() -> None:
 
     with pytest.raises(TypeError, match="bad fact graph contract"):
         memory.share_memory("twin-alpha", "twin-beta", "memory-1")
+
+
+def test_share_memory_keeps_distinct_targets_and_revoke_preserves_unrelated_facts() -> None:
+    memory = CrossTwinMemory()
+    fact_graph = _RecordingFactGraph(
+        facts=[
+            {"sub": "twin:twin-alpha", "pred": "custom:note", "obj": "note:1"},
+        ]
+    )
+    memory._fact_graph = fact_graph
+
+    assert memory.share_memory("twin-alpha", "twin-beta", "memory-1")
+    assert memory.share_memory("twin-alpha", "twin-gamma", "memory-1")
+    assert memory.share_memory("twin-alpha", "twin-beta", "memory-2")
+
+    assert [share["memory_id"] for share in memory.get_accessible_memories("twin-beta")] == [
+        "memory-1",
+        "memory-2",
+    ]
+    assert [share["memory_id"] for share in memory.get_accessible_memories("twin-gamma")] == [
+        "memory-1"
+    ]
+
+    assert memory.revoke_access("twin-alpha", "memory-1") is True
+
+    assert memory.get_accessible_memories("twin-beta") == [
+        memory.get_shared_with("twin-alpha")[0]
+    ]
+    assert memory.get_accessible_memories("twin-gamma") == []
+    assert {"sub": "twin:twin-alpha", "pred": "custom:note", "obj": "note:1"} in fact_graph.facts
+    assert any(
+        fact["sub"] == "twin:twin-alpha"
+        and fact["pred"] == "hive:sharesMemoryWith"
+        and fact["obj"] == "twin:twin-beta#memory:memory-2"
+        for fact in fact_graph.facts
+    )
+
+
+def test_update_trust_level_persists_and_member_removal_keeps_unrelated_facts() -> None:
+    network = FamilyHiveNetwork()
+    fact_graph = _RecordingFactGraph(
+        facts=[
+            {"sub": "twin:twin-alpha", "pred": "custom:note", "obj": "note:member"},
+        ]
+    )
+    network._fact_graph = fact_graph
+
+    node = network.register_member("twin-alpha", "Alice", role="parent")
+
+    assert network.update_trust_level("twin-alpha", TrustLevel.TRUSTED) is True
+    assert network.get_member("twin-alpha") is not None
+    assert network.get_member("twin-alpha").trust_level == TrustLevel.TRUSTED
+
+    trust_facts = [
+        fact
+        for fact in fact_graph.facts
+        if fact["sub"] == "twin:twin-alpha" and fact["pred"] == "hive:hasTrustLevel"
+    ]
+    assert trust_facts == [
+        {
+            "sub": "twin:twin-alpha",
+            "pred": "hive:hasTrustLevel",
+            "obj": "hive:trusted",
+        }
+    ]
+    member_facts = [
+        fact
+        for fact in fact_graph.facts
+        if fact["sub"] == "twin:twin-alpha" and fact["pred"] == "hive:memberOf"
+    ]
+    assert len(member_facts) == 1
+    assert member_facts[0]["metadata"]["trust_level"] == TrustLevel.TRUSTED.value
+
+    assert network.remove_member(node.twin_id) is True
+    assert network.get_member(node.twin_id) is None
+    assert {"sub": "twin:twin-alpha", "pred": "custom:note", "obj": "note:member"} in fact_graph.facts
+    assert all(fact["pred"] != "hive:memberOf" for fact in fact_graph.facts)
+    assert all(fact["pred"] != "hive:hasTrustLevel" for fact in fact_graph.facts)
 
 
 def test_fact_graph_import_fallback_remains_optional(monkeypatch: pytest.MonkeyPatch) -> None:
