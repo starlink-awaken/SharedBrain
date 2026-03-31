@@ -1,6 +1,6 @@
 from _typeshed import Incomplete
 
-from nucleus.interfaces.swarm import WorkerBundle as WorkerBundle
+from nucleus.Z_Spore.interfaces.swarm import WorkerBundle as WorkerBundle
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 CRYSTAL_THRESHOLD: float

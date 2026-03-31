@@ -1,7 +1,7 @@
 from _typeshed import Incomplete
 
-from nucleus.interfaces.swarm import CrystalProposal as CrystalProposal
-from nucleus.interfaces.swarm import WorkerBundle as WorkerBundle
+from nucleus.Z_Spore.interfaces.swarm import CrystalProposal as CrystalProposal
+from nucleus.Z_Spore.interfaces.swarm import WorkerBundle as WorkerBundle
 
 class ArchetypeWriter:
     def __init__(self) -> None: ...

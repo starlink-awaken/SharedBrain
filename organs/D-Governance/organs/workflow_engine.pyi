@@ -7,8 +7,8 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.trace_context import TraceContext
-from nucleus.interfaces.trace_context import start_trace as start_trace
+from nucleus.Z_Spore.interfaces.trace_context import TraceContext
+from nucleus.Z_Spore.interfaces.trace_context import start_trace as start_trace
 from nucleus.Z_Microkernel.organs.traced_decorator import traced as traced
 
 class WorkflowPhase(StrEnum):

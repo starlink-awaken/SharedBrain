@@ -5,7 +5,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.swarm import WorkerHandle
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle as SwarmWorkerHandle
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 class WorkerState:
@@ -37,6 +37,6 @@ class CapabilityMatcher(BaseMembrane):
     role_manager: Incomplete
     def __init__(self, role_manager: Any = None) -> None: ...
     def match(
-        self, required_capability: str, available_workers: list[WorkerHandle]
-    ) -> WorkerHandle | None: ...
-    def match_from_registry(self, required_capability: str) -> WorkerHandle | None: ...
+        self, required_capability: str, available_workers: list[SwarmWorkerHandle]
+    ) -> SwarmWorkerHandle | None: ...
+    def match_from_registry(self, required_capability: str) -> SwarmWorkerHandle | None: ...

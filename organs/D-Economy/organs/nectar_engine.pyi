@@ -1,7 +1,7 @@
 from _typeshed import Incomplete
 
-from nucleus.interfaces.swarm import INectarEngine
-from nucleus.interfaces.swarm import TaskResult as TaskResult
+from nucleus.Z_Spore.interfaces.swarm import INectarEngine
+from nucleus.Z_Spore.interfaces.swarm import TaskResult as TaskResult
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class NectarEngine(INectarEngine, BaseMembrane):

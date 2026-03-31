@@ -3,8 +3,8 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.synapse import AgentCard as SynapseAgentCard
-from nucleus.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Spore.interfaces.synapse import AgentCard as SynapseAgentCard
+from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 
 __all__ = ["AgentDaemonBase"]
 

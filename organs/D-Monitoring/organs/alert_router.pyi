@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.trace_context import TraceContext
+from nucleus.Z_Spore.interfaces.trace_context import TraceContext
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.traced_decorator import traced as traced
 from organs.D_Monitoring.organs.metrics_collector import MetricStats as MetricStats

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from _typeshed import Incomplete
 
-from nucleus.interfaces.trace_context import TraceContext
+from nucleus.Z_Spore.interfaces.trace_context import TraceContext
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class BaseMembrane:
