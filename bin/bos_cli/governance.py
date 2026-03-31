@@ -473,10 +473,59 @@ def handle_governance_committee(args: argparse.Namespace) -> None:
             console.print(f"  • {m.get('name', '?')} ({m.get('role', '?')})")
 
 
+_HIVE_ROUTE_ERRORS = (
+    AttributeError,
+    DaemonConnectionError,
+    KeyError,
+    OSError,
+    TypeError,
+    ValueError,
+)
+
+
+def _call_hive_route(
+    uri: str,
+    payload: dict[str, Any],
+    *,
+    failure_message: str,
+) -> dict[str, Any] | None:
+    try:
+        result = bos_call(uri, payload)
+    except _HIVE_ROUTE_ERRORS as exc:
+        print_error(f"{failure_message}: {exc}")
+        return None
+
+    if result.get("status") == "approval_required":
+        details = []
+        proposal_id = str(result.get("proposal_id", "") or "").strip()
+        if proposal_id:
+            details.append(f"proposal_id={proposal_id}")
+        approval_type = str(result.get("approval_type", "") or "").strip()
+        if approval_type:
+            details.append(f"approval_type={approval_type}")
+        suffix = f" ({', '.join(details)})" if details else ""
+        print_error(f"{failure_message}: approval required{suffix}")
+        return None
+
+    if result.get("status") != "success":
+        print_error(str(result.get("message", failure_message)))
+        return None
+
+    return result
+
+
+def _get_result_bus_instance(result_bus_cls: Any) -> Any:
+    getter = getattr(result_bus_cls, "get_instance", None)
+    if callable(getter):
+        return getter()
+    return result_bus_cls()
+
+
 def handle_governance_hive_members(args: argparse.Namespace) -> None:
     """Family hive membership surface."""
     action = str(getattr(args, "action", "list"))
-    payload: dict[str, Any] = {"action": action}
+    payload: dict[str, Any] = {}
+    twin_id = ""
 
     if action == "register":
         twin_id = str(getattr(args, "twin_id", "") or "").strip()
@@ -508,12 +557,23 @@ def handle_governance_hive_members(args: argparse.Namespace) -> None:
             return
         payload["twin_id"] = twin_id
 
-    result = bos_call("bos://hive/members", payload)
-    if result.get("status") != "success":
-        print_error(str(result.get("message", "Hive member request failed")))
+    result = _call_hive_route(
+        f"bos://hive/members/{action}",
+        payload,
+        failure_message="Hive member request failed",
+    )
+    if result is None:
         return
 
-    data = result.get("data", result)
+    if action == "list":
+        members = result.get("members", []) if isinstance(result.get("members"), list) else []
+        data: dict[str, Any] = {"count": len(members), "members": members}
+    elif action == "remove":
+        data = {"removed": bool(result.get("removed", False)), "twin_id": twin_id}
+    else:
+        member = result.get("member")
+        data = member if isinstance(member, dict) else dict(result)
+
     if getattr(args, "json", False):
         click.echo(json.dumps(data, indent=2, ensure_ascii=False))
         return
@@ -533,13 +593,17 @@ def handle_governance_hive_members(args: argparse.Namespace) -> None:
         print_info(f"Summary: {len(members)} members")
         return
 
+    if action == "remove":
+        print_success(f"Removed hive member {twin_id}" if data.get("removed") else f"No hive member removed for {twin_id}")
+        return
+
     print_success(json.dumps(data, ensure_ascii=False))
 
 
 def handle_governance_hive_deliberate(args: argparse.Namespace) -> None:
     """Collective deliberation surface."""
     action = str(getattr(args, "action", "create"))
-    payload: dict[str, Any] = {"action": action}
+    payload: dict[str, Any] = {}
 
     if action == "create":
         topic = str(getattr(args, "topic", "") or "").strip()
@@ -552,9 +616,10 @@ def handle_governance_hive_deliberate(args: argparse.Namespace) -> None:
             print_error("create requires --topic and at least one --participant")
             return
         payload["topic"] = topic
-        payload["participants"] = participants
+        payload["participant_twin_ids"] = participants
         payload["consensus_mode"] = str(getattr(args, "consensus_mode", "majority"))
         payload["anonymous"] = bool(getattr(args, "anonymous", False))
+        uri = "bos://hive/deliberate/create_session"
     elif action == "submit_proposal":
         session_id = str(getattr(args, "session_id", "") or "").strip()
         twin_id = str(getattr(args, "twin_id", "") or "").strip()
@@ -565,6 +630,7 @@ def handle_governance_hive_deliberate(args: argparse.Namespace) -> None:
         payload["session_id"] = session_id
         payload["twin_id"] = twin_id
         payload["content"] = content
+        uri = "bos://hive/deliberate/submit_proposal"
     elif action == "vote":
         session_id = str(getattr(args, "session_id", "") or "").strip()
         twin_id = str(getattr(args, "twin_id", "") or "").strip()
@@ -578,19 +644,43 @@ def handle_governance_hive_deliberate(args: argparse.Namespace) -> None:
         payload["proposal_id"] = proposal_id
         payload["vote_type"] = vote_type
         payload["weight"] = float(getattr(args, "weight", 1.0))
+        uri = "bos://hive/deliberate/vote"
     elif action == "resolve":
         session_id = str(getattr(args, "session_id", "") or "").strip()
         if not session_id:
             print_error("resolve requires --session-id")
             return
         payload["session_id"] = session_id
+        uri = "bos://hive/deliberate/resolve"
+    else:
+        uri = "bos://hive/deliberate/active"
 
-    result = bos_call("bos://hive/deliberate", payload)
-    if result.get("status") != "success":
-        print_error(str(result.get("message", "Hive deliberation request failed")))
+    result = _call_hive_route(uri, payload, failure_message="Hive deliberation request failed")
+    if result is None:
         return
 
-    data = result.get("data", result)
+    if action == "active":
+        sessions = result.get("sessions", []) if isinstance(result.get("sessions"), list) else []
+        data: dict[str, Any] = {"count": len(sessions), "sessions": sessions}
+    elif action == "create":
+        session = result.get("session")
+        data = session if isinstance(session, dict) else dict(result)
+    elif action == "submit_proposal":
+        data = {"submitted": True, "proposal": result.get("proposal", {})}
+    elif action == "vote":
+        data = {"recorded": True}
+    else:
+        outcome = result.get("outcome")
+        if isinstance(outcome, dict):
+            data = {
+                "session_id": str(outcome.get("session_id", "")),
+                "decision": str(outcome.get("decision", "")),
+                "consensus_level": outcome.get("consensus_level"),
+                "minority_position": str(outcome.get("minority_position", "")),
+            }
+        else:
+            data = dict(result)
+
     if getattr(args, "json", False):
         click.echo(json.dumps(data, indent=2, ensure_ascii=False))
         return
@@ -646,7 +736,7 @@ def _parse_json_list_arg(raw: str | None, flag_name: str) -> list[Any] | None:
 def handle_governance_hive_federate(args: argparse.Namespace) -> None:
     """Federated learning surface."""
     action = str(getattr(args, "action", "status"))
-    payload: dict[str, Any] = {"action": action}
+    payload: dict[str, Any] = {}
 
     if action == "init":
         participants = [
@@ -657,7 +747,8 @@ def handle_governance_hive_federate(args: argparse.Namespace) -> None:
         if not participants:
             print_error("init requires at least one --participant")
             return
-        payload["participants"] = participants
+        payload["participant_twin_ids"] = participants
+        uri = "bos://hive/federate/init_round"
     elif action == "submit_gradient":
         round_id = str(getattr(args, "round_id", "") or "").strip()
         twin_id = str(getattr(args, "twin_id", "") or "").strip()
@@ -671,12 +762,14 @@ def handle_governance_hive_federate(args: argparse.Namespace) -> None:
             return
         if gradient is not None:
             payload["gradient"] = gradient
+        uri = "bos://hive/federate/submit_gradient"
     elif action in {"aggregate", "status"}:
         round_id = str(getattr(args, "round_id", "") or "").strip()
         if not round_id:
             print_error(f"{action} requires --round-id")
             return
         payload["round_id"] = round_id
+        uri = f"bos://hive/federate/{'aggregate' if action == 'aggregate' else 'status'}"
     elif action == "apply":
         round_id = str(getattr(args, "round_id", "") or "").strip()
         if not round_id:
@@ -690,13 +783,31 @@ def handle_governance_hive_federate(args: argparse.Namespace) -> None:
             return
         payload["round_id"] = round_id
         payload["global_model"] = global_model
-
-    result = bos_call("bos://hive/federate", payload)
-    if result.get("status") != "success":
-        print_error(str(result.get("message", "Hive federation request failed")))
+        uri = "bos://hive/federate/apply"
+    else:
+        print_error(f"Unsupported federate action: {action}")
         return
 
-    data = result.get("data", result)
+    result = _call_hive_route(uri, payload, failure_message="Hive federation request failed")
+    if result is None:
+        return
+
+    governance_scope = str(result.get("governance_scope", "family"))
+    if action == "init":
+        round_info = result.get("round") if isinstance(result.get("round"), dict) else {}
+        data = {**round_info, "governance_scope": governance_scope}
+    elif action == "submit_gradient":
+        data = {"accepted": bool(result.get("accepted", False)), "governance_scope": governance_scope}
+    elif action == "aggregate":
+        aggregation = result.get("aggregation") if isinstance(result.get("aggregation"), dict) else {}
+        data = {**aggregation, "governance_scope": governance_scope}
+    elif action == "status":
+        round_info = result.get("round") if isinstance(result.get("round"), dict) else {}
+        data = {**round_info, "governance_scope": governance_scope}
+    else:
+        apply_result = result.get("result") if isinstance(result.get("result"), dict) else {}
+        data = {**apply_result, "governance_scope": governance_scope}
+
     if getattr(args, "json", False):
         click.echo(json.dumps(data, indent=2, ensure_ascii=False))
         return
@@ -706,20 +817,30 @@ def handle_governance_hive_federate(args: argparse.Namespace) -> None:
 def handle_governance_hive_insights(args: argparse.Namespace) -> None:
     """Emergent insights surface."""
     action = str(getattr(args, "action", "detect"))
-    patterns = _parse_json_list_arg(getattr(args, "patterns_json", None), "--patterns-json")
-    if patterns is None:
+
+    if action == "detect":
+        patterns = _parse_json_list_arg(getattr(args, "patterns_json", None), "--patterns-json")
+        if patterns is None:
+            return
+        payload: dict[str, Any] = {"pattern_cluster": patterns}
+        uri = "bos://hive/insights/detect"
+    elif action == "recommend":
+        payload = {}
+        uri = "bos://hive/insights/recommend"
+    else:
+        print_error(f"Unsupported insights action: {action}")
         return
 
-    payload: dict[str, Any] = {
-        "action": action,
-        "patterns": patterns,
-    }
-    result = bos_call("bos://hive/insights", payload)
-    if result.get("status") != "success":
-        print_error(str(result.get("message", "Hive insights request failed")))
+    result = _call_hive_route(uri, payload, failure_message="Hive insights request failed")
+    if result is None:
         return
 
-    data = result.get("data", result)
+    if action == "detect":
+        insights = result.get("insights", []) if isinstance(result.get("insights"), list) else []
+        data: dict[str, Any] = {"count": len(insights), "insights": insights}
+    else:
+        data = {"recommendation": str(result.get("recommendation", ""))}
+
     if getattr(args, "json", False):
         click.echo(json.dumps(data, indent=2, ensure_ascii=False))
         return
@@ -741,7 +862,7 @@ def _load_execution_results() -> list[dict[str, object]]:
     try:
         from organs.D_Execution.organs.engine.result_bus import ResultBus  # type: ignore
 
-        rb = ResultBus()
+        rb = _get_result_bus_instance(ResultBus)
         local_results = rb.list_results() if hasattr(rb, "list_results") else []
     except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
         local_results = []
@@ -2286,7 +2407,7 @@ def handle_governance_apply_action(args: argparse.Namespace) -> None:
         print_error(f"ResultBus unavailable: {exc}")
         return
 
-    result_bus = ResultBus()
+    result_bus = _get_result_bus_instance(ResultBus)
     runtime_scope = (
         str(runtime_result.get("target_scope", "")).strip().lower() if runtime_result else ""
     )
@@ -2564,8 +2685,7 @@ def register_governance_parser(subparsers: argparse._SubParsersAction) -> None: 
     )
     p_hive_insights.add_argument(
         "--patterns-json",
-        required=True,
-        help="JSON list of patterns to inspect",
+        help="JSON list of patterns to inspect (required for --action detect)",
     )
     p_hive_insights.add_argument("--json", action="store_true", help="JSON格式输出")
     p_hive_insights.set_defaults(func=handle_governance_hive_insights)

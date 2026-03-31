@@ -46,7 +46,7 @@ def test_register_governance_routes_includes_hive_surface() -> None:
 
 
 @pytest.mark.asyncio
-async def test_hive_members_handler_registers_and_lists_members() -> None:
+async def test_hive_members_handler_registers_updates_and_removes_members() -> None:
     router = _CapturingRouter()
 
     register_governance_routes(router)
@@ -61,14 +61,27 @@ async def test_hive_members_handler_registers_and_lists_members() -> None:
             "permissions": ["memory.share"],
         },
     )
+    trust_result = await handler(
+        "bos://hive/members/trust",
+        {
+            "twin_id": "twin-alpha",
+            "trust_level": "trusted",
+        },
+    )
     get_result = await handler("bos://hive/members/get", {"twin_id": "twin-alpha"})
     list_result = await handler("bos://hive/members/list", {})
+    remove_result = await handler("bos://hive/members/remove", {"twin_id": "twin-alpha"})
+    empty_result = await handler("bos://hive/members/list", {})
 
     assert register_result["status"] == "success"
     assert register_result["member"]["twin_id"] == "twin-alpha"
     assert register_result["member"]["role"] == "parent"
+    assert trust_result["status"] == "success"
+    assert trust_result["member"]["trust_level"] == "trusted"
     assert get_result["member"]["member_name"] == "Alice"
-    assert list_result["members"] == [register_result["member"]]
+    assert list_result["members"] == [trust_result["member"]]
+    assert remove_result == {"status": "success", "removed": True, "twin_id": "twin-alpha"}
+    assert empty_result["members"] == []
 
 
 @pytest.mark.asyncio
@@ -96,6 +109,7 @@ async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
             "content": "Allow governed family sharing",
         },
     )
+    active_result = await handler("bos://hive/deliberate/active", {})
     proposal_id = proposal_result["proposal"]["proposal_id"]
 
     vote_result = await handler(
@@ -105,6 +119,7 @@ async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
             "twin_id": "twin-beta",
             "proposal_id": proposal_id,
             "vote_type": "yes",
+            "weight": 1.5,
         },
     )
     resolve_result = await handler(
@@ -114,6 +129,9 @@ async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
 
     assert create_result["status"] == "success"
     assert proposal_result["status"] == "success"
+    assert active_result["status"] == "success"
+    assert active_result["sessions"][0]["session_id"] == session_id
+    assert proposal_result["proposal"]["proposal_id"] == proposal_id
     assert vote_result["status"] == "success"
     assert resolve_result["status"] == "success"
     assert resolve_result["outcome"]["decision"] == "Passed"
@@ -167,6 +185,14 @@ async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
             "gradient": [0.1] * 10,
         },
     )
+    aggregate_result = await handler(
+        "bos://hive/federate/aggregate",
+        {
+            "round_id": round_id,
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+        },
+    )
     status_result = await handler(
         "bos://hive/federate/status",
         {
@@ -179,6 +205,8 @@ async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
     assert init_result["status"] == "success"
     assert init_result["governance_scope"] == "family"
     assert submit_result == {"status": "success", "accepted": True, "governance_scope": "family"}
+    assert aggregate_result["status"] == "success"
+    assert aggregate_result["aggregation"]["num_participants"] == 1
     assert status_result["status"] == "success"
     assert status_result["round"]["round_id"] == round_id
     assert status_result["round"]["gradients_received"] == 1

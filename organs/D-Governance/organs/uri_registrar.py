@@ -109,15 +109,21 @@ def register_governance_routes(router: Any) -> None:
         if hasattr(consensus_mode, "value"):
             consensus_mode = consensus_mode.value
 
+        proposals = [
+            _serialize_proposal(proposal)
+            for proposal in getattr(session, "proposals", [])
+        ]
+        votes = [_serialize_vote(vote) for vote in getattr(session, "votes", [])]
+
         return {
             "session_id": getattr(session, "session_id", ""),
             "topic": getattr(session, "topic", ""),
             "participants": list(getattr(session, "participants", [])),
-            "proposals": [
-                _serialize_proposal(proposal)
-                for proposal in getattr(session, "proposals", [])
-            ],
-            "votes": [_serialize_vote(vote) for vote in getattr(session, "votes", [])],
+            "participant_count": len(getattr(session, "participants", [])),
+            "proposals": proposals,
+            "proposal_count": len(proposals),
+            "votes": votes,
+            "vote_count": len(votes),
             "status": status,
             "consensus_mode": consensus_mode,
             "anonymous": getattr(session, "anonymous", False),
@@ -418,6 +424,7 @@ def register_governance_routes(router: Any) -> None:
 
     async def _hive_members_handler(uri: str, params: dict | None = None) -> Any:
         try:
+            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
             network = _get_family_hive_network()
             parsed = BOSUri.parse(uri)
             params = params or {}
@@ -429,6 +436,18 @@ def register_governance_routes(router: Any) -> None:
                     role=params.get("role", "member"),
                     permissions=params.get("permissions", []),
                 )
+                return {"status": "success", "member": _serialize_hive_member(member)}
+            if parsed.action == "remove":
+                removed = network.remove_member(params["twin_id"])
+                return {"status": "success", "removed": removed, "twin_id": params["twin_id"]}
+            if parsed.action == "trust":
+                updated = network.update_trust_level(
+                    params["twin_id"],
+                    mod.TrustLevel(params["trust_level"]),
+                )
+                if not updated:
+                    return {"status": "error", "message": "Hive member not found"}
+                member = network.get_member(params["twin_id"])
                 return {"status": "success", "member": _serialize_hive_member(member)}
             if parsed.action == "get":
                 member = network.get_member(params["twin_id"])
@@ -567,11 +586,18 @@ def register_governance_routes(router: Any) -> None:
                     params["twin_id"],
                     params["proposal_id"],
                     mod.VoteType(params["vote_type"]),
+                    weight=float(params.get("weight", 1.0)),
                 )
                 return {"status": "success" if voted else "error"}
             if parsed.action == "resolve":
                 outcome = collective.resolve_session(params["session_id"])
                 return {"status": "success", "outcome": _serialize_deliberation_outcome(outcome)}
+            if parsed.action == "active":
+                sessions = [
+                    _serialize_deliberation_session(session)
+                    for session in collective.get_active_sessions()
+                ]
+                return {"status": "success", "sessions": sessions}
 
             return {
                 "status": "error",
@@ -617,6 +643,15 @@ def register_governance_routes(router: Any) -> None:
                 return {
                     "status": "success",
                     "round": round_status,
+                    "governance_scope": governance_scope,
+                }
+            if parsed.action == "aggregate":
+                aggregation = federated.aggregate_gradients(params["round_id"])
+                if not aggregation:
+                    return {"status": "error", "message": "Federated round has no gradients to aggregate"}
+                return {
+                    "status": "success",
+                    "aggregation": aggregation,
                     "governance_scope": governance_scope,
                 }
             if parsed.action == "apply":

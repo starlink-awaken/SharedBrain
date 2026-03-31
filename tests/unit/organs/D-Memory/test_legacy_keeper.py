@@ -81,3 +81,17 @@ def test_verify_integrity_marks_corrupted_archive_unverified() -> None:
 
     assert stats["verified_count"] == 0
     assert stats["unverified_count"] == 1
+
+
+def test_restore_rejects_tampered_archive_and_marks_it_unverified() -> None:
+    persistence = EternalPersistence()
+    archive = persistence.archive(memory_id="memory-1")
+
+    persistence._content_store[archive.archive_id]["memory_id"] = "tampered-memory"
+
+    restored = persistence.restore(archive.archive_id)
+
+    assert restored is None
+    stored_archive = persistence.get_archive(archive.archive_id)
+    assert stored_archive is not None
+    assert stored_archive.integrity_verified is False

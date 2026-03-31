@@ -44,7 +44,7 @@ from typing import Any
 
 import click
 
-from .api_client import bos_call
+from .api_client import DaemonConnectionError, bos_call
 
 # ---------------------------------------------------------------------------
 # Default DB paths — resolved relative to the project root (offline mode)
@@ -855,8 +855,15 @@ def _parse_json_argument(value: str | None) -> dict[str, Any]:
     return parsed
 
 
+def _call_memory_legacy_route(uri: str, payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return bos_call(uri, payload)
+    except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError) as exc:
+        return {"status": "error", "message": str(exc)}
+
+
 def handle_memory_legacy_export(args: argparse.Namespace) -> None:
-    result = bos_call(
+    result = _call_memory_legacy_route(
         "bos://memory/export",
         {
             "user_id": args.user_id,
@@ -892,12 +899,12 @@ def handle_memory_legacy_transfer(args: argparse.Namespace) -> None:
     else:
         raise click.ClickException(f"Unsupported transfer action: {args.action}")
 
-    result = bos_call("bos://memory/transfer", payload)
+    result = _call_memory_legacy_route("bos://memory/transfer", payload)
     _emit_legacy_response(result, as_json=args.json)
 
 
 def handle_memory_legacy_archive(args: argparse.Namespace) -> None:
-    result = bos_call(
+    result = _call_memory_legacy_route(
         "bos://memory/archive",
         {
             "memory_id": args.memory_id,
@@ -908,7 +915,7 @@ def handle_memory_legacy_archive(args: argparse.Namespace) -> None:
 
 
 def handle_memory_legacy_restore(args: argparse.Namespace) -> None:
-    result = bos_call(
+    result = _call_memory_legacy_route(
         "bos://memory/restore",
         {
             "archive_id": args.archive_id,

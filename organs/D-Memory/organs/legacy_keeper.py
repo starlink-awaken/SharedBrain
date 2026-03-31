@@ -12,9 +12,9 @@ Keywords: [legacy, export, identity, transfer, eternal, archive, heritage]
 Summary: 'LegacyKeeper — P8.2 Digital Legacy: memory export, identity transfer, eternal persistence'
 BOS-URIs:
   bos://memory/export        — MemoryExporter endpoint
-  bos://transfer             — IdentityTransfer endpoint
-  bos://archive              — EternalPersistence archive endpoint
-  bos://restore              — EternalPersistence restore endpoint
+  bos://memory/transfer      — IdentityTransfer endpoint
+  bos://memory/archive       — EternalPersistence archive endpoint
+  bos://memory/restore       — EternalPersistence restore endpoint
 ---
 
 # P8.2 Digital Legacy System
@@ -273,7 +273,7 @@ class IdentityTransferPackage:
 
     包含: 记忆、偏好、关系、技能 (不包含认证凭据)。
 
-    BOS-URI: bos://transfer
+    BOS-URI: bos://memory/transfer
     """
 
     package_id: str
@@ -288,7 +288,7 @@ class IdentityTransferPackage:
 class IdentityTransfer(BaseMembrane):
     """身份迁移器 — 实现用户身份的数字遗产转移。
 
-    BOS-URI: bos://transfer
+    BOS-URI: bos://memory/transfer
 
     数据主权: 记忆、偏好、关系、技能可继承转移，认证凭据不可转移。
     使用 FactGraph 三元组序列化。
@@ -303,7 +303,7 @@ class IdentityTransfer(BaseMembrane):
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._packages: dict[str, IdentityTransferPackage] = {}
-        _log.info("[IdentityTransfer] Initialised — BOS-URI: bos://transfer")
+        _log.info("[IdentityTransfer] Initialised — BOS-URI: bos://memory/transfer")
 
     # ── Public API ──────────────────────────────────────────────────────────
 
@@ -439,8 +439,8 @@ class EternalArchive:
     """永久归档记录。
 
     BOS-URIs:
-      bos://archive  — 归档端点
-      bos://restore  — 恢复端点
+      bos://memory/archive  — 归档端点
+      bos://memory/restore  — 恢复端点
     """
 
     archive_id: str
@@ -454,8 +454,8 @@ class EternalPersistence(BaseMembrane):
     """永恒持久化 — 高可靠记忆归档与恢复。
 
     BOS-URIs:
-      bos://archive  — 归档端点
-      bos://restore  — 恢复端点
+      bos://memory/archive  — 归档端点
+      bos://memory/restore  — 恢复端点
 
     特性:
         - 自动复制到多个存储节点 (replication_factor)
@@ -470,7 +470,7 @@ class EternalPersistence(BaseMembrane):
         self._content_store: dict[str, dict[str, Any]] = {}
         self._integrity_log: dict[str, list[str]] = {}  # archive_id -> verification timestamps
         _log.info(
-            "[EternalPersistence] Initialised — bos://archive | bos://restore"
+            "[EternalPersistence] Initialised — bos://memory/archive | bos://memory/restore"
         )
 
     # ── Public API ──────────────────────────────────────────────────────────
@@ -555,7 +555,7 @@ class EternalPersistence(BaseMembrane):
     def restore(self, archive_id: str) -> dict | None:
         """从归档恢复记忆内容。
 
-        BOS-URI: bos://restore
+        BOS-URI: bos://memory/restore
 
         Args:
             archive_id: 归档 ID
@@ -565,6 +565,12 @@ class EternalPersistence(BaseMembrane):
         """
         with self._lock:
             if archive_id in self._content_store:
+                if not self.verify_integrity(archive_id):
+                    _log.warning(
+                        "[Eternal] Restore blocked — archive_id=%s integrity check failed",
+                        archive_id,
+                    )
+                    return None
                 content = self._content_store[archive_id]
                 _log.info("[Eternal] Restored archive_id=%s", archive_id)
                 return dict(content)
