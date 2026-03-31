@@ -1,0 +1,167 @@
+# =============================================================================
+# SharedBrain B-OS Configuration Presets
+# =============================================================================
+# 3-tier preset system: minimal / standard / full
+# Strategy: env var > preset defaults > hardcoded defaults
+# Preset only sets defaults; explicit env vars always win.
+#
+# Usage:
+#   bos init --preset minimal   # Solo developer, local dev
+#   bos init --preset standard # Team, single-node
+#   bos init --preset full     # Production cluster
+# =============================================================================
+
+# --------------------------------------------------------------------------
+# MINIMAL preset — 5 required fields only
+# --------------------------------------------------------------------------
+minimal:
+  description: >
+    Solo developer / local dev environment.
+    Minimal configuration to get B-OS running in under 60 seconds.
+    All optional features disabled. No clustering, no external services.
+  required_fields:
+    - BOS_ROOT
+    - BOS_NODE_ID
+    - OLLAMA_BASE_URL
+  optional_disabled:
+    - BOS_CLUSTER_KEY
+    - BOS_MEMORY_URI
+    - BOS_FEDERATION_ENABLED
+    - BOS_MONITORING_ENABLED
+  defaults:
+    BOS_ROOT: null                        # Must be set by user
+    BOS_NODE_ID: null                     # Must be set by user
+    OLLAMA_BASE_URL: "http://localhost:11434"
+    BOS_DEBUG: false
+    BOS_LOG_LEVEL: "INFO"
+    BOS_WORKSPACE: "{BOS_ROOT}/workspace"
+    BOS_DATA_DIR: "{BOS_ROOT}/data"
+    BOS_CONFIG_DIR: "{BOS_ROOT}/config"
+    BOS_WORKER_TIMEOUT_SECONDS: 60
+    BOS_EU_BUDGET_DEFAULT: 1000.0
+    BOS_AGENT_QUOTA_BYTES: 5368709120      # 5 GB
+    BOS_RUN_MODE: "collective"
+    BOS_RISK_TIER: "standard"
+    BOS_API_PORT: 7420
+    BOS_HEALTH_PORT: 8080
+    BOS_MCP_PORT: 7421
+    BOS_NON_INTERACTIVE: false
+    BOS_AUTO_ATTACH: false
+    BOS_MAX_WORKERS: 1
+    BOS_INSECURE_ALL: true                 # Dev shortcut: bypass security
+
+# --------------------------------------------------------------------------
+# STANDARD preset — 15 fields, balanced features
+# --------------------------------------------------------------------------
+standard:
+  description: >
+    Single-node team deployment.
+    Enables monitoring, memory service, governance, and role system.
+    No federation or multi-node clustering.
+  required_fields:
+    - BOS_ROOT
+    - BOS_NODE_ID
+    - BOS_CLUSTER_KEY
+    - OLLAMA_BASE_URL
+    - BOS_MEMORY_URI
+  optional_enabled:
+    - BOS_MONITORING_ENABLED
+    - BOS_GOVERNANCE_ENABLED
+    - BOS_ROLES_ENABLED
+  defaults:
+    BOS_ROOT: null
+    BOS_NODE_ID: null
+    BOS_CLUSTER_KEY: null                  # Must be set by user
+    OLLAMA_BASE_URL: "http://localhost:11434"
+    BOS_MEMORY_URI: null                   # Must be set by user
+    BOS_DEBUG: false
+    BOS_LOG_LEVEL: "INFO"
+    BOS_WORKSPACE: "{BOS_ROOT}/workspace"
+    BOS_DATA_DIR: "{BOS_ROOT}/data"
+    BOS_CONFIG_DIR: "{BOS_ROOT}/config"
+    BOS_WORKER_TIMEOUT_SECONDS: 30
+    BOS_EU_BUDGET_DEFAULT: 5000.0
+    BOS_AGENT_QUOTA_BYTES: 10737418240     # 10 GB
+    BOS_RUN_MODE: "collective"
+    BOS_RISK_TIER: "standard"
+    BOS_API_PORT: 7420
+    BOS_HEALTH_PORT: 8080
+    BOS_MCP_PORT: 7421
+    BOS_NON_INTERACTIVE: false
+    BOS_AUTO_ATTACH: false
+    BOS_MAX_WORKERS: 4
+    BOS_INSECURE_ALL: false
+    BOS_MONITORING_ENABLED: true
+    BOS_GOVERNANCE_ENABLED: true
+    BOS_ROLES_ENABLED: true
+    BOS_SECURITY_GATEWAY: "D-Immunity"
+    BOS_LOG_DIR: "{BOS_ROOT}/logs"
+    BOS_REGISTRY_DB: "{BOS_DATA_DIR}/registry.db"
+    BOS_ROUTER_DB: "{BOS_DATA_DIR}/messages.db"
+    BOS_WORKER_HEARTBEAT_INTERVAL: 15
+    BOS_TASK_DEFAULT_TTL: 300
+
+# --------------------------------------------------------------------------
+# FULL preset — 30 fields, production cluster
+# --------------------------------------------------------------------------
+full:
+  description: >
+    Production multi-node cluster with full feature set.
+    Federation, advanced monitoring, security scanning, and compliance.
+    All guardrails active. No shortcuts.
+  required_fields:
+    - BOS_ROOT
+    - BOS_NODE_ID
+    - BOS_CLUSTER_KEY
+    - OLLAMA_BASE_URL
+    - BOS_MEMORY_URI
+    - BOS_SECURITY_GATEWAY
+    - BOS_FEDERATION_ENABLED
+  optional_enabled:
+    - BOS_MONITORING_ENABLED
+    - BOS_GOVERNANCE_ENABLED
+    - BOS_ROLES_ENABLED
+    - BOS_IMMUNITY_ENABLED
+    - BOS_DASHBOARDS_ENABLED
+    - BOS_TRACE_ENABLED
+  defaults:
+    BOS_ROOT: null
+    BOS_NODE_ID: null
+    BOS_CLUSTER_KEY: null
+    OLLAMA_BASE_URL: "http://localhost:11434"
+    BOS_MEMORY_URI: null
+    BOS_DEBUG: false
+    BOS_LOG_LEVEL: "WARNING"
+    BOS_WORKSPACE: "{BOS_ROOT}/workspace"
+    BOS_DATA_DIR: "{BOS_ROOT}/data"
+    BOS_CONFIG_DIR: "{BOS_ROOT}/config"
+    BOS_WORKER_TIMEOUT_SECONDS: 30
+    BOS_EU_BUDGET_DEFAULT: 10000.0
+    BOS_AGENT_QUOTA_BYTES: 21474836480     # 20 GB
+    BOS_RUN_MODE: "collective"
+    BOS_RISK_TIER: "high"
+    BOS_API_PORT: 7420
+    BOS_HEALTH_PORT: 8080
+    BOS_MCP_PORT: 7421
+    BOS_NON_INTERACTIVE: false
+    BOS_AUTO_ATTACH: false
+    BOS_MAX_WORKERS: 16
+    BOS_INSECURE_ALL: false
+    BOS_MONITORING_ENABLED: true
+    BOS_GOVERNANCE_ENABLED: true
+    BOS_ROLES_ENABLED: true
+    BOS_IMMUNITY_ENABLED: true
+    BOS_DASHBOARDS_ENABLED: true
+    BOS_TRACE_ENABLED: true
+    BOS_SECURITY_GATEWAY: "D-Immunity"
+    BOS_LOG_DIR: "{BOS_ROOT}/logs"
+    BOS_REGISTRY_DB: "{BOS_DATA_DIR}/registry.db"
+    BOS_ROUTER_DB: "{BOS_DATA_DIR}/messages.db"
+    BOS_WORKER_HEARTBEAT_INTERVAL: 10
+    BOS_TASK_DEFAULT_TTL: 600
+    BOS_FEDERATION_ENABLED: true
+    BOS_FEDERATION_PORT: 7430
+    BOS_GATEWAY_URL: "http://127.0.0.1:8080"
+    BOS_TRACE_SAMPLE_RATE: 0.1
+    BOS_ALERT_WEBHOOK_URL: null
+    BOS_PROMETHEUS_ENABLED: true

@@ -321,6 +321,17 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
         default=False,
         help="Show detailed output during initialization",
     )
+    init_p.add_argument(
+        "--preset",
+        choices=["minimal", "standard", "full"],
+        default=None,
+        metavar="PRESET",
+        help=(
+            "Configuration preset: minimal (5 required fields), "
+            "standard (15 fields), or full (30 fields, production cluster). "
+            "Default: no preset (manual configuration)."
+        ),
+    )
 
 
 def _register_eager_module_parsers(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
