@@ -10,7 +10,7 @@ from collections.abc import Callable
 from threading import RLock
 from typing import Any
 
-from nucleus.interfaces.swarm import WorkerHandle, WorkerState
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 
 
 class WorkerHatchAttempt:
