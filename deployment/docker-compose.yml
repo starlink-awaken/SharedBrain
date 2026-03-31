@@ -58,7 +58,7 @@ services:
     depends_on:
       bos-daemon:
         condition: service_healthy
-    command: ["python", "bin/bos_daemon/swarm_standby.py"]
+    command: ["python", "start_worker.py"]
     logging:
       driver: "json-file"
       options:
