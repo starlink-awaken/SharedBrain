@@ -60,19 +60,16 @@ except ImportError:
     MetabolicWatchdog = None
     _HAS_WATCHDOG = False
 
-try:
-    from organs.D_Economy.organs.nectar_engine import NectarEngine  # noqa: F401
-except ImportError:
-    NectarEngine = None
+def _module_exists(module_path: str) -> bool:
+    try:
+        return importlib.util.find_spec(module_path) is not None
+    except (ImportError, ModuleNotFoundError, AttributeError, ValueError):
+        return False
 
-try:
-    from organs.D_Genesis.organs.crystallization_gate import (  # noqa: F401
-        CrystallizationGate,
-    )
-except ImportError:
-    CrystallizationGate = None
 
-_HAS_REWARD_ENGINES = NectarEngine is not None or CrystallizationGate is not None
+_HAS_REWARD_ENGINES = _module_exists(
+    "organs.D_Economy.organs.nectar_engine"
+) or _module_exists("organs.D_Genesis.organs.crystallization_gate")
 
 try:
     from organs.D_Execution.organs.engine.swarm_result_collector import (  # noqa: F401
@@ -182,6 +179,14 @@ def __getattr__(name: str) -> Any:
             "organs.D_Execution.organs.engine.hatcher",
             "HatchTimeoutError",
         ),
+        "NectarEngine": (
+            "organs.D_Economy.organs.nectar_engine",
+            "NectarEngine",
+        ),
+        "CrystallizationGate": (
+            "organs.D_Genesis.organs.crystallization_gate",
+            "CrystallizationGate",
+        ),
     }
 
     if name not in _exports:
@@ -202,3 +207,49 @@ try:
     _POSSESSION_MANAGER_AVAILABLE = True
 except ImportError:
     _POSSESSION_MANAGER_AVAILABLE = False
+
+
+from organs.D_Execution.organs.engine.hatcher import Hatcher, HatchError, HatchTimeoutError
+from organs.D_Execution.organs.engine.lifecycle.call_dispatcher import CallDispatcher
+from organs.D_Execution.organs.engine.lifecycle.cluster import ClusterCoordinator
+from organs.D_Execution.organs.engine.lifecycle.events import SwarmEventEmitter
+from organs.D_Execution.organs.engine.lifecycle.governance import SwarmGovernance
+from organs.D_Execution.organs.engine.lifecycle.manager import SwarmLifecycleManager
+from organs.D_Execution.organs.engine.lifecycle.parallel_dispatch import ParallelDispatch
+from organs.D_Execution.organs.engine.lifecycle.persistence import SwarmPersistence
+from organs.D_Execution.organs.engine.lifecycle.state_machine import (
+    InvalidTransitionError,
+    SwarmStateMachine,
+)
+from organs.D_Execution.organs.engine.lifecycle.watchdog import SwarmWatchdog
+from organs.D_Execution.organs.engine.lifecycle.worker_pool import (
+    WorkerNotFoundError,
+    WorkerPool,
+)
+from organs.D_Execution.organs.engine.spore_registry import (
+    SporeNotFoundError,
+    SporeRegistry,
+)
+
+__all__ = [
+    "SwarmLifecycleManager",
+    "InvalidTransitionError",
+    "WorkerNotFoundError",
+    "WorkerPool",
+    "SwarmStateMachine",
+    "ClusterCoordinator",
+    "SwarmPersistence",
+    "SwarmWatchdog",
+    "SwarmEventEmitter",
+    "CallDispatcher",
+    "SwarmGovernance",
+    "ParallelDispatch",
+    "SporeRegistry",
+    "SporeNotFoundError",
+    "Hatcher",
+    "HatchError",
+    "HatchTimeoutError",
+    "MetabolicWatchdog",
+    "SwarmResultCollector",
+    "ConsensusMonitor",
+]

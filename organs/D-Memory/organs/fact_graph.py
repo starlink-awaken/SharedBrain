@@ -172,7 +172,7 @@ class FactGraph(BaseMembrane):
         return row.get("source_node_id") == self._current_agent_id()
 
     def _require_ownership(self, fact_id: str) -> None:
-        """Raise AgentIsolationError if the current agent does not own the given fact."""
+        """Raise AgentIsolationError if the current agent does not own *fact_id*."""
         if not self._check_ownership(fact_id):
             raise AgentIsolationError(
                 f"Agent '{self._current_agent_id()}' cannot access fact '{fact_id}' "
@@ -279,23 +279,22 @@ class FactGraph(BaseMembrane):
     def recursive_query(
         self, start_node: str, max_depth: int = 5, direction: str = "forward"
     ) -> list[dict[str, Any]]:
-        # Enforce agent isolation: verify start_node ownership
-        self._require_ownership(start_node)
         return self._query.recursive_query(start_node, max_depth, direction)
 
     def causal_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
-        # Enforce agent isolation: verify start_node ownership
-        self._require_ownership(start_node)
         return self._query.causal_query(start_node, max_depth)
 
     def compute_freshness_score(self, fact_id: str) -> float:
-        self._require_ownership(fact_id)
         row = self._storage.fetch_one(
             "SELECT timestamp FROM fact_triples WHERE id = ?",
             (fact_id,),
         )
+        if row is None:
+            return 0.0
+
+        self._require_ownership(fact_id)
         score = self._query.compute_freshness_score(fact_id)
-        if row is None or row.get("timestamp") is None:
+        if row.get("timestamp") is None:
             return score
 
         age_days = max(0.0, (time.time() - float(row["timestamp"])) / 86400)

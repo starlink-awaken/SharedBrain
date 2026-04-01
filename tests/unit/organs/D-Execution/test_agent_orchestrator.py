@@ -29,7 +29,9 @@ Unit Tests for AgentOrchestrator
 
 测试智能体编排器的核心功能
 """
+import os
 import unittest
+from unittest.mock import patch
 
 from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
 
@@ -56,6 +58,13 @@ class TestAgentOrchestrator(unittest.TestCase):
         # 应该加载了 20 个 workers
         self.assertEqual(len(self.orchestrator.archetypes), 20)
         print(f"Loaded {len(self.orchestrator.archetypes)} worker archetypes")
+
+    def test_load_archetypes_ignores_runtime_bos_root(self):
+        """静态 archetype 应从仓库根目录加载，而非 runtime BOS_ROOT。"""
+        with patch.dict(os.environ, {"BOS_ROOT": "/tmp/sharedbrain-test"}):
+            orchestrator = AgentOrchestrator()
+        self.addCleanup(orchestrator.stop_all)
+        self.assertEqual(len(orchestrator.archetypes), 20)
 
     def test_get_status_empty(self):
         """测试获取空状态"""

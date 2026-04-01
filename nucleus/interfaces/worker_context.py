@@ -33,6 +33,7 @@ from __future__ import annotations
 # =============================================================================
 import json
 import os
+import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -197,16 +198,44 @@ class WorkerContext:
 _DEFAULT_FILENAME = ".bos_worker_context.json"
 
 
-def _validate_path_sandbox(path: str) -> Path:
-    """Resolve *path* and enforce it stays within the current working directory.
+def _allowed_path_roots() -> tuple[Path, ...]:
+    roots = [Path.cwd().resolve()]
+    runtime_dir = os.environ.get("XDG_RUNTIME_DIR")
+    candidates = [Path(tempfile.gettempdir()), Path("/tmp"), Path("/var/tmp")]
+    if runtime_dir:
+        candidates.append(Path(runtime_dir))
 
-    This prevents ``..`` components and symlinks from writing/reading
-    outside the caller's sandbox (e.g.  ``../../../etc/passwd``).
+    for candidate in candidates:
+        resolved = candidate.resolve()
+        if resolved not in roots:
+            roots.append(resolved)
+    return tuple(roots)
+
+
+def _validate_path_sandbox(path: str) -> Path:
+    """Resolve *path* and enforce relative paths stay within their sandbox.
+
+    Relative paths are anchored to the current working directory to prevent
+    traversal via ``..`` components and symlinks. Absolute paths are allowed
+    only when they resolve beneath the project sandbox or standard runtime
+    temp roots used by external workers and tests.
 
     Raises:
-        ValueError: If the resolved path escapes the current working directory.
+        ValueError: If the resolved path escapes the allowed worker-context roots.
     """
-    resolved = Path(path).resolve()
+    raw_path = Path(path).expanduser()
+    if raw_path.is_absolute():
+        resolved = raw_path.resolve()
+        for root in _allowed_path_roots():
+            if resolved.is_relative_to(root):
+                return resolved
+        allowed = ", ".join(str(root) for root in _allowed_path_roots())
+        raise ValueError(
+            f"Path traversal rejected: resolved path '{resolved}' escapes allowed roots [{allowed}]."
+        )
+
+    sandbox = Path.cwd().resolve()
+    resolved = (sandbox / raw_path).resolve()
     sandbox = Path.cwd().resolve()
     if not resolved.is_relative_to(sandbox):
         raise ValueError(

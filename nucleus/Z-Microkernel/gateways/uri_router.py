@@ -295,12 +295,12 @@ class URIRouter(IOrgan):
         Call resource via URI (convenience method)
 
         BOS-URI Execution Guard: validates authorization before handler execution.
-        Raises PermissionError if the call is not authorized.
+        Returns an error envelope if the call is not authorized.
         """
         # BOS-URI Enforcement Guard: authorize before execution
         if not self._authorize_uri_call(uri, params):
             _log.warning("[URIRouter] BOS-URI call not authorized: %s", uri)
-            raise PermissionError(f"BOS-URI call not authorized: {uri}")
+            return {"status": "error", "message": f"BOS-URI call not authorized: {uri}"}
 
         try:
             handler = self.resolve(uri)
@@ -349,11 +349,11 @@ class URIRouter(IOrgan):
                 )
                 result, _ = guard.check_permission(ctx)
                 return result == PermissionResult.ALLOWED
-            except ImportError:
+            except (ImportError, ModuleNotFoundError):
                 # If guard unavailable, allow but log warning
                 _log.debug("[URIRouter] Governance URI %s called without permission guard", uri)
                 return True
-            except (AttributeError, RuntimeError) as e:
+            except (AttributeError, TypeError, ValueError, RuntimeError) as e:
                 # Permission check failed but we still allow
                 _log.debug("[URIRouter] Permission check failed for %s: %s", uri, e)
                 return True

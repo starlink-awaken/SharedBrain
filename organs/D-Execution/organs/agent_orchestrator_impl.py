@@ -11,6 +11,7 @@ from __future__ import annotations
 import fnmatch
 import logging
 import uuid
+from pathlib import Path
 from typing import Any
 
 import yaml
@@ -43,33 +44,85 @@ Constraint: "[!!] REALIZED_ORCHESTRATOR"
 
 _log = logging.getLogger(__name__)
 
-# Use centralized path resolver
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+def _normalize_archetype_doc(doc: dict[str, Any]) -> dict[str, Any] | None:
+    if "spores" in doc and "id" not in doc:
+        return None
+    if doc.get("type") == "dedicated":
+        return None
 
-ROOT = ProjectPaths.ROOT
-WORKERS_DIR = ROOT / "nucleus" / "Z-Spore" / "archetypes" / "workers"
+    worker_id = doc.get("id")
+    if not worker_id:
+        return None
+
+    normalized = dict(doc)
+    legacy = normalized.get("legacy_config")
+    if not isinstance(legacy, dict):
+        legacy = {}
+    if legacy.get("type") == "dedicated":
+        return None
+
+    capabilities = normalized.get("capabilities")
+    if not isinstance(capabilities, list):
+        if isinstance(legacy.get("capabilities"), list):
+            normalized["capabilities"] = list(legacy["capabilities"])
+        elif isinstance(capabilities, dict):
+            normalized["capabilities"] = list(capabilities.keys())
+        else:
+            normalized["capabilities"] = []
+
+    normalized.setdefault("persona", legacy.get("persona") or normalized.get("display_name", worker_id))
+    if legacy.get("metadata") and "metadata" not in normalized:
+        normalized["metadata"] = legacy["metadata"]
+    if legacy.get("handler") and "handler" not in normalized:
+        normalized["handler"] = legacy["handler"]
+
+    return normalized
+
+
+def _repository_root() -> Path:
+    current = Path(__file__).resolve()
+    for parent in current.parents:
+        if (parent / "nucleus").is_dir() and (parent / "organs").is_dir():
+            return parent
+    raise FileNotFoundError("Unable to locate SharedBrain repository root from agent_orchestrator_impl.py")
+
+
+def _iter_archetype_files() -> list[Path]:
+    root = _repository_root()
+    workers_dir = root / "nucleus" / "Z-Spore" / "archetypes" / "workers"
+    converted_workers_file = (
+        root
+        / "nucleus"
+        / "Z-Spore"
+        / "archetypes"
+        / "synapses"
+        / "unified"
+        / "converted_workers.yaml"
+    )
+    files: list[Path] = []
+    if workers_dir.exists():
+        files.extend(sorted(workers_dir.glob("*.yaml")))
+    if converted_workers_file.exists():
+        files.append(converted_workers_file)
+    return files
 
 
 def _load_archetypes() -> dict:
     """Load worker archetype definitions from YAML files, keyed by worker ID."""
     archetypes: dict = {}
-    if not WORKERS_DIR.exists():
+    archetype_files = _iter_archetype_files()
+    if not archetype_files:
         return archetypes
-    for yaml_file in sorted(WORKERS_DIR.glob("*.yaml")):
+    for yaml_file in archetype_files:
         try:
             with open(yaml_file, encoding="utf-8") as fh:
                 for doc in yaml.safe_load_all(fh):
                     if not isinstance(doc, dict):
                         continue
-                    # Skip files that use 'spores' key instead of worker dicts
-                    if "spores" in doc and "id" not in doc:
+                    normalized = _normalize_archetype_doc(doc)
+                    if normalized is None:
                         continue
-                    # Skip dedicated workers
-                    if doc.get("type") == "dedicated":
-                        continue
-                    worker_id = doc.get("id")
-                    if worker_id:
-                        archetypes[worker_id] = doc
+                    archetypes[normalized["id"]] = normalized
         except (yaml.YAMLError, OSError) as e:
             _log.error("%s: %s", type(e).__name__, e)
             pass
