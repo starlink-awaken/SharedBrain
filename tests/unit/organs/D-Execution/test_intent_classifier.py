@@ -32,6 +32,8 @@ Coverage:
 """
 
 
+import importlib
+
 import pytest
 
 from organs.D_Execution.organs.intent_classifier import (
@@ -361,3 +363,43 @@ class TestIntentDataIntegration:
     def test_suggested_roles_stored_as_list(self, clf):
         result = clf.classify("deploy to production")
         assert isinstance(result.suggested_roles, list)
+
+
+class TestLlmEnhancement:
+    def test_llm_enhance_blends_oracle_result(self, monkeypatch):
+        canonical = importlib.import_module("organs.D_Intelligence.organs.intent_classifier")
+
+        class FakeOracle:
+            async def infer(self, prompt: str, **kwargs):
+                return {"status": "success", "content": '{"level":"COMPLEX","confidence":0.9}'}
+
+        monkeypatch.setattr(
+            canonical.InferenceOracle,
+            "get_instance",
+            classmethod(lambda cls: FakeOracle()),
+        )
+
+        baseline = IntentClassifier(llm_enhance=False).classify("analyze logs")
+        result = IntentClassifier(llm_enhance=True).classify("analyze logs")
+
+        assert result.level == ComplexityLevel.COMPLEX
+        assert result.confidence == pytest.approx(round(baseline.confidence * 0.4 + 0.9 * 0.6, 2))
+        assert "LLM override: COMPLEX" in result.rationale
+
+    def test_llm_enhance_falls_back_on_invalid_oracle_payload(self, monkeypatch):
+        canonical = importlib.import_module("organs.D_Intelligence.organs.intent_classifier")
+
+        class FakeOracle:
+            async def infer(self, prompt: str, **kwargs):
+                return {"status": "success", "content": "not-json"}
+
+        monkeypatch.setattr(
+            canonical.InferenceOracle,
+            "get_instance",
+            classmethod(lambda cls: FakeOracle()),
+        )
+
+        baseline = IntentClassifier(llm_enhance=False).classify("analyze logs")
+        result = IntentClassifier(llm_enhance=True).classify("analyze logs")
+
+        assert result == baseline

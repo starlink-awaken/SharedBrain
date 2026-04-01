@@ -16,6 +16,7 @@ import os
 import shlex
 import subprocess
 import sys
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +37,11 @@ _log = logging.getLogger(__name__)
 
 # Shell metacharacters that indicate injection attempts
 _SHELL_METACHARACTERS: frozenset[str] = frozenset(";|&><$`\\!()")
+
+
+def _load_reshaper() -> Any:
+    module = import_module("organs.D_Harness.organs.validation.output_reshaper")
+    return module.Reshaper
 
 
 class ToolDispatcher(BaseMembrane):
@@ -211,12 +217,9 @@ class ToolDispatcher(BaseMembrane):
 
             # 引入输出整形器 (Cognitive Guardrails)
             try:
-                # 动态导入，避免循环依赖
-                from organs.D_Execution.organs.output_reshaper import Reshaper
-
-                response = Reshaper.reshape(response, final_cmd)
-            except ImportError:
-                _log.info("⚠️ [ToolDispatcher] OutputReshaper not available: {e}")
+                response = _load_reshaper().reshape(response, final_cmd)
+            except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+                _log.info("⚠️ [ToolDispatcher] OutputReshaper not available: %s", exc)
 
             return response
 

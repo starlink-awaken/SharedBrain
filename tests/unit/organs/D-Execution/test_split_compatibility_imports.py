@@ -49,3 +49,58 @@ def test_continuity_atomic_state_split_preserves_public_surface_only() -> None:
 
     with pytest.raises(AttributeError):
         _ = legacy._log
+
+
+@pytest.mark.parametrize(
+    ("legacy_module", "modern_module", "public_symbols"),
+    [
+        (
+            "organs.D_Execution.organs.perception_manager",
+            "organs.D_Intelligence.organs.perception_manager",
+            ("PerceptionManager", "Perception"),
+        ),
+        (
+            "organs.D_Execution.organs.intent_classifier",
+            "organs.D_Intelligence.organs.intent_classifier",
+            ("ClassificationResult", "ComplexityLevel", "IntentClassifier"),
+        ),
+        (
+            "organs.D_Execution.organs.semantic_matcher",
+            "organs.D_Intelligence.organs.semantic_matcher",
+            ("RoleMatchResult", "SemanticMatcher"),
+        ),
+        (
+            "organs.D_Execution.organs.engine.reasoning_engine",
+            "organs.D_Intelligence.organs.engine.reasoning_engine",
+            ("ReasoningStep", "ReasoningChain", "ReasoningEngine"),
+        ),
+        (
+            "organs.D_Execution.organs.engine.inference_engine",
+            "organs.D_Intelligence.organs.engine.inference_engine",
+            ("Rule", "Fact", "InferenceEngine"),
+        ),
+        (
+            "organs.D_Execution.organs.engine.perception_validation",
+            "organs.D_Intelligence.organs.engine.perception_validation",
+            ("PerceptionInput", "ValidationResult", "PerceptionValidation"),
+        ),
+        (
+            "organs.D_Execution.organs.engine.hypothesis_pipeline",
+            "organs.D_Intelligence.organs.engine.hypothesis_pipeline",
+            ("Hypothesis", "HypothesisPipeline"),
+        ),
+    ],
+)
+def test_intelligence_split_preserves_execution_legacy_imports(
+    legacy_module: str,
+    modern_module: str,
+    public_symbols: tuple[str, ...],
+) -> None:
+    legacy = importlib.import_module(legacy_module)
+    modern = importlib.import_module(modern_module)
+
+    for symbol in public_symbols:
+        assert getattr(legacy, symbol) is getattr(modern, symbol)
+
+    with pytest.raises(AttributeError):
+        _ = legacy._log

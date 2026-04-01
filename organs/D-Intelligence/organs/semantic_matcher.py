@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from importlib import import_module
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from organs.D_Execution.organs.semantic_index import SemanticIndex
 
 """
 ---
@@ -38,6 +38,11 @@ Authority: organs/D-Execution/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
+def _make_semantic_index() -> object:
+    module = import_module("organs.D_Execution.organs.semantic_index")
+    return module.SemanticIndex()
+
+
 @dataclass
 class RoleMatchResult:
     role_id: str
@@ -52,7 +57,7 @@ class SemanticMatcher(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/semantic_matcher.py")
         self.semantic_needs = {}
-        self.semantic_index = SemanticIndex()
+        self.semantic_index = _make_semantic_index()
         self.fallback_map = {"needs.arch.audit": "axiom-weaver", "needs.sec.audit": "omega-auditor"}
         _log.info("SemanticMatcher initialized")
 

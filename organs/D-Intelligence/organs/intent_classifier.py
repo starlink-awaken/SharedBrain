@@ -31,10 +31,13 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, IntentClassifier)}
 # 功能 ⊢ {Classify_Intent, Detect_Complexity, Suggest_Swarm_Size}
 # =============================================================================
+import asyncio
 import logging
 import re
 from dataclasses import dataclass, field
 from enum import Enum
+
+from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -579,21 +582,27 @@ class IntentClassifier(BaseMembrane):
         failure, silently returns the original heuristic result unchanged.
         """
         try:
-            # Lazy import — only available in full runtime
-            from organs.D_Execution.organs.engine.internal_llm_worker import (  # type: ignore
-                InternalLLMWorker,
-            )
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            _log.debug("LLM enhance skipped because an event loop is already running.")
+            return result
 
-            worker = InternalLLMWorker()
-            prompt = (
-                f"Rate the complexity of this intent as SIMPLE, MODERATE, or COMPLEX. "
-                f'Intent: "{intent_text}". '
-                f'Respond with JSON: {{"level": "...", "confidence": 0.0}}'
-            )
-            response = worker.complete(prompt, max_tokens=64)
+        prompt = (
+            f"Rate the complexity of this intent as SIMPLE, MODERATE, or COMPLEX. "
+            f'Intent: "{intent_text}". '
+            f'Respond with JSON: {{"level": "...", "confidence": 0.0}}'
+        )
+
+        try:
+            response = asyncio.run(InferenceOracle.get_instance().infer(prompt=prompt, max_tokens=64))
+            if response.get("status") != "success":
+                return result
+
             import json as _json
 
-            data = _json.loads(response)
+            data = _json.loads(response.get("content", ""))
             level_str = data.get("level", result.level.value).upper()
             llm_level = ComplexityLevel(level_str)
             llm_confidence = float(data.get("confidence", result.confidence))
@@ -606,6 +615,6 @@ class IntentClassifier(BaseMembrane):
                 suggested_swarm_size=result.suggested_swarm_size,
                 suggested_roles=result.suggested_roles,
             )
-        except (OSError, ValueError, RuntimeError) as exc:
+        except (AttributeError, OSError, RuntimeError, TimeoutError, TypeError, ValueError) as exc:
             _log.debug("LLM enhance failed (harmless): %s", exc)
             return result

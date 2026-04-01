@@ -30,6 +30,7 @@ D-Execution 域核心组件单元测试
 目标覆盖率：85%+
 """
 
+import importlib
 from pathlib import Path
 
 import pytest
@@ -186,6 +187,23 @@ class TestToolDispatcherCall:
         """带参数调用"""
         result = dispatcher.call("test-tool", "echo", {"message": "Hello World"})
         assert result is not None
+
+    def test_call_uses_harness_reshaper(self, dispatcher, monkeypatch):
+        """输出整形应通过 canonical D-Harness seam 解析。"""
+        reshaper_module = importlib.import_module("organs.D_Harness.organs.validation.output_reshaper")
+
+        class StubReshaper:
+            @staticmethod
+            def reshape(response, cmd_executed):
+                response["affordance"] = f"reshaped:{cmd_executed}"
+                return response
+
+        monkeypatch.setattr(reshaper_module, "Reshaper", StubReshaper)
+
+        result = dispatcher.call("test-tool", "echo", {"message": "Hello World"})
+
+        assert result["affordance"].startswith("reshaped:echo ")
+        assert "Hello World" in result["affordance"]
 
     def test_call_nonexistent_tool(self, dispatcher):
         """调用不存在的工具"""
