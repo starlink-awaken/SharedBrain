@@ -58,6 +58,7 @@ class WorkerPoolConfig:
     min_size: int = 2
     max_size: int = 10
     scale_up_threshold: int = 3  # queue depth that triggers scale-up
+    scale_up_cooldown: float = 30.0  # seconds between scale-up actions (damping)
     scale_down_delay: float = 30.0  # seconds idle before a slot is reaped
     worker_timeout: float = 120.0  # max seconds allowed per task
 
@@ -94,6 +95,7 @@ class WorkerPool(BaseMembrane):
         self._processed_total: int = 0
         self._scaler_task: asyncio.Task | None = None
         self._semaphore: asyncio.Semaphore | None = None
+        self._last_scale_up_time: float = 0.0  # damping: timestamp of last scale-up
 
         # Slots that have been asked to stop (set contains slot_id)
         self._stopping_slots: set[int] = set()
@@ -206,11 +208,14 @@ class WorkerPool(BaseMembrane):
     # ------------------------------------------------------------------
 
     def _should_scale_up(self) -> bool:
-        """Return True when queue depth exceeds threshold AND we are below max."""
-        return (
-            self._queue.qsize() >= self._cfg.scale_up_threshold
-            and len(self._slots) < self._cfg.max_size
-        )
+        """Return True when queue depth exceeds threshold AND we are below max AND cooldown elapsed."""
+        if len(self._slots) >= self._cfg.max_size:
+            return False
+        # Check scale-up cooldown (damping)
+        elapsed = time.monotonic() - self._last_scale_up_time
+        if elapsed < self._cfg.scale_up_cooldown:
+            return False
+        return self._queue.qsize() >= self._cfg.scale_up_threshold
 
     def _should_scale_down(self) -> bool:
         """Return True when a slot has been idle long enough AND we are above min."""
@@ -232,6 +237,7 @@ class WorkerPool(BaseMembrane):
         if len(self._slots) >= self._cfg.max_size:
             return
         self._spawn_slot()
+        self._last_scale_up_time = time.monotonic()  # record for damping
         logger.info("Scaled UP → active_workers=%d", len(self._slots))
 
     async def _scale_down(self) -> None:

@@ -278,9 +278,13 @@ class FactGraph(BaseMembrane):
     def recursive_query(
         self, start_node: str, max_depth: int = 5, direction: str = "forward"
     ) -> list[dict[str, Any]]:
+        # Enforce agent isolation: verify start_node ownership
+        self._require_ownership(start_node)
         return self._query.recursive_query(start_node, max_depth, direction)
 
     def causal_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
+        # Enforce agent isolation: verify start_node ownership
+        self._require_ownership(start_node)
         return self._query.causal_query(start_node, max_depth)
 
     def compute_freshness_score(self, fact_id: str) -> float:

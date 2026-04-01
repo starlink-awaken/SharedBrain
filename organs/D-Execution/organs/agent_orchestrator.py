@@ -81,6 +81,8 @@ class ArterialOrchestrator(BaseMembrane):
         self.db_path = db_path or self.DEFAULT_DB_PATH
         self.hifi_path = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
         self._registry = CapabilityRegistry()
+        # Track fire-and-forget tasks for cancellation on shutdown
+        self._pending_tasks: set[asyncio.Task] = set()
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._store = TaskStore(self.db_path)
         self._semantic_orchestrator = self._master_worker = self._arena = self._evolver = None
@@ -283,19 +285,25 @@ class ArterialOrchestrator(BaseMembrane):
     async def _handle_spawn(self, params: dict[str, Any]) -> dict[str, Any]:
         result = await self._get_vision().handle_spawn(params)
         if result.get("status") == "success":
-            asyncio.create_task(self.execute_symphony(result["vision_id"]))
+            task = asyncio.create_task(self.execute_symphony(result["vision_id"]))
+            self._pending_tasks.add(task)
+            task.add_done_callback(self._pending_tasks.discard)
         return result
 
     async def _handle_rollback(self, params: dict[str, Any]) -> dict[str, Any]:
         result = await self._get_vision().handle_rollback(params)
         if result.get("status") == "success":
-            asyncio.create_task(self.execute_symphony(result.get("task_id", "")))
+            task = asyncio.create_task(self.execute_symphony(result.get("task_id", "")))
+            self._pending_tasks.add(task)
+            task.add_done_callback(self._pending_tasks.discard)
         return result
 
     async def _handle_handover(self, params: dict[str, Any]) -> dict[str, Any]:
         result = await self._get_vision().handle_handover(params)
         if result.get("status") == "success":
-            asyncio.create_task(self.execute_symphony(result["vision_id"]))
+            task = asyncio.create_task(self.execute_symphony(result["vision_id"]))
+            self._pending_tasks.add(task)
+            task.add_done_callback(self._pending_tasks.discard)
         return result
 
     async def handover_baton(self, vision_id: str, target_node_id: str | None = None) -> bool:
@@ -327,6 +335,17 @@ class ArterialOrchestrator(BaseMembrane):
 
     async def _post_symphony(self, vision_id: str) -> None:
         await self._get_symphony_runner().post_symphony(vision_id)
+
+    async def shutdown_async(self) -> None:
+        """Cancel all pending fire-and-forget tasks on shutdown."""
+        cancelled = 0
+        for task in self._pending_tasks:
+            if not task.done():
+                task.cancel()
+                cancelled += 1
+        if cancelled:
+            _log.info("[ArterialOrchestrator] Cancelled %d pending tasks", cancelled)
+        self._pending_tasks.clear()
 
 
 # Design intent: global singleton for organ-local task/orchestration coordination.

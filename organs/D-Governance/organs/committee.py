@@ -29,7 +29,10 @@ Usage:
     committee = CommitteeFactory.from_template("product")
 """
 
+import logging
 import time
+
+_log = logging.getLogger(__name__)
 import uuid
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -269,6 +272,7 @@ class Committee:
         self.metadata: dict[str, Any] = metadata or {}
         self._deliberations: list[DeliberationResult] = []
         self._committee_id = str(uuid.uuid4())[:8]
+        self._decision_callbacks: list[callable] = []  # A10: event callbacks
 
     # ── convenience properties (conductor-compatible) ─────────────────────────
 
@@ -332,6 +336,20 @@ class Committee:
         result.rationale = rationale
         result.perspectives = perspectives or {}
         result.decided_at = time.time()
+        # A10: Trigger downstream execution via registered callbacks
+        if self._decision_callbacks:
+            for cb in self._decision_callbacks:
+                try:
+                    cb(result)
+                except Exception as e:
+                    _log.warning("[Committee] Decision callback failed: %s", e)
+
+    def register_decision_callback(self, callback: callable) -> None:
+        """Register a callback to be invoked when a decision is recorded.
+
+        Callback receives (result: DeliberationResult).
+        """
+        self._decision_callbacks.append(callback)
 
     def get_decision_log(self) -> list[dict[str, Any]]:
         return [
