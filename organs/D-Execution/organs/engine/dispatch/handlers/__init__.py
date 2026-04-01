@@ -11,15 +11,12 @@ Domain handlers for execution dispatch.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from .agent import AgentCallHandler
-    from .tool import ToolCallHandler
-    from .execution import ExecutionCallHandler
-    from .economy import EconomyCallHandler
-    from .genesis import GenesisCallHandler
-    from .memory import MemoryCallHandler
+from .agent import AgentCallHandler
+from .economy import EconomyCallHandler
+from .execution import ExecutionCallHandler
+from .genesis import GenesisCallHandler
+from .memory import MemoryCallHandler
+from .tool import ToolCallHandler
 
 __all__ = [
     "AgentCallHandler",
