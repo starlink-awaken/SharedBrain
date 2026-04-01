@@ -296,7 +296,7 @@ class CognitiveLoop:
 
                         _future.add_done_callback(_capture_result)
                     else:
-                        evolution_result = loop.run_until_complete(_get_evolution_result())
+                        evolution_result = asyncio.run(_get_evolution_result())
 
                 if (
                     evolution_result

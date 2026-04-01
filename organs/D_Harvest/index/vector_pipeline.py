@@ -130,7 +130,7 @@ class VectorEmbeddingPipeline:
         Returns:
             嵌入结果
         """
-        start_time = asyncio.get_event_loop().time()
+        start_time = asyncio.get_running_loop().time()
 
         text = f"{title} {body}"
 
@@ -141,7 +141,7 @@ class VectorEmbeddingPipeline:
                     adapter.get_embedding(text), timeout=self._timeout
                 )
 
-                duration_ms = (asyncio.get_event_loop().time() - start_time) * 1000
+                duration_ms = (asyncio.get_running_loop().time() - start_time) * 1000
 
                 result = EmbeddingResult(
                     item_id=item_id,
@@ -167,7 +167,7 @@ class VectorEmbeddingPipeline:
                     self._stats.retried += 1
                 else:
                     # 所有重试都失败
-                    duration_ms = (asyncio.get_event_loop().time() - start_time) * 1000
+                    duration_ms = (asyncio.get_running_loop().time() - start_time) * 1000
                     result = EmbeddingResult(
                         item_id=item_id,
                         success=False,

@@ -70,6 +70,7 @@ class SnapshotInfo:
     size_bytes: int
     backend: StorageBackend
     metadata: dict[str, Any]
+    sha256: str | None = None
 
 
 class OptimizedSnapshotManager:
@@ -127,30 +128,39 @@ class OptimizedSnapshotManager:
                 return {}
         return parsed if isinstance(parsed, dict) else {}
 
+    def _compute_sha256(self, data: str) -> str:
+        """Compute SHA256 hash of data string."""
+        import hashlib
+        return hashlib.sha256(data.encode()).hexdigest()
+
     def save_snapshot(
         self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None
     ) -> SnapshotInfo:
-        """Save a snapshot"""
+        """Save a snapshot with SHA256 integrity hash"""
         serialized = json.dumps(data, default=str)
         size = len(serialized)
         timestamp = datetime.now()
+        sha256_hash = self._compute_sha256(serialized)
 
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
             with managed_connection(sqlite3.connect(db_path)) as conn:
                 conn.execute(
-                    "INSERT OR REPLACE INTO snapshots (snapshot_id, timestamp, size_bytes, data, metadata) VALUES (?, ?, ?, ?, ?)",
+                    "INSERT OR REPLACE INTO snapshots (snapshot_id, timestamp, size_bytes, data, metadata, sha256) VALUES (?, ?, ?, ?, ?, ?)",
                     (
                         snapshot_id,
                         timestamp.isoformat(),
                         size,
                         serialized,
                         self._serialize_metadata(metadata),
+                        sha256_hash,
                     ),
                 )
         elif self.backend == StorageBackend.FILE:
             file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
             file_path.write_text(serialized)
+            sha256_path = Path(self.storage_path) / f"{snapshot_id}.snapshot.sha256"
+            sha256_path.write_text(sha256_hash)
         else:  # MEMORY
             self._memory_store[snapshot_id] = serialized
 
@@ -160,27 +170,40 @@ class OptimizedSnapshotManager:
             size_bytes=size,
             backend=self.backend,
             metadata=metadata or {},
+            sha256=sha256_hash,
         )
 
     def load_snapshot(self, snapshot_id: str) -> Any:
-        """Load a snapshot"""
+        """Load a snapshot with SHA256 integrity verification"""
         if self.backend == StorageBackend.SQLITE:
             db_path = f"{self.storage_path}.db"
             with managed_connection(sqlite3.connect(db_path)) as conn:
                 cursor = conn.execute(
-                    "SELECT data FROM snapshots WHERE snapshot_id = ?", (snapshot_id,)
+                    "SELECT data, sha256 FROM snapshots WHERE snapshot_id = ?", (snapshot_id,)
                 )
                 row = cursor.fetchone()
 
             if not row:
                 raise KeyError(f"Snapshot {snapshot_id} not found")
 
-            return json.loads(row[0])
+            data, stored_hash = row[0], row[1] if len(row) > 1 else None
+            if stored_hash:
+                computed = self._compute_sha256(data)
+                if computed != stored_hash:
+                    raise ValueError(f"Snapshot {snapshot_id} SHA256 mismatch — data may be corrupted")
+            return json.loads(data)
         elif self.backend == StorageBackend.FILE:
             file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
             if not file_path.exists():
                 raise KeyError(f"Snapshot {snapshot_id} not found")
-            return json.loads(file_path.read_text())
+            data = file_path.read_text()
+            sha256_path = Path(self.storage_path) / f"{snapshot_id}.snapshot.sha256"
+            if sha256_path.exists():
+                stored_hash = sha256_path.read_text().strip()
+                computed = self._compute_sha256(data)
+                if computed != stored_hash:
+                    raise ValueError(f"Snapshot {snapshot_id} SHA256 mismatch — data may be corrupted")
+            return json.loads(data)
         else:  # MEMORY
             if snapshot_id not in self._memory_store:
                 raise KeyError(f"Snapshot {snapshot_id} not found")

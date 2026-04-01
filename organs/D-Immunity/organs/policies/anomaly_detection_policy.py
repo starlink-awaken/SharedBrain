@@ -49,9 +49,11 @@ class AnomalyDetectionPolicy:
         self._lock = threading.Lock()
 
     def _get_or_create_window(self, key: str) -> deque[tuple[float, float]]:
-        if key not in self._windows:
-            self._windows[key] = deque(maxlen=self._window_size)
-        return self._windows[key]
+        # Atomic compare-and-swap: setdefault returns existing value if key
+        # is present, otherwise inserts and returns the new deque.  This
+        # eliminates the TOCTOU window between the membership check and the
+        # dictionary write that existed when the two operations were split.
+        return self._windows.setdefault(key, deque(maxlen=self._window_size))
 
     def record(self, key: str, value: float, ts: float | None = None) -> None:
         """Record an observation for *key* (for pre-population)."""

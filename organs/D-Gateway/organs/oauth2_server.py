@@ -34,6 +34,16 @@ except ImportError:  # pragma: no cover — optional dependency
     _JWT_AVAILABLE = False
 
 try:
+    from cryptography.fernet import Fernet
+    import base64
+
+    _FERNET_AVAILABLE = True
+except ImportError:  # pragma: no cover — optional dependency
+    Fernet = None  # type: ignore[assignment, unused-ignores]
+    base64 = None  # type: ignore[assignment, unused-ignores]
+    _FERNET_AVAILABLE = False
+
+try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
 
@@ -79,6 +89,7 @@ class OAuth2Server(BaseMembrane):
         jwt_issuer: str = "sharedbrain-gateway",
         access_token_lifetime: int = 3600,
         refresh_token_lifetime: int = 86400 * 7,  # 7 天
+        token_encryption_key: str | None = None,
     ):
         """
         初始化 OAuth2 服务器
@@ -88,6 +99,8 @@ class OAuth2Server(BaseMembrane):
             jwt_issuer: JWT 签发者
             access_token_lifetime: Access Token 有效期 (秒)
             refresh_token_lifetime: Refresh Token 有效期 (秒)
+            token_encryption_key: Fernet 对称加密密钥 (如果不提供则自动生成)。
+                存储的刷新令牌使用此密钥加密，validate 时解密。
         """
         super().__init__(metadata_path="organs/D-Gateway/organs/oauth2_server.py")
         self._jwt_secret = jwt_secret or secrets.token_urlsafe(64)
@@ -103,6 +116,31 @@ class OAuth2Server(BaseMembrane):
         # Tracks timestamps of recent authentication failures per client_id.
         # Used by _check_auth_rate_limit to enforce brute-force protection.
         self._auth_failures: dict[str, list[float]] = {}
+        # Fernet token encryption
+        if token_encryption_key is not None and _FERNET_AVAILABLE:
+            self._fernet = Fernet(token_encryption_key.encode())
+        elif _FERNET_AVAILABLE:
+            self._fernet = Fernet(Fernet.generate_key())
+        else:
+            self._fernet = None
+            _log.warning(
+                "Fernet not available — refresh tokens stored in plaintext (NOT for production)"
+            )
+
+    # ------------------------------------------------------------------
+    # Token encryption helpers (Fernet: AES-CBC + HMAC, base64-encoded)
+    # ------------------------------------------------------------------
+    def _encrypt_token(self, plaintext: str) -> str:
+        """Encrypt a plaintext token. Returns the ciphertext (str)."""
+        if self._fernet is None:
+            return plaintext
+        return self._fernet.encrypt(plaintext.encode()).decode()
+
+    def _decrypt_token(self, ciphertext: str) -> str:
+        """Decrypt a ciphertext token back to plaintext."""
+        if self._fernet is None:
+            return ciphertext
+        return self._fernet.decrypt(ciphertext.encode()).decode()
 
     def register_client(self, client: OAuth2Client):
         """
@@ -312,9 +350,9 @@ class OAuth2Server(BaseMembrane):
             expires_in=self._access_token_lifetime,
         )
 
-        # 存储刷新令牌映射（线程安全）
+        # 存储刷新令牌映射（线程安全，加密存储）
         with self._lock:
-            self._tokens[refresh_token] = token
+            self._tokens[self._encrypt_token(refresh_token)] = token
             self._issue_count += 1
             should_cleanup = (self._issue_count % 1000) == 0
 
@@ -338,9 +376,9 @@ class OAuth2Server(BaseMembrane):
         Raises:
             AuthenticationError: 刷新令牌无效或已过期
         """
-        # 1. 验证刷新令牌（线程安全读）
+        # 1. 验证刷新令牌（线程安全读，先解密 key 再查找）
         with self._lock:
-            token = self._tokens.get(refresh_token)
+            token = self._tokens.get(self._encrypt_token(refresh_token))
 
         if not token:
             raise AuthenticationError("Invalid refresh token", code="invalid_grant")
@@ -464,12 +502,13 @@ class OAuth2Server(BaseMembrane):
         吊销令牌
 
         Args:
-            token: 要吊销的令牌
+            token: 要吊销的令牌 (明文，方法内部将其加密后查找)
         """
+        encrypted = self._encrypt_token(token)
         with self._lock:
-            self._revoked_tokens.add(token)
-            if token in self._tokens:
-                del self._tokens[token]
+            self._revoked_tokens.add(encrypted)
+            if encrypted in self._tokens:
+                del self._tokens[encrypted]
 
     def generate_authorization_code(
         self,

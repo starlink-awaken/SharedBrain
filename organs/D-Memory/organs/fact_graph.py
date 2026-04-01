@@ -59,6 +59,15 @@ except ImportError:
         return _NoOpMetric()
 
 
+_fact_graph_singleton = None
+_fact_graph_overrides: dict = {}
+
+
+class AgentIsolationError(PermissionError):
+    """Raised when an agent attempts to access a fact it does not own."""
+    pass
+
+
 freshness_decay_executions_total = Counter(
     "factgraph_freshness_decay_executions",
     "Total freshness decay runs by result status.",
@@ -141,6 +150,35 @@ class FactGraph(BaseMembrane):
         self._crdt = CRDTEngine(self._storage, self._vc_cache, self._edge_cache)
 
     # ------------------------------------------------------------------
+    # Agent isolation helpers
+    # ------------------------------------------------------------------
+
+    def _current_agent_id(self) -> str:
+        """Return the agent/node ID from the environment, or 'local' if unset."""
+        return os.environ.get("BOS_NODE_ID", "local")
+
+    def _check_ownership(self, fact_id: str) -> bool:
+        """Return True iff the fact with the given id is owned by the current agent.
+
+        Checks source_node_id in the DB. If the fact does not exist, returns False.
+        """
+        row = self._storage.fetch_one(
+            "SELECT source_node_id FROM fact_triples WHERE id = ?",
+            (fact_id,),
+        )
+        if row is None:
+            return False
+        return row.get("source_node_id") == self._current_agent_id()
+
+    def _require_ownership(self, fact_id: str) -> None:
+        """Raise AgentIsolationError if the current agent does not own the given fact."""
+        if not self._check_ownership(fact_id):
+            raise AgentIsolationError(
+                f"Agent '{self._current_agent_id()}' cannot access fact '{fact_id}' "
+                "— fact belongs to a different agent."
+            )
+
+    # ------------------------------------------------------------------
     # Validation helpers
     # ------------------------------------------------------------------
 
@@ -165,14 +203,22 @@ class FactGraph(BaseMembrane):
     # ------------------------------------------------------------------
 
     def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:
-        return self._store.add_fact(sub, pred, obj, metadata)
+        m = dict(metadata) if metadata else {}
+        m.setdefault("agent_id", self._current_agent_id())
+        return self._store.add_fact(sub, pred, obj, m)
 
     def add_facts(
         self,
         facts: list[tuple[str, str, str, dict[str, Any] | None]],
         _remote_sync: bool = False,
     ) -> list[str]:
-        return self._store.add_facts(facts, _remote_sync=_remote_sync)
+        enriched = []
+        for s, p, o, m in facts:
+            em: dict[str, Any] = {"agent_id": self._current_agent_id()}
+            if m:
+                em.update(m)
+            enriched.append((s, p, o, em))
+        return self._store.add_facts(enriched, _remote_sync=_remote_sync)
 
     def create_index(self, column: str) -> bool:
         return self._store.create_index(column)
@@ -191,6 +237,7 @@ class FactGraph(BaseMembrane):
         return self._store.record_error(task_id, error_msg, worker_id)
 
     def record_access(self, fact_id: str) -> None:
+        self._require_ownership(fact_id)
         self._store.record_access(fact_id)
 
     def delete(
@@ -211,6 +258,14 @@ class FactGraph(BaseMembrane):
     ) -> list[dict[str, Any]]:
         return self._query.query(sub, pred, obj)
 
+    def query_owned(
+        self, sub: str | None = None, pred: str | None = None, obj: str | None = None
+    ) -> list[dict[str, Any]]:
+        """Query facts filtered to the current agent only (source_node_id match)."""
+        results = self._query.query(sub, pred, obj)
+        agent = self._current_agent_id()
+        return [r for r in results if r.get("source_node_id") == agent]
+
     def query_stream(
         self,
         sub: str | None = None,
@@ -229,6 +284,7 @@ class FactGraph(BaseMembrane):
         return self._query.causal_query(start_node, max_depth)
 
     def compute_freshness_score(self, fact_id: str) -> float:
+        self._require_ownership(fact_id)
         row = self._storage.fetch_one(
             "SELECT timestamp FROM fact_triples WHERE id = ?",
             (fact_id,),
@@ -389,9 +445,6 @@ class FactGraph(BaseMembrane):
 # ======================================================================
 # Singleton management
 # ======================================================================
-
-_fact_graph_singleton = None
-_fact_graph_overrides: dict = {}
 
 
 def get_fact_graph() -> FactGraph:

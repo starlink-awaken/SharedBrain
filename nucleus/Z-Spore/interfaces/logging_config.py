@@ -118,9 +118,40 @@ class BOSJsonFormatter(logging.Formatter):
         }
     )
 
+    # Fields whose values must be redacted before logging (PII / secrets)
+    SENSITIVE_FIELDS: frozenset[str] = frozenset(
+        {
+            "password",
+            "passwd",
+            "token",
+            "api_key",
+            "apikey",
+            "api_secret",
+            "secret",
+            "access_token",
+            "refresh_token",
+            "bearer",
+            "authorization",
+            "private_key",
+            "privatekey",
+            "ssn",
+            "social_security",
+            "credit_card",
+            "card_number",
+            "cvv",
+            "pin",
+        }
+    )
+
     def __init__(self, component: str = "system") -> None:
         super().__init__()
         self.component = component
+
+    def _redact_value(self, key: str, value: Any) -> Any:
+        """Return '***REDACTED***' when key is a known sensitive field."""
+        if key.lower() in {k.lower() for k in self.SENSITIVE_FIELDS}:
+            return "***REDACTED***"
+        return value
 
     def format(self, record: logging.LogRecord) -> str:
         # Build timestamp in ISO-8601 / UTC with milliseconds
@@ -150,6 +181,7 @@ class BOSJsonFormatter(logging.Formatter):
         extra: dict[str, Any] = {}
         for key, value in record.__dict__.items():
             if key not in self.RESERVED_ATTRS and not key.startswith("_"):
+                value = self._redact_value(key, value)
                 # Skip non-serialisable objects silently
                 try:
                     json.dumps(value)

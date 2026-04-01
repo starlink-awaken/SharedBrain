@@ -156,8 +156,10 @@ def _get_visions_list(limit: int = 20) -> list:
         if DB_TASKS.exists():
             conn = sqlite3.connect(f"file:{DB_TASKS}?mode=ro", uri=True, timeout=5.0)
             cursor = conn.cursor()
+            limit = int(limit) if isinstance(limit, (int, str)) and int(limit) > 0 else 20
             cursor.execute(
-                f"SELECT id, content, status, created_at FROM visions ORDER BY created_at DESC LIMIT {limit}"
+                "SELECT id, content, status, created_at FROM visions ORDER BY created_at DESC LIMIT ?",
+                (limit,)
             )
             for row in cursor.fetchall():
                 content = row[1] or "Untitled"

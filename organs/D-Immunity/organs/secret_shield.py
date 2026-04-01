@@ -52,7 +52,15 @@ class SecretShield(BaseMembrane):
         self.cipher = self._init_cipher()
 
     def _init_cipher(self) -> Fernet:
+        # Prefer environment variable over file-based key
+        env_key = os.environ.get("FERNET_KEY")
+        if env_key:
+            _log.info("🛡️ [Shield] 从环境变量 FERNET_KEY 加载密钥")
+            return Fernet(env_key.encode() if isinstance(env_key, str) else env_key)
+
         self.key_file.parent.mkdir(parents=True, exist_ok=True)
+        self._check_key_permissions()
+
         if not self.key_file.exists():
             key = Fernet.generate_key()
             try:
@@ -71,6 +79,16 @@ class SecretShield(BaseMembrane):
             key = self.key_file.read_bytes()
         self._harden_key_permissions()
         return Fernet(key)
+
+    def _check_key_permissions(self) -> None:
+        """Log and warn if key file has overly permissive access."""
+        desired_mode = stat.S_IRUSR | stat.S_IWUSR
+        if self.key_file.exists():
+            current_mode = stat.S_IMODE(self.key_file.stat().st_mode)
+            if current_mode & ~desired_mode:
+                _log.warning(
+                    f"🛡️ [Shield] 秘钥文件权限过宽 (octal={oct(current_mode)})，存在未授权访问风险: {self.key_file}"
+                )
 
     def _harden_key_permissions(self) -> None:
         """Keep the master key private to the current user."""

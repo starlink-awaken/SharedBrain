@@ -22,6 +22,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import threading
 import time
 from typing import Any
 
@@ -117,6 +118,7 @@ class ExecutionCoordinator(BaseMembrane):
         )
         self.tool_dispatcher = tool_dispatcher
         self.execution_log: list[dict[str, Any]] = []
+        self._log_lock = threading.RLock()
 
         # Resolve lock registry (cross-organ)
         try:

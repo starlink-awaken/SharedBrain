@@ -105,7 +105,12 @@ def _maybe_gate_control_plane_execution(
 
     control_plane = params.pop("_control_plane", None)
     if control_plane is None:
-        return None
+        return _api._error_response(
+            "control_plane_missing",
+            "bos://execution/* requires _control_plane envelope",
+            component="bos_daemon.control_plane",
+            detail={"uri": uri},
+        )
     if not isinstance(control_plane, dict):
         return _api._error_response(
             "control_plane_invalid",

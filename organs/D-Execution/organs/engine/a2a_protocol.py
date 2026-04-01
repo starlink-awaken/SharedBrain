@@ -151,7 +151,7 @@ class A2AProtocol(BaseMembrane):
         """从能量账本扣除操作税。"""
         ledger = self._get_energy_ledger()
         if not ledger:
-            return True  # 如果账本挂了，暂时允许通过（根据系统级降级策略）
+            return False  # 如果账本挂了，拒绝操作（fail-closed安全策略）
         try:
             # A2A 操作标准税
             ledger.deduct_eu(agent_id, f"A2A_{operation}", ref_id=f"MSG_{int(time.time())}")

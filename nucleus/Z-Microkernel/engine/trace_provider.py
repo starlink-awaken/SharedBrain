@@ -31,11 +31,23 @@ trace_provider — distributed Tracer with optional SQLite persistence."""
 
 import json
 import logging
+import os
 import sqlite3
+import tempfile
 import time
+from pathlib import Path
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+
+def _private_db_path() -> str:
+    """Return a private 700-permission db path under XDG_RUNTIME_DIR or tempfile."""
+    base = Path(os.environ["XDG_RUNTIME_DIR"]) if "XDG_RUNTIME_DIR" in os.environ else Path(tempfile.gettempdir())
+    db_dir = base / "sharedbrain_traces"
+    db_dir.mkdir(mode=0o700, exist_ok=True)
+    return str(db_dir / "traces.db")
+
 
 _CREATE_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS neural_traces (
@@ -58,7 +70,7 @@ class Tracer:
     Usage (test mode)::
 
         Tracer.mode = "sqlite"
-        Tracer.db_path = "/tmp/traces.db"
+        Tracer.db_path = _private_db_path()
         Tracer._init_db()
         Tracer.record_span(trace_id=..., span_id=..., uri=..., status="ok")
     """

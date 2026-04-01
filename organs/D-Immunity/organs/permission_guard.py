@@ -363,9 +363,10 @@ class PermissionGuard(BaseMembrane):
         """检查资源权限（支持 fnmatch 通配符）"""
         domain_access = permissions.get("domain_access", [])
 
-        # 空列表表示没有限制
+        # 空列表表示没有权限 — 默认拒绝
         if not domain_access:
-            return True
+            _log.warning("domain_access is empty for role %s — defaulting to deny", permissions.get("role_id", "unknown"))
+            return False
 
         # 使用 _matches_resource 支持通配符匹配
         for domain in domain_access:

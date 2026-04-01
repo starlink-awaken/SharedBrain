@@ -12,6 +12,8 @@ Authority: organs/D-Gateway/AGENTS.md
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import logging
 import os
 import threading
@@ -90,7 +92,7 @@ class SoulHandshake(BaseMembrane):
     负责分布式节点间的信任建立与状态对齐。
     """
 
-    def __init__(self, node_id: str, cluster_key: str = None):
+    def __init__(self, node_id: str, cluster_key: str | None = None):
         super().__init__(metadata_path="organs/D-Gateway/organs/soul_handshake.py")
         self.node_id = node_id
         # 从环境变量或参数获取集群密钥
@@ -100,12 +102,32 @@ class SoulHandshake(BaseMembrane):
         self.registry = ClusterRegistry()
         self._peer_nodes: dict[str, dict] = {}
 
+    # -------------------------------------------------------------------------
+    # HMAC helpers
+    # -------------------------------------------------------------------------
+    def _hmac_sign(self, payload: dict) -> str:
+        """Compute HMAC-SHA256 signature over canonical JSON bytes of payload."""
+        canonical = __import__("json").dumps(payload, sort_keys=True).encode()
+        return hmac.new(
+            self.cluster_key.encode(), canonical, hashlib.sha256
+        ).hexdigest()
+
+    def _verify_hmac(self, payload: dict) -> bool:
+        """Verify HMAC signature on received payload; reject if missing or invalid."""
+        received_sig = payload.get("_hmac")
+        if not received_sig:
+            return False
+        # Rebuild from payload without the _hmac field to avoid misuse
+        signing_payload = {k: v for k, v in payload.items() if k != "_hmac"}
+        expected = self._hmac_sign(signing_payload)
+        return hmac.compare_digest(received_sig, expected)
+
     async def initiate_handshake(self, remote_ip: str, remote_port: int) -> dict[str, Any] | None:
         """
         向远程节点发起握手请求
         """
-        url = f"http://{remote_ip}:{remote_port}/api/v1/handshake"
-        logger.info(f"🤝 [SoulHandshake] Initiating handshake with {url}...")
+        url = f"https://{remote_ip}:{remote_port}/api/v1/handshake"
+        logger.info(f"🤝 [SoulHandshake] Initiating TLS handshake with {url}...")
 
         payload = {
             "node_id": self.node_id,
@@ -113,9 +135,11 @@ class SoulHandshake(BaseMembrane):
             "timestamp": time.time(),
             "capabilities": self._get_local_capabilities(),
         }
+        # Attach HMAC for integrity — must be verified before trusting key material
+        payload["_hmac"] = self._hmac_sign(payload)
 
         try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
+            async with httpx.AsyncClient(timeout=5.0, verify=True) as client:
                 response = await client.post(url, json=payload)
                 if response.status_code == 200:
                     data = response.json()
@@ -132,7 +156,7 @@ class SoulHandshake(BaseMembrane):
                     logger.warning(
                         f"⚠️ [SoulHandshake] Handshake failed with status {response.status_code}"
                     )
-        except (httpx.HTTPError, OSError, ConnectionError) as e:
+        except (httpx.HTTPError if httpx else Exception, OSError, ConnectionError) as e:
             logger.debug(f"Handshake initiation error: {e}")
 
         return None
@@ -141,9 +165,17 @@ class SoulHandshake(BaseMembrane):
         """
         验证收到的握手请求
         """
-        received_key = payload.get("cluster_key")
         remote_node_id = payload.get("node_id")
 
+        # Reject plaintext connections — require TLS + valid HMAC before trusting key material
+        if not self._verify_hmac(payload):
+            logger.warning(
+                f"🛡️ [SoulHandshake] HMAC verification failed for {remote_node_id} — "
+                "rejecting unsigned or tampered payload"
+            )
+            raise ValueError("Invalid or missing HMAC signature")
+
+        received_key = payload.get("cluster_key")
         if received_key != self.cluster_key:
             logger.warning(
                 f"🛡️ [SoulHandshake] Unauthorized handshake attempt from {remote_node_id}"
@@ -223,7 +255,7 @@ class SoulHandshake(BaseMembrane):
             if not peer_ip or not peer_port:
                 failed.append(peer_id)
                 continue
-            url = f"http://{peer_ip}:{peer_port}/api/v1/state_sync"
+            url = f"https://{peer_ip}:{peer_port}/api/v1/state_sync"
             try:
                 httpx.post(
                     url,

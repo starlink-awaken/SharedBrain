@@ -25,7 +25,6 @@ from typing import Any
 from cryptography.fernet import InvalidToken
 
 _log = logging.getLogger(__name__)
-_FERNET_TOKEN_PREFIX = "gAAAA"
 
 
 def _get_secret_shield() -> Any | None:
@@ -174,25 +173,14 @@ class CredentialInjector:
 
             raw_value = data["value"]
             shield = _get_secret_shield()
-            needs_reseal = False
             if shield is not None:
                 try:
                     raw_value = shield.reveal(raw_value)
                 except InvalidToken:
-                    if isinstance(raw_value, str) and raw_value.startswith(_FERNET_TOKEN_PREFIX):
-                        # Sealed token is corrupted — attempt plaintext fallback so the credential
-                        # is not silently dropped; it will be re-sealed on next successful load.
-                        _log.warning(
-                            "Credential for %s has invalid sealed token; attempting plaintext fallback",
-                            source_id,
-                        )
-                        needs_reseal = True
-                    else:
-                        # Not a Fernet token — already plaintext, no reseal needed.
-                        _log.debug(
-                            "Credential for %s is stored in plaintext (no Fernet prefix)",
-                            source_id,
-                        )
+                    raise ValueError(
+                        f"Credential for {source_id} has invalid sealed token — "
+                        f"Fernet decryption failed"
+                    )
 
             credential = Credential(
                 credential_type=data["credential_type"],
@@ -204,8 +192,6 @@ class CredentialInjector:
             if credential.is_valid():
                 # Cache in memory
                 self._memory_cache[source_id] = credential
-                if needs_reseal:
-                    self.set_credential(source_id, credential)
                 return credential
             else:
                 _log.warning(f"Credential for {source_id} is expired")

@@ -197,6 +197,24 @@ class WorkerContext:
 _DEFAULT_FILENAME = ".bos_worker_context.json"
 
 
+def _validate_path_sandbox(path: str) -> Path:
+    """Resolve *path* and enforce it stays within the current working directory.
+
+    This prevents ``..`` components and symlinks from writing/reading
+    outside the caller's sandbox (e.g.  ``../../../etc/passwd``).
+
+    Raises:
+        ValueError: If the resolved path escapes the current working directory.
+    """
+    resolved = Path(path).resolve()
+    sandbox = Path.cwd().resolve()
+    if not resolved.is_relative_to(sandbox):
+        raise ValueError(
+            f"Path traversal rejected: resolved path '{resolved}' escapes sandbox '{sandbox}'."
+        )
+    return resolved
+
+
 def write_worker_context(ctx: WorkerContext, path: str) -> None:
     """Serialise *ctx* to a JSON file at *path*.
 
@@ -205,8 +223,11 @@ def write_worker_context(ctx: WorkerContext, path: str) -> None:
     Args:
         ctx:  :class:`WorkerContext` to persist.
         path: Absolute or relative file path (e.g. ``".bos_worker_context.json"``).
+
+    Raises:
+        ValueError: If the resolved path escapes its parent directory.
     """
-    dest = Path(path)
+    dest = _validate_path_sandbox(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     data = asdict(ctx)
@@ -228,9 +249,10 @@ def read_worker_context(path: str) -> WorkerContext:
 
     Raises:
         FileNotFoundError: If *path* does not exist.
-        ValueError:        If the file is not valid JSON or is missing required fields.
+        ValueError:        If the file is not valid JSON, is missing required fields,
+                           or the resolved path escapes the sandbox.
     """
-    src = Path(path)
+    src = _validate_path_sandbox(path)
     if not src.exists():
         raise FileNotFoundError(f"Worker context file not found: {path}")
 

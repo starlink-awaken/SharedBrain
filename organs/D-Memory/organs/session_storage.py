@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import threading
 from datetime import UTC, datetime
+
+from cryptography.fernet import Fernet
 
 from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
 
@@ -142,12 +145,22 @@ class SessionStorage(BaseMembrane):
     Handles CRUD operations with SQLite persistence.
     """
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str, encryption_key: str | None = None):
         super().__init__(metadata_path="organs/D-Memory/organs/session_storage.py")
         self.db_path = db_path
         self._lock = threading.RLock()
         self._db = SQLiteRelationalProvider(self.db_path)
+        key = encryption_key or os.environ.get("SESSION_STORAGE_KEY") or Fernet.generate_key().decode()
+        self._fernet = Fernet(key.encode() if isinstance(key, str) else key)
         self._init_db()
+
+    def _encrypt(self, data: str) -> str:
+        """Encrypt a string value."""
+        return self._fernet.encrypt(data.encode()).decode()
+
+    def _decrypt(self, data: str) -> str:
+        """Decrypt an encrypted string value."""
+        return self._fernet.decrypt(data.encode()).decode()
 
     def _init_db(self):
         """Initialize the database with schema if needed"""
@@ -230,8 +243,8 @@ class SessionStorage(BaseMembrane):
                         session.worker_id,
                         session.started_at.isoformat(),
                         session.last_active.isoformat(),
-                        json.dumps(session.state_snapshot),
-                        json.dumps(session.memory_context_dump),
+                        self._encrypt(json.dumps(session.state_snapshot)),
+                        self._encrypt(json.dumps(session.memory_context_dump)),
                         session.status,
                         None,
                     ),
@@ -293,8 +306,8 @@ class SessionStorage(BaseMembrane):
                         session.worker_id,
                         session.started_at.isoformat(),
                         session.last_active.isoformat(),
-                        json.dumps(session.state_snapshot),
-                        json.dumps(session.memory_context_dump),
+                        self._encrypt(json.dumps(session.state_snapshot)),
+                        self._encrypt(json.dumps(session.memory_context_dump)),
                         session.status,
                         session.ended_at.isoformat()
                         if hasattr(session, "ended_at") and session.ended_at
@@ -460,8 +473,8 @@ class SessionStorage(BaseMembrane):
             worker_id=data["worker_id"],
             started_at=datetime.fromisoformat(data["started_at"]),
             last_active=datetime.fromisoformat(data["last_active"]),
-            state_snapshot=json.loads(data["state_snapshot"]) if data["state_snapshot"] else {},
-            memory_context_dump=json.loads(data["memory_context_dump"])
+            state_snapshot=json.loads(self._decrypt(data["state_snapshot"])) if data["state_snapshot"] else {},
+            memory_context_dump=json.loads(self._decrypt(data["memory_context_dump"]))
             if data["memory_context_dump"]
             else {},
             status=data["status"],

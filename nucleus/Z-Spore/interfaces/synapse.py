@@ -176,6 +176,26 @@ class MessageEnvelope:
             return False
         return (time.time() - created) > self.ttl
 
+    def sign(self, secret_key: str) -> None:
+        """Sign this envelope with HMAC-SHA256. Stores hex digest in _signature."""
+        import hmac
+        created = getattr(self, "_created_at", time.time())
+        payload_str = json.dumps(self.payload, sort_keys=True, default=str)
+        msg = f"{self.id}{created}{payload_str}".encode()
+        object.__setattr__(self, "_signature", hmac.new(secret_key.encode(), msg, "sha256").hexdigest())
+
+    def verify(self, secret_key: str) -> bool:
+        """Verify HMAC-SHA256 signature. Returns True only if intact."""
+        import hmac
+        signature = getattr(self, "_signature", None)
+        if not signature:
+            return False
+        created = getattr(self, "_created_at", time.time())
+        payload_str = json.dumps(self.payload, sort_keys=True, default=str)
+        msg = f"{self.id}{created}{payload_str}".encode()
+        expected = hmac.new(secret_key.encode(), msg, "sha256").hexdigest()
+        return hmac.compare_digest(signature, expected)
+
 
 class ISynapseWorker(ABC):
     """Base interface for all Synapse Workers.
