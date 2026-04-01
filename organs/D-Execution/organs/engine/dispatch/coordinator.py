@@ -28,15 +28,14 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-from .command import CommandRegistry, get_registry
 from .domain_router import DomainRouter
 from .handlers import (
     AgentCallHandler,
-    ToolCallHandler,
-    ExecutionCallHandler,
     EconomyCallHandler,
+    ExecutionCallHandler,
     GenesisCallHandler,
     MemoryCallHandler,
+    ToolCallHandler,
 )
 
 _log = logging.getLogger(__name__)
@@ -133,6 +132,7 @@ class ExecutionCoordinator(BaseMembrane):
         # Initialize domain router and register handlers
         self._router = DomainRouter()
         self._setup_handlers(agent_orchestrator)
+        self._DOMAIN_HANDLERS = self._router._handlers
 
         _log.info("[*] ExecutionCoordinator (Async) initialized")
 
@@ -386,7 +386,6 @@ class ExecutionCoordinator(BaseMembrane):
 
     def _compat_task_status(self, params: dict[str, Any] | None) -> dict[str, Any]:
         """[RFC-026 Aligned] Return detailed status for a specific task."""
-        import sqlite3
         task_id = (params or {}).get("task_id")
         if not task_id:
             return {"status": "error", "message": "task_id is required"}
@@ -517,7 +516,6 @@ class ExecutionCoordinator(BaseMembrane):
         self, params: dict[str, Any] | None
     ) -> dict[str, Any]:
         """Apply governance action to swarm workers."""
-        import importlib
         payload = params or {}
         worker_id = str(payload.get("worker_id", "")).strip()
         task_id = str(payload.get("task_id", "")).strip()
@@ -534,7 +532,9 @@ class ExecutionCoordinator(BaseMembrane):
         swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)
         if swarm is None:
             try:
-                from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import get_lifecycle_manager
+                from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import (
+                    get_lifecycle_manager,
+                )
                 swarm = get_lifecycle_manager()
             except (ImportError, AttributeError, RuntimeError, TypeError, ValueError):
                 swarm = None
