@@ -165,6 +165,16 @@ class StructuralMerger(BaseMembrane):
         # Symphony Phase 3: IMPLEMENTATION - 执行合并
         for rel_path_str in meta.get("added_files", []) + meta.get("modified_files", []):
             rel_path = Path(rel_path_str)
+
+            # H-2: 路径遍历防护：解析后必须仍在 master_root 范围内
+            resolved_dst = (self.master_root / rel_path).resolve()
+            if not str(resolved_dst).startswith(str(self.master_root.resolve())):
+                _log.warning("Path traversal attempt blocked: %s", rel_path_str)
+                results["conflicts"].append(
+                    {"path": rel_path_str, "reason": f"Path traversal attempt: {rel_path_str}"}
+                )
+                continue
+
             src = staging_path / rel_path
             dst = self.master_root / rel_path
 

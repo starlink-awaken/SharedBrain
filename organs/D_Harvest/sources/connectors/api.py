@@ -389,6 +389,10 @@ class ApiSourceConnector(ISourceConnector):
         except Exception:  # noqa: BLE001
             return False
 
+    async def close(self) -> None:
+        """Close the shared HTTP client pool and release resources."""
+        await HTTPClientPool.close_all()
+
     @property
     def source_id(self) -> str:
         """Return source identifier"""
