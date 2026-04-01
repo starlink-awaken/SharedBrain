@@ -125,6 +125,16 @@ class StructuralMerger(BaseMembrane):
             "conflicts_detected": 0,
         }
 
+    @staticmethod
+    def _resolve_within_root(root: Path, candidate: Path) -> Path | None:
+        resolved_root = root.resolve()
+        resolved_candidate = (resolved_root / candidate).resolve()
+        try:
+            resolved_candidate.relative_to(resolved_root)
+        except ValueError:
+            return None
+        return resolved_candidate
+
     def merge_staging(self, staging_path: Path) -> dict[str, Any]:
         """
         处理 Staging 区域的合并请求，优先使用 AST 合并
@@ -166,17 +176,17 @@ class StructuralMerger(BaseMembrane):
         for rel_path_str in meta.get("added_files", []) + meta.get("modified_files", []):
             rel_path = Path(rel_path_str)
 
-            # H-2: 路径遍历防护：解析后必须仍在 master_root 范围内
-            resolved_dst = (self.master_root / rel_path).resolve()
-            if not str(resolved_dst).startswith(str(self.master_root.resolve())):
+            resolved_src = self._resolve_within_root(staging_path, rel_path)
+            resolved_dst = self._resolve_within_root(self.master_root, rel_path)
+            if resolved_src is None or resolved_dst is None:
                 _log.warning("Path traversal attempt blocked: %s", rel_path_str)
                 results["conflicts"].append(
                     {"path": rel_path_str, "reason": f"Path traversal attempt: {rel_path_str}"}
                 )
                 continue
 
-            src = staging_path / rel_path
-            dst = self.master_root / rel_path
+            src = resolved_src
+            dst = resolved_dst
 
             _log.debug(f"Processing {rel_path_str}, src: {src.exists()}, dst: {dst.exists()}")
             if not src.exists():
