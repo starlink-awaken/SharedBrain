@@ -103,7 +103,7 @@ class ProcessLevelProvider(IResourceProvider):
                 p = self._psutil.Process(os.getpid())
                 p.nice(10)  # Lower priority
                 return True
-            except Exception:  # noqa: BLE001
+            except (OSError, AttributeError, TypeError):
                 pass
         return False
 
