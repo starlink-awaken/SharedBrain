@@ -17,10 +17,11 @@ logic; that lives in MetabolicWatchdog itself.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from nucleus.Z_Spore.interfaces.swarm import WorkerBundle, WorkerHandle, WorkerState
+    from nucleus.Z_Spore.interfaces.swarm import WorkerHandle
 
 
 _log = logging.getLogger(__name__)
@@ -41,26 +42,39 @@ class SwarmWatchdog:
     def __init__(
         self,
         state_callback: Any | None = None,
+        *,
+        has_watchdog: Callable[[], bool] | None = None,
+        watchdog_factory: Callable[[], type | None] | None = None,
+        has_reward_engines: Callable[[], bool] | None = None,
+        nectar_engine_factory: Callable[[], type | None] | None = None,
+        crystal_gate_factory: Callable[[], type | None] | None = None,
     ) -> None:
         self._watchdog: Any | None = None
         self._state_callback = state_callback
         self._nectar_engine: Any | None = None
         self._crystal_gate: Any | None = None
         self._started = False
+        self._has_watchdog_override = has_watchdog
+        self._watchdog_factory = watchdog_factory
+        self._has_reward_engines_override = has_reward_engines
+        self._nectar_engine_factory = nectar_engine_factory
+        self._crystal_gate_factory = crystal_gate_factory
 
     # ─── Public API ───────────────────────────────────────────────────────────
 
     def start(self) -> None:
         """Lazily start MetabolicWatchdog if not already running."""
-        if self._watchdog is not None or not self._has_watchdog:
+        if self._watchdog is not None or not self._has_watchdog_available():
             return
         try:
-            from nucleus.Z_Microkernel.organs.metabolic_watchdog import (
-                MetabolicWatchdog,
-            )
+            watchdog_cls = self._resolve_watchdog_factory()
+            if watchdog_cls is None:
+                return
 
-            self._watchdog = MetabolicWatchdog()
-            if self._state_callback is not None:
+            self._watchdog = watchdog_cls()
+            if self._state_callback is not None and hasattr(
+                self._watchdog, "set_state_callback"
+            ):
                 self._watchdog.set_state_callback(self._state_callback)
             self._watchdog.start()
             _log.info("[SwarmWatchdog] MetabolicWatchdog started.")
@@ -91,7 +105,7 @@ class SwarmWatchdog:
         """Lazily resolve NectarEngine and CrystallizationGate."""
         if (
             self._nectar_engine is not None and self._crystal_gate is not None
-        ) or not self._has_reward_engines:
+        ) or not self._has_reward_engines_available():
             return
         try:
             NectarEngine = self._load_nectar_engine()
@@ -113,10 +127,27 @@ class SwarmWatchdog:
         """Return the NectarEngine instance (may be None)."""
         return self._nectar_engine
 
+    @nectar_engine.setter
+    def nectar_engine(self, engine: Any | None) -> None:
+        self._nectar_engine = engine
+
     @property
     def crystal_gate(self) -> Any | None:
         """Return the CrystallizationGate instance (may be None)."""
         return self._crystal_gate
+
+    @crystal_gate.setter
+    def crystal_gate(self, gate: Any | None) -> None:
+        self._crystal_gate = gate
+
+    @property
+    def raw_watchdog(self) -> Any | None:
+        """Return the underlying MetabolicWatchdog instance."""
+        return self._watchdog
+
+    @raw_watchdog.setter
+    def raw_watchdog(self, watchdog: Any | None) -> None:
+        self._watchdog = watchdog
 
     # ─── Watchdog delegation ──────────────────────────────────────────────────
 
@@ -146,8 +177,17 @@ class SwarmWatchdog:
 
     # ─── Private helpers ──────────────────────────────────────────────────────
 
-    @property
-    def _has_watchdog(self) -> bool:
+    def _has_watchdog_available(self) -> bool:
+        if self._has_watchdog_override is not None:
+            return self._has_watchdog_override()
+        return self._default_has_watchdog()
+
+    def _has_reward_engines_available(self) -> bool:
+        if self._has_reward_engines_override is not None:
+            return self._has_reward_engines_override()
+        return self._default_has_reward_engines()
+
+    def _default_has_watchdog(self) -> bool:
         try:
             from nucleus.Z_Microkernel.organs.metabolic_watchdog import (  # noqa: F401
                 MetabolicWatchdog,
@@ -156,15 +196,27 @@ class SwarmWatchdog:
         except ImportError:
             return False
 
-    @property
-    def _has_reward_engines(self) -> bool:
+    def _default_has_reward_engines(self) -> bool:
         return (
             self._load_nectar_engine() is not None
             or self._load_crystal_gate() is not None
         )
 
-    @staticmethod
-    def _load_nectar_engine() -> Any | None:
+    def _resolve_watchdog_factory(self) -> type | None:
+        if self._watchdog_factory is not None:
+            return self._watchdog_factory()
+        try:
+            from nucleus.Z_Microkernel.organs.metabolic_watchdog import (
+                MetabolicWatchdog,
+            )
+
+            return MetabolicWatchdog
+        except ImportError:
+            return None
+
+    def _load_nectar_engine(self) -> Any | None:
+        if self._nectar_engine_factory is not None:
+            return self._nectar_engine_factory()
         try:
             return __import__(
                 "organs.D_Economy.organs.nectar_engine",
@@ -173,8 +225,9 @@ class SwarmWatchdog:
         except (ImportError, AttributeError, TypeError, ValueError):
             return None
 
-    @staticmethod
-    def _load_crystal_gate() -> Any | None:
+    def _load_crystal_gate(self) -> Any | None:
+        if self._crystal_gate_factory is not None:
+            return self._crystal_gate_factory()
         try:
             return __import__(
                 "organs.D_Genesis.organs.crystallization_gate",

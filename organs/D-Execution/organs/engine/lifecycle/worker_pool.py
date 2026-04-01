@@ -19,11 +19,12 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Iterator, MutableMapping
 from threading import RLock
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from nucleus.Z_Spore.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
+    from nucleus.Z_Spore.interfaces.swarm import TaskResult, WorkerHandle
 
 
 _log = logging.getLogger(__name__)
@@ -34,6 +35,66 @@ logger = logging.getLogger(__name__)
 
 class WorkerNotFoundError(LookupError):
     """Raised when a worker_id is not in the active registry."""
+
+
+class LegacyWorkerRegistry(MutableMapping[str, "WorkerHandle"]):
+    """Compatibility view that exposes live and reaped worker handles."""
+
+    def __init__(self, pool: WorkerPool) -> None:
+        self._pool = pool
+
+    def __getitem__(self, worker_id: str) -> WorkerHandle:
+        with self._pool._lock:
+            handle = self._pool._workers.get(worker_id)
+            if handle is not None:
+                return handle
+
+            bundle = self._pool._bundles.get(worker_id)
+            bundle_handle = getattr(bundle, "handle", None)
+            if bundle_handle is not None:
+                return bundle_handle
+
+        raise KeyError(worker_id)
+
+    def __setitem__(self, worker_id: str, handle: WorkerHandle) -> None:
+        with self._pool._lock:
+            self._pool._workers[worker_id] = handle
+            self._pool._heartbeats.setdefault(worker_id, time.time())
+
+    def __delitem__(self, worker_id: str) -> None:
+        removed = False
+        with self._pool._lock:
+            if worker_id in self._pool._workers:
+                self._pool._workers.pop(worker_id, None)
+                self._pool._heartbeats.pop(worker_id, None)
+                self._pool._thread_worker_ids.discard(worker_id)
+                removed = True
+            if worker_id in self._pool._bundles:
+                self._pool._bundles.pop(worker_id, None)
+                removed = True
+
+        if not removed:
+            raise KeyError(worker_id)
+
+    def __iter__(self) -> Iterator[str]:
+        with self._pool._lock:
+            worker_ids = dict.fromkeys(
+                [*self._pool._workers.keys(), *self._pool._bundles.keys()]
+            )
+        return iter(tuple(worker_ids))
+
+    def __len__(self) -> int:
+        with self._pool._lock:
+            return len(set(self._pool._workers) | set(self._pool._bundles))
+
+    def __contains__(self, worker_id: object) -> bool:
+        if not isinstance(worker_id, str):
+            return False
+        with self._pool._lock:
+            if worker_id in self._pool._workers:
+                return True
+            bundle = self._pool._bundles.get(worker_id)
+            return getattr(bundle, "handle", None) is not None
 
 
 class WorkerPool:
@@ -62,6 +123,7 @@ class WorkerPool:
         self._heartbeats: dict[str, float] = {}
         self._heartbeat_timeout = heartbeat_timeout
         self._thread_worker_ids: set[str] = set()
+        self._legacy_workers = LegacyWorkerRegistry(self)
 
     # ─── Registration ────────────────────────────────────────────────────────
 
@@ -163,6 +225,10 @@ class WorkerPool:
         with self._lock:
             return sum(1 for h in self._workers.values() if h.state.name == "ACTIVE")
 
+    def legacy_workers(self) -> LegacyWorkerRegistry:
+        """Return a live compatibility view over active and reaped workers."""
+        return self._legacy_workers
+
     def mark_thread_worker(self, worker_id: str) -> None:
         """Mark a worker as an internal-thread worker."""
         with self._lock:
@@ -218,7 +284,7 @@ class WorkerPool:
 
     def build_bundle(self, worker_id: str) -> Any:
         """Assemble a WorkerBundle from accumulated task results on a handle."""
-        from nucleus.Z_Spore.interfaces.swarm import TaskResult, WorkerBundle
+        from nucleus.Z_Spore.interfaces.swarm import WorkerBundle
 
         with self._lock:
             handle = self._workers[worker_id]

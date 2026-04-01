@@ -44,14 +44,55 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, SwarmLifecycleManager)}
 # 功能 ⊢ {Swarm_Lifecycle, Lifecycle_Manager, Manager_Init}
 # =============================================================================
-
+import importlib
 import logging
-import time
-import uuid
-from pathlib import Path
 from typing import Any
 
 _log = logging.getLogger(__name__)
+
+try:
+    from nucleus.Z_Microkernel.organs.metabolic_watchdog import (  # noqa: F401
+        MetabolicWatchdog,
+    )
+
+    _HAS_WATCHDOG = True
+except ImportError:
+    MetabolicWatchdog = None
+    _HAS_WATCHDOG = False
+
+try:
+    from organs.D_Economy.organs.nectar_engine import NectarEngine  # noqa: F401
+except ImportError:
+    NectarEngine = None
+
+try:
+    from organs.D_Genesis.organs.crystallization_gate import (  # noqa: F401
+        CrystallizationGate,
+    )
+except ImportError:
+    CrystallizationGate = None
+
+_HAS_REWARD_ENGINES = NectarEngine is not None or CrystallizationGate is not None
+
+try:
+    from organs.D_Execution.organs.engine.swarm_result_collector import (  # noqa: F401
+        SwarmResultCollector,
+    )
+
+    _HAS_RESULT_COLLECTOR = True
+except ImportError:
+    SwarmResultCollector = None
+    _HAS_RESULT_COLLECTOR = False
+
+try:
+    from organs.D_Execution.organs.engine.consensus_monitor import (  # noqa: F401
+        ConsensusMonitor,
+    )
+
+    _HAS_CONSENSUS_MONITOR = True
+except ImportError:
+    ConsensusMonitor = None
+    _HAS_CONSENSUS_MONITOR = False
 
 # ─── Valid state transitions (kept for backward compatibility) ─────────────────
 _VALID_TRANSITIONS: dict[str, set[str]] = {
@@ -147,7 +188,6 @@ def __getattr__(name: str) -> Any:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
     mod_path, attr_name = _exports[name]
-    import importlib
     mod = importlib.import_module(mod_path)
     return getattr(mod, attr_name)
 

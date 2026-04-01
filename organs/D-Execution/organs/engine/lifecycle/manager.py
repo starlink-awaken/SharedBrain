@@ -32,7 +32,7 @@ from __future__ import annotations
 # ─── stdlib ───────────────────────────────────────────────────────────────────
 import importlib
 import logging
-import time
+import sys
 import uuid
 from collections.abc import Callable
 from pathlib import Path
@@ -66,7 +66,6 @@ from organs.D_Execution.organs.engine.lifecycle.worker_pool import (
     WorkerPool,
 )
 from organs.D_Execution.organs.engine.worker_hatch_attempt import WorkerHatchAttempt
-from organs.D_Execution.organs.engine.worker_hatch_finalizer import WorkerHatchFinalizer
 from organs.D_Execution.organs.engine.worker_hatch_gatekeeper import (
     WorkerHatchGatekeeper,
 )
@@ -78,6 +77,7 @@ from organs.D_Execution.organs.swarm_worker_governance_controller import (
 )
 
 _log = logging.getLogger(__name__)
+_COMPAT_MODULE_NAME = "organs.D_Execution.organs.swarm_lifecycle_manager"
 
 # ─── Soft-dependency imports ───────────────────────────────────────────────────
 try:
@@ -92,9 +92,9 @@ except ImportError:
 
 try:
     from organs.D_Execution.organs.engine.hatcher import (  # noqa: F401
+        Hatcher,
         HatchError,
         HatchTimeoutError,
-        Hatcher,
     )
 except ImportError:
     from engine.hatcher import Hatcher  # type: ignore[no-redef]
@@ -141,9 +141,19 @@ logger = logging.getLogger(__name__)
 
 def _load_approval_router_module() -> Any:
     try:
-        return importlib.import_module("organs.D_Governance.organs.approval_router")
+        compat_importlib = _compat_override("importlib", importlib)
+        return compat_importlib.import_module(
+            "organs.D_Governance.organs.approval_router"
+        )
     except (ImportError, ModuleNotFoundError, AttributeError):
         raise
+
+
+def _compat_override(name: str, default: Any) -> Any:
+    compat_module = sys.modules.get(_COMPAT_MODULE_NAME)
+    if compat_module is None:
+        return default
+    return getattr(compat_module, name, default)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -191,8 +201,17 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self._state_machine = state_machine or SwarmStateMachine()
         self._cluster = cluster_coordinator or ClusterCoordinator()
         self._persistence = persistence or SwarmPersistence(db_path=db_path)
-        self._watchdog = watchdog or SwarmWatchdog(
+        self._watchdog_lifecycle = watchdog or SwarmWatchdog(
             state_callback=self.update_state,
+            has_watchdog=lambda: bool(_compat_override("_HAS_WATCHDOG", False)),
+            watchdog_factory=lambda: _compat_override("MetabolicWatchdog", None),
+            has_reward_engines=lambda: bool(
+                _compat_override("_HAS_REWARD_ENGINES", False)
+            ),
+            nectar_engine_factory=lambda: _compat_override("NectarEngine", None),
+            crystal_gate_factory=lambda: _compat_override(
+                "CrystallizationGate", None
+            ),
         )
         self._events = event_emitter or SwarmEventEmitter()
 
@@ -251,6 +270,48 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
         self.initialize()
 
+    @property
+    def _workers(self) -> Any:
+        """Legacy live view over active and reaped worker handles."""
+        return self._pool.legacy_workers()
+
+    @property
+    def _state_store(self) -> Any | None:
+        """Backward-compatible alias for the underlying persistence store."""
+        return getattr(self._persistence, "_store", None)
+
+    @_state_store.setter
+    def _state_store(self, state_store: Any | None) -> None:
+        if isinstance(state_store, SwarmPersistence):
+            self._persistence = state_store
+            return
+        self._persistence = SwarmPersistence(state_store=state_store)
+
+    @property
+    def _watchdog(self) -> Any | None:
+        """Backward-compatible alias for the raw MetabolicWatchdog instance."""
+        return self._watchdog_lifecycle.raw_watchdog
+
+    @_watchdog.setter
+    def _watchdog(self, watchdog: Any | None) -> None:
+        self._watchdog_lifecycle.raw_watchdog = watchdog
+
+    @property
+    def _nectar_engine(self) -> Any | None:
+        return self._watchdog_lifecycle.nectar_engine
+
+    @_nectar_engine.setter
+    def _nectar_engine(self, engine: Any | None) -> None:
+        self._watchdog_lifecycle.nectar_engine = engine
+
+    @property
+    def _crystal_gate(self) -> Any | None:
+        return self._watchdog_lifecycle.crystal_gate
+
+    @_crystal_gate.setter
+    def _crystal_gate(self, gate: Any | None) -> None:
+        self._watchdog_lifecycle.crystal_gate = gate
+
     # ─── IOrgan lifecycle ─────────────────────────────────────────────────────
 
     def initialize(self) -> None:
@@ -276,7 +337,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                         exc,
                     )
 
-        self._watchdog.shutdown()
+        self._watchdog_lifecycle.shutdown()
         self._persistence.close()
 
         super().shutdown()
@@ -425,14 +486,14 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         )
 
         # Ensure reward engines are available before reap
-        self._watchdog.ensure_reward_engines()
+        self._watchdog_lifecycle.ensure_reward_engines()
 
         bundle = WorkerReapOrchestrator().orchestrate_reap(
             worker_id=worker_id,
             reason=reason,
             unwatch_worker=(
-                lambda wid: self._watchdog.unwatch(wid)
-                if self._watchdog.is_running
+                lambda wid: self._watchdog_lifecycle.unwatch(wid)
+                if self._watchdog_lifecycle.is_running
                 else None
             ),
             terminate_worker=lambda wid, reap_reason: self._hatcher.terminate(
@@ -440,9 +501,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             ),
             unregister_synapse=self._synapse_unregister,
             build_bundle=self._pool.build_bundle,
-            ensure_reward_engines=self._watchdog.ensure_reward_engines,
-            get_nectar_engine=lambda: self._watchdog.nectar_engine,
-            get_crystal_gate=lambda: self._watchdog.crystal_gate,
+            ensure_reward_engines=self._watchdog_lifecycle.ensure_reward_engines,
+            get_nectar_engine=lambda: self._watchdog_lifecycle.nectar_engine,
+            get_crystal_gate=lambda: self._watchdog_lifecycle.crystal_gate,
             transition_state=lambda wid, new_state: self._state_machine.transition(
                 wid,
                 self._pool.get_handle_unsafe(wid).state.name
@@ -469,6 +530,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self._persistence.mark_reaped(worker_id)
 
         # Update pool
+        handle.state = WorkerState.REAPED
         self._pool.store_bundle(worker_id, bundle)
         self._pool.unregister(worker_id)
 
@@ -603,10 +665,14 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def _ensure_result_collector(self) -> None:
         """Lazily start the result collector before workers can publish TaskResults."""
-        if self._result_collector is not None or not _HAS_RESULT_COLLECTOR:
+        collector_enabled = bool(
+            _compat_override("_HAS_RESULT_COLLECTOR", _HAS_RESULT_COLLECTOR)
+        )
+        collector_cls = _compat_override("SwarmResultCollector", SwarmResultCollector)
+        if self._result_collector is not None or not collector_enabled or collector_cls is None:
             return
         try:
-            self._result_collector = SwarmResultCollector(
+            self._result_collector = collector_cls(
                 result_callback=self._safe_record_task_result
             )
             self._result_collector.start()
@@ -619,10 +685,14 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def _ensure_consensus_monitor(self) -> None:
         """Lazily instantiate ConsensusMonitor for parallel dispatch only."""
-        if self._consensus_monitor is not None or not _HAS_CONSENSUS_MONITOR:
+        monitor_enabled = bool(
+            _compat_override("_HAS_CONSENSUS_MONITOR", _HAS_CONSENSUS_MONITOR)
+        )
+        monitor_cls = _compat_override("ConsensusMonitor", ConsensusMonitor)
+        if self._consensus_monitor is not None or not monitor_enabled or monitor_cls is None:
             return
         try:
-            self._consensus_monitor = ConsensusMonitor(hatcher=self._hatcher)
+            self._consensus_monitor = monitor_cls(hatcher=self._hatcher)
             logger.info("[SwarmLifecycleManager] ConsensusMonitor ready.")
         except (TypeError, ValueError, AttributeError) as exc:
             logger.warning(
@@ -673,7 +743,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             workers=self._pool.all_handles(),
             lock=RLock(),
             ensure_result_collector=self._ensure_result_collector,
-            ensure_watchdog=self._watchdog.start,
+            ensure_watchdog=self._watchdog_lifecycle.start,
             hatch_worker=lambda config, prompt, budget, context: self._hatcher.hatch(
                 config,
                 prompt,
@@ -690,8 +760,8 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             self._persistence.save_worker(handle)
 
         # Start watchdog and register worker
-        self._watchdog.start()
-        self._watchdog.watch(handle)
+        self._watchdog_lifecycle.start()
+        self._watchdog_lifecycle.watch(handle)
 
         logger.info(
             "[SwarmLifecycleManager] Spawned worker='%s' spore='%s' pid=%d",
@@ -784,6 +854,18 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
     def call(self, action: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Override BaseMembrane.call to delegate to CallDispatcher."""
         return self._dispatcher.dispatch(action, params)
+
+    def _handle_governance_action(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Backward-compatible dispatcher entrypoint for governance actions."""
+        return self._dispatcher._handle_governance_action(params)
+
+    def _emit_lifecycle_event(
+        self,
+        event_type: str,
+        payload: dict[str, Any],
+    ) -> None:
+        """Backward-compatible lifecycle event shim."""
+        self._events.emit(event_type, payload)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
