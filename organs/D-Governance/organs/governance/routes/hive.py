@@ -1,4 +1,12 @@
-"""Hive router - handles hive/* routes (members, share, delegate, federate, insights)."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Hive router - handles hive/* routes (members, share, delegate, federate, insights)."
+---
+"""
 from __future__ import annotations
 
 import importlib

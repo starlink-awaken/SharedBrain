@@ -1,4 +1,12 @@
-"""Committee router - handles governance/committee/* routes."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Committee router - handles governance/committee/* routes."
+---
+"""
 from __future__ import annotations
 
 import importlib

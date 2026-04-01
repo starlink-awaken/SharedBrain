@@ -1,4 +1,12 @@
-"""Cognition router - handles governance/cognitive_loop/* routes."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Cognition router - handles governance/cognitive_loop/* routes."
+---
+"""
 from __future__ import annotations
 
 import importlib

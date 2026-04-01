@@ -1,4 +1,12 @@
-"""Veto router - handles governance/user/veto/* routes."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Veto router - handles governance/user/veto/* routes."
+---
+"""
 from __future__ import annotations
 
 import logging

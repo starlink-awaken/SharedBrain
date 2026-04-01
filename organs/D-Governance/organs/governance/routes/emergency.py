@@ -1,4 +1,12 @@
-"""Emergency router - handles governance/emergency/* routes."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Emergency router - handles governance/emergency/* routes."
+---
+"""
 from __future__ import annotations
 
 import logging

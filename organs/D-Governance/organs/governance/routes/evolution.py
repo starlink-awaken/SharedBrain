@@ -1,4 +1,12 @@
-"""Evolution router - handles governance/evolution/* routes."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Evolution router - handles governance/evolution/* routes."
+---
+"""
 from __future__ import annotations
 
 import logging

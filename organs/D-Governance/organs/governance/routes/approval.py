@@ -1,4 +1,12 @@
-"""Approval router - handles governance/approval/* routes."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Approval router - handles governance/approval/* routes."
+---
+"""
 from __future__ import annotations
 
 import logging

@@ -1,18 +1,27 @@
-"""Governance router registry - composes all sub-routers."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Governance router registry - composes all sub-routers."
+---
+"""
+
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable
+from typing import Any
 
-from .base import BaseGovernanceRouter
-from .committee import CommitteeRouter
-from .cognition import CognitionRouter
-from .evolution import EvolutionRouter
-from .xai import XAIRouter
-from .hive import HiveRouter
 from .approval import ApprovalRouter
-from .veto import VetoRouter
+from .base import BaseGovernanceRouter
+from .cognition import CognitionRouter
+from .committee import CommitteeRouter
 from .emergency import EmergencyRouter
+from .evolution import EvolutionRouter
+from .hive import HiveRouter
+from .veto import VetoRouter
+from .xai import XAIRouter
 
 _log = logging.getLogger(__name__)
 

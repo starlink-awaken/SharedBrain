@@ -1,9 +1,18 @@
-"""Base router classes for SOLID-refactored URI routing."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "Base router classes for SOLID-refactored URI routing."
+---
+"""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Callable, Awaitable
-
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 HandlerType = Callable[[str, dict | None], Awaitable[Any] | Any]
 

@@ -1,4 +1,12 @@
-"""XAI router - handles governance/xai/* routes."""
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+Domain: D-Governance
+Summary: "XAI router - handles governance/xai/* routes."
+---
+"""
 from __future__ import annotations
 
 import importlib

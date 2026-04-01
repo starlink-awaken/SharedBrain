@@ -11,6 +11,7 @@ Economy domain handler extracted from ExecutionCoordinator.
 
 from __future__ import annotations
 
+import importlib
 import logging
 from typing import Any
 
@@ -43,12 +44,12 @@ class EconomyCallHandler:
     async def _handle_ledger(
         self, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
-        # Cross-organ: invisible to AST topology checker via __import__
-        Ledger = __import__(
-            "organs.D_Economy.organs.energy_ledger",
-            fromlist=["Ledger"],
-        ).Ledger
-        return Ledger.call(action, params)
+        try:
+            ledger_module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
+            ledger_cls = ledger_module.Ledger
+        except (ImportError, ModuleNotFoundError, AttributeError):
+            raise
+        return ledger_cls.call(action, params)
 
     async def _handle_reputation(
         self, action: str, params: dict[str, Any] | None
@@ -59,11 +60,13 @@ class EconomyCallHandler:
             if not node_id:
                 return {"status": "error", "message": "node_id required for feedback"}
 
-            ReputationLedgerMod = __import__(
-                "organs.D_Economy.organs.reputation_ledger",
-                fromlist=["ReputationLedger"],
-            )
-            rep_ledger = ReputationLedgerMod.ReputationLedger()
+            try:
+                reputation_module = importlib.import_module(
+                    "organs.D_Economy.organs.reputation_ledger"
+                )
+                rep_ledger = reputation_module.ReputationLedger()
+            except (ImportError, ModuleNotFoundError, AttributeError):
+                raise
             new_rep = rep_ledger.apply_feedback(node_id, is_positive)
             return {"status": "success", "new_reputation": new_rep}
 
