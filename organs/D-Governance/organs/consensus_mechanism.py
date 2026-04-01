@@ -32,6 +32,11 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Core.L2_Law.governance_contracts import (
+    DecisionResult,
+    DecisionStatus,
+    IConsensusMechanism as IConsensusMechanismABC,
+)
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
@@ -169,8 +174,10 @@ class VoteTally:
 # ---------------------------------------------------------------------------
 
 
-class ConsensusMechanism:
+class ConsensusMechanism(IConsensusMechanismABC):
     """Voting and consensus mechanism based on Raft-inspired protocol.
+
+    Implements :class:`IConsensusMechanism` from Z-Core/L2-Law.
 
     Supports weighted voting, quorum requirements, and configurable approval thresholds.
     Votes are persisted to SQLite for auditability.
@@ -563,3 +570,55 @@ class ConsensusMechanism:
             result.value,
         )
         return tally
+
+    # ------------------------------------------------------------------
+    # IConsensusMechanism adapter methods
+    # ------------------------------------------------------------------
+
+    _RESULT_MAP: dict[ProposalStatus, DecisionStatus] = {
+        ProposalStatus.PENDING: DecisionStatus.PENDING,
+        ProposalStatus.APPROVED: DecisionStatus.APPROVED,
+        ProposalStatus.REJECTED: DecisionStatus.REJECTED,
+        ProposalStatus.EXPIRED: DecisionStatus.REJECTED,
+        ProposalStatus.CANCELLED: DecisionStatus.REJECTED,
+    }
+
+    def submit_vote(
+        self,
+        proposal_id: str,
+        voter: str,
+        vote: bool,
+        reason: str = "",
+    ) -> None:
+        """Record a vote on a proposal.
+
+        Satisfies :meth:`IConsensusMechanism.submit_vote`.
+        """
+        vote_type = VoteType.APPROVE if vote else VoteType.REJECT
+        self.cast_vote(
+            proposal_id=proposal_id,
+            voter_id=voter,
+            vote_type=vote_type,
+            reason=reason or None,
+        )
+
+    def tally(self, proposal_id: str) -> DecisionResult:
+        """Tally votes for a proposal and return the decision.
+
+        Satisfies :meth:`IConsensusMechanism.tally`.
+        """
+        vt = self.tally_votes(proposal_id)
+        return DecisionResult(
+            request_id=vt.proposal_id,
+            status=self._RESULT_MAP.get(vt.result, DecisionStatus.PENDING),
+            reason=f"approve={vt.approve_weight} reject={vt.reject_weight} quorum={vt.quorum_reached}",
+            decided_by="consensus",
+            metadata=vt.to_dict(),
+        )
+
+    def get_quorum_threshold(self) -> float:
+        """Return the minimum participation ratio required for quorum.
+
+        Satisfies :meth:`IConsensusMechanism.get_quorum_threshold`.
+        """
+        return self._DEFAULT_QUORUM

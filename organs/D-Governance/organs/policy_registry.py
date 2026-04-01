@@ -15,6 +15,9 @@ import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import Any
+
+from nucleus.Z_Core.L2_Law.governance_contracts import IPolicyEngine
 
 logger = logging.getLogger(__name__)
 
@@ -66,8 +69,11 @@ def _bump_minor(version: str) -> str:
     return f"{major}.{int(minor) + 1}.{patch}"
 
 
-class PolicyRegistry(BaseMembrane):
-    """Thread-safe registry for governance policies."""
+class PolicyRegistry(BaseMembrane, IPolicyEngine):
+    """Thread-safe registry for governance policies.
+
+    Implements :class:`IPolicyEngine` from Z-Core/L2-Law.
+    """
 
     def __init__(
         self,
@@ -82,7 +88,27 @@ class PolicyRegistry(BaseMembrane):
     # CRUD
     # ------------------------------------------------------------------
 
-    def register_policy(self, policy: Policy) -> None:
+    def register_policy(  # type: ignore[override]
+        self,
+        policy_or_id: Policy | str,
+        rules: dict[str, Any] | None = None,
+    ) -> bool:
+        """Register a policy.
+
+        Accepts either a :class:`Policy` object (original API) or a
+        ``(policy_id, rules)`` pair as required by :class:`IPolicyEngine`.
+        Returns ``True`` on success.
+        """
+        if isinstance(policy_or_id, str):
+            policy = Policy(
+                policy_id=policy_or_id,
+                name=policy_or_id,
+                description="",
+                rules=[rules] if isinstance(rules, dict) else (rules or []),
+            )
+        else:
+            policy = policy_or_id
+
         with self._lock:
             now = _now_iso()
             if policy.policy_id in self._policies:
@@ -98,6 +124,7 @@ class PolicyRegistry(BaseMembrane):
                     {"version": policy.version, "action": "registered", "timestamp": now},
                 )
             self._policies[policy.policy_id] = policy
+        return True
 
     def get_policy(self, policy_id: str) -> Policy | None:
         with self._lock:
@@ -212,3 +239,31 @@ class PolicyRegistry(BaseMembrane):
     def get_policy_history(self, policy_id: str) -> list[dict]:
         with self._lock:
             return list(self._history.get(policy_id, []))
+
+    # ------------------------------------------------------------------
+    # IPolicyEngine adapter methods
+    # ------------------------------------------------------------------
+
+    def evaluate(self, context: dict[str, Any]) -> bool:
+        """Evaluate *context* against all active policies.
+
+        Returns ``True`` only if every active policy allows the context.
+        Satisfies :meth:`IPolicyEngine.evaluate`.
+        """
+        policy_id = context.get("policy_id", "")
+        actor = context.get("actor", "")
+        action = context.get("action", "")
+        if policy_id:
+            return self.can_execute(policy_id, actor, action, context).allowed
+        for p in self.list_active_policies():
+            if not self.can_execute(p.policy_id, actor, action, context).allowed:
+                return False
+        return True
+
+    def list_policies(self) -> list[str]:
+        """Return IDs of all registered policies.
+
+        Satisfies :meth:`IPolicyEngine.list_policies`.
+        """
+        with self._lock:
+            return list(self._policies.keys())

@@ -33,6 +33,11 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Core.L2_Law.governance_contracts import (
+    DecisionResult,
+    DecisionStatus,
+    IDecisionAuditor,
+)
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
@@ -159,8 +164,10 @@ class ComplianceReport:
 # ---------------------------------------------------------------------------
 
 
-class AuditTrail:
+class AuditTrail(IDecisionAuditor):
     """Governance audit trail for compliance and accountability.
+
+    Implements :class:`IDecisionAuditor` from Z-Core/L2-Law.
 
     Records all governance operations with full change history.
     Supports querying by actor, target, time range, and operation type.
@@ -518,3 +525,64 @@ class AuditTrail:
             "oldest_entry": oldest,
             "newest_entry": newest,
         }
+
+    # ------------------------------------------------------------------
+    # IDecisionAuditor adapter methods
+    # ------------------------------------------------------------------
+
+    _STATUS_MAP: dict[str, DecisionStatus] = {
+        "policy_executed": DecisionStatus.APPROVED,
+        "consensus_reached": DecisionStatus.APPROVED,
+        "permission_granted": DecisionStatus.APPROVED,
+        "permission_revoked": DecisionStatus.REJECTED,
+        "conflict_detected": DecisionStatus.ESCALATED,
+        "execution_rolled_back": DecisionStatus.REJECTED,
+    }
+
+    def _entry_to_decision(self, entry: AuditEntry) -> DecisionResult:
+        status = self._STATUS_MAP.get(entry.operation_type.value, DecisionStatus.PENDING)
+        return DecisionResult(
+            request_id=entry.id,
+            status=status,
+            reason=entry.changes.get("reason", entry.operation_type.value),
+            decided_by=entry.actor,
+            metadata=entry.changes,
+        )
+
+    def record_decision(self, result: DecisionResult) -> str:
+        """Persist a decision result. Returns the audit record ID.
+
+        Satisfies :meth:`IDecisionAuditor.record_decision`.
+        """
+        entry = self.log_operation(
+            operation_type=OperationType.CUSTOM,
+            actor=result.decided_by or "system",
+            target=result.request_id,
+            changes={"reason": result.reason, "status": result.status.value, **result.metadata},
+            severity=AuditSeverity.INFO,
+        )
+        return entry.id
+
+    def query_decisions(self, filters: dict[str, Any]) -> list[DecisionResult]:
+        """Query stored decisions matching the given filters.
+
+        Satisfies :meth:`IDecisionAuditor.query_decisions`.
+        """
+        entries = self.search_entries(
+            actor=filters.get("actor"),
+            target=filters.get("target"),
+            start_date=filters.get("start_date"),
+            end_date=filters.get("end_date"),
+            limit=filters.get("limit", 100),
+        )
+        return [self._entry_to_decision(e) for e in entries]
+
+    def get_decision(self, decision_id: str) -> DecisionResult | None:
+        """Retrieve a single decision by its ID.
+
+        Satisfies :meth:`IDecisionAuditor.get_decision`.
+        """
+        entry = self.get_entry(decision_id)
+        if entry is None:
+            return None
+        return self._entry_to_decision(entry)

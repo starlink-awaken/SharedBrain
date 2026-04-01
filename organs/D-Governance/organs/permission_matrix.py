@@ -32,6 +32,12 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Core.L2_Law.permission_model import (
+    IPermissionChecker,
+    PermissionAction,
+    PermissionRule,
+    RoleDefinition,
+)
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
@@ -157,8 +163,10 @@ class PermissionConflict:
 # ---------------------------------------------------------------------------
 
 
-class PermissionMatrix:
+class PermissionMatrix(IPermissionChecker):
     """Role-based access control (RBAC) with inheritance support.
+
+    Implements :class:`IPermissionChecker` from Z-Core/L2-Law.
 
     Manages permissions for roles with support for role inheritance and conflict detection.
     Deny permissions always override allow permissions.
@@ -599,3 +607,70 @@ class PermissionMatrix:
                     conflicts.append(conflict)
 
         return conflicts
+
+    # ------------------------------------------------------------------
+    # IPermissionChecker adapter methods
+    # ------------------------------------------------------------------
+
+    _ACTION_MAP: dict[PermissionAction, ActionType] = {
+        PermissionAction.READ: ActionType.READ,
+        PermissionAction.WRITE: ActionType.WRITE,
+        PermissionAction.EXECUTE: ActionType.EXECUTE,
+        PermissionAction.ADMIN: ActionType.ADMIN,
+    }
+
+    def check(self, role: str, resource: str, action: PermissionAction) -> bool:
+        """Return True if the given role may perform *action* on *resource*.
+
+        Satisfies :meth:`IPermissionChecker.check`.
+        """
+        at = self._ACTION_MAP.get(action, ActionType.CUSTOM)
+        return self.check_permission(role, resource, at)
+
+    def list_roles(self) -> list[RoleDefinition]:
+        """Return all known role definitions.
+
+        Satisfies :meth:`IPermissionChecker.list_roles`.
+        """
+        with self._connect() as conn:
+            role_rows = conn.execute(
+                "SELECT DISTINCT role_id FROM permissions"
+            ).fetchall()
+
+        definitions: list[RoleDefinition] = []
+        for row in role_rows:
+            rid = row["role_id"]
+            perms = self.get_role_permissions(rid)
+
+            rules: list[PermissionRule] = []
+            for p in perms:
+                pa = next(
+                    (k for k, v in self._ACTION_MAP.items() if v == p.action),
+                    PermissionAction.EXECUTE,
+                )
+                rules.append(
+                    PermissionRule(
+                        role=rid,
+                        resource_pattern=p.resource,
+                        actions=[pa],
+                        effect=p.effect.value,
+                    )
+                )
+
+            # Resolve parent
+            with self._connect() as conn:
+                parent_row = conn.execute(
+                    "SELECT parent_role_id FROM role_inheritance WHERE child_role_id = ? LIMIT 1",
+                    (rid,),
+                ).fetchone()
+            parent = parent_row["parent_role_id"] if parent_row else None
+
+            definitions.append(
+                RoleDefinition(
+                    role_id=rid,
+                    name=rid,
+                    permissions=rules,
+                    parent_role=parent,
+                )
+            )
+        return definitions
