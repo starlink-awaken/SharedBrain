@@ -121,7 +121,7 @@ def prepare_agent_cli_bootstrap(
     task_prompt: str,
     soul_context: dict[str, Any] | None = None,
     project_root: str | Path | None = None,
-    context_dir: str | Path = "/tmp",
+    context_dir: str | Path | None = None,
 ) -> AgentCliBootstrap:
     """Prepare the bootstrap payload for an agent_cli worker and persist its context file."""
     try:
@@ -136,7 +136,10 @@ def prepare_agent_cli_bootstrap(
     spore_id = str(spore_config.get("id", "unknown"))
     worker_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
     mcp_endpoint = resolve_agent_cli_mcp_endpoint()
-    context_dir_path = Path(context_dir)
+    if context_dir is None:
+        context_dir_path = Path(project_root) / "tmp" if project_root else Path("/tmp")
+    else:
+        context_dir_path = Path(context_dir)
     context_dir_path.mkdir(parents=True, exist_ok=True)
     context_file = str(context_dir_path / f".bos_worker_{worker_id}.json")
     soul_md_path = str(Path(project_root) / "SOUL.md") if project_root else "SOUL.md"

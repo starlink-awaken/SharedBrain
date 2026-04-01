@@ -24,6 +24,7 @@ def test_prepare_agent_cli_bootstrap_writes_context_and_full_prompt(
     monkeypatch,
 ) -> None:
     monkeypatch.setenv("BOS_MCP_ENDPOINT", "http://localhost:8999/mcp")
+    monkeypatch.chdir(tmp_path)
     spore = {
         "id": "analyst-spore",
         "command": "echo '{TASK_PROMPT}'",
@@ -65,6 +66,29 @@ def test_prepare_agent_cli_bootstrap_writes_context_and_full_prompt(
     assert loaded.task_id == "task-001"
     assert loaded.orchestration_id == "orch-123"
     assert loaded.governance_status == "DEGRADED"
+
+
+def test_prepare_agent_cli_bootstrap_defaults_context_dir_to_project_tmp(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    spore = {
+        "id": "analyst-spore",
+        "command": "echo '{TASK_PROMPT}'",
+        "role_id": "analyst",
+        "task_id": "task-001",
+        "capabilities": ["analysis.*"],
+    }
+
+    bootstrap = prepare_agent_cli_bootstrap(
+        spore_config=spore,
+        task_prompt="Investigate runtime drift",
+        project_root=tmp_path,
+    )
+
+    assert Path(bootstrap.context_file).parent == tmp_path / "tmp"
+    assert Path(bootstrap.context_file).exists()
 
 
 def test_resolve_agent_cli_command_delegates_string_commands() -> None:

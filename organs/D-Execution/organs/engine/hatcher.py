@@ -951,7 +951,9 @@ class Hatcher(BaseMembrane):
         2. Build a :class:`~nucleus.interfaces.worker_context.WorkerContext` that
            carries the worker's identity, MCP endpoint, SOUL.md path, and the
            full spore dict as ``task_payload``.
-        3. Serialise the context to ``/tmp/.bos_worker_{worker_id}.json`` via
+        3. Serialise the context to a sandbox-safe file (defaulting to
+           ``<project_root>/tmp/.bos_worker_{worker_id}.json`` when a project
+           root is known, otherwise ``/tmp/.bos_worker_{worker_id}.json``) via
            :func:`~nucleus.interfaces.worker_context.write_worker_context`.
         4. Inject standard identity env vars (``BOS_WORKER_ID``, ``BOS_ROLE_ID``,
            ``BOS_TASK_ID``, ``BOS_SESSION_ID``, ``BOS_SOUL_PATH``) **plus**
