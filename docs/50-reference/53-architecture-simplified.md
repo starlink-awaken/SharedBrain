@@ -49,17 +49,19 @@ Constraint: "[!!] Plain-English docs must stay aligned with canonical architectu
 |---|---|---|
 | canonical layer model | ../20-architecture/40-vnext-layer-model.md | current-state layer / owner-domain map |
 | contract map | ../20-architecture/41-hive-continuum-contract-map.md | truth objects、blast radius、approval journey |
+| mapping registry | ../20-architecture/42-semantic-physical-mapping-matrix.md | concern 级 owner / truth / surface / verification |
 | root overview | ../../ARCHITECTURE.md | 顶层 architecture summary |
 
 ## ✍️ 操作规范
 
 - 本页负责解释，不负责定义 truth ownership
-- 需要 authoritative contract / owner answer 时，跳转到 vNext layer model 或 contract map
+- 需要 authoritative contract / owner answer 时，跳转到 vNext layer model、contract map 或 `42-semantic-physical-mapping-matrix.md`
 - 保持与 canonical docs 同步，不要在此页引入新的 owner-domain 说法
 
 ## 🔗 依赖关系
 
 - 上游：../../ARCHITECTURE.md, ../20-architecture/README.md, ../20-architecture/40-vnext-layer-model.md, ../20-architecture/41-hive-continuum-contract-map.md
+- 上游：../20-architecture/42-semantic-physical-mapping-matrix.md
 - 下游：onboarding、plain-English architecture explanation
 
 ## ✅ 验证与测试
@@ -73,6 +75,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/50-reference/5
 - [../20-architecture/README.md](../20-architecture/README.md) — architecture navigator
 - [../20-architecture/40-vnext-layer-model.md](../20-architecture/40-vnext-layer-model.md) — formal current-state layer model
 - [../20-architecture/41-hive-continuum-contract-map.md](../20-architecture/41-hive-continuum-contract-map.md) — control-plane and federation contract map
+- [../20-architecture/42-semantic-physical-mapping-matrix.md](../20-architecture/42-semantic-physical-mapping-matrix.md) — semantic / physical concern registry
 - [../../SOUL.md](../../SOUL.md) — constitutional source
 
 ## 🔄 如何更新本文件
@@ -124,6 +127,17 @@ This part explains what the system *means*:
 - **External Surfaces** — `bin/`, daemon, API, MCP
 
 The main insight is: the repo already has the last two layers in fragments; vNext gives them official names.
+
+## Why this is not a one-to-one mapping
+
+SharedBrain should not force semantic architecture into a **one-to-one** directory mapping.
+
+- semantic concerns often span multiple physical files
+- one physical module can support several semantic concerns
+- what must stay stable is owner / truth / verification, not a full directory bijection
+
+So this is **not a directory remap**.  
+The canonical concern-level answer lives in `42-semantic-physical-mapping-matrix.md`.
 
 The current second-stage extension also has a formal name:
 

@@ -34,6 +34,29 @@ Layer: L3
 
 # Canonical import path for BaseMembrane
 CANONICAL_BASE_MEMBRANE = "nucleus.Z_Microkernel.organs.base_membrane"
+SEMANTIC_MAPPING_REGISTRY = Path("docs/20-architecture/42-semantic-physical-mapping-matrix.md")
+_SEMANTIC_MAPPING_HEADERS = (
+    "Concern",
+    "Owner Domain",
+    "Truth File",
+    "Surface Files",
+    "Canonical Files",
+    "Verification",
+)
+_SEMANTIC_LAYER_NAMES = {
+    "external surfaces layer",
+    "coordination layer",
+    "sovereign lifeform layer",
+    "capability domains layer",
+    "kernel substrate layer",
+    "constitution & law layer",
+    "primal substrate layer",
+    "multimodal surface mesh",
+    "continuity plane",
+    "federation & collective cognition plane",
+    "legacy continuity subplane",
+}
+_SURFACE_ONLY_PREFIXES = ("bin/",)
 
 # Non-canonical patterns that are violations
 _NON_CANONICAL_MEMBRANE_RE = re.compile(
@@ -307,6 +330,124 @@ def check_missing_base_membrane(scan_dirs: list[str]) -> list[str]:
     return violations
 
 
+def _parse_markdown_table_line(line: str) -> list[str]:
+    """Return cells from a simple markdown table row."""
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def _split_registry_paths(cell: str) -> list[str]:
+    """Split a registry cell into repository-relative paths."""
+    parts: list[str] = []
+    for raw in re.split(r"<br\s*/?>|;|,", cell):
+        candidate = raw.strip().strip("`")
+        if not candidate:
+            continue
+        if "/" not in candidate:
+            continue
+        if candidate.startswith(("http://", "https://", "bos://")):
+            continue
+        if candidate.startswith(("GET ", "POST ", "PUT ", "DELETE ")):
+            continue
+        parts.append(candidate)
+    return parts
+
+
+def _parse_semantic_mapping_registry(registry_path: Path) -> list[dict[str, str]]:
+    """Parse the canonical semantic mapping markdown table."""
+    try:
+        lines = registry_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+
+    header_index = None
+    for index, line in enumerate(lines):
+        if not line.lstrip().startswith("|"):
+            continue
+        if tuple(_parse_markdown_table_line(line)) == _SEMANTIC_MAPPING_HEADERS:
+            header_index = index
+            break
+
+    if header_index is None:
+        return []
+
+    rows: list[dict[str, str]] = []
+    for line in lines[header_index + 2 :]:
+        if not line.lstrip().startswith("|"):
+            break
+        cells = _parse_markdown_table_line(line)
+        if len(cells) != len(_SEMANTIC_MAPPING_HEADERS):
+            continue
+        rows.append(dict(zip(_SEMANTIC_MAPPING_HEADERS, cells, strict=False)))
+    return rows
+
+
+def check_semantic_mapping_registry(registry_path: Path | None = None) -> list[str]:
+    """Validate the semantic-to-physical mapping registry."""
+    path = registry_path or SEMANTIC_MAPPING_REGISTRY
+    violations: list[str] = []
+
+    if not path.exists():
+        return [f"{path}: missing semantic mapping registry"]
+
+    rows = _parse_semantic_mapping_registry(path)
+    if not rows:
+        return [f"{path}: mapping table missing or empty"]
+
+    seen_concerns: set[str] = set()
+    seen_truth_files: set[str] = set()
+
+    for row_index, row in enumerate(rows, start=1):
+        location = f"{path}:row {row_index}"
+        concern = row["Concern"].strip()
+        owner_domain = row["Owner Domain"].strip()
+        truth_file = row["Truth File"].strip().strip("`")
+        surface_files = _split_registry_paths(row["Surface Files"])
+        canonical_files = _split_registry_paths(row["Canonical Files"])
+        verification = row["Verification"].strip()
+
+        if not concern:
+            violations.append(f"{location}: missing concern")
+            continue
+        if concern in seen_concerns:
+            violations.append(f"{location}: duplicate concern {concern!r}")
+        seen_concerns.add(concern)
+
+        if not owner_domain:
+            violations.append(f"{location}: missing owner domain")
+        elif owner_domain.casefold() in _SEMANTIC_LAYER_NAMES:
+            violations.append(
+                f"{location}: owner domain cannot be a semantic seam or layer name: {owner_domain}"
+            )
+
+        if not truth_file:
+            violations.append(f"{location}: missing truth file")
+        else:
+            if truth_file in seen_truth_files:
+                violations.append(f"{location}: truth file must be unique across concerns: {truth_file}")
+            seen_truth_files.add(truth_file)
+            if truth_file.startswith(_SURFACE_ONLY_PREFIXES):
+                violations.append(f"{location}: truth file cannot live under surface-only path: {truth_file}")
+            if not Path(truth_file).exists():
+                violations.append(f"{location}: truth file does not exist: {truth_file}")
+
+        if not surface_files:
+            violations.append(f"{location}: surface files missing")
+        for surface_file in surface_files:
+            if not Path(surface_file).exists():
+                violations.append(f"{location}: surface file does not exist: {surface_file}")
+
+        if not canonical_files:
+            violations.append(f"{location}: canonical files missing")
+        for canonical_file in canonical_files:
+            if not Path(canonical_file).exists():
+                violations.append(f"{location}: canonical file does not exist: {canonical_file}")
+
+        if not verification:
+            violations.append(f"{location}: verification entry missing")
+
+    return violations
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="B-OS metadata audit")
     parser.add_argument(
@@ -377,7 +518,18 @@ def main() -> None:
     if len(missing_membrane) > 10:
         click.echo(f"    ... and {len(missing_membrane) - 10} more")
 
-    topology_violations = len(cross_organ) + len(non_canonical) + len(missing_membrane)
+    semantic_mapping = check_semantic_mapping_registry()
+    click.echo(
+        f"  {'❌' if semantic_mapping else '✅'} Semantic mapping registry: {len(semantic_mapping)}"
+    )
+    for v in semantic_mapping[:10]:
+        click.echo(f"    - {v}")
+    if len(semantic_mapping) > 10:
+        click.echo(f"    ... and {len(semantic_mapping) - 10} more")
+
+    topology_violations = (
+        len(cross_organ) + len(non_canonical) + len(missing_membrane) + len(semantic_mapping)
+    )
     click.echo(f"\nTopology violations total: {topology_violations}")
 
     any_violation = bool(missing or unauthorized_root or topology_violations)

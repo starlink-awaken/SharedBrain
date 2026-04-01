@@ -45,6 +45,7 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 ## 📁 路由表
 
 - layer model：`/Volumes/Workspace/SharedBrain/docs/20-architecture/40-vnext-layer-model.md`
+- mapping registry：`/Volumes/Workspace/SharedBrain/docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - 架构总入口：`/Volumes/Workspace/SharedBrain/docs/20-architecture/README.md`
 - active glossary：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/glossary.md`
 - active next-phase plan：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
@@ -53,12 +54,14 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 ## ✍️ 操作规范
 
 - 当任务需要判断“哪个 surface 是入口、哪个对象才是真相”时，优先引用本页。
+- 当任务需要 concern 级 owner / truth / surface / verification 收敛时，引用 `42-semantic-physical-mapping-matrix.md`，不要把本页扩张成全局 registry。
 - 若新增 approval route、legacy BOS-URI 或 continuity truth object，必须先同步本页，再更新 active docs。
 - 不要把 compatibility facade、dashboard projection 或 CLI payload 写成 ownership evidence。
 
 ## 🔗 依赖关系
 
 - 依赖 `docs/20-architecture/40-vnext-layer-model.md`
+- 依赖 `docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - 依赖 `docs/99-internal/05-wip/active/glossary.md`
 - 依赖 `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - 依赖 `docs/99-internal/05-wip/active/release-readiness-checklist.md`
@@ -73,6 +76,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 
 - 当前 contract map：本文件
 - layer model：`docs/20-architecture/40-vnext-layer-model.md`
+- mapping registry：`docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - active glossary：`docs/99-internal/05-wip/active/glossary.md`
 - active next-phase plan：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - active release gate：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
@@ -80,7 +84,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 ## 🔄 如何更新本文件
 
 - 新增 seam truth object、route family、blast radius 规则时同步更新。
-- 若 owner domain 或 approval journey 发生变化，必须同步更新 `40-vnext-layer-model.md` 和 active docs。
+- 若 owner domain 或 approval journey 发生变化，必须同步更新 `40-vnext-layer-model.md`、`42-semantic-physical-mapping-matrix.md` 和 active docs。
 - 修改后运行 `context_compiler --validate` 确认导航结构仍有效。
 
 ## 1. Named seam matrix
