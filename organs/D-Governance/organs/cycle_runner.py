@@ -105,6 +105,21 @@ class CycleRunner:
         ]
         self.ruff_command = ruff_command or ["python3", "-m", "ruff", "check", "."]
         self._phases: dict[int, PhasePlan] = {}
+        # Gate enforcement callbacks: called with (plan, gate_result) after gate review
+        self._gate_callbacks: list[callable] = []
+        self._dry_run = False
+
+    def register_gate_callback(self, callback: callable) -> None:
+        """Register a callback to be invoked after gate review completes.
+
+        The callback receives (plan: PhasePlan, gate_result: GateReviewResult) and
+        is called regardless of pass/fail. Use for enforcement actions.
+        """
+        self._gate_callbacks.append(callback)
+
+    def set_dry_run(self, dry_run: bool) -> None:
+        """Set dry-run mode. In dry-run, callbacks are logged but not executed."""
+        self._dry_run = dry_run
 
     def create_plan(
         self,
@@ -236,6 +251,18 @@ class CycleRunner:
             _log.warning(
                 "gate review cognitive loop failed: %s", e
             )  # Never break gate review due to cognitive loop errors
+
+        # ENFORCEMENT CALLBACK: invoke registered callbacks after gate review
+        if self._gate_callbacks:
+            for callback in self._gate_callbacks:
+                try:
+                    if self._dry_run:
+                        _log.info("[CycleRunner] DRY-RUN: would invoke gate callback for phase %d (passed=%s)", plan.phase_number, passed)
+                    else:
+                        callback(plan, result)
+                        _log.info("[CycleRunner] Gate callback invoked for phase %d (passed=%s)", plan.phase_number, passed)
+                except Exception as e:
+                    _log.warning("[CycleRunner] Gate callback failed: %s", e)
 
         return result
 

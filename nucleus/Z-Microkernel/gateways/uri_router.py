@@ -294,21 +294,68 @@ class URIRouter(IOrgan):
         """
         Call resource via URI (convenience method)
 
-        Args:
-            uri: BOS-URI string
-            params: Call parameters
-
-        Returns:
-            result: Call result
+        BOS-URI Execution Guard: validates authorization before handler execution.
+        Raises PermissionError if the call is not authorized.
         """
+        # BOS-URI Enforcement Guard: authorize before execution
+        if not self._authorize_uri_call(uri, params):
+            _log.warning("[URIRouter] BOS-URI call not authorized: %s", uri)
+            raise PermissionError(f"BOS-URI call not authorized: {uri}")
+
         try:
             handler = self.resolve(uri)
             if params:
                 return handler(params)
             else:
                 return handler()
+        except PermissionError:
+            raise
         except Exception as e:  # noqa: BLE001
             return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
+
+    def _authorize_uri_call(self, uri: str, params: dict[str, Any] | None) -> bool:
+        """BOS-URI Authorization Guard. Returns True if authorized, False otherwise.
+
+        Checks:
+        1. URI is properly formatted (bos://domain/resource)
+        2. For governance URIs, validates via PermissionGuard if available
+        3. Returns True (authorized) if no guard is configured (backward compat)
+        """
+        if not uri or not uri.startswith("bos://"):
+            return False
+
+        # Parse URI
+        parts = uri[6:].split("/")
+        if len(parts) < 2:
+            return False
+
+        domain = parts[0]
+
+        # For governance domain calls, check with PermissionGuard
+        if domain == "governance":
+            try:
+                from organs.D_Immunity.organs.permission_guard import (
+                    PermissionGuard,
+                    PermissionContext,
+                    PermissionResult,
+                )
+
+                guard = PermissionGuard()
+                ctx = PermissionContext(
+                    role_id=params.get("role_id", "anonymous") if params else "anonymous",
+                    worker_id=params.get("worker_id", "unknown") if params else "unknown",
+                    operation=f"bos_call:{uri}",
+                    resource=uri,
+                )
+                result, _ = guard.check_permission(ctx)
+                return result == PermissionResult.ALLOWED
+            except (ImportError, Exception):
+                # If guard unavailable, allow but log warning
+                _log.debug("[URIRouter] Governance URI %s called without permission guard", uri)
+                return True
+
+        # Other domains: allow by default
+        return True
 
     def get_metrics(self) -> dict[str, Any]:
         """

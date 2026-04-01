@@ -23,7 +23,6 @@ Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 
 from __future__ import annotations
 
-import importlib
 import logging
 import os
 import sqlite3
@@ -51,18 +50,34 @@ from nucleus.Z_Spore.init.trace_context import _TRACE_CONTEXT
 _log = logging.getLogger(__name__)
 
 
-# ── Economy coordinator — single boundary-crossing point (ARCH-02) ──────────────
-def _load_coordinator_class():
-    """Lazy-load Coordinator from D-Execution (single crossing point — ARCH-02 compliant).
+# ── Economy coordinator — via URIRouter BOS-URI (ARCH-02 compliant) ──────────────
+def _report_via_uri_router(amount: float, trace_id: str) -> bool:
+    """Report energy consumption via URIRouter BOS-URI (L0→L1 bus, no upward import).
 
-    Only this function contains the upward import; all call-sites use this helper.
-    Returns None when D-Execution is unavailable.
+    This replaces the direct D-Execution import with proper layer boundaries.
+    Returns True if URI routing succeeded, False otherwise.
     """
     try:
-        module = importlib.import_module("organs.D_Execution.organs.execution_coordinator")
-        return module.Coordinator
-    except ImportError:
-        return None
+        from nucleus.Z_Microkernel.gateways.uri_router import URIRouter
+        router = URIRouter()
+        params = {
+            "account": "base_membrane",
+            "agent_id": "system",
+            "amount": amount,
+            "operation": "MEMBRANE_PHYSICAL_TAX",
+            "reason": "Dynamic metabolic tax",
+            "trace_id": trace_id,
+        }
+        import asyncio
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            asyncio.run(router.call("bos://economy/ledger/consume", params))
+        else:
+            loop.create_task(router.call("bos://economy/ledger/consume", params))
+        return True
+    except Exception:
+        return False
 
 
 # ──────────────────────────────────────────────────────────────────────────────────
@@ -793,50 +808,11 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         if event_published:
             return
 
-        # Fallback: 使用直接调用 (ARCH-02 compliant)
-        # 传递 trace_id 以便 EnergyLedger 进行幂等性检查
+        # Fallback: 使用 URIRouter BOS-URI (ARCH-02 compliant, 无向上导入)
         try:
-            Coordinator = _load_coordinator_class()
-            if Coordinator is None:
-                return
-
-            # 使用 bos:// 寻址调用
-            uri = "bos://economy/ledger/consume"
-            params = {
-                "account": self.organ_name,
-                "agent_id": self.organ_id,
-                "amount": amount,
-                "operation": "MEMBRANE_PHYSICAL_TAX",
-                "reason": f"Dynamic metabolic tax for {self.organ_name}",
-                "trace_id": trace_id,
-            }
-
-            import asyncio
-            import inspect
-
-            result = Coordinator.call(uri, params)
-            if inspect.isawaitable(result):
-                try:
-                    loop = asyncio.get_running_loop()
-                except RuntimeError:
-                    try:
-                        asyncio.run(result)
-                    except (
-                        RuntimeError,
-                        asyncio.CancelledError,
-                    ) as e:  # DEBT-011-fix: Specific asyncio exceptions
-                        if inspect.iscoroutine(result):
-                            result.close()
-                        _log.debug("[BaseMembrane] Async call cancelled: %s", e)
-                else:
-                    loop.create_task(result)
-
-        except (
-            ConnectionError,
-            OSError,
-            AttributeError,
-        ) as e:  # DEBT-011-fix: Network + sentinel exceptions
-            _log.warning("[BaseMembrane] Network error in energy report: %s", e)
+            _report_via_uri_router(amount, trace_id)
+        except Exception as e:
+            _log.debug("[BaseMembrane] URI router fallback skipped: %s", e)
 
     def _pre_write_check(self, operation: str, payload: dict[str, Any]) -> bool:
         """
