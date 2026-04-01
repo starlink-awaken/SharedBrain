@@ -33,6 +33,7 @@ from __future__ import annotations
 import importlib
 import logging
 import sys
+import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
@@ -273,7 +274,33 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
     @property
     def _workers(self) -> Any:
         """Legacy live view over active and reaped worker handles."""
+        if not hasattr(self, "_pool"):
+            return self.__dict__.setdefault("_compat_workers", {})
         return self._pool.legacy_workers()
+
+    @_workers.setter
+    def _workers(self, workers: Any) -> None:
+        if not hasattr(self, "_pool"):
+            self.__dict__["_compat_workers"] = dict(workers)
+            return
+        with self._pool._lock:
+            self._pool._workers = dict(workers)
+            live_worker_ids = set(self._pool._workers)
+            self._pool._bundles = {
+                worker_id: bundle
+                for worker_id, bundle in self._pool._bundles.items()
+                if worker_id in live_worker_ids
+            }
+            self._pool._heartbeats = {
+                worker_id: heartbeat
+                for worker_id, heartbeat in self._pool._heartbeats.items()
+                if worker_id in live_worker_ids
+            }
+            self._pool._thread_worker_ids = {
+                worker_id
+                for worker_id in self._pool._thread_worker_ids
+                if worker_id in live_worker_ids
+            }
 
     @property
     def _state_store(self) -> Any | None:
@@ -290,26 +317,41 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
     @property
     def _watchdog(self) -> Any | None:
         """Backward-compatible alias for the raw MetabolicWatchdog instance."""
+        if not hasattr(self, "_watchdog_lifecycle"):
+            return self.__dict__.get("_compat_watchdog")
         return self._watchdog_lifecycle.raw_watchdog
 
     @_watchdog.setter
     def _watchdog(self, watchdog: Any | None) -> None:
+        if not hasattr(self, "_watchdog_lifecycle"):
+            self.__dict__["_compat_watchdog"] = watchdog
+            return
         self._watchdog_lifecycle.raw_watchdog = watchdog
 
     @property
     def _nectar_engine(self) -> Any | None:
+        if not hasattr(self, "_watchdog_lifecycle"):
+            return self.__dict__.get("_compat_nectar_engine")
         return self._watchdog_lifecycle.nectar_engine
 
     @_nectar_engine.setter
     def _nectar_engine(self, engine: Any | None) -> None:
+        if not hasattr(self, "_watchdog_lifecycle"):
+            self.__dict__["_compat_nectar_engine"] = engine
+            return
         self._watchdog_lifecycle.nectar_engine = engine
 
     @property
     def _crystal_gate(self) -> Any | None:
+        if not hasattr(self, "_watchdog_lifecycle"):
+            return self.__dict__.get("_compat_crystal_gate")
         return self._watchdog_lifecycle.crystal_gate
 
     @_crystal_gate.setter
     def _crystal_gate(self, gate: Any | None) -> None:
+        if not hasattr(self, "_watchdog_lifecycle"):
+            self.__dict__["_compat_crystal_gate"] = gate
+            return
         self._watchdog_lifecycle.crystal_gate = gate
 
     # ─── IOrgan lifecycle ─────────────────────────────────────────────────────
@@ -566,10 +608,24 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def record_task_result(self, result: TaskResult) -> None:
         """Append a completed TaskResult to the worker's accumulating bundle data."""
-        self._pool.record_task_result(result)
+        if hasattr(self, "_pool"):
+            self._pool.record_task_result(result)
+        else:
+            workers = self.__dict__.setdefault("_compat_workers", {})
+            if result.worker_id not in workers:
+                raise WorkerNotFoundError(
+                    f"[SwarmLifecycleManager] Worker '{result.worker_id}' not found "
+                    "when recording task result."
+                )
+            handle = workers[result.worker_id]
+            handle.eu_consumed += result.eu_consumed
+            handle.last_heartbeat = time.time()
+            if not hasattr(handle, "_task_results"):
+                object.__setattr__(handle, "_task_results", [])
+            handle._task_results.append(result)  # type: ignore[attr-defined]
 
         # Persist to SQLite
-        if self._persistence.is_available:
+        if hasattr(self, "_persistence") and self._persistence.is_available:
             self._persistence.save_task_result(
                 result.worker_id,
                 {
@@ -583,14 +639,15 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
                 },
             )
 
-        self._events.emit(
-            "task.result.recorded",
-            {
-                "worker_id": result.worker_id,
-                "success": result.success,
-                "eu": result.eu_consumed,
-            },
-        )
+        if hasattr(self, "_events"):
+            self._events.emit(
+                "task.result.recorded",
+                {
+                    "worker_id": result.worker_id,
+                    "success": result.success,
+                    "eu": result.eu_consumed,
+                },
+            )
 
         # Feed into ConsensusMonitor for early-stopping
         if self._consensus_monitor is not None:
