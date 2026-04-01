@@ -20,6 +20,8 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, Oauth2Server)}
 # 功能 ⊢ {Oauth2_Server, Init_Oauth2, Validate_Server}
 # =============================================================================
+import hashlib
+import hmac
 import logging
 import secrets
 import threading
@@ -34,8 +36,9 @@ except ImportError:  # pragma: no cover — optional dependency
     _JWT_AVAILABLE = False
 
 try:
-    from cryptography.fernet import Fernet
     import base64
+
+    from cryptography.fernet import Fernet
 
     _FERNET_AVAILABLE = True
 except ImportError:  # pragma: no cover — optional dependency
@@ -141,6 +144,14 @@ class OAuth2Server(BaseMembrane):
         if self._fernet is None:
             return ciphertext
         return self._fernet.decrypt(ciphertext.encode()).decode()
+
+    def _token_key(self, token: str) -> str:
+        """Derive a deterministic opaque lookup key for token indexing."""
+        return hmac.new(
+            self._jwt_secret.encode(),
+            token.encode(),
+            hashlib.sha256,
+        ).hexdigest()
 
     def register_client(self, client: OAuth2Client):
         """
@@ -352,7 +363,7 @@ class OAuth2Server(BaseMembrane):
 
         # 存储刷新令牌映射（线程安全，加密存储）
         with self._lock:
-            self._tokens[self._encrypt_token(refresh_token)] = token
+            self._tokens[self._token_key(refresh_token)] = token
             self._issue_count += 1
             should_cleanup = (self._issue_count % 1000) == 0
 
@@ -378,7 +389,7 @@ class OAuth2Server(BaseMembrane):
         """
         # 1. 验证刷新令牌（线程安全读，先解密 key 再查找）
         with self._lock:
-            token = self._tokens.get(self._encrypt_token(refresh_token))
+            token = self._tokens.get(self._token_key(refresh_token))
 
         if not token:
             raise AuthenticationError("Invalid refresh token", code="invalid_grant")
@@ -434,7 +445,7 @@ class OAuth2Server(BaseMembrane):
 
         # 1. 检查是否被吊销（线程安全读）
         with self._lock:
-            revoked = token in self._revoked_tokens
+            revoked = token in self._revoked_tokens or self._token_key(token) in self._revoked_tokens
 
         if revoked:
             raise TokenRevokedError()
@@ -491,8 +502,6 @@ class OAuth2Server(BaseMembrane):
             expired_keys = [key for key, token in self._tokens.items() if token.is_expired]
             for key in expired_keys:
                 del self._tokens[key]
-            # 同时清理已吊销集合中不再存在于 _tokens 里的条目
-            self._revoked_tokens -= self._revoked_tokens - set(self._tokens.keys())
         if expired_keys:
             _log.debug("cleanup_expired_tokens: removed %d entries", len(expired_keys))
         return len(expired_keys)
@@ -504,11 +513,12 @@ class OAuth2Server(BaseMembrane):
         Args:
             token: 要吊销的令牌 (明文，方法内部将其加密后查找)
         """
-        encrypted = self._encrypt_token(token)
+        token_key = self._token_key(token)
         with self._lock:
-            self._revoked_tokens.add(encrypted)
-            if encrypted in self._tokens:
-                del self._tokens[encrypted]
+            self._revoked_tokens.add(token)
+            self._revoked_tokens.add(token_key)
+            if token_key in self._tokens:
+                del self._tokens[token_key]
 
     def generate_authorization_code(
         self,

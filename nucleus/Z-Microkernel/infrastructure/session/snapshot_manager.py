@@ -31,6 +31,7 @@ from __future__ import annotations
 import ast
 import json
 import logging
+import pickle
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
@@ -107,9 +108,16 @@ class OptimizedSnapshotManager:
                     timestamp TEXT NOT NULL,
                     size_bytes INTEGER NOT NULL,
                     data BLOB NOT NULL,
-                    metadata TEXT
+                    metadata TEXT,
+                    sha256 TEXT
                 )
             """)
+            columns = {
+                row[1]
+                for row in conn.execute("PRAGMA table_info(snapshots)")
+            }
+            if "sha256" not in columns:
+                conn.execute("ALTER TABLE snapshots ADD COLUMN sha256 TEXT")
 
     @staticmethod
     def _serialize_metadata(metadata: dict[str, Any] | None) -> str:
@@ -128,10 +136,29 @@ class OptimizedSnapshotManager:
                 return {}
         return parsed if isinstance(parsed, dict) else {}
 
-    def _compute_sha256(self, data: str) -> str:
-        """Compute SHA256 hash of data string."""
+    def _compute_sha256(self, data: str | bytes) -> str:
+        """Compute SHA256 hash of serialized snapshot bytes."""
         import hashlib
-        return hashlib.sha256(data.encode()).hexdigest()
+
+        snapshot_bytes = data.encode() if isinstance(data, str) else data
+        return hashlib.sha256(snapshot_bytes).hexdigest()
+
+    @staticmethod
+    def _deserialize_snapshot_data(raw_data: str | bytes) -> Any:
+        if isinstance(raw_data, bytes):
+            try:
+                return json.loads(raw_data.decode())
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                try:
+                    return pickle.loads(raw_data)
+                except (
+                    pickle.UnpicklingError,
+                    EOFError,
+                    ValueError,
+                    TypeError,
+                ) as exc:
+                    raise ValueError("Snapshot payload is not valid JSON or legacy pickle data") from exc
+        return json.loads(raw_data)
 
     def save_snapshot(
         self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None
@@ -191,7 +218,7 @@ class OptimizedSnapshotManager:
                 computed = self._compute_sha256(data)
                 if computed != stored_hash:
                     raise ValueError(f"Snapshot {snapshot_id} SHA256 mismatch — data may be corrupted")
-            return json.loads(data)
+            return self._deserialize_snapshot_data(data)
         elif self.backend == StorageBackend.FILE:
             file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
             if not file_path.exists():
@@ -236,7 +263,7 @@ class OptimizedSnapshotManager:
             db_path = f"{self.storage_path}.db"
             with managed_connection(sqlite3.connect(db_path)) as conn:
                 cursor = conn.execute(
-                    "SELECT snapshot_id, timestamp, size_bytes, metadata FROM snapshots"
+                    "SELECT snapshot_id, timestamp, size_bytes, metadata, sha256 FROM snapshots"
                 )
                 for row in cursor.fetchall():
                     snapshots.append(
@@ -246,6 +273,7 @@ class OptimizedSnapshotManager:
                             size_bytes=row[2],
                             backend=self.backend,
                             metadata=self._deserialize_metadata(row[3]),
+                            sha256=row[4],
                         )
                     )
         elif self.backend == StorageBackend.FILE:

@@ -339,6 +339,22 @@ class TestSyncState:
         assert captured["json"]["state"] == {"foo": "bar"}
         assert captured["timeout"] == pytest.approx(3.0)
 
+    def test_sync_state_uses_https_when_configured(self):
+        hs = SoulHandshake(node_id="node-A", cluster_key="secret", peer_scheme="https")
+        hs.registry.register("node-B", {"node_id": "node-B", "ip": "10.0.0.2", "port": 9000})
+        captured = {}
+
+        def fake_post(url, json=None, timeout=None, verify=None):
+            captured["url"] = url
+            captured["verify"] = verify
+            return mock.MagicMock(status_code=200)
+
+        with mock.patch(f"{soul_handshake_module.__name__}.httpx.post", side_effect=fake_post):
+            hs.sync_state({"foo": "bar"})
+
+        assert captured["url"] == "https://10.0.0.2:9000/api/v1/state_sync"
+        assert captured["verify"] is True
+
     def test_sync_state_no_peers_is_noop(self):
         hs = SoulHandshake(node_id="node-A", cluster_key="secret")
         result = hs.sync_state({"x": 1})

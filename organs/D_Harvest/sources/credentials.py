@@ -55,6 +55,11 @@ def _write_private_json(path: Path, payload: dict[str, Any]) -> None:
         raise
 
 
+def _looks_like_sealed_value(value: Any) -> bool:
+    """Best-effort discriminator for Fernet-sealed values."""
+    return isinstance(value, str) and value.startswith("gAAAA")
+
+
 @dataclass
 class Credential:
     """Runtime credential with metadata"""
@@ -173,14 +178,19 @@ class CredentialInjector:
 
             raw_value = data["value"]
             shield = _get_secret_shield()
+            legacy_plaintext = False
             if shield is not None:
-                try:
-                    raw_value = shield.reveal(raw_value)
-                except InvalidToken:
-                    raise ValueError(
-                        f"Credential for {source_id} has invalid sealed token — "
-                        f"Fernet decryption failed"
-                    )
+                if _looks_like_sealed_value(raw_value):
+                    try:
+                        raw_value = shield.reveal(raw_value)
+                    except InvalidToken:
+                        _log.error(
+                            "Credential for %s has invalid sealed token — Fernet decryption failed",
+                            source_id,
+                        )
+                        return None
+                else:
+                    legacy_plaintext = True
 
             credential = Credential(
                 credential_type=data["credential_type"],
@@ -190,6 +200,10 @@ class CredentialInjector:
             )
 
             if credential.is_valid():
+                if legacy_plaintext and shield is not None:
+                    migrated_payload = dict(data)
+                    migrated_payload["value"] = shield.seal(credential.value)
+                    _write_private_json(credential_path, migrated_payload)
                 # Cache in memory
                 self._memory_cache[source_id] = credential
                 return credential
