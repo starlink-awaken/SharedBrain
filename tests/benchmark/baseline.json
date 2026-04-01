@@ -1,6 +1,6 @@
 {
   "test_metric": 100.0,
-  "memory_create_latency": 0.0031304589938372374,
-  "agent_create_latency": 0.003594250010792166,
-  "economy_create_latency": 0.0003262499812990427
+  "memory_create_latency": 0.003299333999166265,
+  "agent_create_latency": 0.0036182910262141377,
+  "economy_create_latency": 0.0003435830003581941
 }

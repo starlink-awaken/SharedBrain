@@ -33,8 +33,11 @@ from typing import Any
 
 import yaml
 
-from nucleus.Z_Spore.archetypes.organs._shield_mixin import ShieldMixin
-from nucleus.Z_Spore.archetypes.organs._witness_mixin import WitnessMixin
+from nucleus.Z_Microkernel.gateways import get_spore_gateway
+
+_spore = get_spore_gateway()
+ShieldMixin = _spore.shield_mixin() or object
+WitnessMixin = _spore.witness_mixin() or object
 
 from .ils_defaults import DefaultAuthorizer, DefaultEventLogger, DefaultHealthChecker
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
@@ -105,9 +108,9 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
         try:
             from cedar import CedarEngine  # type: ignore[import]
 
-            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+            resolver = get_path_resolver()
 
-            _event_db = PathResolver.resolve_db("memory", "event_log.db")
+            _event_db = resolver.resolve_db("memory", "event_log.db")
             self.cedar = CedarEngine(db_path=_event_db)
         except ImportError:
             self.cedar = None
@@ -117,17 +120,17 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
         self._layermap = self._load_layermap()
 
         # S3 Snapshot Path
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        resolver = get_path_resolver()
 
-        self._snapshot_dir = Path(PathResolver.resolve_data("memory", "snapshots"))
+        self._snapshot_dir = Path(resolver.resolve_data("memory", "snapshots"))
         self._snapshot_dir.mkdir(parents=True, exist_ok=True)
 
         # S2 Evidence Path
-        self._evidence_dir = Path(PathResolver.resolve_data("memory", "evidence"))
+        self._evidence_dir = Path(resolver.resolve_data("memory", "evidence"))
         self._evidence_dir.mkdir(parents=True, exist_ok=True)
 
         # Temporary Elevation (Circle Adrenaline)
-        self._elevation_path = Path(PathResolver.resolve_data("memory", "elevations.json"))
+        self._elevation_path = Path(resolver.resolve_data("memory", "elevations.json"))
 
         # RFC-005: Activate Kernel-level IO Trap
         try:

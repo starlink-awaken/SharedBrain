@@ -28,6 +28,7 @@ from typing import Any
 import numpy as np
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.facades import get_path_resolver
 
 """
 ---
@@ -118,9 +119,9 @@ class ReinforcementLearningEngine(BaseMembrane):
         """初始化数据库"""
         import sqlite3
 
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        resolver = get_path_resolver()
 
-        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
+        db_path = resolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
         conn.execute("PRAGMA journal_mode=WAL")
@@ -529,9 +530,9 @@ class ReinforcementLearningEngine(BaseMembrane):
         """保存任务到数据库"""
         import sqlite3
 
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        resolver = get_path_resolver()
 
-        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
+        db_path = resolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 
@@ -562,9 +563,9 @@ class ReinforcementLearningEngine(BaseMembrane):
         import sqlite3
         import uuid
 
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        resolver = get_path_resolver()
 
-        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
+        db_path = resolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 
@@ -593,9 +594,9 @@ class ReinforcementLearningEngine(BaseMembrane):
         """保存Q表到数据库"""
         import sqlite3
 
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        resolver = get_path_resolver()
 
-        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
+        db_path = resolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         if task_id not in self.q_tables:
             return
@@ -637,9 +638,9 @@ class ReinforcementLearningEngine(BaseMembrane):
         if not policy:
             return
 
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        resolver = get_path_resolver()
 
-        db_path = PathResolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
+        db_path = resolver.resolve_db("genesis", Path(self.metadata_path).stem + ".db")
 
         conn = sqlite3.connect(db_path)
 

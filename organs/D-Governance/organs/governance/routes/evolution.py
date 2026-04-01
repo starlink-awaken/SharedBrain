@@ -32,7 +32,7 @@ class EvolutionRouter(BaseGovernanceRouter):
             historical_data = params.get("historical_data", {})
             if not historical_data:
                 try:
-                    from organs.D_Governance.organs.retrospective import RetrospectiveEngine
+                    from organs.D_Governance.organs.retrospective.retrospective import RetrospectiveEngine
                     retro_engine = RetrospectiveEngine()
                     recent_entries = retro_engine.list_recent(limit=20)
                     errors = []

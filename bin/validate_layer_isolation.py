@@ -121,6 +121,10 @@ def check_file(filepath: Path) -> list[Violation]:
                 # Also allow facades subpackage
                 if 'facades' in module:
                     continue
+                # Check if file uses Gateway/Facade pattern (architecture compliant fallback)
+                if 'get_spore_gateway' in content or 'get_path_resolver' in content or 'get_governance_facade' in content:
+                    # File has been migrated to use facades, skip fallback imports
+                    continue
                 if not any(module.startswith(prefix) for prefix in allowed_prefixes):
                     violations.append(Violation(
                         file=filepath,

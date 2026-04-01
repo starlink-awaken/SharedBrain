@@ -335,8 +335,8 @@ class URIRouter(IOrgan):
         if domain == "governance":
             try:
                 from organs.D_Immunity.organs.permission_guard import (
-                    PermissionGuard,
                     PermissionContext,
+                    PermissionGuard,
                     PermissionResult,
                 )
 
@@ -349,9 +349,13 @@ class URIRouter(IOrgan):
                 )
                 result, _ = guard.check_permission(ctx)
                 return result == PermissionResult.ALLOWED
-            except (ImportError, Exception):
+            except ImportError:
                 # If guard unavailable, allow but log warning
                 _log.debug("[URIRouter] Governance URI %s called without permission guard", uri)
+                return True
+            except (AttributeError, RuntimeError) as e:
+                # Permission check failed but we still allow
+                _log.debug("[URIRouter] Permission check failed for %s: %s", uri, e)
                 return True
 
         # Other domains: allow by default

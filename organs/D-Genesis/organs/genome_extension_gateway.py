@@ -154,7 +154,11 @@ class GenomeExtensionGateway(BaseMembrane):
         """Lazy load MutationValidator."""
         if self._mutation_validator is None:
             try:
-                from nucleus.Z_Spore.engine.mutation_validator import MutationValidator
+                from nucleus.Z_Microkernel.gateways import get_spore_gateway
+                spore = get_spore_gateway()
+                MutationValidator = spore.mutation_validator()
+                if MutationValidator is None:
+                    raise ImportError("MutationValidator not available in SporeGateway")
                 self._mutation_validator = MutationValidator()
             except ImportError as e:
                 _log.error("Failed to load MutationValidator: %s", e)

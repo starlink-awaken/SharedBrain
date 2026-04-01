@@ -1,0 +1,47 @@
+# Architecture Cleanup Label Definitions
+# Usage: gh label create -f architecture-violation --color D93F0B --description "Architecture layer violation"
+
+labels:
+  - name: "architecture"
+    color: "0052CC"
+    description: "Architecture and design related"
+  
+  - name: "layer-violation"
+    color: "D93F0B"
+    description: "Architecture layer isolation violation"
+  
+  - name: "path-facade"
+    color: "5319E7"
+    description: "Related to PathFacade implementation"
+  
+  - name: "governance-facade"
+    color: "5319E7"
+    description: "Related to GovernanceFacade implementation"
+  
+  - name: "spore-gateway"
+    color: "5319E7"
+    description: "Related to SporeGateway implementation"
+  
+  - name: "P0"
+    color: "B60205"
+    description: "Critical priority - blocks release"
+  
+  - name: "P1"
+    color: "FBCA04"
+    description: "High priority - should fix"
+  
+  - name: "P2"
+    color: "0E8A16"
+    description: "Medium priority - nice to have"
+  
+  - name: "facade-migration"
+    color: "C2E0C6"
+    description: "Migrating code to use new Facades"
+  
+  - name: "M1"
+    color: "1D76DB"
+    description: "Milestone 1: Architecture Compliance"
+  
+  - name: "M2"
+    color: "1D76DB"
+    description: "Milestone 2: Type Safety"

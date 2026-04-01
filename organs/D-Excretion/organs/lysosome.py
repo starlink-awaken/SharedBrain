@@ -76,12 +76,13 @@ class Lysosome(BaseMembrane):
 
     def __init__(self, root=None):
         super().__init__(metadata_path="organs/D-Excretion/organs/lysosome.py")
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        from nucleus.Z_Microkernel.facades import get_path_resolver
 
         self.root = Path(root or os.environ.get("BOS_ROOT", os.getcwd()))
-        self.excrete_dir = Path(PathResolver.get_data_dir() / "archive" / "digested_legacy")
+        _resolver = get_path_resolver()
+        self.excrete_dir = _resolver.resolve("data/archive/digested_legacy")
         self.excrete_dir.mkdir(parents=True, exist_ok=True)
-        self.state_file = Path(PathResolver.resolve_data("memory", "digestion_state.json"))
+        self.state_file = _resolver.resolve("data/organs/memory/digestion_state.json")
         self._init_state()
 
     def _init_state(self):

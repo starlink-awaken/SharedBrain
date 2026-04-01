@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from nucleus.Z_Core.L0_Genome.skill_loader import SkillLoader
+from nucleus.Z_Microkernel.facades import get_path_resolver
 from nucleus.Z_Microkernel.mesh.routing.uri_router import Router
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Gateway.organs import mcp_tools as _mcp_tools
@@ -45,14 +45,16 @@ class BosMcpServer(BaseMembrane):
 
     def __init__(self):
         super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
-        self.skill_loader = SkillLoader()
+        # Use PathResolverFacade to resolve skill paths
+        self._path_resolver = get_path_resolver()
 
     async def list_tools(self) -> list[Any]:
         """
         列出所有作为 MCP Tool 暴露的能力。
-        目前直接映射所有已加载的 Skills。
+        从配置目录加载技能定义。
         """
         from dataclasses import dataclass
+        import json
 
         @dataclass
         class McpTool:
@@ -61,15 +63,21 @@ class BosMcpServer(BaseMembrane):
             input_schema: dict[str, Any]
 
         tools = []
-        skills = self.skill_loader.list_skills()
-
-        for skill in skills:
-            for tool_def in skill.get("tools", []):
-                tools.append(McpTool(
-                    name=tool_def["name"],
-                    description=tool_def.get("description", "B-OS Skill Tool"),
-                    input_schema=tool_def.get("parameters", {"type": "object", "properties": {}})
-                ))
+        # Load skills from config directory using PathResolverFacade
+        config_dir = self._path_resolver.resolve("config/skills")
+        if config_dir.exists():
+            for skill_file in config_dir.glob("*.json"):
+                try:
+                    with open(skill_file, encoding="utf-8") as f:
+                        skill = json.load(f)
+                    for tool_def in skill.get("tools", []):
+                        tools.append(McpTool(
+                            name=tool_def["name"],
+                            description=tool_def.get("description", "B-OS Skill Tool"),
+                            input_schema=tool_def.get("parameters", {"type": "object", "properties": {}})
+                        ))
+                except (json.JSONDecodeError, OSError):
+                    continue
 
         return tools
 

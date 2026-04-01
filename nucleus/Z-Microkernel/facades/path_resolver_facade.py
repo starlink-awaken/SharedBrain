@@ -63,7 +63,7 @@ class PathResolverFacade:
         if resolver is not None:
             try:
                 return resolver.resolve(path, base)
-            except Exception as e:
+            except (AttributeError, RuntimeError, OSError) as e:
                 logger.debug("PathResolver failed, using fallback: %s", str(e))
 
         # Fallback implementation
@@ -85,6 +85,35 @@ class PathResolverFacade:
         if self._project_root is None:
             self._project_root = Path(__file__).parent.parent.parent.parent
         return self._project_root
+
+    def resolve_db(self, domain: str, db_name: str) -> str:
+        """Resolve database path for a domain.
+
+        Args:
+            domain: Domain/organ name (e.g., 'genesis', 'memory')
+            db_name: Database filename
+
+        Returns:
+            Absolute path to database file
+        """
+        resolver = self._get_resolver()
+
+        if resolver is not None:
+            try:
+                # Try to use the original resolve_db if available
+                if hasattr(resolver, 'resolve_db'):
+                    return resolver.resolve_db(domain, db_name)
+            except (AttributeError, RuntimeError, OSError) as e:
+                logger.debug("resolve_db failed, using fallback: %s", str(e))
+
+        # Fallback implementation
+        if self._project_root is None:
+            self._project_root = Path(__file__).parent.parent.parent.parent
+
+        db_path = self._project_root / "data" / "db" / "organs" / domain / db_name
+        # Ensure directory exists
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        return str(db_path)
 
 
 def get_path_resolver() -> PathResolverFacade:

@@ -78,9 +78,10 @@ class IdempotencyManager:
     def _get_persist_path(self) -> Path:
         """获取持久化文件路径"""
         try:
-            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+            from nucleus.Z_Microkernel.facades import get_path_resolver
 
-            base = PathResolver.get_runtime_dir()
+            resolver = get_path_resolver()
+            base = resolver.get_project_root() / ".runtime"
         except (ImportError, AttributeError, OSError, RuntimeError):
             base = Path("/tmp")
         return base / "economy" / self._PERSIST_FILE

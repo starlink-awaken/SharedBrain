@@ -92,10 +92,11 @@ class EnergyOptimizer(BaseMembrane):
             db_path: 数据库路径
         """
         super().__init__(metadata_path="D-Economy/organs/energy_optimizer.py")
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        from nucleus.Z_Microkernel.facades import get_path_resolver
 
+        resolver = get_path_resolver()
         self.db_path = db_path or os.environ.get(
-            "BOS_ECONOMY_DB", PathResolver.resolve_db("economy", "economy.db")
+            "BOS_ECONOMY_DB", resolver.resolve_db("economy", "economy.db")
         )
         self._records: list[EnergyRecord] = []
         self._suggestions: list[OptimizationSuggestion] = []

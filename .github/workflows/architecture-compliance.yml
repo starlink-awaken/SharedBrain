@@ -1,0 +1,133 @@
+# =============================================================================
+# Architecture Compliance Check
+# =============================================================================
+# 内涵: 架构层隔离合规检查
+# 外延: 自动验证架构分层规则、生成合规报告
+# 功能: 在PR和push时检查L0/L1/L2层隔离规则，阻止违规代码合并
+# =============================================================================
+
+name: Architecture Compliance Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  architecture-compliance:
+    name: Layer Isolation Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run Architecture Layer Validation (Strict Mode)
+        id: layer_check
+        run: |
+          echo "🔍 Running architecture layer isolation check..."
+          echo ""
+          python3 bin/validate_layer_isolation.py --strict --json > /tmp/layer_validation.json
+          exit_code=$?
+          
+          # Display results
+          cat /tmp/layer_validation.json | python3 -m json.tool
+          echo ""
+          
+          # Extract violation counts
+          total_violations=$(cat /tmp/layer_validation.json | python3 -c "import json,sys; print(json.load(sys.stdin)['total_violations'])")
+          l0_violations=$(cat /tmp/layer_validation.json | python3 -c "import json,sys; d=json.load(sys.stdin)['by_layer']; print(len(d['L0']))")
+          l1_violations=$(cat /tmp/layer_validation.json | python3 -c "import json,sys; d=json.load(sys.stdin)['by_layer']; print(len(d['L1']))")
+          l2_violations=$(cat /tmp/layer_validation.json | python3 -c "import json,sys; d=json.load(sys.stdin)['by_layer']; print(len(d['L2']))")
+          
+          echo "📊 Summary:"
+          echo "  Total violations: $total_violations"
+          echo "  L0 (Z-Spore): $l0_violations"
+          echo "  L1 (Z-Microkernel): $l1_violations"
+          echo "  L2 (Organs): $l2_violations"
+          echo ""
+          
+          if [ "$total_violations" -gt 0 ]; then
+            echo "❌ Architecture compliance check FAILED!"
+            echo ""
+            echo "Found $total_violations layer isolation violation(s)."
+            echo "Please fix the violations before merging."
+            echo ""
+            echo "Rules:"
+            echo "  - L0 (Z-Spore): Must NOT import from nucleus.interfaces"
+            echo "  - L1 (Z-Microkernel): Should use Z-Spore abstractions"
+            echo "  - L2 (Organs): Must use Z-Microkernel facade or Z-Spore interfaces"
+            exit 1
+          fi
+          
+          echo "✅ All architecture layer checks passed!"
+          exit 0
+
+      - name: Upload Compliance Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-compliance-report
+          path: /tmp/layer_validation.json
+          retention-days: 30
+
+      - name: Comment PR with Results
+        if: github.event_name == 'pull_request' && failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('/tmp/layer_validation.json', 'utf8'));
+            
+            let body = `## ❌ Architecture Compliance Check Failed\n\n`;
+            body += `**Total Violations:** ${report.total_violations}\n\n`;
+            body += `| Layer | Violations |\n`;
+            body += `|-------|------------|\n`;
+            body += `| L0 (Z-Spore) | ${report.by_layer.L0.length} |\n`;
+            body += `| L1 (Z-Microkernel) | ${report.by_layer.L1.length} |\n`;
+            body += `| L2 (Organs) | ${report.by_layer.L2.length} |\n\n`;
+            
+            body += `### Details:\n`;
+            ['L0', 'L1', 'L2'].forEach(layer => {
+              if (report.by_layer[layer].length > 0) {
+                body += `\n**${layer} Violations:**\n`;
+                report.by_layer[layer].forEach(v => {
+                  body += `- \`${v.file}:${v.line}\` - ${v.import}\n`;
+                });
+              }
+            });
+            
+            body += `\nPlease fix these violations before merging.`;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+  architecture-compliance-success:
+    name: Architecture Compliance Gate
+    needs: architecture-compliance
+    runs-on: ubuntu-latest
+    if: success()
+    steps:
+      - name: Compliance Check Passed
+        run: |
+          echo "✅ Architecture compliance check passed - PR can proceed to merge"

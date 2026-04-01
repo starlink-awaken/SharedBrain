@@ -143,9 +143,10 @@ class ImpactAnalyzer(BaseMembrane):
         else:
             # Default database path using standard PathResolver
             try:
-                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+                from nucleus.Z_Microkernel.facades import get_path_resolver
 
-                default_db = PathResolver.resolve_db("memory", "nks_graph.db")
+                resolver = get_path_resolver()
+                default_db = resolver.resolve_db("memory", "nks_graph.db")
             except ImportError:
                 root_path = os.environ.get("BOS_ROOT", ".")
                 default_db = str(
