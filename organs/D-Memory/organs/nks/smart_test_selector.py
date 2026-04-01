@@ -195,9 +195,10 @@ class SmartTestSelector(BaseMembrane):
         else:
             # Use standard PathResolver for data path
             try:
-                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+                from nucleus.Z_Microkernel.facades import get_path_resolver
 
-                self.test_history_db = str(PathResolver.resolve_db("memory", "test_history.db"))
+                resolver = get_path_resolver()
+                self.test_history_db = str(resolver.resolve_db("memory", "test_history.db"))
             except ImportError:
                 root_path = os.environ.get("BOS_ROOT", ".")
                 self.test_history_db = str(

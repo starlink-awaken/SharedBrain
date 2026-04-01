@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs/architecture
 Status: ACTIVE
-Updated: 2026-03-30
+Updated: 2026-03-31
 Authority: docs/AGENTS.md
 Keywords: [architecture, design, blueprint, system, structure]
 Summary: Active architecture navigator for system views, blueprints, protocols, and RFCs.
@@ -37,6 +37,8 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 | `30-bos-uri-contract-protocol.md` | BOS-URI 协议 | 实现协议对接 |
 | `32-rule-layer-restructuring.md` | 规则层重构 | 查看规则层整理 |
 | `33-role-worker-decoupling.md` | 角色 Worker 解耦 | 查看角色/执行体拆分 |
+| `facade-pattern.md` | Facade 模式 | 了解层间隔离的 Facade 设计模式 |
+| `gateway-pattern.md` | Gateway 模式 | 了解组件访问的 Gateway 设计模式 |
 | `protocols/` | 协议规范 | 实现协议对接 |
 | `rfcs/` | RFC 提案文档 | 审查架构决策 |
 
@@ -72,6 +74,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - [38-technical-blueprint.md](38-technical-blueprint.md) — 技术蓝图导航
 - [39-phase10-architecture-spec.md](39-phase10-architecture-spec.md) — Phase 10 规格
 - [rfcs/README.md](rfcs/README.md) — RFC 导航
+- [facade-pattern.md](facade-pattern.md) — Facade 架构模式详解
+- [gateway-pattern.md](gateway-pattern.md) — Gateway 架构模式详解
 
 ## 🔄 如何更新本文件
 

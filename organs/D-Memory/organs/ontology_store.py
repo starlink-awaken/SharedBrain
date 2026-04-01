@@ -27,9 +27,10 @@ class OntologyStore:
 
     def __init__(self, db_path: str | None = None):
         if db_path is None:
-            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+            from nucleus.Z_Microkernel.facades import get_path_resolver
 
-            self.db_path = str(PathResolver.resolve_db("memory", "ontology.db"))
+            resolver = get_path_resolver()
+            self.db_path = str(resolver.resolve_db("memory", "ontology.db"))
         else:
             self.db_path = db_path
 

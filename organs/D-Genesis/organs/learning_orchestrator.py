@@ -25,7 +25,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.facades import get_path_resolver
+
+_resolver = get_path_resolver()
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 """
@@ -173,7 +175,7 @@ class LearningOrchestrator(BaseMembrane):
         """Resolve the orchestrator state DB under data/db/organs/genesis."""
         metadata_path = Path(self.metadata_path)
         if not metadata_path.is_absolute():
-            metadata_path = (PathResolver.get_root() / metadata_path).resolve()
+            metadata_path = (_resolver.get_root() / metadata_path).resolve()
 
         parts = metadata_path.parts
 

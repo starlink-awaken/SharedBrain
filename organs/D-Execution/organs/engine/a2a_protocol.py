@@ -75,7 +75,15 @@ class DeliveryResult(dict, BaseMembrane):
         Never raises; transport errors are best-effort and logged internally.
         """
         try:
-            from nucleus.Z_Spore.engine.a2a_transport import deliver_frame  # noqa: PLC0415
+            from nucleus.Z_Microkernel.gateways import get_spore_gateway
+            spore = get_spore_gateway()
+            # Try to get a2a_transport from spore gateway or use fallback
+            try:
+                a2a_transport = spore.get_component('a2a_transport')
+                deliver_frame = a2a_transport.deliver_frame
+            except (ValueError, AttributeError):
+                # Fallback: direct import if gateway doesn't have it
+                from nucleus.Z_Spore.engine.a2a_transport import deliver_frame  # noqa: PLC0415
 
             result = await deliver_frame(self._target_id, dict(self))
             if result.get("status") == "delivered":
@@ -428,7 +436,13 @@ class A2AProtocol(BaseMembrane):
 
         Returns None on timeout or if the agent is not registered.
         """
-        from nucleus.Z_Spore.engine.message_transport import receive  # noqa: PLC0415
+        from nucleus.Z_Microkernel.gateways import get_spore_gateway
+        spore = get_spore_gateway()
+        try:
+            message_transport = spore.get_component('message_transport')
+            receive = message_transport.receive
+        except (ValueError, AttributeError):
+            from nucleus.Z_Spore.engine.message_transport import receive  # noqa: PLC0415
 
         return await receive(agent_id, timeout=timeout)
 

@@ -22,7 +22,7 @@ class VetoRouter(BaseGovernanceRouter):
 
     async def _handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
         try:
-            from organs.D_Governance.organs.user_veto import UserVeto
+            from organs.D_Governance.organs.governance.user_veto import UserVeto
             veto = UserVeto()
             params = params or {}
 

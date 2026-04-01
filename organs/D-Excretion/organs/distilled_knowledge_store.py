@@ -26,7 +26,7 @@ from sqlite3 import Connection, IntegrityError
 from threading import Lock
 from typing import Any
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.facades import get_path_resolver
 
 _log = logging.getLogger(__name__)
 
@@ -94,7 +94,8 @@ class DistilledKnowledgeStore:
 
     def _get_default_db_path(self) -> Path:
         """获取默认数据库路径"""
-        return PathResolver.resolve_db("excretion", "distilled_knowledge.db")
+        resolver = get_path_resolver()
+        return Path(resolver.resolve_db("excretion", "distilled_knowledge.db"))
 
     def _get_connection(self) -> Connection:
         """获取数据库连接（复用共享连接）"""

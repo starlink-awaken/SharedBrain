@@ -22,7 +22,7 @@ class ApprovalRouter(BaseGovernanceRouter):
 
     async def _handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
         try:
-            from organs.D_Governance.organs.approval_queue import ApprovalQueue, RiskLevel
+            from organs.D_Governance.organs.voting.approval_queue import ApprovalQueue, RiskLevel
             queue = ApprovalQueue.get_instance()
             params = params or {}
 

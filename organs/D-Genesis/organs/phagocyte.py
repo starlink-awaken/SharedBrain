@@ -40,6 +40,7 @@ _log = logging.getLogger(__name__)
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.facades import get_path_resolver
 except ImportError:
     BaseMembrane = object  # type: ignore[misc,assignment]
 

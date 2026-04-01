@@ -19,7 +19,7 @@ import re
 import time
 from typing import Any
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.facades import get_path_resolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .crdt_engine import CRDTEngine
@@ -129,7 +129,8 @@ class FactGraph(BaseMembrane):
         if not node_id:
             _log.warning("[FactGraph] BOS_NODE_ID not set; defaulting to 'local'")
 
-        self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
+        resolver = get_path_resolver()
+        self.db_path = db_path or resolver.resolve_db("memory", "fact_graph.db")
         self._loop = loop
         self._vc_cache: dict[str, dict] = {}
 

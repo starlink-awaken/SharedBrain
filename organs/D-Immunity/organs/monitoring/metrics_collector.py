@@ -69,9 +69,10 @@ class MetricsCollector(BaseMembrane):
         Args:
             db_path: 时序数据库路径
         """
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        from nucleus.Z_Microkernel.facades import get_path_resolver
 
-        self._db_path = db_path or PathResolver.resolve_db("immunity", "traces.db")
+        resolver = get_path_resolver()
+        self._db_path = db_path or resolver.resolve_db("immunity", "traces.db")
         self._init_db()
 
     def _init_db(self) -> None:

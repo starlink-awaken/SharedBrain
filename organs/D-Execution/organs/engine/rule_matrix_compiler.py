@@ -16,6 +16,7 @@ from pathlib import Path
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.facades import get_path_resolver
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
@@ -74,9 +75,9 @@ class RuleMatrixCompiler(BaseMembrane):
             for md_file in rule_dir.rglob("*.md"):
                 self._parse_rule_file(md_file)
 
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        resolver = get_path_resolver()
 
-        out_path = Path(PathResolver.resolve_config("core", "rule_matrix.json"))
+        out_path = Path(resolver.resolve_config("core", "rule_matrix.json"))
         out_path.parent.mkdir(parents=True, exist_ok=True)
 
         with open(out_path, "w", encoding="utf-8") as f:

@@ -48,7 +48,16 @@ def _supports_agent_lifecycle(candidate: Any) -> bool:
 # Register the global singleton with the CoordinatorLocator.
 # This must happen at module import time to maintain the original contract.
 try:
-    from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator
+    # Try SporeGateway first for architecture compliance
+    from nucleus.Z_Microkernel.gateways import get_spore_gateway
+
+    _spore = get_spore_gateway()
+    # Check if component is available before trying to get it
+    if "coordinator_locator" in _spore.list_available():
+        CoordinatorLocator = _spore.get_component("coordinator_locator")
+    else:
+        # Fallback to direct import
+        from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator
     CoordinatorLocator.register(Coordinator)
-except (ImportError, AttributeError) as exc:
+except (ImportError, AttributeError, ValueError) as exc:
     _log.warning("CoordinatorLocator unavailable during module init: %s", exc)

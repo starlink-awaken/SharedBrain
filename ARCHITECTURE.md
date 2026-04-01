@@ -284,6 +284,91 @@ This law remains mandatory and is the enforceable import/runtime hierarchy.
 
 The rule of thumb is: **preserve the physical dependency law while elevating coordination and lifeform semantics through contracts, ownership, and review gates rather than ad hoc code paths.**
 
+## Architecture Patterns
+
+### Facade Pattern
+
+The Facade pattern provides a simplified interface for Organs (L2) to access Z_Core (L0) and Z_Spore (L0) functionality without violating layer boundaries.
+
+**Purpose**: Prevent direct cross-layer imports while maintaining clean APIs
+
+**Implementation**:
+```python
+# ❌ Violation: Direct import from L0
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
+# ✅ Compliant: Use Facade from L1
+from nucleus.Z_Microkernel.facades import get_path_resolver
+resolver = get_path_resolver()
+path = resolver.resolve("config/settings.yaml")
+```
+
+**Available Facades**:
+
+| Facade | Location | Purpose |
+|--------|----------|---------|
+| **PathResolverFacade** | `nucleus/Z-Microkernel/facades/path_resolver_facade.py` | Path resolution and project root access |
+| **GovernanceFacade** | `nucleus/Z-Microkernel/facades/governance_facade.py` | Permission checks and decision submission |
+
+**Key Characteristics**:
+- **Lazy Loading**: Components are imported only when needed
+- **Singleton Pattern**: Single instance per Facade to reduce overhead
+- **Fallback Support**: Graceful degradation when underlying service unavailable
+- **Type Safety**: Full type annotations with Protocol definitions
+
+See [Facade Pattern Documentation](docs/20-architecture/facade-pattern.md) for detailed usage.
+
+### Gateway Pattern
+
+The Gateway pattern provides dynamic component access for cross-layer communication, focusing on runtime component discovery and proxy access.
+
+**Purpose**: Enable dynamic access to Z_Spore components with caching and version support
+
+**Implementation**:
+```python
+# ❌ Violation: Direct import from L0
+from nucleus.Z_Spore.archetypes.organs._shield_mixin import ShieldMixin
+
+# ✅ Compliant: Use Gateway from L1
+from nucleus.Z_Microkernel.gateways import get_spore_gateway
+spore = get_spore_gateway()
+ShieldMixin = spore.shield_mixin() or object
+
+class MyOrgan(ShieldMixin):
+    pass
+```
+
+**Available Gateways**:
+
+| Gateway | Location | Purpose |
+|---------|----------|---------|
+| **SporeGateway** | `nucleus/Z-Microkernel/gateways/spore_gateway.py` | Access to Z_Spore components (Mixin, Config, Validator) |
+| **MembraneGateway** | `nucleus/Z-Microkernel/gateways/membrane_gateway.py` | Membrane validation services |
+| **CognitiveGateway** | `nucleus/Z-Microkernel/gateways/cognitive_gateway.py` | Cognitive processing services |
+
+**Facade vs Gateway**:
+
+| Aspect | Facade | Gateway |
+|--------|--------|---------|
+| **Access Pattern** | Service method calls | Dynamic component retrieval |
+| **Return Type** | Operation results | Component classes |
+| **Caching** | Service instances | Component classes |
+| **Use Case** | Path resolution, governance | Mixin inheritance, component creation |
+
+See [Gateway Pattern Documentation](docs/20-architecture/gateway-pattern.md) for detailed usage.
+
+### Migration from Direct Imports
+
+To migrate existing code from direct imports to Facade/Gateway pattern:
+
+1. **Identify violations**: Run `python3 bin/validate_layer_isolation.py --json`
+2. **Choose pattern**: Service operations → Facade, Component access → Gateway
+3. **Update imports**: Replace direct imports with Facade/Gateway imports
+4. **Adapt calls**: Adjust for any API differences
+5. **Verify**: Run tests and validation again
+
+See [Migration Guide](docs/30-user-guides/migration-guide.md) for step-by-step instructions.
+
 ## Architecture Compliance
 
 This architecture is enforced through:

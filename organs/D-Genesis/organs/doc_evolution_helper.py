@@ -20,9 +20,10 @@ from pathlib import Path
 
 _log = logging.getLogger(__name__)
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.facades import get_path_resolver
 
 _log = logging.getLogger(__name__)
+_resolver = get_path_resolver()
 
 TYPES = {
     "protocol": {"layer": "L2"},
@@ -43,17 +44,18 @@ def create_doc(doc_type: str, title: str, custom_dir: str | None = None) -> None
         filename = "README.md"
 
     # ── Resolve Output Path ──────────
+    root = _resolver.get_project_root()
     if custom_dir:
-        output_path = Path(PathResolver.get_root()) / custom_dir / filename
+        output_path = root / custom_dir / filename
     elif doc_type == "protocol":
-        output_path = Path(PathResolver.resolve_protocol(filename))
+        output_path = root / "nucleus" / "Z-Core" / "L2-Law" / "protocols" / filename
     elif doc_type == "standard":
-        output_path = Path(PathResolver.resolve_standard(filename))
+        output_path = root / "nucleus" / "Z-Core" / "L2-Law" / "standards" / filename
     elif doc_type == "knowledge":
-        output_path = Path(PathResolver.resolve_data("memory", f"knowledge/{filename}"))
+        output_path = root / "data" / "organs" / "memory" / "knowledge" / filename
     else:
         # Fallback to archive
-        output_path = Path(PathResolver.get_data_dir()) / "archive" / "docs" / filename
+        output_path = root / "data" / "archive" / "docs" / filename
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -78,7 +80,7 @@ Summary: '{title}'
 
 """
     output_path.write_text(content, encoding="utf-8")
-    _log.info("✅ Created: %s", output_path.relative_to(PathResolver.get_root()))
+    _log.info("✅ Created: %s", output_path.relative_to(root))
 
 
 if __name__ == "__main__":

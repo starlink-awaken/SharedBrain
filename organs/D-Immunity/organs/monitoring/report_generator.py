@@ -83,9 +83,10 @@ class ReportGenerator(BaseMembrane):
         if output_dir is None:
             # Use standard PathResolver for data path
             try:
-                from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+                from nucleus.Z_Microkernel.facades import get_path_resolver
 
-                output_dir = str(PathResolver.get_db_dir() / "organs" / "immunity" / "reports")
+                resolver = get_path_resolver()
+                output_dir = str(resolver.get_db_dir() / "organs" / "immunity" / "reports")
             except ImportError:
                 output_dir = str(Path(__file__).parent.parent / "data" / "reports")
 

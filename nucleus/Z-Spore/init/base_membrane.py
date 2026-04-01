@@ -76,7 +76,7 @@ def _report_via_uri_router(amount: float, trace_id: str) -> bool:
         else:
             loop.create_task(router.call("bos://economy/ledger/consume", params))
         return True
-    except Exception:
+    except (ImportError, RuntimeError, OSError):
         return False
 
 
@@ -811,7 +811,7 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
         # Fallback: 使用 URIRouter BOS-URI (ARCH-02 compliant, 无向上导入)
         try:
             _report_via_uri_router(amount, trace_id)
-        except Exception as e:
+        except (ImportError, RuntimeError, OSError) as e:
             _log.debug("[BaseMembrane] URI router fallback skipped: %s", e)
 
     def _pre_write_check(self, operation: str, payload: dict[str, Any]) -> bool:

@@ -19,8 +19,10 @@ import uuid  # noqa: F401
 from abc import abstractmethod
 from typing import Any
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.facades import get_path_resolver
+
+resolver = get_path_resolver()
 from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry
 from organs.D_Execution.organs.engine.task_store import TaskStore
 
@@ -74,7 +76,7 @@ class ArterialOrchestrator(BaseMembrane):
 
     @property
     def DEFAULT_DB_PATH(self) -> str:
-        return PathResolver.resolve_db("execution", "tasks.db")
+        return resolver.resolve_db("execution", "tasks.db")
 
     def __init__(self, db_path: str | None = None) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")

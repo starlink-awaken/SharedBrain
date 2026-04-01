@@ -13,9 +13,37 @@ Z-Spore (L0) and Z-Microkernel (L1) functionality without
 direct imports that violate layer boundaries.
 """
 
+# Helper functions for common facade usage patterns
+from nucleus.Z_Microkernel.facades.facade_helpers import (
+    check_permission_safe,
+    get_facade_instance,
+    lazy_import,
+    safe_resolve_db_path,
+    safe_resolve_path,
+    with_fallback,
+)
+
+from .governance_facade import (
+    DecisionResult,
+    DecisionStatus,
+    GovernanceFacade,
+    PermissionCheck,
+    get_governance_facade,
+)
 from .path_resolver_facade import PathResolverFacade, get_path_resolver
 
 __all__ = [
+    "DecisionResult",
+    "DecisionStatus",
+    "GovernanceFacade",
     "PathResolverFacade",
+    "PermissionCheck",
+    "check_permission_safe",
+    "get_facade_instance",
+    "get_governance_facade",
     "get_path_resolver",
+    "lazy_import",
+    "safe_resolve_db_path",
+    "safe_resolve_path",
+    "with_fallback",
 ]

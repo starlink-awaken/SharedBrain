@@ -37,7 +37,7 @@ class CognitionRouter(BaseGovernanceRouter):
 
     async def _handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
         try:
-            mod = importlib.import_module("organs.D_Governance.organs.cognitive_loop")
+            mod = importlib.import_module("organs.D_Governance.organs.cognitive.cognitive_loop")
             loop = mod.CognitiveLoop()
             params = params or {}
 

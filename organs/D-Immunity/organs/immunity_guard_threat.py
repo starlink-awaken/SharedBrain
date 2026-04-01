@@ -22,7 +22,7 @@ import time
 import uuid
 from typing import Any
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.facades import get_path_resolver
 
 from .immunity_exceptions import ThreatLevelExceededError
 from .immunity_guard_constants import (
@@ -138,7 +138,8 @@ class _ImmunityGuardThreatMixin(BaseMembrane):
             OSError: If the directory for the frozen-agents DB cannot be created.
             sqlite3.Error: If the PersistenceProvider database operation fails.
         """
-        frozen_file = PathResolver.resolve_db("immunity", "frozen_agents.db")
+        resolver = get_path_resolver()
+        frozen_file = resolver.resolve_db("immunity", "frozen_agents.db")
         os.makedirs(os.path.dirname(frozen_file), exist_ok=True)
 
         try:

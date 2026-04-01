@@ -15,7 +15,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.facades import get_path_resolver
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -48,7 +48,8 @@ _BOS_ROOT = Path(os.environ.get("BOS_ROOT", ".")).resolve()
 
 def _find_event_db() -> Path:
     """[REQ-L1] Resolves canonical event log path."""
-    return Path(PathResolver.resolve_db("memory", "event_log.db"))
+    resolver = get_path_resolver()
+    return Path(resolver.resolve_db("memory", "event_log.db"))
 
 
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---", re.DOTALL)

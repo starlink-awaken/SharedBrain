@@ -32,6 +32,7 @@ Gateway layer providing external interfaces to the microkernel.
 
 from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
 from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
+from nucleus.Z_Microkernel.gateways.spore_gateway import SporeGateway, get_spore_gateway
 from nucleus.Z_Microkernel.gateways.uri_router import URIRouter
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -39,5 +40,7 @@ __all__ = [
     "BaseMembrane",
     "CognitiveGateway",
     "MembraneGateway",
+    "SporeGateway",
     "URIRouter",
+    "get_spore_gateway",
 ]

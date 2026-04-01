@@ -55,10 +55,14 @@ class IntentClassificationAdapter:
         Returns:
             IntentClassification result with intent type, confidence, and entities.
         """
-        from nucleus.Z_Spore.archetypes.intent_classifier_llm import (
-            IntentClassification,
-            IntentType,
-        )
+        from nucleus.Z_Microkernel.gateways import get_spore_gateway
+        spore = get_spore_gateway()
+        IntentClassification = spore.intent_classifier()
+        # IntentType should be available from the same module
+        if IntentClassification:
+            IntentType = IntentClassification.IntentType if hasattr(IntentClassification, 'IntentType') else None
+        else:
+            IntentType = None
 
         prompt = self._build_classification_prompt(text)
 
@@ -132,7 +136,10 @@ JSON response:"""
         Returns:
             Parsed result dictionary.
         """
-        from nucleus.Z_Spore.archetypes.intent_classifier_llm import IntentType
+        from nucleus.Z_Microkernel.gateways import get_spore_gateway
+        spore = get_spore_gateway()
+        IntentClassification = spore.intent_classifier()
+        IntentType = IntentClassification.IntentType if IntentClassification and hasattr(IntentClassification, 'IntentType') else None
 
         # Extract JSON from markdown code blocks if present
         if "```json" in text:

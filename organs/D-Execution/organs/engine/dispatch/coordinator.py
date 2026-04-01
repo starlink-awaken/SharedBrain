@@ -28,6 +28,21 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
+# Try to get BOSUri from SporeGateway for architecture compliance
+try:
+    from nucleus.Z_Microkernel.gateways import get_spore_gateway
+
+    _spore = get_spore_gateway()
+    # Check if component is available before trying to get it
+    if "bos_uri" in _spore.list_available():
+        BOSUri = _spore.get_component("bos_uri")
+    else:
+        # Fallback to direct import
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
+except (ImportError, AttributeError, ValueError):
+    # Final fallback
+    from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
+
 from .domain_router import DomainRouter
 from .handlers import (
     AgentCallHandler,
@@ -207,7 +222,6 @@ class ExecutionCoordinator(BaseMembrane):
     async def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
         """(Async) Route a BOS-URI call to the appropriate domain handler."""
         try:
-            from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
             parsed = BOSUri.parse(uri)
             domain = parsed.domain
             resource = parsed.resource
@@ -700,6 +714,21 @@ class ExecutionCoordinator(BaseMembrane):
 # Global singleton
 Coordinator = ExecutionCoordinator()
 
-from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator
+# Try to get CoordinatorLocator from SporeGateway for architecture compliance
+try:
+    from nucleus.Z_Microkernel.gateways import get_spore_gateway
 
-CoordinatorLocator.register(Coordinator)
+    _spore_coord = get_spore_gateway()
+    # Check if component is available before trying to get it
+    if "coordinator_locator" in _spore_coord.list_available():
+        CoordinatorLocator = _spore_coord.get_component("coordinator_locator")
+    else:
+        # Fallback to direct import
+        from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator
+except (ImportError, AttributeError, ValueError):
+    from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator
+
+try:
+    CoordinatorLocator.register(Coordinator)
+except (ImportError, AttributeError) as exc:
+    _log.warning("CoordinatorLocator.register failed: %s", exc)
