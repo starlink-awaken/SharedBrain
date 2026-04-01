@@ -226,7 +226,7 @@ class HiveRouter(BaseGovernanceRouter):
                 return {"status": "success", "members": members}
 
             return {"status": "error", "message": f"Unknown hive member action: {action}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] hive_members_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -256,7 +256,7 @@ class HiveRouter(BaseGovernanceRouter):
                 return {"status": "success", "shares": memory.get_accessible_memories(params["twin_id"])}
 
             return {"status": "error", "message": f"Unknown hive share action: {action}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] hive_share_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -286,7 +286,7 @@ class HiveRouter(BaseGovernanceRouter):
                 return {"status": "success", "allowed": allowed}
 
             return {"status": "error", "message": f"Unknown hive delegate action: {action}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] hive_delegate_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -301,7 +301,7 @@ class HiveRouter(BaseGovernanceRouter):
                 return {"status": "success" if revoked else "error", "revoked": revoked}
 
             return {"status": "error", "message": f"Unknown hive revoke action: {action}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] hive_revoke_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -349,7 +349,7 @@ class HiveRouter(BaseGovernanceRouter):
                 return {"status": "success", "sessions": sessions}
 
             return {"status": "error", "message": f"Unknown hive deliberate action: {action}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] hive_deliberate_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -389,7 +389,7 @@ class HiveRouter(BaseGovernanceRouter):
                 return {"status": "success", "result": result, "governance_scope": governance_scope}
 
             return {"status": "error", "message": f"Unknown hive federate action: {action}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] hive_federate_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -413,7 +413,7 @@ class HiveRouter(BaseGovernanceRouter):
                 return {"status": "success", "score": score}
 
             return {"status": "error", "message": f"Unknown hive insights action: {action}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] hive_insights_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 

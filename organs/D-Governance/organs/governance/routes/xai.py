@@ -39,7 +39,7 @@ class XAIRouter(BaseGovernanceRouter):
             if inspect.isawaitable(initialized):
                 initialized = await initialized
             return {"status": "success" if initialized else "error", "initialized": initialized}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] xai_initialize_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -72,7 +72,7 @@ class XAIRouter(BaseGovernanceRouter):
                 return {"status": "success", "explanation": explanation.to_dict()}
 
             return {"status": "error", "message": f"Unknown XAI action: {action}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] xai_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
@@ -111,7 +111,7 @@ class XAIRouter(BaseGovernanceRouter):
                 return {"status": "success", "explanation": exp_dict}
 
             return {"status": "error", "message": f"Unknown xai explain action: {params.get('action')}"}
-        except Exception as exc:  # noqa: BLE001
+        except (KeyError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             _log.error(f"[D-Governance URI] xai_with_veto_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
