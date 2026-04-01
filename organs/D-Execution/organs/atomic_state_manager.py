@@ -10,14 +10,14 @@ from __future__ import annotations
 from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Continuity.organs.state.atomic_state_manager"
-_PRIVATE_EXPORTS = set()
+_PRIVATE = {"_state", "_lock"}
 __all__ = ['logger', 'TransactionStatus', 'Transaction', 'OptimisticLockError', 'VersionConflictError', 'WorkerLockError', 'AtomicStateManager', 'create_atomic_manager']
 
 
 def __getattr__(name: str) -> object:
-    if name in _PRIVATE_EXPORTS or not name.startswith("_"):
-        return getattr(import_module(_TARGET_MODULE), name)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    if name in _PRIVATE or name.startswith("__"):
+        raise AttributeError(name)
+    return getattr(import_module(_TARGET_MODULE), name)
 
 
 def __dir__() -> list[str]:
