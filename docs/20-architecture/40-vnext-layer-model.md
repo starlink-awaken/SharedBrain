@@ -53,12 +53,14 @@ Constraint: "[!!] Preserve the physical runtime dependency law while extending s
 - 根架构总览：`/Volumes/Workspace/SharedBrain/ARCHITECTURE.md`
 - 架构总入口：`/Volumes/Workspace/SharedBrain/docs/20-architecture/README.md`
 - contract map：`/Volumes/Workspace/SharedBrain/docs/20-architecture/41-hive-continuum-contract-map.md`
+- mapping registry：`/Volumes/Workspace/SharedBrain/docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - active next-phase plan：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - active release gate：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## ✍️ 操作规范
 
 - 当任务涉及 current-state layer、owner domain、surface-vs-truth boundary 或 seam classification 时，优先先读本页，再进入具体代码文件。
+- 当任务需要把 semantic concern 落到具体代码时，使用 `42-semantic-physical-mapping-matrix.md`，而不是强行做 one-to-one 目录映射。
 - 不要把本页中的 semantic seam 误解为新的 root runtime domain。
 - 若 continuity / approval / federation ownership 发生变化，必须同步更新本页、`41-hive-continuum-contract-map.md` 与 active docs。
 
@@ -66,6 +68,7 @@ Constraint: "[!!] Preserve the physical runtime dependency law while extending s
 
 - 依赖 `ARCHITECTURE.md`
 - 依赖 `docs/20-architecture/41-hive-continuum-contract-map.md`
+- 依赖 `docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - 依赖 `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - 依赖 `docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
@@ -79,6 +82,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 
 - 当前分层页：本文件
 - contract map：`docs/20-architecture/41-hive-continuum-contract-map.md`
+- mapping registry：`docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - active next-phase plan：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - active release gate：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
@@ -213,7 +217,7 @@ This stack is now extended by the named phase-2 program:
 **Project HIVE-CONTINUUM / 蜂巢连续体计划**
 
 Project HIVE-CONTINUUM does **not** add a new physical root layer.
-It adds named semantic seams that must be reviewable and ownable:
+It adds named semantic seams that must be reviewable and ownable. Their canonical concern-level mapping is maintained in `42-semantic-physical-mapping-matrix.md`, which exists specifically so reviewers can locate owners and truth objects without treating the system as a one-to-one directory remap:
 
 - **Multimodal Surface Mesh**
 - **Continuity Plane**

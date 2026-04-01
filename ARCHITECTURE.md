@@ -40,6 +40,9 @@ Constitutional rules in `SOUL.md` and `nucleus/Z-Core` define the hard boundarie
 ### Contracts Before Implementations
 Coordination and lifeform concerns must be expressed through canonical contracts before proliferating runtime realizers.
 
+### Controlled Mapping Before Directory Remap
+Semantic architecture and physical architecture should be linked through a controlled mapping layer, not a one-to-one directory remap. The canonical registry for `owner / truth / surface / implementation / verification` now lives in `docs/20-architecture/42-semantic-physical-mapping-matrix.md`.
+
 ### Local Mode as a Swarm Degenerate Case
 Single-node execution should remain compatible with future multi-machine, multi-role, multi-level swarm operation.
 
@@ -89,6 +92,7 @@ These are not new root runtime domains. They are reviewable semantic seams cross
 - [B-OS Architecture](docs/20-architecture/README.md) - Detailed system design with layer decomposition, domain responsibilities, and communication patterns
 - [vNext Layer Model](docs/20-architecture/40-vnext-layer-model.md) - Recommended formal layering with Coordination and Sovereign Lifeform overlays
 - [HIVE-CONTINUUM Contract Map](docs/20-architecture/41-hive-continuum-contract-map.md) - Contract routing for multimodal surfaces, continuity, federation, and legacy continuity
+- [Semantic / Physical Mapping Matrix](docs/20-architecture/42-semantic-physical-mapping-matrix.md) - Controlled mapping registry for owner domains, truth objects, surfaces, and verification evidence
 
 ### Technical Blueprint
 - [Technical Blueprint](docs/20-architecture/38-technical-blueprint.md) - Implementation blueprint covering component specifications, data models, and integration patterns
@@ -110,6 +114,7 @@ Use the packet below before changing runtime control-plane or federation behavio
 
 - `docs/20-architecture/40-vnext-layer-model.md` — current layer names, owner domains, and surface-vs-truth boundaries
 - `docs/20-architecture/41-hive-continuum-contract-map.md` — current truth objects, blast radius, and the federation approval journey
+- `docs/20-architecture/42-semantic-physical-mapping-matrix.md` — canonical concern registry tying semantic seams to owner/truth/surface/verification
 - `ARCHITECTURE.md` — root overview and domain catalog
 - `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md` — active implementation / next-slice companion packet
 - `docs/99-internal/05-wip/active/release-readiness-checklist.md` — active seam-aware release gate

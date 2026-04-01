@@ -25,6 +25,7 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 | `39-phase10-architecture-spec.md` | Phase 10 规格 | 需要查看阶段性架构规格时 |
 | `40-vnext-layer-model.md` | vNext 分层模型 | 查看 current-state layer / owner-domain map |
 | `41-hive-continuum-contract-map.md` | HIVE-CONTINUUM contract map | 查看 truth objects、blast radius、approval journey |
+| `42-semantic-physical-mapping-matrix.md` | 受控映射矩阵 | 查看 concern 级 owner / truth / surface / verification |
 | `22-intent-metabolism-system.md` | 意图代谢系统 | 查看核心子系统 |
 | `23-cognitive-injection-pipeline.md` | 认知注入管道 | 查看流程设计 |
 | `24-autonomous-phagocytosis-loop.md` | 自主吞噬闭环 | 查看演化闭环设计 |
@@ -45,6 +46,7 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 - 协议、RFC、蓝图分开存放，不混写到同一篇文档
 - 需要对外引用时优先链接本目录的 `README.md`
 - current-state packet 以 `40-vnext-layer-model.md` 与 `41-hive-continuum-contract-map.md` 为主
+- concern 级语义到物理落点，统一收敛到 `42-semantic-physical-mapping-matrix.md`
 
 ## 🔗 依赖关系
 
@@ -59,12 +61,14 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/README.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/40-vnext-layer-model.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/41-hive-continuum-contract-map.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/42-semantic-physical-mapping-matrix.md
 ```
 
 ## 📚 文档位置
 
 - [40-vnext-layer-model.md](40-vnext-layer-model.md) — current-state 分层、owner domains 与 surface-vs-truth 边界
 - [41-hive-continuum-contract-map.md](41-hive-continuum-contract-map.md) — current control-plane / continuity / federation contract map
+- [42-semantic-physical-mapping-matrix.md](42-semantic-physical-mapping-matrix.md) — concern 级受控映射 registry
 - [38-technical-blueprint.md](38-technical-blueprint.md) — 技术蓝图导航
 - [39-phase10-architecture-spec.md](39-phase10-architecture-spec.md) — Phase 10 规格
 - [rfcs/README.md](rfcs/README.md) — RFC 导航
