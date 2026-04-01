@@ -1,0 +1,158 @@
+# =============================================================================
+# Harness V2 告警规则
+# =============================================================================
+
+groups:
+  # ---------------------------------------------------------------------------
+  # 服务可用性告警 (P0 - 严重)
+  # ---------------------------------------------------------------------------
+  - name: service_availability
+    interval: 30s
+    rules:
+      # 服务宕机
+      - alert: ServiceDown
+        expr: up{job="harness"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "B-OS Harness 服务宕机"
+          description: "Harness 服务已宕机超过 1 分钟，实例：{{ $labels.instance }}"
+
+      # 数据库不可用
+      - alert: DatabaseDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL 数据库不可用"
+          description: "数据库 {{ $labels.job }} 已不可用超过 1 分钟"
+
+      # Redis 不可用
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis 缓存不可用"
+          description: "Redis {{ $labels.job }} 已不可用超过 1 分钟"
+
+  # ---------------------------------------------------------------------------
+  # 性能告警 (P1 - 高优先级)
+  # ---------------------------------------------------------------------------
+  - name: performance
+    interval: 1m
+    rules:
+      # 高响应延迟
+      - alert: HighLatency
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job="harness"}[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API 响应延迟过高"
+          description: "P99 延迟为 {{ $value }}s，超过阈值 5s"
+
+      # 高错误率
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5..", job="harness"}[5m]) / rate(http_requests_total{job="harness"}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API 错误率过高"
+          description: "错误率为 {{ $value | humanizePercentage }}, 超过阈值 5%"
+
+      # CPU 使用率高
+      - alert: HighCPU
+        expr: rate(process_cpu_seconds_total{job="harness"}[5m]) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU 使用率过高"
+          description: "CPU 使用率为 {{ $value }}%，超过阈值 80%"
+
+      # 内存使用率高
+      - alert: HighMemory
+        expr: (process_resident_memory_bytes{job="harness"} / 4294967296) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "内存使用率过高"
+          description: "内存使用率为 {{ $value }}%，超过阈值 90% (容器限制 4GB)"
+
+  # ---------------------------------------------------------------------------
+  # 资源告警 (P2 - 中优先级)
+  # ---------------------------------------------------------------------------
+  - name: resources
+    interval: 5m
+    rules:
+      # 磁盘空间不足
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 < 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "磁盘空间不足"
+          description: "根分区可用空间为 {{ $value }}%，低于阈值 20%"
+
+      # 数据库连接数过多
+      - alert: DatabaseConnectionHigh
+        expr: pg_stat_activity_count > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "数据库连接数过高"
+          description: "当前连接数：{{ $value }}，超过阈值 80"
+
+      # Redis 内存使用率高
+      - alert: RedisMemoryHigh
+        expr: (redis_memory_used_bytes / redis_memory_max_bytes) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis 内存使用率过高"
+          description: "Redis 内存使用率为 {{ $value }}%，超过阈值 85%"
+
+  # ---------------------------------------------------------------------------
+  # 业务指标告警 (P3 - 低优先级)
+  # ---------------------------------------------------------------------------
+  - name: business_metrics
+    interval: 5m
+    rules:
+      # 任务失败率高
+      - alert: TaskFailureRate
+        expr: rate(bos_tasks_failed_total[1h]) / (rate(bos_tasks_completed_total[1h]) + rate(bos_tasks_failed_total[1h])) > 0.1
+        for: 15m
+        labels:
+          severity: info
+        annotations:
+          summary: "任务失败率过高"
+          description: "任务失败率为 {{ $value | humanizePercentage }}, 超过阈值 10%"
+
+      # Agent 活跃度过低
+      - alert: LowAgentActivity
+        expr: bos_agents_active_count < 3
+        for: 15m
+        labels:
+          severity: info
+        annotations:
+          summary: "活跃 Agent 数量过低"
+          description: "当前活跃 Agent 数：{{ $value }}，低于阈值 3"
+
+      # EU 余额不足
+      - alert: LowEUBalance
+        expr: bos_eu_balance < 1000
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "EU 余额不足"
+          description: "当前 EU 余额：{{ $value }}，低于阈值 1000"

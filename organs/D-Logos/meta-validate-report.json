@@ -1,0 +1,115 @@
+{
+  "benchmark": {
+    "suite": "tiny",
+    "total_tests": 10,
+    "passed_tests": 9,
+    "failed_tests": 1,
+    "pass_rate": 0.9,
+    "duration": 0.00026607513427734375
+  },
+  "ground_truth": {
+    "total": 24,
+    "passed": 24,
+    "failed": 0,
+    "details": [
+      {
+        "id": "GT-DLogos-v1.0-scan",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-analyze",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-generate_report",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-verify",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-export_manifest",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-parse_file",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-parse_directory",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-generate_api_reference",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-generate_document",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-analyze_code_changes",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-generate_update_suggestions",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-predict_impact",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-auto_update",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-register",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-process",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-create_pipeline",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-commit",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-history",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-rollback",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-run_scan",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-run_verify",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-run_meta_validate",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-verify_alignment_result",
+        "status": "passed"
+      },
+      {
+        "id": "GT-DLogos-v1.0-add_ground_truth",
+        "status": "passed"
+      }
+    ],
+    "accuracy": 1.0
+  },
+  "timestamp": 1772702320.679987
+}

@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "source_skills": "skills",
+  "default_type": "symlink",
+  "clis": {
+    "claude": {
+      "skills_dir": "/Users/xiamingxing/.claude/skills",
+      "type": "symlink",
+      "enabled": true
+    },
+    "agent": {
+      "skills_dir": "/Users/xiamingxing/.agent/skills",
+      "type": "symlink",
+      "enabled": true
+    }
+  }
+}

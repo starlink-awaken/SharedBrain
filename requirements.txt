@@ -1,0 +1,16 @@
+# SharedBrain B-OS Dependencies Entry Point
+# ==========================================
+# B-OS v8.0.0-OMEGA | Python 3.11+
+#
+# Quick Install:
+#   pip install -r requirements.txt              # 核心依赖
+#   pip install -r requirements-dev.txt          # 开发依赖
+#   pip install -r requirements/all.txt          # 完整依赖
+#
+# Domain-specific:
+#   pip install -r requirements/memory.txt       # D-Memory 知识域
+#   pip install -r requirements/memory-extended.txt  # D-Memory 高性能版
+
+# 核心运行时依赖
+-r requirements/core.txt
+mcp>=1.2.0

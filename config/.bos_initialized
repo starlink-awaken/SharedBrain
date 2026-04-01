@@ -1,0 +1,26 @@
+{
+  "initialized_at": "2026-03-21T05:35:17Z",
+  "context": {
+    "domain_count": 13,
+    "role_count": 10,
+    "plugin_count": 3,
+    "domains": [
+      "D-Economy",
+      "D-Excretion",
+      "D-Execution",
+      "D-Gateway",
+      "D-Genesis",
+      "D-Governance",
+      "D-Harvest",
+      "D-Immunity",
+      "D-KnowledgeIntegration",
+      "D-Logos",
+      "D-Memory",
+      "D-Monitoring",
+      "D-Test"
+    ]
+  },
+  "doctor_status": "pass",
+  "cluster_mode": false,
+  "bootstrap_nodes": []
+}

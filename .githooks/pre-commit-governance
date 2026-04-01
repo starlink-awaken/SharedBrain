@@ -1,0 +1,43 @@
+# Pre-commit hook 集成架构治理检查
+# 在提交前自动执行架构合规性检查
+
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main():
+    """Pre-commit hook 入口"""
+    print("Running architecture compliance check...")
+
+    # 获取项目根目录
+    repo_root = Path(__file__).parent.parent.parent.parent.parent
+    governance_script = repo_root / 'bin' / 'devtools' / 'governance' / 'governance.py'
+
+    if not governance_script.exists():
+        print("Warning: governance.py not found, skipping check")
+        return 0
+
+    # 执行检查
+    result = subprocess.run(
+        [sys.executable, str(governance_script), 'check', '--fail-on', 'error'],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True
+    )
+
+    if result.returncode != 0:
+        print("\n❌ Architecture compliance check failed!")
+        print(result.stdout)
+        if result.stderr:
+            print(result.stderr)
+        print("\nPlease fix the violations before committing.")
+        print("Or use --no-verify to bypass (not recommended).")
+        return 1
+
+    print("✅ Architecture compliance check passed!")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

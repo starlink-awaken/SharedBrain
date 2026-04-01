@@ -1,0 +1,19 @@
+from typing import Any
+
+from nucleus.Z_Spore.interfaces.synapse import AgentCard as AgentCard
+from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker as ISynapseWorker
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope as MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import Receipt as Receipt
+
+class LLMSynapseAdapter(ISynapseWorker):
+    DEFAULT_EU_BUDGET: float
+    COST_PER_CALL: float
+    def __init__(self, model_name: str | None = None, eu_budget: float = ...) -> None: ...
+    def describe(self) -> AgentCard: ...
+    def accept(self, envelope: MessageEnvelope) -> Receipt: ...
+    def heartbeat(self) -> dict[str, Any]: ...
+    def process(self, envelope: MessageEnvelope) -> MessageEnvelope: ...
+
+def create_llm_synapse(
+    model_name: str | None = None, eu_budget: float = 200.0
+) -> LLMSynapseAdapter: ...

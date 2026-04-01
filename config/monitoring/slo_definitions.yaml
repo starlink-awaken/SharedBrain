@@ -1,0 +1,31 @@
+# SharedBrain B-OS — Service Level Objectives
+version: "1.0"
+service: bos-daemon
+
+slos:
+  - name: rpc_availability
+    description: "BOS daemon RPC endpoint availability"
+    target: 99.5%
+    window: 30d
+    indicator:
+      type: availability
+      metric: bos_rpc_calls_total
+      error_metric: bos_rpc_errors_total
+
+  - name: rpc_latency_p99
+    description: "RPC P99 latency under 2 seconds"
+    target: 95%
+    window: 7d
+    indicator:
+      type: latency
+      metric: bos_rpc_latency_p99_seconds
+      threshold: 2.0
+
+  - name: agent_spawn_success
+    description: "Agent spawn success rate"
+    target: 98%
+    window: 7d
+    indicator:
+      type: availability
+      metric: bos_agent_spawns_total
+      error_metric: bos_agent_spawn_failures_total

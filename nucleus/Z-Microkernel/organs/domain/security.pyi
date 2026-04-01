@@ -1,0 +1,116 @@
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Any
+
+from _typeshed import Incomplete
+from cryptography.hazmat.primitives import serialization as serialization
+from cryptography.hazmat.primitives.asymmetric import padding as padding
+from cryptography.hazmat.primitives.asymmetric import rsa as rsa
+from cryptography.x509 import load_pem_x509_certificate as load_pem_x509_certificate
+
+CRYPTO_AVAILABLE: bool
+logger: Incomplete
+
+class AuthLevel(Enum):
+    NONE = "none"
+    DOMAIN = "domain"
+    SERVICE = "service"
+    MUTUAL = "mutual"
+
+class EncryptionMode(Enum):
+    NONE = "none"
+    SYMMETRIC = "symmetric"
+    ASYMMETRIC = "asymmetric"
+
+@dataclass
+class DomainCredentials:
+    domain_id: str
+    domain_name: str
+    secret_key: str
+    public_key: str | None = ...
+    private_key: str | None = ...
+    certificate: str | None = ...
+    allowed_domains: list[str] = field(default_factory=list)
+    auth_level: AuthLevel = ...
+    created_at: datetime = field(default_factory=datetime.now)
+    expires_at: datetime | None = ...
+    is_active: bool = ...
+    def is_expired(self) -> bool: ...
+    def is_allowed_to_communicate(self, target_domain: str) -> bool: ...
+
+@dataclass
+class AuthToken:
+    token_id: str
+    domain_id: str
+    target_domain: str
+    issued_at: datetime
+    expires_at: datetime
+    signature: str
+    payload: dict[str, Any] = field(default_factory=dict)
+    is_revoked: bool = ...
+    def is_valid(self) -> bool: ...
+
+@dataclass
+class EncryptedMessage:
+    ciphertext: bytes
+    nonce: bytes
+    auth_tag: bytes
+    sender_domain: str
+    receiver_domain: str
+    timestamp: datetime
+    encryption_mode: EncryptionMode = ...
+    def to_bytes(self) -> bytes: ...
+
+class DomainAuthenticator:
+    def __init__(self, token_lifetime_hours: int = 24) -> None: ...
+    def register_domain(
+        self,
+        domain_id: str,
+        domain_name: str,
+        secret_key: str = None,
+        allowed_domains: list[str] = None,
+        auth_level: AuthLevel = ...,
+    ) -> DomainCredentials: ...
+    def unregister_domain(self, domain_id: str) -> bool: ...
+    def get_credentials(self, domain_id: str) -> DomainCredentials | None: ...
+    def issue_token(
+        self, source_domain_id: str, target_domain_id: str, payload: dict[str, Any] = None
+    ) -> AuthToken | None: ...
+    def verify_token(self, token: AuthToken) -> bool: ...
+    def revoke_token(self, token_id: str) -> bool: ...
+    def cleanup_expired_tokens(self) -> int: ...
+    def get_stats(self) -> dict[str, Any]: ...
+
+class DomainEncryptor:
+    def __init__(self) -> None: ...
+    def setup_domain_key(self, domain_id: str, key: bytes = None) -> bytes: ...
+    def get_domain_key(self, domain_id: str) -> bytes | None: ...
+    def exchange_keys(self, domain1: str, domain2: str) -> bytes: ...
+    def encrypt(
+        self, sender_domain: str, receiver_domain: str, plaintext: bytes
+    ) -> EncryptedMessage: ...
+    def decrypt(
+        self, receiver_domain: str, sender_domain: str, encrypted: EncryptedMessage
+    ) -> bytes: ...
+    def remove_shared_key(self, domain1: str, domain2: str) -> bool: ...
+    def get_stats(self) -> dict[str, Any]: ...
+
+class SecureDomainBus:
+    bus: Incomplete
+    authenticator: Incomplete
+    encryptor: Incomplete
+    def __init__(self, bus: Any) -> None: ...
+    def configure_security(
+        self, require_auth: bool = True, require_encryption: bool = False
+    ) -> None: ...
+    def register_domain(
+        self, domain_id: str, domain_name: str, allowed_domains: list[str] = None
+    ) -> DomainCredentials: ...
+    async def publish_secure(
+        self, source_domain: str, target_domain: str, event: Any, encrypt: bool = None
+    ) -> bool: ...
+    def decrypt_payload(
+        self, event: Any, source_domain: str, target_domain: str
+    ) -> dict[str, Any]: ...
+    def get_security_stats(self) -> dict[str, Any]: ...

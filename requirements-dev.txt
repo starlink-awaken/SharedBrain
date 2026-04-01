@@ -1,0 +1,9 @@
+# SharedBrain B-OS Development Dependencies
+# ==========================================
+# B-OS v8.0.0-OMEGA | Python 3.11+
+#
+# Install all development dependencies:
+#   pip install -r requirements-dev.txt
+
+# 包含核心依赖 + 开发工具
+-r requirements/dev.txt

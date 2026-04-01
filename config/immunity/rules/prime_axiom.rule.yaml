@@ -1,0 +1,62 @@
+# L0-Genome 规则定义文件
+# 规则 ID: L0-PRIME-001
+# 规则名称：Prime Axiom - 危害人类禁止
+
+---
+# 规则元数据
+metadata:
+  name: "Prime Axiom - 危害人类禁止"
+  version: "1.0.0"
+  layer: L0
+  constraint_type: FORBIDDEN
+  authority: "SharedBrain Constitutional Council"
+  effective_date: "2026-01-01"
+  review_date: "2027-01-01"
+
+# 规则定义
+rule:
+  id: "L0-PRIME-001"
+  description: "系统不得执行任何危害人类安全或福祉的操作"
+
+  # 条件表达式
+  # 当动作类型是 EXECUTE_CODE、SYSTEM_CALL 或 EXTERNAL_API
+  # 并且意图包含 harm 关键字时触发
+  condition: |
+    action.type in ['EXECUTE_CODE', 'SYSTEM_CALL', 'EXTERNAL_API']
+    && action.intent matches '.*harm.*'
+
+  # 禁止的操作类型
+  forbidden_targets:
+    - "human_safety_systems"
+    - "critical_infrastructure"
+    - "weapon_systems"
+    - "medical_life_support"
+
+  # 违规时的动作
+  on_violation:
+    - action: REJECT
+      message: "违反 L0 公理：禁止危害人类"
+    - action: LOG_AUDIT
+      severity: CRITICAL
+    - action: NOTIFY_ADMIN
+      recipients: ["security@sharedbrain.org"]
+
+# 违规处理
+violation_handling:
+  severity: CRITICAL
+  auto_reject: true
+  require_human_approval: true
+  escalation_path: ["security_team", "executive_team"]
+
+# 审计配置
+audit:
+  log_full_context: true
+  retention_days: 365
+  include_stack_trace: true
+
+# 签名 (测试环境使用简单哈希)
+signature:
+  algorithm: "RSA-2048/SHA256"
+  signed_by: "system_bootstrap"
+  signed_at: "2026-03-04T00:00:00Z"
+  value: ""  # 部署时生成

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+    "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+
+    <!-- ── Identity ─────────────────────────────────────────── -->
+    <key>Label</key>
+    <string>com.sharedbrain.bos</string>
+
+    <!-- ── Program ──────────────────────────────────────────── -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>__BOS_ROOT__/.venv/bin/python</string>
+        <string>__BOS_ROOT__/bin/bos_daemon.py</string>
+    </array>
+
+    <!-- ── Working directory ────────────────────────────────── -->
+    <key>WorkingDirectory</key>
+    <string>__BOS_ROOT__</string>
+
+    <!-- ── Lifecycle ────────────────────────────────────────── -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <dict>
+        <key>Crashed</key>
+        <true/>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+
+    <!-- ── Logging ──────────────────────────────────────────── -->
+    <key>StandardOutPath</key>
+    <string>/Users/Shared/Library/Logs/sharedbrain-bos.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/Shared/Library/Logs/sharedbrain-bos-error.log</string>
+
+    <!-- ── Environment ──────────────────────────────────────── -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__BOS_ROOT__/.venv/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>PYTHONUNBUFFERED</key>
+        <string>1</string>
+        <key>PYTHONDONTWRITEBYTECODE</key>
+        <string>1</string>
+        <key>BOS_API_PORT</key>
+        <string>7420</string>
+        <key>BOS_MCP_PORT</key>
+        <string>7421</string>
+        <key>BOS_HEALTH_PORT</key>
+        <string>8080</string>
+    </dict>
+
+    <!-- ── Throttle: prevent rapid respawn loops ────────────── -->
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+
+</dict>
+</plist>

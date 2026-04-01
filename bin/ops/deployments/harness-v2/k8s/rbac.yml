@@ -1,0 +1,72 @@
+# =============================================================================
+# Harness V2 RBAC Configuration
+# 修复 DEFECT-D02: RBAC 配置缺失
+# =============================================================================
+
+---
+# ServiceAccount
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: harness
+  namespace: harness-v2
+  labels:
+    app.kubernetes.io/name: harness-v2
+    app.kubernetes.io/version: "2.0.0"
+    app.kubernetes.io/component: rbac
+    app.kubernetes.io/part-of: sharedbrain
+automountServiceAccountToken: false
+
+---
+# Role - 最小权限原则
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: harness-role
+  namespace: harness-v2
+  labels:
+    app.kubernetes.io/name: harness-v2
+    app.kubernetes.io/version: "2.0.0"
+    app.kubernetes.io/component: rbac
+    app.kubernetes.io/part-of: sharedbrain
+rules:
+  # ConfigMap 读取权限 (用于加载配置)
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]
+
+  # Secret 读取权限 (用于敏感配置)
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]
+
+  # Pod 读取权限 (用于健康检查)
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+
+  # Pod 日志读取权限 (用于诊断)
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get", "list"]
+
+---
+# RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: harness-rolebinding
+  namespace: harness-v2
+  labels:
+    app.kubernetes.io/name: harness-v2
+    app.kubernetes.io/version: "2.0.0"
+    app.kubernetes.io/component: rbac
+    app.kubernetes.io/part-of: sharedbrain
+subjects:
+  - kind: ServiceAccount
+    name: harness
+    namespace: harness-v2
+roleRef:
+  kind: Role
+  name: harness-role
+  apiGroup: rbac.authorization.k8s.io

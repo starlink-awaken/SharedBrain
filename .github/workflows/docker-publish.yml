@@ -1,0 +1,179 @@
+# =============================================================================
+# SharedBrain B-OS — Docker Build & Publish to ghcr.io
+# =============================================================================
+# Triggers:
+#   - Push to main branch   → builds and pushes :main    tag
+#   - Push a version tag    → builds and pushes :vX.Y.Z tag
+#   - Pull request          → builds only (no push), used for validation
+#
+# Registry: GitHub Container Registry (ghcr.io)
+# Image:    ghcr.io/<owner>/sharedbrain/sharedbrain
+#
+# Quick test locally:
+#   docker build -f deployment/Dockerfile . -t sharedbrain:$(git rev-parse --short HEAD)
+#   docker run --rm -p 8080:8080 sharedbrain:$(git rev-parse --short HEAD) &
+#   sleep 35 && curl -sf http://localhost:8080/health/simple && echo "OK"
+# =============================================================================
+
+name: Docker Build & Publish
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+    paths:
+      - '.github/workflows/docker-publish.yml'
+      - 'deployment/Dockerfile'
+      - 'requirements/**'
+      - 'pyproject.toml'
+      - 'bin/**'
+      - 'nucleus/**'
+      - 'organs/**'
+      - 'conductor/**'
+      - 'config/**'
+  pull_request:
+    paths:
+      - '.github/workflows/docker-publish.yml'
+      - 'deployment/Dockerfile'
+      - 'requirements/**'
+      - 'pyproject.toml'
+      - 'bin/**'
+      - 'nucleus/**'
+      - 'organs/**'
+      - 'conductor/**'
+
+# Concurrency: cancel in-progress PR builds, let main/tag builds run to completion
+concurrency:
+  group: '${{ github.workflow }}-${{ github.ref }}'
+  cancel-in-progress: '${{ github.event_name == ''pull_request'' }}'
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: '${{ github.repository_owner }}/sharedbrain/sharedbrain'
+
+jobs:
+  # ── Build & validate (all triggers) ─────────────────────────────────────────
+  build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    outputs:
+      image_size: '${{ steps.extract_size.outputs.size }}'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Compute image tags
+        id: tags
+        run: |
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "tags=ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:pr-${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+            echo "cache_from=ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:main" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+            echo "tags=ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:${VERSION},ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:latest" >> $GITHUB_OUTPUT
+            echo "cache_from=ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:latest" >> $GITHUB_OUTPUT
+          else
+            echo "tags=ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:main" >> $GITHUB_OUTPUT
+            echo "cache_from=ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:main" >> $GITHUB_OUTPUT
+          fi
+          echo "short_sha=${SHORT_SHA}" >> $GITHUB_OUTPUT
+
+      - name: Log in to Container Registry
+        if: '${{ github.event_name != ''pull_request'' }}'
+        uses: docker/login-action@v3
+        with:
+          registry: '${{ env.REGISTRY }}'
+          username: '${{ github.actor }}'
+          password: '${{ secrets.GITHUB_TOKEN }}'
+
+      - name: "Build and load (PR: local test only, no push)"
+        if: '${{ github.event_name == ''pull_request'' }}'
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./deployment/Dockerfile
+          load: true
+          tags: '${{ steps.tags.outputs.tags }}'
+          cache-from: 'type=gha,scope=sharedbrain-${{ steps.tags.outputs.short_sha }}'
+          cache-to: 'type=gha,mode=max,scope=sharedbrain-${{ steps.tags.outputs.short_sha }}'
+          build-args: BUILDKIT_INLINE_CACHE=1
+
+      - name: "Build and push (main/tag: push to ghcr.io)"
+        if: '${{ github.event_name != ''pull_request'' }}'
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./deployment/Dockerfile
+          push: true
+          tags: '${{ steps.tags.outputs.tags }}'
+          cache-from: 'type=gha,scope=sharedbrain-${{ steps.tags.outputs.short_sha }}'
+          cache-to: 'type=gha,mode=max,scope=sharedbrain-${{ steps.tags.outputs.short_sha }}'
+          build-args: BUILDKIT_INLINE_CACHE=1
+
+      # ── Validate the built image ────────────────────────────────────────────
+      - name: "Validate container health endpoint"
+        if: '${{ github.event_name == ''pull_request'' }}'
+        run: |
+          set -e
+          BUILT_IMAGE=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep 'sharedbrain' | head -1)
+          echo "Testing image: ${BUILT_IMAGE}"
+          docker run -d --name sb-test \
+            -e PYTHONUNBUFFERED=1 \
+            -p 8080:8080 \
+            "${BUILT_IMAGE}" > /dev/null 2>&1
+
+          echo "Waiting up to 45s for container health check..."
+          for i in $(seq 1 45); do
+            sleep 1
+            if curl -sf http://localhost:8080/health/simple 2>/dev/null | grep -q '"status":"ok"'; then
+              echo "✓ /health/simple returned 200 OK after ${i}s"
+              docker stop sb-test > /dev/null 2>&1 || true
+              exit 0
+            fi
+          done
+          echo "✗ Health check timed out after 45s"
+          docker logs sb-test 2>&1 | tail -20
+          docker stop sb-test > /dev/null 2>&1 || true
+          exit 1
+
+      - name: Extract image size
+        if: '${{ github.event_name != ''pull_request'' }}'
+        id: extract_size
+        run: |
+          SIZE=$(docker images --format '{{.Size}}' ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:latest 2>/dev/null | head -1)
+          echo "Image size: ${SIZE}"
+          echo "size=${SIZE}" >> $GITHUB_OUTPUT
+
+      - name: Image metadata
+        if: '${{ github.event_name != ''pull_request'' }}'
+        run: |
+          docker manifest inspect ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:latest \
+            | jq '{ schemaVersion, manifests: [.manifests[] | { digest, platform }] }' \
+            2>/dev/null || echo "Manifest inspection skipped"
+
+  # ── PR Build Summary ────────────────────────────────────────────────────────
+  summary:
+    name: Build Summary
+    needs: build
+    runs-on: ubuntu-latest
+    if: '${{ github.event_name == ''pull_request'' }}'
+    steps:
+      - name: PR build summary
+        run: |
+          {
+            echo "## Docker Build Complete"
+            echo ""
+            echo "| Item | Value |"
+            echo "|------|-------|"
+            echo "| PR | ${{ github.event.pull_request.number }} |"
+            echo "| Commit | \`${{ github.sha }}\` |"
+            echo "| Image | \`ghcr.io/${{ github.repository_owner }}/sharedbrain/sharedbrain:pr-${{ github.event.pull_request.number }}\` |"
+            echo ""
+            echo "Image is available for local testing. **It was not pushed to ghcr.io.**"
+          } >> $GITHUB_STEP_SUMMARY

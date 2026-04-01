@@ -1,0 +1,13 @@
+from pathlib import Path
+from typing import Any
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+BaseMembrane = object
+
+class HarnessConfig(BaseMembrane):
+    def __init__(self, data: dict[str, Any] | None = None) -> None: ...
+    @classmethod
+    def load(cls, config_path: str | Path) -> HarnessConfig: ...
+    def get(self, key: str, default: Any = None) -> Any: ...
+    def to_dict(self) -> dict[str, Any]: ...

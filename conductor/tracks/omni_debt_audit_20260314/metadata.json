@@ -1,0 +1,8 @@
+{
+  "track_id": "omni_debt_audit_20260314",
+  "type": "chore",
+  "status": "new",
+  "created_at": "2026-03-14T04:30:00Z",
+  "updated_at": "2026-03-14T04:30:00Z",
+  "description": "分析系统中存在的产品债务 功能债 架构债 技术债 质量债 文档债 体验债，制定债务解决方案"
+}

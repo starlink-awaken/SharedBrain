@@ -1,0 +1,60 @@
+# SharedBrain B-OS — Prometheus Alert Rules
+# These rules fire when the daemon's /metrics endpoint (port 8080) is scraped
+
+groups:
+  - name: bos_core
+    interval: 30s
+    rules:
+      - alert: BosDaemonDown
+        expr: up{job="bos_daemon"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "B-OS daemon is down"
+          description: "BOS daemon at {{ $labels.instance }} has been unreachable for >1m"
+
+      - alert: HighErrorRate
+        expr: rate(bos_rpc_errors_total[5m]) / rate(bos_rpc_calls_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High RPC error rate {{ $value | humanizePercentage }}"
+          description: "RPC error rate above 5% for 2 minutes on {{ $labels.endpoint }}"
+
+      - alert: SlowP99Latency
+        expr: bos_rpc_latency_p99_seconds > 2.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow P99 latency {{ $value }}s"
+          description: "P99 RPC latency above 2s for 5 minutes"
+
+      - alert: LLMQuotaExhausted
+        expr: bos_llm_rate_limit_hits_total > 10
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM rate limit exceeded"
+          description: "{{ $labels.provider }} has hit rate limits {{ $value }} times in last minute"
+
+  - name: bos_agents
+    interval: 60s
+    rules:
+      - alert: NoActiveAgents
+        expr: bos_active_agents_count == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No active agents running"
+
+      - alert: AgentSpawnFailures
+        expr: increase(bos_agent_spawn_failures_total[10m]) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} agent spawn failures in last 10 minutes"

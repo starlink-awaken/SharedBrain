@@ -1,0 +1,37 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: 扩展资产配置文件
+# 外延: 资源定义、扩展管理、插件配置
+# 功能: 定义扩展资产、管理插件资源、配置扩展功能
+# =============================================================================
+
+
+# 注意: 此配置包含用户特定的路径，需要通过环境变量配置
+# BOS_CC_SWITCH_DB - cc-switch 数据库路径
+# BOS_ANTIGRAVITY_CFG - antigravity 配置路径
+#
+# 示例:
+#   export BOS_CC_SWITCH_DB="$HOME/Library/Mobile Documents/com~apple~CloudDocs/SharedConf/CC_Switch/cc-switch.db"
+#   export BOS_ANTIGRAVITY_CFG="$HOME/.antigravity_tools/accounts.json"
+
+tool_id: "cc-switch"
+binary_path: "sqlite3"
+description: "B-OS 资源切换与聚合数据库驱动"
+capabilities: ["resource.discovery", "mcp.inventory"]
+actions:
+  list_mcp_servers:
+    command: "sqlite3 \"$BOS_CC_SWITCH_DB\" 'SELECT id, name, server_config FROM mcp_servers WHERE enabled_claude=1 OR enabled_gemini=1'"
+    desc: "列出 cc-switch 中激活的 MCP 服务器配置"
+  get_pricing:
+    command: "sqlite3 \"$BOS_CC_SWITCH_DB\" 'SELECT * FROM model_pricing'"
+    desc: "获取模型定价元数据"
+---
+tool_id: "antigravity"
+binary_path: "cat"
+description: "Antigravity Tools 账号与 Token 管理器"
+capabilities: ["account.management", "token.telemetry"]
+actions:
+  list_accounts:
+    command: "cat \"$BOS_ANTIGRAVITY_CFG\""
+    desc: "读取 Antigravity 账号全集"

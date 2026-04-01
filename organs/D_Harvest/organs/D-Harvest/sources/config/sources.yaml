@@ -1,0 +1,13 @@
+sources:
+- config:
+    max_items: 30
+    url: https://example.com
+  connector_class: organs.D_Harvest.sources.connectors.web:WebSourceConnector
+  enabled: false
+  extractor_class: organs.D_Harvest.extractors.html:HtmlContentExtractor
+  metadata:
+    category: example
+    priority: low
+  schedule: 0 */1 * * *
+  source_id: example-web
+  type: web

@@ -1,0 +1,12 @@
+{
+  "pid": 54322,
+  "config": {
+    "port": 8082,
+    "memory_limit": "1G",
+    "organs": [
+      "knowledge_graph"
+    ]
+  },
+  "started_at": "2026-03-21T10:43:57.775262",
+  "parent_pid": 28099
+}

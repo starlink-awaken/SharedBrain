@@ -1,0 +1,1 @@
+../../../Z-Spore/engine/capability_registry.py

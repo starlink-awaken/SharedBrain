@@ -1,0 +1,167 @@
+# ---
+# domain: Z-Microkernel
+# layer: microkernel
+# status: active
+# ---
+from __future__ import annotations
+
+import logging
+import time
+from dataclasses import dataclass, field
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+
+    class BaseMembrane:
+        metadata_path = ""
+
+        def __init__(self, **kw: object) -> None:
+            pass
+
+        def get_status(self) -> dict:
+            return {"status": "active"}
+
+        def health_check(self) -> bool:
+            return True
+
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class ReloadableModule:
+    module_id: str
+    version: str
+    path: str
+    loaded_at: float = field(default_factory=time.time)
+    config: dict = field(default_factory=dict)
+
+
+@dataclass
+class ReloadResult:
+    module_id: str
+    success: bool
+    old_version: str
+    new_version: str
+    error: str | None = None
+
+
+class SynapseHotReload(BaseMembrane):
+    """Manages hot-reloading of synapse modules with version history and rollback."""
+
+    def __init__(self, metadata_path: str = "synapse_hot_reload") -> None:
+        super().__init__(metadata_path=metadata_path)
+        self._modules: dict[str, ReloadableModule] = {}
+        self._history: dict[str, list[dict]] = {}
+
+    def register_module(self, mod: ReloadableModule) -> None:
+        self._modules[mod.module_id] = mod
+        self._history.setdefault(mod.module_id, []).append(
+            {
+                "version": mod.version,
+                "config": dict(mod.config),
+                "timestamp": mod.loaded_at,
+                "action": "register",
+            }
+        )
+        logger.info("Registered module %s v%s", mod.module_id, mod.version)
+
+    def reload(
+        self,
+        module_id: str,
+        new_version: str,
+        new_config: dict | None = None,
+    ) -> ReloadResult:
+        if module_id not in self._modules:
+            return ReloadResult(
+                module_id=module_id,
+                success=False,
+                old_version="",
+                new_version=new_version,
+                error=f"Module {module_id!r} not registered",
+            )
+
+        mod = self._modules[module_id]
+        old_version = mod.version
+
+        mod.version = new_version
+        mod.loaded_at = time.time()
+        if new_config is not None:
+            mod.config = dict(new_config)
+
+        self._history[module_id].append(
+            {
+                "version": new_version,
+                "config": dict(mod.config),
+                "timestamp": mod.loaded_at,
+                "action": "reload",
+            }
+        )
+        logger.info("Reloaded module %s: %s → %s", module_id, old_version, new_version)
+        return ReloadResult(
+            module_id=module_id,
+            success=True,
+            old_version=old_version,
+            new_version=new_version,
+        )
+
+    def rollback(self, module_id: str) -> ReloadResult:
+        if module_id not in self._modules:
+            return ReloadResult(
+                module_id=module_id,
+                success=False,
+                old_version="",
+                new_version="",
+                error=f"Module {module_id!r} not registered",
+            )
+
+        history = self._history.get(module_id, [])
+        if len(history) < 2:
+            return ReloadResult(
+                module_id=module_id,
+                success=False,
+                old_version=self._modules[module_id].version,
+                new_version="",
+                error="No previous version to rollback to",
+            )
+
+        mod = self._modules[module_id]
+        old_version = mod.version
+        previous = history[-2]
+
+        mod.version = previous["version"]
+        mod.config = dict(previous["config"])
+        mod.loaded_at = time.time()
+
+        self._history[module_id].append(
+            {
+                "version": mod.version,
+                "config": dict(mod.config),
+                "timestamp": mod.loaded_at,
+                "action": "rollback",
+            }
+        )
+        logger.info("Rolled back module %s: %s → %s", module_id, old_version, mod.version)
+        return ReloadResult(
+            module_id=module_id,
+            success=True,
+            old_version=old_version,
+            new_version=mod.version,
+        )
+
+    def get_version(self, module_id: str) -> str:
+        if module_id not in self._modules:
+            raise KeyError(f"Module {module_id!r} not registered")
+        return self._modules[module_id].version
+
+    def get_history(self, module_id: str) -> list[dict]:
+        if module_id not in self._modules:
+            raise KeyError(f"Module {module_id!r} not registered")
+        return list(self._history.get(module_id, []))
+
+    def is_healthy(self, module_id: str) -> bool:
+        return module_id in self._modules
+
+    def list_modules(self) -> list[ReloadableModule]:
+        return list(self._modules.values())

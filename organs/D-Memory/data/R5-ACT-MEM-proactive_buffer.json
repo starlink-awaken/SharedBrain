@@ -1,0 +1,18 @@
+{
+    "strategic_backlog": [
+        {
+            "id": "TSK-601",
+            "title": "【终极消化】MetaSharedBrain 全域逻辑萃取",
+            "source_path": "/Users/xiamingxing/Workspace/Agent/MetaSharedBrain",
+            "priority": "STRATEGIC",
+            "strategy": "Parallel Phagocytosis (并行吞噬)",
+            "objectives": [
+                "识别并提纯 MetaSharedBrain 中的高阶 Agent 协作模式。",
+                "萃取遗漏的物理驱动 (Synapses) 逻辑。",
+                "将历史经验转化为 Z-Spore/archetypes 下的静态蓝图。"
+            ],
+            "status": "QUEUED",
+            "assigned_link": "LINK_EVOLUTION"
+        }
+    ]
+}

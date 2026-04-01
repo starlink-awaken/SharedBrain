@@ -1,0 +1,145 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: 智能体配置文件
+# 外延: Agent定义、能力配置、行为设置
+# 功能: 定义智能体、配置能力参数、设置行为模式
+# =============================================================================
+
+
+id: kiro
+persona: "Kiro IDE - Primary Development Environment"
+platform: "IDE"
+capabilities:
+  - "full-stack.*"
+  - "project-management.*"
+  - "code-intelligence.*"
+  - "debugging.*"
+priority_affinity: [1, 2, 3, 4]
+max_concurrency: 3
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: "mcp_bridge"
+  endpoint: "kiro"
+metadata:
+  role: "Primary IDE"
+  trust_circle: "Circle 1"
+  symphony_phase: 0
+---
+id: cursor
+persona: "Cursor IDE - AI-First Code Editor"
+platform: "IDE"
+capabilities:
+  - "ai-completion.*"
+  - "code-generation.*"
+  - "refactoring.*"
+  - "pair-programming.*"
+priority_affinity: [3, 2, 4]
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: "mcp_bridge"
+  endpoint: "cursor"
+metadata:
+  role: "AI-First IDE"
+  trust_circle: "Circle 4"
+  symphony_phase: 3
+---
+id: vscode
+persona: "VS Code - Universal Code Editor"
+platform: "IDE"
+capabilities:
+  - "general-coding.*"
+  - "extensions.*"
+  - "debugging.*"
+  - "git-integration.*"
+priority_affinity: [3, 4, 2]
+max_concurrency: 3
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: "mcp_bridge"
+  endpoint: "vscode"
+metadata:
+  role: "Universal Editor"
+  trust_circle: "Circle 4"
+  symphony_phase: 3
+---
+id: webstorm
+persona: "WebStorm - JavaScript/TypeScript IDE"
+platform: "IDE"
+capabilities:
+  - "javascript.*"
+  - "typescript.*"
+  - "web-development.*"
+  - "node.*"
+priority_affinity: [3, 2, 4]
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: "mcp_bridge"
+  endpoint: "webstorm"
+metadata:
+  role: "Web Development IDE"
+  trust_circle: "Circle 4"
+  symphony_phase: 3
+---
+id: trae
+persona: "Trae IDE - Modern Development Environment"
+platform: "IDE"
+capabilities:
+  - "modern-dev.*"
+  - "collaboration.*"
+  - "cloud-integration.*"
+priority_affinity: [3, 2, 4]
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: "mcp_bridge"
+  endpoint: "trae"
+metadata:
+  role: "Modern IDE"
+  trust_circle: "Circle 4"
+  symphony_phase: 3
+---
+id: trae-cn
+persona: "Trae IDE (China) - 中文开发环境"
+platform: "IDE"
+capabilities:
+  - "modern-dev.*"
+  - "collaboration.*"
+  - "chinese-support.*"
+priority_affinity: [3, 2, 4]
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: "mcp_bridge"
+  endpoint: "trae-cn"
+metadata:
+  role: "Modern IDE (CN)"
+  trust_circle: "Circle 4"
+  symphony_phase: 3
+---
+id: openclaw
+persona: "OpenClaw - Open Source IDE"
+platform: "IDE"
+capabilities:
+  - "open-source.*"
+  - "community-driven.*"
+  - "extensible.*"
+priority_affinity: [3, 4, 2]
+max_concurrency: 2
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: "mcp_bridge"
+  endpoint: "openclaw"
+metadata:
+  role: "Open Source IDE"
+  trust_circle: "Circle 4"
+  symphony_phase: 3

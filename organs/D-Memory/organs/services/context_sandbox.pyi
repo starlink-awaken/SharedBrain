@@ -1,0 +1,16 @@
+from pathlib import Path
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Memory.organs.config import BosConfig as BosConfig
+
+class BaseMembrane:
+    def __init__(self, *args, **kwargs) -> None: ...
+
+class ContextSandbox(BaseMembrane):
+    root: Incomplete
+    def __init__(self, sandbox_root: Path | None = None) -> None: ...
+    def store_trace(self, task_id: str, content: str) -> str: ...
+    def get_snippet(self, handle: str, query: str, context_lines: int = 5) -> str: ...
+    def list_artifacts(self, task_id: str) -> list[str]: ...

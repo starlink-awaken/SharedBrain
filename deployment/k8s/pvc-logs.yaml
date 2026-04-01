@@ -1,0 +1,21 @@
+# ---
+# B-OS Log Persistence PVC  (OPS-LOG-01)
+# ───────────────────────────────────────
+# Replaces the ephemeral emptyDir volume previously used for /app/logs.
+# Logs now survive Pod restarts and can be scraped by external log collectors.
+# Size: 20 Gi (adjust storageClassName to match your cluster's provisioner).
+# ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bos-logs-pvc
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain-bos
+    component: logging
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: standard

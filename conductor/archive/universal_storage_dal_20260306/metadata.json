@@ -1,0 +1,8 @@
+{
+  "track_id": "universal_storage_dal_20260306",
+  "type": "refactor",
+  "status": "completed",
+  "created_at": "2026-03-06T00:00:00Z",
+  "updated_at": "2026-03-06T00:00:00Z",
+  "description": "存储统一抽象与分布式架构演进: Abstract all local databases and file systems into a unified Data Access Layer (DAL) to prepare for distributed storage migration."
+}

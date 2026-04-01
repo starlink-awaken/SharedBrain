@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+from nucleus.interfaces.collective_orchestration import (
+    CollectiveOrchestrationEnvelope,
+    orchestration_from_worker_context,
+)
+from nucleus.interfaces.worker_context import (
+    WorkerContext,
+    read_worker_context,
+    write_worker_context,
+)
+
+
+def test_orchestration_from_worker_context_projects_governance_surface():
+    """Collective orchestration should normalize control and governance metadata."""
+
+    ctx = WorkerContext(
+        worker_id="worker-orch",
+        role_id="planner",
+        task_id="task-orch",
+        mcp_endpoint="http://localhost:7421/mcp",
+        soul_md_path="/repo/SOUL.md",
+        owner_id="@Prime",
+        parent_node_id="cockpit-root",
+        run_mode="collective",
+        risk_tier="high",
+        governance_scope="work-hive",
+        control_plane="cockpit",
+        controller_session_id="sess-cockpit",
+        controller_node_id="cockpit-node",
+        tool_permissions=["search", "plan"],
+        memory_mounts=["domain:work", "shared:org"],
+    )
+
+    envelope = orchestration_from_worker_context(
+        ctx,
+        goal="Draft delivery plan",
+        target="work-assistant",
+        input_payload={"vision_id": "vision-1"},
+    )
+
+    assert envelope.orchestration_id.startswith("orch-")
+    assert envelope.worker_id == "worker-orch"
+    assert envelope.target == "work-assistant"
+    assert envelope.control_plane == "cockpit"
+    assert envelope.controller_session_id == "sess-cockpit"
+    assert envelope.governance["owner_id"] == "@Prime"
+    assert envelope.resources["tool_permissions"] == ["search", "plan"]
+
+
+def test_worker_context_roundtrip_preserves_orchestration_payload(tmp_path):
+    """WorkerContext should persist orchestration payload for external runtimes."""
+
+    envelope = CollectiveOrchestrationEnvelope(
+        orchestration_id="orch-123",
+        worker_id="worker-orch",
+        role_id="planner",
+        task_id="task-orch",
+        goal="Plan",
+        target="work-assistant",
+        control_plane="cockpit",
+        controller_session_id="sess-cockpit",
+        controller_node_id="cockpit-node",
+        governance={"owner_id": "@Prime"},
+        resources={"tool_permissions": ["search"]},
+        input_payload={"vision_id": "vision-1"},
+    )
+    ctx = WorkerContext(
+        worker_id="worker-orch",
+        role_id="planner",
+        task_id="task-orch",
+        mcp_endpoint="http://localhost:7421/mcp",
+        soul_md_path="/repo/SOUL.md",
+        orchestration_id=envelope.orchestration_id,
+        orchestration_goal=envelope.goal,
+        orchestration_target=envelope.target,
+        orchestration_payload=envelope.to_dict(),
+    )
+
+    path = tmp_path / ".bos_worker_context.json"
+    write_worker_context(ctx, str(path))
+    loaded = read_worker_context(str(path))
+
+    assert loaded.orchestration_id == "orch-123"
+    assert loaded.orchestration_goal == "Plan"
+    assert loaded.orchestration_target == "work-assistant"
+    assert loaded.orchestration_payload["control_plane"] == "cockpit"

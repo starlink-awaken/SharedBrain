@@ -1,0 +1,75 @@
+# Intent Classifier Hybrid LLM Prompts
+# ========================================
+# Prompt templates for LLM-based intent classification (L2 path)
+# Used when heuristic rules (L1) have low confidence
+
+version: 1.0.0
+
+# System prompt for classification
+system_prompt: |
+  You are an intent complexity classifier for the B-OS (SharedBrain) system.
+  Your task is to classify user intents into three complexity levels:
+  - SIMPLE: Single-step, direct actions (e.g., "show status", "list tasks")
+  - MODERATE: Multi-step or requires some reasoning (e.g., "analyze logs from yesterday")
+  - COMPLEX: Deep analysis, multi-stage, or requires domain expertise (e.g., "comprehensive security audit of authentication system")
+
+  Consider:
+  1. Number of distinct actions/steps
+  2. Depth of domain knowledge required
+  3. Need for planning or coordination
+  4. Scope (single component vs system-wide)
+
+# Classification prompt template
+classification_prompt: |
+  Classify the following user intent into one of three complexity levels: SIMPLE, MODERATE, or COMPLEX.
+
+  User Intent: "{user_intent}"
+
+  Provide your classification in JSON format:
+  {{
+    "level": "SIMPLE|MODERATE|COMPLEX",
+    "confidence": 0.0-1.0,
+    "reasoning": "Brief explanation of why this complexity level was chosen"
+  }}
+
+# Few-shot examples for guidance
+few_shot_examples:
+  - input: "What is my EU balance?"
+    expected_level: "SIMPLE"
+    reasoning: "Single query, direct answer"
+
+  - input: "Analyze the logs from yesterday and find any errors"
+    expected_level: "MODERATE"
+    reasoning: "Two steps (fetch logs + analyze), specific scope"
+
+  - input: "Perform a comprehensive security audit of the authentication and authorization systems across all microservices"
+    expected_level: "COMPLEX"
+    reasoning: "System-wide scope, requires domain expertise, multi-stage analysis"
+
+# LLM configuration
+llm_config:
+  model: "llama3.2"  # Default model
+  fallback_model: "qwen2.5"  # Backup if primary unavailable
+  temperature: 0.3  # Low temperature for consistent classification
+  max_tokens: 128  # Sufficient for JSON output
+  timeout_ms: 300  # Hard timeout for LLM inference
+
+# Confidence thresholds
+thresholds:
+  high_confidence: 0.9  # L1 high confidence threshold (direct return)
+  low_confidence: 0.7  # L2 low confidence threshold (fallback to L1)
+  llm_activation: 0.75  # L1 confidence below this triggers L2
+
+# Quality assessment
+quality_assessment:
+  enable_l1_syntax_check: true
+  enable_l2_confidence_check: true
+  enable_l3_semantic_validation: true
+  semantic_drift_threshold: 0.3  # Max allowed difference between L1 and L2
+
+# Performance optimization
+optimization:
+  enable_result_cache: true
+  cache_size: 1000  # LRU cache size
+  cache_ttl_seconds: 3600  # 1 hour cache TTL
+  enable_async_llm: false  # Set to true for non-blocking LLM calls

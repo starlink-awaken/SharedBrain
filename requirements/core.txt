@@ -1,0 +1,8 @@
+# SharedBrain B-OS Core Dependencies
+# ==========================================
+# 核心运行时依赖（基于 base）
+# 安装: pip install -r requirements/core.txt
+#
+-r base.txt
+
+# 核心运行时额外依赖（当前暂无，预留扩展）

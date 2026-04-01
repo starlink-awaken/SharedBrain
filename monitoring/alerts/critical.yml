@@ -1,0 +1,70 @@
+---
+# Critical Alerts for SharedBrain B-OS
+# These alerts require immediate attention
+
+alerts:
+  - name: StateMgmtDatabaseFull
+    severity: critical
+    condition: |
+      statemgmt_db_size_bytes / statemgmt_db_max_size_bytes > 0.9
+    duration: 5m
+    summary: "StateMgmt database is over 90% full"
+    description: |
+      The StateMgmt database is at {{ $value | humanizePercentage }} capacity.
+      Immediate action required to prevent write failures.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/statemgmt-database-full"
+
+  - name: DHTRingInconsistent
+    severity: critical
+    condition: |
+      dht_ring_consistency_score < 1.0
+    duration: 2m
+    summary: "DHT ring consistency check failed"
+    description: |
+      The DHT ring has inconsistent state across nodes.
+      This may cause routing failures.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/dht-ring-inconsistent"
+
+  - name: LLMProviderUnavailable
+    severity: critical
+    condition: |
+      llm_provider_health == 0
+    duration: 5m
+    summary: "LLM provider is unavailable"
+    description: |
+      The LLM provider (Ollama) is not responding.
+      Intent classification will fall back to rule-based only.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/llm-provider-unavailable"
+
+  - name: FederationAllNodesDown
+    severity: critical
+    condition: |
+      dht_node_count == 1
+    duration: 1m
+    summary: "All remote federation nodes are down"
+    description: |
+      Only the local node remains in the federation ring.
+      Cross-node routing is unavailable.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/federation-all-nodes-down"
+
+  - name: HighTransitionFailureRate
+    severity: critical
+    condition: |
+      rate(statemgmt_failed_transitions[5m]) / rate(statemgmt_transition_count[5m]) > 0.1
+    duration: 5m
+    summary: "State transition failure rate is high"
+    description: |
+      More than 10% of state transitions are failing.
+      Check database health and disk space.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/high-transition-failure-rate"
+
+  - name: BOSDaemonDown
+    severity: critical
+    condition: |
+      up{job="bos-daemon"} == 0
+    duration: 1m
+    summary: "B-OS daemon is down"
+    description: |
+      The B-OS daemon is not responding to health checks.
+      All services are unavailable.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/bos-daemon-down"

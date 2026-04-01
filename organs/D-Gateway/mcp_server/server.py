@@ -1,0 +1,491 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+"""
+
+from __future__ import annotations
+
+import importlib
+import logging
+import os
+import sqlite3
+import time
+import uuid
+
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
+_log = logging.getLogger(__name__)
+
+import random
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ System_Bus
+# 内涵 ≝ {Routing, Scheduling, Communication}
+# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
+# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
+# =============================================================================
+
+"""
+---
+Type: Infrastructure
+Status: ACTIVE
+Version: 2.0.0
+Owner: '@Prime'
+Summary: 'B-OS Built-in MCP Server (FastMCP)'
+Authority: organs/D-Gateway/AGENTS.md
+---
+"""
+
+# In B-OS, we use the mcp library to expose our internal bus to external tools
+try:
+    from mcp.server.fastmcp import FastMCP
+except ImportError:
+    _log.warning("Warning: mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
+
+    class FastMCP:  # type: ignore[no-redef]
+        """Minimal import-safe fallback when the optional mcp package is absent."""
+
+        def __init__(self, _name: str) -> None:
+            self._name = _name
+
+        def tool(self):  # type: ignore[no-untyped-def]
+            def decorator(func):  # type: ignore[no-untyped-def]
+                return func
+
+            return decorator
+
+        def run(self, *args, **kwargs) -> None:  # type: ignore[no-untyped-def]
+            raise RuntimeError("mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
+
+
+# Centralize the SQLite DB path for the entire B-OS Swarm
+DB_PATH = str(ProjectPaths.get_db_path("core", "mcp_messages.db"))
+
+# Initialize FastMCP server
+mcp = FastMCP("bos-agent-router")
+
+
+def _get_connection(max_retries=5) -> sqlite3.Connection:
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+
+    for attempt in range(max_retries):
+        try:
+            conn = sqlite3.connect(DB_PATH, timeout=30.0)
+            conn.execute("PRAGMA busy_timeout=30000")
+            conn.isolation_level = None  # Set to None to execute PRAGMA
+            try:
+                conn.execute("PRAGMA journal_mode=DELETE")
+            except sqlite3.OperationalError:
+                pass  # Ignore if already in other mode
+            conn.isolation_level = ""  # Restore autocommit
+            conn.execute("PRAGMA synchronous=NORMAL")
+            conn.row_factory = sqlite3.Row
+            return managed_connection(conn)
+        except sqlite3.OperationalError as e:
+            if "locked" in str(e) and attempt < max_retries - 1:
+                sleep_time = (2**attempt) * 0.1 + random.uniform(0, 0.1)
+                time.sleep(sleep_time)
+                continue
+            raise  # If it's not a lock, or we ran out of retries, crash loud.
+    raise sqlite3.OperationalError(f"Database locked after {max_retries} retries")
+
+
+def _load_cross_domain_attr(module_path: str, attr_name: str):
+    """Load a cross-organ attribute lazily while preserving import-safe failures."""
+    try:
+        module = importlib.import_module(module_path)
+        return getattr(module, attr_name)
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError(f"Unable to load {attr_name} from {module_path}") from exc
+
+
+def _load_optional_cross_domain_attr(module_path: str, attr_name: str):
+    try:
+        return _load_cross_domain_attr(module_path, attr_name)
+    except ImportError:
+        return None
+
+
+@mcp.tool()
+def agent_send(
+    source: str, target: str, phase: int, summary: str, content: str, constraints: str = ""
+) -> str:
+    """
+    Send a HANDOVER message to another agent via the B-OS inbox.
+    """
+    msg_id = f"msg_{uuid.uuid4().hex[:8]}"
+
+    with _get_connection() as conn:
+        conn.execute(
+            """
+            INSERT INTO messages (id, source, target, phase, summary, content, constraints, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+        """,
+            (msg_id, source, target, phase, summary, content, constraints, time.time()),
+        )
+
+    return f"Message routed to {target}. Message ID: {msg_id}"
+
+
+@mcp.tool()
+def agent_receive(target: str, mark_read: bool = True) -> str:
+    """
+    Read pending messages that have ALL their dependencies met.
+    Uses atomic transaction to prevent race conditions.
+    """
+    messages = []
+    with _get_connection() as conn:
+        conn.execute("BEGIN EXCLUSIVE")
+        try:
+            cursor = conn.cursor()
+            # The Mathematically Sound Query: Find pending messages where NO dependencies exist that are NOT processed.
+            cursor.execute(
+                """
+                SELECT m.* FROM messages m
+                WHERE m.status = 'pending' AND m.target = ?
+                AND NOT EXISTS (
+                    SELECT 1 FROM message_dependencies d
+                    JOIN messages dep ON d.depends_on_id = dep.id
+                    WHERE d.message_id = m.id AND dep.status != 'processed'
+                )
+                ORDER BY m.created_at ASC
+            """,
+                (target,),
+            )
+
+            rows = cursor.fetchall()
+            messages = [dict(row) for row in rows]
+
+            if mark_read and messages:
+                msg_ids = [m["id"] for m in messages]
+                cursor.execute(
+                    f"UPDATE messages SET status = 'read' WHERE id IN ({','.join(['?'] * len(msg_ids))})",
+                    msg_ids,
+                )
+            conn.commit()
+        except (sqlite3.Error, TypeError, ValueError) as e:
+            conn.rollback()
+            raise e
+
+    # Format beautifully for the LLM client
+    output = [f"Inbox for [{target}]: {len(messages)} new message(s)"]
+    for i, m in enumerate(messages, 1):
+        output.append(f"\n--- Message {i} (ID: {m['id']}) ---")
+        output.append(f"From:  {m['source']}")
+        output.append(f"Phase: Symphony Phase {m['phase']}")
+        output.append(f"Task:  {m['summary']}")
+        if m["constraints"]:
+            output.append(f"Constraints: {m['constraints']}")
+        output.append(f"\nContent:\n{m['content']}")
+
+    return "\n".join(output)
+
+
+# [PB-5] Lazy import — avoid cross-organ module-level coupling.
+def _get_global_forge():
+    """Lazy import to avoid cross-organ coupling with D-Genesis."""
+    return _load_optional_cross_domain_attr(
+        "organs.D_Genesis.organs.evolution_forge",
+        "global_forge",
+    )
+
+
+@mcp.tool()
+def agent_ack(
+    message_id: str, consumed_eu: float = 0.0, final_content: str = "", failed: bool = False
+) -> str:
+    """
+    Mark a message as processed. If failed=True, marks it as 'failed' and cascades 'cancelled' to dependents.
+    """
+    with _get_connection() as conn:
+        conn.execute("BEGIN EXCLUSIVE")
+        try:
+            cursor = conn.execute(
+                "SELECT source, content FROM messages WHERE id = ?", (message_id,)
+            )
+            row = cursor.fetchone()
+            if row:
+                source = row["source"]
+                content_to_eval = final_content if final_content else row["content"]
+                forge = _get_global_forge()
+                if forge and not failed:
+                    try:
+                        forge.evaluate_and_update_roster(
+                            message_id, source, content_to_eval, consumed_eu
+                        )
+                    except (TypeError, ValueError, AttributeError, RuntimeError):
+                        pass
+
+            new_status = "failed" if failed else "processed"
+            cursor = conn.execute(
+                "UPDATE messages SET status = ? WHERE id = ?", (new_status, message_id)
+            )
+
+            if cursor.rowcount == 0:
+                conn.rollback()
+                return f"Error: Message ID '{message_id}' not found."
+
+            # Fail-Fast Cascade: If this node failed, all downstream nodes mathematically CANNOT run.
+            if failed:
+                _cascade_cancel(conn, message_id)
+
+            conn.commit()
+            return f"Success: Message '{message_id}' marked as {new_status}."
+        except (sqlite3.Error, TypeError, ValueError) as e:
+            conn.rollback()
+            return f"Error: {e}"
+
+
+def _cascade_cancel(conn, failed_msg_id: str):
+    """Recursively cancels all messages that depend on a failed message."""
+    cursor = conn.cursor()
+    # Find immediate dependents
+    cursor.execute(
+        "SELECT message_id FROM message_dependencies WHERE depends_on_id = ?", (failed_msg_id,)
+    )
+    dependents = [row["message_id"] for row in cursor.fetchall()]
+
+    for dep_id in dependents:
+        # Mark as cancelled if it is currently pending or read
+        cursor.execute(
+            "UPDATE messages SET status = 'cancelled' WHERE id = ? AND status IN ('pending', 'read')",
+            (dep_id,),
+        )
+        if cursor.rowcount > 0:
+            # Recurse down the graph
+            _cascade_cancel(conn, dep_id)
+
+
+@mcp.tool()
+def workflow_status() -> str:
+    """
+    Show the current Symphony workflow state and pending messages.
+    """
+    with _get_connection() as conn:
+        cursor = conn.cursor()
+
+        # Get pending count by target
+        cursor.execute(
+            "SELECT target, COUNT(*) as count FROM messages WHERE status IN ('pending', 'read') GROUP BY target"
+        )
+        pending_stats = {row["target"]: row["count"] for row in cursor.fetchall()}
+
+        # Get recently processed
+        cursor.execute(
+            "SELECT id, source, target, summary FROM messages WHERE status = 'processed' ORDER BY created_at DESC LIMIT 5"
+        )
+        recent = [dict(r) for r in cursor.fetchall()]
+
+    output = ["=== B-OS Symphony Workflow Status ==="]
+
+    if pending_stats:
+        output.append("\n[Pending Workloads]")
+        for agent, count in pending_stats.items():
+            output.append(f" - {agent}: {count} message(s) waiting")
+    else:
+        output.append("\n[Pending Workloads] - Idle")
+
+    if recent:
+        output.append("\n[Recently Completed]")
+        for r in recent:
+            output.append(f" - {r['source']} -> {r['target']}: {r['summary']}")
+
+    return "\n".join(output)
+
+
+@mcp.tool()
+def read_memory(uri: str, token: str) -> str:
+    """Read long-term memory for your specific role. Requires cryptographic token."""
+    try:
+        global_memory_gateway = _load_cross_domain_attr(
+            "organs.D_Memory.organs.memory_gateway",
+            "global_memory_gateway",
+        )
+        memories = global_memory_gateway.read_memory(uri, token)
+        if not memories:
+            return "No memories found."
+
+        output = [f"--- Memories for {uri} ---"]
+        for m in memories:
+            output.append(f"[{m['timestamp']}] {m['content']}")
+        return "\n".join(output)
+    except (PermissionError, ImportError) as e:
+        return f"CRITICAL SECURITY ALERT: {e}"
+    except (TypeError, ValueError, OSError, RuntimeError) as e:
+        return f"Error: {e}"
+
+
+@mcp.tool()
+def write_memory(uri: str, token: str, content: str) -> str:
+    """Write to your role's long-term memory. Requires cryptographic token."""
+    try:
+        if "vss" in uri:
+            global_vector_gateway = _load_cross_domain_attr(
+                "organs.D_Memory.organs.vector_memory_gateway",
+                "global_vector_gateway",
+            )
+            mem_id = global_vector_gateway.write_memory(uri, token, content)
+            return f"Vector Memory successfully crystallized. ID: {mem_id}"
+        else:
+            global_memory_gateway = _load_cross_domain_attr(
+                "organs.D_Memory.organs.memory_gateway",
+                "global_memory_gateway",
+            )
+            mem_id = global_memory_gateway.write_memory(uri, token, content)
+            return f"Memory successfully crystallized. ID: {mem_id}"
+    except (PermissionError, ImportError) as e:
+        return f"CRITICAL SECURITY ALERT: {e}"
+    except (TypeError, ValueError, OSError, RuntimeError) as e:
+        return f"Error: {e}"
+
+
+@mcp.tool()
+def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
+    """
+    Perform a semantic vector search on your long-term memory.
+    Requires cryptographic token. Use this to find relevant past experiences or codebase context.
+    """
+    try:
+        global_vector_gateway = _load_cross_domain_attr(
+            "organs.D_Memory.organs.vector_memory_gateway",
+            "global_vector_gateway",
+        )
+        memories = global_vector_gateway.search_memory(uri, token, query, limit)
+        if not memories:
+            return f"No relevant memories found for query: '{query}'."
+
+        output = [f"--- Semantic Search Results for: '{query}' ---"]
+        for m in memories:
+            score = round((1.0 - m["distance"]) * 100, 2)  # rough percentage
+            output.append(f"[{m['timestamp']}] [Match: {score}%] {m['content']}")
+        return "\n".join(output)
+    except (PermissionError, ImportError) as e:
+        return f"CRITICAL SECURITY ALERT: {e}"
+    except (TypeError, ValueError, OSError, RuntimeError) as e:
+        return f"Error: {e}"
+
+
+@mcp.tool()
+def read_bos_memory(uri: str) -> str:
+    """
+    Read a specific artifact from the Holographic Blackboard (D-Memory).
+    URI format: bos://memory/workspace/{task_id}/{artifact_name}
+    """
+    try:
+        HoloMemory = _load_cross_domain_attr("organs.D_Memory.organs.holo_memory", "HoloMemory")
+        memory = HoloMemory()
+        content = memory.read(uri)
+        if content is None:
+            return f"Artifact not found at URI: {uri}"
+        return content
+    except (ImportError, OSError, TypeError, AttributeError) as e:
+        return f"Error reading BOS memory: {e}"
+
+
+@mcp.tool()
+def write_bos_memory(uri: str, content: str) -> str:
+    """
+    Write an artifact to the Holographic Blackboard (D-Memory).
+    URI format: bos://memory/workspace/{task_id}/{artifact_name}
+    """
+    try:
+        HoloMemory = _load_cross_domain_attr("organs.D_Memory.organs.holo_memory", "HoloMemory")
+        memory = HoloMemory()
+        # Write to working memory, then consolidate to LTM
+        memory.write(key=uri, value=content, sacred=True)
+        memory.consolidate(uri)
+        return f"Successfully wrote artifact to {uri}"
+    except (ImportError, OSError, TypeError, AttributeError) as e:
+        return f"Error writing BOS memory: {e}"
+
+
+@mcp.tool()
+def governance_submit(
+    workflow_type: str,
+    domain: str,
+    action: str,
+    payload: dict,
+    requester: str = "mcp_client",
+) -> dict:
+    """Submit a governance approval request via ApprovalRouter.
+
+    Args:
+        workflow_type: Type of governance workflow (e.g., 'high_risk_action', 'data_access')
+        domain: Domain requesting approval (e.g., 'D-Memory', 'D-Execution')
+        action: Action requiring approval
+        payload: Action payload/context
+        requester: Identifier of the requesting agent
+
+    Returns:
+        dict with 'request_id', 'status', and 'message'
+    """
+    try:
+        ApprovalRouter = _load_cross_domain_attr(
+            "organs.D_Governance.organs.approval_router",
+            "ApprovalRouter",
+        )
+        router = ApprovalRouter()
+        enriched_payload = {
+            "workflow_type": workflow_type,
+            "domain": domain,
+            "action": action,
+            **payload,
+        }
+        result = router.submit_request(
+            request_type=workflow_type,
+            payload=enriched_payload,
+            requester=requester,
+        )
+        return {"request_id": result.id, "status": result.status, "message": "submitted"}
+    except Exception as e:  # noqa: BLE001 — governance_submit must never propagate
+        return {"error": str(e), "status": "failed"}
+
+
+def run(transport: str = "stdio", port: int | None = None):
+    if port is None:
+        port = int(os.environ.get("BOS_MCP_SSE_PORT", 7421))
+    if transport == "stdio":
+        mcp.run()
+    elif transport == "sse":
+        mcp.run(transport="sse", host="0.0.0.0", port=port)
+    else:
+        raise ValueError(f"Unknown transport: {transport}. Use 'stdio' or 'sse'.")
+
+
+if __name__ == "__main__":
+    import argparse
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs):
+            pass
+
+    parser = argparse.ArgumentParser(description="B-OS MCP Server")
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "sse"],
+        default="stdio",
+        help="Transport mode: stdio (default) or sse (HTTP/SSE)",
+    )
+    parser.add_argument("--host", default="0.0.0.0", help="Host for SSE mode")
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("BOS_MCP_SSE_PORT", 7421)),
+        help="Port for SSE mode",
+    )
+    args = parser.parse_args()
+
+    if args.transport == "stdio":
+        mcp.run()
+    else:
+        mcp.run(transport="sse", host=args.host, port=args.port)

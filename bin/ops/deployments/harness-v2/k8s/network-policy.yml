@@ -1,0 +1,182 @@
+# =============================================================================
+# Harness V2 NetworkPolicy Configuration
+# 修复 DEFECT-D03: NetworkPolicy 缺失
+# =============================================================================
+
+---
+# 默认拒绝所有入站流量
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: harness-default-deny-ingress
+  namespace: harness-v2
+  labels:
+    app.kubernetes.io/name: harness-v2
+    app.kubernetes.io/version: "2.0.0"
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: sharedbrain
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+
+---
+# 默认拒绝所有出站流量
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: harness-default-deny-egress
+  namespace: harness-v2
+  labels:
+    app.kubernetes.io/name: harness-v2
+    app.kubernetes.io/version: "2.0.0"
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: sharedbrain
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+
+---
+# Harness 应用网络策略 - 允许特定流量
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: harness-allow-policy
+  namespace: harness-v2
+  labels:
+    app.kubernetes.io/name: harness-v2
+    app.kubernetes.io/version: "2.0.0"
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: sharedbrain
+spec:
+  podSelector:
+    matchLabels:
+      app: harness-v2
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # 允许来自同命名空间的流量 (内部服务调用)
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 7420
+        - protocol: TCP
+          port: 9090
+
+    # 允许健康检查和指标采集
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: monitoring
+      ports:
+        - protocol: TCP
+          port: 9090
+
+  egress:
+    # 允许 DNS 解析
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+    # 允许访问 Kubernetes API (用于 RBAC 操作)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
+    # 允许访问 Ollama 服务
+    - to:
+        - podSelector:
+            matchLabels:
+              app: ollama
+      ports:
+        - protocol: TCP
+          port: 11434
+
+    # 允许访问 Prometheus
+    - to:
+        - podSelector:
+            matchLabels:
+              app: prometheus
+      ports:
+        - protocol: TCP
+          port: 9090
+
+---
+# Prometheus 网络策略
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: prometheus-allow-policy
+  namespace: harness-v2
+  labels:
+    app.kubernetes.io/name: harness-v2
+    app.kubernetes.io/version: "2.0.0"
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: sharedbrain
+spec:
+  podSelector:
+    matchLabels:
+      app: prometheus
+  policyTypes:
+    - Ingress
+  ingress:
+    # 允许 Harness 应用推送指标
+    - from:
+        - podSelector:
+            matchLabels:
+              app: harness-v2
+      ports:
+        - protocol: TCP
+          port: 9090
+
+    # 允许 Grafana 访问
+    - from:
+        - podSelector:
+            matchLabels:
+              app: grafana
+      ports:
+        - protocol: TCP
+          port: 9090
+
+---
+# Grafana 网络策略
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: grafana-allow-policy
+  namespace: harness-v2
+  labels:
+    app.kubernetes.io/name: harness-v2
+    app.kubernetes.io/version: "2.0.0"
+    app.kubernetes.io/component: security
+    app.kubernetes.io/part-of: sharedbrain
+spec:
+  podSelector:
+    matchLabels:
+      app: grafana
+  policyTypes:
+    - Ingress
+  ingress:
+    # 允许外部访问 UI
+    - ports:
+        - protocol: TCP
+          port: 3000
+
+    # 允许访问 Prometheus 数据源
+    - from:
+        - podSelector:
+            matchLabels:
+              app: grafana
+      ports:
+        - protocol: TCP
+          port: 3000

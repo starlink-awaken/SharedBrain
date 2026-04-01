@@ -1,0 +1,19 @@
+# D-Memory Domain Dependencies
+# ==========================================
+# 知识记忆域专用依赖（向量计算、语义搜索、图算法）
+# 安装: pip install -r requirements/memory.txt
+#
+-r core.txt
+
+# Vector Operations
+numpy>=1.26.0,<3.0.0
+transformers>=4.30.0,<5.0.0
+
+# Tree-sitter for AST parsing (Enhanced NKS)
+tree-sitter>=0.21.0
+tree-sitter-python>=0.21.0
+tree-sitter-javascript>=0.21.0
+tree-sitter-typescript>=0.21.0
+
+# Graph algorithms
+networkx>=3.0

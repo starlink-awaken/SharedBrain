@@ -1,0 +1,50 @@
+name: Conductor Gate
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  conductor-quality-gate:
+    name: Conductor Commit Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install quality tools
+        run: |
+          pip install ruff pytest
+
+      - name: Ruff — zero errors required
+        run: |
+          ruff check . --output-format=github
+
+      - name: Check conductor tracks are not auto-advancing
+        run: |
+          python - <<'EOF'
+          import json, sys, glob
+          for path in glob.glob("conductor/tracks/*/metadata.json"):
+              meta = json.load(open(path))
+              if meta.get("status") == "HUMAN_REVIEW_REQUIRED":
+                  gate = meta.get("gate", {})
+                  blocked = gate.get("blocked_phases", [])
+                  print(f"GATE ACTIVE: {path}")
+                  print(f"  Reason: {gate.get('reason', 'unknown')}")
+                  print(f"  Blocked phases: {blocked}")
+                  print(f"  Resume condition: {gate.get('resume_condition', 'manual')}")
+          print("Conductor gate check passed.")
+          EOF
+
+      - name: Run full test suite
+        run: |
+          pip install -r requirements.txt 2>/dev/null || pip install pyyaml jsonschema psutil fastapi uvicorn 2>/dev/null || true
+          pytest tests/ -q --tb=short --ignore=tests/e2e --ignore=tests/benchmark

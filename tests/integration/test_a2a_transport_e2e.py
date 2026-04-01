@@ -1,0 +1,70 @@
+# ---
+# domain: integration
+# layer: test
+# status: active
+# ---
+from __future__ import annotations
+
+import pytest
+
+from nucleus.Z_Spore.engine.message_transport import (
+    deliver,
+    receive,
+    register_agent,
+    unregister_agent,
+)
+
+
+@pytest.mark.asyncio
+async def test_two_agents_can_exchange_messages():
+    """End-to-end: agent A sends to agent B, agent B receives."""
+    register_agent("agent_A")
+    register_agent("agent_B")
+
+    frame = {"jsonrpc": "2.0", "method": "test.ping", "params": {"msg": "hello"}, "id": 1}
+
+    delivered = await deliver("agent_B", frame)
+    assert delivered is True
+
+    received = await receive("agent_B", timeout=1.0)
+    assert received is not None
+    assert received["method"] == "test.ping"
+    assert received["params"]["msg"] == "hello"
+
+    unregister_agent("agent_A")
+    unregister_agent("agent_B")
+
+
+@pytest.mark.asyncio
+async def test_deliver_to_unregistered_agent_returns_false():
+    """Delivering to unknown agent must return False, not raise."""
+    result = await deliver("nonexistent_agent_xyz", {"method": "test"})
+    assert result is False
+
+
+@pytest.mark.asyncio
+async def test_receive_timeout_returns_none():
+    """Receive with no messages must return None after timeout."""
+    register_agent("idle_agent")
+    result = await receive("idle_agent", timeout=0.1)
+    assert result is None
+    unregister_agent("idle_agent")
+
+
+@pytest.mark.asyncio
+async def test_a2a_protocol_send_uses_transport():
+    """A2AProtocol.send_request() must deliver via transport when target registered."""
+    from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol
+
+    register_agent("target_agent")
+
+    protocol = A2AProtocol()
+    result = await protocol.send_request("target_agent", "test.method", {"key": "val"})
+
+    # Must report delivered (not return raw frame)
+    assert isinstance(result, dict)
+    # Target queue must have the frame
+    msg = await receive("target_agent", timeout=1.0)
+    assert msg is not None
+
+    unregister_agent("target_agent")

@@ -1,0 +1,31 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: 智能体配置文件
+# 外延: Agent定义、能力配置、行为设置
+# 功能: 定义智能体、配置能力参数、设置行为模式
+# =============================================================================
+
+
+id: warp
+persona: Warp - Modern Terminal IDE
+platform: TERMINAL
+capabilities:
+- terminal.*
+- shell-scripting.*
+- devops.*
+- command-line.*
+priority_affinity:
+- 3
+- 4
+- 2
+max_concurrency: 3
+heartbeat_interval: 10.0
+poll_interval: 2.0
+handler:
+  type: mcp_bridge
+  endpoint: warp
+metadata:
+  role: Terminal IDE
+  trust_circle: Circle 4
+  symphony_phase: 3

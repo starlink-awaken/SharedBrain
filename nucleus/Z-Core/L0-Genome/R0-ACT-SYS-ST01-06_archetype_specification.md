@@ -1,0 +1,1 @@
+../../Z-Spore/dna/R0-ACT-SYS-ST01-06_archetype_specification.md

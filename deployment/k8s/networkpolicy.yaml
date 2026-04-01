@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sharedbrain-bos-netpol
+  namespace: sharedbrain
+spec:
+  podSelector:
+    matchLabels:
+      app: sharedbrain-bos
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - ports:
+    - protocol: TCP
+      port: 7420
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 7421
+  egress:
+  - ports:
+    - protocol: TCP
+      port: 443  # HTTPS to LLM APIs
+    - protocol: TCP
+      port: 53   # DNS
+    - protocol: UDP
+      port: 53

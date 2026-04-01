@@ -1,0 +1,113 @@
+# .github/workflows/doc-alignment-verify.yml
+name: 文档 - 实现验证
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**/*.md'
+      - '**/*.py'
+  push:
+    branches: [main]
+  schedule:
+    # 每周一运行
+    - cron: '0 2 * * 1'
+
+jobs:
+  verify-doc-alignment:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml
+
+      - name: 运行扫描
+        run: |
+          python -m docs.tools.cli scan \
+            --docs docs \
+            --code . \
+            --output .doc-alignment-output \
+            --skip-tests
+
+      - name: 生成差异报告
+        run: |
+          python -m docs.tools.cli diff \
+            --doc-ast .doc-alignment-output/doc-ast.json \
+            --impl-manifest .doc-alignment-output/impl-manifest.json \
+            --output .doc-alignment-output/diff-report.json
+
+      - name: 运行验证
+        run: |
+          python -m docs.tools.cli verify \
+            --threshold 90 \
+            --fail-on type_b \
+            --input .doc-alignment-output/diff-report.json \
+            --output verify-result.json
+
+      - name: 生成人类可读报告
+        run: |
+          python -m docs.tools.cli report \
+            --input .doc-alignment-output/diff-report.json \
+            --output docs/25-implementation/active/doc-alignment-report.md \
+            --format markdown
+
+      - name: 上传报告
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: doc-alignment-report
+          path: |
+            .doc-alignment-output/
+            verify-result.json
+            docs/25-implementation/active/doc-alignment-report.md
+
+      - name: 评论 PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reportPath = '.doc-alignment-output/diff-report.json';
+
+            try {
+              const data = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+              const summary = data.summary;
+
+              let comment = '## 📊 文档 - 实现对齐验证报告\n\n';
+              comment += `| 指标 | 数值 |\n|------|------|\n`;
+              comment += `| 对齐率 | ${summary.alignment_rate} |\n`;
+              comment += `| 文档声明 | ${summary.total_declarations} |\n`;
+              comment += `| 代码实体 | ${summary.total_entities} |\n`;
+              comment += `| 已匹配 | ${summary.matched} |\n`;
+              comment += `| 未匹配文档 | ${summary.unmatched_doc} |\n\n`;
+              comment += `### 差异分布\n\n`;
+              comment += `| Type A | Type B | Type C | Type D |\n`;
+              comment += `|--------|--------|--------|--------|\n`;
+              comment += `| ${summary.diff_type_a} | ${summary.diff_type_b} | ${summary.diff_type_c} | ${summary.diff_type_d} |\n\n`;
+
+              if (summary.diff_type_b > 0) {
+                comment += '⚠️ **警告**: 发现 Type B 差异 (实现缺失)，需要优先处理。\n';
+              } else if (parseFloat(summary.alignment_rate) >= 90) {
+                comment += '✅ **通过**: 对齐率 >= 90%，符合要求。\n';
+              } else {
+                comment += '⚠️ **警告**: 对齐率 < 90%，需要改进。\n';
+              }
+
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            } catch (error) {
+              console.error('Failed to create comment:', error);
+            }

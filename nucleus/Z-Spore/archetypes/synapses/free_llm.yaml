@@ -1,0 +1,65 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: 免费LLM配置文件
+# 外延: LLM集成、API配置、模型设置
+# 功能: 配置免费LLM、定义API参数、设置模型选项
+# =============================================================================
+
+
+# 🔌 免费与本地模型突触驱动 (Free & Local LLM Synapses)
+# 职责: 将本地算力与第三方免费/低价 API 并入 B-OS 认知网格。
+
+---
+tool_id: "synapse-ollama"
+provider: "Ollama-Local"
+actions:
+  chat:
+    command: "ollama run {{model}} '{{prompt}}'"
+  generate:
+    command: "ollama run {{model}} --format json '{{prompt}}'"
+timeout: 60
+
+---
+tool_id: "synapse-glm-local"
+provider: "GLM-LAN"
+actions:
+  chat:
+    command: |
+      curl -s http://192.168.31.128:1234/v1/chat/completions \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "model": "glm-4.6v-flash",
+        "messages": [{"role": "user", "content": "{{prompt}}"}]
+      }'
+timeout: 30
+
+---
+tool_id: "synapse-groq"
+provider: "Groq-API"
+actions:
+  chat:
+    command: |
+      curl -s https://api.groq.com/openai/v1/chat/completions \
+      -H 'Content-Type: application/json' \
+      -H "Authorization: Bearer $GROQ_API_KEY" \
+      -d '{
+        "model": "{{model}}",
+        "messages": [{"role": "user", "content": "{{prompt}}"}]
+      }'
+timeout: 30
+
+---
+tool_id: "synapse-deepseek"
+provider: "DeepSeek-API"
+actions:
+  chat:
+    command: |
+      curl -s https://api.deepseek.com/v1/chat/completions \
+      -H 'Content-Type: application/json' \
+      -H "Authorization: Bearer $DEEPSEEK_API_KEY" \
+      -d '{
+        "model": "{{model}}",
+        "messages": [{"role": "user", "content": "{{prompt}}"}]
+      }'
+timeout: 30

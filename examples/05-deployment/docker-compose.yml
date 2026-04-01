@@ -1,0 +1,102 @@
+# Docker Compose - Development Environment
+# 
+# This configuration sets up a local B-OS development environment
+# with all necessary services.
+
+version: '3.8'
+
+services:
+  # Main B-OS Application
+  bos:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: sharedbrain-bos
+    restart: unless-stopped
+    ports:
+      - "7420:7420"  # API port
+      - "8080:8080"  # Health/metrics port
+      - "7421:7421"  # MCP SSE port
+    environment:
+      - BOS_ENV=development
+      - BOS_LOG_LEVEL=info
+      - BOS_API_PORT=7420
+      - BOS_HEALTH_PORT=8080
+      - BOS_MCP_SSE_PORT=7421
+      - BOS_ROOT=/data/bos
+    volumes:
+      - bos-data:/data/bos
+      - ../../logs:/app/logs
+    networks:
+      - bos-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Prometheus - Metrics Collection
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: sharedbrain-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    networks:
+      - bos-network
+
+  # Grafana - Visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: sharedbrain-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    networks:
+      - bos-network
+    depends_on:
+      - prometheus
+
+  # Redis - Caching (Optional)
+  redis:
+    image: redis:7-alpine
+    container_name: sharedbrain-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - bos-network
+    command: redis-server --appendonly yes
+
+volumes:
+  bos-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  bos-network:
+    driver: bridge

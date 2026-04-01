@@ -1,0 +1,49 @@
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+__all__ = ["MNode", "HoloMemory"]
+
+@dataclass
+class MNode:
+    key: str
+    value: str
+    importance: float = ...
+    entropy: float = ...
+    created_at: float = field(default_factory=time.time)
+    last_accessed: float = field(default_factory=time.time)
+    access_count: int = ...
+    ttl: float = ...
+    sacred: bool = ...
+    tags: list[str] = field(default_factory=list)
+    def calculate_weight(self, now: float, lambda_val: float = 0.0001) -> float: ...
+
+class HoloMemory(BaseMembrane):
+    MAX_WM_SIZE: int
+    THETA_CONSOLIDATE: float
+    THETA_FORGET: float
+    LAMBDA: float
+    CONSOLIDATE_BATCH_RATIO: float
+    db_path: Incomplete
+    wm_store: dict[str, MNode]
+    def __init__(self, db_path: str = None) -> None: ...
+    def initialize(self) -> None: ...
+    def write(
+        self,
+        key: str,
+        value: str,
+        importance: float = 0.5,
+        ttl: float = 3600.0,
+        sacred: bool = False,
+        tags: list[str] | None = None,
+    ) -> None: ...
+    def read(self, key: str) -> str | None: ...
+    def consolidate(self, key: str) -> bool: ...
+    def forget(self, key: str) -> bool: ...
+    def run_gc(self) -> dict[str, Any]: ...
+    def get_stats(self) -> dict[str, Any]: ...
+    def validate_internal_state(self) -> bool: ...

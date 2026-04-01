@@ -1,0 +1,153 @@
+site_name: SharedBrain B-OS
+site_url: https://starlink-awaken.github.io/SharedBrain
+site_description: "Omni-Sovereign Digital Organism Operating System"
+site_author: "@Prime"
+
+repo_name: starlink-awaken/SharedBrain
+repo_url: https://github.com/starlink-awaken/SharedBrain
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.action.edit
+    - toc.follow
+  palette:
+    - scheme: default
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: 切换到深色模式
+    - scheme: slate
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: 切换到浅色模式
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search:
+      lang:
+        - en
+        - zh
+  - tags
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+nav:
+  - Home: README.md
+  
+  - 用户文档:
+    - 用户首页: 01-users/README.md
+    - 快速开始:
+      - 快速开始: 01-users/01-getting-started/02-quick-start.md
+      - 详细入门: 01-users/01-getting-started/detailed-start.md
+    - 用户手册:
+      - 用户手册: 01-users/02-user-manual/user-manual.md
+    - 操作指南:
+      - CLI 指南: 01-users/03-guides/cli-guide.md
+      - Holo Swarm: 01-users/03-guides/holo-swarm.md
+      - 扩展开发: 01-users/03-guides/extension-dev.md
+    - 常见问题:
+      - FAQ: 01-users/04-faq/faq.md
+      - 术语表: 01-users/04-faq/glossary.md
+  
+  - 开发者文档:
+    - 开发者首页: 02-developers/README.md
+    - 贡献指南:
+      - 如何贡献: 02-developers/01-contributing/03-contributing.md
+      - 行为准则: 02-developers/01-contributing/04-code-of-conduct.md
+    - 架构设计:
+      - 架构概览: 02-developers/02-architecture/README.md
+      - 系统架构: 02-developers/02-architecture/system-architecture.md
+      - B-OS 核心: 02-developers/02-architecture/bos-core.md
+      - 功能架构: 02-developers/02-architecture/functional.md
+    - API 参考:
+      - 版本策略: 02-developers/03-api/00-api-versioning-policy.md
+      - OpenAPI 指南: 02-developers/03-api/60-openapi-guide.md
+      - 能力目录: 02-developers/03-api/60-bos-capabilities-catalog.md
+      - NKS API: 02-developers/03-api/61-nks-api-reference.md
+      - Worker Pool: 02-developers/03-api/62-worker-pool-scaling-guide.md
+      - LLM 集成: 02-developers/03-api/63-llm-provider-integration.md
+      - Tool Registry: 02-developers/03-api/64-tool-registry-and-tool-calling.md
+      - 监控 API: 02-developers/03-api/65-monitoring-and-observability.md
+      - MCP 资源: 02-developers/03-api/66-mcp-resources-and-prompts.md
+      - Memory API: 02-developers/03-api/67-memory-api-reference.md
+    - 插件开发:
+      - 插件迁移: 02-developers/04-plugin-dev/plugin-migration.md
+      - 扩展开发: 02-developers/04-plugin-dev/extension-dev.md
+    - 参考文档:
+      - 开发者指南: 02-developers/05-reference/51-developer-guide.md
+      - 开发工具目录: 02-developers/05-reference/52-devtools-catalog.md
+      - 简化架构: 02-developers/05-reference/53-architecture-simplified.md
+  
+  - 运维文档:
+    - 运维首页: 03-operations/README.md
+    - 部署指南: 03-operations/deployment.md
+    - Bootstrap: 03-operations/bootstrap.md
+    - 运维手册: 03-operations/runbook.md
+    - 健康检查: 03-operations/health-check.md
+    - 监控看板: 03-operations/monitoring.md
+    - 故障排查: 03-operations/troubleshooting.md
+  
+  - 发布与路线:
+    - 发布首页: 04-releases/README.md
+    - 变更日志: 04-releases/changelog.md
+    - 路线图: 04-releases/roadmap.md
+    - v8.0.0: 04-releases/v8.0.0.md
+    - Phase 5+: 04-releases/roadmap-phase5.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/starlink-awaken/SharedBrain
+
+copyright: Copyright &copy; 2026 SharedBrain B-OS — MIT License

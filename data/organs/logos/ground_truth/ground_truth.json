@@ -1,0 +1,484 @@
+{
+  "id": "GT-DLogos-v1.0",
+  "project": "D-Logos",
+  "version": "1.0.0",
+  "timestamp": 1704067200.0,
+  "source": "human_audit",
+  "annotations": [
+    {
+      "api_name": "scan",
+      "module": "organs.alignment_engine",
+      "class_name": "AlignmentEngine",
+      "signature": "def scan(self, docs_dir: Optional[Path] = None, code_dir: Optional[Path] = None, skip_docs: bool = False, skip_code: bool = False) -> ScanResult",
+      "description": "Scans documentation and code directories to extract AST and manifest",
+      "expected_behavior": {
+        "returns": "ScanResult with doc_ast_path, impl_manifest_path, doc_count, code_entity_count, scan_time",
+        "raises": [],
+        "side_effects": ["Creates doc-ast.json and impl-manifest.json in output directory"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["docs_dir parameter", "code_dir parameter", "skip_docs parameter", "skip_code parameter", "ScanResult return type"],
+        "syntax_optional": ["None defaults for paths"],
+        "logic_matched": ["Scans docs when skip_docs=False", "Scans code when skip_code=False", "Returns ScanResult"],
+        "logic_unmatched": ["Crashes on invalid path"],
+        "semantic_required": ["File extraction", "AST generation", "Manifest generation"]
+      }
+    },
+    {
+      "api_name": "analyze",
+      "module": "organs.alignment_engine",
+      "class_name": "AlignmentEngine",
+      "signature": "def analyze(self, doc_ast_path: Path, impl_manifest_path: Path) -> list[AlignmentIssue]",
+      "description": "Analyzes documentation and implementation alignment",
+      "expected_behavior": {
+        "returns": "List of AlignmentIssue",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["doc_ast_path parameter", "impl_manifest_path parameter", "list[AlignmentIssue] return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Reads doc AST", "Reads impl manifest", "Returns alignment issues"],
+        "logic_unmatched": [],
+        "semantic_required": ["Issue detection", "Severity classification"]
+      }
+    },
+    {
+      "api_name": "generate_report",
+      "module": "organs.alignment_engine",
+      "class_name": "AlignmentEngine",
+      "signature": "def generate_report(self, issues: list[AlignmentIssue], format: str = 'markdown') -> str",
+      "description": "Generates alignment report in specified format",
+      "expected_behavior": {
+        "returns": "Report string in specified format",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["issues parameter", "format parameter", "str return type"],
+        "syntax_optional": ["markdown as default format"],
+        "logic_matched": ["Supports markdown format", "Supports json format", "Returns formatted string"],
+        "logic_unmatched": ["Invalid format crashes"],
+        "semantic_required": ["Report generation", "Format conversion"]
+      }
+    },
+    {
+      "api_name": "verify",
+      "module": "organs.alignment_engine",
+      "class_name": "AlignmentEngine",
+      "signature": "def verify(self) -> AlignmentVerification",
+      "description": "Verifies overall alignment between docs and code",
+      "expected_behavior": {
+        "returns": "AlignmentVerification object",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["AlignmentVerification return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Returns verification result"],
+        "logic_unmatched": [],
+        "semantic_required": ["Alignment verification"]
+      }
+    },
+    {
+      "api_name": "scan",
+      "module": "organs.impl_scanner",
+      "class_name": "ImplementationScanner",
+      "signature": "def scan(self, include_patterns: list[str] = None, exclude_patterns: list[str] = None) -> ImplementationManifest",
+      "description": "Scans codebase to extract implementation entities",
+      "expected_behavior": {
+        "returns": "ImplementationManifest with modules, classes, functions, methods",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["include_patterns parameter", "exclude_patterns parameter", "ImplementationManifest return type"],
+        "syntax_optional": ["None defaults for patterns", "Default exclude patterns for __pycache__, .git, tests"],
+        "logic_matched": ["Finds Python files", "Extracts entities", "Returns manifest"],
+        "logic_unmatched": [],
+        "semantic_required": ["Entity extraction", "Module detection", "Class detection", "Function detection", "Method detection"]
+      }
+    },
+    {
+      "api_name": "export_manifest",
+      "module": "organs.impl_scanner",
+      "class_name": "ImplementationScanner",
+      "signature": "def export_manifest(self, output_path: Path) -> None",
+      "description": "Exports implementation manifest to JSON file",
+      "expected_behavior": {
+        "returns": "None",
+        "raises": [],
+        "side_effects": ["Writes JSON file to output_path"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["output_path parameter"],
+        "syntax_optional": [],
+        "logic_matched": ["Writes valid JSON", "Includes all entity types"],
+        "logic_unmatched": [],
+        "semantic_required": ["JSON serialization", "File output"]
+      }
+    },
+    {
+      "api_name": "parse_file",
+      "module": "organs.doc_generator",
+      "class_name": "DocGenerator",
+      "signature": "def parse_file(self, file_path: str | Path) -> ParsedModule",
+      "description": "Parses a Python file to extract documentation entities",
+      "expected_behavior": {
+        "returns": "ParsedModule with imports, classes, functions",
+        "raises": ["ValueError on syntax error"],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["file_path parameter", "ParsedModule return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Parses valid Python", "Extracts imports", "Extracts classes", "Extracts functions"],
+        "logic_unmatched": ["Crashes on syntax error"],
+        "semantic_required": ["AST parsing", "Entity extraction"]
+      }
+    },
+    {
+      "api_name": "parse_directory",
+      "module": "organs.doc_generator",
+      "class_name": "DocGenerator",
+      "signature": "def parse_directory(self, directory: Path, patterns: list[str] = None) -> list[ParsedModule]",
+      "description": "Parses all Python files in a directory",
+      "expected_behavior": {
+        "returns": "List of ParsedModule",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["directory parameter", "patterns parameter", "list[ParsedModule] return type"],
+        "syntax_optional": ["Default patterns for Python files"],
+        "logic_matched": ["Finds matching files", "Parses each file"],
+        "logic_unmatched": [],
+        "semantic_required": ["Directory traversal", "File parsing"]
+      }
+    },
+    {
+      "api_name": "generate_api_reference",
+      "module": "organs.doc_generator",
+      "class_name": "DocGenerator",
+      "signature": "def generate_api_reference(self, modules: list[ParsedModule], output_path: Path = None) -> str",
+      "description": "Generates API reference documentation",
+      "expected_behavior": {
+        "returns": "API reference as string",
+        "raises": [],
+        "side_effects": ["Optional file output to output_path"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["modules parameter", "output_path parameter", "str return type"],
+        "syntax_optional": ["None for output_path"],
+        "logic_matched": ["Generates reference", "Writes to file if path provided"],
+        "logic_unmatched": [],
+        "semantic_required": ["API documentation generation"]
+      }
+    },
+    {
+      "api_name": "generate_document",
+      "module": "organs.doc_generator",
+      "class_name": "DocGenerator",
+      "signature": "def generate_document(self, parsed: ParsedModule, template: str = 'default') -> str",
+      "description": "Generates documentation from parsed module using template",
+      "expected_behavior": {
+        "returns": "Generated documentation string",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["parsed parameter", "template parameter", "str return type"],
+        "syntax_optional": ["default template"],
+        "logic_matched": ["Uses template", "Returns formatted string"],
+        "logic_unmatched": [],
+        "semantic_required": ["Template processing", "Documentation generation"]
+      }
+    },
+    {
+      "api_name": "analyze_code_changes",
+      "module": "organs.meta_evolve",
+      "class_name": "MetaEvolveEngine",
+      "signature": "def analyze_code_changes(self, old_code: str, new_code: str) -> CodeChange",
+      "description": "Analyzes differences between old and new code versions",
+      "expected_behavior": {
+        "returns": "CodeChange with change_type, impact_level, details",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["old_code parameter", "new_code parameter", "CodeChange return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Detects additions", "Detects deletions", "Detects modifications"],
+        "logic_unmatched": [],
+        "semantic_required": ["Diff analysis", "Change classification"]
+      }
+    },
+    {
+      "api_name": "generate_update_suggestions",
+      "module": "organs.meta_evolve",
+      "class_name": "MetaEvolveEngine",
+      "signature": "def generate_update_suggestions(self, code_change: CodeChange) -> list[UpdateSuggestion]",
+      "description": "Generates documentation update suggestions based on code changes",
+      "expected_behavior": {
+        "returns": "List of UpdateSuggestion",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["code_change parameter", "list[UpdateSuggestion] return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Analyzes change", "Generates suggestions"],
+        "logic_unmatched": [],
+        "semantic_required": ["Suggestion generation", "Update recommendation"]
+      }
+    },
+    {
+      "api_name": "predict_impact",
+      "module": "organs.meta_evolve",
+      "class_name": "MetaEvolveEngine",
+      "signature": "def predict_impact(self, code_change: CodeChange) -> ImpactPrediction",
+      "description": "Predicts impact of code changes on documentation",
+      "expected_behavior": {
+        "returns": "ImpactPrediction with affected_areas, risk_level, confidence",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["code_change parameter", "ImpactPrediction return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Predicts impact", "Returns risk assessment"],
+        "logic_unmatched": [],
+        "semantic_required": ["Impact analysis", "Risk assessment"]
+      }
+    },
+    {
+      "api_name": "auto_update",
+      "module": "organs.meta_evolve",
+      "class_name": "MetaEvolveEngine",
+      "signature": "def auto_update(self, doc_path: Path, suggestions: list[UpdateSuggestion], apply: bool = False) -> UpdateResult",
+      "description": "Automatically applies documentation updates based on suggestions",
+      "expected_behavior": {
+        "returns": "UpdateResult with success, updated_content, applied_changes",
+        "raises": [],
+        "side_effects": ["Modifies file if apply=True"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["doc_path parameter", "suggestions parameter", "apply parameter", "UpdateResult return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Applies suggestions when apply=True", "Dry-run when apply=False"],
+        "logic_unmatched": [],
+        "semantic_required": ["Update application", "Content modification"]
+      }
+    },
+    {
+      "api_name": "register",
+      "module": "organs.plugin_system",
+      "class_name": "PluginRegistry",
+      "signature": "def register(self, plugin: DocPlugin) -> None",
+      "description": "Registers a plugin in the registry",
+      "expected_behavior": {
+        "returns": "None",
+        "raises": [],
+        "side_effects": ["Adds plugin to registry"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["plugin parameter"],
+        "syntax_optional": [],
+        "logic_matched": ["Adds plugin", "Stores by name"],
+        "logic_unmatched": ["Duplicate registration overwrites"],
+        "semantic_required": ["Plugin registration", "Name-based storage"]
+      }
+    },
+    {
+      "api_name": "process",
+      "module": "organs.plugin_system",
+      "class_name": "PluginPipeline",
+      "signature": "def process(self, content: str, context: dict = None) -> str",
+      "description": "Processes content through the plugin pipeline",
+      "expected_behavior": {
+        "returns": "Processed content string",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["content parameter", "context parameter", "str return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Processes through all plugins", "Returns transformed content"],
+        "logic_unmatched": [],
+        "semantic_required": ["Pipeline execution", "Content transformation"]
+      }
+    },
+    {
+      "api_name": "create_pipeline",
+      "module": "organs.plugin_system",
+      "class_name": "PluginManager",
+      "signature": "def create_pipeline(self, plugin_names: list[str]) -> PluginPipeline",
+      "description": "Creates a pipeline from named plugins",
+      "expected_behavior": {
+        "returns": "PluginPipeline with ordered plugins",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["plugin_names parameter", "PluginPipeline return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Creates ordered pipeline", "Validates plugin names"],
+        "logic_unmatched": ["Unknown plugin raises error"],
+        "semantic_required": ["Pipeline creation", "Plugin ordering"]
+      }
+    },
+    {
+      "api_name": "commit",
+      "module": "organs.version_control",
+      "class_name": "GitVC",
+      "signature": "def commit(self, message: str, files: list[Path] = None) -> VersionCommit",
+      "description": "Commits changes to git repository",
+      "expected_behavior": {
+        "returns": "VersionCommit with hash, message, timestamp",
+        "raises": [],
+        "side_effects": ["Creates git commit"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["message parameter", "files parameter", "VersionCommit return type"],
+        "syntax_optional": ["None for files (commits all)"],
+        "logic_matched": ["Creates commit", "Returns commit info"],
+        "logic_unmatched": ["Not a git repo raises error"],
+        "semantic_required": ["Git commit operation"]
+      }
+    },
+    {
+      "api_name": "history",
+      "module": "organs.version_control",
+      "class_name": "GitVC",
+      "signature": "def history(self, limit: int = 50) -> list[VersionCommit]",
+      "description": "Retrieves commit history",
+      "expected_behavior": {
+        "returns": "List of VersionCommit",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["limit parameter", "list[VersionCommit] return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Returns commit list", "Respects limit"],
+        "logic_unmatched": [],
+        "semantic_required": ["Git log operation"]
+      }
+    },
+    {
+      "api_name": "rollback",
+      "module": "organs.version_control",
+      "class_name": "GitVC",
+      "signature": "def rollback(self, commit_hash: str, hard: bool = False) -> bool",
+      "description": "Rolls back repository to a specific commit",
+      "expected_behavior": {
+        "returns": "Boolean success status",
+        "raises": [],
+        "side_effects": ["Resets HEAD if hard=True"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["commit_hash parameter", "hard parameter", "bool return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Resets to commit", "Soft reset by default"],
+        "logic_unmatched": ["Invalid hash raises error"],
+        "semantic_required": ["Git reset operation"]
+      }
+    },
+    {
+      "api_name": "run_scan",
+      "module": "organs.cli",
+      "class_name": "",
+      "signature": "def run_scan(args)",
+      "description": "CLI command to run code and documentation scanning",
+      "expected_behavior": {
+        "returns": "Exit code",
+        "raises": [],
+        "side_effects": ["Creates output files"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["args parameter"],
+        "syntax_optional": [],
+        "logic_matched": ["Parses args", "Runs scan", "Returns exit code"],
+        "logic_unmatched": [],
+        "semantic_required": ["CLI entry point", "Scan orchestration"]
+      }
+    },
+    {
+      "api_name": "run_verify",
+      "module": "organs.cli",
+      "class_name": "",
+      "signature": "def run_verify(args)",
+      "description": "CLI command to run alignment verification",
+      "expected_behavior": {
+        "returns": "Exit code",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["args parameter"],
+        "syntax_optional": [],
+        "logic_matched": ["Parses args", "Runs verification", "Returns exit code"],
+        "logic_unmatched": [],
+        "semantic_required": ["CLI entry point", "Verification orchestration"]
+      }
+    },
+    {
+      "api_name": "run_meta_validate",
+      "module": "organs.cli",
+      "class_name": "",
+      "signature": "def run_meta_validate(args)",
+      "description": "CLI command to run meta validation",
+      "expected_behavior": {
+        "returns": "Exit code",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["args parameter"],
+        "syntax_optional": [],
+        "logic_matched": ["Parses args", "Runs meta validation", "Returns exit code"],
+        "logic_unmatched": [],
+        "semantic_required": ["CLI entry point", "Meta validation orchestration"]
+      }
+    },
+    {
+      "api_name": "verify_alignment_result",
+      "module": "organs.meta_validate",
+      "class_name": "MetaValidateEngine",
+      "signature": "def verify_alignment_result(self, alignment_result: dict, ground_truth_id: str = None) -> ValidationVerification",
+      "description": "Verifies alignment result against ground truth",
+      "expected_behavior": {
+        "returns": "ValidationVerification with status, confidence, details",
+        "raises": [],
+        "side_effects": []
+      },
+      "validation_criteria": {
+        "syntax_required": ["alignment_result parameter", "ground_truth_id parameter", "ValidationVerification return type"],
+        "syntax_optional": [],
+        "logic_matched": ["Loads ground truth", "Compares alignment", "Returns verification"],
+        "logic_unmatched": [],
+        "semantic_required": ["Ground truth loading", "Result comparison"]
+      }
+    },
+    {
+      "api_name": "add_ground_truth",
+      "module": "organs.meta_validate",
+      "class_name": "MetaValidateEngine",
+      "signature": "def add_ground_truth(self, ground_truth: GroundTruth) -> None",
+      "description": "Adds a ground truth dataset to the engine",
+      "expected_behavior": {
+        "returns": "None",
+        "raises": [],
+        "side_effects": ["Stores ground truth internally"]
+      },
+      "validation_criteria": {
+        "syntax_required": ["ground_truth parameter"],
+        "syntax_optional": [],
+        "logic_matched": ["Stores ground truth", "Validates format"],
+        "logic_unmatched": [],
+        "semantic_required": ["Ground truth storage"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+flowchart TB
+    subgraph "B-OS Hive"
+        subgraph "Node A"
+            NA1[B-OS Instance]
+            NA2[Local Workers]
+            NA3[Local Memory]
+        end
+        
+        subgraph "Node B"
+            NB1[B-OS Instance]
+            NB2[Local Workers]
+            NB3[Local Memory]
+        end
+        
+        subgraph "Node C"
+            NC1[B-OS Instance]
+            NC2[Local Workers]
+            NC3[Local Memory]
+        end
+    end
+    
+    NA1 <-->|P2P Protocol| NB1
+    NB1 <-->|P2P Protocol| NC1
+    NC1 <-->|P2P Protocol| NA1
+    
+    NA1 --> NA2
+    NA1 --> NA3
+    
+    NB1 --> NB2
+    NB1 --> NB3
+    
+    NC1 --> NC2
+    NC1 --> NC3
+    
+    style NA1 fill:#BBDEFB
+    style NB1 fill:#C8E6C9
+    style NC1 fill:#FFE082

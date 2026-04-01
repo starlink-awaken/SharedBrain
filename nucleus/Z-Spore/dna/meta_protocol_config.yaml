@@ -1,0 +1,113 @@
+# Meta-Protocol Engine Configuration v2.0
+# Location: nucleus/Z-Spore/dna/meta_protocol_config.yaml
+# Purpose: Configuration for cognitive enhancement service
+
+meta_protocol:
+  version: "2.0.0"
+  compatible_with: ["2.x"]
+  
+  # Default perspectives for multi-perspective analysis
+  perspectives:
+    - id: "protocol_designer"
+      name: "Protocol Designer"
+      description: "Focuses on protocol usability and extensibility"
+      concerns: ["usability", "extensibility", "maintainability"]
+      is_placeholder: false
+    
+    - id: "protocol_user"
+      name: "Protocol User"
+      description: "Focuses on ease of use and practical application"
+      concerns: ["ease_of_use", "documentation", "examples"]
+      is_placeholder: false
+    
+    - id: "protocol_maintainer"
+      name: "Protocol Maintainer"
+      description: "Focuses on long-term maintenance and evolution"
+      concerns: ["code_quality", "technical_debt", "evolution_path"]
+      is_placeholder: false
+    
+    - id: "future_protocol_evolver"
+      name: "Future Protocol Evolver"
+      description: "Considers future evolution and adaptation needs"
+      concerns: ["adaptability", "future_proofing", "extensibility"]
+      is_placeholder: false
+    
+    - id: "digital_life"
+      name: "Digital Life Perspective"
+      description: "Unique perspective of digital intelligent entities"
+      concerns: ["parallel_time", "distributed_self", "autonomous_evolution"]
+      is_placeholder: true
+    
+    - id: "unknown_tech"
+      name: "Unknown Technology Perspective"
+      description: "Placeholder for future disruptive technologies"
+      concerns: ["paradigm_shifts", "technological_disruption"]
+      is_placeholder: true
+    
+    - id: "unknown_society"
+      name: "Unknown Society Perspective"
+      description: "Placeholder for future societal changes"
+      concerns: ["social_evolution", "value_shifts"]
+      is_placeholder: true
+  
+  # Default counterfactual scenarios
+  scenarios:
+    - id: "derivation_deviation"
+      name: "Derivation Deviation"
+      description: "Derived protocol deviates from core principles"
+      likelihood: 0.3
+      impact: 0.8
+    
+    - id: "protocol_rigidity"
+      name: "Protocol Rigidity"
+      description: "Protocol too rigid to adapt to changes"
+      likelihood: 0.4
+      impact: 0.6
+    
+    - id: "abuse_risk"
+      name: "Abuse Risk"
+      description: "Protocol misused or exploited"
+      likelihood: 0.2
+      impact: 0.9
+    
+    - id: "compatibility_break"
+      name: "Compatibility Break"
+      description: "Breaking changes cause system failures"
+      likelihood: 0.3
+      impact: 0.7
+    
+    - id: "bootstrap_failure"
+      name: "Bootstrap Failure"
+      description: "Self-generation produces inconsistent results"
+      likelihood: 0.1
+      impact: 1.0
+    
+    - id: "unknown_evolution_direction"
+      name: "Unknown Evolution Direction"
+      description: "System evolves in unexpected ways"
+      likelihood: 0.5
+      impact: 0.5
+  
+  # Boundary protocol settings
+  boundary_protocols:
+    dead_loop_threshold: 3
+    core_amendment_consensus_threshold: 0.8
+    version_fuse_threshold: 3
+    autonomous_fuse_enabled: true
+    escalation_required: true
+    atomic_commits: true
+  
+  # Evolution engine settings
+  evolution:
+    trigger_interval: 10
+    pattern_detection_enabled: true
+    placeholder_review_frequency: "quarterly"
+    auto_apply_suggestions: false
+  
+  # Performance settings
+  performance:
+    max_concurrent_operations: 10
+    operation_timeout_seconds: 300
+    cache_enabled: true
+    cache_size_mb: 256
+    async_execution: true

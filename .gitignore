@@ -1,0 +1,209 @@
+# OS
+.DS_Store
+Thumbs.db
+.AppleDouble
+.LSOverride
+
+# Large data files
+*.db
+*.sqlite
+*.sqlite3
+*.tgz
+*.tar.gz
+*.zip
+output/*.json
+output/**/*.json
+
+# Build artifacts (Python / Node)
+*.egg-info/
+dist/
+build/
+out/
+.next/
+node_modules/
+*.tmp
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv
+venv/
+env/
+ENV/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.json
+htmlcov/
+.mypy_cache/
+
+# IDE & Tools
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# External agent / local workflow state (not product runtime modules)
+.serena/
+.crush/
+.kiro/
+.claude/
+.sisyphus/
+.agent/
+.qoder/
+.hypothesis/
+.gemini/
+.plan/
+.benchmarks/
+.spec-workflow/
+.conductor/
+.omc/
+.synapse/
+.obsidian/
+.smart-env/
+.air/
+
+# SharedBrain New Topology
+.brain/
+.runtime/
+.scratch/
+.trash/
+.worktrees/
+
+# Databases & Transaction Artifacts
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.lock
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Test Artifacts
+tests/test_fingerprints*.json
+tests/test_fingerprints_tmp.json
+
+# Temporary working directories
+tmp/
+tmp_*/
+
+# Temp Analysis Files
+check_full.txt
+redundant_files.txt
+todos_all.txt
+
+# Sphinx Docs
+docs/_build/
+docs/_static/
+docs/_templates/
+
+# AI Session Planning Artifacts
+EXECUTION_SUMMARY.md
+findings.md
+governance_plan.md
+soul_assessment.md
+soul_enhancement_plan.md
+task_plan.md
+SOUL_v*.md
+soul_revision_plan.md
+*_DRAFT.md
+*_revision_plan.md
+*_enhancement_plan.md
+POST_SOUL_*
+post_soul_*
+*_COMPLETION_SUMMARY.md
+*_ANNOUNCEMENT.md
+WORK_COMPLETE_SUMMARY.md
+WORK_SESSION_COMPLETE.md
+INTEGRATION_SUMMARY.md
+AGE_PROJECT_COMPLETE.md
+AGE_PROPOSAL_SUMMARY.md
+tool_integration_analysis.md
+
+# Runtime databases (generated at runtime, not source)
+*.db
+*.sqlite
+*.sqlite3
+/*memory:
+*.pid
+organs/*/data/*.db
+nucleus/*/data/*.db
+organs/D-Immunity/data/quarantine/*
+
+# Auto-generated .py directories (artifacts from some tools)
+organs/*.py/
+.aider*
+organs/D-Immunity/data/secure/.secret_key
+
+# Session planning & tracking directories
+MEMORY/
+Plans/
+conductor/tracks/
+
+# Process ID files
+bos_daemon.pid
+workers.pid
+nucleus/Z-Spore/archetypes/history/archetype_vis_*.json
+
+# ============================================
+# File Management Architecture (2026-03-07)
+# ============================================
+
+# Data files (centralized in data/)
+data/db/**/*.db
+data/db/**/*.sqlite*
+data/db/**/*.db-shm
+data/db/**/*.db-wal
+data/user/*
+data/cache/*
+data/db/organs/*/
+data/db/nucleus/*/
+!/data/db/.gitkeep
+!/data/user/.gitkeep
+!/data/cache/.gitkeep
+
+# Log files (centralized in logs/)
+/logs/**/*.log
+/logs/**/*.log.*
+/logs/**/*.jsonl
+/logs/archive/*
+!/logs/**/.gitkeep
+
+# Runtime files (centralized in .runtime/)
+/.runtime/pids/*
+/.runtime/locks/*
+/.runtime/tmp/*
+/.runtime/cache/*
+/.runtime/workspaces/*
+!/.runtime/**/.gitkeep
+
+# Configuration files (environment-specific)
+/config/env/*.yaml
+/config/env/*.yml
+/config/env/*.json
+/config/env/*.toml
+!/config/env/*.example
+!/config/env/.gitkeep
+
+# Extension framework working directories
+/config/extensions/
+
+
+# Corrupted DB backups - never commit
+*.db.bak
+*.db.corrupted.bak
+
+# Session files
+.session_*.json

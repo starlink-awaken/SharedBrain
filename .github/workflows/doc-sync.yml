@@ -1,0 +1,54 @@
+---
+name: Documentation Sync Check
+on:
+  pull_request:
+    paths:
+      - '**.py'
+      - 'docs/**'
+      - '!docs/**/README.md'
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'docs/**'
+      - '!docs/**/README.md'
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly on Sunday
+
+jobs:
+  doc-sync-check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          pip install pyyaml
+
+      - name: Run doc alignment check
+        run: |
+          python -m bin.devtools.docs_alignment.cli verify \
+            --threshold 90 \
+            --output doc-sync-result.json
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: doc-sync-results
+          path: doc-sync-result.json
+
+      - name: Check alignment rate
+        run: |
+          if [ -f doc-sync-result.json ]; then
+            ALIGNMENT=$(cat doc-sync-result.json | grep -o '"alignment_rate": "[^"]*"' | cut -d'"' -f4)
+            echo "Current alignment rate: $ALIGNMENT"
+            if [ "$ALIGNMENT" != "100.0%" ]; then
+              echo "Warning: Doc alignment below 100%"
+            fi
+          fi

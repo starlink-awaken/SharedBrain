@@ -1,0 +1,263 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[project]
+name = "sharedbrain"
+version = "9.0.0"
+description = "A constitutionalized personal AI infrastructure - Digital Life OS"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "@Prime", email = "prime@sharedbrain.local" }]
+keywords = [
+    "ai",
+    "infrastructure",
+    "personal-ai",
+    "digital-life",
+    "governance",
+    "knowledge-management",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6.0.1",
+    "jsonschema>=4.17.3",
+    "jinja2>=3.1.2",
+    "psutil>=7.0.0",
+    "setproctitle>=1.3.3",
+    "requests>=2.32.0",
+    "uvicorn>=0.22.0",
+    "fastapi>=0.130.0",
+    "websockets>=11.0.3",
+    "aiohttp>=3.9.0",
+    "PyJWT>=2.8.0",
+    "watchdog>=3.0.0",
+    "cryptography>=41.0.0",
+    "python-dotenv>=1.0.0",
+    "click>=8.0.0",
+    "mcp[cli]>=1.3.0",
+    "docker>=7.0.0",
+    "rich>=13.7.0",
+    "textual>=0.50.0",
+    "flask>=3.0.0",
+    "plotext>=5.3.2",
+    "prometheus-client>=0.20.0",
+    "opentelemetry-api>=1.24.0",
+    "opentelemetry-sdk>=1.24.0",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.24.0",
+    "opentelemetry-instrumentation-fastapi>=0.45b0",
+    "opentelemetry-instrumentation-logging>=0.45b0",
+    "numpy>=1.26.0,<3.0.0",
+    "transformers>=4.30.0,<5.0.0",
+    "tree-sitter>=0.21.0",
+    "tree-sitter-python>=0.21.0",
+    "pycryptodome>=3.20.0"
+]
+
+[project.optional-dependencies]
+vector-semantics = [
+    "lancedb>=0.5.0",
+    "sentence-transformers>=2.3.0",
+]
+
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.23",
+    "pytest-rerunfailures>=12.0",
+    "pytest-timeout>=2.4.0",
+    "pytest-cov>=7.0.0",
+    "pytest-benchmark>=5.2.3",
+    "coverage>=7.13.4",
+    "ruff>=0.1.0",
+    "mypy>=1.0",
+    "hypothesis>=6.0.0",
+    "types-PyYAML",
+    "types-beautifulsoup4",
+    "mkdocs>=1.6.0",
+    "mkdocs-material>=9.5.0",
+]
+dashboards = [
+    "flask>=3.0.0",
+    "plotext>=5.3.2",
+    "textual>=0.50.0",
+    "prometheus_client>=0.20.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/starlink-awaken/SharedBrain"
+Repository = "https://github.com/starlink-awaken/SharedBrain"
+Documentation = "https://github.com/starlink-awaken/SharedBrain/tree/main/docs"
+Changelog = "https://github.com/starlink-awaken/SharedBrain/blob/main/CHANGELOG.md"
+"Bug Tracker" = "https://github.com/starlink-awaken/SharedBrain/issues"
+"Discussions" = "https://github.com/starlink-awaken/SharedBrain/discussions"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Exclude governance metadata files with YAML frontmatter (not pure Python)
+exclude = [
+    ".qoder/",
+    "organs/*/organs/main_controller.py",
+    "demos/",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "BLE", # flake8-blind-except: ban bare `except Exception` (R1-D06)
+    "TID251", # flake8-tidy-imports: banned API paths
+]
+ignore = [
+    "E501", # line too long (handled by formatter)
+    "B008", # do not perform function calls in argument defaults
+    "E701", # multiple-statements-on-one-line-colon (intentional in auto-ignite blocks)
+    "E402", # module-import-not-at-top-of-file (intentional: _auto_ignite() path setup)
+    "F821", # undefined-name: intentional in auto-ignite blocks where os/sys imported after use
+]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"nucleus.Z_Microkernel.gateways.base_membrane" = {msg = "Use nucleus.Z_Microkernel.organs.base_membrane"}
+"nucleus.Z_Spore.init.base_membrane" = {msg = "Use nucleus.Z_Microkernel.organs.base_membrane"}
+
+[tool.ruff.lint.per-file-ignores]
+# output_reshaper.py has intentional sys.path manipulation for legacy import compat
+"organs/D-Memory/organs/output_reshaper.py" = ["F401", "I001"]
+# harness_controller.py mixes local and package imports by design
+"organs/D-Execution/organs/harness_controller.py" = ["I001"]
+# Pre-existing non-canonical BaseMembrane import paths — TID251 enforced going forward only
+"**/*.py" = ["TID251"]
+"**/*.pyi" = ["F403", "F811", "TID251"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bin", "config", "nucleus", "organs"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["bin", "config", "nucleus", "organs"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+# Hyphenated directory names (e.g. organs/D-Execution) are not valid Python
+# package names, so mypy cannot import them. Each organ has a corresponding
+# underscore symlink (D_Execution → D-Execution) created at repo setup time;
+# point mypy at those symlinks instead.  The hyphenated originals are excluded
+# here to prevent the "not a valid Python package name" hard error that would
+# otherwise block ALL type-checking from running.
+no_strict_optional = true
+exclude = [
+    # Hyphenated organ directories (real dirs; underscore symlinks are used instead)
+    "organs/D-Execution/",
+    "organs/D-Gateway/",
+    "organs/D-Memory/",
+    "organs/D-Economy/",
+    "organs/D-Immunity/",
+    "organs/D-Logos/",
+    "organs/D-Monitoring/",
+    "organs/D-Genesis/",
+    "organs/D-Governance/",
+    "organs/D-Excretion/",
+    # Hyphenated nucleus directories (Z-Spore, Z-Core, Z-Microkernel) — use underscore symlinks
+    "nucleus/Z-Spore/",
+    "nucleus/Z-Core/",
+    "nucleus/Z-Microkernel/",
+    # Nested hyphenated sub-directories (L0-Genome, L1-Intent, L2-Law, 05-Memory, etc.)
+    "[A-Za-z0-9_]+-[A-Za-z0-9]",
+    # Runtime / cache artifacts
+    "\\.runtime",
+    "__pycache__",
+    "tests/",
+]
+
+[[tool.mypy.overrides]]
+module = ["nucleus.*", "organs.*", "bin.*", "config.*"]
+strict = true
+disallow_untyped_defs = true
+
+# Syscall boundary — strictest checking; this is the kernel ABI surface.
+[[tool.mypy.overrides]]
+module = ["nucleus.Z_Microkernel.syscall.*"]
+strict = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+warn_unreachable = true
+
+# Interface contracts — public API surface, must be fully typed.
+[[tool.mypy.overrides]]
+module = ["nucleus.interfaces.contracts.*"]
+strict = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+warn_unreachable = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+addopts = [
+    "-ra",
+    "-q",
+    "--strict-markers",
+    "--import-mode=importlib",
+]
+markers = [
+    "asyncio: marks tests as asyncio tests",
+    "benchmark: marks tests as benchmark tests",
+    "integration: marks tests as integration tests",
+    "slow: marks tests as slow tests",
+    "e2e: marks tests as end-to-end tests",
+    "ollama: marks tests that require a running Ollama instance (skip in CI by default)",
+    "requires_daemon: marks tests that require a running B-OS daemon (skip in CI by default)",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["bin/", "organs/", "nucleus/"]
+omit = [
+    "tests/*",
+    "*/migrations/*",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+# Infrastructure project minimum — raised from 55% (M10 hardening).
+# Next target: 80% once stub organs are fully implemented.
+fail_under = 70
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "def __repr__",
+    "if __name__ == .__main__.:",
+]
+
+[tool.coverage.html]
+directory = "htmlcov"

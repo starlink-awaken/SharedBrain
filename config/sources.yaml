@@ -1,0 +1,94 @@
+# SharedBrain 数据源配置
+# 配置各类知识来源的抓取规则
+
+# RSS 订阅源
+rss_feeds:
+  # 知乎 - AI技术专栏
+  zhihu_ai:
+    url: "https://zhuanlan.zhihu.com/rss"
+    category: "zhihu"
+    tags: ["ai", "llm"]
+    update_interval: 3600  # 秒，1小时
+    enabled: true
+
+  # 微信公众号 (需要RSS源)
+  wechat_tech:
+    url: "https://rsshub.app/wechat/mp/..."
+    category: "wechat"
+    tags: ["tech"]
+    update_interval: 7200  # 2小时
+    enabled: false  # 需要配置RSS源
+
+# GitHub 仓库监控
+github_repos:
+  monitor:
+    # Agent 框架
+    - owner: "anthropics"
+      repo: "skills"
+      category: "github/skills"
+      watch_releases: true
+      watch_stars: true
+
+    - owner: "bytedance"
+      repo: "trae-agent"
+      category: "github/agent"
+
+    - owner: "modelscope"
+      repo: "sirchmunk"
+      category: "github/agent"
+
+    - owner: "zzatpku"
+      repo: "AgentFactory"
+      category: "github/agent"
+
+# 抓取配置
+crawling:
+  # 单次批量处理文章数
+  max_articles_per_batch: 20
+
+  # 请求间隔（秒）
+  request_delay: 2
+
+  # 用户代理
+  user_agent: "SharedBrain/1.0"
+
+  # 超时设置
+  timeout: 30
+
+  # 重试次数
+  max_retries: 3
+
+# 处理配置
+processing:
+  # AI摘要生成
+  ai_summary:
+    enabled: true
+    model: "qwen:14b"  # Ollama模型
+    max_tokens: 2000
+
+  # 自动标签生成
+  auto_tag:
+    enabled: true
+    max_tags: 5
+    confidence_threshold: 0.7
+
+  # 向量嵌入
+  embedding:
+    enabled: true
+    model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+# 存储配置
+storage:
+  # 原始数据保留
+  keep_raw_html: true
+  raw_retention_days: 30
+
+  # Git自动提交
+  auto_commit: true
+  commit_message: "feat: 自动更新知识库"
+
+  # 向量库
+  vector_db:
+    type: "chroma"
+    path: "knowledge/_meta/vectors"
+    collection_name: "sharedbrain"

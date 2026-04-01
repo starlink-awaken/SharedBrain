@@ -1,0 +1,14 @@
+{
+  "authors": [
+    {
+      "author_id": "test-author",
+      "display_name": "Test Author",
+      "public_key": "test-key",
+      "trust_level": 3,
+      "added_at": 1774409666.7093172,
+      "added_by": "test",
+      "expires_at": null,
+      "revoked": false
+    }
+  ]
+}

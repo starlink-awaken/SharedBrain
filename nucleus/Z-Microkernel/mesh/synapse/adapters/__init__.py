@@ -1,0 +1,46 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+
+from __future__ import annotations
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 2.0.0
+Owner: '@Architect'
+Layer: Z-Microkernel
+Summary: "Synapse Adapters - ISynapseWorker适配器"
+---
+
+Synapse Adapters Module
+
+提供各种Worker的ISynapseWorker适配器实现。
+"""
+
+# LLMSynapseAdapter is in this directory
+from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
+
+# Canonical LLMAdapter lives in Z-Spore engine.
+from nucleus.Z_Spore.engine.llm_adapter import LLMAdapter
+
+__all__ = [
+    "LLMAdapter",
+    "LLMSynapseAdapter",
+]

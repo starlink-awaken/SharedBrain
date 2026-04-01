@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# Docker Compose configuration for the BOS D-Gateway organ.
+#
+# Usage:
+#   export BOS_CLUSTER_KEY=$(openssl rand -hex 32)
+#   export SECRET_KEY=$(openssl rand -hex 32)
+#   docker compose up -d
+#
+# Health endpoint:  http://localhost:9000/health
+# Metrics endpoint: http://localhost:9001/metrics
+version: "3.9"
+
+services:
+  bos-gateway:
+    build:
+      context: ../../../..
+      dockerfile: organs/D-Gateway/deploy/Dockerfile
+    image: sharedbrain/bos-gateway:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"  # metrics
+    environment:
+      - BOS_CLUSTER_KEY=${BOS_CLUSTER_KEY}
+      - SECRET_KEY=${SECRET_KEY}
+      - BOS_GATEWAY_HOST=0.0.0.0
+      - BOS_GATEWAY_PORT=9000
+      - BOS_METRICS_PORT=9001
+      - BOS_LOG_LEVEL=INFO
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    volumes:
+      - gateway-data:/data
+    networks:
+      - bos-net
+
+networks:
+  bos-net:
+    driver: bridge
+
+volumes:
+  gateway-data:

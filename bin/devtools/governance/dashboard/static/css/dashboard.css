@@ -1,0 +1,152 @@
+/* Governance Dashboard Styles */
+
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #0dcaf0;
+}
+
+body {
+    background-color: #f8f9fa;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.card {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+.card-header {
+    background-color: #fff;
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+}
+
+.issue-card {
+    border-left: 4px solid var(--primary-color);
+    margin-bottom: 0.5rem;
+    transition: all 0.2s;
+}
+
+.issue-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.issue-card.critical {
+    border-left-color: var(--danger-color);
+}
+
+.issue-card.high {
+    border-left-color: var(--warning-color);
+}
+
+.issue-card.medium {
+    border-left-color: var(--info-color);
+}
+
+.issue-card.low {
+    border-left-color: var(--success-color);
+}
+
+.badge-severity {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.badge-severity.critical {
+    background-color: var(--danger-color);
+}
+
+.badge-severity.high {
+    background-color: var(--warning-color);
+    color: #000;
+}
+
+.badge-severity.medium {
+    background-color: var(--info-color);
+}
+
+.badge-severity.low {
+    background-color: var(--success-color);
+}
+
+.scan-record {
+    padding: 0.5rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.scan-record:last-child {
+    border-bottom: none;
+}
+
+.audit-record {
+    padding: 0.75rem;
+    border-left: 3px solid #dee2e6;
+    margin-bottom: 0.5rem;
+}
+
+.audit-record.compliant {
+    border-left-color: var(--success-color);
+}
+
+.audit-record.non-compliant {
+    border-left-color: var(--danger-color);
+}
+
+.policy-card {
+    padding: 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.loading {
+    text-align: center;
+    padding: 2rem;
+    color: #6c757d;
+}
+
+.spinner {
+    width: 3rem;
+    height: 3rem;
+}
+
+#connection-status.badge-success {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.navbar-brand {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 0.5rem;
+    }
+
+    .issue-card {
+        font-size: 0.9rem;
+    }
+}

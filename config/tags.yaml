@@ -1,0 +1,110 @@
+# SharedBrain 标签体系定义
+# 用于自动标签分类和知识组织
+
+# 标签层级结构
+tag_hierarchy:
+  # Agent 相关
+  agent:
+    subcategories:
+      - framework: "Agent框架"
+      - orchestration: "Agent编排"
+      - multi_agent: "多智能体"
+      - autonomous: "自主Agent"
+    aliases: ["智能体", "AI代理"]
+
+  # 记忆系统
+  memory:
+    subcategories:
+      - long_term: "长期记忆"
+      - vector_db: "向量数据库"
+      - knowledge_graph: "知识图谱"
+      - episodic: "情景记忆"
+      - semantic: "语义记忆"
+    aliases: ["记忆", "Memory"]
+
+  # 技能系统
+  skills:
+    subcategories:
+      - extension: "技能扩展"
+      - prompt: "提示词技能"
+      - meta_skill: "元技能"
+      - tool_use: "工具使用"
+    aliases: ["技能", "Skills"]
+
+  # 上下文管理
+  context:
+    subcategories:
+      - compression: "上下文压缩"
+      - window: "上下文窗口"
+      - management: "上下文管理"
+    aliases: ["上下文"]
+
+  # 模型相关
+  model:
+    subcategories:
+      - llm: "大语言模型"
+      - vla: "视觉语言动作模型"
+      - neuro_symbolic: "神经符号AI"
+      - embedding: "嵌入模型"
+    aliases: ["模型"]
+
+  # RAG系统
+  rag:
+    subcategories:
+      - retrieval: "检索"
+      - generation: "生成"
+      - enhancement: "增强"
+    aliases: ["检索增强"]
+
+  # 评估与测试
+  evaluation:
+    subcategories:
+      - benchmark: "基准测试"
+      - metrics: "评估指标"
+      - dataset: "数据集"
+    aliases: ["评估"]
+
+# 标签映射规则（自动分类时使用）
+tag_mapping:
+  # 关键词 -> 标签
+  keywords:
+    "多智能体": "multi_agent"
+    "Agent编排": "orchestration"
+    "长期记忆": "long_term"
+    "向量数据库": "vector_db"
+    "知识图谱": "knowledge_graph"
+    "RAG": "rag"
+    "检索增强": "rag"
+    "上下文压缩": "compression"
+    "技能扩展": "extension"
+    "提示词": "prompt"
+    "VLA": "vla"
+    "神经符号": "neuro_symbolic"
+
+  # 正则模式 -> 标签
+  patterns:
+    - pattern: "Agent.*框架"
+      tag: "framework"
+    - pattern: "多.*Agent"
+      tag: "multi_agent"
+    - pattern: "记忆.*系统"
+      tag: "memory"
+
+# 标签组合规则
+tag_combinations:
+  # 当同时出现这些标签时，添加组合标签
+  - tags: ["agent", "memory"]
+    combine_as: "agent_memory"
+
+  - tags: ["rag", "vector_db"]
+    combine_as: "rag_system"
+
+  - tags: ["multi_agent", "orchestration"]
+    combine_as: "agent_orchestration"
+
+# 禁用标签（不过于泛化的标签）
+blacklisted_tags:
+  - "AI"
+  - "技术"
+  - "文章"
+  - "分享"

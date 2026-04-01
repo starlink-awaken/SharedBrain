@@ -1,0 +1,200 @@
+# ==============================================================================
+# monitoring/prometheus/alerts/phase3_rules.yml
+# Phase 3: Prometheus Alert Rules for Freshness Decay and CRDT Sync
+# ==============================================================================
+#
+# Alert rules for monitoring FactGraph Phase 3 features:
+# - Adaptive Freshness (智能衰减)
+# - CRDT Distributed Sync (分布式同步)
+#
+# Usage:
+#   1. Add to prometheus.yml: rule_files: ['monitoring/prometheus/alerts/*.yml']
+#   2. Validate: promtool check rules monitoring/prometheus/alerts/phase3_rules.yml
+#   3. Reload: kill -HUP <prometheus_pid>
+#
+# Alert Severities:
+#   - critical: Immediate action required (data loss, service down)
+#   - warning: Investigation required (performance degradation, anomaly)
+#   - info: Informational (low activity, configuration issue)
+#
+# ==============================================================================
+
+groups:
+  - name: factgraph_phase3
+    interval: 30s
+    rules:
+
+      # ========================================================================
+      # HIGH PRIORITY: Critical Failures
+      # ========================================================================
+
+      - alert: FreshnessDecayFailed
+        expr: |
+          rate(factgraph_freshness_decay_executions_total{status="failed"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          component: factgraph
+          feature: freshness_decay
+        annotations:
+          summary: "FactGraph freshness decay operations failing"
+          description: |
+            Freshness decay has failed {{ $value | humanize }} times/sec over the last 5 minutes.
+            This indicates a database error or transaction failure.
+
+          impact: |
+            Stale knowledge will not be automatically downgraded.
+            Memory accumulation of low-importance facts.
+
+          runbook: "docs/monitoring/phase3_alerts_runbook.md#freshness-decay-failed"
+
+          dashboard: "FactGraph Phase 3 Monitoring"
+
+      - alert: CRDTSyncFailed
+        expr: |
+          rate(factgraph_crdt_sync_snapshots_merged_total{status="failed"}[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+          component: factgraph
+          feature: crdt_sync
+        annotations:
+          summary: "FactGraph CRDT sync failure rate too high"
+          description: |
+            CRDT snapshot merge failures: {{ $value | humanize }} fails/sec.
+            More than 10% of sync operations are failing.
+
+          impact: |
+            Nodes are not converging.
+            Knowledge divergence across cluster.
+
+          runbook: "docs/monitoring/phase3_alerts_runbook.md#crdt-sync-failed"
+
+          dashboard: "FactGraph Phase 3 Monitoring"
+
+      # ========================================================================
+      # MEDIUM PRIORITY: Performance Issues
+      # ========================================================================
+
+      - alert: LargeSnapshotSize
+        expr: |
+          histogram_quantile(0.95,
+            rate(factgraph_crdt_sync_facts_per_snapshot_bucket[5m])
+          ) > 5000
+        for: 15m
+        labels:
+          severity: warning
+          component: factgraph
+          feature: crdt_sync
+        annotations:
+          summary: "FactGraph sync snapshots are too large"
+          description: |
+            95th percentile snapshot size: {{ $value | humanize }} facts.
+            Large snapshots cause slow sync and high memory usage.
+
+          impact: |
+            Sync latency increases.
+            Risk of timeout failures.
+
+          runbook: "docs/monitoring/phase3_alerts_runbook.md#large-snapshot-size"
+
+          dashboard: "FactGraph Phase 3 Monitoring"
+
+      - alert: StaleDataRatio
+        expr: |
+          (
+            sum(factgraph_fact_freshness_score{age_bucket=">=90d"}) /
+            sum(factgraph_fact_freshness_score)
+          ) > 0.3
+        for: 30m
+        labels:
+          severity: warning
+          component: factgraph
+          feature: freshness_decay
+        annotations:
+          summary: "FactGraph has high ratio of stale data"
+          description: |
+            {{ $value | humanizePercentage }} of facts are 90+ days old.
+            Stale data ratio exceeds 30%.
+
+          impact: |
+            Reduced query relevance.
+            Storage waste on low-value knowledge.
+
+          runbook: "docs/monitoring/phase3_alerts_runbook.md#stale-data-ratio"
+
+          dashboard: "FactGraph Phase 3 Monitoring"
+
+      # ========================================================================
+      # LOW PRIORITY: Configuration and Activity
+      # ========================================================================
+
+      - alert: LowFreshnessDecayActivity
+        expr: |
+          increase(factgraph_freshness_decay_executions_total[24h]) < 1
+        for: 1h
+        labels:
+          severity: info
+          component: factgraph
+          feature: freshness_decay
+        annotations:
+          summary: "FactGraph freshness decay not running"
+          description: |
+            No freshness decay executions in the last 24 hours.
+            HarvestScheduler may not be running or is disabled.
+
+          impact: |
+            Knowledge aging mechanism inactive.
+            Importance scores not updated.
+
+          runbook: "docs/monitoring/phase3_alerts_runbook.md#low-decay-activity"
+
+          dashboard: "FactGraph Phase 3 Monitoring"
+
+      - alert: DefaultNodeIDInUse
+        expr: |
+          factgraph_node_id_info{node_id="local"} > 0
+        for: 10m
+        labels:
+          severity: info
+          component: factgraph
+          feature: configuration
+        annotations:
+          summary: "FactGraph using default node_id 'local'"
+          description: |
+            Node is running with default BOS_NODE_ID="local".
+            Not recommended for production multi-node deployments.
+
+          impact: |
+            Potential node ID conflicts in distributed setup.
+            Difficult to trace knowledge source.
+
+          runbook: "docs/monitoring/phase3_alerts_runbook.md#default-node-id"
+
+          dashboard: "FactGraph Phase 3 Monitoring"
+
+      # ========================================================================
+      # ADDITIONAL METRICS: For Dashboard and Debugging
+      # ========================================================================
+
+      - alert: CRDTSyncNoActivity
+        expr: |
+          increase(factgraph_crdt_sync_snapshots_generated_total[1h]) == 0
+        for: 2h
+        labels:
+          severity: info
+          component: factgraph
+          feature: crdt_sync
+        annotations:
+          summary: "No CRDT sync activity detected"
+          description: |
+            No snapshots generated in the last hour.
+            Sync may be disabled or no remote nodes configured.
+
+          impact: |
+            Knowledge not replicated.
+            Single point of failure.
+
+          runbook: "docs/monitoring/phase3_alerts_runbook.md#no-sync-activity"
+
+          dashboard: "FactGraph Phase 3 Monitoring"

@@ -1,0 +1,146 @@
+# ---
+# domain: ops
+# layer: deployment
+# status: active
+# ---
+groups:
+  - name: bos_slo_alerts
+    rules:
+      - alert: BOSHealthEndpointDown
+        expr: up{job="bos-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          tier: p1
+        annotations:
+          summary: "BOS API health endpoint is down"
+          description: "GET /health has been unreachable for > 1 minute"
+          runbook: "docs/40-operations/43-slo-baseline.md#p1-all-endpoints-down"
+
+      - alert: BOSHealthLatencyHigh
+        expr: bos_http_request_duration_seconds{job="bos-api",path="/health"} > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          tier: p3
+        annotations:
+          summary: "BOS /health P99 latency exceeds 100ms SLO"
+          runbook: "docs/40-operations/43-slo-baseline.md#p3-latency-degraded"
+
+      - alert: BOSReadinessProbeFailure
+        expr: bos_health_status{component="overall"} == 0
+        for: 1m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "BOS readiness probe failing"
+          description: "GET /ready has been returning non-200 for > 5 minutes"
+          runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
+
+      - alert: BOSRPCErrorRateHigh
+        expr: rate(bos_http_requests_total{job="bos-api",path="/rpc",status=~"5.."}[5m]) / rate(bos_http_requests_total{job="bos-api",path="/rpc"}[5m]) > 0.01
+        for: 10m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "BOS RPC error rate exceeds 1% SLO"
+          runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"
+
+      - alert: BOSDaemonMemoryHigh
+        expr: process_resident_memory_bytes{job="bos-api"} > 1073741824
+        for: 15m
+        labels:
+          severity: warning
+          tier: p3
+        annotations:
+          summary: "BOS daemon RSS memory > 1GB"
+          runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"
+
+      - alert: BOSDaemonRestartRateHigh
+        expr: rate(process_start_time_seconds{job="bos-api"}[15m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+          tier: p1
+        annotations:
+          summary: "BOS daemon restarting too frequently (>6/hour)"
+          description: "Daemon crash-loop detected — check logs for panic or OOM"
+          runbook: "docs/40-operations/43-slo-baseline.md#p1-all-endpoints-down"
+
+      - alert: BOSSQLiteLockContention
+        expr: rate(bos_sqlite_lock_wait_seconds_total[5m]) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "SQLite lock wait time > 500ms/s average"
+          description: "High write contention on federation or router DB"
+          runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
+
+      - alert: BOSMCPSSELatencyHigh
+        expr: bos_http_request_duration_seconds{job="bos-mcp",path="/events"} > 1.0
+        for: 5m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "BOS MCP SSE stream P95 latency > 1s"
+          runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"
+
+      - alert: BOSAgentEUBudgetExhausted
+        expr: bos_eu_budget_remaining{agent=~".+"} < 10
+        for: 2m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "Agent EU budget critically low (< 10 EU units)"
+          description: "Agent {{ $labels.agent }} is near EU budget floor"
+          runbook: "docs/40-operations/43-slo-baseline.md#alerting-rules"
+
+      - alert: BOSHealthDegraded
+        expr: bos_health_status{component="overall"} == 1
+        for: 5m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "BOS reports degraded health status"
+          description: "One or more subsystems are in degraded state"
+          runbook: "docs/40-operations/43-slo-baseline.md#p2-readiness-failing"
+
+      - alert: BOSRPCThroughputDrop
+        expr: rate(bos_http_requests_total{job="bos-api",path="/rpc"}[5m]) < 0.1
+        for: 15m
+        labels:
+          severity: warning
+          tier: p3
+        annotations:
+          summary: "BOS RPC throughput near zero for 15 minutes"
+          description: "Possible idle daemon or upstream routing failure"
+          runbook: "docs/40-operations/43-slo-baseline.md#p3-latency-degraded"
+
+      - alert: BOSSQLiteWALSizeHigh
+        expr: bos_sqlite_wal_size_bytes > 524288000
+        for: 10m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "SQLite WAL file exceeding 500 MB"
+          description: "SQLite WAL at {{ $value | humanize1024 }}B — risk of ENOSPC daemon crash"
+          runbook: "docs/40-operations/43-slo-baseline.md#sqlite-wal-growth"
+
+      - alert: BOSAgentTaskTimeout
+        expr: bos_agent_task_duration_seconds > 1800
+        for: 5m
+        labels:
+          severity: warning
+          tier: p2
+        annotations:
+          summary: "Agent task running longer than 30 minutes"
+          description: "Agent task in {{ $labels.domain }} running {{ $value | humanizeDuration }} — possible hang or URI lock contention"
+          runbook: "docs/40-operations/43-slo-baseline.md#agent-stuck"

@@ -1,0 +1,39 @@
+flowchart TB
+    subgraph "BOS-URI Examples"
+        URI1[bos://D-Execution/worker/submit]
+        URI2[bos://D-Memory/fact/query]
+        URI3[bos://D-Economy/balance/get]
+        URI4[bos://Z-Spore/dna/get]
+    end
+    
+    subgraph "URI Parser"
+        P[Parse URI]
+        P --> S{Split Components}
+    end
+    
+    subgraph "Components"
+        Scheme[bos://]
+        Domain[D-Execution]
+        Resource[worker]
+        Action[submit]
+    end
+    
+    subgraph "Routing"
+        R[Router]
+        R -->|Domain Match| H1[D-Execution Handler]
+        R -->|Domain Match| H2[D-Memory Handler]
+        R -->|Domain Match| H3[D-Economy Handler]
+        R -->|Domain Match| H4[Z-Spore Handler]
+    end
+    
+    URI1 --> P
+    URI2 --> P
+    URI3 --> P
+    URI4 --> P
+    
+    S --> Scheme
+    S --> Domain
+    S --> Resource
+    S --> Action
+    
+    Domain --> R

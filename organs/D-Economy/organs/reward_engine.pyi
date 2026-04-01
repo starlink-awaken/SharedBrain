@@ -1,0 +1,13 @@
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from organs.D_Economy.organs.metabolic_models import Experience as Experience
+
+class RewardEngine(BaseMembrane):
+    registry_db: Incomplete
+    def __init__(self, db_path: str | None = None) -> None: ...
+    def process_experience(self, exp: Experience): ...
+    def apply_feedback(self, instance_id: str, success: bool, duration_ms: float): ...
+    def validate_internal_state(self) -> bool: ...
+
+Reward: Incomplete

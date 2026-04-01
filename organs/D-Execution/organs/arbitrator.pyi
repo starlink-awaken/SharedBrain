@@ -1,0 +1,13 @@
+from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Execution.organs.intent_particle import IntentParticle as IntentParticle
+
+class ConflictArbitrator(BaseMembrane):
+    role_manager: Incomplete
+    def __init__(self, role_manager=None) -> None: ...
+    def resolve(self, uri: str, agent_ids: list[str]) -> tuple[str | None, str]: ...
+    def create_arbitration_request(self, uri: str, agent_ids: list[str], reason: str) -> Any: ...
+    def validate_internal_state(self) -> bool: ...

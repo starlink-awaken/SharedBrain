@@ -1,0 +1,13 @@
+name: Basic Plugin
+id: basic-plugin
+version: 1.0.0
+description: A minimal B-OS plugin example
+author: SharedBrain Team
+tags:
+  - example
+  - basic
+  - tutorial
+capabilities:
+  - greeting
+requires_network: false
+bos_version: ">=8.0.0"

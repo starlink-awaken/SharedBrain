@@ -1,0 +1,47 @@
+[Unit]
+Description=SharedBrain B-OS Daemon
+Documentation=https://github.com/sharedbrain/bos
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sharedbrain
+Group=sharedbrain
+WorkingDirectory=/opt/sharedbrain
+
+# Environment — load .env file before starting
+EnvironmentFile=/opt/sharedbrain/.env
+
+# Ensure PATH includes the virtualenv
+Environment="PATH=/opt/sharedbrain/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+
+# Start the daemon using the project virtualenv
+ExecStart=/opt/sharedbrain/.venv/bin/python /opt/sharedbrain/bin/bos_daemon.py
+
+# Graceful stop — allow 10 s for clean shutdown before SIGKILL
+ExecStop=/bin/kill -SIGTERM $MAINPID
+TimeoutStopSec=10
+
+# Restart policy
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Logging — output goes to systemd journal (journalctl -u sharedbrain-bos)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sharedbrain-bos
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/sharedbrain/data /opt/sharedbrain/logs /tmp
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

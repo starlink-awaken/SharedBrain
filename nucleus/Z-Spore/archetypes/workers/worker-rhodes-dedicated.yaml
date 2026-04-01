@@ -1,0 +1,29 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: Rhodes专用Worker配置文件
+# 外延: Worker配置、任务分配、资源管理
+# 功能: 配置Rhodes Worker、定义任务分配、管理资源使用
+# =============================================================================
+
+
+id: worker-rhodes-dedicated
+type: dedicated
+platform: "Universal"
+capabilities:
+  - "engineering.implementation"
+  - "architecture.review"
+  - "code.refactoring"
+  - "testing.automated"
+  - "devops.operations"
+  - "quality.assurance"
+priority_affinity: [1, 2, 3, 4]
+max_concurrency: 1
+heartbeat_interval: 5.0
+poll_interval: 1.0
+handler:
+  type: "mcp_bridge"
+  endpoint: "rhodes"
+metadata:
+  description: "A dedicated worker node bridging to the Rhodes MCP service."
+  supported_roles: ["rhodes"]

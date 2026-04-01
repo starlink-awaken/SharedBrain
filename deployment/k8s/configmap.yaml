@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bos-config
+  namespace: sharedbrain
+data:
+  BOS_API_PORT: "7420"
+  BOS_HEALTH_PORT: "8080"
+  BOS_MCP_PORT: "7421"
+  BOS_ENV: "production"
+  BOS_LOG_LEVEL: "INFO"

@@ -1,0 +1,185 @@
+capabilities:
+  architecture:
+    analysis: 70
+  coding:
+    debugging: 85
+    documentation: 88
+    implementation: 95
+    optimization: 80
+    review: 90
+    testing: 82
+cli_config:
+  command:
+  - claude
+  - code
+  - --headless
+  config_flags:
+  - --config
+  - ~/.claude/config.json
+  headless_flags:
+  - --batch
+  - --no-interactive
+description: 增强版Claude Code实例，支持多种语言和高级特性
+discovery_config:
+  auto_discovery: true
+  discovery_tags:
+  - ai_coding
+  - claude
+  - headless
+display_name: Claude Code Enhanced
+environment:
+  CLAUDE_HEADLESS_MODE: 'true'
+  CLAUDE_WORKSPACE_PATH: '{{BOS_WORKSPACE}}'
+  MCP_SERVER_URL: bos-mcp-server
+handler:
+  endpoint: claude-code-cli
+  type: mcp_bridge
+id: claude-code-enhanced
+mcp_config:
+  enabled: true
+  endpoint: claude-code-cli
+  supported_actions:
+  - execute_task
+  - analyze_code
+  - generate_code
+  - review_code
+metadata:
+  enhanced_features:
+  - multi_language
+  - context_aware
+  - batch_processing
+  role: 'Phase 3: Implementation'
+  symphony_phase: 3
+  trust_circle: Circle 4
+platform: CLI
+runtime_config:
+  heartbeat_interval: 10.0
+  max_concurrency: 3
+  poll_interval: 2.0
+  priority_affinity:
+  - 1
+  - 2
+  - 3
+  resource_limits:
+    cpu_percent: 50
+    memory_mb: 2048
+  retry_attempts: 3
+  timeout_seconds: 600
+tool_specific:
+  file_extensions:
+  - .py
+  - .js
+  - .ts
+  - .go
+  - .rs
+  - .java
+  - .cpp
+  - .c
+  - .swift
+  - .kt
+  - .sql
+  - .html
+  - .css
+  health_check:
+    interval: 60
+    path: --version
+    timeout: 10
+  initialization_commands:
+  - claude config set default-model claude-3-opus-20240229
+  supported_languages:
+  - python
+  - javascript
+  - typescript
+  - go
+  - rust
+  - java
+  - cpp
+  - c
+  - swift
+  - kotlin
+type: ai_coding_tool_worker
+version: 2.0.0
+
+---
+capabilities:
+  coding:
+    documentation: 85
+    formatting: 90
+    implementation: 75
+    quick_fix: 88
+  system:
+    fs: 75
+    shell: 70
+cli_config:
+  command:
+  - opencode
+  - --mode
+  - batch
+  - --silent
+  headless_flags:
+  - --no-ui
+  - --auto-confirm
+description: 增强版OpenCode实例，专注轻量级开发任务
+discovery_config:
+  auto_discovery: true
+  discovery_tags:
+  - ai_coding
+  - opencode
+  - lightweight
+display_name: OpenCode Enhanced
+environment:
+  MCP_SERVER_URL: bos-mcp-server
+  OPENCODE_BATCH_MODE: 'true'
+  OPENCODE_WORKSPACE: '{{BOS_WORKSPACE}}'
+handler:
+  endpoint: opencode-cli
+  type: mcp_bridge
+id: opencode-enhanced
+mcp_config:
+  enabled: true
+  endpoint: opencode-cli
+  supported_actions:
+  - execute_task
+  - format_code
+  - document_code
+  - quick_fix
+metadata:
+  enhanced_features:
+  - formatting
+  - documentation
+  - quick_fixes
+  role: 'Phase 4: Polishing'
+  symphony_phase: 4
+  trust_circle: Circle 4
+platform: CLI
+runtime_config:
+  heartbeat_interval: 10.0
+  max_concurrency: 5
+  poll_interval: 2.0
+  priority_affinity:
+  - 4
+  - 3
+  - 2
+  resource_limits:
+    cpu_percent: 30
+    memory_mb: 1024
+  retry_attempts: 2
+  timeout_seconds: 300
+tool_specific:
+  file_extensions:
+  - .txt
+  - .md
+  - .json
+  - .yml
+  - .yaml
+  - .xml
+  health_check:
+    interval: 120
+    path: --version
+    timeout: 15
+  initialization_commands:
+  - opencode init --batch
+  supported_languages:
+  - all
+type: ai_coding_tool_worker
+version: 2.0.0

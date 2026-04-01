@@ -1,0 +1,3 @@
+from typing import Any
+
+def register_economy_routes(router: Any) -> None: ...

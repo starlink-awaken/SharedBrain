@@ -1,0 +1,441 @@
+# [PM] Process Mechanisms - The execution loops, lifecycles, and operational routines.
+# Source: docs/plans/2026-03-03-cambrian-roles-orthogonal-decomposition.md
+# Version: 2.0.0 — Cambrian Enrichment (160 atomic materials)
+# Clusters: Scanning & Detection, Transformation, Evaluation & Scoring,
+#           Coordination & Orchestration, Storage & Retrieval
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LEGACY MECHANISMS (preserved from v1.0)
+# ─────────────────────────────────────────────────────────────────────────────
+PM-01:
+  name: "Event Bus Polling"
+  loop_type: "continuous_daemon"
+  trigger: "new_message_in_sqlite"
+
+PM-04:
+  name: "Pre-commit Interception"
+  loop_type: "hook_based"
+  trigger: "file_write_or_commit"
+
+PM-08:
+  name: "On-Demand Spawn-Kill"
+  loop_type: "ephemeral"
+  trigger: "orchestrator_dispatch"
+  post_action: "self_destruct_after_ack"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 1: Scanning & Detection Mechanisms (PM-SD)
+# ─────────────────────────────────────────────────────────────────────────────
+PM-SD01:
+  name: "AST Traversal Scan"
+  description: "Full structural scan of source code using AST pattern matching to identify targets for surgery."
+  loop_type: "on_demand"
+  trigger: "surgery_request"
+  steps:
+    - "1. Parse source file into AST"
+    - "2. Load pattern rule set"
+    - "3. Apply pattern rules via ast_grep_search"
+    - "4. Collect all matches with surrounding context"
+    - "5. Rank matches by severity/priority"
+    - "6. Report findings with file:line references"
+  post_action: "emit_findings_to_orchestrator"
+  source_roles: ["AstGrepSurgeon"]
+  max_eu: 20.0
+
+PM-SD02:
+  name: "Behavioral Baseline Scan"
+  description: "Compare current system behavior against established statistical baselines to detect sigma deviations."
+  loop_type: "scheduled"
+  trigger: "every_24h_or_on_demand"
+  steps:
+    - "1. Load current behavioral baseline from D-Memory"
+    - "2. Observe current behavior metrics via query_ledger"
+    - "3. Compute deviation (σ) from baseline for each metric"
+    - "4. Classify deviation: normal (<1σ), warning (1-3σ), critical (>3σ)"
+    - "5. Trigger alert if any metric exceeds threshold"
+    - "6. Log findings to D-Immunity audit log"
+  post_action: "alert_if_threshold_exceeded"
+  source_roles: ["AnomalyOracle", "ThreatClassifier"]
+  max_eu: 25.0
+
+PM-SD03:
+  name: "EU Flow Audit Scan"
+  description: "Reconstruct the complete EU flow graph for a time window and identify anomalous spending patterns."
+  loop_type: "scheduled"
+  trigger: "every_6h_or_on_demand"
+  steps:
+    - "1. Query D-Economy ledger for time window"
+    - "2. Reconstruct EU flow graph (who spent what, when)"
+    - "3. Identify spending anomalies (spikes, leaks, unauthorized)"
+    - "4. Cross-reference with karma records"
+    - "5. Flag suspicious patterns for investigation"
+    - "6. Issue audit findings report"
+  post_action: "publish_audit_report"
+  source_roles: ["EnergyAuditor", "KarmaWeaver"]
+  max_eu: 30.0
+
+PM-SD04:
+  name: "Entropy Measurement Cycle"
+  description: "Enumerate all system artifacts, score their age and utility, and compute the entropy delta."
+  loop_type: "scheduled"
+  trigger: "every_48h"
+  steps:
+    - "1. Enumerate all artifacts in D-Excretion scope"
+    - "2. Score each artifact: age, last_access, reference_count, utility_score"
+    - "3. Compute entropy delta since last measurement"
+    - "4. Identify entropy hotspots (high decay rate)"
+    - "5. Generate culling candidates list"
+    - "6. Report to KarmaLedger and D-Excretion"
+  post_action: "submit_culling_candidates"
+  source_roles: ["EntropyArchaeologist"]
+  max_eu: 35.0
+
+PM-SD05:
+  name: "Signal Resonance Detection"
+  description: "Monitor the signal stream for patterns that resonate across 3+ domains, indicating systemic significance."
+  loop_type: "continuous_daemon"
+  trigger: "new_signal_in_cognitive_bus"
+  steps:
+    - "1. Capture incoming signal from CognitiveBus"
+    - "2. Apply frequency filter (ignore noise below threshold)"
+    - "3. Check if signal has been seen in 3+ domains (resonance test)"
+    - "4. Cross-domain correlation check against pattern library"
+    - "5. If resonance confirmed: surface to Sisyphus with priority score"
+    - "6. Update pattern library with new resonance data"
+  post_action: "surface_resonant_signals"
+  source_roles: ["SignalAmplifier", "PatternHarvester"]
+  max_eu: 15.0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 2: Transformation Mechanisms (PM-T)
+# ─────────────────────────────────────────────────────────────────────────────
+PM-T01:
+  name: "Controlled Mutation Pipeline"
+  description: "Full lifecycle for applying a controlled mutation: from proposal through sandbox validation to production promotion."
+  loop_type: "on_demand"
+  trigger: "mutation_proposal_received"
+  steps:
+    - "1. Receive mutation proposal with target, change, and rationale"
+    - "2. Constitutional pre-check: verify mutation does not violate L0/L2 laws"
+    - "3. Deploy mutation in D-Genesis sandbox environment"
+    - "4. Run stress test suite against mutated component"
+    - "5. Compute multi-dimensional fitness score"
+    - "6. If fitness >= θ_survival (0.618): promote to production"
+    - "7. If fitness < θ_survival: reject and archive with reasoning"
+  post_action: "promote_or_reject_with_record"
+  source_roles: ["MutationAlchemist", "FitnessEvaluator"]
+  max_eu: 80.0
+
+PM-T02:
+  name: "Knowledge Distillation"
+  description: "Compress raw knowledge artifacts into dense, cross-referenced engrams suitable for long-term storage."
+  loop_type: "on_demand"
+  trigger: "distillation_request"
+  steps:
+    - "1. Ingest raw knowledge artifact"
+    - "2. Extract key concepts and relationships"
+    - "3. Remove redundancy and noise"
+    - "4. Build cross-reference links to existing knowledge graph"
+    - "5. Compress to engram format with provenance metadata"
+    - "6. Store in D-Memory with retrieval index"
+  post_action: "store_engram_with_index"
+  source_roles: ["MemoryDistiller", "SessionCurator"]
+  max_eu: 25.0
+
+PM-T03:
+  name: "Semantic Translation"
+  description: "Translate a directive or concept from one domain's semantic space to another's without meaning loss."
+  loop_type: "on_demand"
+  trigger: "translation_request"
+  steps:
+    - "1. Parse source semantics and identify core concepts"
+    - "2. Build concept map of source domain"
+    - "3. Find target-domain semantic equivalents via knowledge graph"
+    - "4. Resolve ambiguities with confidence scoring"
+    - "5. Emit translated directive with fidelity score"
+    - "6. Log translation pair for future reference"
+  post_action: "emit_translated_directive"
+  source_roles: ["SemanticBridge", "IntentSculptor"]
+  max_eu: 20.0
+
+PM-T04:
+  name: "Protocol Compilation"
+  description: "Compile natural language rules into formal, machine-executable protocol specifications."
+  loop_type: "on_demand"
+  trigger: "rule_compilation_request"
+  steps:
+    - "1. Parse natural-language rule text"
+    - "2. Identify constraint types (permission, metabolic, temporal, etc.)"
+    - "3. Formalize as predicate logic or constraint expression"
+    - "4. Generate enforcement code or YAML constraint block"
+    - "5. Validate consistency with existing rule set"
+    - "6. Register in RuleEngine and update constraint library"
+  post_action: "register_compiled_rule"
+  source_roles: ["RuleCompiler", "ProtocolForger"]
+  max_eu: 35.0
+
+PM-T05:
+  name: "Resource Reshaping"
+  description: "Dynamically reshape resource allocations to eliminate waste and fill shortages with minimum disruption."
+  loop_type: "on_demand"
+  trigger: "resource_imbalance_detected"
+  steps:
+    - "1. Assess current resource allocation across all organs"
+    - "2. Identify waste (over-allocated) and shortage (under-allocated) zones"
+    - "3. Compute Pareto-optimal target allocation"
+    - "4. Apply minimum necessary changes to reach target"
+    - "5. Verify system stability post-reshape"
+    - "6. Log reshape event with before/after metrics"
+  post_action: "verify_stability_and_log"
+  source_roles: ["ResourceSculptor"]
+  max_eu: 40.0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 3: Evaluation & Scoring Mechanisms (PM-E)
+# ─────────────────────────────────────────────────────────────────────────────
+PM-E01:
+  name: "Multi-Dimensional Fitness Evaluation"
+  description: "Score a role or component across all fitness dimensions and compare against the survival threshold."
+  loop_type: "on_demand"
+  trigger: "fitness_evaluation_request"
+  steps:
+    - "1. Define evaluation dimensions (correctness, efficiency, safety, adaptability)"
+    - "2. Run sandbox tests for each dimension"
+    - "3. Score each dimension on [0.0, 1.0] scale"
+    - "4. Apply dimension weights from Cambrian Protocol"
+    - "5. Compute weighted composite fitness score"
+    - "6. Compare to θ_survival = 0.618 (golden ratio threshold)"
+    - "7. Emit PASS/FAIL verdict with full score breakdown"
+  post_action: "emit_fitness_verdict"
+  source_roles: ["FitnessEvaluator"]
+  max_eu: 50.0
+
+PM-E02:
+  name: "Karma Computation"
+  description: "Compute the karma score for a role based on its action history, output quality, and EU efficiency."
+  loop_type: "scheduled"
+  trigger: "every_cycle_completion"
+  steps:
+    - "1. Retrieve action history for the role from D-Economy"
+    - "2. Score output quality for each completed task"
+    - "3. Compute EU efficiency ratio (value_delivered / eu_consumed)"
+    - "4. Apply time decay to historical karma scores"
+    - "5. Compute new karma score as weighted sum"
+    - "6. Update karma record in D-Economy ledger (append-only)"
+  post_action: "update_karma_ledger"
+  source_roles: ["KarmaWeaver", "EnergyAuditor"]
+  max_eu: 20.0
+
+PM-E03:
+  name: "Latency Budget Audit"
+  description: "Measure actual latency against budget, identify violating paths, and rank by impact."
+  loop_type: "on_demand"
+  trigger: "latency_complaint_or_scheduled"
+  steps:
+    - "1. Measure actual latency for all critical paths (p50/p95/p99)"
+    - "2. Compare against defined latency budgets"
+    - "3. Identify paths violating their budget"
+    - "4. Rank violations by user impact and frequency"
+    - "5. Generate optimization recommendations with effort estimates"
+    - "6. Submit recommendations to ResourceSculptor"
+  post_action: "submit_optimization_recommendations"
+  source_roles: ["LatencyHunter"]
+  max_eu: 30.0
+
+PM-E04:
+  name: "Capability Gap Analysis"
+  description: "Identify gaps between required capabilities and available worker capabilities, triggering Cambrian if needed."
+  loop_type: "on_demand"
+  trigger: "task_assignment_failure_or_scheduled"
+  steps:
+    - "1. Enumerate all required capabilities from pending task queue"
+    - "2. Map requirements to available workers in CapabilityRegistry"
+    - "3. Identify unmatched requirements (capability gaps)"
+    - "4. Score gap severity: critical (blocks execution) vs. degraded (reduces quality)"
+    - "5. If critical gap: trigger Cambrian Protocol to generate new role"
+    - "6. Report gap analysis to Sisyphus"
+  post_action: "trigger_cambrian_if_critical_gap"
+  source_roles: ["CapabilityBroker", "FitnessEvaluator"]
+  max_eu: 35.0
+
+PM-E05:
+  name: "Constitutional Compliance Check"
+  description: "Verify that the current system state satisfies all constitutional invariants from L0-Genome and L2-Law."
+  loop_type: "on_demand"
+  trigger: "state_change_or_scheduled"
+  steps:
+    - "1. Extract current system state snapshot"
+    - "2. Load all constitutional axioms from L0-Genome"
+    - "3. Load all active laws from L2-Law"
+    - "4. Check each invariant against current state"
+    - "5. Document all violations with evidence chains"
+    - "6. Issue binding verdict: COMPLIANT or VIOLATION with remediation directive"
+  post_action: "issue_binding_verdict"
+  source_roles: ["ConstitutionGuardian", "SyntaxInquisitor"]
+  max_eu: 40.0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 4: Coordination & Orchestration Mechanisms (PM-CO)
+# ─────────────────────────────────────────────────────────────────────────────
+PM-CO01:
+  name: "Swarm Task Distribution"
+  description: "Decompose a task batch into atomic units and distribute them across the worker swarm with load balancing."
+  loop_type: "on_demand"
+  trigger: "batch_task_received"
+  steps:
+    - "1. Receive task batch from orchestrator"
+    - "2. Decompose into atomic, independent task units"
+    - "3. Match each unit to worker capabilities via CapabilityBroker"
+    - "4. Apply load balancing: prefer idle workers, respect karma weights"
+    - "5. Assign tasks with deadlines and priority scores"
+    - "6. Monitor completion and handle failures with reassignment"
+  post_action: "monitor_and_reassign_on_failure"
+  source_roles: ["SwarmCoordinator", "CapabilityBroker"]
+  max_eu: 45.0
+
+PM-CO02:
+  name: "Cascade Isolation Protocol"
+  description: "Detect a cascade failure signal, isolate the affected organ, and reroute traffic to preserve system integrity."
+  loop_type: "event_driven"
+  trigger: "cascade_flux_signal_detected"
+  steps:
+    - "1. Detect flux signal indicating cascade failure initiation"
+    - "2. Identify the primary affected organ"
+    - "3. Map all downstream organs in the dependency graph"
+    - "4. Isolate affected organ (circuit breaker activation)"
+    - "5. Reroute traffic to healthy alternative paths"
+    - "6. Monitor recovery; deactivate circuit breaker when stable"
+  post_action: "restore_when_stable"
+  source_roles: ["CascadeNavigator"]
+  max_eu: 60.0
+
+PM-CO03:
+  name: "Session Context Curation"
+  description: "Curate session context by scoring relevance, compressing low-value content, and preparing handoff packages."
+  loop_type: "on_demand"
+  trigger: "session_end_or_handoff_request"
+  steps:
+    - "1. Capture all session events and artifacts"
+    - "2. Score each item for relevance to ongoing work"
+    - "3. Compress low-relevance context to semantic summaries"
+    - "4. Preserve high-relevance context in full fidelity"
+    - "5. Build handoff package with priority ordering"
+    - "6. Store in D-Memory with session provenance metadata"
+  post_action: "store_handoff_package"
+  source_roles: ["SessionCurator"]
+  max_eu: 25.0
+
+PM-CO04:
+  name: "Dependency Resolution Cycle"
+  description: "Build the dependency graph, detect cycles, identify critical paths, and recommend decoupling strategies."
+  loop_type: "on_demand"
+  trigger: "dependency_analysis_request"
+  steps:
+    - "1. Build complete dependency graph from codebase analysis"
+    - "2. Run cycle detection algorithm (DFS-based)"
+    - "3. Identify critical paths (longest dependency chains)"
+    - "4. Flag fragile dependencies (single points of failure)"
+    - "5. Compute coupling metrics for each organ"
+    - "6. Recommend decoupling strategies with effort estimates"
+  post_action: "emit_dependency_report"
+  source_roles: ["DependencyMapper"]
+  max_eu: 35.0
+
+PM-CO05:
+  name: "Topology Update Cycle"
+  description: "Respond to topology change events by updating the graph model, recomputing paths, and notifying affected organs."
+  loop_type: "event_driven"
+  trigger: "topology_change_event"
+  steps:
+    - "1. Detect topology change event (organ added/removed/modified)"
+    - "2. Update graph model with new topology data"
+    - "3. Recompute all critical paths and bottlenecks"
+    - "4. Identify organs affected by the topology change"
+    - "5. Notify affected organs via CognitiveBus"
+    - "6. Create versioned snapshot of new topology state"
+  post_action: "notify_affected_and_snapshot"
+  source_roles: ["TopologyCartographer"]
+  max_eu: 30.0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLUSTER 5: Storage & Retrieval Mechanisms (PM-SR)
+# ─────────────────────────────────────────────────────────────────────────────
+PM-SR01:
+  name: "Engram Compression & Archive"
+  description: "Identify decay candidates, extract their semantic essence, compress to engrams, and archive with provenance."
+  loop_type: "scheduled"
+  trigger: "every_72h_or_on_demand"
+  steps:
+    - "1. Identify decay candidates (age > threshold, low access frequency)"
+    - "2. Extract semantic essence from each candidate"
+    - "3. Compress to engram format (lossy but semantically complete)"
+    - "4. Build retrieval index entries for the engram"
+    - "5. Archive with full provenance: source, timestamp, session_id, compressor_id"
+    - "6. Delete original after archive confirmation"
+  post_action: "delete_original_after_archive_confirm"
+  source_roles: ["MemoryDistiller", "ArchiveNavigator"]
+  max_eu: 30.0
+
+PM-SR02:
+  name: "Pattern Library Update"
+  description: "Detect new patterns, deduplicate against existing library, classify, and update cross-references."
+  loop_type: "event_driven"
+  trigger: "new_pattern_detected"
+  steps:
+    - "1. Receive new pattern candidate from PatternHarvester"
+    - "2. Check for duplicates or near-duplicates in pattern library"
+    - "3. Classify pattern type (structural, behavioral, temporal, cross-domain)"
+    - "4. Add to pattern library with metadata"
+    - "5. Update cross-reference links to related patterns"
+    - "6. Notify SignalAmplifier of new pattern for resonance tracking"
+  post_action: "notify_signal_amplifier"
+  source_roles: ["PatternHarvester"]
+  max_eu: 15.0
+
+PM-SR03:
+  name: "Evolution Lineage Recording"
+  description: "Record every mutation event in the evolution lineage database with full parent-child linkage."
+  loop_type: "event_driven"
+  trigger: "mutation_event_completed"
+  steps:
+    - "1. Capture mutation event: target, change_type, trigger_type"
+    - "2. Link to parent entity in lineage graph"
+    - "3. Record fitness score at time of mutation"
+    - "4. Store in lineage database (append-only)"
+    - "5. Update evolution tree visualization"
+    - "6. Compute and store derivation depth"
+  post_action: "update_evolution_tree"
+  source_roles: ["EvolutionTracer"]
+  max_eu: 15.0
+
+PM-SR04:
+  name: "Threat Taxonomy Update"
+  description: "Classify new threats, update the taxonomy, refresh detection rules, and notify PhantomSentinel."
+  loop_type: "event_driven"
+  trigger: "new_threat_classified"
+  steps:
+    - "1. Receive new threat classification from ThreatClassifier"
+    - "2. Check if threat fits existing taxonomy category"
+    - "3. If novel: create new taxonomy entry with full description"
+    - "4. If known: update frequency and severity metrics"
+    - "5. Generate or update detection rules for this threat type"
+    - "6. Notify PhantomSentinel to update its detection engine"
+  post_action: "notify_phantom_sentinel"
+  source_roles: ["ThreatClassifier"]
+  max_eu: 20.0
+
+PM-SR05:
+  name: "Energy Forecast Update"
+  description: "Collect recent EU data, retrain the forecast model, recompute projections, and publish updated forecast."
+  loop_type: "scheduled"
+  trigger: "every_6h"
+  steps:
+    - "1. Collect recent EU consumption data from D-Economy"
+    - "2. Update time-series model with new data points"
+    - "3. Recompute 24h and 7-day projections"
+    - "4. Adjust budget recommendations based on new projections"
+    - "5. Compute forecast accuracy against previous predictions"
+    - "6. Publish updated forecast to D-Economy and notify ResourceSculptor"
+  post_action: "publish_forecast_and_notify"
+  source_roles: ["EnergyForecaster"]
+  max_eu: 25.0

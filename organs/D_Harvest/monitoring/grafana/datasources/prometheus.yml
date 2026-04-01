@@ -1,0 +1,19 @@
+# =============================================================================
+# Grafana Datasource Configuration
+# =============================================================================
+# 用途：自动配置 Prometheus 数据源
+# 使用：docker-compose 启动时会自动挂载
+# =============================================================================
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
+    jsonData:
+      httpMethod: POST
+      timeInterval: 30s

@@ -1,0 +1,124 @@
+# Architecture Governance Rules Configuration
+# Version: 1.0
+# Organ: D-Immunity
+# Description: Codified architecture rules derived from ARCHITECTURE_GOVERNANCE.md
+
+version: "1.0"
+enabled: true
+
+# Threat level mappings for architecture violations
+# Maps violation types to threat levels (TL1-TL5) with justifications and fix instructions
+threat_mappings:
+  
+  # TL5 - Critical violations that break core architectural principles
+  NUCLEUS_CONTAMINATION:
+    threat_level: 5
+    category: nucleus_purity
+    justification: "Violates microkernel isolation principle (R0-ACT-SYS-AX01)"
+    fix_instructions: "Move organ to organs/ directory"
+  
+  CORE_INTERFACE_VIOLATION:
+    threat_level: 5
+    category: nucleus_purity
+    justification: "Breaks system-wide contracts in nucleus/interfaces/"
+    fix_instructions: "Maintain backward compatibility or provide migration path"
+  
+  # TL4 - High severity violations affecting backward compatibility
+  MISSING_BACKWARD_COMPAT:
+    threat_level: 4
+    category: backward_compatibility
+    justification: "Module relocation without redirect breaks existing imports"
+    fix_instructions: "Create redirect module with DeprecationWarning"
+  
+  BREAKING_CHANGE_NO_MIGRATION:
+    threat_level: 4
+    category: backward_compatibility
+    justification: "Breaking change without migration path"
+    fix_instructions: "Provide migration path and documentation"
+  
+  # TL3 - Medium severity violations affecting organization
+  TEST_COLOCATION:
+    threat_level: 3
+    category: test_centralization
+    justification: "Tests in module directories violate test centralization"
+    fix_instructions: "Move test to tests/ directory maintaining structure"
+  
+  NAMING_VIOLATION:
+    threat_level: 3
+    category: naming_conventions
+    justification: "Incorrect naming reduces maintainability"
+    fix_instructions: "Rename to follow naming conventions"
+  
+  # TL2 - Low severity violations affecting discoverability
+  DOC_MISPLACEMENT:
+    threat_level: 2
+    category: documentation_organization
+    justification: "Documentation in wrong location reduces discoverability"
+    fix_instructions: "Move documentation to docs/ directory"
+  
+  SUBOPTIMAL_ORGANIZATION:
+    threat_level: 2
+    category: organization
+    justification: "Suboptimal organization reduces maintainability"
+    fix_instructions: "Reorganize structure according to best practices"
+  
+  # TL1 - Advisory violations (cosmetic issues)
+  STYLE_INCONSISTENCY:
+    threat_level: 1
+    category: style
+    justification: "Style inconsistency reduces code quality"
+    fix_instructions: "Apply code formatter and follow style guide"
+
+# SACRED paths requiring special authorization for modification
+# These are architecture-critical directories that require repair tokens
+sacred_paths:
+  - "nucleus/interfaces/"
+  - "nucleus/Z-Microkernel/organs/"
+  - ".agent/workflows/multi_agent_synergy_protocol.md"
+
+# Compliance thresholds by category
+# Defines minimum acceptable compliance percentages
+compliance_thresholds:
+  overall_minimum: 0.95  # 95% compliance required overall
+  
+  category_minimums:
+    nucleus_purity: 1.0              # 100% required - no exceptions
+    microkernel_structure: 1.0       # 100% required - no exceptions
+    test_centralization: 0.90        # 90% required
+    documentation_organization: 0.85 # 85% required
+    backward_compatibility: 0.95     # 95% required
+    naming_conventions: 0.90         # 90% required
+    organization: 0.85               # 85% required
+    style: 0.80                      # 80% required
+
+# Performance limits for validation operations
+# All times in seconds
+performance:
+  max_validation_time_seconds: 5        # Single file validation
+  max_commit_validation_time_seconds: 10 # Pre-commit hook validation
+  max_ci_validation_time_seconds: 120    # Full CI/CD pipeline validation
+
+# Automated response configuration by threat level
+# Defines actions to take when violations are detected
+automated_responses:
+  TL5:
+    action: "block"
+    quarantine: true
+    notify:
+      - "@architecture-team"
+  
+  TL4:
+    action: "block"
+    create_issue: true
+    notify:
+      - "@architecture-team"
+  
+  TL3:
+    action: "warn"
+    require_confirmation: true
+  
+  TL2:
+    action: "log"
+  
+  TL1:
+    action: "log"

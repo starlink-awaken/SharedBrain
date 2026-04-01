@@ -1,0 +1,54 @@
+name: Z-Core Guard
+# =============================================================================
+# ADR-010 Enforcement: Z-Core files are zero-tolerance protected.
+# Any commit modifying nucleus/Z-Core/** requires RFC + @Prime approval.
+# Emergency bypass: include [FORCE-ZCORE] in the commit message.
+# =============================================================================
+on: [push, pull_request]
+
+jobs:
+  zcore-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Z-Core modifications
+        run: |
+          # Determine the comparison base
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+
+          # Fall back to HEAD~1 when before is the null SHA (first push to branch)
+          NULL_SHA="0000000000000000000000000000000000000000"
+          if [ -z "$BASE" ] || [ "$BASE" = "$NULL_SHA" ]; then
+            BASE="HEAD~1"
+          fi
+
+          # Collect any Z-Core files touched in this push/PR
+          CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null | grep "^nucleus/Z-Core/" || true)
+
+          if [ -z "$CHANGED" ]; then
+            echo "✅ No Z-Core files modified — guard passed."
+            exit 0
+          fi
+
+          # Allow emergency bypass via commit message token
+          COMMIT_MSG=$(git log -1 --format="%s %b")
+          if echo "$COMMIT_MSG" | grep -q "\[FORCE-ZCORE\]"; then
+            echo "⚠️  Z-Core bypass token [FORCE-ZCORE] detected — proceeding with audit trail."
+            echo "Modified Z-Core files:"
+            echo "$CHANGED"
+            exit 0
+          fi
+
+          echo "❌ ERROR: Z-Core files modified without approval:"
+          echo "$CHANGED"
+          echo ""
+          echo "Z-Core modifications require RFC + @Prime approval per ADR-010."
+          echo "For emergency fixes, include [FORCE-ZCORE] in your commit message."
+          exit 1

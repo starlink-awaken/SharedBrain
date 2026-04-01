@@ -1,0 +1,1 @@
+../../Z-Spore/dna/R0-ACT-SYS-AX01-04_omni_node_fractal_axiom.md

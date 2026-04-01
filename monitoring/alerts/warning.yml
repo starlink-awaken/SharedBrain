@@ -1,0 +1,104 @@
+---
+# Warning Alerts for SharedBrain B-OS
+# These alerts indicate potential issues that should be investigated
+
+alerts:
+  - name: HighCacheMissRate
+    severity: warning
+    condition: |
+      rate(intent_classifier_cache_miss[5m]) / 
+      (rate(intent_classifier_cache_hit[5m]) + rate(intent_classifier_cache_miss[5m])) > 0.3
+    duration: 10m
+    summary: "Intent classifier cache miss rate is high"
+    description: |
+      Cache miss rate is {{ $value | humanizePercentage }}.
+      Consider increasing cache TTL or reviewing query patterns.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/high-cache-miss-rate"
+
+  - name: HighStateTransitionLatency
+    severity: warning
+    condition: |
+      histogram_quantile(0.99, statemgmt_transition_latency_bucket) > 50
+    duration: 10m
+    summary: "State transition P99 latency is high"
+    description: |
+      P99 transition latency is {{ $value }}ms.
+      Check database performance and disk I/O.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/high-transition-latency"
+
+  - name: HighLLMLatency
+    severity: warning
+    condition: |
+      histogram_quantile(0.95, intent_classifier_llm_latency_bucket) > 1000
+    duration: 10m
+    summary: "LLM classification P95 latency is high"
+    description: |
+      P95 LLM latency is {{ $value }}ms.
+      Consider scaling Ollama or reviewing model selection.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/high-llm-latency"
+
+  - name: LowConfidenceClassifications
+    severity: warning
+    condition: |
+      rate(intent_classifier_low_confidence[5m]) / rate(intent_classifier_classification_count[5m]) > 0.2
+    duration: 15m
+    summary: "High rate of low-confidence classifications"
+    description: |
+      {{ $value | humanizePercentage }} of classifications have low confidence (< 0.7).
+      Consider retraining or adjusting thresholds.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/low-confidence-classifications"
+
+  - name: DHTNodeChurn
+    severity: warning
+    condition: |
+      rate(dht_node_join_count[5m]) + rate(dht_node_leave_count[5m]) > 0.1
+    duration: 5m
+    summary: "High DHT node churn rate"
+    description: |
+      Nodes are joining/leaving the ring frequently.
+      Check network stability between nodes.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/dht-node-churn"
+
+  - name: HighForwardFailureRate
+    severity: warning
+    condition: |
+      rate(dht_forward_failed[5m]) / rate(dht_forward_count[5m]) > 0.05
+    duration: 10m
+    summary: "Cross-node forward failure rate is high"
+    description: |
+      {{ $value | humanizePercentage }} of cross-node forwards are failing.
+      Check network connectivity between nodes.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/high-forward-failure-rate"
+
+  - name: DatabaseSizeGrowing
+    severity: warning
+    condition: |
+      predict_linear(statemgmt_db_size_bytes[1h], 24*3600) > statemgmt_db_max_size_bytes * 0.8
+    duration: 1h
+    summary: "Database size growing rapidly"
+    description: |
+      Database is predicted to exceed 80% capacity within 24 hours.
+      Plan for cleanup or capacity expansion.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/database-size-growing"
+
+  - name: HookExecutionSlow
+    severity: warning
+    condition: |
+      histogram_quantile(0.99, statemgmt_hook_execution_latency_bucket) > 100
+    duration: 10m
+    summary: "Hook execution P99 latency is high"
+    description: |
+      P99 hook execution time is {{ $value }}ms.
+      Review registered hooks for performance issues.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/hook-execution-slow"
+
+  - name: LowLocalRoutingRatio
+    severity: warning
+    condition: |
+      dht_local_routing_ratio < 0.5
+    duration: 30m
+    summary: "Low local routing ratio"
+    description: |
+      Only {{ $value | humanizePercentage }} of requests are being routed locally.
+      Review domain distribution across nodes.
+    runbook_url: "https://docs.sharedbrain.io/runbooks/low-local-routing-ratio"

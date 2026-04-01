@@ -1,0 +1,13 @@
+{
+  "week": "2026-W12",
+  "generated_at": "2026-03-21T15:26:11.220971+00:00",
+  "tasks": {
+    "submitted": 1,
+    "done": 0,
+    "failed": 0
+  },
+  "eu": {
+    "consumed": 0
+  },
+  "committee_signal": "1 new data point. Run './bos committee evolution-report' for digest."
+}

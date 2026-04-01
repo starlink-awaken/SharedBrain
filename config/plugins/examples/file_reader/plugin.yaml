@@ -1,0 +1,12 @@
+name: file-reader
+version: 0.1.0
+description: Read and search local files safely
+author: B-OS Core Team
+tags:
+  - filesystem
+  - utility
+capabilities:
+  - read_file
+  - search_files
+entry_point: plugins.examples.file_reader.FileReaderPlugin
+eu_cost_per_call: 0.5

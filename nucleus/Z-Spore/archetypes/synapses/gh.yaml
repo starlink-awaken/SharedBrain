@@ -1,0 +1,23 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: GitHub集成配置文件
+# 外延: GitHub API、自动化任务、仓库集成
+# 功能: 配置GitHub集成、定义自动化任务、管理仓库交互
+# =============================================================================
+
+
+tool_id: "gh"
+binary_path: "gh"
+timeout: 60
+capabilities: ["infra.git", "infra.pr", "infra.issue"]
+actions:
+  list_prs:
+    command: "gh pr list --repo {{repo}} --limit {{limit}} --json number,title,author"
+    desc: "列出指定仓库的 Pull Requests"
+  create_issue:
+    command: "gh issue create --repo {{repo}} --title '{{title}}' --body '{{body}}'"
+    desc: "在指定仓库创建 Issue"
+  view_issue:
+    command: "gh issue view {{id}} --repo {{repo}} --json title,body,state"
+    desc: "查看 Issue 详情"

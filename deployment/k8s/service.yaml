@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sharedbrain-bos
+  namespace: sharedbrain
+  labels:
+    app: sharedbrain-bos
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "7420"
+    prometheus.io/path: "/metrics"
+spec:
+  type: ClusterIP
+  selector:
+    app: sharedbrain-bos
+  ports:
+  - name: rpc
+    port: 7420
+    targetPort: rpc
+    protocol: TCP
+  - name: health
+    port: 8080
+    targetPort: health
+    protocol: TCP
+  - name: mcp-sse
+    port: 7421
+    targetPort: mcp-sse
+    protocol: TCP

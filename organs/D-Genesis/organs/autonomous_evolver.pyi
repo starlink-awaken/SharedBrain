@@ -1,0 +1,16 @@
+from typing import Any
+
+from _typeshed import Incomplete
+
+from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+class AutonomousEvolver(BaseMembrane):
+    def __init__(self) -> None: ...
+    def process_failed_arena_case(
+        self, case_id: str, error_context: str, source_code: str
+    ) -> dict[str, Any]: ...
+    def solidify_knowledge_to_archetype(self, review_report: dict) -> dict: ...
+    def validate_internal_state(self) -> bool: ...
+    def health_check(self) -> dict: ...
+
+Evolver: Incomplete

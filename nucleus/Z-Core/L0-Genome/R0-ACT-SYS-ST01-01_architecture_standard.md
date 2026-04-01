@@ -1,0 +1,1 @@
+../../Z-Spore/dna/R0-ACT-SYS-ST01-01_architecture_standard.md

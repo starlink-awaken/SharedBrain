@@ -1,0 +1,157 @@
+# ---
+# domain: D-Immunity
+# layer: test
+# status: active
+# ---
+from __future__ import annotations
+
+from pathlib import Path
+
+from bin import metadata_audit
+
+
+def test_metadata_audit_accepts_organs_base_membrane_path_only(tmp_path: Path) -> None:
+    allowed = tmp_path / "allowed.py"
+    allowed.write_text(
+        "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane\n",
+        encoding="utf-8",
+    )
+
+    legacy_membrane = tmp_path / "legacy_membrane.py"
+    legacy_membrane.write_text(
+        "from nucleus.Z_Microkernel.membrane.base_membrane import BaseMembrane\n",
+        encoding="utf-8",
+    )
+
+    legacy_gateways = tmp_path / "legacy_gateways.py"
+    legacy_gateways.write_text(
+        "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane\n",
+        encoding="utf-8",
+    )
+
+    violations = metadata_audit.check_non_canonical_membrane_imports([str(tmp_path)])
+
+    assert not any("allowed.py" in violation for violation in violations)
+    assert any("legacy_membrane.py" in violation for violation in violations)
+    assert any("legacy_gateways.py" in violation for violation in violations)
+
+
+def test_metadata_audit_allows_documented_root_worker_entrypoint(monkeypatch) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    unauthorized = metadata_audit.scan_root()
+
+    assert all(path.name != "start_worker.py" for path in unauthorized)
+
+
+def test_metadata_audit_accepts_current_canonical_basemembrane_imports(monkeypatch) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    violations = metadata_audit.check_non_canonical_membrane_imports(["organs"])
+
+    assert not any("organs/D-Governance/organs/family_hive.py" in violation for violation in violations)
+    assert not any(
+        "organs/D-Execution/organs/engine/result_bus.py" in violation for violation in violations
+    )
+    assert not any(
+        "organs/D-Continuity/organs/session/session_sync.py" in violation for violation in violations
+    )
+
+
+def test_metadata_audit_allows_documented_dcontinuity_shared_session_seams(
+    monkeypatch,
+) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    violations = metadata_audit.check_cross_organ_imports(["organs"])
+
+    assert not any("dvoice → dcontinuity" in violation for violation in violations)
+
+
+def test_metadata_audit_dextension_internal_imports_do_not_route_via_dexecution(
+    monkeypatch,
+) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    violations = metadata_audit.check_cross_organ_imports(["organs"])
+    forbidden_files = [
+        "organs/D-Extension/organs/core/extension_interface.py",
+        "organs/D-Extension/organs/core/extension_loader.py",
+        "organs/D-Extension/organs/core/extension_manager.py",
+        "organs/D-Extension/organs/plugin/plugin_registry.py",
+        "organs/D-Extension/organs/plugin/plugin_worker_bridge.py",
+    ]
+
+    for path in forbidden_files:
+        assert not any(path in violation for violation in violations), path
+
+
+def test_metadata_audit_allows_documented_plugin_architecture_shared_seams(
+    monkeypatch,
+) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    violations = metadata_audit.check_cross_organ_imports(["organs"])
+
+    assert not any(
+        "organs/D-Extension/adapters/claude_code_adapter.py" in violation for violation in violations
+    )
+    assert not any(
+        "organs/D-Execution/organs/plugin_base.py" in violation for violation in violations
+    )
+    assert not any(
+        "organs/D-Execution/organs/plugin_registry.py" in violation for violation in violations
+    )
+
+
+def test_metadata_audit_intelligence_governance_seam_has_no_static_cross_import(
+    monkeypatch,
+) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    violations = metadata_audit.check_cross_organ_imports(["organs"])
+
+    assert not any(
+        "organs/D-Intelligence/organs/smart_assistant/governance_integration.py" in violation
+        for violation in violations
+    )
+
+
+def test_metadata_audit_intent_auditor_has_no_static_execution_imports(
+    monkeypatch,
+) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    violations = metadata_audit.check_cross_organ_imports(["organs"])
+
+    assert not any(
+        "organs/D-Immunity/organs/intent_auditor.py" in violation for violation in violations
+    )
+
+
+def test_metadata_audit_voice_session_particle_queue_has_no_static_execution_imports(
+    monkeypatch,
+) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    violations = metadata_audit.check_cross_organ_imports(["organs"])
+
+    assert not any(
+        "organs/D-Continuity/organs/session/voice_session_particle_queue.py" in violation
+        for violation in violations
+    )
+
+
+def test_metadata_audit_harness_files_use_execution_public_seams(
+    monkeypatch,
+) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    violations = metadata_audit.check_cross_organ_imports(["organs"])
+
+    assert not any(
+        "organs/D-Harness/organs/core/harness_controller.py" in violation for violation in violations
+    )
+    assert not any(
+        "organs/D-Harness/organs/arena/arena_harness.py" in violation for violation in violations
+    )

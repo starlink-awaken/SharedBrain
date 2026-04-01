@@ -1,0 +1,168 @@
+# =============================================================================
+# SharedBrain B-OS Multi-Instance Configuration
+# =============================================================================
+# Purpose: Configuration for spawning multiple B-OS instances
+# Version: 1.0.0
+# =============================================================================
+
+# Parent Instance Configuration
+parent:
+  pid: ${BOS_PARENT_PID:-auto}
+  port: ${BOS_API_PORT:-7420}
+  mcp_port: ${BOS_MCP_PORT:-7421}
+  health_port: ${BOS_HEALTH_PORT:-8080}
+
+  # Resource limits
+  memory_limit: ${BOS_MEMORY_LIMIT:-1G}
+  cpu_limit: ${BOS_CPU_LIMIT:-2}
+
+  # Instance metadata
+  instance_id: ${BOS_INSTANCE_ID:-parent-001}
+  environment: ${BOS_ENV:-production}
+
+# Child Instance Template Configuration
+child_template:
+  # Base port range for child instances
+  base_port: 8081
+  max_instances: 10
+
+  # Default resource allocation per child
+  default_memory: "512M"
+  default_cpu: "1"
+
+  # Organs to activate in child instances
+  default_organs:
+    - swarm
+    - knowledge_graph
+    - metabolic_monitor
+
+  # Spawning behavior
+  auto_restart: true
+  max_restart_attempts: 3
+  restart_delay_seconds: 5
+
+  # Heartbeat monitoring
+  heartbeat_interval_seconds: 10
+  heartbeat_timeout_seconds: 30
+
+# Instance Registry Configuration
+registry:
+  # Directory to store instance metadata
+  instances_dir: ${BOS_INSTANCES_DIR:-organs/D-Genesis/organs/instances}
+
+  # Auto-cleanup of dead instance metadata
+  cleanup_interval_seconds: 300
+  retain_dead_instances_hours: 24
+
+# Umbilical Protocol Configuration
+umbilical:
+  # Communication method: "websocket" or "pipe"
+  method: websocket
+
+  # WebSocket configuration (if method = websocket)
+  websocket:
+    host: ${BOS_UMBILICAL_HOST:-0.0.0.0}
+    port: ${BOS_UMBILICAL_PORT:-7422}
+    auth_enabled: true
+
+  # Pipe configuration (if method = pipe)
+  pipe:
+    buffer_size: 65536
+
+  # Message serialization: "json" or "msgpack"
+  serialization: json
+
+  # Reconnection settings
+  reconnect:
+    max_attempts: 5
+    base_delay_seconds: 1
+    max_delay_seconds: 32
+
+# Multi-Instance Orchestration
+orchestration:
+  # Load balancing strategy: "round_robin" or "least_connections"
+  load_balance_strategy: round_robin
+
+  # Health check configuration
+  health_check:
+    enabled: true
+    interval_seconds: 30
+    timeout_seconds: 5
+    endpoint: "/health"
+
+  # Auto-scaling configuration
+  auto_scaling:
+    enabled: false
+    min_instances: 1
+    max_instances: 10
+    scale_up_threshold_cpu: 80
+    scale_down_threshold_cpu: 20
+
+# Logging Configuration
+logging:
+  level: ${BOS_LOG_LEVEL:-INFO}
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+
+  # Instance-specific log files
+  instance_logs_dir: ${BOS_LOGS_DIR:-logs}
+  per_instance_log: true
+  retain_logs_days: 7
+
+# Monitoring and Metrics
+monitoring:
+  enabled: true
+  prometheus_port: ${BOS_PROMETHEUS_PORT:-9090}
+  metrics_path: "/metrics"
+
+  # Metrics to collect per instance
+  collect_metrics:
+    - cpu_usage
+    - memory_usage
+    - request_count
+    - response_time
+    - error_rate
+
+# Security Configuration
+security:
+  # Auth token for inter-instance communication
+  auth_token: ${BOS_AUTH_TOKEN:-}
+
+  # TLS configuration
+  tls:
+    enabled: ${BOS_TLS_ENABLED:-false}
+    cert_file: ${BOS_TLS_CERT:-}
+    key_file: ${BOS_TLS_KEY:-}
+
+  # Allowed origins for WebSocket connections
+  allowed_origins:
+    - "localhost"
+    - "127.0.0.1"
+    - "*.sharedbrain.local"
+
+# Environment-specific Overrides
+environments:
+  development:
+    logging:
+      level: DEBUG
+    orchestration:
+      health_check:
+        interval_seconds: 10
+    auto_scaling:
+      enabled: false
+
+  production:
+    logging:
+      level: WARNING
+    orchestration:
+      health_check:
+        interval_seconds: 60
+    auto_scaling:
+      enabled: true
+      min_instances: 2
+      max_instances: 20
+
+  testing:
+    logging:
+      level: DEBUG
+    child_template:
+      max_instances: 3

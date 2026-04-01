@@ -1,0 +1,83 @@
+# B-OS 监控配置
+
+# 采集频率配置
+collection_intervals:
+  # 系统级指标 - 高频采集
+  system:
+    cpu: 5
+    memory: 5
+    disk: 60
+    network: 10
+
+  # 应用级指标 - 中频采集
+  application:
+    request_latency: per_request
+    throughput: 1
+    health_check: 30
+
+  # 业务级指标 - 低频采集
+  business:
+    task_stats: 60
+    agent_stats: 30
+    eu_balance: 10
+    domain_comm: 30
+
+  # 架构级指标 - 事件驱动
+  architecture:
+    compliance: on_commit
+    debt: daily
+    test_coverage: on_ci
+
+# 数据保留策略
+retention_policy:
+  raw_metrics: 7       # 原始指标保留 7 天
+  hourly_agg: 30       # 小时聚合保留 30 天
+  daily_agg: 365       # 天聚合保留 1 年
+  audit_log: 365       # 审计日志保留 1 年
+
+# 告警配置
+alerting:
+  enabled: true
+  channels:
+    - name: slack
+      type: webhook
+      url: ${SLACK_WEBHOOK_URL}
+    - name: email
+      type: smtp
+      recipients:
+        - admin@sharedbrain.io
+
+  # 告警路由
+  routes:
+    - match:
+        severity: critical
+      channel: slack
+      notify_immediately: true
+    - match:
+        severity: warning
+      channel: slack
+      notify_immediately: false
+    - match:
+        severity: info
+      channel: email
+      batch: true
+
+# 仪表板配置
+dashboards:
+  enabled: true
+  refresh_interval: 10
+  time_range: 1h
+
+# 报告配置
+reporting:
+  daily_report:
+    enabled: true
+    schedule: "0 8 * * *"  # 每天 8:00 生成
+    recipients:
+      - team@sharedbrain.io
+
+  weekly_governance:
+    enabled: true
+    schedule: "0 9 * * 1"  # 每周一 9:00 生成
+    recipients:
+      - leadership@sharedbrain.io

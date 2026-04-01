@@ -1,0 +1,8 @@
+{
+  "track_id": "test_infra_hardening_20260306",
+  "type": "chore",
+  "status": "new",
+  "created_at": "2026-03-06T00:00:00Z",
+  "updated_at": "2026-03-06T00:00:00Z",
+  "description": "测试基建加固与状态隔离：解决全量单元测试时因全局单例和环境变量污染导致的99个偶发错误，实现测试环境的绝对沙盒隔离。"
+}

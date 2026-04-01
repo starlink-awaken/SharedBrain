@@ -1,0 +1,27 @@
+# Default B-OS Instance Template
+# This template defines the base configuration for all B-OS instances
+
+docker_image: "sharedbrain-bos:latest"
+
+environment:
+  BOS_LOG_LEVEL: "INFO"
+  BOS_METRICS_ENABLED: "true"
+  PYTHONUNBUFFERED: "1"
+
+resource_limits:
+  memory: "512m"
+  cpu: "0.5"
+
+port_mappings:
+  api: 7420
+  mcp: 7421
+  health: 8080
+
+capabilities:
+  - genesis
+  - execution
+  - gateway
+
+metadata:
+  version: "1.0.0"
+  description: "Default B-OS instance configuration"

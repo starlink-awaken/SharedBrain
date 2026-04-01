@@ -1,0 +1,3 @@
+from typing import Any
+
+def register_memory_routes(router: Any) -> None: ...

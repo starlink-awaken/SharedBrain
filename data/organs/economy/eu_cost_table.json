@@ -1,0 +1,36 @@
+{
+    "version": "1.0.0",
+    "updated_at": 1740834000,
+    "rules": [
+        {
+            "action_type": "MEMBRANE_CROSS",
+            "base_cost": 0.5,
+            "description": "基础跨膜调用税"
+        },
+        {
+            "action_type": "SHELL_EXEC",
+            "base_cost": 1.0,
+            "description": "物理 Shell 执行税"
+        },
+        {
+            "action_type": "LTM_WRITE",
+            "base_cost": 0.2,
+            "description": "长时记忆写入税"
+        },
+        {
+            "action_type": "COGNITIVE_CALL_LOW",
+            "base_cost": 0.5,
+            "description": "低智力模型调用 (IQ < 7)"
+        },
+        {
+            "action_type": "COGNITIVE_CALL_HIGH",
+            "base_cost": 5.0,
+            "description": "高智力模型调用 (IQ >= 9)"
+        },
+        {
+            "action_type": "GENESIS_REBOOT",
+            "base_cost": 100.0,
+            "description": "系统重构与自举税"
+        }
+    ]
+}

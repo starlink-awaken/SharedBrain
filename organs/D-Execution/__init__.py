@@ -1,0 +1,206 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Layer: L3
+---
+D-Execution — 任务执行器官 (Task Execution Organ)
+
+Public interface for the D-Execution organ. All top-level imports should
+be done from this module, not from submodules directly.
+
+Key exports:
+- IntentParticle / VisionParticle / MetabolicStage — 意图粒子模型
+- SymphonyProtocolRunner            — 交响乐协议执行器
+- ResultBus                         — 进程内结果路由总线
+- WorkerAbstract / WorkerType / ... — Worker 抽象层
+- SynapseDriver / SynapseResult     — 突触驱动基类
+- ArterialOrchestrator              — 主 Orchestrator
+- ToolRegistry / SkillExtractor     — 工具与技能系统
+- UniversalWorker                   — 通用 Worker 实现
+- MessageBroker                     — 消息代理
+"""
+
+from __future__ import annotations
+
+# ─── Interfaces / Adapters ──────────────────────────────────────────────────
+from organs.D_Execution.interfaces.cli_adapter import ICliAdapter as IClientAdapter
+
+# ─── LLM Provider Registry ───────────────────────────────────────────────────
+from organs.D_Execution.llm_registry import (
+    LLMProviderRegistry,
+    get_registry,
+)
+
+# ─── Orchestrator ────────────────────────────────────────────────────────────
+from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
+
+# ─── Synapse / CLI Driver ────────────────────────────────────────────────────
+from organs.D_Execution.organs.base_synapse import (
+    SynapseDriver,
+    SynapseResult,
+)
+
+# ─── Communication ────────────────────────────────────────────────────────────
+from organs.D_Execution.organs.communication.message_broker import MessageBroker
+
+# ─── Result Bus ──────────────────────────────────────────────────────────────
+from organs.D_Execution.organs.engine.result_bus import ResultBus
+
+# ─── ILS / Governance Types ─────────────────────────────────────────────────
+from organs.D_Execution.organs.ils_types import (
+    ActionIntent,
+    AuthorizationError,
+    AuthorizationResult,
+    DecisionEnum,
+    Event,
+    EventType,
+    GovernanceDecision,
+    RiskAssessment,
+    RiskLevel,
+    ValidationError,
+    ValidationResult,
+)
+
+# ─── Intent Classification ────────────────────────────────────────────────────
+from organs.D_Execution.organs.intent_classifier import (
+    ClassificationResult,
+    ComplexityLevel,
+    IntentClassifier,
+)
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {Intent, Execution, Result, Protocol, Worker, Synapse}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, Init)}
+# 功能 ⊢ {Execute, Orchestrate, Route, Abstract, Drive}
+# =============================================================================
+# ─── Intent Particle (core domain model) ────────────────────────────────────
+from organs.D_Execution.organs.intent_particle import (
+    IntentParticle,
+    MetabolicStage,
+    VisionParticle,
+)
+from organs.D_Execution.organs.skill_extractor import SkillExtractor
+
+# ─── Symphony Protocol ───────────────────────────────────────────────────────
+from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
+
+# ─── Task Management ─────────────────────────────────────────────────────────
+from organs.D_Execution.organs.task_context import (
+    TaskConstraints,
+    TaskPriority,
+    TaskStatus,
+    TaskType,
+    create_symphony_task,
+)
+from organs.D_Execution.organs.task_decomposer import TaskDecomposer
+
+# ─── Tool & Skill System ─────────────────────────────────────────────────────
+from organs.D_Execution.organs.tool_registry import (
+    ParameterSchema,
+    ToolCall,
+    ToolRegistry,
+    ToolResult,
+    ToolSchema,
+    get_default_registry,
+)
+
+# ─── Universal Worker ─────────────────────────────────────────────────────────
+from organs.D_Execution.organs.universal_worker import (
+    UniversalWorker,
+    WorkerManager,
+)
+
+# ─── Worker Abstraction ──────────────────────────────────────────────────────
+from organs.D_Execution.organs.worker_abstraction import (
+    WorkerAbstract,
+    WorkerCapability,
+    WorkerMetrics,
+    WorkerStatus,
+    WorkerType,
+)
+
+# ─── Worker Profiles ─────────────────────────────────────────────────────────
+from organs.D_Execution.organs.worker_profile import (
+    BaseWorkerProfile,
+    ClaudeWorkerProfile,
+    GeminiWorkerProfile,
+    GenericWorkerProfile,
+    KiroWorkerProfile,
+    OpenCodeWorkerProfile,
+    get_worker_profile,
+)
+
+__all__: list[str] = [
+    # Intent Particle (core domain model)
+    "IntentParticle",
+    "VisionParticle",
+    "MetabolicStage",
+    # Symphony Protocol
+    "SymphonyProtocolRunner",
+    # Result Bus
+    "ResultBus",
+    # Worker Abstraction
+    "WorkerAbstract",
+    "WorkerType",
+    "WorkerStatus",
+    "WorkerCapability",
+    "WorkerMetrics",
+    # Synapse
+    "SynapseDriver",
+    "SynapseResult",
+    # Tool & Skill
+    "ToolRegistry",
+    "ToolSchema",
+    "ToolCall",
+    "ToolResult",
+    "ParameterSchema",
+    "get_default_registry",
+    "SkillExtractor",
+    "ComplexityLevel",
+    # Intent Classification
+    "IntentClassifier",
+    "ClassificationResult",
+    # Task Management
+    "TaskDecomposer",
+    "TaskConstraints",
+    "TaskPriority",
+    "TaskStatus",
+    "TaskType",
+    "create_symphony_task",
+    # Universal Worker
+    "UniversalWorker",
+    "WorkerManager",
+    # Worker Profiles
+    "BaseWorkerProfile",
+    "ClaudeWorkerProfile",
+    "GeminiWorkerProfile",
+    "KiroWorkerProfile",
+    "OpenCodeWorkerProfile",
+    "GenericWorkerProfile",
+    "get_worker_profile",
+    # LLM Provider
+    "LLMProviderRegistry",
+    "get_registry",
+    # ILS / Governance Types
+    "DecisionEnum",
+    "RiskLevel",
+    "EventType",
+    "ActionIntent",
+    "AuthorizationResult",
+    "GovernanceDecision",
+    "ValidationResult",
+    "RiskAssessment",
+    "Event",
+    "ValidationError",
+    "AuthorizationError",
+    # Orchestrator
+    "ArterialOrchestrator",
+    # Communication
+    "MessageBroker",
+    # Interfaces / Adapters
+    "IClientAdapter",
+]

@@ -1,0 +1,24 @@
+# SharedBrain B-OS Federation Configuration
+# List of known peer nodes for static federation.
+#
+# Override BOS_NODE_NAME environment variable to customise the local display_name.
+# Set federation.enabled: true to activate P2P handshake and heartbeat features.
+
+federation:
+  enabled: false  # Set true to enable P2P federation features
+
+  local:
+    display_name: "primary-node"  # Override with BOS_NODE_NAME env var
+
+  peers: []
+  # Example peer entry:
+  # peers:
+  #   - node_id: "550e8400-e29b-41d4-a716-446655440000"
+  #     host: "192.168.1.100"
+  #     port: 7421
+  #     public_key: "base64encodedpublickey=="
+  #     display_name: "secondary-node"
+
+  heartbeat_interval_seconds: 30
+  handshake_timeout_seconds: 5
+  offline_threshold_failures: 3

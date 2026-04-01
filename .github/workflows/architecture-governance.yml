@@ -1,0 +1,204 @@
+# GitHub Actions Workflow for Architecture Governance
+# 自动执行架构合规性检查和技术债务追踪
+
+name: Architecture Governance
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    # 每周一早上执行完整检查
+    - cron: '0 9 * * 1'
+
+jobs:
+  architecture-compliance:
+    name: Architecture Compliance Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml pytest
+
+      - name: Run architecture compliance check
+        run: |
+          python bin/devtools/governance/governance.py check --fail-on error
+
+      - name: Upload compliance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-report
+          path: compliance-report.json
+          retention-days: 30
+
+  technical-debt-report:
+    name: Technical Debt Report
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Generate debt report
+        run: |
+          python bin/devtools/governance/governance.py debt-report --format json --output debt-report.json
+
+      - name: Upload debt report
+        uses: actions/upload-artifact@v4
+        with:
+          name: technical-debt-report
+          path: debt-report.json
+          retention-days: 30
+
+  adr-validation:
+    name: ADR Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Validate ADR index
+        run: |
+          python bin/devtools/governance/governance.py adr list
+
+      - name: Validate Hive sovereignty doc set
+        run: |
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/release-readiness-checklist.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/quarterly-review-template.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/glossary.md
+
+      - name: Block unresolved Hive release placeholders
+        run: |
+          if grep -n "TBD" docs/99-internal/05-wip/active/release-readiness-checklist.md; then
+            echo "Release readiness checklist still contains TBD placeholders."
+            exit 1
+          fi
+
+      - name: Run governance cockpit release smoke
+        run: |
+          python3 -m pytest tests/integration/test_governance_cockpit_release_smoke.py -q --override-ini="addopts=" --timeout=60
+
+      - name: Run multimodal surface anchor
+        run: |
+          python3 -m pytest tests/unit/test_voice_session_continuity_join.py tests/unit/test_voice_session_manager_context_projection.py -q --override-ini="addopts=" --timeout=60 --tb=short
+          python3 -m pytest tests/unit/test_dashboard.py -q --override-ini="addopts=" --timeout=60 -k "voice_session"
+
+      - name: Run e2e pipeline acceptance anchor
+        run: |
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          mkdir -p "$tmpdir/data" "$tmpdir/logs" "$tmpdir/run" "$tmpdir/tmp"
+          BOS_ROOT="$tmpdir" python3 -m pytest tests/integration/test_e2e_pipeline.py -q --override-ini="addopts=" --timeout=60 --tb=short -k "test_full_pipeline_possess_classify_swarm_aggregate"
+          rm -rf "$tmpdir"
+          trap - EXIT
+
+      - name: Run acceptance matrix anchor
+        run: |
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          mkdir -p "$tmpdir/data" "$tmpdir/logs" "$tmpdir/run" "$tmpdir/tmp"
+          BOS_ROOT="$tmpdir" python3 -m pytest tests/integration/test_acceptance_matrix.py -q --override-ini="addopts=" --timeout=60 --tb=short -k "test_ac3_mcp_server_health or test_ac4_cross_process_result_posting or test_ac5_worker_context_serialization or test_ac6_result_aggregator_markdown"
+          rm -rf "$tmpdir"
+          trap - EXIT
+
+      - name: Validate PR architecture classification
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.pull_request?.body || '';
+            const required = [
+              '## Architecture Impact',
+              '### Layer(s) impacted',
+              '### HIVE-CONTINUUM seam(s)',
+              '### Canonical contract / truth object touched',
+              '### Owner domain',
+              '### Blast radius',
+              '### First runtime slice',
+              '### `surface != truth` note',
+              '## Validation'
+            ];
+            const missing = required.filter((token) => !body.includes(token));
+            const hasFirstSlice =
+              body.includes('- [x] `Multimodal Surface Mesh × Continuity Plane`');
+            const hasNotInFirstSlice =
+              body.includes('- [x] Not in the first runtime slice');
+            if (!hasFirstSlice && !hasNotInFirstSlice) {
+              missing.push('an explicit first runtime slice classification');
+            } else if (hasFirstSlice && hasNotInFirstSlice) {
+              core.setFailed(
+                'First runtime slice classification must select exactly one option.'
+              );
+            }
+            if (missing.length > 0) {
+              core.setFailed(
+                'PR body is missing required architecture review sections: ' +
+                missing.join(', ')
+              );
+            }
+
+      - name: Check ADR completeness
+        run: |
+          echo "Checking ADR completeness..."
+          # 这里可以添加更多验证逻辑
+
+  governance-summary:
+    name: Governance Summary
+    runs-on: ubuntu-latest
+    needs: [architecture-compliance, technical-debt-report, adr-validation]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Generate full governance report
+        run: |
+          python bin/devtools/governance/governance.py report
+
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('governance-report.txt', 'utf8');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '## Architecture Governance Report — HIVE-CONTINUUM Review\n\n' + report
+            });

@@ -1,0 +1,45 @@
+# =============================================================================
+# Harness V2 Persistent Volume Claims
+# =============================================================================
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: harness-snapshots
+  namespace: harness-v2
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi
+  storageClassName: fast-ssd  # 根据集群调整
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: harness-models
+  namespace: harness-v2
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: fast-ssd
+
+---
+# Shared PVC for multi-node access (if using ReadWriteMany)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: harness-shared
+  namespace: harness-v2
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 200Gi
+  storageClassName: efs-sc  # AWS EFS 或类似

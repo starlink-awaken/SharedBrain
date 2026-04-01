@@ -1,0 +1,19 @@
+import abc
+from abc import ABC, abstractmethod
+from typing import Any
+
+__all__ = ["IToolDispatcher", "ToolDispatcherProxy"]
+
+class IToolDispatcher(ABC, metaclass=abc.ABCMeta):
+    @abstractmethod
+    def invoke_tool(self, tool_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]: ...
+    @abstractmethod
+    def audit_invocation(self, call_id: str) -> dict[str, Any]: ...
+
+class ToolDispatcherProxy(IToolDispatcher):
+    def __init__(self, dispatcher=None) -> None: ...
+    def invoke_tool(self, tool_id: str, action: str, params: dict[str, Any]) -> dict[str, Any]: ...
+    def audit_invocation(self, call_id: str) -> dict[str, Any]: ...
+
+class _StubDispatcher:
+    def call(self, tool_id: str, action: str, params: dict) -> dict: ...

@@ -1,0 +1,85 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: import-lint 分层隔离检查
+# 外延: CI 强制 layer isolation 门禁
+# 功能: 检查 Z-Microkernel/Z-Spore/organs 层是否直接导入 nucleus.interfaces
+# =============================================================================
+
+name: Import Layer Isolation
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  import-lint:
+    name: Layer Isolation Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install ripgrep
+        run: pip install ripgrep
+
+      - name: Check layer isolation violations
+        run: |
+          # Z-Spore 层：禁止直接从 nucleus.interfaces 导入
+          echo "=== Checking Z-Spore layer isolation ==="
+          VIOLATIONS_SPORE=$(rg "from nucleus\.interfaces import" \
+            nucleus/Z-Spore/**/*.py \
+            nucleus/Z-Spore/**/*.pyi \
+            --files-with-matches 2>/dev/null || true)
+          if [ -n "$VIOLATIONS_SPORE" ]; then
+            echo "VIOLATION: Z-Spore modules directly import from nucleus.interfaces:"
+            echo "$VIOLATIONS_SPORE"
+            echo ""
+            echo "Z-Spore modules must use nucleus.Z_Spore.interfaces or facade modules."
+            exit 1
+          fi
+          echo "Z-Spore: No violations found."
+
+          # Z-Microkernel 层：禁止直接从 nucleus.interfaces 导入
+          echo ""
+          echo "=== Checking Z-Microkernel layer isolation ==="
+          VIOLATIONS_KERNEL=$(rg "from nucleus\.interfaces import" \
+            nucleus/Z-Microkernel/**/*.py \
+            nucleus/Z-Microkernel/**/*.pyi \
+            --files-with-matches 2>/dev/null || true)
+          if [ -n "$VIOLATIONS_KERNEL" ]; then
+            echo "VIOLATION: Z-Microkernel modules directly import from nucleus.interfaces:"
+            echo "$VIOLATIONS_KERNEL"
+            echo ""
+            echo "Z-Microkernel modules must use nucleus.Z_Microkernel.interfaces or facade modules."
+            exit 1
+          fi
+          echo "Z-Microkernel: No violations found."
+
+          # organs 层：禁止直接从 nucleus.interfaces 导入
+          echo ""
+          echo "=== Checking organs layer isolation ==="
+          VIOLATIONS_ORGANS=$(rg "from nucleus\.interfaces import" \
+            organs/**/*.py \
+            organs/**/*.pyi \
+            --files-with-matches 2>/dev/null || true)
+          if [ -n "$VIOLATIONS_ORGANS" ]; then
+            echo "VIOLATION: organs modules directly import from nucleus.interfaces:"
+            echo "$VIOLATIONS_ORGANS"
+            echo ""
+            echo "organs modules must use nucleus.interfaces through Z-Spore or Z-Microkernel facades."
+            exit 1
+          fi
+          echo "organs: No violations found."
+
+          echo ""
+          echo "=== All layer isolation checks passed. ==="

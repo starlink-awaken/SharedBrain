@@ -1,0 +1,213 @@
+"""
+---
+Type: TestSuite
+Status: ACTIVE
+Version: 1.0.0
+Authority: TEST
+Layer: L4
+Domain: nucleus/bos_daemon
+Keywords: [approval, blocking, gate, proposal, governance]
+Summary: "Unit tests for approval-blocking in daemon control-plane gate"
+---
+"""
+
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
+
+from fastapi.testclient import TestClient
+
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
+from nucleus.Z_Microkernel.organs.event_store import EventStore
+from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
+
+
+class _RouterStub:
+    last_uri: str | None = None
+    last_params: dict | None = None
+
+    @classmethod
+    async def call(cls, uri: str, params: dict | None = None):
+        cls.last_uri = uri
+        cls.last_params = params
+        return {"status": "success", "echo": {"uri": uri, "params": params or {}}}
+
+
+def _control_plane_envelope(effect: str) -> dict:
+    envelope: dict = {
+        "role_state": {
+            "role_id": "execution-operator",
+            "binding_strategy": "on_demand",
+            "current_worker": "worker-1",
+            "current_task_id": "task-1",
+            "session_id": "session-1",
+            "last_active": "2026-03-16T00:00:00Z",
+            "accumulated_load": 0.1,
+            "version": 1,
+        },
+        "policies": [
+            {
+                "role_id": "execution-operator",
+                "resource": "bos://execution/*",
+                "action": "call",
+                "effect": effect,
+                "reason": "runtime policy decision",
+            }
+        ],
+    }
+    if effect == "require_approval":
+        envelope["policies"][0]["required_approval_type"] = "operations"
+    return envelope
+
+
+def _setup(monkeypatch):
+    """Patch router and bridge, return (TestClient, DurableMessageBridge)."""
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    _RouterStub.last_uri = None
+    _RouterStub.last_params = None
+    return TestClient(daemon_api.app), bridge
+
+
+# ---- Gate blocking tests ----
+
+
+def test_requires_approval_returns_202_with_proposal_id(monkeypatch):
+    client, bridge = _setup(monkeypatch)
+
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task",
+            "params": {
+                "_control_plane": _control_plane_envelope("require_approval"),
+                "goal": "test",
+            },
+        },
+    )
+
+    assert response.status_code == 202
+    payload = response.json()
+    assert payload["status"] == "approval_required"
+    assert "proposal_id" in payload
+    assert payload["approval_type"] == "operations"
+
+    proposals = [
+        r
+        for r in bridge.list_outbox(source_id="control-plane:daemon-gate")
+        if r["topic"] == "control_plane.proposals"
+    ]
+    assert len(proposals) == 1
+    assert proposals[0]["payload"]["proposal_id"] == payload["proposal_id"]
+    assert _RouterStub.last_uri is None
+
+
+def test_denied_request_returns_403(monkeypatch):
+    client, _ = _setup(monkeypatch)
+
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task/list",
+            "params": {"_control_plane": _control_plane_envelope("deny")},
+        },
+    )
+
+    assert response.status_code == 403
+    payload = response.json()
+    assert payload["status"] == "error"
+    assert payload["error"]["code"] == "role_policy_denied"
+    assert payload["error"]["detail"]["effect"] == "deny"
+    assert _RouterStub.last_uri is None
+
+
+# ---- Approval submission tests ----
+
+
+def test_approve_submission_executes_original_request(monkeypatch):
+    client, bridge = _setup(monkeypatch)
+
+    rpc_resp = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task",
+            "params": {
+                "_control_plane": _control_plane_envelope("require_approval"),
+                "goal": "approved-test",
+            },
+        },
+    )
+    assert rpc_resp.status_code == 202
+    proposal_id = rpc_resp.json()["proposal_id"]
+
+    approval_resp = client.post(
+        "/approval/submit",
+        json={
+            "proposal_id": proposal_id,
+            "decision": "approve",
+            "approver": "admin@bos",
+            "reason": "Looks good",
+        },
+    )
+
+    assert approval_resp.status_code == 200
+    body = approval_resp.json()
+    assert body["status"] == "approved"
+    assert body["proposal_id"] == proposal_id
+    assert "decision_id" in body
+    assert "result" in body
+    assert _RouterStub.last_uri == "bos://execution/task"
+    assert _RouterStub.last_params == {"goal": "approved-test"}
+
+    decisions = [
+        r
+        for r in bridge.list_outbox(source_id="approver:admin@bos")
+        if r["topic"] == "control_plane.decisions"
+    ]
+    assert len(decisions) == 1
+    assert decisions[0]["payload"]["outcome"] == "approved"
+
+
+def test_deny_submission_records_denial(monkeypatch):
+    client, bridge = _setup(monkeypatch)
+
+    rpc_resp = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task",
+            "params": {
+                "_control_plane": _control_plane_envelope("require_approval"),
+                "goal": "deny-test",
+            },
+        },
+    )
+    assert rpc_resp.status_code == 202
+    proposal_id = rpc_resp.json()["proposal_id"]
+
+    denial_resp = client.post(
+        "/approval/submit",
+        json={
+            "proposal_id": proposal_id,
+            "decision": "deny",
+            "approver": "security@bos",
+            "reason": "Policy violation",
+        },
+    )
+
+    assert denial_resp.status_code == 200
+    body = denial_resp.json()
+    assert body["status"] == "denied"
+    assert body["proposal_id"] == proposal_id
+    assert "decision_id" in body
+    assert _RouterStub.last_uri is None
+
+    decisions = [
+        r
+        for r in bridge.list_outbox(source_id="approver:security@bos")
+        if r["topic"] == "control_plane.decisions"
+    ]
+    assert len(decisions) == 1
+    assert decisions[0]["payload"]["outcome"] == "rejected"

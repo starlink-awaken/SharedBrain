@@ -1,0 +1,78 @@
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# 内涵: 文件系统监控工具配置
+# 外延: 文件监控、事件触发、资源发现
+# 功能: 监控文件系统变化、触发事件、发现外部资源
+# =============================================================================
+
+
+tool_id: "fs_monitor"
+binary_path: "python3"
+timeout: 120
+capabilities: ["fs.watch", "fs.discover", "fs.monitor"]
+actions:
+  watch:
+    command: "python3 -c 'import sys, time, os; from pathlib import Path; path = sys.argv[1]; print(f\"Watching: {path}\"); time.sleep(1); print(\"Watch started\")' {{path}}"
+    desc: "监控指定路径的文件变化"
+  unwatch:
+    command: "python3 -c 'print(f\"Unwatching: {{path}}\")'"
+    desc: "停止监控指定路径"
+  list_events:
+    command: "python3 -c 'import os, json; events = []; print(json.dumps(events))'"
+    desc: "列出已触发的事件"
+  discover:
+    command: "find {{path}} -type f -name '*.py' 2>/dev/null | head -20"
+    desc: "发现指定路径下的 Python 文件"
+---
+tool_id: "http_client"
+binary_path: "curl"
+timeout: 30
+capabilities: ["http.get", "http.post", "http.put", "http.delete"]
+actions:
+  get:
+    command: "curl -s -X GET '{{url}}' -H 'Content-Type: application/json'"
+    desc: "执行 HTTP GET 请求"
+  post:
+    command: "curl -s -X POST '{{url}}' -H 'Content-Type: application/json' -d '{{data}}'"
+    desc: "执行 HTTP POST 请求"
+  put:
+    command: "curl -s -X PUT '{{url}}' -H 'Content-Type: application/json' -d '{{data}}'"
+    desc: "执行 HTTP PUT 请求"
+  delete:
+    command: "curl -s -X DELETE '{{url}}' -H 'Content-Type: application/json'"
+    desc: "执行 HTTP DELETE 请求"
+---
+# deferred: organ imports below are loaded at runtime by organ layer, not by Z-Spore
+tool_id: "api_integration"
+binary_path: "python3"
+timeout: 60
+capabilities: ["api.github", "api.npm", "api.pypi"]
+actions:
+  call_github:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_repository({{endpoint}}.split(\"/\")[0], {{endpoint}}.split(\"/\")[1]); print(json.dumps(result))'"
+    desc: "调用 GitHub API（获取仓库信息）"
+  call_github_issues:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_all_issues({{owner}}, {{repo}}, \"open\", {{max_count}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
+    desc: "调用 GitHub API（获取 Issues）"
+  call_github_prs:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.github_api_client import GitHubAPIClient; client = GitHubAPIClient(); result = client.get_all_pull_requests({{owner}}, {{repo}}, \"open\", {{max_count}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
+    desc: "调用 GitHub API（获取 PRs）"
+  call_npm:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'"
+    desc: "调用 NPM API（获取包信息）"
+  call_npm_versions:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.get_versions({{package}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
+    desc: "调用 NPM API（获取版本列表）"
+  call_npm_search:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.npm_api_client import NPMAPIClient; client = NPMAPIClient(); result = client.search_packages({{query}}, {{size}}); print(json.dumps(result))'"
+    desc: "调用 NPM API（搜索包）"
+  call_pypi:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.get_package({{package}}); print(json.dumps(result))'"
+    desc: "调用 PyPI API（获取包信息）"
+  call_pypi_versions:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.get_versions({{package}}); print(json.dumps({\"status\": \"success\", \"data\": result}))'"
+    desc: "调用 PyPI API（获取版本列表）"
+  call_pypi_search:
+    command: "python3 -c 'import json; from organs.D_Execution.organs.pypi_api_client import PyPIAPIClient; client = PyPIAPIClient(); result = client.search_packages({{query}}, {{page}}, {{per_page}}); print(json.dumps(result))'"
+    desc: "调用 PyPI API（搜索包）"

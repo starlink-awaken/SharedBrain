@@ -1,0 +1,148 @@
+# =============================================================================
+# Prometheus Alert Rules for D-Harvest
+# =============================================================================
+# 用途：D-Harvest 系统告警规则
+# 使用：与 prometheus.yml 一起使用
+# =============================================================================
+
+groups:
+  - name: dharvest_alerts
+    interval: 30s
+    rules:
+      # 告警：收割失败率过高
+      - alert: DHarvestHighFailureRate
+        expr: |
+          (
+            sum(rate(dharvest_harvest_errors_total[5m])) /
+            sum(rate(dharvest_harvest_total[5m]))
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          component: orchestrator
+        annotations:
+          summary: "D-Harvest 失败率过高"
+          description: "过去5分钟失败率超过5% (当前值: {{ $value | humanizePercentage }})"
+
+      # 告警：收割完全失败
+      - alert: DHarvestCriticalFailure
+        expr: |
+          sum(rate(dharvest_harvest_errors_total[5m])) /
+          sum(rate(dharvest_harvest_total[5m])) > 0.10
+        for: 2m
+        labels:
+          severity: critical
+          component: orchestrator
+        annotations:
+          summary: "D-Harvest 严重故障"
+          description: "失败率超过10%，系统可能无法正常收割知识"
+
+      # 告警：延迟过高
+      - alert: DHarvestHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(dharvest_harvest_duration_seconds_bucket[5m])) by (le)
+          ) > 30
+        for: 10m
+        labels:
+          severity: warning
+          component: performance
+        annotations:
+          summary: "D-Harvest 延迟过高"
+          description: "P95延迟超过30秒 (当前值: {{ $value }}s)"
+
+      # 告警：队列积压
+      - alert: DHarvestQueueBacklog
+        expr: dharvest_queue_length > 1000
+        for: 15m
+        labels:
+          severity: warning
+          component: scheduler
+        annotations:
+          summary: "D-Harvest 队列积压"
+          description: "待处理任务超过1000个 (当前值: {{ $value }})"
+
+      # 告警：质量门控拒绝率过高
+      - alert: DHarvestQualityGateRejection
+        expr: |
+          (
+            sum(rate(dharvest_quality_gate_rejected_total[5m])) /
+            sum(rate(dharvest_quality_gate_total[5m]))
+          ) > 0.10
+        for: 10m
+        labels:
+          severity: warning
+          component: quality
+        annotations:
+          summary: "D-Harvest 质量门控拒绝率过高"
+          description: "超过10%的内容被质量门控拒绝 (当前值: {{ $value | humanizePercentage }})"
+
+      # 告警：存储空间不足
+      - alert: DHarvestStorageSpaceLow
+        expr: |
+          (
+            dharvest_storage_size_bytes /
+            dharvest_storage_capacity_bytes
+          ) > 0.90
+        for: 5m
+        labels:
+          severity: warning
+          component: storage
+        annotations:
+          summary: "D-Harvest 存储空间不足"
+          description: "存储使用率超过90% (当前值: {{ $value | humanizePercentage }})"
+
+      # 告警：服务不可用
+      - alert: DHarvestServiceDown
+        expr: up{job="sharedbrain-dharvest"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: availability
+        annotations:
+          summary: "D-Harvest 服务不可用"
+          description: "D-Harvest服务已下线超过2分钟"
+
+  # 系统资源告警
+  - name: system_alerts
+    interval: 30s
+    rules:
+      # 告警：CPU使用率过高
+      - alert: DHarvestHighCPU
+        expr: |
+          sum(rate(container_cpu_usage_seconds_total{name="sharedbrain"}[5m])) by (pod) >
+          sum(container_spec_cpu_quota{name="sharedbrain"} / container_spec_cpu_period{name="sharedbrain"}) by (pod) * 0.9
+        for: 10m
+        labels:
+          severity: warning
+          component: resource
+        annotations:
+          summary: "D-Harvest CPU使用率过高"
+          description: "Pod {{ $labels.pod }} CPU使用率超过90%"
+
+      # 告警：内存使用率过高
+      - alert: DHarvestHighMemory
+        expr: |
+          (
+            container_memory_working_set_bytes{name="sharedbrain"} /
+            container_spec_memory_limit_bytes{name="sharedbrain"}
+          ) > 0.90
+        for: 10m
+        labels:
+          severity: warning
+          component: resource
+        annotations:
+          summary: "D-Harvest 内存使用率过高"
+          description: "Pod {{ $labels.pod }} 内存使用率超过90% (当前值: {{ $value | humanizePercentage }})"
+
+      # 告警：Pod重启次数过多
+      - alert: DHarvestPodRestarting
+        expr: |
+          increase(kube_pod_container_status_restarts_total{namespace="sharedbrain", pod=~"sharedbrain-dharvest-.*"}[1h]) > 3
+        for: 5m
+        labels:
+          severity: warning
+          component: availability
+        annotations:
+          summary: "D-Harvest Pod频繁重启"
+          description: "Pod {{ $labels.pod }}在过去1小时重启{{ $value }}次"

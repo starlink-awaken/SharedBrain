@@ -1,0 +1,41 @@
+# ---
+# domain: ops
+# layer: deployment
+# status: active
+# ---
+# Prometheus scrape configuration for SharedBrain B-OS
+# Mount this file into the Prometheus container as shown in docker-compose.yml.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+  # Attach these labels to all time-series produced by this server.
+  external_labels:
+    environment: 'production'
+    service: 'sharedbrain-bos'
+
+# Alert rule files (loaded from the same directory inside the container)
+rule_files:
+  - /etc/prometheus/alert_rules.yaml
+
+scrape_configs:
+  # ── Primary daemon (FastAPI + health + Prometheus /metrics) ──────────────────
+  - job_name: 'bos-daemon'
+    static_configs:
+      - targets: ['bos-daemon:8080']
+        labels:
+          role: 'daemon'
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+  # ── MCP server (port 7421) ────────────────────────────────────────────────────
+  - job_name: 'bos-mcp'
+    static_configs:
+      - targets: ['bos-daemon:7421']
+        labels:
+          role: 'mcp'
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+    scrape_timeout: 10s

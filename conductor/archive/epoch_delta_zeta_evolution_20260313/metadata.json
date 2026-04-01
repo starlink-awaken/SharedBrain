@@ -1,0 +1,8 @@
+{
+  "track_id": "epoch_delta_zeta_evolution_20260313",
+  "type": "refactor",
+  "status": "new",
+  "created_at": "2026-03-13T10:00:00Z",
+  "updated_at": "2026-03-13T10:00:00Z",
+  "description": "Epoch Delta/Zeta: 运行时解耦、向量性能优化与本能动机闭环"
+}

@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+import logging
+import os
+import sqlite3
+import threading
+import time
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
+
+"""
+---
+Type: Daemon
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@SecurityLead'
+Layer: Z-Microkernel
+Summary: "Message Janitor for TTL enforcement and dead letter cleanup"
+Authority: organs/D-Execution/AGENTS.md
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Message Janitor ≡ Module
+# 内涵 ≝ {Message, Janitor}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, MessageJanitor)}
+# 功能 ⊢ {Message_Janitor, Init_Message, Validate_Janitor}
+# =============================================================================
+
+
+_log = logging.getLogger(__name__)
+DB_PATH = os.environ.get("BOS_ROUTER_DB", str(ProjectPaths.get_core_db_path("messages.db")))
+
+
+class MessageJanitor(BaseMembrane):
+    def __init__(self, interval_seconds: int = 60):
+        super().__init__(metadata_path="organs/D-Execution/organs/message_janitor.py")
+        self.interval = interval_seconds
+        self.running = False
+        self._thread = None
+
+    def start(self):
+        if self.running:
+            return
+        self.running = True
+        self._thread = threading.Thread(target=self._run_loop, daemon=True)
+        self._thread.start()
+        _log.info("🧹 [MessageJanitor] Started. Cleaning every {self.interval}s.")
+
+    def stop(self):
+        self.running = False
+        if self._thread:
+            self._thread.join(timeout=2)
+        _log.info("🧹 [MessageJanitor] Stopped.")
+
+    def _run_loop(self):
+        while self.running:
+            try:
+                self.cleanup()
+            except (asyncio.TimeoutError, asyncio.CancelledError):
+                _log.info("❌ [MessageJanitor] Error during cleanup: {e}")
+            time.sleep(self.interval)
+
+    def cleanup(self):
+        """Perform TTL enforcement and dead letter cleanup."""
+        now = time.time()
+        try:
+            with managed_connection(sqlite3.connect(DB_PATH)) as conn:
+                # Enable WAL mode for concurrency
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("PRAGMA synchronous=NORMAL")
+                cursor = conn.cursor()
+
+                # 1. TTL Enforcement (delete messages where created_at + ttl < now AND ttl > 0 AND status != 'processed')
+                # For safety, we only delete pending or read messages that have expired.
+                cursor.execute(
+                    """
+                    DELETE FROM messages
+                    WHERE ttl > 0
+                    AND (created_at + ttl) < ?
+                    AND status IN ('pending', 'read')
+                    """,
+                    (now,),
+                )
+                ttl_deleted = cursor.rowcount
+
+                # 2. Dead Letter Cleanup (delete any message older than 24 hours, regardless of status)
+                twenty_four_hours_ago = now - (24 * 3600)
+                cursor.execute(
+                    """
+                    DELETE FROM messages
+                    WHERE created_at < ?
+                    """,
+                    (twenty_four_hours_ago,),
+                )
+                dead_deleted = cursor.rowcount
+
+            total_deleted = ttl_deleted + dead_deleted
+            if total_deleted > 0:
+                _log.info(
+                    f"🧹 [MessageJanitor] Cleaned up {total_deleted} messages (TTL: {ttl_deleted}, Dead: {dead_deleted})."
+                )
+
+        except sqlite3.OperationalError:
+            _log.info("⚠️ [MessageJanitor] Database locked or unavailable: {e}")
+        except sqlite3.Error:
+            _log.info("❌ [MessageJanitor] Unexpected error: {e}")
+
+
+if __name__ == "__main__":
+    janitor = MessageJanitor(interval_seconds=10)  # Faster interval for testing
+    janitor.start()
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        janitor.stop()

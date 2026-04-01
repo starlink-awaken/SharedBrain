@@ -1,0 +1,1 @@
+../../Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md

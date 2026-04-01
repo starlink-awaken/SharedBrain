@@ -1,0 +1,88 @@
+# =============================================================================
+# SharedBrain B-OS Multi-Instance Dockerfile
+# =============================================================================
+# Purpose: Enable spawning multiple B-OS instances for reproduction capability
+# Author: @Team-Alpha
+# Version: 2.0.0
+# =============================================================================
+
+# Stage 1: Builder
+FROM python:3.13-slim AS builder
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    gcc \
+    libssl-dev \
+    libffi-dev \
+    curl \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+
+# Create isolated virtualenv
+RUN python -m venv /build/venv
+ENV PATH="/build/venv/bin:$PATH"
+
+RUN pip install --no-cache-dir --upgrade pip wheel setuptools
+
+# Copy requirements first for better caching
+COPY requirements.txt requirements/core.txt requirements/
+COPY requirements.txt ./requirements.txt
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements/core.txt
+
+# =============================================================================
+# Stage 2: Runtime
+FROM python:3.13-slim AS runtime
+
+# Labels for multi-instance support
+LABEL maintainer="SharedBrain Team"
+LABEL version="5.5.0"
+LABEL description="B-OS Digital Life - Multi-Instance Capable"
+LABEL org.sharedbrain.capability="reproduction"
+
+# Install runtime dependencies only
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    procps \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user for security
+RUN useradd -m -s /bin/bash bos && \
+    mkdir -p /app /app/instances /app/data /app/logs && \
+    chown -R bos:bos /app
+
+WORKDIR /app
+
+# Copy virtualenv from builder
+COPY --from=builder /build/venv /app/venv
+
+# Copy application code
+COPY --chown=bos:bos . .
+
+# Environment variables for multi-instance support
+ENV PATH="/app/venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    BOS_INSTANCES_DIR=/app/organs/D-Genesis/organs/instances \
+    BOS_LOGS_DIR=/app/logs \
+    BOS_API_PORT=7420 \
+    BOS_MCP_PORT=7421 \
+    BOS_HEALTH_PORT=8080
+
+# Switch to non-root user
+USER bos
+
+# Expose B-OS ports
+EXPOSE 7420 7421 8080
+
+# Health check endpoint
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+# Entry point for B-OS instance
+CMD ["python", "bin/bos_daemon/main.py"]

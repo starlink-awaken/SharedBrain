@@ -1,0 +1,384 @@
+# ---
+# domain: D-Governance
+# layer: test
+# status: active
+# ---
+from __future__ import annotations
+
+import types
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from organs.D_Governance.organs.uri_registrar import register_governance_routes
+
+
+class _CapturingRouter:
+    def __init__(self) -> None:
+        self.routes: dict[str, dict[str, object]] = {}
+
+    def register(self, domain: str, resource: str, handler: object) -> None:
+        self.routes.setdefault(domain, {})[resource] = handler
+
+
+def test_register_governance_routes_includes_cognitive_loop_handler() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+
+    assert "governance" in router.routes
+    assert "cognitive_loop/run_iteration" in router.routes["governance"]
+    assert callable(router.routes["governance"]["cognitive_loop/run_iteration"])
+    for route in ("xai/initialize", "xai/start_decision", "xai/record_step", "xai/explain_decision"):
+        assert route in router.routes["governance"]
+        assert callable(router.routes["governance"][route])
+
+
+def test_register_governance_routes_includes_hive_surface() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+
+    assert "hive" in router.routes
+    for route in ("members", "share", "delegate", "revoke", "deliberate", "federate", "insights"):
+        assert route in router.routes["hive"]
+        assert callable(router.routes["hive"][route])
+
+
+@pytest.mark.asyncio
+async def test_hive_members_handler_registers_updates_and_removes_members() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["members"]
+
+    register_result = await handler(
+        "bos://hive/members/register",
+        {
+            "twin_id": "twin-alpha",
+            "member_name": "Alice",
+            "role": "parent",
+            "permissions": ["memory.share"],
+        },
+    )
+    trust_result = await handler(
+        "bos://hive/members/trust",
+        {
+            "twin_id": "twin-alpha",
+            "trust_level": "trusted",
+        },
+    )
+    get_result = await handler("bos://hive/members/get", {"twin_id": "twin-alpha"})
+    list_result = await handler("bos://hive/members/list", {})
+    remove_result = await handler("bos://hive/members/remove", {"twin_id": "twin-alpha"})
+    empty_result = await handler("bos://hive/members/list", {})
+
+    assert register_result["status"] == "success"
+    assert register_result["member"]["twin_id"] == "twin-alpha"
+    assert register_result["member"]["role"] == "parent"
+    assert trust_result["status"] == "success"
+    assert trust_result["member"]["trust_level"] == "trusted"
+    assert get_result["member"]["member_name"] == "Alice"
+    assert list_result["members"] == [trust_result["member"]]
+    assert remove_result == {"status": "success", "removed": True, "twin_id": "twin-alpha"}
+    assert empty_result["members"] == []
+
+
+@pytest.mark.asyncio
+async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["deliberate"]
+
+    create_result = await handler(
+        "bos://hive/deliberate/create_session",
+        {
+            "topic": "shared-memory-policy",
+            "participant_twin_ids": ["twin-alpha", "twin-beta"],
+            "consensus_mode": "majority",
+        },
+    )
+    session_id = create_result["session"]["session_id"]
+
+    proposal_result = await handler(
+        "bos://hive/deliberate/submit_proposal",
+        {
+            "session_id": session_id,
+            "twin_id": "twin-alpha",
+            "content": "Allow governed family sharing",
+        },
+    )
+    active_result = await handler("bos://hive/deliberate/active", {})
+    proposal_id = proposal_result["proposal"]["proposal_id"]
+
+    vote_result = await handler(
+        "bos://hive/deliberate/vote",
+        {
+            "session_id": session_id,
+            "twin_id": "twin-beta",
+            "proposal_id": proposal_id,
+            "vote_type": "yes",
+            "weight": 1.5,
+        },
+    )
+    second_vote_result = await handler(
+        "bos://hive/deliberate/vote",
+        {
+            "session_id": session_id,
+            "twin_id": "twin-alpha",
+            "proposal_id": proposal_id,
+            "vote_type": "yes",
+            "weight": 1.0,
+        },
+    )
+    resolve_result = await handler(
+        "bos://hive/deliberate/resolve",
+        {"session_id": session_id},
+    )
+
+    assert create_result["status"] == "success"
+    assert proposal_result["status"] == "success"
+    assert active_result["status"] == "success"
+    assert active_result["sessions"][0]["session_id"] == session_id
+    assert proposal_result["proposal"]["proposal_id"] == proposal_id
+    assert vote_result["status"] == "success"
+    assert second_vote_result["status"] == "success"
+    assert resolve_result["status"] == "success"
+    assert resolve_result["outcome"]["decision"] == "Passed"
+
+
+@pytest.mark.asyncio
+async def test_hive_federate_cluster_scope_returns_approval_required() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["federate"]
+
+    result = await handler(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha", "family-beta"],
+            "governance_scope": "cluster",
+        },
+    )
+
+    assert result["status"] == "approval_required"
+    assert result["approval_type"] == "governance"
+    assert result["governance_scope"] == "cluster"
+    assert result["required_fields"] == ["consent_acknowledged", "approval_receipt"]
+
+
+@pytest.mark.asyncio
+async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["federate"]
+
+    init_result = await handler(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha", "family-beta"],
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+        },
+    )
+    round_id = init_result["round"]["round_id"]
+
+    submit_result = await handler(
+        "bos://hive/federate/submit_gradient",
+        {
+            "round_id": round_id,
+            "twin_id": "family-alpha",
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+            "gradient": [0.1] * 10,
+        },
+    )
+    aggregate_result = await handler(
+        "bos://hive/federate/aggregate",
+        {
+            "round_id": round_id,
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+        },
+    )
+    status_result = await handler(
+        "bos://hive/federate/status",
+        {
+            "round_id": round_id,
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+        },
+    )
+
+    assert init_result["status"] == "success"
+    assert init_result["governance_scope"] == "family"
+    assert submit_result == {"status": "success", "accepted": True, "governance_scope": "family"}
+    assert aggregate_result["status"] == "success"
+    assert aggregate_result["aggregation"]["num_participants"] == 1
+    assert status_result["status"] == "success"
+    assert status_result["round"]["round_id"] == round_id
+    assert status_result["round"]["gradients_received"] == 1
+
+
+@pytest.mark.asyncio
+async def test_hive_federate_submit_gradient_reports_dimension_errors() -> None:
+    router = _CapturingRouter()
+
+    register_governance_routes(router)
+    handler = router.routes["hive"]["federate"]
+
+    init_result = await handler(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha"],
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+        },
+    )
+    round_id = init_result["round"]["round_id"]
+
+    result = await handler(
+        "bos://hive/federate/submit_gradient",
+        {
+            "round_id": round_id,
+            "twin_id": "family-alpha",
+            "governance_scope": "family",
+            "consent_acknowledged": True,
+            "gradient": [0.1, 0.2],
+        },
+    )
+
+    assert result["status"] == "error"
+    assert result["message"] == "Gradient dimension 2 does not match expected 10"
+
+
+@pytest.mark.asyncio
+async def test_emergency_status_handler_preserves_success_envelope() -> None:
+    router = _CapturingRouter()
+    fake_stop = MagicMock()
+    fake_stop.get_status.return_value = {"is_stopped": False}
+
+    with patch(
+        "organs.D_Governance.organs.emergency_stop.EmergencyStop.get_instance",
+        return_value=fake_stop,
+    ):
+        register_governance_routes(router)
+        handler = router.routes["governance"]["emergency/status"]
+        result = await handler("bos://governance/emergency/status", {})
+
+    assert result == {
+        "status": "success",
+        "emergency_status": {"is_stopped": False},
+    }
+
+
+@pytest.mark.asyncio
+async def test_cognitive_loop_handler_runs_iteration_and_serializes() -> None:
+    router = _CapturingRouter()
+    fake_loop = MagicMock()
+    fake_loop.run_iteration.return_value = types.SimpleNamespace(
+        id="iter-1",
+        phase=types.SimpleNamespace(value="learn"),
+        inputs={"signal": "alert"},
+        outputs={"learn": {"retrospective_id": "retro-1"}},
+        started_at="2026-03-22T00:00:00Z",
+        completed_at="2026-03-22T00:00:01Z",
+        duration_ms=1.0,
+    )
+
+    fake_module = types.ModuleType("fake_cognitive_loop")
+    fake_module.CognitiveLoop = MagicMock(return_value=fake_loop)
+
+    with patch(
+        "organs.D_Governance.organs.uri_registrar.importlib.import_module",
+        return_value=fake_module,
+    ):
+        register_governance_routes(router)
+        handler = router.routes["governance"]["cognitive_loop/run_iteration"]
+        result = await handler(
+            "bos://governance/cognitive_loop/run_iteration",
+            {"observation": {"signal": "alert"}},
+        )
+
+    fake_module.CognitiveLoop.assert_called_once_with()
+    fake_loop.run_iteration.assert_called_once_with({"signal": "alert"})
+    assert result["status"] == "success"
+    assert result["iteration"]["id"] == "iter-1"
+    assert result["iteration"]["phase"] == "learn"
+    assert result["iteration"]["outputs"]["learn"]["retrospective_id"] == "retro-1"
+
+
+@pytest.mark.asyncio
+async def test_xai_handlers_share_framework_instance_and_dispatch() -> None:
+    router = _CapturingRouter()
+    fake_framework = MagicMock()
+    fake_framework.initialize.return_value = True
+    fake_framework.start_decision.return_value = "dec-1"
+    fake_framework.explain_decision.return_value = types.SimpleNamespace(
+        to_dict=lambda: {"summary": "synthetic explanation"}
+    )
+
+    fake_module = types.ModuleType("fake_xai_framework")
+    fake_module.XAIFramework = MagicMock(return_value=fake_framework)
+
+    with patch(
+        "organs.D_Governance.organs.uri_registrar.importlib.import_module",
+        return_value=fake_module,
+    ):
+        register_governance_routes(router)
+        init_handler = router.routes["governance"]["xai/initialize"]
+        start_handler = router.routes["governance"]["xai/start_decision"]
+        record_handler = router.routes["governance"]["xai/record_step"]
+        explain_handler = router.routes["governance"]["xai/explain_decision"]
+
+        init_result = await init_handler("bos://governance/xai/initialize", {})
+        start_result = start_handler(
+            "bos://governance/xai/start_decision",
+            {"decision_type": "anomaly_detection", "input_data": {"metric": "cpu"}},
+        )
+        record_result = record_handler(
+            "bos://governance/xai/record_step",
+            {
+                "decision_id": "dec-1",
+                "component": "MetricCollector",
+                "input_data": {"metric": "cpu"},
+                "output_data": {"value": 90},
+                "metadata": {"action": "collected"},
+            },
+        )
+        explain_result = explain_handler(
+            "bos://governance/xai/explain_decision",
+            {
+                "decision_id": "dec-1",
+                "output_data": {"is_anomaly": True},
+                "confidence": 0.9,
+            },
+        )
+
+    fake_module.XAIFramework.assert_called_once_with()
+    fake_framework.start_decision.assert_called_once_with(
+        "anomaly_detection",
+        {"metric": "cpu"},
+    )
+    fake_framework.record_step.assert_called_once_with(
+        "dec-1",
+        "MetricCollector",
+        {"metric": "cpu"},
+        {"value": 90},
+        {"action": "collected"},
+    )
+    fake_framework.explain_decision.assert_called_once_with(
+        "dec-1",
+        {"is_anomaly": True},
+        0.9,
+    )
+    assert init_result == {"status": "success", "initialized": True}
+    assert start_result == {"status": "success", "decision_id": "dec-1"}
+    assert record_result == {"status": "success"}
+    assert explain_result == {
+        "status": "success",
+        "explanation": {"summary": "synthetic explanation"},
+    }

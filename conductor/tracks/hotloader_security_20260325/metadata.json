@@ -1,0 +1,8 @@
+{
+  "track_id": "hotloader_security_20260325",
+  "type": "bug",
+  "status": "new",
+  "created_at": "2026-03-25T19:00:00Z",
+  "updated_at": "2026-03-25T19:00:00Z",
+  "description": "HotLoader Security Hardening (AST Analysis)"
+}

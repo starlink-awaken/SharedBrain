@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NKS Call Graph Visualizer</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header id="header">
+        <div class="logo">🔮 NKS Visualizer</div>
+        <div class="header-actions">
+            <span id="status-indicator" class="status-connecting">● Connecting...</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div id="main-container">
+        <!-- Left Panel: Search -->
+        <aside id="search-panel" class="panel">
+            <div class="panel-header">
+                <h3>🔍 Search</h3>
+            </div>
+            <div class="panel-content">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search entities...">
+                    <button id="search-btn">Search</button>
+                </div>
+                <div id="search-results" class="results-list"></div>
+            </div>
+        </aside>
+
+        <!-- Center: Graph Visualization -->
+        <main id="graph-container">
+            <!-- Toolbar -->
+            <div id="toolbar">
+                <button id="zoom-in" title="Zoom In (+)">+</button>
+                <button id="zoom-out" title="Zoom Out (-)">−</button>
+                <button id="reset-view" title="Reset View (R)">⌂</button>
+                <div class="toolbar-separator"></div>
+                <button id="expand-all" title="Expand All">⤢</button>
+                <button id="collapse-all" title="Collapse All">⤡</button>
+                <div class="toolbar-separator"></div>
+                <button id="export-png" title="Export PNG">🖼️ PNG</button>
+                <button id="export-svg" title="Export SVG">📄 SVG</button>
+            </div>
+
+            <!-- Graph Canvas -->
+            <div id="graph-canvas"></div>
+
+            <!-- Legend -->
+            <div id="legend">
+                <h4>Entity Types</h4>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #4a90d9;"></span>
+                    <span>Function</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #5cb85c;"></span>
+                    <span>Class</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #9b59b6;"></span>
+                    <span>Method</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #f0ad4e;"></span>
+                    <span>Entry Point</span>
+                </div>
+            </div>
+
+            <!-- Mini Map -->
+            <div id="minimap-container">
+                <div id="minimap"></div>
+            </div>
+        </main>
+
+        <!-- Right Panel: Details -->
+        <aside id="details-panel" class="panel">
+            <div class="panel-header">
+                <h3>📋 Details</h3>
+                <button id="close-details" class="close-btn">×</button>
+            </div>
+            <div class="panel-content">
+                <div id="details-empty" class="empty-state">
+                    <p>Click on a node to view details</p>
+                </div>
+                <div id="details-content" class="hidden">
+                    <div class="detail-section">
+                        <label>Name</label>
+                        <h4 id="entity-name"></h4>
+                    </div>
+                    <div class="detail-section">
+                        <label>Type</label>
+                        <span id="entity-type" class="badge"></span>
+                    </div>
+                    <div class="detail-section">
+                        <label>File</label>
+                        <p id="entity-file" class="file-path"></p>
+                    </div>
+                    <div class="detail-section">
+                        <label>Line</label>
+                        <p id="entity-line"></p>
+                    </div>
+                    <div class="detail-section">
+                        <label>Connectivity</label>
+                        <div class="stats">
+                            <span id="stat-incoming">In: <b>0</b></span>
+                            <span id="stat-outgoing">Out: <b>0</b></span>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <label>Called By</label>
+                        <ul id="entity-callers" class="relation-list"></ul>
+                    </div>
+                    <div class="detail-section">
+                        <label>Calls</label>
+                        <ul id="entity-callees" class="relation-list"></ul>
+                    </div>
+                    <div class="detail-section" id="code-section">
+                        <label>Source Code</label>
+                        <pre id="entity-code"><code></code></pre>
+                    </div>
+                    <div class="detail-actions">
+                        <button id="focus-node" class="btn-primary">Focus</button>
+                        <button id="view-source" class="btn-secondary">View Source</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="context-menu" class="hidden">
+        <ul>
+            <li data-action="focus">🔍 Focus</li>
+            <li data-action="expand">⤢ Expand</li>
+            <li data-action="collapse">⤡ Collapse</li>
+            <li class="separator"></li>
+            <li data-action="hide">👁️ Hide</li>
+            <li data-action="highlight">✨ Highlight Path</li>
+            <li class="separator"></li>
+            <li data-action="view-source">📄 View Source</li>
+        </ul>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/graph.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

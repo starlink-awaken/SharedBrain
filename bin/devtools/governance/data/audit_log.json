@@ -1,0 +1,167 @@
+[
+  {
+    "id": "460dc313-b826-4924-9afc-6aa4fe52f5f4",
+    "action_id": "test-action-1",
+    "auditor": "action_auditor",
+    "action_type": "scan",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-03T08:07:36.279330",
+    "notes": "Action of type 'scan' with scanner/fixer 'test_scanner'",
+    "action_metadata": {
+      "scanner_or_fixer": "test_scanner",
+      "status": "completed",
+      "issue_count": 0,
+      "fix_count": 0,
+      "metadata": {
+        "test": true
+      }
+    }
+  },
+  {
+    "id": "30dc69c3-0af9-484f-a793-96b185dd1a65",
+    "action_id": "test-action-1",
+    "auditor": "action_auditor",
+    "action_type": "scan",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-03T08:10:05.175243",
+    "notes": "Action of type 'scan' with scanner/fixer 'test_scanner'",
+    "action_metadata": {
+      "scanner_or_fixer": "test_scanner",
+      "status": "completed",
+      "issue_count": 0,
+      "fix_count": 0,
+      "metadata": {
+        "test": true
+      }
+    }
+  },
+  {
+    "id": "cd26b257-f682-47c8-bb79-06894a185c5f",
+    "action_id": "test-action-1",
+    "auditor": "action_auditor",
+    "action_type": "scan",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-03T08:10:25.049570",
+    "notes": "Action of type 'scan' with scanner/fixer 'test_scanner'",
+    "action_metadata": {
+      "scanner_or_fixer": "test_scanner",
+      "status": "completed",
+      "issue_count": 0,
+      "fix_count": 0,
+      "metadata": {
+        "test": true
+      }
+    }
+  },
+  {
+    "id": "24efbda5-86c9-4330-bbff-0be8e8d4a396",
+    "action_id": "test-action-1",
+    "auditor": "action_auditor",
+    "action_type": "scan",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-03T08:11:21.991287",
+    "notes": "Action of type 'scan' with scanner/fixer 'test_scanner'",
+    "action_metadata": {
+      "scanner_or_fixer": "test_scanner",
+      "status": "completed",
+      "issue_count": 0,
+      "fix_count": 0,
+      "metadata": {
+        "test": true
+      }
+    }
+  },
+  {
+    "id": "d7879d5b-32a3-4569-bbcc-2ca83fd132f1",
+    "action_id": "35bd4692-5a40-4c9d-b81b-5f5a0bfd6a19",
+    "auditor": "action_auditor",
+    "action_type": "fix",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-03T08:11:21.991983",
+    "notes": "Action of type 'fix' with scanner/fixer 'orchestrator'",
+    "action_metadata": {
+      "scanner_or_fixer": "orchestrator",
+      "status": "completed",
+      "issue_count": 1,
+      "fix_count": 1,
+      "metadata": {}
+    }
+  },
+  {
+    "id": "6806bfdf-bf20-4a5d-98d2-5cceb3be58ed",
+    "action_id": "test-action-1",
+    "auditor": "action_auditor",
+    "action_type": "scan",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-03T08:11:39.379857",
+    "notes": "Action of type 'scan' with scanner/fixer 'test_scanner'",
+    "action_metadata": {
+      "scanner_or_fixer": "test_scanner",
+      "status": "completed",
+      "issue_count": 0,
+      "fix_count": 0,
+      "metadata": {
+        "test": true
+      }
+    }
+  },
+  {
+    "id": "c9fcf7f0-9f03-4763-820d-48e776b33fb1",
+    "action_id": "fde85aac-e1bf-425c-934d-c7a91a6e4fc8",
+    "auditor": "action_auditor",
+    "action_type": "fix",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-03T08:11:39.380429",
+    "notes": "Action of type 'fix' with scanner/fixer 'orchestrator'",
+    "action_metadata": {
+      "scanner_or_fixer": "orchestrator",
+      "status": "completed",
+      "issue_count": 1,
+      "fix_count": 1,
+      "metadata": {}
+    }
+  },
+  {
+    "id": "38534460-7f71-43dc-a790-bdf652ce4676",
+    "action_id": "test-action-1",
+    "auditor": "action_auditor",
+    "action_type": "scan",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-22T23:51:27.095424",
+    "notes": "Action of type 'scan' with scanner/fixer 'test_scanner'",
+    "action_metadata": {
+      "scanner_or_fixer": "test_scanner",
+      "status": "completed",
+      "issue_count": 0,
+      "fix_count": 0,
+      "metadata": {
+        "test": true
+      }
+    }
+  },
+  {
+    "id": "02e5072c-75a0-4416-b0bf-783fa1dd89df",
+    "action_id": "f8436d2b-3b59-477c-96e1-2a225f3eabaf",
+    "auditor": "action_auditor",
+    "action_type": "fix",
+    "compliance": true,
+    "violations": [],
+    "audited_at": "2026-03-22T23:51:27.103489",
+    "notes": "Action of type 'fix' with scanner/fixer 'orchestrator'",
+    "action_metadata": {
+      "scanner_or_fixer": "orchestrator",
+      "status": "completed",
+      "issue_count": 1,
+      "fix_count": 1,
+      "metadata": {}
+    }
+  }
+]

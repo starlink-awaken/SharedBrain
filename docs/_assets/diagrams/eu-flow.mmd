@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph "EU Economy"
+        User[User Account]
+        
+        subgraph "Transactions"
+            Income[Income Sources]
+            Expense[Expenses]
+        end
+        
+        subgraph "Income"
+            TaskReward[Task Rewards]
+            KnowledgeShare[Knowledge Sharing]
+            WorkerProvide[Worker Provision]
+        end
+        
+        subgraph "Expenses"
+            TaskCost[Task Execution]
+            StorageCost[Storage]
+            ComputeCost[Compute]
+        end
+        
+        subgraph "Market"
+            Nectar[Nectar Market]
+            Exchange[EU Exchange]
+        end
+    end
+    
+    User --> Income
+    User --> Expense
+    
+    Income --> TaskReward
+    Income --> KnowledgeShare
+    Income --> WorkerProvide
+    
+    Expense --> TaskCost
+    Expense --> StorageCost
+    Expense --> ComputeCost
+    
+    TaskReward --> Nectar
+    TaskCost --> Nectar
+    
+    Nectar --> Exchange
