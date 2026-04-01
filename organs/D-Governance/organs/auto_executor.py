@@ -686,7 +686,7 @@ class AutoExecutor:
                 message=f"Executed policy rule: {target}",
                 data=result,
             )
-        except Exception:  # noqa: BLE001
+        except (KeyError, ValueError, AttributeError, RuntimeError):
             # Not a policy, try other execution methods
             pass
 
