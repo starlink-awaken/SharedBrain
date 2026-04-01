@@ -413,6 +413,24 @@ class TestLegacyCallEndpoint:
         resp = client.post("/call", json={})
         assert resp.status_code == 422
 
+    def test_legacy_call_requires_api_key_when_configured(self, client, monkeypatch):
+        monkeypatch.setenv("BOS_API_KEY", "test-api-key")
+
+        resp = client.post("/call", json={"uri": "bos://test/legacy"})
+
+        assert resp.status_code == 401
+
+    def test_legacy_call_accepts_x_api_key_when_configured(self, client, monkeypatch):
+        monkeypatch.setenv("BOS_API_KEY", "test-api-key")
+
+        resp = client.post(
+            "/call",
+            json={"uri": "bos://test/legacy"},
+            headers={"X-API-Key": "test-api-key"},
+        )
+
+        assert resp.status_code == 200
+
 
 # =============================================================================
 # POST /bos/session/create — session creation (TEST-03-SS-01)

@@ -92,13 +92,21 @@ class SoulHandshake(BaseMembrane):
     负责分布式节点间的信任建立与状态对齐。
     """
 
-    def __init__(self, node_id: str, cluster_key: str | None = None):
+    def __init__(
+        self,
+        node_id: str,
+        cluster_key: str | None = None,
+        peer_scheme: str | None = None,
+    ):
         super().__init__(metadata_path="organs/D-Gateway/organs/soul_handshake.py")
         self.node_id = node_id
         # 从环境变量或参数获取集群密钥
         self.cluster_key = cluster_key or os.environ.get("BOS_CLUSTER_KEY")
         if not self.cluster_key:
             raise ValueError("BOS_CLUSTER_KEY environment variable is required")
+        self.peer_scheme = (peer_scheme or os.environ.get("BOS_P2P_SCHEME", "http")).lower()
+        if self.peer_scheme not in {"http", "https"}:
+            raise ValueError("peer_scheme must be either 'http' or 'https'")
         self.registry = ClusterRegistry()
         self._peer_nodes: dict[str, dict] = {}
 
@@ -122,11 +130,21 @@ class SoulHandshake(BaseMembrane):
         expected = self._hmac_sign(signing_payload)
         return hmac.compare_digest(received_sig, expected)
 
+    def _peer_url(
+        self,
+        remote_ip: str,
+        remote_port: int,
+        path: str,
+        *,
+        scheme: str | None = None,
+    ) -> str:
+        return f"{(scheme or self.peer_scheme).lower()}://{remote_ip}:{remote_port}{path}"
+
     async def initiate_handshake(self, remote_ip: str, remote_port: int) -> dict[str, Any] | None:
         """
         向远程节点发起握手请求
         """
-        url = f"https://{remote_ip}:{remote_port}/api/v1/handshake"
+        url = self._peer_url(remote_ip, remote_port, "/api/v1/handshake")
         logger.info(f"🤝 [SoulHandshake] Initiating TLS handshake with {url}...")
 
         payload = {
@@ -139,7 +157,10 @@ class SoulHandshake(BaseMembrane):
         payload["_hmac"] = self._hmac_sign(payload)
 
         try:
-            async with httpx.AsyncClient(timeout=5.0, verify=True) as client:
+            client_kwargs: dict[str, Any] = {"timeout": 5.0}
+            if self.peer_scheme == "https":
+                client_kwargs["verify"] = True
+            async with httpx.AsyncClient(**client_kwargs) as client:
                 response = await client.post(url, json=payload)
                 if response.status_code == 200:
                     data = response.json()
@@ -156,7 +177,11 @@ class SoulHandshake(BaseMembrane):
                     logger.warning(
                         f"⚠️ [SoulHandshake] Handshake failed with status {response.status_code}"
                     )
-        except (httpx.HTTPError if httpx else Exception, OSError, ConnectionError) as e:
+        except (
+            httpx.HTTPError,
+            OSError,
+            ConnectionError,
+        ) as e:
             logger.debug(f"Handshake initiation error: {e}")
 
         return None
@@ -255,13 +280,17 @@ class SoulHandshake(BaseMembrane):
             if not peer_ip or not peer_port:
                 failed.append(peer_id)
                 continue
-            url = f"https://{peer_ip}:{peer_port}/api/v1/state_sync"
+            scheme = str(node.get("scheme", self.peer_scheme)).lower()
+            url = self._peer_url(peer_ip, peer_port, "/api/v1/state_sync", scheme=scheme)
             try:
-                httpx.post(
-                    url,
-                    json={"node_id": self.node_id, "state": state_data},
-                    timeout=3.0,
-                )
+                request_kwargs: dict[str, Any] = {
+                    "url": url,
+                    "json": {"node_id": self.node_id, "state": state_data},
+                    "timeout": 3.0,
+                }
+                if scheme == "https":
+                    request_kwargs["verify"] = True
+                httpx.post(**request_kwargs)
                 synced.append(peer_id)
             except Exception as exc:  # noqa: BLE001
                 logger.debug(f"[SoulHandshake] sync_state failed for {peer_id}: {exc}")

@@ -17,9 +17,9 @@ import inspect
 import sqlite3
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
 from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
@@ -30,7 +30,10 @@ router = APIRouter()
 security = HTTPBearer(auto_error=False)
 
 
-def verify_api_key(credentials: HTTPAuthorizationCredentials | None = Depends(security)) -> str:
+def verify_api_key(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+) -> str:
     """Verify API key from Authorization header or X-API-Key header."""
     import os
 
@@ -40,19 +43,18 @@ def verify_api_key(credentials: HTTPAuthorizationCredentials | None = Depends(se
         # Dev mode: allow anonymous
         return "anonymous"
 
-    if credentials is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing authentication credentials",
-        )
+    header_token = request.headers.get("X-API-Key")
+    if header_token == expected_key:
+        return header_token
 
-    scheme, token = credentials.scheme, credentials.credentials
-    if scheme.lower() == "bearer" and token == expected_key:
-        return token
+    if credentials is not None:
+        scheme, token = credentials.scheme, credentials.credentials
+        if scheme.lower() == "bearer" and token == expected_key:
+            return token
 
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid API key",
+        detail="Missing or invalid API key",
     )
 
 
@@ -172,7 +174,7 @@ async def rpc_endpoint(req: RpcRequest, _auth: str = Depends(verify_api_key)) ->
     ),
     tags=["RPC"],
 )
-async def rpc_endpoint_legacy(req: RpcRequest) -> Any:
+async def rpc_endpoint_legacy(req: RpcRequest, _auth: str = Depends(verify_api_key)) -> Any:
     """Legacy RPC alias kept for CLI compatibility."""
     with _api._tracer.start_as_current_span("bos.rpc_dispatch") as span:
         span.set_attribute("rpc.uri", req.uri)

@@ -234,6 +234,19 @@ class TestValidateToken:
 
 
 # ===========================================================================
+# 3. Refresh
+# ===========================================================================
+
+
+class TestRefreshAccessToken:
+    def test_refresh_access_token_returns_new_token(self, server, client, token):
+        refreshed = server.refresh_access_token(token.refresh_token)
+
+        assert refreshed.access_token != token.access_token
+        assert refreshed.refresh_token != token.refresh_token
+
+
+# ===========================================================================
 # 3. Revocation
 # ===========================================================================
 
