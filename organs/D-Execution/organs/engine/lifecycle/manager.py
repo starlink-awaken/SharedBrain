@@ -196,6 +196,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         event_emitter: SwarmEventEmitter | None = None,
     ) -> None:
         super().__init__(metadata_path="D-Execution/organs/swarm_lifecycle_manager.py")
+        self._lock = RLock()
 
         # ─── Core sub-components (DI or auto-instantiate) ────────────────────
         self._pool = worker_pool or WorkerPool()
@@ -489,7 +490,8 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
     def set_soul_context(self, soul_context: dict | None) -> None:
         """Set the soul context for all subsequent worker spawns."""
-        self._soul_context = soul_context
+        with self._lock:
+            self._soul_context = soul_context
         if soul_context is not None:
             logger.info(
                 "[SwarmLifecycleManager] Soul context set: role_id=%r",
@@ -605,6 +607,29 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         old_state.state = new_state
         self._persistence.record_transition(worker_id, old_name, new_state.name)
         self._persistence.save_worker(old_state)
+
+    def _transition_state(
+        self,
+        worker_id: str,
+        new_state: WorkerState,
+        _from: WorkerState | None = None,
+    ) -> None:
+        """Backward-compatible wrapper around update_state()."""
+        if _from is None:
+            self.update_state(worker_id, new_state)
+            return
+
+        handle = self._pool.get_handle_unsafe(worker_id)
+        if handle is None:
+            raise WorkerNotFoundError(
+                f"[SwarmLifecycleManager] Cannot transition unknown worker='{worker_id}'"
+            )
+
+        old_name = _from.name if hasattr(_from, "name") else str(_from)
+        self._state_machine.transition(worker_id, old_name, new_state.name)
+        handle.state = new_state
+        self._persistence.record_transition(worker_id, old_name, new_state.name)
+        self._persistence.save_worker(handle)
 
     def record_task_result(self, result: TaskResult) -> None:
         """Append a completed TaskResult to the worker's accumulating bundle data."""
