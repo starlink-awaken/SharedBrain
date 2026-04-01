@@ -105,24 +105,93 @@ def _restore_singletons(monkeypatch):
     yield
 
 
-def reset_bos_singletons() -> None:
-    """[Mechanism] 强制重置系统内所有已加载的单例状态。
+def _resolve_runtime_attr(module_names: tuple[str, ...], attr_name: str) -> object | None:
+    """Resolve a runtime attribute from the first available module."""
+    for module_name in module_names:
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            continue
+        attr = getattr(module, attr_name, None)
+        if attr is not None:
+            return attr
+    return None
 
-    此函数可在测试用例中手动调用，或由 _restore_singletons fixture 自动调用。
-    """
-    # 0. ProjectPaths 重置 (必须最先执行)
+
+def _reset_runtime_singleton(
+    target_modules: tuple[str, ...],
+    target_attr: str,
+    provider_modules: tuple[str, ...],
+    provider_attr: str,
+) -> None:
+    """Replace a module-level singleton with a fresh instance from a provider."""
+    targets = [
+        module
+        for module_name in target_modules
+        if (module := sys.modules.get(module_name)) is not None and hasattr(module, target_attr)
+    ]
+    if not targets:
+        return
+
+    factory = _resolve_runtime_attr(provider_modules, provider_attr)
+    if factory is None:
+        return
+
+    replacement = factory()
+    for module in targets:
+        setattr(module, target_attr, replacement)
+
+
+def _reset_class_singleton_attr(
+    module_names: tuple[str, ...],
+    class_name: str,
+    singleton_attr: str = "_instance",
+) -> None:
+    """Set a class-level singleton attribute to None."""
+    for module_name in module_names:
+        module = sys.modules.get(module_name)
+        if module is None:
+            continue
+        cls = getattr(module, class_name, None)
+        if cls is None or not hasattr(cls, singleton_attr):
+            continue
+        setattr(cls, singleton_attr, None)
+
+
+def _clear_module_dict_attr(
+    module_names: tuple[str, ...],
+    attr_name: str,
+    *,
+    close_sqlite_connections: bool = False,
+) -> None:
+    """Clear a dict-type attribute on loaded modules."""
+    for module_name in module_names:
+        module = sys.modules.get(module_name)
+        if module is None:
+            continue
+        mapping = getattr(module, attr_name, None)
+        if not isinstance(mapping, dict):
+            continue
+        if close_sqlite_connections:
+            for value in list(mapping.values()):
+                if isinstance(value, sqlite3.Connection):
+                    try:
+                        value.close()
+                    except sqlite3.Error:
+                        pass
+        mapping.clear()
+
+
+def _reset_core_singletons() -> None:
+    """Reset ProjectPaths, TraceProvider, SynapseRegistry and routing singletons."""
     paths_mod = sys.modules.get("nucleus.Z_Microkernel.organs.paths")
-    if paths_mod:
-        if hasattr(paths_mod, "ProjectPaths"):
-            paths_mod.ProjectPaths.reset()
+    if paths_mod and hasattr(paths_mod, "ProjectPaths"):
+        paths_mod.ProjectPaths.reset()
 
-    # 1. TraceProvider 重置
     trace_mod = sys.modules.get("nucleus.Z_Microkernel.infrastructure.storage.trace_provider")
-    if trace_mod:
-        if hasattr(trace_mod, "reset_tracer"):
-            trace_mod.reset_tracer()
+    if trace_mod and hasattr(trace_mod, "reset_tracer"):
+        trace_mod.reset_tracer()
 
-    # 2. SynapseRegistry 重置
     reg_mod = sys.modules.get("nucleus.Z_Microkernel.mesh.synapse.registry")
     if reg_mod:
         reg_mod._global_registry = None
@@ -135,76 +204,9 @@ def reset_bos_singletons() -> None:
     if node_registry_mod:
         node_registry_mod._registry_instance = None
 
-    def _resolve_runtime_attr(module_names: tuple[str, ...], attr_name: str) -> object | None:
-        for module_name in module_names:
-            try:
-                module = importlib.import_module(module_name)
-            except ImportError:
-                continue
-            attr = getattr(module, attr_name, None)
-            if attr is not None:
-                return attr
-        return None
 
-    def _reset_runtime_singleton(
-        target_modules: tuple[str, ...],
-        target_attr: str,
-        provider_modules: tuple[str, ...],
-        provider_attr: str,
-    ) -> None:
-        targets = [
-            module
-            for module_name in target_modules
-            if (module := sys.modules.get(module_name)) is not None and hasattr(module, target_attr)
-        ]
-        if not targets:
-            return
-
-        factory = _resolve_runtime_attr(provider_modules, provider_attr)
-        if factory is None:
-            return
-
-        replacement = factory()
-        for module in targets:
-            setattr(module, target_attr, replacement)
-
-    def _reset_class_singleton_attr(
-        module_names: tuple[str, ...],
-        class_name: str,
-        singleton_attr: str = "_instance",
-    ) -> None:
-        for module_name in module_names:
-            module = sys.modules.get(module_name)
-            if module is None:
-                continue
-            cls = getattr(module, class_name, None)
-            if cls is None or not hasattr(cls, singleton_attr):
-                continue
-            setattr(cls, singleton_attr, None)
-
-    def _clear_module_dict_attr(
-        module_names: tuple[str, ...],
-        attr_name: str,
-        *,
-        close_sqlite_connections: bool = False,
-    ) -> None:
-        for module_name in module_names:
-            module = sys.modules.get(module_name)
-            if module is None:
-                continue
-            mapping = getattr(module, attr_name, None)
-            if not isinstance(mapping, dict):
-                continue
-            if close_sqlite_connections:
-                for value in list(mapping.values()):
-                    if isinstance(value, sqlite3.Connection):
-                        try:
-                            value.close()
-                        except sqlite3.Error:
-                            pass
-            mapping.clear()
-
-    # 3. FactGraph / Router / Coordinator 重置
+def _reset_fact_graph_module() -> None:
+    """Reset FactGraph module and legacy fact_graph alias."""
     fact_graph_module = sys.modules.get("organs.D_Memory.organs.fact_graph")
     if fact_graph_module is not None:
         if hasattr(fact_graph_module, "reset_graph"):
@@ -234,6 +236,9 @@ def reset_bos_singletons() -> None:
             if fact_graph_factory is not None:
                 legacy_fact_graph_module.Graph = fact_graph_factory()
 
+
+def _reset_routing_singletons() -> None:
+    """Reset Coordinator and Router singletons."""
     _reset_runtime_singleton(
         ("execution_coordinator", "organs.D_Execution.organs.execution_coordinator"),
         "Coordinator",
@@ -261,6 +266,16 @@ def reset_bos_singletons() -> None:
         ),
         "URIRouter",
     )
+
+
+def reset_bos_singletons() -> None:
+    """[Mechanism] 强制重置系统内所有已加载的单例状态。
+
+    此函数可在测试用例中手动调用，或由 _restore_singletons fixture 自动调用。
+    """
+    _reset_core_singletons()
+    _reset_fact_graph_module()
+    _reset_routing_singletons()
 
     # 5. PersistenceProvider 队列重置
     pp_mod = sys.modules.get("nucleus.Z_Microkernel.infrastructure.storage.persistence_provider")

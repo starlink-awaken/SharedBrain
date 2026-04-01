@@ -396,69 +396,44 @@ def _apply_preset(preset_name: str, *, verbose: bool = False, json: bool = False
 
 
 # ---------------------------------------------------------------------------
-# Public command entry-point
+# handle_init sub-steps (extracted to reduce C901 complexity)
 # ---------------------------------------------------------------------------
 
 
-def handle_init(args: argparse.Namespace) -> None:
-    """Interactive B-OS onboarding wizard. Target: first wow ≤60s. (RFC-028 Aligned)"""
-    t0 = time.monotonic()
-    is_json = getattr(args, "json", False)
-    is_wizard = getattr(args, "wizard", False)
-    is_auto = getattr(args, "auto", False) or (os.environ.get("BOS_NON_INTERACTIVE") == "1")
-    is_cluster = getattr(args, "cluster", False)
-    is_verbose = getattr(args, "verbose", False) or os.environ.get("BOS_VERBOSE") == "1"
-    bootstrap_nodes = getattr(args, "bootstrap", [])
-    preset_name: str | None = getattr(args, "preset", None)
-
-    # ── ISC-6: Apply configuration preset ────────────────────────────────────
-    if preset_name:
-        _apply_preset(preset_name, verbose=is_verbose, json=is_json)
-
-    # Resolve marker path (supports monkeypatching MARKER_FILE in tests)
-    marker_file: Path = MARKER_FILE
-
-    # ── ISC-3: Wizard mode takes priority ────────────────────────────────────
-    if is_wizard and not is_json:
-        _run_wizard(args)
-        return
-
-    # ── Already initialised? ────────────────────────────────────────────────
-    if marker_file.exists() and not is_auto and not is_wizard:
-        try:
-            marker = json.loads(marker_file.read_text())
-            init_date = marker.get("initialized_at", "unknown")
-            wizard_done = marker.get("wizard_completed", False)
-        except (json.JSONDecodeError, OSError):
-            init_date = "unknown"
-            wizard_done = False
-        if is_json:
-            print(
-                json.dumps(
-                    {
-                        "status": "success",
-                        "message": "Already initialized.",
-                        "initialized_at": init_date,
-                    }
-                )
+def _check_already_initialized(
+    marker_file: Path, *, is_auto: bool, is_wizard: bool, is_json: bool,
+) -> bool:
+    """Return True (and print info) when the system is already initialised."""
+    if not marker_file.exists() or is_auto or is_wizard:
+        return False
+    try:
+        marker = json.loads(marker_file.read_text())
+        init_date = marker.get("initialized_at", "unknown")
+        wizard_done = marker.get("wizard_completed", False)
+    except (json.JSONDecodeError, OSError):
+        init_date = "unknown"
+        wizard_done = False
+    if is_json:
+        print(
+            json.dumps(
+                {
+                    "status": "success",
+                    "message": "Already initialized.",
+                    "initialized_at": init_date,
+                }
             )
-            return
-        click.echo("ℹ️  Already initialized. Use `bos doctor` to check health.")
-        click.echo(f"   (Initialized: {init_date})")
-        if not wizard_done:
-            click.echo()
-            click.echo("💡 Tip: Run [cyan]bos init --wizard[/] for guided step-by-step setup!")
-        return
+        )
+        return True
+    click.echo("ℹ️  Already initialized. Use `bos doctor` to check health.")
+    click.echo(f"   (Initialized: {init_date})")
+    if not wizard_done:
+        click.echo()
+        click.echo("💡 Tip: Run [cyan]bos init --wizard[/] for guided step-by-step setup!")
+    return True
 
-    # ── First run ────────────────────────────────────────────────────────────
-    if not is_json:
-        _print_welcome_banner()
-        if is_auto:
-            click.echo("⚡ Running AUTOMATED initialization...")
-        else:
-            click.echo("⚙️  Initial Configuration:")
 
-    # 1.1 Node Identity
+def _configure_node_identity(*, is_auto: bool, is_json: bool) -> dict[str, Any]:
+    """Prompt or auto-configure node identity and return config dict."""
     default_node_id = os.environ.get("BOS_NODE_ID") or f"node-{socket.gethostname()}-{os.getpid()}"
 
     if is_auto or is_json:
@@ -469,53 +444,43 @@ def handle_init(args: argparse.Namespace) -> None:
             click.echo(f"   • Ollama:  {ollama_url} (or internal fallback)")
     else:
         node_id = click.prompt("   • Enter Node ID", default=default_node_id)
-        # 1.2 LLM Configuration
         ollama_url = click.prompt("   • Enter Ollama API URL", default="http://localhost:11434")
 
-    config_data = {
+    config_data: dict[str, Any] = {
         "node_id": node_id,
         "ollama_url": ollama_url,
         "configured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-
     config_file = PROJECT_ROOT / "config" / "node_identity.json"
     config_file.parent.mkdir(parents=True, exist_ok=True)
     config_file.write_text(json.dumps(config_data, indent=2))
     if not is_json:
         click.echo("   ✅ Configuration saved to config/node_identity.json")
+    return config_data
 
-    # Dependency Check
-    if not is_json and not is_auto:
-        req_file = PROJECT_ROOT / "requirements.txt"
-        if req_file.exists():
-            click.echo("   📦 Verifying core dependencies...")
-            try:
-                # Simple check for critical packages
-                import fastapi  # noqa: F401
-                import uvicorn  # noqa: F401
 
-                click.echo("   ✅ Dependencies verified.")
-            except ImportError:
-                click.echo(
-                    "   ⚠️  Some dependencies missing. Run: [white]pip install -r requirements.txt[/]"
-                )
-                click.echo("   💡 Tip: bos doctor can show which dependencies are missing")
+def _verify_deps_inline(*, is_json: bool, is_auto: bool) -> None:
+    """Quick dependency verification for interactive (non-auto) mode."""
+    if is_json or is_auto:
+        return
+    req_file = PROJECT_ROOT / "requirements.txt"
+    if not req_file.exists():
+        return
+    click.echo("   📦 Verifying core dependencies...")
+    try:
+        import fastapi  # noqa: F401
+        import uvicorn  # noqa: F401
 
-    if not is_json:
-        click.echo()
+        click.echo("   ✅ Dependencies verified.")
+    except ImportError:
+        click.echo(
+            "   ⚠️  Some dependencies missing. Run: [white]pip install -r requirements.txt[/]"
+        )
+        click.echo("   💡 Tip: bos doctor can show which dependencies are missing")
 
-    # Step 2 – Detect project context
-    ctx = _detect_project_context()
-    if not is_json:
-        domain_preview = ", ".join(ctx["domains"][:3])
-        if ctx["domain_count"] > 3:
-            domain_preview += "..."
-        click.echo(f"   • Domains:  {ctx['domain_count']}  ({domain_preview})")
-        click.echo(f"   • Roles:    {ctx['role_count']}")
-        click.echo(f"   • Plugins:  {ctx['plugin_count']}")
-        click.echo()
 
-    # Step 2 – Run bos doctor inline
+def _run_inline_doctor(*, is_json: bool, is_verbose: bool) -> Any:
+    """Run bos doctor inline; return the report (or None on failure)."""
     if not is_json:
         click.echo("🩺 Running system health check...")
     report = None
@@ -537,8 +502,129 @@ def handle_init(args: argparse.Namespace) -> None:
                 traceback.print_exc()
     if not is_json:
         click.echo()
+    return report
 
-    # Step 3 – Show next steps
+
+def _print_cluster_success(
+    cluster_status: dict[str, Any], bootstrap_nodes: list[str],
+) -> None:
+    """Display cluster initialization success details."""
+    connectivity = cluster_status.get("connectivity", {})
+    state = connectivity.get("state", "unknown")
+    click.echo(f"   ✅ Cluster initialized (state: {state.upper()})")
+    if bootstrap_nodes:
+        click.echo(f"   • Bootstrap nodes: {', '.join(bootstrap_nodes)}")
+    discovered = cluster_status.get("nodes", {})
+    if discovered:
+        click.echo(f"   • Discovered peers: {len(discovered)}")
+
+
+def _handle_cluster_operational_error(
+    exc: Exception, *, is_json: bool, is_verbose: bool,
+) -> None:
+    """Handle operational errors during cluster init."""
+    if not _is_supported_init_cluster_error(exc):
+        raise exc
+    if not is_json:
+        click.echo(f"   ⚠️  Cluster init error: {exc}")
+        if is_verbose:
+            import traceback
+
+            traceback.print_exc()
+
+
+def _init_cluster_mode(
+    args: argparse.Namespace, *, is_json: bool, is_verbose: bool,
+    bootstrap_nodes: list[str],
+) -> dict[str, Any] | None:
+    """Initialize cluster mode if requested; return cluster_status or None."""
+    if not is_json:
+        click.echo("🌐 Initializing cluster mode...")
+    cluster_status: dict[str, Any] | None = None
+    try:
+        from organs.D_Execution.organs.swarm_lifecycle_manager import (
+            SwarmLifecycleManager,  # noqa: PLC0415
+        )
+
+        manager = SwarmLifecycleManager()
+        success = manager.init_cluster(bootstrap_nodes if bootstrap_nodes else None)
+        cluster_status = manager.get_cluster_status()
+        if not is_json:
+            if success:
+                _print_cluster_success(cluster_status, bootstrap_nodes)
+            else:
+                click.echo("   ⚠️  Cluster initialization failed")
+    except ImportError:
+        if not is_json:
+            click.echo("   ⚠️  SwarmLifecycleManager not available (cluster mode skipped)")
+    except _INIT_CLUSTER_OPERATIONAL_ERRORS as exc:
+        _handle_cluster_operational_error(exc, is_json=is_json, is_verbose=is_verbose)
+    if not is_json:
+        click.echo()
+    return cluster_status
+
+
+def _print_context_summary(ctx: dict[str, Any], *, is_json: bool) -> None:
+    """Print project context summary."""
+    if is_json:
+        return
+    domain_preview = ", ".join(ctx["domains"][:3])
+    if ctx["domain_count"] > 3:
+        domain_preview += "..."
+    click.echo(f"   • Domains:  {ctx['domain_count']}  ({domain_preview})")
+    click.echo(f"   • Roles:    {ctx['role_count']}")
+    click.echo(f"   • Plugins:  {ctx['plugin_count']}")
+    click.echo()
+
+
+# ---------------------------------------------------------------------------
+# Public command entry-point
+# ---------------------------------------------------------------------------
+
+
+def handle_init(args: argparse.Namespace) -> None:
+    """Interactive B-OS onboarding wizard. Target: first wow ≤60s. (RFC-028 Aligned)"""
+    t0 = time.monotonic()
+    is_json = getattr(args, "json", False)
+    is_wizard = getattr(args, "wizard", False)
+    is_auto = getattr(args, "auto", False) or (os.environ.get("BOS_NON_INTERACTIVE") == "1")
+    is_cluster = getattr(args, "cluster", False)
+    is_verbose = getattr(args, "verbose", False) or os.environ.get("BOS_VERBOSE") == "1"
+    bootstrap_nodes = getattr(args, "bootstrap", [])
+    preset_name: str | None = getattr(args, "preset", None)
+
+    if preset_name:
+        _apply_preset(preset_name, verbose=is_verbose, json=is_json)
+
+    marker_file: Path = MARKER_FILE
+
+    if is_wizard and not is_json:
+        _run_wizard(args)
+        return
+
+    if _check_already_initialized(marker_file, is_auto=is_auto, is_wizard=is_wizard, is_json=is_json):
+        return
+
+    # ── First run ────────────────────────────────────────────────────────────
+    if not is_json:
+        _print_welcome_banner()
+        if is_auto:
+            click.echo("⚡ Running AUTOMATED initialization...")
+        else:
+            click.echo("⚙️  Initial Configuration:")
+
+    config_data = _configure_node_identity(is_auto=is_auto, is_json=is_json)
+    _verify_deps_inline(is_json=is_json, is_auto=is_auto)
+    if not is_json:
+        click.echo()
+
+    # Detect project context
+    ctx = _detect_project_context()
+    _print_context_summary(ctx, is_json=is_json)
+
+    report = _run_inline_doctor(is_json=is_json, is_verbose=is_verbose)
+
+    # Show next steps
     if not is_json:
         click.echo("🚀 [bold]B-OS IS READY TO SERVE[/bold]")
         click.echo("   • bos daemon start  — Start the cognitive engine")
@@ -547,47 +633,14 @@ def handle_init(args: argparse.Namespace) -> None:
         click.echo("   • bos init --wizard — Guided step-by-step setup (first time)")
         click.echo()
 
-    # Step 4 – Cluster initialization (if --cluster flag)
+    # Cluster initialization
     cluster_status = None
     if is_cluster:
-        if not is_json:
-            click.echo("🌐 Initializing cluster mode...")
-        try:
-            from organs.D_Execution.organs.swarm_lifecycle_manager import (
-                SwarmLifecycleManager,  # noqa: PLC0415
-            )
+        cluster_status = _init_cluster_mode(
+            args, is_json=is_json, is_verbose=is_verbose, bootstrap_nodes=bootstrap_nodes,
+        )
 
-            manager = SwarmLifecycleManager()
-            success = manager.init_cluster(bootstrap_nodes if bootstrap_nodes else None)
-            cluster_status = manager.get_cluster_status()
-            if not is_json:
-                if success:
-                    connectivity = cluster_status.get("connectivity", {})
-                    state = connectivity.get("state", "unknown")
-                    click.echo(f"   ✅ Cluster initialized (state: {state.upper()})")
-                    if bootstrap_nodes:
-                        click.echo(f"   • Bootstrap nodes: {', '.join(bootstrap_nodes)}")
-                    discovered = cluster_status.get("nodes", {})
-                    if discovered:
-                        click.echo(f"   • Discovered peers: {len(discovered)}")
-                else:
-                    click.echo("   ⚠️  Cluster initialization failed")
-        except ImportError:
-            if not is_json:
-                click.echo("   ⚠️  SwarmLifecycleManager not available (cluster mode skipped)")
-        except _INIT_CLUSTER_OPERATIONAL_ERRORS as exc:
-            if not _is_supported_init_cluster_error(exc):
-                raise
-            if not is_json:
-                click.echo(f"   ⚠️  Cluster init error: {exc}")
-                if is_verbose:
-                    import traceback
-
-                    traceback.print_exc()
-        if not is_json:
-            click.echo()
-
-    # Step 5 – Write marker file
+    # Write marker file
     marker_file.parent.mkdir(parents=True, exist_ok=True)
     marker_data: dict = {
         "initialized_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

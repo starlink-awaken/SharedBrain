@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import ast
 import logging
+import operator
 import re
 from dataclasses import dataclass, field
 from enum import Enum
@@ -41,6 +42,25 @@ from typing import Any
 import yaml
 
 _log = logging.getLogger(__name__)
+
+# Operator lookup tables for the safe AST evaluator
+_AST_BIN_OPS: dict[type, Any] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+_AST_COMPARE_OPS: dict[type, Any] = {
+    ast.Eq: operator.eq,
+    ast.NotEq: operator.ne,
+    ast.Lt: operator.lt,
+    ast.LtE: operator.le,
+    ast.Gt: operator.gt,
+    ast.GtE: operator.ge,
+}
 
 
 class ValidationSeverity(Enum):
@@ -254,152 +274,121 @@ class SchemaValidator:
         return isinstance(value, expected_python_type)
 
     def _safe_eval_expression(self, expression: str, context: dict) -> Any:
-        """
-        安全地求值表达式 - 使用纯 AST 解释器，完全避免 eval()
-
-        仅允许以下操作：
-        - 基本运算: +, -, *, /, //, %, **
-        - 比较: ==, !=, <, <=, >, >=, in, not in
-        - 逻辑: and, or, not
-        - 常量: True, False, None, 数字, 字符串
-        - 安全的函数: len(), set()
-        - 变量访问（来自 context）
-
-        Args:
-            expression: 要求值的表达式字符串
-            context: 变量上下文
-
-        Returns:
-            表达式求值结果
-
-        Raises:
-            ValueError: 如果表达式包含不安全操作
-        """
-        import operator
-
+        """安全地求值表达式 - 使用纯 AST 解释器，完全避免 eval()"""
         try:
             tree = ast.parse(expression.strip(), mode='eval')
         except SyntaxError as e:
             raise ValueError(f"Invalid expression syntax: {e}") from e
+        return self._eval_ast_node(tree.body, context)
 
-        # 二元操作符映射
-        bin_ops = {
-            ast.Add: operator.add,
-            ast.Sub: operator.sub,
-            ast.Mult: operator.mul,
-            ast.Div: operator.truediv,
-            ast.FloorDiv: operator.floordiv,
-            ast.Mod: operator.mod,
-            ast.Pow: operator.pow,
-        }
+    def _eval_ast_node(self, node: ast.AST, context: dict[str, Any]) -> Any:
+        """递归求值 AST 节点（沙盒上下文）"""
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, (ast.List, ast.Tuple)):
+            elts = [self._eval_ast_node(e, context) for e in node.elts]
+            return elts if isinstance(node, ast.List) else tuple(elts)
+        if isinstance(node, ast.Name):
+            return self._eval_ast_name(node, context)
+        if isinstance(node, ast.BinOp):
+            return self._eval_ast_binop(node, context)
+        if isinstance(node, ast.UnaryOp):
+            return self._eval_ast_unaryop(node, context)
+        if isinstance(node, ast.BoolOp):
+            return self._eval_ast_boolop(node, context)
+        if isinstance(node, ast.Compare):
+            return self._eval_ast_compare(node, context)
+        if isinstance(node, ast.Call):
+            return self._eval_ast_call(node, context)
+        if isinstance(node, (ast.Attribute, ast.Subscript)):
+            kind = "Attribute" if isinstance(node, ast.Attribute) else "Subscript"
+            raise ValueError(f"{kind} access is not allowed")
+        raise ValueError(f"Unsupported expression type: {type(node).__name__}")
 
-        # 比较操作符映射
-        compare_ops = {
-            ast.Eq: operator.eq,
-            ast.NotEq: operator.ne,
-            ast.Lt: operator.lt,
-            ast.LtE: operator.le,
-            ast.Gt: operator.gt,
-            ast.GtE: operator.ge,
-        }
+    def _eval_ast_name(self, node: ast.Name, context: dict[str, Any]) -> Any:
+        """Resolve a Name node against the evaluation context."""
+        if node.id in context:
+            return context[node.id]
+        if node.id == 'True':
+            return True
+        if node.id == 'False':
+            return False
+        if node.id == 'None':
+            return None
+        if node.id == 'ALLOWED_ROLE_CAPABILITY_MAP':
+            return self._get_role_capability_map()
+        raise NameError(f"Name '{node.id}' is not defined")
 
-        def _eval_node(node):
-            """递归求值 AST 节点"""
-            if isinstance(node, ast.Constant):
-                return node.value
-            elif isinstance(node, ast.List):
-                return [_eval_node(elt) for elt in node.elts]
-            elif isinstance(node, ast.Tuple):
-                return tuple(_eval_node(elt) for elt in node.elts)
-            elif isinstance(node, ast.Name):
-                if node.id in context:
-                    return context[node.id]
-                elif node.id == 'True':
-                    return True
-                elif node.id == 'False':
-                    return False
-                elif node.id == 'None':
-                    return None
-                elif node.id == 'ALLOWED_ROLE_CAPABILITY_MAP':
-                    return self._get_role_capability_map()
-                else:
-                    raise NameError(f"Name '{node.id}' is not defined")
-            elif isinstance(node, ast.BinOp):
-                left = _eval_node(node.left)
-                right = _eval_node(node.right)
-                op_func = bin_ops.get(type(node.op))
-                if op_func is None:
-                    raise ValueError(f"Unsupported binary operator: {type(node.op).__name__}")
-                return op_func(left, right)
-            elif isinstance(node, ast.UnaryOp):
-                operand = _eval_node(node.operand)
-                if isinstance(node.op, ast.USub):
-                    return -operand
-                elif isinstance(node.op, ast.UAdd):
-                    return +operand
-                elif isinstance(node.op, ast.Not):
-                    return not operand
-                else:
-                    raise ValueError(f"Unsupported unary operator: {type(node.op).__name__}")
-            elif isinstance(node, ast.BoolOp):
-                values = [_eval_node(v) for v in node.values]
-                if isinstance(node.op, ast.And):
-                    return all(values)
-                elif isinstance(node.op, ast.Or):
-                    return any(values)
-                else:
-                    raise ValueError(f"Unsupported boolean operator: {type(node.op).__name__}")
-            elif isinstance(node, ast.Compare):
-                left = _eval_node(node.left)
-                for op, comparator in zip(node.ops, node.comparators):
-                    right = _eval_node(comparator)
-                    op_func = compare_ops.get(type(op))
-                    if op_func is None:
-                        if isinstance(op, ast.In):
-                            if left not in right:
-                                return False
-                        elif isinstance(op, ast.NotIn):
-                            if left in right:
-                                return False
-                        elif isinstance(op, ast.Is):
-                            if left is not right:
-                                return False
-                        elif isinstance(op, ast.IsNot):
-                            if left is right:
-                                return False
-                        else:
-                            raise ValueError(f"Unsupported comparison: {type(op).__name__}")
-                    else:
-                        if not op_func(left, right):
-                            return False
-                    left = right
-                return True
-            elif isinstance(node, ast.Call):
-                # 只允许 len() 和 set() 函数
-                if isinstance(node.func, ast.Name):
-                    if node.func.id == 'len':
-                        if len(node.args) != 1:
-                            raise ValueError("len() takes exactly one argument")
-                        return len(_eval_node(node.args[0]))
-                    elif node.func.id == 'set':
-                        if len(node.args) == 0:
-                            return set()
-                        elif len(node.args) == 1:
-                            return set(_eval_node(node.args[0]))
-                        else:
-                            raise ValueError("set() takes at most 1 argument")
-                    else:
-                        raise ValueError(f"Function '{node.func.id}' is not allowed")
-                else:
-                    raise ValueError("Complex function calls are not allowed")
-            elif isinstance(node, ast.Attribute):
-                raise ValueError("Attribute access is not allowed")
-            elif isinstance(node, ast.Subscript):
-                raise ValueError("Subscript access is not allowed")
-            else:
-                raise ValueError(f"Unsupported expression type: {type(node).__name__}")
+    def _eval_ast_binop(self, node: ast.BinOp, context: dict[str, Any]) -> Any:
+        """Evaluate a binary operation node."""
+        left = self._eval_ast_node(node.left, context)
+        right = self._eval_ast_node(node.right, context)
+        op_func = _AST_BIN_OPS.get(type(node.op))
+        if op_func is None:
+            raise ValueError(f"Unsupported binary operator: {type(node.op).__name__}")
+        return op_func(left, right)
 
-        return _eval_node(tree.body)
+    def _eval_ast_unaryop(self, node: ast.UnaryOp, context: dict[str, Any]) -> Any:
+        """Evaluate a unary operation node."""
+        operand = self._eval_ast_node(node.operand, context)
+        if isinstance(node.op, ast.USub):
+            return -operand
+        if isinstance(node.op, ast.UAdd):
+            return +operand
+        if isinstance(node.op, ast.Not):
+            return not operand
+        raise ValueError(f"Unsupported unary operator: {type(node.op).__name__}")
+
+    def _eval_ast_boolop(self, node: ast.BoolOp, context: dict[str, Any]) -> Any:
+        """Evaluate a boolean operation node."""
+        values = [self._eval_ast_node(v, context) for v in node.values]
+        if isinstance(node.op, ast.And):
+            return all(values)
+        if isinstance(node.op, ast.Or):
+            return any(values)
+        raise ValueError(f"Unsupported boolean operator: {type(node.op).__name__}")
+
+    def _eval_ast_compare(self, node: ast.Compare, context: dict[str, Any]) -> Any:
+        """Evaluate a chained comparison node."""
+        left = self._eval_ast_node(node.left, context)
+        for op, comparator in zip(node.ops, node.comparators):
+            right = self._eval_ast_node(comparator, context)
+            if not self._apply_ast_comparison(op, left, right):
+                return False
+            left = right
+        return True
+
+    @staticmethod
+    def _apply_ast_comparison(op: ast.cmpop, left: Any, right: Any) -> bool:
+        """Apply a single comparison operator; return True when it holds."""
+        op_func = _AST_COMPARE_OPS.get(type(op))
+        if op_func is not None:
+            return bool(op_func(left, right))
+        if isinstance(op, ast.In):
+            return left in right
+        if isinstance(op, ast.NotIn):
+            return left not in right
+        if isinstance(op, ast.Is):
+            return left is right
+        if isinstance(op, ast.IsNot):
+            return left is not right
+        raise ValueError(f"Unsupported comparison: {type(op).__name__}")
+
+    def _eval_ast_call(self, node: ast.Call, context: dict[str, Any]) -> Any:
+        """Evaluate a function Call node (only len/set allowed)."""
+        if not isinstance(node.func, ast.Name):
+            raise ValueError("Complex function calls are not allowed")
+        if node.func.id == 'len':
+            if len(node.args) != 1:
+                raise ValueError("len() takes exactly one argument")
+            return len(self._eval_ast_node(node.args[0], context))
+        if node.func.id == 'set':
+            if len(node.args) == 0:
+                return set()
+            if len(node.args) == 1:
+                return set(self._eval_ast_node(node.args[0], context))
+            raise ValueError("set() takes at most 1 argument")
+        raise ValueError(f"Function '{node.func.id}' is not allowed")
 
     def _validate_top_level_rule(
         self, config: dict, rule_def: dict, result: ValidationResult

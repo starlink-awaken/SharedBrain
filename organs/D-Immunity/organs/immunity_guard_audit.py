@@ -61,152 +61,115 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
 
         依据: Kiro《免疫层沙盒防线与异常调度协议 v1.0》第1节
         """
+        sys.addaudithook(self._handle_audit_event)
 
-        def _safe_log_threat(ag: str, ev: str, ar: tuple[Any, ...], tl: int) -> None:
-            """静默记录威胁事件 — 数据库不可用时跳过；5 秒内相同事件去重。
+    # ------------------------------------------------------------------
+    # Audit event dispatch (called by sys.addaudithook)
+    # ------------------------------------------------------------------
 
-            Uses an in-memory TTL cache (``_audit_cache``) to avoid hammering
-            the audit DB with identical events within a 5-second window.
-            Entries older than 5 minutes (300 s) are expired to prevent
-            unbounded memory growth; a periodic cleanup purges stale entries
-            (> 600 s) on every 100th access.
-            """
-            cache_key = f"{ag}:{ev}"
-            now = time.time()
+    def _safe_log_threat(self, ag: str, ev: str, ar: tuple[Any, ...], tl: int) -> None:
+        """静默记录威胁事件 — 数据库不可用时跳过；5 秒内相同事件去重。"""
+        cache_key = f"{ag}:{ev}"
+        now = time.time()
 
-            # Increment access counter; purge stale entries every 100 accesses
-            self._audit_access_count += 1
-            if self._audit_access_count % 100 == 0:
-                stale = [k for k, ts in list(self._audit_cache_ts.items()) if now - ts > 600]
-                for k in stale:
-                    self._audit_cache.pop(k, None)
-                    self._audit_cache_ts.pop(k, None)
+        self._audit_access_count += 1
+        if self._audit_access_count % 100 == 0:
+            stale = [k for k, ts in list(self._audit_cache_ts.items()) if now - ts > 600]
+            for k in stale:
+                self._audit_cache.pop(k, None)
+                self._audit_cache_ts.pop(k, None)
 
-            # Check 5-minute TTL expiry: if entry is older than 300 s treat as miss
-            entry_ts = self._audit_cache_ts.get(cache_key)
-            if entry_ts is not None and now - entry_ts > 300:
-                self._audit_cache.pop(cache_key, None)
-                self._audit_cache_ts.pop(cache_key, None)
+        entry_ts = self._audit_cache_ts.get(cache_key)
+        if entry_ts is not None and now - entry_ts > 300:
+            self._audit_cache.pop(cache_key, None)
+            self._audit_cache_ts.pop(cache_key, None)
 
-            audit_ttl = type(self)._AUDIT_CACHE_TTL
-            if now - self._audit_cache.get(cache_key, 0.0) < audit_ttl:
-                return  # 5 秒内同一事件已记录，跳过重复 DB 写入
-            self._audit_cache[cache_key] = now
-            self._audit_cache_ts.setdefault(cache_key, now)  # only set on first insertion
-            try:
-                self.log_threat(ag, ev, ar, threat_level=tl)
-            except (sqlite3.Error, OSError, RuntimeError, AttributeError):
-                pass  # 数据库不可用（如测试清理后）时静默忽略
+        audit_ttl = type(self)._AUDIT_CACHE_TTL
+        if now - self._audit_cache.get(cache_key, 0.0) < audit_ttl:
+            return
+        self._audit_cache[cache_key] = now
+        self._audit_cache_ts.setdefault(cache_key, now)
+        try:
+            self.log_threat(ag, ev, ar, threat_level=tl)
+        except (sqlite3.Error, OSError, RuntimeError, AttributeError):
+            pass
 
-        def immunity_audit_hook(event: str, args: tuple[Any, ...]) -> None:  # noqa: C901
-            """B-OS 免疫层审计钩子 — sys.addaudithook 回调，全局不可移除。
+    def _handle_audit_event(self, event: str, args: tuple[Any, ...]) -> None:
+        """B-OS 免疫层审计钩子 — sys.addaudithook 回调。"""
+        agent_id = os.environ.get("BOS_AGENT_ID", "UNKNOWN")
 
-            Security contract
-            -----------------
-            This function is registered via :func:`sys.addaudithook` and is
-            therefore **permanent for the lifetime of the interpreter**.  It
-            must never raise an unhandled exception, never block indefinitely,
-            and never import heavyweight modules at call time — doing so would
-            crash or freeze any Python process running under B-OS.
+        if event in ("subprocess.Popen", "os.system", "os.exec", "os.execv", "os.execve"):
+            self._audit_tl5_fatal(agent_id, event, args)
+        elif event == "socket.connect":
+            self._audit_tl4_network(agent_id, event, args)
+        elif event == "open":
+            self._audit_tl3_sacred(agent_id, event, args)
+        elif event == "compile":
+            if not _is_benign_compile_event(args):
+                self._safe_log_threat(agent_id, event, args, 2)
+        elif event == "import":
+            module_name = args[0] if args else ""
+            if module_name in ("subprocess", "ctypes", "os"):
+                self._safe_log_threat(agent_id, event, args, 1)
 
-            Threat-level mapping
-            ~~~~~~~~~~~~~~~~~~~~
-            * **TL5 (KILL)**: ``subprocess.Popen``, ``os.system``, ``os.exec*``
-              — raises :exc:`PermissionError` immediately after logging.
-            * **TL4 (BLOCK)**: ``socket.connect`` when ``BOS_NETWORK_ALLOWED``
-              is unset — raises :exc:`PermissionError`.
-            * **TL3 (WARN)**: writes to SACRED paths without a valid repair
-              token — raises :exc:`PermissionError`.
-            * **TL2 (LOG)**: dynamic ``compile`` events — logged only.
-            * **TL1 (LOG)**: sensitive module imports (``subprocess``,
-              ``ctypes``, ``os``) — logged only.
-            """
-            agent_id = os.environ.get("BOS_AGENT_ID", "UNKNOWN")
+    def _audit_tl5_fatal(self, agent_id: str, event: str, args: tuple[Any, ...]) -> None:
+        """TL5: Block fatal system calls (subprocess, os.system, exec)."""
+        if "pytest" in sys.modules or os.environ.get("BOS_TEST_MODE"):
+            return
+        if self._check_whitelist(agent_id, event):
+            return
+        self._safe_log_threat(agent_id, event, args, 5)
+        raise PermissionError(
+            f"[D-Immunity] TL5 violation: {event} blocked. Agent: {agent_id}"
+        )
 
-            # ── TL5: Fatal system calls (subprocess, os.system, exec) ──────────
-            if event in ("subprocess.Popen", "os.system", "os.exec", "os.execv", "os.execve"):
-                # TEST-MODE GUARD: sys.addaudithook() is permanent for the process lifetime.
-                # Enforcing TL5 in pytest would block ALL subprocess calls for the entire
-                # test session (including pytest's own internal subprocess usage).
-                if "pytest" in sys.modules or os.environ.get("BOS_TEST_MODE"):
-                    return
-
-                # 检查白名单（统一由 _check_whitelist 处理）
+    def _audit_tl4_network(self, agent_id: str, event: str, args: tuple[Any, ...]) -> None:
+        """TL4: Block unauthorized network connections."""
+        if "pytest" in sys.modules or os.environ.get("BOS_TEST_MODE"):
+            return
+        address = args[1] if len(args) > 1 else None
+        if _is_loopback_address(address):
+            return
+        network_whitelist_raw = os.environ.get("BOS_NETWORK_WHITELIST", "").strip()
+        if network_whitelist_raw:
+            if not _is_address_allowed(address, network_whitelist_raw):
                 if self._check_whitelist(agent_id, event):
-                    return  # 允许
-
-                # 先记录并应用策略
-                _safe_log_threat(agent_id, event, args, 5)
-
+                    return
+                self._safe_log_threat(agent_id, event, args, 4)
                 raise PermissionError(
-                    f"[D-Immunity] TL5 violation: {event} blocked. Agent: {agent_id}"
+                    f"[D-Immunity] TL4 violation: Network connection to {address!r} "
+                    "is not in BOS_NETWORK_WHITELIST."
                 )
+        elif not os.environ.get("BOS_NETWORK_ALLOWED"):
+            if self._check_whitelist(agent_id, event):
+                return
+            self._safe_log_threat(agent_id, event, args, 4)
+            raise PermissionError(
+                "[D-Immunity] TL4 violation: Unauthorized network access blocked."
+            )
 
-            # ── TL4: Unauthorized Network Connection ─────────────────────────────────────
-            if event == "socket.connect":
-                # TEST-MODE GUARD: same rationale as TL5
-                if "pytest" in sys.modules or os.environ.get("BOS_TEST_MODE"):
-                    return
-                address = args[1] if len(args) > 1 else None
-                if _is_loopback_address(address):
-                    return
-                network_whitelist_raw = os.environ.get("BOS_NETWORK_WHITELIST", "").strip()
-                if network_whitelist_raw:
-                    # Fine-grained ACL: only allow endpoints listed in BOS_NETWORK_WHITELIST
-                    if not _is_address_allowed(address, network_whitelist_raw):
-                        if self._check_whitelist(agent_id, event):
-                            return  # Whitelisted agent — allow
+    def _audit_tl3_sacred(self, agent_id: str, event: str, args: tuple[Any, ...]) -> None:
+        """TL3: Protect SACRED paths from unauthorized writes."""
+        if len(args) < 2:
+            return
+        path, mode = args[0], args[1]
+        if not mode or not isinstance(path, (str, os.PathLike)):
+            return
+        if "w" not in mode and "a" not in mode:
+            return
+        from pathlib import Path
 
-                        _safe_log_threat(agent_id, event, args, 4)
-
-                        raise PermissionError(
-                            f"[D-Immunity] TL4 violation: Network connection to {address!r} "
-                            "is not in BOS_NETWORK_WHITELIST."
-                        )
-                elif not os.environ.get("BOS_NETWORK_ALLOWED"):
-                    # Fallback: boolean BOS_NETWORK_ALLOWED flag
-                    if self._check_whitelist(agent_id, event):
-                        return  # 允许
-
-                    _safe_log_threat(agent_id, event, args, 4)
-
+        _project_root = os.environ.get(
+            "BOS_ROOT", str(Path(__file__).parent.parent.parent.parent)
+        )
+        _abs_path = str(Path(path).resolve()) if path else ""
+        for sacred in SACRED_PATHS:
+            if sacred in str(path) and _abs_path.startswith(_project_root):
+                if not self._has_valid_repair_token(agent_id, str(path)):
+                    self._safe_log_threat(agent_id, event, (path, mode), 3)
                     raise PermissionError(
-                        "[D-Immunity] TL4 violation: Unauthorized network access blocked."
+                        f"[D-Immunity] TL3 violation: Write to SACRED path {path} denied."
                     )
-
-            # ── TL3: SACRED path write protection (project root only) ─────────
-            if event == "open" and len(args) >= 2:
-                path, mode = args[0], args[1] if len(args) > 1 else "r"
-                if mode and ("w" in mode or "a" in mode) and isinstance(path, (str, os.PathLike)):
-                    from pathlib import Path
-
-                    _project_root = os.environ.get(
-                        "BOS_ROOT", str(Path(__file__).parent.parent.parent.parent)
-                    )
-                    _abs_path = str(Path(path).resolve()) if path else ""
-                    for sacred in SACRED_PATHS:
-                        if sacred in str(path) and _abs_path.startswith(_project_root):
-                            if not self._has_valid_repair_token(agent_id, str(path)):
-                                _safe_log_threat(agent_id, event, (path, mode), 3)
-
-                                raise PermissionError(
-                                    f"[D-Immunity] TL3 violation: Write to SACRED path {path} denied."
-                                )
-
-            # ── TL2: Dynamic code compilation — log only ──────────────────────
-            if event == "compile":
-                if _is_benign_compile_event(args):
-                    return
-                _safe_log_threat(agent_id, event, args, 2)
-
-            # ── TL1: Sensitive module imports — log only ──────────────────────
-            if event == "import":
-                module_name = args[0] if args else ""
-                if module_name in ("subprocess", "ctypes", "os"):
-                    _safe_log_threat(agent_id, event, args, 1)
-
-        # 安装钩子（全局生效，不可移除）
-        sys.addaudithook(immunity_audit_hook)
 
     # ------------------------------------------------------------------
     # Threat logging

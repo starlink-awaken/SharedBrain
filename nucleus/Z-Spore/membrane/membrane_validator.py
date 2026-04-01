@@ -38,7 +38,9 @@ Membrane 验证器核心实现
 可扩展：支持自定义约束处理器
 """
 
+import ast
 import logging
+import operator
 import re
 import threading
 from collections.abc import Callable
@@ -56,6 +58,25 @@ from .models import (
 )
 
 _log = logging.getLogger(__name__)
+
+# Operator lookup tables for the condition evaluator
+_MV_BIN_OPS: dict[type, Any] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+_MV_COMPARE_OPS: dict[type, Any] = {
+    ast.Eq: operator.eq,
+    ast.NotEq: operator.ne,
+    ast.Lt: operator.lt,
+    ast.LtE: operator.le,
+    ast.Gt: operator.gt,
+    ast.GtE: operator.ge,
+}
 
 
 class MembraneValidator:
@@ -459,135 +480,104 @@ class MembraneValidator:
         return None
 
     def _evaluate_condition(self, condition: str, context: dict) -> bool:
-        """
-        评估条件表达式
-
-        使用纯 AST 解释器，完全避免 eval() 执行
-        """
+        """评估条件表达式 — 使用纯 AST 解释器，完全避免 eval() 执行"""
         try:
-            import ast
-            import operator
-
-            # 解析表达式为AST
-            try:
-                tree = ast.parse(condition, mode="eval")
-            except SyntaxError as e:
-                _log.error(f"Invalid condition syntax: {condition} - {e}")
-                return False
-
-            # 二元操作符映射
-            bin_ops = {
-                ast.Add: operator.add,
-                ast.Sub: operator.sub,
-                ast.Mult: operator.mul,
-                ast.Div: operator.truediv,
-                ast.FloorDiv: operator.floordiv,
-                ast.Mod: operator.mod,
-                ast.Pow: operator.pow,
-            }
-
-            # 比较操作符映射
-            compare_ops = {
-                ast.Eq: operator.eq,
-                ast.NotEq: operator.ne,
-                ast.Lt: operator.lt,
-                ast.LtE: operator.le,
-                ast.Gt: operator.gt,
-                ast.GtE: operator.ge,
-            }
-
-            def _eval_node(node):
-                """递归求值 AST 节点"""
-                if isinstance(node, ast.Constant):
-                    return node.value
-                elif isinstance(node, ast.List):
-                    return [_eval_node(elt) for elt in node.elts]
-                elif isinstance(node, ast.Tuple):
-                    return tuple(_eval_node(elt) for elt in node.elts)
-                elif isinstance(node, ast.Name):
-                    if node.id in context:
-                        return context[node.id]
-                    elif node.id in ('True', 'False', 'None'):
-                        return {'True': True, 'False': False, 'None': None}[node.id]
-                    else:
-                        raise NameError(f"Name '{node.id}' is not defined")
-                elif isinstance(node, ast.BinOp):
-                    left = _eval_node(node.left)
-                    right = _eval_node(node.right)
-                    op_func = bin_ops.get(type(node.op))
-                    if op_func is None:
-                        raise ValueError(f"Unsupported binary operator: {type(node.op).__name__}")
-                    return op_func(left, right)
-                elif isinstance(node, ast.UnaryOp):
-                    operand = _eval_node(node.operand)
-                    if isinstance(node.op, ast.USub):
-                        return -operand
-                    elif isinstance(node.op, ast.UAdd):
-                        return +operand
-                    elif isinstance(node.op, ast.Not):
-                        return not operand
-                    else:
-                        raise ValueError(f"Unsupported unary operator: {type(node.op).__name__}")
-                elif isinstance(node, ast.BoolOp):
-                    values = [_eval_node(v) for v in node.values]
-                    if isinstance(node.op, ast.And):
-                        return all(values)
-                    elif isinstance(node.op, ast.Or):
-                        return any(values)
-                    else:
-                        raise ValueError(f"Unsupported boolean operator: {type(node.op).__name__}")
-                elif isinstance(node, ast.Compare):
-                    left = _eval_node(node.left)
-                    for op, comparator in zip(node.ops, node.comparators, strict=False):
-                        right = _eval_node(comparator)
-                        op_func = compare_ops.get(type(op))
-                        if op_func is None:
-                            if isinstance(op, ast.In):
-                                if left not in right:
-                                    return False
-                            elif isinstance(op, ast.NotIn):
-                                if left in right:
-                                    return False
-                            elif isinstance(op, ast.Is):
-                                if left is not right:
-                                    return False
-                            elif isinstance(op, ast.IsNot):
-                                if left is right:
-                                    return False
-                            else:
-                                raise ValueError(f"Unsupported comparison: {type(op).__name__}")
-                        else:
-                            if not op_func(left, right):
-                                return False
-                        left = right
-                    return True
-                elif isinstance(node, ast.Call):
-                    raise ValueError("Function calls are not allowed in conditions")
-                elif isinstance(node, ast.Attribute):
-                    raise ValueError("Attribute access is not allowed in conditions")
-                elif isinstance(node, ast.Subscript):
-                    raise ValueError("Subscript access is not allowed in conditions")
-                else:
-                    raise ValueError(f"Unsupported expression type: {type(node).__name__}")
-
-            result = _eval_node(tree.body)
+            tree = ast.parse(condition, mode="eval")
+        except SyntaxError as e:
+            _log.error(f"Invalid condition syntax: {condition} - {e}")
+            return False
+        try:
+            result = self._eval_cond_node(tree.body, context)
             return bool(result)
-
         except Exception as e:  # noqa: BLE001
             _log.error(f"Failed to evaluate condition: {e}")
             return False
-        """
-        从路径提取层级
 
-        例如：D_Execution -> L4
-        """
-        if "Z-Microkernel" in path or "Z_Core" in path:
-            return "L3"
-        if "Z-Spore" in path:
-            return "L1"
-        if "D_" in path:
-            return "L4"
-        return "L4"
+    def _eval_cond_node(self, node: ast.AST, context: dict[str, Any]) -> Any:
+        """递归求值 AST 节点（条件表达式上下文）"""
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, (ast.List, ast.Tuple)):
+            elts = [self._eval_cond_node(e, context) for e in node.elts]
+            return elts if isinstance(node, ast.List) else tuple(elts)
+        if isinstance(node, ast.Name):
+            return self._eval_cond_name(node, context)
+        if isinstance(node, ast.BinOp):
+            return self._eval_cond_binop(node, context)
+        if isinstance(node, ast.UnaryOp):
+            return self._eval_cond_unaryop(node, context)
+        if isinstance(node, ast.BoolOp):
+            return self._eval_cond_boolop(node, context)
+        if isinstance(node, ast.Compare):
+            return self._eval_cond_compare(node, context)
+        if isinstance(node, (ast.Call, ast.Attribute, ast.Subscript)):
+            kind = type(node).__name__
+            raise ValueError(f"{kind} is not allowed in conditions")
+        raise ValueError(f"Unsupported expression type: {type(node).__name__}")
+
+    @staticmethod
+    def _eval_cond_name(node: ast.Name, context: dict[str, Any]) -> Any:
+        """Resolve a Name node in condition context."""
+        if node.id in context:
+            return context[node.id]
+        if node.id in ('True', 'False', 'None'):
+            return {'True': True, 'False': False, 'None': None}[node.id]
+        raise NameError(f"Name '{node.id}' is not defined")
+
+    def _eval_cond_binop(self, node: ast.BinOp, context: dict[str, Any]) -> Any:
+        """Evaluate a binary operation in condition context."""
+        left = self._eval_cond_node(node.left, context)
+        right = self._eval_cond_node(node.right, context)
+        op_func = _MV_BIN_OPS.get(type(node.op))
+        if op_func is None:
+            raise ValueError(f"Unsupported binary operator: {type(node.op).__name__}")
+        return op_func(left, right)
+
+    def _eval_cond_unaryop(self, node: ast.UnaryOp, context: dict[str, Any]) -> Any:
+        """Evaluate a unary operation in condition context."""
+        operand = self._eval_cond_node(node.operand, context)
+        if isinstance(node.op, ast.USub):
+            return -operand
+        if isinstance(node.op, ast.UAdd):
+            return +operand
+        if isinstance(node.op, ast.Not):
+            return not operand
+        raise ValueError(f"Unsupported unary operator: {type(node.op).__name__}")
+
+    def _eval_cond_boolop(self, node: ast.BoolOp, context: dict[str, Any]) -> Any:
+        """Evaluate a boolean operation in condition context."""
+        values = [self._eval_cond_node(v, context) for v in node.values]
+        if isinstance(node.op, ast.And):
+            return all(values)
+        if isinstance(node.op, ast.Or):
+            return any(values)
+        raise ValueError(f"Unsupported boolean operator: {type(node.op).__name__}")
+
+    def _eval_cond_compare(self, node: ast.Compare, context: dict[str, Any]) -> Any:
+        """Evaluate a chained comparison in condition context."""
+        left = self._eval_cond_node(node.left, context)
+        for op, comparator in zip(node.ops, node.comparators, strict=False):
+            right = self._eval_cond_node(comparator, context)
+            if not self._apply_cond_comparison(op, left, right):
+                return False
+            left = right
+        return True
+
+    @staticmethod
+    def _apply_cond_comparison(op: ast.cmpop, left: Any, right: Any) -> bool:
+        """Apply a single comparison operator; return True when it holds."""
+        op_func = _MV_COMPARE_OPS.get(type(op))
+        if op_func is not None:
+            return bool(op_func(left, right))
+        if isinstance(op, ast.In):
+            return left in right
+        if isinstance(op, ast.NotIn):
+            return left not in right
+        if isinstance(op, ast.Is):
+            return left is right
+        if isinstance(op, ast.IsNot):
+            return left is not right
+        raise ValueError(f"Unsupported comparison: {type(op).__name__}")
 
     def _record_violation(self, result: ValidationResult) -> None:
         """记录违规"""

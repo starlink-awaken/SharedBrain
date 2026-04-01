@@ -978,135 +978,90 @@ def handle_genesis_personal_spawn(args: argparse.Namespace) -> None:
 # Main dispatcher
 # ---------------------------------------------------------------------------
 
+# Dispatch tables: cmd → handler (simple), or cmd → {subcmd → handler} (nested)
+_GENESIS_SIMPLE_CMDS: dict[str, Any] = {
+    "spore": handle_genesis_spore_distill,
+}
+
+_GENESIS_SUBCMD_DISPATCH: dict[str, dict[str, Any]] = {
+    "archetype": {
+        "list": handle_genesis_archetype_list,
+        "distill": handle_genesis_archetype_distill,
+    },
+    "ego": {
+        "spark": handle_genesis_ego_spark,
+        "sense": handle_genesis_ego_sense,
+    },
+    "hive": {
+        "list": handle_genesis_hive_list,
+        "overview": handle_genesis_hive_overview,
+        "linkage": handle_genesis_hive_linkage,
+    },
+    "role": {
+        "list": handle_genesis_role_list,
+    },
+    "queen": {
+        "describe": handle_genesis_queen_describe,
+        "spawn-role": handle_genesis_queen_spawn_role,
+        "spawn-hive": handle_genesis_queen_spawn_hive,
+    },
+    "twin": {
+        "describe": handle_genesis_twin_describe,
+        "spawn": handle_genesis_twin_spawn,
+    },
+    "steward": {
+        "describe": handle_genesis_steward_describe,
+        "spawn": handle_genesis_steward_spawn,
+    },
+    "work": {
+        "describe": handle_genesis_work_describe,
+        "spawn": handle_genesis_work_spawn,
+    },
+    "health": {
+        "describe": handle_genesis_health_describe,
+        "spawn": handle_genesis_health_spawn,
+    },
+    "historian": {
+        "describe": handle_genesis_historian_describe,
+        "spawn": handle_genesis_historian_spawn,
+    },
+    "member": {
+        "describe": handle_genesis_member_describe,
+        "spawn": handle_genesis_member_spawn,
+    },
+    "family": {
+        "describe": handle_genesis_family_describe,
+        "spawn": handle_genesis_family_spawn,
+    },
+    "personal": {
+        "describe": handle_genesis_personal_describe,
+        "spawn": handle_genesis_personal_spawn,
+    },
+}
+
 
 def handle_genesis(args: argparse.Namespace) -> None:
     """Dispatch genesis subcommand."""
     cmd = args.genesis_cmd
 
-    if cmd == "archetype":
-        archetype_cmd = args.archetype_cmd
-        if archetype_cmd == "list":
-            handle_genesis_archetype_list(args)
-        elif archetype_cmd == "distill":
-            handle_genesis_archetype_distill(args)
-        else:
-            print_error(f"Unknown archetype subcommand: {archetype_cmd}")
-            sys.exit(1)
-    elif cmd == "ego":
-        ego_cmd = args.ego_cmd
-        if ego_cmd == "spark":
-            handle_genesis_ego_spark(args)
-        elif ego_cmd == "sense":
-            handle_genesis_ego_sense(args)
-        else:
-            print_error(f"Unknown ego subcommand: {ego_cmd}")
-            sys.exit(1)
-    elif cmd == "spore":
-        handle_genesis_spore_distill(args)
-    elif cmd == "hive":
-        hive_cmd = args.hive_cmd
-        if hive_cmd == "list":
-            handle_genesis_hive_list(args)
-        elif hive_cmd == "overview":
-            handle_genesis_hive_overview(args)
-        elif hive_cmd == "linkage":
-            handle_genesis_hive_linkage(args)
-        else:
-            print_error(f"Unknown hive subcommand: {hive_cmd}")
-            sys.exit(1)
-    elif cmd == "role":
-        role_cmd = args.role_cmd
-        if role_cmd == "list":
-            handle_genesis_role_list(args)
-        else:
-            print_error(f"Unknown role subcommand: {role_cmd}")
-            sys.exit(1)
-    elif cmd == "queen":
-        queen_cmd = args.queen_cmd
-        if queen_cmd == "describe":
-            handle_genesis_queen_describe(args)
-        elif queen_cmd == "spawn-role":
-            handle_genesis_queen_spawn_role(args)
-        elif queen_cmd == "spawn-hive":
-            handle_genesis_queen_spawn_hive(args)
-        else:
-            print_error(f"Unknown queen subcommand: {queen_cmd}")
-            sys.exit(1)
-    elif cmd == "twin":
-        twin_cmd = args.twin_cmd
-        if twin_cmd == "describe":
-            handle_genesis_twin_describe(args)
-        elif twin_cmd == "spawn":
-            handle_genesis_twin_spawn(args)
-        else:
-            print_error(f"Unknown twin subcommand: {twin_cmd}")
-            sys.exit(1)
-    elif cmd == "steward":
-        steward_cmd = args.steward_cmd
-        if steward_cmd == "describe":
-            handle_genesis_steward_describe(args)
-        elif steward_cmd == "spawn":
-            handle_genesis_steward_spawn(args)
-        else:
-            print_error(f"Unknown steward subcommand: {steward_cmd}")
-            sys.exit(1)
-    elif cmd == "work":
-        work_cmd = args.work_cmd
-        if work_cmd == "describe":
-            handle_genesis_work_describe(args)
-        elif work_cmd == "spawn":
-            handle_genesis_work_spawn(args)
-        else:
-            print_error(f"Unknown work subcommand: {work_cmd}")
-            sys.exit(1)
-    elif cmd == "health":
-        health_cmd = args.health_cmd
-        if health_cmd == "describe":
-            handle_genesis_health_describe(args)
-        elif health_cmd == "spawn":
-            handle_genesis_health_spawn(args)
-        else:
-            print_error(f"Unknown health subcommand: {health_cmd}")
-            sys.exit(1)
-    elif cmd == "historian":
-        historian_cmd = args.historian_cmd
-        if historian_cmd == "describe":
-            handle_genesis_historian_describe(args)
-        elif historian_cmd == "spawn":
-            handle_genesis_historian_spawn(args)
-        else:
-            print_error(f"Unknown historian subcommand: {historian_cmd}")
-            sys.exit(1)
-    elif cmd == "member":
-        member_cmd = args.member_cmd
-        if member_cmd == "describe":
-            handle_genesis_member_describe(args)
-        elif member_cmd == "spawn":
-            handle_genesis_member_spawn(args)
-        else:
-            print_error(f"Unknown member subcommand: {member_cmd}")
-            sys.exit(1)
-    elif cmd == "family":
-        family_cmd = args.family_cmd
-        if family_cmd == "describe":
-            handle_genesis_family_describe(args)
-        elif family_cmd == "spawn":
-            handle_genesis_family_spawn(args)
-        else:
-            print_error(f"Unknown family subcommand: {family_cmd}")
-            sys.exit(1)
-    elif cmd == "personal":
-        personal_cmd = args.personal_cmd
-        if personal_cmd == "describe":
-            handle_genesis_personal_describe(args)
-        elif personal_cmd == "spawn":
-            handle_genesis_personal_spawn(args)
-        else:
-            print_error(f"Unknown personal subcommand: {personal_cmd}")
-            sys.exit(1)
-    else:
+    # Simple commands (no sub-subcommand)
+    if cmd in _GENESIS_SIMPLE_CMDS:
+        _GENESIS_SIMPLE_CMDS[cmd](args)
+        return
+
+    # Commands with sub-subcommands
+    subcmd_map = _GENESIS_SUBCMD_DISPATCH.get(cmd)
+    if subcmd_map is None:
         print_error(f"Unknown genesis subcommand: {cmd}")
         sys.exit(1)
+
+    subcmd = getattr(args, f"{cmd}_cmd")
+    handler = subcmd_map.get(subcmd)
+    if handler is None:
+        print_error(f"Unknown {cmd} subcommand: {subcmd}")
+        sys.exit(1)
+
+    handler(args)
 
 
 # ---------------------------------------------------------------------------
