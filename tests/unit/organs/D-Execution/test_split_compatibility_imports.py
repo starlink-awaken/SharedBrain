@@ -48,4 +48,4 @@ def test_continuity_atomic_state_split_preserves_public_surface_only() -> None:
     assert legacy.create_atomic_manager is modern.create_atomic_manager
 
     with pytest.raises(AttributeError):
-        legacy._log
+        _ = legacy._log
