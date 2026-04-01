@@ -129,11 +129,11 @@ def _load_evolution_forge():
 
 
 def _load_cli_avatar_worker_class():
-    module = sys.modules.get("organs.D_Execution.organs.engine.cli_avatar_worker")
-    if module is None:
-        try:
-            module = importlib.import_module("organs.D_Execution.organs.engine.cli_avatar_worker")
-        except ImportError:
+    try:
+        module = importlib.import_module("organs.D_Execution.organs.engine.cli_avatar_worker")
+    except ImportError:
+        module = sys.modules.get("organs.D_Execution.organs.engine.cli_avatar_worker")
+        if module is None:
             return None
     return getattr(module, "CliAvatarWorker", None)
 
@@ -326,11 +326,11 @@ def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
 
 
 def _load_swarm_lifecycle_manager_class():
-    module = sys.modules.get("organs.D_Execution.organs.swarm_lifecycle_manager")
-    if module is None:
-        try:
-            module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
-        except ImportError:
+    try:
+        module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
+    except ImportError:
+        module = sys.modules.get("organs.D_Execution.organs.swarm_lifecycle_manager")
+        if module is None:
             logger.debug("SwarmLifecycleManager unavailable (D-Execution not installed)")
             return None
     return getattr(module, "SwarmLifecycleManager", None)

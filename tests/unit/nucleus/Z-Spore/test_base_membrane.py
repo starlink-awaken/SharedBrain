@@ -29,7 +29,7 @@ energy deduction, constraint checks, and membrane system initialization.
 import importlib
 import os
 import warnings
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from nucleus.Z_Spore.init.base_membrane import (
     BaseMembrane,
@@ -172,23 +172,28 @@ def test_deduct_metabolic_tax_accumulates(tmp_path):
 def test_report_to_economy_closes_async_call_when_no_event_loop(tmp_path):
     os.environ["BOS_ROOT"] = str(tmp_path)
     organ = _ConcreteOrgan()
-
-    class _AsyncCoordinator:
-        @staticmethod
-        async def call(uri: str, params: dict) -> dict:
-            return {"status": "success", "uri": uri, "params": params}
+    router = MagicMock()
+    router.call = AsyncMock(
+        return_value={
+            "status": "success",
+            "uri": "bos://economy/ledger/consume",
+            "params": {},
+        }
+    )
 
     with (
+        patch.object(organ, "_publish_energy_event", return_value=False),
         patch(
-            "nucleus.Z_Spore.init.base_membrane._load_coordinator_class",
-            return_value=_AsyncCoordinator,
+            "nucleus.Z_Microkernel.gateways.uri_router.URIRouter",
+            return_value=router,
         ),
-        patch("asyncio.get_event_loop", side_effect=RuntimeError("no current event loop")),
+        patch("asyncio.get_running_loop", side_effect=RuntimeError("no current event loop")),
         warnings.catch_warnings(record=True) as caught,
     ):
         warnings.simplefilter("always")
         organ._report_to_economy(1.0)
 
+    router.call.assert_awaited_once()
     assert not any("never awaited" in str(w.message) for w in caught)
 
 

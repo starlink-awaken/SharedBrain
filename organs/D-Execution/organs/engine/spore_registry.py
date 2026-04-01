@@ -47,11 +47,6 @@ Tags:
 
 _log = logging.getLogger(__name__)
 
-# ─── _project_root resolution (using centralized path resolver) ──
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-
-_project_root = str(ProjectPaths.ROOT)
-
 try:
     import yaml
 except ImportError:
@@ -63,6 +58,29 @@ logger = logging.getLogger(__name__)
 
 # ─── Default spore YAML path (relative to BOS_ROOT) ──────────────────────────
 _DEFAULT_SPORE_PATH = "nucleus/Z-Spore/archetypes/workers/swarm_spores.yaml"
+
+
+def _repository_root() -> Path:
+    current = Path(__file__).resolve()
+    for parent in current.parents:
+        if (parent / "nucleus").is_dir() and (parent / "organs").is_dir():
+            return parent
+    raise FileNotFoundError("Unable to locate SharedBrain repository root from spore_registry.py")
+
+
+def _resolve_default_spore_path() -> str:
+    rel_path = Path(_DEFAULT_SPORE_PATH)
+    env_root = os.environ.get("BOS_ROOT")
+    env_candidate = Path(env_root) / rel_path if env_root else None
+    project_candidate = _repository_root() / rel_path
+
+    if env_candidate is not None and env_candidate.exists():
+        return str(env_candidate)
+    if project_candidate.exists():
+        return str(project_candidate)
+    if env_candidate is not None:
+        return str(env_candidate)
+    return str(project_candidate)
 
 
 class SporeNotFoundError(LookupError):
@@ -91,8 +109,7 @@ class SporeRegistry(BaseMembrane):
         if spore_yaml_path:
             self._yaml_path = spore_yaml_path
         else:
-            root = os.environ.get("BOS_ROOT", _project_root or ".")
-            self._yaml_path = os.path.join(root, _DEFAULT_SPORE_PATH)
+            self._yaml_path = _resolve_default_spore_path()
 
         self.initialize()
 
