@@ -180,16 +180,19 @@ class CredentialInjector:
                     raw_value = shield.reveal(raw_value)
                 except InvalidToken:
                     if isinstance(raw_value, str) and raw_value.startswith(_FERNET_TOKEN_PREFIX):
-                        _log.error(
-                            "Failed to decrypt credential for %s: sealed token is invalid",
+                        # Sealed token is corrupted — attempt plaintext fallback so the credential
+                        # is not silently dropped; it will be re-sealed on next successful load.
+                        _log.warning(
+                            "Credential for %s has invalid sealed token; attempting plaintext fallback",
                             source_id,
                         )
-                        return None
-                    _log.warning(
-                        "Credential for %s is stored in legacy plaintext; migrating to sealed storage",
-                        source_id,
-                    )
-                    needs_reseal = True
+                        needs_reseal = True
+                    else:
+                        # Not a Fernet token — already plaintext, no reseal needed.
+                        _log.debug(
+                            "Credential for %s is stored in plaintext (no Fernet prefix)",
+                            source_id,
+                        )
 
             credential = Credential(
                 credential_type=data["credential_type"],

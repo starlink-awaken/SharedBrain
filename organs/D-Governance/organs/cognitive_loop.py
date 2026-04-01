@@ -232,6 +232,7 @@ class CognitiveLoop:
     def _run_learn(self, iteration_id: str, act_outputs: dict[str, Any]) -> dict[str, Any]:
         """LEARN phase: delegate to RetrospectiveEngine and integrate op6 evolution suggestions."""
         retro_id: str | None = None
+        evolution_result: dict[str, Any] | None = None
         evolution_suggestions: list[dict] = []
 
         try:
@@ -274,17 +275,28 @@ class CognitiveLoop:
                 evolution_result = None
                 try:
                     loop = asyncio.get_event_loop()
-                    if loop.is_running():
-                        # If there's already a running loop, skip for now to avoid blocking
-                        _log.debug("[CognitiveLoop] Event loop running, deferring evolution call")
-                    else:
-                        evolution_result = loop.run_until_complete(_get_evolution_result())
                 except RuntimeError:
-                    # No event loop, create one
                     try:
                         evolution_result = asyncio.run(_get_evolution_result())
                     except RuntimeError:
                         _log.debug("[CognitiveLoop] Could not run async evolution call")
+                else:
+                    if loop.is_running():
+                        # Capture result via Future + done_callback to avoid nested loop recursion
+                        _future: asyncio.Future[dict[str, Any]] = asyncio.ensure_future(
+                            _get_evolution_result()
+                        )
+
+                        def _capture_result(fut: asyncio.Future[dict[str, Any]]) -> None:
+                            nonlocal evolution_result
+                            try:
+                                evolution_result = fut.result()
+                            except Exception as exc:
+                                _log.debug("[CognitiveLoop] Evolution task failed: %s", exc)
+
+                        _future.add_done_callback(_capture_result)
+                    else:
+                        evolution_result = loop.run_until_complete(_get_evolution_result())
 
                 if (
                     evolution_result

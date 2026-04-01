@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import importlib
 
+import pytest
+
 
 def test_continuity_split_preserves_execution_legacy_imports() -> None:
     legacy = importlib.import_module("organs.D_Execution.organs.session_store")
@@ -36,3 +38,14 @@ def test_harness_split_preserves_legacy_reshaper_compatibility() -> None:
     modern = importlib.import_module("organs.D_Harness.organs.validation.output_reshaper")
 
     assert legacy._LegacyReshaper is modern._LegacyReshaper
+
+
+def test_continuity_atomic_state_split_preserves_public_surface_only() -> None:
+    legacy = importlib.import_module("organs.D_Execution.organs.atomic_state_manager")
+    modern = importlib.import_module("organs.D_Continuity.organs.state.atomic_state_manager")
+
+    assert legacy.AtomicStateManager is modern.AtomicStateManager
+    assert legacy.create_atomic_manager is modern.create_atomic_manager
+
+    with pytest.raises(AttributeError):
+        legacy._log

@@ -31,7 +31,6 @@ from __future__ import annotations
 import ast
 import json
 import logging
-import pickle
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
@@ -88,7 +87,7 @@ class OptimizedSnapshotManager:
     ):
         self.backend = backend
         self.storage_path = storage_path or ".bos/snapshots"
-        self._memory_store: dict[str, bytes] = {}
+        self._memory_store: dict[str, str] = {}
 
         if backend == StorageBackend.SQLITE:
             self._init_sqlite()
@@ -132,7 +131,7 @@ class OptimizedSnapshotManager:
         self, snapshot_id: str, data: Any, metadata: dict[str, Any] | None = None
     ) -> SnapshotInfo:
         """Save a snapshot"""
-        serialized = pickle.dumps(data)
+        serialized = json.dumps(data, default=str)
         size = len(serialized)
         timestamp = datetime.now()
 
@@ -151,7 +150,7 @@ class OptimizedSnapshotManager:
                 )
         elif self.backend == StorageBackend.FILE:
             file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
-            file_path.write_bytes(serialized)
+            file_path.write_text(serialized)
         else:  # MEMORY
             self._memory_store[snapshot_id] = serialized
 
@@ -176,16 +175,16 @@ class OptimizedSnapshotManager:
             if not row:
                 raise KeyError(f"Snapshot {snapshot_id} not found")
 
-            return pickle.loads(row[0])
+            return json.loads(row[0])
         elif self.backend == StorageBackend.FILE:
             file_path = Path(self.storage_path) / f"{snapshot_id}.snapshot"
             if not file_path.exists():
                 raise KeyError(f"Snapshot {snapshot_id} not found")
-            return pickle.loads(file_path.read_bytes())
+            return json.loads(file_path.read_text())
         else:  # MEMORY
             if snapshot_id not in self._memory_store:
                 raise KeyError(f"Snapshot {snapshot_id} not found")
-            return pickle.loads(self._memory_store[snapshot_id])
+            return json.loads(self._memory_store[snapshot_id])
 
     def delete_snapshot(self, snapshot_id: str) -> bool:
         """Delete a snapshot"""

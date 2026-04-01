@@ -112,68 +112,70 @@ class KnowledgeExtractor(BaseMembrane):
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
         conn = sqlite3.connect(db_path)
-        conn.execute("PRAGMA journal_mode=WAL")
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
 
-        conn.execute(
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS extracted_entities (
+                    entity_id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    type TEXT NOT NULL,
+                    properties TEXT NOT NULL,
+                    confidence REAL NOT NULL,
+                    context TEXT,
+                    source_domain TEXT,
+                    created_at REAL NOT NULL
+                )
             """
-            CREATE TABLE IF NOT EXISTS extracted_entities (
-                entity_id TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                type TEXT NOT NULL,
-                properties TEXT NOT NULL,
-                confidence REAL NOT NULL,
-                context TEXT,
-                source_domain TEXT,
-                created_at REAL NOT NULL
             )
-        """
-        )
 
-        conn.execute(
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS extracted_relations (
+                    relation_id TEXT PRIMARY KEY,
+                    source TEXT NOT NULL,
+                    target TEXT NOT NULL,
+                    type TEXT NOT NULL,
+                    properties TEXT NOT NULL,
+                    confidence REAL NOT NULL,
+                    context TEXT,
+                    source_domain TEXT,
+                    created_at REAL NOT NULL
+                )
             """
-            CREATE TABLE IF NOT EXISTS extracted_relations (
-                relation_id TEXT PRIMARY KEY,
-                source TEXT NOT NULL,
-                target TEXT NOT NULL,
-                type TEXT NOT NULL,
-                properties TEXT NOT NULL,
-                confidence REAL NOT NULL,
-                context TEXT,
-                source_domain TEXT,
-                created_at REAL NOT NULL
             )
-        """
-        )
 
-        conn.execute(
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS extracted_patterns (
+                    pattern_id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    description TEXT NOT NULL,
+                    examples TEXT NOT NULL,
+                    confidence REAL NOT NULL,
+                    source_domain TEXT,
+                    created_at REAL NOT NULL
+                )
             """
-            CREATE TABLE IF NOT EXISTS extracted_patterns (
-                pattern_id TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                description TEXT NOT NULL,
-                examples TEXT NOT NULL,
-                confidence REAL NOT NULL,
-                source_domain TEXT,
-                created_at REAL NOT NULL
             )
-        """
-        )
 
-        conn.execute(
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS extraction_history (
+                    extraction_id TEXT PRIMARY KEY,
+                    source_domain TEXT NOT NULL,
+                    entity_count INTEGER NOT NULL,
+                    relation_count INTEGER NOT NULL,
+                    pattern_count INTEGER NOT NULL,
+                    timestamp REAL NOT NULL
+                )
             """
-            CREATE TABLE IF NOT EXISTS extraction_history (
-                extraction_id TEXT PRIMARY KEY,
-                source_domain TEXT NOT NULL,
-                entity_count INTEGER NOT NULL,
-                relation_count INTEGER NOT NULL,
-                pattern_count INTEGER NOT NULL,
-                timestamp REAL NOT NULL
             )
-        """
-        )
 
-        conn.commit()
-        conn.close()
+            conn.commit()
+        finally:
+            conn.close()
 
     def extract_from_text(
         self, text: str, source_domain: str, entity_types: list[str] | None = None
@@ -491,25 +493,27 @@ class KnowledgeExtractor(BaseMembrane):
             / (Path(self.metadata_path).stem + ".db")
         )
         conn = sqlite3.connect(db_path)
-        conn.execute(
-            """
-            INSERT OR REPLACE INTO extracted_entities
-            (entity_id, name, type, properties, confidence, context, source_domain, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-            (
-                entity.entity_id,
-                entity.name,
-                entity.type,
-                json.dumps(entity.properties),
-                entity.confidence,
-                json.dumps(entity.context) if entity.context else None,
-                source_domain,
-                time.time(),
-            ),
-        )
-        conn.commit()
-        conn.close()
+        try:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO extracted_entities
+                (entity_id, name, type, properties, confidence, context, source_domain, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    entity.entity_id,
+                    entity.name,
+                    entity.type,
+                    json.dumps(entity.properties),
+                    entity.confidence,
+                    json.dumps(entity.context) if entity.context else None,
+                    source_domain,
+                    time.time(),
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
 
     def _save_relation(self, relation: ExtractedRelation, source_domain: str):
         """保存关系到数据库"""
@@ -519,26 +523,28 @@ class KnowledgeExtractor(BaseMembrane):
             / (Path(self.metadata_path).stem + ".db")
         )
         conn = sqlite3.connect(db_path)
-        conn.execute(
-            """
-            INSERT OR REPLACE INTO extracted_relations
-            (relation_id, source, target, type, properties, confidence, context, source_domain, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-            (
-                relation.relation_id,
-                relation.source,
-                relation.target,
-                relation.type,
-                json.dumps(relation.properties),
-                relation.confidence,
-                json.dumps(relation.context) if relation.context else None,
-                source_domain,
-                time.time(),
-            ),
-        )
-        conn.commit()
-        conn.close()
+        try:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO extracted_relations
+                (relation_id, source, target, type, properties, confidence, context, source_domain, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    relation.relation_id,
+                    relation.source,
+                    relation.target,
+                    relation.type,
+                    json.dumps(relation.properties),
+                    relation.confidence,
+                    json.dumps(relation.context) if relation.context else None,
+                    source_domain,
+                    time.time(),
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
 
     def _save_pattern(self, pattern: ExtractedPattern, source_domain: str):
         """保存模式到数据库"""
@@ -548,24 +554,26 @@ class KnowledgeExtractor(BaseMembrane):
             / (Path(self.metadata_path).stem + ".db")
         )
         conn = sqlite3.connect(db_path)
-        conn.execute(
-            """
-            INSERT OR REPLACE INTO extracted_patterns
-            (pattern_id, name, description, examples, confidence, source_domain, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """,
-            (
-                pattern.pattern_id,
-                pattern.name,
-                pattern.description,
-                json.dumps(pattern.examples),
-                pattern.confidence,
-                source_domain,
-                time.time(),
-            ),
-        )
-        conn.commit()
-        conn.close()
+        try:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO extracted_patterns
+                (pattern_id, name, description, examples, confidence, source_domain, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    pattern.pattern_id,
+                    pattern.name,
+                    pattern.description,
+                    json.dumps(pattern.examples),
+                    pattern.confidence,
+                    source_domain,
+                    time.time(),
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
 
     def _save_extraction_history(self, history: dict[str, Any]):
         """保存提取历史到数据库"""
@@ -575,23 +583,25 @@ class KnowledgeExtractor(BaseMembrane):
             / (Path(self.metadata_path).stem + ".db")
         )
         conn = sqlite3.connect(db_path)
-        conn.execute(
-            """
-            INSERT INTO extraction_history
-            (extraction_id, source_domain, entity_count, relation_count, pattern_count, timestamp)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """,
-            (
-                history["extraction_id"],
-                history["source_domain"],
-                history["entity_count"],
-                history["relation_count"],
-                history["pattern_count"],
-                history["timestamp"],
-            ),
-        )
-        conn.commit()
-        conn.close()
+        try:
+            conn.execute(
+                """
+                INSERT INTO extraction_history
+                (extraction_id, source_domain, entity_count, relation_count, pattern_count, timestamp)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    history["extraction_id"],
+                    history["source_domain"],
+                    history["entity_count"],
+                    history["relation_count"],
+                    history["pattern_count"],
+                    history["timestamp"],
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
 
     def _log(self, message: str):
         """记录日志"""

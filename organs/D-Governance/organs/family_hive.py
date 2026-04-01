@@ -40,6 +40,7 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane  # noqa: F40
 
 _log = logging.getLogger(__name__)
 _FACT_GRAPH_OPERATIONAL_ERRORS = (OSError, RuntimeError, sqlite3.Error)
+MAX_RETRY_QUEUE_SIZE = 1000
 
 
 # === Trust levels ===
@@ -123,6 +124,8 @@ class FamilyHiveNetwork(BaseMembrane):
             )
         except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
             self._persist_failure_count += 1
+            if len(self._persist_retry_queue) >= MAX_RETRY_QUEUE_SIZE:
+                self._persist_retry_queue.pop(0)
             self._persist_retry_queue.append({"type": "node", "node": node})
             _log.warning(
                 "[FamilyHive] FactGraph persistence degraded for %s, queued for retry (queue size=%d): %s",
@@ -154,6 +157,8 @@ class FamilyHiveNetwork(BaseMembrane):
             self._persist_to_fact_graph(node)
         except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
             self._persist_failure_count += 1
+            if len(self._persist_retry_queue) >= MAX_RETRY_QUEUE_SIZE:
+                self._persist_retry_queue.pop(0)
             self._persist_retry_queue.append({"type": "node", "node": node})
             _log.warning(
                 "[FamilyHive] FactGraph trust sync degraded for %s, queued for retry (queue size=%d): %s",
@@ -337,6 +342,8 @@ class CrossTwinMemory(BaseMembrane):
                 obj=self._shared_memory_object(target, memory_id),
             )
         except _FACT_GRAPH_OPERATIONAL_ERRORS as exc:
+            if len(self._persist_retry_queue) >= MAX_RETRY_QUEUE_SIZE:
+                self._persist_retry_queue.pop(0)
             self._persist_retry_queue.append({
                 "type": "share",
                 "source": source,

@@ -31,6 +31,7 @@ from __future__ import annotations
 # 提供 Role→Synapse 路由桥梁、上下文合成、会话管理和 EU 追踪。
 import importlib
 import logging
+import threading
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -102,24 +103,28 @@ class RoleExecutionEngine:
     def __init__(self) -> None:
         self._sessions: dict[str, RoleSession] = {}
         self._default_eu_cost = 1.0  # EU per task
+        self._lock = threading.RLock()
 
     # ── Session lifecycle ──────────────────────────────────────────────────
 
     def create_session(self, role_id: str, eu_budget: float = 100.0) -> RoleSession:
         """Create a new execution session for a role."""
-        session = RoleSession(role_id=role_id, eu_budget=eu_budget)
-        self._sessions[session.session_id] = session
+        with self._lock:
+            session = RoleSession(role_id=role_id, eu_budget=eu_budget)
+            self._sessions[session.session_id] = session
         _log.info(
             "RoleSession created: %s (role=%s, eu=%s)", session.session_id, role_id, eu_budget
         )
         return session
 
     def get_session(self, session_id: str) -> RoleSession | None:
-        return self._sessions.get(session_id)
+        with self._lock:
+            return self._sessions.get(session_id)
 
     def close_session(self, session_id: str) -> dict[str, Any]:
         """Close session and return consumption summary."""
-        session = self._sessions.pop(session_id, None)
+        with self._lock:
+            session = self._sessions.pop(session_id, None)
         if not session:
             return {"error": f"Session {session_id} not found"}
         return {
@@ -225,6 +230,8 @@ class RoleExecutionEngine:
     # ── Introspection ─────────────────────────────────────────────────────
 
     def list_sessions(self) -> list[dict[str, Any]]:
+        with self._lock:
+            sessions = list(self._sessions.values())
         return [
             {
                 "session_id": s.session_id,
@@ -233,7 +240,7 @@ class RoleExecutionEngine:
                 "eu_consumed": s.eu_consumed,
                 "age_s": time.time() - s.created_at,
             }
-            for s in self._sessions.values()
+            for s in sessions
         ]
 
     def available_synapses(self) -> list[dict[str, Any]]:

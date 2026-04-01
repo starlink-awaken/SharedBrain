@@ -631,9 +631,17 @@ class StructuralMerger(BaseMembrane):
 
     def _run_batch_audit(self, file_paths: list[str]) -> bool:
         """批量审计文件"""
-        if self._devil_gate is None:
+        if self._devil_gate is None or not file_paths:
             return True
-        # 简化：假设都通过
+        diffs = [
+            {"added_files": [], "modified_files": [fp], "patch_content": ""}
+            for fp in file_paths
+        ]
+        results = self._devil_gate.audit_batch("structural_merger", diffs)
+        for result in results:
+            if not result.get("approved", True):
+                _log.warning("[StructuralMerger] Batch audit rejected: %s", result.get("reason", "unknown"))
+                return False
         return True
 
 

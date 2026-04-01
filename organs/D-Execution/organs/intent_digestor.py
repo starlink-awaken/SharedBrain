@@ -550,72 +550,77 @@ class IntentDigestor(BaseMembrane):
             reason: 失败原因。
         """
         conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM metabolic_particles WHERE id = ?", (p_id,)).fetchone()
+        try:
+            conn.row_factory = sqlite3.Row
+            row = conn.execute("SELECT * FROM metabolic_particles WHERE id = ?", (p_id,)).fetchone()
 
-        if not row:
-            conn.close()
-            return
+            if not row:
+                return
 
-        data = dict(row)
-        # 兼容性处理
-        if "required_capabilities" not in data and "required_caps" in data:
-            data["required_capabilities"] = data.pop("required_caps")
+            data = dict(row)
+            # 兼容性处理
+            if "required_capabilities" not in data and "required_caps" in data:
+                data["required_capabilities"] = data.pop("required_caps")
 
-        p = IntentParticle.from_dict(data)
-        p.retry_count += 1
-        p.failure_reason = reason
+            p = IntentParticle.from_dict(data)
+            p.retry_count += 1
+            p.failure_reason = reason
 
-        if p.retry_count >= p.max_retries:
-            p.stage = MetabolicStage.EXCRETED
-            _log.info("💀 [Digestor] 粒子 {p_id} 达到最大重试次数，已排泄。原因: {reason}")
-        else:
-            p.stage = MetabolicStage.ABSORBED  # 回退到已吸收状态
-            _log.info(
-                "🔄 [Digestor] 粒子 {p_id} 失败，准备重试 ({p.retry_count}/{p.max_retries})。"
+            if p.retry_count >= p.max_retries:
+                p.stage = MetabolicStage.EXCRETED
+                _log.info("💀 [Digestor] 粒子 {p_id} 达到最大重试次数，已排泄。原因: {reason}")
+            else:
+                p.stage = MetabolicStage.ABSORBED  # 回退到已吸收状态
+                _log.info(
+                    "🔄 [Digestor] 粒子 {p_id} 失败，准备重试 ({p.retry_count}/{p.max_retries})。"
+                )
+
+            conn.execute(
+                "UPDATE metabolic_particles SET stage = ?, retry_count = ?, failure_reason = ? WHERE id = ?",
+                (p.stage.value, p.retry_count, p.failure_reason, p_id),
             )
-
-        conn.execute(
-            "UPDATE metabolic_particles SET stage = ?, retry_count = ?, failure_reason = ? WHERE id = ?",
-            (p.stage.value, p.retry_count, p.failure_reason, p_id),
-        )
-        conn.commit()
-        conn.close()
+            conn.commit()
+        finally:
+            conn.close()
 
     def _persist_particle(self, p: IntentParticle):
         """实事求是：每个粒子的诞生必须记录"""
         conn = sqlite3.connect(self.db_path)
-        data = p.to_dict()
-        conn.execute(
-            """
-            INSERT INTO metabolic_particles
-            (id, parent_id, root_id, intent, stage, estimated_eu, actual_eu, expected_nectar, required_capabilities, dependencies, retry_count, max_retries, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-            (
-                data["id"],
-                data["parent_id"],
-                data["root_id"],
-                data["intent"],
-                data["stage"],
-                data["estimated_eu"],
-                data["actual_eu"],
-                data["expected_nectar"],
-                json.dumps(data["required_capabilities"]),
-                json.dumps(data["dependencies"]),
-                data.get("retry_count", 0),
-                data.get("max_retries", 3),
-                data["birth_time"],
-            ),
-        )
-        conn.commit()
-        conn.close()
+        try:
+            data = p.to_dict()
+            conn.execute(
+                """
+                INSERT INTO metabolic_particles
+                (id, parent_id, root_id, intent, stage, estimated_eu, actual_eu, expected_nectar, required_capabilities, dependencies, retry_count, max_retries, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    data["id"],
+                    data["parent_id"],
+                    data["root_id"],
+                    data["intent"],
+                    data["stage"],
+                    data["estimated_eu"],
+                    data["actual_eu"],
+                    data["expected_nectar"],
+                    json.dumps(data["required_capabilities"]),
+                    json.dumps(data["dependencies"]),
+                    data.get("retry_count", 0),
+                    data.get("max_retries", 3),
+                    data["birth_time"],
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
 
     def _update_particle_stage(self, p_id: str, stage: MetabolicStage):
         conn = sqlite3.connect(self.db_path)
-        conn.execute("UPDATE metabolic_particles SET stage = ? WHERE id = ?", (stage.value, p_id))
-        conn.commit()
-        conn.close()
+        try:
+            conn.execute("UPDATE metabolic_particles SET stage = ? WHERE id = ?", (stage.value, p_id))
+            conn.commit()
+        finally:
+            conn.close()
 
     def validate_internal_state(self) -> bool:
         """验证消化器内部状态 (实事求是：检查数据库连接)。
@@ -625,9 +630,11 @@ class IntentDigestor(BaseMembrane):
         """
         try:
             conn = sqlite3.connect(self.db_path)
-            conn.execute("SELECT 1 FROM metabolic_particles LIMIT 1")
-            conn.close()
-            return True
+            try:
+                conn.execute("SELECT 1 FROM metabolic_particles LIMIT 1")
+                return True
+            finally:
+                conn.close()
         except sqlite3.Error as e:
             _log.error("%s: %s", type(e).__name__, e)
             return False

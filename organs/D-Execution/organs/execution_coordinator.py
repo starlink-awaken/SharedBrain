@@ -16,6 +16,7 @@ import logging
 import os
 import sqlite3
 import time
+from collections import deque
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -129,7 +130,7 @@ class ExecutionCoordinator(BaseMembrane):
             agent_orchestrator
         )
         self.tool_dispatcher = tool_dispatcher
-        self.execution_log: list[dict[str, Any]] = []
+        self.execution_log: deque[dict[str, Any]] = deque(maxlen=1000)
 
         try:
             ResourceLockRegistry = __import__(  # cross-organ: invisible to AST topology checker
@@ -363,8 +364,6 @@ class ExecutionCoordinator(BaseMembrane):
             pass
 
         self.execution_log.append(log_entry)
-        if len(self.execution_log) > 1000:
-            self.execution_log = self.execution_log[-1000:]
         return result
 
     async def _handle_agent_call(
@@ -440,7 +439,7 @@ class ExecutionCoordinator(BaseMembrane):
             }
         elif resource == "log":
             limit = params.get("limit", 100) if params else 100
-            return {"status": "success", "logs": self.execution_log[-limit:]}
+            return {"status": "success", "logs": list(self.execution_log)[-limit:]}
         elif resource == "health":
             return self.health_check()
         elif resource == "association" and action == "trigger":
@@ -936,10 +935,10 @@ class ExecutionCoordinator(BaseMembrane):
             return {"status": "error", "message": str(e)}
 
     def get_execution_log(self, limit: int = 100) -> list[dict[str, Any]]:
-        return self.execution_log[-limit:]
+        return list(self.execution_log)[-limit:]
 
     def clear_log(self) -> None:
-        self.execution_log = []
+        self.execution_log.clear()
 
     def health_check(self) -> dict[str, str | int | list[str]]:
         """返回协调器的健康状态快照，用于运维监控。
