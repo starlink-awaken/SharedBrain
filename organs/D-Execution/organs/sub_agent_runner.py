@@ -103,6 +103,6 @@ class SubAgentRunner(BaseMembrane):
             self.run_task(task, context=context, allowed_keys=allowed_keys)
             for task in tasks
         ]
-        results = await asyncio.gather(*coroutines, return_exceptions=True, timeout=300.0)
+        results = await asyncio.gather(*coroutines, return_exceptions=True)
 
         return list(results)
