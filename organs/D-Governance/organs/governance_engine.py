@@ -133,7 +133,7 @@ class ConflictResolution:
     def to_dict(self) -> dict[str, Any]:
         return {
             "conflict_id": self.conflict_id,
-            "policy_ids_json": self.policy_ids,
+            "policy_ids": self.policy_ids,
             "resolution_strategy": self.resolution_strategy,
             "resolved_policy_id": self.resolved_policy_id,
             "reason": self.reason,

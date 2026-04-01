@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import logging
-from importlib import import_module
 
+from organs.D_Execution.organs.crystallization_engine import CrystallizationEngine
 from organs.D_Execution.organs.semantic_matcher import SemanticMatcher
 
 """
@@ -88,7 +88,7 @@ class WorkflowEngineV4(BaseMembrane):
         super().__init__(metadata_path="organs/D-Execution/organs/workflow_engine_v4.py")
         self.matcher = SemanticMatcher()
         self.updater = _WorkflowPerformanceRecorder()
-        self.engine = getattr(import_module("organs.D_Execution.organs.crystallization_engine"), "CrystallizationEngine")()  # type: ignore[reportUndefinedVariable]
+        self.engine = CrystallizationEngine()
         logger.info("WorkflowEngine V4 initialized")
 
     def execute_workflow(self, wf_def):
