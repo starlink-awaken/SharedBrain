@@ -204,4 +204,16 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 2. control plane 写入 `DecisionProposalRecord`
 3. operator 通过 `GET /approval/pending` 或 `bos federation approval-pending` 读取
 4. operator 通过 `POST /approval/submit` 或 `bos federation approval-submit` 回写决策
-5. `D-Governance` approval routing / queue 更新 decision state
+5. `D-Governance` approval routing 更新 proposal / decision state；approval queue 只保留 user-facing projection
+
+## 14. Control-Plane Posture
+
+当前 daemon control plane 的冻结姿态：
+
+1. `gate_mode = opt_in`
+2. `scope = bos://execution/*`
+3. `default_behavior_without_envelope = pass_through`
+4. `execution_fallback_mode = explicit_only`
+5. allowlisted fallback URI = `bos://execution/swarm/governance_action`
+
+它是 operator-facing posture surface，不是新的 truth store；`surface != truth` 仍然成立。

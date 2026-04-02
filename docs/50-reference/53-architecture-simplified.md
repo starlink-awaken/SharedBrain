@@ -167,7 +167,8 @@ It owns concerns like:
 
 Most of it is implemented today across:
 
-- `organs/D-Governance/`
+- `organs/D-Governance/organs/execution/`
+- `organs/D-Governance/organs/voting/`
 - `organs/D-Execution/`
 - `nucleus/interfaces/`
 - `nucleus/Z-Microkernel/`
@@ -193,7 +194,7 @@ Most of it is implemented today across:
 - `organs/D-Genesis/`
 - `organs/D-Memory/`
 - `organs/D-Gateway/`
-- parts of `organs/D-Governance/`
+- governance seams in `organs/D-Governance/organs/governance/` and `organs/D-Governance/organs/voting/`
 
 ## Why this matters for future swarm mode
 
@@ -226,7 +227,7 @@ So the updated mental model is:
 | Layer | Primary locations |
 |---|---|
 | External Surfaces | `bin/` |
-| Coordination Layer | `organs/D-Governance/`, `organs/D-Execution/`, `nucleus/interfaces/` |
+| Coordination Layer | `organs/D-Governance/organs/execution/`, `organs/D-Governance/organs/voting/`, `organs/D-Execution/`, `nucleus/interfaces/` |
 | Sovereign Lifeform Layer | `nucleus/interfaces/`, `organs/D-Genesis/`, `organs/D-Memory/`, `organs/D-Gateway/` |
 | Capability Domains | `organs/D-*` |
 | Kernel Substrate | `nucleus/Z-Microkernel/` |
@@ -239,7 +240,7 @@ So the updated mental model is:
 |---|---|
 | Multimodal Surface Mesh | `organs/D-Voice/`, `bin/bos_web_dashboard.py`, `organs/D-Gateway/organs/mcp_tools.py` |
 | Continuity Plane | `organs/D-Continuity/organs/session/session_store.py`, `organs/D-Continuity/organs/session/session_sync.py`, `organs/D-Continuity/organs/continuity/context_migration.py`, `organs/D-Continuity/organs/continuity/conflict_resolution.py` |
-| Federation & Collective Cognition Plane | `organs/D-Governance/organs/family_hive.py`, `organs/D-Governance/organs/collective_mind.py`, `organs/D-Genesis/organs/queen_system.py` |
+| Federation & Collective Cognition Plane | `organs/D-Governance/organs/governance/federation/family_hive.py`, `organs/D-Governance/organs/governance/collaboration/collective_mind.py`, `organs/D-Governance/organs/voting/approval_router.py`, `organs/D-Governance/organs/uri/uri_registrar.py`, `organs/D-Genesis/organs/queen_system.py` |
 | Legacy Continuity Subplane | `organs/D-Memory/organs/legacy_keeper.py` |
 
 ## What not to confuse

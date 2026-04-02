@@ -114,6 +114,12 @@ def test_architecture_governance_workflow_validates_actual_hive_release_docs_and
 
     required_validations = (
         "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/20-architecture/40-vnext-layer-model.md",
+        "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/20-architecture/41-hive-continuum-contract-map.md",
+        "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/20-architecture/42-semantic-physical-mapping-matrix.md",
+        "python organs/D-Logos/organs/context_compiler.py --validate "
         "docs/99-internal/05-wip/active/release-readiness-checklist.md",
         "python organs/D-Logos/organs/context_compiler.py --validate "
         "docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md",
@@ -125,6 +131,7 @@ def test_architecture_governance_workflow_validates_actual_hive_release_docs_and
     for command in required_validations:
         assert command in content
 
+    assert "python3 bin/metadata_audit.py --strict" in content
     assert "grep -n \"TBD\" docs/99-internal/05-wip/active/release-readiness-checklist.md" in content
     assert "Release readiness checklist still contains TBD placeholders." in content
 
@@ -257,3 +264,23 @@ def test_hive_glossary_is_a_valid_navigator_and_freezes_governance_terms() -> No
     assert "DOWNGRADE" in content
     assert "RECLAIM" in content
     assert "RESTORE" in content
+
+
+def test_hive_glossary_freezes_control_plane_posture() -> None:
+    content = GLOSSARY_PATH.read_text(encoding="utf-8")
+
+    assert "Control-Plane Posture" in content
+    assert "gate_mode = opt_in" in content
+    assert "default_behavior_without_envelope = pass_through" in content
+    assert "execution_fallback_mode = explicit_only" in content
+    assert "bos://execution/swarm/governance_action" in content
+
+
+def test_active_plan_and_release_checklist_freeze_control_plane_posture() -> None:
+    plan_content = NEXT_PHASE_PLAN_PATH.read_text(encoding="utf-8")
+    checklist_content = CHECKLIST_PATH.read_text(encoding="utf-8")
+
+    assert "execution_fallback_mode = explicit_only" in plan_content
+    assert "gate_mode = opt_in" in plan_content
+    assert "daemon control-plane posture" in checklist_content
+    assert "default_behavior_without_envelope = pass_through" in checklist_content

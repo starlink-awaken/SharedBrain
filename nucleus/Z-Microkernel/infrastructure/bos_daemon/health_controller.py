@@ -314,6 +314,13 @@ def _check_event_stream() -> dict[str, Any]:
     return component
 
 
+def _check_control_plane_posture() -> dict[str, Any]:
+    """Expose daemon control-plane posture as a health/status component."""
+    from .control_plane import get_control_plane_posture
+
+    return get_control_plane_posture()
+
+
 def _overall_status(components: dict[str, dict[str, Any]]) -> str:
     """Derive overall health from component statuses."""
     statuses = {v.get("status") for v in components.values()}
@@ -356,6 +363,7 @@ async def health_endpoint() -> dict[str, Any]:
             "database": _api._check_database(),
             "workers": _api._check_workers(),
             "event_stream": _check_event_stream(),
+            "control_plane": _check_control_plane_posture(),
         }
 
         overall = _api._overall_status(components)
