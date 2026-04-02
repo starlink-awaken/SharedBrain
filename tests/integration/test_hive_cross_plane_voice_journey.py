@@ -27,7 +27,7 @@ from organs.D_Execution.organs.engine.task_store import TaskState, TaskStore
 from organs.D_Execution.organs.intent_particle import IntentParticle
 from organs.D_Execution.organs.voice_session_particle_queue import VoiceSessionParticleQueue
 from organs.D_Execution.organs.worker_dispatcher import WorkerDispatcher
-from organs.D_Governance.organs.uri_registrar import register_governance_routes
+from organs.D_Governance.organs.uri.uri_registrar import register_governance_routes
 from organs.D_Voice.interfaces.voice_io import VoiceConfig, VoiceResult
 from organs.D_Voice.voice_session_manager import (
     VoiceSessionManager,

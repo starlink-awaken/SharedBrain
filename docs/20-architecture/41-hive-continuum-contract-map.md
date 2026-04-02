@@ -187,6 +187,10 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - `D-Governance` owns the routed approval lifecycle in `organs/D-Governance/organs/voting/approval_router.py` and user-facing queue semantics in `organs/D-Governance/organs/voting/approval_queue.py`
 - `organs/D-Governance/organs/governance/routes/approval.py` is an ingress surface only; it must not become an approval truth store
 - CLI / HTTP / dashboard surfaces are operator ingress and read models, not approval truth stores
+- live split for the current approval journey is explicit:
+  - truth owner: `organs/D-Governance/organs/voting/approval_router.py`
+  - runtime replay owner: `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py`
+  - ingress surfaces: `organs/D-Governance/organs/governance/routes/hive.py`, `organs/D-Governance/organs/governance/routes/approval.py`, daemon `/approval/*`, CLI approval commands
 - cluster-scope federation or legacy actions must flow through explicit proposal / decision records rather than hidden booleans or implicit cache state
 
 ## 5. Cross-seam invariants

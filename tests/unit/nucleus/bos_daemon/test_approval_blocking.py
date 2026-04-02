@@ -94,6 +94,13 @@ def test_requires_approval_returns_202_with_proposal_id(monkeypatch):
     assert payload["status"] == "approval_required"
     assert "proposal_id" in payload
     assert payload["approval_type"] == "operations"
+    assert payload["ownership"]["truth_owner"].endswith("voting/approval_router.py")
+    assert payload["ownership"]["runtime_owner"].endswith(
+        "infrastructure/bos_daemon/control_plane.py"
+    )
+    assert payload["ownership"]["ingress_surface"].endswith(
+        "infrastructure/bos_daemon/control_plane.py"
+    )
 
     proposals = [
         r
@@ -102,6 +109,7 @@ def test_requires_approval_returns_202_with_proposal_id(monkeypatch):
     ]
     assert len(proposals) == 1
     assert proposals[0]["payload"]["proposal_id"] == payload["proposal_id"]
+    assert proposals[0]["payload"]["payload"]["ownership"] == payload["ownership"]
     assert _RouterStub.last_uri is None
 
 
@@ -122,6 +130,23 @@ def test_denied_request_returns_403(monkeypatch):
     assert payload["error"]["code"] == "role_policy_denied"
     assert payload["error"]["detail"]["effect"] == "deny"
     assert _RouterStub.last_uri is None
+
+
+def test_execution_scope_alias_matches_nested_execution_uri(monkeypatch):
+    client, _ = _setup(monkeypatch)
+
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task/list",
+            "params": {"_control_plane": _control_plane_envelope("allow")},
+        },
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "success"
+    assert _RouterStub.last_uri == "bos://execution/task/list"
 
 
 # ---- Approval submission tests ----
