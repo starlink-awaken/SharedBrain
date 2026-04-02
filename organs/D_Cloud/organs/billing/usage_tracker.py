@@ -1,13 +1,15 @@
+"""
 ---
 Type: UsageTracker
 Layer: L3
 Domain: D-Cloud
 Status: ACTIVE
-Updated: 2026-03-31
+Updated: "2026-03-31"
 Authority: 2
 Compiled-From: []
 Keywords: [usage, tracking, metrics, compute, storage, api]
 ---
+"""
 """使用量追踪器
 
 追踪租户资源使用量，支持计算时间、存储、API调用等多种资源类型
@@ -271,25 +273,39 @@ class UsageTracker:
     async def get_usage_summary(
         self,
         tenant_id: str,
-        days: int = 30
+        start_date: datetime = None,
+        end_date: datetime = None,
+        days: int = None
     ) -> Dict[str, Any]:
         """获取使用摘要
         
         Args:
             tenant_id: 租户ID
-            days: 统计天数
+            start_date: 开始日期（可选）
+            end_date: 结束日期（可选）
+            days: 统计天数（与start_date/end_date互斥，默认30）
             
         Returns:
             使用摘要字典
         """
-        end_date = datetime.utcnow()
-        start_date = end_date - timedelta(days=days)
+        if days is not None:
+            # 使用days参数模式
+            end_date = datetime.utcnow()
+            start_date = end_date - timedelta(days=days)
+        else:
+            # 使用日期范围模式
+            if end_date is None:
+                end_date = datetime.utcnow()
+            if start_date is None:
+                start_date = end_date - timedelta(days=30)
         
         report = await self.get_usage_report(tenant_id, start_date, end_date)
         
+        period_days = (end_date - start_date).days
+        
         return {
             "tenant_id": tenant_id,
-            "period_days": days,
+            "period_days": period_days,
             "compute_hours": round(report.compute_hours, 2),
             "storage_gb": round(report.storage_gb, 2),
             "api_calls": report.api_calls,

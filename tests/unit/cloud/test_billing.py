@@ -1,13 +1,15 @@
+"""
 ---
 Type: TestBilling
 Layer: L3
 Domain: D-Cloud
 Status: ACTIVE
-Updated: 2026-03-31
+Updated: "2026-03-31"
 Authority: 2
 Compiled-From: []
 Keywords: [test, billing, unit-test, pytest]
 ---
+"""
 """计费系统单元测试
 
 测试使用量追踪、定价模型、账单生成功能

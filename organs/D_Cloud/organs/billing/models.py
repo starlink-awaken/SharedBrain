@@ -1,13 +1,15 @@
+"""
 ---
 Type: BillingModels
 Layer: L3
 Domain: D-Cloud
 Status: ACTIVE
-Updated: 2026-03-31
+Updated: "2026-03-31"
 Authority: 2
 Compiled-From: []
 Keywords: [billing, models, dataclass, usage, bill]
 ---
+"""
 """计费系统数据模型
 
 定义使用量记录、账单、使用报告等核心数据结构

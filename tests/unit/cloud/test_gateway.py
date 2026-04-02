@@ -12,7 +12,6 @@ Authority: tests/unit/cloud/AGENTS.md
 
 from __future__ import annotations
 
-import asyncio
 import pytest
 import sys
 from pathlib import Path
@@ -20,13 +19,14 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from organs.D_Cloud.organs.gateway.server import (
-    APIGateway,
+from organs.D_Cloud.organs.gateway.types import (
+    AuthResult,
     GatewayConfig,
     Request,
     Response,
 )
-from organs.D_Cloud.organs.gateway.auth import JWTAuth, AuthResult
+from organs.D_Cloud.organs.gateway.server import APIGateway
+from organs.D_Cloud.organs.gateway.auth import JWTAuth
 from organs.D_Cloud.organs.gateway.rate_limiter import CloudRateLimiter
 from organs.D_Cloud.organs.gateway.router import Router, Route
 

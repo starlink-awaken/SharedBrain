@@ -44,12 +44,12 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 
 ## 📁 路由表
 
-- layer model：`/Volumes/Workspace/SharedBrain/docs/20-architecture/40-vnext-layer-model.md`
-- mapping registry：`/Volumes/Workspace/SharedBrain/docs/20-architecture/42-semantic-physical-mapping-matrix.md`
-- 架构总入口：`/Volumes/Workspace/SharedBrain/docs/20-architecture/README.md`
-- active glossary：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/glossary.md`
-- active next-phase plan：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
-- active release gate：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/release-readiness-checklist.md`
+- layer model：`40-vnext-layer-model.md`
+- mapping registry：`42-semantic-physical-mapping-matrix.md`
+- 架构总入口：`README.md`
+- active glossary：`../99-internal/05-wip/active/glossary.md`
+- active next-phase plan：`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- active release gate：`../99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## ✍️ 操作规范
 

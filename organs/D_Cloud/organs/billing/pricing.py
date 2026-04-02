@@ -1,13 +1,15 @@
+"""
 ---
 Type: PricingModel
 Layer: L3
 Domain: D-Cloud
 Status: ACTIVE
-Updated: 2026-03-31
+Updated: "2026-03-31"
 Authority: 2
 Compiled-From: []
 Keywords: [pricing, billing, tiers, cost, calculation]
 ---
+"""
 """定价模型
 
 定义B-OS Cloud的定价套餐和费用计算逻辑
@@ -259,11 +261,11 @@ class PricingModel:
         """获取所有可用套餐列表
         
         Returns:
-            套餐信息列表
+            套餐信息列表，每个包含 name (TierType) 和其他配置
         """
         return [
             {
-                "name": tier,
+                "name": TierType(tier),
                 **{
                     k: (float(v) if isinstance(v, Decimal) else v)
                     for k, v in config.items()
@@ -273,8 +275,12 @@ class PricingModel:
         ]
     
     @classmethod
-    def recommend_tier(cls, usage: UsageReport) -> str:
+    def recommend_tier(cls, usage: UsageReport) -> TierType:
         """根据使用量推荐套餐
+        
+        推荐逻辑：
+        1. 如果当前使用量超出某个套餐的包含范围，推荐能完全覆盖的套餐
+        2. 如果多个套餐都能覆盖，选择价格最低的
         
         Args:
             usage: 使用报告
@@ -282,17 +288,26 @@ class PricingModel:
         Returns:
             推荐的套餐名称
         """
-        # 简单的推荐逻辑：找到能覆盖使用量且价格最低的计划
-        best_tier = TierType.FREE
-        best_cost = cls._estimate_total_cost(TierType.FREE, usage)
+        # 检查使用量是否适合每个套餐
+        can_fit_free = (
+            usage.compute_hours <= cls.TIERS[TierType.FREE]["included_compute_hours"] and
+            usage.storage_gb <= cls.TIERS[TierType.FREE]["included_storage_gb"] and
+            usage.api_calls <= cls.TIERS[TierType.FREE]["included_api_calls"]
+        )
         
-        for tier in [TierType.PRO, TierType.ENTERPRISE]:
-            cost = cls._estimate_total_cost(tier, usage)
-            if cost < best_cost:
-                best_tier = tier
-                best_cost = cost
+        can_fit_pro = (
+            usage.compute_hours <= cls.TIERS[TierType.PRO]["included_compute_hours"] and
+            usage.storage_gb <= cls.TIERS[TierType.PRO]["included_storage_gb"] and
+            usage.api_calls <= cls.TIERS[TierType.PRO]["included_api_calls"]
+        )
         
-        return best_tier
+        # 返回能容纳使用量且价格最低的套餐
+        if can_fit_free:
+            return TierType.FREE
+        elif can_fit_pro:
+            return TierType.PRO
+        else:
+            return TierType.ENTERPRISE
     
     @classmethod
     def _estimate_total_cost(cls, tier: str, usage: UsageReport) -> Decimal:
