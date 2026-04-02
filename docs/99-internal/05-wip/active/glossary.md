@@ -193,6 +193,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 - proposal / decision 必须可追溯
 - CLI / daemon / dashboard 只暴露 ingress 或 read-model
 - proposal truth 不得退化为隐藏布尔值或临时缓存
+- operator-facing proposal read surfaces 应显式暴露 `requested_by`、`approval_type`、`required_fields` 与 ownership metadata
 
 ## 13. Approval Journey
 
@@ -202,8 +203,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 
 1. runtime action 触发 `approval_required`
 2. control plane 写入 `DecisionProposalRecord`
-3. operator 通过 `GET /approval/pending` 或 `bos federation approval-pending` 读取
-4. operator 通过 `POST /approval/submit` 或 `bos federation approval-submit` 回写决策
+3. operator 通过 `GET /approval/pending` 或 `bos federation approval-pending` 读取 proposal projection（CLI 命名仍保留在 `federation` namespace 下，但 surface 不是 federation-only）
+4. operator 通过 `POST /approval/submit` 或 `bos federation approval-submit` 回写决策；该 CLI write surface 同时覆盖 federation 与 legacy continuity proposals
 5. `D-Governance` approval routing 更新 proposal / decision state；approval queue 只保留 user-facing projection
 
 ## 14. Control-Plane Posture
