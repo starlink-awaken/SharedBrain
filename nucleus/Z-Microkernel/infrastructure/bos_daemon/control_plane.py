@@ -291,13 +291,21 @@ def stage_router_approval_proposal(
             ingress_surface="organs/D-Governance/organs/governance/routes/hive.py"
         )
     )
-    requested_by = "governance:hive-federation" if uri.startswith("bos://hive/federate/") else "router"
+    requested_by = str(approval_result.get("requested_by", "") or "").strip()
+    if not requested_by:
+        if uri.startswith("bos://hive/federate/"):
+            requested_by = "governance:hive-federation"
+        elif uri.startswith("bos://memory/"):
+            requested_by = "memory:legacy-continuity"
+        else:
+            requested_by = "router"
+    summary = str(approval_result.get("summary", "") or "").strip()
     summary_scope = f" ({governance_scope})" if governance_scope else ""
     proposal: DecisionProposalRecord = {
         "proposal_id": proposal_id,
         "work_id": f"gate:{uri}",
         "requested_by": requested_by,
-        "summary": f"Approval required for {uri}{summary_scope}",
+        "summary": summary or f"Approval required for {uri}{summary_scope}",
         "created_at": datetime.now(UTC).isoformat(),
         "payload": {
             "uri": uri,

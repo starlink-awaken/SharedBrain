@@ -369,6 +369,8 @@ def test_bos_rpc_memory_approval_required_records_resume_proposal(monkeypatch):
             return {
                 "status": "approval_required",
                 "proposal_id": "proposal-memory-1",
+                "requested_by": "memory:legacy-continuity",
+                "summary": "Approval required for restore on cluster-scope legacy continuity",
                 "approval_type": "legacy_continuity",
                 "governance_scope": "cluster",
                 "blast_radius": "cluster",
@@ -408,6 +410,8 @@ def test_bos_rpc_memory_approval_required_records_resume_proposal(monkeypatch):
     ]
     assert len(proposal_records) == 1
     proposal_payload = proposal_records[0]["payload"]
+    assert proposal_payload["requested_by"] == "memory:legacy-continuity"
+    assert proposal_payload["summary"] == "Approval required for restore on cluster-scope legacy continuity"
     assert proposal_payload["payload"]["uri"] == "bos://memory/restore"
     assert proposal_payload["payload"]["params"]["archive_id"] == "archive-1"
     assert proposal_payload["payload"]["params"]["blast_radius"] == "cluster"
@@ -837,4 +841,48 @@ def test_approval_pending_show_returns_specific_proposal(monkeypatch):
     assert payload["proposal"]["ownership"]["truth_owner"].endswith("voting/approval_router.py")
     assert payload["proposal"]["ownership"]["runtime_owner"].endswith(
         "infrastructure/bos_daemon/control_plane.py"
+    )
+
+
+def test_approval_pending_lists_memory_proposal_metadata(monkeypatch):
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+
+    bridge.stage_delivery(
+        source_id="memory:legacy-continuity",
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload={
+            "proposal_id": "proposal-memory-1",
+            "work_id": "gate:bos://memory/restore",
+            "requested_by": "memory:legacy-continuity",
+            "summary": "Approval required for restore on cluster-scope legacy continuity",
+            "created_at": "2026-03-30T00:00:00+00:00",
+            "payload": {
+                "uri": "bos://memory/restore",
+                "params": {"archive_id": "archive-1", "blast_radius": "cluster"},
+                "approval_type": "legacy_continuity",
+                "governance_scope": "cluster",
+                "required_fields": ["approval_receipt"],
+                "ownership": {
+                    "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                    "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                    "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
+                },
+            },
+            "approval_required": True,
+        },
+    )
+
+    client = TestClient(daemon_api.app)
+    response = client.get("/approval/pending/proposal-memory-1")
+
+    payload = response.json()
+    assert response.status_code == 200
+    assert payload["proposal"]["proposal_id"] == "proposal-memory-1"
+    assert payload["proposal"]["requested_by"] == "memory:legacy-continuity"
+    assert payload["proposal"]["approval_type"] == "legacy_continuity"
+    assert payload["proposal"]["required_fields"] == ["approval_receipt"]
+    assert payload["proposal"]["ownership"]["ingress_surface"].endswith(
+        "organs/D-Memory/organs/uri_registrar.py"
     )
