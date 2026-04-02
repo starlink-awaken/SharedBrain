@@ -837,6 +837,18 @@ def _emit_legacy_response(result: dict[str, Any], *, as_json: bool) -> None:
             details.append(f"blast_radius={blast_radius}")
         suffix = f" ({', '.join(details)})" if details else ""
         click.echo(f"[error] approval required{suffix}")
+        summary = str(result.get("summary", "") or "").strip()
+        if summary:
+            click.echo(f"[info] Summary: {summary}")
+        requested_by = str(result.get("requested_by", "") or "").strip()
+        if requested_by:
+            click.echo(f"[info] Requested by: {requested_by}")
+        required_fields = result.get("required_fields", [])
+        if isinstance(required_fields, list) and required_fields:
+            click.echo(
+                "[info] Required fields: "
+                + ", ".join(str(field) for field in required_fields if field)
+            )
         click.echo("[info] Inspect with `bos federation approval-show <proposal_id>`")
         click.echo(
             "[info] Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"

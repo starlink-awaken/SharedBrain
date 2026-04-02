@@ -422,6 +422,105 @@ def test_bos_rpc_memory_approval_required_records_resume_proposal(monkeypatch):
     assert _MemoryApprovalRouter.last_uri == "bos://memory/restore"
 
 
+def test_bos_rpc_memory_cluster_routes_stage_approval_proposals(monkeypatch):
+    class _MemoryApprovalRouter:
+        last_uri = None
+        last_params = None
+
+        @classmethod
+        async def call(cls, uri: str, params: dict | None = None):
+            cls.last_uri = uri
+            cls.last_params = dict(params or {})
+            summaries = {
+                "bos://memory/export": "Approval required for export on cluster-scope legacy continuity",
+                "bos://memory/transfer": (
+                    "Approval required for transfer package creation on cluster-scope legacy continuity"
+                ),
+                "bos://memory/archive": (
+                    "Approval required for archive creation on cluster-scope legacy continuity"
+                ),
+            }
+            return {
+                "status": "approval_required",
+                "proposal_id": f"proposal-{uri.rsplit('/', 1)[-1]}-1",
+                "requested_by": "memory:legacy-continuity",
+                "summary": summaries[uri],
+                "approval_type": "legacy_continuity",
+                "governance_scope": "cluster",
+                "blast_radius": "cluster",
+                "required_fields": ["approval_receipt"],
+                "ownership": {
+                    "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                    "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                    "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
+                },
+            }
+
+    cases = [
+        (
+            "bos://memory/export",
+            {
+                "user_id": "user-1",
+                "category": "knowledge",
+                "format": "markdown",
+                "blast_radius": "cluster",
+            },
+            "Approval required for export on cluster-scope legacy continuity",
+        ),
+        (
+            "bos://memory/transfer",
+            {
+                "action": "create",
+                "source_user_id": "source-user",
+                "contents": {"memories": [{"memory_id": "m-1"}]},
+                "blast_radius": "cluster",
+            },
+            "Approval required for transfer package creation on cluster-scope legacy continuity",
+        ),
+        (
+            "bos://memory/archive",
+            {
+                "memory_id": "memory-1",
+                "replication_factor": 5,
+                "blast_radius": "cluster",
+            },
+            "Approval required for archive creation on cluster-scope legacy continuity",
+        ),
+    ]
+
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _MemoryApprovalRouter)
+
+    for uri, params, expected_summary in cases:
+        bridge = DurableMessageBridge(EventStore())
+        monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda bridge=bridge: bridge)
+
+        client = TestClient(daemon_api.app)
+        response = client.post("/bos/rpc", json={"uri": uri, "params": params})
+
+        payload = response.json()
+        assert response.status_code == 202
+        assert payload["status"] == "approval_required"
+        assert payload["approval_type"] == "legacy_continuity"
+        proposal_records = [
+            record
+            for record in bridge.list_outbox()
+            if record["topic"] == "control_plane.proposals"
+            and record["payload"]["proposal_id"] == payload["proposal_id"]
+        ]
+        assert len(proposal_records) == 1
+        proposal_payload = proposal_records[0]["payload"]
+        assert proposal_payload["requested_by"] == "memory:legacy-continuity"
+        assert proposal_payload["summary"] == expected_summary
+        assert proposal_payload["payload"]["uri"] == uri
+        assert proposal_payload["payload"]["params"] == params
+        assert proposal_payload["payload"]["required_fields"] == ["approval_receipt"]
+        assert proposal_payload["payload"]["ownership"]["ingress_surface"].endswith(
+            "organs/D-Memory/organs/uri_registrar.py"
+        )
+        assert _MemoryApprovalRouter.last_uri == uri
+        assert _MemoryApprovalRouter.last_params == params
+
+
 def test_approval_submit_replays_hive_federation_with_decision_receipt(monkeypatch):
     class _HiveApprovalRouter:
         last_uri = None

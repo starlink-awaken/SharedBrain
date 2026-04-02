@@ -52,6 +52,15 @@ def register_memory_routes(router: Any) -> None:
             "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
         }
 
+    def _legacy_operation_summary(operation: str) -> str:
+        return {
+            "export": "export",
+            "transfer_create": "transfer package creation",
+            "transfer_apply": "transfer package application",
+            "archive": "archive creation",
+            "restore": "restore",
+        }.get(operation, operation.replace("_", " "))
+
     def _legacy_policy(
         params: dict[str, Any] | None,
         *,
@@ -76,7 +85,8 @@ def register_memory_routes(router: Any) -> None:
                     "status": "approval_required",
                     "proposal_id": f"memory-legacy-{uuid.uuid4().hex[:12]}",
                     "requested_by": "memory:legacy-continuity",
-                    "summary": f"Approval required for {operation} on {blast_radius}-scope legacy continuity",
+                    "summary": "Approval required for "
+                    f"{_legacy_operation_summary(operation)} on {blast_radius}-scope legacy continuity",
                     "approval_type": "legacy_continuity",
                     "governance_scope": "cluster",
                     "blast_radius": "cluster",

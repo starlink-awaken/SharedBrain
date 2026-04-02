@@ -150,6 +150,8 @@ def test_memory_legacy_archive_cluster_approval_required_prints_details(capsys) 
         return_value={
             "status": "approval_required",
             "proposal_id": "proposal-memory-1",
+            "requested_by": "memory:legacy-continuity",
+            "summary": "Approval required for archive creation on cluster-scope legacy continuity",
             "approval_type": "legacy_continuity",
             "blast_radius": "cluster",
             "required_fields": ["approval_receipt"],
@@ -182,5 +184,8 @@ def test_memory_legacy_archive_cluster_approval_required_prints_details(capsys) 
     assert "proposal-memory-1" in output
     assert "legacy_continuity" in output
     assert "cluster" in output
+    assert "archive creation on cluster-scope legacy continuity" in output
+    assert "memory:legacy-continuity" in output
+    assert "Required fields: approval_receipt" in output
     assert "bos federation approval-show <proposal_id>" in output
     assert "bos federation approval-submit <proposal_id>" in output
