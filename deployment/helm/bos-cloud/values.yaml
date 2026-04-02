@@ -1,0 +1,70 @@
+# 默认配置
+global:
+  environment: development
+  domain: sharedbrain.local
+
+nameOverride: ""
+fullnameOverride: ""
+
+bos:
+  image:
+    repository: sharedbrain/bos
+    tag: 11.0.0-beta
+    pullPolicy: IfNotPresent
+  
+  api:
+    replicaCount: 2
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "2Gi"
+        cpu: "2000m"
+  
+  gateway:
+    enabled: true
+    replicaCount: 2
+    service:
+      type: LoadBalancer
+      port: 443
+
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+# 多租户配置示例
+tenants: []
+# 示例:
+# - id: tenant-a
+#   tier: premium
+#   quota:
+#     cpu: "4"
+#     memory: "8Gi"
+#     cpu_limit: "8"
+#     memory_limit: "16Gi"
+# - id: tenant-b
+#   tier: standard
+#   quota:
+#     cpu: "2"
+#     memory: "4Gi"
+#     cpu_limit: "4"
+#     memory_limit: "8Gi"
+
+postgresql:
+  enabled: true
+  auth:
+    database: bos
+    username: bos
+  
+redis:
+  enabled: true
+  architecture: standalone

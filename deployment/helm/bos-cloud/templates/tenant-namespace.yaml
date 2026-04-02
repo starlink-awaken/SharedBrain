@@ -1,0 +1,23 @@
+{{- range $tenant := .Values.tenants }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tenant-{{ $tenant.id }}
+  labels:
+    tenant.id: {{ $tenant.id }}
+    tenant.tier: {{ $tenant.tier }}
+    bos.sharedbrain/managed: "true"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: tenant-{{ $tenant.id }}-quota
+  namespace: tenant-{{ $tenant.id }}
+spec:
+  hard:
+    requests.cpu: {{ $tenant.quota.cpu }}
+    requests.memory: {{ $tenant.quota.memory }}
+    limits.cpu: {{ $tenant.quota.cpu_limit }}
+    limits.memory: {{ $tenant.quota.memory_limit }}
+---
+{{- end }}

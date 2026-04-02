@@ -1,0 +1,107 @@
+# B-OS Cloud 计费系统配置
+# Authority: 2
+# Domain: D-Cloud
+# Updated: 2026-03-31
+
+billing:
+  # 定价套餐配置
+  pricing:
+    tiers:
+      free:
+        name: "Free"
+        description: "免费套餐，适合个人开发者和试用"
+        monthly_cost: 0
+        limits:
+          compute_hours: 10
+          storage_gb: 1
+          api_calls: 1000
+        features:
+          - "基础计算资源"
+          - "1GB 标准存储"
+          - "社区支持"
+          - "基础监控"
+      
+      pro:
+        name: "Pro"
+        description: "专业套餐，适合中小型团队"
+        monthly_cost: 49
+        limits:
+          compute_hours: 100
+          storage_gb: 10
+          api_calls: 10000
+        features:
+          - "增强计算资源"
+          - "10GB 标准存储"
+          - "优先邮件支持"
+          - "高级监控告警"
+          - "自定义Worker类型"
+      
+      enterprise:
+        name: "Enterprise"
+        description: "企业套餐，适合大规模生产环境"
+        monthly_cost: 499
+        limits:
+          compute_hours: 1000
+          storage_gb: 100
+          api_calls: 100000
+        features:
+          - "企业级计算资源"
+          - "100GB 高性能存储"
+          - "7x24 专属支持"
+          - "企业级监控分析"
+          - "自定义Worker类型"
+          - "SLA 保障"
+          - "合规认证支持"
+  
+  # 超额费率配置
+  overage_rates:
+    compute_per_hour: 0.30
+    storage_per_gb: 0.10
+    api_calls_per_1000: 0.50
+  
+  # 计费周期配置
+  billing_cycle:
+    day_of_month: 1
+    grace_period_days: 7
+    proration_enabled: true
+  
+  # 支付配置
+  payment:
+    default_currency: "USD"
+    supported_currencies:
+      - "USD"
+      - "EUR"
+      - "CNY"
+    payment_methods:
+      - "credit_card"
+      - "bank_transfer"
+      - "paypal"
+    auto_retry_failed_payments: true
+    max_retry_attempts: 3
+  
+  # 通知配置
+  notifications:
+    billing_threshold_alerts:
+      - threshold_percent: 80
+        severity: "warning"
+      - threshold_percent: 100
+        severity: "critical"
+    
+    email_notifications:
+      bill_ready: true
+      payment_success: true
+      payment_failed: true
+      usage_alert: true
+  
+  # 数据保留配置
+  data_retention:
+    usage_records_days: 365
+    bill_history_months: 24
+    
+  # 功能开关
+  features:
+    usage_tracking: true
+    billing_enabled: true
+    pdf_export: true
+    tier_recommendation: true
+    overage_alerts: true

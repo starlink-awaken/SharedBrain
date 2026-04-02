@@ -1,0 +1,216 @@
+# B-OS Cloud API Gateway Configuration
+# Version: 1.0.0
+# Authority: organs/D-Cloud/AGENTS.md
+
+gateway:
+  # Server configuration
+  host: 0.0.0.0
+  port: 443
+  
+  # TLS configuration
+  tls:
+    enabled: true
+    cert_path: /etc/ssl/certs/bos.crt
+    key_path: /etc/ssl/private/bos.key
+    
+  # CORS configuration
+  cors:
+    enabled: true
+    origins:
+      - "https://sharedbrain.cloud"
+      - "https://app.sharedbrain.cloud"
+      - "https://*.sharedbrain.cloud"
+    allow_methods:
+      - GET
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
+    allow_headers:
+      - Authorization
+      - Content-Type
+      - X-Request-ID
+      - X-Tenant-ID
+      - X-API-Token
+      - X-Client-Version
+
+  # Authentication configuration
+  auth:
+    type: jwt
+    issuer: https://auth.sharedbrain.cloud
+    audience: bos-cloud
+    token_header: Authorization
+    token_prefix: Bearer
+    
+    # JWT validation
+    validation:
+      verify_signature: true
+      verify_expiration: true
+      verify_issuer: true
+      verify_audience: true
+      clock_skew_seconds: 30
+
+  # Rate limiting configuration
+  rate_limiting:
+    strategy: token_bucket
+    default_limit: 100/min
+    
+    # Per-tenant limits
+    tenant_limits:
+      free:
+        requests_per_minute: 60
+        requests_per_hour: 1000
+        burst: 10
+      pro:
+        requests_per_minute: 600
+        requests_per_hour: 10000
+        burst: 50
+      enterprise:
+        requests_per_minute: 6000
+        requests_per_hour: 100000
+        burst: 200
+
+  # Routing configuration
+  routes:
+    # Execution service
+    - path: /api/v1/execution/**
+      service: D_Execution
+      methods: [GET, POST, PUT, DELETE]
+      rate_limit: 100/min
+      auth_required: true
+      priority: 10
+      strip_prefix: false
+      
+    # Memory service
+    - path: /api/v1/memory/**
+      service: D_Memory
+      methods: [GET, POST, PUT, DELETE]
+      rate_limit: 1000/min
+      auth_required: true
+      priority: 10
+      strip_prefix: false
+      
+    # Gateway service (internal)
+    - path: /api/v1/gateway/**
+      service: D_Gateway
+      methods: [GET, POST]
+      rate_limit: 500/min
+      auth_required: true
+      priority: 10
+      strip_prefix: false
+      
+    # Monitoring endpoints
+    - path: /api/v1/monitoring/**
+      service: D_Monitoring
+      methods: [GET]
+      rate_limit: 300/min
+      auth_required: true
+      priority: 10
+      strip_prefix: false
+      
+    # Health check (no auth)
+    - path: /health
+      service: health_check
+      methods: [GET]
+      rate_limit: unlimited
+      auth_required: false
+      priority: 1
+      
+    # Health check with readiness
+    - path: /health/ready
+      service: health_check
+      methods: [GET]
+      rate_limit: unlimited
+      auth_required: false
+      priority: 1
+      
+    # Metrics endpoint
+    - path: /metrics
+      service: metrics
+      methods: [GET]
+      rate_limit: 60/min
+      auth_required: false
+      priority: 1
+      
+    # API documentation
+    - path: /api/docs/**
+      service: docs
+      methods: [GET]
+      rate_limit: 100/min
+      auth_required: false
+      priority: 5
+
+  # Service discovery
+  services:
+    D_Execution:
+      endpoints:
+        - http://d-execution:8081
+      health_check: /health
+      timeout: 30s
+      
+    D_Memory:
+      endpoints:
+        - http://d-memory:8082
+      health_check: /health
+      timeout: 30s
+      
+    D_Gateway:
+      endpoints:
+        - http://d-gateway:8083
+      health_check: /health
+      timeout: 30s
+      
+    D_Monitoring:
+      endpoints:
+        - http://d-monitoring:8084
+      health_check: /health
+      timeout: 10s
+      
+    health_check:
+      endpoints:
+        - internal
+      timeout: 5s
+      
+    metrics:
+      endpoints:
+        - internal
+      timeout: 5s
+      
+    docs:
+      endpoints:
+        - internal
+      timeout: 10s
+
+  # Logging configuration
+  logging:
+    level: info
+    format: json
+    access_log: true
+    
+    # Log fields to include
+    fields:
+      - timestamp
+      - method
+      - path
+      - status
+      - duration
+      - tenant_id
+      - request_id
+      - client_ip
+
+  # Circuit breaker configuration
+  circuit_breaker:
+    enabled: true
+    failure_threshold: 5
+    recovery_timeout: 30s
+    half_open_max_calls: 3
+
+  # Retry configuration
+  retry:
+    enabled: true
+    max_attempts: 3
+    backoff:
+      type: exponential
+      base: 100ms
+      max: 5s

@@ -74,6 +74,31 @@ FIRST_RUNTIME_SLICE_SEAM_RULES = (
     "ingress != ownership",
     "continuity != silent fallback",
 )
+ARCHITECTURE_PATH_VALIDATION_DOCS = {
+    "41-hive-continuum-contract-map.md",
+    "42-semantic-physical-mapping-matrix.md",
+}
+REPO_ROOT_REFERENCE_PREFIXES = {
+    "AGENTS",
+    "ARCHITECTURE.md",
+    "CHANGELOG.md",
+    "README.md",
+    "SOUL.md",
+    "api",
+    "bin",
+    "config",
+    "conductor",
+    "data",
+    "demos",
+    "docs",
+    "knowledge",
+    "nucleus",
+    "organs",
+    "tests",
+    "ui",
+}
+MARKDOWN_LINK_REFERENCE_PATTERN = re.compile(r"\[[^\]]+]\(([^)\s]+\.md(?:#[^)]+)?)\)")
+MARKDOWN_CODE_REFERENCE_PATTERN = re.compile(r"`([^`\n]+\.md)`")
 
 # Directories that SHOULD have AGENTS.md (top-level domains and key modules)
 REQUIRED_AGENTS_DIRS = [
@@ -257,6 +282,8 @@ def validate_agents_file(path: Path) -> ValidationResult:
                 ValidationIssue(path, "error", f"Missing required section: {required}")
             )
 
+    result.issues.extend(_validate_architecture_path_references(path, ctx, content))
+
     if _mentions_first_runtime_slice(content):
         for label, pattern in FIRST_RUNTIME_SLICE_VOCAB_PATTERNS.items():
             if not pattern.search(content):
@@ -342,6 +369,73 @@ def _first_runtime_slice_block(content: str) -> str:
         return content[start:]
     end = line_end + 1 + next_heading.start()
     return content[start:end]
+
+
+def _validate_architecture_path_references(
+    path: Path, ctx: AgentContextFile, content: str
+) -> list[ValidationIssue]:
+    """Validate markdown file references for targeted architecture docs only."""
+    if path.name not in ARCHITECTURE_PATH_VALIDATION_DOCS:
+        return []
+
+    validation_root = _find_validation_root(path)
+    issues: list[ValidationIssue] = []
+    seen_references: set[str] = set()
+
+    for reference in _collect_architecture_markdown_references(ctx, content):
+        normalized = reference.split("#", 1)[0].strip()
+        if not normalized or normalized in seen_references:
+            continue
+        seen_references.add(normalized)
+        resolved = _resolve_markdown_reference(path, validation_root, normalized)
+        if not resolved.exists():
+            issues.append(
+                ValidationIssue(path, "error", f"Referenced path does not exist: {normalized}")
+            )
+
+    return issues
+
+
+def _collect_architecture_markdown_references(
+    ctx: AgentContextFile, content: str
+) -> list[str]:
+    """Collect markdown-path references relevant to targeted architecture docs."""
+    references: list[str] = []
+
+    authority = ctx.frontmatter.get("Authority")
+    if isinstance(authority, str) and authority.strip().endswith(".md"):
+        references.append(authority.strip())
+
+    references.extend(match.group(1) for match in MARKDOWN_LINK_REFERENCE_PATTERN.finditer(content))
+    references.extend(match.group(1) for match in MARKDOWN_CODE_REFERENCE_PATTERN.finditer(content))
+    return references
+
+
+def _find_validation_root(path: Path) -> Path:
+    """Best-effort repository root detection for markdown reference resolution."""
+    current = path.parent
+    for candidate in (current, *current.parents):
+        if (candidate / ".git").exists():
+            return candidate
+    for candidate in (current, *current.parents):
+        if (candidate / "docs").is_dir() and (candidate / "ARCHITECTURE.md").exists():
+            return candidate
+    return current
+
+
+def _resolve_markdown_reference(path: Path, root: Path, reference: str) -> Path:
+    """Resolve a markdown reference relative to the doc or repository root."""
+    reference_path = Path(reference)
+    if reference_path.is_absolute():
+        return reference_path
+
+    if reference.startswith("./") or reference.startswith("../") or "/" not in reference:
+        return (path.parent / reference_path).resolve(strict=False)
+
+    if reference_path.parts and reference_path.parts[0] in REPO_ROOT_REFERENCE_PREFIXES:
+        return (root / reference_path).resolve(strict=False)
+
+    return (path.parent / reference_path).resolve(strict=False)
 
 
 # ---------------------------------------------------------------------------
