@@ -26,14 +26,17 @@ python3 demos/full_system_demo.py --interactive
 |------|--------|----------|----------|
 | **1. 系统初始化** | Core | `bos doctor`, `bos init`, `bos daemon start` | 21点诊断、向导初始化、守护进程 |
 | **2. 系统状态** | Monitoring | `bos status` | 离线健康检查、域热力图 |
-| **3. 扩展管理** | Extension | `bos ext search/install/list` | 市场/Git/联邦三源安装 |
-| **4. 任务执行** | Execution | `bos task submit`, `bos swarm radar` | 意图驱动、Swarm编排 |
-| **5. 联邦网络** | Federation | `bos federation status`, `bos ext discover` | P2P发现、声誉系统 |
-| **6. 经济系统** | Economy | `bos economy balance/market` | EU账本、AMM市场 |
-| **7. 安全免疫** | Immunity | `bos immunity status/quarantine` | TL0-TL5、自动隔离 |
-| **8. 知识管理** | Memory | `bos memory query`, `bos harvest` | FactGraph、自动采集 |
-| **9. 监控面板** | Dashboard | `bos dashboard` | 6视图实时监控 |
-| **10. 系统维护** | Maintenance | `bos ext update`, `bos memory backup` | 更新、备份 |
+| **3. 扩展管理** | Extension | `bos ext search/install/list` | 市场/Git安装、列表管理 |
+| **4. 扩展签名** | Extension | `bos ext sign`, `bos ext publish` | PKI签名、市场发布 |
+| **5. 任务执行** | Execution | `bos task submit`, `bos swarm radar` | 意图驱动、Swarm编排 |
+| **6. 联邦网络** | Federation | `bos federation status`, `bos ext discover` | P2P发现、声誉系统 |
+| **7. 联邦安装** | Extension | `bos ext install federation://` | 跨节点扩展安装 |
+| **8. 经济系统** | Economy | `bos economy balance/market` | EU账本、AMM市场 |
+| **9. 安全免疫** | Immunity | `bos immunity status/quarantine` | TL0-TL5、自动隔离 |
+| **10. 高威胁处理** | Security | `bos ext install` (TL3+) | 沙箱安装、自动限制 |
+| **11. 知识管理** | Memory | `bos memory query`, `bos harvest` | FactGraph、自动采集 |
+| **12. 监控面板** | Dashboard | `bos dashboard` | 6视图实时监控 |
+| **13. 系统维护** | Maintenance | `bos ext update`, `bos memory backup` | 更新、备份 |
 
 ---
 
@@ -513,17 +516,17 @@ Backup Size: 1.2 GB
 
 ### 展示的功能统计
 
-| 类别 | 数量 | 亮点 |
+| 类别 | 场景 | 亮点 |
 |------|------|------|
-| **初始化与核心** | 3 场景 | Doctor 21点诊断、向导初始化、守护进程 |
-| **扩展管理** | 1 场景 | 市场/Git/联邦三源安装、签名验证、安全扫描 |
-| **任务执行** | 1 场景 | 意图驱动、Agent匹配、Swarm编排 |
-| **联邦网络** | 1 场景 | P2P发现、声誉系统、跨节点扩展共享 |
-| **经济系统** | 1 场景 | EU账本、AMM市场、声誉评分 |
-| **安全免疫** | 1 场景 | TL0-TL5威胁等级、自动隔离、根因分析 |
-| **知识管理** | 1 场景 | FactGraph查询、自动采集、管道处理 |
-| **监控面板** | 1 场景 | 6视图Dashboard、实时刷新、键盘导航 |
-| **系统维护** | 1 场景 | 增量更新、全量备份、加密存储 |
+| **初始化与核心** | 1-2 | Doctor 21点诊断、向导初始化、守护进程 |
+| **扩展管理** | 3-4, 7 | 市场/Git/联邦三源安装、PKI签名、市场发布 |
+| **任务执行** | 5 | 意图驱动、Agent匹配、Swarm编排 |
+| **联邦网络** | 6-7 | P2P发现、声誉系统、跨节点扩展共享 |
+| **经济系统** | 8 | EU账本、AMM市场、声誉评分 |
+| **安全免疫** | 9-10 | TL0-TL5威胁等级、沙箱隔离、自动限制 |
+| **知识管理** | 11 | FactGraph查询、自动采集、管道处理 |
+| **监控面板** | 12 | 6视图Dashboard、实时刷新、键盘导航 |
+| **系统维护** | 13 | 增量更新、全量备份、加密存储 |
 
 ### 演示亮点
 
@@ -543,6 +546,15 @@ python3 demos/full_system_demo.py --fast
 
 # 交互式演示（每步暂停）
 python3 demos/full_system_demo.py --interactive
+
+# 列出所有场景
+python3 demos/full_system_demo.py --list-scenes
+
+# 从特定场景开始
+python3 demos/full_system_demo.py --skip-to security
+
+# 运行单个场景
+python3 demos/full_system_demo.py --scene 4
 
 # 单独测试某个场景
 python3 -c "
