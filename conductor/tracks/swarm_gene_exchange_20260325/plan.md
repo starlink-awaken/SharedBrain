@@ -1,0 +1,32 @@
+# Implementation Plan: Swarm Gene Exchange (TRK-035-EVO)
+
+## Phase 1: The GenePackage & Transmitter
+- [ ] Task: Implement `GenePackage` serializer in `nucleus/Z_Core/L0_Genome/gene_package.py`.
+    - [ ] Support bundling source, metadata, and checksums.
+- [ ] Task: Implement `GeneGossipTransmitter` in `organs/D_Gateway/organs/gene_gossip.py`.
+    - [ ] Integrate with `Kademlia` DHT to find high-reputation neighbors.
+    - [ ] Implement broadcast logic for newly committed archetypes.
+- [ ] Task: TDD - Verify package creation and simulated transmission.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Transmission' (Protocol in workflow.md)
+
+## Phase 2: Secure Reception & Trust Filtering
+- [ ] Task: Implement `GeneReceiver` in `organs/D_Gateway/organs/gene_receiver.py`.
+    - [ ] Verify sender identity and check `ReputationLedger`.
+- [ ] Task: Implement the "Trust-Auto-Load" decision logic.
+    - [ ] High Trust -> Auto-Reload path.
+    - [ ] Medium Trust -> `CommitteeHall` path.
+- [ ] Task: TDD - Verify that low-reputation genes are discarded.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Reception' (Protocol in workflow.md)
+
+## Phase 3: Evolution Loop Integration
+- [ ] Task: Bridge `SporeDistiller` with `GeneGossipTransmitter`.
+    - [ ] Trigger broadcast automatically after a successful 'Reverse Transcription'.
+- [ ] Task: Bridge `GeneReceiver` with `HotLoader` and `InstanceSurgeon`.
+    - [ ] Ensure atomic writing to `Z-Spore/archetypes/cells/` before reload.
+- [ ] Task: TDD - Verify end-to-end "Node A evolves -> Node B inherits".
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration' (Protocol in workflow.md)
+
+## Phase 4: Observability - Collective Flow
+- [ ] Task: Update `bin/bos_cli/tui/app.py` to add "Swarm Gene Flow" widget.
+- [ ] Task: Full integration test: Multiprocess simulation of two nodes evolving together.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Evolution' (Protocol in workflow.md)

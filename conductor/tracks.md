@@ -204,3 +204,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Epoch Zeta+3: Multi-Domain Refactor & Swarm Sync**
 *Link: [./tracks/zeta_3_refactor_swarm_20260325/](./tracks/zeta_3_refactor_swarm_20260325/)*
+
+---
+
+- [ ] **Track: 实现跨节点基因共享 (Swarm Gene Exchange)**
+*Link: [./tracks/swarm_gene_exchange_20260325/](./tracks/swarm_gene_exchange_20260325/)*
