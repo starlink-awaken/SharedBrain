@@ -20,6 +20,19 @@ _log = logging.getLogger(__name__)
 
 def register_knowledge_routes(router: Any) -> None:
     """Register D-KnowledgeIntegration endpoints in URIRouter."""
+    # [TRK-034] 初始化服务注册表，解耦循环依赖
+    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
+
+    from .services.freshness.freshness_manager import FreshnessManager
+    from .services.knowledge_query_service import KnowledgeQueryService
+    from .services.optimize.behavior_optimizer import BehaviorOptimizer
+    from .services.pattern.pattern_extractor import PatternExtractor
+
+    reg = get_service_registry()
+    reg.register_factory("IKnowledgeQueryService", lambda fg: KnowledgeQueryService(fg))
+    reg.register_factory("IFreshnessManager", lambda fg: FreshnessManager(fg))
+    reg.register_factory("IPatternExtractor", lambda fg: PatternExtractor(fg))
+    reg.register_factory("IBehaviorOptimizer", lambda fg: BehaviorOptimizer(fg))
 
     async def _query_handler(uri: str, params: dict | None = None) -> Any:
         """Handle bos://knowledge/query/* actions."""
