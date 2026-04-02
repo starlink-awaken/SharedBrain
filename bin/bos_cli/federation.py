@@ -359,7 +359,7 @@ def handle_federation_disconnect(args: object) -> None:
 
 
 def handle_federation_approval_submit(args: object) -> None:
-    """Submit an approval/denial for a pending federation proposal."""
+    """Submit an approval/denial for a pending approval proposal."""
     proposal_id: str = getattr(args, "proposal_id", "")
     approver: str = getattr(args, "approver", "")
     reason: str = getattr(args, "reason", "")
@@ -389,9 +389,7 @@ def handle_federation_approval_submit(args: object) -> None:
 
     status = result.get("status", "unknown")
     if status in {"approved", "denied"}:
-        print_success(
-            f"Federation proposal {result.get('proposal_id', proposal_id)} {status}"
-        )
+        print_success(f"Proposal {result.get('proposal_id', proposal_id)} {status}")
         if "decision_id" in result:
             console.print(f"Decision ID: {result['decision_id']}")
         if isinstance(result.get("result"), dict):
@@ -403,7 +401,7 @@ def handle_federation_approval_submit(args: object) -> None:
 
 
 def handle_federation_approval_pending(args: object) -> None:
-    """List pending federation approval proposals."""
+    """List pending approval proposals."""
     limit = int(getattr(args, "limit", 20))
     try:
         result = list_pending_approvals(limit=limit)
@@ -421,7 +419,7 @@ def handle_federation_approval_pending(args: object) -> None:
         print_error(f"Approval list failed: {result.get('message', 'Unknown error')}")
         sys.exit(1)
     if not approvals:
-        print_info("No pending federation approvals.")
+        print_info("No pending approvals.")
         return
 
     for approval in approvals:
@@ -440,7 +438,7 @@ def handle_federation_approval_pending(args: object) -> None:
 
 
 def handle_federation_approval_show(args: object) -> None:
-    """Show one pending federation approval proposal."""
+    """Show one pending approval proposal."""
     proposal_id: str = getattr(args, "proposal_id", "")
     if not proposal_id:
         print_error("Usage: bos federation approval-show <proposal_id>")
@@ -531,7 +529,7 @@ def register_federation_parser(subparsers: object) -> None:
 
     approval_submit_parser = fed_subparsers.add_parser(
         "approval-submit",
-        help="Submit an approval decision for a pending federation proposal",
+        help="Submit an approval decision for a pending approval proposal",
     )
     approval_submit_parser.add_argument("proposal_id", help="Pending proposal identifier")
     approval_submit_parser.add_argument(
@@ -559,7 +557,7 @@ def register_federation_parser(subparsers: object) -> None:
 
     approval_pending_parser = fed_subparsers.add_parser(
         "approval-pending",
-        help="List pending federation approval proposals",
+        help="List pending approval proposals",
     )
     approval_pending_parser.add_argument(
         "--limit",
@@ -576,7 +574,7 @@ def register_federation_parser(subparsers: object) -> None:
 
     approval_show_parser = fed_subparsers.add_parser(
         "approval-show",
-        help="Show one pending federation approval proposal",
+        help="Show one pending approval proposal",
     )
     approval_show_parser.add_argument("proposal_id", help="Pending proposal identifier")
     approval_show_parser.add_argument(

@@ -466,6 +466,7 @@ class TestFederationCLI:
         }
         assert "proposal-hive-1" in output
         assert "decision-1" in output
+        assert "Proposal proposal-hive-1 approved" in output
 
     def test_handle_federation_approval_pending_prints_results(
         self,
@@ -546,3 +547,25 @@ class TestFederationCLI:
         assert "Approval type: governance" in output
         assert "Required fields: consent_acknowledged, approval_receipt" in output
         assert "Truth owner: organs/D-Governance/organs/voting/approval_router.py" in output
+
+    def test_handle_federation_approval_pending_empty_is_generic(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_list_pending_approvals(*, limit: int = 20) -> dict:
+            assert limit == 5
+            return {"status": "success", "count": 0, "approvals": []}
+
+        monkeypatch.setattr(fed, "list_pending_approvals", _fake_list_pending_approvals)
+
+        class _Args:
+            limit = 5
+            json = False
+
+        fed.handle_federation_approval_pending(_Args())
+
+        output = capsys.readouterr().out
+        assert "No pending approvals." in output
