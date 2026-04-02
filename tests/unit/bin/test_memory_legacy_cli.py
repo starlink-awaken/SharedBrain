@@ -142,3 +142,45 @@ def test_memory_legacy_restore_json_calls_memory_restore_route(capsys) -> None:
     payload = json.loads(capsys.readouterr().out)
     assert payload["memory_id"] == "memory-1"
     assert payload["replication_factor"] == 5
+
+
+def test_memory_legacy_archive_cluster_approval_required_prints_details(capsys) -> None:
+    with patch(
+        "bin.bos_cli.memory.bos_call",
+        return_value={
+            "status": "approval_required",
+            "proposal_id": "proposal-memory-1",
+            "approval_type": "legacy_continuity",
+            "blast_radius": "cluster",
+            "required_fields": ["approval_receipt"],
+        },
+    ) as bos_call_mock:
+        with patch(
+            "sys.argv",
+            [
+                "bos_cli",
+                "memory",
+                "legacy",
+                "archive",
+                "--memory-id",
+                "memory-1",
+                "--blast-radius",
+                "cluster",
+            ],
+        ):
+            main()
+
+    bos_call_mock.assert_called_once_with(
+        "bos://memory/archive",
+        {
+            "memory_id": "memory-1",
+            "replication_factor": 3,
+            "blast_radius": "cluster",
+        },
+    )
+    output = capsys.readouterr().out
+    assert "proposal-memory-1" in output
+    assert "legacy_continuity" in output
+    assert "cluster" in output
+    assert "bos federation approval-show <proposal_id>" in output
+    assert "bos federation approval-submit <proposal_id>" in output
