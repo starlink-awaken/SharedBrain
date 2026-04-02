@@ -215,61 +215,24 @@ class IEnhancedContextInjector(ABC):
 def get_knowledge_query_service(
     factgraph: FactGraph, freshness_manager: IFreshnessManager | None = None
 ) -> IKnowledgeQueryService:
-    """
-    获取知识查询服务实例
-
-    Args:
-        factgraph: FactGraph实例
-        freshness_manager: 时效性管理器（可选）
-
-    Returns:
-        知识查询服务实例
-    """
-    from organs.D_KnowledgeIntegration.services.knowledge_query_service import KnowledgeQueryService
-
-    return KnowledgeQueryService(factgraph)
+    """获取知识查询服务实例。"""
+    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
+    return get_service_registry().resolve("IKnowledgeQueryService", factgraph)
 
 
 def get_freshness_manager(factgraph: FactGraph) -> IFreshnessManager:
-    """
-    获取时效性管理器实例
-
-    Args:
-        factgraph: FactGraph实例
-
-    Returns:
-        时效性管理器实例
-    """
-    from organs.D_KnowledgeIntegration.services.freshness.freshness_manager import FreshnessManager
-
-    return FreshnessManager(factgraph)
+    """获取时效性管理器实例。"""
+    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
+    return get_service_registry().resolve("IFreshnessManager", factgraph)
 
 
 def get_pattern_extractor(factgraph: FactGraph) -> IPatternExtractor:
-    """
-    获取模式提取器实例
-
-    Args:
-        factgraph: FactGraph实例
-
-    Returns:
-        模式提取器实例
-    """
-    from organs.D_KnowledgeIntegration.services.pattern.pattern_extractor import PatternExtractor
-
-    return PatternExtractor(factgraph)
+    """获取模式提取器实例。"""
+    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
+    return get_service_registry().resolve("IPatternExtractor", factgraph)
 
 
 def get_behavior_optimizer(factgraph: FactGraph) -> IBehaviorOptimizer:
-    """
-    获取行为优化器实例
-
-    Args:
-        factgraph: FactGraph实例
-
-    Returns:
-        行为优化器实例
-    """
-    from organs.D_KnowledgeIntegration.services.optimize.behavior_optimizer import BehaviorOptimizer
-
-    return BehaviorOptimizer(factgraph)
+    """获取行为优化器实例。"""
+    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
+    return get_service_registry().resolve("IBehaviorOptimizer", factgraph)
