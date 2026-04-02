@@ -17,12 +17,12 @@ tests wire it to real D-Immunity and D-Execution surfaces.
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from organs.D_Governance.organs.governance.collab_protocol import (
+from organs.D_Governance.organs.governance.collaboration.collab_protocol import (
     ChecklistItem,
     PhaseGateReview,
     ProtocolStatus,
 )
-from organs.D_Governance.organs.governance.committee import Committee
+from organs.D_Governance.organs.governance.consensus.committee import Committee
 from organs.D_Governance.organs.execution.workflow_engine import WorkflowEngine, WorkflowPhase
 
 
