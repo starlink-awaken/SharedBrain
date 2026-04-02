@@ -252,6 +252,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 
 - truth objects: `DecisionProposalRecord` / `DecisionRecord`、`ApprovalRequest` / `Decision`、`ApprovalItem`、`FamilyHiveNode` / `DeliberationSession` / `Proposal` / `Vote` / `DeliberationOutcome`、`MemoryExportRecord` / `IdentityTransferPackage` / `EternalArchive`
 - owner domain: `D-Governance` 持有 approval routing、approval queue 与 federation semantics；`D-Memory` 持有 legacy export / transfer / archive / restore truth；CLI / daemon / dashboard / MCP 继续只做 ingress 或 read-model
+- runtime replay owner: `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py` 负责 operator-visible proposal persistence / replay，但不替代 `D-Governance` approval truth
 - blast radius: 默认 `family`；只要升级到 `cluster`，就必须显式携带 governance scope、approval proposal / decision evidence 与 operator-visible receipt
 - seam rules: `surface != truth`、`ingress != ownership`、`approval surface != approval truth`、`legacy continuity != credential transfer`
 

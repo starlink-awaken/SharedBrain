@@ -88,6 +88,7 @@ def test_next_phase_plan_routes_to_current_hive_docs_and_seam_rules() -> None:
         "surface != truth",
         "ingress != ownership",
         "continuity != silent fallback",
+        "runtime replay owner",
     )
     for snippet in required_snippets:
         assert snippet in content

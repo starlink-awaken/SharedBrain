@@ -237,6 +237,11 @@ def test_bos_rpc_passes_through_router_approval_required(monkeypatch):
                 "approval_type": "governance",
                 "governance_scope": "cluster",
                 "required_fields": ["consent_acknowledged", "approval_receipt"],
+                "ownership": {
+                    "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                    "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                    "ingress_surface": "organs/D-Governance/organs/governance/routes/hive.py",
+                },
             }
 
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _ApprovalRequiredRouter)
@@ -260,6 +265,7 @@ def test_bos_rpc_passes_through_router_approval_required(monkeypatch):
     assert payload["approval_type"] == "governance"
     assert payload["governance_scope"] == "cluster"
     assert payload["required_fields"] == ["consent_acknowledged", "approval_receipt"]
+    assert payload["ownership"]["truth_owner"].endswith("voting/approval_router.py")
     assert _ApprovalRequiredRouter.last_uri == "bos://hive/federate/init_round"
 
 
@@ -302,6 +308,11 @@ def test_bos_rpc_hive_approval_required_records_resume_proposal(monkeypatch):
                 "approval_type": "governance",
                 "governance_scope": "cluster",
                 "required_fields": ["consent_acknowledged", "approval_receipt"],
+                "ownership": {
+                    "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                    "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                    "ingress_surface": "organs/D-Governance/organs/governance/routes/hive.py",
+                },
             }
 
     bridge = DurableMessageBridge(EventStore())
@@ -337,6 +348,12 @@ def test_bos_rpc_hive_approval_required_records_resume_proposal(monkeypatch):
         "family-alpha",
         "family-beta",
     ]
+    assert proposal_payload["payload"]["ownership"]["truth_owner"].endswith(
+        "voting/approval_router.py"
+    )
+    assert proposal_payload["payload"]["ownership"]["ingress_surface"].endswith(
+        "governance/routes/hive.py"
+    )
     assert _HiveApprovalRouter.last_uri == "bos://hive/federate/init_round"
 
 
@@ -665,6 +682,11 @@ def test_approval_pending_show_returns_specific_proposal(monkeypatch):
                 "approval_type": "governance",
                 "governance_scope": "cluster",
                 "required_fields": ["consent_acknowledged", "approval_receipt"],
+                "ownership": {
+                    "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                    "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                    "ingress_surface": "organs/D-Governance/organs/governance/routes/hive.py",
+                },
             },
             "approval_required": True,
         },
@@ -682,3 +704,7 @@ def test_approval_pending_show_returns_specific_proposal(monkeypatch):
         "consent_acknowledged",
         "approval_receipt",
     ]
+    assert payload["proposal"]["ownership"]["truth_owner"].endswith("voting/approval_router.py")
+    assert payload["proposal"]["ownership"]["runtime_owner"].endswith(
+        "infrastructure/bos_daemon/control_plane.py"
+    )

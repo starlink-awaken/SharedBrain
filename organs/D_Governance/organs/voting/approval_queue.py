@@ -572,6 +572,33 @@ class ApprovalQueue(BaseMembrane):
                     return item
         return None
 
+    def restore_pending(self, action_id: str) -> bool:
+        """Restore a terminal item to pending for ingress-layer compensation."""
+        with self._lock:
+            pending = self._queue.get(action_id)
+            if pending is not None:
+                return pending.status == _STATUS_PENDING
+
+            for index in range(len(self._history) - 1, -1, -1):
+                item = self._history[index]
+                if item.id != action_id:
+                    continue
+                if item.status not in {
+                    _STATUS_APPROVED,
+                    _STATUS_REJECTED,
+                    _STATUS_VETOED,
+                    _STATUS_EXPIRED,
+                }:
+                    return False
+                del self._history[index]
+                item.status = _STATUS_PENDING
+                item.approver = None
+                item.resolution_reason = None
+                item.updated_at = datetime.now(UTC)
+                self._queue[action_id] = item
+                return True
+        return False
+
     def get_queue_stats(self) -> dict[str, Any]:
         """Return statistics about the approval queue."""
         with self._lock:

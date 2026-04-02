@@ -33,19 +33,25 @@ class HiveRouter(BaseGovernanceRouter):
 
     def _get_hive_network(self) -> Any:
         if self._hive_network is None:
-            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.federation.family_hive"
+            )
             self._hive_network = mod.FamilyHiveNetwork()
         return self._hive_network
 
     def _get_cross_twin_memory(self) -> Any:
         if self._cross_twin_memory is None:
-            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.federation.family_hive"
+            )
             self._cross_twin_memory = mod.CrossTwinMemory()
         return self._cross_twin_memory
 
     def _get_delegation_manager(self) -> Any:
         if self._delegation_manager is None:
-            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.federation.family_hive"
+            )
             self._delegation_manager = mod.DelegationChainManager(
                 _hive_network=self._get_hive_network()
             )
@@ -53,19 +59,25 @@ class HiveRouter(BaseGovernanceRouter):
 
     def _get_deliberation(self) -> Any:
         if self._deliberation is None:
-            mod = importlib.import_module("organs.D_Governance.organs.collective_mind")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.collaboration.collective_mind"
+            )
             self._deliberation = mod.MultiTwinDeliberation()
         return self._deliberation
 
     def _get_federated_learning(self) -> Any:
         if self._federated_learning is None:
-            mod = importlib.import_module("organs.D_Governance.organs.collective_mind")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.collaboration.collective_mind"
+            )
             self._federated_learning = mod.FederatedLearning()
         return self._federated_learning
 
     def _get_emergent_intelligence(self) -> Any:
         if self._emergent_intelligence is None:
-            mod = importlib.import_module("organs.D_Governance.organs.collective_mind")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.collaboration.collective_mind"
+            )
             self._emergent_intelligence = mod.EmergentIntelligence()
         return self._emergent_intelligence
 
@@ -117,7 +129,9 @@ class HiveRouter(BaseGovernanceRouter):
             "participants": list(getattr(session, "participants", [])),
             "participant_count": len(getattr(session, "participants", [])),
             "proposals": proposals,
+            "proposal_count": len(proposals),
             "votes": votes,
+            "vote_count": len(votes),
             "status": status,
             "consensus_mode": consensus_mode,
             "created_at": getattr(session, "created_at", None),
@@ -190,11 +204,18 @@ class HiveRouter(BaseGovernanceRouter):
             "approval_type": "governance",
             "governance_scope": "cluster",
             "required_fields": ["consent_acknowledged", "approval_receipt"],
+            "ownership": {
+                "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                "ingress_surface": "organs/D-Governance/organs/governance/routes/hive.py",
+            },
         }
 
     async def _members_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
         try:
-            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.federation.family_hive"
+            )
             network = self._get_hive_network()
             params = params or {}
 
@@ -232,7 +253,9 @@ class HiveRouter(BaseGovernanceRouter):
 
     async def _share_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
         try:
-            mod = importlib.import_module("organs.D_Governance.organs.family_hive")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.federation.family_hive"
+            )
             memory = self._get_cross_twin_memory()
             params = params or {}
 
@@ -307,7 +330,9 @@ class HiveRouter(BaseGovernanceRouter):
 
     async def _deliberate_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
         try:
-            mod = importlib.import_module("organs.D_Governance.organs.collective_mind")
+            mod = importlib.import_module(
+                "organs.D_Governance.organs.governance.collaboration.collective_mind"
+            )
             collective = self._get_deliberation()
             params = params or {}
 
