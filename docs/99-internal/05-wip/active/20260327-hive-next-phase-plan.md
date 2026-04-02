@@ -260,7 +260,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 
 - cluster-scope `bos://hive/federate/*` 动作会稳定产出 `approval_required` 与可追踪 proposal truth
 - `GET /approval/pending`、`GET /approval/pending/{proposal_id}`、`POST /approval/submit` 与 `bos federation approval-*` surfaces 共同收敛到同一条 approval journey
-- `bos://memory/export|transfer|archive|restore` 的 blast radius / governance gate 与 `D-Memory` policy 语义保持一致
+- `bos://memory/export|transfer|archive|restore` 的 blast radius / governance gate 与 `D-Memory` policy 语义保持一致，并在 `cluster` 上复用同一条 `approval_required → approval_receipt` journey
 - federation / legacy follow-up work 只消费 `D-Continuity` continuity artifacts，不回退成 `surface-owned` 状态
 - packet docs、active glossary 与 release checklist 对该 slice 使用同一套 owner domain / truth object / blast radius 词汇
 

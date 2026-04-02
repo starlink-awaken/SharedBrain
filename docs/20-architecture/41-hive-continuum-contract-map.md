@@ -179,7 +179,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - `D-Memory` owns export / transfer / archive / restore semantics and the policy gates around them
 - continuity is transferable; credentials are not
 - archival continuity must remain governed, auditable, and policy-aware
-- default blast radius is `node`; `family` transfer / restore stays policy-gated; `cluster` archive / restore needs separate approval
+- default blast radius is `node`; `family` transfer / restore stays policy-gated; `cluster` export / transfer / archive / restore must surface `approval_required` and replay with an operator-visible `approval_receipt`
 - legacy follow-up slices reuse typed continuity discipline from `D-Continuity`, but export / restore truth remains in `D-Memory`
 
 ### 4.5 Approval control-plane journey
@@ -190,7 +190,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - live split for the current approval journey is explicit:
   - truth owner: `organs/D-Governance/organs/voting/approval_router.py`
   - runtime replay owner: `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py`
-  - ingress surfaces: `organs/D-Governance/organs/governance/routes/hive.py`, `organs/D-Governance/organs/governance/routes/approval.py`, daemon `/approval/*`, CLI approval commands
+  - ingress surfaces: `organs/D-Governance/organs/governance/routes/hive.py`, `organs/D-Governance/organs/governance/routes/approval.py`, `organs/D-Memory/organs/uri_registrar.py`, daemon `/approval/*`, CLI approval commands
 - cluster-scope federation or legacy actions must flow through explicit proposal / decision records rather than hidden booleans or implicit cache state
 
 ## 5. Cross-seam invariants

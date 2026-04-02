@@ -118,6 +118,32 @@ async def test_memory_legacy_transfer_handler_requires_governance_for_family_app
 
 
 @pytest.mark.asyncio
+async def test_memory_legacy_export_handler_returns_approval_required_for_cluster_scope() -> None:
+    router = _FakeRouter()
+
+    register_memory_routes(router)
+    handler = router.routes["memory"]["export"]
+
+    result = await handler(
+        "bos://memory/export",
+        {
+            "user_id": "user-1",
+            "category": "knowledge",
+            "format": "markdown",
+            "blast_radius": "cluster",
+        },
+    )
+
+    assert result["status"] == "approval_required"
+    assert result["approval_type"] == "legacy_continuity"
+    assert result["governance_scope"] == "cluster"
+    assert result["blast_radius"] == "cluster"
+    assert result["required_fields"] == ["approval_receipt"]
+    assert result["ownership"]["truth_owner"].endswith("voting/approval_router.py")
+    assert result["ownership"]["ingress_surface"].endswith("organs/D-Memory/organs/uri_registrar.py")
+
+
+@pytest.mark.asyncio
 async def test_memory_legacy_transfer_handler_rejects_credential_packages() -> None:
     router = _FakeRouter()
 
@@ -179,3 +205,63 @@ async def test_memory_legacy_archive_and_restore_handlers_gate_family_scope() ->
     assert restored["status"] == "success"
     assert restored["data"]["memory_id"] == "memory-1"
     assert restored["policy"]["requested_blast_radius"] == "family"
+
+
+@pytest.mark.asyncio
+async def test_memory_legacy_restore_handler_accepts_cluster_receipt() -> None:
+    router = _FakeRouter()
+
+    register_memory_routes(router)
+    archive_handler = router.routes["memory"]["archive"]
+    restore_handler = router.routes["memory"]["restore"]
+
+    archived = await archive_handler(
+        "bos://memory/archive",
+        {
+            "memory_id": "memory-1",
+            "replication_factor": 5,
+        },
+    )
+    restored = await restore_handler(
+        "bos://memory/restore",
+        {
+            "archive_id": archived["data"]["archive_id"],
+            "blast_radius": "cluster",
+            "approval_receipt": "decision-1",
+        },
+    )
+
+    assert archived["status"] == "success"
+    assert restored["status"] == "success"
+    assert restored["data"]["memory_id"] == "memory-1"
+    assert restored["policy"]["requested_blast_radius"] == "cluster"
+    assert restored["policy"]["governed"] is True
+
+
+@pytest.mark.asyncio
+async def test_memory_legacy_restore_handler_does_not_bypass_cluster_receipt_with_explicit_approval() -> None:
+    router = _FakeRouter()
+
+    register_memory_routes(router)
+    archive_handler = router.routes["memory"]["archive"]
+    restore_handler = router.routes["memory"]["restore"]
+
+    archived = await archive_handler(
+        "bos://memory/archive",
+        {
+            "memory_id": "memory-1",
+            "replication_factor": 5,
+        },
+    )
+    blocked = await restore_handler(
+        "bos://memory/restore",
+        {
+            "archive_id": archived["data"]["archive_id"],
+            "blast_radius": "cluster",
+            "explicit_approval": True,
+        },
+    )
+
+    assert archived["status"] == "success"
+    assert blocked["status"] == "approval_required"
+    assert blocked["required_fields"] == ["approval_receipt"]

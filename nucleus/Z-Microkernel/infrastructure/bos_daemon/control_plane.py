@@ -497,7 +497,13 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
         original = proposal_data.get("payload", {})
         uri = original.get("uri", "")
         params = dict(original.get("params", {}))
-        if uri.startswith("bos://hive/federate/"):
+        required_fields = original.get("required_fields", [])
+        normalized_required_fields = (
+            [field for field in required_fields if isinstance(field, str) and field]
+            if isinstance(required_fields, list)
+            else []
+        )
+        if "approval_receipt" in normalized_required_fields:
             params["approval_receipt"] = decision_id
 
         router_inst = _api._get_router()
