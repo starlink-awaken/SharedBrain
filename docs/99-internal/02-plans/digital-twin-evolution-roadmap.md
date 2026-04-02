@@ -12,6 +12,8 @@ Summary: SharedBrain 数字分身从"AI工作台"到"第二生命"的体系化�
 
 ## 附录 C：P5–P8 Sprint 完成状态
 
+> Historical note: 这是战略快照 / 已完成路线图记录，不是当前 runtime source of truth。当前实现与 owner / truth / blast-radius 语义以 `docs/20-architecture/40-vnext-layer-model.md`、`41-hive-continuum-contract-map.md`、`42-semantic-physical-mapping-matrix.md` 和 active docs 为准。
+
 > 更新于 2026-03-27，以下各阶段均已实现并合入 main 分支。
 
 | 阶段 | 提交 | 状态 | 说明 |
@@ -202,11 +204,11 @@ Step 4: 语音交互状态机
 Step 1: 定义 Control Interface Contract
         → nucleus/Z-Spore/interfaces/control_interface.py
 Step 2: 实现审批队列 (ApprovalQueue)
-        → organs/D-Governance/organs/approval_queue.py
+        → organs/D-Governance/organs/voting/approval_queue.py
 Step 3: 实现否决机制 (UserVeto)
-        → organs/D-Governance/organs/user_veto.py
+        → organs/D-Governance/organs/governance/review/user_veto.py
 Step 4: 实现 Kill Switch
-        → organs/D-Governance/organs/emergency_stop.py
+        → organs/D-Governance/organs/governance/emergency/emergency_stop.py
 Step 5: XAI 决策解释 → 用户操作界面
         → bos xai → 用户可点击"否决"
 ```
@@ -361,12 +363,12 @@ P7.1.3 自我改进 (4周)
 
 ```
 P7.2.1 审批流强化 (2周)
-├── approval_queue.py — 高风险操作审批
+├── voting/approval_queue.py — 高风险操作审批
 ├── human_in_the_loop.py — 人工确认机制
 └── risk_classifier.py — 风险分级
 
 P7.2.2 紧急控制 (2周)
-├── emergency_stop.py — 一键停止所有活动
+├── governance/emergency/emergency_stop.py — 一键停止所有活动
 ├── action_rollback.py — 操作回滚
 └── audit_friendly.py — 完整操作日志
 ```

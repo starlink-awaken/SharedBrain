@@ -64,6 +64,33 @@ def _load_trace_integrator():
 _trace_integrator: Any = None
 
 
+def _unresolved_route_error(
+    *,
+    uri: str,
+    message: str,
+    domain: str = "",
+    resource: str = "",
+    action: str = "",
+) -> dict[str, Any]:
+    """Return a machine-readable unresolved-route error contract."""
+    detail = {
+        "reason": "route_unresolved",
+        "uri": uri,
+    }
+    if domain:
+        detail["domain"] = domain
+    if resource:
+        detail["resource"] = resource
+    if action:
+        detail["action"] = action
+    return {
+        "status": "error",
+        "code": "uri_unresolved",
+        "message": message,
+        "detail": detail,
+    }
+
+
 def _get_trace_integrator() -> Any:
     """Instantiate TraceIntegrator lazily to avoid import-time side effects."""
     global _trace_integrator
@@ -592,7 +619,14 @@ class URIRouter:
 
                 if handler is None:
                     _error = f"Resource not found for URI: {uri}"
-                    return {"status": "error", "message": _error}
+                    parsed = BOSUri.parse(uri)
+                    return _unresolved_route_error(
+                        uri=uri,
+                        message=_error,
+                        domain=str(parsed.domain),
+                        resource=str(parsed.resource),
+                        action=str(getattr(parsed, "action", "") or ""),
+                    )
 
                 # [PB-5] Robust execution
                 _log.info(f"[URIRouter] Executing handler for {uri}...")
@@ -623,7 +657,14 @@ class URIRouter:
 
             except (ImportError, KeyError) as e:
                 _error = str(e)
-                return {"status": "error", "message": f"Failed to resolve URI: {str(e)}"}
+                parsed = BOSUri.parse(uri)
+                return _unresolved_route_error(
+                    uri=uri,
+                    message=f"Failed to resolve URI: {str(e)}",
+                    domain=str(parsed.domain),
+                    resource=str(parsed.resource),
+                    action=str(getattr(parsed, "action", "") or ""),
+                )
             except Exception as e:  # noqa: BLE001
                 _error = str(e)
                 return {"status": "error", "message": f"Handler raised exception: {str(e)}"}

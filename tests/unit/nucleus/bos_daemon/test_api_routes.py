@@ -89,6 +89,7 @@ class TestHealthEndpoint:
         data = client.get("/health").json()
         assert "components" in data
         assert "daemon" in data["components"]
+        assert "control_plane" in data["components"]
 
     def test_health_mcp_component_uses_current_default_port(self, client):
         data = client.get("/health").json()
@@ -139,6 +140,18 @@ class TestHealthEndpoint:
         db_path = data["components"]["database"]["path"]
         assert db_path.endswith("/data/db/organs/core/discovery.db")
         assert "/nucleus/Z-Microkernel/infrastructure/data/" not in db_path
+
+    def test_health_reports_control_plane_posture(self, client):
+        data = client.get("/health").json()
+        control_plane = data["components"]["control_plane"]
+
+        assert control_plane["status"] == "healthy"
+        assert control_plane["gate_mode"] == "opt_in"
+        assert control_plane["default_behavior_without_envelope"] == "pass_through"
+        assert control_plane["execution_fallback_mode"] == "explicit_only"
+        assert control_plane["allowed_fallback_uris"] == [
+            "bos://execution/swarm/governance_action"
+        ]
 
     def test_check_workers_without_service_nodes_table_returns_healthy_standalone(self, tmp_path):
         import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
@@ -232,6 +245,14 @@ class TestStatusEndpoint:
         data = client.get("/status").json()
         assert "uptime_seconds" in data
 
+    def test_status_includes_control_plane_component(self, client):
+        data = client.get("/status").json()
+        control_plane = data["components"]["control_plane"]
+
+        assert control_plane["gate_mode"] == "opt_in"
+        assert control_plane["default_behavior_without_envelope"] == "pass_through"
+        assert control_plane["execution_fallback_mode"] == "explicit_only"
+
 
 def test_api_default_mcp_port_matches_cli_contract() -> None:
     from bin.bos_cli import daemon_cmd as daemon_cmd_module
@@ -317,7 +338,18 @@ class TestRpcEndpoint:
         class _RouterStub:
             @classmethod
             async def call(cls, uri: str, params: dict | None = None):
-                return {"status": "error", "message": "Resource 'swarm' not found"}
+                return {
+                    "status": "error",
+                    "code": "uri_unresolved",
+                    "message": "Resource 'swarm' not found",
+                    "detail": {
+                        "reason": "route_unresolved",
+                        "uri": uri,
+                        "domain": "execution",
+                        "resource": "swarm",
+                        "action": "governance_action",
+                    },
+                }
 
         async def _fake_fallback(uri: str, params: dict[str, object]) -> dict[str, object]:
             assert uri == "bos://execution/swarm/governance_action"
@@ -359,7 +391,95 @@ class TestRpcEndpoint:
                 "last_action": "FREEZE",
                 "last_reason": "manual freeze",
             },
+            "meta": {
+                "dispatch_path": "execution_coordinator_fallback",
+            },
         }
+
+    def test_rpc_non_allowlisted_execution_uri_does_not_use_execution_fallback(
+        self, client, monkeypatch
+    ):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon import rpc_dispatcher
+
+        class _RouterStub:
+            @classmethod
+            async def call(cls, uri: str, params: dict | None = None):
+                return {
+                    "status": "error",
+                    "code": "uri_unresolved",
+                    "message": "Resource 'task' not found",
+                    "detail": {
+                        "reason": "route_unresolved",
+                        "uri": uri,
+                        "domain": "execution",
+                        "resource": "task",
+                        "action": "list",
+                    },
+                }
+
+        async def _unexpected_fallback(uri: str, params: dict[str, object]) -> dict[str, object]:
+            raise AssertionError(f"fallback should not be used for {uri}")
+
+        monkeypatch.setattr(_api_mod, "_get_router", lambda: _RouterStub)
+        monkeypatch.setattr(rpc_dispatcher, "_fallback_execution_dispatch", _unexpected_fallback)
+
+        resp = client.post(
+            "/bos/rpc",
+            json={"uri": "bos://execution/task/list", "params": {}},
+        )
+
+        assert resp.status_code == 200
+        payload = resp.json()
+        assert payload["status"] == "error"
+        assert payload["code"] == "rpc_dispatch_error"
+        assert payload["detail"]["raw_result"]["code"] == "uri_unresolved"
+        assert payload["detail"]["raw_result"]["message"] == "Resource 'task' not found"
+
+    def test_rpc_allowlisted_business_error_does_not_trigger_execution_fallback(
+        self, client, monkeypatch
+    ):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon import rpc_dispatcher
+
+        class _RouterStub:
+            @classmethod
+            async def call(cls, uri: str, params: dict | None = None):
+                return {
+                    "status": "error",
+                    "code": "governance_conflict",
+                    "message": "Resource 'worker-1' already frozen",
+                    "detail": {
+                        "reason": "already_frozen",
+                        "worker_id": "worker-1",
+                    },
+                }
+
+        async def _unexpected_fallback(uri: str, params: dict[str, object]) -> dict[str, object]:
+            raise AssertionError(f"fallback should not be used for business error {uri}")
+
+        monkeypatch.setattr(_api_mod, "_get_router", lambda: _RouterStub)
+        monkeypatch.setattr(rpc_dispatcher, "_fallback_execution_dispatch", _unexpected_fallback)
+
+        resp = client.post(
+            "/bos/rpc",
+            json={
+                "uri": "bos://execution/swarm/governance_action",
+                "params": {
+                    "worker_id": "worker-1",
+                    "action": "freeze",
+                    "actor_id": "governance-core",
+                    "reason": "manual freeze",
+                },
+            },
+        )
+
+        assert resp.status_code == 200
+        payload = resp.json()
+        assert payload["status"] == "error"
+        assert payload["code"] == "rpc_dispatch_error"
+        assert payload["detail"]["raw_result"]["code"] == "governance_conflict"
+        assert payload["detail"]["raw_result"]["message"] == "Resource 'worker-1' already frozen"
 
     def test_rpc_error_exposes_top_level_runtime_contract(self, client):
         resp = client.post(

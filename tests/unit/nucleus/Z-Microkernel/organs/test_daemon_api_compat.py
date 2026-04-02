@@ -74,6 +74,58 @@ def test_legacy_call_endpoint_accepts_payload(monkeypatch):
     assert _RouterStub.last_params == {"goal": "test compat"}
 
 
+def test_legacy_call_allowlisted_unresolved_route_uses_execution_fallback(monkeypatch):
+    from nucleus.Z_Microkernel.infrastructure.bos_daemon import rpc_dispatcher
+
+    class _UnresolvedRouter:
+        @classmethod
+        async def call(cls, uri: str, params: dict | None = None):
+            return {
+                "status": "error",
+                "code": "uri_unresolved",
+                "message": "Resource 'swarm' not found",
+                "detail": {
+                    "reason": "route_unresolved",
+                    "uri": uri,
+                    "domain": "execution",
+                    "resource": "swarm",
+                    "action": "governance_action",
+                },
+            }
+
+    async def _fake_fallback(uri: str, params: dict | None = None):
+        return {
+            "status": "success",
+            "data": {
+                "worker_id": params["worker_id"],
+                "governance_status": "FROZEN",
+            },
+        }
+
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _UnresolvedRouter)
+    monkeypatch.setattr(rpc_dispatcher, "_fallback_execution_dispatch", _fake_fallback)
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/call",
+        json={
+            "uri": "bos://execution/swarm/governance_action",
+            "payload": {
+                "worker_id": "worker-1",
+                "action": "freeze",
+                "actor_id": "governance-core",
+                "reason": "manual freeze",
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "success"
+    assert payload["meta"]["dispatch_path"] == "execution_coordinator_fallback"
+    assert payload["data"]["worker_id"] == "worker-1"
+
+
 def test_bos_rpc_endpoint_still_accepts_params(monkeypatch):
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
 

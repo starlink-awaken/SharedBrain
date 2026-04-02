@@ -224,6 +224,18 @@ def _maybe_gate_control_plane_execution(
 # ---------------------------------------------------------------------------
 
 
+def get_control_plane_posture() -> dict[str, Any]:
+    """Return the frozen daemon control-plane posture for docs and health surfaces."""
+    return {
+        "status": "healthy",
+        "gate_mode": "opt_in",
+        "scope": "bos://execution/*",
+        "default_behavior_without_envelope": "pass_through",
+        "execution_fallback_mode": "explicit_only",
+        "allowed_fallback_uris": ["bos://execution/swarm/governance_action"],
+    }
+
+
 def stage_router_approval_proposal(
     *,
     uri: str,

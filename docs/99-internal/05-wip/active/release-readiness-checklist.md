@@ -105,6 +105,7 @@ Tags:
 - [ ] `GET /approval/pending`、`GET /approval/pending/{proposal_id}`、`POST /approval/submit` 与 `bos federation approval-*` surfaces 已明确为 ingress/read-model，而不是 truth store
 - [ ] cluster-scope federation / legacy actions 需要显式 proposal / decision evidence 的规则已写明
 - [ ] validation bundle 已冻结到 governance / legacy focused tests 与 current-state packet validation
+- [ ] daemon control-plane posture (`gate_mode = opt_in`, `default_behavior_without_envelope = pass_through`, `execution_fallback_mode = explicit_only`) 已冻结，并与 `/health` / `/status` surface 一致
 
 ## 6. Implementation Readiness Gate
 
