@@ -15,8 +15,8 @@
 - [x] Task: Implement the "Trust-Auto-Load" (9aed3e8) decision logic.
     - [ ] High Trust -> Auto-Reload path.
     - [ ] Medium Trust -> `CommitteeHall` path.
-- [ ] Task: TDD - Verify that low-reputation genes are discarded.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Reception' (Protocol in workflow.md)
+- [x] Task: TDD - Verify that low-reputation (36633ad) genes are discarded.
+- [~] Task: Conductor - User Manual Verification .Phase 2: Reception' (Protocol in workflow.md)
 
 ## Phase 3: Evolution Loop Integration
 - [ ] Task: Bridge `SporeDistiller` with `GeneGossipTransmitter`.
