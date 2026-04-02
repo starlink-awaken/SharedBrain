@@ -6,7 +6,6 @@ Layer: D-Excretion
 Summary: Waste elimination domain — archive management, knowledge distillation, garbage collection, lysosome protocol
 Authority: organs/D-Excretion/AGENTS.md
 ---
-"""
 
 from __future__ import annotations
 
@@ -18,10 +17,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, Init)}
 # 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
 # =============================================================================
-from organs.D_Excretion.organs.archive_manager import ArchiveManager
-from organs.D_Excretion.organs.garbage_collector import GarbageCollector
-from organs.D_Excretion.organs.knowledge_distiller import KnowledgeDistiller
-from organs.D_Excretion.organs.lysosome_protocol import LysosomeProtocol
+from organs.D_Excretion.organs.archiving import ArchiveManager
+from organs.D_Excretion.organs.gc import GarbageCollector
+from organs.D_Excretion.organs.distillation import KnowledgeDistiller
+from organs.D_Excretion.organs.lifecycle import LysosomeProtocol
 
 __all__ = [
     "ArchiveManager",
@@ -29,3 +28,4 @@ __all__ = [
     "KnowledgeDistiller",
     "LysosomeProtocol",
 ]
+"""
