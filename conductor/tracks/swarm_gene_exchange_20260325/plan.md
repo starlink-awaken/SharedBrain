@@ -12,7 +12,7 @@
 ## Phase 2: Secure Reception & Trust Filtering
 - [x] Task: Implement `GeneReceiver` (36633ad) in `organs/D_Gateway/organs/gene_receiver.py`.
     - [ ] Verify sender identity and check `ReputationLedger`.
-- [ ] Task: Implement the "Trust-Auto-Load" decision logic.
+- [x] Task: Implement the "Trust-Auto-Load" (9aed3e8) decision logic.
     - [ ] High Trust -> Auto-Reload path.
     - [ ] Medium Trust -> `CommitteeHall` path.
 - [ ] Task: TDD - Verify that low-reputation genes are discarded.
