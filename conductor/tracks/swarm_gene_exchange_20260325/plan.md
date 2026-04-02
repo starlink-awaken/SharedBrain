@@ -19,7 +19,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2 (8bb5791): Reception' (Protocol in workflow.md)
 
 ## Phase 3: Evolution Loop Integration
-- [ ] Task: Bridge `SporeDistiller` with `GeneGossipTransmitter`.
+- [~] Task: Bridge `SporeDistiller` with `GeneGossipTransmitter`.
     - [ ] Trigger broadcast automatically after a successful 'Reverse Transcription'.
 - [ ] Task: Bridge `GeneReceiver` with `HotLoader` and `InstanceSurgeon`.
     - [ ] Ensure atomic writing to `Z-Spore/archetypes/cells/` before reload.
