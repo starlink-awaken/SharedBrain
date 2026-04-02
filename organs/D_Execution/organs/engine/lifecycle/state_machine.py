@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import logging
 from threading import RLock
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
+    pass
 
 
 _log = logging.getLogger(__name__)

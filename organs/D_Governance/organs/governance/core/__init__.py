@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 from .governance_engine import (
+    ConflictResolution,
     GovernanceEngine,
     GovernancePolicy,
-    ConflictResolution,
-    PolicyType,
     PolicyStatus,
+    PolicyType,
     Priority,
 )
 

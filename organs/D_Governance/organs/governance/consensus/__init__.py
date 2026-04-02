@@ -1,24 +1,24 @@
 """Consensus mechanism, committee, and committee hall."""
 from __future__ import annotations
 
-from .consensus_mechanism import (
-    ConsensusMechanism,
-    DecisionStatus,
-    DecisionResult,
-    VoteTally,
-)
+from .ai_assisted_committee import AIAssistedCommittee, ProposalAnalysis, VoteRecommendation
 from .committee import (
     Committee,
     CommitteeCharter,
     CommitteeFactory,
     CommitteeRole,
+    DecisionAuthority,
     DeliberationItem,
     DeliberationResult,
-    DecisionAuthority,
     RoleType,
 )
-from .committee_hall import CommitteeHall, RFC, RFCStatus, DecisionMode
-from .ai_assisted_committee import AIAssistedCommittee, ProposalAnalysis, VoteRecommendation
+from .committee_hall import RFC, CommitteeHall, DecisionMode, RFCStatus
+from .consensus_mechanism import (
+    ConsensusMechanism,
+    DecisionResult,
+    DecisionStatus,
+    VoteTally,
+)
 
 __all__ = [
     "ConsensusMechanism",

@@ -196,7 +196,7 @@ def get_safe_execution_globals(print_fn: Any | None = None) -> dict[str, object]
         Dictionary with '__builtins__' key mapped to SAFE_BUILTINS
 
     Example:
-        >>> from organs.D-Execution.organs.security_utils import get_safe_execution_globals
+        >>> from organs.D_Execution.organs.security_utils import get_safe_execution_globals
         >>> globals_dict = get_safe_execution_globals()
         >>> exec(code, globals_dict, local_ns)
     """

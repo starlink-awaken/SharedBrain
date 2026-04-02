@@ -32,6 +32,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+
 # Local permission types (adapted from Z-Core law layer via facade pattern)
 class PermissionAction(StrEnum):
     """Canonical set of permission actions."""

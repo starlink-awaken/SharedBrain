@@ -20,11 +20,11 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-
 # Re-export the refactored class and singleton
 from organs.D_Execution.organs.engine.dispatch.coordinator import (
     Coordinator as Coordinator,
+)
+from organs.D_Execution.organs.engine.dispatch.coordinator import (
     ExecutionCoordinator as ExecutionCoordinator,
 )
 
@@ -33,6 +33,8 @@ _log = logging.getLogger(__name__)
 # Re-export fallback classes for any code that imports them directly
 from organs.D_Execution.organs.engine.dispatch.coordinator import (
     _FallbackAgentOrchestrator as _FallbackAgentOrchestrator,
+)
+from organs.D_Execution.organs.engine.dispatch.coordinator import (
     _FallbackToolDispatcher as _FallbackToolDispatcher,
 )
 

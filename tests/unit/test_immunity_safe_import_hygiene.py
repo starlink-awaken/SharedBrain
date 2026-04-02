@@ -60,20 +60,20 @@ def test_immunity_safe_unit_tests_use_local_bootstrap_without_root_path_injectio
 
 def test_immunity_safe_unit_tests_import_cleanly_via_package_paths() -> None:
     package_imports = (
-        "tests.unit.organs.D-Immunity.test_audit_ledger",
-        "tests.unit.organs.D-Immunity.test_bayesian_updater",
-        "tests.unit.organs.D-Immunity.test_behavioral_fingerprint",
-        "tests.unit.organs.D-Immunity.test_causality_resonance_coverage",
-        "tests.unit.organs.D-Immunity.test_devil_audit_gate",
-        "tests.unit.organs.D-Immunity.test_error_paths",
-        "tests.unit.organs.D-Immunity.test_immunity_basemembrane",
-        "tests.unit.organs.D-Immunity.test_phagocyte_audit",
-        "tests.unit.organs.D-Immunity.test_resource_guard",
-        "tests.unit.organs.D-Immunity.test_rbac_module",
-        "tests.unit.organs.D-Immunity.test_rule_engine",
-        "tests.unit.organs.D-Immunity.test_runtime_call_tracker",
-        "tests.unit.organs.D-Immunity.test_self_healer",
-        "tests.unit.organs.D-Immunity.test_m2_security_reliability",
+        "tests.unit.organs.D_Immunity.test_audit_ledger",
+        "tests.unit.organs.D_Immunity.test_bayesian_updater",
+        "tests.unit.organs.D_Immunity.test_behavioral_fingerprint",
+        "tests.unit.organs.D_Immunity.test_causality_resonance_coverage",
+        "tests.unit.organs.D_Immunity.test_devil_audit_gate",
+        "tests.unit.organs.D_Immunity.test_error_paths",
+        "tests.unit.organs.D_Immunity.test_immunity_basemembrane",
+        "tests.unit.organs.D_Immunity.test_phagocyte_audit",
+        "tests.unit.organs.D_Immunity.test_resource_guard",
+        "tests.unit.organs.D_Immunity.test_rbac_module",
+        "tests.unit.organs.D_Immunity.test_rule_engine",
+        "tests.unit.organs.D_Immunity.test_runtime_call_tracker",
+        "tests.unit.organs.D_Immunity.test_self_healer",
+        "tests.unit.organs.D_Immunity.test_m2_security_reliability",
     )
 
     for module_name in package_imports:

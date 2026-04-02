@@ -19,8 +19,8 @@ import uuid  # noqa: F401
 from abc import abstractmethod
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.facades import get_path_resolver
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 resolver = get_path_resolver()
 from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry
@@ -165,7 +165,7 @@ class ArterialOrchestrator(BaseMembrane):
 
     def _get_symphony_runner(self) -> Any:
         if hasattr(self, "_symphony_runner"):
-            return getattr(self, "_symphony_runner")
+            return self._symphony_runner
         from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
 
         self._symphony_runner: Any = SymphonyProtocolRunner(self)

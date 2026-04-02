@@ -35,8 +35,8 @@ def test_monitoring_unit_tests_use_local_bootstrap_without_root_path_injection()
 
 def test_monitoring_unit_tests_import_cleanly_via_package_paths() -> None:
     package_imports = (
-        "tests.unit.organs.D-Monitoring.test_alerting_core",
-        "tests.unit.organs.D-Monitoring.test_prometheus_bridge",
+        "tests.unit.organs.D_Monitoring.test_alerting_core",
+        "tests.unit.organs.D_Monitoring.test_prometheus_bridge",
     )
 
     for module_name in package_imports:

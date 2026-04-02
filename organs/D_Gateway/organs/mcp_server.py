@@ -53,8 +53,8 @@ class BosMcpServer(BaseMembrane):
         列出所有作为 MCP Tool 暴露的能力。
         从配置目录加载技能定义。
         """
-        from dataclasses import dataclass
         import json
+        from dataclasses import dataclass
 
         @dataclass
         class McpTool:

@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from enum import Enum, auto
-from typing import Any, ClassVar, Dict, List, Optional, Protocol, runtime_checkable
+from typing import Any, ClassVar, Protocol, runtime_checkable
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ class DecisionResult:
     """Result of a governance decision."""
     decision_id: str
     status: DecisionStatus
-    metadata: Dict[str, Any]
+    metadata: dict[str, Any]
 
 
 @dataclass
@@ -51,7 +51,7 @@ class PermissionCheck:
 class IConsensusMechanism(Protocol):
     """Protocol for consensus mechanisms."""
 
-    async def propose(self, proposal: Dict[str, Any]) -> DecisionResult:
+    async def propose(self, proposal: dict[str, Any]) -> DecisionResult:
         """Propose a decision."""
         ...
 
@@ -73,11 +73,11 @@ class IPermissionChecker(Protocol):
 class IDecisionAuditor(Protocol):
     """Protocol for decision auditing."""
 
-    async def record(self, decision_id: str, event: str, metadata: Dict[str, Any]) -> None:
+    async def record(self, decision_id: str, event: str, metadata: dict[str, Any]) -> None:
         """Record an audit event."""
         ...
 
-    async def get_trail(self, decision_id: str) -> List[Dict[str, Any]]:
+    async def get_trail(self, decision_id: str) -> list[dict[str, Any]]:
         """Get audit trail for a decision."""
         ...
 
@@ -197,7 +197,7 @@ class GovernanceFacade:
     async def submit_decision(
         self,
         decision_type: str,
-        payload: Dict[str, Any],
+        payload: dict[str, Any],
         timeout_ms: int = 5000
     ) -> DecisionResult:
         """Submit a decision for governance processing.
@@ -235,7 +235,7 @@ class GovernanceFacade:
             metadata={"fallback": True}
         )
 
-    async def audit_decision(self, decision_id: str) -> List[Dict[str, Any]]:
+    async def audit_decision(self, decision_id: str) -> list[dict[str, Any]]:
         """Get audit trail for a decision.
 
         Args:
@@ -248,7 +248,7 @@ class GovernanceFacade:
 
         if auditor is not None:
             try:
-                trail: List[Dict[str, Any]] = await auditor.get_trail(decision_id)
+                trail: list[dict[str, Any]] = await auditor.get_trail(decision_id)
                 return trail
             except (AttributeError, RuntimeError) as e:
                 logger.debug("Audit retrieval failed: %s", str(e))

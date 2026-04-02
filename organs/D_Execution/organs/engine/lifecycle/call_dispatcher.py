@@ -18,7 +18,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from nucleus.Z_Spore.interfaces.swarm import WorkerState
+    pass
 
 
 _log = logging.getLogger(__name__)

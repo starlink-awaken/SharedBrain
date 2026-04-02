@@ -52,7 +52,7 @@ class LayerAuthorityAudit:
             for py_file in zcore_path.rglob("*.py"):
                 imports = self._extract_imports(py_file)
                 for imp in imports:
-                    if imp.startswith("organs.D-") or "Z_Microkernel" in imp:
+                    if imp.startswith("organs.D_") or "Z_Microkernel" in imp:
                         violations.append(
                             {
                                 "file": str(py_file.relative_to(self.root)),
@@ -68,7 +68,7 @@ class LayerAuthorityAudit:
             for py_file in zspore_path.rglob("*.py"):
                 imports = self._extract_imports(py_file)
                 for imp in imports:
-                    if imp.startswith("organs.D-"):
+                    if imp.startswith("organs.D_"):
                         violations.append(
                             {
                                 "file": str(py_file.relative_to(self.root)),
@@ -84,7 +84,7 @@ class LayerAuthorityAudit:
             for py_file in zmicro_path.rglob("*.py"):
                 imports = self._extract_imports(py_file)
                 for imp in imports:
-                    if imp.startswith("organs.D-"):
+                    if imp.startswith("organs.D_"):
                         violations.append(
                             {
                                 "file": str(py_file.relative_to(self.root)),

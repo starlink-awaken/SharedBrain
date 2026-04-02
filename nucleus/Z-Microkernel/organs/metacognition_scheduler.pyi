@@ -1,8 +1,6 @@
 from dataclasses import dataclass, field
 from typing import Any
 
-from _typeshed import Incomplete
-
 DEFAULT_INTERVAL_SECONDS: int
 DEFAULT_DB_PATH: str
 

@@ -77,12 +77,12 @@ class LeadAgent(BaseMembrane):
             match = re.search(r"```(?:json)?\s*(\[.*\])\s*```", text, re.DOTALL)
             if match:
                 return json.loads(match.group(1))
-            
+
             # 2. 尝试匹配第一个 [ 到最后一个 ]
             match = re.search(r"(\[.*\])", text, re.DOTALL)
             if match:
                 return json.loads(match.group(1))
-            
+
             # 3. 最后尝试直接解析
             return json.loads(text)
         except (json.JSONDecodeError, TypeError, IndexError) as e:
