@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -28,21 +28,22 @@ class PathResolverFacade:
     requiring direct imports from nucleus.Z_Core.
     """
 
-    _instance: PathResolverFacade | None = None
+    _instance: ClassVar[PathResolverFacade | None] = None
 
     def __new__(cls) -> PathResolverFacade:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
-            cls._instance._initialized = False
         return cls._instance
 
     def __init__(self) -> None:
-        if self._initialized:
+        # Use object.__setattr__ to avoid mypy issues with instance variables
+        initialized: bool = getattr(self, '_initialized', False)
+        if initialized:
             return
 
         self._resolver: Any | None = None
         self._project_root: Path | None = None
-        self._initialized = True
+        self._initialized: bool = True
 
     def _get_resolver(self) -> Any:
         """Lazy load the actual PathResolver from Z_Core."""
@@ -62,7 +63,8 @@ class PathResolverFacade:
 
         if resolver is not None:
             try:
-                return resolver.resolve(path, base)
+                result: Path = resolver.resolve(path, base)
+                return result
             except (AttributeError, RuntimeError, OSError) as e:
                 logger.debug("PathResolver failed, using fallback: %s", str(e))
 
@@ -102,7 +104,8 @@ class PathResolverFacade:
             try:
                 # Try to use the original resolve_db if available
                 if hasattr(resolver, 'resolve_db'):
-                    return resolver.resolve_db(domain, db_name)
+                    result: str = resolver.resolve_db(domain, db_name)
+                    return result
             except (AttributeError, RuntimeError, OSError) as e:
                 logger.debug("resolve_db failed, using fallback: %s", str(e))
 

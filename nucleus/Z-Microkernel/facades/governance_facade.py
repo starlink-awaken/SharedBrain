@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from enum import Enum, auto
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, ClassVar, Dict, List, Optional, Protocol, runtime_checkable
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ class DecisionResult:
     """Result of a governance decision."""
     decision_id: str
     status: DecisionStatus
-    metadata: dict
+    metadata: Dict[str, Any]
 
 
 @dataclass
@@ -51,7 +51,7 @@ class PermissionCheck:
 class IConsensusMechanism(Protocol):
     """Protocol for consensus mechanisms."""
 
-    async def propose(self, proposal: dict) -> DecisionResult:
+    async def propose(self, proposal: Dict[str, Any]) -> DecisionResult:
         """Propose a decision."""
         ...
 
@@ -73,11 +73,11 @@ class IPermissionChecker(Protocol):
 class IDecisionAuditor(Protocol):
     """Protocol for decision auditing."""
 
-    async def record(self, decision_id: str, event: str, metadata: dict) -> None:
+    async def record(self, decision_id: str, event: str, metadata: Dict[str, Any]) -> None:
         """Record an audit event."""
         ...
 
-    async def get_trail(self, decision_id: str) -> list[dict]:
+    async def get_trail(self, decision_id: str) -> List[Dict[str, Any]]:
         """Get audit trail for a decision."""
         ...
 
@@ -89,29 +89,36 @@ class GovernanceFacade:
     requiring direct imports from nucleus.Z_Core.L2_Law.
     """
 
-    _instance: GovernanceFacade | None = None
+    _instance: ClassVar[GovernanceFacade | None] = None
 
     def __new__(cls) -> GovernanceFacade:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
-            cls._instance._initialized = False
         return cls._instance
 
     def __init__(self) -> None:
-        if self._initialized:
+        # Use getattr to avoid mypy issues with instance variables
+        initialized: bool = getattr(self, '_initialized', False)
+        if initialized:
             return
 
         self._consensus_engine: Any | None = None
         self._permission_checker: Any | None = None
         self._auditor: Any | None = None
-        self._initialized = True
+        self._initialized: bool = True
 
     def _get_consensus_engine(self) -> Any:
         """Lazy load consensus engine."""
         if self._consensus_engine is None:
             try:
-                from nucleus.Z_Core.L2_Law.governance_contracts import ConsensusEngine
-                self._consensus_engine = ConsensusEngine()
+                # Import and type as Any since module may not have these attributes
+                from nucleus.Z_Core.L2_Law import governance_contracts
+                ConsensusEngine: Any = getattr(governance_contracts, 'ConsensusEngine', None)
+                if ConsensusEngine is not None:
+                    self._consensus_engine = ConsensusEngine()
+                else:
+                    logger.warning("ConsensusEngine not available, using fallback")
+                    self._consensus_engine = None
             except ImportError:
                 logger.warning("ConsensusEngine not available, using fallback")
                 self._consensus_engine = None
@@ -121,8 +128,13 @@ class GovernanceFacade:
         """Lazy load permission checker."""
         if self._permission_checker is None:
             try:
-                from nucleus.Z_Core.L2_Law.permission_model import PermissionChecker
-                self._permission_checker = PermissionChecker()
+                from nucleus.Z_Core.L2_Law import permission_model
+                PermissionChecker: Any = getattr(permission_model, 'PermissionChecker', None)
+                if PermissionChecker is not None:
+                    self._permission_checker = PermissionChecker()
+                else:
+                    logger.warning("PermissionChecker not available, using fallback")
+                    self._permission_checker = None
             except ImportError:
                 logger.warning("PermissionChecker not available, using fallback")
                 self._permission_checker = None
@@ -132,8 +144,13 @@ class GovernanceFacade:
         """Lazy load auditor."""
         if self._auditor is None:
             try:
-                from nucleus.Z_Core.L2_Law.governance_contracts import DecisionAuditor
-                self._auditor = DecisionAuditor()
+                from nucleus.Z_Core.L2_Law import governance_contracts
+                DecisionAuditor: Any = getattr(governance_contracts, 'DecisionAuditor', None)
+                if DecisionAuditor is not None:
+                    self._auditor = DecisionAuditor()
+                else:
+                    logger.warning("DecisionAuditor not available, using fallback")
+                    self._auditor = None
             except ImportError:
                 logger.warning("DecisionAuditor not available, using fallback")
                 self._auditor = None
@@ -180,7 +197,7 @@ class GovernanceFacade:
     async def submit_decision(
         self,
         decision_type: str,
-        payload: dict,
+        payload: Dict[str, Any],
         timeout_ms: int = 5000
     ) -> DecisionResult:
         """Submit a decision for governance processing.
@@ -218,7 +235,7 @@ class GovernanceFacade:
             metadata={"fallback": True}
         )
 
-    async def audit_decision(self, decision_id: str) -> list[dict]:
+    async def audit_decision(self, decision_id: str) -> List[Dict[str, Any]]:
         """Get audit trail for a decision.
 
         Args:
@@ -231,7 +248,8 @@ class GovernanceFacade:
 
         if auditor is not None:
             try:
-                return await auditor.get_trail(decision_id)
+                trail: List[Dict[str, Any]] = await auditor.get_trail(decision_id)
+                return trail
             except (AttributeError, RuntimeError) as e:
                 logger.debug("Audit retrieval failed: %s", str(e))
 
@@ -245,8 +263,13 @@ class GovernanceFacade:
             Policy engine instance or None
         """
         try:
-            from nucleus.Z_Core.L2_Law.governance_contracts import PolicyEngine
-            return PolicyEngine()
+            from nucleus.Z_Core.L2_Law import governance_contracts
+            PolicyEngine: Any = getattr(governance_contracts, 'PolicyEngine', None)
+            if PolicyEngine is not None:
+                return PolicyEngine()
+            else:
+                logger.warning("PolicyEngine not available")
+                return None
         except ImportError:
             logger.warning("PolicyEngine not available")
             return None

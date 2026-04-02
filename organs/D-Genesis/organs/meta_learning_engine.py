@@ -95,7 +95,7 @@ class MAMLLearner:
         self.meta_parameters: dict[str, np.ndarray] = {}
         self.initialize_parameters()
 
-    def initialize_parameters(self):
+    def initialize_parameters(self) -> None:
         """初始化元参数"""
         self.meta_parameters = {
             "weights": np.random.randn(self.input_dim, self.output_dim) * 0.01,
@@ -155,12 +155,12 @@ class MAMLLearner:
                 loss, gradient = self._compute_loss_and_gradient(
                     adapted_params, example["features"], example["label"]
                 )
-                task_loss += loss
+                task_loss = float(task_loss + loss)
                 task_gradient["weights"] += gradient["weights"]
                 task_gradient["bias"] += gradient["bias"]
 
             # 归一化
-            task_loss /= len(task.query_set)
+            task_loss = float(task_loss / len(task.query_set))
             task_gradient["weights"] /= len(task.query_set)
             task_gradient["bias"] /= len(task.query_set)
 
@@ -223,9 +223,9 @@ class MAMLLearner:
         """
         gradient = self._compute_gradient(params, features, label)
         prediction = features @ params["weights"] + params["bias"]
-        loss = np.mean((prediction - label) ** 2)
+        loss_val: float = float(np.mean((prediction - label) ** 2))
 
-        return loss, gradient
+        return loss_val, gradient
 
     def predict(
         self, features: np.ndarray, params: dict[str, np.ndarray] | None = None
@@ -240,8 +240,9 @@ class MAMLLearner:
             Prediction array.
         """
         params = params or self.meta_parameters
-        features = np.asarray(features, dtype=np.float32)
-        return features @ params["weights"] + params["bias"]
+        features_arr = np.asarray(features, dtype=np.float32)
+        result: np.ndarray = features_arr @ params["weights"] + params["bias"]
+        return result
 
 
 class MetaLearningEngine(BaseMembrane):
@@ -266,7 +267,7 @@ class MetaLearningEngine(BaseMembrane):
         # 初始化数据库
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         import sqlite3
 
@@ -331,7 +332,7 @@ class MetaLearningEngine(BaseMembrane):
         meta_lr: float = 0.01,
         inner_lr: float = 0.1,
         inner_steps: int = 5,
-    ):
+    ) -> None:
         """
         注册元策略
 
@@ -398,7 +399,7 @@ class MetaLearningEngine(BaseMembrane):
         # 简化版实现
         return {"status": "success", "meta_loss": 0.05, "tasks_updated": len(tasks)}
 
-    def add_tasks(self, distribution_id: str, tasks: list[MetaTask]):
+    def add_tasks(self, distribution_id: str, tasks: list[MetaTask]) -> None:
         """
         添加任务到分布
 
@@ -551,8 +552,8 @@ class MetaLearningEngine(BaseMembrane):
                 loss, _ = learner._compute_loss_and_gradient(
                     adapted_params, example["features"], example["label"]
                 )
-                avg_loss += loss
-            avg_loss /= len(support_set)
+                avg_loss = float(avg_loss + loss)
+            avg_loss = float(avg_loss / len(support_set))
 
             self._log(f"Adapted to new task (avg_loss: {avg_loss:.4f})")
 
@@ -579,7 +580,7 @@ class MetaLearningEngine(BaseMembrane):
             "total_adaptations": self.total_adaptations,
         }
 
-    def _save_policy(self, policy: MetaPolicy):
+    def _save_policy(self, policy: MetaPolicy) -> None:
         """保存策略到数据库"""
         import sqlite3
 
@@ -611,7 +612,7 @@ class MetaLearningEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_task(self, distribution_id: str, task: MetaTask):
+    def _save_task(self, distribution_id: str, task: MetaTask) -> None:
         """保存任务到数据库"""
         import sqlite3
 
@@ -639,7 +640,7 @@ class MetaLearningEngine(BaseMembrane):
 
     def _save_training_history(
         self, distribution_id: str, policy_id: str, result: dict[str, Any], losses: list[float]
-    ):
+    ) -> None:
         """保存训练历史到数据库"""
         import json
         import sqlite3
@@ -669,11 +670,11 @@ class MetaLearningEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
-        _log.info("[MetaLearningEngine] {message}")
+        _log.info("[MetaLearningEngine] %s", message)
 
-    def health_check(self) -> dict:
+    def health_check(self) -> dict[str, Any]:
         """Return operational health metrics for this organ."""
         stats = self.get_statistics()
         return {

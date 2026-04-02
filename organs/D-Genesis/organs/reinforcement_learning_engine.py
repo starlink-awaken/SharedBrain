@@ -115,7 +115,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         # 初始化数据库
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         import sqlite3
 
@@ -190,6 +190,13 @@ class ReinforcementLearningEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
+    def _safe_add_column(self, conn: Any, table: str, column: str, col_def: str) -> None:
+        """Safely add a column if it doesn't exist."""
+        cursor = conn.execute(f"PRAGMA table_info({table})")
+        existing = {row[1] for row in cursor.fetchall()}
+        if column not in existing:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
+
     def register_task(
         self,
         task_id: str,
@@ -199,7 +206,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         discount_factor: float = 0.95,
         epsilon: float = 0.1,
         algorithm: str = "q_learning",
-    ):
+    ) -> None:
         """
         注册一个学习任务
 
@@ -245,7 +252,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         reward: float,
         next_state: dict[str, Any],
         done: bool,
-    ):
+    ) -> None:
         """
         添加经验到回放缓冲区
 
@@ -362,7 +369,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         returns = [transition.reward for transition in batch]
 
         # 更新基线
-        policy.baseline = np.mean(returns)
+        policy.baseline = float(np.mean(returns))
 
         # 计算优势
         advantages = np.array(returns) - policy.baseline
@@ -430,7 +437,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         # Epsilon-greedy 探索
         if np.random.random() < task.epsilon:
             # 随机探索
-            return np.random.choice(task.action_space)
+            return str(np.random.choice(task.action_space))
         else:
             # 利用 Q 表
             state_key = json.dumps(state, sort_keys=True)
@@ -438,11 +445,12 @@ class ReinforcementLearningEngine(BaseMembrane):
 
             if state_key not in q_table:
                 # 首次访问，随机选择
-                return np.random.choice(task.action_space)
+                choice: str = str(np.random.choice(task.action_space))
+                return choice
 
             # 选择 Q 值最大的动作
             actions = q_table[state_key]
-            best_action = max(actions, key=actions.get)
+            best_action: str = max(actions, key=actions.get)
             return best_action
 
     def _select_action_policy_gradient(self, task_id: str, state: dict[str, Any]) -> str:
@@ -455,7 +463,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         action_probs = self._compute_action_probabilities(task_id, state)
 
         # 采样动作
-        return np.random.choice(self.tasks[task_id].action_space, p=action_probs)
+        return str(np.random.choice(self.tasks[task_id].action_space, p=action_probs))
 
     def _compute_action_probabilities(self, task_id: str, state: dict[str, Any]) -> np.ndarray:
         """计算动作概率分布（简化版 Policy Gradient）"""
@@ -484,11 +492,11 @@ class ReinforcementLearningEngine(BaseMembrane):
 
         # Softmax 归一化
         exp_scores = np.exp(scores - np.max(scores))  # 数值稳定性
-        action_probs = exp_scores / np.sum(exp_scores)
+        action_probs: np.ndarray = np.asarray(exp_scores / np.sum(exp_scores))
 
         return action_probs
 
-    def get_policy(self, task_id: str) -> dict | None:
+    def get_policy(self, task_id: str) -> dict[str, Any] | None:
         """
         获取任务的学习策略
 
@@ -526,7 +534,7 @@ class ReinforcementLearningEngine(BaseMembrane):
             "buffer_utilization": len(self.replay_buffer) / self.buffer_size,
         }
 
-    def _save_task(self, agent: Any):
+    def _save_task(self, agent: Any) -> None:
         """保存任务到数据库"""
         import sqlite3
 
@@ -558,7 +566,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_experience(self, task_id: str, transition: Transition):
+    def _save_experience(self, task_id: str, transition: Transition) -> None:
         """保存经验到数据库"""
         import sqlite3
         import uuid
@@ -590,7 +598,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_q_table(self, task_id: str):
+    def _save_q_table(self, task_id: str) -> None:
         """保存Q表到数据库"""
         import sqlite3
 
@@ -619,7 +627,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _init_policy(self, task_id: str, state_space: list[str], action_space: list[str]):
+    def _init_policy(self, task_id: str, state_space: list[str], action_space: list[str]) -> None:
         """初始化策略网络"""
         policy = Policy(
             task_id=task_id,
@@ -630,7 +638,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         self.policies[task_id] = policy
         self._save_policy(task_id)
 
-    def _save_policy(self, task_id: str):
+    def _save_policy(self, task_id: str) -> None:
         """保存策略到数据库"""
         import sqlite3
 
@@ -669,11 +677,11 @@ class ReinforcementLearningEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
-        _log.info("[ReinforcementLearningEngine] {message}")
+        _log.info("[ReinforcementLearningEngine] %s", message)
 
-    def health_check(self) -> dict:
+    def health_check(self) -> dict[str, Any]:
         """Return operational health metrics for this organ."""
         stats = self.get_statistics()
         return {
