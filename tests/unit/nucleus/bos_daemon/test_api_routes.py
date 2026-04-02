@@ -436,6 +436,58 @@ class TestRpcEndpoint:
         assert payload["detail"]["raw_result"]["code"] == "uri_unresolved"
         assert payload["detail"]["raw_result"]["message"] == "Resource 'task' not found"
 
+    def test_rpc_allowlisted_execution_uri_reports_explicit_fallback_unavailable(
+        self, client, monkeypatch
+    ):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon import rpc_dispatcher
+
+        class _RouterStub:
+            @classmethod
+            async def call(cls, uri: str, params: dict | None = None):
+                return {
+                    "status": "error",
+                    "code": "uri_unresolved",
+                    "message": "Resource 'swarm' not found",
+                    "detail": {
+                        "reason": "route_unresolved",
+                        "uri": uri,
+                        "domain": "execution",
+                        "resource": "swarm",
+                        "action": "governance_action",
+                    },
+                }
+
+        async def _missing_fallback(uri: str, params: dict[str, object]) -> None:
+            assert uri == "bos://execution/swarm/governance_action"
+            assert params["worker_id"] == "worker-1"
+            return None
+
+        monkeypatch.setattr(_api_mod, "_get_router", lambda: _RouterStub)
+        monkeypatch.setattr(rpc_dispatcher, "_fallback_execution_dispatch", _missing_fallback)
+
+        resp = client.post(
+            "/bos/rpc",
+            json={
+                "uri": "bos://execution/swarm/governance_action",
+                "params": {
+                    "worker_id": "worker-1",
+                    "action": "freeze",
+                },
+            },
+        )
+
+        assert resp.status_code == 200
+        payload = resp.json()
+        assert payload["status"] == "error"
+        assert payload["code"] == "rpc_dispatch_error"
+        assert payload["message"] == "Execution fallback unavailable for allowlisted URI"
+        assert payload["detail"]["uri"] == "bos://execution/swarm/governance_action"
+        assert payload["detail"]["fallback_allowed"] is True
+        assert payload["detail"]["fallback_attempted"] is True
+        assert payload["detail"]["dispatch_path"] == "execution_coordinator_fallback_unavailable"
+        assert payload["detail"]["raw_result"]["code"] == "uri_unresolved"
+
     def test_rpc_allowlisted_business_error_does_not_trigger_execution_fallback(
         self, client, monkeypatch
     ):

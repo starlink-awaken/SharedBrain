@@ -124,6 +124,23 @@ def _annotate_execution_fallback(result: dict[str, Any]) -> dict[str, Any]:
     return annotated
 
 
+def _execution_fallback_unavailable_error(uri: str, result: dict[str, Any]) -> dict[str, Any]:
+    """Return an explicit error when an allowlisted fallback attempt produces no result."""
+    return _api._error_response(
+        "rpc_dispatch_error",
+        "Execution fallback unavailable for allowlisted URI",
+        component="bos_daemon.rpc",
+        hint="Restore execution route registration or execution coordinator fallback wiring.",
+        detail={
+            "uri": uri,
+            "fallback_allowed": True,
+            "fallback_attempted": True,
+            "dispatch_path": "execution_coordinator_fallback_unavailable",
+            "raw_result": result,
+        },
+    )
+
+
 async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     """Forward a ``bos://`` URI call through the organ router."""
     from .control_plane import _maybe_gate_control_plane_execution, stage_router_approval_proposal
@@ -156,6 +173,12 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
                     req.uri,
                 )
                 result = _annotate_execution_fallback(fallback)
+            else:
+                _api._log.warning(
+                    "Execution RPC fallback unavailable for allowlisted URI %s",
+                    req.uri,
+                )
+                result = _execution_fallback_unavailable_error(req.uri, result)
         if isinstance(result, dict) and result.get("status") == "approval_required":
             stage_router_approval_proposal(uri=req.uri, params=params, approval_result=result)
         if isinstance(result, dict):
