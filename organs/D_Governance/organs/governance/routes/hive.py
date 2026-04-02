@@ -379,6 +379,14 @@ class HiveRouter(BaseGovernanceRouter):
             return {"status": "error", "message": str(exc)}
 
     async def _federate_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+        """Handle hive federation actions with cluster-scope approval gating.
+
+        `family` scope executes directly once the request is otherwise valid.
+        `cluster` scope must pass through `_cluster_approval_required_response()`,
+        which surfaces an operator-facing `approval_required` envelope until the
+        replayed request carries both `consent_acknowledged=True` and a non-empty
+        `approval_receipt`.
+        """
         try:
             federated = self._get_federated_learning()
             params = params or {}
