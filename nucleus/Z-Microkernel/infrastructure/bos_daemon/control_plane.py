@@ -262,6 +262,8 @@ def get_control_plane_posture() -> dict[str, Any]:
     return {
         "status": "healthy",
         "gate_mode": "opt_in",
+        "governance_gate_mode": "opt_in",
+        "gate_enabled": True,
         "scope": "bos://execution/*",
         "default_behavior_without_envelope": "pass_through",
         "execution_fallback_mode": "explicit_only",

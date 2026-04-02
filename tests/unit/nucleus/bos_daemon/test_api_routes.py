@@ -21,6 +21,7 @@ import importlib
 import sqlite3
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -101,6 +102,12 @@ class TestHealthEndpoint:
         assert daemon["status"] == "healthy"
         assert "uptime_seconds" in daemon
 
+    def test_health_daemon_component_exposes_router_ready_flag(self, client):
+        data = client.get("/health").json()
+        daemon = data["components"]["daemon"]
+
+        assert daemon["router_ready"] is True
+
     def test_health_daemon_component_degrades_when_router_unavailable(self, client, monkeypatch):
         import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
@@ -153,6 +160,13 @@ class TestHealthEndpoint:
             "bos://execution/swarm/governance_action"
         ]
 
+    def test_health_reports_explicit_governance_gate_fields(self, client):
+        data = client.get("/health").json()
+        control_plane = data["components"]["control_plane"]
+
+        assert control_plane["governance_gate_mode"] == "opt_in"
+        assert control_plane["gate_enabled"] is True
+
     def test_check_workers_without_service_nodes_table_returns_healthy_standalone(self, tmp_path):
         import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
@@ -185,6 +199,22 @@ class TestHealthEndpoint:
         assert result["status"] == "healthy"
         assert result["active_count"] == 0
         assert "standalone" in result.get("detail", "")
+
+    def test_health_workers_component_exposes_runtime_readiness(self, client, monkeypatch):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+
+        monkeypatch.setattr(
+            _api_mod,
+            "_local_worker",
+            SimpleNamespace(_running=False, _tasks=[]),
+            raising=False,
+        )
+
+        data = client.get("/health").json()
+        workers = data["components"]["workers"]
+
+        assert workers["local_worker"]["running"] is False
+        assert workers["worker_runtime_ready"] is False
 
 
 # =============================================================================
@@ -252,6 +282,13 @@ class TestStatusEndpoint:
         assert control_plane["gate_mode"] == "opt_in"
         assert control_plane["default_behavior_without_envelope"] == "pass_through"
         assert control_plane["execution_fallback_mode"] == "explicit_only"
+
+    def test_status_includes_explicit_governance_gate_fields(self, client):
+        data = client.get("/status").json()
+        control_plane = data["components"]["control_plane"]
+
+        assert control_plane["governance_gate_mode"] == "opt_in"
+        assert control_plane["gate_enabled"] is True
 
 
 def test_api_default_mcp_port_matches_cli_contract() -> None:
