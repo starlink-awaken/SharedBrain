@@ -28,6 +28,11 @@ router = APIRouter()
 
 # HTTPBearer security scheme for /bos/rpc endpoint
 security = HTTPBearer(auto_error=False)
+_EXECUTION_FALLBACK_ALLOWLIST = frozenset(
+    {
+        "bos://execution/swarm/governance_action",
+    }
+)
 
 
 def verify_api_key(
@@ -92,6 +97,33 @@ async def _fallback_execution_dispatch(uri: str, params: dict[str, Any]) -> dict
         return None
 
 
+def _is_explicit_execution_fallback_candidate(result: Any, uri: str) -> bool:
+    """Return True only for explicitly allowlisted unresolved execution URIs."""
+    if uri not in _EXECUTION_FALLBACK_ALLOWLIST:
+        return False
+    if not isinstance(result, dict) or result.get("status") != "error":
+        return False
+    if str(result.get("code", "")).strip() != "uri_unresolved":
+        return False
+    detail = result.get("detail")
+    if not isinstance(detail, dict):
+        return False
+    if str(detail.get("reason", "")).strip() != "route_unresolved":
+        return False
+    unresolved_uri = str(detail.get("uri", "")).strip()
+    return unresolved_uri == uri
+
+
+def _annotate_execution_fallback(result: dict[str, Any]) -> dict[str, Any]:
+    """Attach explicit metadata when execution coordinator fallback is used."""
+    annotated = dict(result)
+    existing_meta = annotated.get("meta")
+    meta = dict(existing_meta) if isinstance(existing_meta, dict) else {}
+    meta["dispatch_path"] = "execution_coordinator_fallback"
+    annotated["meta"] = meta
+    return annotated
+
+
 async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
     """Forward a ``bos://`` URI call through the organ router."""
     from .control_plane import _maybe_gate_control_plane_execution, stage_router_approval_proposal
@@ -116,16 +148,14 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
             result = await dispatch_result
         else:
             result = dispatch_result
-        if (
-            isinstance(result, dict)
-            and result.get("status") == "error"
-            and req.uri.startswith("bos://execution/")
-        ):
-            message = str(result.get("message", ""))
-            if "Resource '" in message or message.startswith("Failed to resolve URI:"):
-                fallback = await _fallback_execution_dispatch(req.uri, params)
-                if fallback is not None:
-                    result = fallback
+        if _is_explicit_execution_fallback_candidate(result, req.uri):
+            fallback = await _fallback_execution_dispatch(req.uri, params)
+            if fallback is not None:
+                _api._log.warning(
+                    "Execution RPC fallback engaged for allowlisted URI %s",
+                    req.uri,
+                )
+                result = _annotate_execution_fallback(fallback)
         if isinstance(result, dict) and result.get("status") == "approval_required":
             stage_router_approval_proposal(uri=req.uri, params=params, approval_result=result)
         if isinstance(result, dict):

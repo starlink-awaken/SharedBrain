@@ -277,7 +277,7 @@ class AutoPatcher:
         # 尝试多个可能的路径
         paths = [
             "organs.D_Governance.organs.cognitive_loop",
-            "organs.D-Governance.organs.cognitive_loop",
+            "organs.D_Governance.organs.cognitive_loop",
         ]
 
         for path in paths:

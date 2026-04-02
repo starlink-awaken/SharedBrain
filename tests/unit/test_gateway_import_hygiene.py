@@ -32,19 +32,19 @@ GATEWAY_TESTS = {
 
 # Legacy / renamed / missing files that cause hygiene-test false failures — skip them
 SKIP_NONEXISTENT_GATEWAY_TESTS = frozenset({
-    "tests.unit.organs.D-Gateway.test_dht_routing",
-    "tests.unit.organs.D-Gateway.test_dht_routing_table",
-    "tests.unit.organs.D-Gateway.test_federation_router",
-    "tests.unit.organs.D-Gateway.test_federation_stress",
-    "tests.unit.organs.D-Gateway.test_memory_knowledge_injector",
-    "tests.unit.organs.D-Gateway.test_m3_federation",
-    "tests.unit.organs.D-Gateway.test_mcp_governance_integration",
-    "tests.unit.organs.D-Gateway.test_mcp_resource_prompt",
-    "tests.unit.organs.D-Gateway.test_mcp_server",
-    "tests.unit.organs.D-Gateway.test_oauth2_server",
-    "tests.unit.organs.D-Gateway.test_p2p_discovery",
-    "tests.unit.organs.D-Gateway.test_redis_queue",
-    "tests.unit.organs.D-Gateway.test_soul_handshake_federation",
+    "tests.unit.organs.D_Gateway.test_dht_routing",
+    "tests.unit.organs.D_Gateway.test_dht_routing_table",
+    "tests.unit.organs.D_Gateway.test_federation_router",
+    "tests.unit.organs.D_Gateway.test_federation_stress",
+    "tests.unit.organs.D_Gateway.test_memory_knowledge_injector",
+    "tests.unit.organs.D_Gateway.test_m3_federation",
+    "tests.unit.organs.D_Gateway.test_mcp_governance_integration",
+    "tests.unit.organs.D_Gateway.test_mcp_resource_prompt",
+    "tests.unit.organs.D_Gateway.test_mcp_server",
+    "tests.unit.organs.D_Gateway.test_oauth2_server",
+    "tests.unit.organs.D_Gateway.test_p2p_discovery",
+    "tests.unit.organs.D_Gateway.test_redis_queue",
+    "tests.unit.organs.D_Gateway.test_soul_handshake_federation",
 })
 
 # Files that exist but lack bootstrap.py — skip bootstrap hygiene check for them
@@ -82,19 +82,19 @@ def test_gateway_unit_tests_use_local_bootstrap_without_root_path_injection() ->
 
 def test_gateway_unit_tests_import_cleanly_via_package_paths() -> None:
     package_imports = (
-        "tests.unit.organs.D-Gateway.test_dht_routing",
-        "tests.unit.organs.D-Gateway.test_dht_routing_table",
-        "tests.unit.organs.D-Gateway.test_federation_router",
-        "tests.unit.organs.D-Gateway.test_federation_stress",
-        "tests.unit.organs.D-Gateway.test_memory_knowledge_injector",
-        "tests.unit.organs.D-Gateway.test_m3_federation",
-        "tests.unit.organs.D-Gateway.test_mcp_governance_integration",
-        "tests.unit.organs.D-Gateway.test_mcp_resource_prompt",
-        "tests.unit.organs.D-Gateway.test_mcp_server",
-        "tests.unit.organs.D-Gateway.test_oauth2_server",
-        "tests.unit.organs.D-Gateway.test_p2p_discovery",
-        "tests.unit.organs.D-Gateway.test_redis_queue",
-        "tests.unit.organs.D-Gateway.test_soul_handshake_federation",
+        "tests.unit.organs.D_Gateway.test_dht_routing",
+        "tests.unit.organs.D_Gateway.test_dht_routing_table",
+        "tests.unit.organs.D_Gateway.test_federation_router",
+        "tests.unit.organs.D_Gateway.test_federation_stress",
+        "tests.unit.organs.D_Gateway.test_memory_knowledge_injector",
+        "tests.unit.organs.D_Gateway.test_m3_federation",
+        "tests.unit.organs.D_Gateway.test_mcp_governance_integration",
+        "tests.unit.organs.D_Gateway.test_mcp_resource_prompt",
+        "tests.unit.organs.D_Gateway.test_mcp_server",
+        "tests.unit.organs.D_Gateway.test_oauth2_server",
+        "tests.unit.organs.D_Gateway.test_p2p_discovery",
+        "tests.unit.organs.D_Gateway.test_redis_queue",
+        "tests.unit.organs.D_Gateway.test_soul_handshake_federation",
     )
 
     for module_name in package_imports:

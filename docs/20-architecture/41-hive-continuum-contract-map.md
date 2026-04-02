@@ -109,9 +109,9 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 | Migration protocol | `MigrationManifest`, `MigrationBundle`, `IntegrityReport` | `organs/D-Continuity/organs/continuity/context_migration.py` | mobility / integrity truth |
 | Conflict record | `ConflictRecord`, `ConflictEntry`, `ResolutionStrategy` | `organs/D-Continuity/organs/continuity/conflict_resolution.py` | convergence / arbitration truth |
 | Live handoff execution lifecycle | `TaskRecord` | `organs/D-Execution/organs/engine/task_store.py` | adjacent execution truth for dispatch / ack / recovery; not the continuity owner |
-| Family membership | `FamilyHiveNode` | `organs/D-Governance/organs/governance/family_hive.py` | member identity inside family hive |
-| Delegation | `DelegationChain` | `organs/D-Governance/organs/governance/family_hive.py` | consent-scoped delegation truth |
-| Deliberation | `DeliberationSession`, `Proposal`, `Vote`, `DeliberationOutcome` | `organs/D-Governance/organs/governance/collective_mind.py` | collective decision truth |
+| Family membership | `FamilyHiveNode` | `organs/D-Governance/organs/governance/federation/family_hive.py` | member identity inside family hive |
+| Delegation | `DelegationChain` | `organs/D-Governance/organs/governance/federation/family_hive.py` | consent-scoped delegation truth |
+| Deliberation | `DeliberationSession`, `Proposal`, `Vote`, `DeliberationOutcome` | `organs/D-Governance/organs/governance/collaboration/collective_mind.py` | collective decision truth |
 | Control-plane proposal / decision records | `DecisionProposalRecord`, `DecisionRecord` | `nucleus/Z-Spore/interfaces/contracts/control_plane_work_items.py` | daemon gate proposal truth for approval-required operations |
 | Governance approval routing | `ApprovalRequest`, `Decision` | `organs/D-Governance/organs/voting/approval_router.py` | routed approval lifecycle truth inside `D-Governance`; ingress surfaces project into it |
 | User-facing approval queue | `ApprovalItem` | `organs/D-Governance/organs/voting/approval_queue.py` | human review queue projection; not a second truth store |
@@ -147,9 +147,9 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 | Pending approvals list | `GET /approval/pending` | daemon read surface |
 | Pending approval detail | `GET /approval/pending/{proposal_id}` | daemon read surface |
 | Approval submit | `POST /approval/submit` | daemon write surface |
-| Federation approval list | `bos federation approval-pending` | CLI read surface |
-| Federation approval detail | `bos federation approval-show <proposal_id>` | CLI read surface |
-| Federation approval submit | `bos federation approval-submit <proposal_id> --approver <name> --reason <text> [--decision approve|deny]` | CLI write surface |
+| Approval proposal list (CLI namespace retained under `federation`) | `bos federation approval-pending` | CLI read surface |
+| Approval proposal detail (CLI namespace retained under `federation`) | `bos federation approval-show <proposal_id>` | CLI read surface |
+| Approval proposal submit (CLI namespace retained under `federation`) | `bos federation approval-submit <proposal_id> --approver <name> --reason <text> [--decision approve|deny]` | CLI write surface |
 
 ## 4. Ownership rules
 
@@ -179,7 +179,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - `D-Memory` owns export / transfer / archive / restore semantics and the policy gates around them
 - continuity is transferable; credentials are not
 - archival continuity must remain governed, auditable, and policy-aware
-- default blast radius is `node`; `family` transfer / restore stays policy-gated; `cluster` archive / restore needs separate approval
+- default blast radius is `node`; `family` transfer / restore stays policy-gated; `cluster` export / transfer / archive / restore must surface `approval_required` and replay with an operator-visible `approval_receipt`
 - legacy follow-up slices reuse typed continuity discipline from `D-Continuity`, but export / restore truth remains in `D-Memory`
 
 ### 4.5 Approval control-plane journey
@@ -187,6 +187,11 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - `D-Governance` owns the routed approval lifecycle in `organs/D-Governance/organs/voting/approval_router.py` and user-facing queue semantics in `organs/D-Governance/organs/voting/approval_queue.py`
 - `organs/D-Governance/organs/governance/routes/approval.py` is an ingress surface only; it must not become an approval truth store
 - CLI / HTTP / dashboard surfaces are operator ingress and read models, not approval truth stores
+- current CLI approval commands remain namespaced under `bos federation approval-*` for operator compatibility, but the surfaces project generic approval proposals spanning federation and legacy continuity
+- live split for the current approval journey is explicit:
+  - truth owner: `organs/D-Governance/organs/voting/approval_router.py`
+  - runtime replay owner: `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py`
+  - ingress surfaces: `organs/D-Governance/organs/governance/routes/hive.py`, `organs/D-Governance/organs/governance/routes/approval.py`, `organs/D-Memory/organs/uri_registrar.py`, daemon `/approval/*`, CLI approval commands
 - cluster-scope federation or legacy actions must flow through explicit proposal / decision records rather than hidden booleans or implicit cache state
 
 ## 5. Cross-seam invariants
@@ -217,4 +222,3 @@ For any HIVE-CONTINUUM change, answer:
 - [`../99-internal/05-wip/active/glossary.md`](../99-internal/05-wip/active/glossary.md)
 - [`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`](../99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
 - [`../99-internal/05-wip/active/release-readiness-checklist.md`](../99-internal/05-wip/active/release-readiness-checklist.md)
-- [`../90-internal/governance/adr/ADR-021-hive-continuum-extension.md`](../90-internal/governance/adr/ADR-021-hive-continuum-extension.md)

@@ -19,7 +19,6 @@ Requirements:
 from __future__ import annotations
 
 import time
-from pathlib import Path
 
 import pytest
 
@@ -299,10 +298,10 @@ class TestFacadeOverallOverhead:
 
     def test_facade_vs_direct_overall(self):
         """Compare overall facade pattern overhead"""
+        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
         from nucleus.Z_Microkernel.facades.path_resolver_facade import (
             PathResolverFacade,
         )
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 
         PathResolverFacade._instance = None
 
@@ -348,10 +347,10 @@ class TestFacadeOverallOverhead:
         """Test facade memory overhead"""
         import sys
 
+        from nucleus.Z_Microkernel.facades.governance_facade import GovernanceFacade
         from nucleus.Z_Microkernel.facades.path_resolver_facade import (
             PathResolverFacade,
         )
-        from nucleus.Z_Microkernel.facades.governance_facade import GovernanceFacade
 
         PathResolverFacade._instance = None
         GovernanceFacade._instance = None
@@ -369,7 +368,7 @@ class TestFacadeOverallOverhead:
         path_size = sys.getsizeof(path_facade)
         gov_size = sys.getsizeof(gov_facade)
 
-        print(f"\nFacade Memory Overhead:")
+        print("\nFacade Memory Overhead:")
         print(f"  PathResolverFacade: ~{path_size} bytes")
         print(f"  GovernanceFacade: ~{gov_size} bytes")
 

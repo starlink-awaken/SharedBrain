@@ -29,7 +29,7 @@ def test_excretion_tests_avoid_unneeded_path_injection() -> None:
 
 
 def test_excretion_test_module_imports_cleanly_via_package_path() -> None:
-    module_name = "tests.unit.organs.D-Excretion.test_excretion"
+    module_name = "tests.unit.organs.D_Excretion.test_excretion"
     result = subprocess.run(
         [sys.executable, "-c", f"import importlib; importlib.import_module('{module_name}')"],
         cwd=PROJECT_ROOT,

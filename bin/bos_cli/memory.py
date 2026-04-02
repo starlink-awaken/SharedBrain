@@ -824,6 +824,37 @@ def _emit_legacy_response(result: dict[str, Any], *, as_json: bool) -> None:
         click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
         return
 
+    if result.get("status") == "approval_required":
+        details: list[str] = []
+        proposal_id = str(result.get("proposal_id", "") or "").strip()
+        if proposal_id:
+            details.append(f"proposal_id={proposal_id}")
+        approval_type = str(result.get("approval_type", "") or "").strip()
+        if approval_type:
+            details.append(f"approval_type={approval_type}")
+        blast_radius = str(result.get("blast_radius", result.get("governance_scope", "")) or "").strip()
+        if blast_radius:
+            details.append(f"blast_radius={blast_radius}")
+        suffix = f" ({', '.join(details)})" if details else ""
+        click.echo(f"[error] approval required{suffix}")
+        summary = str(result.get("summary", "") or "").strip()
+        if summary:
+            click.echo(f"[info] Summary: {summary}")
+        requested_by = str(result.get("requested_by", "") or "").strip()
+        if requested_by:
+            click.echo(f"[info] Requested by: {requested_by}")
+        required_fields = result.get("required_fields", [])
+        if isinstance(required_fields, list) and required_fields:
+            click.echo(
+                "[info] Required fields: "
+                + ", ".join(str(field) for field in required_fields if field)
+            )
+        click.echo("[info] Inspect with `bos federation approval-show <proposal_id>`")
+        click.echo(
+            "[info] Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
+        )
+        return
+
     if result.get("status") != "success":
         click.echo(f"[error] {result.get('message', 'legacy continuity request failed')}")
         return
@@ -909,6 +940,7 @@ def handle_memory_legacy_archive(args: argparse.Namespace) -> None:
         {
             "memory_id": args.memory_id,
             "replication_factor": args.replication_factor,
+            "blast_radius": args.blast_radius,
         },
     )
     _emit_legacy_response(result, as_json=args.json)
@@ -1045,6 +1077,12 @@ def register_memory_parser(subparsers: argparse._SubParsersAction) -> None:  # t
         type=int,
         default=3,
         help="Replication factor for archive durability",
+    )
+    p_legacy_archive.add_argument(
+        "--blast-radius",
+        choices=["node", "family", "cluster"],
+        default="node",
+        help="Requested blast radius (default: node)",
     )
     p_legacy_archive.add_argument("--json", action="store_true", help="Output as JSON")
     p_legacy_archive.set_defaults(func=handle_memory_legacy_archive)

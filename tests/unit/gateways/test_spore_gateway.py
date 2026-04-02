@@ -19,19 +19,19 @@ from nucleus.Z_Microkernel.gateways import (
 
 class TestSporeGateway:
     """Test suite for SporeGateway."""
-    
+
     def test_singleton_pattern(self):
         """Test that gateway is a singleton."""
         gateway1 = SporeGateway()
         gateway2 = SporeGateway()
         assert gateway1 is gateway2
-    
+
     def test_get_spore_gateway_singleton(self):
         """Test get_spore_gateway returns singleton."""
         gateway1 = get_spore_gateway()
         gateway2 = get_spore_gateway()
         assert gateway1 is gateway2
-    
+
     def test_lazy_initialization(self):
         """Test lazy initialization of adapters."""
         # Create a fresh instance for testing
@@ -43,19 +43,19 @@ class TestSporeGateway:
         # List available triggers loading
         fresh.list_available()
         # Adapters might be empty if Z_Spore not available, that's OK
-    
+
     def test_list_available_returns_list(self):
         """Test list_available returns a list."""
         gateway = get_spore_gateway()
         available = gateway.list_available()
         assert isinstance(available, list)
-    
+
     def test_get_component_unknown_raises(self):
         """Test getting unknown component raises ValueError."""
         gateway = get_spore_gateway()
         with pytest.raises(ValueError, match="Unknown Spore component"):
             gateway.get_component("unknown_component")
-    
+
     def test_get_component_with_version(self):
         """Test getting component with version parameter."""
         gateway = get_spore_gateway()
@@ -71,35 +71,35 @@ class TestSporeGateway:
 
 class TestSporeGatewayComponentAccessors:
     """Test suite for component accessor methods."""
-    
+
     def test_mutation_validator_accessor(self):
         """Test mutation_validator accessor."""
         gateway = get_spore_gateway()
         result = gateway.mutation_validator()
         # Might be None if not available
         assert result is None or result is not None
-    
+
     def test_config_accessor(self):
         """Test config accessor."""
         gateway = get_spore_gateway()
         result = gateway.config()
         # Might be None if not available
         assert result is None or result is not None
-    
+
     def test_shield_mixin_accessor(self):
         """Test shield_mixin accessor."""
         gateway = get_spore_gateway()
         result = gateway.shield_mixin()
         # Might be None if not available
         assert result is None or result is not None
-    
+
     def test_witness_mixin_accessor(self):
         """Test witness_mixin accessor."""
         gateway = get_spore_gateway()
         result = gateway.witness_mixin()
         # Might be None if not available
         assert result is None or result is not None
-    
+
     def test_intent_classifier_accessor(self):
         """Test intent_classifier accessor."""
         gateway = get_spore_gateway()
@@ -110,31 +110,31 @@ class TestSporeGatewayComponentAccessors:
 
 class TestSporeGatewayCaching:
     """Test suite for caching behavior."""
-    
+
     def test_component_caching(self):
         """Test that components are cached."""
         gateway = get_spore_gateway()
-        
+
         # Get list of available components
         available = gateway.list_available()
         if not available:
             pytest.skip("No Spore components available")
-        
+
         # Get component twice
         comp1 = gateway.get_component(available[0])
         comp2 = gateway.get_component(available[0])
-        
+
         # Should be same cached object
         assert comp1 is comp2
-    
+
     def test_version_caching(self):
         """Test that versioned components are cached separately."""
         gateway = get_spore_gateway()
-        
+
         available = gateway.list_available()
         if not available:
             pytest.skip("No Spore components available")
-        
+
         # Same component, different versions
         # Both should be cached independently
         try:

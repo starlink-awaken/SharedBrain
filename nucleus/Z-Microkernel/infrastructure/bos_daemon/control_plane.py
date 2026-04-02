@@ -34,6 +34,35 @@ from . import api as _api  # noqa: E402  # module ref — must be after stdlib/t
 
 router = APIRouter()
 _approval_submit_lock = asyncio.Lock()
+_EXECUTION_SCOPE_ALIAS = "bos://execution/*"
+
+
+def _default_approval_ownership(*, ingress_surface: str) -> dict[str, str]:
+    """Return the frozen ownership split for operator-visible approval journeys."""
+    return {
+        "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+        "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+        "ingress_surface": ingress_surface,
+    }
+
+
+def _normalize_control_plane_policies(
+    policies: list[RolePolicyRecord], *, uri: str
+) -> list[RolePolicyRecord]:
+    """Expand canonical execution-scope aliases into the concrete runtime URI.
+
+    The control plane documents and client surfaces use ``bos://execution/*`` as a
+    coarse execution-domain scope marker. ``RolePolicyGate`` intentionally keeps
+    BOS-URI wildcard matching strict and single-segment, so the daemon normalizes
+    this alias before evaluation instead of widening the global matcher.
+    """
+    normalized: list[RolePolicyRecord] = []
+    for policy in policies:
+        cloned = dict(policy)
+        if cloned.get("resource") == _EXECUTION_SCOPE_ALIAS and uri.startswith("bos://execution/"):
+            cloned["resource"] = uri
+        normalized.append(cloned)
+    return normalized
 
 
 # ---------------------------------------------------------------------------
@@ -141,7 +170,7 @@ def _maybe_gate_control_plane_execution(
         )
 
     typed_role_state: RoleBindingStateRecord = role_state
-    typed_policies: list[RolePolicyRecord] = policies
+    typed_policies = _normalize_control_plane_policies(policies, uri=uri)
 
     gate = RolePolicyGate()
     decision = gate.evaluate(
@@ -180,6 +209,9 @@ def _maybe_gate_control_plane_execution(
                 "params": dict(params),
                 "action": action,
                 "role_state": dict(role_state),
+                "ownership": _default_approval_ownership(
+                    ingress_surface="nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
+                ),
             },
             "approval_required": True,
         }
@@ -200,6 +232,7 @@ def _maybe_gate_control_plane_execution(
                 "status": "approval_required",
                 "proposal_id": proposal_id,
                 "approval_type": decision.approval_type,
+                "ownership": proposal["payload"]["ownership"],
             },
         )
 
@@ -224,6 +257,18 @@ def _maybe_gate_control_plane_execution(
 # ---------------------------------------------------------------------------
 
 
+def get_control_plane_posture() -> dict[str, Any]:
+    """Return the frozen daemon control-plane posture for docs and health surfaces."""
+    return {
+        "status": "healthy",
+        "gate_mode": "opt_in",
+        "scope": "bos://execution/*",
+        "default_behavior_without_envelope": "pass_through",
+        "execution_fallback_mode": "explicit_only",
+        "allowed_fallback_uris": ["bos://execution/swarm/governance_action"],
+    }
+
+
 def stage_router_approval_proposal(
     *,
     uri: str,
@@ -238,13 +283,29 @@ def stage_router_approval_proposal(
     approval_type = str(approval_result.get("approval_type", ""))
     governance_scope = str(approval_result.get("governance_scope", ""))
     required_fields = approval_result.get("required_fields", [])
-    requested_by = "governance:hive-federation" if uri.startswith("bos://hive/federate/") else "router"
+    ownership = approval_result.get("ownership")
+    ownership_payload = (
+        dict(ownership)
+        if isinstance(ownership, dict)
+        else _default_approval_ownership(
+            ingress_surface="organs/D-Governance/organs/governance/routes/hive.py"
+        )
+    )
+    requested_by = str(approval_result.get("requested_by", "") or "").strip()
+    if not requested_by:
+        if uri.startswith("bos://hive/federate/"):
+            requested_by = "governance:hive-federation"
+        elif uri.startswith("bos://memory/"):
+            requested_by = "memory:legacy-continuity"
+        else:
+            requested_by = "router"
+    summary = str(approval_result.get("summary", "") or "").strip()
     summary_scope = f" ({governance_scope})" if governance_scope else ""
     proposal: DecisionProposalRecord = {
         "proposal_id": proposal_id,
         "work_id": f"gate:{uri}",
         "requested_by": requested_by,
-        "summary": f"Approval required for {uri}{summary_scope}",
+        "summary": summary or f"Approval required for {uri}{summary_scope}",
         "created_at": datetime.now(UTC).isoformat(),
         "payload": {
             "uri": uri,
@@ -252,6 +313,7 @@ def stage_router_approval_proposal(
             "approval_type": approval_type,
             "governance_scope": governance_scope,
             "required_fields": list(required_fields) if isinstance(required_fields, list) else [],
+            "ownership": ownership_payload,
         },
         "approval_required": True,
     }
@@ -284,6 +346,7 @@ def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
 
 def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
     payload = proposal.get("payload", {})
+    ownership = payload.get("ownership")
     return {
         "proposal_id": proposal.get("proposal_id", ""),
         "work_id": proposal.get("work_id", ""),
@@ -296,6 +359,7 @@ def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
         "required_fields": list(payload.get("required_fields", []))
         if isinstance(payload.get("required_fields"), list)
         else [],
+        "ownership": dict(ownership) if isinstance(ownership, dict) else {},
     }
 
 
@@ -441,7 +505,13 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
         original = proposal_data.get("payload", {})
         uri = original.get("uri", "")
         params = dict(original.get("params", {}))
-        if uri.startswith("bos://hive/federate/"):
+        required_fields = original.get("required_fields", [])
+        normalized_required_fields = (
+            [field for field in required_fields if isinstance(field, str) and field]
+            if isinstance(required_fields, list)
+            else []
+        )
+        if "approval_receipt" in normalized_required_fields:
             params["approval_receipt"] = decision_id
 
         router_inst = _api._get_router()

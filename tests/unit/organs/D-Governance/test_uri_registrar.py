@@ -10,7 +10,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from organs.D_Governance.organs.uri_registrar import register_governance_routes
+from organs.D_Governance.organs.governance.routes import approval as approval_route_module
+from organs.D_Governance.organs.uri import uri_registrar as governance_uri_registrar
+from organs.D_Governance.organs.voting.approval_queue import ApprovalQueue
 
 
 class _CapturingRouter:
@@ -21,10 +23,15 @@ class _CapturingRouter:
         self.routes.setdefault(domain, {})[resource] = handler
 
 
+def _reset_approval_surface_state() -> None:
+    ApprovalQueue.reset_instance()
+    approval_route_module._truth_router = None
+
+
 def test_register_governance_routes_includes_cognitive_loop_handler() -> None:
     router = _CapturingRouter()
 
-    register_governance_routes(router)
+    governance_uri_registrar.register_governance_routes(router)
 
     assert "governance" in router.routes
     assert "cognitive_loop/run_iteration" in router.routes["governance"]
@@ -37,7 +44,7 @@ def test_register_governance_routes_includes_cognitive_loop_handler() -> None:
 def test_register_governance_routes_includes_hive_surface() -> None:
     router = _CapturingRouter()
 
-    register_governance_routes(router)
+    governance_uri_registrar.register_governance_routes(router)
 
     assert "hive" in router.routes
     for route in ("members", "share", "delegate", "revoke", "deliberate", "federate", "insights"):
@@ -49,7 +56,7 @@ def test_register_governance_routes_includes_hive_surface() -> None:
 async def test_hive_members_handler_registers_updates_and_removes_members() -> None:
     router = _CapturingRouter()
 
-    register_governance_routes(router)
+    governance_uri_registrar.register_governance_routes(router)
     handler = router.routes["hive"]["members"]
 
     register_result = await handler(
@@ -88,7 +95,7 @@ async def test_hive_members_handler_registers_updates_and_removes_members() -> N
 async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
     router = _CapturingRouter()
 
-    register_governance_routes(router)
+    governance_uri_registrar.register_governance_routes(router)
     handler = router.routes["hive"]["deliberate"]
 
     create_result = await handler(
@@ -152,7 +159,7 @@ async def test_hive_deliberate_handler_runs_full_session_flow() -> None:
 async def test_hive_federate_cluster_scope_returns_approval_required() -> None:
     router = _CapturingRouter()
 
-    register_governance_routes(router)
+    governance_uri_registrar.register_governance_routes(router)
     handler = router.routes["hive"]["federate"]
 
     result = await handler(
@@ -167,13 +174,18 @@ async def test_hive_federate_cluster_scope_returns_approval_required() -> None:
     assert result["approval_type"] == "governance"
     assert result["governance_scope"] == "cluster"
     assert result["required_fields"] == ["consent_acknowledged", "approval_receipt"]
+    assert result["ownership"]["truth_owner"].endswith("voting/approval_router.py")
+    assert result["ownership"]["runtime_owner"].endswith(
+        "infrastructure/bos_daemon/control_plane.py"
+    )
+    assert result["ownership"]["ingress_surface"].endswith("governance/routes/hive.py")
 
 
 @pytest.mark.asyncio
 async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
     router = _CapturingRouter()
 
-    register_governance_routes(router)
+    governance_uri_registrar.register_governance_routes(router)
     handler = router.routes["hive"]["federate"]
 
     init_result = await handler(
@@ -227,7 +239,7 @@ async def test_hive_federate_family_scope_supports_round_lifecycle() -> None:
 async def test_hive_federate_submit_gradient_reports_dimension_errors() -> None:
     router = _CapturingRouter()
 
-    register_governance_routes(router)
+    governance_uri_registrar.register_governance_routes(router)
     handler = router.routes["hive"]["federate"]
 
     init_result = await handler(
@@ -262,10 +274,10 @@ async def test_emergency_status_handler_preserves_success_envelope() -> None:
     fake_stop.get_status.return_value = {"is_stopped": False}
 
     with patch(
-        "organs.D_Governance.organs.emergency_stop.EmergencyStop.get_instance",
+        "organs.D_Governance.organs.governance.emergency.emergency_stop.EmergencyStop.get_instance",
         return_value=fake_stop,
     ):
-        register_governance_routes(router)
+        governance_uri_registrar.register_governance_routes(router)
         handler = router.routes["governance"]["emergency/status"]
         result = await handler("bos://governance/emergency/status", {})
 
@@ -293,10 +305,10 @@ async def test_cognitive_loop_handler_runs_iteration_and_serializes() -> None:
     fake_module.CognitiveLoop = MagicMock(return_value=fake_loop)
 
     with patch(
-        "organs.D_Governance.organs.uri_registrar.importlib.import_module",
+        "organs.D_Governance.organs.uri.uri_registrar.importlib.import_module",
         return_value=fake_module,
     ):
-        register_governance_routes(router)
+        governance_uri_registrar.register_governance_routes(router)
         handler = router.routes["governance"]["cognitive_loop/run_iteration"]
         result = await handler(
             "bos://governance/cognitive_loop/run_iteration",
@@ -325,10 +337,10 @@ async def test_xai_handlers_share_framework_instance_and_dispatch() -> None:
     fake_module.XAIFramework = MagicMock(return_value=fake_framework)
 
     with patch(
-        "organs.D_Governance.organs.uri_registrar.importlib.import_module",
+        "organs.D_Governance.organs.uri.uri_registrar.importlib.import_module",
         return_value=fake_module,
     ):
-        register_governance_routes(router)
+        governance_uri_registrar.register_governance_routes(router)
         init_handler = router.routes["governance"]["xai/initialize"]
         start_handler = router.routes["governance"]["xai/start_decision"]
         record_handler = router.routes["governance"]["xai/record_step"]
@@ -382,3 +394,118 @@ async def test_xai_handlers_share_framework_instance_and_dispatch() -> None:
         "status": "success",
         "explanation": {"summary": "synthetic explanation"},
     }
+
+
+@pytest.mark.asyncio
+async def test_governance_approval_request_surface_reports_truth_and_projection_owners() -> None:
+    _reset_approval_surface_state()
+    router = _CapturingRouter()
+
+    governance_uri_registrar.register_governance_routes(router)
+    handler = router.routes["governance"]["approval/request"]
+
+    result = await handler(
+        "bos://governance/approval/request",
+        {
+            "request_payload": {"type": "federation_join", "target": "cluster-alpha"},
+            "context": {"risk_level": "high", "committee_id": "prime-review"},
+            "requester": "ops@bos",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["request"]["type"] == "federation_join"
+    assert result["request"]["committee_id"] == "prime-review"
+    assert result["item"]["action"]["target"] == "cluster-alpha"
+    assert result["item"]["context"]["truth_request_id"] == result["request"]["id"]
+    assert result["ownership"]["truth_owner"].endswith("voting/approval_router.py")
+    assert result["ownership"]["projection_owner"].endswith("voting/approval_queue.py")
+    assert result["ownership"]["ingress_surface"].endswith("governance/routes/approval.py")
+
+
+@pytest.mark.asyncio
+async def test_governance_approval_approve_does_not_advance_truth_when_queue_item_missing() -> None:
+    _reset_approval_surface_state()
+    router = _CapturingRouter()
+
+    governance_uri_registrar.register_governance_routes(router)
+    request_handler = router.routes["governance"]["approval/request"]
+    approve_handler = router.routes["governance"]["approval/approve"]
+
+    created = await request_handler(
+        "bos://governance/approval/request",
+        {
+            "request_payload": {"type": "federation_join", "target": "cluster-alpha"},
+            "context": {"risk_level": "high", "committee_id": "prime-review"},
+            "requester": "ops@bos",
+        },
+    )
+
+    result = await approve_handler(
+        "bos://governance/approval/approve",
+        {
+            "request_id": created["request"]["id"],
+            "action_id": "missing-item",
+            "approver": "@Prime",
+            "reason": "LGTM",
+        },
+    )
+
+    truth_request = approval_route_module._get_truth_router().get_request(created["request"]["id"])
+
+    assert result["status"] == "error"
+    assert "not found in queue" in result["message"]
+    assert truth_request is not None
+    assert truth_request.status == "routed"
+
+
+@pytest.mark.asyncio
+async def test_governance_approval_reject_requires_matching_truth_and_projection_ids() -> None:
+    _reset_approval_surface_state()
+    router = _CapturingRouter()
+
+    governance_uri_registrar.register_governance_routes(router)
+    request_handler = router.routes["governance"]["approval/request"]
+    reject_handler = router.routes["governance"]["approval/reject"]
+
+    first = await request_handler(
+        "bos://governance/approval/request",
+        {
+            "request_payload": {"type": "federation_join", "target": "cluster-alpha"},
+            "context": {"risk_level": "high", "committee_id": "prime-review"},
+            "requester": "ops@bos",
+        },
+    )
+    second = await request_handler(
+        "bos://governance/approval/request",
+        {
+            "request_payload": {"type": "federation_leave", "target": "cluster-beta"},
+            "context": {"risk_level": "high", "committee_id": "prime-review"},
+            "requester": "ops@bos",
+        },
+    )
+
+    result = await reject_handler(
+        "bos://governance/approval/reject",
+        {
+            "request_id": first["request"]["id"],
+            "action_id": second["item"]["id"],
+            "approver": "@Prime",
+            "reason": "Mismatch check",
+        },
+    )
+
+    truth_router = approval_route_module._get_truth_router()
+    first_request = truth_router.get_request(first["request"]["id"])
+    second_request = truth_router.get_request(second["request"]["id"])
+    queue = ApprovalQueue.get_instance()
+    second_item = queue.get_item(second["item"]["id"])
+
+    assert result["status"] == "error"
+    assert result["message"] == "request_id does not match action_id correlation"
+    assert first_request is not None
+    assert first_request.status == "routed"
+    assert second_request is not None
+    assert second_request.status == "routed"
+    assert second_item is not None
+    assert second_item.status == "pending"

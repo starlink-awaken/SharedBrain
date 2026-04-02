@@ -34,11 +34,15 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pyyaml pytest
+          pip install pyyaml pytest click
 
       - name: Run architecture compliance check
         run: |
           python bin/devtools/governance/governance.py check --fail-on error
+
+      - name: Run metadata audit strict gate
+        run: |
+          python3 bin/metadata_audit.py --strict
 
       - name: Upload compliance report
         if: always()
@@ -89,8 +93,11 @@ jobs:
         run: |
           python bin/devtools/governance/governance.py adr list
 
-      - name: Validate Hive sovereignty doc set
+      - name: Validate current-state packet and active docs
         run: |
+          python organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/40-vnext-layer-model.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/41-hive-continuum-contract-map.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/42-semantic-physical-mapping-matrix.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/release-readiness-checklist.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/quarterly-review-template.md
