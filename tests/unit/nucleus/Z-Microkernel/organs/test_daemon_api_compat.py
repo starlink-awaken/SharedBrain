@@ -344,6 +344,31 @@ def test_bos_rpc_execution_allows_and_strips_control_plane_metadata(monkeypatch)
     assert _RouterStub.last_params == {"limit": 3}
 
 
+def test_bos_rpc_execution_without_control_plane_is_rejected_in_default_deny_mode(monkeypatch):
+    monkeypatch.setenv("BOS_CONTROL_PLANE_GATE_MODE", "default_deny")
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
+    _RouterStub.last_uri = None
+    _RouterStub.last_params = None
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/intent",
+            "params": {"limit": 3},
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 403
+    assert payload["status"] == "error"
+    assert payload["error"]["code"] == "control_plane_required"
+    assert payload["error"]["detail"]["uri"] == "bos://execution/intent"
+    assert payload["error"]["detail"]["gate_mode"] == "default_deny"
+    assert payload["error"]["detail"]["default_behavior_without_envelope"] == "deny"
+    assert _RouterStub.last_uri is None
+
+
 def test_bos_rpc_hive_approval_required_records_resume_proposal(monkeypatch):
     class _HiveApprovalRouter:
         last_uri = None

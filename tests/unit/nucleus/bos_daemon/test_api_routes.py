@@ -167,6 +167,20 @@ class TestHealthEndpoint:
         assert control_plane["governance_gate_mode"] == "opt_in"
         assert control_plane["gate_enabled"] is True
 
+    def test_health_reports_default_deny_control_plane_posture_when_configured(
+        self, client, monkeypatch
+    ):
+        monkeypatch.setenv("BOS_CONTROL_PLANE_GATE_MODE", "default_deny")
+
+        data = client.get("/health").json()
+        control_plane = data["components"]["control_plane"]
+
+        assert control_plane["gate_mode"] == "default_deny"
+        assert control_plane["governance_gate_mode"] == "default_deny"
+        assert control_plane["gate_enabled"] is True
+        assert control_plane["default_behavior_without_envelope"] == "deny"
+        assert control_plane["execution_fallback_mode"] == "explicit_only"
+
     def test_check_workers_without_service_nodes_table_returns_healthy_standalone(self, tmp_path):
         import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
 
