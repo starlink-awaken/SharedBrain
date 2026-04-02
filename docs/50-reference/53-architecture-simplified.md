@@ -250,11 +250,11 @@ So the updated mental model is:
 - `HiveNode`, `NodeAssembly`, `possession`, and `cockpit` should not become separate incompatible models.
 - A local single-node setup should be treated as the smallest case of a future swarm, not a separate philosophy.
 
-## Post-PR13 / current federation approval journey
+## Post-PR13 / current operator approval journey
 
-- Cluster-scope `bos://hive/federate/*` calls can now return `approval_required` with a durable `DecisionProposalRecord`.
-- `GET /approval/pending`, `GET /approval/pending/{proposal_id}`, `bos federation approval-pending`, and `bos federation approval-show` are current read surfaces over the same queued proposal truth.
-- `POST /approval/submit` and `bos federation approval-submit` are the current operator write surfaces; `DecisionProposalRecord` / `ApprovalRequest` remain the control-plane truth contracts.
+- Cluster-scope `bos://hive/federate/*` calls and cluster-scope `bos://memory/export|transfer|archive|restore` calls can return `approval_required` with a durable `DecisionProposalRecord`.
+- `GET /approval/pending`, `GET /approval/pending/{proposal_id}`, `bos federation approval-pending`, and `bos federation approval-show` are current read surfaces over the same queued approval truth. The CLI command names remain under `bos federation` for operator compatibility even when the proposal is not federation-specific.
+- `POST /approval/submit` and `bos federation approval-submit` are the current operator write surfaces across both federation and legacy continuity approvals; `DecisionProposalRecord` / `ApprovalRequest` remain the control-plane truth contracts.
 
 ## See also
 
