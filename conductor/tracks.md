@@ -199,3 +199,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: HotLoader Security Hardening (AST Analysis)**
 *Link: [./tracks/hotloader_security_20260325/](./tracks/hotloader_security_20260325/)*
+
+---
+
+- [ ] **Track: Epoch Zeta+3: Multi-Domain Refactor & Swarm Sync**
+*Link: [./tracks/zeta_3_refactor_swarm_20260325/](./tracks/zeta_3_refactor_swarm_20260325/)*

@@ -1,0 +1,27 @@
+# Implementation Plan: Epoch Zeta+3: Multi-Domain Refactor (TRK-034-EVO)
+
+## Phase 1: Foundation - Dependency Decoupling (D_KI)
+- [ ] Task: Extract all concrete service instantiations from `D_KnowledgeIntegration/core/interfaces.py`.
+- [ ] Task: Implement `OrganServiceRegistry` in `nucleus/Z_Microkernel/infrastructure/organ_service_registry.py`.
+- [ ] Task: TDD - Verify that all services can be resolved via the registry without circular imports.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Decoupling' (Protocol in workflow.md)
+
+## Phase 2: Core - Hardened Sandbox (D_Execution)
+- [ ] Task: Implement `IsolatedProcessRunner` in `organs/D_Execution/organs/isolated_process_runner.py`.
+    - [ ] Use `ProcessPoolExecutor` for Sub-Agent isolation.
+    - [ ] Implement serialization for `VisionParticle` and Context data.
+- [ ] Task: Update `SubAgentRunner` to use the new isolated executor.
+- [ ] Task: TDD - Verify that Sub-Agents run in a different PID than the Microkernel.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Sandbox' (Protocol in workflow.md)
+
+## Phase 3: Swarm - Identity & Trust (D_Gateway)
+- [ ] Task: Implement `ReputationLedger` in `organs/D_Gateway/organs/reputation_ledger.py`.
+- [ ] Task: Define `SwarmHandshake` protocol using existing public-key infrastructure.
+- [ ] Task: TDD - Verify node-to-node reputation updates upon successful task completion.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Swarm' (Protocol in workflow.md)
+
+## Phase 4: Final Canonicalization
+- [ ] Task: Batch update all `from organs.D-X` imports to `from organs.D_X`.
+- [ ] Task: Remove hyphenated symlinks and verify `sys.path` consistency.
+- [ ] Task: Final Regression: Run end-to-end `SporeDistiller` -> `HotLoader` cycle in the new architecture.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Cleanup' (Protocol in workflow.md)
