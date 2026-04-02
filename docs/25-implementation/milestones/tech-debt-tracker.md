@@ -43,6 +43,25 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | PARTIAL — 修复 4 项：test_m5 (import path), test_operations (ExternalGovernanceRuntimeError), test_daemon_api_compat (BOS URI pattern), holo_memory_api (execute_write) |
 | TD-025 | config 包导入结构缺失导致测试失败 | 本次修复 | P0 | 测试可用性 / 系统稳定性 | ✅ RESOLVED |
 
+## 2026-04-02 M4 稳定性阶段进展
+
+### 完成工作
+
+- ✅ **TD-021 PARTIAL → 核心修复**: `di_container.py` 无效 type: ignore 注释修复
+- ✅ **TD-023 PARTIAL → 核心修复**: `error_boundary.pyi` Python 3.12+ 语法降级至 3.11 兼容
+- ✅ **D-Governance 模块补全**: 创建10个缺失的 stub 模块 (approval_router, collective_mind等)
+- ✅ **D-Extension Phase 3**: PluginBase 和 ExtensionManifest 接口
+- ✅ **CI/CD 流水线**: `.github/workflows/regression.yml`
+- ✅ **ADR 文档**: 4个架构决策记录 (Context Broker, State Backend, Cloud Multi-tenant)
+- ✅ **联邦协议**: IFederationProtocol 接口定义
+
+### 剩余债务 (M5+ 持续优化)
+
+- `TD-002` 历史模块类型注解补充 (1079处警告，需长期逐步修复)
+- `TD-021` 测试文件 sys.path.insert 依赖 (产品代码已清理)
+- `TD-023` .pyi 类型存完善 (138个警告，不影响产品运行)
+- `TD-024` 测试环境纯度 (已修复关键问题)
+
 ## 2026-03-26 剩余高价值 TODO 落盘
 
 - `TD-002` 仍处于 `IN_PROGRESS`：现有类型清理已经推进，但 `organs/` 历史模块仍需继续补注解和收束导入。
