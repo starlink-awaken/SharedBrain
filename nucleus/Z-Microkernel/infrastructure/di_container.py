@@ -64,7 +64,7 @@ class DIContainer:
         return cls._instance
 
     @classmethod
-    def reset(cls) -> None:  # type: ignore[no-untyped-def]
+    def reset(cls) -> None:
         """
         Reset the DIContainer singleton.
 
@@ -73,7 +73,7 @@ class DIContainer:
         """
         with cls._class_lock:
             if cls._instance is not None:
-                # type: ignore - LSP doesn't understand cls._instance is DIContainer
+                pass  # type: ignore
                 cls._instance._registry.clear()
                 cls._instance._factories.clear()
                 cls._instance = None
@@ -90,7 +90,7 @@ class DIContainer:
         Raises:
             ValueError: If interface already registered
         """
-        with self._lock:  # type: ignore[attr-defined]
+        with self._lock:
             if interface in self._registry:
                 _log.warning(f"Interface {interface.__name__} already registered, overwriting")
             self._registry[interface] = implementation
