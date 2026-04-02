@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-03-29'
+Updated: '2026-04-02'
 Layer: L1
 Domain: docs
 Authority: docs/25-implementation/active/README.md
@@ -270,6 +270,103 @@ validation plan：
 - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/release-readiness-checklist.md`
 - `python3 -m pytest tests/unit/bin/test_governance_hive_cli.py tests/unit/bin/test_memory_legacy_cli.py tests/unit/organs/D-Governance/test_uri_registrar.py tests/unit/organs/D-Memory/test_memory_uri_registrar.py tests/unit/organs/D-Memory/test_legacy_keeper.py -q --timeout=60 --override-ini="addopts=" --tb=no`
 - `python3 -m pytest tests/integration/test_hive_cross_plane_voice_journey.py -q --timeout=60 --override-ini="addopts=" --tb=no`
+
+### 4.3.1 当前深度架构评审结论（路线图优先）
+
+本轮深度 review 的结论不是“重做架构”，而是：
+
+- **物理分层仍然成立**：`organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore` 仍然是可信的主骨架，`BaseMembrane` / `bos://` 模式也仍是有效约束。
+- **主要问题集中在语义-物理映射、治理边界和控制面脆弱点**，而不是整套体系失效。
+- **当前最危险的不是抽象概念不足，而是路径漂移、边界阴影层和 silent fallback 继续积累。**
+
+已核实的关键问题：
+
+- `docs/20-architecture/41-hive-continuum-contract-map.md` 与 `docs/20-architecture/42-semantic-physical-mapping-matrix.md` 仍保留旧的 `D-Governance` 浅层路径，未跟上当前物理结构：
+  - `organs/D-Governance/organs/family_hive.py`
+  - `organs/D-Governance/organs/collective_mind.py`
+  - `organs/D-Governance/organs/approval_router.py`
+  - `organs/D-Governance/organs/approval_queue.py`
+  - `organs/D-Governance/organs/uri_registrar.py`
+- `organs/D-Governance/organs/__init__.py` 仍从 `.governance.governance_engine` 导入 `GovernanceEngine`，但实际实现位于 `organs/D-Governance/organs/governance/core/governance_engine.py`，说明治理域导出路径本身存在漂移。
+- approval journey 目前同时横跨：
+  - `organs/D-Governance/organs/voting/approval_router.py`
+  - `organs/D-Governance/organs/governance/routes/approval.py`
+  但 `surface / truth` 边界尚未在 contract docs 中冻结，容易形成 shadow ownership。
+- `nucleus/Z-Microkernel/infrastructure/bos_daemon/rpc_dispatcher.py` 仍保留基于错误字符串触发的 `_fallback_execution_dispatch()`；这会掩盖真正的 route registration 问题。
+- `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py` 仍是 `_control_plane` envelope 驱动的 **opt-in gate**；这说明 execution governance 仍偏向“可选治理”，而不是“默认显式声明”。
+- `nucleus/Z-Microkernel/organs/meta_protocol/service.py` 与 `nucleus/Z-Microkernel/gateways/uri_router.py` 仍直接引用 organ 实现，kernel / contract / organ implementation 边界还不够干净。
+- `organs/D-Genesis/organs/phagocyte.py` 目前存在损坏的 `try/import` 结构，说明 scenario closure 之外仍有 import reachability 漏洞。
+
+当前验证证据：
+
+- `python3 bin/metadata_audit.py --strict` 当前返回 **10 个 topology violations**
+  - 2 个 cross-organ imports
+  - 8 个 semantic mapping registry path failures
+- `.github/workflows/architecture-governance.yml` 当前会校验 active docs 与若干 anchor tests，但**不会**执行 `python3 bin/metadata_audit.py --strict`，因此语义映射漂移还没有成为 release gate 的硬阻断条件。
+
+因此，本计划对 follow-up slice 的解释需要调整为：
+
+- `Federation & Legacy Approval Journey` 仍然是合理的下一条 slice
+- **但在扩这条 slice 之前，必须先完成一轮 architecture coherence hardening**
+- 否则 federation / approval / legacy 的语义只会继续叠加在一个已经发生路径漂移和边界阴影的控制面上
+
+### 4.3.2 路线图优先的整改顺序
+
+#### P0 — 先恢复架构一致性，再扩 runtime slice
+
+目标：把“文档宣称的系统”重新对齐到“当前真实存在的系统”。
+
+1. 修正 `41-hive-continuum-contract-map.md` 与 `42-semantic-physical-mapping-matrix.md` 中全部 `D-Governance` 失效路径。
+2. 在 `41-hive-continuum-contract-map.md` 中显式冻结 approval boundary：
+   - `voting/approval_router.py` 是 domain truth / lifecycle router
+   - `governance/routes/approval.py` 是 URI surface / ingress router
+   - surface router 不得制造平行 truth object
+3. 为 architecture docs 增加 **path existence validation**（可并入 `context_compiler.py` 或同级 validator），避免下次重构再次产生 phantom paths。
+4. 把 `python3 bin/metadata_audit.py --strict` 接入 `.github/workflows/architecture-governance.yml`，让 semantic mapping drift 成为真正的 gate，而不是报告型提醒。
+5. 修复导出路径 / import reachability 的硬故障：
+   - `organs/D-Governance/organs/__init__.py` 与 `governance/core/governance_engine.py` 的导出路径收敛
+   - `organs/D-Genesis/organs/phagocyte.py` 的损坏 import 结构修复
+
+#### P1 — 控制面硬化，去掉 silent fallback 思维
+
+目标：让 runtime / control-plane 更像“显式系统”，而不是“靠回退链路维持表面可用”。
+
+1. 收敛 `rpc_dispatcher.py` 的 fallback dispatch 链：
+   - 不再依赖错误字符串决定是否直接走 `_fallback_execution_dispatch()`
+   - route 未注册时要给出显式 telemetry 和可审计失败路径
+2. 给 daemon startup 增加 required/optional organ 分类与 startup health verification。
+3. 让 worker / swarm 健康状态进入 daemon health 语义，而不是只看 API 进程活着。
+4. 将 execution governance 的默认姿态升级为一个**显式设计决策**：
+   - 如果继续保留 opt-in gate，就要把原因、适用面和风险写进 contract docs
+   - 如果转向 default-deny，则必须先冻结 CLI / daemon / approval token 契约，不能直接翻转行为
+
+#### P2 — 收束 kernel / governance / seam ownership
+
+目标：让“谁是 contract owner、谁是 runtime owner、谁只是 surface”重新清晰。
+
+1. 把 `Z-Microkernel` 对 governance / immunity organ 实现的直接依赖，逐步抽到 contracts / registries / boot-time registration。
+2. 冻结 `governance/routes/*` 的定位：
+   - 要么承认其是纯 surface layer，并统一命名
+   - 要么减少影子 router，避免路由层变成 shadow owner
+3. 如果保留两个 `ApprovalRouter` 语义层，至少要给 surface 版本改名，避免 reviewer / maintainer / importer 混淆。
+4. 把已接受的 inter-organ seams（例如 shared service seam）登记到 canonical review material，而不是只散落在各域 `AGENTS.md`。
+
+#### P3 — 再推进 scenario closure 与 release gating
+
+目标：在保持语义一致性的前提下，补齐真正能穿透控制面的验证证据。
+
+1. 为 approval / federation / legacy continuity 补齐 daemon → BOS-URI → governance queue / memory truth 的穿透式 anchor。
+2. 让 collection failures、semantic mapping drift、topology regressions 进入 CI blocking 条件，而不是仅作为 advisory。
+3. 只有在 P0 完成、P1 关键项冻结后，再继续把 `Federation & Legacy Approval Journey` 深入推进为更重的 runtime implementation wave。
+
+#### 进入条件（更新后的解释）
+
+从现在开始，`Federation & Legacy Approval Journey` 的开工条件不再只是“有 slice 定义”，而是：
+
+- `41` / `42` 与当前治理物理结构重新对齐
+- approval journey 的 `surface != truth` 边界被文档冻结
+- `metadata_audit --strict` 成为真实 gate 或已有等价 blocking mechanism
+- control-plane fallback / gate posture 已经明确写入 active program，而不是停留在实现细节里
 
 ### 4.4 文档落点
 
