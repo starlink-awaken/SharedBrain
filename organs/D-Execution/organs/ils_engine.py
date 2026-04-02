@@ -25,19 +25,22 @@ import importlib
 import json
 import logging
 import os
+import sqlite3
 import time
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import yaml
+import yaml  # type: ignore[import-untyped]
 
-from nucleus.Z_Microkernel.gateways import get_spore_gateway
+from nucleus.Z_Microkernel.facades import get_path_resolver
+from nucleus.Z_Microkernel.gateways import get_spore_gateway  # type: ignore[attr-defined]
 
 _spore = get_spore_gateway()
-ShieldMixin = _spore.shield_mixin() or object
-WitnessMixin = _spore.witness_mixin() or object
+ShieldMixin: type = _spore.shield_mixin() or object
+WitnessMixin: type = _spore.witness_mixin() or object
+_log = logging.getLogger(__name__)
 
 from .ils_defaults import DefaultAuthorizer, DefaultEventLogger, DefaultHealthChecker
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
@@ -67,7 +70,7 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 
 
-class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
+class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):  # type: ignore[misc]
     """
     Unified Immune & Law System (ILS)
 
@@ -106,42 +109,42 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
 
         # Load S5 Risk Engine
         try:
-            from cedar import CedarEngine  # type: ignore[import]
+            from cedar import CedarEngine
 
             resolver = get_path_resolver()
 
             _event_db = resolver.resolve_db("memory", "event_log.db")
-            self.cedar = CedarEngine(db_path=_event_db)
+            self.cedar = CedarEngine(db_path=str(_event_db))
         except ImportError:
             self.cedar = None
 
         # Load Layermap (S4 caching)
         self._layermap_path = self._root_dir / ".layermap.yaml"
-        self._layermap = self._load_layermap()
+        self._layermap: dict[str, Any] = self._load_layermap()
 
         # S3 Snapshot Path
         resolver = get_path_resolver()
 
-        self._snapshot_dir = Path(resolver.resolve_data("memory", "snapshots"))
+        self._snapshot_dir = Path(str(resolver.resolve_data("memory", "snapshots")))
         self._snapshot_dir.mkdir(parents=True, exist_ok=True)
 
         # S2 Evidence Path
-        self._evidence_dir = Path(resolver.resolve_data("memory", "evidence"))
+        self._evidence_dir = Path(str(resolver.resolve_data("memory", "evidence")))
         self._evidence_dir.mkdir(parents=True, exist_ok=True)
 
         # Temporary Elevation (Circle Adrenaline)
-        self._elevation_path = Path(resolver.resolve_data("memory", "elevations.json"))
+        self._elevation_path = Path(str(resolver.resolve_data("memory", "elevations.json")))
 
         # RFC-005: Activate Kernel-level IO Trap
         try:
-            from proxy_trap import trap_controller  # type: ignore[import]
+            from proxy_trap import trap_controller
 
             trap_controller.governor = self
             trap_controller.activate()
         except ImportError:
             pass
         except (RuntimeError, OSError) as e:
-            _log.warning("ProxyTrap activation failed in ILS: %s", e)
+            logger.warning("ProxyTrap activation failed in ILS: %s", e)
 
         # RFC-011: Initialize Aesthetic Economy components
         self.ledger = None
@@ -158,34 +161,35 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
             taste_module = importlib.import_module("organs.D_Economy.organs.taste_scanner")
             self.taste_scanner = taste_module.TasteScanner()
         except (ImportError, AttributeError):
-            _log.info("WARNING: Aesthetic Economy components not loaded")
+            logger.info("WARNING: Aesthetic Economy components not loaded")
 
     def _load_elevations(self) -> dict[str, Any]:
         if not self._elevation_path.exists():
             return {}
         try:
             with open(self._elevation_path) as f:
-                return json.load(f)
-        except sqlite3.Error as e:
+                result: dict[str, Any] = json.load(f)
+                return result
+        except (OSError, json.JSONDecodeError) as e:
             logger.error("%s: %s", type(e).__name__, e)
             return {}
 
-    def _save_elevations(self, data: dict[str, Any]):
+    def _save_elevations(self, data: dict[str, Any]) -> None:
         try:
             with open(self._elevation_path, "w") as f:
                 json.dump(data, f, indent=2)
-        except (json.JSONDecodeError, OSError) as e:
+        except (OSError, TypeError) as e:
             logger.error("%s: %s", type(e).__name__, e)
-            pass
 
     def _load_layermap(self) -> dict[str, Any]:
         """Load and parse the layermap configuration."""
         try:
             if self._layermap_path.exists():
                 with open(self._layermap_path, encoding="utf-8") as f:
-                    return yaml.safe_load(f)
-        except (yaml.YAMLError, OSError):
-            _log.info("ERROR: Failed to load layermap: {e}")
+                    result: dict[str, Any] = yaml.safe_load(f) or {}
+                    return result
+        except (yaml.YAMLError, OSError) as e:
+            logger.info("ERROR: Failed to load layermap: %s", e)
         return {"layer_mapping": {}, "exceptions": {}}
 
     # ========================================================================
@@ -263,7 +267,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
             )
             raise
 
-    def finalize_action(self, actor: str, target: str, result: str, content: str | None = None):
+    def finalize_action(self, actor: str, target: str, result: str, content: str | None = None) -> None:
         """
         RFC-011: Post-action hook to apply Aesthetic Economy rebates.
         """
@@ -296,7 +300,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
                     {"taste_score": score, "rebate": rebate},
                 )
             except (TypeError, ValueError, AttributeError):
-                _log.info("WARNING: Aesthetic Hook failed for {target}: {e}")
+                logger.info("WARNING: Aesthetic Hook failed for %s", target)
 
     def verify_action(
         self,
@@ -353,17 +357,18 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
         """
         Validate data against a schema before processing.
         """
-        errors = []
-        warnings = []
+        errors: list[str] = []
+        warnings: list[str] = []
         sanitized = data
 
         if isinstance(data, dict):
+            data_dict: dict[str, Any] = data
             for field_name, field_spec in schema.items():
-                if field_name not in data:
+                if field_name not in data_dict:
                     if field_spec.get("required", False):
                         errors.append(f"Required field missing: {field_name}")
                 else:
-                    field_value = data[field_name]
+                    field_value = data_dict[field_name]
                     expected_type = field_spec.get("type")
 
                     if expected_type and not isinstance(field_value, expected_type):
@@ -373,9 +378,9 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
                             f"got {type(field_value).__name__}"
                         )
 
-                    if "min" in field_spec and field_value < field_spec["min"]:
+                    if "min" in field_spec and isinstance(field_value, (int, float)) and field_value < field_spec["min"]:
                         errors.append(f"Field '{field_name}' below minimum: {field_spec['min']}")
-                    if "max" in field_spec and field_value > field_spec["max"]:
+                    if "max" in field_spec and isinstance(field_value, (int, float)) and field_value > field_spec["max"]:
                         errors.append(f"Field '{field_name}' above maximum: {field_spec['max']}")
 
         valid = len(errors) == 0
@@ -637,12 +642,13 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
 
     def _audit_rti(self, context: dict[str, Any]) -> bool:
         """S2: R/T/I Audit validation."""
-        load, _status = self.health_checker.get_system_health()
+        health_result = self.health_checker.get_system_health()
+        load = float(health_result[0]) if isinstance(health_result, tuple) and len(health_result) > 0 else 0.0
         if load > 0.95 and context.get("priority", 2) > 0:
             return False
 
         if os.environ.get("SHAREDBRAIN_INTERRUPT_INT0") == "1":
-            return context.get("priority", 2) == 0
+            return bool(context.get("priority", 2) == 0)
 
         return True
 
@@ -658,7 +664,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
             actor_layer = context.get("actor_layer", 4)
             if actor_layer == 0:
                 return True
-            return context.get("priority", 2) <= 1 or context.get("actor") == "@Prime"
+            return bool(context.get("priority", 2) <= 1 or context.get("actor") == "@Prime")
         return True
 
     def grant_elevation(self, actor: str, layer: str, duration_sec: int = 300) -> tuple[bool, str]:
@@ -684,7 +690,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):
             "success",
             {"duration": duration_sec, "expires_at": expires_at},
         )
-        return True, f"Elevation to {layer} GRANTED for {duration_sec}s."
+        return (True, f"Elevation to {layer} GRANTED for {duration_sec}s.")
 
     def get_actor_level(self, actor: str) -> int:
         """Resolves numeric level, checking for persistent adrenaline leases."""

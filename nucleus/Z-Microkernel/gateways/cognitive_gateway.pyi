@@ -9,7 +9,7 @@ from nucleus.Z_Microkernel.organs.vector_indexer import VectorIndexer as VectorI
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection as managed_connection
 
 class _HubProxy(BaseMembrane):
-    def __getattr__(self, name: str): ...
+    def __getattr__(self, name: str) -> Any: ...
 
 Hub: Incomplete
 
@@ -23,7 +23,7 @@ class CognitiveGateway(BaseMembrane):
         iq_req: float = 5.0,
         spec: str = "general",
         seed_node_ids: list[str] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> dict[str, Any]: ...
     def validate_internal_state(self) -> bool: ...
 

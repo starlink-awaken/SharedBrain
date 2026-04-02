@@ -43,28 +43,30 @@ class AgentOrchestratorInterface(BaseMembrane):
     def track_session(self, session_id: str) -> dict[str, Any]: ...
 
 
-def _build_semantic_orchestrator() -> SemanticOrchestrator:
+def _build_semantic_orchestrator() -> Any:
     from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
 
     return SemanticOrchestrator()
 
 
-def _build_arena_engine() -> ArenaEngine:
+def _build_arena_engine() -> Any:
     from bin.devtools.arena_engine import ArenaEngine
 
     return ArenaEngine(agent_id="Orchestrator-Master")
 
 
-def _load_evolver() -> type | None:
+def _load_evolver() -> type[Any] | None:
     try:
-        return __import__(
+        evolver_module: Any = __import__(
             "organs.D_Genesis.organs.autonomous_evolver", fromlist=["Evolver"]
-        ).Evolver
+        )
+        result: type[Any] | None = evolver_module.Evolver
+        return result
     except (ImportError, AttributeError):
         return None
 
 
-def _load_holo_memory():
+def _load_holo_memory() -> Any:
     try:
         return __import__("organs.D_Memory.organs.holo_memory", fromlist=["HoloMemory"]).HoloMemory
     except (ImportError, AttributeError):
@@ -76,7 +78,7 @@ class ArterialOrchestrator(BaseMembrane):
 
     @property
     def DEFAULT_DB_PATH(self) -> str:
-        return resolver.resolve_db("execution", "tasks.db")
+        return str(resolver.resolve_db("execution", "tasks.db"))
 
     def __init__(self, db_path: str | None = None) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")
@@ -84,7 +86,7 @@ class ArterialOrchestrator(BaseMembrane):
         self.hifi_path = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
         self._registry = CapabilityRegistry()
         # Track fire-and-forget tasks for cancellation on shutdown
-        self._pending_tasks: set[asyncio.Task] = set()
+        self._pending_tasks: set[asyncio.Task[Any]] = set()
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._store = TaskStore(self.db_path)
         self._semantic_orchestrator = self._master_worker = self._arena = self._evolver = None
@@ -113,7 +115,7 @@ class ArterialOrchestrator(BaseMembrane):
             logger.warning(f"⚠️ [Orchestrator] AutonomousEvolver init failed: {e}")
 
     # ─── Fallback getters for __new__-created instances ──────────────────
-    def _get_vision(self):
+    def _get_vision(self) -> Any:
         if hasattr(self, "_vision"):
             return self._vision
         from organs.D_Execution.organs.vision_manager import VisionManager
@@ -122,7 +124,7 @@ class ArterialOrchestrator(BaseMembrane):
         v._store, v.db_path = getattr(self, "_store", None), getattr(self, "db_path", "")
         return v
 
-    def _get_decomposer(self):
+    def _get_decomposer(self) -> Any:
         if hasattr(self, "_decomposer"):
             return self._decomposer
         from organs.D_Execution.organs.task_decomposer import TaskDecomposer
@@ -131,7 +133,7 @@ class ArterialOrchestrator(BaseMembrane):
         d._store, d.db_path = getattr(self, "_store", None), getattr(self, "db_path", "")
         return d
 
-    def _get_dispatcher(self):
+    def _get_dispatcher(self) -> Any:
         def _sync_swarm_seams(dispatcher: WorkerDispatcher) -> WorkerDispatcher:
             legacy_swarm_manager = getattr(self, "_swarm_manager", None)
             dispatcher_swarm_manager = getattr(dispatcher, "_swarm_manager", None)
@@ -161,12 +163,12 @@ class ArterialOrchestrator(BaseMembrane):
         d._semantic_orchestrator = None
         return _sync_swarm_seams(d)
 
-    def _get_symphony_runner(self):
+    def _get_symphony_runner(self) -> Any:
         if hasattr(self, "_symphony_runner"):
-            return self._symphony_runner
+            return getattr(self, "_symphony_runner")
         from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
 
-        self._symphony_runner = SymphonyProtocolRunner(self)
+        self._symphony_runner: Any = SymphonyProtocolRunner(self)
         return self._symphony_runner
 
     def _rebind_store_dependencies(self, store: TaskStore) -> None:
@@ -186,7 +188,8 @@ class ArterialOrchestrator(BaseMembrane):
 
     # ─── Delegation: VisionManager ───────────────────────────────────────
     def _ensure_schema(self) -> None:
-        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        """Ensure database schema exists."""
+        os.makedirs(os.path.dirname(self.db_path) or ".", exist_ok=True)
         current_store = getattr(self, "_store", None)
         current_db_path = getattr(current_store, "_db_path", None)
         if current_db_path == self.db_path:
@@ -197,40 +200,49 @@ class ArterialOrchestrator(BaseMembrane):
         self._rebind_store_dependencies(TaskStore(self.db_path))
 
     def receive_vision(self, content: str) -> str:
-        return self._get_vision().receive_vision(content)
+        result: str = self._get_vision().receive_vision(content)
+        return result
 
     def checkpoint_vision(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
         self._get_vision().checkpoint_vision(vision_id, phase, context)
+        return None
 
-    async def perform_rollback(self, vision_id: str, to_phase: str = "Anchoring"):
+    async def perform_rollback(self, vision_id: str, to_phase: str = "Anchoring") -> Any:
         return await self._get_vision().perform_rollback(vision_id, to_phase)
 
     def get_status(self) -> dict[str, Any]:
-        return self._get_vision().get_status()
+        result: dict[str, Any] = self._get_vision().get_status()
+        return result
 
     def validate_internal_state(self) -> bool:
-        return self._get_vision().validate_internal_state()
+        result: bool = self._get_vision().validate_internal_state()
+        return result
 
     # ─── Delegation: TaskDecomposer ──────────────────────────────────────
-    def decompose_vision(self, vision_id: str):
+    def decompose_vision(self, vision_id: str) -> None:
         self._get_decomposer().decompose_vision(vision_id)
+        return None
 
     async def _inject_harvest_knowledge(
         self, vision_id: str, content: str, context: dict[str, Any]
     ) -> dict[str, Any]:
-        return await self._get_decomposer().inject_harvest_knowledge(vision_id, content, context)
+        result: dict[str, Any] = await self._get_decomposer().inject_harvest_knowledge(vision_id, content, context)
+        return result
 
     # ─── Delegation: WorkerDispatcher ────────────────────────────────────
     def _recruit_symphony_master(self, vision_id: str) -> str | None:
-        return self._get_dispatcher().recruit_symphony_master(vision_id)
+        result: str | None = self._get_dispatcher().recruit_symphony_master(vision_id)
+        return result
 
     def _resolve_target(self, task_id: str, capability: str) -> str | None:
-        return self._get_dispatcher().resolve_target(task_id, capability)
+        result: str | None = self._get_dispatcher().resolve_target(task_id, capability)
+        return result
 
     async def _send_single_task(self, tid: str, summary: str, cap: str) -> bool:
-        return await self._get_dispatcher().send_single_task(tid, summary, cap)
+        result: bool = await self._get_dispatcher().send_single_task(tid, summary, cap)
+        return result
 
-    async def dispatch_tasks(self, vision_id: str):
+    async def dispatch_tasks(self, vision_id: str) -> None:
         dispatcher = self._get_dispatcher()
         resolve_target_override = self.__dict__.get("_resolve_target")
         if resolve_target_override is None:
@@ -244,7 +256,7 @@ class ArterialOrchestrator(BaseMembrane):
         finally:
             dispatcher.resolve_target = original_resolve_target
 
-    def _get_swarm_manager(self):
+    def _get_swarm_manager(self) -> Any:
         return self._get_dispatcher().get_swarm_manager()
 
     def dispatch_to_swarm(
@@ -253,7 +265,7 @@ class ArterialOrchestrator(BaseMembrane):
         capability: str = "*",
         eu_budget: float = 1.0,
         soul_context: dict[str, Any] | None = None,
-    ):
+    ) -> Any:
         return self._get_dispatcher().dispatch_to_swarm(
             task_prompt,
             capability,
@@ -261,13 +273,13 @@ class ArterialOrchestrator(BaseMembrane):
             soul_context=soul_context,
         )
 
-    def get_swarm_results(self, worker_id: str):
+    def get_swarm_results(self, worker_id: str) -> Any:
         return self._get_dispatcher().get_swarm_results(worker_id)
 
     def get_trace_id(self) -> str:
         return uuid.uuid4().hex
 
-    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0):
+    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0) -> Any:
         dispatcher = self._get_dispatcher()
         result_getter_override = self.__dict__.get("get_swarm_results")
         if result_getter_override is None:
@@ -280,12 +292,12 @@ class ArterialOrchestrator(BaseMembrane):
         finally:
             dispatcher.get_swarm_results = original_get_swarm_results
 
-    def aggregate_results(self, worker_ids: list[str], task_id: str = ""):
+    def aggregate_results(self, worker_ids: list[str], task_id: str = "") -> Any:
         return self._get_dispatcher().aggregate_results(worker_ids, task_id)
 
     # ─── Event handlers ──────────────────────────────────────────────────
     async def _handle_spawn(self, params: dict[str, Any]) -> dict[str, Any]:
-        result = await self._get_vision().handle_spawn(params)
+        result: dict[str, Any] = await self._get_vision().handle_spawn(params)
         if result.get("status") == "success":
             task = asyncio.create_task(self.execute_symphony(result["vision_id"]))
             self._pending_tasks.add(task)
@@ -293,7 +305,7 @@ class ArterialOrchestrator(BaseMembrane):
         return result
 
     async def _handle_rollback(self, params: dict[str, Any]) -> dict[str, Any]:
-        result = await self._get_vision().handle_rollback(params)
+        result: dict[str, Any] = await self._get_vision().handle_rollback(params)
         if result.get("status") == "success":
             task = asyncio.create_task(self.execute_symphony(result.get("task_id", "")))
             self._pending_tasks.add(task)
@@ -301,7 +313,7 @@ class ArterialOrchestrator(BaseMembrane):
         return result
 
     async def _handle_handover(self, params: dict[str, Any]) -> dict[str, Any]:
-        result = await self._get_vision().handle_handover(params)
+        result: dict[str, Any] = await self._get_vision().handle_handover(params)
         if result.get("status") == "success":
             task = asyncio.create_task(self.execute_symphony(result["vision_id"]))
             self._pending_tasks.add(task)
@@ -309,34 +321,37 @@ class ArterialOrchestrator(BaseMembrane):
         return result
 
     async def handover_baton(self, vision_id: str, target_node_id: str | None = None) -> bool:
-        return await self._get_vision().handover_baton(vision_id, target_node_id, self.get_trace_id)
+        result: bool = await self._get_vision().handover_baton(vision_id, target_node_id, self.get_trace_id)
+        return result
 
     # ─── Phase methods ───────────────────────────────────────────────────
-    async def _phase_anchoring(self, vision_id: str):
+    async def _phase_anchoring(self, vision_id: str) -> None:
         _log.info("⚓ [Phase 1: Anchoring] Decomposing vision %s...", vision_id)
         self.decompose_vision(vision_id)
 
-    async def _phase_scaffolding(self, vision_id: str):
+    async def _phase_scaffolding(self, vision_id: str) -> None:
         await self._get_decomposer().phase_scaffolding(vision_id)
 
-    async def _phase_implementation(self, vision_id: str):
+    async def _phase_implementation(self, vision_id: str) -> None:
         _log.info("⚙️ [Phase 3: Implementation] Dispatching tasks for %s...", vision_id)
         await self.dispatch_tasks(vision_id)
 
-    async def _phase_polishing(self, vision_id: str):
+    async def _phase_polishing(self, vision_id: str) -> None:
         await self._get_decomposer().phase_polishing(vision_id)
 
     # ─── Master approval ─────────────────────────────────────────────────
     async def _master_approve(self, phase_name: str, vision_id: str) -> bool:
-        return await self._get_symphony_runner().master_approve(phase_name, vision_id)
+        result: bool = await self._get_symphony_runner().master_approve(phase_name, vision_id)
+        return result
 
     # ─── Main orchestration ──────────────────────────────────────────────
-    async def execute_symphony(self, vision_id: str):
+    async def execute_symphony(self, vision_id: str) -> None:
         """Execute the full Symphony Protocol workflow."""
         await self._get_symphony_runner().execute(vision_id)
 
     async def _post_symphony(self, vision_id: str) -> None:
         await self._get_symphony_runner().post_symphony(vision_id)
+        return None
 
     async def shutdown_async(self) -> None:
         """Cancel all pending fire-and-forget tasks on shutdown."""
@@ -354,4 +369,4 @@ class ArterialOrchestrator(BaseMembrane):
 # Not a true system-wide singleton — callers who need independent state should
 # instantiate ArterialOrchestrator directly rather than importing this module-level
 # instance.
-Orchestrator = ArterialOrchestrator()
+Orchestrator: ArterialOrchestrator = ArterialOrchestrator()

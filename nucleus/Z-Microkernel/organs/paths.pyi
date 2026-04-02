@@ -1,7 +1,8 @@
 from pathlib import Path
+from typing import Any
 
 class _classproperty(property):
-    def __get__(self, obj, owner): ...
+    def __get__(self, obj: Any, owner: Any) -> Any: ...
 
 class ProjectPaths:
     @classmethod

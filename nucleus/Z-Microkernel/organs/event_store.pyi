@@ -1,20 +1,21 @@
 from dataclasses import dataclass
+from typing import Any
 
 @dataclass
 class BusEvent:
     id: str
     topic: str
-    payload: dict
+    payload: dict[str, Any]
     publisher: str
     subscribers: list[str]
     published_at: str
     processed: bool
-    def to_dict(self) -> dict: ...
+    def to_dict(self) -> dict[str, Any]: ...
 
 class EventStore:
     def __init__(self, db_path: str | None = None) -> None: ...
     def publish(
-        self, topic: str, payload: dict, publisher: str, subscribers: list[str] | None = None
+        self, topic: str, payload: dict[str, Any], publisher: str, subscribers: list[str] | None = None
     ) -> BusEvent: ...
     def get(self, event_id: str) -> BusEvent | None: ...
     def list_by_topic(self, topic: str, limit: int = 50) -> list[BusEvent]: ...
