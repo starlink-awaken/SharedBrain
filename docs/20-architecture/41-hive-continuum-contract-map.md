@@ -93,7 +93,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 |---|---|---|---|
 | **Multimodal Surface Mesh** | `organs/D-Voice/interfaces/base_voice.py`, `organs/D-Voice/interfaces/voice_io.py`, `organs/D-Voice/voice_session_manager.py`, `organs/D-Voice/voice_intent_digestor.py`, `bin/bos_web_dashboard.py`, `organs/D-Gateway/organs/mcp_tools.py`, `nucleus/interfaces/cockpit_mode.py` | `D-Voice` + `D-Gateway` + `bin/` surfaces | voice I/O, operator ingress, cockpit/control projection, read-only live handoff observability |
 | **Continuity Plane** | `organs/D-Continuity/organs/session/session_store.py`, `organs/D-Continuity/organs/session/session_sync.py`, `organs/D-Continuity/organs/continuity/context_migration.py`, `organs/D-Continuity/organs/continuity/conflict_resolution.py`, `organs/D-Continuity/organs/session/voice_session_particle_queue.py` | `D-Continuity` | session persistence, device mobility, migration, conflict convergence, session-aware handoff queue |
-| **Federation & Collective Cognition Plane** | `organs/D-Governance/organs/family_hive.py`, `organs/D-Governance/organs/collective_mind.py`, `organs/D-Governance/organs/approval_router.py`, `organs/D-Governance/organs/approval_queue.py`, `organs/D-Governance/organs/uri_registrar.py`, `organs/D-Genesis/organs/queen_system.py` | `D-Governance` + `D-Genesis` bootstrap bridge | membership, delegation, deliberation, federated cognition, approval-gated cluster actions |
+| **Federation & Collective Cognition Plane** | `organs/D-Governance/organs/governance/family_hive.py`, `organs/D-Governance/organs/governance/collective_mind.py`, `organs/D-Governance/organs/voting/approval_router.py`, `organs/D-Governance/organs/voting/approval_queue.py`, `organs/D-Governance/organs/uri/uri_registrar.py`, `organs/D-Genesis/organs/queen_system.py` | `D-Governance` + `D-Genesis` bootstrap bridge | membership, delegation, deliberation, federated cognition, approval-gated cluster actions |
 | **Legacy Continuity Subplane** | `organs/D-Memory/organs/legacy_keeper.py`, `organs/D-Memory/organs/uri_registrar.py` | `D-Memory` | export, transfer, archival continuity, restore, policy / audit |
 
 ## 2. Canonical truth objects
@@ -109,12 +109,12 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 | Migration protocol | `MigrationManifest`, `MigrationBundle`, `IntegrityReport` | `organs/D-Continuity/organs/continuity/context_migration.py` | mobility / integrity truth |
 | Conflict record | `ConflictRecord`, `ConflictEntry`, `ResolutionStrategy` | `organs/D-Continuity/organs/continuity/conflict_resolution.py` | convergence / arbitration truth |
 | Live handoff execution lifecycle | `TaskRecord` | `organs/D-Execution/organs/engine/task_store.py` | adjacent execution truth for dispatch / ack / recovery; not the continuity owner |
-| Family membership | `FamilyHiveNode` | `organs/D-Governance/organs/family_hive.py` | member identity inside family hive |
-| Delegation | `DelegationChain` | `organs/D-Governance/organs/family_hive.py` | consent-scoped delegation truth |
-| Deliberation | `DeliberationSession`, `Proposal`, `Vote`, `DeliberationOutcome` | `organs/D-Governance/organs/collective_mind.py` | collective decision truth |
+| Family membership | `FamilyHiveNode` | `organs/D-Governance/organs/governance/family_hive.py` | member identity inside family hive |
+| Delegation | `DelegationChain` | `organs/D-Governance/organs/governance/family_hive.py` | consent-scoped delegation truth |
+| Deliberation | `DeliberationSession`, `Proposal`, `Vote`, `DeliberationOutcome` | `organs/D-Governance/organs/governance/collective_mind.py` | collective decision truth |
 | Control-plane proposal / decision records | `DecisionProposalRecord`, `DecisionRecord` | `nucleus/Z-Spore/interfaces/contracts/control_plane_work_items.py` | daemon gate proposal truth for approval-required operations |
-| Governance approval routing | `ApprovalRequest`, `Decision` | `organs/D-Governance/organs/approval_router.py` | routed approval lifecycle inside `D-Governance` |
-| User-facing approval queue | `ApprovalItem` | `organs/D-Governance/organs/approval_queue.py` | human review queue and audit-facing projection |
+| Governance approval routing | `ApprovalRequest`, `Decision` | `organs/D-Governance/organs/voting/approval_router.py` | routed approval lifecycle truth inside `D-Governance`; ingress surfaces project into it |
+| User-facing approval queue | `ApprovalItem` | `organs/D-Governance/organs/voting/approval_queue.py` | human review queue projection; not a second truth store |
 | Legacy continuity artifacts | `MemoryExportRecord`, `IdentityTransferPackage`, `EternalArchive` | `organs/D-Memory/organs/legacy_keeper.py` | export / transfer / archive / restore artifacts |
 
 ## 3. Public surfaces and ingress points
@@ -135,9 +135,9 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 
 | Capability | BOS-URI / route family | Route owner |
 |---|---|---|
-| Family hive membership / sharing / delegation | `bos://hive/members`, `bos://hive/share`, `bos://hive/delegate`, `bos://hive/revoke` | `organs/D-Governance/organs/uri_registrar.py` |
-| Deliberation / federation / insights | `bos://hive/deliberate`, `bos://hive/federate`, `bos://hive/insights` | `organs/D-Governance/organs/uri_registrar.py` |
-| Governance approval queue | `bos://governance/approval/request`, `bos://governance/approval/approve`, `bos://governance/approval/reject`, `bos://governance/approval/pending`, `bos://governance/approval/history`, `bos://governance/approval/stats` | `organs/D-Governance/organs/uri_registrar.py` |
+| Family hive membership / sharing / delegation | `bos://hive/members`, `bos://hive/share`, `bos://hive/delegate`, `bos://hive/revoke` | `organs/D-Governance/organs/uri/uri_registrar.py` |
+| Deliberation / federation / insights | `bos://hive/deliberate`, `bos://hive/federate`, `bos://hive/insights` | `organs/D-Governance/organs/uri/uri_registrar.py` |
+| Governance approval queue | `bos://governance/approval/request`, `bos://governance/approval/approve`, `bos://governance/approval/reject`, `bos://governance/approval/pending`, `bos://governance/approval/history`, `bos://governance/approval/stats` | `organs/D-Governance/organs/uri/uri_registrar.py` |
 | Memory export / transfer / archive / restore | `bos://memory/export`, `bos://memory/transfer`, `bos://memory/archive`, `bos://memory/restore` | `organs/D-Memory/organs/uri_registrar.py` |
 
 ### 3.3 Operator approval surfaces
@@ -184,7 +184,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 
 ### 4.5 Approval control-plane journey
 - `nucleus/Z-Microkernel` may surface `approval_required` and mint `DecisionProposalRecord` for operator-visible gates
-- `D-Governance` owns the routed approval lifecycle (`ApprovalRouter`) and user-facing queue semantics (`ApprovalQueue`)
+- `D-Governance` owns the routed approval lifecycle in `organs/D-Governance/organs/voting/approval_router.py` and user-facing queue semantics in `organs/D-Governance/organs/voting/approval_queue.py`
+- `organs/D-Governance/organs/governance/routes/approval.py` is an ingress surface only; it must not become an approval truth store
 - CLI / HTTP / dashboard surfaces are operator ingress and read models, not approval truth stores
 - cluster-scope federation or legacy actions must flow through explicit proposal / decision records rather than hidden booleans or implicit cache state
 
