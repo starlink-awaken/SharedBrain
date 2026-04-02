@@ -3,30 +3,35 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs/plans
 Status: ACTIVE
-Updated: 2026-03-26
+Updated: 2026-04-02
 Authority: docs/plans/AGENTS.md
 Keywords: [plans, roadmap, strategy, execution]
-Summary: Planning document index for roadmap and debt planning notes.
+Summary: Planning document index for roadmap notes, strategic discussions, and historical plan snapshots.
 ---
 
 # 🗺️ docs/plans/ — Plan Library
 
 ## 🗺️ 位置与职责
 
-> `docs/plans/` 收纳一次性的计划、路线图和技术债草案，作为实施与治理之间的过渡层。
+> `docs/plans/` 收纳一次性的计划、路线图、战略讨论和阶段性完成报告。
+> 其中部分文件是历史快照或愿景文档，不能直接替代当前代码与验证结果。
 
 ## 📁 路由表
 
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
 | `README.md` | 计划目录入口 | 需要总览计划文件时 |
+| `m1-m2-execution-plan.md` | M1/M2 执行计划快照 | 需要了解 2026-04-01 的架构治理设想时 |
+| `product-strategy-v11.md` | 产品战略研讨文档 | 需要查看中长期愿景与路线图时 |
+| `week2-completion-report.md` | Week 2 完成报告 | 需要核对阶段性交付物时 |
 
 ## ✍️ 操作规范
 
-- 这里放短生命周期计划，不放活跃实施面
+- 这里放短生命周期计划、策略讨论和阶段性完成报告，不放长期活跃实施面
 - 已迁移的计划草案不在本目录重复维护
 - 如果计划进入实施阶段，应迁移到 `docs/25-implementation/`
 - 如果计划完成并沉淀为记录，应迁移到 `docs/90-internal/`
+- 仍保留在本目录的历史计划，应在文件顶部明确说明其当前性，避免与实时实现状态混淆
 
 ## 🔗 依赖关系
 
@@ -42,7 +47,11 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/plans/README.m
 
 ## 📚 文档位置
 
-- 目录当前仅保留索引页；迁移后的计划请见 `docs/25-implementation/active/20260311-stability-governance-program/`
+- [m1-m2-execution-plan.md](m1-m2-execution-plan.md) — 历史执行计划快照（部分内容已过时）
+- [product-strategy-v11.md](product-strategy-v11.md) — 战略讨论/愿景文档（不等同于当前交付状态）
+- [week2-completion-report.md](week2-completion-report.md) — 阶段性完成报告（核心交付物已落地）
+- 迁移后的活跃实施计划请见 `docs/25-implementation/`
+- 已完成且仅供记录的计划/报告应逐步迁移到 `docs/90-internal/` 或归档目录
 
 ## 🔄 如何更新本文件
 

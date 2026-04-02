@@ -1,5 +1,9 @@
 # M1 架构违规修复迁移指南
 
+> **文档状态说明**: 这是迁移期操作指南。主要 API 方向仍可参考，但文中的 checklist、优先级和迁移语境属于历史阶段。
+>
+> **当前用法**: 迁移后优先参考当前 `nucleus/Z_Microkernel/facades/`、`nucleus/Z_Microkernel/gateways/`、`docs/20-architecture/facade-pattern.md` 和 `docs/20-architecture/gateway-pattern.md`。
+
 ## 概述
 
 本指南描述如何将Organs (L2层)代码从直接导入Z_Core/Z_Spore迁移到使用Facade/Gateway。

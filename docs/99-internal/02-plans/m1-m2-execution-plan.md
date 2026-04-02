@@ -1,5 +1,9 @@
 # SharedBrain B-OS M1-M2 详细执行计划
 
+> **当前性说明**: 这是一份 2026-04-01 的执行计划快照。文中的 `46` 个架构违规、未完成 checklist 和部分草案命名，已经与当前仓库 `HEAD` 不完全一致。
+>
+> **使用方式**: 仅作为历史计划与目标背景使用；判断当前状态时，请结合 `week1/progress_tracker.md`、`week2-completion-report.md`、`python3 bin/validate_layer_isolation.py --strict` 和实际代码树。
+
 **版本**: v11.0-alpha  
 **周期**: 2026-04-01 至 2026-05-31 (8周)  
 **负责人**: Architect (技术产品总监)  

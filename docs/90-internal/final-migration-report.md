@@ -4,7 +4,7 @@ Status: COMPLETED
 Layer: L4
 Summary: Final migration report for file management architecture implementation - All 5 phases complete
 Created: '2026-03-07'
-Updated: '2026-03-07'
+Updated: '2026-04-02'
 Tags:
   - migration
   - completion
@@ -12,6 +12,10 @@ Tags:
 ---
 
 # File Management Architecture - Final Migration Report
+
+> **Historical note (2026-04-02)**: This report is retained as a completion snapshot for the file-management migration. Some automation assets listed below are not present in the current tree, and legacy database paths still exist, so this document should not be treated as the current source of truth for runtime file governance.
+>
+> **Use it for**: historical migration context. For current state, verify against the live repository layout under `data/db/`, `bin/devtools/`, and active path/facade code.
 
 ================================================================================
 FILE MANAGEMENT ARCHITECTURE - FINAL MIGRATION REPORT
