@@ -1,5 +1,9 @@
 # Week 1 架构违规分析报告
 
+> **文档状态说明**: 这是 2026-04-01 的基线审计报告，记录修复前的 50 个层违规。当前仓库相关违规已清零，因此本文件仅作为历史输入材料使用。
+>
+> **当前用法**: 不要把其中的未完成 checklist 视为当前待办；如需现状请运行 `python3 bin/validate_layer_isolation.py --strict`。
+
 **生成时间**: 2026-04-01 (Day 1)  
 **扫描工具**: `bin/validate_layer_isolation.py`  
 **目标版本**: v11.0-alpha
