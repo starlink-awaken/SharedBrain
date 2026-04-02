@@ -18,9 +18,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-resolver = get_path_resolver()
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.facades import get_path_resolver
 
 _log = logging.getLogger(__name__)
 
@@ -45,7 +44,7 @@ class SporeDistiller(BaseMembrane):
         try:
             _dal_mod = importlib.import_module("organs.D_Memory.organs.storage_dal")
             _SQLiteRelationalProvider = _dal_mod.SQLiteRelationalProvider
-            self.db_path = db_path or resolver.resolve_db("memory", "fact_graph.db")
+            self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
             self._storage = _SQLiteRelationalProvider(self.db_path)
         except (ImportError, AttributeError) as e:
             _log.warning(
@@ -301,7 +300,7 @@ class SporeDistiller(BaseMembrane):
         """
         将代码持久化到 Z-Spore 基因组。
         """
-        root = resolver.get_root()
+        root = PathResolver.get_root()
         cells_dir = Path(root) / "nucleus" / "Z-Spore" / "archetypes" / "cells"
         cells_dir.mkdir(parents=True, exist_ok=True)
 
