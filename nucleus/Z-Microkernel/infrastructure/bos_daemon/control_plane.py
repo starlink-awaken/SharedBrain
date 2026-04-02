@@ -291,13 +291,21 @@ def stage_router_approval_proposal(
             ingress_surface="organs/D-Governance/organs/governance/routes/hive.py"
         )
     )
-    requested_by = "governance:hive-federation" if uri.startswith("bos://hive/federate/") else "router"
+    requested_by = str(approval_result.get("requested_by", "") or "").strip()
+    if not requested_by:
+        if uri.startswith("bos://hive/federate/"):
+            requested_by = "governance:hive-federation"
+        elif uri.startswith("bos://memory/"):
+            requested_by = "memory:legacy-continuity"
+        else:
+            requested_by = "router"
+    summary = str(approval_result.get("summary", "") or "").strip()
     summary_scope = f" ({governance_scope})" if governance_scope else ""
     proposal: DecisionProposalRecord = {
         "proposal_id": proposal_id,
         "work_id": f"gate:{uri}",
         "requested_by": requested_by,
-        "summary": f"Approval required for {uri}{summary_scope}",
+        "summary": summary or f"Approval required for {uri}{summary_scope}",
         "created_at": datetime.now(UTC).isoformat(),
         "payload": {
             "uri": uri,
@@ -497,7 +505,13 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
         original = proposal_data.get("payload", {})
         uri = original.get("uri", "")
         params = dict(original.get("params", {}))
-        if uri.startswith("bos://hive/federate/"):
+        required_fields = original.get("required_fields", [])
+        normalized_required_fields = (
+            [field for field in required_fields if isinstance(field, str) and field]
+            if isinstance(required_fields, list)
+            else []
+        )
+        if "approval_receipt" in normalized_required_fields:
             params["approval_receipt"] = decision_id
 
         router_inst = _api._get_router()

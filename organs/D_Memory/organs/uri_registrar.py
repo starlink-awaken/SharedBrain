@@ -15,6 +15,7 @@ from __future__ import annotations
 import importlib
 import inspect
 import logging
+import uuid
 from dataclasses import asdict, is_dataclass
 from typing import Any
 
@@ -44,6 +45,22 @@ def register_memory_routes(router: Any) -> None:
             "reversible": reversible,
         }
 
+    def _legacy_approval_ownership() -> dict[str, str]:
+        return {
+            "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+            "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+            "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
+        }
+
+    def _legacy_operation_summary(operation: str) -> str:
+        return {
+            "export": "export",
+            "transfer_create": "transfer package creation",
+            "transfer_apply": "transfer package application",
+            "archive": "archive creation",
+            "restore": "restore",
+        }.get(operation, operation.replace("_", " "))
+
     def _legacy_policy(
         params: dict[str, Any] | None,
         *,
@@ -53,6 +70,8 @@ def register_memory_routes(router: Any) -> None:
         payload = params or {}
         blast_radius = str(payload.get("blast_radius", "node"))
         governed = bool(payload.get("governed", False))
+        approval_receipt = payload.get("approval_receipt")
+        has_receipt = isinstance(approval_receipt, str) and bool(approval_receipt.strip())
 
         if blast_radius not in {"node", "family", "cluster"}:
             return None, {
@@ -61,11 +80,20 @@ def register_memory_routes(router: Any) -> None:
                 "message": f"Unsupported blast radius: {blast_radius}",
             }
         if blast_radius == "cluster":
-            return None, {
-                "status": "error",
-                "code": "APPROVAL_REQUIRED",
-                "message": "cluster blast radius requires separate governance approval",
-            }
+            if not has_receipt:
+                return None, {
+                    "status": "approval_required",
+                    "proposal_id": f"memory-legacy-{uuid.uuid4().hex[:12]}",
+                    "requested_by": "memory:legacy-continuity",
+                    "summary": "Approval required for "
+                    f"{_legacy_operation_summary(operation)} on {blast_radius}-scope legacy continuity",
+                    "approval_type": "legacy_continuity",
+                    "governance_scope": "cluster",
+                    "blast_radius": "cluster",
+                    "required_fields": ["approval_receipt"],
+                    "ownership": _legacy_approval_ownership(),
+                }
+            governed = True
         if blast_radius == "family" and not allow_family:
             return None, {
                 "status": "error",
