@@ -73,7 +73,7 @@ class DIContainer:
         """
         with cls._class_lock:
             if cls._instance is not None:
-                # type: ignore[attr-defined] - LSP doesn't understand cls._instance is DIContainer
+                # type: ignore - LSP doesn't understand cls._instance is DIContainer
                 cls._instance._registry.clear()
                 cls._instance._factories.clear()
                 cls._instance = None

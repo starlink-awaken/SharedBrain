@@ -6,11 +6,15 @@ from typing import Any
 from .exceptions import ExecutionException as ExecutionException
 from .exceptions import SharedBrainException as SharedBrainException
 
+from typing import TypeVar, Generic
+
+T = TypeVar('T')
+
 @dataclass
-class Result[T]:
+class Result(Generic[T]):
     success: bool
-    value: T | None = ...
-    error: SharedBrainException | None = ...
+    value: Optional[T] = ...
+    error: Optional[SharedBrainException] = ...
     metadata: dict = field(default_factory=dict)
     @property
     def is_success(self) -> bool: ...
