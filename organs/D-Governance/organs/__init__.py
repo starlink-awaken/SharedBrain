@@ -64,45 +64,12 @@ from .uri.uri_registrar import register_governance_routes
 # xai/
 from .xai.xai_framework import XAIFramework
 
-# governance/ (core)
-from .governance.ai_assisted_committee import AIAssistedCommittee
-from .governance.auto_executor import AutoExecutor
-from .governance.capability_standardization import CapabilityStandardization
-from .governance.committee_hall import CommitteeHall
-from .governance.competency_tracker import CompetencyTracker
-from .governance.consensus_mechanism import ConsensusMechanism
-from .governance.consolidation_state_machine import ConsolidationStateMachine
-from .governance.decision_receipt import DecisionReceipt
-from .governance.delivery_loop_bridge import DeliveryLoopBridge
-from .governance.emergency_stop import EmergencyStop, StopEvent, StopStatus
-from .governance.ethical_governance import EthicalGovernance
-from .governance.family_hive import (
-    AccessLevel,
-    CrossTwinMemory,
-    DelegationChain,
-    DelegationChainManager,
-    FamilyHiveNetwork,
-    FamilyHiveNode,
-    TrustLevel,
-)
-from .governance.federated_learning import (
-    DifferentialPrivacy,
-    FLRole,
-    FederatedLearningPlatform,
-    GlobalModel,
-    ModelUpdate,
-    SecureAggregation,
-)
-from .governance.governance_engine import GovernanceEngine
-from .governance.governance_observability_bridge import GovernanceObservabilityBridge
-from .governance.human_in_the_loop import ConfirmationRequest, HITLStatus, HumanInTheLoop
-from .governance.identity_federation_bridge import FederatedIdentity, IdentityFederationBridge
-from .governance.incentive_alignment import IncentiveAlignmentEngine
-from .governance.review_pipeline import ReviewPipeline, ReviewStage
-from .governance.rfc_promotion_orchestrator import RFCPromotionOrchestrator
+# governance/core/
+from .governance.core.governance_engine import GovernanceEngine
 
-# governance/committee.py — explicit (no wildcard)
-from .governance.committee import (
+# governance/consensus/
+from .governance.consensus.ai_assisted_committee import AIAssistedCommittee
+from .governance.consensus.committee import (
     Committee,
     CommitteeCharter,
     CommitteeFactory,
@@ -112,9 +79,11 @@ from .governance.committee import (
     DecisionAuthority,
     RoleType,
 )
+from .governance.consensus.committee_hall import CommitteeHall
+from .governance.consensus.consensus_mechanism import ConsensusMechanism
 
-# governance/collab_protocol.py — explicit (no wildcard); ADRRecord alias to avoid conflict with registry/adr_storage
-from .governance.collab_protocol import (
+# governance/collaboration/
+from .governance.collaboration.collab_protocol import (
     ADRRecord as CollabADRRecord,
     ChecklistItem,
     CollabArtifact,
@@ -129,17 +98,7 @@ from .governance.collab_protocol import (
     RetrospectiveProtocol,
     WorkstreamHandshakeProtocol,
 )
-
-# governance/thinking_paths.py — explicit (no wildcard)
-from .governance.thinking_paths import (
-    ThinkingMode,
-    ThinkingPath,
-    ThinkingPathLibrary,
-    ThinkingStep,
-)
-
-# governance/collective_mind.py — CollectiveMind, FederatedLearning alias to avoid conflict with federated_learning.py
-from .governance.collective_mind import (
+from .governance.collaboration.collective_mind import (
     ConsensusMode,
     DeliberationOutcome,
     DeliberationSession,
@@ -154,7 +113,81 @@ from .governance.collective_mind import (
     VoteType,
 )
 
-from .governance.user_veto import UserVeto, VetoableAction, VetoEntry, VetoStatus
+# governance/emergency/
+from .governance.emergency.emergency_stop import EmergencyStop, StopEvent, StopStatus
+from .governance.emergency.human_in_the_loop import (
+    ConfirmationRequest,
+    HITLStatus,
+    HumanInTheLoop,
+)
+from .governance.emergency.auto_executor import (
+    AutoExecutor,
+    AutoExecution,
+    AutoTrigger,
+    ExecutionResult,
+    ExecutionStatus,
+    TriggerCondition,
+    TriggerType,
+)
+
+# governance/federation/
+from .governance.federation.family_hive import (
+    AccessLevel,
+    CrossTwinMemory,
+    DelegationChain,
+    DelegationChainManager,
+    FamilyHiveNetwork,
+    FamilyHiveNode,
+    TrustLevel,
+)
+from .governance.federation.federated_learning import (
+    DifferentialPrivacy,
+    FLRole,
+    FederatedLearningPlatform,
+    GlobalModel,
+    ModelUpdate,
+    SecureAggregation,
+)
+from .governance.federation.identity_federation_bridge import FederatedIdentity, IdentityFederationBridge
+
+# governance/compliance/
+from .governance.compliance.capability_standardization import CapabilityStandardization
+from .governance.compliance.governance_observability_bridge import GovernanceObservabilityBridge
+from .governance.compliance.ethical_governance import (
+    AccountabilityTracker,
+    EthicalGovernance,
+    EthicalReview,
+    FairnessMetric,
+    FairnessReport,
+    TransparencyEngine,
+)
+
+# governance/incentive/
+from .governance.incentive.incentive_alignment import IncentiveAlignmentEngine
+
+# governance/delivery/
+from .governance.delivery.delivery_loop_bridge import DeliveryLoopBridge
+
+# governance/consolidation/
+from .governance.consolidation.consolidation_state_machine import (
+    ConsolidationItem,
+    ConsolidationState,
+    ConsolidationStateMachine,
+)
+
+# governance/review/
+from .governance.review.review_pipeline import ReviewPipeline, ReviewStage
+from .governance.review.decision_receipt import DecisionReceipt, DecisionReceiptManager
+from .governance.review.competency_tracker import (
+    CompetencyLevel,
+    CompetencyRecord,
+    CompetencyTracker,
+)
+from .governance.review.rfc_promotion_orchestrator import RFCPromotionOrchestrator
+from .governance.review.user_veto import UserVeto, VetoableAction, VetoEntry, VetoStatus
+
+# governance/ai/
+from .governance.ai.thinking_paths import ThinkingMode, ThinkingPath, ThinkingPathLibrary, ThinkingStep
 
 # governance/routes/ (already well-organized)
 from .governance.routes.approval import ApprovalRouter as ApprovalRouterRoute

@@ -22,7 +22,7 @@ class EmergencyRouter(BaseGovernanceRouter):
 
     async def _handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
         try:
-            from organs.D_Governance.organs.governance.emergency_stop import EmergencyStop
+            from organs.D_Governance.organs.governance.emergency.emergency_stop import EmergencyStop
             stop = EmergencyStop.get_instance()
             params = params or {}
 

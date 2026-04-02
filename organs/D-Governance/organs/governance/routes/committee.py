@@ -29,7 +29,7 @@ class CommitteeRouter(BaseGovernanceRouter):
 
     def _get_hall(self) -> Any:
         if self._hall is None:
-            mod = importlib.import_module("organs.D_Governance.organs.governance.committee_hall")
+            mod = importlib.import_module("organs.D_Governance.organs.governance.consensus.committee_hall")
             self._hall = mod.CommitteeHall()
         return self._hall
 
@@ -52,7 +52,7 @@ class CommitteeRouter(BaseGovernanceRouter):
             params = params or {}
 
             if parsed.action == "submit_rfc":
-                from organs.D_Governance.organs.governance.committee_hall import RFC
+                from organs.D_Governance.organs.governance.consensus.committee_hall import RFC
                 rfc = RFC(**params)
                 rfc_id = hall.submit_rfc(rfc)
                 return {"status": "success", "rfc_id": rfc_id}

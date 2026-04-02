@@ -28,7 +28,7 @@ except ImportError:
                 self.energy_consumed = 0.0
 
 
-from organs.D_Governance.organs.governance.decision_receipt import DecisionReceiptManager
+from organs.D_Governance.organs.governance.review.decision_receipt import DecisionReceiptManager
 from organs.D_Governance.organs.compliance.policy_registry import Policy, PolicyRegistry
 
 _log = logging.getLogger(__name__)
