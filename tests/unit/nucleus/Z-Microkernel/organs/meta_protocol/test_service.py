@@ -46,6 +46,20 @@ def test_service_config_loaded():
     assert "version" in service.config, "Config should have version"
 
 
+def test_service_loads_governance_engine(monkeypatch, tmp_path):
+    """Test that service resolves the canonical governance engine module."""
+    from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
+
+    MetaProtocolService._instance = None
+    monkeypatch.setenv("BOS_ROOT", str(tmp_path))
+
+    try:
+        service = MetaProtocolService.get_instance()
+        assert service.governance_engine is not None, "GovernanceEngine should be available"
+    finally:
+        MetaProtocolService._instance = None
+
+
 def test_service_operations_dict():
     """Test that service has operations dictionary."""
     from nucleus.Z_Microkernel.organs.meta_protocol.service import MetaProtocolService
