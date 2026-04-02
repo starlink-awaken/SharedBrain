@@ -24,7 +24,7 @@ from __future__ import annotations
 import logging
 import secrets
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import jwt
@@ -211,7 +211,7 @@ class JWTAuth(BaseMembrane):
         Returns:
             JWT令牌
         """
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         payload = {
             "iss": self._issuer,
             "sub": user_id,
