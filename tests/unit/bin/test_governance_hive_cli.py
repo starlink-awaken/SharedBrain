@@ -161,12 +161,151 @@ def test_governance_hive_federate_init_json_calls_canonical_route(capsys) -> Non
         "bos://hive/federate/init_round",
         {
             "participant_twin_ids": ["twin-a", "twin-b"],
+            "governance_scope": "family",
         },
     )
     payload = json.loads(capsys.readouterr().out)
     assert payload["round_id"] == "round-1"
     assert payload["participants"] == ["twin-a", "twin-b"]
     assert payload["governance_scope"] == "family"
+
+
+def test_governance_hive_federate_cluster_scope_prints_approval_guidance(capsys) -> None:
+    with patch(
+        "bin.bos_cli.governance.bos_call",
+        return_value={
+            "status": "approval_required",
+            "proposal_id": "proposal-hive-1",
+            "approval_type": "governance",
+            "governance_scope": "cluster",
+            "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+            "requested_by": "governance:hive-federation",
+            "required_fields": ["consent_acknowledged", "approval_receipt"],
+        },
+    ) as bos_call_mock:
+        with patch(
+            "sys.argv",
+            [
+                "bos_cli",
+                "governance",
+                "hive",
+                "federate",
+                "--action",
+                "init",
+                "--participant",
+                "twin-a",
+                "--governance-scope",
+                "cluster",
+            ],
+        ):
+            main()
+
+    bos_call_mock.assert_called_once_with(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["twin-a"],
+            "governance_scope": "cluster",
+        },
+    )
+    output = capsys.readouterr().out
+    assert "approval required" in output
+    assert "proposal_id=proposal-hive-1" in output
+    assert "approval_type=governance" in output
+    assert "governance_scope=cluster" in output
+    assert "Summary: Approval required for bos://hive/federate/init_round (cluster)" in output
+    assert "Requested by: governance:hive-federation" in output
+    assert "Required fields: consent_acknowledged, approval_receipt" in output
+    assert "bos federation approval-show <proposal_id>" in output
+    assert "bos federation approval-submit <proposal_id>" in output
+    assert "--approver" in output
+    assert "--reason <text>" in output
+
+
+def test_governance_hive_federate_cluster_scope_json_preserves_approval_payload(capsys) -> None:
+    approval_payload = {
+        "status": "approval_required",
+        "proposal_id": "proposal-hive-1",
+        "approval_type": "governance",
+        "governance_scope": "cluster",
+        "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+        "requested_by": "governance:hive-federation",
+        "required_fields": ["consent_acknowledged", "approval_receipt"],
+    }
+    with patch(
+        "bin.bos_cli.governance.bos_call",
+        return_value=approval_payload,
+    ) as bos_call_mock:
+        with patch(
+            "sys.argv",
+            [
+                "bos_cli",
+                "governance",
+                "hive",
+                "federate",
+                "--action",
+                "init",
+                "--participant",
+                "twin-a",
+                "--governance-scope",
+                "cluster",
+                "--json",
+            ],
+        ):
+            main()
+
+    bos_call_mock.assert_called_once_with(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["twin-a"],
+            "governance_scope": "cluster",
+        },
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == approval_payload
+
+
+def test_governance_hive_federate_apply_forwards_scope_and_consent(capsys) -> None:
+    with patch(
+        "bin.bos_cli.governance.bos_call",
+        return_value={
+            "status": "success",
+            "result": {"applied": True},
+            "governance_scope": "cluster",
+        },
+    ) as bos_call_mock:
+        with patch(
+            "sys.argv",
+            [
+                "bos_cli",
+                "governance",
+                "hive",
+                "federate",
+                "--action",
+                "apply",
+                "--round-id",
+                "round-1",
+                "--global-model-json",
+                "[0.1, 0.2]",
+                "--governance-scope",
+                "cluster",
+                "--consent-acknowledged",
+                "--json",
+            ],
+        ):
+            main()
+
+    bos_call_mock.assert_called_once_with(
+        "bos://hive/federate/apply",
+        {
+            "round_id": "round-1",
+            "global_model": [0.1, 0.2],
+            "governance_scope": "cluster",
+            "consent_acknowledged": True,
+        },
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["applied"] is True
+    assert payload["governance_scope"] == "cluster"
 
 
 def test_governance_hive_insights_detect_json_calls_canonical_route(capsys) -> None:
