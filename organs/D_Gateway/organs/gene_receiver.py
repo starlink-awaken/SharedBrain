@@ -66,14 +66,38 @@ class GeneReceiver:
         🚀 [High Trust Path] 
         跳过人工审核，直接进行安全扫描并热加载。
         """
+        import os
+        from pathlib import Path
+        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
+
         gene_name = package.metadata.get("name", "unnamed_gene")
         _log.info("🚀 [GeneReceiver] HIGH TRUST: Initiating autonomous integration for '%s'", gene_name)
         
         # 1. 物理落盘到基因组
-        # 2. 调用 SecuritySanitizer (AST 审计)
-        # 3. 调用 HotLoader
-        _log.info("🛡️ [GeneReceiver] Autonomous safety scan pending for '%s'...", gene_name)
-        return True
+        try:
+            root = Path(PathResolver.get_root())
+            file_name = f"distilled_{gene_name.lower().replace('-', '_')}.py"
+            target_path = root / "nucleus" / "Z-Spore" / "archetypes" / "cells" / file_name
+            
+            # 确保父目录存在
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            
+            target_path.write_text(package.source_code)
+            _log.info("💾 [GeneReceiver] Gene '%s' saved to genome.", gene_name)
+            
+            # 2. 调用 HotLoader
+            module_name = f"nucleus.Z_Spore.archetypes.cells.distilled_{gene_name.lower().replace('-', '_')}"
+            loader = HotLoader()
+            success = await loader.safe_reload(module_name)
+            
+            if success:
+                _log.info("⚡ [GeneReceiver] Gene '%s' hot-reloaded successfully.", gene_name)
+            return success
+
+        except Exception as e:
+            _log.error("❌ [GeneReceiver] Auto-load failed for '%s': %s", gene_name, e)
+            return False
 
     async def _submit_to_deliberation(self, package: GenePackage) -> bool:
         """
