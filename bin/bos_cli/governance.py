@@ -495,23 +495,39 @@ def _call_hive_route(
         print_error(f"{failure_message}: {exc}")
         return None
 
-    if result.get("status") == "approval_required":
-        details = []
-        proposal_id = str(result.get("proposal_id", "") or "").strip()
-        if proposal_id:
-            details.append(f"proposal_id={proposal_id}")
-        approval_type = str(result.get("approval_type", "") or "").strip()
-        if approval_type:
-            details.append(f"approval_type={approval_type}")
-        suffix = f" ({', '.join(details)})" if details else ""
-        print_error(f"{failure_message}: approval required{suffix}")
-        return None
-
-    if result.get("status") != "success":
+    if result.get("status") not in {"success", "approval_required"}:
         print_error(str(result.get("message", failure_message)))
         return None
 
     return result
+
+
+def _emit_hive_approval_required(result: dict[str, Any], *, failure_message: str) -> None:
+    details: list[str] = []
+    proposal_id = str(result.get("proposal_id", "") or "").strip()
+    if proposal_id:
+        details.append(f"proposal_id={proposal_id}")
+    approval_type = str(result.get("approval_type", "") or "").strip()
+    if approval_type:
+        details.append(f"approval_type={approval_type}")
+    governance_scope = str(result.get("governance_scope", "") or "").strip()
+    if governance_scope:
+        details.append(f"governance_scope={governance_scope}")
+    suffix = f" ({', '.join(details)})" if details else ""
+    print_error(f"{failure_message}: approval required{suffix}")
+    summary = str(result.get("summary", "") or "").strip()
+    if summary:
+        print_info(f"Summary: {summary}")
+    requested_by = str(result.get("requested_by", "") or "").strip()
+    if requested_by:
+        print_info(f"Requested by: {requested_by}")
+    required_fields = result.get("required_fields", [])
+    if isinstance(required_fields, list) and required_fields:
+        print_info("Required fields: " + ", ".join(str(field) for field in required_fields if field))
+    print_info("Inspect with `bos federation approval-show <proposal_id>`")
+    print_info(
+        "Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
+    )
 
 
 def _get_result_bus_instance(result_bus_cls: Any) -> Any:
@@ -737,6 +753,10 @@ def handle_governance_hive_federate(args: argparse.Namespace) -> None:
     """Federated learning surface."""
     action = str(getattr(args, "action", "status"))
     payload: dict[str, Any] = {}
+    governance_scope = str(getattr(args, "governance_scope", "family") or "family").strip()
+    payload["governance_scope"] = governance_scope
+    if bool(getattr(args, "consent_acknowledged", False)):
+        payload["consent_acknowledged"] = True
 
     if action == "init":
         participants = [
@@ -792,7 +812,14 @@ def handle_governance_hive_federate(args: argparse.Namespace) -> None:
     if result is None:
         return
 
-    governance_scope = str(result.get("governance_scope", "family"))
+    if result.get("status") == "approval_required":
+        if getattr(args, "json", False):
+            click.echo(json.dumps(result, indent=2, ensure_ascii=False))
+            return
+        _emit_hive_approval_required(result, failure_message="Hive federation request failed")
+        return
+
+    governance_scope = str(result.get("governance_scope", governance_scope))
     if action == "init":
         round_info = result.get("round") if isinstance(result.get("round"), dict) else {}
         data = {**round_info, "governance_scope": governance_scope}
@@ -2668,6 +2695,17 @@ def register_governance_parser(subparsers: argparse._SubParsersAction) -> None: 
         action="append",
         default=[],
         help="Participant twin_id (repeatable)",
+    )
+    p_hive_federate.add_argument(
+        "--governance-scope",
+        choices=["family", "cluster"],
+        default="family",
+        help="Governance scope for the federated action",
+    )
+    p_hive_federate.add_argument(
+        "--consent-acknowledged",
+        action="store_true",
+        help="Explicitly acknowledge consent when replaying an approved cluster-scope action",
     )
     p_hive_federate.add_argument("--round-id", help="Round identifier")
     p_hive_federate.add_argument("--twin-id", help="Twin identifier")

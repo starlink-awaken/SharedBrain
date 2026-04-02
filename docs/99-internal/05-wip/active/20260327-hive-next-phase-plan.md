@@ -252,14 +252,15 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 
 - truth objects: `DecisionProposalRecord` / `DecisionRecord`、`ApprovalRequest` / `Decision`、`ApprovalItem`、`FamilyHiveNode` / `DeliberationSession` / `Proposal` / `Vote` / `DeliberationOutcome`、`MemoryExportRecord` / `IdentityTransferPackage` / `EternalArchive`
 - owner domain: `D-Governance` 持有 approval routing、approval queue 与 federation semantics；`D-Memory` 持有 legacy export / transfer / archive / restore truth；CLI / daemon / dashboard / MCP 继续只做 ingress 或 read-model
+- runtime replay owner: `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py` 负责 operator-visible proposal persistence / replay，但不替代 `D-Governance` approval truth
 - blast radius: 默认 `family`；只要升级到 `cluster`，就必须显式携带 governance scope、approval proposal / decision evidence 与 operator-visible receipt
 - seam rules: `surface != truth`、`ingress != ownership`、`approval surface != approval truth`、`legacy continuity != credential transfer`
 
 成功标准：
 
 - cluster-scope `bos://hive/federate/*` 动作会稳定产出 `approval_required` 与可追踪 proposal truth
-- `GET /approval/pending`、`GET /approval/pending/{proposal_id}`、`POST /approval/submit` 与 `bos federation approval-*` surfaces 共同收敛到同一条 approval journey
-- `bos://memory/export|transfer|archive|restore` 的 blast radius / governance gate 与 `D-Memory` policy 语义保持一致
+- `GET /approval/pending`、`GET /approval/pending/{proposal_id}`、`POST /approval/submit` 与 `bos federation approval-*`（CLI command namespace 保留用于 operator compatibility）surfaces 共同收敛到同一条 approval journey
+- `bos://memory/export|transfer|archive|restore` 的 blast radius / governance gate 与 `D-Memory` policy 语义保持一致，并在 `cluster` 上复用同一条 `approval_required → approval_receipt` journey
 - federation / legacy follow-up work 只消费 `D-Continuity` continuity artifacts，不回退成 `surface-owned` 状态
 - packet docs、active glossary 与 release checklist 对该 slice 使用同一套 owner domain / truth object / blast radius 词汇
 
@@ -281,14 +282,12 @@ validation plan：
 
 已核实的关键问题：
 
-<<<<<<< Updated upstream
 - `docs/20-architecture/41-hive-continuum-contract-map.md` 需要与当前分类后的 `D-Governance` 物理结构保持同步；`docs/20-architecture/42-semantic-physical-mapping-matrix.md` 已经对齐当前路径，并继续作为更严格的 semantic mapping guardrail。
-- `GovernanceEngine` 的 canonical implementation 位于 `organs/D-Governance/organs/governance/governance_engine.py`；任何重新引用已移除的浅层模块路径（例如 `organs.D_Governance.organs.governance_engine`）都应被视为 stale import regression，而不是新的 truth seam。
+- `GovernanceEngine` 的 canonical implementation 位于 `organs/D-Governance/organs/governance/core/governance_engine.py`；任何重新引用已移除的浅层模块路径（例如 `organs.D_Governance.organs.governance_engine`）都应被视为 stale import regression，而不是新的 truth seam。
 - approval journey 目前同时横跨：
   - `organs/D-Governance/organs/voting/approval_router.py`
   - `organs/D-Governance/organs/governance/routes/approval.py`
   但 reviewers 仍需持续守住 `surface / truth` 边界，避免 ingress route 重新长成 shadow owner。
-- `nucleus/Z-Microkernel/infrastructure/bos_daemon/rpc_dispatcher.py` 仍保留基于错误字符串触发的 `_fallback_execution_dispatch()`；这会掩盖真正的 route registration 问题。
 - `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py` 仍是 `_control_plane` envelope 驱动的 **opt-in gate**；这说明 execution governance 仍偏向“可选治理”，而不是“默认显式声明”。
 - `nucleus/Z-Microkernel/organs/meta_protocol/service.py` 与 `nucleus/Z-Microkernel/gateways/uri_router.py` 仍直接引用 organ 实现，kernel / contract / organ implementation 边界还不够干净。
 - `organs/D-Genesis/organs/phagocyte.py` 暴露过 syntax-level import reachability regression；这类问题必须作为 P0 hygiene failure 处理并纳入 focused validation。
@@ -296,29 +295,6 @@ validation plan：
 当前验证证据：
 
 - `python3 bin/metadata_audit.py --strict` 当前返回 **0 个 topology violations**，说明 semantic mapping registry 与现状已经重新对齐；当前主要风险集中在 contract-map narrative drift、fallback posture 和 stale implementation imports。
-=======
-- `docs/20-architecture/41-hive-continuum-contract-map.md` 与 `docs/20-architecture/42-semantic-physical-mapping-matrix.md` 仍保留旧的 `D-Governance` 浅层路径，未跟上当前物理结构：
-  - `organs/D-Governance/organs/family_hive.py`
-  - `organs/D-Governance/organs/collective_mind.py`
-  - `organs/D-Governance/organs/approval_router.py`
-  - `organs/D-Governance/organs/approval_queue.py`
-  - `organs/D-Governance/organs/uri_registrar.py`
-- `organs/D-Governance/organs/__init__.py` 仍从 `.governance.governance_engine` 导入 `GovernanceEngine`，但实际实现位于 `organs/D-Governance/organs/governance/core/governance_engine.py`，说明治理域导出路径本身存在漂移。
-- approval journey 目前同时横跨：
-  - `organs/D-Governance/organs/voting/approval_router.py`
-  - `organs/D-Governance/organs/governance/routes/approval.py`
-  但 `surface / truth` 边界尚未在 contract docs 中冻结，容易形成 shadow ownership。
-- `nucleus/Z-Microkernel/infrastructure/bos_daemon/rpc_dispatcher.py` 仍保留基于错误字符串触发的 `_fallback_execution_dispatch()`；这会掩盖真正的 route registration 问题。
-- `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py` 仍是 `_control_plane` envelope 驱动的 **opt-in gate**；这说明 execution governance 仍偏向“可选治理”，而不是“默认显式声明”。
-- `nucleus/Z-Microkernel/organs/meta_protocol/service.py` 与 `nucleus/Z-Microkernel/gateways/uri_router.py` 仍直接引用 organ 实现，kernel / contract / organ implementation 边界还不够干净。
-- `organs/D-Genesis/organs/phagocyte.py` 目前存在损坏的 `try/import` 结构，说明 scenario closure 之外仍有 import reachability 漏洞。
-
-当前验证证据：
-
-- `python3 bin/metadata_audit.py --strict` 当前返回 **10 个 topology violations**
-  - 2 个 cross-organ imports
-  - 8 个 semantic mapping registry path failures
->>>>>>> Stashed changes
 - `.github/workflows/architecture-governance.yml` 当前会校验 active docs 与若干 anchor tests，但**不会**执行 `python3 bin/metadata_audit.py --strict`，因此语义映射漂移还没有成为 release gate 的硬阻断条件。
 
 因此，本计划对 follow-up slice 的解释需要调整为：
@@ -333,26 +309,16 @@ validation plan：
 
 目标：把“文档宣称的系统”重新对齐到“当前真实存在的系统”。
 
-<<<<<<< Updated upstream
 1. 保持 `41-hive-continuum-contract-map.md` 与 `42-semantic-physical-mapping-matrix.md` 同步对齐当前分类后的 `D-Governance` 路径；其中 `42` 继续作为 registry guardrail，`41` 负责冻结 seam 叙事与 ownership boundary。
-=======
-1. 修正 `41-hive-continuum-contract-map.md` 与 `42-semantic-physical-mapping-matrix.md` 中全部 `D-Governance` 失效路径。
->>>>>>> Stashed changes
 2. 在 `41-hive-continuum-contract-map.md` 中显式冻结 approval boundary：
    - `voting/approval_router.py` 是 domain truth / lifecycle router
    - `governance/routes/approval.py` 是 URI surface / ingress router
    - surface router 不得制造平行 truth object
 3. 为 architecture docs 增加 **path existence validation**（可并入 `context_compiler.py` 或同级 validator），避免下次重构再次产生 phantom paths。
 4. 把 `python3 bin/metadata_audit.py --strict` 接入 `.github/workflows/architecture-governance.yml`，让 semantic mapping drift 成为真正的 gate，而不是报告型提醒。
-<<<<<<< Updated upstream
 5. 修复 stale implementation imports 与 import reachability 的硬故障：
    - `MetaProtocolService` / focused governance tests 等调用方应指向 `organs/D-Governance/organs/governance/governance_engine.py`（或 package-level re-export），而不是已移除的浅层模块路径
    - `organs/D-Genesis/organs/phagocyte.py` 必须保持可解析、可导入，并纳入 focused validation
-=======
-5. 修复导出路径 / import reachability 的硬故障：
-   - `organs/D-Governance/organs/__init__.py` 与 `governance/core/governance_engine.py` 的导出路径收敛
-   - `organs/D-Genesis/organs/phagocyte.py` 的损坏 import 结构修复
->>>>>>> Stashed changes
 
 #### P1 — 控制面硬化，去掉 silent fallback 思维
 
@@ -366,6 +332,16 @@ validation plan：
 4. 将 execution governance 的默认姿态升级为一个**显式设计决策**：
    - 如果继续保留 opt-in gate，就要把原因、适用面和风险写进 contract docs
    - 如果转向 default-deny，则必须先冻结 CLI / daemon / approval token 契约，不能直接翻转行为
+
+当前冻结的 daemon control-plane posture：
+
+- `gate_mode = opt_in`
+- `scope = bos://execution/*`
+- `default_behavior_without_envelope = pass_through`
+- `execution_fallback_mode = explicit_only`
+- allowlisted fallback URI = `bos://execution/swarm/governance_action`
+
+这组 posture 是 operator-facing surface projection，用来解释当前 gate / fallback 行为，不会替代 approval truth 或 routing truth；`surface != truth` 仍然成立。
 
 #### P2 — 收束 kernel / governance / seam ownership
 

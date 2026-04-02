@@ -46,14 +46,14 @@ def test_execution_unit_tests_use_local_bootstrap_and_canonical_imports() -> Non
 
 def test_execution_unit_tests_import_cleanly_via_package_paths() -> None:
     package_imports = (
-        "tests.unit.organs.D-Execution.test_compute_harvester_coverage",
-        "tests.unit.organs.D-Execution.test_consensus_monitor_chaos",
-        "tests.unit.organs.D-Execution.test_ils_types_coverage",
-        "tests.unit.organs.D-Execution.test_mapping_engine_semantic",
-        "tests.unit.organs.D-Execution.test_m20_compute_harvester",
-        "tests.unit.organs.D-Execution.test_message_janitor_coverage",
+        "tests.unit.organs.D_Execution.test_compute_harvester_coverage",
+        "tests.unit.organs.D_Execution.test_consensus_monitor_chaos",
+        "tests.unit.organs.D_Execution.test_ils_types_coverage",
+        "tests.unit.organs.D_Execution.test_mapping_engine_semantic",
+        "tests.unit.organs.D_Execution.test_m20_compute_harvester",
+        "tests.unit.organs.D_Execution.test_message_janitor_coverage",
         # Skipped: depends on nucleus.interfaces.base_membrane (missing Phase 3 infrastructure)
-        # "tests.unit.organs.D-Execution.test_worker_pool",
+        # "tests.unit.organs.D_Execution.test_worker_pool",
     )
 
     for module_name in package_imports:

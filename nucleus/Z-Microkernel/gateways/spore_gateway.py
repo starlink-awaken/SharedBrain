@@ -15,7 +15,7 @@ without direct imports that violate layer boundaries.
 from __future__ import annotations
 
 import logging
-from typing import Any, Type, Dict, List, Optional, Union
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -29,12 +29,12 @@ class SporeGateway:
     Uses lazy loading and caching for efficiency.
     """
 
-    _instance: Optional[SporeGateway] = None
+    _instance: SporeGateway | None = None
     _initialized: bool = False
-    _cache: Dict[str, Any] = {}
-    _adapters: Dict[str, Type[Any]] = {}
+    _cache: dict[str, Any] = {}
+    _adapters: dict[str, type[Any]] = {}
 
-    def __new__(cls: Type[SporeGateway]) -> SporeGateway:
+    def __new__(cls: type[SporeGateway]) -> SporeGateway:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance._initialized = False
@@ -44,8 +44,8 @@ class SporeGateway:
         if self._initialized:
             return
 
-        self._cache: Dict[str, Any] = {}
-        self._adapters: Dict[str, Type[Any]] = {}
+        self._cache: dict[str, Any] = {}
+        self._adapters: dict[str, type[Any]] = {}
         self._initialized = True
 
     def _load_adapters(self) -> None:
@@ -86,8 +86,8 @@ class SporeGateway:
     def get_component(
         self,
         name: str,
-        version: Optional[str] = None
-    ) -> Type[Any]:
+        version: str | None = None
+    ) -> type[Any]:
         """Get a Z_Spore component by name.
 
         Args:
@@ -111,70 +111,70 @@ class SporeGateway:
             component_class = self._adapters[name]
             self._cache[cache_key] = component_class
 
-        component: Type[Any] = self._cache[cache_key]
+        component: type[Any] = self._cache[cache_key]
         return component
 
-    def mutation_validator(self) -> Optional[Type[Any]]:
+    def mutation_validator(self) -> type[Any] | None:
         """Get MutationValidator class.
 
         Returns:
             MutationValidator class or None
         """
         try:
-            result: Type[Any] = self.get_component("mutation_validator")
+            result: type[Any] = self.get_component("mutation_validator")
             return result
         except ValueError:
             return None
 
-    def config(self) -> Optional[Type[Any]]:
+    def config(self) -> type[Any] | None:
         """Get Config class.
 
         Returns:
             Config class or None
         """
         try:
-            result: Type[Any] = self.get_component("config")
+            result: type[Any] = self.get_component("config")
             return result
         except ValueError:
             return None
 
-    def shield_mixin(self) -> Optional[Type[Any]]:
+    def shield_mixin(self) -> type[Any] | None:
         """Get ShieldMixin class.
 
         Returns:
             ShieldMixin class or None
         """
         try:
-            result: Type[Any] = self.get_component("shield_mixin")
+            result: type[Any] = self.get_component("shield_mixin")
             return result
         except ValueError:
             return None
 
-    def witness_mixin(self) -> Optional[Type[Any]]:
+    def witness_mixin(self) -> type[Any] | None:
         """Get WitnessMixin class.
 
         Returns:
             WitnessMixin class or None
         """
         try:
-            result: Type[Any] = self.get_component("witness_mixin")
+            result: type[Any] = self.get_component("witness_mixin")
             return result
         except ValueError:
             return None
 
-    def intent_classifier(self) -> Optional[Type[Any]]:
+    def intent_classifier(self) -> type[Any] | None:
         """Get IntentClassification class.
 
         Returns:
             IntentClassification class or None
         """
         try:
-            result: Type[Any] = self.get_component("intent_classifier")
+            result: type[Any] = self.get_component("intent_classifier")
             return result
         except ValueError:
             return None
 
-    def list_available(self) -> List[str]:
+    def list_available(self) -> list[str]:
         """List available component names.
 
         Returns:

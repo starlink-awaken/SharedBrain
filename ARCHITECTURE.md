@@ -68,7 +68,7 @@ flowchart TB
 | Layer | Primary Role | Primary Code Surfaces |
 |---|---|---|
 | **External Surfaces Layer** | Public ingress for users and operators | `bin/`, daemon/API/MCP surfaces |
-| **Coordination Layer** | Workflow, conductor, orchestration, scheduler, control plane | `organs/D-Governance`, `organs/D-Execution`, `nucleus/interfaces` |
+| **Coordination Layer** | Workflow, conductor, orchestration, scheduler, control plane | `organs/D-Governance/organs/execution`, `organs/D-Governance/organs/voting`, `organs/D-Execution`, `nucleus/interfaces` |
 | **Sovereign Lifeform Layer** | Nodes, hives, assembly, lineage, possession, cockpit | `nucleus/interfaces`, `organs/D-Genesis`, `organs/D-Memory`, `organs/D-Gateway` |
 | **Capability Domains Layer** | Domain-specific business/runtime capabilities | `organs/D-*` |
 | **Kernel Substrate Layer** | Routing, sessions, event transport, daemon substrate | `nucleus/Z-Microkernel` |
@@ -81,7 +81,7 @@ The current layer model remains valid, and current code makes three wave-2 seams
 
 - **Multimodal Surface Mesh** — `organs/D-Voice/**`, `bin/bos_web_dashboard.py`, voice handlers in `organs/D-Gateway/organs/mcp_tools.py`
 - **Continuity Plane** — `organs/D-Continuity/organs/session/session_store.py`, `organs/D-Continuity/organs/session/session_sync.py`, `organs/D-Continuity/organs/continuity/context_migration.py`, `organs/D-Continuity/organs/continuity/conflict_resolution.py`
-- **Federation & Collective Cognition Plane** — `organs/D-Governance/organs/family_hive.py`, `organs/D-Governance/organs/collective_mind.py`, `organs/D-Genesis/organs/queen_system.py`
+- **Federation & Collective Cognition Plane** — `organs/D-Governance/organs/governance/federation/family_hive.py`, `organs/D-Governance/organs/governance/collaboration/collective_mind.py`, `organs/D-Governance/organs/voting/approval_router.py`, `organs/D-Governance/organs/uri/uri_registrar.py`, `organs/D-Genesis/organs/queen_system.py`
 - **Legacy Continuity Subplane** — `organs/D-Memory/organs/legacy_keeper.py`
 
 These are not new root runtime domains. They are reviewable semantic seams crossing External Surfaces, Coordination, Sovereign Lifeform, and their owning domains.
@@ -121,6 +121,8 @@ Use the packet below before changing runtime control-plane or federation behavio
 
 The current operator surface set now includes `GET /approval/pending`, `GET /approval/pending/{proposal_id}`, `bos federation approval-pending`, `bos federation approval-show`, and `bos federation approval-submit`, all mapped back to the control-plane truth objects documented in `41-hive-continuum-contract-map.md`.
 
+Daemon `/health` and `/status` surfaces now expose control-plane posture as a surface projection only; they do not become a second truth store for approval or routing state.
+
 ## Domain Architecture
 
 | Domain | Purpose | Key Components |
@@ -134,7 +136,7 @@ The current operator surface set now includes `GET /approval/pending`, `GET /app
 | D-Excretion | Archive & cleanup | ArchiveManager, KnowledgeDistiller |
 | D-Genesis | Metabolic learning | MemRL Engine, ExplorationEngine, TaskRewardComputer, AutoDeployer, RetroDnaPersister |
 | D-Monitoring | Observability | MetricsCollector, AlertRouter, SLA Calculator |
-| D-Governance | Governance, approvals, and federation policy | ApprovalQueue, FamilyHiveNode, DeliberationSession, approval_router |
+| D-Governance | Governance, approval routing, and federation policy | ApprovalQueue, ApprovalRouter, FamilyHiveNode, DeliberationSession |
 | D-Continuity | Session and migration continuity | SessionState, SessionSync, MigrationManifest, ConflictRecord |
 | D-Harvest | Knowledge harvesting | HarvestScheduler, Web/API/Document Harvesters |
 | D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (deprecated), KnowledgeToTripleTransformer |
@@ -278,7 +280,7 @@ This law remains mandatory and is the enforceable import/runtime hierarchy.
 
 ### Semantic overlays
 
-4. **Coordination Layer** spans `D-Governance`, `D-Execution`, `nucleus/interfaces`, and kernel substrate seams for workflow, orchestration, scheduling, and control-plane propagation
+4. **Coordination Layer** spans `D-Governance` execution / voting seams, `D-Execution`, `nucleus/interfaces`, and kernel substrate seams for workflow, orchestration, scheduling, and control-plane propagation
 5. **Sovereign Lifeform Layer** spans `nucleus/interfaces`, `D-Genesis`, `D-Memory`, `D-Gateway`, and governance seams for nodes, hives, assembly, lineage, possession, cockpit, and runtime modes
 6. **External Surfaces Layer** is expressed through `bin/`, daemon, API, and MCP ingress surfaces and must not become a truth-source for contracts
 

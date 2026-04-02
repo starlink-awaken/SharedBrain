@@ -47,20 +47,20 @@ def test_economy_safe_unit_tests_use_local_bootstrap_without_root_path_injection
 
 def test_economy_safe_unit_tests_import_cleanly_via_package_paths() -> None:
     package_imports = (
-        "tests.unit.organs.D-Economy.test_economy_coverage_boost",
-        "tests.unit.organs.D-Economy.test_economy_integration",
-        "tests.unit.organs.D-Economy.test_economy_leverage",
-        "tests.unit.organs.D-Economy.test_economy_basemembrane",
-        "tests.unit.organs.D-Economy.test_economic_governor_quality",
-        "tests.unit.organs.D-Economy.test_energy_distributor",
-        "tests.unit.organs.D-Economy.test_m22_economy_smoke",
-        "tests.unit.organs.D-Economy.test_eu_monitor",
-        "tests.unit.organs.D-Economy.test_ledger_consume",
-        "tests.unit.organs.D-Economy.test_metabolic_model",
-        "tests.unit.organs.D-Economy.test_nectar_engine",
-        "tests.unit.organs.D-Economy.test_nectar_market",
-        "tests.unit.organs.D-Economy.test_token_ledger",
-        "tests.unit.organs.D-Economy.test_utility_scorer",
+        "tests.unit.organs.D_Economy.test_economy_coverage_boost",
+        "tests.unit.organs.D_Economy.test_economy_integration",
+        "tests.unit.organs.D_Economy.test_economy_leverage",
+        "tests.unit.organs.D_Economy.test_economy_basemembrane",
+        "tests.unit.organs.D_Economy.test_economic_governor_quality",
+        "tests.unit.organs.D_Economy.test_energy_distributor",
+        "tests.unit.organs.D_Economy.test_m22_economy_smoke",
+        "tests.unit.organs.D_Economy.test_eu_monitor",
+        "tests.unit.organs.D_Economy.test_ledger_consume",
+        "tests.unit.organs.D_Economy.test_metabolic_model",
+        "tests.unit.organs.D_Economy.test_nectar_engine",
+        "tests.unit.organs.D_Economy.test_nectar_market",
+        "tests.unit.organs.D_Economy.test_token_ledger",
+        "tests.unit.organs.D_Economy.test_utility_scorer",
     )
 
     for module_name in package_imports:

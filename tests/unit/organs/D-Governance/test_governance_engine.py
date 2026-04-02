@@ -8,7 +8,11 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from organs.D_Governance.organs.governance.governance_engine import GovernanceEngine, PolicyType, Priority
+from organs.D_Governance.organs.governance.governance_engine import (
+    GovernanceEngine,
+    PolicyType,
+    Priority,
+)
 
 
 def test_resolve_conflicts_keeps_policy_ids_in_serialized_payload(tmp_path) -> None:

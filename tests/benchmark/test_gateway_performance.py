@@ -19,7 +19,6 @@ Requirements:
 
 from __future__ import annotations
 
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -430,7 +429,7 @@ class TestGatewayCacheEfficiency:
 
         hit_rate = (cache_hits / (cache_hits + cache_misses)) * 100
 
-        print(f"\nSporeGateway Cache Efficiency:")
+        print("\nSporeGateway Cache Efficiency:")
         print(f"  Cache hits: {cache_hits}")
         print(f"  Cache misses: {cache_misses}")
         print(f"  Hit rate: {hit_rate:.1f}%")
@@ -443,8 +442,8 @@ class TestGatewayOverallPerformance:
 
     def test_all_gateways_response_time(self):
         """Test all gateway response times meet requirements"""
-        from nucleus.Z_Microkernel.gateways.spore_gateway import SporeGateway
         from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
+        from nucleus.Z_Microkernel.gateways.spore_gateway import SporeGateway
         from nucleus.Z_Microkernel.gateways.uri_router import URIRouter
 
         results = {}

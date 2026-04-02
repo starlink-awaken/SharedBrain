@@ -1,7 +1,7 @@
 """
 arena_engine — lightweight multi-agent task arena.
 
-Provides ArenaEngine used by organs.D-Execution.organs.agent_orchestrator.
+Provides ArenaEngine used by organs.D_Execution.organs.agent_orchestrator.
 Manages concurrent task slots for the Orchestrator-Master agent with
 basic lifecycle tracking. Full implementation is in D-Execution internals;
 this module provides the public interface expected by the orchestrator.

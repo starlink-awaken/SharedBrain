@@ -348,11 +348,11 @@ Named seam for:
 - collective governance semantics above single node sovereignty
 
 Primary code surfaces:
-- `organs/D-Governance/organs/family_hive.py`
-- `organs/D-Governance/organs/collective_mind.py`
-- `organs/D-Governance/organs/approval_router.py`
-- `organs/D-Governance/organs/approval_queue.py`
-- `organs/D-Governance/organs/uri_registrar.py`
+- `organs/D-Governance/organs/governance/federation/family_hive.py`
+- `organs/D-Governance/organs/governance/collaboration/collective_mind.py`
+- `organs/D-Governance/organs/voting/approval_router.py`
+- `organs/D-Governance/organs/voting/approval_queue.py`
+- `organs/D-Governance/organs/uri/uri_registrar.py`
 - `organs/D-Genesis/organs/queen_system.py`
 
 ### 5.4 Legacy Continuity Subplane
@@ -375,7 +375,7 @@ Primary code surfaces:
 - `nucleus/interfaces/collective_orchestration.py`
 - `nucleus/interfaces/worker_context.py`
 - `nucleus/interfaces/external_onboarding.py`
-- `organs/D-Governance/organs/workflow_engine.py`
+- `organs/D-Governance/organs/execution/workflow_engine.py`
 - `organs/D-Execution/organs/agent_orchestrator.py`
 
 #### Sovereign Lifeform Layer
@@ -402,13 +402,13 @@ Primary code surfaces:
 - `QueuedSessionParticle` / `VoiceSessionParticleQueue` in `organs/D-Continuity/organs/session/voice_session_particle_queue.py`
 
 #### Federation contracts
-- `FamilyHiveNode` / `DelegationChain` in `organs/D-Governance/organs/family_hive.py`
-- `DeliberationSession` / `Proposal` / `Vote` / `DeliberationOutcome` in `organs/D-Governance/organs/collective_mind.py`
+- `FamilyHiveNode` / `DelegationChain` in `organs/D-Governance/organs/governance/federation/family_hive.py`
+- `DeliberationSession` / `Proposal` / `Vote` / `DeliberationOutcome` in `organs/D-Governance/organs/governance/collaboration/collective_mind.py`
 
 #### Approval contracts
 - `DecisionProposalRecord` / `DecisionRecord` in `nucleus/Z-Spore/interfaces/contracts/control_plane_work_items.py`
-- `ApprovalRequest` / `Decision` in `organs/D-Governance/organs/approval_router.py`
-- `ApprovalItem` in `organs/D-Governance/organs/approval_queue.py`
+- `ApprovalRequest` / `Decision` in `organs/D-Governance/organs/voting/approval_router.py`
+- `ApprovalItem` in `organs/D-Governance/organs/voting/approval_queue.py`
 - operator surfaces in `nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py` and `bin/bos_cli/federation.py`
 
 #### Legacy contracts
@@ -490,4 +490,3 @@ This model is recommended because it:
 - [`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`](../99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
 - [`../99-internal/05-wip/active/release-readiness-checklist.md`](../99-internal/05-wip/active/release-readiness-checklist.md)
 - [`../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md`](../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md)
-- [`../90-internal/governance/adr/ADR-021-hive-continuum-extension.md`](../90-internal/governance/adr/ADR-021-hive-continuum-extension.md)

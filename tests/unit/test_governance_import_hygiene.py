@@ -41,9 +41,9 @@ def test_governance_unit_tests_use_local_bootstrap_without_root_path_injection()
 
 def test_governance_unit_tests_import_cleanly_via_package_paths() -> None:
     package_imports = (
-        "tests.unit.organs.D-Governance.test_approval_router",
-        "tests.unit.organs.D-Governance.test_committee_workflow",
-        "tests.unit.organs.D-Governance.test_governance_core",
+        "tests.unit.organs.D_Governance.test_approval_router",
+        "tests.unit.organs.D_Governance.test_committee_workflow",
+        "tests.unit.organs.D_Governance.test_governance_core",
     )
 
     for module_name in package_imports:
