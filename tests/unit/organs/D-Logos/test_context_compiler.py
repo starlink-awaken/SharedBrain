@@ -91,6 +91,50 @@ python3 -m pytest tests/unit/test/ -q
 手动维护。
 """
 
+
+def _build_architecture_doc(
+    *,
+    authority: str = "docs/20-architecture/40-vnext-layer-model.md",
+    route_lines: list[str] | None = None,
+    dependency_lines: list[str] | None = None,
+    location_lines: list[str] | None = None,
+    validate_target: str = "docs/20-architecture/42-semantic-physical-mapping-matrix.md",
+) -> str:
+    route_block = "\n".join(route_lines or ["- layer model: `40-vnext-layer-model.md`"])
+    dependency_block = "\n".join(dependency_lines or ["- 依赖 `40-vnext-layer-model.md`"])
+    location_block = "\n".join(location_lines or ["- [40-vnext-layer-model.md](./40-vnext-layer-model.md)"])
+    return (
+        "---\n"
+        "Type: LeafNavigator\n"
+        "Layer: L3\n"
+        "Domain: docs\n"
+        "Status: ACTIVE\n"
+        "Updated: 2026-04-01\n"
+        f"Authority: {authority}\n"
+        "---\n\n"
+        "## 🗺️ 位置与职责\n\n"
+        "本文件用于冻结 architecture doc routing。\n\n"
+        "## 📁 路由表\n\n"
+        f"{route_block}\n\n"
+        "## ✍️ 操作规范\n\n"
+        "- 保持文档路径与 reality 对齐。\n\n"
+        "## 🔗 依赖关系\n\n"
+        f"{dependency_block}\n\n"
+        "## ✅ 验证与测试\n\n"
+        "```bash\n"
+        f"python3 organs/D-Logos/organs/context_compiler.py --validate {validate_target}\n"
+        "```\n\n"
+        "## 📚 文档位置\n\n"
+        f"{location_block}\n\n"
+        "## 🔄 如何更新本文件\n\n"
+        "- 修改后重新运行 context_compiler。\n"
+    )
+
+
+def _write_markdown(path: Path, content: str = "# placeholder\n") -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
 # ===========================================================================
 # validate_agents_file
 # ===========================================================================
@@ -251,6 +295,108 @@ Updated: 2026-03-07
             i for i in result.issues if "Missing required section" in i.message
         ]
         assert len(missing_section_errors) == len(REQUIRED_SECTIONS)
+
+    def test_contract_map_reports_missing_architecture_path_reference(
+        self, tmp_path: Path
+    ) -> None:
+        docs_root = tmp_path / "docs" / "20-architecture"
+        missing_absolute = (tmp_path / "stale-root" / "docs" / "20-architecture" / "40-vnext-layer-model.md").as_posix()
+        contract_map = docs_root / "41-hive-continuum-contract-map.md"
+
+        _write_markdown(tmp_path / "ARCHITECTURE.md")
+        _write_markdown(docs_root / "40-vnext-layer-model.md")
+        _write_markdown(docs_root / "42-semantic-physical-mapping-matrix.md")
+        contract_map.write_text(
+            _build_architecture_doc(
+                route_lines=[
+                    f"- layer model: `{missing_absolute}`",
+                    "- mapping registry: `docs/20-architecture/42-semantic-physical-mapping-matrix.md`",
+                ],
+                dependency_lines=[
+                    "- 依赖 `docs/20-architecture/42-semantic-physical-mapping-matrix.md`",
+                    "- 依赖 `../../ARCHITECTURE.md`",
+                ],
+                location_lines=[
+                    "- [42-semantic-physical-mapping-matrix.md](./42-semantic-physical-mapping-matrix.md)",
+                    "- [ARCHITECTURE.md](../../ARCHITECTURE.md)",
+                ],
+                validate_target="docs/20-architecture/41-hive-continuum-contract-map.md",
+            ),
+            encoding="utf-8",
+        )
+
+        result = validate_agents_file(contract_map)
+
+        assert not result.is_valid
+        error_messages = [issue.message for issue in result.issues if issue.severity == "error"]
+        assert f"Referenced path does not exist: {missing_absolute}" in error_messages
+
+    def test_semantic_mapping_reports_missing_relative_architecture_reference(
+        self, tmp_path: Path
+    ) -> None:
+        docs_root = tmp_path / "docs" / "20-architecture"
+        mapping_matrix = docs_root / "42-semantic-physical-mapping-matrix.md"
+
+        _write_markdown(tmp_path / "ARCHITECTURE.md")
+        _write_markdown(docs_root / "40-vnext-layer-model.md")
+        mapping_matrix.write_text(
+            _build_architecture_doc(
+                route_lines=[
+                    "- layer model: `40-vnext-layer-model.md`",
+                    "- contract map: `41-hive-continuum-contract-map.md`",
+                ],
+                dependency_lines=[
+                    "- 依赖 `40-vnext-layer-model.md`",
+                    "- 依赖 `41-hive-continuum-contract-map.md`",
+                    "- 依赖 `../../ARCHITECTURE.md`",
+                ],
+                location_lines=[
+                    "- [40-vnext-layer-model.md](./40-vnext-layer-model.md)",
+                    "- [ARCHITECTURE.md](../../ARCHITECTURE.md)",
+                ],
+            ),
+            encoding="utf-8",
+        )
+
+        result = validate_agents_file(mapping_matrix)
+
+        assert not result.is_valid
+        error_messages = [issue.message for issue in result.issues if issue.severity == "error"]
+        assert "Referenced path does not exist: 41-hive-continuum-contract-map.md" in error_messages
+
+    def test_semantic_mapping_accepts_existing_architecture_references(
+        self, tmp_path: Path
+    ) -> None:
+        docs_root = tmp_path / "docs" / "20-architecture"
+        mapping_matrix = docs_root / "42-semantic-physical-mapping-matrix.md"
+
+        _write_markdown(tmp_path / "ARCHITECTURE.md")
+        _write_markdown(docs_root / "40-vnext-layer-model.md")
+        _write_markdown(docs_root / "41-hive-continuum-contract-map.md")
+        mapping_matrix.write_text(
+            _build_architecture_doc(
+                route_lines=[
+                    "- layer model: `40-vnext-layer-model.md`",
+                    "- contract map: `41-hive-continuum-contract-map.md`",
+                ],
+                dependency_lines=[
+                    "- 依赖 `40-vnext-layer-model.md`",
+                    "- 依赖 `41-hive-continuum-contract-map.md`",
+                    "- 依赖 `../../ARCHITECTURE.md`",
+                ],
+                location_lines=[
+                    "- [40-vnext-layer-model.md](./40-vnext-layer-model.md)",
+                    "- [41-hive-continuum-contract-map.md](./41-hive-continuum-contract-map.md)",
+                    "- [ARCHITECTURE.md](../../ARCHITECTURE.md)",
+                ],
+            ),
+            encoding="utf-8",
+        )
+
+        result = validate_agents_file(mapping_matrix)
+
+        assert result.is_valid
+        assert not any("Referenced path does not exist" in issue.message for issue in result.issues)
 
 
 # ===========================================================================

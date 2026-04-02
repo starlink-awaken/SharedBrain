@@ -93,7 +93,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 |---|---|---|---|
 | **Multimodal Surface Mesh** | `organs/D-Voice/interfaces/base_voice.py`, `organs/D-Voice/interfaces/voice_io.py`, `organs/D-Voice/voice_session_manager.py`, `organs/D-Voice/voice_intent_digestor.py`, `bin/bos_web_dashboard.py`, `organs/D-Gateway/organs/mcp_tools.py`, `nucleus/interfaces/cockpit_mode.py` | `D-Voice` + `D-Gateway` + `bin/` surfaces | voice I/O, operator ingress, cockpit/control projection, read-only live handoff observability |
 | **Continuity Plane** | `organs/D-Continuity/organs/session/session_store.py`, `organs/D-Continuity/organs/session/session_sync.py`, `organs/D-Continuity/organs/continuity/context_migration.py`, `organs/D-Continuity/organs/continuity/conflict_resolution.py`, `organs/D-Continuity/organs/session/voice_session_particle_queue.py` | `D-Continuity` | session persistence, device mobility, migration, conflict convergence, session-aware handoff queue |
-| **Federation & Collective Cognition Plane** | `organs/D-Governance/organs/governance/family_hive.py`, `organs/D-Governance/organs/governance/collective_mind.py`, `organs/D-Governance/organs/voting/approval_router.py`, `organs/D-Governance/organs/voting/approval_queue.py`, `organs/D-Governance/organs/uri/uri_registrar.py`, `organs/D-Genesis/organs/queen_system.py` | `D-Governance` + `D-Genesis` bootstrap bridge | membership, delegation, deliberation, federated cognition, approval-gated cluster actions |
+| **Federation & Collective Cognition Plane** | `organs/D-Governance/organs/governance/federation/family_hive.py`, `organs/D-Governance/organs/governance/collaboration/collective_mind.py`, `organs/D-Governance/organs/voting/approval_router.py`, `organs/D-Governance/organs/voting/approval_queue.py`, `organs/D-Governance/organs/uri/uri_registrar.py`, `organs/D-Genesis/organs/queen_system.py` | `D-Governance` + `D-Genesis` bootstrap bridge | membership, delegation, deliberation, federated cognition, approval-gated cluster actions |
 | **Legacy Continuity Subplane** | `organs/D-Memory/organs/legacy_keeper.py`, `organs/D-Memory/organs/uri_registrar.py` | `D-Memory` | export, transfer, archival continuity, restore, policy / audit |
 
 ## 2. Canonical truth objects
@@ -147,6 +147,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 | Pending approvals list | `GET /approval/pending` | daemon read surface |
 | Pending approval detail | `GET /approval/pending/{proposal_id}` | daemon read surface |
 | Approval submit | `POST /approval/submit` | daemon write surface |
+| Governance approval ingress router | `organs/D-Governance/organs/governance/routes/approval.py` | ingress surface (`surface != truth`) |
 | Approval proposal list (CLI namespace retained under `federation`) | `bos federation approval-pending` | CLI read surface |
 | Approval proposal detail (CLI namespace retained under `federation`) | `bos federation approval-show <proposal_id>` | CLI read surface |
 | Approval proposal submit (CLI namespace retained under `federation`) | `bos federation approval-submit <proposal_id> --approver <name> --reason <text> [--decision approve|deny]` | CLI write surface |
@@ -185,7 +186,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 ### 4.5 Approval control-plane journey
 - `nucleus/Z-Microkernel` may surface `approval_required` and mint `DecisionProposalRecord` for operator-visible gates
 - `D-Governance` owns the routed approval lifecycle in `organs/D-Governance/organs/voting/approval_router.py` and user-facing queue semantics in `organs/D-Governance/organs/voting/approval_queue.py`
-- `organs/D-Governance/organs/governance/routes/approval.py` is an ingress surface only; it must not become an approval truth store
+- `organs/D-Governance/organs/governance/routes/approval.py` is an ingress surface only (`surface != truth`); approval routing truth stays in `organs/D-Governance/organs/voting/approval_router.py`, and the route file must not become a second truth store
 - CLI / HTTP / dashboard surfaces are operator ingress and read models, not approval truth stores
 - current CLI approval commands remain namespaced under `bos federation approval-*` for operator compatibility, but the surfaces project generic approval proposals spanning federation and legacy continuity
 - live split for the current approval journey is explicit:

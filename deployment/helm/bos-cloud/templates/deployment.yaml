@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "bos-cloud.fullname" . }}
+  labels:
+    {{- include "bos-cloud.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.bos.api.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "bos-cloud.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "bos-cloud.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.bos.image.repository }}:{{ .Values.bos.image.tag }}"
+          imagePullPolicy: {{ .Values.bos.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 7420
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.bos.api.resources | nindent 12 }}
+          env:
+            - name: BOS_ENVIRONMENT
+              value: {{ .Values.global.environment }}
+            - name: BOS_DOMAIN
+              value: {{ .Values.global.domain }}

@@ -1,0 +1,15 @@
+# Patterns to ignore when building packages.
+.git
+.gitignore
+*.tgz
+*.tar.gz
+.DS_Store
+# Common backup files
+*.swp
+*.bak
+*.tmp
+*.orig
+*~
+# IDE files
+.idea/
+.vscode/
