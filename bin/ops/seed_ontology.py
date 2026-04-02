@@ -10,12 +10,13 @@ Summary: 'Core ontology registration script for Epoch Zeta+2 components.'
 """
 
 import asyncio
-import json
+
 from organs.D_Memory.organs.ontology_store import OntologyStore
+
 
 async def register_core_ontology():
     store = OntologyStore()
-    
+
     concepts = [
         {
             "@id": "bos:LeadAgent",
@@ -54,7 +55,7 @@ async def register_core_ontology():
             "description": "Atomic runtime module reloading with safety auditing."
         }
     ]
-    
+
     for concept in concepts:
         success = store.register_concept(concept)
         if success:

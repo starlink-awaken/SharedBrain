@@ -207,5 +207,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 实现跨节点基因共享 (Swarm Gene Exchange)**
+- [~] **Track: 实现跨节点基因共享 (Swarm Gene Exchange)**
 *Link: [./tracks/swarm_gene_exchange_20260325/](./tracks/swarm_gene_exchange_20260325/)*

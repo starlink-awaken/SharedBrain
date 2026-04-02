@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from .thinking_paths import (
-    ThinkingPathLibrary,
-    ThinkingPath,
     ThinkingMode,
+    ThinkingPath,
+    ThinkingPathLibrary,
     ThinkingStep,
 )
 

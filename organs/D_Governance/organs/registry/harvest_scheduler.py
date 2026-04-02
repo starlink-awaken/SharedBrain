@@ -348,7 +348,9 @@ class HarvestScheduler:
 
         new_entries: list[HarvestEntry] = []
         try:
-            from organs.D_Governance.organs.registry.adr_storage import SQLiteADRStorage as _SQLiteADRStorage
+            from organs.D_Governance.organs.registry.adr_storage import (
+                SQLiteADRStorage as _SQLiteADRStorage,
+            )
 
             storage = _SQLiteADRStorage()
             adrs = storage.list()[:limit]

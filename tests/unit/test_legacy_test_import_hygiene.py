@@ -28,7 +28,7 @@ LEGACY_TEST_IMPORT_TARGETS = {
         "tests.unit.monitoring.test_alert_rules"
     ),
     PROJECT_ROOT / "tests/unit/organs/D-Immunity/test_security_policies.py": (
-        "tests.unit.organs.D-Immunity.test_security_policies"
+        "tests.unit.organs.D_Immunity.test_security_policies"
     ),
     PROJECT_ROOT / "tests/integration/test_e2e_fullchain_scenarios.py": (
         "tests.integration.test_e2e_fullchain_scenarios"

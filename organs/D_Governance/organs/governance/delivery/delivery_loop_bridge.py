@@ -10,9 +10,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from organs.D_Governance.organs.execution.workflow_engine import (
+    GateReview,
+    WorkflowEngine,
+    WorkflowPhase,
+)
 from organs.D_Governance.organs.registry.harvest_scheduler import HarvestEntry, HarvestScheduler
 from organs.D_Governance.organs.retrospective.retrospective import RetrospectiveEngine
-from organs.D_Governance.organs.execution.workflow_engine import GateReview, WorkflowEngine, WorkflowPhase
 
 
 class RewardDistributor(Protocol):

@@ -21,11 +21,11 @@ from .command import Command, CommandRegistry, get_registry
 from .domain_router import DomainHandler, DomainRouter
 from .handlers import (
     AgentCallHandler,
-    ToolCallHandler,
-    ExecutionCallHandler,
     EconomyCallHandler,
+    ExecutionCallHandler,
     GenesisCallHandler,
     MemoryCallHandler,
+    ToolCallHandler,
 )
 
 __all__ = [

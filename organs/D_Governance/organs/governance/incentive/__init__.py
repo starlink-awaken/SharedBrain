@@ -1,7 +1,7 @@
 """Incentive alignment engine."""
 from __future__ import annotations
 
-from .incentive_alignment import IncentiveAlignmentEngine, Incentive, AlignmentScore
+from .incentive_alignment import AlignmentScore, Incentive, IncentiveAlignmentEngine
 
 __all__ = [
     "IncentiveAlignmentEngine",

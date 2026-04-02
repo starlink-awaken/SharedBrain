@@ -2,22 +2,22 @@
 from __future__ import annotations
 
 from .capability_standardization import (
-    CapabilityStandardization,
     CapabilityStandard,
+    CapabilityStandardization,
     ComplianceResult,
 )
-from .governance_observability_bridge import (
-    GovernanceObservabilityBridge,
-    GovernanceEscalationRecord,
-    AuditLogger,
-)
 from .ethical_governance import (
+    AccountabilityTracker,
     EthicalGovernance,
     EthicalReview,
     FairnessMetric,
     FairnessReport,
-    AccountabilityTracker,
     TransparencyEngine,
+)
+from .governance_observability_bridge import (
+    AuditLogger,
+    GovernanceEscalationRecord,
+    GovernanceObservabilityBridge,
 )
 
 __all__ = [

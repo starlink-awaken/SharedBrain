@@ -5,7 +5,6 @@
 
 import json
 import subprocess
-import sys
 
 
 def run_gh_command(args: list[str]) -> tuple[bool, str]:
@@ -31,12 +30,12 @@ def create_issue(title: str, body: str, labels: list[str]) -> bool:
         "--title", title,
         "--body", body,
     ]
-    
+
     for label in labels:
         cmd.extend(["--label", label])
-    
+
     success, output = run_gh_command(cmd)
-    
+
     if success:
         print(f"✓ Created: {output.strip()}")
         return True
@@ -48,16 +47,16 @@ def create_issue(title: str, body: str, labels: list[str]) -> bool:
 def main():
     with open("week1/issues.json") as f:
         issues = json.load(f)
-    
+
     print(f"Creating {len(issues)} issues...")
     print("=" * 60)
-    
+
     created = 0
     failed = 0
-    
+
     for i, issue in enumerate(issues, 1):
         print(f"\n[{i}/{len(issues)}] {issue['title'][:50]}...")
-        
+
         if create_issue(
             title=issue["title"],
             body=issue["body"],
@@ -69,7 +68,7 @@ def main():
             if failed > 3:
                 print("\nToo many failures, stopping...")
                 break
-    
+
     print("\n" + "=" * 60)
     print(f"Summary: {created} created, {failed} failed")
 

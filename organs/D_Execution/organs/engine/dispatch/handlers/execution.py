@@ -12,7 +12,6 @@ Uses Command pattern internally to replace the if-elif chain.
 
 from __future__ import annotations
 
-import sqlite3
 from typing import TYPE_CHECKING, Any
 
 from ..command import Command, get_registry

@@ -146,7 +146,9 @@ class EvolutionMetrics:
     def _collect_archetype_count(self) -> int:
         """Count distinct ThinkingModes from ThinkingPathLibrary."""
         try:
-            from organs.D_Governance.organs.governance.thinking_paths import ThinkingMode  # noqa: PLC0415
+            from organs.D_Governance.organs.governance.thinking_paths import (
+                ThinkingMode,  # noqa: PLC0415
+            )
 
             # Count only path-level modes (not step-level reasoning modes)
             path_modes = {

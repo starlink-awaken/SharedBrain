@@ -16,31 +16,13 @@ from organs.D_Governance.organs.audit.audit_trail import (
 )
 from organs.D_Governance.organs.audit.reasoning_chain_auditor import (
     AuditEntry as ReasoningAuditEntry,
+)
+from organs.D_Governance.organs.audit.reasoning_chain_auditor import (
     ReasoningChainAuditor,
 )
-
-# voting/
-from organs.D_Governance.organs.voting.approval_queue import (
-    ApprovalItem,
-    ApprovalQueue,
-    ApprovalResult,
-    RiskLevel,
-)
-from organs.D_Governance.organs.voting.approval_escalation_matrix import (
-    EscalationMatrix,
-    EscalationRule,
-)
-from organs.D_Governance.organs.voting.approval_router import (
-    ApprovalRequest,
-    Decision,
-    ApprovalResult as ApprovalResult2,
-    ApprovalRouter,
-)
-from organs.D_Governance.organs.voting.voting_framework import (
-    Ballot,
-    Vote,
-    VoteType,
-    VotingFramework,
+from organs.D_Governance.organs.cognitive.cognition_loop_bridge import (
+    CognitionLoopBridge,
+    CognitionLoopRecord,
 )
 
 # cognitive/
@@ -49,43 +31,57 @@ from organs.D_Governance.organs.cognitive.cognitive_loop import (
     CognitiveLoopPhase,
     LoopIteration,
 )
-from organs.D_Governance.organs.cognitive.cognition_loop_bridge import (
-    CognitionLoopBridge,
-    CognitionLoopRecord,
-)
 from organs.D_Governance.organs.cognitive.rl_cognitive_loop import (
     RLAction,
-    RLExperience,
     RLCognitiveLoop,
+    RLExperience,
     RLState,
 )
 from organs.D_Governance.organs.cognitive.self_contained_cognitive_loop import (
     LoopIteration as SelfLoopIteration,
+)
+from organs.D_Governance.organs.cognitive.self_contained_cognitive_loop import (
     SelfContainedCognitiveLoop,
     ThinkingMode,
     ThinkingPath,
     ThinkingStep,
 )
 
-# lifecycle/
-from organs.D_Governance.organs.lifecycle.phase_manager import (
-    GateCriteria,
-    Milestone,
-    PhaseManager,
-    PhasePlan,
-    PhaseStatus,
-    ProjectPhase,
-    WorkstreamSpec,
-    WorkstreamStatus,
+# compliance/
+from organs.D_Governance.organs.compliance.permission_matrix import (
+    ActionType as PermActionType,
 )
-from organs.D_Governance.organs.lifecycle.cycle_runner import (
-    CycleRunner,
-    GateReviewResult,
+from organs.D_Governance.organs.compliance.permission_matrix import (
+    Effect,
+    Permission,
+    PermissionConflict,
+    PermissionMatrix,
+    PermissionRule,
+    RoleDefinition,
+    RoleInheritance,
 )
-from organs.D_Governance.organs.lifecycle.rfc_lifecycle_manager import (
-    RFC,
-    RFCLifecycleManager,
-    RFCState,
+from organs.D_Governance.organs.compliance.policy_registry import (
+    Policy,
+    PolicyEvalResult,
+    PolicyRegistry,
+)
+from organs.D_Governance.organs.compliance.risk_classifier import (
+    ClassificationResult,
+    RiskClassifier,
+    RiskFactor,
+)
+
+# evolution/
+from organs.D_Governance.organs.evolution.evolution_metrics import (
+    EvolutionMetrics,
+    EvolutionSnapshot,
+)
+from organs.D_Governance.organs.execution.action_rollback import (
+    ActionRecord,
+    ActionStatus,
+    ActionType,
+    RollbackManager,
+    RollbackResult,
 )
 
 # execution/
@@ -114,131 +110,32 @@ from organs.D_Governance.organs.execution.rollback_decision_gates import (
 from organs.D_Governance.organs.execution.workflow_engine import (
     GateReview,
     PhaseContext,
-    Retrospective as WorkflowRetrospective,
     WorkflowEngine,
     WorkflowPhase,
     WorkflowStatus,
+)
+from organs.D_Governance.organs.execution.workflow_engine import (
+    Retrospective as WorkflowRetrospective,
+)
+from organs.D_Governance.organs.execution.workflow_engine import (
     WorkstreamSpec as WFWorkstreamSpec,
 )
-from organs.D_Governance.organs.execution.action_rollback import (
-    ActionRecord,
-    ActionStatus,
-    ActionType,
-    RollbackManager,
-    RollbackResult,
-)
 
-# compliance/
-from organs.D_Governance.organs.compliance.permission_matrix import (
-    ActionType as PermActionType,
-    Effect,
-    Permission,
-    PermissionConflict,
-    PermissionMatrix,
-    PermissionRule,
-    RoleDefinition,
-    RoleInheritance,
+# governance/ai/
+from organs.D_Governance.organs.governance.ai.thinking_paths import (
+    ThinkingMode as TPThinkingMode,
 )
-from organs.D_Governance.organs.compliance.policy_registry import (
-    Policy,
-    PolicyEvalResult,
-    PolicyRegistry,
-)
-from organs.D_Governance.organs.compliance.risk_classifier import (
-    ClassificationResult,
-    RiskClassifier,
-    RiskFactor,
-)
-
-# retrospective/
-from organs.D_Governance.organs.retrospective.retrospective import (
-    RetrospectiveEngine,
-    RetrospectiveEntry,
-)
-from organs.D_Governance.organs.retrospective.decision_journal import (
-    DecisionEntry,
-    DecisionJournal,
-)
-from organs.D_Governance.organs.retrospective.retrospective_automation import (
-    RetroItem,
-    Retrospective,
-    RetrospectiveAutomation,
-)
-
-# evolution/
-from organs.D_Governance.organs.evolution.evolution_metrics import (
-    EvolutionMetrics,
-    EvolutionSnapshot,
-)
-
-# role/
-from organs.D_Governance.organs.role.role_rbac import (
-    AccessDecision,
-    AuditEntry as RoleAuditEntry,
-    Permission as RolePermission,
-    RolePermissionSet,
-    RoleRBAC,
-)
-from organs.D_Governance.organs.role.role_slo_registry import (
-    RoleSLO,
-    RoleSLOViolation,
-    RoleSLORegistry,
-)
-from organs.D_Governance.organs.role.dynamic_role_assigner import (
-    DynamicRoleAssigner,
-    RoleAssignment,
-)
-from organs.D_Governance.organs.role.role_hot_swap import (
-    BindingRecord,
-    BindingResult,
-    HistoryEntry,
-    RoleHotSwap,
-)
-
-# governance/core/
-from organs.D_Governance.organs.governance.core.governance_engine import (
-    ConflictResolution,
-    GovernanceEngine,
-    GovernancePolicy,
-    PolicyStatus,
-    PolicyType,
-    Priority,
-)
-
-# governance/consensus/
-from organs.D_Governance.organs.governance.consensus.consensus_mechanism import (
-    ConsensusMechanism as ConsensusMechanism2,
-    ConsensusProposal as ConsensusProposal2,
-    DecisionResult,
-    DecisionStatus,
-    VoteTally as VoteTally2,
-    VoteType as VoteType2,
-)
-from organs.D_Governance.organs.governance.consensus.committee import (
-    Committee,
-    CommitteeCharter,
-    CommitteeFactory,
-    CommitteeRole,
-    DeliberationItem,
-    DeliberationResult,
-    DecisionAuthority,
-    RoleType,
-)
-from organs.D_Governance.organs.governance.consensus.committee_hall import (
-    CommitteeHall,
-    DecisionMode,
-    RFC,
-    RFCStatus,
-)
-from organs.D_Governance.organs.governance.consensus.ai_assisted_committee import (
-    AIAssistedCommittee,
-    ProposalAnalysis,
-    VoteRecommendation,
+from organs.D_Governance.organs.governance.ai.thinking_paths import (
+    ThinkingPath,
+    ThinkingPathLibrary,
+    ThinkingStep,
 )
 
 # governance/collaboration/
 from organs.D_Governance.organs.governance.collaboration.collab_protocol import (
     ADRRecord as CollabADRRecord,
+)
+from organs.D_Governance.organs.governance.collaboration.collab_protocol import (
     CollabArtifact,
     CollabProtocolRegistry,
     PhaseGateReview,
@@ -255,19 +152,106 @@ from organs.D_Governance.organs.governance.collaboration.collective_mind import 
     DeliberationSession,
     EmergentInsight,
     EmergentIntelligence,
-    FederatedLearning as CollectiveFederatedLearning,
     FederatedRound,
     MultiTwinDeliberation,
     Proposal,
     SessionStatus,
     Vote,
+)
+from organs.D_Governance.organs.governance.collaboration.collective_mind import (
+    FederatedLearning as CollectiveFederatedLearning,
+)
+from organs.D_Governance.organs.governance.collaboration.collective_mind import (
     VoteType as CMVoteType,
+)
+
+# governance/compliance/
+from organs.D_Governance.organs.governance.compliance.capability_standardization import (
+    CapabilityStandard,
+    CapabilityStandardization,
+    ComplianceResult,
+)
+from organs.D_Governance.organs.governance.compliance.ethical_governance import (
+    AccountabilityTracker,
+    EthicalGovernance,
+    EthicalReview,
+    FairnessMetric,
+    FairnessReport,
+    TransparencyEngine,
+)
+from organs.D_Governance.organs.governance.compliance.governance_observability_bridge import (
+    AuditLogger,
+    GovernanceEscalationRecord,
+    GovernanceObservabilityBridge,
+)
+from organs.D_Governance.organs.governance.consensus.ai_assisted_committee import (
+    AIAssistedCommittee,
+    ProposalAnalysis,
+    VoteRecommendation,
+)
+from organs.D_Governance.organs.governance.consensus.committee import (
+    Committee,
+    CommitteeCharter,
+    CommitteeFactory,
+    CommitteeRole,
+    DecisionAuthority,
+    DeliberationItem,
+    DeliberationResult,
+    RoleType,
+)
+from organs.D_Governance.organs.governance.consensus.committee_hall import (
+    RFC,
+    CommitteeHall,
+    DecisionMode,
+    RFCStatus,
+)
+
+# governance/consensus/
+from organs.D_Governance.organs.governance.consensus.consensus_mechanism import (
+    ConsensusMechanism as ConsensusMechanism2,
+)
+from organs.D_Governance.organs.governance.consensus.consensus_mechanism import (
+    ConsensusProposal as ConsensusProposal2,
+)
+from organs.D_Governance.organs.governance.consensus.consensus_mechanism import (
+    DecisionResult,
+    DecisionStatus,
+)
+from organs.D_Governance.organs.governance.consensus.consensus_mechanism import (
+    VoteTally as VoteTally2,
+)
+from organs.D_Governance.organs.governance.consensus.consensus_mechanism import (
+    VoteType as VoteType2,
+)
+
+# governance/consolidation/
+from organs.D_Governance.organs.governance.consolidation.consolidation_state_machine import (
+    ConsolidationItem,
+    ConsolidationState,
+    ConsolidationStateMachine,
+)
+
+# governance/core/
+from organs.D_Governance.organs.governance.core.governance_engine import (
+    ConflictResolution,
+    GovernanceEngine,
+    GovernancePolicy,
+    PolicyStatus,
+    PolicyType,
+    Priority,
+)
+
+# governance/delivery/
+from organs.D_Governance.organs.governance.delivery.delivery_loop_bridge import (
+    DeliveryLoopBridge,
+    DeliveryLoopRecord,
+    RewardDistributor,
 )
 
 # governance/emergency/
 from organs.D_Governance.organs.governance.emergency.auto_executor import (
-    AutoExecutor,
     AutoExecution,
+    AutoExecutor,
     AutoTrigger,
     ExecutionResult,
     ExecutionStatus,
@@ -297,8 +281,8 @@ from organs.D_Governance.organs.governance.federation.family_hive import (
 )
 from organs.D_Governance.organs.governance.federation.federated_learning import (
     DifferentialPrivacy,
-    FLRole,
     FederatedLearningPlatform,
+    FLRole,
     GlobalModel,
     ModelUpdate,
     SecureAggregation,
@@ -308,45 +292,20 @@ from organs.D_Governance.organs.governance.federation.identity_federation_bridge
     IdentityFederationBridge,
 )
 
-# governance/compliance/
-from organs.D_Governance.organs.governance.compliance.capability_standardization import (
-    CapabilityStandard,
-    CapabilityStandardization,
-    ComplianceResult,
-)
-from organs.D_Governance.organs.governance.compliance.governance_observability_bridge import (
-    AuditLogger,
-    GovernanceEscalationRecord,
-    GovernanceObservabilityBridge,
-)
-from organs.D_Governance.organs.governance.compliance.ethical_governance import (
-    AccountabilityTracker,
-    EthicalGovernance,
-    EthicalReview,
-    FairnessMetric,
-    FairnessReport,
-    TransparencyEngine,
-)
-
 # governance/incentive/
 from organs.D_Governance.organs.governance.incentive.incentive_alignment import (
     AlignmentScore,
     Incentive,
     IncentiveAlignmentEngine,
 )
-
-# governance/delivery/
-from organs.D_Governance.organs.governance.delivery.delivery_loop_bridge import (
-    DeliveryLoopBridge,
-    DeliveryLoopRecord,
-    RewardDistributor,
+from organs.D_Governance.organs.governance.review.competency_tracker import (
+    CompetencyLevel,
+    CompetencyRecord,
+    CompetencyTracker,
 )
-
-# governance/consolidation/
-from organs.D_Governance.organs.governance.consolidation.consolidation_state_machine import (
-    ConsolidationItem,
-    ConsolidationState,
-    ConsolidationStateMachine,
+from organs.D_Governance.organs.governance.review.decision_receipt import (
+    DecisionReceipt,
+    DecisionReceiptManager,
 )
 
 # governance/review/
@@ -355,31 +314,39 @@ from organs.D_Governance.organs.governance.review.review_pipeline import (
     ReviewPipeline,
     ReviewStage,
 )
-from organs.D_Governance.organs.governance.review.decision_receipt import (
-    DecisionReceipt,
-    DecisionReceiptManager,
-)
-from organs.D_Governance.organs.governance.review.competency_tracker import (
-    CompetencyLevel,
-    CompetencyRecord,
-    CompetencyTracker,
-)
 from organs.D_Governance.organs.governance.review.rfc_promotion_orchestrator import (
     RFCPromotionOrchestrator,
 )
 from organs.D_Governance.organs.governance.review.user_veto import (
     UserVeto,
+    VetoableAction,
     VetoEntry,
     VetoStatus,
-    VetoableAction,
+)
+from organs.D_Governance.organs.lifecycle.cycle_runner import (
+    CycleRunner,
+    GateReviewResult,
 )
 
-# governance/ai/
-from organs.D_Governance.organs.governance.ai.thinking_paths import (
-    ThinkingMode as TPThinkingMode,
-    ThinkingPath,
-    ThinkingPathLibrary,
-    ThinkingStep,
+# lifecycle/
+from organs.D_Governance.organs.lifecycle.phase_manager import (
+    GateCriteria,
+    Milestone,
+    PhaseManager,
+    PhasePlan,
+    PhaseStatus,
+    ProjectPhase,
+    WorkstreamSpec,
+    WorkstreamStatus,
+)
+from organs.D_Governance.organs.lifecycle.rfc_lifecycle_manager import (
+    RFC,
+    RFCLifecycleManager,
+    RFCState,
+)
+from organs.D_Governance.organs.registry.adr_storage import (
+    ADRRecord,
+    SQLiteADRStorage,
 )
 
 # registry/
@@ -388,9 +355,74 @@ from organs.D_Governance.organs.registry.harvest_scheduler import (
     HarvestScheduler,
     KnowledgeFreshness,
 )
-from organs.D_Governance.organs.registry.adr_storage import (
-    ADRRecord,
-    SQLiteADRStorage,
+from organs.D_Governance.organs.retrospective.decision_journal import (
+    DecisionEntry,
+    DecisionJournal,
+)
+
+# retrospective/
+from organs.D_Governance.organs.retrospective.retrospective import (
+    RetrospectiveEngine,
+    RetrospectiveEntry,
+)
+from organs.D_Governance.organs.retrospective.retrospective_automation import (
+    RetroItem,
+    Retrospective,
+    RetrospectiveAutomation,
+)
+from organs.D_Governance.organs.role.dynamic_role_assigner import (
+    DynamicRoleAssigner,
+    RoleAssignment,
+)
+from organs.D_Governance.organs.role.role_hot_swap import (
+    BindingRecord,
+    BindingResult,
+    HistoryEntry,
+    RoleHotSwap,
+)
+
+# role/
+from organs.D_Governance.organs.role.role_rbac import (
+    AccessDecision,
+    RolePermissionSet,
+    RoleRBAC,
+)
+from organs.D_Governance.organs.role.role_rbac import (
+    AuditEntry as RoleAuditEntry,
+)
+from organs.D_Governance.organs.role.role_rbac import (
+    Permission as RolePermission,
+)
+from organs.D_Governance.organs.role.role_slo_registry import (
+    RoleSLO,
+    RoleSLORegistry,
+    RoleSLOViolation,
+)
+from organs.D_Governance.organs.voting.approval_escalation_matrix import (
+    EscalationMatrix,
+    EscalationRule,
+)
+
+# voting/
+from organs.D_Governance.organs.voting.approval_queue import (
+    ApprovalItem,
+    ApprovalQueue,
+    ApprovalResult,
+    RiskLevel,
+)
+from organs.D_Governance.organs.voting.approval_router import (
+    ApprovalRequest,
+    ApprovalRouter,
+    Decision,
+)
+from organs.D_Governance.organs.voting.approval_router import (
+    ApprovalResult as ApprovalResult2,
+)
+from organs.D_Governance.organs.voting.voting_framework import (
+    Ballot,
+    Vote,
+    VoteType,
+    VotingFramework,
 )
 
 __all__ = [

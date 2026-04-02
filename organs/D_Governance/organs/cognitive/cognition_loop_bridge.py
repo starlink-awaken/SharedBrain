@@ -11,8 +11,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from organs.D_Governance.organs.voting.approval_router import ApprovalRouter
 from organs.D_Governance.organs.cognitive.cognitive_loop import CognitiveLoop
+from organs.D_Governance.organs.voting.approval_router import ApprovalRouter
 
 
 @dataclass
