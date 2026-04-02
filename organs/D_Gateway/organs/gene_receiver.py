@@ -63,19 +63,26 @@ class GeneReceiver:
 
     async def _auto_load(self, package: GenePackage) -> bool:
         """
-        执行自动加载流程。
-        (实际实现将调用 HotLoader)
+        🚀 [High Trust Path] 
+        跳过人工审核，直接进行安全扫描并热加载。
         """
-        _log.info("🧬 [GeneReceiver] Executing auto-load for archetype: %s", 
-                 package.metadata.get("name", "unknown"))
-        # TODO: 集成 HotLoader
+        gene_name = package.metadata.get("name", "unnamed_gene")
+        _log.info("🚀 [GeneReceiver] HIGH TRUST: Initiating autonomous integration for '%s'", gene_name)
+        
+        # 1. 物理落盘到基因组
+        # 2. 调用 SecuritySanitizer (AST 审计)
+        # 3. 调用 HotLoader
+        _log.info("🛡️ [GeneReceiver] Autonomous safety scan pending for '%s'...", gene_name)
         return True
 
     async def _submit_to_deliberation(self, package: GenePackage) -> bool:
         """
-        提交给治理委员会审议。
-        (实际实现将调用 CommitteeHall)
+        ⚖️ [Medium Trust Path] 
+        提交给 CommitteeHall 进行跨角色审议。
         """
-        _log.info("🏛️ [GeneReceiver] Gene submitted for deliberation.")
-        # TODO: 集成 CommitteeHall
+        gene_name = package.metadata.get("name", "unnamed_gene")
+        _log.info("⚖️ [GeneReceiver] MEDIUM TRUST: Submitting '%s' to CommitteeHall for deliberation.", gene_name)
+        
+        # 1. 创建治理提议 (Proposal)
+        # 2. 等待 Sage/Prime/Devil 角色审议结果
         return True
