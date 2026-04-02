@@ -9,14 +9,14 @@
 - [x] Task: TDD - Verify package (89c2de1) creation and simulated transmission.
 - [x] Task: Conductor - User Manual Verification .Phase 1 (355a6ec): Transmission' (Protocol in workflow.md)
 
-## Phase 2: Secure Reception & Trust Filtering
+## Phase 2: Secure Reception & Trust Filtering [checkpoint: 8bb5791]
 - [x] Task: Implement `GeneReceiver` (36633ad) in `organs/D_Gateway/organs/gene_receiver.py`.
     - [ ] Verify sender identity and check `ReputationLedger`.
 - [x] Task: Implement the "Trust-Auto-Load" (9aed3e8) decision logic.
     - [ ] High Trust -> Auto-Reload path.
     - [ ] Medium Trust -> `CommitteeHall` path.
 - [x] Task: TDD - Verify that low-reputation (36633ad) genes are discarded.
-- [~] Task: Conductor - User Manual Verification .Phase 2: Reception' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 2 (8bb5791): Reception' (Protocol in workflow.md)
 
 ## Phase 3: Evolution Loop Integration
 - [ ] Task: Bridge `SporeDistiller` with `GeneGossipTransmitter`.
