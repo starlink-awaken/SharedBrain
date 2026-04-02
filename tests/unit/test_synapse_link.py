@@ -485,6 +485,8 @@ class TestFederationCLI:
                         "summary": "Approval required for bos://hive/federate/init_round (cluster)",
                         "uri": "bos://hive/federate/init_round",
                         "requested_by": "governance:hive-federation",
+                        "approval_type": "governance",
+                        "required_fields": ["consent_acknowledged", "approval_receipt"],
                     }
                 ],
             }
@@ -500,6 +502,8 @@ class TestFederationCLI:
         output = capsys.readouterr().out
         assert "proposal-hive-1" in output
         assert "bos://hive/federate/init_round" in output
+        assert "Approval type: governance" in output
+        assert "Required fields: consent_acknowledged, approval_receipt" in output
 
     def test_handle_federation_approval_show_prints_result(
         self,
@@ -517,6 +521,14 @@ class TestFederationCLI:
                     "summary": "Approval required for bos://hive/federate/init_round (cluster)",
                     "uri": "bos://hive/federate/init_round",
                     "requested_by": "governance:hive-federation",
+                    "approval_type": "governance",
+                    "governance_scope": "cluster",
+                    "required_fields": ["consent_acknowledged", "approval_receipt"],
+                    "ownership": {
+                        "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                        "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                        "ingress_surface": "organs/D-Governance/organs/governance/routes/hive.py",
+                    },
                 },
             }
 
@@ -531,3 +543,6 @@ class TestFederationCLI:
         output = capsys.readouterr().out
         assert "proposal-hive-1" in output
         assert "governance:hive-federation" in output
+        assert "Approval type: governance" in output
+        assert "Required fields: consent_acknowledged, approval_receipt" in output
+        assert "Truth owner: organs/D-Governance/organs/voting/approval_router.py" in output

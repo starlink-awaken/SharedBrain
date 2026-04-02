@@ -193,6 +193,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 - proposal / decision 必须可追溯
 - CLI / daemon / dashboard 只暴露 ingress 或 read-model
 - proposal truth 不得退化为隐藏布尔值或临时缓存
+- operator-facing proposal read surfaces 应显式暴露 `requested_by`、`approval_type`、`required_fields` 与 ownership metadata
 
 ## 13. Approval Journey
 

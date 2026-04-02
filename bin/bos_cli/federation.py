@@ -431,6 +431,11 @@ def handle_federation_approval_pending(args: object) -> None:
             console.print(f"URI: {approval['uri']}")
         if approval.get("requested_by"):
             console.print(f"Requested by: {approval['requested_by']}")
+        if approval.get("approval_type"):
+            console.print(f"Approval type: {approval['approval_type']}")
+        required_fields = approval.get("required_fields", [])
+        if isinstance(required_fields, list) and required_fields:
+            console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
         console.print("")
 
 
@@ -463,8 +468,24 @@ def handle_federation_approval_show(args: object) -> None:
         console.print(f"URI: {proposal['uri']}")
     if proposal.get("requested_by"):
         console.print(f"Requested by: {proposal['requested_by']}")
+    if proposal.get("approval_type"):
+        console.print(f"Approval type: {proposal['approval_type']}")
     if proposal.get("governance_scope"):
         console.print(f"Scope: {proposal['governance_scope']}")
+    required_fields = proposal.get("required_fields", [])
+    if isinstance(required_fields, list) and required_fields:
+        console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
+    ownership = proposal.get("ownership", {})
+    if isinstance(ownership, dict):
+        truth_owner = ownership.get("truth_owner")
+        runtime_owner = ownership.get("runtime_owner")
+        ingress_surface = ownership.get("ingress_surface")
+        if truth_owner:
+            console.print(f"Truth owner: {truth_owner}")
+        if runtime_owner:
+            console.print(f"Runtime owner: {runtime_owner}")
+        if ingress_surface:
+            console.print(f"Ingress surface: {ingress_surface}")
 
 
 # ---------------------------------------------------------------------------

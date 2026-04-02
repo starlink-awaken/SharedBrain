@@ -75,6 +75,8 @@ def register_memory_routes(router: Any) -> None:
                 return None, {
                     "status": "approval_required",
                     "proposal_id": f"memory-legacy-{uuid.uuid4().hex[:12]}",
+                    "requested_by": "memory:legacy-continuity",
+                    "summary": f"Approval required for {operation} on {blast_radius}-scope legacy continuity",
                     "approval_type": "legacy_continuity",
                     "governance_scope": "cluster",
                     "blast_radius": "cluster",
