@@ -7,6 +7,8 @@ at runtime, providing access to B-OS services and utilities.
 
 from __future__ import annotations
 
+import platform
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -70,3 +72,18 @@ class PluginContext:
             Service instance or None if not found
         """
         return self.services.get(name)
+
+    @property
+    def environment(self) -> dict[str, Any]:
+        """Get system environment information."""
+        return {
+            "timestamp": time.time(),
+            "os": platform.system().lower(),
+            "python_version": platform.python_version(),
+            "arch": platform.machine(),
+        }
+
+    @property
+    def workspace_path(self) -> str:
+        """Alias for workspace path."""
+        return self.workspace
