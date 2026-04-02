@@ -6,13 +6,13 @@
 - [ ] Task: TDD - Verify that all services can be resolved via the registry without circular imports.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Decoupling' (Protocol in workflow.md)
 
-## Phase 2: Core - Hardened Sandbox (D_Execution)
+## Phase 2: Core - Hardened Sandbox [checkpoint: 41f9df5] (D_Execution)
 - [x] Task: Implement `IsolatedProcessRunner` (feb4bde) in `organs/D_Execution/organs/isolated_process_runner.py`.
     - [ ] Use `ProcessPoolExecutor` for Sub-Agent isolation.
     - [ ] Implement serialization for `VisionParticle` and Context data.
 - [x] Task: Update `SubAgentRunner` (feb4bde) to use the new isolated executor.
 - [x] Task: TDD - Verify that Sub-Agents (feb4bde) run in a different PID than the Microkernel.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Sandbox' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 2 (41f9df5): Sandbox' (Protocol in workflow.md)
 
 ## Phase 3: Swarm - Identity & Trust (D_Gateway)
 - [~] Task: Implement `ReputationLedger` in `organs/D_Gateway/organs/reputation_ledger.py`.
