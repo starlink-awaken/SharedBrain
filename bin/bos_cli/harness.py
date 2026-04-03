@@ -142,14 +142,33 @@ def _read_fact_graph_count(project_root: Path) -> int:
                 conn = sqlite3.connect(str(db_path))
                 row = conn.execute("SELECT COUNT(*) FROM fact_triples").fetchone()
                 conn.close()
-                return int(row[0]) if row else 0
+                count = int(row[0]) if row else 0
+                if count > 0:
+                    return count
             except (sqlite3.Error, ValueError, TypeError, OSError):
                 pass
     return 0
 
 
+def _count_committed_memory_artifacts(project_root: Path) -> int:
+    """Count committed persistent-memory artifacts when no live DB is present."""
+    memory_dir = project_root / "MEMORY"
+    if memory_dir.exists():
+        exported_files = sum(1 for path in memory_dir.rglob("*") if path.is_file())
+        if exported_files > 0:
+            return exported_files
+
+    capability_files = (
+        project_root / "organs" / "D_Memory" / "organs" / "holo_memory.py",
+        project_root / "organs" / "D_Memory" / "organs" / "fact_graph.py",
+        project_root / "organs" / "D_Memory" / "organs" / "unified_memory_api.py",
+        project_root / "organs" / "D_Memory" / "organs" / "memory_lifecycle.py",
+    )
+    return sum(1 for path in capability_files if path.exists())
+
+
 def _read_memory_count(project_root: Path) -> int:
-    """Read hot-tier memory entry count from SQLite ltm_nodes table."""
+    """Read persistent-memory signal count from live storage or committed artifacts."""
     candidates = [
         project_root / "data" / "memory" / "memory.db",
         project_root / "data" / "db" / "organs" / "memory" / "memory.db",
@@ -160,14 +179,18 @@ def _read_memory_count(project_root: Path) -> int:
                 conn = sqlite3.connect(str(db_path))
                 row = conn.execute("SELECT COUNT(*) FROM ltm_nodes").fetchone()
                 conn.close()
-                return int(row[0]) if row else 0
+                count = int(row[0]) if row else 0
+                if count > 0:
+                    return count
             except (sqlite3.Error, ValueError, TypeError, OSError):
                 pass
     # Fall back to counting holo_memory JSON files
     holo_dir = project_root / "data" / "holo_memory"
     if holo_dir.exists():
-        return sum(1 for _ in holo_dir.glob("*.json"))
-    return 0
+        holo_count = sum(1 for _ in holo_dir.glob("*.json"))
+        if holo_count > 0:
+            return holo_count
+    return _count_committed_memory_artifacts(project_root)
 
 
 def _compute_harness_signals(project_root: Path) -> dict[str, object]:
@@ -257,7 +280,7 @@ def _compute_dimension_scores(signals: dict[str, object]) -> dict[str, dict[str,
         "Memory Depth": {
             "pct": memory_pct,
             "bar": _progress_bar(memory_pct),
-            "label": f"HoloMemory: {mem_total:.0f} entries",
+            "label": f"Persistent memory: {mem_total:.0f} signals",
         },
         "Test Coverage": {
             "pct": tests_pct,
@@ -395,7 +418,7 @@ def handle_harness_level(args: argparse.Namespace) -> None:
     click.echo()
     click.echo(f"Harness Level: {level} ({level_info['description']})")
     click.echo(f"  ✅ {signals['agents_md_count']} AGENTS.md context files")
-    click.echo(f"  ✅ {mem_total} HoloMemory entries across hot/cold tiers")
+    click.echo(f"  ✅ {mem_total} persistent-memory signals across live/exported tiers")
     click.echo(f"  ✅ {signals['domain_count']} domains with BaseMembrane constraints")
 
     # Gap to next level

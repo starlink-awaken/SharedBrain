@@ -2,7 +2,7 @@ from nucleus.Z_Microkernel.infrastructure.cache.layered_lru import LayeredLRUCac
 
 
 def test_lru_eviction():
-    cache = LayeredLRUCache(max_items=3)
+    cache = LayeredLRUCache(max_items=3, mem_limit_mb=float("inf"))
     cache.put("a", 1)
     cache.put("b", 2)
     cache.put("c", 3)

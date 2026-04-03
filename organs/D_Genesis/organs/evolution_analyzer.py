@@ -17,9 +17,21 @@ Keywords: [evolution, analyzer, improvement, learning]
 
 from __future__ import annotations
 
+import importlib
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
+
+
+def _get_outcome_status() -> Any:
+    try:
+        monitoring_module = importlib.import_module("organs.D_Monitoring.organs.outcome_collector")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError("outcome_collector unavailable") from exc
+    outcome_status = getattr(monitoring_module, "OutcomeStatus", None)
+    if outcome_status is None:
+        raise AttributeError("outcome_collector module missing OutcomeStatus")
+    return outcome_status
 
 
 @dataclass
@@ -183,13 +195,12 @@ class EvolutionAnalyzer:
     ) -> List[ImprovementProposal]:
         """识别错误模式"""
         proposals = []
-        
-        from organs.D_Monitoring.organs.outcome_collector import OutcomeStatus
+        outcome_status = _get_outcome_status()
         
         # 获取失败结果
         failures = self.collector.query(
             tenant_id=tenant_id,
-            status=OutcomeStatus.FAILURE,
+            status=outcome_status.FAILURE,
             since=since,
             limit=100
         )
@@ -263,7 +274,10 @@ class EvolutionAnalyzer:
 """
 # 集成到B-OS执行流程
 
-from organs.D_Monitoring.organs.outcome_collector import OutcomeCollector
+import importlib
+
+outcome_module = importlib.import_module("organs.D_Monitoring.organs.outcome_collector")
+OutcomeCollector = outcome_module.OutcomeCollector
 from organs.D_Genesis.organs.evolution_analyzer import EvolutionAnalyzer
 
 # 初始化

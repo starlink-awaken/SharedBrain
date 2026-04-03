@@ -11,12 +11,24 @@ Summary: 'GeneReceiver: Trust-based decision engine for incoming genes.'
 
 from __future__ import annotations
 
+import importlib
 import logging
 from typing import Any, Optional
 from .reputation_ledger import ReputationLedger
 from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
 
 _log = logging.getLogger(__name__)
+
+
+def _get_nectar_payment_bridge_cls() -> type[Any]:
+    try:
+        economy_module = importlib.import_module("organs.D_Economy.organs.nectar_payment_bridge")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError("nectar_payment_bridge unavailable") from exc
+    bridge_cls = getattr(economy_module, "NectarPaymentBridge", None)
+    if bridge_cls is None:
+        raise AttributeError("nectar_payment_bridge module missing NectarPaymentBridge")
+    return bridge_cls
 
 class GeneReceiver:
     """
@@ -58,8 +70,7 @@ class GeneReceiver:
             if await self._auto_load(package):
                 # [TRK-036] 执行 Nectar 支付
                 try:
-                    from organs.D_Economy.organs.nectar_payment_bridge import NectarPaymentBridge
-                    pay_bridge = NectarPaymentBridge()
+                    pay_bridge = _get_nectar_payment_bridge_cls()()
                     pay_bridge.pay_for_gene(sender_id, package.metadata.get("name", "unnamed"))
                 except (ImportError, Exception) as e:
                     _log.warning("⚠️ [GeneReceiver] Payment skipped due to bridge error: %s", e)

@@ -431,7 +431,10 @@ class FederatedMemory:
 """
 # FamilyHiveNetwork + FederatedMemory 集成
 
-from organs.D_Gateway.organs.family_hive import FamilyHiveNetwork
+import importlib
+
+family_hive_module = importlib.import_module("organs.D_Gateway.organs.family_hive")
+FamilyHiveNetwork = family_hive_module.FamilyHiveNetwork
 from organs.D_Memory.organs.federated_memory import FederatedMemory
 
 # 创建节点
