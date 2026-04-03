@@ -11,6 +11,7 @@ Summary: 'SporeDistiller: Autonomous reverse transcription of runtime experience
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import json
 import logging
@@ -482,6 +483,22 @@ class SporeDistiller(BaseMembrane):
             _log.info("🔄 [Genesis] Evolution loop closed: Archetype '%s' hot-reloaded.", component_name)
         except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("⚠️ [Genesis] Auto-reload failed for '%s': %s", component_name, e)
+
+        # 6. Swarm Broadcast (TRK-035 Gene Exchange)
+        try:
+            from organs.D_Gateway.organs.gene_gossip import GeneGossipTransmitter
+            from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
+            
+            _log.info("📡 [Genesis] Broadcasting new gene '%s' to the swarm...", component_name)
+            package = GenePackage(
+                source_code=code,
+                metadata={"name": component_name, "utility": utility_score, "origin": "local"}
+            )
+            transmitter = GeneGossipTransmitter()
+            # Note: We run this in the background to not block the evolution loop
+            asyncio.create_task(transmitter.broadcast_gene(package))
+        except (ImportError, Exception) as e:
+            _log.warning("⚠️ [Genesis] Swarm broadcast failed for '%s': %s", component_name, e)
 
         return {
             "status": "success",

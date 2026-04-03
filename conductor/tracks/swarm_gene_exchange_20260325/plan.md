@@ -24,7 +24,7 @@
 - [ ] Task: Bridge `GeneReceiver` with `HotLoader` and `InstanceSurgeon`.
     - [ ] Ensure atomic writing to `Z-Spore/archetypes/cells/` before reload.
 - [x] Task: TDD - Verify end-to-end (b51caf8) "Node A evolves -> Node B inherits".
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration' (Protocol in workflow.md)
+- [~] Task: Conductor - User Manual Verification .Phase 3: Integration' (Protocol in workflow.md)
 
 ## Phase 4: Observability - Collective Flow
 - [ ] Task: Update `bin/bos_cli/tui/app.py` to add "Swarm Gene Flow" widget.
