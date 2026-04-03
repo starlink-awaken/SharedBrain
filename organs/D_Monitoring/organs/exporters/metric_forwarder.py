@@ -22,7 +22,7 @@ from nucleus.Z_Microkernel.organs.event_bus import (
     EventBus,
     EventType,
 )
-from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+from organs.D_Monitoring.organs.exporters.grafana_exporter import GrafanaExporter
 
 _log = logging.getLogger(__name__)
 

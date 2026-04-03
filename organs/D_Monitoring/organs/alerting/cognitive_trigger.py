@@ -26,7 +26,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel
+from organs.D_Monitoring.organs.alerting.alert_router import Alert, AlertLevel
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

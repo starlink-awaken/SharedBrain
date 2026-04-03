@@ -22,11 +22,11 @@ Exports the four core monitoring organs:
 
 from __future__ import annotations
 
-from organs.D_Monitoring.organs.alert_router import Alert, AlertLevel, AlertRouter
-from organs.D_Monitoring.organs.cognitive_trigger import CognitiveTrigger
-from organs.D_Monitoring.organs.metrics_collector import MetricsCollector, MetricStats
-from organs.D_Monitoring.organs.slo_recorder import SLORecorder, SLOStatus
-from organs.D_Monitoring.organs.trace_integrator import TraceIntegrator
+from organs.D_Monitoring.organs.alerting import Alert, AlertLevel, AlertRouter
+from organs.D_Monitoring.organs.alerting import CognitiveTrigger
+from organs.D_Monitoring.organs.exporters import MetricsCollector, MetricStats
+from organs.D_Monitoring.organs.slos import SLORecorder, SLOStatus
+from organs.D_Monitoring.organs.tracing import TraceIntegrator
 from organs.D_Monitoring.organs.unified_metrics_facade import UnifiedMetricsFacade
 from organs.D_Monitoring.rl_dashboard import RLDashboard, RLTrainingHistory, TrainingStep
 

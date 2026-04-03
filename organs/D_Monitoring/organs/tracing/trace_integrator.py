@@ -36,9 +36,9 @@ import time
 import uuid
 
 from nucleus.Z_Spore.interfaces.trace_context import TraceContext, TraceSpan
-from organs.D_Monitoring.organs.alert_router import AlertRouter
-from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
-from organs.D_Monitoring.organs.slo_recorder import SLORecorder
+from organs.D_Monitoring.organs.alerting.alert_router import AlertRouter
+from organs.D_Monitoring.organs.exporters.metrics_collector import MetricsCollector
+from organs.D_Monitoring.organs.slos.slo_recorder import SLORecorder
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
