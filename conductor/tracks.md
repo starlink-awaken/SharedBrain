@@ -214,3 +214,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Full System Verification & Value Showcase (Proof of Life)**
 *Link: [./tracks/system_showcase_20260325/](./tracks/system_showcase_20260325/)*
+
+---
+
+- [ ] **Track: Hive Associative Memory (Distributed Semantic Synapse)**
+*Link: [./tracks/hive_memory_20260325/](./tracks/hive_memory_20260325/)*
