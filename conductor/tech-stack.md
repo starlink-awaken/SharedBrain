@@ -17,6 +17,10 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Enables transparent cross-node `bos://` URI routing and distributed task execution.
 *   **P2P Discovery:** Kademlia DHT (XOR Metric)
     *   *Rationale:* Provides a decentralized, robust node discovery mechanism without relying on local broadcast or static registries.
+*   **Distributed Orchestration:** Auction-based Task Routing (HCRP)
+    *   *Rationale:* Optimizes swarm resource allocation using a competitive bidding process weighted by reputation and price.
+*   **Concurrency Safety:** Distributed State Lock (Kademlia-based)
+    *   *Rationale:* Prevents race conditions and double-spending across federated nodes during Nectar settlements.
 *   **Swarm Sharing:** Gossip Push Protocol & GenePackage Standard
     *   *Rationale:* Facilitates high-velocity propagation of evolved logic across the P2P network using trust-aware broadcasting.
 *   **Ecosystem Protocol:** Model Context Protocol (MCP)
