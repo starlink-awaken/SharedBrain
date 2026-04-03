@@ -14,6 +14,7 @@ decision lifecycle.
 
 import asyncio
 import inspect
+import os
 import sqlite3
 import uuid
 from datetime import UTC, datetime
@@ -35,6 +36,9 @@ from . import api as _api  # noqa: E402  # module ref — must be after stdlib/t
 router = APIRouter()
 _approval_submit_lock = asyncio.Lock()
 _EXECUTION_SCOPE_ALIAS = "bos://execution/*"
+_CONTROL_PLANE_GATE_MODE_ENV = "BOS_CONTROL_PLANE_GATE_MODE"
+_CONTROL_PLANE_GATE_OPT_IN = "opt_in"
+_CONTROL_PLANE_GATE_DEFAULT_DENY = "default_deny"
 
 
 def _default_approval_ownership(*, ingress_surface: str) -> dict[str, str]:
@@ -63,6 +67,15 @@ def _normalize_control_plane_policies(
             cloned["resource"] = uri
         normalized.append(cloned)
     return normalized
+
+
+def _get_control_plane_gate_mode() -> str:
+    """Return the active daemon gate posture."""
+    raw_value = os.environ.get(_CONTROL_PLANE_GATE_MODE_ENV, _CONTROL_PLANE_GATE_OPT_IN)
+    gate_mode = str(raw_value).strip().lower()
+    if gate_mode == _CONTROL_PLANE_GATE_DEFAULT_DENY:
+        return _CONTROL_PLANE_GATE_DEFAULT_DENY
+    return _CONTROL_PLANE_GATE_OPT_IN
 
 
 # ---------------------------------------------------------------------------
@@ -132,8 +145,23 @@ def _maybe_gate_control_plane_execution(
     if not uri.startswith("bos://execution/"):
         return None
 
+    gate_mode = _get_control_plane_gate_mode()
     control_plane = params.pop("_control_plane", None)
     if control_plane is None:
+        if gate_mode == _CONTROL_PLANE_GATE_DEFAULT_DENY:
+            return JSONResponse(
+                status_code=403,
+                content=_api._error_response(
+                    "control_plane_required",
+                    "Execution RPC requires _control_plane envelope when gate_mode=default_deny",
+                    component="bos_daemon.rpc",
+                    detail={
+                        "uri": uri,
+                        "gate_mode": gate_mode,
+                        "default_behavior_without_envelope": "deny",
+                    },
+                ),
+            )
         return None
     if not isinstance(control_plane, dict):
         return _api._error_response(
@@ -259,11 +287,17 @@ def _maybe_gate_control_plane_execution(
 
 def get_control_plane_posture() -> dict[str, Any]:
     """Return the frozen daemon control-plane posture for docs and health surfaces."""
+    gate_mode = _get_control_plane_gate_mode()
+    default_behavior_without_envelope = (
+        "deny" if gate_mode == _CONTROL_PLANE_GATE_DEFAULT_DENY else "pass_through"
+    )
     return {
         "status": "healthy",
-        "gate_mode": "opt_in",
+        "gate_mode": gate_mode,
+        "governance_gate_mode": gate_mode,
+        "gate_enabled": True,
         "scope": "bos://execution/*",
-        "default_behavior_without_envelope": "pass_through",
+        "default_behavior_without_envelope": default_behavior_without_envelope,
         "execution_fallback_mode": "explicit_only",
         "allowed_fallback_uris": ["bos://execution/swarm/governance_action"],
     }
