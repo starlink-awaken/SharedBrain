@@ -45,13 +45,27 @@ class GeneReceiver:
 
         # 3. 获取声誉分
         score = self._ledger.get_score(sender_id)
-        _log.info("📥 [GeneReceiver] Received gene from %s (Reputation: %.2f)", sender_id, score)
+        _log.info("📥 [GeneReceiver] Received gene from %s (Consensus Score: %.2f)", sender_id, score)
 
-        # 4. 决策
+        # 4. 决策 (Safety-First: Score < 0.6 are dropped immediately)
+        if score <= 0.6:
+            _log.warning("🚫 [GeneReceiver] Safety-First: Dropping gene from %s due to low reputation (%.2f < 0.6)", 
+                         sender_id, score)
+            return "dropped"
+
         if score > 0.8:
             _log.info("✅ [GeneReceiver] High trust. Triggering auto-load...")
-            await self._auto_load(package)
-            return "auto_loaded"
+            if await self._auto_load(package):
+                # [TRK-036] 执行 Nectar 支付
+                try:
+                    from organs.D_Economy.organs.nectar_payment_bridge import NectarPaymentBridge
+                    pay_bridge = NectarPaymentBridge()
+                    pay_bridge.pay_for_gene(sender_id, package.metadata.get("name", "unnamed"))
+                except (ImportError, Exception) as e:
+                    _log.warning("⚠️ [GeneReceiver] Payment skipped due to bridge error: %s", e)
+                
+                return "auto_loaded"
+            return "dropped"
         
         if score > 0.5:
             _log.info("⚖️ [GeneReceiver] Medium trust. Submitting to committee...")
