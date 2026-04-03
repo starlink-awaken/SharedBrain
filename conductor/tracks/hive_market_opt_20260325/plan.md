@@ -14,10 +14,10 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Efficiency' (Protocol in workflow.md)
 
 ## Phase 3: Dynamics - Pricing Feedback Loops
-- [ ] Task: Implement `LossHistory` tracking in `TaskBidder` (`organs/D_Execution/organs/bidder.py`).
+- [x] Task: Implement `LossHistory` (21a827b) tracking in `TaskBidder` (`organs/D_Execution/organs/bidder.py`).
     - [ ] Auto-adjust prices after 3 consecutive losses.
-- [ ] Task: Implement `broadcast_market_result` in `TaskAuctioneer`.
-- [ ] Task: TDD - Verify price self-correction in a losing bidder.
+- [x] Task: Implement `broadcast_market_result` (21a827b) in `TaskAuctioneer`.
+- [x] Task: TDD - Verify price self-correction (21a827b) in a losing bidder.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Market' (Protocol in workflow.md)
 
 ## Phase 4: Validation - "The Great Re-Auction"
