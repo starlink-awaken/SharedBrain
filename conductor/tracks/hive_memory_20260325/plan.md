@@ -1,11 +1,11 @@
 # Implementation Plan: Hive Associative Memory (TRK-041-EVO)
 
-## Phase 1: Connectivity - Swarm Memory Bridge
+## Phase 1: Connectivity - Swarm Memory Bridge [checkpoint: 71462ca]
 - [x] Task: Implement `SwarmMemoryBridge` (4bdbb7f) in `organs/D_Memory/organs/swarm_bridge.py`.
     - [ ] Create `broadcast_semantic_query(embedding)` logic.
     - [ ] Implement query handling for incoming remote requests.
 - [x] Task: TDD - Verify that a query (4bdbb7f) sent to Node A returns a relevant fact from Node B's local graph (simulated).
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Connectivity' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 1 (71462ca): Connectivity' (Protocol in workflow.md)
 
 ## Phase 2: Integration - Cognitive Loop & Weights
 - [ ] Task: Update `LeadAgent` to invoke `SwarmMemoryBridge` during the `decompose_vision` phase.
