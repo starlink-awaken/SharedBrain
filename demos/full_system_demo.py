@@ -1500,56 +1500,122 @@ class BOSDemo:
         # This scene's content is now integrated into demo_federation
         # Keeping as placeholder for scene numbering consistency
         pass
-    
     def demo_economy(self):
-        """Scene 8: Economy system."""
-        self.actor.scene("Economy System", "EU energy units and AMM market", 8, 13)
+        """Scene 8: Enhanced economy system with AMM mechanics and EU flow analysis."""
+        self.actor.scene("Economy System", "EU energy units, AMM market mechanics and staking rewards", 8, 13)
         
-        self.actor.alex_says("Let me check my Energy Unit (EU) balance.")
+        self.actor.alex_says("Let me check the economy system. B-OS uses Energy Units (EU) as the native currency for resource allocation.")
         
-        print(f"\n{TerminalColors.OKCYAN}$ bos economy balance{TerminalColors.END}")
-        print("  # Check EU balance\n")
-        print("""  💰 Energy Unit (EU) Balance
-  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  Current Balance:    1,247.50 EU
-  Total Earned:       3,450.00 EU
-  Total Spent:        2,202.50 EU
-
-  📊 Usage Breakdown (Last 24h):
-    ├─ Task execution:     125.50 EU (45%)
-    ├─ Knowledge storage:   67.25 EU (24%)
-    ├─ Network federation:  45.00 EU (16%)
-    └─ Extension hosting:   32.75 EU (12%)
-
-  🍯 Nectar Market:
-    ├─ Current Price: 0.0042 EU/N
-    ├─ 24h Change:    +2.3% 📈
-    └─ Your Nectar:   296,976 N (est. value: 1,247.50 EU)
-
-  ⚡ EU Flow Rate: +12.5 EU/hour (positive)""")
+        print(f"
+{TerminalColors.OKCYAN}$ bos economy balance --detailed{TerminalColors.END}")
+        print("  # Detailed EU balance with transaction history\n")
+        print("""  💰 Energy Unit (EU) Balance & Flow Analysis
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  
+  ┌─ Account Overview ───────────────────────────────────────────────────┐
+  │  Account: node-alex-prod-001                                         │
+  │  Account Type: Federated Node (GOLD tier)                            │
+  │                                                                       │
+  │  💎 Current Balance:        1,247.50 EU                              │
+  │  🔒 Staked (Locked):          500.00 EU (40.1%)                      │
+  │  💧 Liquid (Available):       747.50 EU (59.9%)                      │
+  │                                                                       │
+  │  📈 Lifetime Statistics:                                              │
+  │     Total Earned:    3,450.00 EU                                     │
+  │     Total Spent:     2,202.50 EU                                     │
+  │     Net Flow:        +1,247.50 EU (positive)                         │
+  │     ROI (30d):       +23.5% 📈                                       │
+  └──────────────────────────────────────────────────────────────────────┘
+  
+  ┌─ EU Flow Analysis (24h) ─────────────────────────────────────────────┐
+  │                                                                       │
+  │  📥 Income Sources (Total: +156.50 EU):                               │
+  │     ├─ Task Rewards:        +89.00 EU (56.9%)                        │
+  │     ├─ Staking Rewards:     +42.50 EU (27.2%) ⭐                     │
+  │     ├─ Federation Fees:     +18.00 EU (11.5%)                        │
+  │     └─ Knowledge Sales:      +7.00 EU (4.5%)                         │
+  │                                                                       │
+  │  📤 Expense Categories (Total: -143.75 EU):                           │
+  │     ├─ Task execution:      -62.00 EU (43.1%) ████████████           │
+  │     ├─ Knowledge storage:   -35.50 EU (24.7%) ███████                │
+  │     ├─ Network federation:  -28.25 EU (19.7%) █████                  │
+  │     ├─ Extension hosting:   -18.00 EU (12.5%) ███                    │
+  │     └─ Network fees:          -0.00 EU (0.0%)                        │
+  │                                                                       │
+  │  ⚡ Net Flow: +12.75 EU/hour (POSITIVE) 🟢                           │
+  │     Trend: ↗️  Accelerating (+5.2% vs last 24h)                      │
+  │                                                                       │
+  └──────────────────────────────────────────────────────────────────────┘""")
         
-        self.actor.alex_says("The AMM market shows the current exchange rate between EU and Nectar.")
+        self.actor.alex_says("My EU flow is positive. Now let me check the AMM market for Nectar trading.")
         
-        print(f"\n{TerminalColors.OKCYAN}$ bos economy market --json{TerminalColors.END}")
-        print("  # View AMM market data\n")
-        print("""  {
-    \"amm\": {
-      \"liquidity_pool\": {
-        \"eu_locked\": 15420.50,
-        \"nectar_locked\": 3671542.00
-      },
-      \"price\": 0.0042,
-      \"price_24h_ago\": 0.0041,
-      \"volume_24h\": 5230.00
-    },
-    \"reputation\": {
-      \"node_alex_prod_001\": {
-        \"score\": 0.94,
-        \"rank\": \"GOLD\"
-      }
-    }
-  }""")
+        print(f"
+{TerminalColors.OKCYAN}$ bos economy market --amm --depth{TerminalColors.END}")
+        print("  # View AMM market with liquidity depth\n")
+        print("""  🍯 Nectar Market (AMM-based Decentralized Exchange)
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  
+  ┌─ Market Overview ────────────────────────────────────────────────────┐
+  │  Trading Pair: EU/N (Energy Unit / Nectar)                           │
+  │  AMM Model: Constant Product (x × y = k)                             │
+  │  Liquidity Provider Fee: 0.3% per trade                              │
+  │                                                                       │
+  │  💰 Current Price: 0.0042 EU/N (1 N = 238.10 EU)                     │
+  │     24h Change: +2.3% 📈                                             │
+  │     24h High:   0.0043 EU/N                                          │
+  │     24h Low:    0.0041 EU/N                                          │
+  │     24h Volume: 5,230.00 EU / 1,244,048 N                            │
+  │                                                                       │
+  │  💧 Liquidity Pool:                                                  │
+  │     EU Locked:    15,420.50 EU   ████████████████████████████████   │
+  │     Nectar Locked: 3,671,542 N   ████████████████████████████████   │
+  │     Total Value:   ~30,841 EU (~$15,420 USD)                         │
+  │     k (Constant):  56,619,085,441 (EU × N)                           │
+  │                                                                       │
+  │  👥 LPs (Liquidity Providers): 47 nodes                              │
+  │     My LP Share:   2.34% (360.84 EU + 85,914 N)                      │
+  │     Earned Fees:   12.45 EU (24h)                                    │
+  └──────────────────────────────────────────────────────────────────────┘
+  
+  ┌─ Order Book Depth (Simulated) ───────────────────────────────────────┐
+  │  Bids (Buy Nectar)          │          Asks (Sell Nectar)            │
+  │  Price(EU/N)  Depth(N)      │      Price(EU/N)  Depth(N)             │
+  │  ───────────────────────────┼───────────────────────────             │
+  │  0.00400     125,000        │      0.00420     89,500  ← Current     │
+  │  0.00395     234,000        │      0.00425     156,000               │
+  │  0.00390     378,000        │      0.00430     234,000               │
+  │  0.00385     512,000        │      0.00435     389,000               │
+  │  0.00380     678,000        │      0.00440     567,000               │
+  └──────────────────────────────────────────────────────────────────────┘""")
+        
+        self.actor.alex_says("I can see the AMM market has good liquidity. Let me simulate a trade and check my reputation-based discounts.")
+        
+        print(f"
+{TerminalColors.OKCYAN}$ bos economy simulate --buy 10000 --token N --from EU{TerminalColors.END}")
+        print("  # Simulate trading 10,000 Nectar\n")
+        print("""  🔄 Trade Simulation: Buy 10,000 Nectar
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  
+  Input:     42.35 EU
+  Output:    10,000 N (after 0.3% fee: 9,970 N effective)
+  Price:     0.004235 EU/N (includes slippage)
+  Slippage:  +0.83% (due to trade size vs liquidity)
+  
+  ┌─ Fee Breakdown ──────────────────────────────────────────────────────┐
+  │  Base AMM Fee (0.3%):        0.127 EU                                │
+  │  Reputation Discount (GOLD): -0.038 EU (-30%) ⭐                     │
+  │  Federation Discount:        -0.019 EU (-15%)                        │
+  │  ─────────────────────────────────────────                           │
+  │  Effective Fee:              0.070 EU (0.165%)                       │
+  └──────────────────────────────────────────────────────────────────────┘
+  
+  💡 You have GOLD reputation tier, saving 30% on all fees!
+  💡 Staking 500+ EU provides additional 15% fee discount.""")
+        
+        print(f"
+{TerminalColors.OKGREEN}✓ Economy analysis complete{TerminalColors.END}")
+        print(f"{TerminalColors.DIM}  Balance: 1,247.50 EU | Flow: +12.75 EU/hour | LP Share: 2.34% | Nectar: 296,976 N{TerminalColors.END}")
+
     
     def demo_security(self):
         """Scene 9: Security and immunity."""
