@@ -16,16 +16,11 @@ from .role_profile import RoleProfile
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-        class BaseMembrane:  # type: ignore[no-redef]
-            """Fallback stub when nucleus is not importable."""
-
-            def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
-                pass
-
-            def validate_internal_state(self) -> bool:
-                return True
+except ImportError as exc:
+    raise RuntimeError(
+        "RoleCache requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 # =============================================================================

@@ -28,13 +28,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState, RoleRuntimeStateStorage
-from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
-
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
+except ImportError as exc:
+    raise RuntimeError(
+        "SQLiteRoleStateStore requires BaseMembrane; refusing to degrade silently "
+        "to an object fallback."
+    ) from exc
+
+from organs.D_Memory.organs.role_runtime_state import RoleRuntimeState, RoleRuntimeStateStorage
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 _log = logging.getLogger(__name__)
 

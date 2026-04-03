@@ -970,52 +970,67 @@ class CognitiveCellCoordinator(BaseMembrane):
         }
 
         try:
+            self._validate_cognitive_loop_observation(observation)
+        except ValueError as exc:
+            self._record_cognitive_loop_error(result, exc, "observation_validation")
+            return result
+
+        try:
             router = self._get_governance_router()
+        except RuntimeError as exc:
+            self._record_cognitive_loop_error(result, exc, "router_init")
+            return result
+
+        try:
             route_result = await router.call(
                 "bos://governance/cognitive_loop/run_iteration",
                 {"observation": observation},
             )
-            if not isinstance(route_result, dict):
-                raise TypeError("governance cognitive loop route must return a dict")
-            if route_result.get("status") != "success":
-                raise RuntimeError(
-                    route_result.get("message", "governance cognitive loop route failed")
-                )
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            self._record_cognitive_loop_error(result, exc, "route_call")
+            return result
 
-            iteration = self._coerce_cognitive_iteration(route_result.get("iteration"))
-            result["iteration"] = iteration
+        try:
+            validated_route_result = self._coerce_cognitive_route_result(route_result)
+        except (RuntimeError, TypeError, ValueError) as exc:
+            self._record_cognitive_loop_error(result, exc, "route_response")
+            return result
 
-            # 提取决策 (从ACT阶段输出)
-            act_outputs = iteration.outputs.get("act", {})
-            if act_outputs:
-                result["decisions"].append(
-                    {
-                        "action": act_outputs.get("action"),
-                        "mode": act_outputs.get("mode"),
-                    }
-                )
+        try:
+            iteration = self._coerce_cognitive_iteration(validated_route_result["iteration"])
+        except (AttributeError, TypeError, ValueError) as exc:
+            self._record_cognitive_loop_error(result, exc, "iteration_validation")
+            return result
 
-            # 提取教训 (从LEARN阶段输出)
-            learn_outputs = iteration.outputs.get("learn", {})
-            retrospective_id = learn_outputs.get("retrospective_id")
-            if retrospective_id:
-                result["lessons_learned"].append(
-                    {
-                        "retrospective_id": retrospective_id,
-                        "action": learn_outputs.get("action_recorded"),
-                    }
-                )
+        result["iteration"] = iteration
 
-            _log.info(
-                f"[CognitiveCell] Cognitive loop completed: "
-                f"iteration_id={iteration.id}, "
-                f"{len(result['decisions'])} decisions, "
-                f"{len(result['lessons_learned'])} lessons"
+        # 提取决策 (从ACT阶段输出)
+        act_outputs = iteration.outputs.get("act", {})
+        if act_outputs:
+            result["decisions"].append(
+                {
+                    "action": act_outputs.get("action"),
+                    "mode": act_outputs.get("mode"),
+                }
             )
 
-        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
-            _log.error(f"[CognitiveCell] Cognitive loop error: {exc}")
-            result["error"] = str(exc)
+        # 提取教训 (从LEARN阶段输出)
+        learn_outputs = iteration.outputs.get("learn", {})
+        retrospective_id = learn_outputs.get("retrospective_id")
+        if retrospective_id:
+            result["lessons_learned"].append(
+                {
+                    "retrospective_id": retrospective_id,
+                    "action": learn_outputs.get("action_recorded"),
+                }
+            )
+
+        _log.info(
+            f"[CognitiveCell] Cognitive loop completed: "
+            f"iteration_id={iteration.id}, "
+            f"{len(result['decisions'])} decisions, "
+            f"{len(result['lessons_learned'])} lessons"
+        )
 
         return result
 
@@ -1058,21 +1073,88 @@ class CognitiveCellCoordinator(BaseMembrane):
     def _get_governance_router(self):
         """获取 governance BOS-URI router(延迟初始化)."""
         if self._governance_router is None:
-            from nucleus.Z_Microkernel.organs.uri_router import get_router
+            try:
+                from nucleus.Z_Microkernel.organs.uri_router import get_router
 
-            self._governance_router = get_router()
+                router = get_router()
+            except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
+                raise RuntimeError(
+                    f"Cannot initialize governance router; details: {exc}"
+                ) from exc
+            if router is None or not hasattr(router, "call"):
+                raise RuntimeError(
+                    "Cannot initialize governance router; resolved router is missing call()."
+                )
+            self._governance_router = router
         return self._governance_router
+
+    @staticmethod
+    def _validate_cognitive_loop_observation(observation: Any) -> None:
+        if not isinstance(observation, dict) or not observation:
+            raise ValueError("observation must be a non-empty dict")
+
+    @staticmethod
+    def _coerce_cognitive_route_result(route_result: Any) -> dict[str, Any]:
+        if not isinstance(route_result, dict):
+            raise TypeError("governance cognitive loop route must return a dict")
+        if route_result.get("status") != "success":
+            raise RuntimeError(
+                route_result.get("message", "governance cognitive loop route failed")
+            )
+        if "iteration" not in route_result:
+            raise ValueError("governance cognitive loop route result must include iteration")
+        return route_result
 
     @staticmethod
     def _coerce_cognitive_iteration(iteration_payload: Any) -> SimpleNamespace:
         if not isinstance(iteration_payload, dict):
             raise TypeError("governance cognitive loop iteration payload must be a dict")
+        iteration_id = iteration_payload.get("id")
+        if not isinstance(iteration_id, str) or not iteration_id:
+            raise ValueError(
+                "governance cognitive loop iteration payload must include a non-empty id"
+            )
 
         outputs = iteration_payload.get("outputs")
         if not isinstance(outputs, dict):
             raise TypeError("governance cognitive loop iteration outputs must be a dict")
+        if not isinstance(outputs.get("act"), dict):
+            raise ValueError(
+                "governance cognitive loop iteration outputs must include an act dict"
+            )
+        if not isinstance(outputs.get("learn"), dict):
+            raise ValueError(
+                "governance cognitive loop iteration outputs must include a learn dict"
+            )
 
         return SimpleNamespace(**iteration_payload)
+
+    @staticmethod
+    def _classify_cognitive_loop_error(exc: Exception) -> str:
+        if isinstance(exc, RuntimeError):
+            return "runtime_error"
+        if isinstance(exc, ValueError):
+            return "value_error"
+        if isinstance(exc, TypeError):
+            return "type_error"
+        if isinstance(exc, ImportError):
+            return "import_error"
+        if isinstance(exc, AttributeError):
+            return "attribute_error"
+        if isinstance(exc, OSError):
+            return "os_error"
+        return "unexpected_error"
+
+    def _record_cognitive_loop_error(
+        self,
+        result: dict[str, Any],
+        exc: Exception,
+        error_source: str,
+    ) -> None:
+        _log.error("[CognitiveCell] Cognitive loop error (%s): %s", error_source, exc)
+        result["error"] = str(exc)
+        result["error_type"] = self._classify_cognitive_loop_error(exc)
+        result["error_source"] = error_source
 
     # ------------------------------------------------------------------
     # 认知细胞操作

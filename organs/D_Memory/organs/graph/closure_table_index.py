@@ -38,11 +38,11 @@ from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            pass
+except ImportError as exc:
+    raise RuntimeError(
+        "ClosureTableIndex requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 _log = logging.getLogger(__name__)

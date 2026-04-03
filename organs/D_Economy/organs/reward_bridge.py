@@ -34,27 +34,9 @@ from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 _log = logging.getLogger(__name__)
-
-# ---------------------------------------------------------------------------
-# BaseMembrane — with graceful fallback stub
-# ---------------------------------------------------------------------------
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-    except ImportError:
-
-        class BaseMembrane:  # type: ignore[no-redef]
-            """Stub used when the real BaseMembrane is not importable."""
-
-            def __init__(self, metadata_path: str = "") -> None:
-                self._metadata_path = metadata_path
-
-            def validate_internal_state(self) -> bool:
-                return True
-
 
 __all__ = ["RewardRecord", "RewardBridge"]
 

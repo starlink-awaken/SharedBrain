@@ -13,22 +13,22 @@ from dataclasses import dataclass, field
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-    class BaseMembrane:
-        metadata_path = ""
-
-        def __init__(self, **kw: object) -> None:
-            pass
-
-        def get_status(self) -> dict:
-            return {"status": "active"}
-
-        def health_check(self) -> bool:
-            return True
+except ImportError as exc:
+    raise RuntimeError(
+        "HealthCheckProbe requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 logger = logging.getLogger(__name__)
+
+_HEALTH_CHECK_OPERATIONAL_ERRORS = (
+    AttributeError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 
 @dataclass
@@ -68,7 +68,7 @@ class HealthCheckProbe(BaseMembrane):
         start = time.monotonic()
         try:
             healthy = bool(self._checks[component]())
-        except Exception as exc:
+        except _HEALTH_CHECK_OPERATIONAL_ERRORS as exc:
             latency = (time.monotonic() - start) * 1000
             result = ProbeResult(
                 component=component,

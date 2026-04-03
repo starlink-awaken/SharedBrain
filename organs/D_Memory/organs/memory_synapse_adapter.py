@@ -37,8 +37,11 @@ from .holo_memory import HoloMemory
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
+except ImportError as exc:
+    raise RuntimeError(
+        "MemorySynapseAdapter requires BaseMembrane; refusing to degrade silently "
+        "to a plain object."
+    ) from exc
 
 _log = logging.getLogger(__name__)
 

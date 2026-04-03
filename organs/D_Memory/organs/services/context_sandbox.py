@@ -17,15 +17,14 @@ import logging
 from pathlib import Path
 
 from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
-from organs.D_Memory.organs.config import BosConfig
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            pass
+except ImportError as exc:
+    raise RuntimeError(
+        "ContextSandbox requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 _log = logging.getLogger(__name__)
@@ -41,7 +40,11 @@ class ContextSandbox(BaseMembrane):
 
     def __init__(self, sandbox_root: Path | None = None):
         super().__init__()
-        self.root = sandbox_root or BosConfig.ROOT / ".runtime" / "sandbox"
+        if sandbox_root is None:
+            from organs.D_Memory.organs.config import BosConfig
+
+            sandbox_root = BosConfig.ROOT / ".runtime" / "sandbox"
+        self.root = sandbox_root
         self.root.mkdir(parents=True, exist_ok=True)
 
     def store_trace(self, task_id: str, content: str) -> str:

@@ -24,11 +24,11 @@ from dataclasses import dataclass
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ModuleNotFoundError, ImportError):
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
+except ImportError as exc:
+    raise RuntimeError(
+        "FederatedSLOManager requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 _log = logging.getLogger(__name__)

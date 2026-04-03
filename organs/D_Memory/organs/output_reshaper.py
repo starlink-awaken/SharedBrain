@@ -22,8 +22,11 @@ import nucleus.Z_Microkernel.organs.organ_protocol as organ_protocol  # noqa: F4
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
+except ImportError as exc:
+    raise RuntimeError(
+        "OutputReshaper requires BaseMembrane; refusing to degrade silently "
+        "to a plain object."
+    ) from exc
 
 # =============================================================================
 # 0. 形式化摘要 ≝

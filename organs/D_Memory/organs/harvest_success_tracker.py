@@ -9,22 +9,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-    class BaseMembrane:
-        metadata_path = ""
-
-        def __init__(self) -> None:
-            pass
-
-        def get_status(self) -> dict:
-            return {"status": "active"}
-
-        def health_check(self) -> bool:
-            return True
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 
