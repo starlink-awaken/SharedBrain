@@ -103,3 +103,33 @@ class ReputationLedger:
             _log.info("🤝 [Reputation] Handshake verified for node: %s", node_id)
 
         return is_valid
+
+    def sync_with_peer(self, peer_id: str, peer_table: dict[str, float]) -> None:
+        """
+        与邻居同步声誉表，使用加权平均算法。
+        NewScore = LocalScore * 0.6 + PeerScore * 0.4
+        """
+        _log.info("📡 [Reputation] Syncing reputation table with peer: %s", peer_id)
+        
+        for node_id, peer_score in peer_table.items():
+            local_score = self.get_score(node_id)
+            
+            # 计算加权分
+            # 这里的逻辑是：我们信任自己的观察 (60%)，但也参考邻居的意见 (40%)
+            consensus_score = (local_score * 0.6) + (peer_score * 0.4)
+            
+            # 更新到数据库
+            self._set_absolute_score(node_id, consensus_score, f"Sync from {peer_id}")
+
+    def _set_absolute_score(self, node_id: str, score: float, reason: str) -> None:
+        """内部方法：直接设置绝对分值。"""
+        try:
+            with self._get_conn() as conn:
+                conn.execute(
+                    "INSERT INTO node_reputation (node_id, score, last_action) VALUES (?, ?, ?) "
+                    "ON CONFLICT(node_id) DO UPDATE SET score = EXCLUDED.score, last_action = EXCLUDED.last_action, updated_at = CURRENT_TIMESTAMP",
+                    (node_id, score, reason)
+                )
+                conn.commit()
+        except sqlite3.Error as e:
+            _log.error("❌ [Reputation] Failed to set absolute score: %s", e)
