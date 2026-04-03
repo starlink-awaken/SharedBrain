@@ -195,7 +195,7 @@ class TaskMonitor(BaseMembrane):
     def _export_task_metric(self, metric: TaskMetric) -> None:
         """导出任务指标到 Prometheus"""
         try:
-            from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+            from organs.D_Monitoring.organs.exporters.grafana_exporter import GrafanaExporter
 
             exporter = GrafanaExporter.get_instance()
             # 通知 GrafanaExporter 更新任务指标

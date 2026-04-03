@@ -53,8 +53,8 @@ except ImportError:
         return lambda f: f
 
 
-from organs.D_Monitoring.organs.metrics_collector import MetricStats
-from organs.D_Monitoring.organs.slo_recorder import SLOStatus
+from organs.D_Monitoring.organs.exporters.metrics_collector import MetricStats
+from organs.D_Monitoring.organs.slos.slo_recorder import SLOStatus
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
