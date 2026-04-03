@@ -1,10 +1,10 @@
 # Implementation Plan: Hive Market Parameter Tuning (TRK-040-EVO)
 
-## Phase 1: Config Layer & Extraction
-- [~] Task: Create `config/core/market_params.json` with current hardcoded defaults.
-- [ ] Task: Update `TaskAuctioneer` to load weights from the config layer instead of constants.
-- [ ] Task: TDD - Verify that changing the JSON file immediately alters the auction winner in a test.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Config' (Protocol in workflow.md)
+## Phase 1: Config Layer & Extraction [checkpoint: dbdd507]
+- [x] Task: Create `config/core/market_params.json` (dbdd507) with current hardcoded defaults.
+- [x] Task: Update `TaskAuctioneer` (dbdd507) to load weights from the config layer instead of constants.
+- [x] Task: TDD - Verify that changing (dbdd507) the JSON file immediately alters the auction winner in a test.
+- [x] Task: Conductor - User Manual Verification .Phase 1 (dbdd507): Config' (Protocol in workflow.md)
 
 ## Phase 2: Market Guards - Price Ceiling
 - [ ] Task: Add `max_bid_price` to the `BatchRFP` data structure.
