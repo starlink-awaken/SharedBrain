@@ -8,9 +8,9 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Fairness' (Protocol in workflow.md)
 
 ## Phase 2: Efficiency - Dynamic RFP Batching
-- [ ] Task: Implement `BatchRFP` data structure in `organs/D_Execution/organs/auctioneer.py`.
-- [ ] Task: Update `HiveLeadAgent` to bundle sub-tasks into a single auction call.
-- [ ] Task: Update `TaskBidder` to handle batch RFPs and return multi-bids.
+- [x] Task: Implement `BatchRFP` (c0a81aa) data structure in `organs/D_Execution/organs/auctioneer.py`.
+- [x] Task: Update `HiveLeadAgent` (c0a81aa) to bundle sub-tasks into a single auction call.
+- [x] Task: Update `TaskBidder` (c0a81aa) to handle batch RFPs and return multi-bids.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Efficiency' (Protocol in workflow.md)
 
 ## Phase 3: Dynamics - Pricing Feedback Loops
