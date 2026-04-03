@@ -50,3 +50,19 @@ def test_calculate_bid_price(bidder, mock_economy):
     # High load -> Higher price
     high_price = bidder.calculate_bid_price(rfp, load=0.9)
     assert high_price > price
+
+def test_create_batch_bid(bidder, mock_economy):
+    """Verify batch bid creation."""
+    batch_rfp = {
+        "tasks": [
+            {"task_id": "t1", "action": "Code", "eu_budget": 50.0},
+            {"task_id": "t2", "action": "Audit", "eu_budget": 30.0},
+        ]
+    }
+    bidder.add_capability("Code")
+    bidder.add_capability("Audit")
+    
+    bids = bidder.create_batch_bid(batch_rfp)
+    assert len(bids) == 2
+    assert bids[0]["task_id"] == "t1"
+    assert bids[1]["task_id"] == "t2"

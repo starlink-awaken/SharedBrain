@@ -31,7 +31,7 @@ class TaskAuctioneer:
 
     async def broadcast_rfp(self, rfp_data: Dict[str, Any]) -> bool:
         """
-        向 Swarm 广播任务请求。
+        向 Swarm 广播单个任务请求。
         """
         task_id = rfp_data.get("task_id")
         _log.info("📢 [Auctioneer] Broadcasting RFP for task: %s", task_id)
@@ -42,6 +42,27 @@ class TaskAuctioneer:
         
         if response.get("status") == "success":
             self._active_auctions[task_id] = []
+            return True
+        return False
+
+    async def broadcast_batch_rfp(self, batch_data: Dict[str, Any]) -> bool:
+        """
+        [TRK-039] 向 Swarm 广播批量任务请求 (Batch RFP)。
+        """
+        vision_id = batch_data.get("vision_id", "unknown")
+        tasks = batch_data.get("tasks", [])
+        _log.info("📢 [Auctioneer] Broadcasting Batch RFP for vision: %s (%d tasks)", 
+                 vision_id, len(tasks))
+        
+        # 使用 P2P 发现模块进行广播
+        from organs.D_Gateway.organs.p2p_discovery import get_p2p
+        response = await get_p2p().broadcast_rfp(batch_data)
+        
+        if response.get("status") == "success":
+            for task in tasks:
+                t_id = task.get("id")
+                if t_id:
+                    self._active_auctions[t_id] = []
             return True
         return False
 
