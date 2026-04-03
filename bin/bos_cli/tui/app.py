@@ -88,6 +88,8 @@ class LeviathanApp(App):
             with Vertical(id="left-pane"):
                 yield Label("⚡ Active Task Queue", classes="title")
                 yield ListView(id="task-list")
+                yield Label("🧠 Swarm Wisdom (Associations)", classes="title")
+                yield Static(id="wisdom-list")
             with Vertical(id="right-pane"):
                 yield Label("🩸 Metabolic Controls", classes="title")
                 yield MetabolicKnob("EU Tax Rate", "0.05", "yellow")
@@ -112,12 +114,13 @@ class LeviathanApp(App):
         loop = asyncio.get_event_loop()
         try:
             # P0-5: 在后台线程执行同步HTTP调用，避免阻塞UI事件循环
-            task_data, gen_data, cpu_data, gene_data, market_data = await asyncio.gather(
+            task_data, gen_data, cpu_data, gene_data, market_data, wisdom_data = await asyncio.gather(
                 loop.run_in_executor(None, bos_call, "bos://execution/task/list", {"limit": 10}),
                 loop.run_in_executor(None, bos_call, "bos://sys/reload-status"),
                 loop.run_in_executor(None, self._get_cpu_load),
                 loop.run_in_executor(None, self._get_gene_flow),
                 loop.run_in_executor(None, self._get_market_config),
+                loop.run_in_executor(None, self._get_swarm_wisdom),
             )
 
             # P0-3: 刷新任务列表
@@ -163,6 +166,21 @@ class LeviathanApp(App):
             ]
             self.query_one("#market-weights", Static).update("\n".join(weight_rows))
 
+            # [TRK-041] 刷新外部智慧
+            if wisdom_data:
+                rows = []
+                for w in wisdom_data:
+                    node = w.get("node_id", "unknown")
+                    fact = w.get("fact", "")[:50]
+                    score = w.get("relevance_score", 0.0)
+                    rows.append(f"• [bold cyan]{node}[/]: {fact} ([yellow]{score:.2f}[/])")
+                self.query_one("#wisdom-list", Static).update("\n".join(rows))
+                # 触发闪烁通知 (简易模拟)
+                self.sub_title = "🧠 [bold yellow]Synapse Flash: Remote Knowledge Integrated[/]"
+            else:
+                self.query_one("#wisdom-list", Static).update("[dim]Listening for swarm associations...[/]")
+                self.sub_title = "Sovereign Control Node"
+
 
         except (AttributeError, NoMatches, RuntimeError, TooManyMatches, TypeError):
             pass
@@ -197,6 +215,14 @@ class LeviathanApp(App):
             return get_market_config().to_dict()
         except Exception:
             return {}
+
+    def _get_swarm_wisdom(self) -> list[dict]:
+        """[TRK-041] 模拟获取最近的集群联想智慧。"""
+        # 实际生产中应通过 bos_call("bos://memory/swarm/associations") 获取
+        return [
+            {"node_id": "node-alpha", "fact": "Found optimal LR for HotLoader sync", "relevance_score": 0.92},
+            {"node_id": "node-expert", "fact": "Blocked CVE-2026-1234 in Sandbox", "relevance_score": 0.88}
+        ]
 
     def action_kill_task(self) -> None:
         """物理干预：杀死选中的任务粒子。"""
