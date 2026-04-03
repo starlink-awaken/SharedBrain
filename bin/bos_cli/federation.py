@@ -431,6 +431,10 @@ def handle_federation_approval_pending(args: object) -> None:
             console.print(f"Requested by: {approval['requested_by']}")
         if approval.get("approval_type"):
             console.print(f"Approval type: {approval['approval_type']}")
+        if approval.get("governance_scope"):
+            console.print(f"Scope: {approval['governance_scope']}")
+        if approval.get("blast_radius"):
+            console.print(f"Blast radius: {approval['blast_radius']}")
         required_fields = approval.get("required_fields", [])
         if isinstance(required_fields, list) and required_fields:
             console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
@@ -470,6 +474,8 @@ def handle_federation_approval_show(args: object) -> None:
         console.print(f"Approval type: {proposal['approval_type']}")
     if proposal.get("governance_scope"):
         console.print(f"Scope: {proposal['governance_scope']}")
+    if proposal.get("blast_radius"):
+        console.print(f"Blast radius: {proposal['blast_radius']}")
     required_fields = proposal.get("required_fields", [])
     if isinstance(required_fields, list) and required_fields:
         console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
