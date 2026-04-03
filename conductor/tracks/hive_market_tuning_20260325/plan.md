@@ -6,11 +6,11 @@
 - [x] Task: TDD - Verify that changing (dbdd507) the JSON file immediately alters the auction winner in a test.
 - [x] Task: Conductor - User Manual Verification .Phase 1 (dbdd507): Config' (Protocol in workflow.md)
 
-## Phase 2: Market Guards - Price Ceiling
-- [~] Task: Add `max_bid_price` to the `BatchRFP` data structure.
-- [ ] Task: Update `TaskAuctioneer.select_winner` to filter out bids exceeding the ceiling.
-- [ ] Task: TDD - Verify rejection of expensive bids.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Guards' (Protocol in workflow.md)
+## Phase 2: Market Guards - Price Ceiling [checkpoint: 77fe7d5]
+- [x] Task: Add `max_bid_price` (77fe7d5) to the `BatchRFP` data structure.
+- [x] Task: Update `TaskAuctioneer.select_winner` (77fe7d5) to filter out bids exceeding the ceiling.
+- [x] Task: TDD - Verify rejection (77fe7d5) of expensive bids.
+- [x] Task: Conductor - User Manual Verification .Phase 2 (77fe7d5): Guards' (Protocol in workflow.md)
 
 ## Phase 3: Optimization - The Auto-Tuner
 - [ ] Task: Implement `MarketTuner` class in `bin/ops/tune_market.py`.
