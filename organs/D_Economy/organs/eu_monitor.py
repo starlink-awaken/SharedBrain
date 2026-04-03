@@ -26,11 +26,11 @@ from dataclasses import dataclass, field
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
+except ImportError as exc:
+    raise RuntimeError(
+        "EUMonitor requires BaseMembrane for EU accounting; refusing to "
+        "degrade silently to a plain object."
+    ) from exc
 
 _log = logging.getLogger(__name__)
 

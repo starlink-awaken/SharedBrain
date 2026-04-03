@@ -11,6 +11,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 from __future__ import annotations
 
 import importlib.util
+import sys
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -306,3 +307,29 @@ class TestEUMonitorExtended:
         m = EUMonitor(ledger)
         m.stop()  # should not raise
         assert m._running is False
+
+
+def test_eu_monitor_import_fails_fast_when_base_membrane_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Import must fail loudly instead of degrading to object when BaseMembrane is missing."""
+    module_name = "organs.D_Economy.organs.eu_monitor"
+    module_path = Path(__file__).parents[4] / "organs" / "D_Economy" / "organs" / "eu_monitor.py"
+
+    original_import = __import__
+
+    def _failing_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "nucleus.Z_Microkernel.organs.base_membrane":
+            raise ImportError("synthetic missing BaseMembrane")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.delitem(sys.modules, module_name, raising=False)
+    monkeypatch.setattr("builtins.__import__", _failing_import)
+
+    spec = importlib.util.spec_from_file_location(module_name, module_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+
+    with pytest.raises(RuntimeError, match="EUMonitor requires BaseMembrane"):
+        spec.loader.exec_module(module)  # type: ignore[union-attr]
