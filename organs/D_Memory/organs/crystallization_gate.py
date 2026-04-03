@@ -43,8 +43,11 @@ try:
     from nucleus.Z_Microkernel.organs.base_membrane import (
         BaseMembrane,  # type: ignore[attr-defined]
     )
-except (ModuleNotFoundError, ImportError):
-    BaseMembrane = None  # type: ignore[assignment]
+except (ModuleNotFoundError, ImportError) as exc:
+    raise RuntimeError(
+        "CrystallizationGate requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 try:
     from nuclei.C_Evolution.organs.archetype_mutator import (
@@ -52,38 +55,6 @@ try:
     )
 except (ModuleNotFoundError, ImportError):  # noqa: F401
     ArchetypeMutator = None  # type: ignore[assignment,unused]
-
-if BaseMembrane is None:
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        """Minimal stub used when the nucleus is not present."""
-
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = "stub-id"
-            self._status = "active"
-
-        def initialize(self):
-            self._status = "active"
-
-        def shutdown(self):
-            self._status = "inactive"
-
-        def call(self, *args: Any, **kwargs: Any) -> dict[str, str]:  # noqa: ARG001,ARG002
-            _log.warning(
-                "BaseMembrane stub called — nucleus.Z_Microkernel unavailable"
-            )
-            return {"status": "error", "message": "BaseMembrane not available"}
-
-        @property
-        def status(self):
-            return getattr(self, "_status", "inactive")
-
-        @status.setter
-        def status(self, v):
-            self._status = v
-
 
 # AuditTrail 是运行时注入的依赖，不需要直接导入
 AuditTrail: Any = None  # type: ignore[valid-type]

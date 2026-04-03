@@ -5,6 +5,10 @@
 # ---
 from __future__ import annotations
 
+import importlib.util
+import sys
+from pathlib import Path
+
 import pytest
 
 import organs.D_Memory.organs.crystallization_gate as gate_module
@@ -79,3 +83,29 @@ def test_crystallize_propagates_programming_audit_errors(monkeypatch: pytest.Mon
 
     with pytest.raises(KeyError, match="audit bug"):
         gate.crystallize(_make_knowledge_unit(), "memory_pattern")
+
+
+def test_import_fails_fast_when_base_membrane_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module_name = "organs.D_Memory.organs.crystallization_gate"
+    module_path = (
+        Path(__file__).parents[4] / "organs/D_Memory/organs/crystallization_gate.py"
+    )
+    original_import = __import__
+
+    def _failing_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "nucleus.Z_Microkernel.organs.base_membrane":
+            raise ImportError("synthetic missing BaseMembrane")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.delitem(sys.modules, module_name, raising=False)
+    monkeypatch.setattr("builtins.__import__", _failing_import)
+
+    spec = importlib.util.spec_from_file_location(module_name, module_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+
+    with pytest.raises(RuntimeError, match="CrystallizationGate requires BaseMembrane"):
+        spec.loader.exec_module(module)  # type: ignore[union-attr]
