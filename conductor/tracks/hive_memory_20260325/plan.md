@@ -7,11 +7,11 @@
 - [x] Task: TDD - Verify that a query (4bdbb7f) sent to Node A returns a relevant fact from Node B's local graph (simulated).
 - [x] Task: Conductor - User Manual Verification .Phase 1 (71462ca): Connectivity' (Protocol in workflow.md)
 
-## Phase 2: Integration - Cognitive Loop & Weights
-- [ ] Task: Update `LeadAgent` to invoke `SwarmMemoryBridge` during the `decompose_vision` phase.
-- [ ] Task: Implement the Reputation-Weighting logic for results synthesis.
-- [ ] Task: TDD - Verify that high-reputation nodes dominate the "External Wisdom" context.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Integration' (Protocol in workflow.md)
+## Phase 2: Integration - Cognitive Loop & Weights [checkpoint: dab44bc]
+- [x] Task: Update `LeadAgent` (4bdbb7f) to invoke `SwarmMemoryBridge` during the `decompose_vision` phase.
+- [x] Task: Implement the Reputation-Weighting (4bdbb7f) logic for results synthesis.
+- [x] Task: TDD - Verify that high-reputation (4bdbb7f) nodes dominate the "External Wisdom" context.
+- [x] Task: Conductor - User Manual Verification .Phase 2: Integration' (Protocol in workflow.md)
 
 ## Phase 3: Observability - The Wisdom Tab
 - [ ] Task: Add `WisdomView` class to `bin/bos_cli/tui/app.py`.
