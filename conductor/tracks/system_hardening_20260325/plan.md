@@ -1,7 +1,7 @@
 # Implementation Plan: System Risk Mitigation & Hardening (TRK-036-EVO)
 
 ## Phase 1: Persistence - State Checkpointing
-- [ ] Task: Implement `StateSurgeon` helper in `nucleus/Z_Microkernel/infrastructure/instance_surgeon.py`.
+- [x] Task: Implement `StateSurgeon` (ff8bc47) helper in `nucleus/Z_Microkernel/infrastructure/instance_surgeon.py`.
     - [ ] Add `capture_state(instance)` and `restore_state(instance, data)` methods.
 - [ ] Task: Update `HotLoader` to use `capture_state` before performing an atomic swap.
 - [ ] Task: TDD - Verify that a class variable (e.g., `call_count`) survives a reload.
