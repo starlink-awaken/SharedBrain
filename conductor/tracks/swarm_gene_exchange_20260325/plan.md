@@ -18,13 +18,13 @@
 - [x] Task: TDD - Verify that low-reputation (36633ad) genes are discarded.
 - [x] Task: Conductor - User Manual Verification .Phase 2 (8bb5791): Reception' (Protocol in workflow.md)
 
-## Phase 3: Evolution Loop Integration
+## Phase 3: Evolution Loop Integration [checkpoint: 21fdfc4]
 - [~] Task: Bridge `SporeDistiller` with `GeneGossipTransmitter`.
     - [ ] Trigger broadcast automatically after a successful 'Reverse Transcription'.
 - [ ] Task: Bridge `GeneReceiver` with `HotLoader` and `InstanceSurgeon`.
     - [ ] Ensure atomic writing to `Z-Spore/archetypes/cells/` before reload.
 - [x] Task: TDD - Verify end-to-end (b51caf8) "Node A evolves -> Node B inherits".
-- [~] Task: Conductor - User Manual Verification .Phase 3: Integration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 3 (21fdfc4): Integration' (Protocol in workflow.md)
 
 ## Phase 4: Observability - Collective Flow
 - [ ] Task: Update `bin/bos_cli/tui/app.py` to add "Swarm Gene Flow" widget.
