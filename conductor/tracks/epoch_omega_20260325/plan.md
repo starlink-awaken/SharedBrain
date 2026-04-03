@@ -8,9 +8,9 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1 (40a2690): Design' (Protocol in workflow.md)
 
 ## Phase 2: Core Routing & Auction Protocol
-- [ ] Task: Implement `TaskAuctioneer` in `organs/D_Execution/organs/auctioneer.py` to broadcast RFPs and collect Bids.
-- [ ] Task: Implement `TaskBidder` in `organs/D_Execution/organs/bidder.py` to evaluate RFPs against local capabilities, EU, and load, returning a Nectar Bid.
-- [ ] Task: TDD - Verify that a `LeadAgent` can successfully auction a task and select the optimal winning bid.
+- [x] Task: Implement `TaskAuctioneer` in `organs/D_Execution/organs/auctioneer.py` to broadcast RFPs and collect Bids.
+- [x] Task: Implement `TaskBidder` in `organs/D_Execution/organs/bidder.py` to evaluate RFPs against local capabilities, EU, and load, returning a Nectar Bid.
+- [x] Task: TDD - Verify that a `LeadAgent` can successfully auction a task and select the optimal winning bid.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Auction' (Protocol in workflow.md)
 
 ## Phase 3: Distributed State Lock & Transaction Safety
