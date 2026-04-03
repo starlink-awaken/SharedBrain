@@ -388,10 +388,36 @@ def handle_federation_approval_submit(args: object) -> None:
         return
 
     status = result.get("status", "unknown")
+    if status == "approval_required":
+        print_error(
+            "Approval replay still requires additional approval"
+            + (
+                f" (proposal_id={result.get('proposal_id')})"
+                if result.get("proposal_id")
+                else ""
+            )
+        )
+        if result.get("summary"):
+            console.print(f"Summary: {result['summary']}")
+        if result.get("requested_by"):
+            console.print(f"Requested by: {result['requested_by']}")
+        required_fields = result.get("required_fields", [])
+        if isinstance(required_fields, list) and required_fields:
+            console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
+        print_info("Inspect with `bos federation approval-show <proposal_id>`")
+        print_info(
+            "Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
+        )
+        sys.exit(1)
     if status in {"approved", "denied"}:
         print_success(f"Proposal {result.get('proposal_id', proposal_id)} {status}")
         if "decision_id" in result:
             console.print(f"Decision ID: {result['decision_id']}")
+        if status == "denied":
+            if result.get("approver"):
+                console.print(f"Denied by: {result['approver']}")
+            if result.get("reason"):
+                console.print(f"Reason: {result['reason']}")
         if isinstance(result.get("result"), dict):
             console.print(json.dumps(result["result"], indent=2, ensure_ascii=False))
         return
