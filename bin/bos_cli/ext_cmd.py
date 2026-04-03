@@ -14,9 +14,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
+import binascii
 import json
 import sys
+import zipfile
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
@@ -148,6 +152,12 @@ class _SignatureVerifierLike(Protocol):
     def list_trusted_authors(self, *, min_trust_level: int) -> Sequence[_TrustedAuthorLike]: ...
     def generate_keypair(self, algorithm: str) -> tuple[str, str]: ...
     def sign_extension(self, zip_path: Path, private_key: str) -> Path | str: ...
+    def create_signed_bundle(
+        self,
+        extension_path: Path,
+        manifest: Mapping[str, object],
+        signatures: list[Mapping[str, object]],
+    ) -> Path | str: ...
 
 
 def _get_extension_manager() -> _ExtensionManagerLike | None:
@@ -190,6 +200,214 @@ def _get_discovery() -> _DiscoveryLike | None:
     except ImportError as e:
         print_error(f"Discovery service not available: {e}")
         return None
+
+
+def _get_signature_verifier() -> _SignatureVerifierLike | None:
+    """Get extension signature verifier instance."""
+    try:
+        from organs.D_Gateway.organs.extension_signature_verifier import (
+            get_extension_signature_verifier,
+        )
+
+        return get_extension_signature_verifier()
+    except ImportError as e:
+        print_error(f"Signature verifier not available: {e}")
+        return None
+
+
+def _resolve_extension_dir(path: str) -> Path:
+    """Resolve and validate an extension directory path."""
+    ext_path = Path(path).expanduser().resolve()
+    if not ext_path.exists():
+        print_error(f"Extension not found: {path}")
+        sys.exit(EXIT_ERROR)
+    if not ext_path.is_dir():
+        print_error(f"Extension path must be a directory: {path}")
+        sys.exit(EXIT_ERROR)
+    return ext_path
+
+
+def _load_extension_manifest(ext_path: Path) -> dict[str, object]:
+    """Load and validate an extension manifest."""
+    manifest_path = ext_path / "manifest.json"
+    if not manifest_path.exists():
+        print_error(f"Extension manifest not found: {manifest_path}")
+        sys.exit(EXIT_ERROR)
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print_error(f"Failed to read manifest.json: {exc}")
+        sys.exit(EXIT_ERROR)
+
+    if not isinstance(manifest, dict):
+        print_error(f"Extension manifest must be a JSON object: {manifest_path}")
+        sys.exit(EXIT_ERROR)
+
+    required_fields = {"id", "name", "version"}
+    missing_fields = sorted(field for field in required_fields if field not in manifest)
+    if missing_fields:
+        print_error(
+            "Extension manifest is missing required fields: "
+            + ", ".join(missing_fields)
+        )
+        sys.exit(EXIT_ERROR)
+
+    return manifest
+
+
+def _derive_public_key_from_private_key(private_key: str) -> str | None:
+    """Derive a public key string from a private key when possible."""
+    try:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+            Ed25519PrivateKey,
+        )
+    except ImportError:
+        return None
+
+    normalized_key = private_key.strip()
+    if not normalized_key:
+        return None
+
+    try:
+        if normalized_key.startswith("-----BEGIN"):
+            private_key_obj = serialization.load_pem_private_key(
+                normalized_key.encode(),
+                password=None,
+            )
+            public_bytes = private_key_obj.public_key().public_bytes(
+                encoding=serialization.Encoding.PEM,
+                format=serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+            return public_bytes.decode()
+
+        key_bytes = base64.b64decode(normalized_key)
+        private_key_obj = Ed25519PrivateKey.from_private_bytes(key_bytes)
+        public_bytes = private_key_obj.public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw,
+        )
+        return base64.b64encode(public_bytes).decode()
+    except (TypeError, ValueError, binascii.Error):
+        return None
+
+
+def _resolve_signing_material(
+    verifier: _SignatureVerifierLike,
+    ext_path: Path,
+) -> tuple[str, str | None, bool, Path]:
+    """Resolve a local private key or generate a new keypair."""
+    key_file = ext_path / ".signing_key"
+    if key_file.exists():
+        try:
+            private_key = key_file.read_text(encoding="utf-8").strip()
+        except OSError as exc:
+            print_error(f"Failed to read signing key {key_file}: {exc}")
+            sys.exit(EXIT_ERROR)
+
+        if not private_key:
+            print_error(f"Signing key is empty: {key_file}")
+            sys.exit(EXIT_ERROR)
+
+        return private_key, _derive_public_key_from_private_key(private_key), False, key_file
+
+    authors = verifier.list_trusted_authors(min_trust_level=1)
+    if authors:
+        print_error(
+            "No local .signing_key found. Refusing to sign with a public key placeholder. "
+            f"Create {key_file} with a private key or remove the trusted-author fallback assumption."
+        )
+        sys.exit(EXIT_ERROR)
+
+    try:
+        private_key, public_key = verifier.generate_keypair("ed25519")
+        key_file.write_text(private_key, encoding="utf-8")
+        key_file.chmod(0o600)
+    except (OSError, TypeError, ValueError) as exc:
+        print_error(f"Failed to generate signing keypair: {exc}")
+        sys.exit(EXIT_ERROR)
+
+    return private_key, public_key, True, key_file
+
+
+def _should_skip_archive_entry(relative_path: Path) -> bool:
+    """Return True when a file should not be packed into an extension archive."""
+    if ".git" in relative_path.parts or "__pycache__" in relative_path.parts:
+        return True
+    if relative_path.name == ".signing_key":
+        return True
+    if relative_path.suffix in {".pyc", ".sig"}:
+        return True
+    return relative_path.name.endswith(".bundle.tar.gz")
+
+
+def _create_extension_archive(ext_path: Path) -> Path:
+    """Create a deterministic extension zip archive without secret material."""
+    zip_path = ext_path.parent / f"{ext_path.name}.zip"
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file_path in sorted(ext_path.rglob("*")):
+            if not file_path.is_file():
+                continue
+
+            relative_path = file_path.relative_to(ext_path)
+            if _should_skip_archive_entry(relative_path):
+                continue
+
+            archive.write(file_path, relative_path.as_posix())
+    return zip_path
+
+
+def _prepare_signed_extension_assets(
+    verifier: _SignatureVerifierLike,
+    ext_path: Path,
+) -> dict[str, object]:
+    """Create a signed extension archive and return publishable metadata."""
+    manifest = _load_extension_manifest(ext_path)
+    private_key, public_key, generated_key, key_file = _resolve_signing_material(
+        verifier, ext_path
+    )
+    zip_path = _create_extension_archive(ext_path)
+
+    try:
+        signature_path = Path(verifier.sign_extension(zip_path, private_key))
+        signature_b64 = base64.b64encode(signature_path.read_bytes()).decode()
+    except (OSError, TypeError, ValueError) as exc:
+        print_error(f"Failed to sign extension package: {exc}")
+        sys.exit(EXIT_ERROR)
+
+    signature_record: dict[str, object] = {
+        "algorithm": "ed25519",
+        "signature_b64": signature_b64,
+        "signed_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "author": manifest.get("author"),
+    }
+    if public_key is not None:
+        signature_record["public_key"] = public_key
+
+    return {
+        "manifest": manifest,
+        "zip_path": zip_path,
+        "signature_path": signature_path,
+        "signature_record": signature_record,
+        "key_file": key_file,
+        "generated_key": generated_key,
+        "public_key": public_key,
+    }
+
+
+def _render_signing_setup_notice(assets: Mapping[str, object]) -> None:
+    """Render signing-key setup details when a new keypair was generated."""
+    if not assets.get("generated_key"):
+        return
+
+    key_file = assets["key_file"]
+    print_warning("No local signing key found. Generated a new Ed25519 keypair.")
+    print_info(f"Private key saved to: {key_file}")
+    public_key = assets.get("public_key")
+    if isinstance(public_key, str):
+        print_info(f"Public key: {public_key[:64]}...")
+    print_warning("Keep this file secret and do not commit it to version control.")
 
 
 def handle_ext_list(args: argparse.Namespace) -> None:
@@ -657,64 +875,79 @@ def handle_ext_git_list(args: argparse.Namespace) -> None:
 
 
 def handle_ext_publish(args: argparse.Namespace) -> None:
-    """Publish extension to market (placeholder)."""
-    print_warning("Extension publishing is not yet implemented.")
-    print_info("To publish an extension:")
-    print_info("  1. Ensure your extension has a valid manifest.json")
-    print_info("  2. Sign your extension: bos ext sign <path>")
-    print_info("  3. Submit to market via web interface or API")
+    """Prepare a signed local publish bundle for an extension."""
+    verifier = _get_signature_verifier()
+    if verifier is None:
+        sys.exit(EXIT_ERROR)
+
+    ext_path = _resolve_extension_dir(args.path)
+    assets = _prepare_signed_extension_assets(verifier, ext_path)
+
+    try:
+        bundle_path = Path(
+            verifier.create_signed_bundle(
+                assets["zip_path"],
+                assets["manifest"],
+                [assets["signature_record"]],
+            )
+        )
+    except (OSError, TypeError, ValueError) as exc:
+        print_error(f"Failed to create publish bundle: {exc}")
+        sys.exit(EXIT_ERROR)
+
+    payload = {
+        "status": "prepared",
+        "publish_mode": "local_bundle",
+        "remote_publish_supported": False,
+        "extension_id": assets["manifest"]["id"],
+        "version": assets["manifest"]["version"],
+        "package_path": str(assets["zip_path"]),
+        "signature_path": str(assets["signature_path"]),
+        "bundle_path": str(bundle_path),
+        "manifest_path": str(ext_path / "manifest.json"),
+        "key_file": str(assets["key_file"]),
+        "generated_key": assets["generated_key"],
+        "next_step": "Submit the bundle when the Extension Market publisher API is available.",
+    }
+
+    if getattr(args, "json", False):
+        print(json.dumps(payload, indent=2))
+        return
+
+    _render_signing_setup_notice(assets)
+    print_success(f"Prepared local publish bundle: {bundle_path}")
+    print_info(f"Package: {assets['zip_path']}")
+    print_info(f"Signature: {assets['signature_path']}")
+    print_warning("Remote market publishing is not available in this installation.")
+    print_info("Use the generated bundle when the publisher API or web intake is available.")
 
 
 def handle_ext_sign(args: argparse.Namespace) -> None:
     """Sign an extension package."""
-    try:
-        from organs.D_Gateway.organs.extension_signature_verifier import (
-            get_extension_signature_verifier,
-        )
-    except ImportError:
-        print_error("Signature verifier not available")
+    verifier = _get_signature_verifier()
+    if verifier is None:
         sys.exit(EXIT_ERROR)
 
-    verifier: _SignatureVerifierLike = get_extension_signature_verifier()
+    ext_path = _resolve_extension_dir(args.path)
+    assets = _prepare_signed_extension_assets(verifier, ext_path)
+    payload = {
+        "status": "signed",
+        "extension_id": assets["manifest"]["id"],
+        "version": assets["manifest"]["version"],
+        "package_path": str(assets["zip_path"]),
+        "signature_path": str(assets["signature_path"]),
+        "manifest_path": str(ext_path / "manifest.json"),
+        "key_file": str(assets["key_file"]),
+        "generated_key": assets["generated_key"],
+    }
 
-    # Check for existing key
-    authors = verifier.list_trusted_authors(min_trust_level=1)
-    if not authors:
-        print_warning("No signing keys found. Generating new keypair...")
-        private_key, public_key = verifier.generate_keypair("ed25519")
-        print_info("Generated Ed25519 keypair")
-        print_info(f"Public key: {public_key[:64]}...")
+    if getattr(args, "json", False):
+        print(json.dumps(payload, indent=2))
+        return
 
-        # Save to file
-        key_file = Path(args.path) / ".signing_key"
-        key_file.write_text(private_key)
-        print_info(f"Private key saved to: {key_file}")
-        print_warning("Keep this file secret! Do not commit to version control.")
-    else:
-        # Use existing key
-        print_info(f"Using existing author: {authors[0].display_name}")
-        # For demo purposes - in production would prompt for key selection
-        private_key = authors[0].public_key  # This is wrong but placeholder
-
-    ext_path = Path(args.path)
-    if not ext_path.exists():
-        print_error(f"Extension not found: {args.path}")
-        sys.exit(EXIT_ERROR)
-
-    # Create zip of extension
-    import zipfile
-    zip_path = ext_path.with_suffix(".zip")
-
-    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for file in ext_path.rglob("*"):
-            if file.is_file() and ".git" not in str(file):
-                zf.write(file, file.relative_to(ext_path))
-
-    # Sign the zip
-    sig_path = verifier.sign_extension(zip_path, private_key)
-
-    print_success(f"✓ Signed: {zip_path}")
-    print_success(f"✓ Signature: {sig_path}")
+    _render_signing_setup_notice(assets)
+    print_success(f"Signed package: {assets['zip_path']}")
+    print_success(f"Signature: {assets['signature_path']}")
 
 
 def register_ext_parser(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
@@ -824,11 +1057,13 @@ def register_ext_parser(subparsers: argparse._SubParsersAction) -> None:  # type
     # Publish
     publish_p = ext_subparsers.add_parser("publish", help="Publish extension to market")
     publish_p.add_argument("path", nargs="?", default=".", help="Extension directory")
+    publish_p.add_argument("--json", action="store_true", help="Output as JSON")
     publish_p.set_defaults(func=handle_ext_publish)
 
     # Sign
     sign_p = ext_subparsers.add_parser("sign", help="Sign extension package")
     sign_p.add_argument("path", help="Extension directory to sign")
+    sign_p.add_argument("--json", action="store_true", help="Output as JSON")
     sign_p.set_defaults(func=handle_ext_sign)
 
 

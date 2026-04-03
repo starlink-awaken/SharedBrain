@@ -101,6 +101,14 @@ except (OSError, json.JSONDecodeError, ValueError):
 _startup_time: float = time.time()
 
 
+def _env_flag_enabled(name: str) -> bool:
+    """Return True only for explicit truthy environment flag values."""
+    value = os.environ.get(name)
+    if value is None:
+        return False
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _load_optional_attr(module_path: str, attr_name: str) -> Any | None:
     """Resolve an optional symbol from an organ module."""
     try:
@@ -499,15 +507,20 @@ class BosDaemon:
                     "🔮 InferenceOracle: Ollama not available, skipping fallback registration"
                 )
 
-            # [RFC-028] Register Local Mock Provider as absolute safety net
-            if LocalMockProvider is not None:
+            # [RFC-028] Register Local Mock Provider only via explicit opt-in
+            if LocalMockProvider is None:
+                _log.debug("LocalMockProvider not found, skipping.")
+            elif _env_flag_enabled("BOS_ENABLE_LOCAL_MOCK_PROVIDER"):
                 mock_provider = LocalMockProvider()
                 oracle.register_provider("mock", mock_provider, priority=200)
                 _log.info(
-                    "🔮 InferenceOracle: Registered 'mock' provider (Priority 200) for zero-config mode"
+                    "🔮 InferenceOracle: Registered 'mock' provider (Priority 200) via explicit opt-in"
                 )
             else:
-                _log.debug("LocalMockProvider not found, skipping.")
+                _log.info(
+                    "🔮 InferenceOracle: Local mock provider disabled by default; "
+                    "set BOS_ENABLE_LOCAL_MOCK_PROVIDER=1 to opt in"
+                )
 
         except ImportError as e:
             _log.warning(f"⚠️ InferenceOracle initialization skipped: {e}")
