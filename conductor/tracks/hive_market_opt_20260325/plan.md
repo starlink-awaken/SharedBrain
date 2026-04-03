@@ -1,10 +1,10 @@
 # Implementation Plan: Hive Market Optimization & Starvation Prevention (TRK-039-EVO)
 
 ## Phase 1: Fairness - Epsilon-Greedy Selection
-- [ ] Task: Update `TaskAuctioneer.select_winner` in `organs/D_Execution/organs/auctioneer.py`.
+- [x] Task: Update `TaskAuctioneer.select_winner` (b7e2a5b) in `organs/D_Execution/organs/auctioneer.py`.
     - [ ] Implement the 5% randomized selection logic.
     - [ ] Enforce the 0.4 reputation floor for the exploration path.
-- [ ] Task: TDD - Verify randomized selection probability and safety floor.
+- [x] Task: TDD - Verify randomized (b7e2a5b) selection probability and safety floor.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Fairness' (Protocol in workflow.md)
 
 ## Phase 2: Efficiency - Dynamic RFP Batching
