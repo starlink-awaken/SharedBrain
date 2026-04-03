@@ -14,7 +14,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2: Integration' (Protocol in workflow.md)
 
 ## Phase 3: Observability - The Wisdom Tab
-- [ ] Task: Add `WisdomView` class to `bin/bos_cli/tui/app.py`.
+- [~] Task: Add `WisdomView` class to `bin/bos_cli/tui/app.py`.
 - [ ] Task: Implement the "Synapse Flash" notification logic in the TUI footer/header.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Visuals' (Protocol in workflow.md)
 
