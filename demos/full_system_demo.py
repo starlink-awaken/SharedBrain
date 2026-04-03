@@ -1506,8 +1506,7 @@ class BOSDemo:
         
         self.actor.alex_says("Let me check the economy system. B-OS uses Energy Units (EU) as the native currency for resource allocation.")
         
-        print(f"
-{TerminalColors.OKCYAN}$ bos economy balance --detailed{TerminalColors.END}")
+        print(f"\n{TerminalColors.OKCYAN}$ bos economy balance --detailed{TerminalColors.END}")
         print("  # Detailed EU balance with transaction history\n")
         print("""  💰 Energy Unit (EU) Balance & Flow Analysis
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1549,8 +1548,7 @@ class BOSDemo:
         
         self.actor.alex_says("My EU flow is positive. Now let me check the AMM market for Nectar trading.")
         
-        print(f"
-{TerminalColors.OKCYAN}$ bos economy market --amm --depth{TerminalColors.END}")
+        print(f"\n{TerminalColors.OKCYAN}$ bos economy market --amm --depth{TerminalColors.END}")
         print("  # View AMM market with liquidity depth\n")
         print("""  🍯 Nectar Market (AMM-based Decentralized Exchange)
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1590,8 +1588,7 @@ class BOSDemo:
         
         self.actor.alex_says("I can see the AMM market has good liquidity. Let me simulate a trade and check my reputation-based discounts.")
         
-        print(f"
-{TerminalColors.OKCYAN}$ bos economy simulate --buy 10000 --token N --from EU{TerminalColors.END}")
+        print(f"\n{TerminalColors.OKCYAN}$ bos economy simulate --buy 10000 --token N --from EU{TerminalColors.END}")
         print("  # Simulate trading 10,000 Nectar\n")
         print("""  🔄 Trade Simulation: Buy 10,000 Nectar
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1612,13 +1609,12 @@ class BOSDemo:
   💡 You have GOLD reputation tier, saving 30% on all fees!
   💡 Staking 500+ EU provides additional 15% fee discount.""")
         
-        print(f"
-{TerminalColors.OKGREEN}✓ Economy analysis complete{TerminalColors.END}")
+        print(f"\n{TerminalColors.OKGREEN}✓ Economy analysis complete{TerminalColors.END}")
         print(f"{TerminalColors.DIM}  Balance: 1,247.50 EU | Flow: +12.75 EU/hour | LP Share: 2.34% | Nectar: 296,976 N{TerminalColors.END}")
 
     
     def demo_security(self):
-        """Scene 9: Security and immunity."""
+        """Scene 9: Security and immunity with threat detection."""
         self.actor.scene("Security & Immunity", "Threat detection and quarantine system", 9, 13)
         
         self.actor.alex_says("Let me check the security status of my system.")
@@ -1674,7 +1670,7 @@ class BOSDemo:
   Status: 🟢 HEALTHY (new PID: 43,102)""")
     
     def demo_high_threat_extension(self):
-        """Scene 7.5: Handle high threat level extension installation."""
+        """Scene 10: Handle high threat level extension installation with sandbox."""
         self.actor.scene("High Threat Extension Handling", "TL3+ sandbox installation with automatic quarantine", 8, 13)
         
         self.actor.alex_says("Now let me demonstrate handling a high-threat extension. I'll try to install an unsigned extension.")
@@ -1728,7 +1724,7 @@ class BOSDemo:
         print(f"\n{TerminalColors.OKGREEN}✓ Threat contained in sandbox{TerminalColors.END}")
     
     def demo_knowledge(self):
-        """Scene 10: Knowledge and memory."""
+        """Scene 11: Knowledge and memory with FactGraph queries."""
         self.actor.scene("Knowledge Management", "FactGraph queries and knowledge harvesting", 10, 13)
         
         self.actor.alex_says("Let me query the knowledge graph for sales performance data.")
@@ -1902,7 +1898,7 @@ class BOSDemo:
         print(content)
     
     def demo_dashboard(self):
-        """Scene 11: Dashboard with multi-view demonstration."""
+        """Scene 12: Dashboard with multi-view demonstration."""
         self.actor.scene("Dashboard v2.0", "Real-time monitoring with 6 view modes", 11, 13)
         
         self.actor.alex_says("Finally, let me show you the Dashboard for real-time monitoring.")
@@ -1927,7 +1923,7 @@ class BOSDemo:
                 time.sleep(0.3)  # Brief pause between views
     
     def demo_maintenance(self):
-        """Scene 12: System maintenance."""
+        """Scene 13: System maintenance and backup."""
         self.actor.scene("System Maintenance", "Updates and backups", 12, 13)
         
         self.actor.alex_says("Before finishing, let me check for extension updates.")
