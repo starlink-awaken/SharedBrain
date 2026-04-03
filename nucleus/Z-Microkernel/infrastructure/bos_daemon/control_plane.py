@@ -46,6 +46,17 @@ def _default_approval_ownership(*, ingress_surface: str) -> dict[str, str]:
     }
 
 
+def _default_router_approval_ingress_surface(uri: str) -> str:
+    """Infer a stable ingress surface for router-originated approval proposals."""
+    if uri.startswith("bos://hive/federate/"):
+        return "organs/D-Governance/organs/governance/routes/hive.py"
+    if uri.startswith("bos://governance/approval/"):
+        return "organs/D-Governance/organs/governance/routes/approval.py"
+    if uri.startswith("bos://memory/"):
+        return "organs/D-Memory/organs/uri_registrar.py"
+    return "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
+
+
 def _normalize_control_plane_policies(
     policies: list[RolePolicyRecord], *, uri: str
 ) -> list[RolePolicyRecord]:
@@ -288,9 +299,7 @@ def stage_router_approval_proposal(
     ownership_payload = (
         dict(ownership)
         if isinstance(ownership, dict)
-        else _default_approval_ownership(
-            ingress_surface="organs/D-Governance/organs/governance/routes/hive.py"
-        )
+        else _default_approval_ownership(ingress_surface=_default_router_approval_ingress_surface(uri))
     )
     requested_by = str(approval_result.get("requested_by", "") or "").strip()
     if not requested_by:

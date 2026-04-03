@@ -101,6 +101,44 @@ def _load_local_identity() -> dict | None:
         return None
 
 
+def _emit_approval_required(result: dict[str, object], *, failure_message: str) -> None:
+    details: list[str] = []
+    proposal_id = str(result.get("proposal_id", "") or "").strip()
+    if proposal_id:
+        details.append(f"proposal_id={proposal_id}")
+    approval_type = str(result.get("approval_type", "") or "").strip()
+    if approval_type:
+        details.append(f"approval_type={approval_type}")
+    governance_scope = str(result.get("governance_scope", "") or "").strip()
+    if governance_scope:
+        details.append(f"governance_scope={governance_scope}")
+    blast_radius = str(result.get("blast_radius", "") or "").strip()
+    if blast_radius:
+        details.append(f"blast_radius={blast_radius}")
+    suffix = f" ({', '.join(details)})" if details else ""
+    print_error(f"{failure_message}{suffix}")
+
+    summary = str(result.get("summary", "") or "").strip()
+    if summary:
+        console.print(f"Summary: {summary}")
+    requested_by = str(result.get("requested_by", "") or "").strip()
+    if requested_by:
+        console.print(f"Requested by: {requested_by}")
+    if approval_type:
+        console.print(f"Approval type: {approval_type}")
+    if governance_scope:
+        console.print(f"Scope: {governance_scope}")
+    if blast_radius:
+        console.print(f"Blast radius: {blast_radius}")
+    required_fields = result.get("required_fields", [])
+    if isinstance(required_fields, list) and required_fields:
+        console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
+    print_info("Inspect with `bos federation approval-show <proposal_id>`")
+    print_info(
+        "Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Command handlers
 # ---------------------------------------------------------------------------
@@ -389,24 +427,9 @@ def handle_federation_approval_submit(args: object) -> None:
 
     status = result.get("status", "unknown")
     if status == "approval_required":
-        print_error(
-            "Approval replay still requires additional approval"
-            + (
-                f" (proposal_id={result.get('proposal_id')})"
-                if result.get("proposal_id")
-                else ""
-            )
-        )
-        if result.get("summary"):
-            console.print(f"Summary: {result['summary']}")
-        if result.get("requested_by"):
-            console.print(f"Requested by: {result['requested_by']}")
-        required_fields = result.get("required_fields", [])
-        if isinstance(required_fields, list) and required_fields:
-            console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
-        print_info("Inspect with `bos federation approval-show <proposal_id>`")
-        print_info(
-            "Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
+        _emit_approval_required(
+            result,
+            failure_message="Approval replay still requires additional approval",
         )
         sys.exit(1)
     if status in {"approved", "denied"}:
