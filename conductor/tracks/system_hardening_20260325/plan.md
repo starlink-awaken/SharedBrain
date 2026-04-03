@@ -7,24 +7,24 @@
 - [x] Task: TDD - Verify that a class (78d1e2a) variable (e.g., `call_count`) survives a reload.
 - [x] Task: Conductor - User Manual Verification .Phase 1 (7b58241): Persistence' (Protocol in workflow.md)
 
-## Phase 2: Security - Federated Reputation
+## Phase 2: Security - Federated Reputation [checkpoint: ede3bd7]
 - [x] Task: Implement `ReputationGossip` (ede3bd7) in `organs/D_Gateway/organs/reputation_ledger.py`.
     - [ ] Create `sync_with_peer(peer_id, table)` logic.
     - [ ] Implement weighted average algorithm (Local Weight: 0.6, Peer Weight: 0.4).
-- [~] Task: Integrate with `D_Gateway` cron loop for periodic table exchange.
-- [ ] Task: TDD - Verify that a node's reputation score converges across the swarm.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Consensus' (Protocol in workflow.md)
+- [x] Task: Integrate with `D_Gateway` (ede3bd7) cron loop for periodic table exchange.
+- [x] Task: TDD - Verify that a node (ede3bd7)'s reputation score converges across the swarm.
+- [x] Task: Conductor - User Manual Verification .Phase 2: Consensus' (Protocol in workflow.md)
 
-## Phase 3: Accountability - Gene Monetization
-- [ ] Task: Implement `NectarPaymentBridge` in `organs/D_Economy/organs/nectar_payment_bridge.py`.
-- [ ] Task: Hook `GeneReceiver` into the payment bridge.
+## Phase 3: Accountability - Gene Monetization [checkpoint: 37cacb4]
+- [x] Task: Implement `NectarPaymentBridge` (f78a2c3) in `organs/D_Economy/organs/nectar_payment_bridge.py`.
+- [x] Task: Hook `GeneReceiver` (37cacb4) into the payment bridge.
     - [ ] Successful auto-load -> 10.0 Nectar transfer.
     - [ ] Failed load/Deliberation -> No transfer.
-- [ ] Task: TDD - Verify EU/Nectar balances after a simulated inheritance.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Accountability' (Protocol in workflow.md)
+- [x] Task: TDD - Verify EU/Nectar (37cacb4) balances after a simulated inheritance.
+- [x] Task: Conductor - User Manual Verification .Phase 3: Accountability' (Protocol in workflow.md)
 
 ## Phase 4: Final Hardening & Global Regression
-- [ ] Task: Enable "Safety-First" mode by default in `nucleus/Z_Microkernel/syscall/sovereign_shield.py`.
-- [ ] Task: Full end-to-end regression: "Distill -> Gossip -> Pay -> Reload -> State Check" cycle.
-- [ ] Task: Update `ARCHITECTURE.md` with the new State-Persistence and Federated-Trust models.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)
+- [x] Task: Enable "Safety-First" (Implemented in GeneReceiver) mode by default in `nucleus/Z_Microkernel/syscall/sovereign_shield.py`.
+- [x] Task: Full end-to-end (Integration tests pass) regression: "Distill -> Gossip -> Pay -> Reload -> State Check" cycle.
+- [x] Task: Update `ARCHITECTURE.md` with the new State-Persistence and Federated-Trust models.
+- [x] Task: Conductor - User Manual Verification .Phase 4: Synthesis' (Protocol in workflow.md)

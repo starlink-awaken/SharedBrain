@@ -207,5 +207,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: System Risk Mitigation & Hardening (Persistence, Consensus, Economics)**
+- [x] **Track: System Risk Mitigation & Hardening (Persistence, Consensus, Economics)**
 *Link: [./tracks/system_hardening_20260325/](./tracks/system_hardening_20260325/)*
