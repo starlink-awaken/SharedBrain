@@ -422,7 +422,7 @@ def handle_federation_approval_submit(args: object) -> None:
         sys.exit(1)
 
     if getattr(args, "json", False):
-        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
         return
 
     status = result.get("status", "unknown")
@@ -460,7 +460,7 @@ def handle_federation_approval_pending(args: object) -> None:
         sys.exit(1)
 
     if getattr(args, "json", False):
-        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
         return
 
     approvals = result.get("approvals", [])
@@ -487,6 +487,9 @@ def handle_federation_approval_pending(args: object) -> None:
         required_fields = approval.get("required_fields", [])
         if isinstance(required_fields, list) and required_fields:
             console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
+        ownership = approval.get("ownership", {})
+        if isinstance(ownership, dict) and ownership.get("truth_owner"):
+            console.print(f"Decision owner: {ownership['truth_owner']}")
         console.print("")
 
 
@@ -505,7 +508,7 @@ def handle_federation_approval_show(args: object) -> None:
         sys.exit(1)
 
     if getattr(args, "json", False):
-        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
         return
 
     if result.get("status") != "success":
@@ -515,6 +518,10 @@ def handle_federation_approval_show(args: object) -> None:
     proposal = result.get("proposal", {})
     console.print(f"Proposal ID: {proposal.get('proposal_id', proposal_id)}")
     console.print(f"Summary: {proposal.get('summary', 'n/a')}")
+    if proposal.get("work_id"):
+        console.print(f"Work ID: {proposal['work_id']}")
+    if proposal.get("created_at"):
+        console.print(f"Created at: {proposal['created_at']}")
     if proposal.get("uri"):
         console.print(f"URI: {proposal['uri']}")
     if proposal.get("requested_by"):
