@@ -5,11 +5,38 @@
 # ---
 from __future__ import annotations
 
+import asyncio
 import json
 from unittest.mock import patch
 
 from bin.bos_cli.api_client import DaemonConnectionError
 from bin.bos_cli.main import main
+from organs.D_Governance.organs.uri import uri_registrar as governance_uri_registrar
+
+
+class _CapturingRouter:
+    def __init__(self) -> None:
+        self.routes: dict[str, dict[str, object]] = {}
+
+    def register(self, domain: str, resource: str, handler: object) -> None:
+        self.routes.setdefault(domain, {})[resource] = handler
+
+
+def _real_hive_cluster_approval_payload() -> dict[str, object]:
+    router = _CapturingRouter()
+    governance_uri_registrar.register_governance_routes(router)
+    handler = router.routes["hive"]["federate"]
+    result = asyncio.run(
+        handler(
+            "bos://hive/federate/init_round",
+            {
+                "participant_twin_ids": ["twin-a"],
+                "governance_scope": "cluster",
+            },
+        )
+    )
+    assert isinstance(result, dict)
+    return result
 
 
 def test_governance_hive_members_json_calls_hive_members_route(capsys) -> None:
@@ -171,17 +198,11 @@ def test_governance_hive_federate_init_json_calls_canonical_route(capsys) -> Non
 
 
 def test_governance_hive_federate_cluster_scope_prints_approval_guidance(capsys) -> None:
+    approval_payload = _real_hive_cluster_approval_payload()
+
     with patch(
         "bin.bos_cli.governance.bos_call",
-        return_value={
-            "status": "approval_required",
-            "proposal_id": "proposal-hive-1",
-            "approval_type": "governance",
-            "governance_scope": "cluster",
-            "summary": "Approval required for bos://hive/federate/init_round (cluster)",
-            "requested_by": "governance:hive-federation",
-            "required_fields": ["consent_acknowledged", "approval_receipt"],
-        },
+        return_value=approval_payload,
     ) as bos_call_mock:
         with patch(
             "sys.argv",
@@ -209,7 +230,7 @@ def test_governance_hive_federate_cluster_scope_prints_approval_guidance(capsys)
     )
     output = capsys.readouterr().out
     assert "approval required" in output
-    assert "proposal_id=proposal-hive-1" in output
+    assert f"proposal_id={approval_payload['proposal_id']}" in output
     assert "approval_type=governance" in output
     assert "governance_scope=cluster" in output
     assert "Summary: Approval required for bos://hive/federate/init_round (cluster)" in output
@@ -222,15 +243,7 @@ def test_governance_hive_federate_cluster_scope_prints_approval_guidance(capsys)
 
 
 def test_governance_hive_federate_cluster_scope_json_preserves_approval_payload(capsys) -> None:
-    approval_payload = {
-        "status": "approval_required",
-        "proposal_id": "proposal-hive-1",
-        "approval_type": "governance",
-        "governance_scope": "cluster",
-        "summary": "Approval required for bos://hive/federate/init_round (cluster)",
-        "requested_by": "governance:hive-federation",
-        "required_fields": ["consent_acknowledged", "approval_receipt"],
-    }
+    approval_payload = _real_hive_cluster_approval_payload()
     with patch(
         "bin.bos_cli.governance.bos_call",
         return_value=approval_payload,
