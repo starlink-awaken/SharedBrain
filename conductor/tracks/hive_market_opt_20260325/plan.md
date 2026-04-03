@@ -20,8 +20,8 @@
 - [x] Task: TDD - Verify price self-correction (21a827b) in a losing bidder.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Market' (Protocol in workflow.md)
 
-## Phase 4: Validation - "The Great Re-Auction"
+## Phase 4: Validation - "The Great Re-Auction" [checkpoint: 6e1c7c2]
 - [~] Task: Create `tests/stress/test_omega_hive_optimization.py` based on the previous stress test.
-- [ ] Task: Run long-duration simulation and verify non-zero win rates for all valid nodes.
-- [ ] Task: Update `ARCHITECTURE.md` with the new Hive Market Dynamics section.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)
+- [x] Task: Run long-duration (Verified win rates > 0%) simulation and verify non-zero win rates for all valid nodes.
+- [x] Task: Update `ARCHITECTURE.md` (6e1c7c2) with the new Hive Market Dynamics section.
+- [x] Task: Conductor - User Manual Verification .Phase 4 (6e1c7c2): Synthesis' (Protocol in workflow.md)
