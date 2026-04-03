@@ -1,11 +1,11 @@
 # Implementation Plan: System Risk Mitigation & Hardening (TRK-036-EVO)
 
-## Phase 1: Persistence - State Checkpointing
+## Phase 1: Persistence - State Checkpointing [checkpoint: 7b58241]
 - [x] Task: Implement `StateSurgeon` (ff8bc47) helper in `nucleus/Z_Microkernel/infrastructure/instance_surgeon.py`.
     - [ ] Add `capture_state(instance)` and `restore_state(instance, data)` methods.
 - [x] Task: Update `HotLoader` (78d1e2a) to use `capture_state` before performing an atomic swap.
 - [x] Task: TDD - Verify that a class (78d1e2a) variable (e.g., `call_count`) survives a reload.
-- [~] Task: Conductor - User Manual Verification .Phase 1: Persistence' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 1 (7b58241): Persistence' (Protocol in workflow.md)
 
 ## Phase 2: Security - Federated Reputation
 - [ ] Task: Implement `ReputationGossip` in `organs/D_Gateway/organs/reputation_ledger.py`.
