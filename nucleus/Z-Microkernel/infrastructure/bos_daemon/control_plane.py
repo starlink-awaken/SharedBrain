@@ -511,6 +511,8 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
             if isinstance(required_fields, list)
             else []
         )
+        if "consent_acknowledged" in normalized_required_fields:
+            params["consent_acknowledged"] = True
         if "approval_receipt" in normalized_required_fields:
             params["approval_receipt"] = decision_id
 

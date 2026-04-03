@@ -887,7 +887,7 @@ def test_approval_submit_replays_memory_cluster_routes_with_decision_receipt(mon
         assert _MemoryApprovalRouter.last_uri == uri
 
 
-def test_approval_submit_preserves_original_hive_consent_value(monkeypatch):
+def test_approval_submit_sets_hive_consent_true_on_approved_replay(monkeypatch):
     class _HiveApprovalRouter:
         last_uri = None
         last_params = None
@@ -939,8 +939,49 @@ def test_approval_submit_preserves_original_hive_consent_value(monkeypatch):
 
     body = approval.json()
     assert approval.status_code == 200
-    assert body["result"]["params"]["consent_acknowledged"] is False
+    assert body["result"]["params"]["consent_acknowledged"] is True
     assert body["result"]["params"]["approval_receipt"] == body["decision_id"]
+
+
+def test_approval_submit_sets_live_hive_consent_true_on_approved_replay(monkeypatch):
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _LiveGovernanceRouter)
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    _LiveGovernanceRouter.reset()
+
+    client = TestClient(daemon_api.app)
+    initial = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://hive/federate/init_round",
+            "params": {
+                "participant_twin_ids": ["family-alpha", "family-beta"],
+                "governance_scope": "cluster",
+                "consent_acknowledged": False,
+            },
+        },
+    )
+    assert initial.status_code == 202
+    proposal_id = initial.json()["proposal_id"]
+
+    approval = client.post(
+        "/approval/submit",
+        json={
+            "proposal_id": proposal_id,
+            "decision": "approve",
+            "approver": "ops@bos",
+            "reason": "Cluster federation approved",
+        },
+    )
+
+    body = approval.json()
+    assert approval.status_code == 200
+    assert body["status"] == "approved"
+    assert body["result"]["status"] == "success"
+    assert body["result"]["governance_scope"] == "cluster"
+    assert body["result"]["round"]["participants"] == ["family-alpha", "family-beta"]
+    assert _LiveGovernanceRouter.last_params["consent_acknowledged"] is True
+    assert _LiveGovernanceRouter.last_params["approval_receipt"] == body["decision_id"]
 
 
 def test_approval_submit_rejects_duplicate_hive_decisions(monkeypatch):
