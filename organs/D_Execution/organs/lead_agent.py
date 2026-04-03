@@ -51,10 +51,32 @@ class LeadAgent(BaseMembrane):
     async def decompose_vision(self, vision: str) -> list[dict[str, Any]]:
         """
         将复杂愿景分解为结构化的子任务。
+        [TRK-041] 引入蜂巢联想记忆：在分解前请求邻居的智慧。
         """
         _log.info("🌿 [LeadAgent] Decomposing vision...")
 
+        # 1. 尝试获取分布式联想智慧
+        swarm_wisdom = ""
+        try:
+            from organs.D_Memory.organs.swarm_bridge import SwarmMemoryBridge
+            # 实际生产中应先将 vision 转换为 embedding，此处模拟调用
+            # 假设我们已经有了从 vision 提取关键特征并转为向量的能力
+            bridge = SwarmMemoryBridge()
+            # 模拟一个默认 embedding (384维)
+            mock_embedding = [0.0] * 384 
+            associations = await bridge.broadcast_semantic_query(mock_embedding)
+            
+            if associations:
+                _log.info("🧠 [LeadAgent] Injecting %d swarm associations into context.", len(associations))
+                wisdom_lines = [f"- From {a['node_id']}: {a['fact']} (Relevance: {a['relevance_score']:.2f})" 
+                               for a in associations]
+                swarm_wisdom = "\n### SWARM WISDOM (Lessons from Neighbors):\n" + "\n".join(wisdom_lines)
+        except Exception as e:
+            _log.debug("⚠️ [LeadAgent] Swarm association failed or timed out: %s", e)
+
         prompt = (
+            "You are the Lead Agent of SharedBrain B-OS. Your goal is to decompose a complex vision into atomic sub-tasks.\n"
+            f"{swarm_wisdom}\n"
             "Decompose the following B-OS vision into a sequence of atomic sub-tasks.\n"
             "Return a JSON list of tasks. Each task must have: 'id', 'action', 'params', and optional 'depends_on'.\n"
             f"Vision: {vision}\n"
