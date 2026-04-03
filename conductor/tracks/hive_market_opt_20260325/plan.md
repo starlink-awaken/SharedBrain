@@ -21,7 +21,7 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Market' (Protocol in workflow.md)
 
 ## Phase 4: Validation - "The Great Re-Auction"
-- [ ] Task: Create `tests/stress/test_omega_hive_optimization.py` based on the previous stress test.
+- [~] Task: Create `tests/stress/test_omega_hive_optimization.py` based on the previous stress test.
 - [ ] Task: Run long-duration simulation and verify non-zero win rates for all valid nodes.
 - [ ] Task: Update `ARCHITECTURE.md` with the new Hive Market Dynamics section.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)

@@ -8,7 +8,7 @@ Layer: L3
 ---
 """
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch, MagicMock, AsyncMock
 from organs.D_Execution.organs.auctioneer import TaskAuctioneer
 
 @pytest.fixture
