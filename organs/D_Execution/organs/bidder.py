@@ -26,6 +26,8 @@ class TaskBidder:
     def __init__(self, node_id: str):
         self.node_id = node_id
         self._capabilities: Set[str] = set()
+        self._consecutive_losses = 0
+        self._price_multiplier = 1.0
 
     def add_capability(self, capability: str) -> None:
         """添加节点具备的能力。"""
@@ -49,6 +51,7 @@ class TaskBidder:
         - RFP 预算
         - 本地 EU 余额 (余额越低，价格越高)
         - 系统负载 (负载越高，价格越高)
+        - [TRK-039] 历史胜率 (连续失败会降低价格)
         """
         budget = rfp.get("eu_budget", 10.0)
         ledger = get_ledger()
@@ -65,11 +68,25 @@ class TaskBidder:
         if balance < 100.0:
             scarcity_factor = (100.0 - balance) / 100.0 * 0.5
             
-        final_price = base_price * (1.0 + load_factor + scarcity_factor)
+        final_price = base_price * (1.0 + load_factor + scarcity_factor) * self._price_multiplier
         
-        _log.debug("💰 [Bidder] Calculated bid: %.2f (Base: %.2f, Load: %.2f, Scarcity: %.2f)",
-                  final_price, base_price, load_factor, scarcity_factor)
+        _log.debug("💰 [Bidder] Calculated bid: %.2f (Base: %.2f, Mult: %.2f)",
+                  final_price, base_price, self._price_multiplier)
         return round(final_price, 2)
+
+    def record_win(self) -> None:
+        """[TRK-039] 记录获胜，重置价格折扣。"""
+        self._consecutive_losses = 0
+        self._price_multiplier = 1.0
+
+    def record_loss(self) -> None:
+        """[TRK-039] 记录失败，如果连续失败 3 次，价格降低 5%。"""
+        self._consecutive_losses += 1
+        if self._consecutive_losses >= 3:
+            # 每次达到阈值降低 5%，最低降至 50%
+            self._price_multiplier = max(0.5, self._price_multiplier * 0.95)
+            _log.info("📉 [Bidder] Consecutive losses detected. Adjusted price multiplier: %.2f", 
+                     self._price_multiplier)
 
     def create_bid(self, rfp: Dict[str, Any], load: float = 0.5) -> Dict[str, Any]:
         """
