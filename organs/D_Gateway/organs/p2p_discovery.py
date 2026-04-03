@@ -34,6 +34,7 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.p2p_discovery")
 
 from .soul_handshake import SoulHandshake
+from .reputation_ledger import ReputationLedger
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -113,6 +114,10 @@ class P2PDiscovery(BaseMembrane):
         if self.bootstrap_nodes:
             self._thread_bootstrap = threading.Thread(target=self._bootstrap_loop, daemon=True)
             self._thread_bootstrap.start()
+
+        # [TRK-036] 启动声誉同步线程
+        self._thread_reputation_sync = threading.Thread(target=self._reputation_sync_loop, daemon=True)
+        self._thread_reputation_sync.start()
 
         logger.info(
             f"📡 [P2PDiscovery] Node {self.node_id} started discovery engine on port {self.broadcast_port}"
@@ -271,6 +276,33 @@ class P2PDiscovery(BaseMembrane):
                 Registry.register_node(node_id, ip, port, result.get("capabilities"), verified=True)
             except (ImportError, TypeError, AttributeError, RuntimeError) as e:
                 logger.error(f"Failed to register node in Kernel via canonical path: {e}")
+
+    def _reputation_sync_loop(self):
+        """[TRK-036] 定期同步声誉表的 Gossip 循环。"""
+        ledger = ReputationLedger()
+        
+        while self.running:
+            try:
+                # 1. 获取当前所有活跃邻居
+                active_nodes = self.get_discovered_nodes()
+                if active_nodes:
+                    # 2. 随机选择一个邻居进行同步 (Simple Gossip)
+                    import random
+                    peer_id = random.choice(list(active_nodes.keys()))
+                    
+                    # 💡 注意：实际生产中这里应通过 RPC 调用对方的 get_reputation_table 接口
+                    # 目前我们模拟这一过程以验证加权同步逻辑
+                    _log.debug("🎲 [Gossip] Selected peer for reputation sync: %s", peer_id)
+                    
+                    # 模拟获取到的对方表 (实际应为网络调用)
+                    # mock_peer_table = {"node-x": 0.9, ...}
+                    # ledger.sync_with_peer(peer_id, mock_peer_table)
+                
+                # 每 30 秒同步一次
+                time.sleep(30.0)
+            except Exception as e:
+                _log.debug("⚠️ [Gossip] Reputation sync loop error: %s", e)
+                time.sleep(5.0)
 
     def get_discovered_nodes(self) -> dict[str, dict]:
         """获取当前发现的活跃节点 (滤除过期节点)"""

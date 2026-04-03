@@ -25,15 +25,8 @@ class InstanceSurgeon:
     def apply_patch(self, instance: Any, new_class: type) -> bool:
         """
         对单个实例执行手术：更换其类定义。
-
-        Args:
-            instance: 目标实例。
-            new_class: 新的类定义。
-
-        Returns:
-            是否手术成功。
         """
-        # [Safety] 检查是否处于忙碌状态 (Idle-state enforcement)
+        # [Safety] 检查是否处于忙碌状态
         if getattr(instance, "is_executing", False):
             _log.warning("⚠️ [InstanceSurgeon] Skipping patch for busy instance: %s", instance)
             return False
@@ -42,15 +35,38 @@ class InstanceSurgeon:
             old_class_name = instance.__class__.__name__
             new_class_name = new_class.__name__
 
-            # 执行指针交换 (The "Surgery")
+            # 1. 捕获现有状态
+            state = self.capture_state(instance)
+
+            # 2. 执行指针交换 (The "Surgery")
             instance.__class__ = new_class
 
-            _log.info("💉 [InstanceSurgeon] Patched instance of '%s' -> '%s'",
+            # 3. 恢复状态并触发钩子
+            self.restore_state(instance, state)
+
+            _log.info("💉 [InstanceSurgeon] Patched instance of '%s' -> '%s' (State Migrated)",
                      old_class_name, new_class_name)
             return True
         except (AttributeError, TypeError) as e:
             _log.error("❌ [InstanceSurgeon] Surgery failed: %s", e)
             return False
+
+    def capture_state(self, instance: Any) -> dict[str, Any]:
+        """捕获实例的内部状态 (__dict__)。"""
+        # 排除一些不需要迁移的元属性（如果需要）
+        return dict(instance.__dict__)
+
+    def restore_state(self, instance: Any, state: dict[str, Any]) -> None:
+        """将状态注入实例，并触发 post_patch_restore 钩子。"""
+        instance.__dict__.update(state)
+        
+        # 触发新类的进化钩子
+        if hasattr(instance, "post_patch_restore"):
+            try:
+                instance.post_patch_restore()
+                _log.debug("🪝 [InstanceSurgeon] Triggered post_patch_restore for %s", instance)
+            except Exception as e:
+                _log.error("❌ [InstanceSurgeon] post_patch_restore hook failed: %s", e)
 
     def verify_state_compatibility(self, instance: Any, new_class: type) -> bool:
         """

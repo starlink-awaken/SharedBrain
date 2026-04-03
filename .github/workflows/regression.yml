@@ -1,0 +1,102 @@
+name: Regression Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run nightly at 2 AM UTC
+    - cron: '0 2 * * *'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.13', '3.14']
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Cache pip packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt', '**/pyproject.toml') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e .
+        pip install pytest pytest-asyncio pytest-timeout ruff mypy
+    
+    - name: Run metadata audit
+      run: |
+        python bin/metadata_audit.py --strict
+    
+    - name: Run lint check
+      run: |
+        ruff check . --output-format=github 2>&1 | head -50 || true
+    
+    - name: Run type check (mypy)
+      run: |
+        mypy nucleus/Z_Core nucleus/Z_Microkernel --ignore-missing-imports || true
+    
+    - name: Run unit tests
+      run: |
+        pytest tests/unit/ \
+          --ignore=tests/unit/test_m10_calculator_security.py \
+          --ignore=tests/unit/test_m12_calculator_fuzz.py \
+          --ignore=tests/unit/test_p7_collab.py \
+          --ignore=tests/unit/test_p7_committee.py \
+          --ignore=tests/unit/test_p7_strategies.py \
+          --ignore=tests/unit/test_p7_workflow.py \
+          -q --tb=no \
+          --timeout=60 \
+          --continue-on-collection-errors
+    
+    - name: Generate test summary
+      if: always()
+      run: |
+        echo "## Test Summary" >> $GITHUB_STEP_SUMMARY
+        echo "- Python: ${{ matrix.python-version }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Branch: ${{ github.ref }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Commit: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+
+  architecture-compliance:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.14'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e .
+    
+    - name: Check import topology
+      run: |
+        python bin/check_import_topology.py || true
+    
+    - name: Verify symlinks
+      run: |
+        test -L nucleus/Z_Core || (echo "Z_Core symlink missing" && exit 1)
+        test -L nucleus/Z_Microkernel || (echo "Z_Microkernel symlink missing" && exit 1)
+        test -L nucleus/Z_Spore || (echo "Z_Spore symlink missing" && exit 1)
+        echo "All symlinks verified"

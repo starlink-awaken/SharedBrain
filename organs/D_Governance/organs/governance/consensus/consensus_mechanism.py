@@ -40,6 +40,7 @@ class DecisionStatus(Enum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
+    ESCALATED = "escalated"
 
 
 @dataclass

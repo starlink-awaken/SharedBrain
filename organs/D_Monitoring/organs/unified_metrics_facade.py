@@ -67,7 +67,7 @@ class UnifiedMetricsFacade(BaseMembrane):
 
         # 1. D-Monitoring MetricsCollector
         try:
-            from organs.D_Monitoring.organs.metrics_collector import MetricsCollector
+            from organs.D_Monitoring.organs.exporters.metrics_collector import MetricsCollector
             self._monitoring_metrics = MetricsCollector()
             _log.debug("[UnifiedMetricsFacade] Bound D-Monitoring MetricsCollector")
         except (AttributeError, ImportError, ModuleNotFoundError, OSError, RuntimeError, TypeError, ValueError) as e:
@@ -75,7 +75,7 @@ class UnifiedMetricsFacade(BaseMembrane):
 
         # 2. D-Monitoring GrafanaExporter
         try:
-            from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
+            from organs.D_Monitoring.organs.exporters.grafana_exporter import GrafanaExporter
             self._grafana_exporter = GrafanaExporter.get_instance()
             _log.debug("[UnifiedMetricsFacade] Bound GrafanaExporter")
         except (AttributeError, ImportError, ModuleNotFoundError, OSError, RuntimeError, TypeError, ValueError) as e:
