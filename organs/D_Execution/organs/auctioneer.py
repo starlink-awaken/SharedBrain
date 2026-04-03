@@ -32,6 +32,7 @@ class TaskAuctioneer:
         # 允许构造函数覆盖配置（主要用于测试）
         self._epsilon = epsilon if epsilon is not None else self._config.epsilon
         self._active_auctions: Dict[str, List[Dict[str, Any]]] = {}
+        self._price_ceilings: Dict[str, float] = {}
 
     async def broadcast_rfp(self, rfp_data: Dict[str, Any]) -> bool:
         """
@@ -46,6 +47,8 @@ class TaskAuctioneer:
         
         if response.get("status") == "success":
             self._active_auctions[task_id] = []
+            # [TRK-040] 存储价格天花板 (默认为预算)
+            self._price_ceilings[task_id] = rfp_data.get("max_bid_price", rfp_data.get("eu_budget", 1000.0))
             return True
         return False
 
@@ -67,6 +70,8 @@ class TaskAuctioneer:
                 t_id = task.get("id")
                 if t_id:
                     self._active_auctions[t_id] = []
+                    # [TRK-040] 存储批量任务中每个任务的价格天花板
+                    self._price_ceilings[t_id] = task.get("max_bid_price", task.get("eu_budget", 1000.0))
             return True
         return False
 
@@ -75,6 +80,15 @@ class TaskAuctioneer:
         接收来自邻居的投标。
         """
         if task_id in self._active_auctions:
+            # [TRK-040] 价格天花板检查
+            price = bid_data.get("bid_price", 0.0)
+            ceiling = self._price_ceilings.get(task_id, 1000.0)
+            
+            if price > ceiling:
+                _log.warning("🚫 [Auctioneer] Rejected bid from %s: Price %.2f exceeds ceiling %.2f",
+                            bid_data.get("node_id"), price, ceiling)
+                return
+
             self._active_auctions[task_id].append(bid_data)
             _log.debug("📥 [Auctioneer] Received bid for %s from %s", 
                       task_id, bid_data.get("node_id"))

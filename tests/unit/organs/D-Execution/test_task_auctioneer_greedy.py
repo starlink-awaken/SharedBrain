@@ -132,3 +132,20 @@ def test_submit_bid_inactive_task(auctioneer):
     """Verify that bids for non-existent auctions are ignored."""
     auctioneer.submit_bid("unknown-task", {"node_id": "n1"})
     assert "unknown-task" not in auctioneer._active_auctions
+
+def test_price_ceiling_rejection(auctioneer):
+    """Verify that bids exceeding max_bid_price are rejected."""
+    task_id = "task-expensive"
+    # Setup auction with price ceiling
+    auctioneer._active_auctions[task_id] = []
+    auctioneer._price_ceilings[task_id] = 50.0
+    
+    bid_expensive = {"node_id": "greedy", "bid_price": 60.0}
+    bid_ok = {"node_id": "fair", "bid_price": 40.0}
+    
+    auctioneer.submit_bid(task_id, bid_expensive)
+    auctioneer.submit_bid(task_id, bid_ok)
+    
+    # Should only have 1 bid
+    assert len(auctioneer._active_auctions[task_id]) == 1
+    assert auctioneer._active_auctions[task_id][0]["node_id"] == "fair"

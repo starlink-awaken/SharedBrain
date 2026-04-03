@@ -7,7 +7,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1 (dbdd507): Config' (Protocol in workflow.md)
 
 ## Phase 2: Market Guards - Price Ceiling
-- [ ] Task: Add `max_bid_price` to the `BatchRFP` data structure.
+- [~] Task: Add `max_bid_price` to the `BatchRFP` data structure.
 - [ ] Task: Update `TaskAuctioneer.select_winner` to filter out bids exceeding the ceiling.
 - [ ] Task: TDD - Verify rejection of expensive bids.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Guards' (Protocol in workflow.md)
