@@ -91,6 +91,7 @@ These are not new root runtime domains. They are reviewable semantic seams cross
 ### Core Architecture
 - [B-OS Architecture](docs/20-architecture/README.md) - Detailed system design with layer decomposition, domain responsibilities, and communication patterns
 - [vNext Layer Model](docs/20-architecture/40-vnext-layer-model.md) - Recommended formal layering with Coordination and Sovereign Lifeform overlays
+- [Omega Hive Routing](docs/20-architecture/epoch_omega_hive_routing.md) - Decentralized task orchestration and auction-based routing protocol (Epoch Omega)
 - [HIVE-CONTINUUM Contract Map](docs/20-architecture/41-hive-continuum-contract-map.md) - Contract routing for multimodal surfaces, continuity, federation, and legacy continuity
 - [Semantic / Physical Mapping Matrix](docs/20-architecture/42-semantic-physical-mapping-matrix.md) - Controlled mapping registry for owner domains, truth objects, surfaces, and verification evidence
 
