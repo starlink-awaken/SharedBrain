@@ -19,6 +19,6 @@
 - [x] Task: Conductor - User Manual Verification .Phase 3 (2cd6dee): Visuals' (Protocol in workflow.md)
 
 ## Phase 4: Final Validation & Global Sync
-- [ ] Task: Create `demos/scenarios/scenario_e_swarm_association.py` demonstrating a node solving a problem using "borrowed" wisdom.
-- [ ] Task: Run full regression and update `ARCHITECTURE.md` with the "Swarm Synapse" model.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)
+- [x] Task: Create `demos/scenarios/scenario_e_swarm_association.py` (Verified Wisdom Injection) demonstrating a node solving a problem using "borrowed" wisdom.
+- [x] Task: Run full regression (Scenario E + Unit Tests) and update `ARCHITECTURE.md` with the "Swarm Synapse" model.
+- [x] Task: Conductor - User Manual Verification .Phase 4: Synthesis' (Protocol in workflow.md)
