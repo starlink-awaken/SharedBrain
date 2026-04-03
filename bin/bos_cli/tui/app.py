@@ -94,6 +94,8 @@ class LeviathanApp(App):
                 yield MetabolicKnob("AMM Fee", "0.003", "cyan")
                 yield Label("🧬 System Generations", classes="title")
                 yield Static(id="generation-list")
+                yield Label("⚖️ Market Dynamics", classes="title")
+                yield Static(id="market-weights")
                 yield Label("📡 Swarm Gene Flow", classes="title")
                 yield Static(id="gene-flow-list")
                 yield Label("📈 System Load", classes="title")
@@ -110,11 +112,12 @@ class LeviathanApp(App):
         loop = asyncio.get_event_loop()
         try:
             # P0-5: 在后台线程执行同步HTTP调用，避免阻塞UI事件循环
-            task_data, gen_data, cpu_data, gene_data = await asyncio.gather(
+            task_data, gen_data, cpu_data, gene_data, market_data = await asyncio.gather(
                 loop.run_in_executor(None, bos_call, "bos://execution/task/list", {"limit": 10}),
                 loop.run_in_executor(None, bos_call, "bos://sys/reload-status"),
                 loop.run_in_executor(None, self._get_cpu_load),
                 loop.run_in_executor(None, self._get_gene_flow),
+                loop.run_in_executor(None, self._get_market_config),
             )
 
             # P0-3: 刷新任务列表
@@ -152,6 +155,14 @@ class LeviathanApp(App):
             # 刷新基因流信息
             self.query_one("#gene-flow-list", Static).update("\n".join(gene_data))
 
+            # [TRK-040] 刷新市场权重
+            weight_rows = [
+                f"• Epsilon (Exploration): [yellow]{market_data.get('epsilon', 0)}[/]",
+                f"• Weight Reputation: [cyan]{market_data.get('weight_reputation', 0)}[/]",
+                f"• Weight Price: [green]{market_data.get('weight_price', 0)}[/]",
+            ]
+            self.query_one("#market-weights", Static).update("\n".join(weight_rows))
+
 
         except (AttributeError, NoMatches, RuntimeError, TooManyMatches, TypeError):
             pass
@@ -177,6 +188,15 @@ class LeviathanApp(App):
             "📤 [cyan]Sent[/]: distilled_search_v2 (node-b)",
             "📥 [green]Received[/]: distilled_hotfix (node-c)"
         ]
+
+    def _get_market_config(self) -> dict:
+        """[TRK-040] 获取当前市场权重配置。"""
+        try:
+            # 实际生产中应通过 bos_call("bos://sys/config/market") 获取
+            from nucleus.Z_Core.L0_Genome.market_config import get_market_config
+            return get_market_config().to_dict()
+        except Exception:
+            return {}
 
     def action_kill_task(self) -> None:
         """物理干预：杀死选中的任务粒子。"""
