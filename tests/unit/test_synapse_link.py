@@ -468,7 +468,7 @@ class TestFederationCLI:
         assert "decision-1" in output
         assert "Proposal proposal-hive-1 approved" in output
 
-    def test_handle_federation_approval_submit_reports_nested_approval_required(
+    def test_handle_federation_approval_submit_reports_nested_approval_required_metadata(
         self,
         monkeypatch,
         capsys,
@@ -488,10 +488,13 @@ class TestFederationCLI:
             assert decision == "approve"
             return {
                 "status": "approval_required",
-                "proposal_id": "proposal-hive-2",
-                "summary": "Approval required for bos://hive/federate/init_round (cluster)",
-                "requested_by": "governance:hive-federation",
-                "required_fields": ["consent_acknowledged", "approval_receipt"],
+                "proposal_id": "proposal-memory-2",
+                "summary": "Approval required for restore on cluster-scope legacy continuity",
+                "requested_by": "memory:legacy-continuity",
+                "approval_type": "legacy_continuity",
+                "governance_scope": "cluster",
+                "blast_radius": "cluster",
+                "required_fields": ["approval_receipt"],
             }
 
         monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
@@ -512,8 +515,12 @@ class TestFederationCLI:
 
         output = capsys.readouterr().out
         assert "additional approval" in output
-        assert "proposal-hive-2" in output
-        assert "Approval required for bos://hive/federate/init_round (cluster)" in output
+        assert "proposal-memory-2" in output
+        assert "Approval required for restore on cluster-scope legacy continuity" in output
+        assert "Approval type: legacy_continuity" in output
+        assert "Scope: cluster" in output
+        assert "Blast radius: cluster" in output
+        assert "Required fields: approval_receipt" in output
 
     def test_handle_federation_approval_submit_prints_denial_context(
         self,
