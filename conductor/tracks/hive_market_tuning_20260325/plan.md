@@ -12,12 +12,12 @@
 - [x] Task: TDD - Verify rejection (77fe7d5) of expensive bids.
 - [x] Task: Conductor - User Manual Verification .Phase 2 (77fe7d5): Guards' (Protocol in workflow.md)
 
-## Phase 3: Optimization - The Auto-Tuner
-- [~] Task: Implement `MarketTuner` class in `bin/ops/tune_market.py`.
+## Phase 3: Optimization - The Auto-Tuner [checkpoint: 4065d72]
+- [x] Task: Implement `MarketTuner` (4065d72) class in `bin/ops/tune_market.py`.
     - [ ] Ability to run `run_optimization_test` programmatically.
     - [ ] Parameter sweep logic (varying epsilon and price weights).
-- [ ] Task: Run the tuner and find the "Sweet Spot" for Weighted Fairness.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Optimization' (Protocol in workflow.md)
+- [x] Task: Run the tuner (4065d72) and find the "Sweet Spot" for Weighted Fairness.
+- [x] Task: Conductor - User Manual Verification .Phase 3 (4065d72): Optimization' (Protocol in workflow.md)
 
 ## Phase 4: Final Governance & TUI
 - [ ] Task: Add "Market Weights" view to `bin/bos_cli/tui/app.py`.
