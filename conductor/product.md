@@ -6,13 +6,14 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 
 # SharedBrain B-OS: Product Definition
 
-## Maturity Level: PRODUCTIZED BETA (Epoch Zeta)
-SharedBrain has evolved from a technical research kernel into a productized Cognitive Operating System. It features a unified command interface, standardized genomic persistence, and resilient swarm-awareness.
+## Maturity Level: HIVE CONSCIOUSNESS (Epoch Omega)
+B-OS has transcended individual node autonomy to achieve collective swarm intelligence. It features distributed intent routing, auction-based task orchestration, and federated state safety.
 
 ## Vision
 To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that operates on the principles of a microkernel fractal architecture, aiming to counteract entropy and persistently align with the creator's intent (@Prime).
 
 ## Core Value Proposition
+- **Hive Consciousness**: The system acts as a singular collective mind, capable of routing complex visions to the most suitable nodes in the swarm via an open bidding protocol.
 - **Self-Sustaining Architecture**: Unlike traditional software, B-OS is designed as a living entity with metabolic (D-Economy), immune (D-Immunity), and memory (D-Memory) systems.
 - **Unified Product Surface**: Users interact with a single `bos` command that manages the entire lifecycle—from initialization and daemon management to vision submission and holographic visualization.
 - **Omni-UX Hybrid Paradigm**: The CLI seamlessly supports both human-first 'Geek Aesthetic' TUIs and machine-first `--json` structures, strictly adhering to a standardized `BOS Error Schema` for intelligent fault recovery ("Did you mean?").
@@ -20,6 +21,8 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 - **Absolute Core Stability**: Centralized truth and axiomatic rules reside in `Z-Core` and `Z-Spore`, protecting the system's foundational DNA via strict zero-tolerance governance.
 
 ## Key Features & Capabilities
+12. **Hive Intent Routing**: A decentralized task orchestration model where nodes submit Nectar Bids for sub-tasks. The system ensures optimal resource allocation based on reputation, price, and capability.
+13. **Distributed State Locking**: Utilizes the Kademlia DHT to enforce transactional integrity across multiple nodes, preventing race conditions during collective Nectar settlements.
 1. **Unified Command Surface**: A single `bos` entrypoint for all lifecycle operations (`init`, `daemon`, `vision`, `dashboard`, `help`). Features interactive onboarding and contextual help.
 2. **Genomic Path Resolution**: Centralized authority (`PathResolver`) for all data and configuration layout, ensuring environment portability and resilient cold starts.
 3. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, atomic state persistence (WAL), and holographic neural traceability.
