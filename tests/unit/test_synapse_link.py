@@ -13,6 +13,7 @@ Authority: tests/AGENTS.md
 from __future__ import annotations
 
 import asyncio
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
@@ -468,6 +469,144 @@ class TestFederationCLI:
         assert "decision-1" in output
         assert "Proposal proposal-hive-1 approved" in output
 
+    def test_handle_federation_approval_submit_json_preserves_result(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_submit_approval(
+            proposal_id: str,
+            *,
+            approver: str,
+            reason: str,
+            decision: str = "approve",
+        ) -> dict:
+            assert proposal_id == "proposal-hive-1"
+            assert approver == "ops@bos"
+            assert reason == "approved"
+            assert decision == "approve"
+            return {
+                "status": "approved",
+                "proposal_id": proposal_id,
+                "decision_id": "decision-1",
+                "result": {"status": "success"},
+            }
+
+        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+
+        class _Args:
+            proposal_id = "proposal-hive-1"
+            approver = "ops@bos"
+            reason = "approved"
+            decision = "approve"
+            json = True
+
+        fed.handle_federation_approval_submit(_Args())
+
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["proposal_id"] == "proposal-hive-1"
+        assert payload["decision_id"] == "decision-1"
+        assert payload["result"]["status"] == "success"
+
+    def test_handle_federation_approval_submit_reports_nested_approval_required_metadata(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_submit_approval(
+            proposal_id: str,
+            *,
+            approver: str,
+            reason: str,
+            decision: str = "approve",
+        ) -> dict:
+            assert proposal_id == "proposal-hive-1"
+            assert approver == "ops@bos"
+            assert reason == "approved"
+            assert decision == "approve"
+            return {
+                "status": "approval_required",
+                "proposal_id": "proposal-memory-2",
+                "summary": "Approval required for restore on cluster-scope legacy continuity",
+                "requested_by": "memory:legacy-continuity",
+                "approval_type": "legacy_continuity",
+                "governance_scope": "cluster",
+                "blast_radius": "cluster",
+                "required_fields": ["approval_receipt"],
+            }
+
+        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+
+        class _Args:
+            proposal_id = "proposal-hive-1"
+            approver = "ops@bos"
+            reason = "approved"
+            decision = "approve"
+            json = False
+
+        try:
+            fed.handle_federation_approval_submit(_Args())
+        except SystemExit as exc:
+            assert exc.code == 1
+        else:
+            raise AssertionError("Expected handle_federation_approval_submit to exit")
+
+        output = capsys.readouterr().out
+        assert "additional approval" in output
+        assert "proposal-memory-2" in output
+        assert "Approval required for restore on cluster-scope legacy continuity" in output
+        assert "Approval type: legacy_continuity" in output
+        assert "Scope: cluster" in output
+        assert "Blast radius: cluster" in output
+        assert "Required fields: approval_receipt" in output
+
+    def test_handle_federation_approval_submit_prints_denial_context(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_submit_approval(
+            proposal_id: str,
+            *,
+            approver: str,
+            reason: str,
+            decision: str = "approve",
+        ) -> dict:
+            assert proposal_id == "proposal-hive-1"
+            assert approver == "ops@bos"
+            assert reason == "denied"
+            assert decision == "deny"
+            return {
+                "status": "denied",
+                "proposal_id": proposal_id,
+                "decision_id": "decision-2",
+                "approver": approver,
+                "reason": "Insufficient stakeholder consensus",
+            }
+
+        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+
+        class _Args:
+            proposal_id = "proposal-hive-1"
+            approver = "ops@bos"
+            reason = "denied"
+            decision = "deny"
+            json = False
+
+        fed.handle_federation_approval_submit(_Args())
+
+        output = capsys.readouterr().out
+        assert "Proposal proposal-hive-1 denied" in output
+        assert "Decision ID: decision-2" in output
+        assert "Denied by: ops@bos" in output
+        assert "Reason: Insufficient stakeholder consensus" in output
+
     def test_handle_federation_approval_pending_prints_results(
         self,
         monkeypatch,
@@ -487,7 +626,11 @@ class TestFederationCLI:
                         "uri": "bos://hive/federate/init_round",
                         "requested_by": "governance:hive-federation",
                         "approval_type": "governance",
+                        "governance_scope": "cluster",
                         "required_fields": ["consent_acknowledged", "approval_receipt"],
+                        "ownership": {
+                            "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                        },
                     }
                 ],
             }
@@ -504,9 +647,111 @@ class TestFederationCLI:
         assert "proposal-hive-1" in output
         assert "bos://hive/federate/init_round" in output
         assert "Approval type: governance" in output
+        assert "Scope: cluster" in output
         assert "Required fields: consent_acknowledged, approval_receipt" in output
+        assert "Decision owner: organs/D-Governance/organs/voting/approval_router.py" in output
+
+    def test_handle_federation_approval_pending_json_preserves_metadata(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_list_pending_approvals(*, limit: int = 20) -> dict:
+            assert limit == 5
+            return {
+                "status": "success",
+                "count": 1,
+                "approvals": [
+                    {
+                        "proposal_id": "proposal-memory-1",
+                        "work_id": "gate:bos://memory/archive",
+                        "created_at": "2026-03-30T00:00:00+00:00",
+                        "summary": "Approval required for archive creation on cluster-scope legacy continuity",
+                        "uri": "bos://memory/archive",
+                        "requested_by": "memory:legacy-continuity",
+                        "approval_type": "legacy_continuity",
+                        "governance_scope": "cluster",
+                        "blast_radius": "cluster",
+                        "required_fields": ["approval_receipt"],
+                        "ownership": {
+                            "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                            "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                            "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
+                        },
+                    }
+                ],
+            }
+
+        monkeypatch.setattr(fed, "list_pending_approvals", _fake_list_pending_approvals)
+
+        class _Args:
+            limit = 5
+            json = True
+
+        fed.handle_federation_approval_pending(_Args())
+
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["approvals"][0]["proposal_id"] == "proposal-memory-1"
+        assert payload["approvals"][0]["work_id"] == "gate:bos://memory/archive"
+        assert payload["approvals"][0]["created_at"] == "2026-03-30T00:00:00+00:00"
+        assert payload["approvals"][0]["blast_radius"] == "cluster"
+        assert (
+            payload["approvals"][0]["ownership"]["ingress_surface"]
+            == "organs/D-Memory/organs/uri_registrar.py"
+        )
 
     def test_handle_federation_approval_show_prints_result(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_get_pending_approval(proposal_id: str) -> dict:
+            assert proposal_id == "proposal-memory-1"
+            return {
+                "status": "success",
+                "proposal": {
+                    "proposal_id": "proposal-memory-1",
+                    "work_id": "gate:bos://memory/archive",
+                    "created_at": "2026-03-30T00:00:00+00:00",
+                    "summary": "Approval required for archive creation on cluster-scope legacy continuity",
+                    "uri": "bos://memory/archive",
+                    "requested_by": "memory:legacy-continuity",
+                    "approval_type": "legacy_continuity",
+                    "governance_scope": "cluster",
+                    "blast_radius": "cluster",
+                    "required_fields": ["approval_receipt"],
+                    "ownership": {
+                        "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                        "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                        "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
+                    },
+                },
+            }
+
+        monkeypatch.setattr(fed, "get_pending_approval", _fake_get_pending_approval)
+
+        class _Args:
+            proposal_id = "proposal-memory-1"
+            json = False
+
+        fed.handle_federation_approval_show(_Args())
+
+        output = capsys.readouterr().out
+        assert "proposal-memory-1" in output
+        assert "Work ID: gate:bos://memory/archive" in output
+        assert "Created at: 2026-03-30T00:00:00+00:00" in output
+        assert "memory:legacy-continuity" in output
+        assert "Approval type: legacy_continuity" in output
+        assert "Scope: cluster" in output
+        assert "Blast radius: cluster" in output
+        assert "Required fields: approval_receipt" in output
+        assert "Truth owner: organs/D-Governance/organs/voting/approval_router.py" in output
+
+    def test_handle_federation_approval_show_json_preserves_metadata(
         self,
         monkeypatch,
         capsys,
@@ -518,7 +763,9 @@ class TestFederationCLI:
             return {
                 "status": "success",
                 "proposal": {
-                    "proposal_id": proposal_id,
+                    "proposal_id": "proposal-hive-1",
+                    "work_id": "gate:bos://hive/federate/init_round",
+                    "created_at": "2026-03-30T00:00:00+00:00",
                     "summary": "Approval required for bos://hive/federate/init_round (cluster)",
                     "uri": "bos://hive/federate/init_round",
                     "requested_by": "governance:hive-federation",
@@ -537,16 +784,15 @@ class TestFederationCLI:
 
         class _Args:
             proposal_id = "proposal-hive-1"
-            json = False
+            json = True
 
         fed.handle_federation_approval_show(_Args())
 
-        output = capsys.readouterr().out
-        assert "proposal-hive-1" in output
-        assert "governance:hive-federation" in output
-        assert "Approval type: governance" in output
-        assert "Required fields: consent_acknowledged, approval_receipt" in output
-        assert "Truth owner: organs/D-Governance/organs/voting/approval_router.py" in output
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["proposal"]["proposal_id"] == "proposal-hive-1"
+        assert payload["proposal"]["work_id"] == "gate:bos://hive/federate/init_round"
+        assert payload["proposal"]["created_at"] == "2026-03-30T00:00:00+00:00"
+        assert payload["proposal"]["ownership"]["truth_owner"].endswith("voting/approval_router.py")
 
     def test_handle_federation_approval_pending_empty_is_generic(
         self,

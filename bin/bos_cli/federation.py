@@ -101,6 +101,44 @@ def _load_local_identity() -> dict | None:
         return None
 
 
+def _emit_approval_required(result: dict[str, object], *, failure_message: str) -> None:
+    details: list[str] = []
+    proposal_id = str(result.get("proposal_id", "") or "").strip()
+    if proposal_id:
+        details.append(f"proposal_id={proposal_id}")
+    approval_type = str(result.get("approval_type", "") or "").strip()
+    if approval_type:
+        details.append(f"approval_type={approval_type}")
+    governance_scope = str(result.get("governance_scope", "") or "").strip()
+    if governance_scope:
+        details.append(f"governance_scope={governance_scope}")
+    blast_radius = str(result.get("blast_radius", "") or "").strip()
+    if blast_radius:
+        details.append(f"blast_radius={blast_radius}")
+    suffix = f" ({', '.join(details)})" if details else ""
+    print_error(f"{failure_message}{suffix}")
+
+    summary = str(result.get("summary", "") or "").strip()
+    if summary:
+        console.print(f"Summary: {summary}")
+    requested_by = str(result.get("requested_by", "") or "").strip()
+    if requested_by:
+        console.print(f"Requested by: {requested_by}")
+    if approval_type:
+        console.print(f"Approval type: {approval_type}")
+    if governance_scope:
+        console.print(f"Scope: {governance_scope}")
+    if blast_radius:
+        console.print(f"Blast radius: {blast_radius}")
+    required_fields = result.get("required_fields", [])
+    if isinstance(required_fields, list) and required_fields:
+        console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
+    print_info("Inspect with `bos federation approval-show <proposal_id>`")
+    print_info(
+        "Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Command handlers
 # ---------------------------------------------------------------------------
@@ -384,14 +422,25 @@ def handle_federation_approval_submit(args: object) -> None:
         sys.exit(1)
 
     if getattr(args, "json", False):
-        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
         return
 
     status = result.get("status", "unknown")
+    if status == "approval_required":
+        _emit_approval_required(
+            result,
+            failure_message="Approval replay still requires additional approval",
+        )
+        sys.exit(1)
     if status in {"approved", "denied"}:
         print_success(f"Proposal {result.get('proposal_id', proposal_id)} {status}")
         if "decision_id" in result:
             console.print(f"Decision ID: {result['decision_id']}")
+        if status == "denied":
+            if result.get("approver"):
+                console.print(f"Denied by: {result['approver']}")
+            if result.get("reason"):
+                console.print(f"Reason: {result['reason']}")
         if isinstance(result.get("result"), dict):
             console.print(json.dumps(result["result"], indent=2, ensure_ascii=False))
         return
@@ -411,7 +460,7 @@ def handle_federation_approval_pending(args: object) -> None:
         sys.exit(1)
 
     if getattr(args, "json", False):
-        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
         return
 
     approvals = result.get("approvals", [])
@@ -431,9 +480,16 @@ def handle_federation_approval_pending(args: object) -> None:
             console.print(f"Requested by: {approval['requested_by']}")
         if approval.get("approval_type"):
             console.print(f"Approval type: {approval['approval_type']}")
+        if approval.get("governance_scope"):
+            console.print(f"Scope: {approval['governance_scope']}")
+        if approval.get("blast_radius"):
+            console.print(f"Blast radius: {approval['blast_radius']}")
         required_fields = approval.get("required_fields", [])
         if isinstance(required_fields, list) and required_fields:
             console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
+        ownership = approval.get("ownership", {})
+        if isinstance(ownership, dict) and ownership.get("truth_owner"):
+            console.print(f"Decision owner: {ownership['truth_owner']}")
         console.print("")
 
 
@@ -452,7 +508,7 @@ def handle_federation_approval_show(args: object) -> None:
         sys.exit(1)
 
     if getattr(args, "json", False):
-        console.print(json.dumps(result, indent=2, ensure_ascii=False))
+        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
         return
 
     if result.get("status") != "success":
@@ -462,6 +518,10 @@ def handle_federation_approval_show(args: object) -> None:
     proposal = result.get("proposal", {})
     console.print(f"Proposal ID: {proposal.get('proposal_id', proposal_id)}")
     console.print(f"Summary: {proposal.get('summary', 'n/a')}")
+    if proposal.get("work_id"):
+        console.print(f"Work ID: {proposal['work_id']}")
+    if proposal.get("created_at"):
+        console.print(f"Created at: {proposal['created_at']}")
     if proposal.get("uri"):
         console.print(f"URI: {proposal['uri']}")
     if proposal.get("requested_by"):
@@ -470,6 +530,8 @@ def handle_federation_approval_show(args: object) -> None:
         console.print(f"Approval type: {proposal['approval_type']}")
     if proposal.get("governance_scope"):
         console.print(f"Scope: {proposal['governance_scope']}")
+    if proposal.get("blast_radius"):
+        console.print(f"Blast radius: {proposal['blast_radius']}")
     required_fields = proposal.get("required_fields", [])
     if isinstance(required_fields, list) and required_fields:
         console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")

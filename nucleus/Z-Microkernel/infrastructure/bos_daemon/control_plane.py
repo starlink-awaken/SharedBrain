@@ -50,6 +50,17 @@ def _default_approval_ownership(*, ingress_surface: str) -> dict[str, str]:
     }
 
 
+def _default_router_approval_ingress_surface(uri: str) -> str:
+    """Infer a stable ingress surface for router-originated approval proposals."""
+    if uri.startswith("bos://hive/federate/"):
+        return "organs/D-Governance/organs/governance/routes/hive.py"
+    if uri.startswith("bos://governance/approval/"):
+        return "organs/D-Governance/organs/governance/routes/approval.py"
+    if uri.startswith("bos://memory/"):
+        return "organs/D-Memory/organs/uri_registrar.py"
+    return "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
+
+
 def _normalize_control_plane_policies(
     policies: list[RolePolicyRecord], *, uri: str
 ) -> list[RolePolicyRecord]:
@@ -316,14 +327,13 @@ def stage_router_approval_proposal(
 
     approval_type = str(approval_result.get("approval_type", ""))
     governance_scope = str(approval_result.get("governance_scope", ""))
+    blast_radius = str(approval_result.get("blast_radius", ""))
     required_fields = approval_result.get("required_fields", [])
     ownership = approval_result.get("ownership")
     ownership_payload = (
         dict(ownership)
         if isinstance(ownership, dict)
-        else _default_approval_ownership(
-            ingress_surface="organs/D-Governance/organs/governance/routes/hive.py"
-        )
+        else _default_approval_ownership(ingress_surface=_default_router_approval_ingress_surface(uri))
     )
     requested_by = str(approval_result.get("requested_by", "") or "").strip()
     if not requested_by:
@@ -346,6 +356,7 @@ def stage_router_approval_proposal(
             "params": dict(params),
             "approval_type": approval_type,
             "governance_scope": governance_scope,
+            "blast_radius": blast_radius,
             "required_fields": list(required_fields) if isinstance(required_fields, list) else [],
             "ownership": ownership_payload,
         },
@@ -390,6 +401,7 @@ def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
         "uri": payload.get("uri", ""),
         "approval_type": payload.get("approval_type", ""),
         "governance_scope": payload.get("governance_scope", ""),
+        "blast_radius": payload.get("blast_radius", ""),
         "required_fields": list(payload.get("required_fields", []))
         if isinstance(payload.get("required_fields"), list)
         else [],
@@ -545,6 +557,8 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
             if isinstance(required_fields, list)
             else []
         )
+        if "consent_acknowledged" in normalized_required_fields:
+            params["consent_acknowledged"] = True
         if "approval_receipt" in normalized_required_fields:
             params["approval_receipt"] = decision_id
 
@@ -575,6 +589,13 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
                 ),
             )
 
+        if isinstance(result, dict) and result.get("status") == "approval_required":
+            stage_router_approval_proposal(uri=uri, params=params, approval_result=result)
+            return JSONResponse(
+                status_code=202,
+                content=result,
+            )
+
         return JSONResponse(
             status_code=200,
             content={
@@ -591,5 +612,7 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
             "status": "denied",
             "proposal_id": req.proposal_id,
             "decision_id": decision_id,
+            "approver": req.approver,
+            "reason": req.reason,
         },
     )
