@@ -7,11 +7,11 @@
 - [x] Task: Update `ARCHITECTURE.md` to reference the new Omega Hive framework.
 - [x] Task: Conductor - User Manual Verification .Phase 1 (40a2690): Design' (Protocol in workflow.md)
 
-## Phase 2: Core Routing & Auction Protocol
+## Phase 2: Core Routing & Auction Protocol [checkpoint: f7b6ed7]
 - [x] Task: Implement `TaskAuctioneer` in `organs/D_Execution/organs/auctioneer.py` to broadcast RFPs and collect Bids.
 - [x] Task: Implement `TaskBidder` in `organs/D_Execution/organs/bidder.py` to evaluate RFPs against local capabilities, EU, and load, returning a Nectar Bid.
 - [x] Task: TDD - Verify that a `LeadAgent` can successfully auction a task and select the optimal winning bid.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Auction' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification .Phase 2 (f7b6ed7): Auction' (Protocol in workflow.md)
 
 ## Phase 3: Distributed State Lock & Transaction Safety
 - [ ] Task: Implement `DHTStateLock` in `organs/D_Gateway/organs/state_lock.py` utilizing the Kademlia DHT for atomic operations across nodes.
