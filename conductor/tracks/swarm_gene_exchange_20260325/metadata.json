@@ -1,8 +1,0 @@
-{
-  "track_id": "swarm_gene_exchange_20260325",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-03-25T22:00:00Z",
-  "updated_at": "2026-03-25T22:00:00Z",
-  "description": "实现跨节点基因共享 (Swarm Gene Exchange)"
-}
