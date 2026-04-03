@@ -11,7 +11,7 @@ This module provides a stable import path for internal components
 that need to access interfaces without directly importing from
 nucleus.interfaces, maintaining layer isolation.
 
-TODO(ARCH): All imports should migrate to BOS-URI based interfaces.
+ARCH-DEBT(TRK-BOS-URI): 此 facade 的所有 export 暂通过直接 import 提供，待 BOS-URI 接口协议稳定后迁移至 bos://kernel/interfaces/* 路由。
 """
 
 from __future__ import annotations
