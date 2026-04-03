@@ -8,10 +8,10 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1 (7b58241): Persistence' (Protocol in workflow.md)
 
 ## Phase 2: Security - Federated Reputation
-- [ ] Task: Implement `ReputationGossip` in `organs/D_Gateway/organs/reputation_ledger.py`.
+- [x] Task: Implement `ReputationGossip` (ede3bd7) in `organs/D_Gateway/organs/reputation_ledger.py`.
     - [ ] Create `sync_with_peer(peer_id, table)` logic.
     - [ ] Implement weighted average algorithm (Local Weight: 0.6, Peer Weight: 0.4).
-- [ ] Task: Integrate with `D_Gateway` cron loop for periodic table exchange.
+- [~] Task: Integrate with `D_Gateway` cron loop for periodic table exchange.
 - [ ] Task: TDD - Verify that a node's reputation score converges across the swarm.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Consensus' (Protocol in workflow.md)
 
