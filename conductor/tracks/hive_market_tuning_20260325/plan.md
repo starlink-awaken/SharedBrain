@@ -20,7 +20,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 3 (4065d72): Optimization' (Protocol in workflow.md)
 
 ## Phase 4: Final Governance & TUI
-- [ ] Task: Add "Market Weights" view to `bin/bos_cli/tui/app.py`.
+- [~] Task: Add "Market Weights" view to `bin/bos_cli/tui/app.py`.
 - [ ] Task: Final Regression: Run end-to-end `fulfill_vision_federated` with optimized weights.
 - [ ] Task: Update `ARCHITECTURE.md` with the new Market Governance model.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)
