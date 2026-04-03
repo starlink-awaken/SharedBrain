@@ -19,6 +19,7 @@ os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
 from nucleus.Z_Microkernel.organs.event_store import EventStore
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
+from organs.D_Governance.organs.uri import uri_registrar as governance_uri_registrar
 
 
 class _RouterStub:
@@ -30,6 +31,37 @@ class _RouterStub:
         cls.last_uri = uri
         cls.last_params = params
         return {"status": "success", "echo": {"uri": uri, "params": params or {}}}
+
+
+class _CapturingRouter:
+    def __init__(self) -> None:
+        self.routes: dict[str, dict[str, object]] = {}
+
+    def register(self, domain: str, resource: str, handler: object) -> None:
+        self.routes.setdefault(domain, {})[resource] = handler
+
+
+class _LiveGovernanceRouter:
+    last_uri = None
+    last_params = None
+
+    @classmethod
+    async def call(cls, uri: str, params: dict | None = None):
+        cls.last_uri = uri
+        cls.last_params = dict(params or {})
+
+        router = _CapturingRouter()
+        governance_uri_registrar.register_governance_routes(router)
+
+        remainder = uri.split("://", 1)[1]
+        domain, resource, *_ = remainder.split("/")
+        handler = router.routes[domain][resource]
+        return await handler(uri, params)
+
+    @classmethod
+    def reset(cls) -> None:
+        cls.last_uri = None
+        cls.last_params = None
 
 
 def _control_plane_envelope(effect: str, resource: str = "bos://execution/*") -> dict:
@@ -357,6 +389,57 @@ def test_bos_rpc_hive_approval_required_records_resume_proposal(monkeypatch):
     assert _HiveApprovalRouter.last_uri == "bos://hive/federate/init_round"
 
 
+def test_bos_rpc_hive_live_route_records_resume_proposal(monkeypatch):
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _LiveGovernanceRouter)
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    _LiveGovernanceRouter.reset()
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://hive/federate/init_round",
+            "params": {
+                "participant_twin_ids": ["family-alpha", "family-beta"],
+                "governance_scope": "cluster",
+                "consent_acknowledged": True,
+            },
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 202
+    assert payload["status"] == "approval_required"
+    assert payload["requested_by"] == "governance:hive-federation"
+    assert payload["summary"] == "Approval required for bos://hive/federate/init_round (cluster)"
+    proposal_records = [
+        record
+        for record in bridge.list_outbox()
+        if record["topic"] == "control_plane.proposals"
+        and record["payload"]["proposal_id"] == payload["proposal_id"]
+    ]
+    assert len(proposal_records) == 1
+    proposal_payload = proposal_records[0]["payload"]
+    assert proposal_payload["requested_by"] == "governance:hive-federation"
+    assert proposal_payload["summary"] == "Approval required for bos://hive/federate/init_round (cluster)"
+    assert proposal_payload["payload"]["uri"] == "bos://hive/federate/init_round"
+    assert proposal_payload["payload"]["params"]["participant_twin_ids"] == [
+        "family-alpha",
+        "family-beta",
+    ]
+    assert proposal_payload["payload"]["required_fields"] == [
+        "consent_acknowledged",
+        "approval_receipt",
+    ]
+    assert _LiveGovernanceRouter.last_uri == "bos://hive/federate/init_round"
+    assert _LiveGovernanceRouter.last_params == {
+        "participant_twin_ids": ["family-alpha", "family-beta"],
+        "governance_scope": "cluster",
+        "consent_acknowledged": True,
+    }
+
+
 def test_bos_rpc_memory_approval_required_records_resume_proposal(monkeypatch):
     class _MemoryApprovalRouter:
         last_uri = None
@@ -582,6 +665,51 @@ def test_approval_submit_replays_hive_federation_with_decision_receipt(monkeypat
     assert body["result"]["params"]["consent_acknowledged"] is True
     assert body["result"]["params"]["approval_receipt"] == body["decision_id"]
     assert _HiveApprovalRouter.last_uri == "bos://hive/federate/init_round"
+
+
+def test_approval_submit_replays_live_hive_federation_with_decision_receipt(monkeypatch):
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _LiveGovernanceRouter)
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    _LiveGovernanceRouter.reset()
+
+    client = TestClient(daemon_api.app)
+    initial = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://hive/federate/init_round",
+            "params": {
+                "participant_twin_ids": ["family-alpha", "family-beta"],
+                "governance_scope": "cluster",
+                "consent_acknowledged": True,
+            },
+        },
+    )
+    assert initial.status_code == 202
+    proposal_id = initial.json()["proposal_id"]
+
+    approval = client.post(
+        "/approval/submit",
+        json={
+            "proposal_id": proposal_id,
+            "decision": "approve",
+            "approver": "ops@bos",
+            "reason": "Cluster federation approved",
+        },
+    )
+
+    body = approval.json()
+    assert approval.status_code == 200
+    assert body["status"] == "approved"
+    assert body["proposal_id"] == proposal_id
+    assert body["result"]["status"] == "success"
+    assert body["result"]["governance_scope"] == "cluster"
+    assert body["result"]["round"]["participants"] == ["family-alpha", "family-beta"]
+    assert body["result"]["round"]["gradients_received"] == 0
+    assert body["result"]["round"]["round_id"]
+    assert _LiveGovernanceRouter.last_uri == "bos://hive/federate/init_round"
+    assert _LiveGovernanceRouter.last_params["consent_acknowledged"] is True
+    assert _LiveGovernanceRouter.last_params["approval_receipt"] == body["decision_id"]
 
 
 def test_approval_submit_replays_memory_restore_with_decision_receipt(monkeypatch):
