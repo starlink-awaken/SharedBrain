@@ -468,6 +468,96 @@ class TestFederationCLI:
         assert "decision-1" in output
         assert "Proposal proposal-hive-1 approved" in output
 
+    def test_handle_federation_approval_submit_reports_nested_approval_required(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_submit_approval(
+            proposal_id: str,
+            *,
+            approver: str,
+            reason: str,
+            decision: str = "approve",
+        ) -> dict:
+            assert proposal_id == "proposal-hive-1"
+            assert approver == "ops@bos"
+            assert reason == "approved"
+            assert decision == "approve"
+            return {
+                "status": "approval_required",
+                "proposal_id": "proposal-hive-2",
+                "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+                "requested_by": "governance:hive-federation",
+                "required_fields": ["consent_acknowledged", "approval_receipt"],
+            }
+
+        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+
+        class _Args:
+            proposal_id = "proposal-hive-1"
+            approver = "ops@bos"
+            reason = "approved"
+            decision = "approve"
+            json = False
+
+        try:
+            fed.handle_federation_approval_submit(_Args())
+        except SystemExit as exc:
+            assert exc.code == 1
+        else:
+            raise AssertionError("Expected handle_federation_approval_submit to exit")
+
+        output = capsys.readouterr().out
+        assert "additional approval" in output
+        assert "proposal-hive-2" in output
+        assert "Approval required for bos://hive/federate/init_round (cluster)" in output
+
+    def test_handle_federation_approval_submit_prints_denial_context(
+        self,
+        monkeypatch,
+        capsys,
+    ) -> None:
+        from bin.bos_cli import federation as fed  # type: ignore[import]
+
+        def _fake_submit_approval(
+            proposal_id: str,
+            *,
+            approver: str,
+            reason: str,
+            decision: str = "approve",
+        ) -> dict:
+            assert proposal_id == "proposal-hive-1"
+            assert approver == "ops@bos"
+            assert reason == "denied"
+            assert decision == "deny"
+            return {
+                "status": "denied",
+                "proposal_id": proposal_id,
+                "decision_id": "decision-2",
+                "approver": approver,
+                "reason": "Insufficient stakeholder consensus",
+            }
+
+        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+
+        class _Args:
+            proposal_id = "proposal-hive-1"
+            approver = "ops@bos"
+            reason = "denied"
+            decision = "deny"
+            json = False
+
+        fed.handle_federation_approval_submit(_Args())
+
+        output = capsys.readouterr().out
+        assert "Proposal proposal-hive-1 denied" in output
+        assert "Decision ID: decision-2" in output
+        assert "Denied by: ops@bos" in output
+        assert "Reason: Insufficient stakeholder consensus" in output
+
     def test_handle_federation_approval_pending_prints_results(
         self,
         monkeypatch,

@@ -546,6 +546,13 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
                 ),
             )
 
+        if isinstance(result, dict) and result.get("status") == "approval_required":
+            stage_router_approval_proposal(uri=uri, params=params, approval_result=result)
+            return JSONResponse(
+                status_code=202,
+                content=result,
+            )
+
         return JSONResponse(
             status_code=200,
             content={
@@ -562,5 +569,7 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
             "status": "denied",
             "proposal_id": req.proposal_id,
             "decision_id": decision_id,
+            "approver": req.approver,
+            "reason": req.reason,
         },
     )

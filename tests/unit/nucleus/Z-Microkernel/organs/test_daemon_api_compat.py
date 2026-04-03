@@ -1048,6 +1048,128 @@ def test_approval_submit_rejects_duplicate_hive_decisions(monkeypatch):
     assert _HiveApprovalRouter.call_count == 2
 
 
+def test_approval_submit_returns_nested_approval_required_and_restages_proposal(monkeypatch):
+    class _HiveApprovalRouter:
+        call_count = 0
+
+        @classmethod
+        async def call(cls, uri: str, params: dict | None = None):
+            cls.call_count += 1
+            if cls.call_count == 1:
+                return {
+                    "status": "approval_required",
+                    "proposal_id": "proposal-hive-1",
+                    "approval_type": "governance",
+                    "governance_scope": "cluster",
+                    "requested_by": "governance:hive-federation",
+                    "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+                    "required_fields": ["consent_acknowledged", "approval_receipt"],
+                }
+            return {
+                "status": "approval_required",
+                "proposal_id": "proposal-hive-2",
+                "approval_type": "governance",
+                "governance_scope": "cluster",
+                "requested_by": "governance:hive-federation",
+                "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+                "required_fields": ["consent_acknowledged", "approval_receipt"],
+            }
+
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _HiveApprovalRouter)
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+
+    client = TestClient(daemon_api.app)
+    initial = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://hive/federate/init_round",
+            "params": {
+                "participant_twin_ids": ["family-alpha", "family-beta"],
+                "governance_scope": "cluster",
+            },
+        },
+    )
+    assert initial.status_code == 202
+    proposal_id = initial.json()["proposal_id"]
+
+    approval = client.post(
+        "/approval/submit",
+        json={
+            "proposal_id": proposal_id,
+            "decision": "approve",
+            "approver": "ops@bos",
+            "reason": "Escalate to next approval tier",
+        },
+    )
+
+    payload = approval.json()
+    assert approval.status_code == 202
+    assert payload["status"] == "approval_required"
+    assert payload["proposal_id"] == "proposal-hive-2"
+    proposal_records = [
+        record
+        for record in bridge.list_outbox()
+        if record["topic"] == "control_plane.proposals"
+        and record["payload"]["proposal_id"] == "proposal-hive-2"
+    ]
+    assert len(proposal_records) == 1
+    assert proposal_records[0]["payload"]["payload"]["uri"] == "bos://hive/federate/init_round"
+
+
+def test_approval_submit_denial_returns_operator_context(monkeypatch):
+    class _HiveApprovalRouter:
+        call_count = 0
+
+        @classmethod
+        async def call(cls, uri: str, params: dict | None = None):
+            cls.call_count += 1
+            return {
+                "status": "approval_required",
+                "proposal_id": "proposal-hive-1",
+                "approval_type": "governance",
+                "governance_scope": "cluster",
+                "requested_by": "governance:hive-federation",
+                "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+                "required_fields": ["consent_acknowledged", "approval_receipt"],
+            }
+
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _HiveApprovalRouter)
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+
+    client = TestClient(daemon_api.app)
+    initial = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://hive/federate/init_round",
+            "params": {
+                "participant_twin_ids": ["family-alpha", "family-beta"],
+                "governance_scope": "cluster",
+            },
+        },
+    )
+    assert initial.status_code == 202
+    proposal_id = initial.json()["proposal_id"]
+
+    denial = client.post(
+        "/approval/submit",
+        json={
+            "proposal_id": proposal_id,
+            "decision": "deny",
+            "approver": "ops@bos",
+            "reason": "Insufficient stakeholder consensus",
+        },
+    )
+
+    payload = denial.json()
+    assert denial.status_code == 200
+    assert payload["status"] == "denied"
+    assert payload["proposal_id"] == proposal_id
+    assert payload["approver"] == "ops@bos"
+    assert payload["reason"] == "Insufficient stakeholder consensus"
+
+
 def test_approval_submit_aborts_when_decision_persistence_fails(monkeypatch):
     class _HiveApprovalRouter:
         call_count = 0
