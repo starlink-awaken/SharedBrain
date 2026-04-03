@@ -24,9 +24,13 @@ class TaskAuctioneer:
     负责广播任务请求 (RFP) 并收集、评估邻居节点的投标。
     """
 
-    def __init__(self, auction_window: float = 2.0, epsilon: float = 0.05):
+    def __init__(self, auction_window: float = 2.0, epsilon: Optional[float] = None):
+        from nucleus.Z_Core.L0_Genome.market_config import get_market_config
+        self._config = get_market_config()
+        
         self._auction_window = auction_window
-        self._epsilon = epsilon
+        # 允许构造函数覆盖配置（主要用于测试）
+        self._epsilon = epsilon if epsilon is not None else self._config.epsilon
         self._active_auctions: Dict[str, List[Dict[str, Any]]] = {}
 
     async def broadcast_rfp(self, rfp_data: Dict[str, Any]) -> bool:
@@ -80,8 +84,8 @@ class TaskAuctioneer:
         使用加权算法选择获胜投标，并引入 Epsilon-Greedy 策略防止饥饿。
         
         策略：
-        - 95% (1-epsilon): 标准加权算法 (Reputation*0.5 + 1/Price*0.3 + Match*0.2)
-        - 5% (epsilon): 随机选择一个声誉 >= 0.4 的节点进行探索
+        - 1-epsilon: 标准加权算法 (Reputation*W_Rep + 1/Price*W_Price + Match*W_Cap)
+        - epsilon: 随机选择一个声誉 >= reputation_floor 的节点进行探索
         """
         if not bids:
             return None
@@ -90,8 +94,11 @@ class TaskAuctioneer:
         
         # [TRK-039] Epsilon-Greedy 探索路径
         if random.random() < self._epsilon:
-            # 过滤掉声誉低于 0.4 的节点，防止恶意注入
-            eligible_for_exploration = [b for b in bids if b.get("reputation", 0.0) >= 0.4]
+            # 过滤掉声誉低于配置底线的节点，防止恶意注入
+            eligible_for_exploration = [
+                b for b in bids 
+                if b.get("reputation", 0.0) >= self._config.reputation_floor
+            ]
             if eligible_for_exploration:
                 winner = random.choice(eligible_for_exploration)
                 _log.info("🎲 [Auctioneer] Exploration Path: Randomly selected %s (Rep: %.2f)", 
@@ -105,7 +112,12 @@ class TaskAuctioneer:
             price = max(bid.get("bid_price", 1.0), 0.1) # 避免除以零
             match = bid.get("capability_match", 0.0)
             
-            score = (reputation * 0.5) + (1.0 / price * 0.3) + (match * 0.2)
+            # [TRK-040] 使用动态配置的权重
+            score = (
+                (reputation * self._config.weight_reputation) + 
+                (1.0 / price * self._config.weight_price) + 
+                (match * self._config.weight_capability)
+            )
             ranked_bids.append((score, bid))
 
         # 按分数降序排列

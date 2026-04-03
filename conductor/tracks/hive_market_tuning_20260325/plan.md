@@ -1,7 +1,7 @@
 # Implementation Plan: Hive Market Parameter Tuning (TRK-040-EVO)
 
 ## Phase 1: Config Layer & Extraction
-- [ ] Task: Create `config/core/market_params.json` with current hardcoded defaults.
+- [~] Task: Create `config/core/market_params.json` with current hardcoded defaults.
 - [ ] Task: Update `TaskAuctioneer` to load weights from the config layer instead of constants.
 - [ ] Task: TDD - Verify that changing the JSON file immediately alters the auction winner in a test.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Config' (Protocol in workflow.md)

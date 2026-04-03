@@ -1,0 +1,7 @@
+{
+    "epsilon": 0.05,
+    "weight_reputation": 0.5,
+    "weight_price": 0.3,
+    "weight_capability": 0.2,
+    "reputation_floor": 0.4
+}
