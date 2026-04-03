@@ -10,6 +10,21 @@
 [![Type Check](https://github.com/starlink-awaken/SharedBrain/actions/workflows/type-check.yml/badge.svg)](https://github.com/starlink-awaken/SharedBrain/actions/workflows/type-check.yml)
 [![Docs](https://github.com/starlink-awaken/SharedBrain/actions/workflows/docs-quality-gate.yml/badge.svg)](https://github.com/starlink-awaken/SharedBrain/actions/workflows/docs-quality-gate.yml)
 
+---
+
+## ⚡ Quick Start: Proof of Life (Zeta+3)
+To empirically verify the system's core "Evolution" and "Swarm" capabilities, run:
+
+```bash
+export PYTHONPATH=$PYTHONPATH:.
+python3 bin/ops/clean_boot.py
+python3 demos/reproduce_zeta_3.py
+```
+
+**Verifies:** Metabolic Evolution, Swarm Gossip & Trust, and Nectar Settlement.
+
+---
+
 ## 📖 Table of Contents
 
 - [Features](#-features)
