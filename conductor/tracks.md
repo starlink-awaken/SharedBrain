@@ -219,3 +219,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Hive Associative Memory (Distributed Semantic Synapse)**
 *Link: [./tracks/hive_memory_20260325/](./tracks/hive_memory_20260325/)*
+
+---
+
+- [ ] **Track: Swarm Self-Correction (Hive Immune RCA)**
+*Link: [./tracks/swarm_self_correction_20260325/](./tracks/swarm_self_correction_20260325/)*

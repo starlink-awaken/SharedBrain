@@ -1,0 +1,27 @@
+# Implementation Plan: Swarm Self-Correction (TRK-042-EVO)
+
+## Phase 1: Identification - Expert Discovery
+- [ ] Task: Extend `ReputationLedger` to support specialized role tags (e.g., `@Devil`, `@Sage`).
+- [ ] Task: Implement `get_top_experts(role, count)` in `organs/D_Gateway/organs/reputation_ledger.py`.
+- [ ] Task: TDD - Verify that the system correctly identifies nodes with 'Security' expertise.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Identification' (Protocol in workflow.md)
+
+## Phase 2: Response - Emergency Audit Protocol
+- [ ] Task: Implement `EmergencyAuditClient` in `organs/D_Immunity/organs/audit_client.py`.
+    - [ ] Logic to capture traceback and broadcast EAR to experts.
+- [ ] Task: Implement `EmergencyAuditServer` in `organs/D_Immunity/organs/audit_server.py`.
+    - [ ] Logic to receive EAR and generate RCA report via Gateway.
+- [ ] Task: TDD - Verify EAR/RCA request-response cycle between two nodes.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Response' (Protocol in workflow.md)
+
+## Phase 3: Recovery - Hive Fix & Quarantine
+- [ ] Task: Bridge `AuditClient` with `HotLoader` for `Auto-Correction` path.
+- [ ] Task: Implement the `OrganQuarantine` registry to block failing organs.
+- [ ] Task: TDD - Verify that high-confidence fixes are auto-injected.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Recovery' (Protocol in workflow.md)
+
+## Phase 4: Observability - Neural Red Alert
+- [ ] Task: Update `bin/bos_cli/tui/app.py` to add `AlertManager` and full-screen red tint effect.
+- [ ] Task: Create `demos/scenarios/scenario_f_swarm_rca.py` simulating a hard crash and collective recovery.
+- [ ] Task: Run full regression and update `ARCHITECTURE.md` with the \"Hive Immune Response\" model.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)
