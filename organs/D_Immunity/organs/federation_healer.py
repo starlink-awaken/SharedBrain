@@ -15,7 +15,13 @@ import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Dict, Protocol
+
+from .patch_executors import (
+    ConfigExecutor,
+    ProcessExecutor,
+    QuarantineExecutor,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -152,6 +158,14 @@ class FederationHealer:
         self._lock = threading.Lock()
         self._applied_patches: dict[str, ApplyResult] = {}
         self._conn = self._init_db()
+        
+        # [P0-FIX] 初始化补丁执行器
+        self._executors: Dict[str, Any] = {
+            "config": ConfigExecutor(),
+            "parameter": ConfigExecutor(),  # 复用配置执行器
+            "restart": ProcessExecutor(),
+            "quarantine": QuarantineExecutor(),
+        }
 
     # -- DB setup -----------------------------------------------------------
 
@@ -422,33 +436,57 @@ class FederationHealer:
 
         return self.apply_patch_locally(patch)
 
-    def apply_patch_locally(self, patch: HealingPatch) -> ApplyResult:
-        """Apply a healing patch to local state."""
-        action_name = patch.action.get("action", "unknown")
+    async def apply_patch_locally(self, patch: HealingPatch) -> ApplyResult:
+        """[P0-FIX] Apply a healing patch to local state with actual execution."""
+        executor = self._executors.get(patch.patch_type)
+        if not executor:
+            # 未知类型，回退到描述模式
+            return self._apply_patch_description_only(patch)
+        
         try:
-            if patch.patch_type == "config":
-                desc = f"updated config {patch.action.get('key')} = {patch.action.get('value')}"
-            elif patch.patch_type == "parameter":
-                desc = (
-                    f"adjusted {patch.action.get('param')} "
-                    f"from {patch.action.get('old')} to {patch.action.get('new')}"
+            # 执行前备份
+            backup = await executor.backup(patch.action)
+            if not backup.success:
+                return ApplyResult(
+                    success=False,
+                    action_taken="backup_failed",
+                    error=f"Failed to create backup: {backup.error}"
                 )
-            elif patch.patch_type == "quarantine":
-                desc = (
-                    f"quarantined {patch.action.get('component')} "
-                    f"for {patch.action.get('duration_s')}s"
-                )
-            elif patch.patch_type == "restart":
-                desc = f"restarted {patch.action.get('component')}"
+            
+            # 执行补丁
+            result = await executor.execute_with_rollback(patch.action)
+            
+            if result.success:
+                self._applied_patches[patch.id] = result
+                _log.info("Applied patch %s: %s", patch.id, result.action_taken)
             else:
-                desc = f"applied {action_name}"
-
-            result = ApplyResult(success=True, action_taken=desc)
-            self._applied_patches[patch.id] = result
-            _log.info("Applied patch %s: %s", patch.id, desc)
+                _log.error("Failed to apply patch %s: %s", patch.id, result.error)
+            
             return result
-        except Exception as exc:  # noqa: BLE001
-            return ApplyResult(success=False, action_taken="failed", error=str(exc))
+            
+        except Exception as exc:
+            error_msg = f"Patch application failed: {str(exc)}"
+            _log.exception("Exception applying patch %s", patch.id)
+            return ApplyResult(success=False, action_taken="exception", error=error_msg)
+    
+    def _apply_patch_description_only(self, patch: HealingPatch) -> ApplyResult:
+        """回退：仅记录描述（旧行为）"""
+        action_name = patch.action.get("action", "unknown")
+        if patch.patch_type == "config":
+            desc = f"updated config {patch.action.get('key')} = {patch.action.get('value')}"
+        elif patch.patch_type == "parameter":
+            desc = f"adjusted {patch.action.get('param')} from {patch.action.get('old')} to {patch.action.get('new')}"
+        elif patch.patch_type == "quarantine":
+            desc = f"quarantined {patch.action.get('component')} for {patch.action.get('duration_s')}s"
+        elif patch.patch_type == "restart":
+            desc = f"restarted {patch.action.get('component')}"
+        else:
+            desc = f"applied {action_name}"
+        
+        result = ApplyResult(success=True, action_taken=desc)
+        self._applied_patches[patch.id] = result
+        _log.info("Applied patch %s (description only): %s", patch.id, desc)
+        return result
 
     def get_immune_registry(self) -> list[ImmuneFact]:
         """Return all known immune facts (local + received)."""
@@ -468,3 +506,11 @@ class FederationHealer:
 
     def close(self) -> None:
         self._conn.close()
+    
+    def get_executor_stats(self) -> Dict[str, Any]:
+        """获取执行器统计信息"""
+        return {
+            "executors": list(self._executors.keys()),
+            "applied_patches_count": len(self._applied_patches),
+            "recent_patches": list(self._applied_patches.keys())[-10:]
+        }
