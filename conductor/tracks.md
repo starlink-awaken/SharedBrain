@@ -217,5 +217,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Hive Market Parameter Tuning & Governance**
+- [x] **Track: Hive Market Parameter Tuning & Governance**
 *Link: [./tracks/hive_market_tuning_20260325/](./tracks/hive_market_tuning_20260325/)*
