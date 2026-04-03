@@ -13,7 +13,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 2 (77fe7d5): Guards' (Protocol in workflow.md)
 
 ## Phase 3: Optimization - The Auto-Tuner
-- [ ] Task: Implement `MarketTuner` class in `bin/ops/tune_market.py`.
+- [~] Task: Implement `MarketTuner` class in `bin/ops/tune_market.py`.
     - [ ] Ability to run `run_optimization_test` programmatically.
     - [ ] Parameter sweep logic (varying epsilon and price weights).
 - [ ] Task: Run the tuner and find the "Sweet Spot" for Weighted Fairness.

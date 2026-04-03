@@ -115,5 +115,7 @@ async def run_optimization_test(num_visions=20):
     else:
         print(f"\n⚠️  {TerminalColors.WARNING}Partial Success: Some nodes are still starving. Weights may need more tuning.{TerminalColors.END}")
 
+    return winner_counts
+
 if __name__ == "__main__":
     asyncio.run(run_optimization_test(num_visions=30)) # 90 tasks total
