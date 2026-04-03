@@ -214,3 +214,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Full System Verification & Value Showcase (Proof of Life)**
 *Link: [./tracks/system_showcase_20260325/](./tracks/system_showcase_20260325/)*
+
+---
+
+- [ ] **Track: Hive Market Optimization & Starvation Prevention**
+*Link: [./tracks/hive_market_opt_20260325/](./tracks/hive_market_opt_20260325/)*

@@ -1,0 +1,27 @@
+# Implementation Plan: Hive Market Optimization & Starvation Prevention (TRK-039-EVO)
+
+## Phase 1: Fairness - Epsilon-Greedy Selection
+- [ ] Task: Update `TaskAuctioneer.select_winner` in `organs/D_Execution/organs/auctioneer.py`.
+    - [ ] Implement the 5% randomized selection logic.
+    - [ ] Enforce the 0.4 reputation floor for the exploration path.
+- [ ] Task: TDD - Verify randomized selection probability and safety floor.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Fairness' (Protocol in workflow.md)
+
+## Phase 2: Efficiency - Dynamic RFP Batching
+- [ ] Task: Implement `BatchRFP` data structure in `organs/D_Execution/organs/auctioneer.py`.
+- [ ] Task: Update `HiveLeadAgent` to bundle sub-tasks into a single auction call.
+- [ ] Task: Update `TaskBidder` to handle batch RFPs and return multi-bids.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Efficiency' (Protocol in workflow.md)
+
+## Phase 3: Dynamics - Pricing Feedback Loops
+- [ ] Task: Implement `LossHistory` tracking in `TaskBidder` (`organs/D_Execution/organs/bidder.py`).
+    - [ ] Auto-adjust prices after 3 consecutive losses.
+- [ ] Task: Implement `broadcast_market_result` in `TaskAuctioneer`.
+- [ ] Task: TDD - Verify price self-correction in a losing bidder.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Market' (Protocol in workflow.md)
+
+## Phase 4: Validation - "The Great Re-Auction"
+- [ ] Task: Create `tests/stress/test_omega_hive_optimization.py` based on the previous stress test.
+- [ ] Task: Run long-duration simulation and verify non-zero win rates for all valid nodes.
+- [ ] Task: Update `ARCHITECTURE.md` with the new Hive Market Dynamics section.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)
