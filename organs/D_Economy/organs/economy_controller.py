@@ -18,8 +18,10 @@ import time
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
+except ImportError as exc:
+    raise RuntimeError(
+        "EconomyController requires BaseMembrane; refusing to degrade silently to a plain object."
+    ) from exc
 
 _log = logging.getLogger(__name__)
 
@@ -53,8 +55,7 @@ class EconomyController(BaseMembrane):
     """
 
     def __init__(self, db_path: str | None = None) -> None:
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="organs/D-Economy/organs/economy_controller.py")
+        super().__init__(metadata_path="organs/D-Economy/organs/economy_controller.py")
         self.db_path = db_path or ":memory:"
 
         self._energy = _lazy_energy_ledger(self.db_path)
