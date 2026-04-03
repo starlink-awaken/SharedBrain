@@ -44,7 +44,7 @@ async def test_receive_medium_trust_gene(receiver, mock_ledger):
     """Verify that medium trust genes are sent to deliberation."""
     pkg = GenePackage(source_code="class MedTrust: pass", metadata={})
     data = pkg.serialize()
-    mock_ledger.get_score.return_value = 0.6 # Medium trust (0.5 < x <= 0.8)
+    mock_ledger.get_score.return_value = 0.7 # Above 0.6, below 0.8
     
     receiver._submit_to_deliberation = AsyncMock(return_value=True)
     
@@ -58,7 +58,7 @@ async def test_receive_low_trust_gene(receiver, mock_ledger):
     """Verify that low trust genes are dropped."""
     pkg = GenePackage(source_code="class LowTrust: pass", metadata={})
     data = pkg.serialize()
-    mock_ledger.get_score.return_value = 0.3 # Low trust
+    mock_ledger.get_score.return_value = 0.5 # Below 0.6 floor
     
     result = await receiver.handle_incoming_package("node-gamma", data)
     

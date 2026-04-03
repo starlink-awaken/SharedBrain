@@ -214,8 +214,3 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Full System Verification & Value Showcase (Proof of Life)**
 *Link: [./tracks/system_showcase_20260325/](./tracks/system_showcase_20260325/)*
-
----
-
-- [ ] **Track: Epoch Omega: Hive Consciousness Architecture & Prototype**
-*Link: [./tracks/epoch_omega_20260325/](./tracks/epoch_omega_20260325/)*
