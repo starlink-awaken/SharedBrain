@@ -9,7 +9,9 @@
 from __future__ import annotations
 
 import argparse
+import time as _time
 from collections.abc import Mapping
+from datetime import datetime
 from pathlib import Path
 from typing import Protocol
 
@@ -31,6 +33,7 @@ class _HarvestSourceLike(Protocol):
     enabled: bool
     schedule: str
     source_id: str
+    config: dict
 
 
 class _SingleSourceRegistryLike(Protocol):
@@ -38,7 +41,9 @@ class _SingleSourceRegistryLike(Protocol):
 
 
 class _AllSourcesRegistryLike(Protocol):
-    sources: Mapping[str, _HarvestSourceLike]
+    @property
+    def sources(self) -> Mapping[str, _HarvestSourceLike]: ...
+    def get_source(self, source_id: str) -> _HarvestSourceLike | None: ...
 
 
 def handle_harvest_run(args: argparse.Namespace) -> None:
@@ -55,7 +60,6 @@ def handle_harvest_run(args: argparse.Namespace) -> None:
     interval = getattr(args, "interval", None)
 
     try:
-        from organs.D_Harvest.organs.harvest_scheduler import HarvestScheduler
         from organs.D_Harvest.sources.registry import SourceRegistry
         from organs.D_Harvest.storage.markdown_file_adapter import (
             get_markdown_storage_adapter,
@@ -68,10 +72,15 @@ def handle_harvest_run(args: argparse.Namespace) -> None:
 
         if interval:
             # 定时模式
-            click.echo(f"启动定时收割，间隔: {interval} 分钟")
-            HarvestScheduler()
-            # TODO: 实现定时调度逻辑
-            click.echo("定时调度已启动 (按 Ctrl+C 停止)")
+            click.echo(f"启动定时收割，间隔: {interval} 分钟 (按 Ctrl+C 停止)")
+            try:
+                while True:
+                    click.echo(f"[收割中] {datetime.now().strftime('%H:%M:%S')}")
+                    _run_harvest_all(registry, markdown_storage)
+                    click.echo(f"[完成] 等待 {interval} 分钟...")
+                    _time.sleep(interval * 60)
+            except KeyboardInterrupt:
+                click.echo("\n[停止] 定时收割已停止")
         elif all_sources:
             # 手动触发所有源
             click.echo("收割所有启用的数据源...")
@@ -110,17 +119,26 @@ def _run_harvest_single(
             click.echo(f"[错误] 数据源不存在: {source_id}")
             return
 
-        # TODO: 使用Orchestrator执行收割
-        # 这里需要完整的异步执行逻辑
         click.echo(f"收割数据源: {source_id}")
         click.echo(f"  类型: {source.type}")
         click.echo(f"  状态: {'启用' if source.enabled else '禁用'}")
         click.echo(f"  调度: {source.schedule}")
 
-        if source.enabled:
-            click.echo(f"[✓] {source_id} 收割完成")
-        else:
+        if not source.enabled:
             click.echo(f"[!] {source_id} 已禁用，跳过")
+            return
+
+        from organs.D_Harvest.organs.extractors.code_extractor import CodeExtractor
+        from organs.D_Harvest.organs.extractors.doc_extractor import DocExtractor
+        from organs.D_Harvest.organs.harvest_pipeline import HarvestPipeline
+
+        pipeline = HarvestPipeline()
+        pipeline.register_extractor(DocExtractor())
+        pipeline.register_extractor(CodeExtractor())
+
+        source_path = source.config.get("path") or source.config.get("url", source_id)
+        facts = pipeline.harvest_path(source_path)
+        click.echo(f"[✓] {source_id}: 提取了 {len(facts)} 条知识事实")
 
     except _HARVEST_RUNTIME_ERRORS as exc:
         click.echo(f"[错误] 收割 {source_id} 失败: {exc}")
@@ -145,11 +163,10 @@ def _run_harvest_all(registry: _AllSourcesRegistryLike, markdown_storage: object
     success_count = 0
     for source in enabled_sources:
         try:
-            click.echo(f"\n收割: {source.source_id}")
-            # TODO: 使用Orchestrator执行实际收割
+            _run_harvest_single(source.source_id, registry, markdown_storage)
             success_count += 1
         except _HARVEST_RUNTIME_ERRORS as exc:
-            click.echo(f"  [错误] {exc}")
+            click.echo(f"  [错误] {source.source_id}: {exc}")
 
     click.echo(f"\n收割完成: {success_count}/{len(enabled_sources)} 成功")
 
