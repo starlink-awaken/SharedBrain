@@ -1,0 +1,24 @@
+# Implementation Plan: Hive Associative Memory (TRK-041-EVO)
+
+## Phase 1: Connectivity - Swarm Memory Bridge
+- [ ] Task: Implement `SwarmMemoryBridge` in `organs/D_Memory/organs/swarm_bridge.py`.
+    - [ ] Create `broadcast_semantic_query(embedding)` logic.
+    - [ ] Implement query handling for incoming remote requests.
+- [ ] Task: TDD - Verify that a query sent to Node A returns a relevant fact from Node B's local graph (simulated).
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Connectivity' (Protocol in workflow.md)
+
+## Phase 2: Integration - Cognitive Loop & Weights
+- [ ] Task: Update `LeadAgent` to invoke `SwarmMemoryBridge` during the `decompose_vision` phase.
+- [ ] Task: Implement the Reputation-Weighting logic for results synthesis.
+- [ ] Task: TDD - Verify that high-reputation nodes dominate the "External Wisdom" context.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Integration' (Protocol in workflow.md)
+
+## Phase 3: Observability - The Wisdom Tab
+- [ ] Task: Add `WisdomView` class to `bin/bos_cli/tui/app.py`.
+- [ ] Task: Implement the "Synapse Flash" notification logic in the TUI footer/header.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Visuals' (Protocol in workflow.md)
+
+## Phase 4: Final Validation & Global Sync
+- [ ] Task: Create `demos/scenarios/scenario_e_swarm_association.py` demonstrating a node solving a problem using "borrowed" wisdom.
+- [ ] Task: Run full regression and update `ARCHITECTURE.md` with the "Swarm Synapse" model.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)
