@@ -71,7 +71,7 @@ def init(
     _write_pyproject(plugin_dir, plugin_id, plugin_name, plugin_description, plugin_author, plugin_email)
     _write_plugin_code(src_dir, plugin_id, class_name, plugin_name, plugin_description, plugin_author, template)
     _write_tests(plugin_dir, plugin_id, class_name)
-    __write_readme(plugin_dir, plugin_id, plugin_name, plugin_description, plugin_author, template)
+    _write_readme(plugin_dir, plugin_id, plugin_name, plugin_description, plugin_author, template)
 
     click.echo(click.style(f"✓ Plugin '{plugin_id}' created successfully!", fg="green", bold=True))
     click.echo(f"\n📁 Location: {plugin_dir}")
@@ -516,7 +516,9 @@ def _write_readme(
 ) -> None:
     """Write README.md."""
     template_specific = ""
+    capabilities: list[str] = []
     if template == "api":
+        capabilities = ["api-access"]
         template_specific = """
 ## Configuration
 
@@ -540,6 +542,7 @@ result = plugin.execute("post", endpoint="users", data={{"name": "John"}})
 ```
 """
     elif template == "advanced":
+        capabilities = ["config-management"]
         template_specific = """
 ## Configuration
 
@@ -564,6 +567,8 @@ result = plugin.execute("configure", timeout=60)
 ```
 """
 
+    capabilities_section = "\n".join(f"- {capability}" for capability in capabilities) or "- (none)"
+
     content = f'''# {name}
 
 {description}
@@ -584,6 +589,10 @@ plugin.configure({{"key": "value"}})
 result = plugin.execute("hello", name="World")
 ```
 {template_specific}
+## Capabilities
+
+{capabilities_section}
+
 ## Development
 
 ```bash

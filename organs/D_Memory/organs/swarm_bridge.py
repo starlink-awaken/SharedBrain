@@ -11,11 +11,34 @@ Summary: 'SwarmMemoryBridge: Distributed associative search for cross-node knowl
 
 from __future__ import annotations
 
-import logging
 import asyncio
+import importlib
+import logging
 from typing import Any, List, Dict, Optional
 
 _log = logging.getLogger(__name__)
+
+
+def _get_p2p() -> Any:
+    try:
+        gateway_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError("p2p_discovery unavailable") from exc
+    get_p2p = getattr(gateway_module, "get_p2p", None)
+    if not callable(get_p2p):
+        raise AttributeError("p2p_discovery module missing get_p2p")
+    return get_p2p()
+
+
+def _get_reputation_ledger() -> Any:
+    try:
+        gateway_module = importlib.import_module("organs.D_Gateway.organs.reputation_ledger")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError("reputation_ledger unavailable") from exc
+    ledger_cls = getattr(gateway_module, "ReputationLedger", None)
+    if ledger_cls is None:
+        raise AttributeError("reputation_ledger module missing ReputationLedger")
+    return ledger_cls()
 
 class SwarmMemoryBridge:
     """
@@ -31,11 +54,9 @@ class SwarmMemoryBridge:
 
     def _ensure_deps(self):
         if not self._p2p:
-            from organs.D_Gateway.organs.p2p_discovery import get_p2p
-            self._p2p = get_p2p()
+            self._p2p = _get_p2p()
         if not self._ledger:
-            from organs.D_Gateway.organs.reputation_ledger import ReputationLedger
-            self._ledger = ReputationLedger()
+            self._ledger = _get_reputation_ledger()
         if not self._vector_gateway:
             from .vector_memory_gateway_v2 import global_vector_gateway_v2
             self._vector_gateway = global_vector_gateway_v2

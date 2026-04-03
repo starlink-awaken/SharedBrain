@@ -79,6 +79,19 @@ class SporeDistiller(BaseMembrane):
             return None
         return committee_cls
 
+    def _load_gene_gossip_transmitter_class(self) -> type[Any] | None:
+        try:
+            gossip_mod = importlib.import_module("organs.D_Gateway.organs.gene_gossip")
+        except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
+            _log.warning("⚠️ [SporeDistiller] GeneGossipTransmitter unavailable: %s", exc)
+            return None
+
+        transmitter_cls = getattr(gossip_mod, "GeneGossipTransmitter", None)
+        if transmitter_cls is None:
+            _log.warning("⚠️ [SporeDistiller] GeneGossipTransmitter class unavailable")
+            return None
+        return transmitter_cls
+
     async def harvest_patterns(
         self, importance_threshold: float = 0.8, access_threshold: int = 5
     ) -> list[dict[str, Any]]:
@@ -486,15 +499,16 @@ class SporeDistiller(BaseMembrane):
 
         # 6. Swarm Broadcast (TRK-035 Gene Exchange)
         try:
-            from organs.D_Gateway.organs.gene_gossip import GeneGossipTransmitter
             from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
-            
+            transmitter_cls = self._load_gene_gossip_transmitter_class()
+            if transmitter_cls is None:
+                raise ImportError("GeneGossipTransmitter unavailable")
             _log.info("📡 [Genesis] Broadcasting new gene '%s' to the swarm...", component_name)
             package = GenePackage(
                 source_code=code,
                 metadata={"name": component_name, "utility": utility_score, "origin": "local"}
             )
-            transmitter = GeneGossipTransmitter()
+            transmitter = transmitter_cls()
             # Note: We run this in the background to not block the evolution loop
             asyncio.create_task(transmitter.broadcast_gene(package))
         except (ImportError, Exception) as e:

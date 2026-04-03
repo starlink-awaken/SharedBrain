@@ -11,6 +11,7 @@ Summary: 'LeadAgent: The cognitive entry point for vision decomposition and orch
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 from typing import Any
@@ -19,6 +20,17 @@ from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+
+
+def _get_swarm_memory_bridge_cls() -> type[Any]:
+    try:
+        memory_module = importlib.import_module("organs.D_Memory.organs.swarm_bridge")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError("swarm_bridge unavailable") from exc
+    bridge_cls = getattr(memory_module, "SwarmMemoryBridge", None)
+    if bridge_cls is None:
+        raise AttributeError("swarm_bridge module missing SwarmMemoryBridge")
+    return bridge_cls
 
 class LeadAgent(BaseMembrane):
     """
@@ -58,10 +70,9 @@ class LeadAgent(BaseMembrane):
         # 1. 尝试获取分布式联想智慧
         swarm_wisdom = ""
         try:
-            from organs.D_Memory.organs.swarm_bridge import SwarmMemoryBridge
             # 实际生产中应先将 vision 转换为 embedding，此处模拟调用
             # 假设我们已经有了从 vision 提取关键特征并转为向量的能力
-            bridge = SwarmMemoryBridge()
+            bridge = _get_swarm_memory_bridge_cls()()
             # 模拟一个默认 embedding (384维)
             mock_embedding = [0.0] * 384 
             associations = await bridge.broadcast_semantic_query(mock_embedding)

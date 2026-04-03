@@ -98,6 +98,40 @@ def test_compute_harness_signals_test_count_positive():
     assert int(signals["test_count"]) >= 1, "Expected at least one unit test file"
 
 
+def test_compute_harness_signals_uses_memory_exports_when_live_db_absent(tmp_path: Path):
+    """Committed MEMORY exports should count as persistent-memory evidence in clean worktrees."""
+    (tmp_path / "MEMORY").mkdir()
+    (tmp_path / "MEMORY" / "session-export.md").write_text("memory export")
+
+    signals = _compute_harness_signals(tmp_path)
+
+    assert int(signals["memory_entries"]) >= 1, "Expected committed MEMORY exports to count"
+
+    promoted = {
+        **signals,
+        "agents_md_count": 1,
+        "test_count": 10,
+        "domain_count": 3,
+        "roles_count": 3,
+        "has_ci": True,
+        "has_ruff": True,
+    }
+    dims = _compute_dimension_scores(promoted)
+    level, _ = _determine_harness_level(promoted, dims)
+    assert level == "L3"
+
+
+def test_compute_harness_signals_ignores_empty_holo_memory_dir_for_fallback(tmp_path: Path):
+    """An empty holo_memory directory must not suppress committed MEMORY export fallback."""
+    (tmp_path / "data" / "holo_memory").mkdir(parents=True)
+    (tmp_path / "MEMORY").mkdir()
+    (tmp_path / "MEMORY" / "session-export.md").write_text("memory export")
+
+    signals = _compute_harness_signals(tmp_path)
+
+    assert int(signals["memory_entries"]) >= 1, "Expected MEMORY exports to win over empty holo dir"
+
+
 # ---------------------------------------------------------------------------
 # handle_harness_status tests
 # ---------------------------------------------------------------------------

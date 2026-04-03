@@ -11,11 +11,20 @@ Summary: 'NectarPaymentBridge: Handles metabolic costs for swarm gene exchange.'
 
 from __future__ import annotations
 
+import importlib
 import logging
 from typing import Any, Optional
 from .energy_ledger import EnergyLedger, get_ledger
 
 _log = logging.getLogger(__name__)
+
+
+def _get_state_lock_cls() -> type[Any]:
+    gateway_module = importlib.import_module("organs.D_Gateway.organs.state_lock")
+    lock_cls = getattr(gateway_module, "DHTStateLock", None)
+    if lock_cls is None:
+        raise AttributeError("state_lock module missing DHTStateLock")
+    return lock_cls
 
 class NectarPaymentBridge:
     """
@@ -30,8 +39,7 @@ class NectarPaymentBridge:
         """
         [TRK-038] 异步支付接口，包含分布式锁以确保交易安全。
         """
-        from organs.D_Gateway.organs.state_lock import DHTStateLock
-        lock = DHTStateLock()
+        lock = _get_state_lock_cls()()
         
         lock_id = f"payment:{sender_id}:{gene_name}"
         

@@ -1,4 +1,3 @@
-import pytest
 
 # ---
 # domain: D-Governance
@@ -7,10 +6,11 @@ import pytest
 # ---
 from __future__ import annotations
 
+import pytest
+
 pytestmark = pytest.mark.skip(reason="Module not yet implemented (M4)")
 
 
-import pytest
 
 from organs.D_Governance.organs.policy_registry import Policy, PolicyEvalResult, PolicyRegistry
 
