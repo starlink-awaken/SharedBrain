@@ -1,10 +1,10 @@
 # Implementation Plan: Epoch Omega Architecture & Prototype (TRK-038-OMEGA)
 
 ## Phase 1: Architectural Design & Documentation
-- [ ] Task: Author `docs/20-architecture/epoch_omega_hive_routing.md`.
+- [x] Task: Author `docs/20-architecture/epoch_omega_hive_routing.md`.
     - [ ] Detail the Auction-based Routing Protocol (RFP, Bid, Award, Execution, Synthesis).
     - [ ] Define the Distributed State Lock mechanism over Kademlia DHT.
-- [ ] Task: Update `ARCHITECTURE.md` to reference the new Omega Hive framework.
+- [x] Task: Update `ARCHITECTURE.md` to reference the new Omega Hive framework.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Design' (Protocol in workflow.md)
 
 ## Phase 2: Core Routing & Auction Protocol
