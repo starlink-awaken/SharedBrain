@@ -26,6 +26,27 @@ class NectarPaymentBridge:
     def __init__(self, ledger: Optional[EnergyLedger] = None):
         self._ledger = ledger or get_ledger()
 
+    async def pay_for_gene_async(self, sender_id: str, gene_name: str, amount: float = 10.0) -> bool:
+        """
+        [TRK-038] 异步支付接口，包含分布式锁以确保交易安全。
+        """
+        from organs.D_Gateway.organs.state_lock import DHTStateLock
+        lock = DHTStateLock()
+        
+        lock_id = f"payment:{sender_id}:{gene_name}"
+        
+        # 1. 获取分布式锁
+        if not await lock.acquire(lock_id, owner="@System", ttl=5.0):
+            _log.warning("🔒 [Economy] Transaction lock busy for: %s", lock_id)
+            return False
+            
+        try:
+            # 2. 执行支付逻辑 (复用同步逻辑但通过异步接口调用)
+            return self.pay_for_gene(sender_id, gene_name, amount)
+        finally:
+            # 3. 释放锁
+            await lock.release(lock_id, owner="@System")
+
     def pay_for_gene(self, sender_id: str, gene_name: str, amount: float = 10.0) -> bool:
         """
         为接收到的基因支付 Nectar。
