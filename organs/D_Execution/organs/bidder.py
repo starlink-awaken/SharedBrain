@@ -91,3 +91,15 @@ class TaskBidder:
             "reputation": 0.0, # 实际应从本地 ReputationLedger 获取
             "timestamp": 0.0 # 实际应为当前时间
         }
+
+    def create_batch_bid(self, batch_rfp: Dict[str, Any], load: float = 0.5) -> List[Dict[str, Any]]:
+        """
+        [TRK-039] 针对批量 RFP 创建多个投标。
+        """
+        tasks = batch_rfp.get("tasks", [])
+        bids = []
+        for task in tasks:
+            bid = self.create_bid(task, load)
+            if bid:
+                bids.append(bid)
+        return bids

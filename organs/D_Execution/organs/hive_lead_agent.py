@@ -35,7 +35,7 @@ class HiveLeadAgent(LeadAgent):
     async def fulfill_vision_federated(self, vision: str) -> str:
         """
         [Epoch Omega] 联邦愿景达成。
-        分解愿景 -> 拍卖子任务 -> 汇总结果 -> 合成响应。
+        分解愿景 -> 批量拍卖子任务 -> 汇总结果 -> 合成响应。
         """
         _log.info("🐝 [HiveLeadAgent] Starting federated vision fulfillment...")
 
@@ -44,15 +44,28 @@ class HiveLeadAgent(LeadAgent):
         if not tasks:
             return "Failed to decompose vision."
 
-        _log.info("🐝 [HiveLeadAgent] Decomposed into %d tasks. Starting auctions...", len(tasks))
+        _log.info("🐝 [HiveLeadAgent] Decomposed into %d tasks. Starting batch auction...", len(tasks))
 
-        # 2. 对每个子任务进行分布式拍卖
+        # 2. [TRK-039] 批量发送 RFP
+        batch_rfp = {
+            "vision_id": "v-" + vision[:10].replace(" ", "_"),
+            "tasks": [
+                {
+                    "id": t.get("id"),
+                    "action": t.get("action"),
+                    "eu_budget": 50.0, # 默认预算
+                    "capabilities": [t.get("action", "General_Compute")]
+                } for t in tasks
+            ]
+        }
+        await self._auctioneer.broadcast_batch_rfp(batch_rfp)
+
+        # 3. 等待并收集每个子任务的获胜者
         results = []
         for task in tasks:
-            winner = await self._auction_task(task)
+            winner = await self._auctioneer.run_auction(task.get("id"))
             if winner:
-                # 3. 模拟委派与结果收集
-                # 实际生产中应通过 P2P 链路发送任务并等待异步结果
+                # 模拟委派与结果收集
                 result = await self._mock_remote_execution(winner, task)
                 results.append(result)
             else:
@@ -64,23 +77,6 @@ class HiveLeadAgent(LeadAgent):
 
         # 4. 语义合成 (使用 SynthesisEngine)
         return await self._synthesizer.synthesize(vision, results)
-
-    async def _auction_task(self, task: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """执行单个任务的拍卖过程。"""
-        # 转换为 RFP 格式
-        rfp = {
-            "task_id": task.get("id"),
-            "action": task.get("action"),
-            "params": task.get("params"),
-            "capabilities": [task.get("action", "General_Compute")],
-            "eu_budget": 50.0 # 默认预算
-        }
-        
-        # 广播
-        await self._auctioneer.broadcast_rfp(rfp)
-        
-        # 等待投标并选择获胜者
-        return await self._auctioneer.run_auction(rfp["task_id"])
 
     async def _mock_remote_execution(self, winner: Dict[str, Any], task: Dict[str, Any]) -> Dict[str, Any]:
         """模拟远程节点的任务执行。"""
