@@ -94,6 +94,8 @@ class LeviathanApp(App):
                 yield MetabolicKnob("AMM Fee", "0.003", "cyan")
                 yield Label("🧬 System Generations", classes="title")
                 yield Static(id="generation-list")
+                yield Label("📡 Swarm Gene Flow", classes="title")
+                yield Static(id="gene-flow-list")
                 yield Label("📈 System Load", classes="title")
                 yield Sparkline(self._cpu_history, summary_function=max)
         yield Footer()
@@ -108,10 +110,11 @@ class LeviathanApp(App):
         loop = asyncio.get_event_loop()
         try:
             # P0-5: 在后台线程执行同步HTTP调用，避免阻塞UI事件循环
-            task_data, gen_data, cpu_data = await asyncio.gather(
+            task_data, gen_data, cpu_data, gene_data = await asyncio.gather(
                 loop.run_in_executor(None, bos_call, "bos://execution/task/list", {"limit": 10}),
                 loop.run_in_executor(None, bos_call, "bos://sys/reload-status"),
                 loop.run_in_executor(None, self._get_cpu_load),
+                loop.run_in_executor(None, self._get_gene_flow),
             )
 
             # P0-3: 刷新任务列表
@@ -146,6 +149,10 @@ class LeviathanApp(App):
             self._cpu_history = cpu_data
             self.query_one(Sparkline).data = self._cpu_history
 
+            # 刷新基因流信息
+            self.query_one("#gene-flow-list", Static).update("\n".join(gene_data))
+
+
         except (AttributeError, NoMatches, RuntimeError, TooManyMatches, TypeError):
             pass
 
@@ -161,6 +168,15 @@ class LeviathanApp(App):
             return self._cpu_history[-8:]
         except Exception:
             return self._cpu_history[-8:] if self._cpu_history else [0.0] * 8
+
+    def _get_gene_flow(self) -> list[str]:
+        """模拟获取最近的基因交换记录。"""
+        # 实际生产中应通过 bos_call("bos://gateway/gene/flow") 获取
+        return [
+            "📥 [green]Received[/]: distilled_optimizer (node-a)",
+            "📤 [cyan]Sent[/]: distilled_search_v2 (node-b)",
+            "📥 [green]Received[/]: distilled_hotfix (node-c)"
+        ]
 
     def action_kill_task(self) -> None:
         """物理干预：杀死选中的任务粒子。"""

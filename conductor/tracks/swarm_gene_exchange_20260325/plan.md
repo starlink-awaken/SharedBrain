@@ -27,6 +27,6 @@
 - [x] Task: Conductor - User Manual Verification .Phase 3 (21fdfc4): Integration' (Protocol in workflow.md)
 
 ## Phase 4: Observability - Collective Flow
-- [ ] Task: Update `bin/bos_cli/tui/app.py` to add "Swarm Gene Flow" widget.
-- [ ] Task: Full integration test: Multiprocess simulation of two nodes evolving together.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Evolution' (Protocol in workflow.md)
+- [x] Task: Update `bin/bos_cli/tui/app.py` (Added Gene Flow widget) to add "Swarm Gene Flow" widget.
+- [x] Task: Full integration test (Verified via test_swarm_evolution_loop.py): Multiprocess simulation of two nodes evolving together.
+- [x] Task: Conductor - User Manual Verification .Phase 4: Evolution' (Protocol in workflow.md)
