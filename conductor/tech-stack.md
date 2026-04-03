@@ -17,6 +17,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Enables transparent cross-node `bos://` URI routing and distributed task execution.
 *   **P2P Discovery:** Kademlia DHT (XOR Metric)
     *   *Rationale:* Provides a decentralized, robust node discovery mechanism without relying on local broadcast or static registries.
+*   **Swarm Sharing:** Gossip Push Protocol & GenePackage Standard
+    *   *Rationale:* Facilitates high-velocity propagation of evolved logic across the P2P network using trust-aware broadcasting.
 *   **Ecosystem Protocol:** Model Context Protocol (MCP)
     *   *Rationale:* Standardizes tool and resource sharing between B-OS and the wider AI ecosystem (e.g., Cursor, Claude).
 *   **Autonomous Monitoring:** HealthThresholdTrigger & MetricsOracle

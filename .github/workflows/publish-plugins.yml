@@ -1,0 +1,67 @@
+name: Publish Plugins to PyPI
+
+on:
+  push:
+    tags:
+      - 'plugin-*-v*'
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: 'Plugin to publish (e.g., slack, github)'
+        required: true
+        type: choice
+        options:
+          - slack
+          - github
+          - notion
+          - aws
+          - metrics
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Determine plugin directory
+      id: plugin
+      run: |
+        if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+          PLUGIN_NAME="${{ github.event.inputs.plugin }}"
+        else
+          # Extract from tag: plugin-slack-v1.0.0 -> bos-slack-plugin
+          TAG="${{ github.ref_name }}"
+          PLUGIN_NAME=$(echo $TAG | sed -E 's/plugin-([^-]+)-v.*/\1/')
+        fi
+        echo "name=$PLUGIN_NAME" >> $GITHUB_OUTPUT
+        echo "dir=plugins/official/bos-${PLUGIN_NAME}-plugin" >> $GITHUB_OUTPUT
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install build twine
+
+    - name: Build package
+      run: |
+        cd ${{ steps.plugin.outputs.dir }}
+        python -m build
+
+    - name: Publish to PyPI
+      env:
+        TWINE_USERNAME: __token__
+        TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+      run: |
+        cd ${{ steps.plugin.outputs.dir }}
+        twine upload dist/*
+
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v1
+      with:
+        name: "${{ steps.plugin.outputs.name }} Plugin ${{ github.ref_name }}"
+        generate_release_notes: true
