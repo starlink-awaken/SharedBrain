@@ -24,8 +24,9 @@ class TaskAuctioneer:
     负责广播任务请求 (RFP) 并收集、评估邻居节点的投标。
     """
 
-    def __init__(self, auction_window: float = 2.0):
+    def __init__(self, auction_window: float = 2.0, epsilon: float = 0.05):
         self._auction_window = auction_window
+        self._epsilon = epsilon
         self._active_auctions: Dict[str, List[Dict[str, Any]]] = {}
 
     async def broadcast_rfp(self, rfp_data: Dict[str, Any]) -> bool:
@@ -55,12 +56,28 @@ class TaskAuctioneer:
 
     def select_winner(self, bids: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
         """
-        使用加权算法选择获胜投标。
-        Score = (Reputation * 0.5) + (1 / BidPrice * 0.3) + (CapabilityMatch * 0.2)
+        使用加权算法选择获胜投标，并引入 Epsilon-Greedy 策略防止饥饿。
+        
+        策略：
+        - 95% (1-epsilon): 标准加权算法 (Reputation*0.5 + 1/Price*0.3 + Match*0.2)
+        - 5% (epsilon): 随机选择一个声誉 >= 0.4 的节点进行探索
         """
         if not bids:
             return None
 
+        import random
+        
+        # [TRK-039] Epsilon-Greedy 探索路径
+        if random.random() < self._epsilon:
+            # 过滤掉声誉低于 0.4 的节点，防止恶意注入
+            eligible_for_exploration = [b for b in bids if b.get("reputation", 0.0) >= 0.4]
+            if eligible_for_exploration:
+                winner = random.choice(eligible_for_exploration)
+                _log.info("🎲 [Auctioneer] Exploration Path: Randomly selected %s (Rep: %.2f)", 
+                         winner.get("node_id"), winner.get("reputation"))
+                return winner
+
+        # 标准加权路径
         ranked_bids = []
         for bid in bids:
             reputation = bid.get("reputation", 0.0)
@@ -74,7 +91,7 @@ class TaskAuctioneer:
         ranked_bids.sort(key=lambda x: x[0], reverse=True)
         winner = ranked_bids[0][1]
         
-        _log.info("🏆 [Auctioneer] Selected winner: %s (Score: %.2f)", 
+        _log.info("🏆 [Auctioneer] Standard Path: Selected winner %s (Score: %.2f)", 
                  winner.get("node_id"), ranked_bids[0][0])
         return winner
 
