@@ -192,15 +192,20 @@ class HiveRouter(BaseGovernanceRouter):
         governance_scope = params.get("governance_scope", "family")
         if governance_scope != "cluster":
             return None
-        explicit_approval = bool(params.get("explicit_approval", False))
         consent_acknowledged = params.get("consent_acknowledged", False)
         approval_receipt = params.get("approval_receipt")
-        has_receipt = isinstance(approval_receipt, str) and bool(approval_receipt)
-        if explicit_approval or (consent_acknowledged is True and has_receipt):
+        has_receipt = isinstance(approval_receipt, str) and bool(approval_receipt.strip())
+        if consent_acknowledged is True and has_receipt:
             return None
+        action = str(params.get("action", "") or "").strip()
+        resource_uri = "bos://hive/federate"
+        if action:
+            resource_uri = f"{resource_uri}/{action}"
         return {
             "status": "approval_required",
             "proposal_id": f"hive-federate-{uuid.uuid4().hex[:12]}",
+            "requested_by": "governance:hive-federation",
+            "summary": f"Approval required for {resource_uri} ({governance_scope})",
             "approval_type": "governance",
             "governance_scope": "cluster",
             "required_fields": ["consent_acknowledged", "approval_receipt"],

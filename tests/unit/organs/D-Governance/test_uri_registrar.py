@@ -171,6 +171,8 @@ async def test_hive_federate_cluster_scope_returns_approval_required() -> None:
     )
 
     assert result["status"] == "approval_required"
+    assert result["requested_by"] == "governance:hive-federation"
+    assert result["summary"] == "Approval required for bos://hive/federate/init_round (cluster)"
     assert result["approval_type"] == "governance"
     assert result["governance_scope"] == "cluster"
     assert result["required_fields"] == ["consent_acknowledged", "approval_receipt"]
@@ -179,6 +181,29 @@ async def test_hive_federate_cluster_scope_returns_approval_required() -> None:
         "infrastructure/bos_daemon/control_plane.py"
     )
     assert result["ownership"]["ingress_surface"].endswith("governance/routes/hive.py")
+
+
+@pytest.mark.asyncio
+async def test_hive_federate_cluster_scope_does_not_bypass_receipt_with_explicit_approval() -> None:
+    router = _CapturingRouter()
+
+    governance_uri_registrar.register_governance_routes(router)
+    handler = router.routes["hive"]["federate"]
+
+    result = await handler(
+        "bos://hive/federate/init_round",
+        {
+            "participant_twin_ids": ["family-alpha", "family-beta"],
+            "governance_scope": "cluster",
+            "consent_acknowledged": True,
+            "explicit_approval": True,
+        },
+    )
+
+    assert result["status"] == "approval_required"
+    assert result["requested_by"] == "governance:hive-federation"
+    assert result["summary"] == "Approval required for bos://hive/federate/init_round (cluster)"
+    assert result["required_fields"] == ["consent_acknowledged", "approval_receipt"]
 
 
 @pytest.mark.asyncio
