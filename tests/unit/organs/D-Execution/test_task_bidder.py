@@ -66,3 +66,28 @@ def test_create_batch_bid(bidder, mock_economy):
     assert len(bids) == 2
     assert bids[0]["task_id"] == "t1"
     assert bids[1]["task_id"] == "t2"
+
+def test_dynamic_pricing_loss_loop(bidder, mock_economy):
+    """Verify price reduction after consecutive losses."""
+    rfp = {"eu_budget": 100.0}
+    
+    # Initial price
+    initial_price = bidder.calculate_bid_price(rfp)
+    
+    # 1st loss
+    bidder.record_loss()
+    assert bidder.calculate_bid_price(rfp) == initial_price
+    
+    # 2nd loss
+    bidder.record_loss()
+    assert bidder.calculate_bid_price(rfp) == initial_price
+    
+    # 3rd loss -> Price should drop by 5%
+    bidder.record_loss()
+    new_price = bidder.calculate_bid_price(rfp)
+    assert new_price < initial_price
+    assert pytest.approx(new_price, 0.01) == initial_price * 0.95
+    
+    # Win should reset price
+    bidder.record_win()
+    assert bidder.calculate_bid_price(rfp) == initial_price

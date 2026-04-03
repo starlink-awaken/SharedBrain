@@ -122,4 +122,26 @@ class TaskAuctioneer:
         """
         await asyncio.sleep(self._auction_window)
         bids = self._active_auctions.pop(task_id, [])
-        return self.select_winner(bids)
+        winner = self.select_winner(bids)
+        
+        # [TRK-039] 广播拍卖结果，帮助其他节点调整定价
+        if winner:
+            await self.broadcast_market_result(task_id, winner)
+            
+        return winner
+
+    async def broadcast_market_result(self, task_id: str, winner: Dict[str, Any]) -> None:
+        """
+        [TRK-039] 广播拍卖结果。
+        """
+        result_data = {
+            "type": "AUCTION_RESULT",
+            "task_id": task_id,
+            "winning_price": winner.get("bid_price"),
+            "winning_reputation": winner.get("reputation")
+        }
+        _log.info("📊 [Auctioneer] Broadcasting result for %s: Price %.2f", 
+                 task_id, result_data["winning_price"])
+        
+        from organs.D_Gateway.organs.p2p_discovery import get_p2p
+        await get_p2p().broadcast_rfp(result_data) # 复用广播接口
