@@ -13,10 +13,10 @@
 - [x] Task: TDD - Verify that high-reputation (4bdbb7f) nodes dominate the "External Wisdom" context.
 - [x] Task: Conductor - User Manual Verification .Phase 2: Integration' (Protocol in workflow.md)
 
-## Phase 3: Observability - The Wisdom Tab
-- [~] Task: Add `WisdomView` class to `bin/bos_cli/tui/app.py`.
-- [ ] Task: Implement the "Synapse Flash" notification logic in the TUI footer/header.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Visuals' (Protocol in workflow.md)
+## Phase 3: Observability - The Wisdom Tab [checkpoint: 2cd6dee]
+- [x] Task: Add `WisdomView` (2cd6dee) class to `bin/bos_cli/tui/app.py`.
+- [x] Task: Implement the "Synapse Flash" (2cd6dee) notification logic in the TUI footer/header.
+- [x] Task: Conductor - User Manual Verification .Phase 3 (2cd6dee): Visuals' (Protocol in workflow.md)
 
 ## Phase 4: Final Validation & Global Sync
 - [ ] Task: Create `demos/scenarios/scenario_e_swarm_association.py` demonstrating a node solving a problem using "borrowed" wisdom.
