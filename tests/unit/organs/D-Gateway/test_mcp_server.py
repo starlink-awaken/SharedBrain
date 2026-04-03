@@ -7,32 +7,54 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+import json
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
 
 @pytest.mark.asyncio
-async def test_mcp_server_listing_tools():
+async def test_mcp_server_listing_tools(tmp_path: Path):
     """Verify that BOS-MCP-Server lists available B-OS capabilities as tools."""
-    # This will be implemented in Phase 2
     try:
         from organs.D_Gateway.organs.mcp_server import BosMcpServer
     except ImportError:
         pytest.fail("BosMcpServer not implemented.")
 
+    config_dir = tmp_path / "skills"
+    config_dir.mkdir()
+    (config_dir / "fact-query.json").write_text(
+        json.dumps(
+            {
+                "id": "fact-query",
+                "name": "Query Facts",
+                "tools": [
+                    {
+                        "name": "query_fact",
+                        "description": "Query facts",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {"query": {"type": "string"}},
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
     server = BosMcpServer()
+    server._path_resolver = type(
+        "_ResolverStub",
+        (),
+        {"resolve": staticmethod(lambda _path: config_dir)},
+    )()
 
-    # Mock skill loader to return some dummy skills
-    mock_skills = [
-        {"id": "fact-query", "name": "Query Facts", "tools": [{"name": "query_fact"}]}
-    ]
+    tools = await server.list_tools()
 
-    with patch("nucleus.Z_Core.L0_Genome.skill_loader.SkillLoader.list_skills", return_value=mock_skills):
-        # We expect the server to expose these as MCP tools
-        tools = await server.list_tools()
-        assert len(tools) > 0
-        assert any(t.name == "query_fact" for t in tools)
+    assert len(tools) > 0
+    assert any(t.name == "query_fact" for t in tools)
 
 @pytest.mark.asyncio
 async def test_mcp_server_tool_execution():

@@ -225,6 +225,9 @@ def _check_workers() -> dict[str, Any]:
             "running": _api._local_worker._running,
             "active_tasks": len(_api._local_worker._tasks),
         }
+        info["worker_runtime_ready"] = bool(_api._local_worker._running)
+    else:
+        info["worker_runtime_ready"] = True
     return info
 
 
@@ -237,6 +240,7 @@ def _check_daemon_runtime(uptime_seconds: int) -> dict[str, Any]:
         "status": status,
         "uptime_seconds": uptime_seconds,
         "router": "ok" if router_inst is not None else "unavailable",
+        "router_ready": router_inst is not None,
         "session_manager": "ok" if session_mgr is not None else "unavailable",
     }
 

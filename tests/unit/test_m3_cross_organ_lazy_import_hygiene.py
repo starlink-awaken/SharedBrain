@@ -32,7 +32,7 @@ ALLOWED_CROSS_DOMAIN_IMPORTS = frozenset({
     # D-Execution -> D-KnowledgeIntegration: 知识注入集成
     ("organs/D-Execution/organs/engine/cli_avatar_worker.py", "organs.D_KnowledgeIntegration.services.context_injector"),
     # D-Governance -> D-Genesis: 进化循环集成
-    ("organs/D_Governance/organs/harvest_scheduler.py", "organs.D_Genesis.organs.autonomous_evolver"),
+    ("organs/D_Governance/organs/registry/harvest_scheduler.py", "organs.D_Genesis.organs.autonomous_evolver"),
     # D-Execution -> D-Monitoring: 拓扑图集成 (lazy import via importlib)
     ("organs/D-Execution/organs/engine/event_bus.py", "organs.D_Monitoring.organs.topology_graph"),
     # D-Harvest -> D-Execution: 事件类型与 EventBus BOSEvent 契约对齐
