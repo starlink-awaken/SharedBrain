@@ -3,8 +3,8 @@
 ## Phase 1: Persistence - State Checkpointing
 - [x] Task: Implement `StateSurgeon` (ff8bc47) helper in `nucleus/Z_Microkernel/infrastructure/instance_surgeon.py`.
     - [ ] Add `capture_state(instance)` and `restore_state(instance, data)` methods.
-- [ ] Task: Update `HotLoader` to use `capture_state` before performing an atomic swap.
-- [ ] Task: TDD - Verify that a class variable (e.g., `call_count`) survives a reload.
+- [x] Task: Update `HotLoader` (78d1e2a) to use `capture_state` before performing an atomic swap.
+- [x] Task: TDD - Verify that a class (78d1e2a) variable (e.g., `call_count`) survives a reload.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Persistence' (Protocol in workflow.md)
 
 ## Phase 2: Security - Federated Reputation
