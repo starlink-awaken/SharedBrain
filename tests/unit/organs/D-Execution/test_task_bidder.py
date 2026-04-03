@@ -1,0 +1,52 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+import pytest
+from unittest.mock import MagicMock, patch
+from organs.D_Execution.organs.bidder import TaskBidder
+
+@pytest.fixture
+def mock_economy():
+    with patch("organs.D_Economy.organs.energy_ledger.get_ledger") as mock:
+        mock.return_value.get_balance.return_value = 100.0
+        yield mock.return_value
+
+@pytest.fixture
+def bidder():
+    return TaskBidder(node_id="node-test")
+
+def test_evaluate_rfp_match(bidder):
+    """Verify RFP evaluation for capability match."""
+    rfp = {
+        "task_id": "task-1",
+        "capabilities": ["ML_Inference"],
+        "eu_budget": 50.0
+    }
+    
+    # Node has ML_Inference
+    bidder.add_capability("ML_Inference")
+    
+    match = bidder.evaluate_capability_match(rfp)
+    assert match == 1.0
+    
+    # RFP requires something node doesn't have
+    rfp_hard = {"task_id": "t2", "capabilities": ["Quantum_Compute"]}
+    assert bidder.evaluate_capability_match(rfp_hard) == 0.0
+
+def test_calculate_bid_price(bidder, mock_economy):
+    """Verify bid price calculation based on EU and load."""
+    rfp = {"eu_budget": 50.0}
+    
+    # Low load, high EU -> Lower price (more competitive)
+    price = bidder.calculate_bid_price(rfp, load=0.1)
+    assert price < 50.0
+    
+    # High load -> Higher price
+    high_price = bidder.calculate_bid_price(rfp, load=0.9)
+    assert high_price > price
