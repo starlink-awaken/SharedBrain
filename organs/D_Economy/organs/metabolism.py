@@ -10,11 +10,11 @@ import psutil
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
+except ImportError as exc:
+    raise RuntimeError(
+        "MetabolicMonitor requires BaseMembrane for metabolic enforcement; "
+        "refusing to degrade silently to a plain object."
+    ) from exc
 
 """
 ---
