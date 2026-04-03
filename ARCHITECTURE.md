@@ -93,6 +93,15 @@ These are not new root runtime domains. They are reviewable semantic seams cross
 - [vNext Layer Model](docs/20-architecture/40-vnext-layer-model.md) - Recommended formal layering with Coordination and Sovereign Lifeform overlays
 - [Omega Hive Routing](docs/20-architecture/epoch_omega_hive_routing.md) - Decentralized task orchestration and auction-based routing protocol (Epoch Omega)
 - [HIVE-CONTINUUM Contract Map](docs/20-architecture/41-hive-continuum-contract-map.md) - Contract routing for multimodal surfaces, continuity, federation, and legacy continuity
+
+## Hive Market Dynamics (Epoch Omega)
+
+SharedBrain B-OS utilizes a competitive auction model for distributed task orchestration. To maintain a healthy, diverse, and resilient swarm, the following market mechanisms are enforced:
+
+1.  **Epsilon-Greedy Fairness**: 5% of all tasks are awarded via randomized exploration to prevent node starvation and ensure swarm diversity.
+2.  **Reputation Floor**: Malicious or low-trust nodes (Reputation < 0.4) are strictly excluded from the exploration path.
+3.  **Adaptive Pricing**: Nodes implement loss-aversion feedback loops, automatically reducing Nectar bid prices after consecutive losses to remain competitive.
+4.  **Batch Orchestration**: Visions are bundled into multi-task RFPs to minimize DHT network pressure and optimize message efficiency.
 - [Semantic / Physical Mapping Matrix](docs/20-architecture/42-semantic-physical-mapping-matrix.md) - Controlled mapping registry for owner domains, truth objects, surfaces, and verification evidence
 
 ### Technical Blueprint
