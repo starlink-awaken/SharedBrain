@@ -19,8 +19,8 @@
 - [x] Task: Run the tuner (4065d72) and find the "Sweet Spot" for Weighted Fairness.
 - [x] Task: Conductor - User Manual Verification .Phase 3 (4065d72): Optimization' (Protocol in workflow.md)
 
-## Phase 4: Final Governance & TUI
-- [~] Task: Add "Market Weights" view to `bin/bos_cli/tui/app.py`.
-- [ ] Task: Final Regression: Run end-to-end `fulfill_vision_federated` with optimized weights.
-- [ ] Task: Update `ARCHITECTURE.md` with the new Market Governance model.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md)
+## Phase 4: Final Governance & TUI [checkpoint: a4aee4b]
+- [x] Task: Add "Market Weights" (a4aee4b) view to `bin/bos_cli/tui/app.py`.
+- [x] Task: Final Regression (a4aee4b): Run end-to-end `fulfill_vision_federated` with optimized weights.
+- [x] Task: Update `ARCHITECTURE.md` (a4aee4b) with the new Market Governance model.
+- [x] Task: Conductor - User Manual Verification .Phase 4 (a4aee4b): Synthesis' (Protocol in workflow.md)
