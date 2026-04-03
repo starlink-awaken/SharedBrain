@@ -5,8 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 TARGETS = (
-    "organs/D-Governance/organs/xai_framework.py",
-    "organs/D-Governance/organs/federated_learning.py",
+    "organs/D_Governance/organs/xai/xai_framework.py",
+    "organs/D_Governance/organs/governance/federation/federated_learning.py",
     "organs/D-Immunity/organs/quantum_safe_crypto.py",
     "organs/D-Immunity/organs/crypto_integration.py",
     "organs/D-Gateway/organs/edge_computing.py",

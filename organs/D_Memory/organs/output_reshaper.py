@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+import nucleus.Z_Microkernel.organs.organ_protocol as organ_protocol  # noqa: F401
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):

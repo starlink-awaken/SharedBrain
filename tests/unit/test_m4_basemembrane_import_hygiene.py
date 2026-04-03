@@ -10,11 +10,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 TARGETS = (
-    "organs/D-Governance/organs/ai_assisted_committee.py",
-    "organs/D-Governance/organs/approval_router.py",
-    "organs/D-Governance/organs/rl_cognitive_loop.py",
-    "organs/D-Governance/organs/self_contained_cognitive_loop.py",
-    "organs/D-Governance/organs/xai_framework.py",
+    "organs/D_Governance/organs/governance/consensus/ai_assisted_committee.py",
+    "organs/D_Governance/organs/voting/approval_router.py",
+    "organs/D_Governance/organs/cognitive/rl_cognitive_loop.py",
+    "organs/D_Governance/organs/cognitive/self_contained_cognitive_loop.py",
+    "organs/D_Governance/organs/xai/xai_framework.py",
     "organs/D-Logos/demo.py",
     "organs/D-Logos/organs/alignment_engine.py",
     "organs/D-Logos/organs/diff_analyzer.py",

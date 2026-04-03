@@ -61,7 +61,8 @@ class TestPathResolverFacade:
         facade = get_path_resolver()
         root = facade.get_project_root()
         assert root.is_absolute()
-        assert root.name == "SharedBrain"
+        assert (root / "nucleus").exists()
+        assert (root / "pyproject.toml").exists()
 
     def test_lazy_initialization(self):
         """Test lazy initialization of internal resolver."""
