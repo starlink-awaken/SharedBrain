@@ -1237,6 +1237,7 @@ def test_approval_pending_lists_memory_proposal_metadata(monkeypatch):
                 "params": {"archive_id": "archive-1", "blast_radius": "cluster"},
                 "approval_type": "legacy_continuity",
                 "governance_scope": "cluster",
+                "blast_radius": "cluster",
                 "required_fields": ["approval_receipt"],
                 "ownership": {
                     "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
@@ -1256,6 +1257,7 @@ def test_approval_pending_lists_memory_proposal_metadata(monkeypatch):
     assert payload["proposal"]["proposal_id"] == "proposal-memory-1"
     assert payload["proposal"]["requested_by"] == "memory:legacy-continuity"
     assert payload["proposal"]["approval_type"] == "legacy_continuity"
+    assert payload["proposal"]["blast_radius"] == "cluster"
     assert payload["proposal"]["required_fields"] == ["approval_receipt"]
     assert payload["proposal"]["ownership"]["ingress_surface"].endswith(
         "organs/D-Memory/organs/uri_registrar.py"

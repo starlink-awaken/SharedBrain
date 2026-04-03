@@ -282,6 +282,7 @@ def stage_router_approval_proposal(
 
     approval_type = str(approval_result.get("approval_type", ""))
     governance_scope = str(approval_result.get("governance_scope", ""))
+    blast_radius = str(approval_result.get("blast_radius", ""))
     required_fields = approval_result.get("required_fields", [])
     ownership = approval_result.get("ownership")
     ownership_payload = (
@@ -312,6 +313,7 @@ def stage_router_approval_proposal(
             "params": dict(params),
             "approval_type": approval_type,
             "governance_scope": governance_scope,
+            "blast_radius": blast_radius,
             "required_fields": list(required_fields) if isinstance(required_fields, list) else [],
             "ownership": ownership_payload,
         },
@@ -356,6 +358,7 @@ def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
         "uri": payload.get("uri", ""),
         "approval_type": payload.get("approval_type", ""),
         "governance_scope": payload.get("governance_scope", ""),
+        "blast_radius": payload.get("blast_radius", ""),
         "required_fields": list(payload.get("required_fields", []))
         if isinstance(payload.get("required_fields"), list)
         else [],

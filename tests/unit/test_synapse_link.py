@@ -487,6 +487,7 @@ class TestFederationCLI:
                         "uri": "bos://hive/federate/init_round",
                         "requested_by": "governance:hive-federation",
                         "approval_type": "governance",
+                        "governance_scope": "cluster",
                         "required_fields": ["consent_acknowledged", "approval_receipt"],
                     }
                 ],
@@ -504,6 +505,7 @@ class TestFederationCLI:
         assert "proposal-hive-1" in output
         assert "bos://hive/federate/init_round" in output
         assert "Approval type: governance" in output
+        assert "Scope: cluster" in output
         assert "Required fields: consent_acknowledged, approval_receipt" in output
 
     def test_handle_federation_approval_show_prints_result(
@@ -514,21 +516,22 @@ class TestFederationCLI:
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_get_pending_approval(proposal_id: str) -> dict:
-            assert proposal_id == "proposal-hive-1"
+            assert proposal_id == "proposal-memory-1"
             return {
                 "status": "success",
                 "proposal": {
-                    "proposal_id": proposal_id,
-                    "summary": "Approval required for bos://hive/federate/init_round (cluster)",
-                    "uri": "bos://hive/federate/init_round",
-                    "requested_by": "governance:hive-federation",
-                    "approval_type": "governance",
+                    "proposal_id": "proposal-memory-1",
+                    "summary": "Approval required for archive creation on cluster-scope legacy continuity",
+                    "uri": "bos://memory/archive",
+                    "requested_by": "memory:legacy-continuity",
+                    "approval_type": "legacy_continuity",
                     "governance_scope": "cluster",
-                    "required_fields": ["consent_acknowledged", "approval_receipt"],
+                    "blast_radius": "cluster",
+                    "required_fields": ["approval_receipt"],
                     "ownership": {
                         "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
                         "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
-                        "ingress_surface": "organs/D-Governance/organs/governance/routes/hive.py",
+                        "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
                     },
                 },
             }
@@ -536,16 +539,18 @@ class TestFederationCLI:
         monkeypatch.setattr(fed, "get_pending_approval", _fake_get_pending_approval)
 
         class _Args:
-            proposal_id = "proposal-hive-1"
+            proposal_id = "proposal-memory-1"
             json = False
 
         fed.handle_federation_approval_show(_Args())
 
         output = capsys.readouterr().out
-        assert "proposal-hive-1" in output
-        assert "governance:hive-federation" in output
-        assert "Approval type: governance" in output
-        assert "Required fields: consent_acknowledged, approval_receipt" in output
+        assert "proposal-memory-1" in output
+        assert "memory:legacy-continuity" in output
+        assert "Approval type: legacy_continuity" in output
+        assert "Scope: cluster" in output
+        assert "Blast radius: cluster" in output
+        assert "Required fields: approval_receipt" in output
         assert "Truth owner: organs/D-Governance/organs/voting/approval_router.py" in output
 
     def test_handle_federation_approval_pending_empty_is_generic(
