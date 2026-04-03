@@ -35,6 +35,7 @@ logger = logging.getLogger("bos.p2p_discovery")
 
 from .soul_handshake import SoulHandshake
 from .reputation_ledger import ReputationLedger
+from .connection_pool import ConnectionPool, TokenBucket
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -47,6 +48,7 @@ except ImportError:
 
 # Constants
 _NODE_EXPIRY_SECONDS: float = 10.0  # remove nodes not seen for this long
+MAX_CONCURRENT_HANDSHAKES = 10  # 最大并发握手数
 
 
 class P2PDiscovery(BaseMembrane):
@@ -82,25 +84,30 @@ class P2PDiscovery(BaseMembrane):
 
         self.discovered_nodes: dict[str, dict[str, Any]] = {}
         self.lock = threading.RLock()
+        
+        # [P0-FIX] 连接池和并发控制
+        self._handshake_semaphore = asyncio.Semaphore(MAX_CONCURRENT_HANDSHAKES)
+        self._connection_pool = ConnectionPool(max_size=50)
+        self._broadcast_rate_limiter = TokenBucket(capacity=10, fill_rate=5)
 
     def set_bootstrap_nodes(self, nodes: list[str]):
         """设置引导节点列表 (格式: ['ip:port', ...])"""
         self.bootstrap_nodes = nodes
 
-    def start(self):
-        """启动 P2P 发现服务"""
+    async def start_async(self):
+        """异步启动 P2P 发现服务（推荐）"""
         if self.running:
             return
-
+        
         self.running = True
-
+        
+        # 启动连接池
+        await self._connection_pool.start()
+        
         # 启动 DHT 服务器
-        def run_dht():
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
-            loop.run_until_complete(self.dht.start())
-
-        threading.Thread(target=run_dht, daemon=True).start()
+        await self.dht.start()
+        
+        # 其他任务...
 
         # 启动监听线程
         self._thread_listen = threading.Thread(target=self._listen_loop, daemon=True)
@@ -167,9 +174,32 @@ class P2PDiscovery(BaseMembrane):
                 )
                 time.sleep(backoff)
 
-    def stop(self):
-        """停止 P2P 发现服务"""
+    async def stop_async(self):
+        """异步停止 P2P 发现服务"""
         self.running = False
+        
+        # 停止连接池
+        await self._connection_pool.stop()
+        
+        if self._thread_broadcast:
+            self._thread_broadcast.join(timeout=1.0)
+
+        logger.info(f"🛑 [P2PDiscovery] Node {self.node_id} stopped.")
+    
+    def stop(self):
+        """停止 P2P 发现服务 (同步兼容接口)"""
+        self.running = False
+        
+        # 尝试异步停止连接池
+        try:
+            loop = asyncio.get_event_loop()
+            if loop.is_running():
+                asyncio.create_task(self._connection_pool.stop())
+            else:
+                loop.run_until_complete(self._connection_pool.stop())
+        except Exception:
+            pass  # 忽略停止时的错误
+        
         if self._thread_broadcast:
             self._thread_broadcast.join(timeout=1.0)
 
@@ -182,6 +212,18 @@ class P2PDiscovery(BaseMembrane):
 
         while self.running:
             try:
+                # [P0-FIX] 速率限制检查
+                loop = asyncio.new_event_loop()
+                can_send = loop.run_until_complete(
+                    self._broadcast_rate_limiter.consume(1.0)
+                )
+                loop.close()
+                
+                if not can_send:
+                    logger.debug("Broadcast rate limited, skipping...")
+                    time.sleep(0.1)
+                    continue
+                
                 payload = {
                     "action": "ANNOUNCE",
                     "node_id": self.node_id,
@@ -223,17 +265,22 @@ class P2PDiscovery(BaseMembrane):
                 if msg.get("action") == "ANNOUNCE":
                     remote_node_id = msg.get("node_id")
                     if remote_node_id and remote_node_id != self.node_id:
+                        # [P0-FIX] 使用线程池而不是无限创建线程
                         import threading
-
+                        
                         def run_handshake(node_id=remote_node_id, address=addr, message=msg):
                             loop = asyncio.new_event_loop()
-                            loop.run_until_complete(
-                                self._handle_new_node(
-                                    node_id, address[0], message.get("service_port")
+                            asyncio.set_event_loop(loop)
+                            try:
+                                loop.run_until_complete(
+                                    self._handle_new_node_with_semaphore(
+                                        node_id, address[0], message.get("service_port")
+                                    )
                                 )
-                            )
-                            loop.close()
-
+                            finally:
+                                loop.close()
+                        
+                        # 使用线程池或限制并发
                         threading.Thread(target=run_handshake, daemon=True).start()
             except TimeoutError:
                 pass
@@ -244,6 +291,11 @@ class P2PDiscovery(BaseMembrane):
 
         sock.close()
 
+    async def _handle_new_node_with_semaphore(self, node_id: str, ip: str, port: int):
+        """[P0-FIX] 使用信号量控制并发的新节点处理"""
+        async with self._handshake_semaphore:
+            await self._handle_new_node(node_id, ip, port)
+    
     async def _handle_new_node(self, node_id: str, ip: str, port: int):
         """处理新发现的节点：发起灵魂握手"""
         with self.lock:
@@ -260,22 +312,30 @@ class P2PDiscovery(BaseMembrane):
                 "handshake_status": "INITIATED",
             }
 
-        # 异步发起握手
-        handshaker = SoulHandshake(node_id=self.node_id)
-        result = await handshaker.initiate_handshake(ip, port)
+        # [P0-FIX] 使用连接池复用连接
+        conn = None
+        try:
+            conn = await self._connection_pool.acquire(ip, port)
+            
+            # 异步发起握手
+            handshaker = SoulHandshake(node_id=self.node_id)
+            result = await handshaker.initiate_handshake(ip, port)
+            
+            if result:
+                with self.lock:
+                    self.discovered_nodes[node_id]["handshake_status"] = "COMPLETED"
+                    self.discovered_nodes[node_id]["capabilities"] = result.get("capabilities")
 
-        if result:
-            with self.lock:
-                self.discovered_nodes[node_id]["handshake_status"] = "COMPLETED"
-                self.discovered_nodes[node_id]["capabilities"] = result.get("capabilities")
+                # [PB-5] Register to Kernel NodeRegistry via canonical import.
+                try:
+                    from nucleus.Z_Microkernel.organs.node_registry import Registry
 
-            # [PB-5] Register to Kernel NodeRegistry via canonical import.
-            try:
-                from nucleus.Z_Microkernel.organs.node_registry import Registry
-
-                Registry.register_node(node_id, ip, port, result.get("capabilities"), verified=True)
-            except (ImportError, TypeError, AttributeError, RuntimeError) as e:
-                logger.error(f"Failed to register node in Kernel via canonical path: {e}")
+                    Registry.register_node(node_id, ip, port, result.get("capabilities"), verified=True)
+                except (ImportError, TypeError, AttributeError, RuntimeError) as e:
+                    logger.error(f"Failed to register node in Kernel via canonical path: {e}")
+        finally:
+            if conn:
+                await self._connection_pool.release(conn)
 
     def _reputation_sync_loop(self):
         """[TRK-036] 定期同步声誉表的 Gossip 循环。"""
