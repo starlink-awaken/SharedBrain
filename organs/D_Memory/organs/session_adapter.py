@@ -12,6 +12,14 @@ import logging
 from enum import Enum
 from typing import Protocol
 
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError as exc:
+    raise RuntimeError(
+        "EnhancedSessionAdapter requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -45,14 +53,6 @@ try:
 except ImportError:
     from organs.D_Memory.organs.enhanced_session import EnhancedSession, SessionStatus
     from organs.D_Memory.organs.session_storage import RoleWorkerSession, SessionStorage
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            pass
 
 
 class EnhancedSessionAdapter(BaseMembrane):

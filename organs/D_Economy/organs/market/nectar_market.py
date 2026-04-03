@@ -10,10 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 
 @dataclass

@@ -622,8 +622,12 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
                     raise PermissionError(
                         f"Immunity Shield: Trace {trace_id} is quarantined. Operation {operation} blocked."
                     )
-        except (ImportError, KeyError, AttributeError):
-            pass
+        except (ImportError, KeyError, AttributeError) as exc:
+            _log.warning(
+                "Immunity Shield quarantine check unavailable for operation %s: %s",
+                operation,
+                exc,
+            )
 
         # 扣除代谢税
         self._deduct_metabolic_tax(0.1)

@@ -8,8 +8,11 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
+except ImportError as exc:
+    raise RuntimeError(
+        "BosConfig requires BaseMembrane; refusing to degrade silently "
+        "to an object fallback."
+    ) from exc
 
 """
 ---

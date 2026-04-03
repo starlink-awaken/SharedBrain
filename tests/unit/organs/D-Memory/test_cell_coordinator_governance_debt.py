@@ -76,3 +76,70 @@ async def test_coordinate_cognitive_loop_uses_governance_uri(monkeypatch) -> Non
     assert result["lessons_learned"] == [
         {"retrospective_id": "retro-1", "action": "recorded"}
     ]
+
+
+@pytest.mark.asyncio
+async def test_coordinate_cognitive_loop_rejects_empty_observation() -> None:
+    coordinator = CognitiveCellCoordinator(db_path=":memory:")
+
+    result = await coordinator.coordinate_cognitive_loop({})
+
+    assert result["iteration"] is None
+    assert result["error_type"] == "value_error"
+    assert result["error_source"] == "observation_validation"
+    assert "non-empty dict" in result["error"]
+
+
+def test_coerce_cognitive_iteration_rejects_missing_id() -> None:
+    with pytest.raises(ValueError, match="non-empty id"):
+        CognitiveCellCoordinator._coerce_cognitive_iteration(
+            {"outputs": {"act": {}, "learn": {}}}
+        )
+
+
+def test_coerce_cognitive_iteration_rejects_missing_act() -> None:
+    with pytest.raises(ValueError, match="act dict"):
+        CognitiveCellCoordinator._coerce_cognitive_iteration(
+            {"id": "iter-1", "outputs": {"learn": {}}}
+        )
+
+
+def test_coerce_cognitive_iteration_rejects_missing_learn() -> None:
+    with pytest.raises(ValueError, match="learn dict"):
+        CognitiveCellCoordinator._coerce_cognitive_iteration(
+            {"id": "iter-1", "outputs": {"act": {}}}
+        )
+
+
+@pytest.mark.asyncio
+async def test_coordinate_cognitive_loop_marks_missing_iteration_field() -> None:
+    coordinator = CognitiveCellCoordinator(db_path=":memory:")
+
+    class _MissingIterationRouter:
+        async def call(self, uri: str, params: dict[str, object]) -> dict[str, object]:  # noqa: ARG002
+            return {"status": "success"}
+
+    coordinator._governance_router = _MissingIterationRouter()
+    result = await coordinator.coordinate_cognitive_loop({"problem_type": "architecture"})
+
+    assert result["iteration"] is None
+    assert result["error_type"] == "value_error"
+    assert result["error_source"] == "route_response"
+    assert "include iteration" in result["error"]
+
+
+@pytest.mark.asyncio
+async def test_coordinate_cognitive_loop_marks_router_init_failure(monkeypatch) -> None:
+    coordinator = CognitiveCellCoordinator(db_path=":memory:")
+
+    def _explode() -> None:
+        raise RuntimeError("router unavailable")
+
+    monkeypatch.setattr(coordinator, "_get_governance_router", _explode)
+
+    result = await coordinator.coordinate_cognitive_loop({"problem_type": "architecture"})
+
+    assert result["iteration"] is None
+    assert result["error_type"] == "runtime_error"
+    assert result["error_source"] == "router_init"
+    assert "router unavailable" in result["error"]

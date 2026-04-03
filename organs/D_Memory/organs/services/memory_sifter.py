@@ -17,25 +17,22 @@ import json
 import logging
 import re
 import time
+from typing import TYPE_CHECKING
 
 import httpx
 
 from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
-from organs.D_Memory.organs.config import BosConfig
-from organs.D_Memory.organs.holo_memory import MNode
-from organs.D_Memory.organs.services.prompts import (
-    MEMORY_SIFTER_SYSTEM_PROMPT,
-    build_sifter_user_prompt,
-)
-from organs.D_Memory.organs.storage_dal import SQLiteError
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
+except ImportError as exc:
+    raise RuntimeError(
+        "MemorySifter requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            pass
+if TYPE_CHECKING:
+    from organs.D_Memory.organs.holo_memory import MNode
 
 
 _log = logging.getLogger(__name__)
@@ -48,6 +45,8 @@ class MemorySifter(BaseMembrane):
 
     def __init__(self, proxy_model: str = "qwen3.5:4b", ollama_url: str | None = None):
         super().__init__()
+        from organs.D_Memory.organs.config import BosConfig
+
         self.proxy_model = proxy_model
         self.ollama_url = ollama_url or BosConfig.OLLAMA_URL
         self.api_endpoint = f"{self.ollama_url}/api/chat"
@@ -58,6 +57,12 @@ class MemorySifter(BaseMembrane):
         candidates: list[MNode],
         context: MemorySovereigntyContext | None = None,
     ) -> list[MNode]:
+        from organs.D_Memory.organs.services.prompts import (
+            MEMORY_SIFTER_SYSTEM_PROMPT,
+            build_sifter_user_prompt,
+        )
+        from organs.D_Memory.organs.storage_dal import SQLiteError
+
         if not candidates:
             return []
         visible_candidates = (

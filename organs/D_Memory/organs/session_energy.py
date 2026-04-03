@@ -16,11 +16,11 @@ from typing import TYPE_CHECKING, Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            pass
+except ImportError as exc:
+    raise RuntimeError(
+        "SessionEnergyManager requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 if TYPE_CHECKING:

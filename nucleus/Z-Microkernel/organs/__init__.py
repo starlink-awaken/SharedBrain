@@ -84,31 +84,15 @@ try:
 except ImportError:
     CapabilityRegistry = None  # type: ignore
 
-# CognitiveBus is in D-Execution, import from bus module which handles it
-try:
-    from nucleus.Z_Microkernel.mesh.bus import CognitiveBus
-except ImportError:
-    CognitiveBus = None  # type: ignore
-
 # LLMAdapter is in D-Execution organ (symlink is broken)
 try:
     from nucleus.Z_Microkernel.mesh.synapse.adapters import LLMAdapter
 except ImportError:
     LLMAdapter = None  # type: ignore
 
-# SynapseHub is in D-Execution — ARCH-01: no upward import from Z-Microkernel.
-# Resolved at runtime via the D-Execution organ's own exports or DI container.
-SynapseHub = None  # type: ignore[assignment]
-
 # Backward compatibility imports - Orchestrator components
 from nucleus.Z_Microkernel.orchestrator.agent_daemon_base import AgentDaemonBase
 from nucleus.Z_Microkernel.orchestrator.role_execution_engine import RoleExecutionEngine
-
-# Lifecycle imports - bootloader is a symlink that may be broken
-try:
-    from nucleus.Z_Microkernel.orchestrator.lifecycle import Bootloader
-except ImportError:
-    Bootloader = None  # type: ignore
 
 try:
     from nucleus.Z_Microkernel.orchestrator.lifecycle import MetabolicWatchdog
@@ -131,17 +115,6 @@ try:
 except ImportError:
     OpenCodeWorker = None  # type: ignore
 
-try:
-    from nucleus.Z_Microkernel.orchestrator.workers import KiroAdapter
-except ImportError:
-    KiroAdapter = None  # type: ignore
-
-# Backward compatibility imports - Infrastructure components
-try:
-    from nucleus.Z_Microkernel.infrastructure.config import EnvResolver
-except ImportError:
-    EnvResolver = None  # type: ignore
-
 __all__ = [
     # Gateway components
     "BaseMembrane",
@@ -150,10 +123,8 @@ __all__ = [
     # Mesh components
     "SynapseRegistry",
     "SynapseRouter",
-    "SynapseHub",
     "LLMAdapter",
     "LLMSynapseAdapter",
-    "CognitiveBus",
     "NodeRegistry",
     "CapabilityRegistry",
     "A2AProtocol",
@@ -164,9 +135,5 @@ __all__ = [
     "CopilotWorker",
     "GeminiWorker",
     "OpenCodeWorker",
-    "KiroAdapter",
-    "Bootloader",
     "MetabolicWatchdog",
-    # Infrastructure components
-    "EnvResolver",
 ]

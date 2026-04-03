@@ -40,21 +40,11 @@ _log = logging.getLogger(__name__)
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown") -> None:
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-
-        def initialize(self) -> None:
-            pass
-
-        def shutdown(self) -> None:
-            pass
-
-        def _deduct_metabolic_tax(self, amount: float = 1.0) -> None:
-            pass
+except ImportError as exc:
+    raise RuntimeError(
+        "NKSTaskPlanner requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 def _emit_event(event_type: str, payload: dict) -> bool:

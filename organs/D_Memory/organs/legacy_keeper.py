@@ -38,17 +38,12 @@ from enum import StrEnum
 from typing import Any
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
-
-    BaseMembrane = _BaseMembrane  # type: ignore[misc]
-except (ImportError, ModuleNotFoundError):
-
-    class BaseMembrane:  # type: ignore[no-redef, unused-argument]
-        def __init__(self, **_) -> None:
-            pass
-
-        def validate_internal_state(self) -> bool:
-            return True
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError as exc:
+    raise RuntimeError(
+        "LegacyKeeper requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 _log = logging.getLogger(__name__)

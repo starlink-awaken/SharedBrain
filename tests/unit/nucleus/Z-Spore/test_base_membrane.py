@@ -27,6 +27,7 @@ energy deduction, constraint checks, and membrane system initialization.
 """
 
 import importlib
+import logging
 import os
 import warnings
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -37,6 +38,7 @@ from nucleus.Z_Spore.init.base_membrane import (
     _SandboxManager,
     membrane_audit_hook,
 )
+from nucleus.Z_Spore.init.trace_context import _TRACE_CONTEXT
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -144,6 +146,34 @@ def test_call_returns_error_when_handler_raises(tmp_path):
     result = organ.call("raise")
     assert result["status"] == "error"
     assert "deliberate error" in result["message"]
+
+
+def test_immunity_shield_missing_dependency_logs_warning(tmp_path, caplog):
+    os.environ["BOS_ROOT"] = str(tmp_path)
+    organ = _ConcreteOrgan()
+    original_import = __import__
+
+    def _failing_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "organs.D_Immunity.organs.trace_analyzer":
+            raise ImportError("synthetic missing TraceAnalyzer")
+        return original_import(name, globals, locals, fromlist, level)
+
+    token = _TRACE_CONTEXT.set({"trace_id": "warning-trace"})
+    try:
+        with (
+            patch("builtins.__import__", side_effect=_failing_import),
+            patch.object(organ, "_deduct_metabolic_tax"),
+            caplog.at_level(logging.WARNING),
+        ):
+            result = organ.call("ping")
+    finally:
+        _TRACE_CONTEXT.reset(token)
+
+    assert result["status"] == "ok"
+    assert any(
+        "Immunity Shield quarantine check unavailable" in record.message
+        for record in caplog.records
+    )
 
 
 # ---------------------------------------------------------------------------

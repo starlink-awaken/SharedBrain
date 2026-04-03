@@ -14,19 +14,11 @@ from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-    class BaseMembrane:
-        metadata_path = ""
-
-        def __init__(self, **kw: object) -> None:
-            pass
-
-        def get_status(self) -> dict:
-            return {"status": "active"}
-
-        def health_check(self) -> bool:
-            return True
+except ImportError as exc:
+    raise RuntimeError(
+        "CircuitBreaker requires BaseMembrane; refusing to degrade silently "
+        "to an in-module stub."
+    ) from exc
 
 
 logger = logging.getLogger(__name__)
