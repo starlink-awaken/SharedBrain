@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 from nucleus.Z_Spore.interfaces.facade import (
-    ISecurity as ISecurity,  # TODO(ARCH): migrate to BOS-URI
+    ISecurity as ISecurity,  # ARCH-DEBT(TRK-BOS-URI): 暂通过直接 import，待 bos://kernel/security/interface 就绪后迁移
 )
 
 __all__ = ["ISecurity"]
