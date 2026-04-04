@@ -18,40 +18,40 @@ Keywords: [plugin, base, extension, interface]
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 class PluginBase(ABC):
     """所有BOS插件的基类
-    
+
     插件必须实现以下方法才能被BOS加载和管理：
     - initialize: 插件初始化
     - shutdown: 插件关闭清理
     """
-    
+
     @abstractmethod
     def initialize(self, config: dict[str, Any]) -> None:
         """使用配置初始化插件
-        
+
         Args:
             config: 插件配置字典，来自bos.yaml或数据库
-            
+
         Raises:
             PluginInitError: 初始化失败时抛出
         """
         ...
-    
+
     @abstractmethod
     def shutdown(self) -> None:
         """干净地关闭插件
-        
+
         释放所有资源，关闭连接，确保可以安全卸载
         """
         ...
-    
-    def get_metadata(self) -> Dict[str, Any]:
+
+    def get_metadata(self) -> dict[str, Any]:
         """获取插件元数据 (可选重写)
-        
+
         Returns:
             包含插件信息的字典，如名称、版本、作者等
         """
