@@ -23,6 +23,7 @@ from __future__ import annotations
 Extended unit tests for P2PDiscovery — covers node management, get_discovered_nodes,
 stop logic, and the _handle_new_node coroutine.
 """
+import asyncio
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -179,6 +180,25 @@ class TestHandleNewNode:
 
         assert "nodeB" in d.discovered_nodes
         assert d.discovered_nodes["nodeB"]["handshake_status"] == "COMPLETED"
+
+    @pytest.mark.asyncio
+    async def test_successful_handshake_does_not_wait_for_acquire_timeout(self):
+        d = _make_discovery()
+        mock_handshaker = MagicMock()
+        mock_handshaker.initiate_handshake = AsyncMock(
+            return_value={"capabilities": '{"compute": ["python_exec"]}'}
+        )
+
+        with patch(
+            "organs.D_Gateway.organs.p2p_discovery.SoulHandshake",
+            return_value=mock_handshaker,
+        ):
+            await asyncio.wait_for(
+                d._handle_new_node("nodeFast", "10.0.0.8", 9007),
+                timeout=0.5,
+            )
+
+        assert "nodeFast" in d.get_discovered_nodes()
 
     @pytest.mark.asyncio
     async def test_failed_handshake_status_remains_initiated(self):

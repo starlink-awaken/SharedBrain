@@ -130,8 +130,15 @@ class ConnectionPool:
             for conn_id, conn in self._pool.items():
                 if not conn.in_use and conn.host == host and conn.port == port:
                     return conn
-        
-        # 检查是否有可用的通用连接槽
+
+            if len(self._pool) < self.max_size:
+                self._counter += 1
+                conn_id = f"conn-{self._counter}"
+                conn = Connection(id=conn_id, host=host, port=port)
+                self._pool[conn_id] = conn
+                return conn
+
+        # 连接池已满时，等待可复用的连接槽
         try:
             conn_id = await asyncio.wait_for(
                 self._available.get(),
@@ -144,19 +151,7 @@ class ConnectionPool:
                     conn.port = port
                     return conn
         except asyncio.TimeoutError:
-            pass
-        
-        # 创建新连接
-        async with self._lock:
-            self._counter += 1
-            conn_id = f"conn-{self._counter}"
-            conn = Connection(
-                id=conn_id,
-                host=host,
-                port=port
-            )
-            self._pool[conn_id] = conn
-            return conn
+            raise
     
     async def _cleanup_loop(self) -> None:
         """清理过期连接的后台任务"""

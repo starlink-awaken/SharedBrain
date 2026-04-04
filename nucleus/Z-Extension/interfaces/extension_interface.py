@@ -18,13 +18,13 @@ Keywords: [extension, manifest, interface, metadata]
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 @dataclass
 class ExtensionManifest:
     """描述BOS扩展的清单
-    
+
     Attributes:
         name: 扩展名称 (唯一标识)
         version: 语义化版本号 (如 "1.0.0")
@@ -35,26 +35,26 @@ class ExtensionManifest:
         license: 许可证
         min_bos_version: 最低BOS版本要求
     """
-    
+
     name: str
     version: str
     entry_point: str
-    dependencies: List[str] = field(default_factory=list)
+    dependencies: list[str] = field(default_factory=list)
     description: str = ""
     author: str = ""
     license: str = "MIT"
     min_bos_version: str = "11.0.0"
-    
+
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ExtensionManifest:
         """从字典创建清单对象
-        
+
         Args:
             data: 包含清单字段的字典
-            
+
         Returns:
             ExtensionManifest实例
-            
+
         Raises:
             ValueError: 缺少必需字段时
         """
@@ -62,7 +62,7 @@ class ExtensionManifest:
         for field_name in required:
             if field_name not in data:
                 raise ValueError(f"Missing required field: {field_name}")
-        
+
         return cls(
             name=data["name"],
             version=data["version"],
@@ -73,10 +73,10 @@ class ExtensionManifest:
             license=data.get("license", "MIT"),
             min_bos_version=data.get("min_bos_version", "11.0.0"),
         )
-    
+
     def to_dict(self) -> dict[str, Any]:
         """转换为字典格式
-        
+
         Returns:
             包含所有字段的字典
         """
@@ -95,23 +95,23 @@ class ExtensionManifest:
 @dataclass
 class ExtensionCapability:
     """扩展能力声明
-    
+
     描述扩展提供的具体功能和能力
     """
-    
+
     capability_type: str
     description: str
-    schema: Optional[Dict[str, Any]] = None
+    schema: dict[str, Any] | None = None
 
 
-@dataclass  
+@dataclass
 class ExtensionHealth:
     """扩展健康状态
-    
+
     运行时健康检查结果
     """
-    
+
     status: str  # "healthy", "degraded", "unhealthy"
     message: str
     last_check: str
-    metrics: Dict[str, Any] = field(default_factory=dict)
+    metrics: dict[str, Any] = field(default_factory=dict)
