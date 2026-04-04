@@ -32,7 +32,7 @@ jobs:
 
       - name: Run Authority Audit
         run: |
-          python3 bin/devtools/authority_audit.py --conflicts --constraints --format json > audit_result.json
+          python3 bin/devtools/governance/auditors/authority_auditor.py --conflicts --constraints --format json > audit_result.json
 
       - name: Upload audit results
         if: always()
@@ -43,7 +43,7 @@ jobs:
 
       - name: Check for critical issues
         run: |
-          python3 bin/devtools/authority_audit.py --conflicts --constraints
+          python3 bin/devtools/governance/auditors/authority_auditor.py --conflicts --constraints
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::warning::Authority audit found issues. Please review the results."

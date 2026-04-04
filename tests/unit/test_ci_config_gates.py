@@ -22,7 +22,9 @@ PYPROJECT = ROOT / "pyproject.toml"
 CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 ARCHITECTURE_GOVERNANCE_YML = WORKFLOWS_DIR / "architecture-governance.yml"
+AUTHORITY_AUDIT_YML = WORKFLOWS_DIR / "authority-audit.yml"
 REGRESSION_YML = WORKFLOWS_DIR / "regression.yml"
+BASE_REQUIREMENTS = ROOT / "requirements" / "base.txt"
 
 
 def _load_pyproject() -> dict:
@@ -168,4 +170,32 @@ def test_architecture_governance_cli_jobs_install_python_dependencies_first() ->
     assert missing_install_steps == [], (
         "architecture-governance jobs invoking governance.py must install dependencies first: "
         + ", ".join(missing_install_steps)
+    )
+
+
+def test_base_requirements_use_python_frontmatter_package() -> None:
+    """Base requirements must depend on the published python-frontmatter package."""
+    requirement_lines = [
+        line.strip()
+        for line in BASE_REQUIREMENTS.read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+
+    assert any(line.startswith("python-frontmatter") for line in requirement_lines), (
+        "requirements/base.txt must install python-frontmatter explicitly"
+    )
+    assert not any(line.startswith("frontmatter") for line in requirement_lines), (
+        "requirements/base.txt must not reference the unpublished frontmatter package name"
+    )
+
+
+def test_authority_audit_workflow_references_existing_cli_script() -> None:
+    """Authority audit workflow commands must point at a real CLI entrypoint."""
+    workflow_text = AUTHORITY_AUDIT_YML.read_text()
+    script_paths = re.findall(r"python3?\s+(bin/\S*authority_audit\w*\.py)", workflow_text)
+
+    assert script_paths, "authority-audit workflow must invoke an authority audit CLI script"
+    missing_paths = [script_path for script_path in script_paths if not (ROOT / script_path).exists()]
+    assert missing_paths == [], (
+        "authority-audit workflow references missing CLI script paths: " + ", ".join(missing_paths)
     )

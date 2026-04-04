@@ -36,7 +36,7 @@ This tool audits the Authority field in markdown files to ensure:
 5. Upstream files comply with their own constraints
 
 Usage:
-    python bin/devtools/authority_audit.py [options]
+    python bin/devtools/governance/auditors/authority_auditor.py [options]
 
 Options:
     --format    Output format: text, tree, json (default: text)

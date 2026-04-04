@@ -126,7 +126,7 @@ Full catalog: [`docs/50-reference/52-devtools-catalog.md`](../docs/50-reference/
 | `governance/adr_manager.py` | `python bin/devtools/governance/adr_manager.py` | Architecture |
 | `compile_rules.py` | `python bin/devtools/rules/compile_rules.py` | Architecture |
 | `rule_validator.py` | `./bin/bos dev validate` | Architecture |
-| `authority_audit.py` | `./bin/bos dev audit` | Architecture |
+| `governance/auditors/authority_auditor.py` | `./bin/bos dev audit` | Architecture |
 | `scan_hardcoded_paths.py` | `./bin/bos dev scan` | Code Quality |
 | `convert_print_to_log.py` | `python bin/devtools/convert_print_to_log.py` | Code Quality |
 | `repair_metadata_wrappers.py` | `python bin/devtools/repair_metadata_wrappers.py` | Code Quality |
