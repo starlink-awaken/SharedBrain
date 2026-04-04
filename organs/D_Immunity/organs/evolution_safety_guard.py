@@ -240,7 +240,10 @@ class EvolutionSafetyGuard:
 """
 # 在EvolutionAnalyzer后使用
 
-from organs.D_Genesis.organs.evolution_analyzer import EvolutionAnalyzer
+import importlib
+
+genesis_module = importlib.import_module("organs.D_Genesis.organs.evolution_analyzer")
+EvolutionAnalyzer = genesis_module.EvolutionAnalyzer
 from organs.D_Immunity.organs.evolution_safety_guard import EvolutionSafetyGuard, Action
 
 analyzer = EvolutionAnalyzer(collector)

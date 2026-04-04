@@ -11,11 +11,25 @@ Summary: 'TaskBidder: Evaluates RFPs and submits competitive bids for swarm task
 
 from __future__ import annotations
 
+import importlib
 import logging
 from typing import Any, List, Dict, Set
-from organs.D_Economy.organs.energy_ledger import get_ledger
 
 _log = logging.getLogger(__name__)
+
+
+def _get_ledger() -> Any | None:
+    try:
+        energy_module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        _log.info("⚠️ [Bidder] Energy ledger unavailable; using neutral balance. %s", exc)
+        return None
+
+    get_ledger = getattr(energy_module, "get_ledger", None)
+    if not callable(get_ledger):
+        _log.info("⚠️ [Bidder] Energy ledger module missing get_ledger(); using neutral balance.")
+        return None
+    return get_ledger()
 
 class TaskBidder:
     """
@@ -54,8 +68,8 @@ class TaskBidder:
         - [TRK-039] 历史胜率 (连续失败会降低价格)
         """
         budget = rfp.get("eu_budget", 10.0)
-        ledger = get_ledger()
-        balance = ledger.get_balance()
+        ledger = _get_ledger()
+        balance = ledger.get_balance() if ledger is not None else 100.0
         
         # 基础价格为预算的 80%
         base_price = budget * 0.8

@@ -1,5 +1,3 @@
-import pytest
-
 # ---
 # domain: D-Governance
 # layer: test
@@ -7,10 +5,9 @@ import pytest
 # ---
 from __future__ import annotations
 
-pytestmark = pytest.mark.skip(reason="Module not yet implemented (M4)")
-
-
 import pytest
+
+pytestmark = pytest.mark.skip(reason="Module not yet implemented (M4)")
 
 from organs.D_Governance.organs.collective_mind import (
     ConsensusMode,

@@ -47,7 +47,7 @@ def mock_index_manager(temp_db_paths, monkeypatch):
 
 
 @pytest.fixture
-async def mail_api(mock_index_manager):
+def mail_api(mock_index_manager):
     """Create a MailAPIRoutes instance for testing."""
     api = MailAPIRoutes()
     yield api
@@ -87,7 +87,7 @@ class TestOptimizedCache:
     """Tests for the OptimizedCache class."""
     
     @pytest.fixture
-    async def cache(self):
+    def cache(self):
         """Create a cache instance."""
         return OptimizedCache()
     
@@ -209,7 +209,7 @@ class TestMailAPIRoutes:
     """Tests for the MailAPIRoutes class."""
     
     @pytest.fixture
-    async def api_with_data(self, temp_db_paths, monkeypatch):
+    def api_with_data(self, temp_db_paths, monkeypatch):
         """Create API with test data."""
         monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.MAIL_DB_PATH", temp_db_paths["mail"])
         monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.FTS_DB_PATH", temp_db_paths["fts"])
@@ -240,7 +240,7 @@ class TestMailAPIRoutes:
     @pytest.mark.asyncio
     async def test_get_mail_today_performance(self, api_with_data):
         """Test that get_mail_today responds within target time."""
-        api = await api_with_data
+        api = api_with_data
         
         start = time.perf_counter()
         result = await api.get_mail_today()
@@ -255,7 +255,7 @@ class TestMailAPIRoutes:
     @pytest.mark.asyncio
     async def test_get_mail_today_caching(self, api_with_data):
         """Test that caching works for get_mail_today."""
-        api = await api_with_data
+        api = api_with_data
         
         # First call - cache miss
         result1 = await api.get_mail_today()
@@ -271,7 +271,7 @@ class TestMailAPIRoutes:
     @pytest.mark.asyncio
     async def test_get_mail_today_category_filter(self, api_with_data):
         """Test category filtering."""
-        api = await api_with_data
+        api = api_with_data
         
         work_result = await api.get_mail_today(category="work")
         personal_result = await api.get_mail_today(category="personal")
@@ -283,7 +283,7 @@ class TestMailAPIRoutes:
     @pytest.mark.asyncio
     async def test_get_thread(self, api_with_data):
         """Test getting a thread."""
-        api = await api_with_data
+        api = api_with_data
         
         result = await api.get_thread("thread_0")
         
@@ -295,7 +295,7 @@ class TestMailAPIRoutes:
     @pytest.mark.asyncio
     async def test_get_thread_not_found(self, api_with_data):
         """Test thread not found handling."""
-        api = await api_with_data
+        api = api_with_data
         
         result = await api.get_thread("nonexistent_thread")
         
@@ -305,7 +305,7 @@ class TestMailAPIRoutes:
     @pytest.mark.asyncio
     async def test_incremental_updates(self, api_with_data):
         """Test incremental update endpoint."""
-        api = await api_with_data
+        api = api_with_data
         
         one_hour_ago = time.time() - 3600
         result = await api.get_incremental_updates(since_timestamp=one_hour_ago)
@@ -317,7 +317,7 @@ class TestMailAPIRoutes:
     @pytest.mark.asyncio
     async def test_cache_invalidation(self, api_with_data):
         """Test cache invalidation."""
-        api = await api_with_data
+        api = api_with_data
         
         # Populate cache
         await api.get_mail_today()

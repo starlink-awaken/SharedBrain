@@ -37,7 +37,7 @@ async def test_broadcast_rfp(auctioneer, mock_p2p):
 
 @pytest.mark.asyncio
 async def test_select_winning_bid(auctioneer):
-    """Verify weighted selection algorithm."""
+    """Verify weighted selection algorithm on the deterministic standard path."""
     bids = [
         {
             "node_id": "node-alpha",
@@ -52,12 +52,10 @@ async def test_select_winning_bid(auctioneer):
             "capability_match": 0.8
         }
     ]
-    
-    # Algorithm: Score = (Reputation * 0.5) + (1 / BidPrice * 0.3) + (CapabilityMatch * 0.2)
-    # Alpha: (0.9 * 0.5) + (1/10 * 0.3) + (1.0 * 0.2) = 0.45 + 0.03 + 0.2 = 0.68
-    # Beta: (0.6 * 0.5) + (1/5 * 0.3) + (0.8 * 0.2) = 0.3 + 0.06 + 0.16 = 0.52
-    
-    winner = auctioneer.select_winner(bids)
+
+    with patch("random.random", return_value=0.5):
+        winner = auctioneer.select_winner(bids)
+
     assert winner["node_id"] == "node-alpha"
 
 @pytest.mark.asyncio

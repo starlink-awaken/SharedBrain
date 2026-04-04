@@ -46,6 +46,14 @@ class _AllSourcesRegistryLike(Protocol):
     def get_source(self, source_id: str) -> _HarvestSourceLike | None: ...
 
 
+def _safe_source_label(source: _HarvestSourceLike) -> str:
+    """Return a stable source label for error reporting."""
+    try:
+        return str(source.source_id)
+    except _HARVEST_RUNTIME_ERRORS as exc:
+        return str(exc) or "<unknown source>"
+
+
 def handle_harvest_run(args: argparse.Namespace) -> None:
     """运行知识收割任务
 
@@ -166,7 +174,7 @@ def _run_harvest_all(registry: _AllSourcesRegistryLike, markdown_storage: object
             _run_harvest_single(source.source_id, registry, markdown_storage)
             success_count += 1
         except _HARVEST_RUNTIME_ERRORS as exc:
-            click.echo(f"  [错误] {source.source_id}: {exc}")
+            click.echo(f"  [错误] {_safe_source_label(source)}: {exc}")
 
     click.echo(f"\n收割完成: {success_count}/{len(enabled_sources)} 成功")
 
