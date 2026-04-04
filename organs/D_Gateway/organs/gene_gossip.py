@@ -11,11 +11,11 @@ Summary: 'GeneGossipTransmitter: Trust-aware P2P broadcasting of evolved logic.'
 
 from __future__ import annotations
 
-import logging
 import asyncio
-from typing import Any, List, Optional
+import logging
+from typing import Any
+
 from .reputation_ledger import ReputationLedger
-from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
 
 _log = logging.getLogger(__name__)
 
@@ -26,8 +26,8 @@ class GeneGossipTransmitter:
     """
 
     def __init__(
-        self, 
-        ledger: Optional[ReputationLedger] = None, 
+        self,
+        ledger: ReputationLedger | None = None,
         dht: Any = None,
         min_reputation: float = 0.7
     ):
@@ -35,7 +35,7 @@ class GeneGossipTransmitter:
         self._dht = dht
         self._min_reputation = min_reputation
 
-    async def broadcast_gene(self, package: GenePackage) -> int:
+    async def broadcast_gene(self, package: Any) -> int:
         """
         寻找高声誉邻居并广播基因。
         Returns: 成功发送的节点数量。
@@ -46,7 +46,7 @@ class GeneGossipTransmitter:
 
         neighbors = await self._dht.get_neighbors()
         targets = []
-        
+
         for node_id in neighbors:
             score = self._ledger.get_score(node_id)
             if score >= self._min_reputation:
@@ -59,25 +59,21 @@ class GeneGossipTransmitter:
             return 0
 
         _log.info("🧬 [Gossip] Broadcasting gene to %d targets...", len(targets))
-        
+
         results = await asyncio.gather(
             *[self._send_to_peer(node_id, package) for node_id in targets],
             return_exceptions=True
         )
-        
+
         success_count = sum(1 for r in results if r is True)
         return success_count
 
-    async def _send_to_peer(self, node_id: str, package: GenePackage) -> bool:
+    async def _send_to_peer(self, node_id: str, package: Any) -> bool:
         """
         通过 P2P 传输层发送基因包。
         (实际实现将调用 D_Gateway 的 transport 接口)
         """
-        try:
-            # TODO: 实现真正的 P2P 发送逻辑
-            # 目前在测试中会被 mock 覆盖
-            _log.info("📤 [Gossip] Sending package to %s", node_id)
-            return True
-        except Exception as e:
-            _log.error("❌ [Gossip] Failed to send to %s: %s", node_id, e)
-            return False
+        # TODO: 实现真正的 P2P 发送逻辑
+        # 目前在测试中会被 mock 覆盖
+        _log.info("📤 [Gossip] Sending package to %s", node_id)
+        return True

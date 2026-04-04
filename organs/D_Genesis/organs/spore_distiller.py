@@ -19,10 +19,33 @@ import re
 from pathlib import Path
 from typing import Any
 
-from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+
+
+class PathResolver:
+    """Topology-safe adapter for genome path resolution."""
+
+    @staticmethod
+    def resolve_db(domain: str, db_name: str) -> str:
+        return get_path_resolver().resolve_db(domain, db_name)
+
+    @staticmethod
+    def get_root() -> str:
+        return str(get_path_resolver().get_project_root())
+
+
+def _load_gene_package_cls() -> type[Any]:
+    try:
+        gene_package_module = importlib.import_module("nucleus.Z_Core.L0_Genome.gene_package")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError("GenePackage unavailable") from exc
+    gene_package_cls = getattr(gene_package_module, "GenePackage", None)
+    if gene_package_cls is None:
+        raise AttributeError("gene_package module missing GenePackage")
+    return gene_package_cls
 
 
 class SporeDistiller(BaseMembrane):
@@ -499,19 +522,19 @@ class SporeDistiller(BaseMembrane):
 
         # 6. Swarm Broadcast (TRK-035 Gene Exchange)
         try:
-            from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
+            gene_package_cls = _load_gene_package_cls()
             transmitter_cls = self._load_gene_gossip_transmitter_class()
             if transmitter_cls is None:
                 raise ImportError("GeneGossipTransmitter unavailable")
             _log.info("📡 [Genesis] Broadcasting new gene '%s' to the swarm...", component_name)
-            package = GenePackage(
+            package = gene_package_cls(
                 source_code=code,
                 metadata={"name": component_name, "utility": utility_score, "origin": "local"}
             )
             transmitter = transmitter_cls()
             # Note: We run this in the background to not block the evolution loop
             asyncio.create_task(transmitter.broadcast_gene(package))
-        except (ImportError, Exception) as e:
+        except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.warning("⚠️ [Genesis] Swarm broadcast failed for '%s': %s", component_name, e)
 
         return {

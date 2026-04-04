@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 
-from nucleus.Z_Spore.engine.env_resolver import Config
+from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
 from organs.D_Genesis.organs.primordial_toolkit import Toolkit
 
 # =============================================================================
@@ -37,6 +37,14 @@ Constraint: "[!!] SEMANTIC_UPGRADE_SSOT"
 # 职责: 语义同化历史资产，强制执行结构化 Frontmatter 细胞膜，确保 SSOT 唯一真值。
 
 _log = logging.getLogger(__name__)
+
+
+class Config:
+    """Topology-safe adapter exposing the legacy root getter used by this organ."""
+
+    @staticmethod
+    def get_root():
+        return get_path_resolver().get_project_root()
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

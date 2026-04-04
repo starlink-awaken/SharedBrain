@@ -14,6 +14,8 @@ from __future__ import annotations
 import logging
 import sqlite3
 
+from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
+
 _log = logging.getLogger(__name__)
 
 class ReputationLedger:
@@ -24,8 +26,7 @@ class ReputationLedger:
 
     def __init__(self, db_path: str = None):
         if db_path is None:
-            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
-            self.db_path = str(PathResolver.resolve_db("gateway", "reputation.db"))
+            self.db_path = get_path_resolver().resolve_db("gateway", "reputation.db")
         else:
             self.db_path = db_path
 
@@ -110,14 +111,14 @@ class ReputationLedger:
         NewScore = LocalScore * 0.6 + PeerScore * 0.4
         """
         _log.info("📡 [Reputation] Syncing reputation table with peer: %s", peer_id)
-        
+
         for node_id, peer_score in peer_table.items():
             local_score = self.get_score(node_id)
-            
+
             # 计算加权分
             # 这里的逻辑是：我们信任自己的观察 (60%)，但也参考邻居的意见 (40%)
             consensus_score = (local_score * 0.6) + (peer_score * 0.4)
-            
+
             # 更新到数据库
             self._set_absolute_score(node_id, consensus_score, f"Sync from {peer_id}")
 
