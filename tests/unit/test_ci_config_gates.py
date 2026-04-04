@@ -11,6 +11,7 @@ meet the minimum thresholds required for an infrastructure project.
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -19,10 +20,17 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 PYPROJECT = ROOT / "pyproject.toml"
 CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
+WORKFLOWS_DIR = ROOT / ".github" / "workflows"
+ARCHITECTURE_GOVERNANCE_YML = WORKFLOWS_DIR / "architecture-governance.yml"
+REGRESSION_YML = WORKFLOWS_DIR / "regression.yml"
 
 
 def _load_pyproject() -> dict:
     return tomllib.loads(PYPROJECT.read_text())
+
+
+def _load_workflow(path: Path) -> dict:
+    return yaml.safe_load(path.read_text())
 
 
 # ── Coverage gate ───────────────────────────────────────────────────
@@ -110,3 +118,54 @@ def test_ci_typecheck_does_not_continue_on_error() -> None:
                     f"Job '{job_name}' step '{step_name}' has continue-on-error: true — "
                     "type failures must block merges"
                 )
+
+
+def test_setup_python_pip_cache_uses_explicit_dependency_paths() -> None:
+    """Pip caching must not recurse through the repo and symlink loops."""
+    workflow_paths = sorted(WORKFLOWS_DIR.glob("*.yml"))
+    missing_dependency_paths: list[str] = []
+
+    for workflow_path in workflow_paths:
+        text = workflow_path.read_text()
+        setup_python_blocks = re.findall(
+            r"(^[ \t]*-[ \t]+(?:name:.*\n[ \t]+)?uses:[ \t]*actions/setup-python@v5.*?)(?=^[ \t]*-[ \t]+(?:name|uses):|\Z)",
+            text,
+            flags=re.MULTILINE | re.DOTALL,
+        )
+        for index, block in enumerate(setup_python_blocks, start=1):
+            if re.search(r"cache:\s*[\"']pip[\"']", block) and "cache-dependency-path:" not in block:
+                missing_dependency_paths.append(f"{workflow_path.name}:setup-python-{index}")
+
+    assert missing_dependency_paths == [], (
+        "setup-python pip caching must set cache-dependency-path to avoid symlink-loop scans: "
+        + ", ".join(missing_dependency_paths)
+    )
+
+
+def test_regression_workflow_avoids_editable_install_from_repo_root() -> None:
+    """Editable installs currently fail because the repo is not packaged as a flat setuptools project."""
+    assert "pip install -e ." not in REGRESSION_YML.read_text(), (
+        "regression.yml must avoid editable installs from the repo root; install requirements explicitly"
+    )
+
+
+def test_architecture_governance_cli_jobs_install_python_dependencies_first() -> None:
+    """Jobs running governance.py must install Python dependencies before invoking the CLI."""
+    workflow = _load_workflow(ARCHITECTURE_GOVERNANCE_YML)
+    missing_install_steps: list[str] = []
+
+    for job_name, job_def in workflow.get("jobs", {}).items():
+        steps = job_def.get("steps", [])
+        for index, step in enumerate(steps):
+            if "governance.py" not in step.get("run", ""):
+                continue
+            prior_steps = steps[:index]
+            has_dependency_install = any("pip install" in prior_step.get("run", "") for prior_step in prior_steps)
+            if not has_dependency_install:
+                missing_install_steps.append(job_name)
+                break
+
+    assert missing_install_steps == [], (
+        "architecture-governance jobs invoking governance.py must install dependencies first: "
+        + ", ".join(missing_install_steps)
+    )
