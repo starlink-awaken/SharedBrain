@@ -110,7 +110,8 @@ class AuthorityAuditor:
 
         for md_file in self.root_dir.rglob("*.md"):
             # Skip hidden files and common ignore patterns
-            if any(part.startswith(".") for part in md_file.parts):
+            relative_parts = md_file.relative_to(self.root_dir).parts
+            if any(part.startswith(".") for part in relative_parts):
                 continue
 
             self._parse_file(md_file)
