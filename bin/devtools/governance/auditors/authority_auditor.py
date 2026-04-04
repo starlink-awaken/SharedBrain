@@ -103,10 +103,19 @@ class AuthorityAuditor:
         self.file_index: dict[str, str] = {}  # Maps filename to absolute path
         self.authority_graph: dict[str, list[str]] = defaultdict(list)  # child -> parents
         self.audit_result: AuditResult | None = None  # Store audit result
+        self._status_to_stderr = False
+
+    def set_status_to_stderr(self, enabled: bool) -> None:
+        """Route progress logs to stderr, preserving stdout for machine-readable output."""
+        self._status_to_stderr = enabled
+
+    def _status(self, message: str) -> None:
+        """Emit a progress or warning message."""
+        click.echo(message, err=self._status_to_stderr)
 
     def scan_files(self) -> None:
         """Scan all markdown files in the project."""
-        click.echo(f"🔍 Scanning files in {self.root_dir}...")
+        self._status(f"🔍 Scanning files in {self.root_dir}...")
 
         for md_file in self.root_dir.rglob("*.md"):
             # Skip hidden files and common ignore patterns
@@ -121,14 +130,14 @@ class AuthorityAuditor:
             filename = md_file.name
             self.file_index[filename] = str(md_file)
 
-        click.echo(f"✓ Found {len(self.files)} markdown files")
+        self._status(f"✓ Found {len(self.files)} markdown files")
 
     def _parse_file(self, file_path: Path) -> None:
         """Parse YAML frontmatter from a markdown file."""
         try:
             content = file_path.read_text(encoding="utf-8")
         except OSError as e:
-            click.echo(f"⚠️  Failed to read {file_path}: {e}")
+            self._status(f"⚠️  Failed to read {file_path}: {e}")
             return
 
         # Check for YAML frontmatter
@@ -266,7 +275,7 @@ class AuthorityAuditor:
 
     def build_graph(self) -> None:
         """Build the authority graph."""
-        click.echo("🔗 Building authority graph...")
+        self._status("🔗 Building authority graph...")
 
         for file_path, file_info in self.files.items():
             if file_info.has_authority and file_info.authority:
@@ -287,11 +296,11 @@ class AuthorityAuditor:
                                     self.authority_graph[file_path].append(rel_path)
                                     break
 
-        click.echo(f"✓ Built graph with {len(self.authority_graph)} authority links")
+        self._status(f"✓ Built graph with {len(self.authority_graph)} authority links")
 
     def detect_circular_dependencies(self) -> list[list[str]]:
         """Detect circular dependencies using DFS."""
-        click.echo("🔄 Detecting circular dependencies...")
+        self._status("🔄 Detecting circular dependencies...")
 
         visited: set[str] = set()
         recursion_stack: set[str] = set()
@@ -320,9 +329,9 @@ class AuthorityAuditor:
                 dfs(node, [])
 
         if cycles:
-            click.echo(f"⚠️  Found {len(cycles)} circular dependencies")
+            self._status(f"⚠️  Found {len(cycles)} circular dependencies")
         else:
-            click.echo("✓ No circular dependencies found")
+            self._status("✓ No circular dependencies found")
 
         return cycles
 
@@ -340,7 +349,7 @@ class AuthorityAuditor:
 
     def find_orphan_nodes(self) -> list[str]:
         """Find files that cannot trace back to any root node."""
-        click.echo("🏝️  Finding orphan nodes...")
+        self._status("🏝️  Finding orphan nodes...")
 
         roots = self.find_root_nodes()
         reachable: set[str] = set()
@@ -364,9 +373,9 @@ class AuthorityAuditor:
         orphans = [f for f in self.files if f not in reachable]
 
         if orphans:
-            click.echo(f"⚠️  Found {len(orphans)} orphan nodes")
+            self._status(f"⚠️  Found {len(orphans)} orphan nodes")
         else:
-            click.echo("✓ No orphan nodes found")
+            self._status("✓ No orphan nodes found")
 
         return orphans
 
@@ -400,7 +409,7 @@ class AuthorityAuditor:
 
     def detect_authority_conflicts(self) -> list[tuple[str, list[str]]]:
         """Detect conflicts between multiple authorities in a file."""
-        click.echo("🔍 Detecting authority conflicts...")
+        self._status("🔍 Detecting authority conflicts...")
 
         conflicts: list[tuple[str, list[str]]] = []
 
@@ -444,15 +453,15 @@ class AuthorityAuditor:
                         auth_types.append(auth_type)
 
         if conflicts:
-            click.echo(f"⚠️  Found {len(conflicts)} potential authority conflicts")
+            self._status(f"⚠️  Found {len(conflicts)} potential authority conflicts")
         else:
-            click.echo("✓ No authority conflicts found")
+            self._status("✓ No authority conflicts found")
 
         return conflicts
 
     def validate_constraint_propagation(self) -> list[tuple[str, str, str]]:
         """Validate that files comply with upstream constraints."""
-        click.echo("📜 Validating constraint propagation...")
+        self._status("📜 Validating constraint propagation...")
 
         violations: list[tuple[str, str, str]] = []
 
@@ -518,20 +527,20 @@ class AuthorityAuditor:
                         )
 
         if violations:
-            click.echo(f"⚠️  Found {len(violations)} constraint violations")
+            self._status(f"⚠️  Found {len(violations)} constraint violations")
         else:
-            click.echo("✓ No constraint violations found")
+            self._status("✓ No constraint violations found")
 
         return violations
 
     def generate_graphviz(self, output_path: str = "authority_graph.dot") -> str:
         """Generate Graphviz visualization of authority graph."""
-        click.echo(f"🎨 Generating Graphviz visualization: {output_path}")
+        self._status(f"🎨 Generating Graphviz visualization: {output_path}")
 
         try:
             from graphviz import Digraph
         except ImportError:
-            click.echo("⚠️  Graphviz not installed. Install with: pip install graphviz")
+            self._status("⚠️  Graphviz not installed. Install with: pip install graphviz")
             return ""
 
         # Create graph
@@ -563,10 +572,10 @@ class AuthorityAuditor:
         # Render graph
         try:
             output_file = dot.render(output_path, cleanup=True, format="png")
-            click.echo(f"✓ Graphviz visualization saved to: {output_file}")
+            self._status(f"✓ Graphviz visualization saved to: {output_file}")
             return output_file
         except OSError as e:
-            click.echo(f"⚠️  Failed to render Graphviz: {e}")
+            self._status(f"⚠️  Failed to render Graphviz: {e}")
             return ""
 
     def _get_node_color(self, file_type: str, layer: str) -> str:
@@ -584,7 +593,7 @@ class AuthorityAuditor:
 
     def auto_fix_broken_references(self) -> list[str]:
         """Attempt to auto-fix broken authority references."""
-        click.echo("🔧 Auto-fixing broken references...")
+        self._status("🔧 Auto-fixing broken references...")
 
         fixed: list[str] = []
 
@@ -602,7 +611,7 @@ class AuthorityAuditor:
                 correct_path = similar_files[0]
                 self._update_authority(file_info.path, correct_path)
                 fixed.append(file_path)
-                click.echo(f"  ✓ Fixed: {file_path} -> {correct_path}")
+                self._status(f"  ✓ Fixed: {file_path} -> {correct_path}")
             elif len(similar_files) > 1:
                 # Multiple matches - pick the most likely
                 # Prefer files in same directory structure
@@ -613,13 +622,13 @@ class AuthorityAuditor:
                     if auth_parts[:-1] == similar_parts[:-1]:
                         self._update_authority(file_info.path, similar)
                         fixed.append(file_path)
-                        click.echo(f"  ✓ Fixed: {file_path} -> {similar}")
+                        self._status(f"  ✓ Fixed: {file_path} -> {similar}")
                         break
 
         if fixed:
-            click.echo(f"✓ Auto-fixed {len(fixed)} broken references")
+            self._status(f"✓ Auto-fixed {len(fixed)} broken references")
         else:
-            click.echo("ℹ️  No broken references could be auto-fixed")
+            self._status("ℹ️  No broken references could be auto-fixed")
 
         return fixed
 
@@ -637,7 +646,7 @@ class AuthorityAuditor:
 
             Path(file_path).write_text(new_content, encoding="utf-8")
         except (ImportError, re.error) as e:
-            click.echo(f"⚠️  Failed to update authority in {file_path}: {e}")
+            self._status(f"⚠️  Failed to update authority in {file_path}: {e}")
 
     def audit(self) -> AuditResult:
         """Run full authority audit."""
@@ -877,6 +886,7 @@ def main():
 
     # Run audit
     auditor = AuthorityAuditor(root_dir)
+    auditor.set_status_to_stderr(args.format == "json")
     result = auditor.audit()
 
     # Generate Graphviz if requested
@@ -887,8 +897,8 @@ def main():
     if args.fix:
         fixed = auditor.auto_fix_broken_references()
         if fixed:
-            click.echo(f"\n🔧 Auto-fixed {len(fixed)} broken references")
-            click.echo("   Run audit again to see updated results")
+            auditor._status(f"\n🔧 Auto-fixed {len(fixed)} broken references")
+            auditor._status("   Run audit again to see updated results")
 
     # Print results
     print_result(result, args.format, args.verbose)

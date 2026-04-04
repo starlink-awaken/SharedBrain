@@ -23,6 +23,8 @@ CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 ARCHITECTURE_GOVERNANCE_YML = WORKFLOWS_DIR / "architecture-governance.yml"
 AUTHORITY_AUDIT_YML = WORKFLOWS_DIR / "authority-audit.yml"
+DOC_ALIGNMENT_VERIFY_YML = WORKFLOWS_DIR / "doc-alignment-verify.yml"
+DOC_SYNC_YML = WORKFLOWS_DIR / "doc-sync.yml"
 LAYER_VALIDATION_YML = WORKFLOWS_DIR / "layer-validation.yml"
 REGRESSION_YML = WORKFLOWS_DIR / "regression.yml"
 BASE_REQUIREMENTS = ROOT / "requirements" / "base.txt"
@@ -232,6 +234,21 @@ def test_architecture_governance_adr_validation_installs_pyyaml() -> None:
     )
 
 
+def test_architecture_governance_adr_validation_installs_httpx() -> None:
+    """Voice-session anchor tests import llm_registry, which depends on httpx."""
+    workflow = _load_workflow(ARCHITECTURE_GOVERNANCE_YML)
+    adr_steps = workflow["jobs"]["adr-validation"]["steps"]
+    install_step = next(
+        (step for step in adr_steps if "install" in step.get("name", "").lower()),
+        None,
+    )
+
+    assert install_step is not None, "adr-validation must define an install step"
+    assert "httpx" in install_step.get("run", ""), (
+        "adr-validation install step must include httpx for voice-session anchor imports"
+    )
+
+
 def test_layer_validation_workflow_uses_python_313_or_newer() -> None:
     """Layer validation imports project modules that require Python 3.13+ syntax."""
     workflow = _load_workflow(LAYER_VALIDATION_YML)
@@ -256,4 +273,57 @@ def test_layer_validation_workflow_installs_base_requirements() -> None:
 
     assert any("pip install -r requirements/base.txt" in step.get("run", "") for step in prior_steps), (
         "layer-validation workflow must install requirements/base.txt before running validate_layer_isolation.py"
+    )
+
+
+def test_authority_audit_workflow_captures_json_before_failing_gate() -> None:
+    """Authority audit JSON export must not fail-fast when findings make the CLI exit nonzero."""
+    workflow = _load_workflow(AUTHORITY_AUDIT_YML)
+    run_step = next(step for step in workflow["jobs"]["audit"]["steps"] if step.get("name") == "Run Authority Audit")
+    script = run_step.get("run", "")
+
+    assert "set +e" in script, "authority-audit JSON export step must tolerate nonzero findings"
+    assert "GITHUB_OUTPUT" in script, "authority-audit JSON export step must persist the CLI exit code"
+    assert "--format json > audit_result.json" in script, (
+        "authority-audit JSON export step must still write audit_result.json"
+    )
+
+
+def test_doc_sync_workflow_installs_click_for_docs_alignment_cli() -> None:
+    """doc-sync workflow imports the docs_alignment package, which depends on click."""
+    workflow = _load_workflow(DOC_SYNC_YML)
+    steps = workflow["jobs"]["doc-sync-check"]["steps"]
+    run_index = next(
+        index for index, step in enumerate(steps) if "bin.devtools.docs_alignment.cli" in step.get("run", "")
+    )
+    prior_steps = steps[:run_index]
+
+    assert any("pip install" in step.get("run", "") and "click" in step.get("run", "") for step in prior_steps), (
+        "doc-sync workflow must install click before running the docs alignment CLI"
+    )
+
+
+def test_doc_alignment_workflow_uses_existing_docs_alignment_module_path() -> None:
+    """The doc alignment workflow must invoke the real package path that exists in this repo."""
+    workflow_text = DOC_ALIGNMENT_VERIFY_YML.read_text()
+
+    assert "python -m docs.tools.cli" not in workflow_text, (
+        "doc-alignment workflow must not reference the nonexistent docs.tools.cli module"
+    )
+    assert "python -m bin.devtools.docs_alignment.cli" in workflow_text, (
+        "doc-alignment workflow must use bin.devtools.docs_alignment.cli"
+    )
+
+
+def test_doc_alignment_workflow_installs_click_for_docs_alignment_cli() -> None:
+    """doc-alignment workflow imports the docs_alignment package, which depends on click."""
+    workflow = _load_workflow(DOC_ALIGNMENT_VERIFY_YML)
+    steps = workflow["jobs"]["verify-doc-alignment"]["steps"]
+    run_index = next(
+        index for index, step in enumerate(steps) if "bin.devtools.docs_alignment.cli" in step.get("run", "")
+    )
+    prior_steps = steps[:run_index]
+
+    assert any("pip install" in step.get("run", "") and "click" in step.get("run", "") for step in prior_steps), (
+        "doc-alignment workflow must install click before running the docs alignment CLI"
     )

@@ -29,11 +29,11 @@ from __future__ import annotations
 """文档对齐 CLI 工具 - O6 战役
 
 Usage:
-    python -m docs.tools.cli scan          # 扫描文档和代码
-    python -m docs.tools.cli diff          # 生成差异报告
-    python -m docs.tools.cli report        # 生成人类可读报告
-    python -m docs.tools.cli fix           # 自动修复
-    python -m docs.tools.cli verify        # CI 验证模式
+    python -m bin.devtools.docs_alignment.cli scan          # 扫描文档和代码
+    python -m bin.devtools.docs_alignment.cli diff          # 生成差异报告
+    python -m bin.devtools.docs_alignment.cli report        # 生成人类可读报告
+    python -m bin.devtools.docs_alignment.cli fix           # 自动修复
+    python -m bin.devtools.docs_alignment.cli verify        # CI 验证模式
 """
 
 import argparse
@@ -53,10 +53,10 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-    python -m docs.tools.cli scan --docs docs --code organs
-    python -m docs.tools.cli diff --output diff-report.json
-    python -m docs.tools.cli report --input diff-report.json --format markdown
-    python -m docs.tools.cli verify --threshold 90 --fail-on type_b
+    python -m bin.devtools.docs_alignment.cli scan --docs docs --code organs
+    python -m bin.devtools.docs_alignment.cli diff --output diff-report.json
+    python -m bin.devtools.docs_alignment.cli report --input diff-report.json --format markdown
+    python -m bin.devtools.docs_alignment.cli verify --threshold 90 --fail-on type_b
         """,
     )
     subparsers = parser.add_subparsers(dest="command", help="可用命令")
