@@ -350,7 +350,7 @@ def _apply_preset(preset_name: str, *, verbose: bool = False, json: bool = False
     bos_root = os.environ.get("BOS_ROOT", str(PROJECT_ROOT))
 
     try:
-        preset_data = loader.load_preset(preset_name)
+        loader.load_preset(preset_name)
     except (FileNotFoundError, ValueError) as exc:
         if not json:
             click.echo(click.style(f"  ⚠️  Preset error: {exc}", fg="red"))
@@ -634,9 +634,8 @@ def handle_init(args: argparse.Namespace) -> None:
         click.echo()
 
     # Cluster initialization
-    cluster_status = None
     if is_cluster:
-        cluster_status = _init_cluster_mode(
+        _init_cluster_mode(
             args, is_json=is_json, is_verbose=is_verbose, bootstrap_nodes=bootstrap_nodes,
         )
 

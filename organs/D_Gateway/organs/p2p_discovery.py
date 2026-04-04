@@ -328,9 +328,15 @@ class P2PDiscovery(BaseMembrane):
 
                 # [PB-5] Register to Kernel NodeRegistry via canonical import.
                 try:
-                    from nucleus.Z_Microkernel.organs.node_registry import Registry
+                    from nucleus.Z_Microkernel.mesh.discovery.node_registry import get_node_registry
 
-                    Registry.register_node(node_id, ip, port, result.get("capabilities"), verified=True)
+                    get_node_registry().register_node(
+                        node_id,
+                        ip,
+                        port,
+                        result.get("capabilities"),
+                        verified=True,
+                    )
                 except (ImportError, TypeError, AttributeError, RuntimeError) as e:
                     logger.error(f"Failed to register node in Kernel via canonical path: {e}")
         finally:

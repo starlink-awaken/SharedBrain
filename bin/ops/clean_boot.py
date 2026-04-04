@@ -9,21 +9,21 @@ Summary: 'Clean Boot: Wipes all databases and cell drafts for a fresh demonstrat
 ---
 """
 
-import os
 import shutil
-from pathlib import Path
+
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
 
 def clean_boot():
     print("🔥 [CleanBoot] Initiating full system reset (Cold Start)...")
-    
+
     # 1. Wipe Data Directory (Databases)
     data_dir = PathResolver.get_data_dir()
     if data_dir.exists():
         print(f"🗑️ [CleanBoot] Removing all databases in {data_dir}...")
         shutil.rmtree(data_dir)
         data_dir.mkdir(parents=True, exist_ok=True)
-    
+
     # 2. Purge Z-Spore Cell Drafts
     root = PathResolver.get_root()
     cells_dir = root / "nucleus" / "Z-Spore" / "archetypes" / "cells"

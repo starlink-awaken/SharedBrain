@@ -5,6 +5,7 @@
 # ---
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import importlib
 import json
@@ -436,8 +437,40 @@ class FederationHealer:
 
         return self.apply_patch_locally(patch)
 
-    async def apply_patch_locally(self, patch: HealingPatch) -> ApplyResult:
+    def apply_patch_locally(self, patch: HealingPatch) -> ApplyResult:
+        """Synchronously apply a healing patch while reusing async executors."""
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.run(self._apply_patch_locally_async(patch))
+
+        result: ApplyResult | None = None
+        error: BaseException | None = None
+
+        def _runner() -> None:
+            nonlocal result, error
+            try:
+                result = asyncio.run(self._apply_patch_locally_async(patch))
+            except BaseException as exc:  # pragma: no cover - defensive bridge
+                error = exc
+
+        thread = threading.Thread(target=_runner, daemon=True)
+        thread.start()
+        thread.join()
+
+        if error is not None:
+            raise error
+        if result is None:
+            raise RuntimeError("Patch application completed without a result")
+        return result
+
+    async def _apply_patch_locally_async(self, patch: HealingPatch) -> ApplyResult:
         """[P0-FIX] Apply a healing patch to local state with actual execution."""
+        if patch.patch_type in {"config", "parameter"} and not (
+            patch.action.get("file") or patch.action.get("config_file")
+        ):
+            return self._apply_patch_description_only(patch)
+
         executor = self._executors.get(patch.patch_type)
         if not executor:
             # 未知类型，回退到描述模式
