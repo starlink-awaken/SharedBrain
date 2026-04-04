@@ -28,6 +28,7 @@ from __future__ import annotations
 # =============================================================================
 # URIRouter - The URI routing system
 # Purpose: Implement holographic topology routing with performance monitoring
+import importlib
 import logging
 import time
 from collections.abc import Callable
@@ -334,11 +335,10 @@ class URIRouter(IOrgan):
         # For governance domain calls, check with PermissionGuard
         if domain == "governance":
             try:
-                from organs.D_Immunity.organs.permission_guard import (
-                    PermissionContext,
-                    PermissionGuard,
-                    PermissionResult,
-                )
+                permission_guard_module = importlib.import_module("organs.D_Immunity.organs.permission_guard")
+                PermissionContext = permission_guard_module.PermissionContext
+                PermissionGuard = permission_guard_module.PermissionGuard
+                PermissionResult = permission_guard_module.PermissionResult
 
                 guard = PermissionGuard()
                 ctx = PermissionContext(

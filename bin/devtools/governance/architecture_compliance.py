@@ -102,8 +102,9 @@ class DependencyAnalyzer:
     """
 
     def __init__(self, codebase_path: str):
-        self.codebase_path = Path(codebase_path)
+        self.codebase_path = Path(codebase_path).resolve()
         self._import_map: dict[str, set[str]] = {}
+        self._parse_violations: list[Violation] = []
         self._layer_map = {
             "L0": "nucleus/Z-Core/L0-Genome",
             "L1": "nucleus/Z-Core/L1-Intent",
@@ -118,7 +119,7 @@ class DependencyAnalyzer:
 
         try:
             with open(file_path, encoding="utf-8") as f:
-                tree = ast.parse(f.read())
+                tree = ast.parse(f.read(), filename=str(file_path))
 
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
@@ -127,6 +128,21 @@ class DependencyAnalyzer:
                 elif isinstance(node, ast.ImportFrom):
                     if node.module:
                         imports.add(node.module)
+        except SyntaxError as exc:
+            try:
+                rel_path = str(file_path.relative_to(self.codebase_path))
+            except ValueError:
+                rel_path = str(file_path)
+            self._parse_violations.append(
+                Violation(
+                    rule_id="ARCH-000",
+                    rule_name="Python 语法有效性",
+                    severity=Severity.ERROR,
+                    message=f"无法解析 Python 文件：{exc.msg}",
+                    file=rel_path,
+                    line=exc.lineno,
+                )
+            )
         except OSError:
             pass  # 忽略解析失败的文件
 
@@ -135,10 +151,25 @@ class DependencyAnalyzer:
     def analyze_directory(self, directory: Path) -> dict[str, set[str]]:
         """分析目录中所有 Python 文件的导入"""
         import_map = {}
+        self._parse_violations = []
+        seen_files: set[Path] = set()
 
         for py_file in directory.rglob("*.py"):
-            rel_path = str(py_file.relative_to(self.codebase_path))
-            imports = self.analyze_file(py_file)
+            try:
+                canonical_file = py_file.resolve()
+            except OSError:
+                canonical_file = py_file
+
+            if canonical_file in seen_files:
+                continue
+            seen_files.add(canonical_file)
+
+            try:
+                rel_path = str(canonical_file.relative_to(self.codebase_path))
+            except ValueError:
+                rel_path = str(py_file.relative_to(self.codebase_path))
+
+            imports = self.analyze_file(canonical_file)
             if imports:
                 import_map[rel_path] = imports
 
@@ -154,7 +185,7 @@ class DependencyAnalyzer:
 
     def check_layer_dependencies(self) -> list[Violation]:
         """检查层级依赖规则"""
-        violations = []
+        violations = list(self._parse_violations)
 
         # 定义允许依赖的方向（高层可以依赖低层）
         layer_order = ["L0", "L1", "L2", "L3", "L4"]

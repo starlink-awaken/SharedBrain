@@ -35,6 +35,7 @@ Analyzes historical data to identify patterns and propose system optimizations
 for continuous improvement.
 """
 
+import importlib
 import logging
 from dataclasses import dataclass
 from datetime import datetime
@@ -440,7 +441,10 @@ class SelfEvolutionOperation(ICognitiveOperation):
             List of submitted ApprovalItem IDs
         """
         try:
-            from organs.D_Governance.organs.approval_queue import ApprovalQueue
+            approval_queue_module = importlib.import_module(
+                "organs.D_Governance.organs.voting.approval_queue"
+            )
+            ApprovalQueue = approval_queue_module.ApprovalQueue
         except ImportError:
             _log.warning(
                 "[op6] ApprovalQueue not available — skipping approval routing for %d suggestions",

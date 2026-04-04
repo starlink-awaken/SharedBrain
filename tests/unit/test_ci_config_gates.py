@@ -23,6 +23,7 @@ CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 ARCHITECTURE_GOVERNANCE_YML = WORKFLOWS_DIR / "architecture-governance.yml"
 AUTHORITY_AUDIT_YML = WORKFLOWS_DIR / "authority-audit.yml"
+LAYER_VALIDATION_YML = WORKFLOWS_DIR / "layer-validation.yml"
 REGRESSION_YML = WORKFLOWS_DIR / "regression.yml"
 BASE_REQUIREMENTS = ROOT / "requirements" / "base.txt"
 
@@ -198,4 +199,47 @@ def test_authority_audit_workflow_references_existing_cli_script() -> None:
     missing_paths = [script_path for script_path in script_paths if not (ROOT / script_path).exists()]
     assert missing_paths == [], (
         "authority-audit workflow references missing CLI script paths: " + ", ".join(missing_paths)
+    )
+
+
+def test_authority_audit_workflow_installs_click_before_running_cli() -> None:
+    """Authority audit workflow must install click before invoking the CLI."""
+    workflow = _load_workflow(AUTHORITY_AUDIT_YML)
+    steps = workflow["jobs"]["audit"]["steps"]
+    run_indexes = [
+        index for index, step in enumerate(steps) if "authority_audit" in step.get("run", "")
+    ]
+
+    assert run_indexes, "authority-audit workflow must invoke the authority audit CLI"
+    prior_steps = steps[: run_indexes[0]]
+    assert any("pip install" in step.get("run", "") and "click" in step.get("run", "") for step in prior_steps), (
+        "authority-audit workflow must install click before running authority_auditor.py"
+    )
+
+
+def test_architecture_governance_adr_validation_installs_pyyaml() -> None:
+    """ADR validation depends on governance tooling that imports yaml."""
+    workflow = _load_workflow(ARCHITECTURE_GOVERNANCE_YML)
+    adr_steps = workflow["jobs"]["adr-validation"]["steps"]
+    install_step = next(
+        (step for step in adr_steps if "install" in step.get("name", "").lower()),
+        None,
+    )
+
+    assert install_step is not None, "adr-validation must define an install step"
+    assert "pyyaml" in install_step.get("run", ""), (
+        "adr-validation install step must include pyyaml for governance tooling"
+    )
+
+
+def test_layer_validation_workflow_uses_python_313_or_newer() -> None:
+    """Layer validation imports project modules that require Python 3.13+ syntax."""
+    workflow = _load_workflow(LAYER_VALIDATION_YML)
+    setup_step = next(
+        step for step in workflow["jobs"]["validate-layers"]["steps"] if step.get("uses") == "actions/setup-python@v4"
+    )
+    python_version = setup_step["with"]["python-version"]
+
+    assert python_version in {"3.13", "3.14"}, (
+        "layer-validation workflow must run on Python 3.13+ to parse current runtime syntax"
     )
