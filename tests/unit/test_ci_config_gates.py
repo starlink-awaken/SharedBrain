@@ -243,3 +243,17 @@ def test_layer_validation_workflow_uses_python_313_or_newer() -> None:
     assert python_version in {"3.13", "3.14"}, (
         "layer-validation workflow must run on Python 3.13+ to parse current runtime syntax"
     )
+
+
+def test_layer_validation_workflow_installs_base_requirements() -> None:
+    """Layer validation imports runtime modules and needs the base dependency set."""
+    workflow = _load_workflow(LAYER_VALIDATION_YML)
+    steps = workflow["jobs"]["validate-layers"]["steps"]
+    validate_index = next(
+        index for index, step in enumerate(steps) if "validate architecture layers" in step.get("name", "").lower()
+    )
+    prior_steps = steps[:validate_index]
+
+    assert any("pip install -r requirements/base.txt" in step.get("run", "") for step in prior_steps), (
+        "layer-validation workflow must install requirements/base.txt before running validate_layer_isolation.py"
+    )
