@@ -100,7 +100,7 @@ class AuthorityAuditor:
     def __init__(self, root_dir: str):
         self.root_dir = Path(root_dir).resolve()
         self.files: dict[str, FileInfo] = {}
-        self.file_index: dict[str, str] = {}  # Maps filename to absolute path
+        self.file_index: dict[str, list[str]] = defaultdict(list)  # filename -> relative paths
         self.authority_graph: dict[str, list[str]] = defaultdict(list)  # child -> parents
         self.audit_result: AuditResult | None = None  # Store audit result
         self._status_to_stderr = False
@@ -112,6 +112,16 @@ class AuthorityAuditor:
     def _status(self, message: str) -> None:
         """Emit a progress or warning message."""
         click.echo(message, err=self._status_to_stderr)
+
+    @staticmethod
+    def _is_reference_authority(authority: str) -> bool:
+        """Return whether an Authority value should be resolved as a markdown reference."""
+        normalized = authority.strip()
+        if not normalized:
+            return False
+        if normalized.upper() == "SELF":
+            return True
+        return normalized.endswith(".md") or ".md#" in normalized
 
     def scan_files(self) -> None:
         """Scan all markdown files in the project."""
@@ -126,9 +136,8 @@ class AuthorityAuditor:
             self._parse_file(md_file)
 
             # Build index for quick lookup
-            md_file.relative_to(self.root_dir)
-            filename = md_file.name
-            self.file_index[filename] = str(md_file)
+            relative_path = str(md_file.relative_to(self.root_dir))
+            self.file_index[md_file.name].append(relative_path)
 
         self._status(f"✓ Found {len(self.files)} markdown files")
 
@@ -249,27 +258,68 @@ class AuthorityAuditor:
             file_info.constraint = value
 
     def _resolve_authority_path(self, authority: str, from_file: str) -> str | None:
-        """Resolve an authority reference to an actual file path."""
+        """Resolve an authority reference to a scanned relative markdown path."""
+        if not self._is_reference_authority(authority):
+            return None
+
         # Handle SELF
         if authority.upper() == "SELF":
             return None  # Root node
 
-        # Remove directory prefix if present (e.g., "Z-Spore/dna/")
-        filename = authority.split("/")[-1]
+        authority_path = Path(authority)
+        from_dir = (self.root_dir / from_file).parent
 
-        # Try exact match
-        if filename in self.file_index:
-            return self.file_index[filename]
+        def _to_relative_key(candidate: Path) -> str | None:
+            try:
+                resolved = candidate.resolve(strict=False)
+                relative = resolved.relative_to(self.root_dir)
+            except ValueError:
+                return None
+            relative_key = str(relative)
+            return relative_key if relative_key in self.files else None
 
-        # Try with path
-        authority_path = self.root_dir / authority
-        if authority_path.exists():
-            return str(authority_path)
+        seen_candidates: set[str] = set()
 
-        # Try in nucleus/
-        authority_path = self.root_dir / "nucleus" / authority
-        if authority_path.exists():
-            return str(authority_path)
+        def _try(candidate: Path) -> str | None:
+            relative_key = _to_relative_key(candidate)
+            if relative_key is None or relative_key in seen_candidates or relative_key == from_file:
+                return None
+            seen_candidates.add(relative_key)
+            return relative_key
+
+        if authority_path.is_absolute():
+            return _try(authority_path)
+
+        if authority.startswith("./") or authority.startswith("../"):
+            resolved = _try(from_dir / authority_path)
+            if resolved is not None:
+                return resolved
+        else:
+            if len(authority_path.parts) == 1:
+                current_dir = from_dir
+                root_dir = self.root_dir
+                while True:
+                    resolved = _try(current_dir / authority_path)
+                    if resolved is not None:
+                        return resolved
+                    if current_dir == root_dir:
+                        break
+                    current_dir = current_dir.parent
+
+                filename_matches = [match for match in self.file_index.get(authority_path.name, []) if match != from_file]
+                if len(filename_matches) == 1:
+                    return filename_matches[0]
+            else:
+                resolved = _try(self.root_dir / authority_path)
+                if resolved is not None:
+                    return resolved
+                resolved = _try(from_dir / authority_path)
+                if resolved is not None:
+                    return resolved
+
+            resolved = _try(self.root_dir / "nucleus" / authority_path)
+            if resolved is not None:
+                return resolved
 
         return None
 
@@ -282,19 +332,7 @@ class AuthorityAuditor:
                 for authority in file_info.authority:
                     resolved = self._resolve_authority_path(authority, file_path)
                     if resolved is not None:
-                        # Convert resolved absolute path to relative path
-                        resolved_abs = Path(resolved)
-                        try:
-                            resolved_rel = resolved_abs.relative_to(self.root_dir)
-                            # Use string representation of relative path
-                            self.authority_graph[file_path].append(str(resolved_rel))
-                        except ValueError:
-                            # If not relative to root, use the original resolved path
-                            # Try to find matching relative path
-                            for rel_path in self.files:
-                                if self.files[rel_path].path == resolved:
-                                    self.authority_graph[file_path].append(rel_path)
-                                    break
+                        self.authority_graph[file_path].append(resolved)
 
         self._status(f"✓ Built graph with {len(self.authority_graph)} authority links")
 
@@ -343,6 +381,8 @@ class AuthorityAuditor:
             if not file_info.has_authority:
                 roots.add(file_path)
             elif any(auth.upper() == "SELF" for auth in file_info.authority):
+                roots.add(file_path)
+            elif not any(self._is_reference_authority(auth) for auth in file_info.authority):
                 roots.add(file_path)
 
         return list(roots)
@@ -396,8 +436,12 @@ class AuthorityAuditor:
             if not file_info or not file_info.has_authority or not file_info.authority:
                 break
 
-            # Get first authority (for simplicity)
-            authority = file_info.authority[0]
+            authority = next(
+                (candidate for candidate in file_info.authority if self._is_reference_authority(candidate)),
+                None,
+            )
+            if authority is None:
+                break
             resolved = self._resolve_authority_path(authority, current)
 
             if not resolved or authority.upper() == "SELF":
@@ -414,12 +458,16 @@ class AuthorityAuditor:
         conflicts: list[tuple[str, list[str]]] = []
 
         for file_path, file_info in self.files.items():
-            if len(file_info.authority) > 1:
+            reference_authorities = [
+                authority for authority in file_info.authority if self._is_reference_authority(authority)
+            ]
+            if len(reference_authorities) > 1:
                 # Check for conflicting authorities
                 # Rule 1: Authorities should be from similar layers
                 layers = set()
-                for auth in file_info.authority:
-                    auth_file_info = self.files.get(auth.split("/")[-1])
+                for auth in reference_authorities:
+                    resolved = self._resolve_authority_path(auth, file_path)
+                    auth_file_info = self.files.get(resolved) if resolved else None
                     if auth_file_info and auth_file_info.layer:
                         layers.add(auth_file_info.layer)
 
@@ -439,7 +487,7 @@ class AuthorityAuditor:
 
                 # Rule 2: Check for duplicate authority types
                 auth_types = []
-                for auth in file_info.authority:
+                for auth in reference_authorities:
                     # Extract type from filename (e.g., "AX01" -> axiom, "ST01" -> standard)
                     type_match = re.search(
                         r"-(AX|ST|GN|CE|CT|LG|ON|PH|VS|RM|PT|HER|ACT|SYS|CO|GE|XX|PR|AD|SE|AU|MT|OP|TO|SC|TE|WR|WA|AR|TR|SE|US|SY)[0-9]+",
@@ -672,7 +720,7 @@ class AuthorityAuditor:
         for file_path, file_info in self.files.items():
             if file_info.has_authority:
                 for authority in file_info.authority:
-                    if authority.upper() != "SELF":
+                    if self._is_reference_authority(authority) and authority.upper() != "SELF":
                         resolved = self._resolve_authority_path(authority, file_path)
                         if not resolved:
                             result.broken_references.append((file_path, authority))

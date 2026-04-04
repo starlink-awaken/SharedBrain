@@ -180,6 +180,19 @@ def test_root_readme_links_current_hive_continuum_entrypoint() -> None:
     assert "当前主线实施项目" in content
 
 
+def test_governance_blueprint_docs_avoid_host_specific_absolute_paths() -> None:
+    docs = (
+        PROJECT_ROOT / "docs/20-architecture/40-vnext-layer-model.md",
+        PROJECT_ROOT / "docs/20-architecture/38-technical-blueprint.md",
+        PROJECT_ROOT / "docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md",
+    )
+
+    for path in docs:
+        content = path.read_text(encoding="utf-8")
+        assert "/Volumes/Workspace/SharedBrain/" not in content, path.as_posix()
+        assert "/Volumes/Work/Workspace/SharedBrain/" not in content, path.as_posix()
+
+
 def test_demos_readme_includes_copy_paste_governance_cockpit_flow() -> None:
     content = DEMOS_README_PATH.read_text(encoding="utf-8")
 

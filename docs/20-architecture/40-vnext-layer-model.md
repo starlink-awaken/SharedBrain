@@ -4,7 +4,7 @@ Status: ACTIVE
 Version: 2.1.0
 Owner: '@Prime'
 Updated: '2026-03-31'
-Authority: ARCHITECTURE.md
+Authority: ../../ARCHITECTURE.md
 Layer: L3
 Domain: docs
 Summary: Recommended vNext layer model for SharedBrain, extended by Project HIVE-CONTINUUM to cover multimodal surfaces, continuity, federation, approval, and legacy continuity.
@@ -50,12 +50,12 @@ Constraint: "[!!] Preserve the physical runtime dependency law while extending s
 
 ## 📁 路由表
 
-- 根架构总览：`/Volumes/Workspace/SharedBrain/ARCHITECTURE.md`
-- 架构总入口：`/Volumes/Workspace/SharedBrain/docs/20-architecture/README.md`
-- contract map：`/Volumes/Workspace/SharedBrain/docs/20-architecture/41-hive-continuum-contract-map.md`
-- mapping registry：`/Volumes/Workspace/SharedBrain/docs/20-architecture/42-semantic-physical-mapping-matrix.md`
-- active next-phase plan：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
-- active release gate：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/release-readiness-checklist.md`
+- 根架构总览：`../../ARCHITECTURE.md`
+- 架构总入口：`docs/20-architecture/README.md`
+- contract map：`docs/20-architecture/41-hive-continuum-contract-map.md`
+- mapping registry：`docs/20-architecture/42-semantic-physical-mapping-matrix.md`
+- active next-phase plan：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- active release gate：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## ✍️ 操作规范
 
@@ -66,7 +66,7 @@ Constraint: "[!!] Preserve the physical runtime dependency law while extending s
 
 ## 🔗 依赖关系
 
-- 依赖 `ARCHITECTURE.md`
+- 依赖 `../../ARCHITECTURE.md`
 - 依赖 `docs/20-architecture/41-hive-continuum-contract-map.md`
 - 依赖 `docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - 依赖 `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
@@ -205,7 +205,7 @@ flowchart TB
 The stable architecture stack remains:
 
 1. **Primal Substrate Layer** — `nucleus/Z-Spore`
-2. **Constitution & Law Layer** — `SOUL.md`, `nucleus/Z-Core`
+2. **Constitution & Law Layer** — `../../SOUL.md`, `nucleus/Z-Core`
 3. **Kernel Substrate Layer** — `nucleus/Z-Microkernel`
 4. **Capability Domains Layer** — `organs/D-*`
 5. **Coordination Layer** — workflow, orchestration, scheduler, control plane

@@ -378,11 +378,11 @@ def test_authority_audit_workflow_uses_baseline_guardrails() -> None:
 
     expected_baselines = {
         "AUTHORITY_BASELINE_MISSING_AUTHORITY": "35",
-        "AUTHORITY_BASELINE_BROKEN_REFERENCES": "50",
-        "AUTHORITY_BASELINE_CIRCULAR_DEPENDENCIES": "1",
-        "AUTHORITY_BASELINE_ORPHAN_NODES": "659",
+        "AUTHORITY_BASELINE_BROKEN_REFERENCES": "17",
+        "AUTHORITY_BASELINE_CIRCULAR_DEPENDENCIES": "0",
+        "AUTHORITY_BASELINE_ORPHAN_NODES": "275",
         "AUTHORITY_BASELINE_AUTHORITY_CONFLICTS": "0",
-        "AUTHORITY_BASELINE_CONSTRAINT_VIOLATIONS": "0",
+        "AUTHORITY_BASELINE_CONSTRAINT_VIOLATIONS": "110",
     }
     for key, value in expected_baselines.items():
         assert env.get(key) == value
