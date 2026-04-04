@@ -312,3 +312,11 @@ def test_persistent_rate_limiter_does_not_fallback_to_plain_object() -> None:
         ROOT / "organs/D-Immunity/organs/persistent_rate_limiter.py"
     ).read_text(encoding="utf-8")
     assert "BaseMembrane = object" not in contents
+
+
+def test_freshness_manager_does_not_fallback_to_plain_object() -> None:
+    """Plain object fallback breaks BaseMembrane+interface multiple inheritance MRO."""
+    contents = (
+        ROOT / "organs/D_KnowledgeIntegration/services/freshness/freshness_manager.py"
+    ).read_text(encoding="utf-8")
+    assert "BaseMembrane = object" not in contents

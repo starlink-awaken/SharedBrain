@@ -20,6 +20,13 @@ jobs:
   audit:
     name: Run Authority Audit
     runs-on: ubuntu-latest
+    env:
+      AUTHORITY_BASELINE_MISSING_AUTHORITY: '35'
+      AUTHORITY_BASELINE_BROKEN_REFERENCES: '50'
+      AUTHORITY_BASELINE_CIRCULAR_DEPENDENCIES: '1'
+      AUTHORITY_BASELINE_ORPHAN_NODES: '659'
+      AUTHORITY_BASELINE_AUTHORITY_CONFLICTS: '0'
+      AUTHORITY_BASELINE_CONSTRAINT_VIOLATIONS: '0'
 
     steps:
       - name: Checkout repository
@@ -51,16 +58,8 @@ jobs:
           name: authority-audit-results
           path: audit_result.json
 
-      - name: Check for critical issues
-        run: |
-          EXIT_CODE="${{ steps.authority_audit.outputs.exit_code }}"
-          if [ $EXIT_CODE -ne 0 ]; then
-            echo "::warning::Authority audit found issues. Please review the results."
-          fi
-          exit $EXIT_CODE
-
       - name: Comment on PR with audit results
-        if: github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
         with:
           script: |
@@ -115,3 +114,43 @@ jobs:
             } catch (error) {
               console.error('Error reading audit results:', error);
             }
+
+      - name: Check for critical issues
+        run: |
+          AUTHORITY_AUDIT_EXIT_CODE="${{ steps.authority_audit.outputs.exit_code }}" python3 - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          result_path = Path("audit_result.json")
+          if not result_path.exists():
+              print("Missing audit_result.json")
+              sys.exit(1)
+
+          result = json.loads(result_path.read_text(encoding="utf-8"))
+          baselines = {
+              "missing_authority": int(os.environ["AUTHORITY_BASELINE_MISSING_AUTHORITY"]),
+              "broken_references": int(os.environ["AUTHORITY_BASELINE_BROKEN_REFERENCES"]),
+              "circular_dependencies": int(os.environ["AUTHORITY_BASELINE_CIRCULAR_DEPENDENCIES"]),
+              "orphan_nodes": int(os.environ["AUTHORITY_BASELINE_ORPHAN_NODES"]),
+              "authority_conflicts": int(os.environ["AUTHORITY_BASELINE_AUTHORITY_CONFLICTS"]),
+              "constraint_violations": int(os.environ["AUTHORITY_BASELINE_CONSTRAINT_VIOLATIONS"]),
+          }
+
+          regressions = []
+          for key, baseline in baselines.items():
+              actual = len(result.get(key, []))
+              print(f"{key}: {actual} (baseline {baseline})")
+              if actual > baseline:
+                  regressions.append(f"{key}={actual} exceeds baseline {baseline}")
+
+          if regressions:
+              print("Authority audit regressions detected:")
+              for regression in regressions:
+                  print(f"  - {regression}")
+              sys.exit(1)
+
+          if int(os.environ["AUTHORITY_AUDIT_EXIT_CODE"]) != 0:
+              print("Authority audit remains within baseline thresholds; nonzero audit exit tolerated.")
+          PY

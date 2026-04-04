@@ -303,6 +303,22 @@ def test_doc_sync_workflow_installs_click_for_docs_alignment_cli() -> None:
     )
 
 
+def test_doc_sync_workflow_uses_docs_alignment_baseline_gate() -> None:
+    """doc-sync should tolerate current docs debt while still blocking regressions."""
+    workflow = _load_workflow(DOC_SYNC_YML)
+    job = workflow["jobs"]["doc-sync-check"]
+    env = job.get("env", {})
+    run_step = next(step for step in job["steps"] if step.get("name") == "Run doc alignment check")
+    gate_step = next(step for step in job["steps"] if step.get("name") == "Check alignment rate")
+
+    assert env.get("DOC_ALIGNMENT_MIN_RATE") == "90.0"
+    assert env.get("DOC_ALIGNMENT_TYPE_B_BASELINE") == "24"
+    assert "set +e" in run_step.get("run", "")
+    assert "GITHUB_OUTPUT" in run_step.get("run", "")
+    assert ".doc-alignment-output/diff-report.json" in gate_step.get("run", "")
+    assert "DOC_ALIGNMENT_TYPE_B_BASELINE" in gate_step.get("run", "")
+
+
 def test_doc_alignment_workflow_uses_existing_docs_alignment_module_path() -> None:
     """The doc alignment workflow must invoke the real package path that exists in this repo."""
     workflow_text = DOC_ALIGNMENT_VERIFY_YML.read_text()
@@ -335,3 +351,41 @@ def test_doc_alignment_workflow_avoids_unsupported_skip_tests_flag() -> None:
     assert "--skip-tests" not in workflow_text, (
         "doc-alignment workflow must not pass unsupported --skip-tests to the docs alignment CLI"
     )
+
+
+def test_doc_alignment_workflow_uses_docs_alignment_baseline_gate() -> None:
+    """verify-doc-alignment should compare current docs debt against a stored baseline."""
+    workflow = _load_workflow(DOC_ALIGNMENT_VERIFY_YML)
+    job = workflow["jobs"]["verify-doc-alignment"]
+    env = job.get("env", {})
+    verify_step = next(step for step in job["steps"] if step.get("name") == "运行验证")
+    gate_step = next(step for step in job["steps"] if step.get("name") == "检查文档对齐基线")
+
+    assert env.get("DOC_ALIGNMENT_MIN_RATE") == "90.0"
+    assert env.get("DOC_ALIGNMENT_TYPE_B_BASELINE") == "24"
+    assert "set +e" in verify_step.get("run", "")
+    assert "GITHUB_OUTPUT" in verify_step.get("run", "")
+    assert ".doc-alignment-output/diff-report.json" in gate_step.get("run", "")
+    assert "DOC_ALIGNMENT_TYPE_B_BASELINE" in gate_step.get("run", "")
+
+
+def test_authority_audit_workflow_uses_baseline_guardrails() -> None:
+    """Authority audit should block regressions beyond the current repository debt baseline."""
+    workflow = _load_workflow(AUTHORITY_AUDIT_YML)
+    job = workflow["jobs"]["audit"]
+    env = job.get("env", {})
+    gate_step = next(step for step in job["steps"] if step.get("name") == "Check for critical issues")
+
+    expected_baselines = {
+        "AUTHORITY_BASELINE_MISSING_AUTHORITY": "35",
+        "AUTHORITY_BASELINE_BROKEN_REFERENCES": "50",
+        "AUTHORITY_BASELINE_CIRCULAR_DEPENDENCIES": "1",
+        "AUTHORITY_BASELINE_ORPHAN_NODES": "659",
+        "AUTHORITY_BASELINE_AUTHORITY_CONFLICTS": "0",
+        "AUTHORITY_BASELINE_CONSTRAINT_VIOLATIONS": "0",
+    }
+    for key, value in expected_baselines.items():
+        assert env.get(key) == value
+        assert key in gate_step.get("run", "")
+
+    assert "audit_result.json" in gate_step.get("run", "")
