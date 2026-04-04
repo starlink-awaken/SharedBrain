@@ -71,6 +71,8 @@ def performance_monitored(endpoint_name: str | None = None) -> Callable[[F], F]:
             
             try:
                 result = await func(*args, **kwargs)
+                if isinstance(result, dict):
+                    cache_hit = bool(result.pop("_cache_hit", cache_hit))
                 elapsed_ms = (time.perf_counter() - start_time) * 1000
                 
                 logger.info(
@@ -102,6 +104,8 @@ def performance_monitored(endpoint_name: str | None = None) -> Callable[[F], F]:
             
             try:
                 result = func(*args, **kwargs)
+                if isinstance(result, dict):
+                    cache_hit = bool(result.pop("_cache_hit", cache_hit))
                 elapsed_ms = (time.perf_counter() - start_time) * 1000
                 
                 logger.info(
@@ -723,7 +727,42 @@ class MailAPIRoutes(BaseMembrane):
                 (thread_id,)
             )
             row = cursor.fetchone()
-            return dict(row) if row else None
+            if row:
+                return dict(row)
+
+            fallback_cursor = conn.execute(
+                """
+                SELECT
+                    thread_id,
+                    COUNT(*) AS message_count,
+                    SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) AS unread_count,
+                    MIN(received_date) AS first_message_date,
+                    MAX(received_date) AS last_updated,
+                    COUNT(DISTINCT sender_address) AS participant_count
+                FROM emails
+                WHERE thread_id = ?
+                GROUP BY thread_id
+                """,
+                (thread_id,),
+            )
+            fallback_row = fallback_cursor.fetchone()
+            if not fallback_row:
+                return None
+
+            metadata = dict(fallback_row)
+            subject_cursor = conn.execute(
+                """
+                SELECT subject
+                FROM emails
+                WHERE thread_id = ?
+                ORDER BY received_date DESC
+                LIMIT 1
+                """,
+                (thread_id,),
+            )
+            subject_row = subject_cursor.fetchone()
+            metadata["subject"] = subject_row[0] if subject_row else None
+            return metadata
     
     async def _get_thread_emails(
         self,

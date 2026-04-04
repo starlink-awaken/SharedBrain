@@ -11,12 +11,23 @@ Summary: 'TaskAuctioneer: Manages the distributed bidding process for visions.'
 
 from __future__ import annotations
 
-import logging
 import asyncio
+import importlib
+import logging
 from typing import Any, List, Dict, Optional
-from nucleus.Z_Microkernel.gateways.cognitive_gateway import Gateway
 
 _log = logging.getLogger(__name__)
+
+
+def _get_p2p() -> Any:
+    try:
+        discovery_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise ImportError("p2p_discovery unavailable") from exc
+    get_p2p = getattr(discovery_module, "get_p2p", None)
+    if not callable(get_p2p):
+        raise AttributeError("p2p_discovery module missing get_p2p")
+    return get_p2p()
 
 class TaskAuctioneer:
     """
@@ -42,8 +53,7 @@ class TaskAuctioneer:
         _log.info("📢 [Auctioneer] Broadcasting RFP for task: %s", task_id)
         
         # 使用 P2P 发现模块进行广播
-        from organs.D_Gateway.organs.p2p_discovery import get_p2p
-        response = await get_p2p().broadcast_rfp(rfp_data)
+        response = await _get_p2p().broadcast_rfp(rfp_data)
         
         if response.get("status") == "success":
             self._active_auctions[task_id] = []
@@ -62,8 +72,7 @@ class TaskAuctioneer:
                  vision_id, len(tasks))
         
         # 使用 P2P 发现模块进行广播
-        from organs.D_Gateway.organs.p2p_discovery import get_p2p
-        response = await get_p2p().broadcast_rfp(batch_data)
+        response = await _get_p2p().broadcast_rfp(batch_data)
         
         if response.get("status") == "success":
             for task in tasks:
@@ -169,5 +178,4 @@ class TaskAuctioneer:
         _log.info("📊 [Auctioneer] Broadcasting result for %s: Price %.2f", 
                  task_id, result_data["winning_price"])
         
-        from organs.D_Gateway.organs.p2p_discovery import get_p2p
-        await get_p2p().broadcast_rfp(result_data) # 复用广播接口
+        await _get_p2p().broadcast_rfp(result_data) # 复用广播接口
