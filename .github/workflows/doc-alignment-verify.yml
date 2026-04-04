@@ -35,8 +35,7 @@ jobs:
           python -m bin.devtools.docs_alignment.cli scan \
             --docs docs \
             --code . \
-            --output .doc-alignment-output \
-            --skip-tests
+            --output .doc-alignment-output
 
       - name: 生成差异报告
         run: |

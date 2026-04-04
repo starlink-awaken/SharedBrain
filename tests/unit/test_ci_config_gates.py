@@ -327,3 +327,11 @@ def test_doc_alignment_workflow_installs_click_for_docs_alignment_cli() -> None:
     assert any("pip install" in step.get("run", "") and "click" in step.get("run", "") for step in prior_steps), (
         "doc-alignment workflow must install click before running the docs alignment CLI"
     )
+
+
+def test_doc_alignment_workflow_avoids_unsupported_skip_tests_flag() -> None:
+    """The docs alignment CLI scan command does not define a --skip-tests flag."""
+    workflow_text = DOC_ALIGNMENT_VERIFY_YML.read_text()
+    assert "--skip-tests" not in workflow_text, (
+        "doc-alignment workflow must not pass unsupported --skip-tests to the docs alignment CLI"
+    )

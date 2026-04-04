@@ -304,3 +304,11 @@ def test_basemembrane_import_not_using_aliases() -> None:
                                 f"{relative_path}:{i+1} uses BaseMembrane alias without explanation: "
                                 f"{pattern.strip()}"
                             )
+
+
+def test_persistent_rate_limiter_does_not_fallback_to_plain_object() -> None:
+    """Plain object fallback breaks super().__init__(metadata_path=...) during early imports."""
+    contents = (
+        ROOT / "organs/D-Immunity/organs/persistent_rate_limiter.py"
+    ).read_text(encoding="utf-8")
+    assert "BaseMembrane = object" not in contents

@@ -24,7 +24,10 @@ except ImportError:
     try:
         from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
     except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
+        class BaseMembrane:  # type: ignore[no-redef]
+            def __init__(self, *args: object, metadata_path: str | None = None, **kwargs: object) -> None:
+                self.metadata_path = metadata_path or __file__
+                self.organ_name = self.__class__.__name__
 
 # =============================================================================
 # 0. 形式化摘要 ≝
