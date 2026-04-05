@@ -29,11 +29,11 @@ from __future__ import annotations
 """文档对齐 CLI 工具 - O6 战役
 
 Usage:
-    python -m docs.tools.cli scan          # 扫描文档和代码
-    python -m docs.tools.cli diff          # 生成差异报告
-    python -m docs.tools.cli report        # 生成人类可读报告
-    python -m docs.tools.cli fix           # 自动修复
-    python -m docs.tools.cli verify        # CI 验证模式
+    python -m bin.devtools.docs_alignment.cli scan          # 扫描文档和代码
+    python -m bin.devtools.docs_alignment.cli diff          # 生成差异报告
+    python -m bin.devtools.docs_alignment.cli report        # 生成人类可读报告
+    python -m bin.devtools.docs_alignment.cli fix           # 自动修复
+    python -m bin.devtools.docs_alignment.cli verify        # CI 验证模式
 """
 
 import argparse
@@ -47,16 +47,30 @@ import click
 # [PB-5] # [PB-5] sys.path.insert removed. Use PYTHONPATH=. or bin/bos to run.
 
 
+def _load_docs_alignment_components():
+    """Support both `python -m bin.devtools.docs_alignment.cli` and direct script execution."""
+    try:
+        from .diff_analyzer import DiffAnalyzer
+        from .doc_extractor import DocStatementExtractor
+        from .impl_scanner import ImplementationScanner
+    except ImportError:
+        from diff_analyzer import DiffAnalyzer
+        from doc_extractor import DocStatementExtractor
+        from impl_scanner import ImplementationScanner
+
+    return DiffAnalyzer, DocStatementExtractor, ImplementationScanner
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="文档 - 实现对齐工具",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-    python -m docs.tools.cli scan --docs docs --code organs
-    python -m docs.tools.cli diff --output diff-report.json
-    python -m docs.tools.cli report --input diff-report.json --format markdown
-    python -m docs.tools.cli verify --threshold 90 --fail-on type_b
+    python -m bin.devtools.docs_alignment.cli scan --docs docs --code organs
+    python -m bin.devtools.docs_alignment.cli diff --output diff-report.json
+    python -m bin.devtools.docs_alignment.cli report --input diff-report.json --format markdown
+    python -m bin.devtools.docs_alignment.cli verify --threshold 90 --fail-on type_b
         """,
     )
     subparsers = parser.add_subparsers(dest="command", help="可用命令")
@@ -132,8 +146,7 @@ Examples:
 
 def run_scan(args):
     """运行扫描"""
-    from doc_extractor import DocStatementExtractor
-    from impl_scanner import ImplementationScanner
+    _, DocStatementExtractor, ImplementationScanner = _load_docs_alignment_components()
 
     docs_dir = Path(args.docs)
     code_dir = Path(args.code)
@@ -164,7 +177,7 @@ def run_scan(args):
 
 def run_diff(args):
     """运行差异分析"""
-    from diff_analyzer import DiffAnalyzer
+    DiffAnalyzer, _, _ = _load_docs_alignment_components()
 
     doc_ast = Path(args.doc_ast) if args.doc_ast else Path("output/doc-ast.json")
     impl_manifest = (
@@ -174,12 +187,12 @@ def run_diff(args):
 
     if not doc_ast.exists():
         click.echo(f"错误：文档 AST 文件不存在：{doc_ast}")
-        click.echo("请先运行：python -m docs.tools.cli scan")
+        click.echo("请先运行：python -m bin.devtools.docs_alignment.cli scan")
         sys.exit(1)
 
     if not impl_manifest.exists():
         click.echo(f"错误：实现清单文件不存在：{impl_manifest}")
-        click.echo("请先运行：python -m docs.tools.cli scan")
+        click.echo("请先运行：python -m bin.devtools.docs_alignment.cli scan")
         sys.exit(1)
 
     analyzer = DiffAnalyzer()
@@ -275,9 +288,7 @@ def run_fix(args):
 
 def run_verify(args):
     """CI 验证模式"""
-    from diff_analyzer import DiffAnalyzer
-    from doc_extractor import DocStatementExtractor
-    from impl_scanner import ImplementationScanner
+    DiffAnalyzer, DocStatementExtractor, ImplementationScanner = _load_docs_alignment_components()
 
     # 如果提供了输入文件，直接使用
     if args.input and Path(args.input).exists():

@@ -36,7 +36,7 @@ This tool audits the Authority field in markdown files to ensure:
 5. Upstream files comply with their own constraints
 
 Usage:
-    python bin/devtools/authority_audit.py [options]
+    python bin/devtools/governance/auditors/authority_auditor.py [options]
 
 Options:
     --format    Output format: text, tree, json (default: text)
@@ -100,34 +100,53 @@ class AuthorityAuditor:
     def __init__(self, root_dir: str):
         self.root_dir = Path(root_dir).resolve()
         self.files: dict[str, FileInfo] = {}
-        self.file_index: dict[str, str] = {}  # Maps filename to absolute path
+        self.file_index: dict[str, list[str]] = defaultdict(list)  # filename -> relative paths
         self.authority_graph: dict[str, list[str]] = defaultdict(list)  # child -> parents
         self.audit_result: AuditResult | None = None  # Store audit result
+        self._status_to_stderr = False
+
+    def set_status_to_stderr(self, enabled: bool) -> None:
+        """Route progress logs to stderr, preserving stdout for machine-readable output."""
+        self._status_to_stderr = enabled
+
+    def _status(self, message: str) -> None:
+        """Emit a progress or warning message."""
+        click.echo(message, err=self._status_to_stderr)
+
+    @staticmethod
+    def _is_reference_authority(authority: str) -> bool:
+        """Return whether an Authority value should be resolved as a markdown reference."""
+        normalized = authority.strip()
+        if not normalized:
+            return False
+        if normalized.upper() == "SELF":
+            return True
+        return normalized.endswith(".md") or ".md#" in normalized
 
     def scan_files(self) -> None:
         """Scan all markdown files in the project."""
-        click.echo(f"🔍 Scanning files in {self.root_dir}...")
+        self._status(f"🔍 Scanning files in {self.root_dir}...")
 
         for md_file in self.root_dir.rglob("*.md"):
             # Skip hidden files and common ignore patterns
-            if any(part.startswith(".") for part in md_file.parts):
+            relative_parts = md_file.relative_to(self.root_dir).parts
+            if any(part.startswith(".") for part in relative_parts):
                 continue
 
             self._parse_file(md_file)
 
             # Build index for quick lookup
-            md_file.relative_to(self.root_dir)
-            filename = md_file.name
-            self.file_index[filename] = str(md_file)
+            relative_path = str(md_file.relative_to(self.root_dir))
+            self.file_index[md_file.name].append(relative_path)
 
-        click.echo(f"✓ Found {len(self.files)} markdown files")
+        self._status(f"✓ Found {len(self.files)} markdown files")
 
     def _parse_file(self, file_path: Path) -> None:
         """Parse YAML frontmatter from a markdown file."""
         try:
             content = file_path.read_text(encoding="utf-8")
         except OSError as e:
-            click.echo(f"⚠️  Failed to read {file_path}: {e}")
+            self._status(f"⚠️  Failed to read {file_path}: {e}")
             return
 
         # Check for YAML frontmatter
@@ -239,58 +258,87 @@ class AuthorityAuditor:
             file_info.constraint = value
 
     def _resolve_authority_path(self, authority: str, from_file: str) -> str | None:
-        """Resolve an authority reference to an actual file path."""
+        """Resolve an authority reference to a scanned relative markdown path."""
+        if not self._is_reference_authority(authority):
+            return None
+
         # Handle SELF
         if authority.upper() == "SELF":
             return None  # Root node
 
-        # Remove directory prefix if present (e.g., "Z-Spore/dna/")
-        filename = authority.split("/")[-1]
+        authority_path = Path(authority)
+        from_dir = (self.root_dir / from_file).parent
 
-        # Try exact match
-        if filename in self.file_index:
-            return self.file_index[filename]
+        def _to_relative_key(candidate: Path) -> str | None:
+            try:
+                resolved = candidate.resolve(strict=False)
+                relative = resolved.relative_to(self.root_dir)
+            except ValueError:
+                return None
+            relative_key = str(relative)
+            return relative_key if relative_key in self.files else None
 
-        # Try with path
-        authority_path = self.root_dir / authority
-        if authority_path.exists():
-            return str(authority_path)
+        seen_candidates: set[str] = set()
 
-        # Try in nucleus/
-        authority_path = self.root_dir / "nucleus" / authority
-        if authority_path.exists():
-            return str(authority_path)
+        def _try(candidate: Path) -> str | None:
+            relative_key = _to_relative_key(candidate)
+            if relative_key is None or relative_key in seen_candidates or relative_key == from_file:
+                return None
+            seen_candidates.add(relative_key)
+            return relative_key
+
+        if authority_path.is_absolute():
+            return _try(authority_path)
+
+        if authority.startswith("./") or authority.startswith("../"):
+            resolved = _try(from_dir / authority_path)
+            if resolved is not None:
+                return resolved
+        else:
+            if len(authority_path.parts) == 1:
+                current_dir = from_dir
+                root_dir = self.root_dir
+                while True:
+                    resolved = _try(current_dir / authority_path)
+                    if resolved is not None:
+                        return resolved
+                    if current_dir == root_dir:
+                        break
+                    current_dir = current_dir.parent
+
+                filename_matches = [match for match in self.file_index.get(authority_path.name, []) if match != from_file]
+                if len(filename_matches) == 1:
+                    return filename_matches[0]
+            else:
+                resolved = _try(self.root_dir / authority_path)
+                if resolved is not None:
+                    return resolved
+                resolved = _try(from_dir / authority_path)
+                if resolved is not None:
+                    return resolved
+
+            resolved = _try(self.root_dir / "nucleus" / authority_path)
+            if resolved is not None:
+                return resolved
 
         return None
 
     def build_graph(self) -> None:
         """Build the authority graph."""
-        click.echo("🔗 Building authority graph...")
+        self._status("🔗 Building authority graph...")
 
         for file_path, file_info in self.files.items():
             if file_info.has_authority and file_info.authority:
                 for authority in file_info.authority:
                     resolved = self._resolve_authority_path(authority, file_path)
                     if resolved is not None:
-                        # Convert resolved absolute path to relative path
-                        resolved_abs = Path(resolved)
-                        try:
-                            resolved_rel = resolved_abs.relative_to(self.root_dir)
-                            # Use string representation of relative path
-                            self.authority_graph[file_path].append(str(resolved_rel))
-                        except ValueError:
-                            # If not relative to root, use the original resolved path
-                            # Try to find matching relative path
-                            for rel_path in self.files:
-                                if self.files[rel_path].path == resolved:
-                                    self.authority_graph[file_path].append(rel_path)
-                                    break
+                        self.authority_graph[file_path].append(resolved)
 
-        click.echo(f"✓ Built graph with {len(self.authority_graph)} authority links")
+        self._status(f"✓ Built graph with {len(self.authority_graph)} authority links")
 
     def detect_circular_dependencies(self) -> list[list[str]]:
         """Detect circular dependencies using DFS."""
-        click.echo("🔄 Detecting circular dependencies...")
+        self._status("🔄 Detecting circular dependencies...")
 
         visited: set[str] = set()
         recursion_stack: set[str] = set()
@@ -319,9 +367,9 @@ class AuthorityAuditor:
                 dfs(node, [])
 
         if cycles:
-            click.echo(f"⚠️  Found {len(cycles)} circular dependencies")
+            self._status(f"⚠️  Found {len(cycles)} circular dependencies")
         else:
-            click.echo("✓ No circular dependencies found")
+            self._status("✓ No circular dependencies found")
 
         return cycles
 
@@ -334,12 +382,14 @@ class AuthorityAuditor:
                 roots.add(file_path)
             elif any(auth.upper() == "SELF" for auth in file_info.authority):
                 roots.add(file_path)
+            elif not any(self._is_reference_authority(auth) for auth in file_info.authority):
+                roots.add(file_path)
 
         return list(roots)
 
     def find_orphan_nodes(self) -> list[str]:
         """Find files that cannot trace back to any root node."""
-        click.echo("🏝️  Finding orphan nodes...")
+        self._status("🏝️  Finding orphan nodes...")
 
         roots = self.find_root_nodes()
         reachable: set[str] = set()
@@ -363,9 +413,9 @@ class AuthorityAuditor:
         orphans = [f for f in self.files if f not in reachable]
 
         if orphans:
-            click.echo(f"⚠️  Found {len(orphans)} orphan nodes")
+            self._status(f"⚠️  Found {len(orphans)} orphan nodes")
         else:
-            click.echo("✓ No orphan nodes found")
+            self._status("✓ No orphan nodes found")
 
         return orphans
 
@@ -386,8 +436,12 @@ class AuthorityAuditor:
             if not file_info or not file_info.has_authority or not file_info.authority:
                 break
 
-            # Get first authority (for simplicity)
-            authority = file_info.authority[0]
+            authority = next(
+                (candidate for candidate in file_info.authority if self._is_reference_authority(candidate)),
+                None,
+            )
+            if authority is None:
+                break
             resolved = self._resolve_authority_path(authority, current)
 
             if not resolved or authority.upper() == "SELF":
@@ -399,17 +453,21 @@ class AuthorityAuditor:
 
     def detect_authority_conflicts(self) -> list[tuple[str, list[str]]]:
         """Detect conflicts between multiple authorities in a file."""
-        click.echo("🔍 Detecting authority conflicts...")
+        self._status("🔍 Detecting authority conflicts...")
 
         conflicts: list[tuple[str, list[str]]] = []
 
         for file_path, file_info in self.files.items():
-            if len(file_info.authority) > 1:
+            reference_authorities = [
+                authority for authority in file_info.authority if self._is_reference_authority(authority)
+            ]
+            if len(reference_authorities) > 1:
                 # Check for conflicting authorities
                 # Rule 1: Authorities should be from similar layers
                 layers = set()
-                for auth in file_info.authority:
-                    auth_file_info = self.files.get(auth.split("/")[-1])
+                for auth in reference_authorities:
+                    resolved = self._resolve_authority_path(auth, file_path)
+                    auth_file_info = self.files.get(resolved) if resolved else None
                     if auth_file_info and auth_file_info.layer:
                         layers.add(auth_file_info.layer)
 
@@ -429,7 +487,7 @@ class AuthorityAuditor:
 
                 # Rule 2: Check for duplicate authority types
                 auth_types = []
-                for auth in file_info.authority:
+                for auth in reference_authorities:
                     # Extract type from filename (e.g., "AX01" -> axiom, "ST01" -> standard)
                     type_match = re.search(
                         r"-(AX|ST|GN|CE|CT|LG|ON|PH|VS|RM|PT|HER|ACT|SYS|CO|GE|XX|PR|AD|SE|AU|MT|OP|TO|SC|TE|WR|WA|AR|TR|SE|US|SY)[0-9]+",
@@ -443,15 +501,15 @@ class AuthorityAuditor:
                         auth_types.append(auth_type)
 
         if conflicts:
-            click.echo(f"⚠️  Found {len(conflicts)} potential authority conflicts")
+            self._status(f"⚠️  Found {len(conflicts)} potential authority conflicts")
         else:
-            click.echo("✓ No authority conflicts found")
+            self._status("✓ No authority conflicts found")
 
         return conflicts
 
     def validate_constraint_propagation(self) -> list[tuple[str, str, str]]:
         """Validate that files comply with upstream constraints."""
-        click.echo("📜 Validating constraint propagation...")
+        self._status("📜 Validating constraint propagation...")
 
         violations: list[tuple[str, str, str]] = []
 
@@ -517,20 +575,20 @@ class AuthorityAuditor:
                         )
 
         if violations:
-            click.echo(f"⚠️  Found {len(violations)} constraint violations")
+            self._status(f"⚠️  Found {len(violations)} constraint violations")
         else:
-            click.echo("✓ No constraint violations found")
+            self._status("✓ No constraint violations found")
 
         return violations
 
     def generate_graphviz(self, output_path: str = "authority_graph.dot") -> str:
         """Generate Graphviz visualization of authority graph."""
-        click.echo(f"🎨 Generating Graphviz visualization: {output_path}")
+        self._status(f"🎨 Generating Graphviz visualization: {output_path}")
 
         try:
             from graphviz import Digraph
         except ImportError:
-            click.echo("⚠️  Graphviz not installed. Install with: pip install graphviz")
+            self._status("⚠️  Graphviz not installed. Install with: pip install graphviz")
             return ""
 
         # Create graph
@@ -562,10 +620,10 @@ class AuthorityAuditor:
         # Render graph
         try:
             output_file = dot.render(output_path, cleanup=True, format="png")
-            click.echo(f"✓ Graphviz visualization saved to: {output_file}")
+            self._status(f"✓ Graphviz visualization saved to: {output_file}")
             return output_file
         except OSError as e:
-            click.echo(f"⚠️  Failed to render Graphviz: {e}")
+            self._status(f"⚠️  Failed to render Graphviz: {e}")
             return ""
 
     def _get_node_color(self, file_type: str, layer: str) -> str:
@@ -583,7 +641,7 @@ class AuthorityAuditor:
 
     def auto_fix_broken_references(self) -> list[str]:
         """Attempt to auto-fix broken authority references."""
-        click.echo("🔧 Auto-fixing broken references...")
+        self._status("🔧 Auto-fixing broken references...")
 
         fixed: list[str] = []
 
@@ -601,7 +659,7 @@ class AuthorityAuditor:
                 correct_path = similar_files[0]
                 self._update_authority(file_info.path, correct_path)
                 fixed.append(file_path)
-                click.echo(f"  ✓ Fixed: {file_path} -> {correct_path}")
+                self._status(f"  ✓ Fixed: {file_path} -> {correct_path}")
             elif len(similar_files) > 1:
                 # Multiple matches - pick the most likely
                 # Prefer files in same directory structure
@@ -612,13 +670,13 @@ class AuthorityAuditor:
                     if auth_parts[:-1] == similar_parts[:-1]:
                         self._update_authority(file_info.path, similar)
                         fixed.append(file_path)
-                        click.echo(f"  ✓ Fixed: {file_path} -> {similar}")
+                        self._status(f"  ✓ Fixed: {file_path} -> {similar}")
                         break
 
         if fixed:
-            click.echo(f"✓ Auto-fixed {len(fixed)} broken references")
+            self._status(f"✓ Auto-fixed {len(fixed)} broken references")
         else:
-            click.echo("ℹ️  No broken references could be auto-fixed")
+            self._status("ℹ️  No broken references could be auto-fixed")
 
         return fixed
 
@@ -636,7 +694,7 @@ class AuthorityAuditor:
 
             Path(file_path).write_text(new_content, encoding="utf-8")
         except (ImportError, re.error) as e:
-            click.echo(f"⚠️  Failed to update authority in {file_path}: {e}")
+            self._status(f"⚠️  Failed to update authority in {file_path}: {e}")
 
     def audit(self) -> AuditResult:
         """Run full authority audit."""
@@ -662,7 +720,7 @@ class AuthorityAuditor:
         for file_path, file_info in self.files.items():
             if file_info.has_authority:
                 for authority in file_info.authority:
-                    if authority.upper() != "SELF":
+                    if self._is_reference_authority(authority) and authority.upper() != "SELF":
                         resolved = self._resolve_authority_path(authority, file_path)
                         if not resolved:
                             result.broken_references.append((file_path, authority))
@@ -876,6 +934,7 @@ def main():
 
     # Run audit
     auditor = AuthorityAuditor(root_dir)
+    auditor.set_status_to_stderr(args.format == "json")
     result = auditor.audit()
 
     # Generate Graphviz if requested
@@ -886,8 +945,8 @@ def main():
     if args.fix:
         fixed = auditor.auto_fix_broken_references()
         if fixed:
-            click.echo(f"\n🔧 Auto-fixed {len(fixed)} broken references")
-            click.echo("   Run audit again to see updated results")
+            auditor._status(f"\n🔧 Auto-fixed {len(fixed)} broken references")
+            auditor._status("   Run audit again to see updated results")
 
     # Print results
     print_result(result, args.format, args.verbose)

@@ -204,7 +204,10 @@ class MetaProtocolService:
         """
         if self._governance_engine is None:
             try:
-                from organs.D_Governance.organs.governance.governance_engine import GovernanceEngine
+                governance_module = importlib.import_module(
+                    "organs.D_Governance.organs.governance.governance_engine"
+                )
+                GovernanceEngine = governance_module.GovernanceEngine
                 self._governance_engine = GovernanceEngine()
                 _log.info("GovernanceEngine initialized for MetaProtocolService")
             except ImportError:

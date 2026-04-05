@@ -42,12 +42,65 @@ TARGETS = [
 
 CANONICAL_RUNTIME_IMPORT_TARGETS = {
     "organs/D-Genesis/organs/phagocyte.py": [
-        "from nucleus.Z_Spore.engine.env_resolver import Config",
+        "from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver",
         "from organs.D_Genesis.organs.primordial_toolkit import Toolkit",
     ],
     "organs/D-Genesis/organs/primordial_toolkit.py": [
         'importlib.import_module("organs.D_Execution.organs.engine.cognitive_bus")',
     ],
+}
+
+LAYER_ISOLATION_IMPORT_TARGETS = {
+    "organs/D-Execution/organs/auctioneer.py": {
+        "forbidden": [
+            "from nucleus.Z_Core.L0_Genome.market_config import get_market_config",
+        ],
+        "required": [
+            'importlib.import_module("nucleus.Z_Core.L0_Genome.market_config")',
+        ],
+    },
+    "organs/D-Genesis/organs/spore_distiller.py": {
+        "forbidden": [
+            "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+            "from nucleus.Z_Core.L0_Genome.gene_package import GenePackage",
+        ],
+        "required": [
+            "from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver",
+            'importlib.import_module("nucleus.Z_Core.L0_Genome.gene_package")',
+        ],
+    },
+    "organs/D-Genesis/organs/phagocyte.py": {
+        "forbidden": [
+            "from nucleus.Z_Spore.engine.env_resolver import Config",
+        ],
+        "required": [
+            "from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver",
+        ],
+    },
+    "organs/D-Gateway/organs/gene_gossip.py": {
+        "forbidden": [
+            "from nucleus.Z_Core.L0_Genome.gene_package import GenePackage",
+        ],
+        "required": [],
+    },
+    "organs/D-Gateway/organs/reputation_ledger.py": {
+        "forbidden": [
+            "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        ],
+        "required": [
+            "from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver",
+        ],
+    },
+    "organs/D-Gateway/organs/gene_receiver.py": {
+        "forbidden": [
+            "from nucleus.Z_Core.L0_Genome.gene_package import GenePackage",
+            "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        ],
+        "required": [
+            "from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver",
+            'importlib.import_module("nucleus.Z_Core.L0_Genome.gene_package")',
+        ],
+    },
 }
 
 TOPOLOGY_IMPORT_TARGETS = {
@@ -153,6 +206,15 @@ def test_selected_runtime_modules_use_canonical_imports() -> None:
 
 def test_selected_modules_avoid_direct_cross_organ_imports() -> None:
     for relative_path, expectations in TOPOLOGY_IMPORT_TARGETS.items():
+        source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+        for forbidden in expectations["forbidden"]:
+            assert forbidden not in source, relative_path
+        for required in expectations["required"]:
+            assert required in source, relative_path
+
+
+def test_selected_runtime_modules_avoid_layer_isolation_regressions() -> None:
+    for relative_path, expectations in LAYER_ISOLATION_IMPORT_TARGETS.items():
         source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
         for forbidden in expectations["forbidden"]:
             assert forbidden not in source, relative_path

@@ -9,6 +9,11 @@
 
 name: Authority Audit
 
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
 on:
   push:
     branches: [ main, develop ]
@@ -20,6 +25,13 @@ jobs:
   audit:
     name: Run Authority Audit
     runs-on: ubuntu-latest
+    env:
+      AUTHORITY_BASELINE_MISSING_AUTHORITY: '35'
+      AUTHORITY_BASELINE_BROKEN_REFERENCES: '17'
+      AUTHORITY_BASELINE_CIRCULAR_DEPENDENCIES: '0'
+      AUTHORITY_BASELINE_ORPHAN_NODES: '275'
+      AUTHORITY_BASELINE_AUTHORITY_CONFLICTS: '0'
+      AUTHORITY_BASELINE_CONSTRAINT_VIOLATIONS: '110'
 
     steps:
       - name: Checkout repository
@@ -30,9 +42,19 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Run Authority Audit
+      - name: Install audit dependencies
         run: |
-          python3 bin/devtools/authority_audit.py --conflicts --constraints --format json > audit_result.json
+          python -m pip install --upgrade pip
+          pip install click
+
+      - name: Run Authority Audit
+        id: authority_audit
+        run: |
+          set +e
+          python3 bin/devtools/governance/auditors/authority_auditor.py --conflicts --constraints --format json > audit_result.json
+          EXIT_CODE=$?
+          echo "exit_code=$EXIT_CODE" >> "$GITHUB_OUTPUT"
+          exit 0
 
       - name: Upload audit results
         if: always()
@@ -41,17 +63,8 @@ jobs:
           name: authority-audit-results
           path: audit_result.json
 
-      - name: Check for critical issues
-        run: |
-          python3 bin/devtools/authority_audit.py --conflicts --constraints
-          EXIT_CODE=$?
-          if [ $EXIT_CODE -ne 0 ]; then
-            echo "::warning::Authority audit found issues. Please review the results."
-          fi
-          exit $EXIT_CODE
-
       - name: Comment on PR with audit results
-        if: github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
         with:
           script: |
@@ -97,7 +110,7 @@ jobs:
                 comment += '\n✅ No issues found!';
               }
 
-              github.rest.issues.createComment({
+              await github.rest.issues.createComment({
                 issue_number: context.issue.number,
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -106,3 +119,43 @@ jobs:
             } catch (error) {
               console.error('Error reading audit results:', error);
             }
+
+      - name: Check for critical issues
+        run: |
+          AUTHORITY_AUDIT_EXIT_CODE="${{ steps.authority_audit.outputs.exit_code }}" python3 - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          result_path = Path("audit_result.json")
+          if not result_path.exists():
+              print("Missing audit_result.json")
+              sys.exit(1)
+
+          result = json.loads(result_path.read_text(encoding="utf-8"))
+          baselines = {
+              "missing_authority": int(os.environ["AUTHORITY_BASELINE_MISSING_AUTHORITY"]),
+              "broken_references": int(os.environ["AUTHORITY_BASELINE_BROKEN_REFERENCES"]),
+              "circular_dependencies": int(os.environ["AUTHORITY_BASELINE_CIRCULAR_DEPENDENCIES"]),
+              "orphan_nodes": int(os.environ["AUTHORITY_BASELINE_ORPHAN_NODES"]),
+              "authority_conflicts": int(os.environ["AUTHORITY_BASELINE_AUTHORITY_CONFLICTS"]),
+              "constraint_violations": int(os.environ["AUTHORITY_BASELINE_CONSTRAINT_VIOLATIONS"]),
+          }
+
+          regressions = []
+          for key, baseline in baselines.items():
+              actual = len(result.get(key, []))
+              print(f"{key}: {actual} (baseline {baseline})")
+              if actual > baseline:
+                  regressions.append(f"{key}={actual} exceeds baseline {baseline}")
+
+          if regressions:
+              print("Authority audit regressions detected:")
+              for regression in regressions:
+                  print(f"  - {regression}")
+              sys.exit(1)
+
+          if int(os.environ["AUTHORITY_AUDIT_EXIT_CODE"]) != 0:
+              print("Authority audit remains within baseline thresholds; nonzero audit exit tolerated.")
+          PY

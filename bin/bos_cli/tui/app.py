@@ -16,7 +16,7 @@ from textual.containers import Container, Vertical
 from textual.css.query import NoMatches, TooManyMatches
 from textual.widgets import Footer, Header, Label, ListView, Sparkline, Static
 
-from ..api_client import bos_call
+from ..api_client import DaemonConnectionError, bos_call
 
 try:
     import psutil
@@ -195,7 +195,7 @@ class LeviathanApp(App):
             if len(self._cpu_history) > 20:
                 self._cpu_history = self._cpu_history[-20:]
             return self._cpu_history[-8:]
-        except Exception:
+        except (AttributeError, OSError, RuntimeError, ValueError):
             return self._cpu_history[-8:] if self._cpu_history else [0.0] * 8
 
     def _get_gene_flow(self) -> list[str]:
@@ -213,7 +213,7 @@ class LeviathanApp(App):
             # 实际生产中应通过 bos_call("bos://sys/config/market") 获取
             from nucleus.Z_Core.L0_Genome.market_config import get_market_config
             return get_market_config().to_dict()
-        except Exception:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
             return {}
 
     def _get_swarm_wisdom(self) -> list[dict]:
@@ -239,7 +239,7 @@ class LeviathanApp(App):
                 self.action_refresh()
             else:
                 self.notify(f"Failed: {result.get('message', 'unknown error')}", title="KILL TASK")
-        except Exception as e:
+        except (DaemonConnectionError, OSError, ValueError) as e:
             self.notify(f"Kill failed: {e}", title="KILL TASK")
 
 

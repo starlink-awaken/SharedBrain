@@ -39,7 +39,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 > 3. 需要制定分阶段架构落地路线图时
 >
 > **禁止行为**:
-> - 不要绕开 `SOUL.md` 另起一套价值体系
+> - 不要绕开 `../../../../SOUL.md` 另起一套价值体系
 > - 不要把蜂巢节点实现成与现有器官层割裂的平行系统
 > - 不要把“角色/记忆/技能/工具/权限”继续散落为孤立配置
 
@@ -51,11 +51,11 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 
 ## 📁 路由表
 
-- 宪法与主权边界：`/Volumes/Workspace/SharedBrain/SOUL.md`
-- 现有架构权威：`/Volumes/Workspace/SharedBrain/docs/20-architecture/`
-- 当前蓝图：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
-- 用户操作与未来运行方式：`/Volumes/Workspace/SharedBrain/docs/30-user-guides/`
-- 记忆恢复摘要：`/Volumes/Workspace/SharedBrain/MEMORY/WORK/20260325-sovereign-hive-blueprint/PRD.md`
+- 宪法与主权边界：`../../../../SOUL.md`
+- 现有架构权威：`docs/20-architecture/`
+- 当前蓝图：`docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md`
+- 用户操作与未来运行方式：`docs/30-user-guides/`
+- 记忆恢复摘要：外部会话记忆工件（非仓库文件）
 
 ## Audience
 
@@ -79,7 +79,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 
 当前仓库已经拥有实现该目标的关键器官雏形：
 
-- `SOUL.md` 提供主权宪法
+- `../../../../SOUL.md` 提供主权宪法
 - `Z-Core` 提供法则与治理上位约束
 - `Z-Microkernel` 提供路由、会话、事件、worker 协调骨架
 - `D-Memory` 提供多层记忆、角色记忆、FactGraph 与联邦同步基础
@@ -106,7 +106,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 ## ✍️ 操作规范
 
 - 当任务涉及数字生命蜂巢、三模式运行、蜂后体系、主权分层记忆时，先阅读本文件，再落到对应 `nucleus/` 与 `organs/` 代码域。
-- 所有实现必须保持与 `SOUL.md`、现有分层架构、SSOT 原则一致，不得另起一套平行哲学体系。
+- 所有实现必须保持与 `../../../../SOUL.md`、现有分层架构、SSOT 原则一致，不得另起一套平行哲学体系。
 - 新增节点、模板、记忆和治理协议时，优先先补协议与对象模型，再补具体角色。
 - 若与现有实现冲突，优先融合改造现有模块，而不是复制出并行实现。
 
@@ -179,7 +179,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 
 权威源：
 
-- `SOUL.md`
+- `../../../../SOUL.md`
 - `Z-Core/L0-Genome`
 - `Z-Core/L1-Intent`
 - `Z-Core/L2-Law`
@@ -241,7 +241,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 
 目标：
 
-- 通过加载 `SOUL.md`
+- 通过加载 `../../../../SOUL.md`
 - 装载角色、记忆、权限、技能、工具
 - 让外部 agent 在有限时间内成为项目的一个“被授权化身”
 
@@ -719,7 +719,7 @@ HiveNode
 
 ### 12.1 What to Keep
 
-- `SOUL.md` 不改定位
+- `../../../../SOUL.md` 不改定位
 - `Z-Core / Z-Microkernel / D-*` 分层不改
 - `RoleRegistry`, `RoleProfile`, `RoleStorage`, `RoleMemoryManager`, `PossessionManager`, `WorkerContext`, `Extension*` 等现有能力尽量升级而不废弃
 
@@ -947,24 +947,24 @@ HiveNode
 本蓝图的恢复入口：
 
 - 本文件：
-  [20260325-sovereign-hive-blueprint.md](/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md)
+  [20260325-sovereign-hive-blueprint.md](./20260325-sovereign-hive-blueprint.md)
 - 恢复记忆文件：
-  [PRD.md](/Volumes/Workspace/SharedBrain/MEMORY/WORK/20260325-sovereign-hive-blueprint/PRD.md)
+  外部会话记忆工件（非仓库文件）
 
 未来在新电脑或新会话中恢复时，应先阅读：
 
-1. `SOUL.md`
+1. `../../../../SOUL.md`
 2. 本蓝图
 3. 恢复记忆文件
-4. `AGENTS.md`
+4. `../../../../AGENTS.md`
 
 然后再决定进入实现或继续设计。
 
 ## 🔗 依赖关系
 
-- 上位依赖：`/Volumes/Workspace/SharedBrain/SOUL.md`
-- 文档域依赖：`/Volumes/Workspace/SharedBrain/docs/AGENTS.md`
-- 架构域依赖：`/Volumes/Workspace/SharedBrain/nucleus/AGENTS.md`、`/Volumes/Workspace/SharedBrain/organs/AGENTS.md`
+- 上位依赖：`../../../../SOUL.md`
+- 文档域依赖：`docs/AGENTS.md`
+- 架构域依赖：`nucleus/AGENTS.md`、`organs/AGENTS.md`
 - 关键实现映射：
   - `D-Memory` 承接主权分层记忆与挂载
   - `D-Execution` 承接节点运行、协调和群体执行
@@ -975,7 +975,7 @@ HiveNode
 ## ✅ 验证与测试
 
 - 文档结构校验：
-  - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
+  - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md`
 - 文档域导航校验：
   - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/AGENTS.md`
 - 元数据审计：
@@ -984,10 +984,10 @@ HiveNode
 
 ## 📚 文档位置
 
-- 当前蓝图：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
-- 架构目录：`/Volumes/Workspace/SharedBrain/docs/20-architecture/`
-- 用户指南目录：`/Volumes/Workspace/SharedBrain/docs/30-user-guides/`
-- 记忆恢复文件：`/Volumes/Workspace/SharedBrain/MEMORY/WORK/20260325-sovereign-hive-blueprint/PRD.md`
+- 当前蓝图：`docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md`
+- 架构目录：`docs/20-architecture/`
+- 用户指南目录：`docs/30-user-guides/`
+- 记忆恢复文件：外部会话记忆工件（非仓库文件）
 
 ## 🔄 如何更新本文件
 
