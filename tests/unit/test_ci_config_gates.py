@@ -264,6 +264,21 @@ def test_architecture_governance_adr_validation_installs_pydantic() -> None:
     )
 
 
+def test_architecture_governance_adr_validation_installs_fastapi() -> None:
+    """Dashboard voice-session anchor imports bos_web_dashboard, which exits without fastapi."""
+    workflow = _load_workflow(ARCHITECTURE_GOVERNANCE_YML)
+    adr_steps = workflow["jobs"]["adr-validation"]["steps"]
+    install_step = next(
+        (step for step in adr_steps if "install" in step.get("name", "").lower()),
+        None,
+    )
+
+    assert install_step is not None, "adr-validation must define an install step"
+    assert "fastapi" in install_step.get("run", ""), (
+        "adr-validation install step must include fastapi for dashboard anchor imports"
+    )
+
+
 def test_layer_validation_workflow_uses_python_313_or_newer() -> None:
     """Layer validation imports project modules that require Python 3.13+ syntax."""
     workflow = _load_workflow(LAYER_VALIDATION_YML)
