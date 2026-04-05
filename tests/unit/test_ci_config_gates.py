@@ -27,6 +27,7 @@ DOC_ALIGNMENT_VERIFY_YML = WORKFLOWS_DIR / "doc-alignment-verify.yml"
 DOC_SYNC_YML = WORKFLOWS_DIR / "doc-sync.yml"
 LAYER_VALIDATION_YML = WORKFLOWS_DIR / "layer-validation.yml"
 REGRESSION_YML = WORKFLOWS_DIR / "regression.yml"
+TEST_COVERAGE_YML = WORKFLOWS_DIR / "test-coverage.yml"
 BASE_REQUIREMENTS = ROOT / "requirements" / "base.txt"
 
 
@@ -40,6 +41,13 @@ def _load_workflow(path: Path) -> dict:
 
 def _installs_base_requirements(step: dict) -> bool:
     return "pip install -r requirements/base.txt" in step.get("run", "")
+
+
+def _setup_python_version(job: dict) -> str | None:
+    for step in job.get("steps", []):
+        if step.get("uses") in {"actions/setup-python@v4", "actions/setup-python@v5"}:
+            return step.get("with", {}).get("python-version")
+    return None
 
 
 # ── Coverage gate ───────────────────────────────────────────────────
@@ -308,6 +316,40 @@ def test_layer_validation_workflow_uses_python_313_or_newer() -> None:
 
     assert python_version in {"3.13", "3.14"}, (
         "layer-validation workflow must run on Python 3.13+ to parse current runtime syntax"
+    )
+
+
+def test_test_coverage_workflow_uses_python_313_or_newer() -> None:
+    """Coverage workflow jobs import project code and must run on Python 3.13+ syntax."""
+    workflow = _load_workflow(TEST_COVERAGE_YML)
+
+    for job_name in ("test", "benchmark", "lint"):
+        python_version = _setup_python_version(workflow["jobs"][job_name])
+        assert python_version in {"3.13", "3.14"}, (
+            f"test-coverage job '{job_name}' must use Python 3.13+ for current runtime syntax"
+        )
+
+
+def test_ci_runtime_jobs_use_python_313_or_newer() -> None:
+    """CI jobs that import runtime modules must not stay on Python 3.11."""
+    workflow = _load_workflow(CI_YML)
+
+    for job_name in ("membrane-validation", "governance-health-check"):
+        python_version = _setup_python_version(workflow["jobs"][job_name])
+        assert python_version in {"3.13", "3.14"}, (
+            f"ci job '{job_name}' must use Python 3.13+ for current runtime syntax"
+        )
+
+
+def test_ci_governance_health_check_mypy_targets_python_313() -> None:
+    """Governance mypy gate should parse the same Python version the repo targets."""
+    workflow = _load_workflow(CI_YML)
+    mypy_step = next(
+        step for step in workflow["jobs"]["governance-health-check"]["steps"] if "mypy" in step.get("name", "").lower()
+    )
+
+    assert "--python-version=3.13" in mypy_step.get("run", ""), (
+        "governance-health-check mypy gate must target Python 3.13"
     )
 
 
