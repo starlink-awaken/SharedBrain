@@ -38,6 +38,10 @@ def _load_workflow(path: Path) -> dict:
     return yaml.safe_load(path.read_text())
 
 
+def _installs_base_requirements(step: dict) -> bool:
+    return "pip install -r requirements/base.txt" in step.get("run", "")
+
+
 # ── Coverage gate ───────────────────────────────────────────────────
 
 
@@ -229,7 +233,7 @@ def test_architecture_governance_adr_validation_installs_pyyaml() -> None:
     )
 
     assert install_step is not None, "adr-validation must define an install step"
-    assert "pyyaml" in install_step.get("run", ""), (
+    assert _installs_base_requirements(install_step) or "pyyaml" in install_step.get("run", ""), (
         "adr-validation install step must include pyyaml for governance tooling"
     )
 
@@ -259,7 +263,7 @@ def test_architecture_governance_adr_validation_installs_pydantic() -> None:
     )
 
     assert install_step is not None, "adr-validation must define an install step"
-    assert "pydantic" in install_step.get("run", ""), (
+    assert _installs_base_requirements(install_step) or "pydantic" in install_step.get("run", ""), (
         "adr-validation install step must include pydantic for bos_uri imports"
     )
 
@@ -274,8 +278,23 @@ def test_architecture_governance_adr_validation_installs_fastapi() -> None:
     )
 
     assert install_step is not None, "adr-validation must define an install step"
-    assert "fastapi" in install_step.get("run", ""), (
+    assert _installs_base_requirements(install_step) or "fastapi" in install_step.get("run", ""), (
         "adr-validation install step must include fastapi for dashboard anchor imports"
+    )
+
+
+def test_architecture_governance_adr_validation_installs_base_requirements() -> None:
+    """ADR anchor tests import runtime modules that rely on the shared base dependency set."""
+    workflow = _load_workflow(ARCHITECTURE_GOVERNANCE_YML)
+    adr_steps = workflow["jobs"]["adr-validation"]["steps"]
+    install_step = next(
+        (step for step in adr_steps if "install" in step.get("name", "").lower()),
+        None,
+    )
+
+    assert install_step is not None, "adr-validation must define an install step"
+    assert _installs_base_requirements(install_step), (
+        "adr-validation install step must install requirements/base.txt before running runtime anchors"
     )
 
 
