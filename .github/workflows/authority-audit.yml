@@ -9,6 +9,11 @@
 
 name: Authority Audit
 
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
 on:
   push:
     branches: [ main, develop ]
@@ -105,7 +110,7 @@ jobs:
                 comment += '\n✅ No issues found!';
               }
 
-              github.rest.issues.createComment({
+              await github.rest.issues.createComment({
                 issue_number: context.issue.number,
                 owner: context.repo.owner,
                 repo: context.repo.repo,

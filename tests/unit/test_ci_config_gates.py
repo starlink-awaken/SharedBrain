@@ -249,6 +249,21 @@ def test_architecture_governance_adr_validation_installs_httpx() -> None:
     )
 
 
+def test_architecture_governance_adr_validation_installs_pydantic() -> None:
+    """Voice-session anchor imports traverse bos_uri, which depends on pydantic."""
+    workflow = _load_workflow(ARCHITECTURE_GOVERNANCE_YML)
+    adr_steps = workflow["jobs"]["adr-validation"]["steps"]
+    install_step = next(
+        (step for step in adr_steps if "install" in step.get("name", "").lower()),
+        None,
+    )
+
+    assert install_step is not None, "adr-validation must define an install step"
+    assert "pydantic" in install_step.get("run", ""), (
+        "adr-validation install step must include pydantic for bos_uri imports"
+    )
+
+
 def test_layer_validation_workflow_uses_python_313_or_newer() -> None:
     """Layer validation imports project modules that require Python 3.13+ syntax."""
     workflow = _load_workflow(LAYER_VALIDATION_YML)
@@ -389,3 +404,26 @@ def test_authority_audit_workflow_uses_baseline_guardrails() -> None:
         assert key in gate_step.get("run", "")
 
     assert "audit_result.json" in gate_step.get("run", "")
+
+
+def test_authority_audit_workflow_declares_comment_permissions() -> None:
+    """Authority audit PR comments need explicit write permissions."""
+    workflow = _load_workflow(AUTHORITY_AUDIT_YML)
+    permissions = workflow.get("permissions", {})
+
+    assert permissions.get("contents") == "read"
+    assert permissions.get("issues") == "write"
+    assert permissions.get("pull-requests") == "write"
+
+
+def test_authority_audit_comment_step_awaits_issue_comment_call() -> None:
+    """github-script must await createComment so permission errors are caught by try/catch."""
+    workflow = _load_workflow(AUTHORITY_AUDIT_YML)
+    comment_step = next(
+        step for step in workflow["jobs"]["audit"]["steps"] if step.get("name") == "Comment on PR with audit results"
+    )
+    script = comment_step.get("with", {}).get("script", "")
+
+    assert "await github.rest.issues.createComment" in script, (
+        "authority-audit PR comment step must await createComment inside try/catch"
+    )
