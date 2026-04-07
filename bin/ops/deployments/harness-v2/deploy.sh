@@ -41,6 +41,7 @@ Harness V2 部署脚本
     -n, --namespace     K8s 命名空间 (默认: harness-v2)
     -b, --build         构建镜像
     -d, --delete        删除部署
+    -r, --rollback      回滚到指定版本 (如: $0 --rollback v1.2.3)
     -h, --help          显示帮助
 
 示例:
@@ -77,6 +78,10 @@ while [[ $# -gt 0 ]]; do
         -d|--delete)
             DELETE_DEPLOY=true
             shift
+            ;;
+        -r|--rollback)
+            ROLLBACK_VERSION="$2"
+            shift 2
             ;;
         -h|--help)
             show_help
@@ -140,7 +145,7 @@ deploy_docker_compose() {
 
     if [[ "$DELETE_DEPLOY" == true ]]; then
         log_warn "删除现有部署..."
-        docker-compose down -v
+        docker-compose down
         log_success "部署已删除"
         return
     fi
@@ -205,6 +210,34 @@ deploy_k8s() {
     echo "  kubectl port-forward svc/harness-v2 7420:7420 -n ${NAMESPACE}"
 }
 
+# Docker Compose 回滚
+rollback_docker_compose() {
+    if [[ -z "$ROLLBACK_VERSION" ]]; then
+        log_error "回滚需要指定版本: $0 --rollback <version>"
+        exit 1
+    fi
+    log_info "使用 Docker Compose 回滚到版本: ${ROLLBACK_VERSION}"
+    cd "${SCRIPT_DIR}"
+    log_info "拉取镜像 sharedbrain/harness:${ROLLBACK_VERSION}..."
+    docker pull "sharedbrain/harness:${ROLLBACK_VERSION}"
+    docker tag "sharedbrain/harness:${ROLLBACK_VERSION}" sharedbrain/harness:latest
+    log_info "重启服务..."
+    docker-compose pull
+    docker-compose up -d
+    log_success "回滚完成 (版本: ${ROLLBACK_VERSION})"
+}
+
+# K8s 回滚
+rollback_k8s() {
+    log_info "使用 Kubernetes 回滚 deployment/harness-v2..."
+    cd "${SCRIPT_DIR}/k8s"
+    kubectl get namespace "${NAMESPACE}" &>/dev/null || kubectl create namespace "${NAMESPACE}"
+    kubectl rollout undo deployment/harness-v2 -n "${NAMESPACE}"
+    log_info "等待回滚完成..."
+    kubectl rollout status deployment/harness-v2 -n "${NAMESPACE}" --timeout=300s
+    log_success "回滚完成"
+}
+
 # 主函数
 main() {
     log_info "Harness V2 部署脚本"
@@ -212,6 +245,22 @@ main() {
     echo ""
 
     check_dependencies
+
+    if [[ -n "$ROLLBACK_VERSION" ]]; then
+        case "$DEPLOY_MODE" in
+            docker-compose)
+                rollback_docker_compose
+                ;;
+            k8s|kubernetes)
+                rollback_k8s
+                ;;
+            *)
+                log_error "未知的部署模式: ${DEPLOY_MODE}"
+                exit 1
+                ;;
+        esac
+        return
+    fi
 
     if [[ "$BUILD_IMAGE" == true ]]; then
         build_image

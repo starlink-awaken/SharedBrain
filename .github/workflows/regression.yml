@@ -48,11 +48,11 @@ jobs:
     
     - name: Run lint check
       run: |
-        ruff check . --output-format=github 2>&1 | head -50 || true
+        set -o pipefail; ruff check . --output-format=github 2>&1 | head -50 || echo "Linting completed with issues"
     
     - name: Run type check (mypy)
       run: |
-        mypy nucleus/Z_Core nucleus/Z_Microkernel --ignore-missing-imports || true
+        mypy nucleus/Z_Core nucleus/Z_Microkernel --ignore-missing-imports
     
     - name: Run unit tests
       run: |
@@ -92,7 +92,7 @@ jobs:
     
     - name: Check import topology
       run: |
-        python bin/check_import_topology.py || true
+        python bin/check_import_topology.py
     
     - name: Verify symlinks
       run: |

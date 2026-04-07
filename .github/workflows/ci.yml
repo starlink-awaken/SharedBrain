@@ -64,7 +64,7 @@ jobs:
 
       - name: Run bos-dev check (Toolchain Integration)
         run: |
-          python3 bin/bos-dev check || true
+          python3 bin/bos-dev check
 
       - name: Metadata audit (strict)
         run: python3 bin/metadata_audit.py --strict --max-violations=280
@@ -88,7 +88,7 @@ jobs:
       - name: Generate Ruff Report
         if: always()
         run: |
-          ruff check . --output-format=json --output-file=/tmp/ruff_report.json || true
+          ruff check . --output-format=json --output-file=/tmp/ruff_report.json
 
       - name: Upload Ruff Report
         if: always()
@@ -131,7 +131,7 @@ jobs:
       - name: Generate JSON Report
         if: always()
         run: |
-          python3 bin/validate_layer_isolation.py --json --strict > /tmp/architecture_compliance.json || true
+          python3 bin/validate_layer_isolation.py --json --strict > /tmp/architecture_compliance.json
 
       - name: Upload Compliance Report
         if: always()
@@ -156,6 +156,6 @@ jobs:
 
       - name: Run dependency security scan
         run: |
-          pip install -r requirements.txt 2>/dev/null || true
+          pip install -r requirements.txt 2>/dev/null || pip install safety 2>/dev/null
           safety check --full-report || echo "Security issues found (non-blocking)"
         continue-on-error: true  # Non-blocking initially — review findings and harden over time
