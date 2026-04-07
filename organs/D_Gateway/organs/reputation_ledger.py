@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import logging
 import sqlite3
+from typing import Any
 
 _log = logging.getLogger(__name__)
+_DEFAULT_ROLE = "General"
 
 class ReputationLedger:
     """
@@ -22,9 +24,10 @@ class ReputationLedger:
     负责追踪 Swarm 节点的行为表现，管理 P2P 信任基础。
     """
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None):
         if db_path is None:
             from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
             self.db_path = str(PathResolver.resolve_db("gateway", "reputation.db"))
         else:
             self.db_path = db_path
@@ -43,11 +46,22 @@ class ReputationLedger:
                 CREATE TABLE IF NOT EXISTS node_reputation (
                     node_id TEXT PRIMARY KEY,
                     score REAL DEFAULT 0.0,
+                    role TEXT DEFAULT 'General',
                     last_action TEXT,
                     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            self._ensure_role_column(conn)
             conn.commit()
+
+    def _ensure_role_column(self, conn: sqlite3.Connection) -> None:
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(node_reputation)").fetchall()}
+        if "role" in columns:
+            return
+
+        conn.execute(
+            f"ALTER TABLE node_reputation ADD COLUMN role TEXT DEFAULT '{_DEFAULT_ROLE}'"
+        )
 
     def get_score(self, node_id: str) -> float:
         """获取节点的当前声誉分。"""
@@ -85,6 +99,50 @@ class ReputationLedger:
             _log.error("❌ [Reputation] Failed to update score: %s", e)
             return False
 
+    def assign_role(self, node_id: str, role: str) -> bool:
+        """[TRK-042] 为节点分配特定的专业角色（如 SecurityAudit）。"""
+        try:
+            with self._get_conn() as conn:
+                conn.execute(
+                    """
+                    INSERT INTO node_reputation (node_id, role, last_action)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(node_id) DO UPDATE SET
+                        role = excluded.role,
+                        last_action = excluded.last_action,
+                        updated_at = CURRENT_TIMESTAMP
+                    """,
+                    (node_id, role, f"Assigned role {role}"),
+                )
+                conn.commit()
+            _log.info("🏷️ [Reputation] Node %s assigned role: %s", node_id, role)
+            return True
+        except sqlite3.Error as e:
+            _log.error("❌ [Reputation] Failed to assign role: %s", e)
+            return False
+
+    def get_top_experts(self, role: str, count: int = 3) -> list[dict[str, Any]]:
+        """[TRK-042] 获取指定领域声誉最高的前 N 个专家。"""
+        if count <= 0:
+            return []
+
+        try:
+            with self._get_conn() as conn:
+                rows = conn.execute(
+                    """
+                    SELECT node_id, score, role
+                    FROM node_reputation
+                    WHERE role = ?
+                    ORDER BY score DESC, updated_at DESC
+                    LIMIT ?
+                    """,
+                    (role, count),
+                ).fetchall()
+                return [dict(row) for row in rows]
+        except sqlite3.Error as e:
+            _log.error("❌ [Reputation] Failed to get experts: %s", e)
+            return []
+
     def verify_handshake(self, node_id: str, challenge: str, signature: str) -> bool:
         """
         验证节点握手。
@@ -110,14 +168,14 @@ class ReputationLedger:
         NewScore = LocalScore * 0.6 + PeerScore * 0.4
         """
         _log.info("📡 [Reputation] Syncing reputation table with peer: %s", peer_id)
-        
+
         for node_id, peer_score in peer_table.items():
             local_score = self.get_score(node_id)
-            
+
             # 计算加权分
             # 这里的逻辑是：我们信任自己的观察 (60%)，但也参考邻居的意见 (40%)
             consensus_score = (local_score * 0.6) + (peer_score * 0.4)
-            
+
             # 更新到数据库
             self._set_absolute_score(node_id, consensus_score, f"Sync from {peer_id}")
 

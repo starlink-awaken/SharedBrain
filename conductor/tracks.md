@@ -222,5 +222,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Swarm Self-Correction (Hive Immune RCA)**
+- [~] **Track: Swarm Self-Correction (Hive Immune RCA)**
 *Link: [./tracks/swarm_self_correction_20260325/](./tracks/swarm_self_correction_20260325/)*
