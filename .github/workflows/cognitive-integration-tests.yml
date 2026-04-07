@@ -25,35 +25,73 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pytest-timeout
+          pip install pytest pytest-timeout pytest-json-report
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
       - name: TRK-013 Hive Reputation Integration
         run: |
-          python3 -m pytest tests/integration/test_hive_reputation_integration.py -v --timeout=600
+          python3 -m pytest tests/integration/test_hive_reputation_integration.py -v --timeout=600 --json-report --json-report-file=/tmp/trk-013-report.json
 
       - name: TRK-014 Circuit Breaker
         run: |
-          python3 -m pytest tests/integration/test_circuit_breaker.py -v --timeout=600
+          python3 -m pytest tests/integration/test_circuit_breaker.py -v --timeout=600 --json-report --json-report-file=/tmp/trk-014-report.json
 
       - name: TRK-015 Inference Cache
         run: |
-          python3 -m pytest tests/integration/test_inference_cache.py -v --timeout=600
+          python3 -m pytest tests/integration/test_inference_cache.py -v --timeout=600 --json-report --json-report-file=/tmp/trk-015-report.json
 
       - name: TRK-016 Boredom Threshold
         run: |
-          python3 -m pytest tests/integration/test_boredom_threshold.py -v --timeout=600
+          python3 -m pytest tests/integration/test_boredom_threshold.py -v --timeout=600 --json-report --json-report-file=/tmp/trk-016-report.json
 
       - name: TRK-017 Dopamine Mechanism
         run: |
-          python3 -m pytest tests/integration/test_dopamine_mechanism.py -v --timeout=600
+          python3 -m pytest tests/integration/test_dopamine_mechanism.py -v --timeout=600 --json-report --json-report-file=/tmp/trk-017-report.json
 
       - name: Generate Test Report
         if: always()
         run: |
-          echo "## Cognitive Functions Integration Test Summary" > test-report.md
-          echo "- Total Tests: 56" >> test-report.md
-          echo "- Coverage: TRK-013 (11), TRK-014 (7), TRK-015 (4), TRK-016 (10), TRK-017 (24)" >> test-report.md
+          cat > /tmp/gen_report.py << 'PYEOF'
+          import json, os
+
+          tracks = [
+              ("TRK-013", "test_hive_reputation_integration.py", "/tmp/trk-013-report.json"),
+              ("TRK-014", "test_circuit_breaker.py",            "/tmp/trk-014-report.json"),
+              ("TRK-015", "test_inference_cache.py",             "/tmp/trk-015-report.json"),
+              ("TRK-016", "test_boredom_threshold.py",           "/tmp/trk-016-report.json"),
+              ("TRK-017", "test_dopamine_mechanism.py",         "/tmp/trk-017-report.json"),
+          ]
+          rows = []
+          totals = {"passed": 0, "failed": 0, "skipped": 0}
+
+          for trk, filename, path in tracks:
+              p = f = s = 0
+              if os.path.exists(path):
+                  try:
+                      with open(path) as fh:
+                          d = json.load(fh)
+                      summary = d.get("summary", {})
+                      p = summary.get("passed", 0)
+                      f = summary.get("failed", 0)
+                      s = summary.get("skipped", 0)
+                  except Exception:
+                      pass
+              t = p + f + s
+              for key, val in zip(["passed", "failed", "skipped"], [p, f, s]):
+                  totals[key] += val
+              rows.append((trk, filename, p, f, s, t))
+
+          with open("test-report.md", "w") as out:
+              out.write("## Cognitive Functions Integration Test Summary\n\n")
+              out.write("| Track | File | Passed | Failed | Skipped | Total |\n")
+              out.write("|-------|------|--------|--------|---------|-------|\n")
+              for trk, filename, p, f, s, t in rows:
+                  out.write(f"| {trk} | {filename} | {p} | {f} | {s} | {t} |\n")
+              out.write("\n")
+              total = sum(totals.values())
+              out.write(f"**Total: {total} tests | {totals['passed']} passed | {totals['failed']} failed | {totals['skipped']} skipped**\n")
+          PYEOF
+          python3 /tmp/gen_report.py
 
       - name: Upload Test Report
         if: always()

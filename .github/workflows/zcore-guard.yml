@@ -30,7 +30,7 @@ jobs:
           fi
 
           # Collect any Z-Core files touched in this push/PR
-          CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null | grep "^nucleus/Z-Core/" || true)
+          CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null | grep "^nucleus/Z-Core/" || :)
 
           if [ -z "$CHANGED" ]; then
             echo "✅ No Z-Core files modified — guard passed."

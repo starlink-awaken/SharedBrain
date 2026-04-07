@@ -16,6 +16,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from rich.console import Console
+    from rich.table import Table
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,10 +30,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ui)}
 # 功能 ⊢ {Init_Ui, Execute_Ui, Validate_Ui}
 # =============================================================================
-_console: object | None = None
+_console: "Console | None" = None
 
 
-def get_console() -> object:
+def get_console() -> "Console":
     global _console
     if _console is None:
         from rich.console import Console
@@ -42,7 +48,7 @@ def get_console() -> object:
 
 # Backward compatibility proxy
 class _ConsoleProxy:
-    def __getattr__(self, name: str) -> object:
+    def __getattr__(self, name: str) -> "Any":
         return getattr(get_console(), name)
 
     def __repr__(self) -> str:
@@ -93,7 +99,7 @@ def print_error_payload(payload: dict[str, object], context: str = "Operation fa
     console.print(format_error_payload(payload, context))
 
 
-def create_table(title: str, columns: list[str]) -> object:
+def create_table(title: str, columns: list[str]) -> "Table":
     from rich.table import Table
 
     table = Table(

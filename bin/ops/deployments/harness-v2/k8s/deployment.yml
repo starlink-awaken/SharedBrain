@@ -31,6 +31,8 @@ spec:
         prometheus.io/path: "/metrics"
     spec:
       serviceAccountName: harness
+      # imagePullSecrets:  # TODO: set to your registry secret for production
+      #   - name: ghcr.io-secret
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -102,7 +104,7 @@ spec:
 
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL
@@ -132,3 +134,15 @@ spec:
                       values:
                         - harness-v2
                 topologyKey: kubernetes.io/hostname
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: harness-pdb
+  namespace: harness-v2
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: harness

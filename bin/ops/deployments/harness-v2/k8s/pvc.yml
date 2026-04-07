@@ -13,7 +13,7 @@ spec:
   resources:
     requests:
       storage: 100Gi
-  storageClassName: fast-ssd  # 根据集群调整
+  # storageClassName: fast-ssd  # removed — use cluster default; set per environment if needed
 
 ---
 apiVersion: v1
@@ -27,7 +27,7 @@ spec:
   resources:
     requests:
       storage: 50Gi
-  storageClassName: fast-ssd
+  # storageClassName: fast-ssd  # removed — use cluster default; set per environment if needed
 
 ---
 # Shared PVC for multi-node access (if using ReadWriteMany)
@@ -42,4 +42,4 @@ spec:
   resources:
     requests:
       storage: 200Gi
-  storageClassName: efs-sc  # AWS EFS 或类似
+  # storageClassName: efs-sc  # removed — use cluster default; set per environment if needed (e.g. aws-efs-sc for AWS EFS)

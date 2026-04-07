@@ -52,7 +52,7 @@ jobs:
             --check frontmatter naming formal_summary ai_context \
             --threshold 85.0 \
             --output /tmp/quality-issues.json \
-            --verbose || true
+            --verbose || echo "Quality check encountered issues"
       
       - name: Generate Quality Report
         if: always()

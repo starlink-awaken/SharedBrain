@@ -133,13 +133,13 @@ jobs:
             sleep 1
             if curl -sf http://localhost:8080/health/simple 2>/dev/null | grep -q '"status":"ok"'; then
               echo "✓ /health/simple returned 200 OK after ${i}s"
-              docker stop sb-test > /dev/null 2>&1 || true
+              docker stop sb-test > /dev/null 2>&1 || :
               exit 0
             fi
           done
           echo "✗ Health check timed out after 45s"
           docker logs sb-test 2>&1 | tail -20
-          docker stop sb-test > /dev/null 2>&1 || true
+          docker stop sb-test > /dev/null 2>&1 || :
           exit 1
 
       - name: Extract image size

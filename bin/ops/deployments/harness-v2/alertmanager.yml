@@ -9,7 +9,7 @@ global:
   smtp_smarthost: 'smtp.example.com:587'
   smtp_from: 'alertmanager@example.com'
   smtp_auth_username: 'alertmanager@example.com'
-  smtp_auth_password: '${SMTP_PASSWORD}'
+  smtp_auth_password: '${SMTP_PASSWORD:-}'
 
 # 路由配置
 route:

@@ -39,7 +39,7 @@ jobs:
           VIOLATIONS_SPORE=$(rg "from nucleus\.interfaces import" \
             nucleus/Z-Spore/**/*.py \
             nucleus/Z-Spore/**/*.pyi \
-            --files-with-matches 2>/dev/null || true)
+            --files-with-matches 2>/dev/null)
           if [ -n "$VIOLATIONS_SPORE" ]; then
             echo "VIOLATION: Z-Spore modules directly import from nucleus.interfaces:"
             echo "$VIOLATIONS_SPORE"
@@ -55,7 +55,7 @@ jobs:
           VIOLATIONS_KERNEL=$(rg "from nucleus\.interfaces import" \
             nucleus/Z-Microkernel/**/*.py \
             nucleus/Z-Microkernel/**/*.pyi \
-            --files-with-matches 2>/dev/null || true)
+            --files-with-matches 2>/dev/null)
           if [ -n "$VIOLATIONS_KERNEL" ]; then
             echo "VIOLATION: Z-Microkernel modules directly import from nucleus.interfaces:"
             echo "$VIOLATIONS_KERNEL"
@@ -71,7 +71,7 @@ jobs:
           VIOLATIONS_ORGANS=$(rg "from nucleus\.interfaces import" \
             organs/**/*.py \
             organs/**/*.pyi \
-            --files-with-matches 2>/dev/null || true)
+            --files-with-matches 2>/dev/null)
           if [ -n "$VIOLATIONS_ORGANS" ]; then
             echo "VIOLATION: organs modules directly import from nucleus.interfaces:"
             echo "$VIOLATIONS_ORGANS"
