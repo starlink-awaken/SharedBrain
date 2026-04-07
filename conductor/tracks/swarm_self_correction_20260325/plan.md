@@ -1,9 +1,9 @@
 # Implementation Plan: Swarm Self-Correction (TRK-042-EVO)
 
 ## Phase 1: Identification - Expert Discovery
-- [ ] Task: Extend `ReputationLedger` to support specialized role tags (e.g., `@Devil`, `@Sage`).
-- [ ] Task: Implement `get_top_experts(role, count)` in `organs/D_Gateway/organs/reputation_ledger.py`.
-- [ ] Task: TDD - Verify that the system correctly identifies nodes with 'Security' expertise.
+- [x] Task: Extend `ReputationLedger` to support specialized role tags (e.g., `@Devil`, `@Sage`).
+- [x] Task: Implement `get_top_experts(role, count)` in `organs/D_Gateway/organs/reputation_ledger.py`.
+- [x] Task: TDD - Verify that the system correctly identifies nodes with 'Security' expertise.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Identification' (Protocol in workflow.md)
 
 ## Phase 2: Response - Emergency Audit Protocol
