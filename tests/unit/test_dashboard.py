@@ -264,6 +264,32 @@ def test_web_dashboard_control_approvals_endpoint_uses_pending_approval_surface(
     ]
 
 
+def test_web_dashboard_control_approvals_endpoint_surfaces_pending_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Control approvals endpoint should surface daemon approval fetch errors."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        dashboard_web._daemon,
+        "get_pending_approvals",
+        lambda limit=20: {
+            "status": "error",
+            "detail": "control plane unavailable",
+        },
+        raising=False,
+    )
+
+    response = asyncio.run(dashboard_web.api_control_approvals(_user={"sub": "tester"}))
+    payload = json.loads(response.body.decode())
+
+    assert response.status_code == 503
+    assert payload == {
+        "status": "error",
+        "detail": "control plane unavailable",
+    }
+
+
 def test_web_dashboard_state_update_includes_voice_session_observability(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

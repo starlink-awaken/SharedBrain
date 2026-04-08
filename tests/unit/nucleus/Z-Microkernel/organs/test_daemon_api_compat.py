@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import control_plane as daemon_control_plane
 from nucleus.Z_Microkernel.organs.event_store import EventStore
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 from organs.D_Governance.organs.uri import uri_registrar as governance_uri_registrar
@@ -426,6 +427,7 @@ def test_bos_rpc_hive_approval_required_records_resume_proposal(monkeypatch):
     bridge = DurableMessageBridge(EventStore())
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _HiveApprovalRouter)
     monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    daemon_control_plane._approval_truth_router = None
 
     client = TestClient(daemon_api.app)
     response = client.post(
@@ -754,6 +756,7 @@ def test_approval_submit_replays_hive_federation_with_decision_receipt(monkeypat
     bridge = DurableMessageBridge(EventStore())
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _HiveApprovalRouter)
     monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    daemon_control_plane._approval_truth_router = None
 
     client = TestClient(daemon_api.app)
     initial = client.post(
@@ -769,6 +772,13 @@ def test_approval_submit_replays_hive_federation_with_decision_receipt(monkeypat
     )
     assert initial.status_code == 202
     proposal_id = initial.json()["proposal_id"]
+    proposal_record = next(
+        record
+        for record in bridge.list_outbox()
+        if record["topic"] == "control_plane.proposals"
+        and record["payload"]["proposal_id"] == proposal_id
+    )
+    truth_request_id = proposal_record["payload"]["payload"]["truth_request_id"]
 
     approval = client.post(
         "/approval/submit",
@@ -788,6 +798,9 @@ def test_approval_submit_replays_hive_federation_with_decision_receipt(monkeypat
     assert body["result"]["params"]["consent_acknowledged"] is True
     assert body["result"]["params"]["approval_receipt"] == body["decision_id"]
     assert _HiveApprovalRouter.last_uri == "bos://hive/federate/init_round"
+    truth_request = daemon_control_plane._get_approval_truth_router().get_request(truth_request_id)
+    assert truth_request is not None
+    assert truth_request.status == "approved"
 
 
 def test_approval_submit_replays_live_hive_federation_with_decision_receipt(monkeypatch):
@@ -1034,6 +1047,7 @@ def test_approval_submit_sets_hive_consent_true_on_approved_replay(monkeypatch):
     bridge = DurableMessageBridge(EventStore())
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _HiveApprovalRouter)
     monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    daemon_control_plane._approval_truth_router = None
 
     client = TestClient(daemon_api.app)
     initial = client.post(
@@ -1049,6 +1063,13 @@ def test_approval_submit_sets_hive_consent_true_on_approved_replay(monkeypatch):
     )
     assert initial.status_code == 202
     proposal_id = initial.json()["proposal_id"]
+    proposal_record = next(
+        record
+        for record in bridge.list_outbox()
+        if record["topic"] == "control_plane.proposals"
+        and record["payload"]["proposal_id"] == proposal_id
+    )
+    truth_request_id = proposal_record["payload"]["payload"]["truth_request_id"]
 
     approval = client.post(
         "/approval/submit",
@@ -1064,6 +1085,9 @@ def test_approval_submit_sets_hive_consent_true_on_approved_replay(monkeypatch):
     assert approval.status_code == 200
     assert body["result"]["params"]["consent_acknowledged"] is True
     assert body["result"]["params"]["approval_receipt"] == body["decision_id"]
+    truth_request = daemon_control_plane._get_approval_truth_router().get_request(truth_request_id)
+    assert truth_request is not None
+    assert truth_request.status == "approved"
 
 
 def test_approval_submit_sets_live_hive_consent_true_on_approved_replay(monkeypatch):
@@ -1274,6 +1298,13 @@ def test_approval_submit_denial_returns_operator_context(monkeypatch):
     )
     assert initial.status_code == 202
     proposal_id = initial.json()["proposal_id"]
+    proposal_record = next(
+        record
+        for record in bridge.list_outbox()
+        if record["topic"] == "control_plane.proposals"
+        and record["payload"]["proposal_id"] == proposal_id
+    )
+    truth_request_id = proposal_record["payload"]["payload"]["truth_request_id"]
 
     denial = client.post(
         "/approval/submit",
@@ -1291,6 +1322,9 @@ def test_approval_submit_denial_returns_operator_context(monkeypatch):
     assert payload["proposal_id"] == proposal_id
     assert payload["approver"] == "ops@bos"
     assert payload["reason"] == "Insufficient stakeholder consensus"
+    truth_request = daemon_control_plane._get_approval_truth_router().get_request(truth_request_id)
+    assert truth_request is not None
+    assert truth_request.status == "rejected"
 
 
 def test_approval_submit_aborts_when_decision_persistence_fails(monkeypatch):

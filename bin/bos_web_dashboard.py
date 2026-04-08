@@ -1490,7 +1490,12 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             el.innerHTML = '<div class="loading" style="padding:20px">Loading...</div>';
             try {
                 const r = await apiFetch('/api/control/approvals');
-                const approvals = r.approvals || [];
+                if (r.status === 'error') {
+                    document.getElementById('approval-count').textContent = 'unavailable';
+                    el.innerHTML = '<div class="log-entry error">' + escapeHtml(r.detail || 'Pending approval surface unavailable') + '</div>';
+                    return;
+                }
+                const approvals = Array.isArray(r.approvals) ? r.approvals : [];
                 document.getElementById('approval-count').textContent = approvals.length + ' pending';
                 if (!approvals.length) {
                     el.innerHTML = '<div class="log-entry info">No pending approvals</div>';
@@ -1891,8 +1896,11 @@ async def api_control_approvals(
     """Get pending approval proposals from the control plane."""
     result = _daemon.get_pending_approvals()
     if result.get("status") == "error":
-        # Fallback: return empty queue if control plane unavailable
-        return JSONResponse(content={"status": "success", "approvals": [], "count": 0})
+        detail = result.get("detail", "Pending approval surface unavailable")
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "detail": detail},
+        )
     approvals = result.get("data", {}).get("approvals", result.get("approvals", []))
     if not isinstance(approvals, list):
         approvals = []

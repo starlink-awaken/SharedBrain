@@ -20,6 +20,7 @@ os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 from fastapi.testclient import TestClient
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import control_plane as daemon_control_plane
 from nucleus.Z_Microkernel.organs.event_store import EventStore
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 
@@ -67,6 +68,7 @@ def _setup(monkeypatch):
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
     bridge = DurableMessageBridge(EventStore())
     monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    daemon_control_plane._approval_truth_router = None
     _RouterStub.last_uri = None
     _RouterStub.last_params = None
     return TestClient(daemon_api.app), bridge
@@ -167,6 +169,13 @@ def test_approve_submission_executes_original_request(monkeypatch):
     )
     assert rpc_resp.status_code == 202
     proposal_id = rpc_resp.json()["proposal_id"]
+    proposal_record = next(
+        record
+        for record in bridge.list_outbox()
+        if record["topic"] == "control_plane.proposals"
+        and record["payload"]["proposal_id"] == proposal_id
+    )
+    truth_request_id = proposal_record["payload"]["payload"]["truth_request_id"]
 
     approval_resp = client.post(
         "/approval/submit",
@@ -194,6 +203,9 @@ def test_approve_submission_executes_original_request(monkeypatch):
     ]
     assert len(decisions) == 1
     assert decisions[0]["payload"]["outcome"] == "approved"
+    truth_request = daemon_control_plane._get_approval_truth_router().get_request(truth_request_id)
+    assert truth_request is not None
+    assert truth_request.status == "approved"
 
 
 def test_deny_submission_records_denial(monkeypatch):
@@ -211,6 +223,13 @@ def test_deny_submission_records_denial(monkeypatch):
     )
     assert rpc_resp.status_code == 202
     proposal_id = rpc_resp.json()["proposal_id"]
+    proposal_record = next(
+        record
+        for record in bridge.list_outbox()
+        if record["topic"] == "control_plane.proposals"
+        and record["payload"]["proposal_id"] == proposal_id
+    )
+    truth_request_id = proposal_record["payload"]["payload"]["truth_request_id"]
 
     denial_resp = client.post(
         "/approval/submit",
@@ -236,3 +255,6 @@ def test_deny_submission_records_denial(monkeypatch):
     ]
     assert len(decisions) == 1
     assert decisions[0]["payload"]["outcome"] == "rejected"
+    truth_request = daemon_control_plane._get_approval_truth_router().get_request(truth_request_id)
+    assert truth_request is not None
+    assert truth_request.status == "rejected"
