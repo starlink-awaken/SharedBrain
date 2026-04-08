@@ -295,7 +295,7 @@ validation plan：
 当前验证证据：
 
 - `python3 bin/metadata_audit.py --strict` 当前返回 **0 个 topology violations**，说明 semantic mapping registry 与现状已经重新对齐；当前主要风险集中在 contract-map narrative drift、fallback posture 和 stale implementation imports。
-- `.github/workflows/architecture-governance.yml` 当前会校验 active docs 与若干 anchor tests，但**不会**执行 `python3 bin/metadata_audit.py --strict`，因此语义映射漂移还没有成为 release gate 的硬阻断条件。
+- `.github/workflows/architecture-governance.yml` 与 `regression.yml` 当前都已经执行 `python3 bin/metadata_audit.py --strict`；此前围绕已移除 `bin/check_import_topology.py` 的活跃 drift 已清理，当前主要风险已转向 fallback posture、typing / re-export stubs 与 contract-map narrative drift。
 
 因此，本计划对 follow-up slice 的解释需要调整为：
 
@@ -315,7 +315,7 @@ validation plan：
    - `governance/routes/approval.py` 是 URI surface / ingress router
    - surface router 不得制造平行 truth object
 3. 为 architecture docs 增加 **path existence validation**（可并入 `context_compiler.py` 或同级 validator），避免下次重构再次产生 phantom paths。
-4. 把 `python3 bin/metadata_audit.py --strict` 接入 `.github/workflows/architecture-governance.yml`，让 semantic mapping drift 成为真正的 gate，而不是报告型提醒。
+4. ✅ 已完成：活跃 workflow / docs 的 topology validator 表述已统一，`bin/check_import_topology.py` 悬空引用已从活跃面收敛；当前以 `python3 bin/metadata_audit.py --strict` 承担 metadata / semantic mapping gate，以 `python3 bin/validate_layer_isolation.py --strict` 承担 layer isolation gate。
 5. 修复 stale implementation imports 与 import reachability 的硬故障：
    - `MetaProtocolService` / focused governance tests 等调用方应指向 `organs/D-Governance/organs/governance/governance_engine.py`（或 package-level re-export），而不是已移除的浅层模块路径
    - `organs/D-Genesis/organs/phagocyte.py` 必须保持可解析、可导入，并纳入 focused validation

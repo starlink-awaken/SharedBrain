@@ -90,9 +90,9 @@ jobs:
         python -m pip install --upgrade pip
         pip install -e .
     
-    - name: Check import topology
+    - name: Run metadata topology audit
       run: |
-        python bin/check_import_topology.py
+        python3 bin/metadata_audit.py --strict
     
     - name: Verify symlinks
       run: |

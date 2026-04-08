@@ -67,7 +67,7 @@ jobs:
           python3 bin/bos-dev check
 
       - name: Metadata audit (strict)
-        run: python3 bin/metadata_audit.py --strict --max-violations=280
+        run: python3 bin/metadata_audit.py --strict
 
       - name: Stub Scanner (NotImplementedError check)
         run: python3 bin/devtools/governance/scanners/stub_scanner.py --fail-count=20

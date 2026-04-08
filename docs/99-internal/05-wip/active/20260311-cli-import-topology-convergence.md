@@ -37,12 +37,13 @@ It also pays down a small adjacent lint cluster in `bin/bos_cli/migrate.py` to k
 
 ## Validation Contract
 
-- Unit guard: `tests/unit/bin/test_cli_import_topology.py`
+- Topology guard: `python3 bin/validate_layer_isolation.py --strict`
 - Focused CLI regressions:
   - `tests/unit/test_m10b_status_cli.py`
   - `tests/unit/test_p7_collab.py`
 - Static analysis:
-  - `ruff check bin/bos_cli tests/unit/bin/test_cli_import_topology.py`
+  - `python3 bin/metadata_audit.py --strict`
+  - `ruff check bin/bos_cli`
   - targeted `mypy` on the touched CLI modules where import topology allows it
 
 ## Non-Goals
