@@ -10,6 +10,9 @@ Layer: L3
 
 from __future__ import annotations
 
+from importlib import import_module
+from typing import Any
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -40,80 +43,71 @@ New code should import from the new locations:
 - nucleus.Z_Microkernel.utilities.*
 """
 
-# Backward compatibility imports - Gateway components
-# Wrapped in try/except to break the circular import:
-#   organs/__init__ -> gateways/base_membrane -> organs/paths -> organs/__init__
-try:
-    from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
-    from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = None  # type: ignore
-    CognitiveGateway = None  # type: ignore
-    MembraneGateway = None  # type: ignore
-try:
-    from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
-except ImportError:
-    NodeRegistry = None  # type: ignore
+_LEGACY_EXPORTS: dict[str, tuple[str, str | None]] = {
+    # Gateway components
+    "BaseMembrane": ("nucleus.Z_Microkernel.organs.base_membrane", "BaseMembrane"),
+    "CognitiveGateway": ("nucleus.Z_Microkernel.gateways.cognitive_gateway", "CognitiveGateway"),
+    "MembraneGateway": ("nucleus.Z_Microkernel.gateways.membrane_gateway", "MembraneGateway"),
+    # Mesh components
+    "NodeRegistry": ("nucleus.Z_Microkernel.mesh.discovery.node_registry", "NodeRegistry"),
+    "BOSAgentRouterBridge": (
+        "nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge",
+        None,
+    ),
+    "LLMSynapseAdapter": (
+        "nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter",
+        "LLMSynapseAdapter",
+    ),
+    "SynapseRegistry": ("nucleus.Z_Microkernel.mesh.synapse.registry", "SynapseRegistry"),
+    "SynapseRouter": ("nucleus.Z_Microkernel.mesh.synapse.router", "SynapseRouter"),
+    "A2AProtocol": ("nucleus.Z_Microkernel.mesh.protocols", "A2AProtocol"),
+    "CapabilityRegistry": ("nucleus.Z_Microkernel.mesh.discovery", "CapabilityRegistry"),
+    "LLMAdapter": ("nucleus.Z_Microkernel.mesh.synapse.adapters", "LLMAdapter"),
+    # Orchestrator components
+    "AgentDaemonBase": (
+        "nucleus.Z_Microkernel.orchestrator.agent_daemon_base",
+        "AgentDaemonBase",
+    ),
+    "RoleExecutionEngine": (
+        "nucleus.Z_Microkernel.orchestrator.role_execution_engine",
+        "RoleExecutionEngine",
+    ),
+    "MetabolicWatchdog": ("nucleus.Z_Microkernel.orchestrator.lifecycle", "MetabolicWatchdog"),
+    "CopilotWorker": (
+        "nucleus.Z_Microkernel.orchestrator.workers.copilot_worker",
+        "CopilotWorker",
+    ),
+    "GeminiWorker": (
+        "nucleus.Z_Microkernel.orchestrator.workers.gemini_worker",
+        "GeminiWorker",
+    ),
+    "OpenCodeWorker": (
+        "nucleus.Z_Microkernel.orchestrator.workers.opencode_worker",
+        "OpenCodeWorker",
+    ),
+}
 
-# bos_agent_router_bridge is a module with functions, not a class - import the module itself
-try:
-    from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge as BOSAgentRouterBridge
-    from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import LLMSynapseAdapter
-except ImportError:
-    BOSAgentRouterBridge = None  # type: ignore
-    LLMSynapseAdapter = None  # type: ignore
 
-# Backward compatibility imports - Mesh components
-try:
-    from nucleus.Z_Microkernel.mesh.synapse.registry import SynapseRegistry
-    from nucleus.Z_Microkernel.mesh.synapse.router import SynapseRouter
-except ImportError:
-    SynapseRegistry = None  # type: ignore
-    SynapseRouter = None  # type: ignore
+def _load_legacy_export(name: str) -> Any:
+    module_path, attr_name = _LEGACY_EXPORTS[name]
 
-# A2AProtocol is in Z-Spore/D-Execution, import from protocols module which handles it
-try:
-    from nucleus.Z_Microkernel.mesh.protocols import A2AProtocol
-except ImportError:
-    A2AProtocol = None  # type: ignore
+    try:
+        module = import_module(module_path)
+    except ImportError as exc:
+        raise ImportError(
+            f"{name} is a legacy compatibility export from {module_path}, "
+            "but the canonical target could not be imported."
+        ) from exc
 
-# CapabilityRegistry is in Z-Spore, import from discovery module which handles it
-try:
-    from nucleus.Z_Microkernel.mesh.discovery import CapabilityRegistry
-except ImportError:
-    CapabilityRegistry = None  # type: ignore
+    export = module if attr_name is None else getattr(module, attr_name)
+    globals()[name] = export
+    return export
 
-# LLMAdapter is in D-Execution organ (symlink is broken)
-try:
-    from nucleus.Z_Microkernel.mesh.synapse.adapters import LLMAdapter
-except ImportError:
-    LLMAdapter = None  # type: ignore
 
-# Backward compatibility imports - Orchestrator components
-from nucleus.Z_Microkernel.orchestrator.agent_daemon_base import AgentDaemonBase
-from nucleus.Z_Microkernel.orchestrator.role_execution_engine import RoleExecutionEngine
-
-try:
-    from nucleus.Z_Microkernel.orchestrator.lifecycle import MetabolicWatchdog
-except ImportError:
-    MetabolicWatchdog = None  # type: ignore
-
-# Worker imports - these are symlinks that may be broken
-try:
-    from nucleus.Z_Microkernel.orchestrator.workers import CopilotWorker
-except ImportError:
-    CopilotWorker = None  # type: ignore
-
-try:
-    from nucleus.Z_Microkernel.orchestrator.workers import GeminiWorker
-except ImportError:
-    GeminiWorker = None  # type: ignore
-
-try:
-    from nucleus.Z_Microkernel.orchestrator.workers import OpenCodeWorker
-except ImportError:
-    OpenCodeWorker = None  # type: ignore
+def __getattr__(name: str) -> Any:
+    if name in _LEGACY_EXPORTS:
+        return _load_legacy_export(name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [
     # Gateway components

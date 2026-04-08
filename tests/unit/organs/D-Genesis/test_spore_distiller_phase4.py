@@ -68,10 +68,7 @@ async def test_full_self_evolving_loop_success(distiller, tmp_path):
         patch("organs.D_Economy.organs.energy_ledger.EnergyLedger", return_value=mock_ledger),
         patch.object(distiller, "harvest_patterns", return_value=mock_patterns),
         patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway", mock_gateway),
-        patch(
-            "organs.D_Genesis.organs.spore_distiller.PathResolver.get_root",
-            return_value=str(tmp_path),
-        ),
+        patch.object(distiller._path_resolver, "get_root", return_value=str(tmp_path)),
     ):
         result = await distiller.metabolic_trigger(eu_threshold=1000.0)
 

@@ -1,0 +1,41 @@
+from __future__ import annotations
+
+import importlib.util
+import os
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+CONFTST_PATH = PROJECT_ROOT / "tests/unit/nucleus/Z-Microkernel/conftest.py"
+BOOTSTRAP_PATHS = (
+    str(PROJECT_ROOT),
+    str(PROJECT_ROOT / "nucleus" / "Z-Microkernel"),
+    str(PROJECT_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"),
+)
+
+
+def _load_microkernel_conftest_module():
+    spec = importlib.util.spec_from_file_location("microkernel_conftest_target", CONFTST_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_microkernel_conftest_defers_bootstrap_until_pytest_configure(monkeypatch) -> None:
+    for path in BOOTSTRAP_PATHS:
+        while path in sys.path:
+            sys.path.remove(path)
+    monkeypatch.delenv("BOS_ROOT", raising=False)
+
+    module = _load_microkernel_conftest_module()
+
+    for path in BOOTSTRAP_PATHS:
+        assert path not in sys.path
+    assert "BOS_ROOT" not in os.environ
+
+    module.pytest_configure(config=None)
+
+    assert os.environ["BOS_ROOT"] == str(PROJECT_ROOT)
+    for path in BOOTSTRAP_PATHS:
+        assert path in sys.path

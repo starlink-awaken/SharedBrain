@@ -18,13 +18,36 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestArchetypeExtractor)}
 # 功能 ⊢ {Test_Archetype, Archetype_Extractor, Extractor_Init}
 # =============================================================================
+import builtins
+import importlib
+import sys
 import unittest
 from unittest.mock import patch
+
+import pytest
 
 from organs.D_Genesis.organs.archetype_extractor import ArchetypeExtractor
 
 
 class TestArchetypeExtractor(unittest.TestCase):
+    def test_import_fails_fast_without_base_membrane(self):
+        module_name = "organs.D_Genesis.organs.archetype_extractor"
+        base_module = "nucleus.Z_Microkernel.organs.base_membrane"
+        original_import = builtins.__import__
+
+        def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == base_module:
+                raise ModuleNotFoundError("simulated missing BaseMembrane")
+            return original_import(name, globals, locals, fromlist, level)
+
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            monkeypatch.delitem(sys.modules, module_name, raising=False)
+            monkeypatch.delitem(sys.modules, base_module, raising=False)
+            monkeypatch.setattr(builtins, "__import__", guarded_import)
+
+            with pytest.raises(ModuleNotFoundError, match="simulated missing BaseMembrane"):
+                importlib.import_module(module_name)
+
     def setUp(self):
         self.extractor = ArchetypeExtractor()
 

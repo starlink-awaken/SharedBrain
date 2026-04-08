@@ -19,6 +19,10 @@ Keywords: [immunity, runtime, behavioral, metabolic, ebpf, defense, integration]
 # =============================================================================
 
 
+import builtins
+import logging
+import sys
+
 import pytest
 
 # ---------------------------------------------------------------------------
@@ -186,3 +190,28 @@ class TestRuntimeHooksInit:
         from organs.D_Immunity.organs.runtime_hooks_init import initialize_runtime_hooks
 
         assert callable(initialize_runtime_hooks)
+
+    def test_initialize_runtime_hooks_logs_when_registration_is_unavailable(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """Missing membrane runtime hook registration must be surfaced in logs."""
+        from organs.D_Immunity.organs import runtime_hooks_init
+
+        base_module = "nucleus.Z_Microkernel.organs.base_membrane"
+        original_import = builtins.__import__
+
+        def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == base_module:
+                raise ImportError("simulated missing runtime hook registration")
+            return original_import(name, globals, locals, fromlist, level)
+
+        monkeypatch.delitem(sys.modules, base_module, raising=False)
+        monkeypatch.setattr(builtins, "__import__", guarded_import)
+
+        with caplog.at_level(logging.WARNING):
+            assert runtime_hooks_init.initialize_runtime_hooks() is False
+
+        assert "D-Immunity runtime hooks unavailable" in caplog.text
+        assert "simulated missing runtime hook registration" in caplog.text

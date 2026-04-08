@@ -1,13 +1,17 @@
-from _typeshed import Incomplete
+from typing import Any
 
-BaseMembrane = object
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 
 class ConflictMatrixException(Exception): ...
 
-class RoleAssembler:
-    materials_dir: Incomplete
-    def __init__(self) -> None: ...
-    def assemble_role(self, role_name: str, component_ids: list[str]) -> dict: ...
-    def health_check(self) -> dict: ...
 
-global_assembler: Incomplete
+class RoleAssembler(BaseMembrane):
+    materials_dir: str
+
+    def __init__(self) -> None: ...
+    def assemble_role(self, role_name: str, component_ids: list[str]) -> dict[str, Any]: ...
+    def health_check(self) -> dict[str, Any]: ...
+
+
+global_assembler: RoleAssembler

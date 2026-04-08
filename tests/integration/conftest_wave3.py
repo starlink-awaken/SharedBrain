@@ -4,8 +4,8 @@ Shared conftest helpers for Wave 3 integration tests.
 Provides the BaseMembrane stub required to break circular import chains
 when importing D-Execution / D-Gateway organs from the integration test suite.
 
-Automatically applied because this file is named conftest_wave3.py and
-imported explicitly by both test modules.
+Call ``inject_base_membrane_stub()`` explicitly from the tests that need this
+bootstrap so importing the helper itself stays side-effect free.
 """
 
 from __future__ import annotations
@@ -208,7 +208,3 @@ def _make_mod(name: str, **attrs) -> types.ModuleType:
     for k, v in attrs.items():
         setattr(mod, k, v)
     return mod
-
-
-# Apply on import
-inject_base_membrane_stub()

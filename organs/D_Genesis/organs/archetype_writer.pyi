@@ -1,12 +1,13 @@
-from _typeshed import Incomplete
+from typing import Any
 
-from nucleus.Z_Spore.interfaces.swarm import CrystalProposal as CrystalProposal
-from nucleus.Z_Spore.interfaces.swarm import WorkerBundle as WorkerBundle
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Spore.interfaces.swarm import CrystalProposal, WorkerBundle
 
-class ArchetypeWriter:
+class ArchetypeWriter(BaseMembrane):
     def __init__(self) -> None: ...
     def write(self, proposal: CrystalProposal, bundle: WorkerBundle | None) -> str: ...
-    def list_archetypes(self) -> list[dict]: ...
+    def list_archetypes(self) -> list[dict[str, Any]]: ...
     def validate_internal_state(self) -> bool: ...
 
-Writer: Incomplete
+
+Writer: ArchetypeWriter

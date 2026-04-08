@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 
-from nucleus.Z_Spore.engine.env_resolver import Config
+from nucleus.Z_Microkernel.gateways import get_spore_gateway
 from organs.D_Genesis.organs.primordial_toolkit import Toolkit
 
 # =============================================================================
@@ -37,6 +37,7 @@ Constraint: "[!!] SEMANTIC_UPGRADE_SSOT"
 # 职责: 语义同化历史资产，强制执行结构化 Frontmatter 细胞膜，确保 SSOT 唯一真值。
 
 _log = logging.getLogger(__name__)
+_spore_gateway = get_spore_gateway()
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -49,7 +50,10 @@ class Phagocyte(BaseMembrane if BaseMembrane is not object else object):
         if BaseMembrane is not object:
             super().__init__(metadata_path="organs/D-Genesis/organs/phagocyte.py")
         self.agent_id = agent_id
-        self.config = Config
+        config = _spore_gateway.config()
+        if config is None:
+            raise ImportError("Config unavailable in SporeGateway")
+        self.config = config
         self.toolkit = Toolkit
 
     def ingest_legacy_dir(self, legacy_dir_rel):

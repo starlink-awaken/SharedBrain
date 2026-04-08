@@ -88,6 +88,20 @@ class PathResolverFacade:
             self._project_root = Path(__file__).parent.parent.parent.parent
         return self._project_root
 
+    def get_root(self) -> str:
+        """Return the project root string, delegating to the canonical resolver when available."""
+        resolver = self._get_resolver()
+
+        if resolver is not None:
+            try:
+                if hasattr(resolver, 'get_root'):
+                    result: str = resolver.get_root()
+                    return result
+            except (AttributeError, RuntimeError, OSError) as e:
+                logger.debug("get_root failed, using fallback: %s", str(e))
+
+        return str(self.get_project_root())
+
     def resolve_db(self, domain: str, db_name: str) -> str:
         """Resolve database path for a domain.
 

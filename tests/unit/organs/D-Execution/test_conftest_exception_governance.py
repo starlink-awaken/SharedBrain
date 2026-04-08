@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 import types
 from pathlib import Path
@@ -49,6 +50,27 @@ def _clear_execution_conftest_modules(monkeypatch: pytest.MonkeyPatch) -> None:
 
 class ExternalConftestError(RuntimeError):
     """RuntimeError raised by an external import dependency."""
+
+
+def test_execution_conftest_defers_stub_injection_until_pytest_configure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _clear_execution_conftest_modules(monkeypatch)
+    monkeypatch.delenv("BOS_ROOT", raising=False)
+
+    module = _load_execution_conftest_module()
+
+    assert "nucleus.Z_Microkernel.gateways.base_membrane" not in sys.modules
+    assert "nucleus.Z_Microkernel.organs.base_membrane" not in sys.modules
+    assert "nucleus.interfaces" not in sys.modules
+    assert "BOS_ROOT" not in os.environ
+
+    calls = []
+    monkeypatch.setattr(module, "_inject_stubs", lambda: calls.append("called"))
+
+    module.pytest_configure(config=None)
+
+    assert calls == ["called"]
 
 
 def test_inject_stubs_preserves_nucleus_interfaces_stub_fallback(

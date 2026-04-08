@@ -1,7 +1,7 @@
 # ---
 # domain: nucleus
 # layer: Z-Microkernel
-# type: interface_facade
+# facade_type: interface_facade
 # status: active
 # ---
 """

@@ -10,6 +10,9 @@ Layer: L3
 
 from __future__ import annotations
 
+from importlib import import_module
+from typing import Any
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -34,26 +37,46 @@ Worker Implementations Module
 提供各种Agent Worker的具体实现。
 """
 
-# All worker files are symlinks that may be broken - handle gracefully
-try:
-    from nucleus.Z_Microkernel.orchestrator.workers.copilot_worker import CopilotWorker
-except ImportError:
-    CopilotWorker = None  # type: ignore
+_WORKER_EXPORTS: dict[str, tuple[str, str]] = {
+    "CopilotWorker": (
+        "nucleus.Z_Microkernel.orchestrator.workers.copilot_worker",
+        "CopilotWorker",
+    ),
+    "GeminiWorker": (
+        "nucleus.Z_Microkernel.orchestrator.workers.gemini_worker",
+        "GeminiWorker",
+    ),
+    "OpenCodeWorker": (
+        "nucleus.Z_Microkernel.orchestrator.workers.opencode_worker",
+        "OpenCodeWorker",
+    ),
+    "KiroAdapter": (
+        "nucleus.Z_Microkernel.orchestrator.workers.kiro_adapter",
+        "KiroAdapter",
+    ),
+}
 
-try:
-    from nucleus.Z_Microkernel.orchestrator.workers.gemini_worker import GeminiWorker
-except ImportError:
-    GeminiWorker = None  # type: ignore
 
-try:
-    from nucleus.Z_Microkernel.orchestrator.workers.opencode_worker import OpenCodeWorker
-except ImportError:
-    OpenCodeWorker = None  # type: ignore
+def _load_worker_export(name: str) -> Any:
+    module_path, attr_name = _WORKER_EXPORTS[name]
 
-try:
-    from nucleus.Z_Microkernel.orchestrator.workers.kiro_adapter import KiroAdapter
-except ImportError:
-    KiroAdapter = None  # type: ignore
+    try:
+        module = import_module(module_path)
+    except ImportError as exc:
+        raise ImportError(
+            f"{name} is a legacy compatibility export from {module_path}, "
+            "but the canonical target could not be imported."
+        ) from exc
+
+    export = getattr(module, attr_name)
+    globals()[name] = export
+    return export
+
+
+def __getattr__(name: str) -> Any:
+    if name in _WORKER_EXPORTS:
+        return _load_worker_export(name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [
     "CopilotWorker",
