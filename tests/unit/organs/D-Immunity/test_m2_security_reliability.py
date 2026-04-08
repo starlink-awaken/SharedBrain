@@ -191,6 +191,25 @@ def test_permission_guard_cache_expired_reloads():
     assert guard.role_manager.get_role.call_count == 2
 
 
+def test_permission_guard_cache_attrs_are_lazily_initialized_when_init_is_bypassed():
+    from organs.D_Immunity.organs.permission_guard import PermissionGuard
+
+    role = MagicMock()
+    role.permissions = {"ops": ["read"]}
+    rm = MagicMock()
+    rm.get_role.return_value = role
+
+    guard = PermissionGuard.__new__(PermissionGuard)
+    guard.role_manager = rm
+
+    result = guard._get_role_permissions("role-d")
+
+    assert result == {"ops": ["read"]}
+    cached = guard._permission_cache["role-d"]
+    assert cached[0] == {"ops": ["read"]}
+    assert cached[1] > time.monotonic()
+
+
 # =============================================================================
 # M2-T3: RoleCheckpointStorage
 # =============================================================================
