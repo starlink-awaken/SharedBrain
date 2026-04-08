@@ -35,10 +35,15 @@ from . import api as _api  # noqa: E402  # module ref — must be after stdlib/t
 
 router = APIRouter()
 _approval_submit_lock = asyncio.Lock()
+_approval_truth_router: Any = None
 _EXECUTION_SCOPE_ALIAS = "bos://execution/*"
 _CONTROL_PLANE_GATE_MODE_ENV = "BOS_CONTROL_PLANE_GATE_MODE"
 _CONTROL_PLANE_GATE_OPT_IN = "opt_in"
 _CONTROL_PLANE_GATE_DEFAULT_DENY = "default_deny"
+_CONTROL_PLANE_TRUTH_COMMITTEE_ID = "daemon-gate"
+_TRUTH_STATUS_APPROVED = "approved"
+_TRUTH_STATUS_REJECTED = "rejected"
+_TRUTH_STATUS_ROUTED = "routed"
 
 
 def _default_approval_ownership(*, ingress_surface: str) -> dict[str, str]:
@@ -59,6 +64,101 @@ def _default_router_approval_ingress_surface(uri: str) -> str:
     if uri.startswith("bos://memory/"):
         return "organs/D-Memory/organs/uri_registrar.py"
     return "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
+
+
+def _get_approval_truth_router() -> Any:
+    global _approval_truth_router
+    if _approval_truth_router is None:
+        from organs.D_Governance.organs.voting.approval_router import ApprovalRouter
+
+        _approval_truth_router = ApprovalRouter()
+    return _approval_truth_router
+
+
+def _normalize_truth_request_id(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
+def _serialize_truth_payload(proposal: dict[str, Any]) -> dict[str, Any]:
+    payload = proposal.get("payload", {})
+    params = payload.get("params", {})
+    required_fields = payload.get("required_fields", [])
+    ownership = payload.get("ownership", {})
+    return {
+        "proposal_id": proposal.get("proposal_id", ""),
+        "work_id": proposal.get("work_id", ""),
+        "summary": proposal.get("summary", ""),
+        "uri": payload.get("uri", ""),
+        "params": dict(params) if isinstance(params, dict) else {},
+        "approval_type": payload.get("approval_type", ""),
+        "governance_scope": payload.get("governance_scope", ""),
+        "blast_radius": payload.get("blast_radius", ""),
+        "required_fields": list(required_fields) if isinstance(required_fields, list) else [],
+        "ownership": dict(ownership) if isinstance(ownership, dict) else {},
+    }
+
+
+def _ensure_truth_request_id(proposal: dict[str, Any]) -> str:
+    truth_router = _get_approval_truth_router()
+    payload = proposal.setdefault("payload", {})
+    existing_request_id = _normalize_truth_request_id(payload.get("truth_request_id"))
+    if existing_request_id is not None:
+        existing_request = truth_router.get_request(existing_request_id)
+        if existing_request is not None:
+            return existing_request_id
+
+    requester = str(proposal.get("requested_by", "") or "").strip() or "control-plane:daemon-gate"
+    approval_type = str(payload.get("approval_type", "") or "").strip() or "control_plane"
+    request = truth_router.submit_request(
+        request_type=approval_type,
+        payload=_serialize_truth_payload(proposal),
+        requester=requester,
+    )
+    routed = truth_router.route_to_committee(request.id, _CONTROL_PLANE_TRUTH_COMMITTEE_ID)
+    if routed is not True:
+        raise RuntimeError(f"Failed to route canonical approval request {request.id}")
+    payload["truth_request_id"] = request.id
+    return request.id
+
+
+def _sync_truth_decision(
+    *,
+    proposal: dict[str, Any],
+    decision: Literal["approve", "deny"],
+    approver: str,
+    reason: str,
+) -> str:
+    truth_router = _get_approval_truth_router()
+    truth_request_id = _ensure_truth_request_id(proposal)
+    request = truth_router.get_request(truth_request_id)
+    desired_status = _TRUTH_STATUS_APPROVED if decision == "approve" else _TRUTH_STATUS_REJECTED
+
+    if request is not None and request.status == desired_status:
+        return truth_request_id
+
+    if request is not None and request.status == "pending":
+        routed = truth_router.route_to_committee(truth_request_id, _CONTROL_PLANE_TRUTH_COMMITTEE_ID)
+        if routed is not True:
+            raise RuntimeError(f"Failed to route canonical approval request {truth_request_id}")
+        request = truth_router.get_request(truth_request_id)
+
+    if request is not None and request.status not in {_TRUTH_STATUS_ROUTED, desired_status}:
+        raise RuntimeError(
+            f"Canonical approval request {truth_request_id} is already in terminal state {request.status}"
+        )
+
+    decision_recorded = truth_router.record_decision(
+        request_id=truth_request_id,
+        decision=desired_status,
+        reason=reason,
+        approver=approver,
+    )
+    if decision_recorded is not True:
+        raise RuntimeError(f"Failed to record canonical approval decision for {truth_request_id}")
+    return truth_request_id
 
 
 def _normalize_control_plane_policies(
@@ -255,6 +355,18 @@ def _maybe_gate_control_plane_execution(
             "approval_required": True,
         }
         try:
+            _ensure_truth_request_id(proposal)
+        except RuntimeError as exc:
+            return JSONResponse(
+                status_code=503,
+                content=_api._error_response(
+                    "approval_truth_sync_error",
+                    "Failed to synchronize canonical approval request",
+                    component="bos_daemon.approval",
+                    detail={"uri": uri, "error": str(exc)},
+                ),
+            )
+        try:
             _api._get_control_plane_bridge().stage_delivery(
                 source_id="control-plane:daemon-gate",
                 target_id="governance:approval-router",
@@ -362,6 +474,7 @@ def stage_router_approval_proposal(
         },
         "approval_required": True,
     }
+    _ensure_truth_request_id(proposal)
     _api._get_control_plane_bridge().stage_delivery(
         source_id=requested_by,
         target_id="governance:approval-router",
@@ -519,6 +632,26 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
         }
 
         try:
+            truth_request_id = _sync_truth_decision(
+                proposal=proposal_data,
+                decision=req.decision,
+                approver=req.approver,
+                reason=req.reason,
+            )
+        except (RuntimeError, TypeError, ValueError) as exc:
+            _api._log.warning("Failed to synchronize canonical approval truth: %s", exc)
+            return JSONResponse(
+                status_code=503,
+                content=_api._error_response(
+                    "approval_truth_sync_error",
+                    "Failed to synchronize canonical approval truth",
+                    component="bos_daemon.approval",
+                    detail={"proposal_id": req.proposal_id, "error": str(exc)},
+                ),
+            )
+        decision_record["work_id"] = truth_request_id
+
+        try:
             bridge.stage_delivery(
                 source_id=f"approver:{req.approver}",
                 target_id="control-plane:daemon-gate",
@@ -533,7 +666,7 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
                     "approval_persistence_error",
                     "Failed to persist approval decision",
                     component="bos_daemon.approval",
-                    detail={"proposal_id": req.proposal_id},
+                    detail={"proposal_id": req.proposal_id, "truth_request_id": truth_request_id},
                 ),
             )
 
