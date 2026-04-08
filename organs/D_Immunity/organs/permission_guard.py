@@ -284,6 +284,11 @@ class PermissionGuard(BaseMembrane):
 
     def _get_role_permissions(self, role_id: str) -> dict | None:
         """获取角色权限"""
+        if not hasattr(self, "_permission_cache"):
+            self._permission_cache = {}
+        if not hasattr(self, "_cache_ttl"):
+            self._cache_ttl = 300
+
         # 尝试从缓存获取
         cache_key = role_id
         if cache_key in self._permission_cache:
