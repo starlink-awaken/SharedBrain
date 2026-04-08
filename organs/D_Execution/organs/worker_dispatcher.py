@@ -39,15 +39,15 @@ class WorkerDispatcher:
 
     def __init__(
         self,
-        store,
-        registry,
-        semantic_orchestrator=None,
-        session_particle_queue=None,
+        store: Any,
+        registry: Any,
+        semantic_orchestrator: Any | None = None,
+        session_particle_queue: Any | None = None,
     ) -> None:
         self._store = store
         self._registry = registry
         self._semantic_orchestrator = semantic_orchestrator
-        self._swarm_manager = None
+        self._swarm_manager: Any | None = None
         self._swarm_lock = threading.Lock()
         self._session_particle_queue = session_particle_queue
 
@@ -61,7 +61,7 @@ class WorkerDispatcher:
                     logger.info(
                         f"🎭 [Orchestrator] Recruited Symphony Master: {master.worker_id} for {vision_id}"
                     )
-                    return master.worker_id
+                    return str(master.worker_id)
             except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
                 logger.error(f"⚠️ [Orchestrator] Failed to recruit Master: {e}")
         logger.warning("⚠️ [Orchestrator] No virtual Master found, using System Proxy.")
@@ -75,7 +75,7 @@ class WorkerDispatcher:
                 req = TaskRequest(task_id=task_id, required_capabilities=[capability], priority=5)
                 target = self._registry.find_best_agent(req)
                 if target:
-                    return target
+                    return str(target)
             except sqlite3.Error as exc:
                 _log.debug("CapabilityRegistry lookup failed: %s", exc)
         try:
@@ -85,7 +85,7 @@ class WorkerDispatcher:
                 task_type=capability, eu_budget=50.0, required_capabilities=[capability]
             )
             if worker:
-                return worker.synapse_id
+                return str(worker.synapse_id)
         except ImportError:
             _log.debug("SynapseRegistry not available for dispatch fallback")
         except (RuntimeError, OSError, ValueError) as exc:
@@ -391,21 +391,17 @@ class WorkerDispatcher:
             "task_workers": task_workers,
         }
 
-    def get_swarm_manager(self):
+    def get_swarm_manager(self) -> Any:
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError
 
         with self._swarm_lock:
             if self._swarm_manager is None:
                 try:
-                    try:
-                        from organs.D_Execution.organs.swarm_lifecycle_manager import (
-                            SwarmLifecycleManager,
-                        )
-                    except ImportError:
-                        from swarm_lifecycle_manager import (
-                            SwarmLifecycleManager,  # type: ignore[no-redef]
-                        )
-                    self._swarm_manager = SwarmLifecycleManager()
+                    from organs.D_Execution.organs.swarm_lifecycle_manager import (
+                        SwarmLifecycleManager as SwarmLifecycleManagerClass,
+                    )
+
+                    self._swarm_manager = SwarmLifecycleManagerClass()
                     logger.info("[Orchestrator] SwarmLifecycleManager initialised.")
                 except Exception as exc:
                     raise SwarmDispatchError(
@@ -418,8 +414,8 @@ class WorkerDispatcher:
         task_prompt: str,
         capability: str,
         eu_budget: float,
-        soul_context: dict | None = None,
-    ) -> dict | None:
+        soul_context: dict[str, Any] | None = None,
+    ) -> dict[str, Any] | None:
         """Return a dispatch-ready soul context enriched with orchestration hints."""
         if soul_context is None:
             return None
@@ -444,8 +440,8 @@ class WorkerDispatcher:
         *,
         capability: str,
         eu_budget: float,
-        soul_context: dict | None,
-    ) -> tuple[float, dict | None]:
+        soul_context: dict[str, Any] | None,
+    ) -> tuple[float, dict[str, Any] | None]:
         """Apply minimal runtime governance before spawning a swarm worker."""
         if soul_context is None:
             return eu_budget, soul_context
@@ -480,7 +476,9 @@ class WorkerDispatcher:
         downgraded_context["governance_history"] = governance_history
         return enforced_budget, downgraded_context
 
-    def apply_orchestration_metadata_to_handle(self, handle, soul_context: dict | None = None):
+    def apply_orchestration_metadata_to_handle(
+        self, handle: Any, soul_context: dict[str, Any] | None = None
+    ) -> Any:
         """Project orchestration metadata from soul_context onto a WorkerHandle."""
         if soul_context is None:
             return handle
@@ -506,7 +504,7 @@ class WorkerDispatcher:
             )
         return handle
 
-    def project_handle_metadata(self, source, target):
+    def project_handle_metadata(self, source: Any, target: Any) -> Any:
         """Copy orchestration metadata from a handle-like object onto another object."""
         for attr in (
             "orchestration_id",
@@ -521,7 +519,9 @@ class WorkerDispatcher:
                 setattr(target, attr, value)
         return target
 
-    def build_orchestration_metadata_map(self, handles: list) -> dict[str, dict[str, str]]:
+    def build_orchestration_metadata_map(
+        self, handles: list[Any]
+    ) -> dict[str, dict[str, str]]:
         """Build a per-worker orchestration metadata map for reports and audit surfaces."""
         metadata: dict[str, dict[str, str]] = {}
         for handle in handles:
@@ -546,8 +546,8 @@ class WorkerDispatcher:
         task_prompt: str,
         capability: str = "*",
         eu_budget: float = 1.0,
-        soul_context: dict | None = None,
-    ):
+        soul_context: dict[str, Any] | None = None,
+    ) -> Any:
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError
 
         try:
@@ -590,7 +590,7 @@ class WorkerDispatcher:
                 f"[Orchestrator] Swarm dispatch failed (capability='{capability}'): {exc}"
             ) from exc
 
-    def get_swarm_results(self, worker_id: str):
+    def get_swarm_results(self, worker_id: str) -> Any | None:
         if self._swarm_manager is None:
             return None
         try:
@@ -613,21 +613,22 @@ class WorkerDispatcher:
         except (ImportError, KeyError, AttributeError):
             return None
 
-    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0):
-        _ResultBus = None
+    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0) -> Any:
+        result_bus_class: Any | None = None
         try:
             try:
-                from organs.D_Execution.organs.engine.result_bus import ResultBus as _ResultBus
+                from organs.D_Execution.organs.engine.result_bus import ResultBus as ResultBusClass
             except ImportError:
-                from engine.result_bus import ResultBus as _ResultBus  # type: ignore[no-redef]
+                from engine.result_bus import ResultBus as ResultBusClass
+            result_bus_class = ResultBusClass
         except ImportError:
-            _ResultBus = None
+            result_bus_class = None
         deadline = time.monotonic() + timeout_s
-        accumulated_extra: list = []
+        accumulated_extra: list[Any] = []
         while time.monotonic() < deadline:
-            if _ResultBus is not None:
+            if result_bus_class is not None:
                 try:
-                    accumulated_extra.extend(_ResultBus.get_instance().drain_results(worker_id))
+                    accumulated_extra.extend(result_bus_class.get_instance().drain_results(worker_id))
                 except (sqlite3.Error, OSError, ValueError) as e:
                     _log.warning("cleanup failed: %s", e)
             bundle = self.get_swarm_results(worker_id)
@@ -655,7 +656,7 @@ class WorkerDispatcher:
             f"[Orchestrator] Swarm worker '{worker_id}' did not complete within {timeout_s:.1f}s."
         )
 
-    def aggregate_results(self, worker_ids: list[str], task_id: str = ""):
+    def aggregate_results(self, worker_ids: list[str], task_id: str = "") -> Any:
         try:
             try:
                 from organs.D_Execution.organs.result_aggregator import ResultAggregator
@@ -664,20 +665,21 @@ class WorkerDispatcher:
         except ImportError as exc:
             logger.error("[Orchestrator] ResultAggregator not available: %s", exc)
             raise
-        _ResultBus = None
+        result_bus_class: Any | None = None
         try:
             try:
-                from organs.D_Execution.organs.engine.result_bus import ResultBus as _ResultBus
+                from organs.D_Execution.organs.engine.result_bus import ResultBus as ResultBusClass
             except ImportError:
-                from engine.result_bus import ResultBus as _ResultBus  # type: ignore[no-redef]
+                from engine.result_bus import ResultBus as ResultBusClass
+            result_bus_class = ResultBusClass
         except ImportError:
-            _ResultBus = None
-        all_results: list = []
-        handles: list = []
+            result_bus_class = None
+        all_results: list[Any] = []
+        handles: list[Any] = []
         for wid in worker_ids:
-            if _ResultBus is not None:
+            if result_bus_class is not None:
                 try:
-                    all_results.extend(_ResultBus.get_instance().drain_results(wid))
+                    all_results.extend(result_bus_class.get_instance().drain_results(wid))
                 except (sqlite3.Error, OSError, ValueError) as e:
                     _log.warning("agent shutdown failed: %s", e)
             if self._swarm_manager is not None:

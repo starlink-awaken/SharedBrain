@@ -7,6 +7,10 @@ from __future__ import annotations
 
 """Auto-registration of D-Immunity runtime hooks into BaseMembrane."""
 
+import logging
+
+_log = logging.getLogger(__name__)
+
 
 def initialize_runtime_hooks() -> bool:
     """Register D-Immunity runtime hooks into BaseMembrane.
@@ -20,5 +24,6 @@ def initialize_runtime_hooks() -> bool:
 
         register_membrane_runtime_hook(membrane_hook)
         return True
-    except ImportError:
+    except ImportError as exc:
+        _log.warning("D-Immunity runtime hooks unavailable: %s", exc)
         return False

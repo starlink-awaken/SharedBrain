@@ -26,11 +26,15 @@ Covers: evaluate, propose, commit (approved/unapproved/path-outside-tree/
 fast-track/writer-failure), commit_with_bundle, fingerprint deduplication,
 and validate_internal_state.
 """
+import builtins
+import importlib
 import os
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 BOS_ROOT = Path(os.getcwd())
 os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
@@ -128,6 +132,31 @@ def _make_gate(omega: float = 0.75, meets: bool = True) -> CrystallizationGate:
 
 
 class TestCrystallizationGateInit(unittest.TestCase):
+    def test_import_fails_fast_without_base_membrane(self):
+        module_name = "organs.D_Genesis.organs.crystallization_gate"
+        base_module = "nucleus.Z_Microkernel.organs.base_membrane"
+        original_import = builtins.__import__
+        guard_module = MagicMock()
+
+        def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == base_module:
+                raise ModuleNotFoundError("simulated missing BaseMembrane")
+            return original_import(name, globals, locals, fromlist, level)
+
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            monkeypatch.delitem(sys.modules, module_name, raising=False)
+            monkeypatch.delitem(sys.modules, base_module, raising=False)
+            monkeypatch.setattr(builtins, "__import__", guarded_import)
+            for key in (
+                "organs.D_Immunity",
+                "organs.D_Immunity.organs",
+                "organs.D_Immunity.organs.immunity_guard",
+            ):
+                monkeypatch.setitem(sys.modules, key, guard_module)
+
+            with pytest.raises(ModuleNotFoundError, match="simulated missing BaseMembrane"):
+                importlib.import_module(module_name)
+
     def test_init_accepts_mocked_scorer_and_writer(self):
         scorer = MagicMock()
         writer = MagicMock()

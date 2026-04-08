@@ -139,7 +139,7 @@ def _render_yaml(proposal: CrystalProposal, bundle: WorkerBundle | None) -> str:
     return "\n".join(lines)
 
 
-class ArchetypeWriter(BaseMembrane if BaseMembrane is not object else object):
+class ArchetypeWriter(BaseMembrane):
     """Idempotent YAML writer for crystallized Worker archetypes.
 
     Writes to:
@@ -151,8 +151,7 @@ class ArchetypeWriter(BaseMembrane if BaseMembrane is not object else object):
     """
 
     def __init__(self) -> None:
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="D-Genesis/organs/archetype_writer.py")  # type: ignore[call-arg]
+        super().__init__(metadata_path="D-Genesis/organs/archetype_writer.py")
 
     # ── Public API ────────────────────────────────────────────────────────────
 

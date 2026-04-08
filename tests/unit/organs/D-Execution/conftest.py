@@ -1,9 +1,9 @@
 """
 Conftest for D-Execution swarm unit tests.
 
-Injects lightweight stubs for the legacy and canonical BaseMembrane import
-paths to break the circular import cycle that exists between base_membrane.py
-and nucleus/Z_Microkernel/organs/__init__.py before test modules are collected.
+Exposes a pytest bootstrap hook that installs lightweight stubs for the
+legacy and canonical BaseMembrane import paths before local test modules are
+collected, without mutating import state merely by importing this file.
 """
 
 from __future__ import annotations
@@ -311,5 +311,5 @@ def _inject_stubs() -> None:
     except ImportError:
         pass  # phagocyte_core handles BOS_ROOT pinning for first-time imports
 
-
-_inject_stubs()
+def pytest_configure(config) -> None:  # noqa: ARG001
+    _inject_stubs()

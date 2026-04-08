@@ -9,19 +9,33 @@ import importlib
 import logging
 import threading
 import time
-from typing import Any
+from typing import TYPE_CHECKING
 
 logger = logging.getLogger(__name__)
 
-_sd = importlib.import_module("organs.D_Execution.organs.engine.swarm_dispatcher")
-SwarmDispatcher = _sd.SwarmDispatcher
-SwarmTask = _sd.SwarmTask
-SwarmNode = _sd.SwarmNode
-SwarmTaskStatus = _sd.SwarmTaskStatus
+if TYPE_CHECKING:
+    from nucleus.Z_Microkernel.mesh.protocols.federation_transport import (
+        FederationTransport,
+        NodeEndpoint,
+        TransportMessage,
+    )
+    from organs.D_Execution.organs.engine.swarm_dispatcher import (
+        SwarmDispatcher,
+        SwarmNode,
+        SwarmTask,
+        SwarmTaskStatus,
+    )
+else:
+    _sd = importlib.import_module("organs.D_Execution.organs.engine.swarm_dispatcher")
+    SwarmDispatcher = _sd.SwarmDispatcher
+    SwarmTask = _sd.SwarmTask
+    SwarmNode = _sd.SwarmNode
+    SwarmTaskStatus = _sd.SwarmTaskStatus
 
-_ft = importlib.import_module("nucleus.Z_Microkernel.mesh.protocols.federation_transport")
-NodeEndpoint = _ft.NodeEndpoint
-TransportMessage = _ft.TransportMessage
+    _ft = importlib.import_module("nucleus.Z_Microkernel.mesh.protocols.federation_transport")
+    NodeEndpoint = _ft.NodeEndpoint
+    TransportMessage = _ft.TransportMessage
+    FederationTransport = _ft.FederationTransport
 
 
 class FederatedTaskDispatcher:
@@ -37,7 +51,7 @@ class FederatedTaskDispatcher:
     def __init__(
         self,
         local_dispatcher: SwarmDispatcher,
-        federation_transport: Any,
+        federation_transport: FederationTransport,
         node_id: str,
     ) -> None:
         self._local = local_dispatcher
@@ -48,7 +62,7 @@ class FederatedTaskDispatcher:
         self._lock = threading.Lock()
         self._dispatched_remote: int = 0
         self._dispatched_local: int = 0
-        self._remote_results: dict[str, dict] = {}
+        self._remote_results: dict[str, dict[str, object]] = {}
 
     # ------------------------------------------------------------------
     # Peer discovery
@@ -78,8 +92,9 @@ class FederatedTaskDispatcher:
             # Try to receive capability response (short timeout)
             response = self._transport.receive(timeout=2.0)
             if response and response.msg_type == "capability_response":
-                caps = response.payload.get("capabilities", [])
-                load = response.payload.get("load", 0.0)
+                caps_payload = response.payload.get("capabilities", [])
+                caps = [str(cap) for cap in caps_payload] if isinstance(caps_payload, list) else []
+                load = float(response.payload.get("load", 0.0))
                 remote_id = response.sender
                 with self._lock:
                     self._remote_capabilities[remote_id] = caps
@@ -132,7 +147,8 @@ class FederatedTaskDispatcher:
                 return False
             if node.max_load == 0:
                 return True
-            return (node.load / node.max_load) >= self.LOCAL_LOAD_THRESHOLD
+            load_ratio = node.load / node.max_load
+            return bool(load_ratio >= self.LOCAL_LOAD_THRESHOLD)
 
     def _select_best_remote(self, task: SwarmTask) -> str | None:
         """Pick the remote node with the best fit for *task*."""
@@ -159,7 +175,7 @@ class FederatedTaskDispatcher:
     # Dispatch
     # ------------------------------------------------------------------
 
-    def dispatch(self, task: SwarmTask) -> dict:
+    def dispatch(self, task: SwarmTask) -> dict[str, object]:
         """Dispatch task to best available node (local or remote)."""
         # Ensure the task is registered locally
         self._local.submit_task(task)
@@ -168,7 +184,7 @@ class FederatedTaskDispatcher:
             return self._dispatch_remote(node_id, task)
         return self._dispatch_local(node_id, task)
 
-    def _dispatch_remote(self, node_id: str, task: SwarmTask) -> dict:
+    def _dispatch_remote(self, node_id: str, task: SwarmTask) -> dict[str, object]:
         """Send task to remote node via federation transport."""
         msg = self._transport.send(
             receiver=node_id,
@@ -179,7 +195,7 @@ class FederatedTaskDispatcher:
                 "required_capabilities": task.required_capabilities or [],
                 "priority": task.priority,
                 "estimated_eu": task.estimated_eu,
-                "payload": task.result or {},
+                "payload": task.result if isinstance(task.result, dict) else {},
                 "command": task.command,
             },
         )
@@ -191,7 +207,7 @@ class FederatedTaskDispatcher:
             "message_id": msg.message_id if msg else None,
         }
 
-    def _dispatch_local(self, node_id: str, task: SwarmTask) -> dict:
+    def _dispatch_local(self, node_id: str, task: SwarmTask) -> dict[str, object]:
         """Dispatch task to local SwarmDispatcher."""
         success = self._local.claim_task(task.task_id, node_id)
         self._dispatched_local += 1
@@ -205,7 +221,7 @@ class FederatedTaskDispatcher:
     # Remote result handling
     # ------------------------------------------------------------------
 
-    def handle_remote_result(self, msg: TransportMessage) -> dict:
+    def handle_remote_result(self, msg: TransportMessage) -> dict[str, object]:
         """Process task result received from a remote node."""
         payload = msg.payload
         task_id = payload.get("task_id", "")
@@ -250,7 +266,7 @@ class FederatedTaskDispatcher:
     # Stats
     # ------------------------------------------------------------------
 
-    def get_federation_stats(self) -> dict:
+    def get_federation_stats(self) -> dict[str, object]:
         """Return stats about federation dispatch."""
         with self._lock:
             remote_nodes = len(self._remote_capabilities)

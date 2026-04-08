@@ -27,15 +27,12 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 _log = logging.getLogger(__name__)
 
 _LIFECYCLE_FAILURES = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
 _OPTIONAL_HEALTH_HOOK_FAILURES = (RuntimeError, TypeError, ValueError)
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
 
 
 class OrganState(Enum):
@@ -71,7 +68,7 @@ class OrganDescriptor:
         }
 
 
-class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
+class OrganIncubator(BaseMembrane):
     """Organ lifecycle manager for the B-OS Genesis domain.
 
     Responsibilities
@@ -88,8 +85,7 @@ class OrganIncubator(BaseMembrane if BaseMembrane is not object else object):
     """
 
     def __init__(self) -> None:
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="organs/D-Genesis/organs/organ_incubator.py")
+        super().__init__(metadata_path="organs/D-Genesis/organs/organ_incubator.py")
         self._registry: dict[str, OrganDescriptor] = {}
         self._log = logging.getLogger(__name__)
 

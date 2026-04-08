@@ -13,6 +13,7 @@ import logging
 import os
 from pathlib import Path
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Spore.interfaces.swarm import (
     CrystalProposal,
     ICrystallizationEngine,
@@ -63,11 +64,6 @@ _PROJECT_ROOT = Path(os.environ.get("BOS_ROOT", os.getcwd()))
 
 _log = logging.getLogger(__name__)
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
-
 # ── Optional ImmunityGuard ────────────────────────────────────────────────────
 try:
     _ImmunityGuard = __import__(  # cross-organ: invisible to AST topology checker
@@ -102,10 +98,7 @@ def _build_fingerprint(bundle: WorkerBundle) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-class CrystallizationGate(
-    ICrystallizationEngine,
-    BaseMembrane if BaseMembrane is not object else object,  # type: ignore[misc]
-):
+class CrystallizationGate(BaseMembrane, ICrystallizationEngine):
     """Gate that evaluates, proposes, and commits Worker crystallizations.
 
     Lifecycle:
@@ -121,8 +114,7 @@ class CrystallizationGate(
         scorer: PerformanceScorer | None = None,
         writer: ArchetypeWriter | None = None,
     ) -> None:
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="D-Genesis/organs/crystallization_gate.py")  # type: ignore[call-arg]
+        super().__init__(metadata_path="D-Genesis/organs/crystallization_gate.py")
 
         self._scorer: PerformanceScorer = scorer or Scorer
         self._writer: ArchetypeWriter = writer or Writer

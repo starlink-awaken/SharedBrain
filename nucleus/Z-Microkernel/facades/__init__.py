@@ -30,17 +30,20 @@ from .governance_facade import (
     PermissionCheck,
     get_governance_facade,
 )
+from .market_config_facade import MarketConfigFacade, get_market_config
 from .path_resolver_facade import PathResolverFacade, get_path_resolver
 
 __all__ = [
     "DecisionResult",
     "DecisionStatus",
     "GovernanceFacade",
+    "MarketConfigFacade",
     "PathResolverFacade",
     "PermissionCheck",
     "check_permission_safe",
     "get_facade_instance",
     "get_governance_facade",
+    "get_market_config",
     "get_path_resolver",
     "lazy_import",
     "safe_resolve_db_path",

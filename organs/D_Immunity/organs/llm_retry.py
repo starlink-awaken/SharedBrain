@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 P = ParamSpec("P")
 R = TypeVar("R")
 
-_DEFAULT_RETRYABLE = (
+_DEFAULT_RETRYABLE: tuple[type[Exception], ...] = (
     ConnectionError,
     TimeoutError,
     OSError,
@@ -65,11 +65,11 @@ class ExponentialBackoff:
         retryable_exceptions: tuple[type[Exception], ...] = _DEFAULT_RETRYABLE,
     ) -> None:
         super().__init__()
-        self.max_retries = max_retries
-        self.base_delay = base_delay
-        self.max_delay = max_delay
-        self.jitter_factor = jitter_factor
-        self.retryable_exceptions = retryable_exceptions
+        self.max_retries: int = max_retries
+        self.base_delay: float = base_delay
+        self.max_delay: float = max_delay
+        self.jitter_factor: float = jitter_factor
+        self.retryable_exceptions: tuple[type[Exception], ...] = retryable_exceptions
 
     def delay_for(self, attempt: int) -> float:
         """Compute sleep duration for a given attempt index (0-indexed).
@@ -83,10 +83,12 @@ class ExponentialBackoff:
         Returns:
             Non-negative float seconds to sleep before the next attempt.
         """
-        base = self.base_delay * (2**attempt)
-        capped = min(base, self.max_delay)
-        jitter = capped * self.jitter_factor * (random.random() * 2 - 1)
-        return max(0.0, capped + jitter)
+        base: float = self.base_delay * (2**attempt)
+        capped: float = min(base, self.max_delay)
+        jitter_ratio: float = random.uniform(-1.0, 1.0)
+        jitter: float = capped * self.jitter_factor * jitter_ratio
+        delay: float = capped + jitter
+        return delay if delay >= 0.0 else 0.0
 
     def __call__(self, fn: Callable[P, R]) -> Callable[P, R]:
         """Decorator: wrap *fn* with exponential backoff retry logic."""
@@ -120,7 +122,7 @@ class ExponentialBackoff:
         return wrapper
 
 
-def with_llm_retry[R](
+def with_llm_retry(
     fn: Callable[[], R],
     max_retries: int = 3,
     base_delay: float = 2.0,

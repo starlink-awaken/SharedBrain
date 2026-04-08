@@ -42,7 +42,7 @@ TARGETS = [
 
 CANONICAL_RUNTIME_IMPORT_TARGETS = {
     "organs/D-Genesis/organs/phagocyte.py": [
-        "from nucleus.Z_Spore.engine.env_resolver import Config",
+        "from nucleus.Z_Microkernel.gateways import get_spore_gateway",
         "from organs.D_Genesis.organs.primordial_toolkit import Toolkit",
     ],
     "organs/D-Genesis/organs/primordial_toolkit.py": [
@@ -124,6 +124,18 @@ ECONOMY_CANONICAL_BASE_MEMBRANE_TARGETS = [
     "organs/D-Economy/organs/amm_controller.py",
 ]
 
+FAIL_FAST_BASE_MEMBRANE_TARGETS = {
+    "organs/D-Genesis/organs/life_compiler.py": [
+        "BaseMembrane = object",
+        "BaseMembrane if BaseMembrane is not object else object",
+        "if BaseMembrane is not object:",
+    ],
+    "organs/D-Genesis/organs/archetype_writer.py": [
+        "BaseMembrane if BaseMembrane is not object else object",
+        "if BaseMembrane is not object:",
+    ],
+}
+
 
 def test_genesis_and_economy_runtime_modules_avoid_path_injection() -> None:
     for relative_path in TARGETS:
@@ -142,6 +154,13 @@ def test_genesis_organs_use_canonical_base_membrane_imports() -> None:
     for relative_path in GENESIS_CANONICAL_BASE_MEMBRANE_TARGETS:
         source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
         assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" in source
+
+
+def test_selected_genesis_writeback_organs_fail_fast_on_basemembrane_imports() -> None:
+    for relative_path, forbidden_snippets in FAIL_FAST_BASE_MEMBRANE_TARGETS.items():
+        source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+        for forbidden in forbidden_snippets:
+            assert forbidden not in source, relative_path
 
 
 def test_selected_runtime_modules_use_canonical_imports() -> None:

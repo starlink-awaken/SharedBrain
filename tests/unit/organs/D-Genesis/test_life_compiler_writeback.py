@@ -6,11 +6,42 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+LIFE_COMPILER_PATH = PROJECT_ROOT / "organs/D_Genesis/organs/life_compiler.py"
+
+
+def _exec_module_with_missing_basemembrane(path: Path, module_name: str, monkeypatch) -> None:
+    original_import = __import__
+
+    def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "nucleus.Z_Microkernel.organs.base_membrane":
+            raise ImportError("BaseMembrane missing for test")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr("builtins.__import__", guarded_import)
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
 
 
 def _get_classes():
     mod = importlib.import_module("organs.D_Genesis.organs.life_compiler")
     return mod.LifeCompiler, mod.GenomeUpdate, mod.UpdateResult
+
+
+def test_life_compiler_import_fails_fast_without_basemembrane(monkeypatch):
+    with pytest.raises(ImportError, match="BaseMembrane missing for test"):
+        _exec_module_with_missing_basemembrane(
+            LIFE_COMPILER_PATH,
+            "tests.runtime.life_compiler_missing_basemembrane",
+            monkeypatch,
+        )
 
 
 class TestAcceptGenomeUpdate:

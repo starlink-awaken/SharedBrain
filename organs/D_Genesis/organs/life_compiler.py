@@ -16,10 +16,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -79,10 +76,9 @@ class UpdateResult:
     errors: list[str] = field(default_factory=list)
 
 
-class LifeCompiler(BaseMembrane if BaseMembrane is not object else object):
+class LifeCompiler(BaseMembrane):
     def __init__(self, workspace_root, agent_id="@Sage"):
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="organs/D-Genesis/organs/life_compiler.py")
+        super().__init__(metadata_path="organs/D-Genesis/organs/life_compiler.py")
         self.workspace = Path(workspace_root)
         self.agent_id = agent_id
         # 物理路径定位

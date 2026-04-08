@@ -36,6 +36,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 _log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -48,13 +50,7 @@ _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,128}$")
 # Allowed output directory (relative to BOS_ROOT / repo root)
 _ARCHETYPE_CELLS_DIR = "nucleus/Z-Spore/archetypes/cells"
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:  # pragma: no cover
-    BaseMembrane = object  # type: ignore[misc,assignment]
-
-
-class ArchetypeExtractor(BaseMembrane if BaseMembrane is not object else object):
+class ArchetypeExtractor(BaseMembrane):
     """Archetype extraction engine — the self-abstraction and gene-sedimentation
     centre of SharedBrain.
 
@@ -110,10 +106,7 @@ class ArchetypeExtractor(BaseMembrane if BaseMembrane is not object else object)
     VERSION = "2.0.0"
 
     def __init__(self) -> None:
-        if BaseMembrane is not object:
-            super().__init__(  # type: ignore[call-arg]
-                metadata_path="organs/D-Genesis/organs/archetype_extractor.py"
-            )
+        super().__init__(metadata_path="organs/D-Genesis/organs/archetype_extractor.py")
         # Operation metrics counters
         self._metrics: dict[str, int] = {
             "distillation_count": 0,

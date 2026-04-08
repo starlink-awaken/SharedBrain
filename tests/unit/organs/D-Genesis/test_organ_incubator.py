@@ -25,6 +25,10 @@ Tests follow the AAA (Arrange / Act / Assert) pattern and use only the
 standard library + pytest so they run without any external dependencies.
 """
 
+import builtins
+import importlib
+import sys
+
 import pytest
 
 from organs.D_Genesis.organs.organ_incubator import OrganDescriptor, OrganIncubator, OrganState
@@ -82,6 +86,24 @@ class _BrokenDisposeOrgan:
 @pytest.fixture()
 def incubator() -> OrganIncubator:
     return OrganIncubator()
+
+
+def test_import_fails_fast_without_base_membrane(monkeypatch: pytest.MonkeyPatch) -> None:
+    module_name = "organs.D_Genesis.organs.organ_incubator"
+    base_module = "nucleus.Z_Microkernel.organs.base_membrane"
+    original_import = builtins.__import__
+
+    def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == base_module:
+            raise ModuleNotFoundError("simulated missing BaseMembrane")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.delitem(sys.modules, module_name, raising=False)
+    monkeypatch.delitem(sys.modules, base_module, raising=False)
+    monkeypatch.setattr(builtins, "__import__", guarded_import)
+
+    with pytest.raises(ModuleNotFoundError, match="simulated missing BaseMembrane"):
+        importlib.import_module(module_name)
 
 
 # ---------------------------------------------------------------------------

@@ -15,6 +15,8 @@ import logging
 import sqlite3
 from typing import Any
 
+from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
+
 _log = logging.getLogger(__name__)
 _DEFAULT_ROLE = "General"
 
@@ -26,9 +28,7 @@ class ReputationLedger:
 
     def __init__(self, db_path: str | None = None):
         if db_path is None:
-            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
-
-            self.db_path = str(PathResolver.resolve_db("gateway", "reputation.db"))
+            self.db_path = get_path_resolver().resolve_db("gateway", "reputation.db")
         else:
             self.db_path = db_path
 

@@ -76,9 +76,7 @@ async def test_commit_to_genome(distiller, tmp_path):
     """验证基因组持久化。"""
     code = "class Generated: pass"
 
-    with patch(
-        "nucleus.Z_Core.L0_Genome.path_resolver.PathResolver.get_root", return_value=str(tmp_path)
-    ):
+    with patch.object(distiller._path_resolver, "get_root", return_value=str(tmp_path)):
         file_path = distiller._commit_to_genome(code, "MyComponent")
         assert os.path.exists(file_path)
         assert "distilled_mycomponent.py" in file_path

@@ -17,8 +17,13 @@ from __future__ import annotations
 # Covers: instantiation, BaseMembrane compliance, start/stop, triggers,
 #         experience-driven firing, status dict, mock orchestrator integration.
 # =============================================================================
+import builtins
+import importlib
+import sys
 import time
 from unittest.mock import MagicMock
+
+import pytest
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler, EvolutionTrigger
@@ -29,6 +34,23 @@ from organs.D_Genesis.organs.evolution_scheduler import EvolutionScheduler, Evol
 
 
 class TestEvolutionSchedulerBasics:
+    def test_import_fails_fast_without_base_membrane(self, monkeypatch: pytest.MonkeyPatch):
+        module_name = "organs.D_Genesis.organs.evolution_scheduler"
+        base_module = "nucleus.Z_Microkernel.organs.base_membrane"
+        original_import = builtins.__import__
+
+        def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == base_module:
+                raise ModuleNotFoundError("simulated missing BaseMembrane")
+            return original_import(name, globals, locals, fromlist, level)
+
+        monkeypatch.delitem(sys.modules, module_name, raising=False)
+        monkeypatch.delitem(sys.modules, base_module, raising=False)
+        monkeypatch.setattr(builtins, "__import__", guarded_import)
+
+        with pytest.raises(ModuleNotFoundError, match="simulated missing BaseMembrane"):
+            importlib.import_module(module_name)
+
     def test_inherits_base_membrane(self):
         s = EvolutionScheduler()
         assert isinstance(s, BaseMembrane)

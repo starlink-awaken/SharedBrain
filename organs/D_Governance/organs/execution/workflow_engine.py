@@ -31,9 +31,7 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any, TypeVar
-
-F = TypeVar("F", bound=Callable[..., object])
+from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.traced_decorator import traced
@@ -46,22 +44,26 @@ try:
     _TRACING_AVAILABLE = True
 except ImportError:
     _TRACING_AVAILABLE = False
-    TraceContext = None  # type: ignore[assignment,misc]
+    TraceContext = Any
 
-    def get_current_trace() -> None:  # type: ignore[misc]
+    def get_current_trace() -> Any | None:
         return None
 
-    def start_trace(name: str = "root") -> None:  # type: ignore[misc]
+    def start_trace(name: str = "root") -> Any | None:
         return None
 
-    def traced[F: Callable[..., object]](
-        func: F | None = None,
+    def traced(
+        _func: Callable[..., Any] | None = None,
         *,
         domain: str = "",
-    ) -> Callable[[F], F] | F:  # type: ignore[misc]
-        if func is not None:
+    ) -> Any:
+        if _func is not None:
+            return _func
+
+        def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
             return func
-        return lambda f: f
+
+        return decorator
 
 
 class WorkflowPhase(StrEnum):

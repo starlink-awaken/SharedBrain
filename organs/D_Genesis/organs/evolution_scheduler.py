@@ -24,10 +24,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    BaseMembrane = object  # type: ignore[misc,assignment]
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 logger = logging.getLogger(__name__)
 
@@ -62,8 +59,7 @@ class EvolutionScheduler(BaseMembrane):
         check_interval_seconds: float = 300.0,  # check every 5 minutes
         auto_start: bool = False,
     ) -> None:
-        if BaseMembrane is not object:
-            super().__init__(metadata_path="organs/D-Genesis/organs/evolution_scheduler.py")
+        super().__init__(metadata_path="organs/D-Genesis/organs/evolution_scheduler.py")
         self._orchestrator = learning_orchestrator
         self._check_interval = check_interval_seconds
         self._running = False

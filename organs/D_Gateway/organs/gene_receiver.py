@@ -14,8 +14,11 @@ from __future__ import annotations
 import importlib
 import logging
 from typing import Any, Optional
-from .reputation_ledger import ReputationLedger
+
+from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
 from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
+
+from .reputation_ledger import ReputationLedger
 
 _log = logging.getLogger(__name__)
 
@@ -93,7 +96,6 @@ class GeneReceiver:
         """
         import os
         from pathlib import Path
-        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
         from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
 
         gene_name = package.metadata.get("name", "unnamed_gene")
@@ -101,7 +103,7 @@ class GeneReceiver:
         
         # 1. 物理落盘到基因组
         try:
-            root = Path(PathResolver.get_root())
+            root = Path(get_path_resolver().get_root())
             file_name = f"distilled_{gene_name.lower().replace('-', '_')}.py"
             target_path = root / "nucleus" / "Z-Spore" / "archetypes" / "cells" / file_name
             

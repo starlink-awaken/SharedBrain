@@ -1,13 +1,17 @@
-from _typeshed import Incomplete
+from pathlib import Path
+from typing import Any
 
-BaseMembrane = object
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-class Phagocyte:
-    agent_id: Incomplete
-    config: Incomplete
-    toolkit: Incomplete
+
+class Phagocyte(BaseMembrane):
+    agent_id: str
+    config: Any
+    toolkit: Any
+
     def __init__(self, agent_id: str = "@Sage") -> None: ...
-    def ingest_legacy_dir(self, legacy_dir_rel) -> None: ...
-    def digest_file(self, file_path) -> None: ...
+    def ingest_legacy_dir(self, legacy_dir_rel: str | Path) -> None: ...
+    def digest_file(self, file_path: Path) -> None: ...
 
-Cell: Incomplete
+
+Cell: Phagocyte
