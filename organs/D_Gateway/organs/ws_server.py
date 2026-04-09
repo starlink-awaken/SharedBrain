@@ -24,10 +24,10 @@ import asyncio
 import inspect
 import json
 import logging
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NoReturn, Protocol, TypeAlias, cast
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
@@ -35,25 +35,55 @@ logger = logging.getLogger(__name__)
 from .auth_models import AuthenticatedUser, AuthenticationError
 from .oauth2_server import OAuth2Server
 
+if TYPE_CHECKING:
+    from websockets.asyncio.server import Server as WebSocketServer
+    from websockets.asyncio.server import ServerConnection as WebSocketServerProtocol
+    from websockets.typing import Data, Subprotocol
+else:
+    WebSocketServer: TypeAlias = Any
+    WebSocketServerProtocol: TypeAlias = Any
+    Data: TypeAlias = str | bytes
+    Subprotocol: TypeAlias = str
+
+
+def _missing_serve(*args: Any, **kwargs: Any) -> NoReturn:
+    raise RuntimeError("websockets library not installed")
+
+
+_RuntimeConnectionClosed: type[Exception] = Exception
+
 try:
-    import websockets
+    from websockets.asyncio.server import serve
+    from websockets.exceptions import ConnectionClosed as _ImportedConnectionClosed
 
     WEBSOCKETS_AVAILABLE = True
 except ImportError:  # pragma: no cover
     WEBSOCKETS_AVAILABLE = False
+    serve = _missing_serve
+else:
+    _RuntimeConnectionClosed = _ImportedConnectionClosed
+
 
 if TYPE_CHECKING:
-    from websockets.asyncio.server import ServerConnection as WebSocketServerProtocol
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as BaseMembraneBase
 else:
-    WebSocketServerProtocol = Any
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as BaseMembraneBase
+    except ImportError:
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
+        class BaseMembraneBase:
+            def __init__(self, *args: Any, **kwargs: Any) -> None:
+                pass
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
-            pass
+
+JSONDict: TypeAlias = dict[str, Any]
+
+
+class _HandshakeRequest(Protocol):
+    headers: Mapping[str, str]
+
+
+EventHandler: TypeAlias = Callable[["WebSocketConnection", JSONDict], object]
 
 
 @dataclass
@@ -77,7 +107,7 @@ class WebSocketConnection:
     last_activity: datetime = field(default_factory=datetime.now)
     channels: set[str] = field(default_factory=set)
 
-    def update_activity(self):
+    def update_activity(self) -> None:
         """更新最后活动时间"""
         self.last_activity = datetime.now()
 
@@ -99,7 +129,7 @@ class WebSocketEvent:
     channel: str | None = None
     timestamp: datetime = field(default_factory=datetime.now)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JSONDict:
         """转换为字典"""
         return {
             "type": self.type,
@@ -113,7 +143,7 @@ class WebSocketEvent:
         return json.dumps(self.to_dict())
 
 
-class WSServer(BaseMembrane):
+class WSServer(BaseMembraneBase):
     """
     WebSocket 服务器
 
@@ -132,7 +162,7 @@ class WSServer(BaseMembrane):
         port: int = 8765,
         ping_interval: int = 30,
         ping_timeout: int = 10,
-    ):
+    ) -> None:
         """
         初始化 WebSocket 服务器
 
@@ -156,13 +186,13 @@ class WSServer(BaseMembrane):
         self._channel_subscribers: dict[str, set[int]] = {}  # channel -> connection_ids
 
         # 事件处理器
-        self._event_handlers: dict[str, list[Callable]] = {}
+        self._event_handlers: dict[str, list[EventHandler]] = {}
 
         # 运行状态
         self._running = False
-        self._server = None
+        self._server: WebSocketServer | None = None
 
-    async def start(self):  # pragma: no cover
+    async def start(self) -> None:  # pragma: no cover
         """
         Start the WebSocket server.
 
@@ -174,21 +204,25 @@ class WSServer(BaseMembrane):
 
         self._running = True
 
-        self._server = await websockets.serve(
+        server = await serve(
             self._handle_connection,
             self._host,
             self._port,
             ping_interval=self._ping_interval,
             ping_timeout=self._ping_timeout,
-            subprotocols=["graphql-ws", "json"],
+            subprotocols=[
+                cast(Subprotocol, "graphql-ws"),
+                cast(Subprotocol, "json"),
+            ],
         )
+        self._server = cast(WebSocketServer, server)
 
         logger.info(f"WebSocket server started on ws://{self._host}:{self._port}")
 
         # 运行直到停止
         await self._server.wait_closed()
 
-    async def stop(self):  # pragma: no cover
+    async def stop(self) -> None:  # pragma: no cover
         """Stop the WebSocket server and close all connections."""
         self._running = False
 
@@ -207,9 +241,7 @@ class WSServer(BaseMembrane):
 
         logger.info("WebSocket server stopped")
 
-    async def _handle_connection(
-        self, websocket: WebSocketServerProtocol, path: str
-    ):  # pragma: no cover
+    async def _handle_connection(self, websocket: WebSocketServerProtocol) -> None:  # pragma: no cover
         """
         处理客户端连接
 
@@ -261,8 +293,11 @@ class WSServer(BaseMembrane):
             async for message in websocket:
                 await self._handle_message(connection, message)
 
-        except websockets.exceptions.ConnectionClosed as e:
-            logger.info(f"WebSocket connection closed naturally: {connection_id} (code={e.code})")
+        except _RuntimeConnectionClosed as e:
+            close_code = getattr(e, "code", "unknown")
+            logger.info(
+                f"WebSocket connection closed naturally: {connection_id} (code={close_code})"
+            )
         except Exception as e:
             logger.exception(f"WebSocket error: {e}")
         finally:
@@ -270,7 +305,7 @@ class WSServer(BaseMembrane):
             if connection:
                 self._cleanup_connection(connection_id)
 
-    async def _handle_message(self, connection: WebSocketConnection, message: str):
+    async def _handle_message(self, connection: WebSocketConnection, message: Data) -> None:
         """
         处理客户端消息
 
@@ -279,6 +314,9 @@ class WSServer(BaseMembrane):
             message: 消息内容
         """
         try:
+            if isinstance(message, bytes):
+                message = message.decode("utf-8")
+
             data = json.loads(message)
             event_type = data.get("type")
 
@@ -310,14 +348,13 @@ class WSServer(BaseMembrane):
             handlers = self._event_handlers.get(event_type, [])
             for handler in handlers:
                 try:
-                    if inspect.iscoroutinefunction(handler):
-                        await handler(connection, data)
-                    else:
-                        handler(connection, data)
+                    result = handler(connection, data)
+                    if inspect.isawaitable(result):
+                        await cast(Awaitable[object], result)
                 except Exception as e:
                     logger.exception(f"Event handler error: {e}")
 
-        except json.JSONDecodeError:
+        except (UnicodeDecodeError, json.JSONDecodeError):
             await self._send_message(
                 connection.websocket,
                 WebSocketEvent(
@@ -325,7 +362,21 @@ class WSServer(BaseMembrane):
                 ),
             )
 
-    def _register_connection(self, connection: WebSocketConnection):
+    @staticmethod
+    def _get_request_headers(websocket: WebSocketServerProtocol) -> Mapping[str, str]:
+        """Return handshake headers across websocket implementations."""
+        legacy_headers = getattr(websocket, "request_headers", None)
+        if isinstance(legacy_headers, Mapping):
+            return cast(Mapping[str, str], legacy_headers)
+
+        request = getattr(websocket, "request", None)
+        headers = getattr(request, "headers", None)
+        if isinstance(headers, Mapping):
+            return cast(Mapping[str, str], headers)
+
+        return {}
+
+    def _register_connection(self, connection: WebSocketConnection) -> None:
         """注册连接"""
         self._connections[connection.connection_id] = connection
 
@@ -335,7 +386,7 @@ class WSServer(BaseMembrane):
             self._user_connections[user_id] = set()
         self._user_connections[user_id].add(connection.connection_id)
 
-    def _cleanup_connection(self, connection_id: int):
+    def _cleanup_connection(self, connection_id: int) -> None:
         """清理连接"""
         connection = self._connections.pop(connection_id, None)
         if connection:
@@ -352,7 +403,9 @@ class WSServer(BaseMembrane):
 
             logger.info(f"WebSocket connection cleaned up: {connection_id}")
 
-    async def _close_connection(self, connection_id: int, code: int = 1000, reason: str = ""):
+    async def _close_connection(
+        self, connection_id: int, code: int = 1000, reason: str = ""
+    ) -> None:
         """关闭连接"""
         connection = self._connections.get(connection_id)
         if connection:
@@ -363,24 +416,28 @@ class WSServer(BaseMembrane):
 
     def _extract_auth_token(self, websocket: WebSocketServerProtocol) -> str | None:
         """从握手请求提取令牌"""
-        headers = websocket.request_headers
+        headers = self._get_request_headers(websocket)
         auth_header = headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
             return auth_header[7:]
         return None
 
-    async def _send_message(self, websocket: WebSocketServerProtocol, event: WebSocketEvent):
+    async def _send_message(
+        self, websocket: WebSocketServerProtocol, event: WebSocketEvent
+    ) -> None:
         """发送消息"""
         try:
             await websocket.send(event.to_json())
-        except websockets.exceptions.ConnectionClosed:
+        except _RuntimeConnectionClosed:
             pass
         except (OSError, RuntimeError) as e:
             logger.warning(f"Error sending message: {e}")
 
     # ========== 公共 API ==========
 
-    async def broadcast(self, event_type: str, data: dict[str, Any], channel: str | None = None):
+    async def broadcast(
+        self, event_type: str, data: JSONDict, channel: str | None = None
+    ) -> None:
         """
         广播事件给所有连接
 
@@ -392,7 +449,7 @@ class WSServer(BaseMembrane):
         event = WebSocketEvent(type=event_type, data=data, channel=channel)
         message = event.to_json()
 
-        disconnected = []
+        disconnected: list[int] = []
 
         if channel:
             # 广播给频道订阅者
@@ -407,7 +464,7 @@ class WSServer(BaseMembrane):
         for connection_id, connection in targets:
             try:
                 await connection.websocket.send(message)
-            except websockets.exceptions.ConnectionClosed:
+            except _RuntimeConnectionClosed:
                 disconnected.append(connection_id)
             except (OSError, RuntimeError) as e:
                 logger.warning(f"Error broadcasting to {connection_id}: {e}")
@@ -416,7 +473,7 @@ class WSServer(BaseMembrane):
         for connection_id in disconnected:
             self._cleanup_connection(connection_id)
 
-    async def send_to_user(self, user_id: str, event_type: str, data: dict[str, Any]):
+    async def send_to_user(self, user_id: str, event_type: str, data: JSONDict) -> None:
         """
         发送事件给指定用户
 
@@ -429,14 +486,14 @@ class WSServer(BaseMembrane):
         message = event.to_json()
 
         connection_ids = self._user_connections.get(user_id, set())
-        disconnected = []
+        disconnected: list[int] = []
 
         for connection_id in connection_ids:
             connection = self._connections.get(connection_id)
             if connection:
                 try:
                     await connection.websocket.send(message)
-                except websockets.exceptions.ConnectionClosed:
+                except _RuntimeConnectionClosed:
                     disconnected.append(connection_id)
                 except (OSError, RuntimeError) as e:
                     logger.warning(f"Error sending to user {user_id} conn {connection_id}: {e}")
@@ -445,7 +502,7 @@ class WSServer(BaseMembrane):
         for connection_id in disconnected:
             self._cleanup_connection(connection_id)
 
-    async def send_to_channel(self, channel: str, event_type: str, data: dict[str, Any]):
+    async def send_to_channel(self, channel: str, event_type: str, data: JSONDict) -> None:
         """
         发送事件给指定频道
 
@@ -458,14 +515,14 @@ class WSServer(BaseMembrane):
         message = event.to_json()
 
         subscriber_ids = self._channel_subscribers.get(channel, set())
-        disconnected = []
+        disconnected: list[int] = []
 
         for connection_id in subscriber_ids:
             connection = self._connections.get(connection_id)
             if connection:
                 try:
                     await connection.websocket.send(message)
-                except websockets.exceptions.ConnectionClosed:
+                except _RuntimeConnectionClosed:
                     disconnected.append(connection_id)
                 except (OSError, RuntimeError) as e:
                     logger.warning(f"Error sending to channel {channel} conn {connection_id}: {e}")
@@ -474,7 +531,7 @@ class WSServer(BaseMembrane):
         for connection_id in disconnected:
             self._cleanup_connection(connection_id)
 
-    def _subscribe_to_channel(self, connection_id: int, channel: str):
+    def _subscribe_to_channel(self, connection_id: int, channel: str) -> None:
         """订阅频道"""
         connection = self._connections.get(connection_id)
         if connection:
@@ -486,7 +543,7 @@ class WSServer(BaseMembrane):
 
             logger.info(f"Connection {connection_id} subscribed to channel {channel}")
 
-    def _unsubscribe_from_channel(self, connection_id: int, channel: str):
+    def _unsubscribe_from_channel(self, connection_id: int, channel: str) -> None:
         """Unsubscribe *connection_id* from *channel*.
 
         Works even when the connection has already been removed from
@@ -503,7 +560,7 @@ class WSServer(BaseMembrane):
             if not self._channel_subscribers[channel]:
                 del self._channel_subscribers[channel]
 
-    def register_handler(self, event_type: str, handler: Callable):
+    def register_handler(self, event_type: str, handler: EventHandler) -> None:
         """
         注册事件处理器
 
@@ -527,7 +584,7 @@ class WSServer(BaseMembrane):
         """获取频道订阅者数量"""
         return len(self._channel_subscribers.get(channel, set()))
 
-    def get_stats(self) -> dict:
+    def get_stats(self) -> dict[str, int | bool]:
         """获取服务器统计信息"""
         return {
             "total_connections": len(self._connections),
@@ -541,7 +598,7 @@ class WSServer(BaseMembrane):
 _global_ws_server: WSServer | None = None
 
 
-def get_ws_server(oauth2_server: OAuth2Server = None) -> WSServer:
+def get_ws_server(oauth2_server: OAuth2Server | None = None) -> WSServer:
     """获取全局 WebSocket 服务器实例"""
     global _global_ws_server
     if _global_ws_server is None:

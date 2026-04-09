@@ -50,6 +50,10 @@ from nucleus.Z_Microkernel.organs.meta_protocol.operations.base import (
 _log = logging.getLogger(__name__)
 
 
+class KnowledgeRetrievalError(RuntimeError):
+    """Raised when op7 cannot retrieve trusted knowledge."""
+
+
 class KnowledgeFirstOperation(ICognitiveOperation):
     """Knowledge First cognitive operation.
 
@@ -167,7 +171,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
                 execution_time_ms=self._calculate_execution_time(),
             )
 
-        except (OSError, ValueError, AttributeError, TypeError) as e:
+        except (KnowledgeRetrievalError, OSError, ValueError, AttributeError, TypeError) as e:
             _log.error(f"Knowledge-first retrieval failed: {e}")
             return self._create_error_result(e)
 
@@ -184,8 +188,7 @@ class KnowledgeFirstOperation(ICognitiveOperation):
             List[Dict]: Retrieved knowledge items
         """
         if self.memory_api is None:
-            _log.warning("D-Memory not available, returning empty knowledge")
-            return []
+            raise KnowledgeRetrievalError("D-Memory unavailable for op7 knowledge-first retrieval")
 
         import inspect
 
@@ -196,13 +199,18 @@ class KnowledgeFirstOperation(ICognitiveOperation):
 
             # Handle async returns gracefully (when called from sync context)
             if inspect.iscoroutine(knowledge):
-                knowledge = []
+                knowledge.close()
+                raise KnowledgeRetrievalError(
+                    "D-Memory returned async query result to sync op7 retrieval"
+                )
 
             return knowledge if knowledge else []
 
         except Exception as e:  # noqa: BLE001
-            _log.warning(f"Knowledge retrieval failed: {e}, returning empty")
-            return []
+            if isinstance(e, KnowledgeRetrievalError):
+                raise
+
+            raise KnowledgeRetrievalError(f"Knowledge retrieval failed: {e}") from e
 
     def _synthesize_with_knowledge(
         self, query: str, retrieved_knowledge: list[dict[str, Any]]
