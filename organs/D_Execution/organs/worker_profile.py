@@ -14,11 +14,6 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-    BaseMembrane = object  # type: ignore[misc,assignment]
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -128,20 +123,20 @@ class BaseWorkerProfile(BaseModel):
         """序列化为 JSON"""
         return self.model_dump_json()
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return self.model_dump()
 
 
-class ClaudeWorkerProfile(BaseWorkerProfile, BaseMembrane):
+class ClaudeWorkerProfile(BaseWorkerProfile):
     """Claude Worker 专用 Profile"""
 
     worker_id: str = "claude-code"
-    carrier: str = "Claude Code"
+    carrier: str | None = "Claude Code"
     trust_score: int = 60
     platform_type: PlatformType = PlatformType.CLI
 
-    capabilities: dict[str, int] = Field(
+    capabilities: dict[str, int] | None = Field(
         default_factory=lambda: {
             "implementation": 5,
             "testing": 5,
@@ -150,51 +145,51 @@ class ClaudeWorkerProfile(BaseWorkerProfile, BaseMembrane):
         }
     )
 
-    archetype: str = "Heavy Constructor & QA"
-    reports_to: str = "@CTO"
+    archetype: str | None = "Heavy Constructor & QA"
+    reports_to: str | None = "@CTO"
 
 
-class KiroWorkerProfile(BaseWorkerProfile, BaseMembrane):
+class KiroWorkerProfile(BaseWorkerProfile):
     """Kiro Worker 专用 Profile"""
 
     worker_id: str = "kiro-cli"
-    carrier: str = "Kiro IDE"
+    carrier: str | None = "Kiro IDE"
     trust_score: int = 60
     platform_type: PlatformType = PlatformType.IDE
 
-    capabilities: dict[str, int] = Field(
+    capabilities: dict[str, int] | None = Field(
         default_factory=lambda: {"theoretical": 5, "modeling": 5, "algorithm": 4}
     )
 
-    archetype: str = "Theoretical Model Designer"
-    reports_to: str = "@CTO"
+    archetype: str | None = "Theoretical Model Designer"
+    reports_to: str | None = "@CTO"
 
 
-class GeminiWorkerProfile(BaseWorkerProfile, BaseMembrane):
+class GeminiWorkerProfile(BaseWorkerProfile):
     """Gemini Worker 专用 Profile"""
 
     worker_id: str = "gemini-cli"
-    carrier: str = "Gemini CLI"
+    carrier: str | None = "Gemini CLI"
     trust_score: int = 60
     platform_type: PlatformType = PlatformType.CLI
 
-    capabilities: dict[str, int] = Field(
+    capabilities: dict[str, int] | None = Field(
         default_factory=lambda: {"architecture": 5, "scaffolding": 5, "physical": 5, "interface": 4}
     )
 
-    archetype: str = "Architect & Guardian"
-    reports_to: str = "@CTO"
+    archetype: str | None = "Architect & Guardian"
+    reports_to: str | None = "@CTO"
 
 
-class OpenCodeWorkerProfile(BaseWorkerProfile, BaseMembrane):
+class OpenCodeWorkerProfile(BaseWorkerProfile):
     """OpenCode Worker 专用 Profile"""
 
     worker_id: str = "opencode"
-    carrier: str = "OpenCode"
+    carrier: str | None = "OpenCode"
     trust_score: int = 55
     platform_type: PlatformType = PlatformType.CLI
 
-    capabilities: dict[str, int] = Field(
+    capabilities: dict[str, int] | None = Field(
         default_factory=lambda: {
             "documentation": 5,
             "formatting": 5,
@@ -203,28 +198,28 @@ class OpenCodeWorkerProfile(BaseWorkerProfile, BaseMembrane):
         }
     )
 
-    archetype: str = "Light Cavalry & Scribe"
-    reports_to: str = "@CTO"
+    archetype: str | None = "Light Cavalry & Scribe"
+    reports_to: str | None = "@CTO"
 
 
-class GenericWorkerProfile(BaseWorkerProfile, BaseMembrane):
+class GenericWorkerProfile(BaseWorkerProfile):
     """通用兜底 Worker Profile"""
 
     worker_id: str = "generic"
     platform_type: PlatformType = PlatformType.ANY
     trust_score: int = 40
 
-    capabilities: dict[str, int] = Field(
+    capabilities: dict[str, int] | None = Field(
         default_factory=lambda: {"generic": 3, "simple-doc": 3, "simple-code": 2}
     )
 
-    archetype: str = "Fallback"
+    archetype: str | None = "Fallback"
     task_scales: list[str] = Field(default_factory=lambda: ["S"])
     max_parallel_tasks: int = 1
 
 
 # ===== 注册表 =====
-WORKER_REGISTRY: dict[str, type] = {
+WORKER_REGISTRY: dict[str, type[BaseWorkerProfile]] = {
     # CLI Workers
     "claude-code": ClaudeWorkerProfile,
     "kiro-cli": KiroWorkerProfile,
@@ -254,7 +249,7 @@ WORKER_REGISTRY: dict[str, type] = {
 }
 
 
-def get_worker_profile(worker_id: str, overrides: dict | None = None) -> BaseWorkerProfile:
+def get_worker_profile(worker_id: str, overrides: dict[str, Any] | None = None) -> BaseWorkerProfile:
     """
     获取 Worker Profile，支持运行时覆盖
 
@@ -265,12 +260,8 @@ def get_worker_profile(worker_id: str, overrides: dict | None = None) -> BaseWor
     Returns:
         BaseWorkerProfile 实例
     """
-    profile_class = WORKER_REGISTRY.get(worker_id, GenericWorkerProfile)
-
-    if overrides:
-        return profile_class(**overrides)
-
-    return profile_class()
+    profile_class: type[BaseWorkerProfile] = WORKER_REGISTRY.get(worker_id, GenericWorkerProfile)
+    return profile_class.model_validate(overrides or {})
 
 
 if __name__ == "__main__":
@@ -280,11 +271,11 @@ if __name__ == "__main__":
     _log.info(base.to_json())
 
     # 测试继承配置
-    claude = ClaudeWorkerProfile()
+    claude = ClaudeWorkerProfile.model_validate({})
     _log.info("\nClaude 配置:")
     _log.info(claude.to_json())
 
     # 测试运行时覆盖
-    override = ClaudeWorkerProfile(trust_score=70)
+    override = ClaudeWorkerProfile.model_validate({"trust_score": 70})
     _log.info("\n覆盖配置 (trust_score=70):")
     _log.info(override.to_json())

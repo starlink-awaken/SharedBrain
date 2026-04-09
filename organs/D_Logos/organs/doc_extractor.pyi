@@ -1,23 +1,9 @@
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-
-from _typeshed import Incomplete
+from typing import Any
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
-
-class BaseMembrane:
-    metadata_path: Incomplete
-    organ_name: Incomplete
-    organ_id: str
-    def __init__(self, metadata_path: str = "unknown") -> None: ...
-    def initialize(self) -> None: ...
-    def shutdown(self) -> None: ...
-    def call(self, *a, **kw): ...
-    @property
-    def status(self): ...
-    @status.setter
-    def status(self, v) -> None: ...
 
 class DeclarationType(Enum):
     COMPONENT = "component"
@@ -42,12 +28,12 @@ class Declaration:
     name: str
     description: str
     parent: str | None = ...
-    parameters: list[dict] = field(default_factory=list)
+    parameters: list[dict[str, Any]] = field(default_factory=list)
     return_type: str | None = ...
     exceptions: list[str] = field(default_factory=list)
-    triggers: list[dict] = field(default_factory=list)
+    triggers: list[dict[str, Any]] = field(default_factory=list)
     states: list[str] = field(default_factory=list)
-    transitions: list[dict] = field(default_factory=list)
+    transitions: list[dict[str, Any]] = field(default_factory=list)
     constraints: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
     version: str | None = ...
@@ -61,7 +47,7 @@ class Declaration:
 class DocumentAST:
     source_file: Path
     declarations: list[Declaration]
-    frontmatter: dict
+    frontmatter: dict[str, Any]
     imports: list[str]
     references: list[str]
 
@@ -71,4 +57,4 @@ class DocStatementExtractor(BaseMembrane):
     def __init__(self) -> None: ...
     def extract_from_directory(self, docs_dir: Path) -> list[DocumentAST]: ...
     def extract_from_file(self, file_path: Path) -> DocumentAST: ...
-    def export_ast(self, output_path: Path): ...
+    def export_ast(self, output_path: Path) -> None: ...

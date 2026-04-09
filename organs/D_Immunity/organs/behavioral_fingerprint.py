@@ -21,26 +21,9 @@ import time
 from dataclasses import dataclass, field
 from math import sqrt
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 _log = logging.getLogger(__name__)
-
-# ---------------------------------------------------------------------------
-# BaseMembrane import with graceful fallback
-# ---------------------------------------------------------------------------
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-    except ImportError:
-
-        class BaseMembrane:
-            """Fallback stub when BaseMembrane is unavailable."""
-
-            def __init__(self, metadata_path: str = "") -> None:
-                pass
-
-            def validate_internal_state(self) -> bool:
-                return True
 
 
 # ---------------------------------------------------------------------------

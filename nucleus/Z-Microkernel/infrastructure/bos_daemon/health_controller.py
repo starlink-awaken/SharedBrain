@@ -18,7 +18,9 @@ import socket
 import sqlite3
 import sys
 import time
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import psutil
@@ -160,7 +162,7 @@ def _check_mcp_server(port: int | None = None) -> dict[str, Any]:
         return {"status": "unavailable", "port": port}
 
 
-def _check_database(db_path: Any = None) -> dict[str, Any]:
+def _check_database(db_path: Path | None = None) -> dict[str, Any]:
     """Verify SQLite DB existence and run PRAGMA integrity_check."""
     if db_path is None:
         db_path = _api._DISCOVERY_DB
@@ -391,7 +393,7 @@ async def health_simple() -> dict[str, str]:
 
 
 @router.get("/ready", summary="Kubernetes readiness probe", tags=["Health"])
-async def readiness_endpoint():  # noqa: ANN201
+async def readiness_endpoint() -> Any:
     """K8s readinessProbe — verifies core dependencies are ready to serve traffic."""
     checks: dict[str, str] = {}
     all_ok = True
@@ -484,7 +486,7 @@ def _update_live_gauges() -> float:
     tags=["Observability"],
     response_class=PlainTextResponse,
 )
-async def metrics_endpoint() -> str:
+async def metrics_endpoint() -> PlainTextResponse:
     """Prometheus metrics endpoint (M3/WS-H — full implementation)."""
     _update_live_gauges()
     collector = get_metrics_collector()
@@ -565,7 +567,7 @@ async def _sse_event_generator(
     *,
     filter_task_id: str | None = None,
     heartbeat: bool = False,
-):
+) -> AsyncIterator[str]:
     """Shared SSE generator for legacy and enhanced event streams."""
     from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_interface import (
         _load_event_bus_class,
@@ -619,7 +621,7 @@ _SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 
 @router.get("/bos/events", summary="Real-time SSE event stream (legacy)", tags=["Observability"])
-async def sse_events_endpoint(request: Request):
+async def sse_events_endpoint(request: Request) -> StreamingResponse:
     """Server-Sent Events stream for real-time agent observability (legacy path).
 
     Prefer ``/events/stream`` for new integrations (adds heartbeat + filter support).
@@ -637,7 +639,7 @@ async def sse_events_endpoint(request: Request):
 async def sse_events_stream_endpoint(
     request: Request,
     filter: str | None = None,  # noqa: A002
-):
+) -> StreamingResponse:
     """Enhanced SSE stream with heartbeat keep-alive and task_id filtering.
 
     Query params:
@@ -654,7 +656,7 @@ async def sse_events_stream_endpoint(
 @router.get(
     "/bos/events/status", summary="EventBus health and listener count", tags=["Observability"]
 )
-async def sse_status_endpoint() -> dict:
+async def sse_status_endpoint() -> dict[str, Any]:
     """Return EventBus health: active listener count and availability status."""
     snapshot = _load_event_stream_snapshot()
     if snapshot["status"] == "unavailable":

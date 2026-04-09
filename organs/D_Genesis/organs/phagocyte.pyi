@@ -3,7 +3,6 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-
 class Phagocyte(BaseMembrane):
     agent_id: str
     config: Any

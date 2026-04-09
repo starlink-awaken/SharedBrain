@@ -9,8 +9,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import importlib
+import json
+import sqlite3
 import sys
 import textwrap
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -233,7 +238,7 @@ class TestPluginLoader:
         assert plugin is not None
         assert plugin.metadata.name == "hello-plugin"
 
-    def test_load_all_skips_failing_plugins(self, tmp_path, caplog):
+    def test_load_all_surfaces_failing_plugins(self, tmp_path, caplog):
         import logging
 
         from nucleus.interfaces.plugin_loader import PluginLoader
@@ -246,8 +251,51 @@ class TestPluginLoader:
         loader = PluginLoader(plugin_dirs=[tmp_path])
         with caplog.at_level(logging.WARNING):
             result = loader.load_all()
-        # Should not raise; bad plugin is skipped
-        assert "bad-plugin" not in result
+        assert result["bad-plugin"].status == "error"
+        assert result["bad-plugin"].plugin is None
+        assert "oops" in (result["bad-plugin"].error or "")
+        assert loader.get("bad-plugin") is None
+
+    def test_load_all_reports_healthy_plugins_as_loaded(self, tmp_path):
+        from nucleus.interfaces.plugin_loader import PluginLoader
+
+        plugin_dir = tmp_path / "good-plugin"
+        plugin_dir.mkdir()
+        (plugin_dir / "plugin.yaml").write_text(
+            textwrap.dedent("""\
+                name: good-plugin
+                version: 1.0.0
+                description: "Good plugin"
+            """)
+        )
+        (plugin_dir / "__init__.py").write_text(
+            textwrap.dedent("""\
+                from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
+
+                class GoodPlugin(SynapsePlugin):
+                    @property
+                    def metadata(self):
+                        return PluginMetadata(
+                            name="good-plugin",
+                            version="1.0.0",
+                            description="Good plugin",
+                        )
+
+                    async def init(self, config):
+                        pass
+
+                    async def execute(self, task):
+                        return {"success": True, "output": "ok", "error": None, "eu_consumed": 0.1}
+
+                plugin_class = GoodPlugin
+            """)
+        )
+
+        loader = PluginLoader(plugin_dirs=[tmp_path])
+        result = loader.load_all()
+        assert result["good-plugin"].status == "loaded"
+        assert result["good-plugin"].plugin is loader.get("good-plugin")
+        assert result["good-plugin"].error is None
 
     def test_discover_finds_valid_plugin_dirs(self, tmp_path):
         from nucleus.interfaces.plugin_loader import PluginLoader
@@ -330,6 +378,80 @@ class TestPluginSandbox:
         assert "nucleus.interfaces._plugin_runner" in cmd
         assert "my-plugin" in cmd
         assert "/tmp/task.json" in cmd
+
+
+class TestPluginRunner:
+    @pytest.mark.parametrize(
+        ("module_name", "loader_target"),
+        [
+            ("nucleus.interfaces._plugin_runner", "nucleus.interfaces.plugin_loader.PluginLoader.load"),
+            (
+                "nucleus.Z_Spore.interfaces._plugin_runner",
+                "nucleus.Z_Spore.interfaces.plugin_loader.PluginLoader.load",
+            ),
+        ],
+    )
+    def test_runner_emits_failure_json_when_init_raises(
+        self, tmp_path, module_name, loader_target
+    ):
+        module = importlib.import_module(module_name)
+        task_path = tmp_path / "task.json"
+        task_path.write_text(json.dumps({"task_id": "t1"}))
+
+        class InitFailurePlugin:
+            async def init(self, config: dict) -> None:
+                raise RuntimeError("init boom")
+
+            async def execute(self, task: dict) -> dict:
+                pytest.fail("execute() should not run after init failure")
+
+        stdout = StringIO()
+        with patch(loader_target, return_value=InitFailurePlugin()), redirect_stdout(stdout):
+            asyncio.run(module.main("test-plugin", str(task_path)))
+
+        result = json.loads(stdout.getvalue())
+        assert result == {
+            "success": False,
+            "output": None,
+            "error": "init() raised RuntimeError: init boom",
+            "eu_consumed": 0.0,
+        }
+
+    @pytest.mark.parametrize(
+        ("module_name", "loader_target"),
+        [
+            ("nucleus.interfaces._plugin_runner", "nucleus.interfaces.plugin_loader.PluginLoader.load"),
+            (
+                "nucleus.Z_Spore.interfaces._plugin_runner",
+                "nucleus.Z_Spore.interfaces.plugin_loader.PluginLoader.load",
+            ),
+        ],
+    )
+    def test_runner_emits_failure_json_when_execute_raises_sqlite_error(
+        self, tmp_path, module_name, loader_target
+    ):
+        module = importlib.import_module(module_name)
+        task_path = tmp_path / "task.json"
+        task_path.write_text(json.dumps({"task_id": "t1"}))
+
+        class ExecuteFailurePlugin:
+            async def init(self, config: dict) -> None:
+                return None
+
+            async def execute(self, task: dict) -> dict:
+                raise sqlite3.OperationalError("db locked")
+
+        stdout = StringIO()
+        with patch(loader_target, return_value=ExecuteFailurePlugin()), redirect_stdout(stdout):
+            asyncio.run(module.main("test-plugin", str(task_path)))
+
+        result = json.loads(stdout.getvalue())
+        assert result == {
+            "success": False,
+            "output": None,
+            "error": "execute() raised OperationalError: db locked",
+            "eu_consumed": 0.0,
+        }
 
 
 # ===========================================================================

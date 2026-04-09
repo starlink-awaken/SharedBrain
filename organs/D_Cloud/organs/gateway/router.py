@@ -20,20 +20,11 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Cloud ∧ implements(e, Router)}
 # 功能 ⊢ {Path_Matching, Service_Routing, Load_Balancing}
 # =============================================================================
-
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Callable
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
-            pass
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
 

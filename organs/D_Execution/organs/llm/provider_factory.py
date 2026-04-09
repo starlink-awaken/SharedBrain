@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
 from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
@@ -20,15 +21,6 @@ from organs.D_Execution.organs.llm.provider import (
     LLMProvider,
     MockLLMProvider,
 )
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            pass
-
 
 if TYPE_CHECKING:
     pass

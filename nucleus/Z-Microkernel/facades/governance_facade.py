@@ -225,14 +225,21 @@ class GovernanceFacade:
                     metadata=result.metadata
                 )
             except (AttributeError, RuntimeError, TimeoutError) as e:
-                logger.debug("Decision submission failed: %s", str(e))
+                logger.warning(
+                    "Decision submission failed, returning rejected fallback: %s",
+                    str(e),
+                )
 
-        # Fallback: auto-approve
+        # Fallback: explicit non-success
         import uuid
         return DecisionResult(
             decision_id=str(uuid.uuid4()),
-            status=DecisionStatus.APPROVED,
-            metadata={"fallback": True}
+            status=DecisionStatus.REJECTED,
+            metadata={
+                "fallback": True,
+                "reason": "governance_unavailable",
+                "decision_type": decision_type,
+            },
         )
 
     async def audit_decision(self, decision_id: str) -> list[dict[str, Any]]:
@@ -251,10 +258,17 @@ class GovernanceFacade:
                 trail: list[dict[str, Any]] = await auditor.get_trail(decision_id)
                 return trail
             except (AttributeError, RuntimeError) as e:
-                logger.debug("Audit retrieval failed: %s", str(e))
+                logger.warning(
+                    "Audit retrieval failed, returning fallback event: %s",
+                    str(e),
+                )
 
-        # Fallback: empty trail
-        return []
+        return [{
+            "decision_id": decision_id,
+            "event": "audit_unavailable",
+            "fallback": True,
+            "reason": "governance_unavailable",
+        }]
 
     def get_policy_engine(self) -> Any | None:
         """Get policy engine if available.

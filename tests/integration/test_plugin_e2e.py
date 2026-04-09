@@ -126,8 +126,33 @@ class TestPluginLifecycle:
         loader = PluginLoader(plugin_dirs=[tmp_path])
         loaded = loader.load_all()
         assert len(loaded) == 2
-        assert "plugin-a" in loaded
-        assert "plugin-b" in loaded
+        assert loaded["plugin-a"].status == "loaded"
+        assert loaded["plugin-a"].plugin is loader.get("plugin-a")
+        assert loaded["plugin-b"].status == "loaded"
+        assert loaded["plugin-b"].plugin is loader.get("plugin-b")
+
+    def test_load_all_reports_broken_plugin_without_hiding_it(self, tmp_path: Path) -> None:
+        """load_all() returns an explicit error entry for broken plugins."""
+        create_test_plugin(tmp_path, "healthy-plugin")
+        broken = tmp_path / "broken-plugin"
+        broken.mkdir()
+        (broken / "plugin.yaml").write_text(
+            textwrap.dedent("""\
+                name: broken-plugin
+                version: 1.0.0
+                description: Broken plugin for integration tests
+            """)
+        )
+        (broken / "__init__.py").write_text("raise RuntimeError('boom during import')\n")
+
+        loader = PluginLoader(plugin_dirs=[tmp_path])
+        loaded = loader.load_all()
+
+        assert loaded["healthy-plugin"].status == "loaded"
+        assert loaded["broken-plugin"].status == "error"
+        assert loaded["broken-plugin"].plugin is None
+        assert "boom during import" in (loaded["broken-plugin"].error or "")
+        assert loader.get("broken-plugin") is None
 
     def test_get_returns_none_for_unknown_plugin(self, tmp_path: Path) -> None:
         """PluginLoader.get() returns None for a plugin that was never loaded."""

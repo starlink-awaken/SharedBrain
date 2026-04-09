@@ -19,7 +19,7 @@ import urllib.request
 import uuid
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeAlias
 
 from nucleus.Z_Spore.interfaces.surface_contract import (
     SurfaceContract,
@@ -29,50 +29,65 @@ from nucleus.Z_Spore.interfaces.surface_contract import (
 
 _log = logging.getLogger(__name__)
 
+JSONDict: TypeAlias = dict[str, Any]
+_ResultBus: Any | None = None
+_TaskResult: Any | None = None
+_NodeIdentityManager: Any | None = None
+_SynapseLink: Any | None = None
+_synapse_hello_handler: Any | None = None
+_synapse_ping_handler: Any | None = None
+
 try:
     import psutil as _psutil  # noqa: F401
 
     _HAS_PSUTIL = True
 except ImportError:
-    _psutil = None  # type: ignore[assignment]
+    _psutil = None
     _HAS_PSUTIL = False
 try:
-    from nucleus.Z_Spore.interfaces.swarm import TaskResult  # noqa: F401
-
-    ResultBus = __import__(
+    _TaskResult = __import__(
+        "nucleus.Z_Spore.interfaces.swarm", fromlist=["TaskResult"]
+    ).TaskResult
+    _ResultBus = __import__(
         "organs.D_Execution.organs.engine.result_bus", fromlist=["ResultBus"]
     ).ResultBus
     _HAS_RESULT_BUS = True
 except ImportError:
     _HAS_RESULT_BUS = False
-    ResultBus = None  # type: ignore[assignment,misc]
-    TaskResult = None  # type: ignore[assignment,misc]
+    _ResultBus = None
+    _TaskResult = None
 try:
-    from .node_identity import NodeIdentity, NodeIdentityManager  # noqa: F401
-    from .synapse_link import SynapseLink, synapse_hello_handler, synapse_ping_handler  # noqa: F401
-
+    _NodeIdentityManager = __import__(
+        "organs.D_Gateway.organs.node_identity", fromlist=["NodeIdentityManager"]
+    ).NodeIdentityManager
+    _synapse_module = __import__(
+        "organs.D_Gateway.organs.synapse_link",
+        fromlist=["SynapseLink", "synapse_hello_handler", "synapse_ping_handler"],
+    )
+    _SynapseLink = _synapse_module.SynapseLink
+    _synapse_hello_handler = _synapse_module.synapse_hello_handler
+    _synapse_ping_handler = _synapse_module.synapse_ping_handler
     _HAS_SYNAPSE = True
 except ImportError:
     _HAS_SYNAPSE = False
-    SynapseLink = None  # type: ignore[assignment,misc]
-    NodeIdentityManager = None  # type: ignore[assignment,misc]
-    NodeIdentity = None  # type: ignore[assignment,misc]
-    synapse_hello_handler = None  # type: ignore[assignment]
-    synapse_ping_handler = None  # type: ignore[assignment]
+    _SynapseLink = None
+    _NodeIdentityManager = None
+    _synapse_hello_handler = None
+    _synapse_ping_handler = None
 
-_synapse_link: SynapseLink | None = None
+_synapse_link: Any | None = None
 
 
-def _get_synapse_link() -> SynapseLink | None:
+def _get_synapse_link() -> Any | None:
     """Return (or lazily create) the module-level SynapseLink instance."""
     global _synapse_link  # noqa: PLW0603
     if _synapse_link is not None:
         return _synapse_link
-    if not _HAS_SYNAPSE or SynapseLink is None or NodeIdentityManager is None:
+    if not _HAS_SYNAPSE or _SynapseLink is None or _NodeIdentityManager is None:
         return None
     try:
-        mgr = NodeIdentityManager()
-        _synapse_link = SynapseLink(mgr.load_or_create())
+        mgr = _NodeIdentityManager()
+        _synapse_link = _SynapseLink(mgr.load_or_create())
     except (OSError, ValueError) as exc:
         _log.warning("[MCPServer] Could not create SynapseLink: %s", exc)
         return None
@@ -83,10 +98,23 @@ class _ParamError(ValueError):
     """Raised when a required JSON-RPC param is missing."""
 
 
-def _require(params: dict, key: str) -> Any:
+def _require(params: JSONDict, key: str) -> Any:
     if key not in params:
         raise _ParamError(f"Missing required parameter: '{key}'")
     return params[key]
+
+
+def _read_json_object(path: Path) -> JSONDict:
+    raw = json.loads(path.read_text())
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path.name} must contain a JSON object")
+    return {str(key): value for key, value in raw.items()}
+
+
+def _json_object(value: Any) -> JSONDict | None:
+    if not isinstance(value, dict):
+        return None
+    return {str(key): item for key, item in value.items()}
 
 
 def _surface_payload(surface: SurfaceContract) -> dict[str, Any]:
@@ -95,7 +123,7 @@ def _surface_payload(surface: SurfaceContract) -> dict[str, Any]:
 
 
 def _mcp_surface_contract(
-    params: dict,
+    params: JSONDict,
     *,
     operation: str,
     default_kind: SurfaceIngressKind,
@@ -137,12 +165,16 @@ class ToolContext:
     file_lock: threading.Lock
 
 
+ToolHandler: TypeAlias = Callable[[JSONDict, ToolContext], JSONDict]
+RegistryEntry: TypeAlias = tuple[str, ToolHandler, str]
+
+
 @dataclasses.dataclass(frozen=True)
 class ToolEntry:
     """A registered tool with its handler and category."""
 
     name: str
-    handler: Callable[[dict, ToolContext], dict]
+    handler: ToolHandler
     category: str
 
 
@@ -153,14 +185,14 @@ class MCPToolRegistry:
         self._entries: dict[str, ToolEntry] = {}
 
     def register(
-        self, name: str, handler: Callable[[dict, ToolContext], dict], category: str
+        self, name: str, handler: ToolHandler, category: str
     ) -> None:
         self._entries[name] = ToolEntry(name=name, handler=handler, category=category)
 
     def get(self, name: str) -> ToolEntry | None:
         return self._entries.get(name)
 
-    def dispatch(self, method: str, params: dict, ctx: ToolContext) -> dict:
+    def dispatch(self, method: str, params: JSONDict, ctx: ToolContext) -> JSONDict:
         entry = self._entries.get(method)
         if entry is None:
             raise KeyError(method)
@@ -170,15 +202,15 @@ class MCPToolRegistry:
         return list(self._entries.keys())
 
 
-def tool_ping(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_ping(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     return {"pong": True, "worker_id": "server"}
 
 
-def tool_post_result(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
-    task_id = _require(params, "task_id")
-    worker_id = _require(params, "worker_id")
-    if _HAS_RESULT_BUS and TaskResult is not None and ResultBus is not None:
-        result = TaskResult(
+def tool_post_result(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
+    task_id = str(_require(params, "task_id"))
+    worker_id = str(_require(params, "worker_id"))
+    if _HAS_RESULT_BUS and _TaskResult is not None and _ResultBus is not None:
+        result = _TaskResult(
             task_id=task_id,
             worker_id=worker_id,
             success=bool(params.get("success", False)),
@@ -189,30 +221,31 @@ def tool_post_result(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
             error=str(params.get("error", "")),
         )
         try:
-            ResultBus.get_instance().post_result(result)
+            _ResultBus.get_instance().post_result(result)
         except (OSError, ValueError, sqlite3.Error) as exc:
             _log.warning("[MCPServer] ResultBus post failed: %s", exc)
     return {"accepted": True, "task_id": task_id}
 
 
-def tool_get_task_info(params: dict, ctx: ToolContext) -> dict:
-    worker_id = _require(params, "worker_id")
+def tool_get_task_info(params: JSONDict, ctx: ToolContext) -> JSONDict:
+    worker_id = str(_require(params, "worker_id"))
     registry_path = Path(ctx.data_dir) / "worker_registry.json"
     if not registry_path.exists():
         return {"error": f"Worker '{worker_id}' not found — registry missing"}
     with ctx.file_lock:
         try:
-            registry: dict = json.loads(registry_path.read_text())
-        except (json.JSONDecodeError, OSError) as exc:
+            registry = _read_json_object(registry_path)
+        except (ValueError, json.JSONDecodeError, OSError) as exc:
             return {"error": f"Registry read error: {exc}"}
-    if worker_id not in registry:
+    worker_info = _json_object(registry.get(worker_id))
+    if worker_info is None:
         return {"error": f"Worker '{worker_id}' not found"}
-    return registry[worker_id]
+    return worker_info
 
 
-def tool_broadcast_event(params: dict, ctx: ToolContext) -> dict:
-    event_type = _require(params, "event_type")
-    source_worker_id = _require(params, "source_worker_id")
+def tool_broadcast_event(params: JSONDict, ctx: ToolContext) -> JSONDict:
+    event_type = str(_require(params, "event_type"))
+    source_worker_id = str(_require(params, "source_worker_id"))
     payload = params.get("payload", {})
     event_id, timestamp = str(uuid.uuid4()), time.time()
     record = {
@@ -230,28 +263,31 @@ def tool_broadcast_event(params: dict, ctx: ToolContext) -> dict:
     return {"event_id": event_id, "timestamp": timestamp}
 
 
-def tool_get_swarm_health(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_get_swarm_health(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     uptime = time.time() - ctx.start_time
     try:
         eu_balance = float(os.environ.get("BOS_EU_BALANCE", "0"))
     except ValueError:
         eu_balance = 0.0
-    workers: list[dict] = []
+    workers: list[JSONDict] = []
     registry_path = Path(ctx.data_dir) / "worker_registry.json"
     if registry_path.exists():
         try:
             with ctx.file_lock:
-                registry: dict = json.loads(registry_path.read_text())
+                registry = _read_json_object(registry_path)
             for wid, info in registry.items():
+                worker_info = _json_object(info)
+                if worker_info is None:
+                    continue
                 workers.append(
                     {
                         "id": wid,
-                        "role": info.get("role", "unknown"),
-                        "status": info.get("status", "unknown"),
-                        "eu_usage": float(info.get("eu_usage", 0.0)),
+                        "role": worker_info.get("role", "unknown"),
+                        "status": worker_info.get("status", "unknown"),
+                        "eu_usage": float(worker_info.get("eu_usage", 0.0)),
                     }
                 )
-        except (json.JSONDecodeError, OSError, ValueError) as exc:
+        except (ValueError, json.JSONDecodeError, OSError) as exc:
             _log.warning("[MCPServer] worker registry read failed: %s", exc)
     wc, active = len(workers), sum(1 for w in workers if w.get("status") == "active")
     overall = (
@@ -266,7 +302,7 @@ def tool_get_swarm_health(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG0
     }
 
 
-def tool_get_system_resources(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_get_system_resources(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     uptime = time.time() - ctx.start_time
     if _HAS_PSUTIL and _psutil is not None:
         try:
@@ -293,7 +329,7 @@ def tool_get_system_resources(params: dict, ctx: ToolContext) -> dict:  # noqa: 
     }
 
 
-def tool_get_metrics_snapshot(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_get_metrics_snapshot(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     try:
         eu_balance = float(os.environ.get("BOS_EU_BALANCE", "0"))
     except ValueError:
@@ -335,20 +371,20 @@ def tool_get_metrics_snapshot(params: dict, ctx: ToolContext) -> dict:  # noqa: 
     }
 
 
-def tool_synapse_hello(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
-    from organs.D_Gateway.organs import mcp_server as _srv  # noqa: PLC0415
-
-    link = _srv._get_synapse_link()
+def tool_synapse_hello(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
+    link = _get_synapse_link()
     if link is None:
         return {"error": "SynapseLink not available"}
-    handler = getattr(_srv, "synapse_hello_handler", synapse_hello_handler)
-    return handler(link, params)  # type: ignore[arg-type]
+    if _synapse_hello_handler is None:
+        return {"error": "Synapse hello handler not available"}
+    response = _json_object(_synapse_hello_handler(link, params))
+    if response is None:
+        return {"error": "Synapse hello handler returned invalid payload"}
+    return response
 
 
-def tool_synapse_ping(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
-    from organs.D_Gateway.organs import mcp_server as _srv  # noqa: PLC0415
-
-    link = _srv._get_synapse_link()
+def tool_synapse_ping(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
+    link = _get_synapse_link()
     if link is None:
         return {"pong": True, "node_id": "unknown", "timestamp": time.time()}
     remote_id = params.get("node_id", "unknown")
@@ -360,7 +396,7 @@ def tool_synapse_ping(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     return {"pong": True, "node_id": link._identity.node_id, "timestamp": time.time()}
 
 
-def tool_memory_query(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_memory_query(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     query, limit = params.get("query", ""), min(int(params.get("limit", 10)), 50)
     try:
         KnowledgeDistiller = __import__(  # noqa: PLC0415, N806
@@ -382,7 +418,7 @@ def tool_memory_query(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
         return {"results": [], "count": 0, "query": query, "note": "memory subsystem queried"}
 
 
-def tool_execution_submit_task(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_execution_submit_task(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     try:
         _m = __import__(
             "organs.D_Execution.organs.execution_scheduler",  # noqa: PLC0415
@@ -406,7 +442,7 @@ def tool_execution_submit_task(params: dict, ctx: ToolContext) -> dict:  # noqa:
         }
 
 
-def tool_governance_submit_request(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_governance_submit_request(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     try:
         ApprovalRouter = __import__(  # noqa: PLC0415, N806
             "organs.D_Governance.organs.approval_router", fromlist=["ApprovalRouter"]
@@ -426,7 +462,7 @@ def tool_governance_submit_request(params: dict, ctx: ToolContext) -> dict:  # n
         }
 
 
-def tool_evolution_status(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_evolution_status(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     try:
         EvolutionScheduler = __import__(  # noqa: PLC0415, N806
             "organs.D_Genesis.organs.evolution_scheduler", fromlist=["EvolutionScheduler"]
@@ -441,7 +477,7 @@ def tool_evolution_status(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG0
         return {"running": False, "trigger_count": 0, "status": "unavailable", "error": str(exc)}
 
 
-def tool_mail_handler(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_mail_handler(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     """MCP handler for all mail_inbox actions — wraps MailTool."""
     try:
         from organs.D_Gateway.tools.mail_tool import MailTool
@@ -471,18 +507,19 @@ def tool_mail_handler(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
         return {"error": str(exc), "success": False}
 
 
-def tool_tasks_list(params: dict, ctx: ToolContext) -> dict:
+def tool_tasks_list(params: JSONDict, ctx: ToolContext) -> JSONDict:
     """MCP handler for tasks_list — wraps TasksTool via tool_tasks_handler."""
     from organs.D_Gateway.interfaces.tools.tasks_tool import tool_tasks_handler  # noqa: PLC0415
 
     return tool_tasks_handler(params, ctx)
 
 
-def tool_voice_speak(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_voice_speak(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     """MCP handler for voice/speak — synthesize and play text as speech."""
     surface: SurfaceContract | None = None
     try:
-        from organs.D_Voice import TTSProviderFactory, VoiceConfig
+        from organs.D_Voice.interfaces.voice_io import VoiceConfig
+        from organs.D_Voice.tts.tts_provider import TTSProviderFactory
     except ImportError:
         return {"error": "D-Voice TTS not available", "success": False}
 
@@ -520,7 +557,7 @@ def tool_voice_speak(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
         return {"error": str(exc), "success": False, **_surface_payload(surface)}
 
 
-def tool_voice_session_info(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_voice_session_info(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     """MCP handler for voice/session_info — return current voice session state."""
     surface: SurfaceContract | None = None
     try:
@@ -539,7 +576,7 @@ def tool_voice_session_info(params: dict, ctx: ToolContext) -> dict:  # noqa: AR
         return {"error": str(exc), "success": False, **payload}
 
     try:
-        from organs.D_Voice import VoiceSessionManager
+        from organs.D_Voice.voice_session_manager import VoiceSessionManager
     except ImportError:
         return {"error": "VoiceSessionManager not available", "success": False, **_surface_payload(surface)}
 
@@ -556,11 +593,12 @@ def tool_voice_session_info(params: dict, ctx: ToolContext) -> dict:  # noqa: AR
         return {"error": str(exc), "success": False, **_surface_payload(surface)}
 
 
-def tool_voice_intent_digest(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_voice_intent_digest(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     """MCP handler for voice/intent_digest — convert transcribed text to intent."""
     surface: SurfaceContract | None = None
     try:
-        from organs.D_Voice import VoiceIntentDigestor, VoiceResult
+        from organs.D_Voice.interfaces.voice_io import VoiceResult
+        from organs.D_Voice.voice_intent_digestor import VoiceIntentDigestor
     except ImportError:
         return {"error": "VoiceIntentDigestor not available", "success": False}
 
@@ -594,7 +632,7 @@ def tool_voice_intent_digest(params: dict, ctx: ToolContext) -> dict:  # noqa: A
         return {"error": str(exc), "success": False, **_surface_payload(surface)}
 
 
-def tool_swarm_dispatch(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+def tool_swarm_dispatch(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     try:
         ArterialOrchestrator = __import__(  # noqa: PLC0415, N806
             "organs.D_Execution.organs.agent_orchestrator", fromlist=["ArterialOrchestrator"]
@@ -617,7 +655,7 @@ def build_default_registry() -> MCPToolRegistry:
     # Tool implementations are provided by organs/D-Gateway/interfaces/base_tool.py
     # and registered here when their concrete adapters (mail, calendar, tasks) are ready.
     # Expected tool names: mail_inbox, calendar_events, tasks_list
-    _dt_tool_registry: list = []
+    _dt_tool_registry: list[RegistryEntry] = []
 
     # --- Calendar Tool registration ---
     try:

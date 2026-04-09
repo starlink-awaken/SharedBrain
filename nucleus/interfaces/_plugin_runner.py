@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -57,14 +58,18 @@ async def main(plugin_name: str, task_file: str) -> None:
     # --- Init plugin ---
     try:
         await plugin.init({})
-    except Exception:  # noqa: BLE001 — plugin sandbox: init() is user-defined; cannot predict exception types
+    except Exception as exc:  # noqa: BLE001 — plugin sandbox: init() is user-defined; cannot predict exception types
+        _print_error(f"init() raised {type(exc).__name__}: {exc}")
         return
 
     # --- Execute task ---
     try:
         result = await plugin.execute(task)
     except sqlite3.Error as exc:
-        _print_error(f"execute() raised: {exc}")
+        _print_error(f"execute() raised {type(exc).__name__}: {exc}")
+        return
+    except Exception as exc:  # noqa: BLE001 — plugin sandbox: execute() is user-defined; cannot predict exception types
+        _print_error(f"execute() raised {type(exc).__name__}: {exc}")
         return
 
     # --- Emit result ---

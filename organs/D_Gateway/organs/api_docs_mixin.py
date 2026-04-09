@@ -10,8 +10,24 @@ from __future__ import annotations
 
 import logging
 import time as _time_module
+from threading import Lock
+from typing import Any, Protocol, cast
+
+from .api_types import APIRoute
+from .interfaces import IOAuth2Server, IRateLimiter
 
 _log = logging.getLogger(__name__)
+
+
+class _GatewayDocsSelf(Protocol):
+    _oauth2_server: IOAuth2Server
+    _rate_limiter: IRateLimiter
+    _start_time: float
+    _metrics_lock: Lock
+    metrics: dict[str, int]
+    _routes: dict[str, APIRoute]
+
+    def _percentile(self, p: float) -> float: ...
 
 
 class _APIDocsMixin:
@@ -21,7 +37,7 @@ class _APIDocsMixin:
     Mixed into APIGateway.
     """
 
-    def health_check(self) -> dict:
+    def health_check(self: _GatewayDocsSelf) -> dict[str, Any]:
         """Return a structured health status for all gateway components.
 
         Checks OAuth2 server, rate limiter, and route registration, returning
@@ -55,7 +71,8 @@ class _APIDocsMixin:
 
         # Rate-limiter liveness (simple attribute check)
         try:
-            _ = self._rate_limiter._buckets  # noqa: SLF001 — internal check
+            rate_limiter = cast(Any, self._rate_limiter)
+            _ = rate_limiter._buckets
             components["rate_limiter"] = "ok"
         except (KeyError, AttributeError) as exc:
             components["rate_limiter"] = f"error: {exc}"
@@ -83,7 +100,7 @@ class _APIDocsMixin:
             "components": components,
         }
 
-    def get_openapi_spec(self) -> dict:
+    def get_openapi_spec(self: _GatewayDocsSelf) -> dict[str, Any]:
         """
         获取 OpenAPI 3.0 规范
 

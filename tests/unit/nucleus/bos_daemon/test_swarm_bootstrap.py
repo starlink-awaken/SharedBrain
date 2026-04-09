@@ -204,9 +204,10 @@ def test_start_swarm_standby_workers_bubbles_forge_runtime_errors(
         worker_target("worker_p_0", "B-OS General Worker", ["infra.any", "core.exec"])
 
 
-def test_execute_swarm_task_fallback_returns_immediately(monkeypatch: pytest.MonkeyPatch) -> None:
-    """When RoleExecutionEngine is unavailable, _execute_swarm_task falls back
-    to an instant acknowledgement with no artificial sleep."""
+def test_execute_swarm_task_import_failure_returns_explicit_non_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When RoleExecutionEngine is unavailable, the task reports non-success."""
     module = importlib.import_module(
         "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm",
     )
@@ -221,9 +222,41 @@ def test_execute_swarm_task_fallback_returns_immediately(monkeypatch: pytest.Mon
     msg = {"id": "msg-t1", "source": "test", "summary": "unit test task", "phase": "execute"}
     content, elapsed = module._execute_swarm_task("worker_test", msg)
 
+    assert "NOT-EXECUTED" in content
+    assert "RoleExecutionEngine import/init failed" in content
     assert "worker_test" in content
     assert "unit test task" in content
     # Should complete near-instantly (< 1 s) — no sleep
+    assert elapsed < 1.0
+
+
+def test_execute_swarm_task_init_failure_returns_explicit_non_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When RoleExecutionEngine initialisation fails, the task reports non-success."""
+    module = importlib.import_module(
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm",
+    )
+
+    class _BrokenEngine:
+        def __init__(self) -> None:
+            raise TypeError("bad init")
+
+    engine_mod = types.ModuleType("role_execution_engine")
+    engine_mod.RoleExecutionEngine = _BrokenEngine  # type: ignore[attr-defined]
+    monkeypatch.setitem(
+        sys.modules,
+        "nucleus.Z_Microkernel.orchestrator.role_execution_engine",
+        engine_mod,
+    )
+
+    msg = {"id": "msg-t1b", "source": "test", "summary": "init failure task", "phase": "execute"}
+    content, elapsed = module._execute_swarm_task("worker_init", msg)
+
+    assert "NOT-EXECUTED" in content
+    assert "RoleExecutionEngine import/init failed" in content
+    assert "TypeError" in content
+    assert "bad init" in content
     assert elapsed < 1.0
 
 

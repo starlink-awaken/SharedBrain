@@ -291,8 +291,8 @@ def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
     """Execute a swarm task and return ``(result_content, elapsed_seconds)``.
 
     Attempts to dispatch via the ``RoleExecutionEngine`` when available.
-    Falls back to an immediate pass-through acknowledgement if no engine
-    is importable (no artificial sleep).  Wall-clock elapsed time is
+    Falls back to an immediate explicit non-success status if engine import
+    or initialisation fails (no artificial sleep). Wall-clock elapsed time is
     measured for metabolic-tax (EU cost) accounting.
     """
     start = time.monotonic()
@@ -317,9 +317,15 @@ def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
         )
         content_out = str(getattr(result, "output", result))
     except (ImportError, TypeError, AttributeError) as e:
-        # Engine unavailable — fall back to direct acknowledgement (no sleep)
-        logger.debug("[%s] RoleExecutionEngine unavailable: %s", worker_id, e)
-        content_out = f"{worker_id} successfully executed: {summary}"
+        # Engine unavailable — return explicit non-success instead of synthetic success.
+        logger.warning("[%s] RoleExecutionEngine import/init failed: %s", worker_id, e)
+        content_out = (
+            "NOT-EXECUTED: "
+            f"worker={worker_id}; "
+            f"summary={summary}; "
+            "reason=RoleExecutionEngine import/init failed; "
+            f"error={type(e).__name__}: {e}"
+        )
 
     elapsed = time.monotonic() - start
     return content_out, elapsed

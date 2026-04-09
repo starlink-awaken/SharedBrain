@@ -18,7 +18,7 @@ import os
 import sqlite3
 import uuid
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
@@ -101,27 +101,31 @@ def _serialize_truth_payload(proposal: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _ensure_truth_request_id(proposal: dict[str, Any]) -> str:
+def _ensure_truth_request_id(proposal: DecisionProposalRecord | dict[str, Any]) -> str:
+    proposal_data = cast(dict[str, Any], proposal)
     truth_router = _get_approval_truth_router()
-    payload = proposal.setdefault("payload", {})
+    payload = proposal_data.setdefault("payload", {})
     existing_request_id = _normalize_truth_request_id(payload.get("truth_request_id"))
     if existing_request_id is not None:
         existing_request = truth_router.get_request(existing_request_id)
         if existing_request is not None:
             return existing_request_id
 
-    requester = str(proposal.get("requested_by", "") or "").strip() or "control-plane:daemon-gate"
+    requester = (
+        str(proposal_data.get("requested_by", "") or "").strip() or "control-plane:daemon-gate"
+    )
     approval_type = str(payload.get("approval_type", "") or "").strip() or "control_plane"
     request = truth_router.submit_request(
         request_type=approval_type,
-        payload=_serialize_truth_payload(proposal),
+        payload=_serialize_truth_payload(proposal_data),
         requester=requester,
     )
-    routed = truth_router.route_to_committee(request.id, _CONTROL_PLANE_TRUTH_COMMITTEE_ID)
+    request_id = str(request.id)
+    routed = truth_router.route_to_committee(request_id, _CONTROL_PLANE_TRUTH_COMMITTEE_ID)
     if routed is not True:
-        raise RuntimeError(f"Failed to route canonical approval request {request.id}")
-    payload["truth_request_id"] = request.id
-    return request.id
+        raise RuntimeError(f"Failed to route canonical approval request {request_id}")
+    payload["truth_request_id"] = request_id
+    return request_id
 
 
 def _sync_truth_decision(
@@ -173,10 +177,10 @@ def _normalize_control_plane_policies(
     """
     normalized: list[RolePolicyRecord] = []
     for policy in policies:
-        cloned = dict(policy)
-        if cloned.get("resource") == _EXECUTION_SCOPE_ALIAS and uri.startswith("bos://execution/"):
-            cloned["resource"] = uri
-        normalized.append(cloned)
+        if policy.get("resource") == _EXECUTION_SCOPE_ALIAS and uri.startswith("bos://execution/"):
+            normalized.append(cast(RolePolicyRecord, {**policy, "resource": uri}))
+        else:
+            normalized.append(policy)
     return normalized
 
 
@@ -308,8 +312,8 @@ def _maybe_gate_control_plane_execution(
             detail={"uri": uri},
         )
 
-    typed_role_state: RoleBindingStateRecord = role_state
-    typed_policies = _normalize_control_plane_policies(policies, uri=uri)
+    typed_role_state = cast(RoleBindingStateRecord, role_state)
+    typed_policies = _normalize_control_plane_policies(cast(list[RolePolicyRecord], policies), uri=uri)
 
     gate = RolePolicyGate()
     decision = gate.evaluate(
@@ -491,7 +495,7 @@ def _retrieve_proposal_record(proposal_id: str) -> dict[str, Any] | None:
             record.get("topic") == "control_plane.proposals"
             and record.get("payload", {}).get("proposal_id") == proposal_id
         ):
-            return record
+            return cast(dict[str, Any], record)
     return None
 
 
@@ -499,7 +503,10 @@ def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
     record = _retrieve_proposal_record(proposal_id)
     if record is None:
         return None
-    return record["payload"]
+    payload = record.get("payload")
+    if isinstance(payload, dict):
+        return payload
+    return None
 
 
 def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:

@@ -15,7 +15,7 @@ functions are mounted on an :class:`~fastapi.APIRouter` that the thin
 import importlib
 import inspect
 import sqlite3
-from typing import Any
+from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
@@ -91,8 +91,10 @@ async def _fallback_execution_dispatch(uri: str, params: dict[str, Any]) -> dict
         ).Coordinator
         result = coordinator.call(uri, params)
         if inspect.isawaitable(result):
-            return await result
-        return result
+            result = await result
+        if isinstance(result, dict):
+            return cast(dict[str, Any], result)
+        return None
     except (ImportError, AttributeError, TypeError, ValueError, RuntimeError):
         return None
 
@@ -141,7 +143,7 @@ def _execution_fallback_unavailable_error(uri: str, result: dict[str, Any]) -> d
     )
 
 
-async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
+async def _dispatch_rpc(req: RpcRequest) -> Any:
     """Forward a ``bos://`` URI call through the organ router."""
     from .control_plane import _maybe_gate_control_plane_execution, stage_router_approval_proposal
 
@@ -183,7 +185,7 @@ async def _dispatch_rpc(req: RpcRequest) -> dict[str, Any]:
             stage_router_approval_proposal(uri=req.uri, params=params, approval_result=result)
         if isinstance(result, dict):
             return _api._normalize_error_result(result, component="bos_daemon.rpc")
-        return result  # type: ignore[return-value]
+        return result
     except Exception as exc:  # noqa: BLE001
         return _api._error_response(
             "rpc_dispatch_error",
@@ -331,7 +333,9 @@ async def get_version() -> dict[str, Any]:
     if version_file.exists():
         try:
             with open(version_file) as f:
-                return _json.load(f)
+                loaded = _json.load(f)
+                if isinstance(loaded, dict):
+                    return cast(dict[str, Any], loaded)
         except Exception:  # noqa: BLE001
             pass
     return {

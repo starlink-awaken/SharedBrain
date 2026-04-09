@@ -28,8 +28,9 @@ from __future__ import annotations
 import importlib.util
 import logging
 import sys
+from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import yaml
 
@@ -48,6 +49,15 @@ PLUGIN_DIRS: list[Path] = [
 ]
 
 
+@dataclass(frozen=True, slots=True)
+class PluginLoadStatus:
+    """Outcome of a plugin load attempt."""
+
+    status: Literal["loaded", "error"]
+    plugin: SynapsePlugin | None = None
+    error: str | None = None
+
+
 class PluginLoader:
     """Discovers and loads :class:`SynapsePlugin` implementations from plugin directories.
 
@@ -62,6 +72,7 @@ class PluginLoader:
     def __init__(self, plugin_dirs: list[Path] | None = None) -> None:
         self._dirs: list[Path] = plugin_dirs if plugin_dirs is not None else PLUGIN_DIRS
         self._loaded: dict[str, SynapsePlugin] = {}
+        self._load_statuses: dict[str, PluginLoadStatus] = {}
 
     # ------------------------------------------------------------------
     # Public API
@@ -106,24 +117,33 @@ class PluginLoader:
         plugin_dir = self._find_plugin_dir(plugin_name)
         instance = self._load_from_path(plugin_dir)
         self._loaded[plugin_name] = instance
+        self._load_statuses[plugin_name] = PluginLoadStatus(status="loaded", plugin=instance, error=None)
         return instance
 
-    def load_all(self) -> dict[str, SynapsePlugin]:
-        """Load all discovered plugins.  Failures are logged and silently skipped.
+    def load_all(self) -> dict[str, PluginLoadStatus]:
+        """Load all discovered plugins and report per-plugin status.
 
         Returns:
-            Mapping of plugin name → loaded instance (only successfully loaded ones).
+            Mapping of plugin name → load status entry.
         """
+        results: dict[str, PluginLoadStatus] = {}
         for name in self.discover():
             try:
-                self.load(name)
+                plugin = self.load(name)
+                results[name] = PluginLoadStatus(status="loaded", plugin=plugin, error=None)
             except Exception as exc:  # noqa: BLE001 — plugin sandbox isolation; plugin code may raise any exception
                 logger.warning("Failed to load plugin %r: %s", name, exc)
-        return self._loaded
+                results[name] = PluginLoadStatus(status="error", plugin=None, error=str(exc))
+                self._load_statuses[name] = results[name]
+        return results
 
     def get(self, name: str) -> SynapsePlugin | None:
         """Return loaded plugin by name, or ``None`` if not loaded."""
         return self._loaded.get(name)
+
+    def get_load_status(self, name: str) -> PluginLoadStatus | None:
+        """Return latest load status for a plugin, or ``None`` if never attempted."""
+        return self._load_statuses.get(name)
 
     def unload(self, name: str) -> bool:
         """Unload plugin by name, invoking ``cleanup()`` synchronously via asyncio.

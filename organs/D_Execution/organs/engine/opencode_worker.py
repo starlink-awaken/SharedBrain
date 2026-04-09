@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import subprocess
+from typing import Any
 
-from nucleus.Z_Microkernel.organs.agent_daemon_base import AgentDaemonBase
+from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -46,7 +48,7 @@ _log = logging.getLogger(__name__)
 class OpenCodeWorker(AgentDaemonBase, BaseMembrane):
     """真·侦察兵：执行物理磁盘扫描并生成结构化报告"""
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(
             agent_id="OpenCode",
             persona="Scout / Telemetry / Scanning Specialist",
@@ -54,14 +56,12 @@ class OpenCodeWorker(AgentDaemonBase, BaseMembrane):
             **kwargs,
         )
 
-    def process_task(self, payload):
-        payload.get("summary", "Scanning Task")
+    def process_task(self, payload: dict[str, Any]) -> dict[str, Any]:
+        summary = payload.get("summary", "Scanning Task")
         content = payload.get("content", "")
-        _log.info("[{self.agent_id}] 🔍 Deep Scanning: {summary}")
+        _log.info("[%s] 🔍 Deep Scanning: %s", self.agent_id, summary)
 
         # 1. 动态提取路径 (从 Markdown 内容中解析绝对路径)
-        import re
-
         paths = re.findall(r"(/[^\s`]+)", content)
         target_path = paths[0] if paths else "support/trash"
 
@@ -69,7 +69,7 @@ class OpenCodeWorker(AgentDaemonBase, BaseMembrane):
             return {"status": "ERROR", "message": f"Path not found: {target_path}"}
 
         # 2. 执行物理扫描 (Real Action)
-        _log.info("[{self.agent_id}] 🚀 Scanning physical path: {target_path}")
+        _log.info("[%s] 🚀 Scanning physical path: %s", self.agent_id, target_path)
 
         try:
             # 限制扫描深度，避免内存爆炸

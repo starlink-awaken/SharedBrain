@@ -411,11 +411,21 @@ class DomainEncryptor:
 
     def __init__(self):
         if not CRYPTO_AVAILABLE:
-            logger.warning("cryptography library not available, encryption disabled")
+            logger.warning(
+                "cryptography library not available; encryption requests will fail fast"
+            )
 
         self._domain_keys: dict[str, bytes] = {}  # domain_id -> secret key
         self._shared_keys: dict[str, bytes] = {}  # "domain1:domain2" -> shared key
         self._lock = __import__("threading").RLock()
+
+    @staticmethod
+    def _require_strong_crypto(operation: str) -> None:
+        """Require the cryptography backend for encryption/decryption."""
+        if not CRYPTO_AVAILABLE:
+            raise RuntimeError(
+                f"cryptography library is required to {operation}; insecure fallback is disabled"
+            )
 
     def setup_domain_key(self, domain_id: str, key: bytes = None) -> bytes:
         """
@@ -504,16 +514,13 @@ class DomainEncryptor:
         Raises:
             ValueError: 如果共享密钥不存在
         """
+        self._require_strong_crypto("encrypt domain payloads")
         shared_key = self.exchange_keys(sender_domain, receiver_domain)
 
         if CRYPTO_AVAILABLE:
             aesgcm = AESGCM(shared_key)
             nonce = secrets.token_bytes(12)  # 96-bit nonce
             ciphertext = aesgcm.encrypt(nonce, plaintext, None)
-        else:
-            # Fallback: simple XOR encryption (NOT SECURE, for testing only)
-            nonce = secrets.token_bytes(12)
-            ciphertext = bytes(p ^ shared_key[i % len(shared_key)] for i, p in enumerate(plaintext))
 
         return EncryptedMessage(
             ciphertext=ciphertext,
@@ -545,16 +552,15 @@ class DomainEncryptor:
         Raises:
             ValueError: 如果共享密钥不存在或解密失败
         """
+        self._require_strong_crypto("decrypt domain payloads")
         shared_key = self.exchange_keys(sender_domain, receiver_domain)
 
         if CRYPTO_AVAILABLE:
             aesgcm = AESGCM(shared_key)
-            plaintext = aesgcm.decrypt(encrypted.nonce, encrypted.ciphertext, None)
-        else:
-            # Fallback: simple XOR decryption
-            plaintext = bytes(
-                c ^ shared_key[i % len(shared_key)] for i, c in enumerate(encrypted.ciphertext)
-            )
+            try:
+                plaintext = aesgcm.decrypt(encrypted.nonce, encrypted.ciphertext, None)
+            except Exception as exc:
+                raise ValueError("Encrypted payload authentication failed") from exc
 
         return plaintext
 
@@ -721,9 +727,9 @@ class SecureDomainBus:
 
             plaintext = self.encryptor.decrypt(target_domain, source_domain, encrypted)
             return json.loads(plaintext)
-        except (json.JSONDecodeError, ValueError, KeyError, AttributeError) as e:
+        except Exception as e:
             logger.error(f"Decryption failed: {e}")
-            return event.payload
+            raise ValueError("Decryption failed") from e
 
     def get_security_stats(self) -> dict[str, Any]:
         """获取安全统计信息"""

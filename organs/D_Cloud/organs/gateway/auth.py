@@ -20,23 +20,13 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Cloud ∧ implements(e, JWTAuth)}
 # 功能 ⊢ {Token_Validation, Claims_Extraction, Tenant_Identification}
 # =============================================================================
-
 import logging
 import secrets
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Any
+from datetime import UTC, datetime, timedelta
 
 import jwt
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
-            pass
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .types import AuthResult, Request
 
@@ -211,7 +201,7 @@ class JWTAuth(BaseMembrane):
         Returns:
             JWT令牌
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         payload = {
             "iss": self._issuer,
             "sub": user_id,

@@ -55,6 +55,7 @@ import re
 import threading
 import time as _time_module
 from collections import deque
+from typing import Any, cast
 
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
@@ -65,53 +66,61 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
-from aiohttp import web
+from aiohttp import web  # pyright: ignore[reportMissingImports]
 
 from .interfaces import IOAuth2Server, IRateLimiter  # Protocol checks
-from .oauth2_server import OAuth2Server
-from .rate_limiter import RateLimiter
 
 try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import (
+        BaseMembrane,  # pyright: ignore[reportAssignmentType]
+    )
 except ImportError:
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+    class BaseMembrane:
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
             pass
 
 
 try:
-    from nucleus.Z_Microkernel.organs.traced_decorator import traced as _traced
+    from nucleus.Z_Spore.interfaces.trace_context import TraceContext as _ImportedTraceContext
     from nucleus.Z_Spore.interfaces.trace_context import (
-        TraceContext,
-        clear_trace,
-        get_current_trace,
-        start_trace,
+        clear_trace as _clear_trace_impl,
+    )
+    from nucleus.Z_Spore.interfaces.trace_context import (
+        get_current_trace as _get_current_trace_impl,
+    )
+    from nucleus.Z_Spore.interfaces.trace_context import (
+        start_trace as _start_trace_impl,
     )
 
     _TRACING_AVAILABLE = True
 except ImportError:  # pragma: no cover
     _TRACING_AVAILABLE = False
-    TraceContext = None  # type: ignore[assignment,misc]
+    _ImportedTraceContext = cast(Any, None)
+    _clear_trace_impl = None
+    _get_current_trace_impl = None
+    _start_trace_impl = None
 
-    def get_current_trace():  # type: ignore[misc]
+
+TraceContext = cast(Any, _ImportedTraceContext)
+
+
+def get_current_trace() -> Any | None:
+    if _get_current_trace_impl is None:
         return None
+    return _get_current_trace_impl()
 
-    def start_trace(name="root"):  # type: ignore[misc]
+
+def start_trace(name: str = "root") -> Any | None:
+    if _start_trace_impl is None:
         return None
+    return _start_trace_impl(name=name)
 
-    def clear_trace():  # type: ignore[misc]
-        pass
 
-    def _traced(func=None, *, domain=""):  # type: ignore[misc]
-        """No-op traced decorator fallback."""
-        if func is not None:
-            return func
-
-        def _noop(f):
-            return f
-
-        return _noop
+def clear_trace() -> None:
+    if _clear_trace_impl is None:
+        return None
+    _clear_trace_impl()
 
 # =============================================================================
 # Constants
@@ -187,6 +196,19 @@ def _sanitize_path_param(value: str) -> str:
     return value
 
 
+def _supports_oauth2_server(candidate: object) -> bool:
+    """Best-effort structural check used only for runtime warnings."""
+    return all(
+        callable(getattr(candidate, attr, None))
+        for attr in ("validate_token", "issue_token", "list_clients")
+    )
+
+
+def _supports_rate_limiter(candidate: object) -> bool:
+    """Best-effort structural check used only for runtime warnings."""
+    return callable(getattr(candidate, "is_allowed", None))
+
+
 from .api_docs_mixin import _APIDocsMixin
 from .api_handlers_mixin import _APIHandlersMixin
 from .api_routing_mixin import _APIRoutingMixin
@@ -209,11 +231,11 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
 
     def __init__(
         self,
-        oauth2_server: OAuth2Server,
-        rate_limiter: RateLimiter,
-        cors_origins: list[str] = None,
+        oauth2_server: IOAuth2Server,
+        rate_limiter: IRateLimiter,
+        cors_origins: list[str] | None = None,
         enable_trailing_slash: bool = True,
-    ):
+    ) -> None:
         """
         初始化 API 网关
 
@@ -223,20 +245,20 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
             cors_origins: 允许的 CORS 源列表
             enable_trailing_slash: 是否启用尾随斜杠重定向
         """
-        super().__init__(metadata_path="organs/D-Gateway/organs/api_gateway.py")
+        super().__init__(metadata_path="organs/D-Gateway/organs/api_gateway.py")  # pyright: ignore[reportCallIssue]
         self._oauth2_server = oauth2_server
         self._rate_limiter = rate_limiter
         # Soft Protocol conformance checks — warn rather than hard-fail for
         # backward compatibility, but surface structural mismatches early.
         import warnings
 
-        if oauth2_server is not None and not isinstance(oauth2_server, IOAuth2Server):
+        if oauth2_server is not None and not _supports_oauth2_server(oauth2_server):
             warnings.warn(
                 f"oauth2_server ({type(oauth2_server).__name__}) does not satisfy "
                 "IOAuth2Server protocol; expected validate_token/issue_token/list_clients",
                 stacklevel=2,
             )
-        if rate_limiter is not None and not isinstance(rate_limiter, IRateLimiter):
+        if rate_limiter is not None and not _supports_rate_limiter(rate_limiter):
             warnings.warn(
                 f"rate_limiter ({type(rate_limiter).__name__}) does not satisfy "
                 "IRateLimiter protocol; expected is_allowed(client_ip, route_path, config)",
@@ -356,7 +378,7 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
             "Access-Control-Max-Age": "86400",
         }
 
-    async def start(self, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT):  # pragma: no cover
+    async def start(self, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> None:  # pragma: no cover
         """
         Start the API gateway HTTP server.
 
@@ -370,8 +392,6 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
         """
         import asyncio as _asyncio
         import signal as _signal
-
-        from aiohttp import web
 
         runner = web.AppRunner(self._app)
         await runner.setup()
@@ -389,7 +409,7 @@ class APIGateway(_APIRoutingMixin, _APIHandlersMixin, _APIDocsMixin, BaseMembran
                 lambda: _asyncio.create_task(self.shutdown()),
             )
 
-    async def stop(self):  # pragma: no cover
+    async def stop(self) -> None:  # pragma: no cover
         """Stop the API gateway."""
         await self._app.shutdown()
 
@@ -425,7 +445,8 @@ _global_api_gateway: APIGateway | None = None
 
 
 def get_api_gateway(
-    oauth2_server: OAuth2Server = None, rate_limiter: RateLimiter = None
+    oauth2_server: IOAuth2Server | None = None,
+    rate_limiter: IRateLimiter | None = None,
 ) -> APIGateway:
     """获取全局 API 网关实例"""
     global _global_api_gateway
@@ -434,7 +455,7 @@ def get_api_gateway(
         from .rate_limiter import get_rate_limiter
 
         _global_api_gateway = APIGateway(
-            oauth2_server=oauth2_server or get_oauth2_server(),
-            rate_limiter=rate_limiter or get_rate_limiter(),
+            oauth2_server=cast(IOAuth2Server, oauth2_server or get_oauth2_server()),
+            rate_limiter=cast(IRateLimiter, rate_limiter or get_rate_limiter()),
         )
     return _global_api_gateway

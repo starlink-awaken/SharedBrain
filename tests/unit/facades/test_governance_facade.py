@@ -100,9 +100,10 @@ class TestGovernanceFacadeAsync:
 
         assert isinstance(result, DecisionResult)
         assert result.decision_id  # Should have UUID
-        # Fallback auto-approves
-        assert result.status == DecisionStatus.APPROVED
+        assert result.status == DecisionStatus.REJECTED
         assert result.metadata.get("fallback") is True
+        assert result.metadata.get("reason") == "governance_unavailable"
+        assert result.metadata.get("decision_type") == "test_type"
 
     @pytest.mark.asyncio
     async def test_audit_decision_fallback(self):
@@ -110,8 +111,12 @@ class TestGovernanceFacadeAsync:
         facade = get_governance_facade()
         trail = await facade.audit_decision("123")
 
-        # Fallback returns empty list
-        assert trail == []
+        assert trail == [{
+            "decision_id": "123",
+            "event": "audit_unavailable",
+            "fallback": True,
+            "reason": "governance_unavailable",
+        }]
 
     @pytest.mark.asyncio
     async def test_check_permission_with_timeout(self):

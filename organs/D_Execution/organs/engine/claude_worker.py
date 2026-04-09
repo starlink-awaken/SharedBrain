@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import os
+from typing import Any
 
 from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
@@ -44,7 +45,7 @@ _log = logging.getLogger(__name__)
 
 
 class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(
             agent_id="Claude-Worker-01",
             persona="Implementation Specialist",
@@ -52,7 +53,7 @@ class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
             **kwargs,
         )
 
-    def process_task(self, task_payload):
+    def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         content = task_payload.get("content", "")
         summary = task_payload.get("summary", "Task")
         _log.info(f"[{self.agent_id}] 🧠 Processing: {summary}")
@@ -71,7 +72,7 @@ class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
             dst = "nucleus/Z-Core/L0-Genome/rules/R0-LEGACY-00-identity.md"
             try:
                 # 模拟重构：读取并写入
-                with open(dst, "w") as f:
+                with open(dst, "w", encoding="utf-8") as f:
                     f.write("# 🏛️ R0-LEGACY-00-IDENTITY\n\n[Auto-Digested from MetaSharedBrain]\n")
                 return {"status": "SUCCESS", "handover": {"summary": "✅ 00-origin 重构完成"}}
             except OSError as e:

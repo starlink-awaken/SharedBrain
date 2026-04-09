@@ -25,14 +25,17 @@ Tests for Domain Security (Authentication and Encryption)
 
 import time
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 
+from nucleus.Z_Microkernel.organs.domain import security as security_module
 from nucleus.Z_Microkernel.organs.domain.security import (
     AuthToken,
     DomainAuthenticator,
     DomainCredentials,
     DomainEncryptor,
+    EncryptedMessage,
     SecureDomainBus,
 )
 
@@ -412,6 +415,35 @@ class TestDomainEncryptor:
         # 即使明文不同，密文也应该不同（因为 nonce 不同）
         assert enc1.ciphertext != enc2.ciphertext
 
+    def test_encrypt_fails_fast_without_cryptography(self, monkeypatch):
+        """测试缺少 cryptography 时加密快速失败"""
+        monkeypatch.setattr(security_module, "CRYPTO_AVAILABLE", False)
+        encryptor = DomainEncryptor()
+        encryptor.setup_domain_key("execution")
+        encryptor.setup_domain_key("memory")
+
+        with pytest.raises(RuntimeError, match="cryptography"):
+            encryptor.encrypt("execution", "memory", b"secret message")
+
+    def test_decrypt_fails_fast_without_cryptography(self, monkeypatch):
+        """测试缺少 cryptography 时解密快速失败"""
+        monkeypatch.setattr(security_module, "CRYPTO_AVAILABLE", False)
+        encryptor = DomainEncryptor()
+        encryptor.setup_domain_key("execution")
+        encryptor.setup_domain_key("memory")
+
+        encrypted = EncryptedMessage(
+            ciphertext=b"ciphertext",
+            nonce=b"0123456789ab",
+            auth_tag=b"",
+            sender_domain="execution",
+            receiver_domain="memory",
+            timestamp=datetime.now(),
+        )
+
+        with pytest.raises(RuntimeError, match="cryptography"):
+            encryptor.decrypt("memory", "execution", encrypted)
+
     def test_remove_shared_key(self):
         """测试移除共享密钥"""
         encryptor = DomainEncryptor()
@@ -509,6 +541,25 @@ class TestSecureDomainBus:
         assert stats["require_auth"] is True
         assert stats["require_encryption"] is False
         assert stats["authenticator"]["registered_domains"] == 2
+
+        bus.shutdown()
+
+    def test_decrypt_payload_raises_on_decryption_failure(self):
+        """测试解密失败时不会静默返回原始载荷"""
+        from nucleus.Z_Microkernel.organs.domain import DomainBus
+
+        bus = DomainBus()
+        secure_bus = SecureDomainBus(bus)
+        event = SimpleNamespace(
+            payload={
+                "encrypted": True,
+                "data": "not-hex",
+                "nonce": "00",
+            }
+        )
+
+        with pytest.raises(ValueError, match="Decryption failed"):
+            secure_bus.decrypt_payload(event, "execution", "memory")
 
         bus.shutdown()
 

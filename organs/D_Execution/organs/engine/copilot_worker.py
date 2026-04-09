@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import logging
 import os
+from typing import Any
 
-from nucleus.Z_Microkernel.organs.agent_daemon_base import AgentDaemonBase
+from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
 
 try:
@@ -44,17 +45,17 @@ _log = logging.getLogger(__name__)
 
 
 class CopilotWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(agent_id="Copilot", persona="Auditor", capabilities=["audit.*"], **kwargs)
 
-    def process_task(self, task_payload):
+    def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         summary = task_payload.get("summary", "Task")
         _log.info(f"[{self.agent_id}] 🧠 Auditing: {summary}")
 
         # Enhanced context injection from FactGraph using KnowledgeEnhancementMixin
         self.enhance_task_with_knowledge(task_payload, self.persona, os.getcwd())
 
-        with open("support/trash/proof/Copilot.txt", "w") as f:
+        with open("support/trash/proof/Copilot.txt", "w", encoding="utf-8") as f:
             f.write(f"I am Copilot. PID: {os.getpid()}\nTask: {summary}")
         return {"status": "SUCCESS"}
 

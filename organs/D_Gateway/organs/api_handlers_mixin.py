@@ -11,8 +11,12 @@ from __future__ import annotations
 import hmac
 import importlib
 import logging
+import os
+import socket
+from threading import Lock
+from typing import Any, Protocol
 
-from aiohttp import web
+from aiohttp import web  # pyright: ignore[reportMissingImports]
 
 from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F401
 
@@ -29,6 +33,13 @@ except ImportError:
 
 
 _log = logging.getLogger(__name__)
+
+
+class _GatewayHandlersSelf(Protocol):
+    _metrics_lock: Lock
+    metrics: dict[str, int]
+
+    def health_check(self) -> dict[str, Any]: ...
 
 
 def _get_fact_graph_class():
@@ -48,7 +59,7 @@ class _APIHandlersMixin:
     Mixed into APIGateway.
     """
 
-    async def handshake_handler(self, request: APIRequest) -> APIResponse:
+    async def handshake_handler(self: _GatewayHandlersSelf, request: APIRequest) -> APIResponse:
         """处理来自其他节点的灵魂握手请求 (Phase 1 Task 2)"""
         try:
             from .soul_handshake import SoulHandshake
@@ -57,7 +68,8 @@ class _APIHandlersMixin:
             local_node_id = os.environ.get("BOS_NODE_ID", socket.gethostname())
             handshaker = SoulHandshake(node_id=local_node_id)
 
-            result = handshaker.verify_handshake(request.body)
+            payload = request.body if isinstance(request.body, dict) else {}
+            result = handshaker.verify_handshake(payload)
             return APIResponse.ok(result, message="Handshake verified")
         except ValueError as e:
             return APIResponse.error(str(e), status_code=401, code="auth_failed")
@@ -65,7 +77,7 @@ class _APIHandlersMixin:
             _log.exception("soul_handshake handler error: %s", e)
             return APIResponse.error(str(e), status_code=500)
 
-    async def task_dispatch_handler(self, request: APIRequest) -> APIResponse:
+    async def task_dispatch_handler(self: _GatewayHandlersSelf, request: APIRequest) -> APIResponse:
         """Handle a task delegated from a remote node.
 
         Authenticates the caller using the ``BOS_CLUSTER_KEY`` env var via a
@@ -106,7 +118,7 @@ class _APIHandlersMixin:
         except (TypeError, KeyError, AttributeError) as e:
             return APIResponse.error(str(e), status_code=500, code="internal_error")
 
-    async def fact_graph_query_handler(self, request: APIRequest) -> APIResponse:
+    async def fact_graph_query_handler(self: _GatewayHandlersSelf, request: APIRequest) -> APIResponse:
         """Handle a federated FactGraph query from a remote node.
 
         Authenticates using ``BOS_CLUSTER_KEY`` (timing-safe comparison) and
@@ -149,17 +161,17 @@ class _APIHandlersMixin:
         except (ImportError, TypeError, ValueError, AttributeError, RuntimeError) as e:
             return APIResponse.error(str(e), status_code=500, code="internal_error")
 
-    async def swarm_nodes_handler(self, request: APIRequest) -> APIResponse:
+    async def swarm_nodes_handler(self: _GatewayHandlersSelf, request: APIRequest) -> APIResponse:
         """返回本地 NodeRegistry 中发现的节点列表"""
         try:
-            from nucleus.Z_Microkernel.organs.node_registry import Registry
-
+            registry_module = importlib.import_module("nucleus.Z_Microkernel.organs.node_registry")
+            Registry = registry_module.Registry
             nodes = Registry.get_active_nodes()
             return APIResponse.ok({"nodes": nodes})
         except (ImportError, TypeError, AttributeError, RuntimeError) as e:
             return APIResponse.error(str(e), status_code=500)
 
-    async def _metrics_handler(self, request: web.Request) -> web.Response:
+    async def _metrics_handler(self: _GatewayHandlersSelf, request: web.Request) -> web.Response:
         """Expose Prometheus-compatible metrics at ``/metrics``.
 
         Returns a ``text/plain`` body in the Prometheus exposition format so
@@ -191,7 +203,7 @@ class _APIHandlersMixin:
         ]
         return web.Response(text="\n".join(lines) + "\n", content_type="text/plain")
 
-    async def _health_handler(self, request: web.Request) -> web.Response:
+    async def _health_handler(self: _GatewayHandlersSelf, request: web.Request) -> web.Response:
         """Expose JSON health status at ``/health``.
 
         Returns HTTP 200 with ``{"status": "ok"}`` when all components are
