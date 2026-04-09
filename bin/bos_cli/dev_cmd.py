@@ -20,10 +20,23 @@ DEVTOOLS = REPO_ROOT / "bin" / "devtools"
 CATALOG = REPO_ROOT / "docs" / "50-reference" / "52-devtools-catalog.md"
 
 
-def run(cmd: list[str], **kwargs: object) -> int:
+def run(
+    cmd: list[str],
+    *,
+    cwd: str | Path | None = None,
+    check: bool = False,
+    capture_output: bool = False,
+    text: bool = True,
+) -> int:
     """Run a command and return its exit code."""
     print(f"▶  {' '.join(str(c) for c in cmd)}\n", flush=True)
-    result = subprocess.run(cmd, **kwargs)
+    result = subprocess.run(
+        cmd,
+        cwd=cwd,
+        check=check,
+        capture_output=capture_output,
+        text=text,
+    )
     return result.returncode
 
 

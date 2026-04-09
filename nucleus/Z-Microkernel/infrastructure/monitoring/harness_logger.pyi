@@ -9,22 +9,31 @@ __all__ = ["StructuredLogFormatter", "HarnessLogger", "get_harness_logger"]
 
 class StructuredLogFormatter(logging.Formatter):
     indent: Incomplete
-    default_extra: Incomplete
+    default_extra: dict[str, Any]
     def __init__(
         self, indent: int | None = None, default_extra: dict[str, Any] | None = None
     ) -> None: ...
     def format(self, record: logging.LogRecord) -> str: ...
+    def _format_timestamp(self, timestamp: float) -> str: ...
 
 class HarnessLogger:
-    logger: Incomplete
-    name: Incomplete
-    default_extra: Incomplete
+    logger: logging.Logger
+    name: str
+    default_extra: dict[str, Any]
     def __init__(
         self,
         name: str = "harness",
         level: int = ...,
         handler: logging.Handler | None = None,
         default_extra: dict[str, Any] | None = None,
+    ) -> None: ...
+    def _log_with_extra(
+        self,
+        level: int,
+        message: str,
+        event_type: str,
+        extra: dict[str, Any] | None = None,
+        **kwargs: Any,
     ) -> None: ...
     def reshape_event(
         self,
@@ -57,7 +66,7 @@ class HarnessLogger:
         agent_id: str | None = None,
         from_snapshot: str | None = None,
         to_snapshot: str | None = None,
-        affected_components: list | None = None,
+        affected_components: list[Any] | None = None,
         duration_ms: float | None = None,
         reason: str | None = None,
         extra: dict[str, Any] | None = None,
@@ -71,17 +80,29 @@ class HarnessLogger:
         agent_count: int | None = None,
         duration_ms: float | None = None,
         passed: bool | None = None,
-        failures: list | None = None,
+        failures: list[Any] | None = None,
         extra: dict[str, Any] | None = None,
         level: int = ...,
     ) -> None: ...
-    def debug(self, message: str, extra: dict[str, Any] | None = None, **kwargs) -> None: ...
-    def info(self, message: str, extra: dict[str, Any] | None = None, **kwargs) -> None: ...
-    def warning(self, message: str, extra: dict[str, Any] | None = None, **kwargs) -> None: ...
-    def error(
-        self, message: str, exc_info: bool = False, extra: dict[str, Any] | None = None, **kwargs
+    def debug(
+        self, message: str, extra: dict[str, Any] | None = None, **kwargs: Any
     ) -> None: ...
-    def critical(self, message: str, extra: dict[str, Any] | None = None, **kwargs) -> None: ...
+    def info(
+        self, message: str, extra: dict[str, Any] | None = None, **kwargs: Any
+    ) -> None: ...
+    def warning(
+        self, message: str, extra: dict[str, Any] | None = None, **kwargs: Any
+    ) -> None: ...
+    def error(
+        self,
+        message: str,
+        exc_info: bool = False,
+        extra: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> None: ...
+    def critical(
+        self, message: str, extra: dict[str, Any] | None = None, **kwargs: Any
+    ) -> None: ...
     def log_event(
         self, event_type: str, source: str, metadata: dict[str, Any] | None = None, level: int = ...
     ) -> None: ...
@@ -95,12 +116,12 @@ class HarnessLogger:
     ) -> _OperationContext: ...
 
 class _OperationContext:
-    logger: Incomplete
-    operation_name: Incomplete
-    event_type: Incomplete
-    extra: Incomplete
-    log_start: Incomplete
-    log_end: Incomplete
+    logger: HarnessLogger
+    operation_name: str
+    event_type: str
+    extra: dict[str, Any]
+    log_start: bool
+    log_end: bool
     start_time: float | None
     def __init__(
         self,
@@ -111,7 +132,7 @@ class _OperationContext:
         log_start: bool,
         log_end: bool,
     ) -> None: ...
-    def __enter__(self): ...
+    def __enter__(self) -> _OperationContext: ...
     def __exit__(
         self,
         exc_type: type[BaseException] | None,

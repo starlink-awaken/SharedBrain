@@ -14,6 +14,9 @@ import importlib
 import sys
 from unittest.mock import MagicMock, patch
 
+from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -128,3 +131,80 @@ def test_register_rate_limiter_overwrites_previous():
 
     register_rate_limiter(impl_b)
     assert get_registered_rate_limiter() is impl_b
+
+
+def test_agent_send_envelope_rejects_when_limiter_not_registered(caplog):
+    """agent_send_envelope() must fail closed when limiter wiring is absent."""
+    import logging
+
+    envelope = MessageEnvelope(source="src", target="dst", type="COMMAND")
+
+    with (
+        patch(
+            "nucleus.Z_Spore.interfaces.rate_limiter.get_registered_rate_limiter",
+            return_value=None,
+        ),
+        patch.object(
+            bos_agent_router_bridge,
+            "_connect",
+            side_effect=AssertionError("send should not continue without a limiter"),
+        ),
+        caplog.at_level(logging.WARNING),
+    ):
+        result = bos_agent_router_bridge.agent_send_envelope(envelope)
+
+    assert result is None
+    assert any("No registered limiter" in r.message for r in caplog.records)
+
+
+def test_agent_send_envelope_rejects_when_limiter_import_fails(caplog):
+    """agent_send_envelope() must not send when limiter import is unavailable."""
+    import logging
+
+    envelope = MessageEnvelope(source="src", target="dst", type="COMMAND")
+    real_import = __import__
+
+    def fake_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "nucleus.Z_Spore.interfaces.rate_limiter":
+            raise ImportError("rate limiter missing")
+        return real_import(name, globals, locals, fromlist, level)
+
+    with (
+        patch("builtins.__import__", side_effect=fake_import),
+        patch.object(
+            bos_agent_router_bridge,
+            "_connect",
+            side_effect=AssertionError("send should not continue after limiter import failure"),
+        ),
+        caplog.at_level(logging.WARNING),
+    ):
+        result = bos_agent_router_bridge.agent_send_envelope(envelope)
+
+    assert result is None
+    assert any("Import unavailable; rejecting send" in r.message for r in caplog.records)
+
+
+def test_agent_send_envelope_rejects_when_limiter_check_errors(caplog):
+    """agent_send_envelope() must fail closed when limiter checks raise."""
+    import logging
+
+    envelope = MessageEnvelope(source="src", target="dst", type="COMMAND")
+    limiter = MagicMock()
+    limiter.check_limit.side_effect = RuntimeError("limiter exploded")
+
+    with (
+        patch(
+            "nucleus.Z_Spore.interfaces.rate_limiter.get_registered_rate_limiter",
+            return_value=limiter,
+        ),
+        patch.object(
+            bos_agent_router_bridge,
+            "_connect",
+            side_effect=AssertionError("send should not continue after limiter failure"),
+        ),
+        caplog.at_level(logging.WARNING),
+    ):
+        result = bos_agent_router_bridge.agent_send_envelope(envelope)
+
+    assert result is None
+    assert any("Check failed; rejecting send" in r.message for r in caplog.records)

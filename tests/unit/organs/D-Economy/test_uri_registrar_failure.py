@@ -11,9 +11,18 @@ Summary: Test suite for D-Economy URI route registration failure scenarios.
 
 from __future__ import annotations
 
+import asyncio
 from unittest.mock import MagicMock, patch
 
 import pytest
+
+
+def _get_registered_handler(mock_router: MagicMock, resource: str):
+    for call in mock_router.register.call_args_list:
+        domain, registered_resource, handler = call[0]
+        if domain == "economy" and registered_resource == resource:
+            return handler
+    raise AssertionError(f"Handler for resource {resource!r} was not registered")
 
 
 class TestEconomyRouteRegistrationFailure:
@@ -53,9 +62,6 @@ class TestEconomyRouteRegistrationFailure:
         handler_calls = mock_router.register.call_args_list
         economy_handler = handler_calls[0][0][2]  # Get handler function
 
-        # Import asyncio to run the async handler
-        import asyncio
-
         async def test_handler():
             result = await economy_handler("bos://economy/market/status", {})
             return result
@@ -64,8 +70,8 @@ class TestEconomyRouteRegistrationFailure:
         result = asyncio.run(test_handler())
         assert result["status"] == "error"
 
-    def test_economy_ledger_handler_handles_missing_ledger_class(self):
-        """Test ledger handler handles missing ledger class gracefully."""
+    def test_economy_ledger_handler_returns_error_for_missing_ledger_class(self):
+        """Test ledger handler returns error when no ledger class exists."""
         from organs.D_Economy.organs.uri_registrar import register_economy_routes
 
         mock_router = MagicMock()
@@ -75,17 +81,42 @@ class TestEconomyRouteRegistrationFailure:
         mock_module.EnergyLedger = None
         mock_module.Ledger = None
 
+        register_economy_routes(mock_router)
+        ledger_handler = _get_registered_handler(mock_router, "ledger")
+
         with patch("importlib.import_module", return_value=mock_module):
             with patch("organs.D_Economy.organs.uri_registrar.BOSUri") as mock_uri_cls:
-                mock_parsed = MagicMock()
-                mock_parsed.resource = "ledger"
-                mock_parsed.action = "deduct"
+                mock_parsed = MagicMock(resource="ledger", action="deduct")
                 mock_uri_cls.parse.return_value = mock_parsed
+                result = asyncio.run(ledger_handler("bos://economy/ledger/deduct", {}))
 
-                register_economy_routes(mock_router)
+        assert result["status"] == "error"
+        assert result["code"] == "ledger_unavailable"
 
-        # Should still register routes
-        assert mock_router.register.call_count >= 5
+    def test_economy_ledger_handler_returns_error_for_unknown_action_without_callable_backend(self):
+        """Test ledger handler returns error when no callable backend can service the action."""
+        from organs.D_Economy.organs.uri_registrar import register_economy_routes
+
+        mock_router = MagicMock()
+        register_economy_routes(mock_router)
+        ledger_handler = _get_registered_handler(mock_router, "ledger")
+
+        mock_ledger = MagicMock()
+        del mock_ledger.call
+
+        mock_module = MagicMock()
+        mock_module.EnergyLedger = MagicMock(return_value=mock_ledger)
+        mock_module.Ledger = None
+
+        with patch("importlib.import_module", return_value=mock_module):
+            with patch("organs.D_Economy.organs.uri_registrar.BOSUri") as mock_uri_cls:
+                mock_parsed = MagicMock(resource="ledger", action="unknown_action")
+                mock_uri_cls.parse.return_value = mock_parsed
+                result = asyncio.run(ledger_handler("bos://economy/ledger/unknown_action", {}))
+
+        assert result["status"] == "error"
+        assert result["code"] == "ledger_action_unavailable"
+        assert result["detail"]["action"] == "unknown_action"
 
     def test_economy_routes_success_path(self):
         """Test successful economy route registration and execution."""
@@ -127,6 +158,82 @@ class TestEconomyRouteRegistrationFailure:
 
         # Verify routes registered
         assert mock_router.register.call_count >= 5
+
+    def test_economy_ledger_handler_keeps_real_callable_success_path(self):
+        """Test ledger handler preserves real callable backend success payloads."""
+        from organs.D_Economy.organs.uri_registrar import register_economy_routes
+
+        mock_router = MagicMock()
+        register_economy_routes(mock_router)
+        ledger_handler = _get_registered_handler(mock_router, "ledger")
+
+        expected = {"status": "ok", "balance": 100}
+        mock_ledger = MagicMock()
+        mock_ledger.call.return_value = expected
+
+        mock_module = MagicMock()
+        mock_module.EnergyLedger = MagicMock(return_value=mock_ledger)
+        mock_module.Ledger = None
+
+        with patch("importlib.import_module", return_value=mock_module):
+            with patch("organs.D_Economy.organs.uri_registrar.BOSUri") as mock_uri_cls:
+                mock_parsed = MagicMock(resource="ledger", action="status")
+                mock_uri_cls.parse.return_value = mock_parsed
+                result = asyncio.run(ledger_handler("bos://economy/ledger/status", {"agent_id": "a1"}))
+
+        assert result == expected
+        mock_ledger.call.assert_called_once_with("status", {"agent_id": "a1"})
+
+    def test_economy_extension_handler_normalizes_none_params_for_reputation(self):
+        """Test reputation route safely handles omitted params payloads."""
+        from organs.D_Economy.organs.uri_registrar import register_economy_routes
+
+        mock_router = MagicMock()
+        register_economy_routes(mock_router)
+        reputation_handler = _get_registered_handler(mock_router, "reputation")
+
+        mock_ledger = MagicMock()
+        mock_ledger.get_reputation.return_value = {"reputation": 0.0}
+
+        mock_module = MagicMock()
+        mock_module.ReputationLedger = MagicMock(return_value=mock_ledger)
+
+        with patch("importlib.import_module", return_value=mock_module):
+            with patch("organs.D_Economy.organs.uri_registrar.BOSUri") as mock_uri_cls:
+                mock_uri_cls.parse.return_value = MagicMock(resource="reputation", action="get")
+                result = asyncio.run(reputation_handler("bos://economy/reputation/get"))
+
+        assert result == {"reputation": 0.0}
+        mock_ledger.get_reputation.assert_called_once_with(None)
+
+    def test_economy_ledger_adjust_leverage_returns_error_without_method(self):
+        """Test adjust leverage returns explicit error when ledger method is absent."""
+        from organs.D_Economy.organs.uri_registrar import register_economy_routes
+
+        mock_router = MagicMock()
+        register_economy_routes(mock_router)
+        ledger_handler = _get_registered_handler(mock_router, "ledger")
+
+        mock_ledger = MagicMock(spec=["call"])
+        mock_ledger.call.return_value = {"status": "unexpected"}
+
+        mock_module = MagicMock()
+        mock_module.EnergyLedger = MagicMock(return_value=mock_ledger)
+        mock_module.Ledger = None
+
+        with patch("importlib.import_module", return_value=mock_module):
+            with patch("organs.D_Economy.organs.uri_registrar.BOSUri") as mock_uri_cls:
+                mock_uri_cls.parse.return_value = MagicMock(resource="ledger", action="adjust_leverage")
+                result = asyncio.run(
+                    ledger_handler(
+                        "bos://economy/ledger/adjust_leverage",
+                        {"worker_id": "w1", "delta": 2},
+                    )
+                )
+
+        assert result["status"] == "error"
+        assert result["code"] == "ledger_action_unavailable"
+        assert result["detail"]["reason"] == "missing_adjust_worker_leverage"
 
     def test_uri_router_integration_with_economy_failure(self):
         """Test URIRouter handles D-Economy registration failure."""

@@ -306,6 +306,49 @@ def test_bos_rpc_execution_returns_approval_required(monkeypatch):
     assert proposal_records[0]["payload"]["proposal_id"] == payload["proposal_id"]
 
 
+def test_bos_rpc_execution_approval_persistence_failure_returns_error(monkeypatch):
+    class _FailingProposalBridge(DurableMessageBridge):
+        def stage_delivery(self, *, source_id, target_id, topic, payload, trace_id="", correlation_id=""):
+            if source_id == "control-plane:daemon-gate" and topic == "control_plane.proposals":
+                raise OSError("proposal store unavailable")
+            return super().stage_delivery(
+                source_id=source_id,
+                target_id=target_id,
+                topic=topic,
+                payload=payload,
+                trace_id=trace_id,
+                correlation_id=correlation_id,
+            )
+
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
+    bridge = _FailingProposalBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    _RouterStub.last_uri = None
+    _RouterStub.last_params = None
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/intent",
+            "params": {"_control_plane": _control_plane_envelope("require_approval")},
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 503
+    assert payload["status"] == "error"
+    assert payload["error"]["code"] == "approval_persistence_error"
+    assert "proposal_id" not in payload
+    assert payload["error"]["detail"]["uri"] == "bos://execution/intent"
+    assert _RouterStub.last_uri is None
+    outbox = bridge.list_outbox(source_id="control-plane:daemon-gate")
+    gate_records = [r for r in outbox if r["topic"] == "control_plane.gate.approval_required"]
+    proposal_records = [r for r in outbox if r["topic"] == "control_plane.proposals"]
+    assert len(gate_records) == 1
+    assert proposal_records == []
+
+
 def test_bos_rpc_passes_through_router_approval_required(monkeypatch):
     class _ApprovalRequiredRouter:
         last_uri = None

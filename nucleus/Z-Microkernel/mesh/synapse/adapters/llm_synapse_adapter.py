@@ -87,9 +87,10 @@ class LLMSynapseAdapter(ISynapseWorker):
     def heartbeat(self) -> dict[str, Any]:
         return {
             "agent_id": f"llm-synapse-{self.model_name}",
-            "health": "healthy",
+            "status": "healthy",
+            "current_load": 0.0,
+            "active_tasks": 0,
             "remaining_eu": self._eu_remaining,
-            "load": 0,
             "is_mock": False,
             "model": self.model_name,
             "call_count": self._call_count,

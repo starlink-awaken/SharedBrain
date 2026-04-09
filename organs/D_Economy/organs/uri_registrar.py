@@ -13,11 +13,15 @@ from __future__ import annotations
 
 import importlib
 import logging
-from typing import Any
+from typing import Any, Protocol
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
+
+
+class _SupportsAdjustWorkerLeverage(Protocol):
+    def adjust_worker_leverage(self, worker_id: str, delta: Any) -> Any: ...
 
 
 def register_economy_routes(router: Any) -> None:
@@ -26,6 +30,7 @@ def register_economy_routes(router: Any) -> None:
     # ── [RFC-007/014] Economy Extensions (Market & Reputation) ──────────
     async def _economy_extension_handler(uri: str, params: dict | None = None) -> Any:
         """Routes to D-Economy market/reputation functions."""
+        payload: dict[str, Any] = params or {}
         try:
             parsed = BOSUri.parse(uri)
             if parsed.resource == "market":
@@ -33,21 +38,21 @@ def register_economy_routes(router: Any) -> None:
                 get_ledger = mod.get_ledger
                 ledger = get_ledger()
                 action = f"market_{parsed.action}" if parsed.action else "market_status"
-                return ledger.call(action, params or {})
+                return ledger.call(action, payload)
             elif parsed.resource == "reputation":
                 mod = importlib.import_module("organs.D_Economy.organs.reputation_ledger")
                 ledger_cls = mod.ReputationLedger
                 ledger = ledger_cls()
                 if parsed.action == "report":
                     return ledger.report_outcome(
-                        params.get("node_id"),
-                        params.get("success", True),
-                        params.get("quality", 0.5),
+                        payload.get("node_id"),
+                        payload.get("success", True),
+                        payload.get("quality", 0.5),
                     )
                 elif parsed.action == "get":
-                    return ledger.get_reputation(params.get("node_id"))
+                    return ledger.get_reputation(payload.get("node_id"))
                 elif parsed.action == "top":
-                    return ledger.list_top_nodes(params.get("limit", 10))
+                    return ledger.list_top_nodes(payload.get("limit", 10))
             return {
                 "status": "error",
                 "message": f"Unknown economy extension: {parsed.resource}/{parsed.action}",
@@ -79,39 +84,74 @@ def register_economy_routes(router: Any) -> None:
     # ── economy ledger domain ─────────────────────────────────────────────
     async def _economy_ledger_handler(uri: str, params: dict | None = None) -> Any:
         """Lazy handler — routes to D-Economy/EnergyLedger."""
+        def _ledger_error(code: str, message: str, *, action: str | None = None, reason: str | None = None) -> dict:
+            detail = {}
+            if action is not None:
+                detail["action"] = action
+            if reason is not None:
+                detail["reason"] = reason
+            return {
+                "status": "error",
+                "code": code,
+                "message": message,
+                "detail": detail,
+            }
+
+        payload: dict[str, Any] = params or {}
+
         try:
             mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
-            ledger_cls = getattr(mod, "EnergyLedger", None) or getattr(mod, "Ledger", None)
-            if ledger_cls is None:
-                return {"status": "error", "message": "D-Economy ledger unavailable"}
-            ledger = ledger_cls()
             parsed = BOSUri.parse(uri)
             action = parsed.action or "default"
-            if action == "deduct" and params:
+            ledger_cls = getattr(mod, "EnergyLedger", None) or getattr(mod, "Ledger", None)
+            if ledger_cls is None:
+                return _ledger_error(
+                    "ledger_unavailable",
+                    "D-Economy ledger unavailable",
+                    action=action,
+                    reason="missing_ledger_class",
+                )
+            ledger = ledger_cls()
+            if action == "deduct" and payload:
                 ledger.deduct_eu(
-                    params.get("agent_id", "unknown"),
-                    params.get("operation", ""),
-                    ref_id=params.get("ref_id", ""),
+                    payload.get("agent_id", "unknown"),
+                    payload.get("operation", ""),
+                    ref_id=payload.get("ref_id", ""),
                 )
                 return {"status": "ok", "action": "deduct"}
-            if action == "adjust_leverage" and params:
-                adjust_fn = (
-                    getattr(ledger, "adjust_worker_leverage", None)
-                    or getattr(
-                        mod, "Ledger", type("X", (), {"adjust_worker_leverage": lambda *a: None})
-                    ).adjust_worker_leverage
-                )  # type: ignore[arg-type]
+            if action == "adjust_leverage" and payload:
+                adjust_fn = getattr(ledger, "adjust_worker_leverage", None)
                 if callable(adjust_fn):
-                    adjust_fn(params.get("worker_id", ""), params.get("delta", 0))
-                return {"status": "ok", "action": "adjust_leverage"}
+                    adjust_target: _SupportsAdjustWorkerLeverage = ledger
+                    adjust_target.adjust_worker_leverage(
+                        payload.get("worker_id", ""),
+                        payload.get("delta", 0),
+                    )
+                    return {"status": "ok", "action": "adjust_leverage"}
+                return _ledger_error(
+                    "ledger_action_unavailable",
+                    "D-Economy ledger cannot service requested action",
+                    action=action,
+                    reason="missing_adjust_worker_leverage",
+                )
 
             # 兼容 EnergyLedger._handle_* 模式
-            if hasattr(ledger, "call"):
-                return ledger.call(action, params or {})
+            call_fn = getattr(ledger, "call", None)
+            if callable(call_fn):
+                return ledger.call(action, payload)
 
-            return {"status": "ok", "message": f"economy/ledger/{action} stub handled"}
+            return _ledger_error(
+                "ledger_action_unavailable",
+                "D-Economy ledger cannot service requested action",
+                action=action,
+                reason="no_callable_backend",
+            )
         except (ImportError, AttributeError, RuntimeError) as exc:  # optional D-Economy organ
-            return {"status": "error", "message": f"D-Economy stub error: {exc}"}
+            return _ledger_error(
+                "ledger_runtime_error",
+                f"D-Economy stub error: {exc}",
+                reason=exc.__class__.__name__,
+            )
 
     router.register("economy", "ledger", _economy_ledger_handler)
 

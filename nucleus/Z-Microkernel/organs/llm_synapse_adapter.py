@@ -72,7 +72,9 @@ class LLMSynapseAdapter(ISynapseWorker):
 
     def heartbeat(self) -> dict:
         return {
-            "health": "healthy",
+            "status": "healthy",
+            "current_load": 0.0,
+            "active_tasks": 0,
             "remaining_eu": self._eu_budget,
             "model": self._model,
             "timestamp": time.time(),

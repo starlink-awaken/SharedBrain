@@ -27,6 +27,7 @@ import pytest
 logging.basicConfig(level=logging.INFO)
 
 import organs.D_Execution.organs.engine.cli_avatar_worker as cli_avatar_module
+from nucleus.Z_Spore.interfaces.synapse import parse_heartbeat_snapshot
 from organs.D_Execution.organs.engine.cli_avatar_worker import CliAvatarWorker
 
 
@@ -80,6 +81,12 @@ async def test_cli_avatar_worker_receives_task_without_import_side_effects(monke
     await asyncio.wait_for(worker._polling_loop(), timeout=2)
 
     assert heartbeat_calls, "CliAvatarWorker polling loop never heartbeated"
+    heartbeat_worker_id, heartbeat_payload = heartbeat_calls[0]
+    assert heartbeat_worker_id == "test_cli_worker_01"
+    assert parse_heartbeat_snapshot(heartbeat_payload) is not None
+    assert heartbeat_payload["status"] == "healthy"
+    assert heartbeat_payload["current_load"] == 0.0
+    assert heartbeat_payload["active_tasks"] == 0
     assert acked == ["msg-001"]
     assert received, "CliAvatarWorker never received a task payload"
     assert received[0]["source"] == "TestMaster"

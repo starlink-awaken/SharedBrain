@@ -69,6 +69,37 @@ def test_handle_quarantine(guard):
     assert guard.analyzer.is_quarantined("route-q") is True
 
 
+def test_handle_check_trace_requires_trace_id(guard):
+    """缺少 trace_id 时必须显式返回错误，而不是健康成功。"""
+    res = guard._handle_check_trace({})
+
+    assert res["status"] == "error"
+    assert res["is_healthy"] is False
+    assert "trace_id" in res["message"]
+
+
+def test_handle_check_trace_reports_degraded_when_analyzer_unavailable(guard):
+    """分析器不可用时必须返回降级状态。"""
+    guard.analyzer = None
+
+    res = guard._handle_check_trace({"trace_id": "trace-without-analyzer"})
+
+    assert res["status"] == "degraded"
+    assert res["trace_id"] == "trace-without-analyzer"
+    assert res["is_healthy"] is False
+    assert res["is_quarantined"] is False
+
+
+def test_handle_check_trace_returns_trace_contract_on_success(guard):
+    """成功检查时应返回顶层 trace 合同字段。"""
+    res = guard._handle_check_trace({"trace_id": "trace-ok"})
+
+    assert res["status"] == "success"
+    assert res["trace_id"] == "trace-ok"
+    assert isinstance(res["is_healthy"], bool)
+    assert isinstance(res["is_quarantined"], bool)
+
+
 def test_database_initialization(guard, create_test_db):
     """测试数据库初始化"""
     assert os.path.exists(guard.db_path), "数据库文件应该存在"

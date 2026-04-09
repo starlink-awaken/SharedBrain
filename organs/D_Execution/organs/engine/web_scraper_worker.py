@@ -67,8 +67,9 @@ class WebScraperWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
 
     def heartbeat(self) -> dict[str, Any]:
         return {
-            "load": self.current_load,
-            "health": "healthy",
+            "status": "healthy" if self.running else "offline",
+            "current_load": float(self.current_load),
+            "active_tasks": int(self.current_load),
             "remaining_eu": getattr(self, "current_eu", 100.0),
         }
 

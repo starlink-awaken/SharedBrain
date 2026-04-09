@@ -150,42 +150,65 @@ def handle_immunity_status(args: argparse.Namespace) -> int:
 
 def handle_immunity_check_trace(args: argparse.Namespace) -> int:
     """Check execution trace for security issues."""
-    agent_id = args.agent_id
+    trace_id = args.agent_id
     try:
-        payload = {"agent_id": agent_id}
+        payload = {"trace_id": trace_id}
         result = bos_call("bos://immunity/check_trace", payload)
 
-        if result.get("status") == "error":
-            print_error_payload(result, f"Failed to check trace for agent {agent_id}")
+        if result.get("status") != "success":
+            if result.get("status") == "error":
+                print_error_payload(result, f"Failed to check trace {trace_id}")
+            else:
+                print_error(
+                    result.get(
+                        "message",
+                        f"Trace check {trace_id} returned non-success status: {result.get('status')}",
+                    )
+                )
             return EXIT_ERROR
 
-        console.rule(f"[bold cyan]Immunity Trace Check: {agent_id}")
+        is_healthy = result.get("is_healthy")
+        is_quarantined = result.get("is_quarantined")
+        result_trace_id = result.get("trace_id", trace_id)
 
-        data = result.get("data", {})
-        trace_status = data.get("status", "UNKNOWN")
-        issues = data.get("issues", [])
-        score = data.get("security_score", 0)
+        if not isinstance(is_healthy, bool):
+            print_error(
+                "Malformed response from bos://immunity/check_trace: missing boolean is_healthy"
+            )
+            return EXIT_ERROR
+        if not isinstance(result_trace_id, str) or not result_trace_id:
+            print_error(
+                "Malformed response from bos://immunity/check_trace: missing trace_id echo"
+            )
+            return EXIT_ERROR
+        if result_trace_id != trace_id:
+            print_error(
+                "Contract mismatch from bos://immunity/check_trace: response trace_id did not match request"
+            )
+            return EXIT_ERROR
+        if is_quarantined is None:
+            is_quarantined = False
+        elif not isinstance(is_quarantined, bool):
+            print_error(
+                "Malformed response from bos://immunity/check_trace: invalid is_quarantined flag"
+            )
+            return EXIT_ERROR
 
-        status_color = "green" if trace_status == "CLEAN" else "yellow"
+        console.rule(f"[bold cyan]Immunity Trace Check: {trace_id}")
+
+        trace_status = (
+            "QUARANTINED" if is_quarantined else "CLEAN" if is_healthy else "UNHEALTHY"
+        )
+        status_color = "red" if is_quarantined else "green" if is_healthy else "yellow"
         console.print(f"📊 [bold]Status:[/] [{status_color}]{trace_status}[/]")
-        console.print(f"🎯 [bold]Security Score:[/] {score}/100")
+        console.print(f"🧬 [bold]Trace ID:[/] {result_trace_id}")
+        console.print(f"🩺 [bold]Healthy:[/] {'yes' if is_healthy else 'no'}")
+        console.print(f"🔒 [bold]Quarantined:[/] {'yes' if is_quarantined else 'no'}")
 
-        if issues:
-            console.print("\n[bold red]Detected Issues:[/]")
-            for idx, issue in enumerate(issues, 1):
-                severity = issue.get("severity", "INFO")
-                severity_color = {
-                    "CRITICAL": "bold red",
-                    "HIGH": "red",
-                    "MEDIUM": "yellow",
-                    "LOW": "dim",
-                    "INFO": "dim",
-                }.get(severity, "white")
-                console.print(
-                    f"{idx}. [{severity_color}]{severity}[/] {issue.get('description', 'Unknown issue')}"
-                )
-        else:
+        if is_healthy and not is_quarantined:
             print_success("No security issues detected in trace")
+        else:
+            print_error("Trace health check reported security concerns")
 
         return EXIT_OK
 

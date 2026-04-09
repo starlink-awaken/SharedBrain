@@ -292,8 +292,8 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
         Part of ISynapseWorker contract.
         """
         return {
-            "status": "healthy" if self.is_active else "inactive",
-            "load": self._current_load,
+            "status": "healthy" if self.is_active else "offline",
+            "current_load": float(self._current_load),
             "active_tasks": self._active_tasks,
             "extension_id": self.extension_id,
             "version": self.extension_version,

@@ -37,12 +37,22 @@ from nucleus.Z_Microkernel.mesh.synapse.registry import (
 class MockSynapse(ISynapseWorker):
     """Mock synapse for testing"""
 
-    def __init__(self, name: str, capabilities: list, cost_class: str, max_eu: float):
+    def __init__(
+        self,
+        name: str,
+        capabilities: list,
+        cost_class: str,
+        max_eu: float,
+        heartbeat_status: str = "healthy",
+        heartbeat_payload: dict | None = None,
+    ):
         self.name = name
         self._capabilities = capabilities
         self._cost_class = cost_class
         self._max_eu = max_eu
         self.task_count = 0
+        self._heartbeat_status = heartbeat_status
+        self._heartbeat_payload = heartbeat_payload
 
     def describe(self) -> AgentCard:
         return AgentCard(
@@ -57,7 +67,13 @@ class MockSynapse(ISynapseWorker):
         return Receipt(envelope_id=envelope.id, estimated_eu=10.0)
 
     def heartbeat(self) -> dict:
-        return {"healthy": True, "tasks": self.task_count}
+        if self._heartbeat_payload is not None:
+            return dict(self._heartbeat_payload)
+        return {
+            "status": self._heartbeat_status,
+            "current_load": 0.0,
+            "active_tasks": self.task_count,
+        }
 
 
 class TestSynapseRegistry(unittest.TestCase):
@@ -169,6 +185,40 @@ class TestSynapseRegistry(unittest.TestCase):
 
         record = self.registry.get_synapse(synapse_id)
         self.assertEqual(record.status, SynapseStatus.HEALTHY)
+
+    def test_health_check_marks_degraded_status_unhealthy(self):
+        """Non-healthy status must not be treated as healthy"""
+        degraded = MockSynapse(
+            "degraded_1",
+            ["llm"],
+            "low",
+            50.0,
+            heartbeat_status="degraded",
+        )
+        synapse_id = self.registry.register(degraded)
+
+        is_healthy = self.registry.check_health(synapse_id)
+
+        self.assertFalse(is_healthy)
+        record = self.registry.get_synapse(synapse_id)
+        self.assertEqual(record.status, SynapseStatus.DEGRADED)
+
+    def test_health_check_rejects_contract_mismatch_payload(self):
+        """Heartbeat payloads missing contract keys must fail closed"""
+        drifted = MockSynapse(
+            "drifted_1",
+            ["llm"],
+            "low",
+            50.0,
+            heartbeat_payload={"health": "healthy"},
+        )
+        synapse_id = self.registry.register(drifted)
+
+        is_healthy = self.registry.check_health(synapse_id)
+
+        self.assertFalse(is_healthy)
+        record = self.registry.get_synapse(synapse_id)
+        self.assertEqual(record.status, SynapseStatus.DEGRADED)
 
     def test_list_synapses(self):
         """Test listing all synapses"""

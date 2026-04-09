@@ -22,10 +22,25 @@ from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicS
 from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
 
 
-def test_semantic_orchestrator_role_assignment():
-    orchestrator = SemanticOrchestrator()
+class _NoMatchMatcher:
+    def match(self, particle):
+        return None
 
-    # Simulate a decomposed task that needs 'architecture' capability
+
+class _MatchResult:
+    def __init__(self, role_id):
+        self.role_id = role_id
+
+
+class _DirectMatchMatcher:
+    def match(self, particle):
+        return _MatchResult("architect-role")
+
+
+def test_semantic_orchestrator_role_assignment_stays_pending_without_real_match():
+    orchestrator = SemanticOrchestrator()
+    orchestrator._matcher = _NoMatchMatcher()
+
     task = IntentParticle(
         intent="设计系统架构",
         required_capabilities=["architecture"],
@@ -33,17 +48,28 @@ def test_semantic_orchestrator_role_assignment():
         stage=MetabolicStage.DIGESTING,
     )
 
-    # Match worker/role for this task
     assigned_task = orchestrator.assign_role(task)
 
-    assert assigned_task.assigned_role is not None
-    # If no match in registry (expected in CI/unit test), it should differentiate a virtual role
-    if "VIRTUAL" in assigned_task.assigned_role:
-        assert "VIRTUAL" in assigned_task.assigned_role
-        assert assigned_task.stage == MetabolicStage.ABSORBED
-    else:
-        # If it somehow matched
-        assert (
-            "role" in assigned_task.assigned_role.lower()
-            or "architect" in assigned_task.assigned_role.lower()
-        )
+    assert assigned_task.assigned_role is None
+    assert assigned_task.assigned_worker == "PENDING_ASSIGNMENT"
+    assert assigned_task.stage == MetabolicStage.DIGESTING
+    assert assigned_task.context_snapshot["assignment_status"] == "pending"
+    assert assigned_task.context_snapshot["assignment_failure_reason"] == "no_capability_match"
+
+
+def test_semantic_orchestrator_role_assignment_absorbs_real_match():
+    orchestrator = SemanticOrchestrator()
+    orchestrator._matcher = _DirectMatchMatcher()
+
+    task = IntentParticle(
+        intent="设计系统架构",
+        required_capabilities=["architecture"],
+        particle_type="intent",
+        stage=MetabolicStage.DIGESTING,
+    )
+
+    assigned_task = orchestrator.assign_role(task)
+
+    assert assigned_task.assigned_role == "architect-role"
+    assert assigned_task.stage == MetabolicStage.ABSORBED
+    assert assigned_task.context_snapshot["assignment_status"] == "assigned"

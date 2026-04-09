@@ -125,7 +125,7 @@ class MCPProtocolHandler:
         # Parse request
         try:
             request = MCPRequest.from_dict(request_data)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return self._error_response(None, self.ERROR_PARSE_ERROR, str(e))
 
         # Validate JSON-RPC version
@@ -141,8 +141,9 @@ class MCPProtocolHandler:
                     context = await middleware(context)
                 else:
                     context = middleware(context)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 logger.error("[MCP] Middleware error: %s", str(e))
+                return self._error_response(request.id, self.ERROR_INTERNAL_ERROR, str(e))
 
         # Find method
         if request.method not in self._methods:
@@ -166,7 +167,7 @@ class MCPProtocolHandler:
 
         except TypeError as e:
             return self._error_response(request.id, self.ERROR_INVALID_PARAMS, str(e))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.error("[MCP] Handler error for %s: %s", request.method, str(e))
             return self._error_response(request.id, self.ERROR_INTERNAL_ERROR, str(e))
 
@@ -236,7 +237,7 @@ class MCPResourceManager:
                 try:
                     result = handler(uri)
                     return result
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     logger.error("[MCP] Template handler error: %s", str(e))
 
         return None

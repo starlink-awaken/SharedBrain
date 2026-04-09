@@ -69,7 +69,12 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
         return Receipt(envelope_id=envelope.id)
 
     def heartbeat(self) -> dict[str, Any]:
-        return {"load": self.current_load, "health": "healthy", "remaining_eu": 100.0}
+        return {
+            "status": "healthy" if self.running else "offline",
+            "current_load": float(self.current_load),
+            "active_tasks": int(self.current_load),
+            "remaining_eu": self.current_eu,
+        }
 
     def _register_with_registry(self):
         """Register with SynapseRegistry for dynamic discovery"""

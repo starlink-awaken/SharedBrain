@@ -302,13 +302,14 @@ class AgentDaemonBase(ISynapseWorker):
         for health monitoring.
 
         Returns:
-            Dict with keys: agent_id (str), load (float 0.0-1.0),
-            health (str), remaining_eu (float).
+            Dict with contract keys: status (str), current_load (float),
+            active_tasks (int), plus daemon diagnostics.
         """
         return {
             "agent_id": self.agent_id,
-            "load": self.current_load,
-            "health": "healthy",
+            "status": "healthy" if self.running else "offline",
+            "current_load": float(self.current_load),
+            "active_tasks": int(self.current_load),
             "remaining_eu": self.current_eu,
         }
 

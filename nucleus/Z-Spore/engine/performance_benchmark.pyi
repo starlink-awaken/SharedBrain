@@ -1,6 +1,8 @@
 from collections.abc import Callable as Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ParamSpec
+
+_P = ParamSpec("_P")
 
 @dataclass
 class BenchmarkResult:
@@ -14,7 +16,9 @@ class BenchmarkResult:
     operations_per_sec: float
     def log_results(self) -> None: ...
 
-def benchmark(name: str, iterations: int = 1000): ...
+def benchmark(
+    name: str, iterations: int = 1000
+) -> Callable[[Callable[_P, Any]], Callable[_P, BenchmarkResult]]: ...
 
 class PerformanceBenchmark:
     results: list[BenchmarkResult]

@@ -135,13 +135,18 @@ def test_concrete_agent_heartbeat_structure():
     agent.agent_id = "test-agent"
     agent.current_eu = 75.0
     agent.current_load = 1
+    agent.running = True
 
     hb = AgentDaemonBase.heartbeat(agent)
     assert isinstance(hb, dict)
     assert "agent_id" in hb
-    assert "load" in hb
-    assert "health" in hb
+    assert "status" in hb
+    assert "current_load" in hb
+    assert "active_tasks" in hb
     assert "remaining_eu" in hb
+    assert hb["status"] == "healthy"
+    assert hb["current_load"] == 1.0
+    assert hb["active_tasks"] == 1
     assert hb["remaining_eu"] == 75.0
 
 
@@ -202,7 +207,9 @@ def test_llm_synapse_adapter_heartbeat():
     adapter = LLMSynapseAdapter(eu_budget=100.0)
     hb = adapter.heartbeat()
     assert isinstance(hb, dict)
-    assert hb["health"] == "healthy"
+    assert hb["status"] == "healthy"
+    assert hb["current_load"] == 0.0
+    assert hb["active_tasks"] == 0
     assert hb["remaining_eu"] == 100.0
 
 

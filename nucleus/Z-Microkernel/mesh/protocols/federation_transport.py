@@ -12,6 +12,7 @@ import time
 import uuid
 from collections import deque
 from dataclasses import asdict, dataclass, field
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,7 @@ class TransportMessage:
     sender: str
     receiver: str
     msg_type: str  # "request", "response", "heartbeat", "broadcast"
-    payload: dict
+    payload: dict[str, Any]
     timestamp: float = field(default_factory=time.time)
     ttl: int = 30  # seconds
 
@@ -35,7 +36,7 @@ class NodeEndpoint:
     status: str = "unknown"  # unknown, connected, disconnected, failed
     last_heartbeat: float | None = None
     latency_ms: float | None = None
-    metadata: dict = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class FederationTransport:
@@ -59,7 +60,7 @@ class FederationTransport:
         node_id: str,
         host: str = "localhost",
         port: int = 0,
-        config: dict | None = None,
+        config: dict[str, Any] | None = None,
     ) -> None:
         self.node_id = node_id
         self.host = host
@@ -73,7 +74,7 @@ class FederationTransport:
         # Inbox for this node
         self._inbox: deque[TransportMessage] = deque()
 
-        self._stats = {
+        self._stats: dict[str, int] = {
             "messages_sent": 0,
             "messages_received": 0,
             "messages_dropped": 0,
@@ -126,7 +127,9 @@ class FederationTransport:
     # Messaging
     # ------------------------------------------------------------------
 
-    def send(self, receiver: str, msg_type: str, payload: dict) -> TransportMessage:
+    def send(
+        self, receiver: str, msg_type: str, payload: dict[str, Any]
+    ) -> TransportMessage:
         msg = TransportMessage(
             message_id=str(uuid.uuid4()),
             sender=self.node_id,
@@ -150,7 +153,9 @@ class FederationTransport:
         logger.debug("Sent %s to %s (id=%s)", msg_type, receiver, msg.message_id)
         return msg
 
-    def broadcast(self, msg_type: str, payload: dict) -> list[TransportMessage]:
+    def broadcast(
+        self, msg_type: str, payload: dict[str, Any]
+    ) -> list[TransportMessage]:
         messages: list[TransportMessage] = []
         with self._lock:
             node_ids = list(self._nodes.keys())
@@ -244,7 +249,7 @@ class FederationTransport:
         return json.dumps(asdict(msg), separators=(",", ":")).encode("utf-8")
 
     def deserialize(self, data: bytes) -> TransportMessage:
-        d = json.loads(data.decode("utf-8"))
+        d: dict[str, Any] = json.loads(data.decode("utf-8"))
         return TransportMessage(**d)
 
     # ------------------------------------------------------------------
@@ -274,7 +279,7 @@ class FederationTransport:
     # Stats
     # ------------------------------------------------------------------
 
-    def get_stats(self) -> dict:
+    def get_stats(self) -> dict[str, Any]:
         with self._lock:
             return {
                 **self._stats,

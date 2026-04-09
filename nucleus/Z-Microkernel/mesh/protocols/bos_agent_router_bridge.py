@@ -174,37 +174,46 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         return None
 
 
-def agent_send_envelope(envelope) -> str:
-    """Send a MessageEnvelope with persistent rate limiting"""
+def agent_send_envelope(envelope) -> str | None:
+    """Send a MessageEnvelope with persistent rate limiting."""
     import time
 
     # Rate-limit check via nucleus-internal DI registry (TD-023 / Wave 22).
     # organs.D_Immunity wires the concrete limiter at startup via
-    # register_rate_limiter(); if not yet wired we fail-open (no import violation).
+    # register_rate_limiter(); if wiring is unavailable we fail closed so
+    # protective control is never silently bypassed.
     try:
         from nucleus.Z_Spore.interfaces.rate_limiter import (
             get_registered_rate_limiter,  # noqa: PLC0415
         )
 
         limiter = get_registered_rate_limiter()
-        if limiter is not None:
-            allowed, info = limiter.check_limit(
-                source=envelope.source,
-                target=envelope.target,
-                eu_budget=envelope.eu_budget,
+        if limiter is None:
+            _log.warning(
+                "⚠️ [Rate Limiter] No registered limiter for envelope %s; rejecting send.",
+                getattr(envelope, "id", "<unknown>"),
             )
-            if not allowed:
-                _log.info(
-                    "🚫 [Rate Limit] Source '%s' rate limited. Reason: %s. Retry after: %ss",
-                    envelope.source,
-                    info["reason"],
-                    info.get("retry_after", 60),
-                )
-                return None
+            return None
 
+        allowed, info = limiter.check_limit(
+            source=envelope.source,
+            target=envelope.target,
+            eu_budget=envelope.eu_budget,
+        )
+        if not allowed:
+            _log.info(
+                "🚫 [Rate Limit] Source '%s' rate limited. Reason: %s. Retry after: %ss",
+                envelope.source,
+                info["reason"],
+                info.get("retry_after", 60),
+            )
+            return None
     except ImportError as exc:
-        # 限流器故障时记录警告但允许发送（fail-open）
-        _log.debug("⚠️ [Rate Limiter] Error (fail-open): %s", exc)
+        _log.warning("⚠️ [Rate Limiter] Import unavailable; rejecting send: %s", exc)
+        return None
+    except Exception as exc:  # noqa: BLE001
+        _log.warning("⚠️ [Rate Limiter] Check failed; rejecting send: %s", exc)
+        return None
 
     try:
         with _connect() as conn:

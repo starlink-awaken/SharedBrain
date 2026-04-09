@@ -181,7 +181,9 @@ class TriggerEngine:
 
         # 执行触发器动作
         result = self._validator.execute_trigger(condition, context)
-        return result is not None
+        if result is None or result is False:
+            return False
+        return True
 
     def register_hook(
         self,

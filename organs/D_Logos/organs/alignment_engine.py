@@ -210,15 +210,15 @@ class AlignmentEngine(BaseMembrane):
     ) -> bool:
         """Basic access control for document reads.
 
-        Currently allows all access but logs the request for audit purposes.
-        Future: integrate with D-Immunity ``permission_guard``.
+        Uses D-Immunity permission checks when available and otherwise defaults
+        to explicit denial on degraded dependency/error paths.
 
         Args:
             doc_path: Path of the document being accessed.
             requesting_agent: Optional identifier of the agent requesting access.
 
         Returns:
-            ``True`` when access is permitted (always, for now).
+            ``True`` when access is permitted.
         """
         _log.debug("Document access: agent=%r path=%r", requesting_agent, doc_path)
         # Integrate with D-Immunity permission_guard when available.
@@ -262,9 +262,13 @@ class AlignmentEngine(BaseMembrane):
                 )
                 return decision.allow
             except Exception:  # noqa: BLE001
-                # Ultimate fallback: fail-open for backward compatibility
-                _log.debug("FaultTolerancePolicy unavailable, defaulting to fail-open")
-                return True
+                # Ultimate fallback: fail closed when policy dependencies degrade
+                _log.warning(
+                    "FaultTolerancePolicy unavailable during document access check; "
+                    "defaulting to deny",
+                    exc_info=True,
+                )
+                return False
 
     def scan(
         self,
@@ -290,7 +294,8 @@ class AlignmentEngine(BaseMembrane):
         docs_path = docs_dir or self.root / "docs"
 
         # Access-control audit log before reading any documents
-        self._check_doc_access(str(docs_path), requesting_agent)
+        if not self._check_doc_access(str(docs_path), requesting_agent):
+            raise PermissionError(f"Document access denied: {docs_path}")
 
         doc_ast_path = self.output_dir / "doc-ast.json"
         impl_manifest_path = self.output_dir / "impl-manifest.json"

@@ -5,9 +5,12 @@
 # ---
 from __future__ import annotations
 
+import asyncio
+import inspect
 import logging
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
@@ -104,6 +107,18 @@ class InternalLlmWorker(KnowledgeEnhancementMixin, AgentDaemonBase, ISynapseWork
         result = self.process_task(payload)
         return result, (time.time() - start_t) * 1000
 
+    def _resolve_oracle_result(self, result: Any) -> dict[str, Any]:
+        if not inspect.isawaitable(result):
+            return result
+
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.run(result)
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            return executor.submit(asyncio.run, result).result()
+
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         """
         Process task using the internal LLM adapter.
@@ -149,7 +164,7 @@ class InternalLlmWorker(KnowledgeEnhancementMixin, AgentDaemonBase, ISynapseWork
                 }
 
             # [Evolution V4] Call Unified InferenceOracle instead of local adapter
-            oracle_res = self.oracle.infer(prompt=prompt, context=context)
+            oracle_res = self._resolve_oracle_result(self.oracle.infer(prompt=prompt, context=context))
 
             if oracle_res["status"] == "error":
                 return {

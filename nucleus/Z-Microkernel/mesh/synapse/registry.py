@@ -38,7 +38,11 @@ from threading import RLock
 from typing import Any
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
-from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker
+from nucleus.Z_Spore.interfaces.synapse import (
+    AgentCard,
+    ISynapseWorker,
+    parse_heartbeat_snapshot,
+)
 
 __all__ = ["SynapseStatus", "SynapseRecord", "SynapseRegistry", "get_synapse_registry"]
 
@@ -621,7 +625,7 @@ class SynapseRegistry:
             synapse_id: 突触ID
 
         Returns:
-            True if healthy（heartbeat 返回 ``{"healthy": True}`` 且心跳未超时）。
+            True if healthy（heartbeat 满足显式契约，且 ``status == "healthy"``）。
 
         Raises:
             无 — heartbeat() 调用失败时将 Worker 状态标记为 OFFLINE 并通过
@@ -651,7 +655,7 @@ class SynapseRegistry:
         # (heartbeat implementations may call update_heartbeat → acquire _lock)
         try:
             heartbeat_result = instance.heartbeat()
-            is_healthy = heartbeat_result.get("healthy", True)
+            snapshot = parse_heartbeat_snapshot(heartbeat_result)
         except Exception as e:  # noqa: BLE001 — calls dynamic heartbeat() on synapse instance; implementation types are unpredictable
             _log.error("Health check failed for %s: %s", synapse_id, e)
             with self._lock:
@@ -660,11 +664,33 @@ class SynapseRegistry:
                     rec.status = SynapseStatus.OFFLINE
             return False
 
+        next_status = SynapseStatus.DEGRADED
+        is_healthy = False
+        if snapshot is None:
+            payload_keys = (
+                sorted(heartbeat_result.keys())
+                if isinstance(heartbeat_result, dict)
+                else type(heartbeat_result).__name__
+            )
+            _log.warning(
+                "Heartbeat contract mismatch for %s; expected status/current_load/active_tasks, got %s",
+                synapse_id,
+                payload_keys,
+            )
+        else:
+            if snapshot.status == SynapseStatus.HEALTHY.value:
+                next_status = SynapseStatus.HEALTHY
+                is_healthy = True
+            elif snapshot.status in {SynapseStatus.OFFLINE.value, "inactive"}:
+                next_status = SynapseStatus.OFFLINE
+            elif snapshot.status == SynapseStatus.BUSY.value:
+                next_status = SynapseStatus.BUSY
+
         # Phase 3: re-acquire lock to write updated status
         with self._lock:
             rec = self._synapses.get(synapse_id)
             if rec:
-                rec.status = SynapseStatus.HEALTHY if is_healthy else SynapseStatus.DEGRADED
+                rec.status = next_status
                 rec.last_heartbeat = time.time()
         return is_healthy
 

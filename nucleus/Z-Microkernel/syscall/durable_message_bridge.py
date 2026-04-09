@@ -16,7 +16,7 @@ status per message on demand.
 
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, TypeAlias, cast
 
 from nucleus.Z_Microkernel.organs.event_store import EventStore
 from nucleus.Z_Spore.interfaces.contracts import (
@@ -25,6 +25,9 @@ from nucleus.Z_Spore.interfaces.contracts import (
     OutboxRecord,
     RetryRecord,
 )
+from nucleus.Z_Spore.interfaces.contracts.control_plane_messaging import DeliveryStatusValue
+
+BridgeRecord: TypeAlias = OutboxRecord | InboxRecord | RetryRecord | DeadLetterRecord
 
 
 class DurableMessageBridge:
@@ -86,13 +89,8 @@ class DurableMessageBridge:
         latest_outbox = self._get_required_outbox(message_id=message_id)
         self._mark_message_processed(message_id, topics=[self.OUTBOX_TOPIC, self.INBOX_TOPIC])
 
-        acked_outbox = dict(latest_outbox)
-        acked_outbox["status"] = "acked"
-        acked_outbox["created_at"] = self._now()
-
-        acked_inbox = dict(latest_inbox)
-        acked_inbox["status"] = "acked"
-        acked_inbox["created_at"] = self._now()
+        acked_outbox = self._copy_outbox_record(latest_outbox, status="acked")
+        acked_inbox = self._copy_inbox_record(latest_inbox, status="acked")
 
         self._publish(self.OUTBOX_TOPIC, acked_outbox)
         self._publish(self.INBOX_TOPIC, acked_inbox)
@@ -122,13 +120,8 @@ class DurableMessageBridge:
             "reason": reason,
         }
 
-        retrying_outbox = dict(latest_outbox)
-        retrying_outbox["status"] = "retrying"
-        retrying_outbox["created_at"] = self._now()
-
-        retrying_inbox = dict(latest_inbox)
-        retrying_inbox["status"] = "retrying"
-        retrying_inbox["created_at"] = self._now()
+        retrying_outbox = self._copy_outbox_record(latest_outbox, status="retrying")
+        retrying_inbox = self._copy_inbox_record(latest_inbox, status="retrying")
 
         self._publish(self.RETRY_TOPIC, retry_record)
         self._publish(self.OUTBOX_TOPIC, retrying_outbox)
@@ -163,17 +156,13 @@ class DurableMessageBridge:
             if key in latest_outbox:
                 dead_letter[key] = latest_outbox[key]
 
-        dead_outbox = dict(latest_outbox)
-        dead_outbox["status"] = "dead_letter"
-        dead_outbox["created_at"] = self._now()
+        dead_outbox = self._copy_outbox_record(latest_outbox, status="dead_letter")
 
         self._publish(self.DEAD_LETTER_TOPIC, dead_letter)
         self._publish(self.OUTBOX_TOPIC, dead_outbox)
 
         if latest_inbox is not None:
-            dead_inbox = dict(latest_inbox)
-            dead_inbox["status"] = "dead_letter"
-            dead_inbox["created_at"] = self._now()
+            dead_inbox = self._copy_inbox_record(latest_inbox, status="dead_letter")
             self._publish(self.INBOX_TOPIC, dead_inbox)
 
         return dead_letter
@@ -184,9 +173,11 @@ class DurableMessageBridge:
         source_id: str | None = None,
         statuses: set[str] | None = None,
     ) -> list[OutboxRecord]:
-        records = self._latest_records(self.OUTBOX_TOPIC)
+        records = self._latest_outbox_records()
         outbox_records = [record for record in records if self._matches_source(record, source_id)]
-        return self._filter_status(outbox_records, statuses)
+        if statuses is None:
+            return outbox_records
+        return [record for record in outbox_records if record["status"] in statuses]
 
     def list_inbox(
         self,
@@ -194,12 +185,14 @@ class DurableMessageBridge:
         target_id: str | None = None,
         statuses: set[str] | None = None,
     ) -> list[InboxRecord]:
-        records = self._latest_records(self.INBOX_TOPIC)
+        records = self._latest_inbox_records()
         inbox_records = [record for record in records if self._matches_target(record, target_id)]
-        return self._filter_status(inbox_records, statuses)
+        if statuses is None:
+            return inbox_records
+        return [record for record in inbox_records if record["status"] in statuses]
 
     def list_retries(self, *, message_id: str | None = None) -> list[RetryRecord]:
-        retries = self._replay_records(self.RETRY_TOPIC)
+        retries = self._replay_retry_records()
         if message_id is None:
             return retries
         return [record for record in retries if record["message_id"] == message_id]
@@ -209,41 +202,68 @@ class DurableMessageBridge:
         *,
         target_id: str | None = None,
     ) -> list[DeadLetterRecord]:
-        records = self._replay_records(self.DEAD_LETTER_TOPIC)
+        records = self._replay_dead_letter_records()
         if target_id is None:
             return records
         return [record for record in records if record.get("target_id") == target_id]
 
     def _get_required_outbox(self, *, message_id: str) -> OutboxRecord:
-        for record in self._latest_records(self.OUTBOX_TOPIC):
+        for record in self._latest_outbox_records():
             if record["message_id"] == message_id:
                 return record
         raise ValueError(f"missing outbox record for message '{message_id}'")
 
     def _get_required_inbox(self, *, message_id: str, target_id: str | None) -> InboxRecord:
-        for record in self._latest_records(self.INBOX_TOPIC):
+        for record in self._latest_inbox_records():
             if record["message_id"] == message_id and (
                 target_id is None or record["target_id"] == target_id
             ):
                 return record
         raise ValueError(f"missing inbox record for message '{message_id}'")
 
-    def _publish(self, topic: str, payload: dict[str, Any]) -> None:
+    def _publish(self, topic: str, payload: BridgeRecord) -> None:
         self._event_store.publish(
             topic,
-            payload=payload,
+            payload=dict(payload),
             publisher="durable_message_bridge",
             subscribers=[],
         )
 
-    def _latest_records(self, topic: str) -> list[dict[str, Any]]:
-        latest: dict[str, dict[str, Any]] = {}
-        for record in self._replay_records(topic):
+    def _latest_outbox_records(self) -> list[OutboxRecord]:
+        latest: dict[str, OutboxRecord] = {}
+        for record in self._replay_outbox_records():
             latest[record["message_id"]] = record
         return list(latest.values())
 
-    def _replay_records(self, topic: str) -> list[dict[str, Any]]:
-        return [dict(event.payload) for event in self._event_store.replay(topic)]
+    def _latest_inbox_records(self) -> list[InboxRecord]:
+        latest: dict[str, InboxRecord] = {}
+        for record in self._replay_inbox_records():
+            latest[record["message_id"]] = record
+        return list(latest.values())
+
+    def _replay_outbox_records(self) -> list[OutboxRecord]:
+        return [
+            cast(OutboxRecord, dict(event.payload))
+            for event in self._event_store.replay(self.OUTBOX_TOPIC)
+        ]
+
+    def _replay_inbox_records(self) -> list[InboxRecord]:
+        return [
+            cast(InboxRecord, dict(event.payload))
+            for event in self._event_store.replay(self.INBOX_TOPIC)
+        ]
+
+    def _replay_retry_records(self) -> list[RetryRecord]:
+        return [
+            cast(RetryRecord, dict(event.payload))
+            for event in self._event_store.replay(self.RETRY_TOPIC)
+        ]
+
+    def _replay_dead_letter_records(self) -> list[DeadLetterRecord]:
+        return [
+            cast(DeadLetterRecord, dict(event.payload))
+            for event in self._event_store.replay(self.DEAD_LETTER_TOPIC)
+        ]
 
     def _mark_message_processed(self, message_id: str, *, topics: list[str]) -> None:
         for topic in topics:
@@ -252,25 +272,16 @@ class DurableMessageBridge:
                     self._event_store.mark_processed(event.id)
 
     @staticmethod
-    def _filter_status(
-        records: list[dict[str, Any]],
-        statuses: set[str] | None,
-    ) -> list[dict[str, Any]]:
-        if statuses is None:
-            return records
-        return [record for record in records if record["status"] in statuses]
-
-    @staticmethod
-    def _matches_source(record: dict[str, Any], source_id: str | None) -> bool:
+    def _matches_source(record: OutboxRecord, source_id: str | None) -> bool:
         return source_id is None or record.get("source_id") == source_id
 
     @staticmethod
-    def _matches_target(record: dict[str, Any], target_id: str | None) -> bool:
+    def _matches_target(record: InboxRecord, target_id: str | None) -> bool:
         return target_id is None or record.get("target_id") == target_id
 
     @staticmethod
     def _add_optional_ids(
-        record: dict[str, Any],
+        record: OutboxRecord | InboxRecord,
         *,
         trace_id: str,
         correlation_id: str,
@@ -279,6 +290,36 @@ class DurableMessageBridge:
             record["trace_id"] = trace_id
         if correlation_id:
             record["correlation_id"] = correlation_id
+
+    def _copy_outbox_record(
+        self,
+        record: OutboxRecord,
+        *,
+        status: DeliveryStatusValue,
+    ) -> OutboxRecord:
+        return cast(
+            OutboxRecord,
+            {
+                **record,
+                "status": status,
+                "created_at": self._now(),
+            },
+        )
+
+    def _copy_inbox_record(
+        self,
+        record: InboxRecord,
+        *,
+        status: DeliveryStatusValue,
+    ) -> InboxRecord:
+        return cast(
+            InboxRecord,
+            {
+                **record,
+                "status": status,
+                "created_at": self._now(),
+            },
+        )
 
     @staticmethod
     def _now() -> str:

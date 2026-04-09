@@ -2,6 +2,7 @@
 import pytest
 
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+from organs.D_Execution.organs.engine.internal_llm_worker import InternalLlmWorker
 from organs.D_Execution.organs.engine.mock_provider import LocalMockProvider
 
 
@@ -26,3 +27,28 @@ async def test_inference_oracle_streaming():
     full_text = "".join(chunks)
     assert "42" in full_text
     assert len(chunks) > 1
+
+
+def test_internal_llm_worker_resolves_async_oracle_result():
+    """Regression: sync worker should resolve async InferenceOracle responses."""
+
+    worker = object.__new__(InternalLlmWorker)
+    worker.agent_id = "internal-llm-test"
+    worker.persona = "reasoning"
+    worker.enhance_task_with_knowledge = lambda payload, persona, cwd: None
+
+    class AsyncOracle:
+        async def infer(self, prompt: str, **kwargs):
+            return {
+                "status": "success",
+                "content": f"async:{prompt}",
+                "usage": {"tokens": 1},
+            }
+
+    worker.oracle = AsyncOracle()
+
+    result = worker.process_task({"content": "bridge this", "summary": "async bridge"})
+
+    assert result["status"] == "SUCCESS"
+    assert result["result"] == "async:bridge this"
+    assert result["handover"]["content"] == "async:bridge this"
