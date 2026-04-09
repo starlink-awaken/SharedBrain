@@ -3,9 +3,46 @@
 # layer: test
 # status: active
 # ---
-"""Cryptographic agility placeholder tests."""
+"""Cryptographic agility regression tests."""
+
+from datetime import datetime
 
 import pytest
+
+from nucleus.Z_Microkernel.organs.domain import security as security_module
+from nucleus.Z_Microkernel.organs.domain.security import DomainEncryptor, EncryptedMessage
+
+
+def test_encrypt_requires_strong_crypto(monkeypatch):
+    """Encryption requests fail fast when strong crypto is unavailable."""
+    monkeypatch.setattr(security_module, "CRYPTO_AVAILABLE", False)
+
+    encryptor = DomainEncryptor()
+    encryptor.setup_domain_key("execution")
+    encryptor.setup_domain_key("memory")
+
+    with pytest.raises(RuntimeError, match="cryptography"):
+        encryptor.encrypt("execution", "memory", b"secret message")
+
+
+def test_decrypt_requires_strong_crypto(monkeypatch):
+    """Decryption requests fail fast when strong crypto is unavailable."""
+    monkeypatch.setattr(security_module, "CRYPTO_AVAILABLE", False)
+
+    encryptor = DomainEncryptor()
+    encryptor.setup_domain_key("execution")
+    encryptor.setup_domain_key("memory")
+    encrypted = EncryptedMessage(
+        ciphertext=b"ciphertext",
+        nonce=b"0123456789ab",
+        auth_tag=b"",
+        sender_domain="execution",
+        receiver_domain="memory",
+        timestamp=datetime.now(),
+    )
+
+    with pytest.raises(RuntimeError, match="cryptography"):
+        encryptor.decrypt("memory", "execution", encrypted)
 
 
 @pytest.mark.skip(reason="CryptoAgility module not yet integrated — TODO: integrate nucleus/Z_Crypto/CryptoAgility")

@@ -11,7 +11,12 @@ Layer: L3
 from __future__ import annotations
 
 from importlib import import_module
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from nucleus.Z_Microkernel.organs.base_membrane import (
+        BaseMembrane as _CanonicalBaseMembrane,  # noqa: F401
+    )
 
 # =============================================================================
 # 0. 形式化摘要 ≝

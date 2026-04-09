@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -150,9 +151,15 @@ class TestGeminiProvider:
         assert len(models) > 0
         assert any("gemini" in m for m in models)
 
+    def test_unavailable_when_sdk_missing(self) -> None:
+        """GeminiProvider with a real-looking key but no SDK is unavailable."""
+        p = GeminiProvider(api_key="google-fake-key-for-test")
+        with patch.dict(sys.modules, {"google.generativeai": None}):
+            assert p.is_available() is False
+
 
 # ===========================================================================
-# LLMProviderFactory — 6 tests
+# LLMProviderFactory — 7 tests
 # ===========================================================================
 
 
@@ -219,3 +226,24 @@ class TestLLMProviderFactory:
         assert priority.index("anthropic") < priority.index("openai")
         assert priority.index("openai") < priority.index("gemini")
         assert priority.index("gemini") < priority.index("mock")
+
+    def test_provider_modules_do_not_ship_base_membrane_fallbacks(self) -> None:
+        """LLM provider seam must not include BaseMembrane fallback shims."""
+        repo_root = Path(__file__).resolve().parents[4]
+        targets = [
+            repo_root / "organs/D_Execution/organs/llm/anthropic_provider.py",
+            repo_root / "organs/D_Execution/organs/llm/openai_provider.py",
+            repo_root / "organs/D_Execution/organs/llm/gemini_provider.py",
+            repo_root / "organs/D_Execution/organs/llm/provider_factory.py",
+        ]
+        forbidden = (
+            "BaseMembrane = object",
+            "class BaseMembrane:",
+            "class BaseMembrane(",
+            "except (ImportError, ModuleNotFoundError):",
+        )
+
+        for path in targets:
+            content = path.read_text(encoding="utf-8")
+            for needle in forbidden:
+                assert needle not in content, f"{path.name} still contains BaseMembrane shim: {needle}"

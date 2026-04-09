@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import logging
 import os
+from typing import Any
 
-from nucleus.Z_Microkernel.organs.agent_daemon_base import AgentDaemonBase
+from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -38,7 +39,7 @@ _log = logging.getLogger(__name__)
 
 
 class KiroCLI(AgentDaemonBase, BaseMembrane):
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(
             agent_id="kiro-cli",
             persona="Theoretical Execution",
@@ -46,12 +47,11 @@ class KiroCLI(AgentDaemonBase, BaseMembrane):
             **kwargs,
         )
 
-    def process_task(self, payload):
-        payload.get("content", "")
+    def process_task(self, payload: dict[str, Any]) -> dict[str, Any]:
         summary = payload.get("summary", "Task")
-        _log.info("[{self.agent_id}] 🧠 Reasoning: {summary}")
+        _log.info("[%s] 🧠 Reasoning: %s", self.agent_id, summary)
         # 这里为了演示，我们先硬编码一个简单的动作，后续再换成 LLM 生成
-        with open("support/trash/proof/Kiro.txt", "w") as f:
+        with open("support/trash/proof/Kiro.txt", "w", encoding="utf-8") as f:
             f.write(f"I am Kiro. PID: {os.getpid()}\nTask: {summary}")
         return {"status": "SUCCESS"}
 

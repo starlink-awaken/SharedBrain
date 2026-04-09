@@ -8,38 +8,75 @@ Layer: L3
 
 from __future__ import annotations
 
+import json
 import logging
 import time as _time_module
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable, Set
+from typing import Any, Protocol, cast
 
-from aiohttp import web
+from aiohttp import web  # pyright: ignore[reportMissingImports]
 
 try:
     from nucleus.Z_Spore.interfaces.trace_context import (
-        TraceContext,
-        clear_trace,
-        start_trace,
+        TraceContext as _ImportedTraceContext,
+    )
+    from nucleus.Z_Spore.interfaces.trace_context import (
+        clear_trace as _clear_trace_impl,
+    )
+    from nucleus.Z_Spore.interfaces.trace_context import (
+        start_trace as _start_trace_impl,
     )
 
     _TRACING_AVAILABLE = True
 except ImportError:
-    TraceContext = None  # type: ignore[assignment,misc]
-
-    def start_trace(name="root"):  # type: ignore[misc]
-        return None
-
-    def clear_trace():  # type: ignore[misc]
-        pass
+    _ImportedTraceContext = cast(Any, None)
+    _clear_trace_impl = None
+    _start_trace_impl = None
 
     _TRACING_AVAILABLE = False
 
 from .api_types import APIRequest, APIResponse, APIRoute, HTTPMethod  # noqa: F401
 from .auth_models import AuthenticationError
+from .interfaces import IOAuth2Server, IRateLimiter
 
 _log = logging.getLogger(__name__)
 _tracing_available = _TRACING_AVAILABLE
+TraceContext = cast(Any, _ImportedTraceContext)
 
 RATE_LIMIT_RETRY_AFTER: int = 60
+
+
+def start_trace(name: str = "root") -> Any | None:
+    """Start tracing when the optional tracing module is available."""
+    if _start_trace_impl is None:
+        return None
+    return _start_trace_impl(name=name)
+
+
+def clear_trace() -> None:
+    """Clear tracing context when the optional tracing module is available."""
+    if _clear_trace_impl is None:
+        return None
+    _clear_trace_impl()
+
+
+class _AuthenticatedUserLike(Protocol):
+    scopes: Set[str]
+
+
+class _GatewayRoutingSelf(Protocol):
+    _routes: dict[str, APIRoute]
+    _app: web.Application
+    _oauth2_server: IOAuth2Server
+    _rate_limiter: IRateLimiter
+
+    def _create_handler(
+        self, route: APIRoute
+    ) -> Callable[[web.Request], Awaitable[web.StreamResponse]]: ...
+    def _inc(self, key: str, amount: int = 1) -> None: ...
+    def _record_latency(self, latency_ms: float) -> None: ...
+    def _extract_token(self, request: web.Request) -> str | None: ...
+    def _get_cors_headers(self) -> dict[str, str]: ...
 
 
 class _APIRoutingMixin:
@@ -49,7 +86,7 @@ class _APIRoutingMixin:
     Mixed into APIGateway.
     """
 
-    def register_route(self, route: APIRoute):
+    def register_route(self: _GatewayRoutingSelf, route: APIRoute) -> None:
         """
         注册 API 路由
 
@@ -62,7 +99,9 @@ class _APIRoutingMixin:
         for method in route.methods:
             self._app.router.add_route(method.value, route.path, self._create_handler(route))
 
-    def _create_handler(self, route: APIRoute) -> Callable:
+    def _create_handler(
+        self: _GatewayRoutingSelf, route: APIRoute
+    ) -> Callable[[web.Request], Awaitable[web.StreamResponse]]:
         """创建 aiohttp 处理器"""
 
         async def handler(request: web.Request) -> web.Response:
@@ -98,7 +137,10 @@ class _APIRoutingMixin:
                     ).to_aiohttp_response()
 
                 try:
-                    user = self._oauth2_server.validate_token(token)
+                    user = cast(
+                        _AuthenticatedUserLike,
+                        self._oauth2_server.validate_token(token),
+                    )
                     request["user"] = user
                     self._inc("auth_token_validated")
 
@@ -172,7 +214,7 @@ class _APIRoutingMixin:
 
         return handler
 
-    def _setup_middleware(self):
+    def _setup_middleware(self: _GatewayRoutingSelf) -> None:
         """设置中间件"""
 
         @web.middleware
@@ -206,15 +248,16 @@ class _APIRoutingMixin:
         @web.middleware
         async def request_logging_middleware(request: web.Request, handler):
             """请求日志中间件 — propagates X-Trace-ID into a TraceContext."""
-            start_time = aiohttp.web.time.time() if hasattr(aiohttp.web, "time") else time.time()
+            start_time = _time_module.monotonic()
 
             # Distributed tracing: continue an upstream trace or start a new one.
-            trace_ctx: TraceContext | None = None
+            trace_ctx: Any | None = None
             _trace_owned = False
             if _tracing_available:
                 raw_trace_header = request.headers.get("X-Trace-ID")
                 if raw_trace_header:
-                    trace_ctx = TraceContext.from_header(raw_trace_header)
+                    trace_context_cls = cast(Any, TraceContext)
+                    trace_ctx = trace_context_cls.from_header(raw_trace_header)
                     from nucleus.Z_Spore.interfaces.trace_context import _current_trace as _tc_var
 
                     _tc_var.set(trace_ctx)
@@ -225,7 +268,7 @@ class _APIRoutingMixin:
 
             try:
                 response = await handler(request)
-                elapsed = (time.time() - start_time) * 1000  # ms
+                elapsed = (_time_module.monotonic() - start_time) * 1000  # ms
                 _tid = trace_ctx.trace_id[:8] if trace_ctx else ""
                 _log.info(
                     f"{request.method} {request.path} - {response.status} - {elapsed:.2f}ms"
@@ -241,10 +284,6 @@ class _APIRoutingMixin:
                 if _trace_owned and _tracing_available:
                     clear_trace()
 
-        import time
-
-        import aiohttp
-
         @web.middleware
         async def version_middleware(request: web.Request, handler):
             """Inject API version and module identity headers on every response."""
@@ -257,7 +296,7 @@ class _APIRoutingMixin:
             [error_middleware, cors_middleware, request_logging_middleware, version_middleware]
         )
 
-    def _find_route(self, path: str, method: str) -> APIRoute | None:
+    def _find_route(self: _GatewayRoutingSelf, path: str, method: str) -> APIRoute | None:
         """查找匹配的路由"""
         for route in self._routes.values():
             if method in [m.value for m in route.methods]:

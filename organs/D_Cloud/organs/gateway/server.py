@@ -20,25 +20,16 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Cloud ∧ implements(e, APIGateway)}
 # 功能 ⊢ {Request_Routing, Auth, Rate_Limiting, Load_Balancing}
 # =============================================================================
-
 import logging
 import time
-from dataclasses import dataclass
 
 from aiohttp import web
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
-            pass
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .auth import JWTAuth
 from .rate_limiter import CloudRateLimiter
-from .router import Router, Route
+from .router import Route, Router
 from .types import AuthResult, GatewayConfig, Request, Response
 
 _log = logging.getLogger(__name__)

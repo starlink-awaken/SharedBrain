@@ -9,6 +9,7 @@ summary: 'Unit tests for BehavioralFingerprintEngine'
 
 from __future__ import annotations
 
+import builtins
 import importlib.util
 import sys
 import time
@@ -43,6 +44,15 @@ from organs.D_Immunity.organs.behavioral_fingerprint import (
     AgentFingerprint,
     BehavioralFingerprintEngine,
     get_fingerprint_engine,
+)
+
+BASE_MEMBRANE_MODULE = "nucleus.Z_Microkernel.organs.base_membrane"
+BEHAVIORAL_FINGERPRINT_PATH = (
+    Path(__file__).resolve().parents[4]
+    / "organs"
+    / "D_Immunity"
+    / "organs"
+    / "behavioral_fingerprint.py"
 )
 
 # ---------------------------------------------------------------------------
@@ -83,6 +93,30 @@ class TestLearningPhase:
         # The very next call — past warmup — should NOT be 'LEARNING'
         next_result = engine.update(agent_id, "op:read")
         assert next_result in {"OK", "ANOMALY", "FROZEN"}
+
+
+class TestBaseMembraneFailFast:
+    def test_import_fails_fast_without_canonical_base_membrane(self, monkeypatch):
+        """Import must fail fast when the canonical BaseMembrane is unavailable."""
+        original_import = builtins.__import__
+
+        def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == BASE_MEMBRANE_MODULE:
+                raise ImportError("simulated missing canonical BaseMembrane")
+            return original_import(name, globals, locals, fromlist, level)
+
+        monkeypatch.delitem(sys.modules, BASE_MEMBRANE_MODULE, raising=False)
+        monkeypatch.setattr(builtins, "__import__", guarded_import)
+
+        spec = importlib.util.spec_from_file_location(
+            "_behavioral_fingerprint_failfast_probe",
+            BEHAVIORAL_FINGERPRINT_PATH,
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+
+        with pytest.raises(ImportError, match="simulated missing canonical BaseMembrane"):
+            spec.loader.exec_module(module)
 
 
 class TestAnomalyDetection:
