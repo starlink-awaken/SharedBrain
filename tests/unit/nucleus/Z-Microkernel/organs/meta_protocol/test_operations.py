@@ -172,11 +172,12 @@ class TestCognitiveOperationsEdgeCases:
 
     def test_op7_none_memory_api(self, service):
         """Test op7 when memory API is not available."""
+        service.operations["op7"].memory_api = None
+
         result = service.op7_knowledge_first(query="test query", knowledge_sources=None, context={})
 
-        # Should succeed but note no knowledge base
-        assert result.success, "Should succeed without memory API"
-        assert len(result.output_data.get("retrieved_knowledge", [])) == 0
+        assert not result.success, "Should fail without memory API"
+        assert "d-memory" in result.error.lower()
 
 
 class TestCognitiveOperationsNoneInputs:

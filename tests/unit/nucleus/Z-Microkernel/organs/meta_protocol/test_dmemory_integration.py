@@ -93,18 +93,18 @@ class TestDMemoryIntegration:
         assert result.transparency.knowledge_sources == ["test_source_1", "test_source_2"]
 
     def test_op7_handles_dmemory_unavailable(self):
-        """Verify op7 handles missing D-Memory gracefully."""
+        """Verify op7 reports non-success when D-Memory is unavailable."""
         config = Mock()
         op7 = KnowledgeFirstOperation(config, memory_api=None)
 
         result = op7.execute(query="test query", knowledge_sources=None, context={})
 
-        assert result.success
-        assert len(result.output_data["retrieved_knowledge"]) == 0
-        assert "no knowledge base" in result.output_data["synthesized_response"].lower()
+        assert not result.success
+        assert result.output_data == {}
+        assert "d-memory" in result.error.lower()
 
     def test_op7_handles_dmemory_query_failure(self, mock_memory_api):
-        """Verify op7 handles D-Memory query failures gracefully."""
+        """Verify op7 reports non-success when D-Memory query fails."""
         config = Mock()
         mock_memory_api.query = Mock(side_effect=Exception("Query failed"))
 
@@ -112,5 +112,23 @@ class TestDMemoryIntegration:
 
         result = op7.execute(query="test query", knowledge_sources=None, context={})
 
-        assert result.success
-        assert len(result.output_data["retrieved_knowledge"]) == 0
+        assert not result.success
+        assert result.output_data == {}
+        assert "query failed" in result.error.lower()
+
+    def test_op7_handles_async_query_result_as_retrieval_failure(self, mock_memory_api):
+        """Verify coroutine returns are treated as retrieval failure in sync op7."""
+        config = Mock()
+
+        async def async_query_result():
+            return []
+
+        mock_memory_api.query = Mock(return_value=async_query_result())
+
+        op7 = KnowledgeFirstOperation(config, mock_memory_api)
+
+        result = op7.execute(query="test query", knowledge_sources=None, context={})
+
+        assert not result.success
+        assert result.output_data == {}
+        assert "async" in result.error.lower()
