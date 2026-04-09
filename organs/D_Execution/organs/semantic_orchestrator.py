@@ -275,7 +275,7 @@ class SemanticOrchestrator(BaseMembrane):
     def assign_role(self, particle: IntentParticle) -> IntentParticle:
         """
         Assign a role to an IntentParticle using CapabilityMatcher.
-        Supports dynamic role 'differentiation' if no match is found.
+        Leaves the particle pending when no real role match is found.
         """
         if self._matcher:
             match = None
@@ -291,16 +291,20 @@ class SemanticOrchestrator(BaseMembrane):
 
             if match:
                 particle.assigned_role = getattr(match, "role_id", str(match))
+                particle.context_snapshot["assignment_status"] = "assigned"
+                particle.context_snapshot.pop("assignment_failure_reason", None)
                 particle.stage = MetabolicStage.ABSORBED
             else:
-                # Dynamic Differentiation: Create a virtual role for this specific intent
-                virtual_role_id = (
-                    f"VIRTUAL-{particle.intent[:10].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                particle.assigned_role = None
+                particle.assigned_worker = "PENDING_ASSIGNMENT"
+                particle.context_snapshot["assignment_status"] = "pending"
+                particle.context_snapshot["assignment_failure_reason"] = (
+                    "no_capability_match"
                 )
-                particle.assigned_role = virtual_role_id
-                particle.stage = MetabolicStage.ABSORBED
-                logger.info(
-                    f"[SemanticOrchestrator] Differentiated virtual role: {virtual_role_id}"
+                logger.warning(
+                    "[SemanticOrchestrator] No real role match for particle %s (%s)",
+                    particle.id,
+                    ",".join(particle.required_capabilities) if particle.required_capabilities else "*",
                 )
 
         return particle

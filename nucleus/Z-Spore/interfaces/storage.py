@@ -21,7 +21,10 @@ from __future__ import annotations
 # 功能 ⊢ {Init_Storage, Execute_Storage, Validate_Storage}
 # =============================================================================
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, TypeAlias
+
+SQLParamValue: TypeAlias = str | bytes | int | float | bool | None
+SQLParams: TypeAlias = tuple[SQLParamValue, ...] | dict[str, SQLParamValue]
 
 
 class IBlobProvider(ABC):
@@ -133,7 +136,7 @@ class IRelationalProvider(ABC):
         pass
 
     @abstractmethod
-    def execute(self, sql: str, params: tuple | dict = ()) -> None:
+    def execute(self, sql: str, params: SQLParams = ()) -> None:
         """
         Execute a SQL statement (INSERT, UPDATE, DELETE, DDL).
 
@@ -147,7 +150,7 @@ class IRelationalProvider(ABC):
         pass
 
     @abstractmethod
-    def execute_many(self, sql: str, params_list: list[tuple | dict]) -> None:
+    def execute_many(self, sql: str, params_list: list[SQLParams]) -> None:
         """
         Execute a SQL statement multiple times with different parameters.
 
@@ -161,7 +164,7 @@ class IRelationalProvider(ABC):
         pass
 
     @abstractmethod
-    def query(self, sql: str, params: tuple | dict = ()) -> list[dict[str, Any]]:
+    def query(self, sql: str, params: SQLParams = ()) -> list[dict[str, Any]]:
         """
         Execute a SELECT query and return all results.
 
@@ -178,7 +181,7 @@ class IRelationalProvider(ABC):
         pass
 
     @abstractmethod
-    def query_one(self, sql: str, params: tuple | dict = ()) -> dict[str, Any] | None:
+    def query_one(self, sql: str, params: SQLParams = ()) -> dict[str, Any] | None:
         """
         Execute a SELECT query and return the first result.
 

@@ -5,7 +5,6 @@
 # ---
 from __future__ import annotations
 
-import importlib
 import json
 import logging
 import queue
@@ -16,10 +15,12 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import asdict
+from typing import Any
 
-_ft = importlib.import_module("nucleus.Z_Microkernel.mesh.protocols.federation_transport")
-TransportMessage = _ft.TransportMessage
-NodeEndpoint = _ft.NodeEndpoint
+from nucleus.Z_Microkernel.mesh.protocols.federation_transport import (
+    NodeEndpoint,
+    TransportMessage,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -88,8 +89,11 @@ class TcpServer:
 
     def _accept_loop(self) -> None:
         while self._running:
+            sock = self._sock
+            if sock is None:
+                break
             try:
-                conn, _addr = self._sock.accept()  # type: ignore[union-attr]
+                conn, _addr = sock.accept()
             except TimeoutError:
                 continue
             except OSError:
@@ -218,7 +222,7 @@ class TcpFederationTransport:
         self._client = TcpClient()
         self._server = TcpServer(host, port, self._on_message)
 
-        self._stats = {
+        self._stats: dict[str, int] = {
             "messages_sent": 0,
             "messages_received": 0,
             "messages_dropped": 0,
@@ -291,7 +295,9 @@ class TcpFederationTransport:
 
     # -- messaging ---------------------------------------------------
 
-    def send(self, receiver: str, msg_type: str, payload: dict) -> TransportMessage | None:
+    def send(
+        self, receiver: str, msg_type: str, payload: dict[str, Any]
+    ) -> TransportMessage | None:
         msg = TransportMessage(
             message_id=str(uuid.uuid4()),
             sender=self.node_id,
@@ -317,7 +323,9 @@ class TcpFederationTransport:
         logger.debug("Sent %s to %s (id=%s)", msg_type, receiver, msg.message_id)
         return msg
 
-    def broadcast(self, msg_type: str, payload: dict) -> list[TransportMessage]:
+    def broadcast(
+        self, msg_type: str, payload: dict[str, Any]
+    ) -> list[TransportMessage]:
         with self._lock:
             node_ids = list(self._nodes.keys())
         results: list[TransportMessage] = []
@@ -388,12 +396,12 @@ class TcpFederationTransport:
 
     @staticmethod
     def _deserialize(data: bytes) -> TransportMessage:
-        d = json.loads(data.decode("utf-8"))
+        d: dict[str, Any] = json.loads(data.decode("utf-8"))
         return TransportMessage(**d)
 
     # -- stats -------------------------------------------------------
 
-    def get_stats(self) -> dict:
+    def get_stats(self) -> dict[str, Any]:
         with self._lock:
             return {
                 **self._stats,

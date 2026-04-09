@@ -58,6 +58,7 @@ import json
 import tempfile
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
@@ -395,12 +396,48 @@ class TestAlignmentEngineGenerateReport(TestCase):
 class TestAlignmentEngineAccessControl(TestCase):
     """Tests 14–15: _check_doc_access and requesting_agent."""
 
-    def test_check_doc_access_always_returns_true(self):
+    def test_check_doc_access_denies_when_fallback_policy_denies(self):
         with tempfile.TemporaryDirectory() as tmp:
             engine = _make_engine(Path(tmp))
-            self.assertTrue(engine._check_doc_access("/some/path.md"))
-            self.assertTrue(engine._check_doc_access("/other/doc.md", requesting_agent="agent-1"))
-            self.assertTrue(engine._check_doc_access("/secret.md", requesting_agent=None))
+            original_import = __import__
+
+            def import_side_effect(name, *args, **kwargs):
+                if name == "organs.D_Immunity.organs.permission_guard":
+                    raise ImportError("permission guard unavailable")
+                return original_import(name, *args, **kwargs)
+
+            with (
+                patch("builtins.__import__", side_effect=import_side_effect),
+                patch(
+                    "organs.D_Logos.organs.fault_tolerance_policy.FaultTolerancePolicy.evaluate",
+                    return_value=SimpleNamespace(allow=False, reason="fallback deny"),
+                ),
+            ):
+                self.assertFalse(
+                    engine._check_doc_access(
+                        "/secret.md",
+                        requesting_agent="agent-1",
+                    )
+                )
+
+    def test_check_doc_access_denies_when_fallback_policy_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = _make_engine(Path(tmp))
+            original_import = __import__
+
+            def import_side_effect(name, *args, **kwargs):
+                if name == "organs.D_Immunity.organs.permission_guard":
+                    raise ImportError("permission guard unavailable")
+                return original_import(name, *args, **kwargs)
+
+            with (
+                patch("builtins.__import__", side_effect=import_side_effect),
+                patch(
+                    "organs.D_Logos.organs.fault_tolerance_policy.FaultTolerancePolicy.evaluate",
+                    side_effect=RuntimeError("policy failure"),
+                ),
+            ):
+                self.assertFalse(engine._check_doc_access("/secret.md"))
 
     @patch.object(AlignmentEngine, "_check_doc_access", wraps=None)
     @patch.object(AlignmentEngine, "_get_doc_extractor")
@@ -435,6 +472,22 @@ class TestAlignmentEngineAccessControl(TestCase):
                 args_passed[1] if len(args_passed) > 1 else None
             )
             self.assertEqual(agent_value, "test-agent")
+
+    @patch.object(AlignmentEngine, "_check_doc_access", return_value=False)
+    @patch.object(AlignmentEngine, "_get_doc_extractor")
+    @patch.object(AlignmentEngine, "_get_impl_scanner")
+    def test_scan_denies_when_doc_access_check_fails(
+        self, mock_scanner_f, mock_extractor_f, mock_check_access
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = _make_engine(Path(tmp))
+
+            with self.assertRaises(PermissionError):
+                engine.scan(requesting_agent="test-agent")
+
+            mock_check_access.assert_called_once()
+            mock_extractor_f.assert_not_called()
+            mock_scanner_f.assert_not_called()
 
 
 class TestAlignmentEngineThreadSafety(TestCase):

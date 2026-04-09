@@ -380,6 +380,15 @@ def _maybe_gate_control_plane_execution(
             )
         except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
             _api._log.warning("Failed to stage approval proposal for %s: %s", uri, exc)
+            return JSONResponse(
+                status_code=503,
+                content=_api._error_response(
+                    "approval_persistence_error",
+                    "Failed to persist approval proposal",
+                    component="bos_daemon.approval",
+                    detail={"uri": uri, "action": action},
+                ),
+            )
 
         return JSONResponse(
             status_code=202,

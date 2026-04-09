@@ -14,13 +14,41 @@ every decision via DurableMessageBridge for audit trail.
 """
 
 import logging
-from typing import Any
+from typing import TypedDict, cast
 
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 from nucleus.Z_Microkernel.syscall.role_policy_gate import RolePolicyDecision, RolePolicyGate
-from nucleus.Z_Spore.interfaces.contracts import RolePolicyRecord
+from nucleus.Z_Spore.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
 
 logger = logging.getLogger(__name__)
+
+
+class CrossDomainAuditDetail(TypedDict):
+    source_domain: str
+    target_domain: str
+    action: str
+    resource: str
+
+
+class WorkerSpawnAuditDetail(TypedDict):
+    parent_task_id: str
+    worker_type: str
+    resource: str
+    action: str
+
+
+class AuditRecord(TypedDict, total=False):
+    kind: str
+    source_domain: str
+    target_domain: str
+    parent_task_id: str
+    worker_type: str
+    resource: str
+    action: str
+    allowed: bool
+    effect: str
+    reason: str
+    requires_approval: bool
 
 
 class CrossDomainGate:
@@ -48,12 +76,12 @@ class CrossDomainGate:
         source_domain: str,
         target_domain: str,
         action: str,
-        role_state: dict | None = None,
+        role_state: RoleBindingStateRecord | None = None,
     ) -> RolePolicyDecision:
         """Evaluate a cross-domain call from *source_domain* to *target_domain*."""
         resource = f"bos://{target_domain}"
         decision = self._gate.evaluate(
-            role_state,  # type: ignore[arg-type]
+            role_state,
             self._policies,
             resource=resource,
             action=action,
@@ -81,13 +109,13 @@ class CrossDomainGate:
         self,
         parent_task_id: str,
         worker_type: str,
-        role_state: dict | None = None,
+        role_state: RoleBindingStateRecord | None = None,
     ) -> RolePolicyDecision:
         """Evaluate a worker spawn request."""
         resource = f"bos://workers/{worker_type}"
         action = "spawn"
         decision = self._gate.evaluate(
-            role_state,  # type: ignore[arg-type]
+            role_state,
             self._policies,
             resource=resource,
             action=action,
@@ -114,20 +142,23 @@ class CrossDomainGate:
         self,
         *,
         kind: str,
-        detail: dict[str, Any],
+        detail: CrossDomainAuditDetail | WorkerSpawnAuditDetail,
         decision: RolePolicyDecision,
     ) -> None:
-        payload: dict[str, Any] = {
-            "kind": kind,
-            **detail,
-            "allowed": decision.allowed,
-            "effect": decision.effect,
-            "reason": decision.reason,
-            "requires_approval": decision.requires_approval,
-        }
+        payload = cast(
+            AuditRecord,
+            {
+                "kind": kind,
+                **detail,
+                "allowed": decision.allowed,
+                "effect": decision.effect,
+                "reason": decision.reason,
+                "requires_approval": decision.requires_approval,
+            },
+        )
         self._bridge.event_store.publish(
             self.AUDIT_TOPIC,
-            payload=payload,
+            payload=dict(payload),
             publisher="cross_domain_gate",
             subscribers=[],
         )

@@ -149,7 +149,12 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
         return Receipt(envelope_id=envelope.id)
 
     def heartbeat(self) -> dict:
-        return {"load": self._current_load, "health": "healthy", "remaining_eu": 100.0}
+        return {
+            "status": "healthy" if self._running else "offline",
+            "current_load": float(self._current_load),
+            "active_tasks": int(self._current_load),
+            "remaining_eu": 100.0,
+        }
 
     def _register_with_synapse_registry(self):
         """Register with SynapseRegistry for dynamic discovery"""
@@ -184,7 +189,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
         while self._running:
             try:
                 # 2. Heartbeat to keep the worker active in the Swarm registry
-                self.registry.heartbeat(self.worker_id, {"current_load": self._current_load})
+                self.registry.heartbeat(self.worker_id, self.heartbeat())
 
                 # 3. Check Inbox for Symphony tasks
                 messages = agent_receive(target=self.worker_id)

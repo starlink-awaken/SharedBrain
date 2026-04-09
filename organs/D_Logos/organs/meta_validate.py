@@ -31,37 +31,40 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-try:
+if TYPE_CHECKING:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ModuleNotFoundError, ImportError):
+else:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except (ModuleNotFoundError, ImportError):
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        """Minimal stub used when the nucleus is not present."""
+        class BaseMembrane:
+            """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = "stub-id"
-            self._status = "INACTIVE"
+            def __init__(self, metadata_path: str = "unknown"):
+                self.metadata_path = metadata_path
+                self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+                self.organ_id = "stub-id"
+                self._status = "INACTIVE"
 
-        def initialize(self):
-            self._status = "ACTIVE"
+            def initialize(self):
+                self._status = "ACTIVE"
 
-        def shutdown(self):
-            self._status = "SHUTDOWN"
+            def shutdown(self):
+                self._status = "SHUTDOWN"
 
-        def call(self, *a, **kw):
-            return {}
+            def call(self, *a, **kw):
+                return {}
 
-        @property
-        def status(self):
-            return getattr(self, "_status", "INACTIVE")
+            @property
+            def status(self):
+                return getattr(self, "_status", "INACTIVE")
 
-        @status.setter
-        def status(self, v):
-            self._status = v
+            @status.setter
+            def status(self, v):
+                self._status = v
 
 
 from organs.D_Logos.organs.doc_type_validator import DocTypeValidator
@@ -160,6 +163,45 @@ class MetaValidateEngine(
 ):
     """元验证引擎"""
 
+    if TYPE_CHECKING:
+        def _load_ground_truths(self) -> None: ...
+        def _save_validation_history(self) -> None: ...
+        def _verify_syntax(self, report: Any) -> tuple[bool, list[str]]: ...
+        def _verify_logic(self, report: Any) -> tuple[bool, list[str]]: ...
+        def _verify_semantic(
+            self,
+            report: Any,
+            ground_truth: GroundTruth,
+        ) -> tuple[bool, list[Any], list[Any]]: ...
+        def _calculate_confidence(
+            self,
+            syntax_valid: bool,
+            logic_valid: bool,
+            semantic_valid: bool,
+            fp_count: int,
+            fn_count: int,
+        ) -> ConfidenceScore: ...
+        def _test_syntax_required_fields(self) -> bool: ...
+        def _test_syntax_optional_fields(self) -> bool: ...
+        def _test_logic_matched_unmatched(self) -> bool: ...
+        def _test_logic_alignment_rate(self) -> bool: ...
+        def _test_fp_deprecated(self) -> bool: ...
+        def _test_fp_optional(self) -> bool: ...
+        def _test_fn_public(self) -> bool: ...
+        def _test_fn_api(self) -> bool: ...
+        def _test_confidence_calc(self) -> bool: ...
+        def _test_gt_save_load(self) -> bool: ...
+        def _test_semantic_exact(self) -> bool: ...
+        def _test_semantic_partial(self) -> bool: ...
+        def _test_semantic_missing(self) -> bool: ...
+        def _test_semantic_extra(self) -> bool: ...
+        def _test_vv_creation(self) -> bool: ...
+        def _test_vv_status_valid(self) -> bool: ...
+        def _test_vv_status_invalid(self) -> bool: ...
+        def _test_history_save(self) -> bool: ...
+        def _test_confidence_factors(self) -> bool: ...
+        def _test_f1_score(self) -> bool: ...
+
     def __init__(self, root: Path | str | None = None, config_path: str | None = None):
         from nucleus.Z_Microkernel.facades import get_path_resolver
 
@@ -222,7 +264,7 @@ class MetaValidateEngine(
             "metrics": self._metrics,
         }
 
-    def call(self, action: str, **kwargs: Any) -> dict[str, Any]:
+    def call(self, action: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
         """Minimal membrane-compatible dispatch entrypoint."""
         if action == "health":
             return self.health_check()
@@ -246,9 +288,9 @@ class MetaValidateEngine(
         """手动检查 AI Context"""
         return "🤖 AI" in content or "AI Semantic Context" in content
 
-    def _load_config(self, config_path: str | None) -> dict:
+    def _load_config(self, config_path: str | None) -> dict[str, float]:
         """加载配置"""
-        default_config = {
+        default_config: dict[str, float] = {
             "accuracy_threshold": 0.85,
             "precision_threshold": 0.80,
             "recall_threshold": 0.80,
@@ -455,7 +497,7 @@ class MetaValidateEngine(
 
         return suggestions
 
-    def calibrate_scoring(self, historical_data: list[ScanResult]) -> dict[str, float]:
+    def calibrate_scoring(self, historical_data: list[ScanResult]) -> dict[str, Any]:
         """校准评分算法"""
         _log.info("Calibrating scoring algorithm based on historical data")
 
@@ -473,7 +515,7 @@ class MetaValidateEngine(
         medium_quality = sum(1 for s in scores if 70 <= s < 85) / len(scores)
         low_quality = sum(1 for s in scores if s < 70) / len(scores)
 
-        calibration = {
+        calibration: dict[str, Any] = {
             "current_average": round(avg_score, 2),
             "score_range": f"{min_score} - {max_score}",
             "distribution": {
@@ -700,6 +742,7 @@ def main():
             print(f"Validation records:  {len(history_data)}")
             print(f"Ground truths:       {len(gt_data)}")
 
+            avg_confidence = 0.0
             if history_data:
                 confidences = [v.get("confidence", 0.0) for v in history_data]
                 avg_confidence = sum(confidences) / len(confidences) if confidences else 0.0
@@ -714,8 +757,14 @@ def main():
                     print(f"  {status}: {count}")
 
             suggestions = (
-                engine._generate_calibration_suggestions(engine.validation_history)
-                if hasattr(engine, "_generate_calibration_suggestions")
+                engine._generate_calibration_suggestions(
+                    avg_confidence,
+                    avg_confidence,
+                    avg_confidence,
+                    0.0,
+                    0.0,
+                )
+                if history_data
                 else []
             )
             if suggestions:

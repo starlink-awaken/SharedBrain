@@ -169,6 +169,48 @@ class TestMCPProtocolHandler:
 
         assert response["result"] == {"async": True}
 
+    @pytest.mark.asyncio
+    async def test_handle_stops_on_sync_middleware_exception(self):
+        handler = MCPProtocolHandler()
+        method = MagicMock(return_value={"result": "success"})
+
+        def failing_middleware(context):
+            raise RuntimeError("middleware boom")
+
+        handler.add_middleware(failing_middleware)
+        handler.register_method("test/method", method)
+
+        response = await handler.handle({
+            "jsonrpc": "2.0",
+            "method": "test/method",
+            "id": 1
+        })
+
+        assert response["error"]["code"] == MCPProtocolHandler.ERROR_INTERNAL_ERROR
+        assert response["error"]["message"] == "middleware boom"
+        method.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_handle_stops_on_async_middleware_exception(self):
+        handler = MCPProtocolHandler()
+        method = MagicMock(return_value={"result": "success"})
+
+        async def failing_middleware(context):
+            raise RuntimeError("async middleware boom")
+
+        handler.add_middleware(failing_middleware)
+        handler.register_method("test/method", method)
+
+        response = await handler.handle({
+            "jsonrpc": "2.0",
+            "method": "test/method",
+            "id": 1
+        })
+
+        assert response["error"]["code"] == MCPProtocolHandler.ERROR_INTERNAL_ERROR
+        assert response["error"]["message"] == "async middleware boom"
+        method.assert_not_called()
+
     def test_get_capabilities(self):
         handler = MCPProtocolHandler()
         handler.register_method("method1", MagicMock())

@@ -24,6 +24,8 @@ Covers:
 import unittest
 from unittest.mock import MagicMock, patch
 
+from nucleus.Z_Spore.interfaces.synapse import parse_heartbeat_snapshot
+
 # ---------------------------------------------------------------------------
 # Helpers / fixtures
 # ---------------------------------------------------------------------------
@@ -143,10 +145,14 @@ class TestLLMSynapseAdapterAccept(unittest.TestCase):
 
 
 class TestLLMSynapseAdapterHeartbeat(unittest.TestCase):
-    def test_heartbeat_returns_health_healthy(self) -> None:
+    def test_heartbeat_matches_explicit_synapse_contract(self) -> None:
         adapter = _make_adapter()
         hb = adapter.heartbeat()
-        self.assertEqual(hb["health"], "healthy")
+        snapshot = parse_heartbeat_snapshot(hb)
+        self.assertIsNotNone(snapshot)
+        self.assertEqual(hb["status"], "healthy")
+        self.assertEqual(hb["current_load"], 0.0)
+        self.assertEqual(hb["active_tasks"], 0)
 
     def test_heartbeat_contains_model_name(self) -> None:
         mock_sa = _make_mock_standard_adapter(model_name="gpt-turbo")

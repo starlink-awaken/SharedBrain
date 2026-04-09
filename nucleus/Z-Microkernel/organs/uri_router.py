@@ -64,6 +64,10 @@ def _load_trace_integrator():
 _trace_integrator: Any = None
 
 
+class CoreRouteRegistrationError(RuntimeError):
+    """Raised when required core execution routes cannot be bootstrapped."""
+
+
 def _unresolved_route_error(
     *,
     uri: str,
@@ -409,28 +413,41 @@ class URIRouter:
             module = importlib.import_module(module_name)
             return getattr(module, attr_name)
 
-        try:
-            coordinator = _import_symbol(
-                "organs.D_Execution.organs.execution_coordinator", "Coordinator"
-            )
-            self.register("execution", "coordinator", coordinator.call)
-        except (ImportError, AttributeError, TypeError) as exc:  # optional organ, fail-open
-            _log.warning("⚠️ [URIRouter] Failed to register execution coordinator: %s", exc)
-            return
+        def _bind_required_route(
+            *, domain: str, resource: str, module_name: str, attr_name: str, handler_attr: str | None = None
+        ) -> None:
+            try:
+                symbol = _import_symbol(module_name, attr_name)
+                handler = getattr(symbol, handler_attr) if handler_attr else symbol
+                self.register(domain, resource, handler)
+            except (ImportError, AttributeError, TypeError) as exc:
+                binding = f"{module_name}.{attr_name}"
+                if handler_attr:
+                    binding = f"{binding}.{handler_attr}"
+                raise CoreRouteRegistrationError(
+                    f"Required core route bos://{domain}/{resource} failed during bootstrap at {binding}: {exc}"
+                ) from exc
 
-        try:
-            orchestrator = _import_symbol(
-                "organs.D_Execution.organs.agent_orchestrator", "Orchestrator"
-            )
-            self.register("agent", "orchestrator", orchestrator)
-        except (ImportError, AttributeError, TypeError) as exc:  # optional organ, fail-open
-            _log.warning("⚠️ [URIRouter] Failed to register agent orchestrator: %s", exc)
-
-        try:
-            dispatcher = _import_symbol("organs.D_Execution.organs.tool_dispatcher", "Dispatcher")
-            self.register("tool", "dispatcher", dispatcher.call)
-        except (ImportError, AttributeError, TypeError) as exc:  # optional organ, fail-open
-            _log.warning("⚠️ [URIRouter] Failed to register tool dispatcher: %s", exc)
+        _bind_required_route(
+            domain="execution",
+            resource="coordinator",
+            module_name="organs.D_Execution.organs.execution_coordinator",
+            attr_name="Coordinator",
+            handler_attr="call",
+        )
+        _bind_required_route(
+            domain="agent",
+            resource="orchestrator",
+            module_name="organs.D_Execution.organs.agent_orchestrator",
+            attr_name="Orchestrator",
+        )
+        _bind_required_route(
+            domain="tool",
+            resource="dispatcher",
+            module_name="organs.D_Execution.organs.tool_dispatcher",
+            attr_name="Dispatcher",
+            handler_attr="call",
+        )
 
         _log.info("[*] D-Execution organs registered")
 

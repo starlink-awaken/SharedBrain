@@ -12,6 +12,7 @@ Authority: D-Gateway/AGENTS.md
 
 from __future__ import annotations
 
+import inspect
 import logging
 from collections.abc import Callable
 from enum import Enum, auto
@@ -112,9 +113,10 @@ class UnifiedProtocolAdapter:
         context = {"protocol": protocol, "request": request_data}
         for middleware in self._middleware_chain:
             try:
-                context = await middleware(context) if asyncio.iscoroutinefunction(middleware) else middleware(context)
-            except Exception as e:
+                context = await middleware(context) if inspect.iscoroutinefunction(middleware) else middleware(context)
+            except Exception as e:  # noqa: BLE001
                 logger.error("[ProtocolAdapter] Middleware error: %s", str(e))
+                return self._error_response(str(e), 500)
 
         # Get endpoint
         endpoint = self._extract_endpoint(request_data, protocol)
@@ -140,7 +142,7 @@ class UnifiedProtocolAdapter:
             else:
                 result = handler(request_data)
             return self._success_response(result, protocol)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.error("[ProtocolAdapter] Handler error: %s", str(e))
             return self._error_response(str(e), 500)
 
@@ -201,8 +203,3 @@ class UnifiedProtocolAdapter:
             "error": {"message": message, "code": code},
             "version": str(self.CURRENT_VERSION)
         }
-
-
-# Import for type hints
-import asyncio
-import inspect

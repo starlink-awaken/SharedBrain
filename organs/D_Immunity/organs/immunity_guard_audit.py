@@ -19,7 +19,8 @@ import os
 import sqlite3
 import sys
 import time
-from typing import Any
+from contextlib import AbstractContextManager
+from typing import Any, Protocol, cast
 
 from .immunity_guard_constants import (
     _TL_DYNAMIC,
@@ -42,6 +43,48 @@ _log = logging.getLogger(__name__)
 
 # Module-level cache for AlertManager bridge (lazy-initialised in log_threat)
 _ALERT_BRIDGE: Any = None
+
+
+class _ImmunityGuardAuditHost(Protocol):
+    """Typing contract for cross-mixin state supplied by ``ImmunityGuard``."""
+
+    quarantine_dir: str
+    _audit_cache: dict[str, float]
+    _audit_cache_ts: dict[str, float]
+    _audit_access_count: int
+    _tl_escalation_window_s: float
+    _tl_escalation_threshold: dict[int, int]
+
+    def _check_whitelist(self, agent_id: str, event: str) -> bool: ...
+    def _has_valid_repair_token(self, agent_id: str, path: str) -> bool: ...
+    def _get_connection(self) -> AbstractContextManager[sqlite3.Connection]: ...
+    def _apply_dynamic_strategy(
+        self, agent_id: str, last_event: str, last_args: object
+    ) -> None: ...
+    def enter_safe_mode(self, reason: str = "Manual trigger") -> None: ...
+
+
+class _ImmunityGuardAuditHostType(Protocol):
+    """Typing contract for class-level state shared across guard mixins."""
+
+    _AUDIT_CACHE_TTL: float
+    _current_system_tl: int
+    _safe_mode_active: bool
+    _tl_escalation_window_s: float
+    _tl_escalation_threshold: dict[int, int]
+    _tl_event_timestamps: dict[int, list[float]]
+
+
+def _audit_host(self: object) -> _ImmunityGuardAuditHost:
+    """Cast ``self`` to the concrete host contract without runtime changes."""
+
+    return cast(_ImmunityGuardAuditHost, self)
+
+
+def _audit_host_cls(self: object) -> _ImmunityGuardAuditHostType:
+    """Cast ``type(self)`` to the shared class-level audit contract."""
+
+    return cast(_ImmunityGuardAuditHostType, type(self))
 
 
 class _ImmunityGuardAuditMixin(BaseMembrane):
@@ -69,26 +112,27 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
 
     def _safe_log_threat(self, ag: str, ev: str, ar: tuple[Any, ...], tl: int) -> None:
         """静默记录威胁事件 — 数据库不可用时跳过；5 秒内相同事件去重。"""
+        host = _audit_host(self)
         cache_key = f"{ag}:{ev}"
         now = time.time()
 
-        self._audit_access_count += 1
-        if self._audit_access_count % 100 == 0:
-            stale = [k for k, ts in list(self._audit_cache_ts.items()) if now - ts > 600]
+        host._audit_access_count += 1
+        if host._audit_access_count % 100 == 0:
+            stale = [k for k, ts in list(host._audit_cache_ts.items()) if now - ts > 600]
             for k in stale:
-                self._audit_cache.pop(k, None)
-                self._audit_cache_ts.pop(k, None)
+                host._audit_cache.pop(k, None)
+                host._audit_cache_ts.pop(k, None)
 
-        entry_ts = self._audit_cache_ts.get(cache_key)
+        entry_ts = host._audit_cache_ts.get(cache_key)
         if entry_ts is not None and now - entry_ts > 300:
-            self._audit_cache.pop(cache_key, None)
-            self._audit_cache_ts.pop(cache_key, None)
+            host._audit_cache.pop(cache_key, None)
+            host._audit_cache_ts.pop(cache_key, None)
 
-        audit_ttl = type(self)._AUDIT_CACHE_TTL
-        if now - self._audit_cache.get(cache_key, 0.0) < audit_ttl:
+        audit_ttl = _audit_host_cls(host)._AUDIT_CACHE_TTL
+        if now - host._audit_cache.get(cache_key, 0.0) < audit_ttl:
             return
-        self._audit_cache[cache_key] = now
-        self._audit_cache_ts.setdefault(cache_key, now)
+        host._audit_cache[cache_key] = now
+        host._audit_cache_ts.setdefault(cache_key, now)
         try:
             self.log_threat(ag, ev, ar, threat_level=tl)
         except (sqlite3.Error, OSError, RuntimeError, AttributeError):
@@ -116,7 +160,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
         """TL5: Block fatal system calls (subprocess, os.system, exec)."""
         if "pytest" in sys.modules or os.environ.get("BOS_TEST_MODE"):
             return
-        if self._check_whitelist(agent_id, event):
+        if _audit_host(self)._check_whitelist(agent_id, event):
             return
         self._safe_log_threat(agent_id, event, args, 5)
         raise PermissionError(
@@ -133,7 +177,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
         network_whitelist_raw = os.environ.get("BOS_NETWORK_WHITELIST", "").strip()
         if network_whitelist_raw:
             if not _is_address_allowed(address, network_whitelist_raw):
-                if self._check_whitelist(agent_id, event):
+                if _audit_host(self)._check_whitelist(agent_id, event):
                     return
                 self._safe_log_threat(agent_id, event, args, 4)
                 raise PermissionError(
@@ -141,7 +185,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
                     "is not in BOS_NETWORK_WHITELIST."
                 )
         elif not os.environ.get("BOS_NETWORK_ALLOWED"):
-            if self._check_whitelist(agent_id, event):
+            if _audit_host(self)._check_whitelist(agent_id, event):
                 return
             self._safe_log_threat(agent_id, event, args, 4)
             raise PermissionError(
@@ -165,7 +209,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
         _abs_path = str(Path(path).resolve()) if path else ""
         for sacred in SACRED_PATHS:
             if sacred in str(path) and _abs_path.startswith(_project_root):
-                if not self._has_valid_repair_token(agent_id, str(path)):
+                if not _audit_host(self)._has_valid_repair_token(agent_id, str(path)):
                     self._safe_log_threat(agent_id, event, (path, mode), 3)
                     raise PermissionError(
                         f"[D-Immunity] TL3 violation: Write to SACRED path {path} denied."
@@ -199,7 +243,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
             action = "WARNED"
 
         try:
-            with self._get_connection() as conn:
+            with _audit_host(self)._get_connection() as conn:
                 conn.execute(
                     """
                 INSERT INTO audit_logs (agent_id, event, args, threat_level, action_taken)
@@ -213,7 +257,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
 
         # Trigger dynamic penalty strategy for TL3+ non-system events
         if threat_level >= _TL_DYNAMIC and agent_id != "SYSTEM":
-            self._apply_dynamic_strategy(agent_id, event, args)
+            _audit_host(self)._apply_dynamic_strategy(agent_id, event, args)
 
         # 集成 AlertManager - 触发告警 (修复 DEFECT-M01)
         try:
@@ -238,7 +282,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
 
     def get_audit_log(self, limit: int = 100) -> list[dict[str, Any]]:
         """获取审计日志"""
-        with self._get_connection() as conn:
+        with _audit_host(self)._get_connection() as conn:
             cursor = conn.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,))
             return [dict(row) for row in cursor.fetchall()]
 
@@ -249,7 +293,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
     def generate_threat_report(self) -> str:
         """生成威胁报告，返回 Markdown 格式字符串。"""
         report = ["# 🛡️ B-OS Threat & Immunity Report", f"Generated at: {time.ctime()}", ""]
-        with self._get_connection() as conn:
+        with _audit_host(self)._get_connection() as conn:
             summary = conn.execute(
                 "SELECT agent_id, SUM(threat_level) as total_threat, COUNT(*) as events "
                 "FROM audit_logs GROUP BY agent_id"
@@ -273,15 +317,14 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
 
     def validate_internal_state(self) -> None:
         """校验审计日志完整性、隔离区权限。不健康时抛出 RuntimeError。"""
-        with self._get_connection() as conn:
+        host = _audit_host(self)
+        with host._get_connection() as conn:
             res = conn.execute("PRAGMA integrity_check").fetchone()[0]
             if res != "ok":
                 raise RuntimeError(f"[D-Immunity] audit DB integrity check failed: {res}")
-            if not (
-                os.path.exists(self.quarantine_dir) and os.access(self.quarantine_dir, os.W_OK)
-            ):
+            if not (os.path.exists(host.quarantine_dir) and os.access(host.quarantine_dir, os.W_OK)):
                 raise RuntimeError(
-                    f"[D-Immunity] quarantine_dir not writable: {self.quarantine_dir}"
+                    f"[D-Immunity] quarantine_dir not writable: {host.quarantine_dir}"
                 )
 
     # ------------------------------------------------------------------
@@ -294,10 +337,11 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
         Returns:
             assessed_tl: 当前评估的威胁等级 (0-5)
         """
-        window = window_s or self._tl_escalation_window_s
+        host = _audit_host(self)
+        window = window_s or host._tl_escalation_window_s
         cutoff = time.time() - window
 
-        with self._get_connection() as conn:
+        with host._get_connection() as conn:
             rows = conn.execute(
                 "SELECT threat_level, COUNT(*) as cnt FROM audit_logs "
                 "WHERE timestamp >= ? GROUP BY threat_level ORDER BY threat_level DESC",
@@ -308,7 +352,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
 
         # 从最高 TL 往下评估
         for tl in range(5, 0, -1):
-            threshold = self._tl_escalation_threshold.get(tl)
+            threshold = host._tl_escalation_threshold.get(tl)
             if threshold and counts.get(tl, 0) >= threshold:
                 return tl
 
@@ -316,7 +360,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
 
     def _update_system_tl(self, new_event_tl: int) -> None:
         """根据新事件更新系统 TL（只升不降，降级由 assess_threat_level 处理）。"""
-        cls = type(self)
+        cls = _audit_host_cls(_audit_host(self))
         if new_event_tl > cls._current_system_tl:
             cls._current_system_tl = new_event_tl
 
@@ -328,7 +372,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
         ``_tl_escalation_window_s``, and enters Safe Mode when any level's count
         reaches ``_tl_escalation_threshold[tl]``.
         """
-        cls = type(self)
+        cls = _audit_host_cls(_audit_host(self))
         if cls._safe_mode_active:
             return  # Already in safe mode — idempotent
 
@@ -352,7 +396,7 @@ class _ImmunityGuardAuditMixin(BaseMembrane):
                     tl,
                     window,
                 )
-                self.enter_safe_mode(
+                _audit_host(self).enter_safe_mode(
                     reason=(f"Auto-escalation: {len(recent)} TL{tl} events in {window:.0f}s window")
                 )
                 return

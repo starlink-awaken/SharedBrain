@@ -38,20 +38,20 @@ class MetabolicMonitor(IOrgan):
     organ_name: str
     organ_id: Incomplete
     status: str
-    config: Incomplete
-    monitor_interval: Incomplete
-    history_window: Incomplete
-    cpu_threshold: Incomplete
-    memory_threshold: Incomplete
-    eu_starvation_threshold: Incomplete
+    config: dict[str, Any]
+    monitor_interval: float
+    history_window: float
+    cpu_threshold: float
+    memory_threshold: float
+    eu_starvation_threshold: float
     resource_usage: dict[str, ResourceUsage]
     metabolic_rates: dict[str, MetabolicRate]
-    usage_history: dict[str, list]
+    usage_history: dict[str, list[ResourceUsage]]
     eu_balances: dict[str, dict[str, float]]
     threshold_callback: Callable[[str, ResourceType, float], None] | None
     monitor_thread: threading.Thread | None
-    monitor_stop_event: Incomplete
-    def __init__(self, config: dict[str, any] | None = None) -> None: ...
+    monitor_stop_event: threading.Lock
+    def __init__(self, config: dict[str, Any] | None = None) -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def start_monitoring(self) -> None: ...
@@ -75,10 +75,10 @@ class MetabolicMonitor(IOrgan):
     def get_metabolic_rate(self, component_id: str) -> MetabolicRate | None: ...
     def get_usage_history(
         self, component_id: str, resource_type: ResourceType | None = None
-    ) -> list: ...
+    ) -> list[ResourceUsage]: ...
     def set_threshold_callback(
         self, callback: Callable[[str, ResourceType, float], None]
     ) -> None: ...
     def get_status(self) -> dict[str, Any]: ...
 
-def get_metabolic_monitor(config: dict[str, any] | None = None) -> MetabolicMonitor: ...
+def get_metabolic_monitor(config: dict[str, Any] | None = None) -> MetabolicMonitor: ...

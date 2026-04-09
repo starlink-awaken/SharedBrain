@@ -59,7 +59,7 @@ class BosError(Exception):
         self,
         message: str,
         code: str | None = None,
-        context: dict | None = None,
+        context: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
@@ -114,7 +114,7 @@ class EntityNotFoundError(BosError):
         entity_type: str = "unknown",
         entity_id: str = "",
         code: str | None = "NOT_FOUND",
-        context: dict | None = None,
+        context: dict[str, Any] | None = None,
     ) -> None:
         self.entity_type = entity_type
         self.entity_id = entity_id
@@ -151,7 +151,7 @@ class TransactionFailedError(BosError):
         message: str = "",
         operation: str | None = None,
         code: str | None = "TRANSACTION_FAILED",
-        context: dict | None = None,
+        context: dict[str, Any] | None = None,
     ) -> None:
         self.operation = operation
         ctx = dict(context or {})
@@ -175,7 +175,7 @@ class ContractViolationError(TypeError):
         No exceptions — constructor is always safe to call.
     """
 
-    def __init__(self, cls_name: str, missing_methods: list) -> None:
+    def __init__(self, cls_name: str, missing_methods: list[str]) -> None:
         self.cls_name = cls_name
         self.missing_methods = missing_methods
         super().__init__(f"{cls_name} violates interface contract. Missing: {missing_methods}")

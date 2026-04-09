@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from nucleus.Z_Microkernel.organs.uri_router import URIRouter
+from nucleus.Z_Microkernel.organs.uri_router import CoreRouteRegistrationError, URIRouter
 
 PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
@@ -35,6 +35,56 @@ def test_router_registers_execution_coordinator_via_package_imports() -> None:
 
     assert "execution" in routes
     assert "coordinator" in routes["execution"]
+
+
+def test_router_init_fails_closed_when_core_execution_import_fails(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+    real_import = module.importlib.import_module
+
+    def fake_import(name: str) -> object:
+        if name == "organs.D_Execution.organs.execution_coordinator":
+            raise ImportError("coordinator module unavailable")
+        return real_import(name)
+
+    monkeypatch.setattr(module.importlib, "import_module", fake_import)
+
+    with pytest.raises(CoreRouteRegistrationError, match="organs\\.D_Execution\\.organs\\.execution_coordinator.*Coordinator"):
+        module.URIRouter()
+
+
+def test_router_init_fails_closed_when_core_execution_binding_fails(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+    real_import = module.importlib.import_module
+
+    class _Coordinator:
+        @staticmethod
+        async def call(uri: str, params: dict | None = None) -> dict[str, object]:
+            return {"uri": uri, "params": params or {}}
+
+    orchestrator = object()
+    broken_dispatcher = types.SimpleNamespace()
+
+    module_map = {
+        "organs.D_Execution.organs.execution_coordinator": types.SimpleNamespace(
+            Coordinator=_Coordinator
+        ),
+        "organs.D_Execution.organs.agent_orchestrator": types.SimpleNamespace(
+            Orchestrator=orchestrator
+        ),
+        "organs.D_Execution.organs.tool_dispatcher": types.SimpleNamespace(
+            Dispatcher=broken_dispatcher
+        ),
+    }
+
+    def fake_import(name: str) -> object:
+        if name in module_map:
+            return module_map[name]
+        return real_import(name)
+
+    monkeypatch.setattr(module.importlib, "import_module", fake_import)
+
+    with pytest.raises(CoreRouteRegistrationError, match="organs\\.D_Execution\\.organs\\.tool_dispatcher.*Dispatcher.*call"):
+        module.URIRouter()
 
 
 def test_shared_router_auto_register_uses_dynamic_module_loading(monkeypatch) -> None:

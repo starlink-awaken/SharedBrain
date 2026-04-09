@@ -18,13 +18,22 @@ MessageEnvelope protocol:
 
 from __future__ import annotations
 
-__all__ = ["ISynapseWorker", "AgentCard", "MessageEnvelope", "Receipt", "VALID_TYPES"]
+__all__ = [
+    "ISynapseWorker",
+    "AgentCard",
+    "HeartbeatSnapshot",
+    "MessageEnvelope",
+    "Receipt",
+    "VALID_TYPES",
+    "parse_heartbeat_snapshot",
+]
 
 import hashlib
 import json
 import time
 import uuid
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -48,6 +57,48 @@ VALID_TYPES: frozenset[str] = frozenset(
         "heartbeat",
     }
 )
+
+HEARTBEAT_REQUIRED_KEYS: frozenset[str] = frozenset(
+    {"status", "current_load", "active_tasks"}
+)
+
+
+@dataclass(frozen=True)
+class HeartbeatSnapshot:
+    """Validated worker heartbeat payload used by registry health checks."""
+
+    status: str
+    current_load: float
+    active_tasks: int
+
+
+def parse_heartbeat_snapshot(payload: Mapping[str, Any] | Any) -> HeartbeatSnapshot | None:
+    """Validate and normalize a worker heartbeat payload.
+
+    Returns ``None`` when the payload does not satisfy the explicit heartbeat
+    contract required by :class:`ISynapseWorker`.
+    """
+    if not isinstance(payload, Mapping):
+        return None
+    if not HEARTBEAT_REQUIRED_KEYS.issubset(payload.keys()):
+        return None
+
+    status = payload.get("status")
+    current_load = payload.get("current_load")
+    active_tasks = payload.get("active_tasks")
+
+    if not isinstance(status, str) or not status.strip():
+        return None
+    if not isinstance(current_load, (int, float)) or isinstance(current_load, bool):
+        return None
+    if not isinstance(active_tasks, int) or isinstance(active_tasks, bool) or active_tasks < 0:
+        return None
+
+    return HeartbeatSnapshot(
+        status=status.strip().lower(),
+        current_load=float(current_load),
+        active_tasks=active_tasks,
+    )
 
 
 @dataclass
@@ -267,7 +318,8 @@ class ISynapseWorker(ABC):
 
             Implementations may include additional diagnostic keys such as
             ``remaining_eu`` or ``queue_depth``, but the three keys above are
-            mandatory.
+            mandatory. Compatibility aliases such as ``health`` or ``healthy``
+            are not part of the contract and must not be relied on by callers.
 
         Raises:
             No exceptions should be raised by this method.

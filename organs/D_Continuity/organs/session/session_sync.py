@@ -125,9 +125,15 @@ class SessionSync(BaseMembrane):
         # Conflict resolution integration
         self._conflict_resolver: Any = None
         self._vector_clocks: dict[str, Any] = {}  # device_id -> VectorClock
-        if _HAS_CONFLICT_RESOLUTION and ConflictResolution is not None:
-            strat = conflict_strategy or ResolutionStrategy.CRDT_MERGE
-            self._conflict_resolver = ConflictResolution(strategy=strat)  # type: ignore[reportOptionalMemberAccess]
+        conflict_resolution_cls = ConflictResolution
+        resolution_strategy = ResolutionStrategy
+        if (
+            _HAS_CONFLICT_RESOLUTION
+            and conflict_resolution_cls is not None
+            and resolution_strategy is not None
+        ):
+            strat = conflict_strategy or resolution_strategy.CRDT_MERGE
+            self._conflict_resolver = conflict_resolution_cls(strategy=strat)
         self._load_registry()
 
     # --------------------------------------------------------------------------
@@ -464,7 +470,7 @@ class SessionSync(BaseMembrane):
         """
         session_id = state.get("session_id")
         if not session_id:
-            return
+            return None
 
         with self._lock:
             session_file = self._registry_path.parent / f".session_{session_id}.json"

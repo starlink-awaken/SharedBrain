@@ -43,6 +43,7 @@ import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 # Re-export models for backwards compatibility
 from .pipeline_models import (
@@ -69,35 +70,38 @@ from .pipeline_steps import (
     ValidateStep,
 )
 
-try:
+if TYPE_CHECKING:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ModuleNotFoundError, ImportError):
+else:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except (ModuleNotFoundError, ImportError):
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        """Minimal stub used when the nucleus is not present."""
+        class BaseMembrane:
+            """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = "stub-id"
-            self._status = "active"
+            def __init__(self, metadata_path: str = "unknown"):
+                self.metadata_path = metadata_path
+                self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+                self.organ_id = "stub-id"
+                self._status = "active"
 
-        def initialize(self):
-            self._status = "active"
+            def initialize(self):
+                self._status = "active"
 
-        def shutdown(self):
-            self._status = "inactive"
+            def shutdown(self):
+                self._status = "inactive"
 
-        def call(self, *a, **kw):
-            return {}
+            def call(self, *a, **kw):
+                return {}
 
-        @property
-        def status(self):
-            return getattr(self, "_status", "inactive")
+            @property
+            def status(self):
+                return getattr(self, "_status", "inactive")
 
-        @status.setter
-        def status(self, v):
-            self._status = v
+            @status.setter
+            def status(self, v):
+                self._status = v
 
 
 # ============================================================
@@ -185,11 +189,11 @@ class Pipeline(BaseMembrane):
                 return True
         return False
 
-    def clear_steps(self):
+    def clear_steps(self) -> None:
         """清空所有步骤"""
         self._steps.clear()
 
-    def health_check(self) -> dict:
+    def health_check(self) -> dict[str, Any]:
         """Return operational health metrics."""
         state = self._state
         return {
@@ -200,6 +204,12 @@ class Pipeline(BaseMembrane):
             "pipeline_status": state.status.value if state else "not_started",
             "checkpoint_enabled": self.enable_checkpoint,
         }
+
+    def _require_state(self) -> PipelineState:
+        """Return the active pipeline state after initialization."""
+        state = self._state
+        assert state is not None
+        return state
 
     def run(
         self,
@@ -217,12 +227,15 @@ class Pipeline(BaseMembrane):
         """
         # 初始化或恢复状态
         if resume and self._can_resume():
-            self._state = self._load_checkpoint()
-            if self._state and self._state.status == PipelineStatus.COMPLETED:
+            state = self._load_checkpoint()
+            if state and state.status == PipelineStatus.COMPLETED:
                 _log.info("管道已完成，从头开始运行")
-                self._state = self._create_state()
+                state = self._create_state()
+            self._state = state or self._create_state()
         else:
             self._state = self._create_state()
+
+        state = self._require_state()
 
         context = {"root": self.root, "max_workers": self.max_workers}
 
@@ -232,12 +245,12 @@ class Pipeline(BaseMembrane):
                 step.set_progress_callback(progress_callback)
 
         try:
-            self._state.status = PipelineStatus.RUNNING
+            state.status = PipelineStatus.RUNNING
 
             for step in self._steps:
                 # 检查是否已跳过
-                if step.name in self._state.steps:
-                    prev_result = self._state.steps[step.name]
+                if step.name in state.steps:
+                    prev_result = state.steps[step.name]
                     if prev_result.status == StepStatus.COMPLETED:
                         _log.info("跳过步骤: {step.name} (已完成)")
                         continue
@@ -247,42 +260,42 @@ class Pipeline(BaseMembrane):
                 _log.info("{'='*50}")
 
                 # 执行步骤
-                result = step.execute(context, self._state.progress)
+                result = step.execute(context, state.progress)
 
                 # 保存步骤结果
-                self._state.steps[step.name] = result
-                self._state.progress.current = step.name
+                state.steps[step.name] = result
+                state.progress.current = step.name
 
                 # 保存检查点
                 if self.enable_checkpoint:
-                    self._state.save()
+                    state.save()
 
                 # 检查失败
                 if result.status == StepStatus.FAILED:
                     _log.info("步骤失败: {step.name}")
                     _log.info("错误: {result.error}")
-                    self._state.status = PipelineStatus.FAILED
+                    state.status = PipelineStatus.FAILED
                     break
 
             # 全部完成
-            if self._state.status == PipelineStatus.RUNNING:
-                self._state.status = PipelineStatus.COMPLETED
-                self._state.end_time = time.time()
+            if state.status == PipelineStatus.RUNNING:
+                state.status = PipelineStatus.COMPLETED
+                state.end_time = time.time()
 
                 # 清理检查点
-                if self.enable_checkpoint and self._state.checkpoint_path:
-                    self._state.checkpoint_path.unlink(missing_ok=True)
+                if self.enable_checkpoint and state.checkpoint_path:
+                    state.checkpoint_path.unlink(missing_ok=True)
 
         except (TypeError, ValueError, AttributeError, RuntimeError, OSError) as e:
-            self._state.status = PipelineStatus.FAILED
-            self._state.metadata["error"] = str(e)
+            state.status = PipelineStatus.FAILED
+            state.metadata["error"] = str(e)
             _log.info("管道执行出错: {e}")
 
         # 最终保存
         if self.enable_checkpoint:
-            self._state.save()
+            state.save()
 
-        return self._state
+        return state
 
     def run_batch(
         self,
@@ -427,7 +440,7 @@ class Pipeline(BaseMembrane):
         """获取当前进度"""
         return self._state.progress if self._state else ProgressInfo()
 
-    def get_results(self) -> dict:
+    def get_results(self) -> dict[str, dict[str, Any]]:
         """获取所有步骤的结果"""
         if not self._state:
             return {}

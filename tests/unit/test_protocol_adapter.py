@@ -122,6 +122,48 @@ class TestUnifiedProtocolAdapter:
         assert result["success"] is True
         assert result["data"]["async"] is True
 
+    @pytest.mark.asyncio
+    async def test_route_request_stops_on_sync_middleware_exception(self):
+        adapter = UnifiedProtocolAdapter()
+        handler = MagicMock(return_value={"status": "ok"})
+
+        def failing_middleware(context):
+            raise RuntimeError("middleware boom")
+
+        adapter.add_middleware(failing_middleware)
+        adapter.register_handler(ProtocolType.HTTP, "/test", handler)
+
+        result = await adapter.route_request(
+            {"path": "/test", "method": "GET"},
+            ProtocolType.HTTP
+        )
+
+        assert result["success"] is False
+        assert result["error"]["code"] == 500
+        assert result["error"]["message"] == "middleware boom"
+        handler.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_route_request_stops_on_async_middleware_exception(self):
+        adapter = UnifiedProtocolAdapter()
+        handler = MagicMock(return_value={"status": "ok"})
+
+        async def failing_middleware(context):
+            raise RuntimeError("async middleware boom")
+
+        adapter.add_middleware(failing_middleware)
+        adapter.register_handler(ProtocolType.HTTP, "/test", handler)
+
+        result = await adapter.route_request(
+            {"path": "/test", "method": "GET"},
+            ProtocolType.HTTP
+        )
+
+        assert result["success"] is False
+        assert result["error"]["code"] == 500
+        assert result["error"]["message"] == "async middleware boom"
+        handler.assert_not_called()
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

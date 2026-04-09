@@ -1,0 +1,100 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from organs.D_Extension.organs.core.extension_manager import (
+    ExtensionManager,
+    ExtensionSource,
+    ExtensionState,
+    InstalledExtension,
+)
+
+
+class _StubLoader:
+    def __init__(self, unload_result: bool):
+        self.unload_result = unload_result
+        self.unload_calls: list[str] = []
+
+    def unload(self, extension_id: str) -> bool:
+        self.unload_calls.append(extension_id)
+        return self.unload_result
+
+
+def _make_manager(tmp_path: Path) -> ExtensionManager:
+    return ExtensionManager(
+        extensions_dir=tmp_path / "extensions",
+        registry_file=tmp_path / "registry.json",
+    )
+
+
+def _make_extension(tmp_path: Path, *, state: ExtensionState) -> InstalledExtension:
+    install_path = tmp_path / "extensions" / "demo-extension"
+    install_path.mkdir(parents=True, exist_ok=True)
+    return InstalledExtension(
+        id="demo-extension",
+        name="Demo Extension",
+        version="1.0.0",
+        source=ExtensionSource.LOCAL,
+        source_ref="local:/demo-extension",
+        state=state,
+        install_path=install_path,
+        instance_id="runtime-instance",
+    )
+
+
+@pytest.mark.asyncio
+async def test_deactivate_returns_false_when_unload_fails(tmp_path: Path) -> None:
+    manager = _make_manager(tmp_path)
+    extension = _make_extension(tmp_path, state=ExtensionState.ACTIVE)
+    loader = _StubLoader(unload_result=False)
+    manager._extensions[extension.id] = extension
+    manager._extension_loader = loader
+
+    result = await manager.deactivate(extension.id)
+
+    assert result is False
+    assert extension.state is ExtensionState.ERROR
+    assert extension.instance_id == "runtime-instance"
+    assert loader.unload_calls == ["runtime-instance"]
+    assert extension.last_error == "Failed to unload extension: runtime-instance"
+
+
+@pytest.mark.asyncio
+async def test_deactivate_only_clears_instance_id_after_successful_unload(
+    tmp_path: Path,
+) -> None:
+    manager = _make_manager(tmp_path)
+    extension = _make_extension(tmp_path, state=ExtensionState.ACTIVE)
+    loader = _StubLoader(unload_result=True)
+    manager._extensions[extension.id] = extension
+    manager._extension_loader = loader
+
+    result = await manager.deactivate(extension.id)
+
+    assert result is True
+    assert extension.state is ExtensionState.INSTALLED
+    assert extension.instance_id is None
+    assert extension.last_error is None
+    assert loader.unload_calls == ["runtime-instance"]
+
+
+@pytest.mark.asyncio
+async def test_remove_active_extension_fails_closed_when_deactivation_fails(
+    tmp_path: Path,
+) -> None:
+    manager = _make_manager(tmp_path)
+    extension = _make_extension(tmp_path, state=ExtensionState.ACTIVE)
+    loader = _StubLoader(unload_result=False)
+    manager._extensions[extension.id] = extension
+    manager._extension_loader = loader
+
+    result = await manager.remove(extension.id)
+
+    assert result is False
+    assert extension.id in manager._extensions
+    assert extension.install_path.exists()
+    assert extension.state is ExtensionState.ERROR
+    assert extension.instance_id == "runtime-instance"
+    assert loader.unload_calls == ["runtime-instance"]

@@ -180,12 +180,25 @@ class ImmunityGuard(_ImmunityGuardAuditMixin, _ImmunityGuardThreatMixin, _BaseMe
     def _handle_check_trace(self, params: dict[str, Any]) -> dict[str, Any]:
         """检查 Trace 健康状态。"""
         trace_id = params.get("trace_id")
-        if not trace_id or not self.analyzer:
-            return {"status": "success", "is_healthy": True}
+        if not trace_id:
+            return {
+                "status": "error",
+                "message": "trace_id is required for immunity trace checks",
+                "is_healthy": False,
+            }
+        if not self.analyzer:
+            return {
+                "status": "degraded",
+                "message": "Trace analyzer unavailable; unable to evaluate trace health",
+                "trace_id": trace_id,
+                "is_healthy": False,
+                "is_quarantined": False,
+            }
 
         is_healthy = self.analyzer.record_call(trace_id)
         return {
             "status": "success",
+            "trace_id": trace_id,
             "is_healthy": is_healthy,
             "is_quarantined": self.analyzer.is_quarantined(trace_id),
         }

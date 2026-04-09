@@ -655,12 +655,14 @@ class ExtensionManager(BaseMembrane):
             return False
 
         ext = self._extensions[extension_id]
-        ext.state = ExtensionState.REMOVING
+        was_active = ext.state == ExtensionState.ACTIVE
 
         try:
-            # Deactivate first
-            if ext.state == ExtensionState.ACTIVE:
-                await self.deactivate(extension_id)
+            # Deactivate first when the extension was active before removal.
+            if was_active and not await self.deactivate(extension_id):
+                return False
+
+            ext.state = ExtensionState.REMOVING
 
             # Remove files
             if ext.install_path.exists() and not keep_data:
@@ -738,11 +740,38 @@ class ExtensionManager(BaseMembrane):
             return False
 
         ext = self._extensions[extension_id]
+        unload_target = ext.instance_id or ext.id
 
-        # TODO: Properly unload extension
+        loader = self._get_extension_loader()
+        if not loader or not hasattr(loader, "unload"):
+            ext.state = ExtensionState.ERROR
+            ext.last_error = f"Extension loader unavailable for unload: {unload_target}"
+            self._save_registry()
+            return False
+
+        try:
+            unloaded = loader.unload(unload_target)
+        except (
+            AttributeError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as e:
+            ext.state = ExtensionState.ERROR
+            ext.last_error = str(e)
+            self._save_registry()
+            return False
+
+        if not unloaded:
+            ext.state = ExtensionState.ERROR
+            ext.last_error = f"Failed to unload extension: {unload_target}"
+            self._save_registry()
+            return False
 
         ext.state = ExtensionState.INSTALLED
         ext.instance_id = None
+        ext.last_error = None
         self._save_registry()
 
         return True

@@ -278,6 +278,32 @@ class TestTriggerEngine:
 
         assert result is False
 
+    def test_trigger_handler_returning_false_fails_closed(self, validator, engine):
+        """测试触发器处理器显式返回 False 时失败关闭"""
+        validator.register_trigger_handler("test_trigger", lambda ctx: False)
+
+        spec_data = {
+            "name": "trigger_test_spec3",
+            "version": "1.0.0",
+            "authority": "test",
+            "constraints": [],
+            "triggers": [
+                {
+                    "id": "test_trigger",
+                    "name": "test",
+                    "trigger_type": "on_access",
+                    "condition": 'action == "write"',
+                    "action": "log",
+                }
+            ],
+        }
+
+        validator.load_membrane_spec_from_dict(spec_data)
+
+        result = engine.trigger("test_trigger", {"action": "write"})
+
+        assert result is False
+
     def test_register_unregister_hook(self, engine, sample_operation):
         """测试注册和注销钩子"""
         hook_called = False

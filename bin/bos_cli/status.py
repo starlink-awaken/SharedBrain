@@ -27,20 +27,33 @@ import importlib.util
 import json
 import os
 import subprocess
+from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from types import ModuleType
-from typing import Protocol
+from typing import Protocol, cast
 
 from .bootstrap import PROJECT_ROOT
 
 
 # Defer heavy imports
+class _ConsoleLike(Protocol):
+    def print(
+        self, *objects: object, justify: str | None = None, **kwargs: object
+    ) -> None: ...
+
+    def rule(self, title: str = "", **kwargs: object) -> None: ...
+
+
 class _UIModuleLike(Protocol):
-    console: object
+    console: _ConsoleLike
 
     def print_error(self, message: str) -> None: ...
     def print_info(self, message: str) -> None: ...
     def print_success(self, message: str) -> None: ...
+
+
+_PrintFn = Callable[[str], None]
 
 
 def _get_hashlib() -> ModuleType:
@@ -55,16 +68,14 @@ def _get_json() -> ModuleType:
     return json
 
 
-def _get_date() -> type[object]:
-    from datetime import date
-
+def _get_date() -> type[date]:
     return date
 
 
 def _get_ui() -> _UIModuleLike:
     from . import ui
 
-    return ui
+    return cast(_UIModuleLike, ui)
 
 
 _API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
@@ -124,8 +135,11 @@ _HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
 # Optional rich console (lazy proxy)
 # ---------------------------------------------------------------------------
 class _UIProxy:
-    def __getattr__(self, name: str) -> object:
-        return getattr(_get_ui().console, name)
+    def print(self, *objects: object, justify: str | None = None, **kwargs: object) -> None:
+        _get_ui().console.print(*objects, justify=justify, **kwargs)
+
+    def rule(self, title: str = "", **kwargs: object) -> None:
+        _get_ui().console.rule(title, **kwargs)
 
     def __repr__(self) -> str:
         return repr(_get_ui().console)
@@ -134,15 +148,15 @@ class _UIProxy:
 console = _UIProxy()
 
 
-def _get_print_error() -> callable:
+def _get_print_error() -> _PrintFn:
     return _get_ui().print_error
 
 
-def _get_print_info() -> callable:
+def _get_print_info() -> _PrintFn:
     return _get_ui().print_info
 
 
-def _get_print_success() -> callable:
+def _get_print_success() -> _PrintFn:
     return _get_ui().print_success
 
 
@@ -161,6 +175,20 @@ def _coerce_int(value: object, default: int = 0) -> int:
     if isinstance(value, str):
         try:
             return int(value)
+        except ValueError:
+            return default
+    return default
+
+
+def _coerce_float(value: object, default: float = 0.0) -> float:
+    """Best-effort float coercion for mixed probe payloads."""
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
         except ValueError:
             return default
     return default
@@ -394,7 +422,7 @@ def _probe_daemon_health() -> dict[str, object]:
         return {"online": False, "data": {}}
 
 
-def _probe_ports() -> dict[str, bool]:
+def _probe_ports() -> dict[int, bool]:
     """UX-03: Check whether B-OS ports are actually listening.
 
     Uses a non-blocking socket connect to 127.0.0.1 for each well-known
@@ -410,7 +438,7 @@ def _probe_ports() -> dict[str, bool]:
                 ports[port] = True
         except OSError:
             pass
-    return ports  # type: ignore[return-value]
+    return ports
 
 
 def _count_configured_domains() -> int:
@@ -419,23 +447,6 @@ def _count_configured_domains() -> int:
     Returns the filesystem-verified count; never uses hardcoded constants.
     """
     return len(_discover_live_domains())
-
-
-def _probe_federation() -> dict[str, Any]:
-    """[Evolution V4] Probe P2P federation status via Daemon RPC."""
-    from .api_client import DaemonConnectionError, bos_call
-
-    try:
-        res = bos_call("bos://gateway/p2p/status", {})
-        if res.get("status") == "success":
-            return {
-                "online": True,
-                "node_count": res.get("node_count", 0),
-                "node_id": res.get("node_id", "?"),
-            }
-        return {"online": False, "node_count": 0}
-    except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
-        return {"online": False, "node_count": 0}
 
 
 def _probe_federation() -> dict[str, object]:
@@ -468,12 +479,12 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     evolution = _probe_evolution()
     discovered_tests = _discover_test_inventory()
     federation = _probe_federation()
-    federation = _probe_federation()
 
     # UX-03: quick daemon probe (non-blocking, 1.5 s timeout)
     daemon_probe = _probe_daemon_health()
     daemon_online: bool = bool(daemon_probe.get("online", False))
-    daemon_data: dict[str, object] = daemon_probe.get("data", {}) or {}  # type: ignore[assignment]
+    raw_daemon_data = daemon_probe.get("data", {})
+    daemon_data: dict[str, object] = raw_daemon_data if isinstance(raw_daemon_data, dict) else {}
 
     # UX-03: real port status (socket-level, not HTTP)
     port_status = _probe_ports()
@@ -635,8 +646,8 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     mcp_listening = bool(mcp_port.get("listening", False)) if isinstance(mcp_port, dict) else False
     hlt_listening = bool(hlt_port.get("listening", False)) if isinstance(hlt_port, dict) else False
 
-    health_score = float(data.get("health_score", 0.0))
-    api_success = float(data.get("api_success_rate", 1.0))
+    health_score = _coerce_float(data.get("health_score", 0.0))
+    api_success = _coerce_float(data.get("api_success_rate", 1.0), default=1.0)
 
     console.rule("[bold cyan]B-OS System Status")
 

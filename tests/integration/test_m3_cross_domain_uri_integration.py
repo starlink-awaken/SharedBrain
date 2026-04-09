@@ -21,6 +21,7 @@ import uuid
 
 import pytest
 
+from organs.D_Immunity.organs import trace_analyzer
 from nucleus.Z_Microkernel.organs.uri_router import get_router
 
 pytestmark = pytest.mark.asyncio
@@ -151,8 +152,31 @@ async def test_immunity_status_returns_health_snapshot() -> None:
 async def test_immunity_check_trace_returns_health_verdict() -> None:
     result = await _router().call("bos://immunity/check_trace", {"trace_id": "m3-trace"})
 
-    _assert_success(result)
-    assert "is_healthy" in result
+    assert result["status"] == "success"
+    assert result["trace_id"] == "m3-trace"
+    assert isinstance(result["is_healthy"], bool)
+    assert isinstance(result["is_quarantined"], bool)
+
+
+async def test_immunity_check_trace_requires_trace_id() -> None:
+    result = await _router().call("bos://immunity/check_trace", {})
+
+    assert result["status"] == "error"
+    assert result["is_healthy"] is False
+    assert "trace_id" in result["message"]
+
+
+async def test_immunity_check_trace_reports_degraded_when_analyzer_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(trace_analyzer, "analyzer", None)
+
+    result = await _router().call("bos://immunity/check_trace", {"trace_id": "m3-trace"})
+
+    assert result["status"] == "degraded"
+    assert result["trace_id"] == "m3-trace"
+    assert result["is_healthy"] is False
+    assert result["is_quarantined"] is False
 
 
 async def test_memory_fact_query_returns_results() -> None:

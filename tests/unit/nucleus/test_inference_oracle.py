@@ -4,6 +4,7 @@ from unittest.mock import Mock
 import pytest
 
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+from organs.D_Execution.llm_registry import LLMProviderRegistry, OracleBridgeError
 
 
 @pytest.mark.asyncio
@@ -75,6 +76,48 @@ async def test_inference_oracle_bridge_compat():
 
     result = await oracle.infer("Test", provider_id="bridge")
     assert result["content"] == "Bridge Response"
+
+
+@pytest.mark.asyncio
+async def test_inference_oracle_bridge_nested_loop_returns_error(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """桥接 provider 在事件循环内失败时不应伪装成 success。"""
+
+    oracle = InferenceOracle()
+    registry = LLMProviderRegistry()
+    monkeypatch.setattr(InferenceOracle, "get_instance", classmethod(lambda cls: oracle))
+
+    class AsyncProvider:
+        async def complete(self, prompt, **kwargs):
+            return Mock(text=f"unexpected:{prompt}", tokens_used=1)
+
+    registry.register("bridge", AsyncProvider())
+
+    result = await oracle.infer("Test", provider_id="bridge")
+
+    assert result["status"] == "error"
+    assert "Nested loop" in result["message"]
+
+
+def test_oracle_bridge_complete_raises_concrete_bridge_error(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """同步桥接错误应以显式异常暴露，而非成功形状 dict。"""
+
+    oracle = InferenceOracle()
+    registry = LLMProviderRegistry()
+    monkeypatch.setattr(InferenceOracle, "get_instance", classmethod(lambda cls: oracle))
+
+    class ExplodingAsyncProvider:
+        async def complete(self, prompt, **kwargs):
+            raise ValueError("bridge exploded")
+
+    registry.register("bridge", ExplodingAsyncProvider())
+    bridge = oracle._providers["bridge"]
+
+    with pytest.raises(OracleBridgeError, match="bridge exploded"):
+        bridge.complete("Test")
 
 
 @pytest.mark.asyncio

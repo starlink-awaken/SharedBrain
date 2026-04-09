@@ -1,29 +1,37 @@
-from _typeshed import Incomplete
+from typing import Any
 
 class MembraneException(Exception): ...
 
 class MembraneViolationError(MembraneException):
-    constraint_id: Incomplete
-    severity: Incomplete
-    details: Incomplete
-    message: Incomplete
+    constraint_id: str | None
+    severity: str
+    details: dict[str, Any]
+    message: str
     def __init__(
-        self, message: str, constraint_id: str = None, severity: str = "error", details: dict = None
+        self,
+        message: str,
+        constraint_id: str | None = None,
+        severity: str = "error",
+        details: dict[str, Any] | None = None,
     ) -> None: ...
 
 class ConstraintViolationError(MembraneViolationError):
-    constraint_name: Incomplete
+    constraint_name: str
     def __init__(
-        self, constraint_id: str, constraint_name: str, message: str, details: dict = None
+        self,
+        constraint_id: str,
+        constraint_name: str,
+        message: str,
+        details: dict[str, Any] | None = None,
     ) -> None: ...
 
 class TriggerExecutionError(MembraneException):
-    trigger_id: Incomplete
-    cause: Incomplete
-    def __init__(self, trigger_id: str, message: str, cause: Exception = None) -> None: ...
+    trigger_id: str
+    cause: Exception | None
+    def __init__(self, trigger_id: str, message: str, cause: Exception | None = None) -> None: ...
 
 class InvalidSpecError(MembraneException):
-    spec_path: Incomplete
+    spec_path: str
     def __init__(self, spec_path: str, message: str) -> None: ...
 
 class AccessDeniedError(MembraneViolationError):

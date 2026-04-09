@@ -2,16 +2,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from _typeshed import Incomplete
-
 from nucleus.Z_Spore.interfaces import IOrgan as IOrgan
 
 @dataclass
 class MicrokernelConfig:
-    ENV_MAPPINGS: dict[str, tuple] = field(default_factory=Incomplete)
+    ENV_MAPPINGS: dict[str, tuple[str, ...]] = field(default_factory=dict)
     debug: bool = ...
     log_level: str = ...
     core: dict[str, Any] = field(default_factory=dict)
+    _config_path: Path | None = ...
+    _raw_config: dict[str, Any] = ...
     @classmethod
     def load(
         cls, config_path: str | Path | None = None, env_prefix: str = "MICROKERNEL_"
@@ -25,12 +25,12 @@ class MicrokernelConfig:
 class ConfigLoader(IOrgan):
     metadata_path: str
     organ_name: str
-    organ_id: Incomplete
+    organ_id: str
     status: str
-    config: Incomplete
-    def __init__(self, config: dict[str, any] | None = None) -> None: ...
+    config: dict[str, Any]
+    def __init__(self, config: dict[str, Any] | None = None) -> None: ...
     def initialize(self) -> None: ...
     def shutdown(self) -> None: ...
     def load_config(self, config_path: str | Path | None = None) -> MicrokernelConfig: ...
 
-def get_config_loader(config: dict[str, any] | None = None) -> ConfigLoader: ...
+def get_config_loader(config: dict[str, Any] | None = None) -> ConfigLoader: ...

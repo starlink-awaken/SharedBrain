@@ -38,8 +38,10 @@ import json
 import os
 import sys
 import time
+from dataclasses import dataclass
+from typing import cast
 
-import yaml
+import yaml  # type: ignore[import-untyped]
 
 from .api_client import DaemonConnectionError, bos_call, make_request
 from .ask import handle_ask
@@ -100,6 +102,127 @@ SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
 EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_USAGE = 2
+
+
+def _as_object_dict(value: object) -> dict[str, object]:
+    if isinstance(value, dict):
+        return {str(key): item for key, item in value.items()}
+    return {}
+
+
+def _as_object_list(value: object) -> list[object]:
+    return list(value) if isinstance(value, list) else []
+
+
+def _as_object_dict_list(value: object) -> list[dict[str, object]]:
+    return [_as_object_dict(item) for item in _as_object_list(value) if isinstance(item, dict)]
+
+
+def _as_str_list(value: object) -> list[str]:
+    if isinstance(value, dict):
+        return [str(key) for key in value.keys()]
+    if isinstance(value, list):
+        return [str(item) for item in value]
+    return []
+
+
+def _as_str(value: object, default: str = "") -> str:
+    if value is None:
+        return default
+    if isinstance(value, str):
+        return value
+    return str(value)
+
+
+def _as_float(value: object, default: float = 0.0) -> float:
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, int | float):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return default
+    return default
+
+
+@dataclass(frozen=True)
+class _RoleMeta:
+    role_id: str
+    persona: str
+    capabilities: list[str]
+    constraints: list[str]
+    ttl: str
+    path: str
+
+
+@dataclass(frozen=True)
+class _SwarmNodeRecord:
+    node_id: str
+    ip_port: str
+    status: str
+    soul_verified: bool
+    capabilities_display: str
+
+
+@dataclass(frozen=True)
+class _ExecutionResultRecord:
+    task_id: str
+    worker_id: str
+    success: bool
+    output_text: str
+    eu_consumed: float
+    duration_s: float
+    quality_score: float
+    quality_display: str
+    error: str
+    orchestration_id: str
+    orchestration_target: str
+    orchestration_goal: str
+    control_plane: str
+    controller_session_id: str
+    controller_node_id: str
+    governance_status: str
+    governance_history: list[dict[str, object]]
+    timestamp_display: str
+
+
+def _normalize_result_record(value: object) -> _ExecutionResultRecord:
+    record = _as_object_dict(value)
+    quality_value = record.get("quality_score", record.get("quality", "—"))
+    output_value = record.get("output", record.get("result", record.get("data", "(no output)")))
+    if isinstance(output_value, dict):
+        output_text = json.dumps(output_value, indent=2)
+    else:
+        output_text = _as_str(output_value, "(no output)")
+    return _ExecutionResultRecord(
+        task_id=_as_str(record.get("task_id"), ""),
+        worker_id=_as_str(record.get("worker_id"), ""),
+        success=bool(record.get("success", record.get("status") == "success")),
+        output_text=output_text,
+        eu_consumed=_as_float(record.get("eu_consumed"), 0.0),
+        duration_s=_as_float(record.get("duration_s", record.get("duration")), 0.0),
+        quality_score=_as_float(quality_value, 0.0),
+        quality_display=(
+            f"{_as_float(quality_value, 0.0):.2f}"
+            if isinstance(quality_value, (int, float))
+            else _as_str(quality_value, "—")
+        ),
+        error=_as_str(record.get("error"), ""),
+        orchestration_id=_as_str(record.get("orchestration_id"), ""),
+        orchestration_target=_as_str(record.get("orchestration_target"), ""),
+        orchestration_goal=_as_str(record.get("orchestration_goal"), ""),
+        control_plane=_as_str(record.get("control_plane"), ""),
+        controller_session_id=_as_str(record.get("controller_session_id"), ""),
+        controller_node_id=_as_str(record.get("controller_node_id"), ""),
+        governance_status=_as_str(record.get("governance_status"), ""),
+        governance_history=_as_object_dict_list(record.get("governance_history")),
+        timestamp_display=_as_str(
+            record.get("timestamp", record.get("created_at", record.get("eu_consumed", "—"))),
+            "—",
+        ),
+    )
 
 
 def _extract_error_message(payload: dict[str, object], default: str = "Unknown error") -> str:
@@ -190,7 +313,7 @@ def handle_status(args: argparse.Namespace) -> None:
 # =============================================================================
 
 
-def _scan_role_files(bos_root: str) -> list:
+def _scan_role_files(bos_root: str) -> list[str]:
     """Scan standard role directories for *.yaml / *.yml files."""
     import glob as _glob
 
@@ -199,15 +322,15 @@ def _scan_role_files(bos_root: str) -> list:
         os.path.join(bos_root, "config", "roles"),
         os.path.join(bos_root, "data", "roles"),
     ]
-    found = []
+    found: list[str] = []
     for directory in candidates:
         if os.path.isdir(directory):
             for ext in ("*.yaml", "*.yml"):
                 found.extend(_glob.glob(os.path.join(directory, "**", ext), recursive=True))
                 found.extend(_glob.glob(os.path.join(directory, ext)))
     # Deduplicate preserving insertion order
-    seen: set = set()
-    unique = []
+    seen: set[str] = set()
+    unique: list[str] = []
     for f in found:
         norm = os.path.normpath(f)
         if norm not in seen:
@@ -216,7 +339,7 @@ def _scan_role_files(bos_root: str) -> list:
     return unique
 
 
-def _parse_role_meta(path: str) -> dict:
+def _parse_role_meta(path: str) -> _RoleMeta:
     """Parse a role YAML file and extract display metadata."""
     try:
         with open(path) as fh:
@@ -226,50 +349,28 @@ def _parse_role_meta(path: str) -> dict:
         AttributeError,
         yaml.YAMLError,
     ) as _ye:  # file-read or YAML parse error, return stub
-        return {
-            "role_id": os.path.basename(path),
-            "persona": "?",
-            "capabilities": [],
-            "constraints": [],
-            "ttl": "?",
-            "path": path,
-        }
+        return _RoleMeta(
+            role_id=os.path.basename(path),
+            persona="?",
+            capabilities=[],
+            constraints=[],
+            ttl="?",
+            path=path,
+        )
 
-    if not isinstance(data, dict):
-        data = {}
-
-    identity = data.get("identity", {}) if isinstance(data.get("identity"), dict) else {}
-    role_id = identity.get("role_id", os.path.splitext(os.path.basename(path))[0])
-    persona = identity.get("persona", identity.get("name", "—"))
-    ttl = str(identity.get("ttl", data.get("ttl", "∞")))
-
-    raw_caps = data.get("capabilities", [])
-    if isinstance(raw_caps, dict):
-        caps: list = list(raw_caps.keys())
-    elif isinstance(raw_caps, list):
-        caps = raw_caps
-    else:
-        caps = []
-
-    raw_cons = data.get("constraints", [])
-    if isinstance(raw_cons, dict):
-        constraints: list = list(raw_cons.keys())
-    elif isinstance(raw_cons, list):
-        constraints = raw_cons
-    else:
-        constraints = []
-
-    return {
-        "role_id": role_id,
-        "persona": persona,
-        "capabilities": [str(c) for c in caps],
-        "constraints": [str(c) for c in constraints],
-        "ttl": ttl,
-        "path": path,
-    }
+    data_dict = _as_object_dict(data)
+    identity = _as_object_dict(data_dict.get("identity"))
+    return _RoleMeta(
+        role_id=_as_str(identity.get("role_id"), os.path.splitext(os.path.basename(path))[0]),
+        persona=_as_str(identity.get("persona", identity.get("name", "—")), "—"),
+        capabilities=_as_str_list(data_dict.get("capabilities")),
+        constraints=_as_str_list(data_dict.get("constraints")),
+        ttl=_as_str(identity.get("ttl", data_dict.get("ttl", "∞")), "∞"),
+        path=path,
+    )
 
 
-def _interactive_role_select(role_files: list) -> str | None:
+def _interactive_role_select(role_files: list[str]) -> str | None:
     """Display a table of roles and return the path of the selected role (or None)."""
     metas = [_parse_role_meta(p) for p in role_files]
 
@@ -279,43 +380,43 @@ def _interactive_role_select(role_files: list) -> str | None:
         ["#", "Role ID", "Persona", "Capabilities", "Constraints", "TTL"],
     )
     for i, m in enumerate(metas, start=1):
-        caps_str = ", ".join(m["capabilities"][:3]) + ("…" if len(m["capabilities"]) > 3 else "")
-        cons_str = ", ".join(m["constraints"][:2]) + ("…" if len(m["constraints"]) > 2 else "")
+        caps_str = ", ".join(m.capabilities[:3]) + ("…" if len(m.capabilities) > 3 else "")
+        cons_str = ", ".join(m.constraints[:2]) + ("…" if len(m.constraints) > 2 else "")
         table.add_row(
             str(i),
-            m["role_id"],
-            m["persona"],
+            m.role_id,
+            m.persona,
             caps_str or "—",
             cons_str or "—",
-            m["ttl"],
+            m.ttl,
         )
     console.print(table)
 
-    choices = [f"{m['role_id']}  ({m['persona']})" for m in metas]
-    selected_path = None
+    choices = [f"{m.role_id}  ({m.persona})" for m in metas]
+    selected_path: str | None = None
 
     # Try InquirerPy (arrow-key selection)
     try:
-        from InquirerPy import inquirer  # type: ignore
+        from InquirerPy import inquirer
 
         answer = inquirer.select(
             message="Select a role to possess:",
             choices=choices,
         ).execute()
-        selected_path = role_files[choices.index(answer)]
-        return selected_path
+        if isinstance(answer, str):
+            return role_files[choices.index(answer)]
     except ImportError:
         pass
 
     # Try questionary (arrow-key selection)
     try:
-        import questionary  # type: ignore
+        import questionary
 
         answer = questionary.select(
             "Select a role to possess:",
             choices=choices,
         ).ask()
-        if answer:
+        if isinstance(answer, str):
             selected_path = role_files[choices.index(answer)]
         return selected_path
     except ImportError:
@@ -342,7 +443,7 @@ def _interactive_role_select(role_files: list) -> str | None:
     return selected_path
 
 
-def _cap_to_commands(caps: list, role_id: str) -> list:
+def _cap_to_commands(caps: list[str], role_id: str) -> list[str]:
     """Map role capabilities to contextual suggested bos commands."""
     commands = [
         'bos task submit --intent "..."',
@@ -363,15 +464,15 @@ def _cap_to_commands(caps: list, role_id: str) -> list:
 
 def _print_capability_guidance(
     role_id: str,
-    caps: list,
-    constraints: list,
+    caps: list[str],
+    constraints: list[str],
     session_id: str,
     ttl: str | None = None,
 ) -> None:
     """Print a structured capability guidance panel after successful possession."""
     from rich.panel import Panel
 
-    lines = []
+    lines: list[str] = []
 
     # Section 1: Capabilities
     lines.append("[bold cyan]Capabilities:[/]")
@@ -464,9 +565,7 @@ def handle_health(args: argparse.Namespace) -> None:  # noqa: C901
     # --verbose can surface real P50/P95/P99 values (TD-015).
     _elapsed_ms = (time.monotonic() - t0) * 1000
     try:
-        from organs.D_Monitoring.slo_dashboard import (
-            get_slo_dashboard as _get_slo,  # type: ignore[import]
-        )
+        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard as _get_slo
 
         _get_slo().record("bos_health", _elapsed_ms)
     except (ImportError, AttributeError, RuntimeError):  # SLO recording is best-effort
@@ -533,7 +632,7 @@ def handle_health(args: argparse.Namespace) -> None:  # noqa: C901
     # SLO dashboard summary (in-process singleton)
     try:
         from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
-        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard  # type: ignore[import]
+        from organs.D_Monitoring.slo_dashboard import get_slo_dashboard
 
         dashboard = get_slo_dashboard()
         oracle = MetricsOracle()
@@ -577,7 +676,7 @@ def handle_health(args: argparse.Namespace) -> None:  # noqa: C901
 
     # Alert status via alerting module
     try:
-        from organs.D_Monitoring.alerting import AlertManager  # type: ignore[import]
+        from organs.D_Monitoring.alerting import AlertManager
 
         console.print("[info]Alert system:[/] module loaded ✓")
         _ = AlertManager  # confirms importability
@@ -751,15 +850,11 @@ def handle_possess(args: argparse.Namespace) -> None:
         soul_data["_soul_path"] = soul_md_path
 
     # --- Local in-process possession (always runs, even without daemon) ---
-    soul_caps: list = soul_data.get("capabilities", [])
-    if isinstance(soul_caps, dict):
-        soul_caps = list(soul_caps.keys())
-    soul_constraints: list = soul_data.get("constraints", [])
-    if isinstance(soul_constraints, dict):
-        soul_constraints = list(soul_constraints.keys())
-    soul_ttl: str | None = (
-        str(soul_data.get("identity", {}).get("ttl", soul_data.get("ttl", ""))) or None
-    )
+    soul_caps = _as_str_list(soul_data.get("capabilities"))
+    soul_constraints = _as_str_list(soul_data.get("constraints"))
+    identity = _as_object_dict(soul_data.get("identity"))
+    soul_ttl_text = _as_str(identity.get("ttl", soul_data.get("ttl", "")), "")
+    soul_ttl: str | None = soul_ttl_text or None
 
     try:
         from organs.D_Gateway.organs.possession_manager import PossessionError, PossessionManager
@@ -793,7 +888,7 @@ def handle_possess(args: argparse.Namespace) -> None:
 
     # --- Remote pathway: notify daemon (best-effort) ---
     session_id: str | None = local_session.session_id if local_session else None
-    role_id: str = soul_data.get("identity", {}).get("role_id", "unknown")
+    role_id = _as_str(identity.get("role_id"), "unknown")
 
     try:
         result = make_request(
@@ -951,7 +1046,7 @@ def handle_swarm_radar(args: argparse.Namespace) -> None:
     try:
         result = bos_call("bos://execution/swarm/radar")
         if result.get("status") == "success":
-            workers = result.get("data", [])
+            workers = _as_object_dict_list(result.get("data"))
             worker_id_filter = str(getattr(args, "worker_id", "") or "").strip()
             if worker_id_filter:
                 workers = [
@@ -980,10 +1075,10 @@ def handle_swarm_radar(args: argparse.Namespace) -> None:
                 ],
             )
             for w in workers:
-                budget = w.get("eu_budget", 0)
-                consumed = w.get("eu_consumed", 0)
+                budget = _as_float(w.get("eu_budget"), 0.0)
+                consumed = _as_float(w.get("eu_consumed"), 0.0)
                 pct = (consumed / budget * 100) if budget > 0 else 0
-                state = w.get("state", "UNKNOWN")
+                state = _as_str(w.get("state"), "UNKNOWN")
                 state_fmt = f"[green]{state}[/]" if state == "ACTIVE" else state
                 governance = str(w.get("governance_status", "") or "ACTIVE")
                 if governance == "FROZEN":
@@ -1004,14 +1099,14 @@ def handle_swarm_radar(args: argparse.Namespace) -> None:
                     last_action = f"{last_action} ({last_reason})"
 
                 table.add_row(
-                    w.get("worker_id"),
+                    _as_str(w.get("worker_id"), "—"),
                     state_fmt,
                     governance_fmt,
                     last_action,
                     f"{budget:.1f}",
                     f"{consumed:.1f} ({pct:.1f}%)",
                     control_plane,
-                    ", ".join(w.get("capabilities", [])),
+                    ", ".join(_as_str_list(w.get("capabilities"))),
                 )
             console.print(table)
         else:
@@ -1043,12 +1138,13 @@ def handle_swarm_nodes(args: argparse.Namespace) -> None:
             async with httpx.AsyncClient() as client:
                 resp = await client.get(url)
                 resp.raise_for_status()
-                return resp.json()
+                return _as_object_dict(resp.json())
 
         result = asyncio.run(fetch_nodes())
 
         if result.get("success"):
-            nodes = result.get("data", {}).get("nodes", [])
+            nodes_payload = _as_object_dict(result.get("data"))
+            nodes = _as_object_dict_list(nodes_payload.get("nodes"))
             if not nodes:
                 print_info("No remote Swarm nodes discovered yet.")
                 return
@@ -1059,25 +1155,43 @@ def handle_swarm_nodes(args: argparse.Namespace) -> None:
             )
 
             for n in nodes:
-                node_id = n.get("node_id")
-                ip_port = f"{n.get('ip')}:{n.get('port')}"
-                status = n.get("status")
-                status_fmt = f"[green]{status}[/]" if status == "ALIVE" else f"[red]{status}[/]"
-                verified = "[green]Yes[/]" if n.get("soul_verified") else "[yellow]No[/]"
+                caps_payload = n.get("capabilities", {})
+                caps_str = _as_str(caps_payload, "{}")
+                if isinstance(caps_payload, str):
+                    try:
+                        caps_json = _as_object_dict(json.loads(caps_payload))
+                        worker_caps = _as_str_list(caps_json.get("workers"))
+                        caps_str = ", ".join(worker_caps) if worker_caps else str(caps_json)
+                    except (json.JSONDecodeError, ValueError, TypeError):
+                        caps_str = caps_payload
+                elif isinstance(caps_payload, dict):
+                    worker_caps = _as_str_list(caps_payload.get("workers"))
+                    caps_str = ", ".join(worker_caps) if worker_caps else str(caps_payload)
 
-                try:
-                    caps = json.loads(n.get("capabilities", "{}"))
-                    caps_str = ", ".join(caps.get("workers", []))
-                    if not caps_str:
-                        caps_str = str(caps)
-                except (json.JSONDecodeError, ValueError, TypeError):  # non-JSON capabilities field
-                    caps_str = str(n.get("capabilities"))
-
-                table.add_row(node_id, ip_port, status_fmt, verified, caps_str)
+                node = _SwarmNodeRecord(
+                    node_id=_as_str(n.get("node_id"), "—"),
+                    ip_port=f"{_as_str(n.get('ip'), '—')}:{_as_str(n.get('port'), '—')}",
+                    status=_as_str(n.get("status"), "UNKNOWN"),
+                    soul_verified=bool(n.get("soul_verified")),
+                    capabilities_display=caps_str,
+                )
+                status_fmt = (
+                    f"[green]{node.status}[/]"
+                    if node.status == "ALIVE"
+                    else f"[red]{node.status}[/]"
+                )
+                verified = "[green]Yes[/]" if node.soul_verified else "[yellow]No[/]"
+                table.add_row(
+                    node.node_id,
+                    node.ip_port,
+                    status_fmt,
+                    verified,
+                    node.capabilities_display,
+                )
 
             Console().print(table)
         else:
-            print_error(result.get("message", "Failed to retrieve nodes"))
+            print_error(_as_str(result.get("message"), "Failed to retrieve nodes"))
             print_info("Try: bos daemon start — or verify BOS_GATEWAY_URL is reachable")
             sys.exit(EXIT_ERROR)
 
@@ -1191,23 +1305,24 @@ def handle_dashboard(args: argparse.Namespace) -> None:
 def handle_results_list(args: argparse.Namespace) -> None:
     """Show a table of all execution results."""
 
-    results = []
+    results: list[_ExecutionResultRecord] = []
 
     # Primary: try daemon BOS URI
     try:
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
-            results = resp.get("data", [])
+            results = [_normalize_result_record(item) for item in _as_object_list(resp.get("data"))]
     except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
         pass
 
     # Fallback: import ResultBus directly
     if not results:
         try:
-            from organs.D_Execution.organs.engine.result_bus import ResultBus  # type: ignore
+            from organs.D_Execution.organs.engine.result_bus import ResultBus
 
             rb = ResultBus()
-            results = rb.list_results() if hasattr(rb, "list_results") else []
+            if hasattr(rb, "list_results"):
+                results = [_normalize_result_record(item) for item in rb.list_results()]
         except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
             pass
 
@@ -1220,15 +1335,14 @@ def handle_results_list(args: argparse.Namespace) -> None:
         ["Task ID", "Worker ID", "Success", "Quality Score", "Timestamp"],
     )
     for r in results:
-        task_id = r.get("task_id", "—")
-        worker_id = r.get("worker_id", "—")
-        success = r.get("success", r.get("status") == "success")
-        success_fmt = "[green]✓[/]" if success else "[red]✗[/]"
-        quality = r.get("quality_score", r.get("quality", "—"))
-        quality_str = f"{quality:.2f}" if isinstance(quality, (int, float)) else str(quality)
-        # Use eu_consumed as timestamp proxy when created_at absent
-        ts = r.get("timestamp", r.get("created_at", r.get("eu_consumed", "—")))
-        table.add_row(task_id, worker_id, success_fmt, quality_str, str(ts))
+        success_fmt = "[green]✓[/]" if r.success else "[red]✗[/]"
+        table.add_row(
+            r.task_id or "—",
+            r.worker_id or "—",
+            success_fmt,
+            r.quality_display,
+            r.timestamp_display,
+        )
 
     console.print(table)
 
@@ -1236,24 +1350,24 @@ def handle_results_list(args: argparse.Namespace) -> None:
 def handle_results_show(args: argparse.Namespace) -> None:
     """Show aggregated report for a specific task_id using ResultAggregator."""
     task_id = args.task_id
-    raw_results = []
+    raw_results: list[_ExecutionResultRecord] = []
 
     def _project_orchestration_metadata(
-        records: list[dict[str, object]],
+        records: list[_ExecutionResultRecord],
     ) -> dict[str, dict[str, str]]:
         projected: dict[str, dict[str, str]] = {}
         for record in records:
-            worker_id = str(record.get("worker_id", ""))
+            worker_id = record.worker_id
             if not worker_id:
                 continue
             metadata = {
-                "orchestration_id": str(record.get("orchestration_id", "")),
-                "orchestration_target": str(record.get("orchestration_target", "")),
-                "orchestration_goal": str(record.get("orchestration_goal", "")),
-                "control_plane": str(record.get("control_plane", "")),
-                "controller_session_id": str(record.get("controller_session_id", "")),
-                "controller_node_id": str(record.get("controller_node_id", "")),
-                "governance_status": str(record.get("governance_status", "")),
+                "orchestration_id": record.orchestration_id,
+                "orchestration_target": record.orchestration_target,
+                "orchestration_goal": record.orchestration_goal,
+                "control_plane": record.control_plane,
+                "controller_session_id": record.controller_session_id,
+                "controller_node_id": record.controller_node_id,
+                "governance_status": record.governance_status,
             }
             if any(metadata.values()):
                 projected[worker_id] = {k: v for k, v in metadata.items() if v}
@@ -1263,87 +1377,29 @@ def handle_results_show(args: argparse.Namespace) -> None:
     try:
         resp = bos_call("bos://execution/results/list")
         if resp.get("status") == "success":
-            raw_results = resp.get("data", [])
+            raw_results = [_normalize_result_record(item) for item in _as_object_list(resp.get("data"))]
     except (AttributeError, DaemonConnectionError, KeyError, OSError, TypeError, ValueError):
         pass
 
     # Fallback: ResultBus
     if not raw_results:
         try:
-            from organs.D_Execution.organs.engine.result_bus import ResultBus  # type: ignore
+            from organs.D_Execution.organs.engine.result_bus import ResultBus
 
             rb = ResultBus()
-            raw_results = rb.list_results() if hasattr(rb, "list_results") else []
+            if hasattr(rb, "list_results"):
+                raw_results = [_normalize_result_record(item) for item in rb.list_results()]
         except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
             pass
 
-    matches = [r for r in raw_results if r.get("task_id") == task_id]
+    matches = [r for r in raw_results if r.task_id == task_id]
 
     if not matches:
         print_error(f"No results found for task_id: {task_id}")
         print_info("Use 'bos results list' to see available results.")
         return
 
-    # ── Convert dict records → TaskResult-compatible objects ─────────────────
-    # ResultAggregator only uses duck-typed attribute access, so a simple
-    # namespace is sufficient when the full nucleus.interfaces.swarm import
-    # is unavailable in the CLI context.
-    try:
-        from nucleus.Z_Spore.interfaces.swarm import TaskResult as _TaskResult  # type: ignore
-
-        def _to_task_result(d: dict[str, object]) -> object:
-            return _TaskResult(
-                task_id=d.get("task_id", ""),
-                worker_id=d.get("worker_id", ""),
-                success=bool(d.get("success", d.get("status") == "success")),
-                output=str(d.get("output", d.get("result", d.get("data", "")))),
-                eu_consumed=float(d.get("eu_consumed", 0.0)),
-                duration_s=float(d.get("duration_s", d.get("duration", 0.0))),
-                quality_score=float(d.get("quality_score", d.get("quality", 0.0))),
-                error=str(d.get("error", "")),
-                orchestration_id=str(d.get("orchestration_id", "")),
-                orchestration_target=str(d.get("orchestration_target", "")),
-                orchestration_goal=str(d.get("orchestration_goal", "")),
-                control_plane=str(d.get("control_plane", "")),
-                controller_session_id=str(d.get("controller_session_id", "")),
-                controller_node_id=str(d.get("controller_node_id", "")),
-                governance_status=str(d.get("governance_status", "")),
-                governance_history=(
-                    [item for item in d.get("governance_history", []) if isinstance(item, dict)]
-                    if isinstance(d.get("governance_history", []), list)
-                    else []
-                ),
-            )
-
-    except ImportError:
-        import types
-
-        def _to_task_result(d: dict[str, object]) -> object:  # type: ignore[misc]
-            ns = types.SimpleNamespace(
-                task_id=d.get("task_id", ""),
-                worker_id=d.get("worker_id", ""),
-                success=bool(d.get("success", d.get("status") == "success")),
-                output=str(d.get("output", d.get("result", d.get("data", "")))),
-                eu_consumed=float(d.get("eu_consumed", 0.0)),
-                duration_s=float(d.get("duration_s", d.get("duration", 0.0))),
-                quality_score=float(d.get("quality_score", d.get("quality", 0.0))),
-                error=str(d.get("error", "")),
-                orchestration_id=str(d.get("orchestration_id", "")),
-                orchestration_target=str(d.get("orchestration_target", "")),
-                orchestration_goal=str(d.get("orchestration_goal", "")),
-                control_plane=str(d.get("control_plane", "")),
-                controller_session_id=str(d.get("controller_session_id", "")),
-                controller_node_id=str(d.get("controller_node_id", "")),
-                governance_status=str(d.get("governance_status", "")),
-                governance_history=(
-                    [item for item in d.get("governance_history", []) if isinstance(item, dict)]
-                    if isinstance(d.get("governance_history", []), list)
-                    else []
-                ),
-            )
-            return ns
-
-    task_results = [_to_task_result(r) for r in matches]
+    task_results = matches
 
     # ── Aggregate and render via ResultAggregator ─────────────────────────────
     try:
@@ -1382,12 +1438,7 @@ def handle_results_show(args: argparse.Namespace) -> None:
 
         console.print(f"[yellow]⚠ ResultAggregator unavailable ({_exc}), showing raw output[/]")
         for r in matches:
-            output_text = r.get("output", r.get("result", r.get("data", "(no output)")))
-            if isinstance(output_text, dict):
-                output_text = json.dumps(output_text, indent=2)
-            else:
-                output_text = str(output_text)
-            console.print(Panel(output_text, title=f"📋 Result: {task_id}", border_style="cyan"))
+            console.print(Panel(r.output_text, title=f"📋 Result: {task_id}", border_style="cyan"))
 
 
 # =============================================================================
@@ -1395,7 +1446,10 @@ def handle_results_show(args: argparse.Namespace) -> None:
 # =============================================================================
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser() -> tuple[
+    argparse.ArgumentParser,
+    argparse._SubParsersAction[argparse.ArgumentParser],
+]:
     # -------------------------------------------------------------------------
     # _BosParser — argparse subclass that surfaces "did you mean?" suggestions
     # when the user types an unknown command.
@@ -1407,8 +1461,7 @@ def build_parser() -> argparse.ArgumentParser:
 
         # Populated after subparsers are registered (see below)
         _valid_commands: list[str] = []
-
-        def error(self, message: str) -> None:  # type: ignore[override]
+        def error(self, message: str) -> None:
             # Try to extract the unknown token from the argparse error string.
             # argparse messages look like: "argument command: invalid choice: 'typo' …"
             unknown = None
@@ -1464,8 +1517,6 @@ def build_parser() -> argparse.ArgumentParser:
         default=False,
         help="Enable verbose output — show stack traces, full error details, and API payloads",
     )
-    # Store verbose on parser so subcommands can read it
-    parser._verbose = False  # type: ignore[attr-defined]
 
     subparsers = parser.add_subparsers(dest="command", required=False)
 
@@ -1473,14 +1524,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Populate did-you-mean list from all registered subcommands
     _BosParser._valid_commands = list(subparsers.choices.keys())
-    parser._subparsers_action = subparsers  # type: ignore[attr-defined]
 
-    return parser
+    return parser, cast("argparse._SubParsersAction[argparse.ArgumentParser]", subparsers)
 
 
 def main() -> None:
-    parser = build_parser()
-    subparsers = parser._subparsers_action  # type: ignore[attr-defined]
+    parser, subparsers = build_parser()
 
     args = parser.parse_args()
 
@@ -1525,7 +1574,8 @@ def main() -> None:
     if args.command == "help":
         from .help_cmd import handle_help
 
-        return handle_help(parser, subparsers, args)
+        handle_help(parser, subparsers, args)
+        return
 
     if args.command == "status":
         handle_bos_status(args)
