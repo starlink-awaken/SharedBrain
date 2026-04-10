@@ -39,7 +39,7 @@ class VoiceResult(BaseModel):
     audio_format: str = Field(
         default="pcm", description="Audio format of the input data"
     )
-    metadata: dict = Field(
+    metadata: dict[str, Any] = Field(
         default_factory=dict, description="Additional provider-specific metadata"
     )
 
@@ -58,7 +58,7 @@ class VoiceConfig(BaseModel):
         default=None, description="Model name or path (for Whisper)"
     )
     timeout_seconds: float = Field(default=30.0, ge=0)
-    metadata: dict = Field(default_factory=dict)
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class VoiceInputProvider(ABC):

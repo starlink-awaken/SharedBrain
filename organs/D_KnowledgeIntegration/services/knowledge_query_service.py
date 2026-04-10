@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import importlib
 import logging
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Protocol, cast
 
 import numpy as np
+import numpy.typing as npt
 
 from organs.D_KnowledgeIntegration.core.exceptions import QueryError
 from organs.D_KnowledgeIntegration.core.interfaces import (
@@ -31,6 +33,43 @@ if TYPE_CHECKING:
 _log = logging.getLogger(__name__)
 
 SIMILARITY_THRESHOLD = 0.3
+NumericArray = npt.NDArray[np.float32] | npt.NDArray[np.float64]
+RowDict = dict[str, object]
+RowMapping = Mapping[str, object]
+MetadataDict = dict[str, object]
+QueryStats = dict[str, object]
+
+
+class VectorAdapter(Protocol):
+    dimension: int
+
+    async def get_embedding(self, text: str) -> NumericArray: ...
+    async def get_embeddings(self, texts: list[str]) -> list[NumericArray]: ...
+    def cosine_similarity(self, vec1: NumericArray, vec2: NumericArray) -> float: ...
+
+
+class VectorAdapterFactory(Protocol):
+    def __call__(self, provider_type: str | None = None) -> VectorAdapter: ...
+
+
+class LegacyEmbeddingEngine(Protocol):
+    def get_embedding(self, text: str) -> NumericArray | None: ...
+
+
+class EmbeddingEngineFactory(Protocol):
+    def __call__(self) -> LegacyEmbeddingEngine: ...
+
+
+class _CursorProtocol(Protocol):
+    def fetchall(self) -> Sequence[RowMapping]: ...
+
+
+class _ConnectionProtocol(Protocol):
+    def execute(self, sql: str, params: Sequence[str]) -> _CursorProtocol: ...
+
+
+class _FactGraphConnectionAccessor(Protocol):
+    def _get_connection(self) -> _ConnectionProtocol: ...
 
 # 尝试导入 D-Harvest embeddings (优先使用)
 try:
@@ -42,16 +81,24 @@ except (ImportError, AttributeError):
 
 # 尝试导入 VectorSearchAdapter (新的统一适配器)
 try:
-    from .vector_search_adapter import VectorSearchAdapter
+    from .vector_search_adapter import VectorSearchAdapter as _VectorSearchAdapter
+
+    VectorSearchAdapter: VectorAdapterFactory | None = cast(
+        VectorAdapterFactory,
+        _VectorSearchAdapter,
+    )
     HAS_VECTOR_ADAPTER = True
 except (ImportError, AttributeError):
-    VectorSearchAdapter = None  # type: ignore[assignment]
+    VectorSearchAdapter = None
     HAS_VECTOR_ADAPTER = False
 
 # 回退到旧的 EmbeddingEngine
 try:
     _embedding_module = importlib.import_module("organs.D_Memory.organs.embedding_engine")
-    EmbeddingEngine = _embedding_module.EmbeddingEngine
+    EmbeddingEngine: EmbeddingEngineFactory | None = cast(
+        EmbeddingEngineFactory,
+        _embedding_module.EmbeddingEngine,
+    )
     HAS_EMBEDDING = True
 except (ImportError, AttributeError):
     EmbeddingEngine = None
@@ -76,13 +123,15 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             factgraph: FactGraph实例
         """
         self._fg = factgraph
-        self._stats = {
+        self._stats: dict[str, int] = {
             "total_queries": 0,
             "semantic_queries": 0,
             "triple_queries": 0,
             "subject_queries": 0,
             "errors": 0,
         }
+        self._vector_adapter: VectorAdapter | None = None
+        self._use_vector_adapter = False
         self._embedding_engine = self._create_embedding_engine()
 
     async def query_knowledge(
@@ -151,7 +200,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
 
         return self._semantic_keyword_search(query_text, limit, time_window_hours)
 
-    def _create_embedding_engine(self) -> Any | None:
+    def _create_embedding_engine(self) -> VectorAdapter | LegacyEmbeddingEngine | None:
         """
         初始化 Embedding 引擎
 
@@ -275,7 +324,8 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         if self._embedding_engine is None:
             return []
 
-        query_vector = self._embedding_engine.get_embedding(query_text)
+        legacy_engine = cast(LegacyEmbeddingEngine, self._embedding_engine)
+        query_vector = legacy_engine.get_embedding(query_text)
         if query_vector is None:
             _log.warning(
                 "EmbeddingEngine returned no query embedding; falling back to keyword search"
@@ -286,7 +336,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         scored_triples: list[tuple[float, KnowledgeTriple]] = []
         for row in candidates or []:
             triple_text = self._build_triple_text(row)
-            triple_vector = self._embedding_engine.get_embedding(triple_text)
+            triple_vector = legacy_engine.get_embedding(triple_text)
             if triple_vector is None:
                 continue
 
@@ -372,7 +422,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
                 "source_node_id FROM fact_triples WHERE " + where
             )
 
-            conn = self._fg._get_connection()
+            conn = cast(_FactGraphConnectionAccessor, self._fg)._get_connection()
             cursor = conn.execute(sql, params)
             rows = [dict(row) for row in cursor.fetchall()]
         except (OSError, ValueError, KeyError, RuntimeError) as e:
@@ -384,17 +434,22 @@ class KnowledgeQueryService(IKnowledgeQueryService):
 
         # Score each row by keyword match count + recency boost
         now = datetime.now(UTC)
-        scored: list[tuple[float, dict]] = []
+        scored: list[tuple[float, RowDict]] = []
         for row in rows:
-            text_blob = f"{row.get('sub', '')} {row.get('pred', '')} {row.get('obj', '')}".lower()
+            text_blob = (
+                f"{self._get_row_text(row, 'sub', 'subject')} "
+                f"{self._get_row_text(row, 'pred', 'predicate')} "
+                f"{self._get_row_text(row, 'obj', 'object')}"
+            ).lower()
             match_count = sum(1 for kw in keywords if kw.lower() in text_blob)
             score = match_count / len(keywords)
 
             # Recency boost: newer facts score higher (0.0-0.3 bonus)
             ts_val = row.get("timestamp")
-            if ts_val is not None:
+            timestamp_value = self._coerce_float(ts_val)
+            if timestamp_value is not None:
                 try:
-                    age_hours = (now.timestamp() - float(ts_val)) / 3600
+                    age_hours = (now.timestamp() - timestamp_value) / 3600
                     recency_bonus = max(0.0, 0.3 * (1.0 - age_hours / 8760))
                 except (ValueError, TypeError):
                     recency_bonus = 0.0
@@ -467,7 +522,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             return []
 
     def _parse_query_results(
-        self, results: list[dict] | None, time_window_hours: int | None = None
+        self, results: Sequence[RowMapping] | None, time_window_hours: int | None = None
     ) -> list[KnowledgeTriple]:
         """解析FactGraph查询结果"""
         if not results:
@@ -485,20 +540,20 @@ class KnowledgeQueryService(IKnowledgeQueryService):
 
         return triples
 
-    def _parse_federated_results(self, results: list[dict] | None) -> list[KnowledgeTriple]:
+    def _parse_federated_results(self, results: Sequence[RowMapping] | None) -> list[KnowledgeTriple]:
         """解析federated_query结果"""
         if not results:
             return []
 
-        triples = []
+        triples: list[KnowledgeTriple] = []
         for row in results:
             try:
                 # FactGraph 返回字段: sub, pred, obj
                 triples.append(
                     KnowledgeTriple(
-                        subject=row.get("sub") or row.get("subject", ""),
-                        predicate=row.get("pred") or row.get("predicate", ""),
-                        obj=row.get("obj") or row.get("object", ""),
+                        subject=self._get_row_text(row, "sub", "subject"),
+                        predicate=self._get_row_text(row, "pred", "predicate"),
+                        obj=self._get_row_text(row, "obj", "object"),
                         metadata={"source": row.get("source_node_id", "federated")},
                     )
                 )
@@ -508,18 +563,18 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         return triples
 
     def _build_knowledge_triple(
-        self, row: dict[str, Any], extra_metadata: dict[str, Any] | None = None
+        self, row: RowMapping, extra_metadata: MetadataDict | None = None
     ) -> KnowledgeTriple | None:
         """将FactGraph结果行转换为KnowledgeTriple。"""
         try:
-            sub = row.get("sub") or row.get("subject", "")
-            pred = row.get("pred") or row.get("predicate", "")
-            obj = row.get("obj") or row.get("object", "")
+            sub = self._get_row_text(row, "sub", "subject")
+            pred = self._get_row_text(row, "pred", "predicate")
+            obj = self._get_row_text(row, "obj", "object")
 
             if not sub or not pred:
                 return None
 
-            metadata = {
+            metadata: MetadataDict = {
                 "source": row.get("source_node_id", row.get("source", "unknown")),
                 "timestamp": row.get("timestamp", ""),
             }
@@ -531,14 +586,36 @@ class KnowledgeQueryService(IKnowledgeQueryService):
             _log.debug(f"Failed to build knowledge triple: {e}")
             return None
 
-    def _build_triple_text(self, row: dict[str, Any]) -> str:
+    def _build_triple_text(self, row: RowMapping) -> str:
         """将三元组拼接为向量化文本。"""
-        sub = row.get("sub") or row.get("subject", "")
-        pred = row.get("pred") or row.get("predicate", "")
-        obj = row.get("obj") or row.get("object", "")
+        sub = self._get_row_text(row, "sub", "subject")
+        pred = self._get_row_text(row, "pred", "predicate")
+        obj = self._get_row_text(row, "obj", "object")
         return f"{sub} {pred} {obj}"
 
-    def _cosine_similarity(self, vec1: np.ndarray, vec2: np.ndarray) -> float:
+    def _get_row_text(self, row: RowMapping, primary_key: str, fallback_key: str) -> str:
+        """Read a textual field from heterogeneous FactGraph row mappings."""
+        value = row.get(primary_key) or row.get(fallback_key, "")
+        if value is None:
+            return ""
+        if isinstance(value, str):
+            return value
+        return str(value)
+
+    def _coerce_float(self, value: object) -> float | None:
+        """Best-effort numeric coercion for timestamp-ish values."""
+        if value is None:
+            return None
+        if isinstance(value, (int, float)):
+            return float(value)
+        if isinstance(value, str):
+            try:
+                return float(value)
+            except ValueError:
+                return None
+        return None
+
+    def _cosine_similarity(self, vec1: NumericArray, vec2: NumericArray) -> float:
         """计算两个向量的余弦相似度。"""
         try:
             norm1 = np.linalg.norm(vec1)
@@ -557,10 +634,10 @@ class KnowledgeQueryService(IKnowledgeQueryService):
         filtered: list[KnowledgeTriple] = []
 
         for triple in triples:
-            ts_str = triple.metadata.get("timestamp", "")
-            if ts_str:
+            ts_value = triple.metadata.get("timestamp")
+            if isinstance(ts_value, str) and ts_value:
                 try:
-                    ts = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+                    ts = datetime.fromisoformat(ts_value.replace("Z", "+00:00"))
                     age_hours = (now - ts).total_seconds() / 3600
                     if age_hours <= hours:
                         filtered.append(triple)
@@ -571,7 +648,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
 
         return filtered
 
-    def get_query_stats(self) -> dict[str, Any]:
+    def get_query_stats(self) -> QueryStats:
         """获取查询统计信息"""
         return {
             "total_queries": self._stats["total_queries"],

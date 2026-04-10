@@ -54,6 +54,26 @@ python3 demos/reproduce_zeta_3.py
 - ✅ **E2E Full-Chain Validation** — 58/58 steps verified end-to-end
 - 🎬 **Streamlined Demo Suite** — 14 categories, 132 scripts, ~12s execution
 
+### Capability Maturity Snapshot
+
+SharedBrain should be read as a **runtime-first constitutional swarm OS**: the CLI → daemon/control plane → `bos://` routing → execution/swarm/workers chain is the current operational center of gravity. Broader surfaces exist at mixed maturity and should not be read as equivalent to the runtime core.
+
+| Capability slice | Maturity | Current framing |
+|---|---|---|
+| CLI | **core** | Primary operator surface with broad command coverage |
+| Daemon / control plane | **core** | Stable runtime entrypoint for orchestration, lifecycle, and supervision |
+| BOS URI routing | **core** | Canonical addressing and cross-domain invocation model |
+| Execution / swarm / workers | **core** | Main execution substrate for workflows, agents, and distributed work |
+| Federation / mesh / gateway | **mature** | Strong multi-node routing and gateway posture, but broader mesh ambitions remain progressive |
+| Memory / knowledge / harvest | **mature** | Persistent memory and knowledge pipeline are real platform capabilities |
+| Economy / resource governance | **mature** | EU/resource controls are part of the operating model, not a UI-only concept |
+| Immunity / security / audit | **mature** | Self-healing, quarantine, and audit/security controls are established system functions |
+| Governance / approvals | **usable-but-narrow** | Constitutional and approval mechanisms are present, but concentrated in defined governance paths |
+| Observability / dashboard | **usable-but-narrow** | Monitoring is operational; richer dashboard and topology surfaces are narrower than core runtime paths |
+| Continuity / session | **emerging** | Continuity, sync, migration, and recovery are active system seams, not yet equal to core runtime maturity |
+| Extensions / plugins / MCP | **emerging** | Important extensibility direction with real hooks, still uneven across ecosystem depth |
+| Frontend / demos / experimental surfaces | **experimental** | Demo, dashboard-adjacent, and other experiential surfaces are intentionally not equivalent to runtime-core maturity |
+
 ### v10.0.0 Advanced Features
 
 - 🧠 **Semantic Caching** — Embedding-based similarity matching for intelligent intent caching
@@ -127,7 +147,7 @@ bin/bos version
 ```bash
 ./bin/bos init          # 初始化本地生命种子
 ./bin/bos daemon start  # 启动 B-OS 联邦守护进程
-./bin/bos monitor       # 开启全域神经拓扑看板
+./bin/bos dashboard     # 打开实时运维看板
 ```
 
 ### First Steps

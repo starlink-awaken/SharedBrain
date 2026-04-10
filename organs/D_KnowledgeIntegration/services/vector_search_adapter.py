@@ -22,11 +22,17 @@ import hashlib
 import importlib
 import logging
 import time
-from typing import Any, Protocol
+from collections.abc import Sequence
+from typing import Protocol, cast
 
 import numpy as np
+import numpy.typing as npt
 
 _log = logging.getLogger(__name__)
+
+Float32Array = npt.NDArray[np.float32]
+StatsValue = object
+StatsDict = dict[str, StatsValue]
 
 # 默认配置
 DEFAULT_DIMENSION = 1536
@@ -37,7 +43,11 @@ MAX_CACHE_SIZE = 10000
 class EmbeddingProvider(Protocol):
     dimension: int
 
-    async def embed(self, texts: list[str]) -> list[list[float]]: ...
+    async def embed(self, texts: list[str]) -> Sequence[Sequence[float]]: ...
+
+
+class EmbeddingProviderFactory(Protocol):
+    def __call__(self, provider_type: str | None = None) -> EmbeddingProvider: ...
 
 
 class EmbeddingCache:
@@ -46,7 +56,7 @@ class EmbeddingCache:
     def __init__(self, ttl_seconds: int = CACHE_TTL_SECONDS, max_size: int = MAX_CACHE_SIZE):
         self.ttl_seconds = ttl_seconds
         self.max_size = max_size
-        self._cache: dict[str, tuple[np.ndarray, float]] = {}
+        self._cache: dict[str, tuple[Float32Array, float]] = {}
         self._access_times: dict[str, float] = {}
         self._hits = 0
         self._misses = 0
@@ -54,7 +64,7 @@ class EmbeddingCache:
     def _hash_key(self, text: str) -> str:
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
-    def get(self, text: str) -> np.ndarray | None:
+    def get(self, text: str) -> Float32Array | None:
         key = self._hash_key(text)
         if key not in self._cache:
             self._misses += 1
@@ -74,7 +84,7 @@ class EmbeddingCache:
         self._hits += 1
         return embedding
 
-    def set(self, text: str, embedding: np.ndarray) -> None:
+    def set(self, text: str, embedding: Float32Array) -> None:
         key = self._hash_key(text)
 
         # LRU 驱逐
@@ -93,7 +103,7 @@ class EmbeddingCache:
         self._cache.clear()
         self._access_times.clear()
 
-    def get_stats(self) -> dict[str, Any]:
+    def get_stats(self) -> StatsDict:
         total = self._hits + self._misses
         hit_rate = (self._hits / total * 100) if total > 0 else 0.0
         return {
@@ -142,7 +152,7 @@ class VectorSearchAdapter:
         self._initialized = False
 
         # 统计
-        self._stats = {
+        self._stats: dict[str, int] = {
             "total_embeddings": 0,
             "cache_hits": 0,
             "provider_errors": 0,
@@ -171,7 +181,7 @@ class VectorSearchAdapter:
         try:
             # 尝试导入 D-Harvest embeddings
             embeddings_mod = importlib.import_module("organs.D_Harvest.embeddings")
-            create_provider = embeddings_mod.create_provider
+            create_provider = cast(EmbeddingProviderFactory, embeddings_mod.create_provider)
 
             provider = create_provider(provider_type=self._provider_type)
             self._provider = provider
@@ -192,7 +202,7 @@ class VectorSearchAdapter:
             self._stats["provider_errors"] += 1
             return None
 
-    def _fallback_embedding(self, text: str) -> np.ndarray:
+    def _fallback_embedding(self, text: str) -> Float32Array:
         """
         降级 embedding：使用确定性 hash 生成向量
 
@@ -221,7 +231,7 @@ class VectorSearchAdapter:
 
         return vec
 
-    async def get_embedding(self, text: str) -> np.ndarray:
+    async def get_embedding(self, text: str) -> Float32Array:
         """
         获取文本的嵌入向量
 
@@ -251,7 +261,7 @@ class VectorSearchAdapter:
             try:
                 embeddings = await provider.embed([text])
                 if embeddings and len(embeddings) > 0:
-                    vec = np.array(embeddings[0], dtype=np.float32)
+                    vec = np.asarray(embeddings[0], dtype=np.float32)
 
                     # 缓存结果
                     if self._cache is not None:
@@ -273,7 +283,7 @@ class VectorSearchAdapter:
 
         return vec
 
-    async def get_embeddings(self, texts: list[str]) -> list[np.ndarray]:
+    async def get_embeddings(self, texts: list[str]) -> list[Float32Array]:
         """
         批量获取嵌入向量
 
@@ -293,9 +303,9 @@ class VectorSearchAdapter:
                 # 批量调用提供商
                 embeddings = await provider.embed(texts)
                 if embeddings and len(embeddings) == len(texts):
-                    results = []
+                    results: list[Float32Array] = []
                     for text, vec in zip(texts, embeddings, strict=False):
-                        arr = np.array(vec, dtype=np.float32)
+                        arr = np.asarray(vec, dtype=np.float32)
                         if self._cache is not None:
                             self._cache.set(text, arr)
                         results.append(arr)
@@ -306,15 +316,15 @@ class VectorSearchAdapter:
                 self._stats["provider_errors"] += 1
 
         # 逐个处理（使用缓存 + 降级）
-        results = []
+        fallback_results: list[Float32Array] = []
         for text in texts:
-            vec = await self.get_embedding(text)
-            results.append(vec)
+            embedding = await self.get_embedding(text)
+            fallback_results.append(embedding)
 
-        return results
+        return fallback_results
 
     def cosine_similarity(
-        self, vec1: np.ndarray, vec2: np.ndarray
+        self, vec1: Float32Array, vec2: Float32Array
     ) -> float:
         """
         计算余弦相似度
@@ -374,7 +384,7 @@ class VectorSearchAdapter:
         scored.sort(key=lambda x: x[1], reverse=True)
         return scored[:top_k]
 
-    def get_stats(self) -> dict[str, Any]:
+    def get_stats(self) -> StatsDict:
         """获取统计信息"""
         cache_stats = self._cache.get_stats() if self._cache else {}
 

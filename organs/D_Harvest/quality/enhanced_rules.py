@@ -17,16 +17,19 @@
 from __future__ import annotations
 
 import logging
+import math
 import re
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 try:
     from ..extractors.base import StructuredKnowledge
+    from .gate import IQualityRule
 except ImportError:
     from organs.D_Harvest.extractors.base import StructuredKnowledge
+    from organs.D_Harvest.quality.gate import IQualityRule
 
 if TYPE_CHECKING:
     pass
@@ -73,9 +76,9 @@ class UsageStats:
 class UsageTracker:
     """使用频率跟踪器"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._stats: dict[str, UsageStats] = {}
-        self._storage_path = None  # 可选持久化路径
+        self._storage_path: str | None = None  # 可选持久化路径
 
     def record_access(self, uri: str, access_type: str = "view") -> None:
         """记录知识访问"""
@@ -193,7 +196,7 @@ class SourceCredibilityRule:
         "dev.to", "habr.com", "juejin.cn",
     }
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.name = "source_credibility"
 
     async def evaluate(self, knowledge: StructuredKnowledge) -> float:
@@ -224,7 +227,7 @@ class ContentCompletenessRule:
     - 包含引用/链接
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.name = "content_completeness"
 
     async def evaluate(self, knowledge: StructuredKnowledge) -> float:
@@ -272,7 +275,7 @@ class UsageFrequencyRule:
     - 用户反馈
     """
 
-    def __init__(self, usage_tracker: UsageTracker | None = None):
+    def __init__(self, usage_tracker: UsageTracker | None = None) -> None:
         self.name = "usage_frequency"
         self._tracker = usage_tracker or get_usage_tracker()
 
@@ -302,7 +305,7 @@ class FreshnessRule:
         "default": 270,  # 默认
     }
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.name = "freshness"
 
     async def evaluate(self, knowledge: StructuredKnowledge) -> float:
@@ -328,7 +331,6 @@ class FreshnessRule:
 
             # 计算新鲜度分数 (指数衰减)
             # 使用 e^(-t/HL) 公式，t=age_days, HL=half_life
-            import math
             freshness = math.exp(-age_days / half_life)
 
             return freshness * 0.3
@@ -348,7 +350,7 @@ class ReferenceQualityRule:
     - 引用格式规范性
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.name = "reference_quality"
 
     async def evaluate(self, knowledge: StructuredKnowledge) -> float:
@@ -395,7 +397,7 @@ class EnhancedQualityGate:
         self,
         usage_tracker: UsageTracker | None = None,
         weights: dict[str, float] | None = None,
-    ):
+    ) -> None:
         """
         初始化增强质量门控
 
@@ -406,7 +408,7 @@ class EnhancedQualityGate:
         self._tracker = usage_tracker or get_usage_tracker()
 
         # 默认权重
-        self.weights = weights or {
+        self.weights: dict[str, float] = weights or {
             "source_credibility": 0.2,  # 来源可信度
             "content_completeness": 0.25,  # 内容完整性
             "usage_frequency": 0.25,  # 使用频率
@@ -415,7 +417,7 @@ class EnhancedQualityGate:
         }
 
         # 初始化规则
-        self.rules = [
+        self.rules: list[IQualityRule] = [
             SourceCredibilityRule(),
             ContentCompletenessRule(),
             UsageFrequencyRule(usage_tracker=self._tracker),
@@ -423,14 +425,14 @@ class EnhancedQualityGate:
             ReferenceQualityRule(),
         ]
 
-    async def evaluate(self, knowledge: StructuredKnowledge) -> dict[str, Any]:
+    async def evaluate(self, knowledge: StructuredKnowledge) -> dict[str, float | bool]:
         """
         综合评估知识质量
 
         Returns:
             包含各维度分数和总分的字典
         """
-        scores = {}
+        scores: dict[str, float | bool] = {}
         total_weighted_score = 0.0
         total_weight = 0.0
 
@@ -471,9 +473,9 @@ class EnhancedQualityGate:
 class _CompatibilityWrapper:
     """将新规则包装为 IQualityRule 接口"""
 
-    def __init__(self, rule: Any):
+    def __init__(self, rule: IQualityRule) -> None:
         self._rule = rule
-        self._name = getattr(rule, "name", rule.__class__.__name__)
+        self._name = rule.name
 
     @property
     def name(self) -> str:
@@ -483,7 +485,7 @@ class _CompatibilityWrapper:
         return await self._rule.evaluate(knowledge)
 
 
-def create_enhanced_rules() -> list:
+def create_enhanced_rules() -> list[IQualityRule]:
     """创建兼容旧接口的增强规则列表"""
     return [
         _CompatibilityWrapper(SourceCredibilityRule()),

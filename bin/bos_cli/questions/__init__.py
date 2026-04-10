@@ -88,6 +88,16 @@ class TutorialStep:
 # ============================================================================
 
 
+def _make_print_action(message: str) -> Callable[[], bool]:
+    """创建打印教程消息的步骤动作。"""
+
+    def _action() -> bool:
+        print(message)
+        return True
+
+    return _action
+
+
 def _step_welcome() -> bool:
     """欢迎与概览"""
     print("""
@@ -279,12 +289,13 @@ def _step_federation_intro() -> bool:
   bos federation status               查看联邦状态
   bos federation ping                 测试节点连通性
 
-特性:
-  • 去中心化节点发现
-  • 跨节点任务协作
-  • EU 跨域结算
-  • 知识联邦共享
+    特性:
+      • 去中心化节点发现
+      • 跨节点任务协作
+      • EU 跨域结算
+      • 知识联邦共享
 """)
+    return True
 
 
 def _step_economy_intro() -> bool:
@@ -302,6 +313,7 @@ EU 规则:
   • Tenant 有 EU 配额上限
   • 联邦节点可跨域结算
 """)
+    return True
 
 
 def _step_advanced_features() -> bool:
@@ -318,6 +330,7 @@ def _step_advanced_features() -> bool:
 
 💡 提示：使用 'bos <command> --help' 查看详细帮助
 """)
+    return True
 
 
 def _step_first_task_demo() -> bool:
@@ -337,6 +350,7 @@ def _step_first_task_demo() -> bool:
 
 这将展示 B-OS 的完整任务执行流程！
 """)
+    return True
 
 
 def _step_cleanup() -> bool:
@@ -488,8 +502,7 @@ DAEMON_TUTORIAL_STEPS: list[TutorialStep] = [
         id="daemon_overview",
         title="守护进程概述",
         description="守护进程在 B-OS 架构中的角色",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🔔 守护进程(daemon)是 B-OS 的核心运行时环境：
 
 架构位置:
@@ -509,8 +522,6 @@ DAEMON_TUTORIAL_STEPS: list[TutorialStep] = [
 健康检查:
   curl http://127.0.0.1:7420/health
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=False,
         success_message="✅ 理解守护进程的架构和职责！",
@@ -519,8 +530,7 @@ DAEMON_TUTORIAL_STEPS: list[TutorialStep] = [
         id="daemon_start_stop",
         title="启动与停止",
         description="学习守护进程的启动、停止和重启",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🔄 守护进程生命周期管理：
 
 启动:
@@ -542,8 +552,6 @@ DAEMON_TUTORIAL_STEPS: list[TutorialStep] = [
 守护进程默认端口: 7420
 可通过 BOS_DAEMON_PORT 环境变量修改。
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=True,
         success_message="✅ 掌握守护进程的生命周期管理！",
@@ -552,8 +560,7 @@ DAEMON_TUTORIAL_STEPS: list[TutorialStep] = [
         id="daemon_troubleshooting",
         title="故障排除",
         description="常见守护进程问题及解决方法",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🔧 常见守护进程问题：
 
 1. 端口被占用:
@@ -573,8 +580,6 @@ DAEMON_TUTORIAL_STEPS: list[TutorialStep] = [
    查看 Worker: bos swarm radar
    系统诊断: bos doctor
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=True,
         success_message="✅ 学会故障排除！",
@@ -591,8 +596,7 @@ SWARM_TUTORIAL_STEPS: list[TutorialStep] = [
         id="swarm_overview",
         title="Swarm 概述",
         description="了解 Swarm 分布式 Worker 池架构",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🐝 Swarm 是 B-OS 的分布式计算网络：
 
 核心组件:
@@ -613,8 +617,6 @@ Worker 生命周期:
   bos swarm nodes   查看 P2P 网络节点
   bos task list     查看任务队列
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=False,
         success_message="✅ 理解 Swarm 架构！",
@@ -623,8 +625,7 @@ Worker 生命周期:
         id="swarm_radar",
         title="使用 Radar 监控",
         description="学习使用 radar 命令监控系统",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 📡 bos swarm radar 命令详解：
 
 bos swarm radar
@@ -644,8 +645,6 @@ State 状态说明:
 
 当 EU 消耗 > 80% 时考虑补充预算！
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=True,
         success_message="✅ 学会使用 Radar 监控！",
@@ -654,8 +653,7 @@ State 状态说明:
         id="swarm_task_flow",
         title="任务提交流程",
         description="完整掌握任务提交到结果的流程",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 📋 完整任务流程：
 
 1. 提交任务:
@@ -680,8 +678,6 @@ State 状态说明:
    --eu-budget   最大 EU 消耗 (默认 100)
    --capability  指定 Worker 能力要求
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=True,
         success_message="✅ 掌握完整任务流程！",
@@ -698,8 +694,7 @@ MEMORY_TUTORIAL_STEPS: list[TutorialStep] = [
         id="memory_overview",
         title="HoloMemory 概述",
         description="了解三层记忆架构",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🧠 HoloMemory 三层记忆架构：
 
 Layer 1: FactGraph (事实图谱)
@@ -722,8 +717,6 @@ Layer 3: SynapseRef (突触索引)
   bos memory stats            记忆统计
   bos memory backup           备份记忆
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=False,
         success_message="✅ 理解三层记忆架构！",
@@ -732,8 +725,7 @@ Layer 3: SynapseRef (突触索引)
         id="memory_query",
         title="FactGraph 查询",
         description="学习如何查询知识图谱",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🔍 FactGraph 查询示例：
 
 基础查询:
@@ -758,8 +750,6 @@ FactGraph API:
 典型关系类型:
   knows, works_at, part_of, uses, depends_on
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=True,
         success_message="✅ 学会 FactGraph 查询！",
@@ -776,8 +766,7 @@ FEDERATION_TUTORIAL_STEPS: list[TutorialStep] = [
         id="federation_overview",
         title="Federation 概述",
         description="了解 P2P 联邦网络架构",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🌐 Federation P2P 联邦网络：
 
 去中心化特性:
@@ -802,8 +791,6 @@ FEDERATION_TUTORIAL_STEPS: list[TutorialStep] = [
   • EU 配额控制
   • 双向 TLS
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=False,
         success_message="✅ 理解 Federation 架构！",
@@ -812,8 +799,7 @@ FEDERATION_TUTORIAL_STEPS: list[TutorialStep] = [
         id="federation_connect",
         title="节点连接与管理",
         description="学习如何连接和管理联邦节点",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🔗 连接联邦节点：
 
 连接命令:
@@ -833,8 +819,6 @@ FEDERATION_TUTORIAL_STEPS: list[TutorialStep] = [
   首次启动可用 --bootstrap 参数:
   bos init --bootstrap node1.example.com:7420
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=True,
         success_message="✅ 掌握节点连接！",
@@ -851,8 +835,7 @@ CONCEPTS_TUTORIAL_STEPS: list[TutorialStep] = [
         id="domains_overview",
         title="B-OS 12域器官概述",
         description="了解B-OS的12个域器官及其职责分工",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🧬 B-OS 12域器官架构：
 
 域器官是B-OS的核心组织单元，每个器官负责特定能力域：
@@ -883,8 +866,6 @@ CONCEPTS_TUTORIAL_STEPS: list[TutorialStep] = [
 
 域器官间通过BOS-URI进行通信。
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=False,
         success_message="✅ 理解12域器官架构！",
@@ -893,8 +874,7 @@ CONCEPTS_TUTORIAL_STEPS: list[TutorialStep] = [
         id="uri_routing",
         title="BOS-URI路由系统",
         description="学习BOS-URI格式和路由机制",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🔗 BOS-URI路由系统：
 
 BOS-URI是B-OS的统一资源标识符，用于域间通信：
@@ -920,8 +900,6 @@ BOS-URI是B-OS的统一资源标识符，用于域间通信：
 
 使用 'bos call <uri>' 可以直接调用BOS-URI！
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=False,
         success_message="✅ 掌握BOS-URI路由系统！",
@@ -930,8 +908,7 @@ BOS-URI是B-OS的统一资源标识符，用于域间通信：
         id="domain_interaction",
         title="域间交互示例",
         description="通过实例学习域器官如何协作",
-        action=lambda: (
-            print("""
+        action=_make_print_action("""
 🔄 域间交互实战示例：
 
 场景：用户提交任务
@@ -962,8 +939,6 @@ BOS-URI是B-OS的统一资源标识符，用于域间通信：
 
 💡 提示：每个命令背后都有多个域器官在协作！
 """),
-            True,
-        ),
         default_accept=True,
         skip_allowed=True,
         success_message="✅ 理解域间交互机制！",

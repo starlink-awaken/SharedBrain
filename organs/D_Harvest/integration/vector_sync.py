@@ -236,6 +236,12 @@ class VectorSyncManager:
                 result.failed_count += batch_result.failed_count
                 result.skipped_count += batch_result.skipped_count
                 result.errors.extend(batch_result.errors)
+                if (
+                    not batch_result.success
+                    or batch_result.failed_count > 0
+                    or len(batch_result.errors) > 0
+                ):
+                    result.success = False
 
                 _log.info(
                     f"[VectorSync] Batch {i // self.batch_size + 1}: "

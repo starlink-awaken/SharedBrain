@@ -68,3 +68,17 @@ async def test_a2a_protocol_send_uses_transport():
     assert msg is not None
 
     unregister_agent("target_agent")
+
+
+@pytest.mark.asyncio
+async def test_a2a_protocol_send_unregistered_target_returns_explicit_undelivered():
+    """Awaited send_request must surface undelivered transport status for unknown targets."""
+    from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol
+
+    protocol = A2AProtocol()
+    result = await protocol.send_request("missing_target_agent", "test.method", {"key": "val"})
+
+    assert result["jsonrpc"] == "2.0"
+    assert result["result"]["status"] == "undelivered"
+    assert result["result"]["target"] == "missing_target_agent"
+    assert "method" not in result

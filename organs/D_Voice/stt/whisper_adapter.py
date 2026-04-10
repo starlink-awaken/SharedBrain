@@ -15,24 +15,61 @@ to preserve privacy.  Falls back gracefully if whisper is unavailable.
 
 from __future__ import annotations
 
+import importlib
 import logging
-from typing import Any
+from collections.abc import Iterable
+from typing import Any, Literal, Protocol, TypedDict, cast
 
+from ..interfaces.base_voice import BaseVoiceInput
 from ..interfaces.voice_io import VoiceConfig, VoiceResult
 
 _log = logging.getLogger(__name__)
 
 WhisperAvailable = True
-_WhisperModel: Any = None
-_fwhisper: Any = None
+_whisper_module: Any | None = None
+_fwhisper_module: Any | None = None
+
+
+class _OpenAIWhisperResult(TypedDict, total=False):
+    text: str
+    confidence: float
+    duration: float
+    language: str
+
+
+class _FasterWhisperSegment(Protocol):
+    text: str
+
+
+class _FasterWhisperInfo(Protocol):
+    language_probability: float
+    duration: float | None
+    language: str | None
+
+
+class _OpenAIWhisperModel(Protocol):
+    def transcribe(
+        self,
+        audio: Any,
+        *,
+        language: str,
+    ) -> _OpenAIWhisperResult: ...
+
+
+class _FasterWhisperModel(Protocol):
+    def transcribe(
+        self,
+        audio: Any,
+        *,
+        language: str,
+        beam_size: int,
+    ) -> tuple[Iterable[_FasterWhisperSegment], _FasterWhisperInfo]: ...
 
 try:
-    import whisper
+    _whisper_module = importlib.import_module("whisper")
 except ImportError:
     try:
-        import faster_whisper as fwhisper
-
-        _fwhisper = fwhisper
+        _fwhisper_module = importlib.import_module("faster_whisper")
     except ImportError:
         _log.warning(
             "Neither 'openai-whisper' nor 'faster-whisper' is installed. "
@@ -41,7 +78,7 @@ except ImportError:
         WhisperAvailable = False
 
 
-class WhisperAdapter:
+class WhisperAdapter(BaseVoiceInput):
     """
     Whisper-based STT adapter with streaming chunk support.
 
@@ -50,9 +87,9 @@ class WhisperAdapter:
     """
 
     def __init__(self, config: VoiceConfig | None = None) -> None:
-        self._config = config or VoiceConfig(provider_type="whisper")
-        self._model: Any = None
-        self._buffer: list[bytes] = []
+        super().__init__(config or VoiceConfig(provider_type="whisper"))
+        self._model: _OpenAIWhisperModel | _FasterWhisperModel | None = None
+        self._backend: Literal["faster_whisper", "openai_whisper", "unavailable"] = "unavailable"
         self._model_loaded = False
         self._load_model()
 
@@ -64,20 +101,37 @@ class WhisperAdapter:
 
         model_name = self._config.model_name or "base.en"
         try:
-            if _fwhisper is not None:
+            if _fwhisper_module is not None:
                 _log.info("Loading faster-whisper model: %s", model_name)
-                self._model = _fwhisper.WhisperModel(
+                whisper_model = getattr(_fwhisper_module, "WhisperModel", None)
+                if whisper_model is None:
+                    _log.error("faster_whisper.WhisperModel is unavailable")
+                    return
+                self._model = cast(
+                    _FasterWhisperModel,
+                    whisper_model(
                     model_name,
                     device="auto",
                     compute_type="int8",
+                    ),
                 )
+                self._backend = "faster_whisper"
             else:
                 _log.info("Loading openai-whisper model: %s", model_name)
-                self._model = whisper.load_model(model_name)
+                if _whisper_module is None:
+                    _log.error("OpenAI Whisper module is unavailable")
+                    return
+                load_model = getattr(_whisper_module, "load_model", None)
+                if not callable(load_model):
+                    _log.error("whisper.load_model is unavailable")
+                    return
+                self._model = cast(_OpenAIWhisperModel, load_model(model_name))
+                self._backend = "openai_whisper"
             self._model_loaded = True
         except Exception as exc:  # noqa: BLE001
             _log.error("Failed to load Whisper model '%s': %s", model_name, exc)
             self._model_loaded = False
+            self._backend = "unavailable"
 
     def transcribe(self, audio_data: bytes) -> VoiceResult:
         """
@@ -89,18 +143,20 @@ class WhisperAdapter:
         Returns:
             VoiceResult with recognized text.
         """
-        if not self._model_loaded or self._model is None:
+        model = self._model
+        if not self._model_loaded or model is None:
             return VoiceResult(
                 text="",
                 confidence=0.0,
                 language=self._config.language,
+                audio_format=self._config.audio_format,
+                metadata={"provider": "whisper", "backend": self._backend},
             )
 
         try:
-            if _fwhisper is not None:
-
+            if self._backend == "faster_whisper":
                 audio_np = self._bytes_to_np(audio_data)
-                segments, info = self._model.transcribe(
+                segments, info = cast(_FasterWhisperModel, model).transcribe(
                     audio_np,
                     language=self._config.language,
                     beam_size=5,
@@ -108,22 +164,25 @@ class WhisperAdapter:
                 text_parts = [seg.text for seg in segments]
                 return VoiceResult(
                     text="".join(text_parts).strip(),
-                    confidence=info.language_probability,
-                    duration_seconds=info.duration,
-                    language=info.language,
+                    confidence=float(info.language_probability),
+                    duration_seconds=float(info.duration or 0.0),
+                    language=info.language or self._config.language,
+                    audio_format=self._config.audio_format,
+                    metadata={"provider": "whisper", "backend": self._backend},
                 )
             else:
-
                 audio_np = self._bytes_to_np(audio_data)
-                result = self._model.transcribe(
+                result = cast(_OpenAIWhisperModel, model).transcribe(
                     audio_np,
                     language=self._config.language,
                 )
                 return VoiceResult(
-                    text=result["text"].strip(),
-                    confidence=result.get("confidence", 0.0),
-                    duration_seconds=result.get("duration", 0.0),
+                    text=result.get("text", "").strip(),
+                    confidence=float(result.get("confidence", 0.0)),
+                    duration_seconds=float(result.get("duration", 0.0)),
                     language=result.get("language", self._config.language),
+                    audio_format=self._config.audio_format,
+                    metadata={"provider": "whisper", "backend": self._backend},
                 )
         except Exception as exc:  # noqa: BLE001
             _log.exception("Whisper transcription failed: %s", exc)
@@ -131,6 +190,8 @@ class WhisperAdapter:
                 text="",
                 confidence=0.0,
                 language=self._config.language,
+                audio_format=self._config.audio_format,
+                metadata={"provider": "whisper", "backend": self._backend},
             )
 
     def transcribe_chunk(self, audio_chunk: bytes) -> VoiceResult:
@@ -145,11 +206,13 @@ class WhisperAdapter:
         Returns:
             VoiceResult (may be empty if buffering mode is active).
         """
-        self._buffer.append(audio_chunk)
+        self.add_chunk(audio_chunk)
         return VoiceResult(
             text="",
             confidence=0.0,
             language=self._config.language,
+            audio_format=self._config.audio_format,
+            metadata={"provider": "whisper", "backend": self._backend},
         )
 
     def transcribe_buffer(self) -> VoiceResult:
@@ -161,14 +224,16 @@ class WhisperAdapter:
         Returns:
             VoiceResult from combined buffered audio.
         """
-        if not self._buffer:
+        audio_chunks = self.get_audio_chunks()
+        if not audio_chunks:
             return VoiceResult(
                 text="",
                 confidence=0.0,
                 language=self._config.language,
+                audio_format=self._config.audio_format,
+                metadata={"provider": "whisper", "backend": self._backend},
             )
-        combined = b"".join(self._buffer)
-        self._buffer.clear()
+        combined = b"".join(audio_chunks)
         return self.transcribe(combined)
 
     def cleanup(self) -> None:
@@ -177,10 +242,15 @@ class WhisperAdapter:
             del self._model
             self._model = None
             self._model_loaded = False
+            self._backend = "unavailable"
             _log.info("Whisper model unloaded")
 
+    def close(self) -> None:
+        """Release provider resources."""
+        self.cleanup()
+
     @staticmethod
-    def _bytes_to_np(audio_bytes: bytes) -> np.ndarray:
+    def _bytes_to_np(audio_bytes: bytes) -> Any:
         """Convert PCM 16-bit audio bytes to a float32 numpy array."""
         import numpy as np
 

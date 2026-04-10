@@ -9,14 +9,25 @@ Layer: L3
 from __future__ import annotations
 
 import ast
-import importlib.util
 import json
 import logging
 import os
-import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import yaml
+import yaml  # type: ignore[import-untyped]
+
+from organs.D_Immunity.organs.audit_result import AuditResult
+
+if TYPE_CHECKING:
+    class BaseMembrane:
+        metadata_path: str
+        organ_name: str
+        organ_id: str
+
+        def __init__(self, metadata_path: str = "unknown") -> None: ...
+else:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -51,33 +62,6 @@ def _resolve_project_root() -> Path:
         if (candidate / "nucleus" / "Z-Spore" / "init" / "base_membrane.py").exists():
             return candidate
     return Path(__file__).resolve().parents[3]
-
-
-def _load_base_membrane() -> type[object]:
-    root = _resolve_project_root()
-    bm_path = Path(root) / "nucleus" / "Z-Spore" / "init" / "base_membrane.py"
-    spec = importlib.util.spec_from_file_location("_bos_base_membrane", str(bm_path))
-    if spec is None or spec.loader is None:
-        raise ImportError("failed_to_load_base_membrane")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    if not hasattr(mod, "BaseMembrane"):
-        raise ImportError("base_membrane_missing_BaseMembrane")
-    return mod.BaseMembrane
-
-
-BaseMembrane = _load_base_membrane()
-
-current_dir = os.path.dirname(os.path.abspath(__file__))
-ar_path = os.path.join(current_dir, "audit_result.py")
-spec = importlib.util.spec_from_file_location("audit_result", ar_path)
-if spec is None or spec.loader is None:
-    raise ImportError("failed_to_load_audit_result")
-ar_mod = importlib.util.module_from_spec(spec)
-sys.modules["audit_result"] = ar_mod
-spec.loader.exec_module(ar_mod)
-AuditResult = ar_mod.AuditResult
-
 
 class SyntaxAuditor(BaseMembrane):
     """

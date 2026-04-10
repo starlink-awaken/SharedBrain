@@ -51,6 +51,32 @@
 | **Organ** | 业务领域模块（类比生物器官） |
 | **SOUL** | 数字生命宪法，不可变公理与价值观 |
 
+### 1.3 能力成熟度视图
+
+当前更准确的产品化理解是：SharedBrain 的**运行时主链**已经清晰形成——**CLI → daemon / control plane → BOS-URI routing → execution / swarm / workers**。其余平面围绕这条主链展开，但成熟度并不相同；尤其是 frontend、demo 与其他实验性 surface，不应被解读为与 runtime core 同等级。
+
+#### 五级成熟度模型
+
+`core` → `mature` → `usable-but-narrow` → `emerging` → `experimental`
+
+#### 当前能力地图
+
+| 能力链路 | 成熟度 | 当前定位 |
+|----------|--------|----------|
+| CLI | **core** | 系统的首要操作面，命令覆盖广，适合作为默认入口 |
+| daemon / control plane | **core** | 稳定运行时入口，负责生命周期、调度与监督 |
+| BOS URI routing | **core** | 统一寻址与跨域调用协议，是系统的 canonical contract |
+| execution / swarm / workers | **core** | 工作流、Agent 执行、分布式协作的主执行底座 |
+| federation / mesh / gateway | **mature** | 联邦路由与网关能力较强，但更大范围 mesh 愿景仍在推进中 |
+| memory / knowledge / harvest | **mature** | 记忆、知识整合、采集链路已经是平台真实能力 |
+| economy / resource governance | **mature** | EU 与资源治理进入运行时，不只是概念性层面 |
+| immunity / security / audit | **mature** | 自愈、隔离、审计与安全控制已经形成明确系统功能 |
+| governance / approvals | **usable-but-narrow** | 宪法化治理与审批存在，但集中在特定治理流与控制点 |
+| observability / dashboard | **usable-but-narrow** | 观测链路可用，但 dashboard / topology surface 成熟度低于核心运行时 |
+| continuity / session | **emerging** | session、sync、migration、recovery 已成形为 plane，但仍属持续建设带 |
+| extensions / plugins / MCP | **emerging** | 扩展与 MCP 是重要生态方向，当前深度与一致性仍不均衡 |
+| frontend / demos / experimental surfaces | **experimental** | 前端、demo、体验性 surface 用于展示与探索，不代表 runtime core 已同等固化 |
+
 ---
 
 ## 二、核心场景

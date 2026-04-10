@@ -11,7 +11,6 @@ import dataclasses
 import json
 import logging
 import os
-import sqlite3
 import threading
 import time
 import urllib.error
@@ -209,21 +208,32 @@ def tool_ping(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
 def tool_post_result(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     task_id = str(_require(params, "task_id"))
     worker_id = str(_require(params, "worker_id"))
-    if _HAS_RESULT_BUS and _TaskResult is not None and _ResultBus is not None:
-        result = _TaskResult(
-            task_id=task_id,
-            worker_id=worker_id,
-            success=bool(params.get("success", False)),
-            output=str(params.get("output", "")),
-            quality_score=float(params.get("quality_score", 0.0)),
-            eu_consumed=float(params.get("eu_consumed", 0.0)),
-            duration_s=float(params.get("duration_s", 0.0)),
-            error=str(params.get("error", "")),
-        )
-        try:
-            _ResultBus.get_instance().post_result(result)
-        except (OSError, ValueError, sqlite3.Error) as exc:
-            _log.warning("[MCPServer] ResultBus post failed: %s", exc)
+    if not (_HAS_RESULT_BUS and _TaskResult is not None and _ResultBus is not None):
+        return {
+            "accepted": False,
+            "task_id": task_id,
+            "error": "result_bus_unavailable",
+        }
+
+    result = _TaskResult(
+        task_id=task_id,
+        worker_id=worker_id,
+        success=bool(params.get("success", False)),
+        output=str(params.get("output", "")),
+        quality_score=float(params.get("quality_score", 0.0)),
+        eu_consumed=float(params.get("eu_consumed", 0.0)),
+        duration_s=float(params.get("duration_s", 0.0)),
+        error=str(params.get("error", "")),
+    )
+    try:
+        _ResultBus.get_instance().post_result(result)
+    except Exception as exc:  # noqa: BLE001
+        _log.warning("[MCPServer] ResultBus post failed: %s", exc)
+        return {
+            "accepted": False,
+            "task_id": task_id,
+            "error": f"result_bus_delivery_failed: {exc}",
+        }
     return {"accepted": True, "task_id": task_id}
 
 

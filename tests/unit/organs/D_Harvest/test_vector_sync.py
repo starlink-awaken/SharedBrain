@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from organs.D_Harvest.integration.vector_sync import VectorSyncManager
+from organs.D_Harvest.integration.vector_sync import VectorSyncManager, VectorSyncResult
 
 
 class UnsupportedVectorSyncError(RuntimeError):
@@ -127,6 +127,44 @@ async def test_sync_pending_items_returns_failed_result_for_supported_export_err
     stats = manager.get_stats()
     assert stats["total_synced"] == 0
     assert stats["total_failed"] == 0
+    assert stats["last_sync_at"] is not None
+
+
+@pytest.mark.asyncio
+async def test_sync_pending_items_marks_aggregate_failure_when_any_batch_fails() -> None:
+    items = [_make_item(1), _make_item(2), _make_item(3)]
+    store = _KnowledgeStoreStub(items=items)
+    manager = VectorSyncManager(
+        knowledge_store=store,
+        embedding_provider=_EmbeddingProviderStub(),
+        batch_size=2,
+    )
+    batch_calls: list[list[int]] = []
+
+    async def fake_sync_batch(batch: list[dict[str, Any]]) -> VectorSyncResult:
+        batch_ids = [item["id"] for item in batch]
+        batch_calls.append(batch_ids)
+        if batch_ids == [1, 2]:
+            return VectorSyncResult(success=True, synced_count=2)
+        return VectorSyncResult(
+            success=False,
+            failed_count=1,
+            errors=["Batch sync failed: embed failed"],
+        )
+
+    manager._sync_batch = fake_sync_batch  # type: ignore[method-assign]
+
+    result = await manager.sync_pending_items()
+
+    assert batch_calls == [[1, 2], [3]]
+    assert result.success is False
+    assert result.synced_count == 2
+    assert result.failed_count == 1
+    assert result.skipped_count == 0
+    assert result.errors == ["Batch sync failed: embed failed"]
+    stats = manager.get_stats()
+    assert stats["total_synced"] == 2
+    assert stats["total_failed"] == 1
     assert stats["last_sync_at"] is not None
 
 

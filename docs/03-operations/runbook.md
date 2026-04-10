@@ -112,27 +112,23 @@ Constraint: "[!!] Runbook steps must remain operationally actionable"
    ```bash
    kubectl exec -n sharedbrain bos-backup-pod -- ls -lh /backup/ | tail -5
    ```
-## Config Reload (SIGHUP)
+## Config Change Rollout
 
-Reload daemon configuration without a full restart:
+The CLI does not expose `bos daemon reload-config`. To apply config changes safely, restart the
+running deployment and verify the replacement pod becomes healthy.
 
 ```bash
-# Via CLI
-bos daemon reload-config
-
-# Via signal (find PID first)
-BOS_PID=$(kubectl exec -n sharedbrain \
-  $(kubectl get pod -n sharedbrain -l app=sharedbrain-bos -o name | head -1) \
-  -- cat /tmp/bos_daemon.pid 2>/dev/null || echo "")
-
-kubectl exec -n sharedbrain \
-  $(kubectl get pod -n sharedbrain -l app=sharedbrain-bos -o name | head -1) \
-  -- kill -HUP ${BOS_PID}
+kubectl rollout restart deploy/sharedbrain-bos -n sharedbrain
+kubectl rollout status deploy/sharedbrain-bos -n sharedbrain
+kubectl logs -n sharedbrain -l app=sharedbrain-bos --tail=20
 ```
 
-Verify reload via logs:
+For local recovery outside Kubernetes, use the supported daemon lifecycle commands:
 ```bash
-kubectl logs -n sharedbrain -l app=sharedbrain-bos --tail=20 | grep -i "reload\|config"
+bos daemon stop
+bos daemon start
+bos daemon status
+bos daemon logs
 ```
 ## Structured Log Access
 

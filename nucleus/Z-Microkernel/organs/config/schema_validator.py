@@ -351,7 +351,7 @@ class SchemaValidator:
     def _eval_ast_compare(self, node: ast.Compare, context: dict[str, Any]) -> Any:
         """Evaluate a chained comparison node."""
         left = self._eval_ast_node(node.left, context)
-        for op, comparator in zip(node.ops, node.comparators):
+        for op, comparator in zip(node.ops, node.comparators, strict=False):
             right = self._eval_ast_node(comparator, context)
             if not self._apply_ast_comparison(op, left, right):
                 return False
@@ -412,7 +412,7 @@ class SchemaValidator:
                     rule=rule_name,
                 )
         except Exception as e:  # noqa: BLE001
-            result.add_warning(
+            result.add_error(
                 "top_level", f"Rule '{rule_name}' evaluation failed: {e}", rule=rule_name
             )
 

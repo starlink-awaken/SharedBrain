@@ -245,6 +245,52 @@ def test_send_request_no_await_returns_frame():
     assert "id" in frame
 
 
+def test_send_request_await_no_route_returns_explicit_undelivered_result():
+    """Awaited send_request must expose transport failure instead of echoing the request frame."""
+    from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol
+
+    proto = A2AProtocol()
+    delivery_result = proto.send_request("sender-agent", "ghost-agent", "task.execute", {"x": 1})
+
+    async def _await_it():
+        return await delivery_result
+
+    response = _run(_await_it())
+    assert response["jsonrpc"] == "2.0"
+    assert response["id"] == delivery_result["id"]
+    assert response["result"]["status"] == "undelivered"
+    assert response["result"]["target"] == "ghost-agent"
+    assert "method" not in response
+
+
+def test_send_request_await_mocked_undelivered_transport_never_returns_raw_frame():
+    """Awaited send_request must preserve explicit undelivered transport results."""
+    from nucleus.Z_Spore.engine.a2a_protocol import A2AProtocol
+
+    proto = A2AProtocol()
+    delivery_result = proto.send_request("sender-agent", "target-agent", "task.execute", {"x": 1})
+
+    async def _await_it():
+        return await delivery_result
+
+    with patch(
+        "nucleus.Z_Spore.engine.a2a_transport.deliver_frame",
+        new_callable=AsyncMock,
+    ) as mock_deliver:
+        mock_deliver.return_value = {
+            "status": "undelivered",
+            "target": "target-agent",
+            "reason": "simulated-transport-failure",
+        }
+        response = _run(_await_it())
+
+    assert response["jsonrpc"] == "2.0"
+    assert response["id"] == delivery_result["id"]
+    assert response["result"]["status"] == "undelivered"
+    assert response["result"]["reason"] == "simulated-transport-failure"
+    assert "method" not in response
+
+
 # ---------------------------------------------------------------------------
 # bos:// URI routing integration
 # ---------------------------------------------------------------------------
