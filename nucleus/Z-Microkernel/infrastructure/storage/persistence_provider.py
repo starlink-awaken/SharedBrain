@@ -47,13 +47,35 @@ class AsyncDBQueue:
         self.flush_interval = flush_interval
         self._queue = queue.Queue()
         self._stop_event = threading.Event()
+        self._failure_lock = threading.Lock()
+        self._failure: RuntimeError | None = None
         self._worker_thread = threading.Thread(target=self._worker_loop, daemon=True)
         self._worker_thread.start()
         atexit.register(self.shutdown)
 
     def execute_async(self, sql: str, params: tuple):
         """将写入任务放入队列"""
+        self._raise_if_failed()
         self._queue.put((sql, params))
+        self._raise_if_failed()
+
+    def _record_flush_failure(self, error: sqlite3.Error) -> RuntimeError:
+        with self._failure_lock:
+            if self._failure is None:
+                self._failure = RuntimeError(
+                    f"AsyncDBQueue flush failed for {self.db_path}: {error}"
+                )
+            failure = self._failure
+
+        self._stop_event.set()
+        _log.exception("AsyncDBQueue flush failed for %s", self.db_path, exc_info=error)
+        return failure
+
+    def _raise_if_failed(self):
+        with self._failure_lock:
+            failure = self._failure
+        if failure is not None:
+            raise failure
 
     def _worker_loop(self):
         while not self._stop_event.is_set():
@@ -73,23 +95,32 @@ class AsyncDBQueue:
                     self._flush_batch(batch)
             except queue.Empty:
                 continue
+            except RuntimeError:
+                break
 
     def _flush_batch(self, batch: list[tuple[str, tuple]]):
         """批量执行写入"""
         if not batch:
             return
 
+        conn = None
         try:
             conn = PersistenceProvider.get_connection(self.db_path)
             with conn:
                 for sql, params in batch:
                     conn.execute(sql, params)
-            conn.close()
-        except sqlite3.Error:
-            _log.info("⚠️ [AsyncDBQueue] Failed to flush batch to {self.db_path}: {e}")
+        except sqlite3.Error as e:
+            raise self._record_flush_failure(e) from e
+        finally:
+            if conn is not None:
+                conn.close()
 
     def shutdown(self):
         """停止队列并强制刷入剩余数据"""
+        try:
+            atexit.unregister(self.shutdown)
+        except ValueError:
+            pass
         self._stop_event.set()
         if self._worker_thread.is_alive():
             self._worker_thread.join(timeout=2.0)
@@ -101,8 +132,9 @@ class AsyncDBQueue:
                 batch.append(self._queue.get_nowait())
             except queue.Empty:
                 break
-        if batch:
+        if batch and self._failure is None:
             self._flush_batch(batch)
+        self._raise_if_failed()
 
 
 class PersistenceProvider:

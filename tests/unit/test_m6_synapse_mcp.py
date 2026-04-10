@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import asyncio
 import os
+import threading
 import time
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
@@ -27,6 +29,7 @@ _REPO_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2]
 # ---------------------------------------------------------------------------
 # Imports under test
 # ---------------------------------------------------------------------------
+from organs.D_Gateway.organs import mcp_tools  # noqa: E402
 from organs.D_Gateway.organs.node_identity import NodeIdentity  # noqa: E402
 from organs.D_Gateway.organs.synapse_link import (  # noqa: E402
     RemoteNode,
@@ -69,6 +72,14 @@ def remote_node() -> RemoteNode:
         port=7777,
         public_key="cmVtb3RlLXB1YmxpYy1rZXk=",
         display_name="remote",
+    )
+
+
+def _mcp_tool_context() -> mcp_tools.ToolContext:
+    return mcp_tools.ToolContext(
+        data_dir=".",
+        start_time=0.0,
+        file_lock=threading.Lock(),
     )
 
 
@@ -286,6 +297,105 @@ class TestSynapseMCPDispatch:
         }
         assert "synapse/hello" in dispatcher
         assert "synapse/ping" in dispatcher
+
+
+class TestMCPPostResultDelivery:
+    def test_m6_post_result_unavailable_returns_non_success(self, monkeypatch) -> None:
+        """post_result must surface ResultBus unavailability as non-success."""
+        monkeypatch.setattr(mcp_tools, "_HAS_RESULT_BUS", False)
+        monkeypatch.setattr(mcp_tools, "_TaskResult", None)
+        monkeypatch.setattr(mcp_tools, "_ResultBus", None)
+
+        result = mcp_tools.tool_post_result(
+            {"task_id": "task-unavailable", "worker_id": "worker-1"},
+            _mcp_tool_context(),
+        )
+
+        assert result["accepted"] is False
+        assert result["task_id"] == "task-unavailable"
+        assert result["error"] == "result_bus_unavailable"
+
+    def test_m6_post_result_exception_returns_non_success(self, monkeypatch) -> None:
+        """post_result failures must not be reported as accepted."""
+
+        @dataclass
+        class FakeTaskResult:
+            task_id: str
+            worker_id: str
+            success: bool
+            output: str
+            quality_score: float
+            eu_consumed: float
+            duration_s: float
+            error: str
+
+        class FakeBus:
+            def post_result(self, result) -> None:  # noqa: ANN001
+                raise RuntimeError(f"boom for {result.task_id}")
+
+        class FakeResultBus:
+            @staticmethod
+            def get_instance() -> FakeBus:
+                return FakeBus()
+
+        monkeypatch.setattr(mcp_tools, "_HAS_RESULT_BUS", True)
+        monkeypatch.setattr(mcp_tools, "_TaskResult", FakeTaskResult)
+        monkeypatch.setattr(mcp_tools, "_ResultBus", FakeResultBus)
+
+        result = mcp_tools.tool_post_result(
+            {"task_id": "task-fail", "worker_id": "worker-1"},
+            _mcp_tool_context(),
+        )
+
+        assert result["accepted"] is False
+        assert result["task_id"] == "task-fail"
+        assert "result_bus_delivery_failed" in result["error"]
+
+    def test_m6_post_result_success_returns_accepted_true(self, monkeypatch) -> None:
+        """post_result should report success only after ResultBus handoff succeeds."""
+
+        @dataclass
+        class FakeTaskResult:
+            task_id: str
+            worker_id: str
+            success: bool
+            output: str
+            quality_score: float
+            eu_consumed: float
+            duration_s: float
+            error: str
+
+        posted: list[FakeTaskResult] = []
+
+        class FakeBus:
+            def post_result(self, result: FakeTaskResult) -> None:
+                posted.append(result)
+
+        class FakeResultBus:
+            @staticmethod
+            def get_instance() -> FakeBus:
+                return FakeBus()
+
+        monkeypatch.setattr(mcp_tools, "_HAS_RESULT_BUS", True)
+        monkeypatch.setattr(mcp_tools, "_TaskResult", FakeTaskResult)
+        monkeypatch.setattr(mcp_tools, "_ResultBus", FakeResultBus)
+
+        result = mcp_tools.tool_post_result(
+            {
+                "task_id": "task-ok",
+                "worker_id": "worker-1",
+                "success": True,
+                "output": "done",
+                "quality_score": 0.9,
+            },
+            _mcp_tool_context(),
+        )
+
+        assert result == {"accepted": True, "task_id": "task-ok"}
+        assert len(posted) == 1
+        assert posted[0].task_id == "task-ok"
+        assert posted[0].worker_id == "worker-1"
+        assert posted[0].success is True
 
 
 # ===========================================================================

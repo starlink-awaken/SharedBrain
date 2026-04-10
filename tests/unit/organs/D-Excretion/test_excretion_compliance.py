@@ -178,6 +178,22 @@ class TestDistillerDaemonCompliance:
         result = distiller_daemon.call("distill")
         assert isinstance(result, dict)
 
+    def test_handle_distill_reports_success_when_cycle_runs(self, distiller_daemon, monkeypatch):
+        monkeypatch.setattr(distiller_daemon, "run_cycle", lambda: True)
+
+        result = distiller_daemon.call("distill")
+
+        assert result == {"status": "success", "success": True, "distilled": True}
+
+    def test_handle_distill_reports_non_success_when_cycle_does_not_run(
+        self, distiller_daemon, monkeypatch
+    ):
+        monkeypatch.setattr(distiller_daemon, "run_cycle", lambda: False)
+
+        result = distiller_daemon.call("distill")
+
+        assert result == {"status": "error", "success": False, "distilled": False}
+
     def test_source_uses_canonical_ledger_imports(self):
         source = (PROJECT_ROOT / "organs/D-Excretion/organs/distiller_daemon.py").read_text(
             encoding="utf-8"

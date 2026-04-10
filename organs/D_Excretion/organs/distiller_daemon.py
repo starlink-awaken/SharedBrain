@@ -13,7 +13,7 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol, cast
 
 _log = logging.getLogger(__name__)
 
@@ -43,7 +43,25 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def _get_ledger() -> Any | None:
+class _LedgerProtocol(Protocol):
+    def get_balance(self) -> float:
+        ...
+
+    def deduct_eu(
+        self,
+        *,
+        agent_id: str,
+        operation: str,
+        ref_id: str,
+        amount: float,
+    ) -> dict[str, object]:
+        ...
+
+    def credit_eu(self, amount: float, memo: str = "") -> dict[str, object]:
+        ...
+
+
+def _get_ledger() -> _LedgerProtocol | None:
     try:
         energy_module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
     except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
@@ -54,11 +72,11 @@ def _get_ledger() -> Any | None:
     if ledger is None:
         _log.warning("⚠️ [Distiller Daemon] Energy ledger module missing Ledger proxy.")
         return None
-    return ledger
+    return cast(_LedgerProtocol, ledger)
 
 
 def _record_metabolism(
-    ledger: Any,
+    ledger: _LedgerProtocol,
     *,
     action_id: str,
     eu_cost: float,
@@ -88,19 +106,19 @@ def _record_metabolism(
 class DistillerDaemon(BaseMembrane):
     """[!!] 后台蒸馏守护进程：模拟持续的记忆清洗与再浓缩"""
 
-    def __init__(self, agent_id="@Keeper"):
+    def __init__(self, agent_id: str = "@Keeper") -> None:
         super().__init__(metadata_path="organs/D-Excretion/organs/distiller_daemon.py")
         self.agent_id = agent_id
         self.root = Path(project_root)
         self.knowledge_dir = self.root / "D-Excretion/data"
-        self._ledger = None
+        self._ledger: _LedgerProtocol | None = None
 
-    def _get_ledger(self) -> Any:
+    def _get_ledger(self) -> _LedgerProtocol | None:
         if self._ledger is None:
             self._ledger = _get_ledger()
         return self._ledger
 
-    def run_cycle(self):
+    def run_cycle(self) -> bool:
         """[!!] 执行单次知识自愈循环"""
         _log.info("👻 [Distiller Daemon] 唤醒，检查是否有可优化的冗余记忆...")
         ledger = self._get_ledger()
@@ -134,7 +152,9 @@ class DistillerDaemon(BaseMembrane):
 
     def _handle_distill(self, params: dict[str, Any]) -> dict[str, Any]:
         ran = self.run_cycle()
-        return {"status": "success", "success": True, "distilled": ran}
+        if ran:
+            return {"status": "success", "success": True, "distilled": True}
+        return {"status": "error", "success": False, "distilled": False}
 
 
 if __name__ == "__main__":

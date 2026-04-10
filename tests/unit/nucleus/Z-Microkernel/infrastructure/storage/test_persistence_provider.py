@@ -39,6 +39,29 @@ def temp_db_path():
 class TestAsyncDBQueue:
     """Test AsyncDBQueue functionality."""
 
+    @staticmethod
+    def _wait_for_exception(
+        callback, expected_exception, timeout: float = 1.0, interval: float = 0.05
+    ):
+        """Poll until callback raises the expected exception."""
+        deadline = time.time() + timeout
+        last_error = None
+
+        while time.time() < deadline:
+            try:
+                callback()
+            except expected_exception as exc:
+                return exc
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+                break
+            time.sleep(interval)
+
+        if last_error is not None:
+            raise last_error
+
+        pytest.fail(f"{expected_exception.__name__} was not raised within {timeout}s")
+
     def test_init_creates_queue(self, temp_db_path):
         """Test queue initialization."""
         queue = AsyncDBQueue(temp_db_path)
@@ -57,6 +80,10 @@ class TestAsyncDBQueue:
     def test_execute_async_adds_to_queue(self, temp_db_path):
         """Test that execute_async adds tasks to queue."""
         queue = AsyncDBQueue(temp_db_path, batch_size=5, flush_interval=0.1)
+
+        conn = sqlite3.connect(temp_db_path)
+        conn.execute("CREATE TABLE test (id INTEGER)")
+        conn.close()
 
         # Add tasks
         for i in range(3):
@@ -124,6 +151,21 @@ class TestAsyncDBQueue:
         queue = AsyncDBQueue(temp_db_path)
         queue.shutdown()
         queue.shutdown()  # Should not raise
+
+    def test_flush_failure_is_surfaced(self, temp_db_path):
+        """Test flush failure is surfaced to producers and shutdown."""
+        queue = AsyncDBQueue(temp_db_path, batch_size=1, flush_interval=0.05)
+
+        queue.execute_async("INSERT INTO missing_table VALUES (?)", (1,))
+
+        producer_error = self._wait_for_exception(
+            lambda: queue.execute_async("INSERT INTO missing_table VALUES (?)", (2,)),
+            RuntimeError,
+        )
+        assert "flush failed" in str(producer_error).lower()
+
+        with pytest.raises(RuntimeError, match="flush failed"):
+            queue.shutdown()
 
 
 class TestPersistenceProvider:

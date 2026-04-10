@@ -49,7 +49,7 @@ not running, those commands fail with a structured connection error and a startu
 |---|---|
 | `status` | Display holistic system health (offline) |
 | `health` | Verify local CLI readiness and optional daemon reachability (offline-first) |
-| `dashboard` | Launch interactive live TUI dashboard |
+| `dashboard` | Launch the interactive dashboard TUI (`--view`, `--interval`) |
 | `possess` | Load an agent soul and attach a role |
 | `call` | Make a direct BOS-URI call to any subsystem |
 | `task submit` | Submit a new intent to the swarm |
@@ -64,7 +64,7 @@ not running, those commands fail with a structured connection error and a startu
 | **`immunity`** | **B-OS immunity system - agent security and quarantine** |
 | **`genesis`** | **Genesis system management (archetype, ego, spore)** |
 | **`logos`** | **Logos system management (fault tolerance, documentation)** |
-| **`monitoring`** | **Monitoring system management (topology, metrics)** |
+| **`monitoring`** | **Monitoring topology management via subcommands** |
 | **`gateway`** | **Gateway system management (P2P, federation, swarm, healing)** |
 
 ## Command Availability Matrix
@@ -83,31 +83,29 @@ not running, those commands fail with a structured connection error and a startu
 | `swarm nodes` | No | Yes |
 ## bos dashboard
 
-**Description**: Launches a full-screen live TUI (terminal UI) dashboard that auto-refreshes
-every second, showing system status on the left and the swarm worker radar on the right.
+**Description**: Launch Dashboard v2.0, the interactive monitoring and control TUI. This
+command requires the daemon to be running.
 
 **Usage**:
-```
-bin/bos dashboard
+```bash
+bin/bos dashboard [--view <view>] [--interval <seconds>]
 ```
 
-**Options**: None. Press `Ctrl+C` to exit.
+**Options**:
 
-**Example**:
+| Option | Description |
+|---|---|
+| `--view`, `-v` | Initial view: `overview`, `extensions`, `federation`, `economy`, `security`, or `evolution` |
+| `--interval`, `-i` | Refresh interval in seconds |
+
+**Examples**:
 ```bash
 bin/bos dashboard
+bin/bos dashboard --view extensions
+bin/bos dashboard --interval 1.0
 ```
 
-**Output** (full-screen, refreshes at 1 Hz):
-```
-┌─ SharedBrain B-OS Holographic Dashboard ─ System: ACTIVE ─ 14:32:07 ─┐
-│ Subsystems          │ Swarm Radar                                      │
-│ ● D-Execution: ACTIVE│ 🤖 @Sisyphus [ACTIVE]                          │
-│ ● D-Economy: ACTIVE │    EU: ████████░░░░░░░░ 8.2/20.0                │
-│ ● D-Memory: ACTIVE  │ 🤖 @Kiro [ACTIVE]                               │
-│ ● D-Immunity: ACTIVE│    EU: ████░░░░░░░░░░░░ 4.1/20.0                │
-└─────────────────────┴──────────────────────────────────────────────────┘
-```
+> Use `bos dashboard` for the live TUI. Use `bos monitoring ...` for structured topology operations. There is no top-level `bos monitor` command.
 ## bos call
 
 **Description**: Makes a direct call to any BOS-URI endpoint in the system. This is the
@@ -681,10 +679,11 @@ bos logos fault stats                         # Statistics
 
 ### `bos monitoring`
 
-Monitoring system management (topology graph).
+Monitoring topology management. Unlike `bos dashboard`, this command family is for structured
+subcommands rather than the interactive TUI.
 
 ```bash
-bos monitoring <command>
+bos monitoring topology <snapshot|pulse|register> ...
 ```
 
 **Commands**:

@@ -253,8 +253,8 @@ Real-time monitoring with <10ms load time:
 # Open dashboard in browser
 open http://localhost:7420/dashboard-v2/
 
-# Or use the CLI
-bin/bos dashboard open
+# Or use the CLI TUI
+bin/bos dashboard --view overview
 ```
 
 Features:
@@ -268,10 +268,10 @@ Natural language interface for B-OS:
 
 ```bash
 # Start interactive assistant mode
-bin/bos assistant
+bin/bos assistant --interactive
 
 # Or send a single command
-bin/bos assistant ask "What's the status of D-Harvest?"
+bin/bos assistant "What's the status of D-Harvest?"
 ```
 
 Try these commands:

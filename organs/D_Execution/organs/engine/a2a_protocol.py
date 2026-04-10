@@ -70,10 +70,13 @@ class DeliveryResult(dict, BaseMembrane):
         tries delivery tiers in order:
           1. In-process asyncio queue (same-process registered agents)
           2. HTTP POST to a registered remote endpoint (cross-process/cross-node)
-          3. Returns the raw frame when no transport route is found
+          3. Returns explicit undelivered status when no transport route is found
 
-        Never raises; transport errors are best-effort and logged internally.
+        Never raises; transport errors are surfaced as explicit non-success
+        delivery results so awaited callers do not mistake an outbound request
+        frame for a successful delivery.
         """
+        result: dict[str, Any] = {"status": "undelivered", "target": self._target_id}
         try:
             from nucleus.Z_Microkernel.gateways import get_spore_gateway
             spore = get_spore_gateway()
@@ -85,16 +88,28 @@ class DeliveryResult(dict, BaseMembrane):
                 # Fallback: direct import if gateway doesn't have it
                 from nucleus.Z_Spore.engine.a2a_transport import deliver_frame  # noqa: PLC0415
 
-            result = await deliver_frame(self._target_id, dict(self))
-            if result.get("status") == "delivered":
-                return {
-                    "jsonrpc": "2.0",
-                    "result": result,
-                    "id": self.get("id"),
+            delivered_result = await deliver_frame(self._target_id, dict(self))
+            if isinstance(delivered_result, dict):
+                result = delivered_result
+            else:
+                result = {
+                    "status": "undelivered",
+                    "target": self._target_id,
+                    "reason": "invalid-delivery-result",
                 }
-        except (ConnectionError, TimeoutError, OSError):  # noqa: BLE001 — transport is best-effort, never block callers
-            pass
-        return dict(self)
+        except Exception as exc:  # noqa: BLE001 — transport is best-effort, never block callers
+            _log.debug("A2A awaited delivery failed for '%s': %s", self._target_id, exc)
+            result = {
+                "status": "undelivered",
+                "target": self._target_id,
+                "reason": "transport-failure",
+            }
+
+        return {
+            "jsonrpc": "2.0",
+            "result": result,
+            "id": self.get("id"),
+        }
 
 
 # 异常定义

@@ -155,6 +155,48 @@ worker_config:
         assert result.valid is False
         assert any("unique_capabilities" in (e.rule or "") for e in result.errors)
 
+    def test_top_level_rule_eval_failure_invalidates_config(self):
+        """测试顶层规则求值失败会使配置无效"""
+        self.worker_schema_path.write_text(
+            """
+worker_config:
+  required_fields:
+    - name
+    - role
+    - capabilities
+
+  validation_rules:
+    name:
+      type: string
+    role:
+      type: string
+    capabilities:
+      type: array
+      items:
+        type: string
+      min_items: 1
+
+  top_level_rules:
+    - name: "unsupported_expression"
+      description: "使用不支持的表达式"
+      check: "capabilities[0] == 'test.execute'"
+"""
+        )
+        self.validator = SchemaValidator(self.worker_schema_path)
+
+        config = {
+            "name": "test_worker",
+            "role": "@Test",
+            "capabilities": ["test.execute"],
+        }
+
+        result = self.validator.validate_config(config, "worker")
+
+        assert result.valid is False
+        assert any("unsupported_expression" in (e.rule or "") for e in result.errors)
+        assert any("evaluation failed" in e.message for e in result.errors)
+        assert len(result.warnings) == 0
+
     def test_invalid_config_type(self):
         """测试无效配置类型"""
         config = {"name": "test"}
@@ -276,6 +318,38 @@ name: invalid_worker
 
         with pytest.raises(ConfigValidationError):
             loader.load_config("workers/invalid_worker.yaml", "worker")
+
+    def test_load_config_rejects_top_level_rule_eval_failure(self):
+        """测试加载配置时拒绝顶层规则求值失败"""
+        self.schema_path.write_text(
+            """
+worker_config:
+  required_fields:
+    - name
+    - role
+    - capabilities
+
+  validation_rules:
+    name:
+      type: string
+    role:
+      type: string
+    capabilities:
+      type: array
+      items:
+        type: string
+
+  top_level_rules:
+    - name: "unsupported_expression"
+      description: "使用不支持的表达式"
+      check: "capabilities[0] == 'test.execute'"
+"""
+        )
+
+        loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
+
+        with pytest.raises(ConfigValidationError, match="unsupported_expression"):
+            loader.load_config("workers/test_worker.yaml", "worker")
 
     def test_hot_reload(self):
         """测试热重载"""

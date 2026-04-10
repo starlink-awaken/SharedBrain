@@ -58,9 +58,12 @@ class SymphonyProtocolRunner:
                 "❌ [Orchestrator] Master rejected %s: %s", phase_name, result.get("reason")
             )
             return False
-        except (TimeoutError, asyncio.CancelledError) as e:
-            logger.error("⚠️ [Orchestrator] Error during Master approval: %s", e)
-            return True
+        except asyncio.CancelledError:
+            logger.warning("⚠️ [Orchestrator] Master approval cancelled for %s", phase_name)
+            raise
+        except TimeoutError as e:
+            logger.error("⚠️ [Orchestrator] Master approval timed out for %s: %s", phase_name, e)
+            return False
 
     async def execute(self, vision_id: str) -> None:
         _log.info("🎵 [Orchestrator] Running Symphony Protocol for Vision: %s", vision_id)

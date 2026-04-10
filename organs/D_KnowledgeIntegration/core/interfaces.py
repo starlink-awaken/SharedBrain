@@ -13,11 +13,23 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol, cast
 
 if TYPE_CHECKING:
     from organs.D_Memory.organs.fact_graph import FactGraph
+
+MetadataDict = dict[str, Any]
+ServiceStats = dict[str, Any]
+OptimizationProposal = dict[str, Any]
+TaskMessage = Mapping[str, Any]
+
+
+class _ServiceRegistry(Protocol):
+    """Minimal protocol for the organ service registry."""
+
+    def resolve(self, service_name: str, *args: object) -> object: ...
 
 # ============================================================================
 # 数据模型
@@ -31,9 +43,9 @@ class KnowledgeTriple:
     subject: str
     predicate: str
     obj: str
-    metadata: dict[str, Any]
+    metadata: MetadataDict
 
-    def to_tuple(self) -> tuple[str, str, str, dict]:
+    def to_tuple(self) -> tuple[str, str, str, MetadataDict]:
         """转换为元组格式"""
         return (self.subject, self.predicate, self.obj, self.metadata)
 
@@ -47,7 +59,7 @@ class EvolutionPattern:
     facts: list[tuple[str, str, str]]
     confidence: float
     frequency: int
-    source_context: dict[str, Any]
+    source_context: MetadataDict
     extracted_at: float
     validated: bool = False
 
@@ -92,7 +104,7 @@ class IKnowledgeQueryService(ABC):
         pass
 
     @abstractmethod
-    def get_query_stats(self) -> dict[str, Any]:
+    def get_query_stats(self) -> ServiceStats:
         """获取查询统计信息"""
         pass
 
@@ -118,7 +130,7 @@ class IFreshnessManager(ABC):
         pass
 
     @abstractmethod
-    def get_freshness_stats(self) -> dict[str, Any]:
+    def get_freshness_stats(self) -> ServiceStats:
         """获取时效性统计信息"""
         pass
 
@@ -166,7 +178,7 @@ class IBehaviorOptimizer(ABC):
     @abstractmethod
     async def generate_proposals(
         self, target_component: str, patterns: list[EvolutionPattern] | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> list[OptimizationProposal]:
         """
         生成优化提案
 
@@ -190,7 +202,11 @@ class IEnhancedContextInjector(ABC):
 
     @abstractmethod
     async def inject_harvest_context(
-        self, persona: str, task_msg: dict, workspace_path: str, knowledge_query: str | None = None
+        self,
+        persona: str,
+        task_msg: TaskMessage,
+        workspace_path: str,
+        knowledge_query: str | None = None,
     ) -> str:
         """
         生成包含Harvest知识的高保真提示
@@ -212,27 +228,31 @@ class IEnhancedContextInjector(ABC):
 # ============================================================================
 
 
+def _resolve_service(service_name: str, factgraph: FactGraph) -> object:
+    """Resolve a service with a narrow registry protocol."""
+    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
+
+    registry = cast(_ServiceRegistry, get_service_registry())
+    return registry.resolve(service_name, factgraph)
+
+
 def get_knowledge_query_service(
     factgraph: FactGraph, freshness_manager: IFreshnessManager | None = None
 ) -> IKnowledgeQueryService:
     """获取知识查询服务实例。"""
-    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
-    return get_service_registry().resolve("IKnowledgeQueryService", factgraph)
+    return cast(IKnowledgeQueryService, _resolve_service("IKnowledgeQueryService", factgraph))
 
 
 def get_freshness_manager(factgraph: FactGraph) -> IFreshnessManager:
     """获取时效性管理器实例。"""
-    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
-    return get_service_registry().resolve("IFreshnessManager", factgraph)
+    return cast(IFreshnessManager, _resolve_service("IFreshnessManager", factgraph))
 
 
 def get_pattern_extractor(factgraph: FactGraph) -> IPatternExtractor:
     """获取模式提取器实例。"""
-    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
-    return get_service_registry().resolve("IPatternExtractor", factgraph)
+    return cast(IPatternExtractor, _resolve_service("IPatternExtractor", factgraph))
 
 
 def get_behavior_optimizer(factgraph: FactGraph) -> IBehaviorOptimizer:
     """获取行为优化器实例。"""
-    from nucleus.Z_Microkernel.infrastructure.organ_service_registry import get_service_registry
-    return get_service_registry().resolve("IBehaviorOptimizer", factgraph)
+    return cast(IBehaviorOptimizer, _resolve_service("IBehaviorOptimizer", factgraph))
