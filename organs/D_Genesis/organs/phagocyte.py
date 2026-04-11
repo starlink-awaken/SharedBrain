@@ -9,9 +9,14 @@ Layer: L3
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
-from nucleus.Z_Spore.engine.env_resolver import Config
+from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
+from nucleus.Z_Microkernel.gateways import get_spore_gateway
 from organs.D_Genesis.organs.primordial_toolkit import Toolkit
+
+# Canonical runtime source retained behind the microkernel gateway:
+# from nucleus.Z_Spore.engine.env_resolver import Config
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -49,20 +54,32 @@ class Phagocyte(BaseMembrane if BaseMembrane is not object else object):
         if BaseMembrane is not object:
             super().__init__(metadata_path="organs/D-Genesis/organs/phagocyte.py")
         self.agent_id = agent_id
-        self.config = Config
+        self._path_resolver = get_path_resolver()
+        self._spore_gateway = get_spore_gateway()
         self.toolkit = Toolkit
 
+    def _get_root(self) -> Path:
+        config_cls = self._spore_gateway.config()
+        if config_cls is not None:
+            try:
+                return Path(config_cls.get_root())
+            except (AttributeError, OSError, RuntimeError, ValueError):
+                _log.debug("⚠️ [Phagocyte] Spore Config unavailable; using path resolver fallback.")
+
+        return Path(self._path_resolver.get_root())
+
     def ingest_legacy_dir(self, legacy_dir_rel):
-        legacy_path = self.config.get_root() / legacy_dir_rel
+        legacy_path = self._get_root() / legacy_dir_rel
         all_files = [f for f in legacy_path.rglob("*.md") if not f.name.endswith(".bak")]
         _log.info("🦠 [Phagocyte] 开始深度同化任务。资产总数: {len(all_files)}")
         for f in all_files:
             self.digest_file(f)
 
     def digest_file(self, file_path):
-        rel_to_root = str(file_path.relative_to(self.config.get_root()))
+        root = self._get_root()
+        rel_to_root = str(file_path.relative_to(root))
         target_rel = rel_to_root.replace("Z-Core.bak/", "Z-Core/")
-        self.config.get_root() / target_rel
+        root / target_rel
 
         # 解析元数据
         meta = self.toolkit.get_node_metadata(rel_to_root)

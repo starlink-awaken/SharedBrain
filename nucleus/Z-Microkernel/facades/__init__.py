@@ -23,6 +23,12 @@ from nucleus.Z_Microkernel.facades.facade_helpers import (
     with_fallback,
 )
 
+from .gene_package_facade import (
+    GenePackageLike,
+    create_gene_package,
+    deserialize_gene_package,
+    get_gene_package_class,
+)
 from .governance_facade import (
     DecisionResult,
     DecisionStatus,
@@ -30,17 +36,24 @@ from .governance_facade import (
     PermissionCheck,
     get_governance_facade,
 )
+from .market_config_facade import MarketConfigLike, get_market_config
 from .path_resolver_facade import PathResolverFacade, get_path_resolver
 
 __all__ = [
     "DecisionResult",
     "DecisionStatus",
+    "GenePackageLike",
     "GovernanceFacade",
+    "MarketConfigLike",
     "PathResolverFacade",
     "PermissionCheck",
     "check_permission_safe",
+    "create_gene_package",
+    "deserialize_gene_package",
     "get_facade_instance",
+    "get_gene_package_class",
     "get_governance_facade",
+    "get_market_config",
     "get_path_resolver",
     "lazy_import",
     "safe_resolve_db_path",
