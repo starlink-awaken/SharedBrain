@@ -88,6 +88,19 @@ class PathResolverFacade:
             self._project_root = Path(__file__).parent.parent.parent.parent
         return self._project_root
 
+    def get_root(self) -> Path:
+        """Compatibility alias for callers expecting PathResolver.get_root()."""
+        resolver = self._get_resolver()
+        if resolver is not None:
+            try:
+                if hasattr(resolver, 'get_root'):
+                    result = resolver.get_root()
+                    return Path(result)
+            except (AttributeError, RuntimeError, OSError, ValueError) as e:
+                logger.debug("get_root failed, using fallback: %s", str(e))
+
+        return self.get_project_root()
+
     def resolve_db(self, domain: str, db_name: str) -> str:
         """Resolve database path for a domain.
 
