@@ -434,11 +434,12 @@ def register_plugin_parser(subparsers: argparse._SubParsersAction) -> None:
     """Register the ``plugin`` subcommand and its sub-subcommands."""
     plugin_parser = subparsers.add_parser(
         "plugin",
-        help="Manage SynapsePlugins — install, list, remove, info",
+        help="Local SynapsePlugin packaging and installation",
         description=(
-            "Extensibility management for the B-OS ecosystem.\n"
-            "Install, list, and search for SynapsePlugins to dynamically\n"
-            "enhance swarm capabilities."
+            "Local SynapsePlugin packaging and installation surface.\n"
+            "Use bos plugin for local install, list, remove, publish, and demo\n"
+            "workflows around .bosplug-compatible plugin packages.\n"
+            "Use bos ext for market, Git, and federation extension lifecycle management."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
