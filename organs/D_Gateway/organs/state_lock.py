@@ -11,8 +11,8 @@ Summary: 'DHTStateLock: Distributed locking mechanism utilizing the Kademlia DHT
 
 from __future__ import annotations
 
-import logging
 import asyncio
+import logging
 import time
 from typing import Any, Optional
 
@@ -30,7 +30,7 @@ class DHTStateLock:
             self._dht = get_p2p().dht
         else:
             self._dht = dht
-        
+
         # 使用实例锁或确保类锁在循环内初始化
         if not hasattr(self.__class__, "_local_lock"):
             self.__class__._local_lock = asyncio.Lock()
@@ -42,26 +42,26 @@ class DHTStateLock:
         async with self._local_lock:
             key = f"lock:{lock_id}"
             current_lock = await self._dht.get(key)
-            
+
             now = time.time()
-            
+
             if current_lock:
                 expires_at = current_lock.get("expires_at", 0.0)
                 if now < expires_at:
                     # 锁已被占用且未过期
-                    _log.debug("🔒 [StateLock] Lock %s already held by %s", 
+                    _log.debug("🔒 [StateLock] Lock %s already held by %s",
                               lock_id, current_lock.get("owner"))
                     return False
-            
+
             # 写入新锁
             lock_data = {
                 "owner": owner,
                 "expires_at": now + ttl,
                 "created_at": now
             }
-            
+
             await self._dht.set(key, lock_data)
-            _log.info("🔓 [StateLock] Lock %s acquired by %s (TTL: %.1fs)", 
+            _log.info("🔓 [StateLock] Lock %s acquired by %s (TTL: %.1fs)",
                      lock_id, owner, ttl)
             return True
 
@@ -71,7 +71,7 @@ class DHTStateLock:
         """
         key = f"lock:{lock_id}"
         current_lock = await self._dht.get(key)
-        
+
         if current_lock and current_lock.get("owner") == owner:
             # 在原型中，我们通过写入一个已过期的值来模拟释放
             # 实际应从 DHT 中删除该 Key
@@ -88,5 +88,5 @@ class DHTStateLock:
         current_lock = await self._dht.get(key)
         if not current_lock:
             return False
-            
+
         return time.time() < current_lock.get("expires_at", 0.0)

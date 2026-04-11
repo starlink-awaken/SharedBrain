@@ -20,7 +20,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Cloud ∧ implements(e, CloudRateLimiter)}
 # 功能 ⊢ {Request_Throttling, Quota_Management, Burst_Handling}
 # =============================================================================
-
 import logging
 import threading
 import time
@@ -158,7 +157,7 @@ class CloudRateLimiter(BaseMembrane):
         self._default_limit = default_limit
         self._cleanup_interval = cleanup_interval
         self._bucket_ttl = bucket_ttl
-        self._buckets: Dict[str, TokenBucket] = {}
+        self._buckets: dict[str, TokenBucket] = {}
         self._lock = threading.Lock()
         self._last_cleanup = time.time()
         self._start_cleanup_thread()

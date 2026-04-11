@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -116,7 +116,7 @@ class TestErrorHandling:
     def test_run_lint_timeout(self, git_repo, deployer):
         """Cover line 173-174: run_lint timeout."""
         import organs.D_Genesis.organs.auto_deployer as mod
-        
+
         original_timeout = mod._SUBPROCESS_TIMEOUT
         mod._SUBPROCESS_TIMEOUT = 1
         try:
@@ -144,12 +144,12 @@ class TestErrorHandling:
         """Cover lines 197-198: create_diff exception handling."""
         fp = _write_organ_file(git_repo, "organs/diff.py", "x = 1\n")
         call_count = 0
-        
+
         def mock_run(*args, **kwargs):
             nonlocal call_count
             call_count += 1
             raise subprocess.SubprocessError("diff error")
-        
+
         with patch.object(subprocess, "run", mock_run):
             result = deployer.create_diff([fp])
             assert result == ""
@@ -158,7 +158,7 @@ class TestErrorHandling:
     def test_commit_changes_git_add_failure(self, git_repo, deployer):
         """Cover line 222: git add failure."""
         fp = _write_organ_file(git_repo, "organs/commit.py", "x = 1\n")
-        
+
         # Create a mock that returns failure for git add
         def mock_run(args, **kwargs):
             mock_proc = MagicMock()
@@ -172,7 +172,7 @@ class TestErrorHandling:
                 mock_proc.returncode = 0
                 mock_proc.stdout = "abc123456"
             return mock_proc
-        
+
         with patch.object(subprocess, "run", mock_run):
             ok, msg = deployer.commit_changes([fp], "test commit")
             assert not ok
@@ -181,7 +181,7 @@ class TestErrorHandling:
     def test_commit_changes_git_commit_failure(self, git_repo, deployer):
         """Cover line 239: git commit failure."""
         fp = _write_organ_file(git_repo, "organs/commit.py", "x = 1\n")
-        
+
         def mock_run(args, **kwargs):
             mock_proc = MagicMock()
             if "add" in args:
@@ -193,7 +193,7 @@ class TestErrorHandling:
                 mock_proc.returncode = 0
                 mock_proc.stdout = "abc123"
             return mock_proc
-        
+
         with patch.object(subprocess, "run", mock_run):
             ok, msg = deployer.commit_changes([fp], "test commit")
             assert not ok
@@ -202,7 +202,7 @@ class TestErrorHandling:
     def test_commit_changes_timeout(self, git_repo, deployer):
         """Cover lines 250-251: commit_changes timeout."""
         import organs.D_Genesis.organs.auto_deployer as mod
-        
+
         original_timeout = mod._SUBPROCESS_TIMEOUT
         mod._SUBPROCESS_TIMEOUT = 1
         try:
@@ -233,7 +233,7 @@ class TestErrorHandling:
             mock_proc.returncode = 1
             mock_proc.stderr = "fatal: Could not resolve HEAD"
             return mock_proc
-        
+
         with patch.object(subprocess, "run", mock_run):
             ok, msg = deployer.rollback_last_commit()
             assert not ok
@@ -311,7 +311,7 @@ class TestHealthCheckTimeout:
     def test_health_check_timeout_failure(self, git_repo):
         """Test health check that times out during deployment."""
         import organs.D_Genesis.organs.auto_deployer as mod
-        
+
         policy = DeploymentPolicy(
             require_tests=True,
             require_lint=False,
@@ -319,7 +319,7 @@ class TestHealthCheckTimeout:
             allowed_paths=["organs/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # Set very short timeout
         original_timeout = mod._SUBPROCESS_TIMEOUT
         mod._SUBPROCESS_TIMEOUT = 1
@@ -342,7 +342,7 @@ class TestConcurrencyEdgeCases:
         """Test concurrent deployments where some fail validation."""
         import concurrent.futures
         import threading
-        
+
         policy = DeploymentPolicy(
             require_tests=False,
             require_lint=False,
@@ -350,10 +350,10 @@ class TestConcurrencyEdgeCases:
             max_changed_files=1,
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         results = []
         lock = threading.Lock()
-        
+
         def deploy_task(idx: int, valid: bool):
             if valid:
                 fp = _write_organ_file(git_repo, f"organs/valid{idx}.py", f"x = {idx}\n")
@@ -363,18 +363,18 @@ class TestConcurrencyEdgeCases:
                 for i in range(3):
                     fps.append(_write_organ_file(git_repo, f"organs/invalid{idx}_{i}.py", f"y = {i}\n"))
                 fp = fps[0]
-            
+
             result = d.deploy(f"RFC-{idx}", [fp] if valid else fps, f"task {idx}")
             with lock:
                 results.append((idx, result.success, valid))
-        
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
             futures = []
             for i in range(4):
                 # Alternate between valid and invalid deployments
                 futures.append(executor.submit(deploy_task, i, i % 2 == 0))
             concurrent.futures.wait(futures)
-        
+
         # Verify we got results
         assert len(results) == 4
         # Valid deployments should succeed, invalid should fail
@@ -388,27 +388,27 @@ class TestConcurrencyEdgeCases:
         """Stress test concurrent deployments with rollback."""
         import concurrent.futures
         import threading
-        
+
         policy = DeploymentPolicy(
             require_tests=False,
             require_lint=False,
             allowed_paths=["organs/", "tests/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         results = []
         lock = threading.Lock()
-        
+
         def deploy_with_rollback_task(idx: int):
             fp = _write_organ_file(git_repo, f"organs/stress{idx}.py", f"z = {idx}\n")
             # Create a failing post-commit test
             test_file = git_repo / "tests" / f"test_stress{idx}.py"
             test_file.parent.mkdir(parents=True, exist_ok=True)
             if idx % 2 == 0:
-                test_file.write_text(f"def test_pass():\n    assert True\n")
+                test_file.write_text("def test_pass():\n    assert True\n")
             else:
-                test_file.write_text(f"def test_fail():\n    assert False\n")
-            
+                test_file.write_text("def test_fail():\n    assert False\n")
+
             result = d.deploy_with_rollback(
                 f"RFC-RB-{idx}",
                 [fp],
@@ -417,11 +417,11 @@ class TestConcurrencyEdgeCases:
             )
             with lock:
                 results.append((idx, result.success, result.phase))
-        
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             futures = [executor.submit(deploy_with_rollback_task, i) for i in range(3)]
             concurrent.futures.wait(futures)
-        
+
         assert len(results) == 3
         # Some should succeed (even idx), some should rollback (odd idx)
         for idx, success, phase in results:
@@ -447,12 +447,12 @@ class TestConfigurationValidation:
             max_changed_files=3,
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # Exactly at the boundary
         fps = []
         for i in range(3):
             fps.append(_write_organ_file(git_repo, f"organs/boundary{i}.py", f"x = {i}\n"))
-        
+
         result = d.deploy("RFC-BOUNDARY", fps, "boundary test")
         assert result.success
 
@@ -465,12 +465,12 @@ class TestConfigurationValidation:
             max_changed_files=2,
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # One over the boundary
         fps = []
         for i in range(3):
             fps.append(_write_organ_file(git_repo, f"organs/over{i}.py", f"x = {i}\n"))
-        
+
         result = d.deploy("RFC-OVER", fps, "over boundary test")
         assert not result.success
         assert "Too many" in result.message
@@ -484,7 +484,7 @@ class TestConfigurationValidation:
         )
         d = AutoDeployer(str(git_repo), policy)
         fp = _write_organ_file(git_repo, "organs/test.py", "x = 1\n")
-        
+
         result = d.deploy("RFC-EMPTY", [fp], "empty paths")
         assert not result.success
         assert "outside allowed paths" in result.message
@@ -497,7 +497,7 @@ class TestConfigurationValidation:
             allowed_paths=["organs/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # Exactly at boundary
         fp = _write_organ_file(git_repo, "organs/exact.py", "x = 1\n")
         ok, msg = d.validate_changes([fp])
@@ -511,7 +511,7 @@ class TestConfigurationValidation:
             allowed_paths=["organs/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # Create a file outside allowed path (in root instead of organs/)
         fp = _write_organ_file(git_repo, "root_test.py", "x = 1\n")
         ok, msg = d.validate_changes(["root_test.py"])
@@ -533,23 +533,23 @@ class TestDeploymentFailureRollback:
             check=False,
         )
         initial_count = len(log_before.stdout.strip().split("\n"))
-        
+
         # Deploy with failing post-commit test
         fp = _write_organ_file(git_repo, "organs/rollback.py", "x = 1\n")
         test_file = git_repo / "tests" / "test_rollback.py"
         test_file.parent.mkdir(parents=True, exist_ok=True)
         test_file.write_text("def test_fail():\n    assert False\n")
-        
+
         result = deployer.deploy_with_rollback(
             "RFC-ROLLBACK",
             [fp],
             "rollback test",
             post_commit_test_paths=[str(test_file)],
         )
-        
+
         assert not result.success
         assert result.phase == "rollback"
-        
+
         # Verify commit count is same as before (rollback removed the commit)
         log_after = _run_git(
             ["git", "-C", str(git_repo), "log", "--oneline"],
@@ -567,7 +567,7 @@ class TestDeploymentFailureRollback:
             auto_commit=True,
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # Mock commit to fail
         with patch.object(d, 'commit_changes', return_value=(False, "commit failed")):
             fp = _write_organ_file(git_repo, "organs/fail.py", "x = 1\n")
@@ -579,35 +579,35 @@ class TestDeploymentFailureRollback:
     def test_multiple_rollback_scenarios(self, git_repo, deployer):
         """Test multiple rollback scenarios in sequence."""
         results = []
-        
+
         # Scenario 1: Successful deploy with rollback
         fp1 = _write_organ_file(git_repo, "organs/s1.py", "x = 1\n")
         test_ok = git_repo / "tests" / "test_ok.py"
         test_ok.parent.mkdir(parents=True, exist_ok=True)
         test_ok.write_text("def test_ok():\n    assert True\n")
-        
+
         r1 = deployer.deploy_with_rollback(
             "RFC-S1", [fp1], "success", post_commit_test_paths=[str(test_ok)]
         )
         results.append(("success", r1.success, r1.phase))
-        
+
         # Scenario 2: Failed deploy with rollback
         fp2 = _write_organ_file(git_repo, "organs/s2.py", "x = 2\n")
         test_fail = git_repo / "tests" / "test_fail.py"
         test_fail.write_text("def test_fail():\n    assert False\n")
-        
+
         r2 = deployer.deploy_with_rollback(
             "RFC-S2", [fp2], "fail", post_commit_test_paths=[str(test_fail)]
         )
         results.append(("rollback", r2.success, r2.phase))
-        
+
         # Scenario 3: Deploy without post-commit tests (no rollback possible)
         fp3 = _write_organ_file(git_repo, "organs/s3.py", "x = 3\n")
         r3 = deployer.deploy_with_rollback(
             "RFC-S3", [fp3], "no post tests", post_commit_test_paths=None
         )
         results.append(("no_post", r3.success, r3.phase))
-        
+
         # Verify results
         assert results[0] == ("success", True, "commit")
         assert results[1] == ("rollback", False, "rollback")
@@ -627,13 +627,13 @@ class TestStatsAndHistory:
         for i in range(3):
             fp = _write_organ_file(git_repo, f"organs/stat{i}.py", f"x = {i}\n")
             fps.append(fp)
-        
+
         # Success
         deployer.deploy("RFC-SUCCESS", [fps[0]], "success")
-        
+
         # Validation failure
         deployer.deploy("RFC-FAIL", ["nonexistent.py"], "fail")
-        
+
         # Rollback scenario
         test_fail = git_repo / "tests" / "test_rollback.py"
         test_fail.parent.mkdir(parents=True, exist_ok=True)
@@ -641,7 +641,7 @@ class TestStatsAndHistory:
         deployer.deploy_with_rollback(
             "RFC-ROLLBACK", [fps[2]], "rollback", post_commit_test_paths=[str(test_fail)]
         )
-        
+
         stats = deployer.get_stats()
         # 1 success + 1 validation fail + 2 rollback records (success commit + rollback fail) = 4 total
         assert stats["total"] == 4
@@ -654,14 +654,14 @@ class TestStatsAndHistory:
         """Test that get_history returns a copy."""
         fp = _write_organ_file(git_repo, "organs/hist.py", "x = 1\n")
         deployer.deploy("RFC-HIST", [fp], "history test")
-        
+
         history1 = deployer.get_history()
         history2 = deployer.get_history()
-        
+
         # Should be copies
         assert history1 is not history2
         assert len(history1) == len(history2) == 1
-        
+
         # Modifying one should not affect the other
         history1.append(None)  # type: ignore
         assert len(deployer.get_history()) == 1
@@ -741,7 +741,7 @@ class TestNetworkAndPermissionErrors:
     def test_network_unavailable_during_validate(self, git_repo, deployer):
         """Test handling when git network operations fail."""
         fp = _write_organ_file(git_repo, "organs/net_test.py", "x = 1\n")
-        
+
         # Simulate network-related OSError
         with patch.object(
             subprocess, "run", side_effect=OSError("Network is unreachable")
@@ -753,7 +753,7 @@ class TestNetworkAndPermissionErrors:
     def test_permission_denied_on_git_add(self, git_repo, deployer):
         """Test handling of permission denied during git add."""
         fp = _write_organ_file(git_repo, "organs/perm_test.py", "x = 1\n")
-        
+
         def mock_run(args, **kwargs):
             mock_proc = MagicMock()
             if "add" in args:
@@ -763,7 +763,7 @@ class TestNetworkAndPermissionErrors:
                 mock_proc.returncode = 0
                 mock_proc.stdout = "abc123"
             return mock_proc
-        
+
         with patch.object(subprocess, "run", mock_run):
             ok, msg = deployer.commit_changes([fp], "permission test")
             assert not ok
@@ -772,7 +772,7 @@ class TestNetworkAndPermissionErrors:
     def test_permission_denied_on_git_commit(self, git_repo, deployer):
         """Test handling of permission denied during git commit."""
         fp = _write_organ_file(git_repo, "organs/perm_commit.py", "x = 1\n")
-        
+
         def mock_run(args, **kwargs):
             mock_proc = MagicMock()
             if "add" in args:
@@ -784,7 +784,7 @@ class TestNetworkAndPermissionErrors:
                 mock_proc.returncode = 0
                 mock_proc.stdout = "abc123"
             return mock_proc
-        
+
         with patch.object(subprocess, "run", mock_run):
             ok, msg = deployer.commit_changes([fp], "permission test")
             assert not ok
@@ -794,13 +794,13 @@ class TestNetworkAndPermissionErrors:
         """Test handling when file exists but is not readable."""
         fp = _write_organ_file(git_repo, "organs/unreadable.py", "x = 1\n")
         full_path = git_repo / fp
-        
+
         # Make file unreadable (if running as root, this might not work)
         try:
             import os
             original_mode = full_path.stat().st_mode
             os.chmod(full_path, 0o000)
-            
+
             # File exists but is not readable
             ok, msg = deployer.validate_changes([fp])
             # Validation should still pass as it only checks existence
@@ -826,7 +826,7 @@ class TestInvalidConfiguration:
         )
         d = AutoDeployer(str(git_repo), policy)
         fp = _write_organ_file(git_repo, "organs/bad_test.py", "x = 1\n")
-        
+
         result = d.deploy("RFC-BAD-TEST", [fp], "bad test command")
         assert not result.success
         assert result.phase == "test"
@@ -841,7 +841,7 @@ class TestInvalidConfiguration:
         )
         d = AutoDeployer(str(git_repo), policy)
         fp = _write_organ_file(git_repo, "organs/bad_lint.py", "x = 1\n")
-        
+
         result = d.deploy("RFC-BAD-LINT", [fp], "bad lint command")
         assert not result.success
         assert result.phase == "lint"
@@ -856,7 +856,7 @@ class TestInvalidConfiguration:
         )
         d = AutoDeployer(str(git_repo), policy)
         fp = _write_organ_file(git_repo, "organs/empty_prefix.py", "x = 1\n")
-        
+
         result = d.deploy("RFC-EMPTY-PREFIX", [fp], "empty prefix")
         assert result.success
         # Commit message should just be the message with colon separator
@@ -876,7 +876,7 @@ class TestInvalidConfiguration:
         )
         d = AutoDeployer(str(git_repo), policy)
         fp = _write_organ_file(git_repo, "organs/neg.py", "x = 1\n")
-        
+
         # Any positive number of files should exceed negative limit
         result = d.deploy("RFC-NEG", [fp], "negative max")
         assert not result.success
@@ -892,7 +892,7 @@ class TestInvalidConfiguration:
         )
         d = AutoDeployer(str(git_repo), policy)
         fp = _write_organ_file(git_repo, "organs/zero.py", "x = 1\n")
-        
+
         # Any files should exceed zero limit
         result = d.deploy("RFC-ZERO", [fp], "zero max")
         assert not result.success
@@ -909,30 +909,30 @@ class TestConcurrentEdgeCasesAdvanced:
         """Test concurrent deployments of the same file."""
         import concurrent.futures
         import threading
-        
+
         policy = DeploymentPolicy(
             require_tests=False,
             require_lint=False,
             allowed_paths=["organs/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # Create a single file
         fp = _write_organ_file(git_repo, "organs/shared.py", "x = 1\n")
-        
+
         results = []
         lock = threading.Lock()
-        
+
         def deploy_task(idx: int):
             result = d.deploy(f"RFC-SHARED-{idx}", [fp], f"shared file {idx}")
             with lock:
                 results.append((idx, result.success))
-        
+
         # Deploy same file concurrently
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             futures = [executor.submit(deploy_task, i) for i in range(3)]
             concurrent.futures.wait(futures)
-        
+
         # All should complete, but some may fail due to git conflicts
         assert len(results) == 3
 
@@ -940,17 +940,17 @@ class TestConcurrentEdgeCasesAdvanced:
         """Test concurrent validation and deployment operations."""
         import concurrent.futures
         import threading
-        
+
         policy = DeploymentPolicy(
             require_tests=False,
             require_lint=False,
             allowed_paths=["organs/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         results = []
         lock = threading.Lock()
-        
+
         def mixed_task(idx: int, is_validate: bool):
             fp = _write_organ_file(git_repo, f"organs/mixed{idx}.py", f"x = {idx}\n")
             if is_validate:
@@ -961,13 +961,13 @@ class TestConcurrentEdgeCasesAdvanced:
                 result = d.deploy(f"RFC-MIXED-{idx}", [fp], f"mixed {idx}")
                 with lock:
                     results.append(("deploy", idx, result.success))
-        
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
             futures = []
             for i in range(4):
                 futures.append(executor.submit(mixed_task, i, i % 2 == 0))
             concurrent.futures.wait(futures)
-        
+
         assert len(results) == 4
 
 
@@ -983,7 +983,7 @@ class TestDiffCreationEdgeCases:
         fp = _write_organ_file(git_repo, "organs/nochange.py", "x = 1\n")
         _run_git(["git", "-C", str(git_repo), "add", fp])
         _run_git(["git", "-C", str(git_repo), "commit", "-m", "add file"])
-        
+
         # No changes to the file
         diff = deployer.create_diff([fp])
         # Should return empty string as there are no unstaged changes
@@ -994,7 +994,7 @@ class TestDiffCreationEdgeCases:
         fp = _write_organ_file(git_repo, "organs/staged.py", "x = 1\n")
         _run_git(["git", "-C", str(git_repo), "add", fp])
         # Changes are staged, not committed
-        
+
         diff = deployer.create_diff([fp])
         # Should capture staged changes
         assert "x = 1" in diff or diff == ""
@@ -1003,7 +1003,7 @@ class TestDiffCreationEdgeCases:
         """Test diff creation with untracked file."""
         fp = _write_organ_file(git_repo, "organs/untracked.py", "x = 1\n")
         # File is untracked (not added to git)
-        
+
         diff = deployer.create_diff([fp])
         # Untracked files won't show in git diff
         assert diff == ""
@@ -1014,13 +1014,13 @@ class TestDiffCreationEdgeCases:
         fp1 = _write_organ_file(git_repo, "organs/file1.py", "x = 1\n")
         _run_git(["git", "-C", str(git_repo), "add", fp1])
         _run_git(["git", "-C", str(git_repo), "commit", "-m", "add file1"])
-        
+
         # Modify file1
         (git_repo / fp1).write_text("x = 2\n")
-        
+
         # Create new file2
         fp2 = _write_organ_file(git_repo, "organs/file2.py", "y = 1\n")
-        
+
         diff = deployer.create_diff([fp1, fp2])
         # Should show changes to file1 at minimum
         assert "x = 2" in diff or diff == ""
@@ -1039,10 +1039,10 @@ class TestHistoryAndStatsEdgeCases:
             fp = _write_organ_file(git_repo, f"organs/order{i}.py", f"x = {i}\n")
             result = deployer.deploy(f"RFC-ORDER-{i}", [fp], f"order {i}")
             timestamps.append((i, result.timestamp))
-        
+
         history = deployer.get_history()
         assert len(history) == 5
-        
+
         # Verify timestamps are in ascending order
         for i in range(1, len(history)):
             assert history[i].timestamp >= history[i-1].timestamp
@@ -1052,7 +1052,7 @@ class TestHistoryAndStatsEdgeCases:
         # Create deployments that will fail
         for i in range(3):
             deployer.deploy(f"RFC-FAIL-{i}", ["nonexistent.py"], f"fail {i}")
-        
+
         stats = deployer.get_stats()
         assert stats["total"] == 3
         assert stats["successes"] == 0
@@ -1064,7 +1064,7 @@ class TestHistoryAndStatsEdgeCases:
         for i in range(3):
             fp = _write_organ_file(git_repo, f"organs/success{i}.py", f"x = {i}\n")
             deployer.deploy(f"RFC-OK-{i}", [fp], f"success {i}")
-        
+
         stats = deployer.get_stats()
         assert stats["total"] == 3
         assert stats["successes"] == 3
@@ -1078,21 +1078,21 @@ class TestHistoryAndStatsEdgeCases:
             fp = _write_organ_file(git_repo, f"organs/multi{i}.py", f"x = {i}\n")
             test_file = git_repo / "tests" / f"test_multi{i}.py"
             test_file.parent.mkdir(parents=True, exist_ok=True)
-            
+
             if i % 2 == 0:
                 # Will succeed
                 test_file.write_text("def test_pass():\n    assert True\n")
             else:
                 # Will trigger rollback
                 test_file.write_text("def test_fail():\n    assert False\n")
-            
+
             deployer.deploy_with_rollback(
                 f"RFC-MULTI-{i}",
                 [fp],
                 f"multi {i}",
                 post_commit_test_paths=[str(test_file)],
             )
-        
+
         stats = deployer.get_stats()
         # 3 normal commits + 1 rollback (for odd i where tests fail)
         # Note: deploy_with_rollback creates one result for successful commit,
@@ -1134,12 +1134,12 @@ class TestDeploymentPolicyEdgeCases:
             allowed_paths=["organs/", "tests/", "config/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # Test with file in config/ (new allowed path)
         fp = _write_organ_file(git_repo, "config/test.yaml", "key: value\n")
         result = d.deploy("RFC-CUSTOM", [fp], "custom policy")
         assert result.success
-        
+
         # Verify custom commit prefix was used
         log = _run_git(
             ["git", "-C", str(git_repo), "log", "--oneline", "-1"],
@@ -1156,12 +1156,12 @@ class TestDeploymentPolicyEdgeCases:
         )
         d = AutoDeployer(str(git_repo), policy)
         fp = _write_organ_file(git_repo, "organs/none_test.py", "x = 1\n")
-        
+
         # Create a test that passes
         test_file = git_repo / "tests" / "test_pass.py"
         test_file.parent.mkdir(parents=True, exist_ok=True)
         test_file.write_text("def test_pass():\n    assert True\n")
-        
+
         # test_paths is None, should use default test command
         result = d.deploy("RFC-NONE-TEST", [fp], "none test", test_paths=None)
         # May succeed or fail depending on actual test suite
@@ -1176,21 +1176,21 @@ class TestRunTestsEdgeCases:
 
     def test_run_tests_timeout_scenario(self, git_repo):
         """Test run_tests with timeout scenario via mocking."""
-        from unittest.mock import patch
         import subprocess
-        
+        from unittest.mock import patch
+
         policy = DeploymentPolicy(
             require_tests=True,
             require_lint=False,
             allowed_paths=["organs/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         # Create a valid test file
         test_file = git_repo / "tests" / "test_timeout.py"
         test_file.parent.mkdir(parents=True, exist_ok=True)
         test_file.write_text("def test_pass():\n    assert True\n")
-        
+
         # Mock subprocess.run to raise TimeoutExpired
         with patch.object(
             subprocess, "run", side_effect=subprocess.TimeoutExpired("pytest", 1)
@@ -1205,10 +1205,10 @@ class TestRunTestsEdgeCases:
         test1 = git_repo / "tests" / "test_one.py"
         test1.parent.mkdir(parents=True, exist_ok=True)
         test1.write_text("def test_pass():\n    assert True\n")
-        
+
         test2 = git_repo / "tests" / "test_two.py"
         test2.write_text("def test_fail():\n    assert False\n")
-        
+
         # Run only the passing test
         ok, msg = deployer.run_tests([str(test1)])
         assert ok
@@ -1222,7 +1222,7 @@ class TestRunTestsEdgeCases:
             allowed_paths=["organs/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         ok, msg = d.run_tests([])
         # Should run with default command
         assert isinstance(ok, bool)
@@ -1237,19 +1237,19 @@ class TestDeploymentResultValidation:
     def test_result_with_all_fields_populated(self, git_repo, deployer):
         """Test that result has all expected fields populated."""
         fp = _write_organ_file(git_repo, "organs/complete.py", "x = 1\n")
-        
+
         # Create a test file for test_output
         test_file = git_repo / "tests" / "test_complete.py"
         test_file.parent.mkdir(parents=True, exist_ok=True)
         test_file.write_text("def test_pass():\n    assert True\n")
-        
+
         result = deployer.deploy(
             "RFC-COMPLETE",
             [fp],
             "complete test",
             test_paths=[str(test_file)],
         )
-        
+
         assert result.rfc_id == "RFC-COMPLETE"
         assert result.success is True
         assert result.phase == "commit"
@@ -1270,9 +1270,9 @@ class TestDeploymentResultValidation:
             allowed_paths=["organs/"],
         )
         d = AutoDeployer(str(git_repo), policy)
-        
+
         fp = _write_organ_file(git_repo, "organs/fail_commit.py", "x = 1\n")
-        
+
         # Mock commit to fail
         with patch.object(d, 'commit_changes', return_value=(False, "commit failed")):
             result = d.deploy("RFC-FAIL-COMMIT", [fp], "commit should fail")
@@ -1286,14 +1286,14 @@ class TestDeploymentResultValidation:
         test_file = git_repo / "tests" / "test_rb_fail.py"
         test_file.parent.mkdir(parents=True, exist_ok=True)
         test_file.write_text("def test_fail():\n    assert False\n")
-        
+
         result = deployer.deploy_with_rollback(
             "RFC-RB-RESULT",
             [fp],
             "rollback result test",
             post_commit_test_paths=[str(test_file)],
         )
-        
+
         assert not result.success
         assert result.phase == "rollback"
         assert "rollback" in result.message.lower()

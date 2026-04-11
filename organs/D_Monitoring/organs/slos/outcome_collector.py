@@ -51,28 +51,28 @@ class Outcome:
     """
     outcome_id: str
     category: OutcomeCategory
-    
+
     # 执行信息
     action: str              # 执行的动作/决策
     agent_id: str           # 执行Agent ID
     tenant_id: str          # 所属租户
-    
+
     # 结果信息
     status: OutcomeStatus
     result: Any             # 执行结果（序列化）
-    context: Dict[str, Any] # 执行上下文
-    
+    context: dict[str, Any] # 执行上下文
+
     # 性能指标
     duration_ms: int        # 执行耗时
-    resource_usage: Dict[str, float] = field(default_factory=dict)  # CPU/内存/IO
-    
+    resource_usage: dict[str, float] = field(default_factory=dict)  # CPU/内存/IO
+
     # 反馈
-    user_feedback: Optional[str] = None  # 用户反馈（可选）
-    feedback_score: Optional[int] = None  # 用户评分 1-5
-    
+    user_feedback: str | None = None  # 用户反馈（可选）
+    feedback_score: int | None = None  # 用户评分 1-5
+
     # 元数据
     timestamp: datetime = field(default_factory=datetime.utcnow)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class OutcomeCollector:
@@ -83,7 +83,7 @@ class OutcomeCollector:
     - 批量查询
     - 趋势分析
     """
-    
+
     def __init__(self, db_path: str = "./outcomes.db"):
         """初始化收集器
         
@@ -92,7 +92,7 @@ class OutcomeCollector:
         """
         self.db_path = db_path
         self._init_db()
-    
+
     def _init_db(self) -> None:
         """初始化数据库"""
         with sqlite3.connect(self.db_path) as conn:
@@ -114,16 +114,16 @@ class OutcomeCollector:
                     metadata TEXT
                 )
             """)
-            
+
             # 创建索引
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tenant ON outcomes(tenant_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_agent ON outcomes(agent_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_category ON outcomes(category)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_timestamp ON outcomes(timestamp)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_status ON outcomes(status)")
-            
+
             conn.commit()
-    
+
     def record(self, outcome: Outcome) -> bool:
         """记录结果
         
@@ -163,18 +163,18 @@ class OutcomeCollector:
         except Exception as e:
             print(f"Failed to record outcome: {e}")
             return False
-    
+
     def query(
         self,
-        tenant_id: Optional[str] = None,
-        agent_id: Optional[str] = None,
-        category: Optional[OutcomeCategory] = None,
-        status: Optional[OutcomeStatus] = None,
-        since: Optional[datetime] = None,
-        until: Optional[datetime] = None,
+        tenant_id: str | None = None,
+        agent_id: str | None = None,
+        category: OutcomeCategory | None = None,
+        status: OutcomeStatus | None = None,
+        since: datetime | None = None,
+        until: datetime | None = None,
         limit: int = 100,
         offset: int = 0
-    ) -> List[Outcome]:
+    ) -> list[Outcome]:
         """查询结果
         
         Args:
@@ -192,7 +192,7 @@ class OutcomeCollector:
         """
         conditions = []
         params = []
-        
+
         if tenant_id:
             conditions.append("tenant_id = ?")
             params.append(tenant_id)
@@ -211,9 +211,9 @@ class OutcomeCollector:
         if until:
             conditions.append("timestamp <= ?")
             params.append(until.isoformat())
-        
+
         where_clause = " AND ".join(conditions) if conditions else "1=1"
-        
+
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(
@@ -223,15 +223,15 @@ class OutcomeCollector:
                    LIMIT ? OFFSET ?""",
                 params + [limit, offset]
             )
-            
+
             rows = cursor.fetchall()
             return [self._row_to_outcome(row) for row in rows]
-    
+
     def get_stats(
         self,
-        tenant_id: Optional[str] = None,
-        since: Optional[datetime] = None
-    ) -> Dict[str, Any]:
+        tenant_id: str | None = None,
+        since: datetime | None = None
+    ) -> dict[str, Any]:
         """获取统计信息
         
         Returns:
@@ -239,23 +239,23 @@ class OutcomeCollector:
         """
         conditions = ["1=1"]
         params = []
-        
+
         if tenant_id:
             conditions.append("tenant_id = ?")
             params.append(tenant_id)
         if since:
             conditions.append("timestamp >= ?")
             params.append(since.isoformat())
-        
+
         where_clause = " AND ".join(conditions)
-        
+
         with sqlite3.connect(self.db_path) as conn:
             # 总数量
             total = conn.execute(
                 f"SELECT COUNT(*) FROM outcomes WHERE {where_clause}",
                 params
             ).fetchone()[0]
-            
+
             # 状态分布
             status_dist = conn.execute(
                 f"""SELECT status, COUNT(*) as count 
@@ -264,33 +264,33 @@ class OutcomeCollector:
                     GROUP BY status""",
                 params
             ).fetchall()
-            
+
             # 平均执行时间
             avg_duration = conn.execute(
                 f"SELECT AVG(duration_ms) FROM outcomes WHERE {where_clause}",
                 params
             ).fetchone()[0] or 0
-            
+
             # 成功率
             success_count = conn.execute(
                 f"SELECT COUNT(*) FROM outcomes WHERE {where_clause} AND status = ?",
                 params + [OutcomeStatus.SUCCESS.value]
             ).fetchone()[0]
-            
+
             success_rate = success_count / total if total > 0 else 0
-            
+
             return {
                 "total_outcomes": total,
                 "status_distribution": {row[0]: row[1] for row in status_dist},
                 "avg_duration_ms": round(avg_duration, 2),
                 "success_rate": round(success_rate, 4)
             }
-    
+
     def add_user_feedback(
         self,
         outcome_id: str,
         feedback: str,
-        score: Optional[int] = None
+        score: int | None = None
     ) -> bool:
         """添加用户反馈
         
@@ -310,7 +310,7 @@ class OutcomeCollector:
         except Exception as e:
             print(f"Failed to add feedback: {e}")
             return False
-    
+
     def _row_to_outcome(self, row: sqlite3.Row) -> Outcome:
         """数据库行转换为Outcome对象"""
         return Outcome(
@@ -341,11 +341,11 @@ def record_task_outcome(
     success: bool,
     result: Any,
     duration_ms: int,
-    context: Optional[Dict] = None
+    context: dict | None = None
 ) -> bool:
     """便捷函数：记录任务执行结果"""
     import uuid
-    
+
     outcome = Outcome(
         outcome_id=str(uuid.uuid4()),
         category=OutcomeCategory.TASK_EXECUTION,
@@ -357,5 +357,5 @@ def record_task_outcome(
         context=context or {},
         duration_ms=duration_ms
     )
-    
+
     return collector.record(outcome)

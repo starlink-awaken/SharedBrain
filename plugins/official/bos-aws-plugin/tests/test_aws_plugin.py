@@ -1,8 +1,8 @@
 """Tests for AWS plugin."""
 
-import pytest
 from unittest.mock import Mock, patch
 
+import pytest
 from bos_aws_plugin import AWSPlugin
 
 

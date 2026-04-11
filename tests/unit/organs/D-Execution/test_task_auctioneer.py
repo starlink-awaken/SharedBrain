@@ -7,10 +7,13 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
-import pytest
 import asyncio
-from unittest.mock import MagicMock, AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
 from organs.D_Execution.organs.auctioneer import TaskAuctioneer
+
 
 @pytest.fixture
 def mock_p2p():
@@ -30,7 +33,7 @@ async def test_broadcast_rfp(auctioneer, mock_p2p):
         "capabilities": ["ML_Inference"],
         "eu_budget": 50.0
     }
-    
+
     success = await auctioneer.broadcast_rfp(rfp_data)
     assert success is True
     mock_p2p.broadcast_rfp.assert_called_once_with(rfp_data)
@@ -63,6 +66,6 @@ async def test_collect_bids_timeout(auctioneer):
     """Verify that auctioneer stops collecting after window expires."""
     # This might require mocking time or using a small window
     auctioneer._auction_window = 0.1 # 100ms
-    
+
     # In implementation, we'd have a way to inject bids during the window
     pass

@@ -74,12 +74,12 @@ class LeadAgent(BaseMembrane):
             # 假设我们已经有了从 vision 提取关键特征并转为向量的能力
             bridge = _get_swarm_memory_bridge_cls()()
             # 模拟一个默认 embedding (384维)
-            mock_embedding = [0.0] * 384 
+            mock_embedding = [0.0] * 384
             associations = await bridge.broadcast_semantic_query(mock_embedding)
-            
+
             if associations:
                 _log.info("🧠 [LeadAgent] Injecting %d swarm associations into context.", len(associations))
-                wisdom_lines = [f"- From {a['node_id']}: {a['fact']} (Relevance: {a['relevance_score']:.2f})" 
+                wisdom_lines = [f"- From {a['node_id']}: {a['fact']} (Relevance: {a['relevance_score']:.2f})"
                                for a in associations]
                 swarm_wisdom = "\n### SWARM WISDOM (Lessons from Neighbors):\n" + "\n".join(wisdom_lines)
         except Exception as e:

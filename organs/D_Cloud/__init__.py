@@ -15,7 +15,7 @@ Authority: organs/D-Cloud/AGENTS.md
 
 from organs.D_Cloud.organs.gateway.auth import JWTAuth
 from organs.D_Cloud.organs.gateway.rate_limiter import CloudRateLimiter
-from organs.D_Cloud.organs.gateway.router import Router, Route
+from organs.D_Cloud.organs.gateway.router import Route, Router
 from organs.D_Cloud.organs.gateway.server import APIGateway
 from organs.D_Cloud.organs.gateway.types import AuthResult, GatewayConfig, Request, Response
 from organs.D_Cloud.organs.tenant.manager import TenantManager

@@ -7,11 +7,14 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
-import pytest
 import asyncio
-from unittest.mock import MagicMock, AsyncMock, patch
-from organs.D_Gateway.organs.gene_gossip import GeneGossipTransmitter
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
 from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
+from organs.D_Gateway.organs.gene_gossip import GeneGossipTransmitter
+
 
 @pytest.fixture
 def mock_ledger():
@@ -32,12 +35,12 @@ async def test_gossip_broadcast_logic(mock_ledger, mock_dht):
     """Verify that genes are only sent to high-reputation nodes."""
     transmitter = GeneGossipTransmitter(ledger=mock_ledger, dht=mock_dht)
     package = GenePackage(source_code="print(1)", metadata={})
-    
+
     # Mock the actual P2P sending method
     transmitter._send_to_peer = AsyncMock(return_value=True)
-    
+
     await transmitter.broadcast_gene(package)
-    
+
     # Should only call _send_to_peer for node-alpha
     transmitter._send_to_peer.assert_called_once()
     args, _ = transmitter._send_to_peer.call_args
@@ -50,13 +53,13 @@ async def test_gossip_reputation_threshold(mock_ledger, mock_dht):
     transmitter = GeneGossipTransmitter(ledger=mock_ledger, dht=mock_dht, min_reputation=0.8)
     package = GenePackage(source_code="print(1)", metadata={})
     transmitter._send_to_peer = AsyncMock(return_value=True)
-    
+
     # Reset side_effect and set return_value
     mock_ledger.get_score.side_effect = None
     mock_ledger.get_score.return_value = 0.7
-    
+
     await transmitter.broadcast_gene(package)
-    
+
     # Should NOT call _send_to_peer
     transmitter._send_to_peer.assert_not_called()
 
@@ -65,7 +68,7 @@ async def test_gossip_send_error(mock_ledger, mock_dht):
     """Verify that transmission errors are handled."""
     transmitter = GeneGossipTransmitter(ledger=mock_ledger, dht=mock_dht)
     package = GenePackage(source_code="print(1)", metadata={})
-    
+
     # Mock failure
     with patch.object(transmitter, "_send_to_peer", AsyncMock(side_effect=Exception("Network error"))):
         success_count = await transmitter.broadcast_gene(package)

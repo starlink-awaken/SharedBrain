@@ -11,12 +11,12 @@ Summary: 'HiveLeadAgent: Orchestrates distributed task execution across the swar
 
 from __future__ import annotations
 
-import logging
 import asyncio
-from typing import Any, List, Dict
+import logging
+from typing import Any, Dict, List
 
-from .lead_agent import LeadAgent
 from .auctioneer import TaskAuctioneer
+from .lead_agent import LeadAgent
 from .synthesis_engine import SynthesisEngine
 
 _log = logging.getLogger(__name__)
@@ -78,14 +78,14 @@ class HiveLeadAgent(LeadAgent):
         # 4. 语义合成 (使用 SynthesisEngine)
         return await self._synthesizer.synthesize(vision, results)
 
-    async def _mock_remote_execution(self, winner: Dict[str, Any], task: Dict[str, Any]) -> Dict[str, Any]:
+    async def _mock_remote_execution(self, winner: dict[str, Any], task: dict[str, Any]) -> dict[str, Any]:
         """模拟远程节点的任务执行。"""
         node_id = winner.get("node_id")
         _log.info("🛰️ [HiveLeadAgent] Delegating task %s to node %s", task.get("id"), node_id)
-        
+
         # 模拟网络延迟
         await asyncio.sleep(0.5)
-        
+
         return {
             "task_id": task.get("id"),
             "node_id": node_id,

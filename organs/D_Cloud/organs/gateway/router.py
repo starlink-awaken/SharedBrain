@@ -20,11 +20,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Cloud ∧ implements(e, Router)}
 # 功能 ⊢ {Path_Matching, Service_Routing, Load_Balancing}
 # =============================================================================
-
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
