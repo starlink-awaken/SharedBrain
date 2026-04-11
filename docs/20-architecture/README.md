@@ -14,6 +14,8 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 ## 🗺️ 位置与职责
 
 > `docs/20-architecture/` 存放当前有效的架构状态、蓝图、协议与 RFC 视图。
+> 如果 plain-English 参考页、历史审计或旧提案与本目录冲突，以本目录和
+> `../../ARCHITECTURE.md` 为准。
 
 ## 📁 路由表
 

@@ -37,6 +37,10 @@ Constraint: "[!!] Plain-English docs must stay aligned with canonical architectu
 > **禁止行为**:
 > - 不要让本页与 `ARCHITECTURE.md`、`docs/20-architecture/40-vnext-layer-model.md` 或 `docs/20-architecture/41-hive-continuum-contract-map.md` 产生语义冲突
 
+> **Truth boundary**: This page is a reference-only plain-English companion.
+> If it conflicts with `ARCHITECTURE.md` or `docs/20-architecture/`, the
+> canonical architecture packet wins.
+
 # Architecture Guide (Plain English)
 
 ## 🗺️ 位置与职责
