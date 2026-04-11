@@ -18,8 +18,9 @@ Keywords: [test, priority, learning, bayesian, accuracy]
 
 from __future__ import annotations
 
-import pytest
 from datetime import UTC, datetime, timedelta
+
+import pytest
 
 from organs.D_Memory.organs.growth.priority_learner import (
     BayesianPrior,
@@ -331,7 +332,7 @@ class TestEmailClassification:
     def test_critical_keywords_boost_priority(self):
         """测试紧急关键词提升优先级。"""
         learner = PriorityLearner()
-        
+
         # 使用强关键词组合
         features = EmailFeatures(
             sender="boss@company.com",
@@ -339,14 +340,14 @@ class TestEmailClassification:
             has_attachment=True,
         )
         priority, confidence = learner.classify_priority(features)
-        
+
         # 强关键词组合应产生高优先级
         if priority not in (PriorityLevel.CRITICAL, PriorityLevel.HIGH):
             # 如果分类不正确，收集反馈来训练
             learner.collect_feedback("train_1", "boss@company.com", priority, PriorityLevel.CRITICAL, features)
             # 重新分类
             priority, _ = learner.classify_priority(features)
-        
+
         assert priority in (PriorityLevel.CRITICAL, PriorityLevel.HIGH), f"Got {priority} with confidence {confidence}"
 
     def test_internal_email_handling(self):
@@ -428,7 +429,7 @@ class TestAccuracyImprovement:
         correct = 0
         for attach, internal, expected in test_cases:
             features = EmailFeatures(
-                sender=f"test@example.com",
+                sender="test@example.com",
                 has_attachment=attach,
                 is_internal=internal,
             )
@@ -448,7 +449,7 @@ class TestAccuracyImprovement:
             # 紧急关键词 -> CRITICAL
             (["urgent", "deadline"], PriorityLevel.CRITICAL),
             (["critical", "asap"], PriorityLevel.CRITICAL),
-            # 高优先级词 -> HIGH  
+            # 高优先级词 -> HIGH
             (["action required"], PriorityLevel.HIGH),
             (["meeting", "review"], PriorityLevel.HIGH),
             # 普通 -> NORMAL
@@ -490,7 +491,7 @@ class TestAccuracyImprovement:
             subject_keywords=["urgent", "deadline"],
         )
         spam_test = EmailFeatures(
-            sender="test@example.com", 
+            sender="test@example.com",
             subject_keywords=["unsubscribe", "promotion"],
         )
 
