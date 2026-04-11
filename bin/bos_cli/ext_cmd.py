@@ -955,8 +955,13 @@ def register_ext_parser(subparsers: argparse._SubParsersAction) -> None:  # type
 
     ext_parser = subparsers.add_parser(
         "ext",
-        help="Manage B-OS extensions",
-        description="Install, update, and manage extensions from market, Git, and federation.",
+        help="Extension lifecycle across market, Git, and federation",
+        description=(
+            "Extension lifecycle across market, Git, and federation.\n"
+            "Use bos ext for distributed install, update, discover, activation,\n"
+            "and signing workflows across the extension ecosystem.\n"
+            "Use bos plugin instead for local SynapsePlugin packaging and installation."
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Examples:
   bos ext list                        # List installed extensions

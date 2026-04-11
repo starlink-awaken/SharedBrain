@@ -47,3 +47,19 @@ def test_public_docs_indexes_point_to_live_entrypoints() -> None:
     assert "[43-slo-baseline.md](43-slo-baseline.md)" in operations_index
     assert "45-detailed-deployment.md" not in operations_index
     assert "50-deployment-guide.md" not in operations_index
+
+
+def test_cli_docs_explain_primary_and_compatibility_surfaces() -> None:
+    readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+    cli_guide = (PROJECT_ROOT / "docs/01-users/03-guides/cli-guide.md").read_text(encoding="utf-8")
+    runbook = (PROJECT_ROOT / "docs/03-operations/runbook.md").read_text(encoding="utf-8")
+
+    assert "./bin/bos pulse --follow" in readme
+
+    assert "Primary live observability stream" in cli_guide
+    assert "Compatibility alias for `bos pulse --follow`" in cli_guide
+    assert "Extension lifecycle across market, Git, and federation" in cli_guide
+    assert "Local SynapsePlugin packaging and installation" in cli_guide
+
+    assert "Use `bos pulse --follow` for canonical live monitoring." in runbook
+    assert "`bos monitor` remains available as a compatibility alias." in runbook

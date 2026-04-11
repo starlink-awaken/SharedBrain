@@ -31,8 +31,11 @@ def register_pulse_parser(subparsers: argparse._SubParsersAction) -> None:
     # bos pulse
     parser = subparsers.add_parser(
         "pulse",
-        help="Real-time BOS-URI holographic pulse monitor",
-        description="Monitor BOS-URI calls, trace IDs, and metabolic costs in real-time.",
+        help="Primary live observability stream for BOS-URI activity",
+        description=(
+            "Primary live observability surface for BOS-URI calls, trace IDs, "
+            "metabolic costs, and live follow mode."
+        ),
     )
     parser.add_argument("--limit", type=int, default=20, help="Number of recent pulses to show")
     parser.add_argument("--follow", "-f", action="store_true", help="Follow the pulse stream")
@@ -49,8 +52,12 @@ def register_pulse_parser(subparsers: argparse._SubParsersAction) -> None:
     # bos monitor (alias/enhanced version of pulse --follow)
     monitor_p = subparsers.add_parser(
         "monitor",
-        help="Pulse TUI - Real-time system monitoring dashboard",
-        description="Live dashboard showing Trace Flow, EU Consumption, and System Health.",
+        help="Compatibility alias for bos pulse --follow",
+        description=(
+            "Compatibility alias for bos pulse --follow. Keep using this for "
+            "older operator workflows, but prefer bos pulse as the canonical "
+            "live observability surface."
+        ),
     )
     monitor_p.add_argument("--interval", type=float, default=1.0, help="Refresh interval")
     monitor_p.add_argument(
