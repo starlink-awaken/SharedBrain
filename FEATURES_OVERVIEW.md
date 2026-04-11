@@ -1,6 +1,6 @@
 # SharedBrain B-OS — 场景与功能全景图
 
-> **版本**: M6 (Ecosystem Launch)  
+> **文档定位**: Historical capability panorama (M6 / Ecosystem Launch snapshot)  
 > **架构**: 联邦主权操作系统 (Omni-Sovereign OS)  
 > **状态**: Epoch Omega — Phase 4 完成
 

@@ -159,9 +159,9 @@ class FederationHealer:
         self._lock = threading.Lock()
         self._applied_patches: dict[str, ApplyResult] = {}
         self._conn = self._init_db()
-        
+
         # [P0-FIX] 初始化补丁执行器
-        self._executors: Dict[str, Any] = {
+        self._executors: dict[str, Any] = {
             "config": ConfigExecutor(),
             "parameter": ConfigExecutor(),  # 复用配置执行器
             "restart": ProcessExecutor(),
@@ -475,7 +475,7 @@ class FederationHealer:
         if not executor:
             # 未知类型，回退到描述模式
             return self._apply_patch_description_only(patch)
-        
+
         try:
             # 执行前备份
             backup = await executor.backup(patch.action)
@@ -485,23 +485,23 @@ class FederationHealer:
                     action_taken="backup_failed",
                     error=f"Failed to create backup: {backup.error}"
                 )
-            
+
             # 执行补丁
             result = await executor.execute_with_rollback(patch.action)
-            
+
             if result.success:
                 self._applied_patches[patch.id] = result
                 _log.info("Applied patch %s: %s", patch.id, result.action_taken)
             else:
                 _log.error("Failed to apply patch %s: %s", patch.id, result.error)
-            
+
             return result
-            
+
         except Exception as exc:
             error_msg = f"Patch application failed: {str(exc)}"
             _log.exception("Exception applying patch %s", patch.id)
             return ApplyResult(success=False, action_taken="exception", error=error_msg)
-    
+
     def _apply_patch_description_only(self, patch: HealingPatch) -> ApplyResult:
         """回退：仅记录描述（旧行为）"""
         action_name = patch.action.get("action", "unknown")
@@ -515,7 +515,7 @@ class FederationHealer:
             desc = f"restarted {patch.action.get('component')}"
         else:
             desc = f"applied {action_name}"
-        
+
         result = ApplyResult(success=True, action_taken=desc)
         self._applied_patches[patch.id] = result
         _log.info("Applied patch %s (description only): %s", patch.id, desc)
@@ -539,8 +539,8 @@ class FederationHealer:
 
     def close(self) -> None:
         self._conn.close()
-    
-    def get_executor_stats(self) -> Dict[str, Any]:
+
+    def get_executor_stats(self) -> dict[str, Any]:
         """获取执行器统计信息"""
         return {
             "executors": list(self._executors.keys()),

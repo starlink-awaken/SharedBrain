@@ -12,10 +12,10 @@ Summary: "Tenant management submodule for D-Cloud."
 
 """Tenant management submodule."""
 
-from organs.D_Cloud.organs.tenant.models import Tenant, TenantTier, ResourceQuota
 from organs.D_Cloud.organs.tenant.manager import TenantManager
-from organs.D_Cloud.organs.tenant.quota_enforcer import QuotaEnforcer
 from organs.D_Cloud.organs.tenant.middleware import TenantMiddleware
+from organs.D_Cloud.organs.tenant.models import ResourceQuota, Tenant, TenantTier
+from organs.D_Cloud.organs.tenant.quota_enforcer import QuotaEnforcer
 
 __all__ = [
     "Tenant",

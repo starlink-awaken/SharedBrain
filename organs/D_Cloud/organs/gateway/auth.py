@@ -20,11 +20,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Cloud ∧ implements(e, JWTAuth)}
 # 功能 ⊢ {Token_Validation, Claims_Extraction, Tenant_Identification}
 # =============================================================================
-
 import logging
 import secrets
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 from typing import Any
 
 import jwt
@@ -211,7 +210,7 @@ class JWTAuth(BaseMembrane):
         Returns:
             JWT令牌
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         payload = {
             "iss": self._issuer,
             "sub": user_id,

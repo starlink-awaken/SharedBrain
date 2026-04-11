@@ -309,7 +309,7 @@ class OutlookAdapter:
                 self._update_token(result)
                 self._save_token_cache()
             else:
-                raise RuntimeError(f"Token refresh failed")
+                raise RuntimeError("Token refresh failed")
         return self._access_token
 
     def _fetch_user_info(self) -> None:

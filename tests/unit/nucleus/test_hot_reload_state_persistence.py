@@ -7,13 +7,16 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
-import pytest
+import asyncio
 import os
 import sys
-import asyncio
 from unittest.mock import MagicMock, patch
+
+import pytest
+
 from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
 from nucleus.Z_Microkernel.infrastructure.instance_registry import get_instance_registry
+
 
 @pytest.mark.asyncio
 async def test_instance_state_persistence_during_reload(tmp_path):
@@ -23,7 +26,7 @@ async def test_instance_state_persistence_during_reload(tmp_path):
     module_dir = tmp_path / "evolve_pkg"
     module_dir.mkdir()
     module_file = module_dir / "target_mod.py"
-    
+
     initial_code = """
 class StatefulAgent:
     def __init__(self):
@@ -33,32 +36,32 @@ class StatefulAgent:
 """
     module_file.write_text(initial_code)
     sys.path.insert(0, str(tmp_path))
-    
+
     try:
         import evolve_pkg.target_mod as target_mod
         agent = target_mod.StatefulAgent()
         agent.increment()
         agent.increment()
-        
+
         registry = get_instance_registry()
         registry.register(agent)
-        
+
         updated_code = """
 class StatefulAgent:
     def increment(self):
         self.counter += 10
 """
         module_file.write_text(updated_code)
-        
+
         loader = HotLoader()
         with patch("nucleus.Z_Microkernel.syscall.sovereign_shield.get_sovereign_shield") as mock_shield:
             mock_shield.return_value.verify_code_integrity.return_value = True
             await loader.safe_reload("evolve_pkg.target_mod")
-            
+
             assert agent.counter == 2
             agent.increment()
             assert agent.counter == 12
-            
+
     finally:
         if str(tmp_path) in sys.path:
             sys.path.remove(str(tmp_path))
@@ -72,13 +75,13 @@ async def test_hot_loader_security_violation(tmp_path):
     module_dir.mkdir()
     module_file = module_dir / "bad_mod.py"
     module_file.write_text("class Bad: pass")
-    
+
     sys.path.insert(0, str(tmp_path))
     try:
         loader = HotLoader()
         with patch("nucleus.Z_Microkernel.syscall.sovereign_shield.get_sovereign_shield") as mock_shield:
             mock_shield.return_value.verify_code_integrity.return_value = False # Block!
-            
+
             import unsafe_pkg.bad_mod as bad_mod
             res = await loader.safe_reload("unsafe_pkg.bad_mod")
             assert res is None
@@ -96,14 +99,14 @@ async def test_hot_loader_rollback_on_syntax_error(tmp_path):
     module_dir.mkdir()
     module_file = module_dir / "syntax_mod.py"
     module_file.write_text("class Old: version = 1")
-    
+
     sys.path.insert(0, str(tmp_path))
     try:
         import syntax_pkg.syntax_mod as syntax_mod
         loader = HotLoader()
-        
+
         module_file.write_text("class New: version = 2\nINVALID SYNTAX !!!")
-        
+
         res = await loader.safe_reload("syntax_pkg.syntax_mod")
         assert res is None
         assert sys.modules["syntax_pkg.syntax_mod"].Old.version == 1

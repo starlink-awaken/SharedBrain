@@ -13,22 +13,20 @@ Authority: tests/unit/cloud/AGENTS.md
 from __future__ import annotations
 
 import pytest
-import sys
-from pathlib import Path
 
-# Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
+ensure_project_root_on_sys_path()
+
+from organs.D_Cloud.organs.gateway.auth import JWTAuth
+from organs.D_Cloud.organs.gateway.rate_limiter import CloudRateLimiter
+from organs.D_Cloud.organs.gateway.router import Route, Router
+from organs.D_Cloud.organs.gateway.server import APIGateway
 from organs.D_Cloud.organs.gateway.types import (
-    AuthResult,
     GatewayConfig,
     Request,
     Response,
 )
-from organs.D_Cloud.organs.gateway.server import APIGateway
-from organs.D_Cloud.organs.gateway.auth import JWTAuth
-from organs.D_Cloud.organs.gateway.rate_limiter import CloudRateLimiter
-from organs.D_Cloud.organs.gateway.router import Router, Route
 
 
 class TestGatewayConfig:
@@ -170,8 +168,9 @@ class TestJWTAuth:
     @pytest.mark.asyncio
     async def test_authenticate_expired_token(self, auth):
         """测试过期令牌"""
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         # 创建过期令牌
         payload = {

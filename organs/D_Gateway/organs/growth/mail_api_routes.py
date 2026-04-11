@@ -63,78 +63,78 @@ def performance_monitored(endpoint_name: str | None = None) -> Callable[[F], F]:
     """Decorator to monitor endpoint performance."""
     def decorator(func: F) -> F:
         name = endpoint_name or func.__name__
-        
+
         @wraps(func)
         async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
             start_time = time.perf_counter()
             cache_hit = kwargs.get("_cache_hit", False)
-            
+
             try:
                 result = await func(*args, **kwargs)
                 if isinstance(result, dict):
                     cache_hit = bool(result.pop("_cache_hit", cache_hit))
                 elapsed_ms = (time.perf_counter() - start_time) * 1000
-                
+
                 logger.info(
                     "[PERF] %s | %.2fms | cache=%s | target=%s",
                     name, elapsed_ms, "HIT" if cache_hit else "MISS",
                     "OK" if elapsed_ms < TARGET_RESPONSE_MS else "SLOW",
                 )
-                
+
                 if elapsed_ms > SLOW_QUERY_THRESHOLD_MS:
                     logger.warning("[SLOW] %s | %.2fms exceeds threshold", name, elapsed_ms)
-                
+
                 if isinstance(result, dict):
                     result["_meta"] = {
                         "response_time_ms": round(elapsed_ms, 2),
                         "cache_hit": cache_hit,
                         "timestamp": time.time(),
                     }
-                
+
                 return result
             except Exception as e:
                 elapsed_ms = (time.perf_counter() - start_time) * 1000
                 logger.error("[ERROR] %s | %.2fms | error=%s", name, elapsed_ms, type(e).__name__)
                 raise
-        
+
         @wraps(func)
         def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
             start_time = time.perf_counter()
             cache_hit = kwargs.get("_cache_hit", False)
-            
+
             try:
                 result = func(*args, **kwargs)
                 if isinstance(result, dict):
                     cache_hit = bool(result.pop("_cache_hit", cache_hit))
                 elapsed_ms = (time.perf_counter() - start_time) * 1000
-                
+
                 logger.info(
                     "[PERF] %s | %.2fms | cache=%s | target=%s",
                     name, elapsed_ms, "HIT" if cache_hit else "MISS",
                     "OK" if elapsed_ms < TARGET_RESPONSE_MS else "SLOW",
                 )
-                
+
                 if elapsed_ms > SLOW_QUERY_THRESHOLD_MS:
                     logger.warning("[SLOW] %s | %.2fms exceeds threshold", name, elapsed_ms)
-                
+
                 if isinstance(result, dict):
                     result["_meta"] = {
                         "response_time_ms": round(elapsed_ms, 2),
                         "cache_hit": cache_hit,
                         "timestamp": time.time(),
                     }
-                
+
                 return result
             except Exception as e:
                 elapsed_ms = (time.perf_counter() - start_time) * 1000
                 logger.error("[ERROR] %s | %.2fms | error=%s", name, elapsed_ms, type(e).__name__)
                 raise
-        
+
         import inspect
         if inspect.iscoroutinefunction(func):
             return async_wrapper  # type: ignore
         return sync_wrapper  # type: ignore
-    
+
     return decorator
 
 
@@ -149,7 +149,7 @@ class CacheEntry:
 
 class OptimizedCache:
     """High-performance cache with Redis primary and memory fallback."""
-    
+
     def __init__(
         self,
         redis_url: str | None = None,
@@ -162,7 +162,7 @@ class OptimizedCache:
         self._tag_index: dict[str, set[str]] = {}
         self._redis_available = False
         self._redis_client: Any = None
-        
+
         try:
             import redis.asyncio as redis
             redis_url = redis_url or "redis://localhost:6379/0"
@@ -173,28 +173,28 @@ class OptimizedCache:
             logger.info("Redis not available, using memory cache only")
         except Exception as e:
             logger.warning("Redis connection failed: %s, using memory cache", e)
-    
+
     def _generate_key(self, prefix: str, params: dict[str, Any]) -> str:
         """Generate cache key from parameters."""
         param_str = json.dumps(params, sort_keys=True, default=str)
         hash_val = hashlib.md5(param_str.encode()).hexdigest()[:16]
         return f"{prefix}:{hash_val}"
-    
+
     def _is_expired(self, entry: CacheEntry) -> bool:
         return time.time() - entry.timestamp > entry.ttl
-    
+
     def _evict_lru(self) -> None:
         """Evict least recently used entries."""
         if len(self._memory_cache) <= self._max_memory_size:
             return
-        
+
         sorted_items = sorted(self._memory_cache.items(), key=lambda x: x[1].timestamp)
         to_remove = len(sorted_items) - self._max_memory_size
         for key, _ in sorted_items[:to_remove]:
             del self._memory_cache[key]
             for tag_set in self._tag_index.values():
                 tag_set.discard(key)
-    
+
     async def get(self, key: str) -> tuple[Any, bool]:
         """Get value from cache. Returns (value, cache_hit)."""
         if key in self._memory_cache:
@@ -204,7 +204,7 @@ class OptimizedCache:
                 return entry.value, True
             else:
                 del self._memory_cache[key]
-        
+
         if self._redis_available and self._redis_client:
             try:
                 value = await self._redis_client.get(key)
@@ -216,9 +216,9 @@ class OptimizedCache:
                     return parsed, True
             except Exception as e:
                 logger.debug("Redis get failed: %s", e)
-        
+
         return None, False
-    
+
     async def set(
         self,
         key: str,
@@ -228,27 +228,27 @@ class OptimizedCache:
     ) -> None:
         """Set value in cache."""
         tags = tags or []
-        
+
         self._evict_lru()
         self._memory_cache[key] = CacheEntry(
             value=value, timestamp=time.time(), ttl=min(ttl, int(self._memory_ttl)), tags=tags
         )
-        
+
         for tag in tags:
             if tag not in self._tag_index:
                 self._tag_index[tag] = set()
             self._tag_index[tag].add(key)
-        
+
         if self._redis_available and self._redis_client:
             try:
                 await self._redis_client.setex(key, ttl, json.dumps(value, default=str))
             except Exception as e:
                 logger.debug("Redis set failed: %s", e)
-    
+
     async def invalidate(self, key: str | None = None, tag: str | None = None) -> int:
         """Invalidate cache entries."""
         count = 0
-        
+
         if key:
             if key in self._memory_cache:
                 del self._memory_cache[key]
@@ -258,7 +258,7 @@ class OptimizedCache:
                     await self._redis_client.delete(key)
                 except Exception:
                     pass
-        
+
         elif tag and tag in self._tag_index:
             keys_to_remove = list(self._tag_index[tag])
             for k in keys_to_remove:
@@ -271,13 +271,13 @@ class OptimizedCache:
                     except Exception:
                         pass
             del self._tag_index[tag]
-        
+
         return count
 
 
 class DatabaseIndexManager:
     """Manages optimized database indexes for mail operations."""
-    
+
     INDEXES: dict[str, list[tuple[str, str]]] = {
         "emails": [
             ("idx_emails_date", "CREATE INDEX IF NOT EXISTS idx_emails_date ON emails(received_date DESC)"),
@@ -292,13 +292,13 @@ class DatabaseIndexManager:
             ("idx_threads_participants", "CREATE INDEX IF NOT EXISTS idx_threads_participants ON email_threads(participant_hash)"),
         ],
     }
-    
+
     def __init__(self, db_path: str = MAIL_DB_PATH, fts_path: str = FTS_DB_PATH) -> None:
         self._db_path = db_path
         self._fts_path = fts_path
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         Path(fts_path).parent.mkdir(parents=True, exist_ok=True)
-    
+
     def initialize_schema(self) -> None:
         """Initialize database schema with optimized tables."""
         with sqlite3.connect(self._db_path) as conn:
@@ -323,7 +323,7 @@ class DatabaseIndexManager:
                     created_at REAL DEFAULT (unixepoch())
                 )
             """)
-            
+
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS email_threads (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -338,7 +338,7 @@ class DatabaseIndexManager:
                     is_starred INTEGER DEFAULT 0
                 )
             """)
-            
+
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS sync_checkpoint (
                     id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -347,12 +347,12 @@ class DatabaseIndexManager:
                     sync_version INTEGER DEFAULT 1
                 )
             """)
-            
+
             conn.commit()
-        
+
         self._create_indexes()
         self._initialize_fts()
-    
+
     def _create_indexes(self) -> None:
         with sqlite3.connect(self._db_path) as conn:
             for table, indexes in self.INDEXES.items():
@@ -363,7 +363,7 @@ class DatabaseIndexManager:
                     except sqlite3.Error as e:
                         logger.warning("Failed to create index %s: %s", index_name, e)
             conn.commit()
-    
+
     def _initialize_fts(self) -> None:
         fts_indexes = [
             "CREATE VIRTUAL TABLE IF NOT EXISTS email_fts USING fts5(subject, body, sender_name, sender_address, content='emails', content_rowid='id')",
@@ -375,7 +375,7 @@ class DatabaseIndexManager:
                 except sqlite3.Error as e:
                     logger.warning("FTS initialization error: %s", e)
             conn.commit()
-    
+
     def get_stats(self) -> dict[str, Any]:
         stats = {}
         with sqlite3.connect(self._db_path) as conn:
@@ -385,7 +385,7 @@ class DatabaseIndexManager:
             indexes = cursor.fetchall()
             stats["total_indexes"] = len(indexes)
             stats["indexes"] = [{"name": name, "table": tbl} for name, tbl in indexes]
-            
+
             cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
             tables = cursor.fetchall()
             table_stats = {}
@@ -404,16 +404,16 @@ def prune_email(email: dict[str, Any], detail_level: str = "standard") -> dict[s
     """Prune email response to reduce payload size."""
     if detail_level == "full":
         return email
-    
+
     minimal_fields = {
         "id", "message_id", "thread_id", "subject", "sender_name",
         "sender_address", "received_date", "is_read", "is_important",
         "category", "body_preview", "attachment_count"
     }
-    
+
     standard_fields = minimal_fields | {"recipient_addresses", "labels", "has_attachments"}
     allowed_fields = minimal_fields if detail_level == "minimal" else standard_fields
-    
+
     return {k: v for k, v in email.items() if k in allowed_fields}
 
 
@@ -426,21 +426,21 @@ class MailAPIRoutes(BaseMembrane):
     - GET /api/mail/search - FTS search with pagination  
     - GET /api/mail/thread/{id} - Thread view with preloading
     """
-    
+
     def __init__(
         self,
         redis_url: str | None = None,
         enable_metrics: bool = True,
     ) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/growth/mail_api_routes.py")
-        
+
         self._cache = OptimizedCache(redis_url=redis_url)
         self._index_manager = DatabaseIndexManager()
         self._index_manager.initialize_schema()
         self._enable_metrics = enable_metrics
-        
+
         logger.info("MailAPIRoutes initialized with <200ms target")
-    
+
     @performance_monitored("/api/mail/today")
     async def get_mail_today(
         self,
@@ -463,18 +463,18 @@ class MailAPIRoutes(BaseMembrane):
             "include_read": include_read,
             "date": time.strftime("%Y-%m-%d")
         })
-        
+
         # Try cache first
         if not force_refresh:
             cached, hit = await self._cache.get(cache_key)
             if hit and cached:
                 cached["_cache_hit"] = True
                 return cached
-        
+
         # Build optimized query
         today_start = time.mktime(time.strptime(time.strftime("%Y-%m-%d"), "%Y-%m-%d"))
         today_end = today_start + 86400
-        
+
         query = """
             SELECT id, message_id, thread_id, subject, sender_name, sender_address,
                    received_date, is_read, is_important, category, body_preview, attachment_count
@@ -482,35 +482,35 @@ class MailAPIRoutes(BaseMembrane):
             WHERE received_date >= ? AND received_date < ?
         """
         params = [today_start, today_end]
-        
+
         if category:
             query += " AND category = ?"
             params.append(category)
-        
+
         if not include_read:
             query += " AND is_read = 0"
-        
+
         query += " ORDER BY received_date DESC LIMIT 100"
-        
+
         emails = []
         with sqlite3.connect(MAIL_DB_PATH) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(query, params)
             rows = cursor.fetchall()
-            
+
             for row in rows:
                 email = dict(row)
                 emails.append(prune_email(email, "minimal"))
-        
+
         # Aggregate stats
         unread_count = sum(1 for e in emails if not e.get("is_read"))
         important_count = sum(1 for e in emails if e.get("is_important"))
-        
+
         categories = {}
         for e in emails:
             cat = e.get("category", "inbox")
             categories[cat] = categories.get(cat, 0) + 1
-        
+
         result = {
             "date": time.strftime("%Y-%m-%d"),
             "total_count": len(emails),
@@ -520,12 +520,12 @@ class MailAPIRoutes(BaseMembrane):
             "emails": emails[:20],  # Limit response size
             "has_more": len(emails) > 20,
         }
-        
+
         # Cache result
         await self._cache.set(cache_key, result, ttl=REDIS_CACHE_TTL_SECONDS, tags=["mail", "today"])
-        
+
         return result
-    
+
     @performance_monitored("/api/mail/search")
     async def search_emails(
         self,
@@ -551,7 +551,7 @@ class MailAPIRoutes(BaseMembrane):
         """
         page_size = min(page_size, MAX_PAGE_SIZE)
         offset = (page - 1) * page_size
-        
+
         cache_key = self._cache._generate_key("mail_search", {
             "query": query,
             "folder": folder,
@@ -559,25 +559,25 @@ class MailAPIRoutes(BaseMembrane):
             "page_size": page_size,
             "filters": filters,
         })
-        
+
         # Try cache
         if not force_refresh:
             cached, hit = await self._cache.get(cache_key)
             if hit and cached:
                 cached["_cache_hit"] = True
                 return cached
-        
+
         # Parallel queries for FTS and metadata
         fts_task = self._fts_search(query, folder, offset, page_size)
         count_task = self._get_search_count(query, folder)
-        
+
         results, total_count = await asyncio.gather(fts_task, count_task)
-        
+
         # Prune results
         pruned_results = [prune_email(e, "standard") for e in results]
-        
+
         total_pages = (total_count + page_size - 1) // page_size
-        
+
         result = {
             "query": query,
             "folder": folder,
@@ -589,14 +589,14 @@ class MailAPIRoutes(BaseMembrane):
             "has_prev": page > 1,
             "emails": pruned_results,
         }
-        
+
         # Cache search results (shorter TTL for search)
         await self._cache.set(
             cache_key, result, ttl=60, tags=["mail", "search", f"search:{query}"]
         )
-        
+
         return result
-    
+
     async def _fts_search(
         self,
         query: str,
@@ -609,20 +609,20 @@ class MailAPIRoutes(BaseMembrane):
             with sqlite3.connect(FTS_DB_PATH) as conn:
                 # Use FTS5 match
                 fts_query = " OR ".join(f"{word}*" for word in query.split() if len(word) >= 2)
-                
+
                 cursor = conn.execute(
                     """SELECT rowid, rank FROM email_fts 
                        WHERE email_fts MATCH ? 
                        ORDER BY rank LIMIT ? OFFSET ?""",
                     (fts_query, limit, offset)
                 )
-                
+
                 matches = cursor.fetchall()
                 if not matches:
                     return []
-                
+
                 rowids = [m[0] for m in matches]
-                
+
                 # Fetch full email data from main DB
                 placeholders = ",".join("?" * len(rowids))
                 with sqlite3.connect(MAIL_DB_PATH) as mail_conn:
@@ -633,11 +633,11 @@ class MailAPIRoutes(BaseMembrane):
                         rowids
                     )
                     return [dict(row) for row in cursor.fetchall()]
-                    
+
         except sqlite3.Error as e:
             logger.error("FTS search error: %s", e)
             return []
-    
+
     async def _get_search_count(self, query: str, folder: str) -> int:
         """Get total count for search query."""
         try:
@@ -650,7 +650,7 @@ class MailAPIRoutes(BaseMembrane):
                 return cursor.fetchone()[0]
         except sqlite3.Error:
             return 0
-    
+
     @performance_monitored("/api/mail/thread")
     async def get_thread(
         self,
@@ -678,26 +678,26 @@ class MailAPIRoutes(BaseMembrane):
             "history_limit": history_limit,
             "detail_level": detail_level,
         })
-        
+
         # Try cache
         if not force_refresh and detail_level != "full":
             cached, hit = await self._cache.get(cache_key)
             if hit and cached:
                 cached["_cache_hit"] = True
                 return cached
-        
+
         # Get thread metadata and emails in parallel
         thread_task = self._get_thread_metadata(thread_id)
         emails_task = self._get_thread_emails(thread_id, include_history, history_limit)
-        
+
         thread_meta, emails = await asyncio.gather(thread_task, emails_task)
-        
+
         if not thread_meta:
             return {"error": "Thread not found", "thread_id": thread_id}
-        
+
         # Prune emails based on detail level
         pruned_emails = [prune_email(e, detail_level) for e in emails]
-        
+
         result = {
             "thread_id": thread_id,
             "subject": thread_meta.get("subject"),
@@ -709,15 +709,15 @@ class MailAPIRoutes(BaseMembrane):
             "emails": pruned_emails,
             "has_more_history": len(emails) >= history_limit if include_history else False,
         }
-        
+
         # Cache if not full detail
         if detail_level != "full":
             await self._cache.set(
                 cache_key, result, ttl=REDIS_CACHE_TTL_SECONDS, tags=["mail", "thread", f"thread:{thread_id}"]
             )
-        
+
         return result
-    
+
     async def _get_thread_metadata(self, thread_id: str) -> dict[str, Any] | None:
         """Get thread metadata."""
         with sqlite3.connect(MAIL_DB_PATH) as conn:
@@ -763,7 +763,7 @@ class MailAPIRoutes(BaseMembrane):
             subject_row = subject_cursor.fetchone()
             metadata["subject"] = subject_row[0] if subject_row else None
             return metadata
-    
+
     async def _get_thread_emails(
         self,
         thread_id: str,
@@ -781,11 +781,11 @@ class MailAPIRoutes(BaseMembrane):
             """
             cursor = conn.execute(query, (thread_id, limit))
             return [dict(row) for row in cursor.fetchall()]
-    
+
     # -------------------------------------------------------------------------
     # Incremental Update Support
     # -------------------------------------------------------------------------
-    
+
     async def get_incremental_updates(
         self,
         since_timestamp: float,
@@ -802,7 +802,7 @@ class MailAPIRoutes(BaseMembrane):
         """
         with sqlite3.connect(MAIL_DB_PATH) as conn:
             conn.row_factory = sqlite3.Row
-            
+
             # Get new emails
             cursor = conn.execute(
                 """SELECT * FROM emails 
@@ -811,7 +811,7 @@ class MailAPIRoutes(BaseMembrane):
                 (since_timestamp, since_timestamp, max_results)
             )
             new_emails = [prune_email(dict(row), "minimal") for row in cursor.fetchall()]
-            
+
             # Get updated read status
             cursor = conn.execute(
                 """SELECT id, message_id, is_read, is_important 
@@ -821,18 +821,18 @@ class MailAPIRoutes(BaseMembrane):
                 (since_timestamp, since_timestamp - 86400, max_results)
             )
             status_updates = [dict(row) for row in cursor.fetchall()]
-        
+
         return {
             "since": since_timestamp,
             "new_emails": new_emails,
             "status_updates": status_updates,
             "has_more": len(new_emails) >= max_results,
         }
-    
+
     # -------------------------------------------------------------------------
     # Cache Management
     # -------------------------------------------------------------------------
-    
+
     async def invalidate_mail_cache(
         self,
         scope: str = "all",
@@ -848,7 +848,7 @@ class MailAPIRoutes(BaseMembrane):
             Invalidation results
         """
         count = 0
-        
+
         if scope == "all":
             count = await self._cache.invalidate(tag="mail")
         elif scope == "today":
@@ -857,21 +857,21 @@ class MailAPIRoutes(BaseMembrane):
             count = await self._cache.invalidate(tag="search")
         elif scope == "thread" and thread_id:
             count = await self._cache.invalidate(tag=f"thread:{thread_id}")
-        
+
         return {"invalidated_count": count, "scope": scope}
-    
+
     async def get_cache_stats(self) -> dict[str, Any]:
         """Get cache statistics."""
         return await self._cache.get_stats()
-    
+
     # -------------------------------------------------------------------------
     # BaseMembrane Interface
     # -------------------------------------------------------------------------
-    
+
     def call(self, action: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Handle BOS-URI calls."""
         params = params or {}
-        
+
         async def async_call():
             if action == "today":
                 return await self.get_mail_today(
@@ -906,13 +906,13 @@ class MailAPIRoutes(BaseMembrane):
                 return await self.get_cache_stats()
             else:
                 return {"error": f"Unknown action: {action}"}
-        
+
         return asyncio.run(async_call())
-    
+
     def initialize(self) -> dict[str, Any]:
         """Initialize the organ."""
         return {"status": "initialized", "organ": self.organ_name}
-    
+
     def shutdown(self) -> dict[str, Any]:
         """Shutdown the organ."""
         return {"status": "shutdown", "organ": self.organ_name}
@@ -929,15 +929,16 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
         FastAPI router instance
     """
     try:
-        from fastapi import APIRouter, HTTPException, Query, Path as FastPath
+        from fastapi import APIRouter, HTTPException, Query
+        from fastapi import Path as FastPath
         from fastapi.responses import JSONResponse
     except ImportError:
         logger.warning("FastAPI not available, router not created")
         return None
-    
+
     api = api or MailAPIRoutes()
     router = APIRouter(prefix="/api/mail", tags=["mail"])
-    
+
     @router.get("/today")
     async def get_mail_today(
         category: str | None = Query(None, description="Filter by category"),
@@ -954,7 +955,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             return JSONResponse(content=result)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
-    
+
     @router.get("/search")
     async def search_emails(
         query: str = Query(..., min_length=1, description="Search query"),
@@ -973,7 +974,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             return JSONResponse(content=result)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
-    
+
     @router.get("/thread/{thread_id}")
     async def get_thread(
         thread_id: str = FastPath(..., description="Thread ID"),
@@ -994,7 +995,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             raise
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
-    
+
     @router.get("/updates")
     async def get_updates(
         since: float = Query(..., description="Unix timestamp"),
@@ -1005,7 +1006,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             return JSONResponse(content=result)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
-    
+
     @router.post("/cache/invalidate")
     async def invalidate_cache(
         scope: str = Query("all", description="Invalidation scope"),
@@ -1017,7 +1018,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             return JSONResponse(content=result)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
-    
+
     @router.get("/cache/stats")
     async def get_cache_stats():
         """Get cache statistics."""
@@ -1026,7 +1027,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             return JSONResponse(content=result)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
-    
+
     return router
 
 

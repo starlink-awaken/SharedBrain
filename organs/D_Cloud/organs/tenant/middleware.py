@@ -20,10 +20,10 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Cloud ∧ isolates(e, Tenant)}
 # 功能 ⊢ {Extract_Tenant, Validate_Tenant, Attach_Context, Enforce_Isolation}
 # =============================================================================
-
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Optional, Protocol
+from typing import Any, Dict, Optional, Protocol
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -49,7 +49,7 @@ __all__ = [
 
 class TenantNotFoundError(ValueError):
     """租户未找到错误"""
-    
+
     def __init__(self, tenant_id: str):
         self.tenant_id = tenant_id
         super().__init__(f"Tenant not found: {tenant_id}")
@@ -57,7 +57,7 @@ class TenantNotFoundError(ValueError):
 
 class TenantInactiveError(PermissionError):
     """租户未激活错误"""
-    
+
     def __init__(self, tenant_id: str):
         self.tenant_id = tenant_id
         super().__init__(f"Tenant is inactive: {tenant_id}")
@@ -68,19 +68,19 @@ class RequestProtocol(Protocol):
     
     支持常见的Web框架请求对象（FastAPI, Flask, Django等）
     """
-    
+
     @property
-    def headers(self) -> Dict[str, str]:
+    def headers(self) -> dict[str, str]:
         """请求头"""
         ...
-    
+
     @property
-    def query_params(self) -> Dict[str, str]:
+    def query_params(self) -> dict[str, str]:
         """查询参数"""
         ...
-    
+
     @property
-    def path_params(self) -> Dict[str, str]:
+    def path_params(self) -> dict[str, str]:
         """路径参数"""
         ...
 
@@ -100,9 +100,9 @@ class TenantContext:
     tenant_id: str
     tenant: Tenant
     request_id: str
-    metadata: Dict[str, Any]
-    
-    def to_dict(self) -> Dict[str, Any]:
+    metadata: dict[str, Any]
+
+    def to_dict(self) -> dict[str, Any]:
         """转换为字典"""
         return {
             "tenant_id": self.tenant_id,
@@ -132,15 +132,15 @@ class TenantMiddleware(BaseMembrane):
         query_param_name: 租户ID的查询参数名称
         require_tenant: 是否要求必须提供租户标识
     """
-    
+
     DEFAULT_HEADER_NAME = "X-Tenant-ID"
     DEFAULT_QUERY_PARAM = "tenant_id"
     DEFAULT_API_KEY_HEADER = "X-API-Key"
-    
+
     def __init__(
         self,
-        tenant_manager: Optional[TenantManager] = None,
-        quota_enforcer: Optional[QuotaEnforcer] = None,
+        tenant_manager: TenantManager | None = None,
+        quota_enforcer: QuotaEnforcer | None = None,
         header_name: str = DEFAULT_HEADER_NAME,
         query_param_name: str = DEFAULT_QUERY_PARAM,
         api_key_header: str = DEFAULT_API_KEY_HEADER,
@@ -164,27 +164,27 @@ class TenantMiddleware(BaseMembrane):
         self._api_key_header = api_key_header
         self._require_tenant = require_tenant
         self._initialized = False
-        
+
         # API Key到租户ID的映射（实际应用中应该从数据库或缓存加载）
-        self._api_key_map: Dict[str, str] = {}
-    
+        self._api_key_map: dict[str, str] = {}
+
     async def initialize(self) -> None:
         """初始化中间件"""
         if self._initialized:
             return
-        
+
         if self._tenant_manager is None:
             self._tenant_manager = TenantManager()
             await self._tenant_manager.initialize()
-        
+
         if self._quota_enforcer is None:
             self._quota_enforcer = QuotaEnforcer(self._tenant_manager)
             await self._quota_enforcer.initialize()
-        
+
         self._initialized = True
         _log.info("✅ [TenantMiddleware] Initialized")
-    
-    async def extract_tenant_id(self, request: Any) -> Optional[str]:
+
+    async def extract_tenant_id(self, request: Any) -> str | None:
         """从请求中提取租户ID
         
         尝试按以下顺序提取：
@@ -203,31 +203,31 @@ class TenantMiddleware(BaseMembrane):
         tenant_id = self._get_header(request, self._header_name)
         if tenant_id:
             return tenant_id
-        
+
         # 尝试从query param获取
         tenant_id = self._get_query_param(request, self._query_param_name)
         if tenant_id:
             return tenant_id
-        
+
         # 尝试从path param获取
         tenant_id = self._get_path_param(request, "tenant_id")
         if tenant_id:
             return tenant_id
-        
+
         # 尝试从API Key映射
         api_key = self._get_header(request, self._api_key_header)
         if api_key and api_key in self._api_key_map:
             return self._api_key_map[api_key]
-        
+
         return None
-    
-    def _get_header(self, request: Any, name: str) -> Optional[str]:
+
+    def _get_header(self, request: Any, name: str) -> str | None:
         """获取请求头值"""
         # 支持多种请求对象格式
         headers = getattr(request, "headers", None)
         if headers is None:
             return None
-        
+
         # 字典格式
         if isinstance(headers, dict):
             # 尝试原始大小写
@@ -237,11 +237,11 @@ class TenantMiddleware(BaseMembrane):
             if name.lower() in headers:
                 return headers[name.lower()]
             return None
-        
+
         # 类字典格式（如FastAPI的Headers）
         return headers.get(name) or headers.get(name.lower())
-    
-    def _get_query_param(self, request: Any, name: str) -> Optional[str]:
+
+    def _get_query_param(self, request: Any, name: str) -> str | None:
         """获取查询参数值"""
         # 尝试query_params
         params = getattr(request, "query_params", None)
@@ -249,36 +249,36 @@ class TenantMiddleware(BaseMembrane):
             if isinstance(params, dict):
                 return params.get(name)
             return params.get(name)
-        
+
         # 尝试query_parameters
         params = getattr(request, "query_parameters", None)
         if params:
             if isinstance(params, dict):
                 return params.get(name)
             return params.get(name)
-        
+
         # 尝试args (Flask)
         params = getattr(request, "args", None)
         if params:
             return params.get(name)
-        
+
         return None
-    
-    def _get_path_param(self, request: Any, name: str) -> Optional[str]:
+
+    def _get_path_param(self, request: Any, name: str) -> str | None:
         """获取路径参数值"""
         params = getattr(request, "path_params", None)
         if params:
             if isinstance(params, dict):
                 return params.get(name)
             return params.get(name)
-        
+
         # 尝试view_args (Flask)
         params = getattr(request, "view_args", None)
         if params:
             return params.get(name)
-        
+
         return None
-    
+
     async def validate_tenant(self, tenant_id: str) -> Tenant:
         """验证租户有效性
         
@@ -293,24 +293,24 @@ class TenantMiddleware(BaseMembrane):
             TenantInactiveError: 如果租户未激活
         """
         await self.initialize()
-        
+
         if self._tenant_manager is None:
             raise RuntimeError("Tenant manager not initialized")
-        
+
         tenant = await self._tenant_manager.get_tenant(tenant_id)
-        
+
         if tenant is None:
             raise TenantNotFoundError(tenant_id)
-        
+
         if not tenant.is_active:
             raise TenantInactiveError(tenant_id)
-        
+
         return tenant
-    
+
     async def process_request(
         self,
         request: Any,
-        request_id: Optional[str] = None,
+        request_id: str | None = None,
     ) -> TenantContext:
         """处理请求，提取并验证租户上下文
         
@@ -328,9 +328,9 @@ class TenantMiddleware(BaseMembrane):
             RateLimitExceededError: 如果超出速率限制
         """
         await self.initialize()
-        
+
         tenant_id = await self.extract_tenant_id(request)
-        
+
         if tenant_id is None:
             if self._require_tenant:
                 raise ValueError("Tenant ID is required but not found in request")
@@ -341,14 +341,14 @@ class TenantMiddleware(BaseMembrane):
                 request_id=request_id or self._generate_request_id(),
                 metadata={},
             )
-        
+
         # 验证租户
         tenant = await self.validate_tenant(tenant_id)
-        
+
         # 检查速率限制
         if self._quota_enforcer:
             await self._quota_enforcer.check_rate_limit(tenant_id)
-        
+
         # 构建上下文
         context = TenantContext(
             tenant_id=tenant_id,
@@ -358,19 +358,19 @@ class TenantMiddleware(BaseMembrane):
                 "extracted_from": self._get_extraction_source(request, tenant_id),
             },
         )
-        
+
         _log.debug(
             "[TenantMiddleware] Attached context for tenant: %s, request: %s",
             tenant_id, context.request_id
         )
-        
+
         return context
-    
+
     def _generate_request_id(self) -> str:
         """生成请求唯一标识"""
         import uuid
         return str(uuid.uuid4())
-    
+
     def _get_extraction_source(self, request: Any, tenant_id: str) -> str:
         """确定租户ID是从哪里提取的"""
         if self._get_header(request, self._header_name) == tenant_id:
@@ -380,9 +380,9 @@ class TenantMiddleware(BaseMembrane):
         if self._get_path_param(request, "tenant_id") == tenant_id:
             return "path:tenant_id"
         return "unknown"
-    
+
     # FastAPI 集成
-    
+
     async def fastapi_middleware(self, request: Any, call_next: Callable) -> Any:
         """FastAPI中间件处理器
         
@@ -394,7 +394,7 @@ class TenantMiddleware(BaseMembrane):
             响应对象
         """
         from fastapi import Request
-        
+
         if isinstance(request, Request):
             try:
                 context = await self.process_request(request)
@@ -403,16 +403,16 @@ class TenantMiddleware(BaseMembrane):
             except (TenantNotFoundError, TenantInactiveError, RateLimitExceededError) as e:
                 from fastapi.responses import JSONResponse
                 return JSONResponse(
-                    status_code=403 if isinstance(e, TenantInactiveError) else 
+                    status_code=403 if isinstance(e, TenantInactiveError) else
                                429 if isinstance(e, RateLimitExceededError) else 404,
                     content={"error": str(e)},
                 )
-        
+
         return await call_next(request)
-    
+
     # Flask 集成
-    
-    def flask_middleware(self) -> Optional[TenantContext]:
+
+    def flask_middleware(self) -> TenantContext | None:
         """Flask中间件处理器
         
         在Flask请求上下文中调用。
@@ -423,18 +423,18 @@ class TenantMiddleware(BaseMembrane):
         import asyncio
         try:
             from flask import request as flask_request
-            
+
             if not flask_request:
                 return None
-            
+
             # 使用asyncio运行异步方法
             loop = asyncio.get_event_loop()
             context = loop.run_until_complete(self.process_request(flask_request))
-            
+
             # 附加到Flask g对象
             from flask import g
             g.tenant_context = context
-            
+
             return context
         except ImportError:
             _log.warning("[TenantMiddleware] Flask not installed")
@@ -442,9 +442,9 @@ class TenantMiddleware(BaseMembrane):
         except Exception as e:
             _log.error("[TenantMiddleware] Flask middleware error: %s", e)
             raise
-    
+
     # 辅助方法
-    
+
     def register_api_key(self, api_key: str, tenant_id: str) -> None:
         """注册API Key到租户ID的映射
         
@@ -454,7 +454,7 @@ class TenantMiddleware(BaseMembrane):
         """
         self._api_key_map[api_key] = tenant_id
         _log.debug("[TenantMiddleware] Registered API key for tenant: %s", tenant_id)
-    
+
     def unregister_api_key(self, api_key: str) -> None:
         """注销API Key映射
         

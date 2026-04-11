@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import importlib
 import logging
-from typing import Any, List, Dict, Set
+from typing import Any, Dict, List, Set
 
 _log = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ class TaskBidder:
 
     def __init__(self, node_id: str):
         self.node_id = node_id
-        self._capabilities: Set[str] = set()
+        self._capabilities: set[str] = set()
         self._consecutive_losses = 0
         self._price_multiplier = 1.0
 
@@ -47,18 +47,18 @@ class TaskBidder:
         """添加节点具备的能力。"""
         self._capabilities.add(capability)
 
-    def evaluate_capability_match(self, rfp: Dict[str, Any]) -> float:
+    def evaluate_capability_match(self, rfp: dict[str, Any]) -> float:
         """
         评估能力匹配度 (0.0 - 1.0)。
         """
         required = set(rfp.get("capabilities", []))
         if not required:
             return 1.0
-            
+
         matches = required.intersection(self._capabilities)
         return len(matches) / len(required)
 
-    def calculate_bid_price(self, rfp: Dict[str, Any], load: float = 0.5) -> float:
+    def calculate_bid_price(self, rfp: dict[str, Any], load: float = 0.5) -> float:
         """
         计算投标价格 (Nectar)。
         价格受以下因素影响：
@@ -70,20 +70,20 @@ class TaskBidder:
         budget = rfp.get("eu_budget", 10.0)
         ledger = _get_ledger()
         balance = ledger.get_balance() if ledger is not None else 100.0
-        
+
         # 基础价格为预算的 80%
         base_price = budget * 0.8
-        
+
         # 根据负载调整 (+/- 20%)
-        load_factor = (load - 0.5) * 0.4 
-        
+        load_factor = (load - 0.5) * 0.4
+
         # 根据余额调整 (如果余额低于 100，每低 10 点加价 5%)
         scarcity_factor = 0.0
         if balance < 100.0:
             scarcity_factor = (100.0 - balance) / 100.0 * 0.5
-            
+
         final_price = base_price * (1.0 + load_factor + scarcity_factor) * self._price_multiplier
-        
+
         _log.debug("💰 [Bidder] Calculated bid: %.2f (Base: %.2f, Mult: %.2f)",
                   final_price, base_price, self._price_multiplier)
         return round(final_price, 2)
@@ -99,21 +99,21 @@ class TaskBidder:
         if self._consecutive_losses >= 3:
             # 每次达到阈值降低 5%，最低降至 50%
             self._price_multiplier = max(0.5, self._price_multiplier * 0.95)
-            _log.info("📉 [Bidder] Consecutive losses detected. Adjusted price multiplier: %.2f", 
+            _log.info("📉 [Bidder] Consecutive losses detected. Adjusted price multiplier: %.2f",
                      self._price_multiplier)
 
-    def create_bid(self, rfp: Dict[str, Any], load: float = 0.5) -> Dict[str, Any]:
+    def create_bid(self, rfp: dict[str, Any], load: float = 0.5) -> dict[str, Any]:
         """
         创建完整的投标 Payload。
         """
         task_id = rfp.get("task_id")
         match = self.evaluate_capability_match(rfp)
-        
+
         if match < 0.1:
             return {} # 不符合基本要求
-            
+
         price = self.calculate_bid_price(rfp, load)
-        
+
         return {
             "node_id": self.node_id,
             "task_id": task_id,
@@ -123,7 +123,7 @@ class TaskBidder:
             "timestamp": 0.0 # 实际应为当前时间
         }
 
-    def create_batch_bid(self, batch_rfp: Dict[str, Any], load: float = 0.5) -> List[Dict[str, Any]]:
+    def create_batch_bid(self, batch_rfp: dict[str, Any], load: float = 0.5) -> list[dict[str, Any]]:
         """
         [TRK-039] 针对批量 RFP 创建多个投标。
         """

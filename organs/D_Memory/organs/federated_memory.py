@@ -33,12 +33,12 @@ class VectorClock:
     
     用于分布式系统中的事件排序和冲突检测
     """
-    clocks: Dict[str, int] = field(default_factory=dict)
-    
+    clocks: dict[str, int] = field(default_factory=dict)
+
     def increment(self, node_id: str) -> None:
         """递增本节点的时钟"""
         self.clocks[node_id] = self.clocks.get(node_id, 0) + 1
-    
+
     def merge(self, other: VectorClock) -> VectorClock:
         """合并两个向量时钟"""
         merged = {}
@@ -49,8 +49,8 @@ class VectorClock:
                 other.clocks.get(node, 0)
             )
         return VectorClock(merged)
-    
-    def compare(self, other: VectorClock) -> Optional[str]:
+
+    def compare(self, other: VectorClock) -> str | None:
         """比较两个向量时钟
         
         Returns:
@@ -61,18 +61,18 @@ class VectorClock:
         """
         dominates = False
         dominated = False
-        
+
         all_nodes = set(self.clocks.keys()) | set(other.clocks.keys())
-        
+
         for node in all_nodes:
             self_val = self.clocks.get(node, 0)
             other_val = other.clocks.get(node, 0)
-            
+
             if self_val > other_val:
                 dominates = True
             elif other_val > self_val:
                 dominated = True
-        
+
         if dominates and not dominated:
             return "after"
         elif dominated and not dominates:
@@ -81,12 +81,12 @@ class VectorClock:
             return "equal"
         else:
             return "concurrent"
-    
-    def to_dict(self) -> Dict[str, int]:
+
+    def to_dict(self) -> dict[str, int]:
         return self.clocks.copy()
-    
+
     @classmethod
-    def from_dict(cls, data: Dict[str, int]) -> VectorClock:
+    def from_dict(cls, data: dict[str, int]) -> VectorClock:
         return cls(data)
 
 
@@ -98,29 +98,29 @@ class FederatedMemoryEntry:
     """
     key: str
     value: Any
-    
+
     # CRDT元数据
     version: VectorClock
     timestamp: datetime
     node_id: str
-    
+
     # 同步元数据
     trust_level: float = 0.5  # 0-1
     sync_priority: int = 1    # 同步优先级
     deleted: bool = False     # 软删除标记
-    
+
     # 内容哈希（用于完整性验证）
     content_hash: str = ""
-    
+
     def __post_init__(self):
         if not self.content_hash:
             self.content_hash = self._compute_hash()
-    
+
     def _compute_hash(self) -> str:
         """计算内容哈希"""
         content = json.dumps({"key": self.key, "value": self.value}, sort_keys=True)
         return hashlib.sha256(content.encode()).hexdigest()[:16]
-    
+
     def verify_integrity(self) -> bool:
         """验证内容完整性"""
         return self.content_hash == self._compute_hash()
@@ -131,27 +131,27 @@ class CRDTSet:
     
     基于OR-Set (Observed-Removed Set)的无冲突集合
     """
-    
+
     def __init__(self):
-        self._additions: Dict[str, FederatedMemoryEntry] = {}
-        self._removals: Set[str] = set()  # 已删除的key
-    
+        self._additions: dict[str, FederatedMemoryEntry] = {}
+        self._removals: set[str] = set()  # 已删除的key
+
     def add(self, entry: FederatedMemoryEntry) -> None:
         """添加条目"""
         if entry.key in self._additions:
             # 合并版本
             existing = self._additions[entry.key]
             entry.version = existing.version.merge(entry.version)
-            
+
             # 如果新值的时间戳更新，则更新值
             if entry.timestamp > existing.timestamp:
                 self._additions[entry.key] = entry
         else:
             self._additions[entry.key] = entry
-        
+
         # 从删除集合中移除
         self._removals.discard(entry.key)
-    
+
     def remove(self, key: str, node_id: str) -> None:
         """软删除条目"""
         if key in self._additions:
@@ -159,23 +159,23 @@ class CRDTSet:
             entry.deleted = True
             entry.version.increment(node_id)
             self._removals.add(key)
-    
-    def get(self, key: str) -> Optional[FederatedMemoryEntry]:
+
+    def get(self, key: str) -> FederatedMemoryEntry | None:
         """获取条目"""
         if key in self._removals:
             return None
         return self._additions.get(key)
-    
+
     def merge(self, other: CRDTSet) -> CRDTSet:
         """合并两个CRDT集合"""
         merged = CRDTSet()
-        
+
         # 合并所有添加
         all_keys = set(self._additions.keys()) | set(other._additions.keys())
         for key in all_keys:
             entry1 = self._additions.get(key)
             entry2 = other._additions.get(key)
-            
+
             if entry1 and entry2:
                 # 冲突解决：选择时间戳更新的
                 if entry1.timestamp > entry2.timestamp:
@@ -186,13 +186,13 @@ class CRDTSet:
                 merged.add(entry1)
             else:
                 merged.add(entry2)
-        
+
         # 合并删除标记
         merged._removals = self._removals | other._removals
-        
+
         return merged
-    
-    def values(self) -> List[FederatedMemoryEntry]:
+
+    def values(self) -> list[FederatedMemoryEntry]:
         """获取所有有效条目"""
         return [
             entry for key, entry in self._additions.items()
@@ -205,9 +205,9 @@ class FederatedMemory:
     
     跨节点的记忆同步与合并
     """
-    
+
     TRUST_THRESHOLD = 0.3  # 最低信任级别才同步
-    
+
     def __init__(self, node_id: str):
         """初始化联邦记忆
         
@@ -216,11 +216,11 @@ class FederatedMemory:
         """
         self.node_id = node_id
         self._local_memory = CRDTSet()
-        self._sync_peers: Dict[str, float] = {}  # node_id -> trust_level
-        self._sync_history: List[Dict] = []
-    
+        self._sync_peers: dict[str, float] = {}  # node_id -> trust_level
+        self._sync_history: list[dict] = []
+
     # ==================== 本地操作 ====================
-    
+
     def put(
         self,
         key: str,
@@ -245,27 +245,27 @@ class FederatedMemory:
             node_id=self.node_id,
             trust_level=trust_level
         )
-        
+
         self._local_memory.add(entry)
         return entry
-    
-    def get(self, key: str) -> Optional[Any]:
+
+    def get(self, key: str) -> Any | None:
         """获取记忆值"""
         entry = self._local_memory.get(key)
         return entry.value if entry else None
-    
+
     def delete(self, key: str) -> bool:
         """删除记忆"""
         if key in self._local_memory._additions:
             self._local_memory.remove(key, self.node_id)
             return True
         return False
-    
+
     def query(
         self,
         min_trust: float = 0.0,
-        since: Optional[datetime] = None
-    ) -> List[FederatedMemoryEntry]:
+        since: datetime | None = None
+    ) -> list[FederatedMemoryEntry]:
         """查询记忆
         
         Args:
@@ -276,17 +276,17 @@ class FederatedMemory:
             匹配的条目列表
         """
         entries = self._local_memory.values()
-        
+
         if min_trust > 0:
             entries = [e for e in entries if e.trust_level >= min_trust]
-        
+
         if since:
             entries = [e for e in entries if e.timestamp >= since]
-        
+
         return sorted(entries, key=lambda e: e.timestamp, reverse=True)
-    
+
     # ==================== 联邦同步 ====================
-    
+
     def add_sync_peer(self, node_id: str, trust_level: float) -> None:
         """添加同步对等节点
         
@@ -297,15 +297,15 @@ class FederatedMemory:
         if trust_level >= self.TRUST_THRESHOLD:
             self._sync_peers[node_id] = trust_level
             print(f"[FederatedMemory] Added sync peer {node_id} (trust: {trust_level})")
-    
+
     def remove_sync_peer(self, node_id: str) -> None:
         """移除同步对等节点"""
         self._sync_peers.pop(node_id, None)
-    
+
     def prepare_sync_data(
         self,
         target_node: str
-    ) -> Optional[Dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """准备同步数据
         
         Args:
@@ -317,7 +317,7 @@ class FederatedMemory:
         trust = self._sync_peers.get(target_node, 0)
         if trust < self.TRUST_THRESHOLD:
             return None
-        
+
         # 只同步信任级别足够的条目
         entries = [
             {
@@ -333,15 +333,15 @@ class FederatedMemory:
             for e in self._local_memory.values()
             if e.trust_level >= trust
         ]
-        
+
         return {
             "source": self.node_id,
             "target": target_node,
             "entries": entries,
             "sync_timestamp": datetime.utcnow().isoformat()
         }
-    
-    def apply_sync_data(self, sync_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def apply_sync_data(self, sync_data: dict[str, Any]) -> dict[str, Any]:
         """应用同步数据
         
         Args:
@@ -352,14 +352,14 @@ class FederatedMemory:
         """
         source = sync_data.get("source")
         entries = sync_data.get("entries", [])
-        
+
         if source not in self._sync_peers:
             return {"error": "Untrusted source", "added": 0, "updated": 0, "conflicts": 0}
-        
+
         added = 0
         updated = 0
         conflicts = 0
-        
+
         for entry_data in entries:
             entry = FederatedMemoryEntry(
                 key=entry_data["key"],
@@ -371,7 +371,7 @@ class FederatedMemory:
                 deleted=entry_data["deleted"],
                 content_hash=entry_data["content_hash"]
             )
-            
+
             # 检查冲突
             existing = self._local_memory.get(entry.key)
             if existing:
@@ -388,7 +388,7 @@ class FederatedMemory:
             else:
                 self._local_memory.add(entry)
                 added += 1
-        
+
         # 记录同步历史
         self._sync_history.append({
             "source": source,
@@ -397,24 +397,24 @@ class FederatedMemory:
             "updated": updated,
             "conflicts": conflicts
         })
-        
+
         return {
             "added": added,
             "updated": updated,
             "conflicts": conflicts,
             "total_entries": len(self._local_memory.values())
         }
-    
+
     def merge_with(self, other: FederatedMemory) -> FederatedMemory:
         """与另一个联邦记忆合并"""
         merged = FederatedMemory(f"{self.node_id}+{other.node_id}")
         merged._local_memory = self._local_memory.merge(other._local_memory)
         merged._sync_peers = {**self._sync_peers, **other._sync_peers}
         return merged
-    
+
     # ==================== 统计接口 ====================
-    
-    def get_stats(self) -> Dict[str, Any]:
+
+    def get_stats(self) -> dict[str, Any]:
         """获取统计信息"""
         entries = self._local_memory.values()
         return {

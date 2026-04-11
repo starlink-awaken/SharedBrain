@@ -17,14 +17,14 @@ Keywords: [test, billing, unit-test, pytest]
 
 
 # 确保能导入 billing 模块
-import sys
 from datetime import datetime, timedelta
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Cloud.organs.billing.bill_generator import BillGenerator
 from organs.D_Cloud.organs.billing.models import BillStatus, ResourceType, TierType, UsageReport

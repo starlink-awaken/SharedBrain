@@ -10,8 +10,8 @@ Keywords: [voting, weighted, governance, stake]
 ---"""
 """加权投票模块 - 基于权重的投票系统"""
 
-from typing import Dict, List, Optional
 from dataclasses import dataclass
+from typing import Dict, List, Optional
 
 
 @dataclass
@@ -23,15 +23,15 @@ class WeightedBallot:
 
 class WeightedVoting:
     """加权投票系统"""
-    
+
     def __init__(self):
-        self._weights: Dict[str, float] = {}
-        self._ballots: Dict[str, List[WeightedBallot]] = {}
-    
+        self._weights: dict[str, float] = {}
+        self._ballots: dict[str, list[WeightedBallot]] = {}
+
     def set_voter_weight(self, voter_id: str, weight: float) -> None:
         """设置投票者权重"""
         self._weights[voter_id] = weight
-    
+
     def cast_weighted_vote(
         self,
         vote_id: str,
@@ -48,16 +48,16 @@ class WeightedVoting:
             weight=weight
         ))
         return True
-    
-    def tally_weighted_results(self, vote_id: str) -> Dict[str, float]:
+
+    def tally_weighted_results(self, vote_id: str) -> dict[str, float]:
         """统计加权票数"""
         if vote_id not in self._ballots:
             return {}
-        results: Dict[str, float] = {}
+        results: dict[str, float] = {}
         for ballot in self._ballots[vote_id]:
             results[ballot.choice] = results.get(ballot.choice, 0.0) + ballot.weight
         return results
-    
+
     def get_total_weight(self, vote_id: str) -> float:
         """获取总权重"""
         if vote_id not in self._ballots:

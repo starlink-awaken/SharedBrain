@@ -15,14 +15,11 @@ Keywords: [pricing, billing, tiers, cost, calculation]
 定义B-OS Cloud的定价套餐和费用计算逻辑
 """
 
-from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, Any, Optional
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any, Dict, Optional
 
-from .models import (
-    UsageReport, Bill, BillLineItem, 
-    PricingTier, TierType, BillStatus
-)
+from .models import Bill, BillLineItem, BillStatus, PricingTier, TierType, UsageReport
 
 
 class PricingModel:
@@ -33,8 +30,8 @@ class PricingModel:
     Attributes:
         TIERS: 预定义套餐配置
     """
-    
-    TIERS: Dict[str, Dict[str, Any]] = {
+
+    TIERS: dict[str, dict[str, Any]] = {
         TierType.FREE: {
             "monthly_cost": Decimal("0"),
             "included_compute_hours": 10,
@@ -63,9 +60,9 @@ class PricingModel:
             "overage_api_per_1000": Decimal("0.10"),
         }
     }
-    
+
     @classmethod
-    def get_tier_config(cls, tier: str) -> Dict[str, Any]:
+    def get_tier_config(cls, tier: str) -> dict[str, Any]:
         """获取套餐配置
         
         Args:
@@ -80,7 +77,7 @@ class PricingModel:
         if tier not in cls.TIERS:
             raise ValueError(f"Invalid tier: {tier}. Valid tiers: {list(cls.TIERS.keys())}")
         return cls.TIERS[tier]
-    
+
     @classmethod
     def get_pricing_tier(cls, tier: str) -> PricingTier:
         """获取定价套餐对象
@@ -102,11 +99,11 @@ class PricingModel:
             overage_storage_per_gb=config["overage_storage_per_gb"],
             overage_api_per_1000=config["overage_api_per_1000"],
         )
-    
+
     @classmethod
     def calculate_cost(
-        cls, 
-        tier: str, 
+        cls,
+        tier: str,
         usage: UsageReport
     ) -> Bill:
         """根据使用量和套餐计算费用
@@ -119,14 +116,14 @@ class PricingModel:
             计算后的账单对象
         """
         config = cls.get_tier_config(tier)
-        
+
         # 基础费用
         base_cost = config["monthly_cost"]
-        
+
         # 计算超额费用
         line_items = []
         overage_cost = Decimal("0")
-        
+
         # 计算计算时间超额
         compute_overage = max(0, usage.compute_hours - config["included_compute_hours"])
         if compute_overage > 0:
@@ -140,7 +137,7 @@ class PricingModel:
                 amount=compute_cost,
                 resource_type="compute"
             ))
-        
+
         # 计算存储超额
         storage_overage = max(0, usage.storage_gb - config["included_storage_gb"])
         if storage_overage > 0:
@@ -154,7 +151,7 @@ class PricingModel:
                 amount=storage_cost,
                 resource_type="storage"
             ))
-        
+
         # 计算API调用超额
         api_overage = max(0, usage.api_calls - config["included_api_calls"])
         if api_overage > 0:
@@ -169,7 +166,7 @@ class PricingModel:
                 amount=api_cost,
                 resource_type="api"
             ))
-        
+
         # 基础套餐费用行项目
         if base_cost > 0:
             line_items.insert(0, BillLineItem(
@@ -185,13 +182,13 @@ class PricingModel:
                 unit_price=Decimal("0"),
                 amount=Decimal("0")
             ))
-        
+
         # 总费用
         total_cost = base_cost + overage_cost
-        
+
         # 生成账单ID
         bill_id = f"BILL-{usage.tenant_id}-{usage.period_start.strftime('%Y%m')}-{datetime.utcnow().strftime('%H%M%S')}"
-        
+
         return Bill(
             bill_id=bill_id,
             tenant_id=usage.tenant_id,
@@ -204,13 +201,13 @@ class PricingModel:
             status=BillStatus.DRAFT,
             line_items=line_items
         )
-    
+
     @classmethod
     def calculate_overage_preview(
         cls,
         tier: str,
         usage: UsageReport
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """计算超额费用预览
         
         不生成完整账单，仅返回超额相关信息
@@ -223,15 +220,15 @@ class PricingModel:
             超额信息字典
         """
         config = cls.get_tier_config(tier)
-        
+
         compute_overage = max(0, usage.compute_hours - config["included_compute_hours"])
         storage_overage = max(0, usage.storage_gb - config["included_storage_gb"])
         api_overage = max(0, usage.api_calls - config["included_api_calls"])
-        
+
         compute_cost = Decimal(str(compute_overage)) * config["overage_compute_per_hour"]
         storage_cost = Decimal(str(storage_overage)) * config["overage_storage_per_gb"]
         api_cost = Decimal(str(api_overage / 1000)) * config["overage_api_per_1000"]
-        
+
         return {
             "tier": tier,
             "base_cost": config["monthly_cost"],
@@ -255,7 +252,7 @@ class PricingModel:
             },
             "total_overage_cost": (compute_cost + storage_cost + api_cost).quantize(Decimal("0.01"))
         }
-    
+
     @classmethod
     def get_available_tiers(cls) -> list:
         """获取所有可用套餐列表
@@ -273,7 +270,7 @@ class PricingModel:
             }
             for tier, config in cls.TIERS.items()
         ]
-    
+
     @classmethod
     def recommend_tier(cls, usage: UsageReport) -> TierType:
         """根据使用量推荐套餐
@@ -294,13 +291,13 @@ class PricingModel:
             usage.storage_gb <= cls.TIERS[TierType.FREE]["included_storage_gb"] and
             usage.api_calls <= cls.TIERS[TierType.FREE]["included_api_calls"]
         )
-        
+
         can_fit_pro = (
             usage.compute_hours <= cls.TIERS[TierType.PRO]["included_compute_hours"] and
             usage.storage_gb <= cls.TIERS[TierType.PRO]["included_storage_gb"] and
             usage.api_calls <= cls.TIERS[TierType.PRO]["included_api_calls"]
         )
-        
+
         # 返回能容纳使用量且价格最低的套餐
         if can_fit_free:
             return TierType.FREE
@@ -308,22 +305,22 @@ class PricingModel:
             return TierType.PRO
         else:
             return TierType.ENTERPRISE
-    
+
     @classmethod
     def _estimate_total_cost(cls, tier: str, usage: UsageReport) -> Decimal:
         """估算指定套餐的总费用"""
         config = cls.get_tier_config(tier)
-        
+
         base_cost = config["monthly_cost"]
-        
+
         compute_overage = max(0, usage.compute_hours - config["included_compute_hours"])
         storage_overage = max(0, usage.storage_gb - config["included_storage_gb"])
         api_overage = max(0, usage.api_calls - config["included_api_calls"])
-        
+
         overage_cost = (
             Decimal(str(compute_overage)) * config["overage_compute_per_hour"] +
             Decimal(str(storage_overage)) * config["overage_storage_per_gb"] +
             Decimal(str(api_overage / 1000)) * config["overage_api_per_1000"]
         )
-        
+
         return base_cost + overage_cost

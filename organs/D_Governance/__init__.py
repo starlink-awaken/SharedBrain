@@ -412,8 +412,8 @@ from organs.D_Governance.organs.voting.approval_queue import (
 )
 from organs.D_Governance.organs.voting.approval_router import (
     ApprovalRequest,
-    ApprovalRouter,
     ApprovalResult,
+    ApprovalRouter,
     Decision,
 )
 from organs.D_Governance.organs.voting.voting_framework import (

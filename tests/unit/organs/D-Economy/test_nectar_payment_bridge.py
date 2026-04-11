@@ -8,8 +8,10 @@ Layer: L3
 ---
 """
 import pytest
-from organs.D_Economy.organs.nectar_payment_bridge import NectarPaymentBridge
+
 from organs.D_Economy.organs.energy_ledger import EnergyLedger
+from organs.D_Economy.organs.nectar_payment_bridge import NectarPaymentBridge
+
 
 @pytest.fixture
 def ledger():
@@ -27,12 +29,12 @@ def test_gene_transfer_payment(bridge, ledger):
     peer_id = "node-bob"
     gene_name = "optimizer_v2"
     amount = 50.0
-    
+
     # Initial balance is 1000.0 (Global)
     success = bridge.pay_for_gene(peer_id, gene_name, amount)
-    
+
     assert success is True
-    
+
     # 1. Verify per-agent balances
     balances = ledger.get_all_balances()
     # @Prime (initial) = 1000.0
@@ -40,14 +42,14 @@ def test_gene_transfer_payment(bridge, ledger):
     # node-bob (Sale): Balance becomes 1000.0
     assert balances["@System"] == 950.0
     assert balances[peer_id] == 1000.0
-    
+
     # 2. Global balance should be 1000.0
     assert ledger.get_balance() == 1000.0
 
 def test_insufficient_funds_payment(bridge, ledger):
     """Verify that payment fails if balance is too low."""
     ledger.initialize(initial_balance=10.0, force=True)
-    
+
     success = bridge.pay_for_gene("peer", "gene", 100.0)
     assert success is False
     assert ledger.get_balance() == 10.0
