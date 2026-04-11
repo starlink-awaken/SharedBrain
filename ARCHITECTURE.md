@@ -55,7 +55,7 @@ flowchart TB
     SURF --> COORD["Coordination Layer<br/>workflow / conductor / orchestration / scheduler / control plane"]
     SURF --> LIFE["Sovereign Lifeform Layer<br/>HiveNode / NodeAssembly / lineage / possession / native / collective / cockpit"]
 
-    COORD --> DOM["Capability Domains Layer<br/>D-Execution / D-Continuity / D-Memory / D-Gateway / D-Governance / D-Genesis / D-Immunity / D-Monitoring / D-Economy / D-Logos / D-Harvest / D-KnowledgeIntegration / D-Excretion / D-Voice"]
+    COORD --> DOM["Capability Domains Layer<br/>D-Execution / D-Continuity / D-Memory / D-Gateway / D-Governance / D-Genesis / D-Immunity / D-Monitoring / D-Economy / D-Logos / D-Harvest / D-KnowledgeIntegration / D-Excretion / D-Voice / D-Extension / D-Intelligence / D-Harness / D-Cloud"]
     LIFE --> DOM
 
     DOM --> MK["Kernel Substrate Layer<br/>Z-Microkernel<br/>routing / session / EventBus / syscall / rpc / transport"]
@@ -74,6 +74,18 @@ flowchart TB
 | **Kernel Substrate Layer** | Routing, sessions, event transport, daemon substrate | `nucleus/Z-Microkernel` |
 | **Constitution & Law Layer** | Axioms, intent, governance law | `SOUL.md`, `nucleus/Z-Core` |
 | **Primal Substrate Layer** | Base membrane, events, primordial substrate | `nucleus/Z-Spore` |
+
+### Nucleus Extension Packages
+
+The following nucleus sub-packages provide **interface contracts** consumed by the Capability Domains Layer. They live outside the three canonical nucleus layers but follow the same dependency direction:
+
+| Package | Files | Purpose | Dependency Position |
+|---------|-------|---------|---------------------|
+| **Z-Extension** | 4 | Extension/plugin interface contracts (`ExtensionInterface`, `PluginBase`) | Sits alongside Z-Microkernel; consumed by D-Extension |
+| **Z-Gateway** | 3 | Federation protocol interface (`IFederationProtocol`) | Sits alongside Z-Microkernel; consumed by D-Gateway |
+| **Z-Genesis** | 7 | Evolution engine contracts (`EvolutionEngine`, `MutationRegistry`, `FitnessEvaluator`) | Sits alongside Z-Microkernel; consumed by D-Genesis |
+
+These are **interface-only** packages; implementations live in their corresponding D-* domains.
 
 ## Active Extension — Project HIVE-CONTINUUM
 
@@ -159,6 +171,10 @@ Daemon `/health` and `/status` surfaces now expose control-plane posture as a su
 | D-Harvest | Knowledge harvesting | HarvestScheduler, Web/API/Document Harvesters |
 | D-KnowledgeIntegration | Knowledge pipelines | HarvestIntegrationBridge (deprecated), KnowledgeToTripleTransformer |
 | D-Voice | Multimodal voice ingress | VoiceSessionManager, VoiceIntentDigestor, WhisperAdapter, TTS/STT provider factories. **Note:** D-Voice uses a flat structure (no `organs/` sub-nesting) by design — it is a leaf-surface organ that publishes its submodules (`interfaces/`, `stt/`, `tts/`) directly without the organ-of-organs layering used by orchestration domains. |
+| D-Extension | Extension & plugin lifecycle | ExtensionLoader, ExtensionManager, PluginRegistry, PluginBase, ToolDispatcher, SkillExtractor, MarketAPI, ClaudeCodeAdapter |
+| D-Intelligence | Perception & reasoning | IntentClassifier, SemanticMatcher, PerceptionManager, ReasoningEngine, InferenceEngine, HypothesisPipeline, SmartAssistant |
+| D-Harness | Testing & validation harness | ArenaHarness, HarnessController, SnapshotManager, ModelValidator, OutputReshaper, CrystallizationEngine |
+| D-Cloud | Multi-tenant cloud services | TenantManager, QuotaEnforcer, BillGenerator, SubscriptionManager, StripeIntegration, UsageTracker, CloudGateway |
 
 ### Domain Naming and Import Convention
 
@@ -166,8 +182,9 @@ All `organs/D-*` directories support **both** hyphen and underscore import paths
 
 - `D_Execution → D-Execution` (and 15 others): allow `from organs.D_Execution.organs import …` from external code that uses Python-safe underscore identifiers.
 - `D-Harvest → D_Harvest` and `D-KnowledgeIntegration → D_KnowledgeIntegration`: the hyphenated names are symlinks to the underscore-prefixed canonical directories — the underscore versions are the actual code roots.
+- `D-Cloud → D_Cloud`: the hyphenated name is a symlink to the underscore-prefixed canonical directory for multi-tenant cloud services.
 
-The two canonical underscore directories (`D_Harvest`, `D_KnowledgeIntegration`) are the real code locations. Do not delete the hyphen→underscore symlinks.
+The canonical underscore directories (`D_Harvest`, `D_KnowledgeIntegration`, `D_Cloud`) are the real code locations. Do not delete the hyphen→underscore symlinks.
 
 ## Cognitive Functions Architecture
 
