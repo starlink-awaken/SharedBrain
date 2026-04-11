@@ -30,10 +30,10 @@ if TYPE_CHECKING:
 # 外延 ≝ {e | e ∈ Bin ∧ implements(e, Ui)}
 # 功能 ⊢ {Init_Ui, Execute_Ui, Validate_Ui}
 # =============================================================================
-_console: "Console | None" = None
+_console: Console | None = None
 
 
-def get_console() -> "Console":
+def get_console() -> Console:
     global _console
     if _console is None:
         from rich.console import Console
@@ -48,7 +48,7 @@ def get_console() -> "Console":
 
 # Backward compatibility proxy
 class _ConsoleProxy:
-    def __getattr__(self, name: str) -> "Any":
+    def __getattr__(self, name: str) -> Any:
         return getattr(get_console(), name)
 
     def __repr__(self) -> str:
@@ -99,7 +99,7 @@ def print_error_payload(payload: dict[str, object], context: str = "Operation fa
     console.print(format_error_payload(payload, context))
 
 
-def create_table(title: str, columns: list[str]) -> "Table":
+def create_table(title: str, columns: list[str]) -> Table:
     from rich.table import Table
 
     table = Table(
