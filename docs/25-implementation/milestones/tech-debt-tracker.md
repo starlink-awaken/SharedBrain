@@ -39,7 +39,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-019 | 根目录辅助 agent/workflow 目录边界不清 | 架构审查 2026-03-10 | P1 | 上手成本 / 维护复杂度 | ✅ RESOLVED |
 | TD-021 | 传统测试仍依赖顶层模块导入，但 organs 已逐步切到包内相对导入 | 深度扫描 2026-03-10 | P1 | 单元/集成测试收集稳定性 | PARTIAL — p3-import-topology 移除 13 处 organ product 文件中的 sys.path.insert |
 | TD-022 | 仓库级现代化/lint 基仍然很高（UTC/StrEnum/注解/导入/空白等） | 深度扫描 2026-03-10 | P2 | 代码一致性 / 维护成本 | ✅ RESOLVED (手动修复 + ruff --fix) |
-| TD-023 | 包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层） | 深度扫描 2026-03-10 | P1 | mypy/ruff 全量扫描可靠性 | PARTIAL — bin/check_import_topology.py 上线，检测到 32 处 nucleus→organs 反向引用 |
+| TD-023 | 包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层） | 深度扫描 2026-03-10 | P1 | mypy/ruff 全量扫描可靠性 | PARTIAL — bin/check_import_topology.py 上线；已清零 8 个活跃 L2 layer-isolation violations，剩余问题集中在包别名/静态分析面 |
 | TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | PARTIAL — 修复 4 项：test_m5 (import path), test_operations (ExternalGovernanceRuntimeError), test_daemon_api_compat (BOS URI pattern), holo_memory_api (execute_write) |
 | TD-025 | config 包导入结构缺失导致测试失败 | 本次修复 | P0 | 测试可用性 / 系统稳定性 | ✅ RESOLVED |
 
@@ -48,6 +48,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 ### 完成工作
 
 - ✅ **TD-021 PARTIAL → 核心修复**: `di_container.py` 无效 type: ignore 注释修复
+- ✅ **TD-023 PARTIAL → layer boundary slice**: `auctioneer` / `spore_distiller` / `phagocyte` / `gene_gossip` / `reputation_ledger` / `gene_receiver` 已切到 Z-Microkernel facade/gateway，`bin/validate_layer_isolation.py` 当前为 0 active violations
 - ✅ **TD-023 PARTIAL → 核心修复**: `error_boundary.pyi` Python 3.12+ 语法降级至 3.11 兼容
 - ✅ **D-Governance 模块补全**: 创建10个缺失的 stub 模块 (approval_router, collective_mind等)
 - ✅ **D-Extension Phase 3**: PluginBase 和 ExtensionManifest 接口
