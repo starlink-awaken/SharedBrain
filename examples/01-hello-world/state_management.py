@@ -15,9 +15,10 @@ from nucleus.Z_Microkernel.constants import LoggingConfig
 from nucleus.Z_Microkernel.facades.state_facade import StateFacade
 
 _log = LoggingConfig.setup_logging("state_example")
+EXAMPLE_RUNTIME_ERRORS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
 
 
-async def demonstrate_state_management():
+async def demonstrate_state_management() -> None:
     """Demonstrate state management operations."""
     print("\n💾 State Management Examples\n")
 
@@ -71,12 +72,12 @@ async def demonstrate_state_management():
     print("\n✅ State management examples completed!")
 
 
-async def main():
+async def main() -> int:
     """Run the example."""
     try:
         await demonstrate_state_management()
         return 0
-    except Exception as e:
+    except EXAMPLE_RUNTIME_ERRORS as e:
         _log.error(f"Example failed: {e}")
         return 1
 

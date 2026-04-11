@@ -13,6 +13,8 @@ Covers:
 from __future__ import annotations
 
 import asyncio
+import base64
+import builtins
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -307,6 +309,49 @@ def test_web_dashboard_state_update_includes_voice_session_observability(
     assert state["data"]["voice_sessions"][0]["session_id"] == "voice-sess-2"
     assert state["data"]["voice_sessions"][0]["queue_depth"] == 1
     assert state["data"]["voice_session_surface_error"] is None
+
+
+def test_web_dashboard_validate_jwt_fallback_preserves_decode_cause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Fallback JWT parsing should surface the decode failure as the exception cause."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    real_import = builtins.__import__
+
+    def _import(name: str, *args: object, **kwargs: object):
+        if name == "jwt":
+            raise ImportError("jwt intentionally unavailable for fallback test")
+        return real_import(name, *args, **kwargs)
+
+    invalid_payload = base64.urlsafe_b64encode(b"not-json").decode().rstrip("=")
+    token = f"header.{invalid_payload}.signature"
+
+    monkeypatch.setattr(builtins, "__import__", _import)
+
+    with pytest.raises(ValueError, match="Cannot validate token") as exc_info:
+        dashboard_web._validate_jwt(token)
+
+    assert exc_info.value.__cause__ is not None
+    assert isinstance(exc_info.value.__cause__, ValueError)
+
+
+def test_web_dashboard_state_update_bubbles_unexpected_runtime_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Publisher should keep swallowing transport errors but still surface coding bugs."""
+    import bin.bos_web_dashboard as dashboard_web  # noqa: PLC0415
+
+    def _boom() -> dict[str, object]:
+        raise RuntimeError("state boom")
+
+    monkeypatch.setattr(dashboard_web._daemon, "get_health", _boom)
+
+    try:
+        with pytest.raises(RuntimeError, match="state boom"):
+            asyncio.run(dashboard_web._publish_state())
+    finally:
+        dashboard_web._publisher_running = False
 
 
 def test_web_dashboard_daemon_client_bubbles_unexpected_exception() -> None:
