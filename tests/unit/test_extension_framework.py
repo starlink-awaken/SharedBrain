@@ -12,7 +12,6 @@ NOTE: D-Extension Phase 3 依赖链未完成 - 这些模块尚未实现
 """
 
 import os
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,10 +20,11 @@ from pathlib import Path
 # 待办: plugin_base.py -> extension_interface.py -> extension_loader.py
 import pytest
 
-pytest.skip("D-Extension Phase 3 not complete: extension_interface depends on missing plugin_base", allow_module_level=True)
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
-# Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
+
+pytest.skip("D-Extension Phase 3 not complete: extension_interface depends on missing plugin_base", allow_module_level=True)
 
 from nucleus.Z_Microkernel.organs.domain_capability_catalog import (
     DomainCapabilityCatalog,
