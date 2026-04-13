@@ -8,7 +8,7 @@ target-version = ["py311"]
 
 [project]
 name = "sharedbrain"
-version = "9.0.0"
+version = "10.0.0"
 description = "A constitutionalized personal AI infrastructure - Digital Life OS"
 readme = "README.md"
 license = { text = "MIT" }

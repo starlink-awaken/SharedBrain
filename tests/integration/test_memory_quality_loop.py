@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 from typing import Any
+from unittest.mock import patch
 
 from organs.D_Governance.organs.harvest_scheduler import HarvestScheduler
 from organs.D_Governance.organs.retrospective import RetrospectiveEngine
@@ -68,7 +69,8 @@ def test_memory_quality_loop_ingests_harvested_retrospectives(monkeypatch, tmp_p
         recommendations=["store harvested retrospectives in unified memory"],
     )
 
-    memory_api = UnifiedMemoryAPI(holo_memory=FakeHoloMemory())
+    with patch("organs.D_Memory.organs.services.memory_sifter.MemorySifter"):
+        memory_api = UnifiedMemoryAPI(holo_memory=FakeHoloMemory())
     loop = MemoryQualityLoop(
         memory_api=memory_api,
         harvest_scheduler=HarvestScheduler(),

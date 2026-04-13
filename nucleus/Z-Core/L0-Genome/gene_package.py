@@ -11,12 +11,12 @@ Summary: 'GenePackage: The P2P container for B-OS logic exchange.'
 
 from __future__ import annotations
 
-import json
 import hashlib
+import json
 import zlib
-import base64
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any
+
 
 @dataclass
 class GenePackage:
@@ -26,7 +26,7 @@ class GenePackage:
     包含源码、元数据以及用于验证完整性的校验和。
     """
     source_code: str
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     checksum: str = ""
 
     def __post_init__(self):
@@ -55,7 +55,7 @@ class GenePackage:
         return zlib.compress(json_data)
 
     @classmethod
-    def deserialize(cls, data: bytes) -> "GenePackage":
+    def deserialize(cls, data: bytes) -> GenePackage:
         """从压缩字节流还原基因包。"""
         try:
             json_data = zlib.decompress(data).decode('utf-8')
@@ -65,5 +65,5 @@ class GenePackage:
                 metadata=payload["metadata"],
                 checksum=payload["checksum"]
             )
-        except Exception as e:
-            raise ValueError(f"Failed to deserialize GenePackage: {e}")
+        except (zlib.error, UnicodeDecodeError, json.JSONDecodeError, KeyError) as e:
+            raise ValueError(f"Failed to deserialize GenePackage: {e}") from e

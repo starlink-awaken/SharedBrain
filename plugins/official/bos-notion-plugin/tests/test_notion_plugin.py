@@ -1,6 +1,5 @@
 """Tests for Notion plugin."""
 
-import pytest
 from unittest.mock import Mock, patch
 
 from bos_notion_plugin import NotionPlugin

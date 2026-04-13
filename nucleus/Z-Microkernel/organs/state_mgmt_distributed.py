@@ -210,7 +210,7 @@ class DistributedStateMgmt(StateMgmt):
         for callback in self._replication_callbacks:
             try:
                 callback(event)
-            except Exception as e:
+            except (TypeError, ValueError, RuntimeError, OSError) as e:
                 _log.error(f"[DistributedStateMgmt] Replication callback error: {e}")
 
     def apply_replicated_event(self, event: ReplicationEvent) -> StateTransition:

@@ -16,8 +16,6 @@ import importlib
 import logging
 from typing import Any
 
-from nucleus.Z_Microkernel.facades import get_market_config
-
 _log = logging.getLogger(__name__)
 
 
@@ -38,6 +36,8 @@ class TaskAuctioneer:
     """
 
     def __init__(self, auction_window: float = 2.0, epsilon: float | None = None):
+        from nucleus.Z_Microkernel.facades.market_config_facade import get_market_config
+
         self._config = get_market_config()
 
         self._auction_window = auction_window
@@ -70,7 +70,7 @@ class TaskAuctioneer:
         vision_id = batch_data.get("vision_id", "unknown")
         tasks = batch_data.get("tasks", [])
         _log.info("📢 [Auctioneer] Broadcasting Batch RFP for vision: %s (%d tasks)",
-                  vision_id, len(tasks))
+                 vision_id, len(tasks))
 
         # 使用 P2P 发现模块进行广播
         response = await _get_p2p().broadcast_rfp(batch_data)
@@ -96,12 +96,12 @@ class TaskAuctioneer:
 
             if price > ceiling:
                 _log.warning("🚫 [Auctioneer] Rejected bid from %s: Price %.2f exceeds ceiling %.2f",
-                             bid_data.get("node_id"), price, ceiling)
+                            bid_data.get("node_id"), price, ceiling)
                 return
 
             self._active_auctions[task_id].append(bid_data)
             _log.debug("📥 [Auctioneer] Received bid for %s from %s",
-                       task_id, bid_data.get("node_id"))
+                      task_id, bid_data.get("node_id"))
 
     def select_winner(self, bids: list[dict[str, Any]]) -> dict[str, Any] | None:
         """
@@ -126,14 +126,14 @@ class TaskAuctioneer:
             if eligible_for_exploration:
                 winner = random.choice(eligible_for_exploration)
                 _log.info("🎲 [Auctioneer] Exploration Path: Randomly selected %s (Rep: %.2f)",
-                          winner.get("node_id"), winner.get("reputation"))
+                         winner.get("node_id"), winner.get("reputation"))
                 return winner
 
         # 标准加权路径
         ranked_bids = []
         for bid in bids:
             reputation = bid.get("reputation", 0.0)
-            price = max(bid.get("bid_price", 1.0), 0.1)  # 避免除以零
+            price = max(bid.get("bid_price", 1.0), 0.1) # 避免除以零
             match = bid.get("capability_match", 0.0)
 
             # [TRK-040] 使用动态配置的权重
@@ -149,7 +149,7 @@ class TaskAuctioneer:
         winner = ranked_bids[0][1]
 
         _log.info("🏆 [Auctioneer] Standard Path: Selected winner %s (Score: %.2f)",
-                  winner.get("node_id"), ranked_bids[0][0])
+                 winner.get("node_id"), ranked_bids[0][0])
         return winner
 
     async def run_auction(self, task_id: str) -> dict[str, Any] | None:
@@ -174,9 +174,9 @@ class TaskAuctioneer:
             "type": "AUCTION_RESULT",
             "task_id": task_id,
             "winning_price": winner.get("bid_price"),
-            "winning_reputation": winner.get("reputation"),
+            "winning_reputation": winner.get("reputation")
         }
         _log.info("📊 [Auctioneer] Broadcasting result for %s: Price %.2f",
-                  task_id, result_data["winning_price"])
+                 task_id, result_data["winning_price"])
 
-        await _get_p2p().broadcast_rfp(result_data)  # 复用广播接口
+        await _get_p2p().broadcast_rfp(result_data) # 复用广播接口

@@ -398,9 +398,9 @@ class DashboardCache:
                             value = callback()
                             self.set(key, value)
                             logger.debug("Warmed cache for key: %s", key)
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001 — daemon warming loop safety net
                             logger.warning("Cache warming failed for %s: %s", key, e)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 — daemon warming loop safety net
                     logger.error("Cache warming loop error: %s", e)
 
                 self._stop_warming.wait(interval)
@@ -605,7 +605,7 @@ class ResponseTimeMonitor:
         for callback in self._alert_callbacks:
             try:
                 callback(endpoint, alert)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 — alert callback safety net
                 logger.error("Alert callback error: %s", e)
 
     def register_alert_callback(self, callback: Callable[[str, dict], None]) -> None:
@@ -890,7 +890,6 @@ class DashboardAPI(BaseMembrane):
         """
         endpoint = "/api/mail/today"
         start_time = time.time()
-        cache_hit = False
 
         try:
             # Check cache unless force refresh
@@ -899,7 +898,6 @@ class DashboardAPI(BaseMembrane):
                 if cached is not None:
                     cached["response_time_ms"] = (time.time() - start_time) * 1000
                     cached["cached"] = True
-                    cache_hit = True
                     self._monitor.record(
                         endpoint=endpoint,
                         response_time_ms=cached["response_time_ms"],
@@ -1125,7 +1123,7 @@ class DashboardAPI(BaseMembrane):
         # Refresh aggregates on startup
         try:
             self.refresh_mail_aggregates()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — best-effort startup aggregate refresh
             logger.warning("Initial aggregate refresh failed: %s", e)
 
         return {"status": "initialized", "organ": self.organ_name}
@@ -1166,7 +1164,7 @@ def create_dashboard_router(api: DashboardAPI | None = None) -> Any:
             data = api.get_mail_today(force_refresh=force_refresh)
             return JSONResponse(content=data)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     @router.get("/metrics")
     async def get_metrics(endpoint: str | None = Query(None)):

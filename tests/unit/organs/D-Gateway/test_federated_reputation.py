@@ -8,8 +8,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
-
 import pytest
 
 from organs.D_Gateway.organs.reputation_ledger import ReputationLedger

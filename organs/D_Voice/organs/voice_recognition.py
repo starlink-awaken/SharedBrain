@@ -8,47 +8,14 @@
 
 from __future__ import annotations
 
-import importlib
 import logging
 import tempfile
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal, Protocol, TypedDict, cast
+from typing import Literal
 
 logger = logging.getLogger(__name__)
-
-
-class RecognitionSegment(TypedDict):
-    """Structured timestamped speech segment."""
-
-    start: float
-    end: float
-    text: str
-
-
-class _WhisperSegmentData(TypedDict, total=False):
-    start: float
-    end: float
-    text: str
-    avg_logprob: float
-
-
-class _WhisperTranscriptionResult(TypedDict, total=False):
-    text: str
-    language: str
-    segments: list[_WhisperSegmentData]
-
-
-class _WhisperModel(Protocol):
-    def transcribe(
-        self,
-        audio: str,
-        *,
-        language: str | None,
-        task: str,
-        verbose: bool,
-    ) -> _WhisperTranscriptionResult: ...
 
 
 class LanguageCode(StrEnum):
@@ -69,7 +36,7 @@ class RecognitionResult:
     language: str
     confidence: float
     duration: float
-    segments: list[RecognitionSegment]
+    segments: list[dict]
     is_final: bool = True
 
 
@@ -98,17 +65,13 @@ class WhisperVoiceRecognizer:
 
     def __init__(self, config: RecognitionConfig | None = None) -> None:
         self.config = config or RecognitionConfig()
-        self._model: _WhisperModel | None = None
+        self._model = None
         self._is_initialized = False
 
     def initialize(self) -> bool:
         """Initialize the Whisper model."""
         try:
-            whisper_module = importlib.import_module("whisper")
-            load_model = getattr(whisper_module, "load_model", None)
-            if not callable(load_model):
-                logger.error("whisper.load_model is unavailable")
-                return False
+            import whisper
 
             logger.info(
                 "Loading Whisper model: %s (device=%s)",
@@ -116,12 +79,9 @@ class WhisperVoiceRecognizer:
                 self.config.device
             )
 
-            self._model = cast(
-                _WhisperModel,
-                load_model(
+            self._model = whisper.load_model(
                 self.config.model_size,
                 device=self.config.device
-                ),
             )
             self._is_initialized = True
             logger.info("Whisper model loaded successfully")
@@ -130,8 +90,8 @@ class WhisperVoiceRecognizer:
         except ImportError:
             logger.error("Whisper not installed. Run: pip install openai-whisper")
             return False
-        except Exception as exc:  # noqa: BLE001
-            logger.error("Failed to load Whisper model: %s", str(exc))
+        except (RuntimeError, OSError, ValueError) as e:
+            logger.error("Failed to load Whisper model: %s", str(e))
             return False
 
     def recognize_file(self, audio_path: str | Path) -> RecognitionResult | None:
@@ -139,9 +99,6 @@ class WhisperVoiceRecognizer:
         if not self._is_initialized:
             if not self.initialize():
                 return None
-        model = self._model
-        if model is None:
-            return None
 
         audio_path = Path(audio_path)
         if audio_path.suffix.lower() not in self.SUPPORTED_FORMATS:
@@ -155,7 +112,7 @@ class WhisperVoiceRecognizer:
             # Transcribe
             language = None if self.config.language == LanguageCode.AUTO else self.config.language.value
 
-            result = model.transcribe(
+            result = self._model.transcribe(
                 str(audio_path),
                 language=language,
                 task="transcribe",
@@ -168,7 +125,7 @@ class WhisperVoiceRecognizer:
             segments = result.get("segments", [])
             if segments:
                 avg_confidence = sum(
-                    float(seg.get("avg_logprob", -1.0)) for seg in segments
+                    seg.get("avg_logprob", -1.0) for seg in segments
                 ) / len(segments)
                 # Convert logprob to 0-1 scale
                 confidence = max(0.0, min(1.0, 1.0 + avg_confidence))
@@ -176,36 +133,29 @@ class WhisperVoiceRecognizer:
                 confidence = 0.0
 
             detected_language = result.get("language", "unknown")
-            text = result.get("text", "")
-            recognition_segments: list[RecognitionSegment] = []
-            if self.config.enable_timestamps:
-                recognition_segments = [
-                    {
-                        "start": float(seg.get("start", 0.0)),
-                        "end": float(seg.get("end", 0.0)),
-                        "text": str(seg.get("text", "")),
-                    }
-                    for seg in segments
-                ]
 
             logger.info(
                 "Recognition complete: lang=%s, confidence=%.2f, duration=%.2fs, text_len=%d",
                 detected_language,
                 confidence,
                 duration,
-                len(text)
+                len(result["text"])
             )
 
             return RecognitionResult(
-                text=text.strip(),
+                text=result["text"].strip(),
                 language=detected_language,
                 confidence=confidence,
                 duration=duration,
-                segments=recognition_segments,
+                segments=[{
+                    "start": seg["start"],
+                    "end": seg["end"],
+                    "text": seg["text"],
+                } for seg in segments] if self.config.enable_timestamps else [],
             )
 
-        except Exception as exc:  # noqa: BLE001
-            logger.error("Recognition failed: %s", str(exc))
+        except (RuntimeError, OSError, ValueError) as e:
+            logger.error("Recognition failed: %s", str(e))
             return None
 
     def recognize_bytes(self, audio_bytes: bytes, format: str = "wav") -> RecognitionResult | None:
@@ -229,7 +179,7 @@ class VoiceIntentParser:
     """Parse voice text into structured intents."""
 
     def __init__(self) -> None:
-        self._patterns: dict[str, list[str]] = {
+        self._patterns = {
             "create_task": ["create", "add", "new", "启动", "创建"],
             "query_status": ["status", "check", "查询", "状态"],
             "execute_command": ["run", "execute", "执行", "运行"],
@@ -239,7 +189,7 @@ class VoiceIntentParser:
     def parse_intent(self, text: str) -> tuple[str, float]:
         """Parse intent from recognized text."""
         text_lower = text.lower()
-        scores: dict[str, float] = {}
+        scores = {}
 
         for intent, keywords in self._patterns.items():
             score = sum(1 for kw in keywords if kw in text_lower)
@@ -249,5 +199,5 @@ class VoiceIntentParser:
         if not scores:
             return "unknown", 0.0
 
-        best_intent, best_score = max(scores.items(), key=lambda item: item[1])
-        return best_intent, best_score
+        best_intent = max(scores, key=scores.get)
+        return best_intent, scores[best_intent]

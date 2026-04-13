@@ -201,13 +201,15 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
 
     dashboard_parser = subparsers.add_parser(
         "dashboard",
-        help="Launch live TUI dashboard v2.0",
+        help="Full-screen interactive operations dashboard",
         description=(
-            "Launch the B-OS Dashboard v2.0 - Unified monitoring and control center.\n\n"
+            "Launch the B-OS Dashboard v2.0 - a full-screen interactive control center.\n\n"
             "Features:\n"
             "  • Multi-view modes: Overview | Extensions | Federation | Economy | Security | Evolution\n"
             "  • Real-time data refresh with keyboard navigation\n"
             "  • Integrated view of all B-OS subsystems\n\n"
+            "Use bos pulse for the primary live observability stream, or bos monitor\n"
+            "only when you need the legacy compatibility alias.\n\n"
             "Keyboard shortcuts (in dashboard):\n"
             "  1-6  Switch between views\n"
             "  n/p  Next/Previous view\n"

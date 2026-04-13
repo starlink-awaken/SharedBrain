@@ -14,7 +14,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 @dataclass
@@ -22,9 +22,9 @@ class BackupResult:
     """备份结果"""
     success: bool
     backup_id: str
-    backup_path: Optional[str] = None
-    original_state: Optional[Dict[str, Any]] = None
-    error: Optional[str] = None
+    backup_path: str | None = None
+    original_state: dict[str, Any] | None = None
+    error: str | None = None
     timestamp: datetime = datetime.utcnow()
 
 
@@ -33,8 +33,8 @@ class ExecuteResult:
     """执行结果"""
     success: bool
     action_taken: str
-    output: Optional[str] = None
-    error: Optional[str] = None
+    output: str | None = None
+    error: str | None = None
     timestamp: datetime = datetime.utcnow()
 
 
@@ -43,15 +43,15 @@ class RollbackResult:
     """回滚结果"""
     success: bool
     rollback_id: str
-    error: Optional[str] = None
+    error: str | None = None
     timestamp: datetime = datetime.utcnow()
 
 
 class PatchExecutor(ABC):
     """补丁执行器基类
-    
+
     所有补丁执行器必须继承此类，实现备份、执行、回滚三个核心方法。
-    
+
     Example:
         >>> executor = ConfigExecutor()
         >>> backup = await executor.backup({"key": "timeout", "value": 30})
@@ -59,54 +59,54 @@ class PatchExecutor(ABC):
         >>> if not result.success:
         ...     await executor.rollback(backup)
     """
-    
+
     def __init__(self, executor_type: str):
         self.executor_type = executor_type
-    
+
     @abstractmethod
-    async def backup(self, action: Dict[str, Any]) -> BackupResult:
+    async def backup(self, action: dict[str, Any]) -> BackupResult:
         """执行前备份
-        
+
         Args:
             action: 将要执行的动作描述
-            
+
         Returns:
             BackupResult: 备份结果，包含备份ID和原始状态
         """
         pass
-    
+
     @abstractmethod
-    async def execute(self, action: Dict[str, Any]) -> ExecuteResult:
+    async def execute(self, action: dict[str, Any]) -> ExecuteResult:
         """执行补丁动作
-        
+
         Args:
             action: 动作描述，包含具体的执行参数
-            
+
         Returns:
             ExecuteResult: 执行结果
         """
         pass
-    
+
     @abstractmethod
     async def rollback(self, backup: BackupResult) -> RollbackResult:
         """回滚到备份状态
-        
+
         Args:
             backup: 备份时返回的 BackupResult
-            
+
         Returns:
             RollbackResult: 回滚结果
         """
         pass
-    
-    async def execute_with_rollback(self, action: Dict[str, Any]) -> ExecuteResult:
+
+    async def execute_with_rollback(self, action: dict[str, Any]) -> ExecuteResult:
         """执行补丁，失败自动回滚
-        
+
         这是一个便捷方法，自动处理备份和回滚逻辑。
-        
+
         Args:
             action: 动作描述
-            
+
         Returns:
             ExecuteResult: 执行结果（成功或回滚后的失败）
         """
@@ -117,7 +117,7 @@ class PatchExecutor(ABC):
                 action_taken="backup_failed",
                 error=f"Failed to create backup: {backup.error}"
             )
-        
+
         try:
             result = await self.execute(action)
             if not result.success:
@@ -126,7 +126,7 @@ class PatchExecutor(ABC):
                 if not rollback_result.success:
                     result.error = f"{result.error}; Rollback also failed: {rollback_result.error}"
             return result
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             # 异常，尝试回滚
             rollback_result = await self.rollback(backup)
             error_msg = str(e)

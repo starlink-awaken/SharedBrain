@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
 
-from bos_plugin_sdk.plugin import BosPlugin
 from bos_plugin_sdk.context import PluginContext
+from bos_plugin_sdk.plugin import BosPlugin
 
 
 class TestPluginContext:

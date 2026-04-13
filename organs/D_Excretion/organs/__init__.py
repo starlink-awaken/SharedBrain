@@ -11,14 +11,20 @@ Authority: organs/D-Excretion/AGENTS.md
 
 from __future__ import annotations
 
-from organs.D_Excretion.organs.archiving.archive_index import ArchiveIndex, IndexDocument, SearchResult
+from organs.D_Excretion.organs.archiving.archive_index import (
+    ArchiveIndex,
+    IndexDocument,
+    SearchResult,
+)
 from organs.D_Excretion.organs.archiving.archive_manager import ArchiveManager
 from organs.D_Excretion.organs.archiving.archive_policy import ArchivePolicy
 from organs.D_Excretion.organs.archiving.lesson_cache import LessonCache
 from organs.D_Excretion.organs.archiving.tiered_storage import StorageTier, TieredStorage
 from organs.D_Excretion.organs.distillation.distilled_knowledge_store import DistilledKnowledgeStore
 from organs.D_Excretion.organs.distillation.distiller_daemon import DistillerDaemon
-from organs.D_Excretion.organs.distillation.knowledge_distillation_pipeline import KnowledgeDistillationPipeline
+from organs.D_Excretion.organs.distillation.knowledge_distillation_pipeline import (
+    KnowledgeDistillationPipeline,
+)
 from organs.D_Excretion.organs.distillation.knowledge_distiller import KnowledgeDistiller
 from organs.D_Excretion.organs.gc.ai_predictive_cleanup import AIPredictiveCleanup
 from organs.D_Excretion.organs.gc.garbage_collector import GarbageCollector
@@ -35,22 +41,30 @@ from organs.D_Excretion.organs.lifecycle.lysosome import Lysosome
 from organs.D_Excretion.organs.lifecycle.lysosome_protocol import LysosomeProtocol
 
 __all__ = [
+    "AIPredictiveCleanup",
+    "ArchiveIndex",
     "ArchiveManager",
     "ArchivePolicy",
-    "ArchiveIndex",
-    "IndexDocument",
-    "SearchResult",
-    "GarbageCollector",
-    "IncrementalGC",
+    "DistilledKnowledgeStore",
+    "DistillerDaemon",
     "GCConfig",
+    "GCEngine",
     "GCPhase",
     "GCStats",
+    "GarbageCollector",
+    "IndexDocument",
+    "IncrementalGC",
+    "KnowledgeDistillationPipeline",
     "KnowledgeDistiller",
+    "LessonCache",
     "LifecycleEngine",
     "LifecycleItem",
     "LifecyclePolicy",
     "LifecycleState",
+    "Lysosome",
     "LysosomeProtocol",
-    "TieredStorage",
+    "SearchResult",
     "StorageTier",
+    "TieredStorage",
+    "UniversalGCScanner",
 ]

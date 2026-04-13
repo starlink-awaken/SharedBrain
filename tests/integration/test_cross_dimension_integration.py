@@ -10,19 +10,14 @@ work together.  Each test instantiates modules from ≥2 domains and passes
 the output of one into the other, proving the data-flow contract holds."""
 
 import importlib
-import sys
 import time
 import uuid
-from pathlib import Path
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Project root bootstrap
-# ---------------------------------------------------------------------------
-_ROOT = Path(__file__).resolve().parents[2]
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
+from tests.integration.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 # ---------------------------------------------------------------------------
 # BaseMembrane fallback
@@ -205,7 +200,7 @@ FitnessFunction = _load(
 def _requires(*classes):
     """Return a ``pytest.mark.skipif`` that fires when any class is None."""
     names = [c.__name__ if c else "?" for c in classes]
-    missing = [n for n, c in zip(names, classes) if c is None]
+    missing = [n for n, c in zip(names, classes, strict=False) if c is None]
     return pytest.mark.skipif(
         any(c is None for c in classes),
         reason=f"Missing module(s): {', '.join(missing)}",
@@ -626,7 +621,7 @@ class TestPerceptionProjectFlow:
 
         now = time.time()
         be = BurndownEngine()
-        sprint = be.create_sprint(
+        be.create_sprint(
             sprint_id="sprint-42",
             total_points=20.0,
             start_time=now,

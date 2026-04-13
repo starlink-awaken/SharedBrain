@@ -320,7 +320,7 @@ class MarketAPI:
                 engine = get_rating_engine()
                 rating = engine.rate(extension_id, Path(path))
                 return rating.to_dict()
-            except Exception as e:
+            except (ImportError, AttributeError, RuntimeError) as e:
                 _log.warning("Failed to rate extension %s: %s", extension_id, e)
                 return {"error": str(e)}
 

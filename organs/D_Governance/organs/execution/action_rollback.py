@@ -397,7 +397,7 @@ class RollbackManager(BaseMembrane):
             # The reverse_op is treated as a callable payload; invoke it if possible.
             # Structured as {"callable": "module.function", "args": [...]} or raw dict.
             after_state = self._execute_reverse(record.reverse_op, record.action_type)
-        except Exception as exc:
+        except (ValueError, KeyError, RuntimeError, AttributeError) as exc:
             _log.error(
                 "[RollbackManager] rollback failed action_id=%s error=%s",
                 action_id,
@@ -581,7 +581,7 @@ class RollbackManager(BaseMembrane):
                 severity=severity,
                 metadata={"action_id": action_id},
             )
-        except Exception as exc:
+        except (OSError, TypeError, AttributeError) as exc:
             _log.warning("[RollbackManager] failed to log audit event: %s", exc)
 
     # ------------------------------------------------------------------

@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Continuity.organs.continuity.conflict_resolution"
 _PRIVATE_EXPORTS = set()
-__all__ = ['ConflictResolution', 'ResolutionStrategy', 'ConflictSeverity', 'ConflictRecord', 'ConflictEntry', 'VectorClock', 'LWWRegister', 'ORSet']
+__all__ = ['ConflictResolution', 'ResolutionStrategy', 'ConflictSeverity', 'ConflictRecord', 'ConflictEntry', 'VectorClock', 'LWWRegister', 'ORSet']  # noqa: F822
 
 
 def __getattr__(name: str) -> object:

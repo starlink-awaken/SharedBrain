@@ -341,7 +341,7 @@ class Committee:
             for cb in self._decision_callbacks:
                 try:
                     cb(result)
-                except Exception as e:
+                except (ValueError, TypeError, RuntimeError) as e:
                     _log.warning("[Committee] Decision callback failed: %s", e)
 
     def register_decision_callback(self, callback: callable) -> None:

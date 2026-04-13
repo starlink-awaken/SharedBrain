@@ -244,7 +244,7 @@ class SmartAssistant:
                     confidence=parsed.confidence
                 )
 
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError, KeyError) as e:
             logger.error("[SmartAssistant] Command execution error: %s", str(e))
             return AssistantResponse(
                 response_text=f"Sorry, I encountered an error: {str(e)}",

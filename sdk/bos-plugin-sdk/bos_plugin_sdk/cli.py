@@ -192,8 +192,6 @@ def _write_plugin_code(
     template: str
 ) -> None:
     """Write plugin implementation."""
-    module_name = _to_module_name(plugin_id)
-
     if template == "basic":
         code = f'''"""
 {name} - {description}
@@ -671,7 +669,7 @@ def validate() -> None:
                 py_compile.compile(py_file, doraise=True)
             except py_compile.PyCompileError as e:
                 click.echo(f"✗ Syntax error in {py_file}: {e}", err=True)
-                raise click.Abort()
+                raise click.Abort() from e
 
     click.echo(click.style("✓ Plugin validation passed!", fg="green"))
 

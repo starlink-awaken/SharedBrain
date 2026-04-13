@@ -73,7 +73,7 @@ class MetricsCollector:
                         if len(self._metrics[key]) > self.MAX_HISTORY:
                             self._metrics[key] = self._metrics[key][-self.MAX_HISTORY:]
 
-                except Exception as e:
+                except (AttributeError, KeyError, ValueError, TypeError) as e:
                     logger.error("[Metrics] Collection failed for %s: %s", organ_name, str(e))
 
             await asyncio.sleep(interval_seconds)

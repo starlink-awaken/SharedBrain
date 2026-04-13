@@ -596,7 +596,7 @@ class PriorityLearner(BaseMembrane):
             tuple[PriorityLevel, float]: (优先级, 置信度)
         """
         fv = features.to_feature_vector()
-        scores: dict[PriorityLevel, float] = {p: 0.0 for p in PriorityLevel}
+        scores: dict[PriorityLevel, float] = dict.fromkeys(PriorityLevel, 0.0)
 
         # 基础分确保每种优先级都有基础概率
         base_scores = {
@@ -629,7 +629,7 @@ class PriorityLearner(BaseMembrane):
         # 2. 关键词匹配（核心规则）
         keyword_weight = self._rule_weights["keyword_match"]
         subject_lower = " ".join(features.subject_keywords).lower()
-        
+
         # 关键紧急词
         if any(kw in subject_lower for kw in self.CRITICAL_KEYWORDS):
             scores[PriorityLevel.CRITICAL] += keyword_weight * 2.0
@@ -641,7 +641,7 @@ class PriorityLearner(BaseMembrane):
         if any(kw in subject_lower for kw in self.HIGH_KEYWORDS):
             scores[PriorityLevel.HIGH] += keyword_weight * 1.2
             scores[PriorityLevel.CRITICAL] += keyword_weight * 0.3
-        
+
         # 垃圾邮件词
         if any(kw in subject_lower for kw in self.SPAM_KEYWORDS):
             scores[PriorityLevel.SPAM] += keyword_weight * 2.0

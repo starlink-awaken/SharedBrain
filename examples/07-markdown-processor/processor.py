@@ -48,7 +48,7 @@ class MarkdownProcessor:
                 "html": html_output,
                 "stats": stats,
             }
-        except Exception as e:
+        except (ValueError, TypeError, RuntimeError) as e:
             return {"status": "FAILED", "error": str(e)}
 
     def _render(self, text: str, options: dict[str, Any]) -> str:

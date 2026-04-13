@@ -24,7 +24,13 @@ import logging
 import time
 from dataclasses import dataclass, field
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
 from organs.D_Cloud.organs.tenant.manager import TenantManager
 from organs.D_Cloud.organs.tenant.models import ResourceQuota
 

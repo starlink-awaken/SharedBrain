@@ -316,7 +316,7 @@ class ExtensionSandbox(BaseMembrane):
                 memory_peak = mem_info.rss / (1024 * 1024)
                 cpu_times = proc.cpu_times()
                 cpu_time = (cpu_times.user + cpu_times.system) * 1000
-            except Exception:
+            except (ImportError, AttributeError, OSError):
                 # psutil not available or process already terminated — best effort
                 pass
 
@@ -576,7 +576,7 @@ for name in dir():
         try:
             import psutil
             return [p.pid for p in psutil.Process(pid).children(recursive=True)]
-        except Exception:
+        except (ImportError, AttributeError, OSError):
             # Fallback: use pgid if psutil is unavailable
             try:
                 result = subprocess.run(
@@ -584,7 +584,7 @@ for name in dir():
                     capture_output=True, text=True, timeout=2,
                 )
                 return [int(line) for line in result.stdout.strip().split("\n") if line]
-            except Exception:
+            except (subprocess.SubprocessError, OSError, ValueError):
                 return []
 
 

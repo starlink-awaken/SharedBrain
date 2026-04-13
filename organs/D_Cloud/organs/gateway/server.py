@@ -121,7 +121,7 @@ class APIGateway(BaseMembrane):
         # 4. 转发请求到目标服务
         try:
             response = await self._forward_request(request, route, tenant_id)
-        except Exception as e:
+        except (OSError, ConnectionError, TimeoutError) as e:
             _log.error(f"Error forwarding request: {e}")
             return Response.error(
                 "Internal server error",

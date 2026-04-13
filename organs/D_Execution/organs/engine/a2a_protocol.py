@@ -78,14 +78,16 @@ class DeliveryResult(dict, BaseMembrane):
         """
         result: dict[str, Any] = {"status": "undelivered", "target": self._target_id}
         try:
-            from nucleus.Z_Microkernel.gateways import get_spore_gateway
-            spore = get_spore_gateway()
-            # Try to get a2a_transport from spore gateway or use fallback
+            deliver_frame = None
             try:
+                from nucleus.Z_Microkernel.gateways import get_spore_gateway
+                spore = get_spore_gateway()
                 a2a_transport = spore.get_component('a2a_transport')
                 deliver_frame = a2a_transport.deliver_frame
-            except (ValueError, AttributeError):
-                # Fallback: direct import if gateway doesn't have it
+            except Exception:  # noqa: BLE001 — gateway may not be available
+                pass
+
+            if deliver_frame is None:
                 from nucleus.Z_Spore.engine.a2a_transport import deliver_frame  # noqa: PLC0415
 
             delivered_result = await deliver_frame(self._target_id, dict(self))

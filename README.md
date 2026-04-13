@@ -2,7 +2,7 @@
 
 > **分布式联邦主权操作系统 (Omni-Sovereign OS)** — 集成联邦自愈 (Federated Healing)、多角色共识审议 (Committee Deliberation) 与全域神经拓扑视觉 (Neuro-Viz)。
 
-[![Version](https://img.shields.io/badge/version-10.0.0--NEXT-green.svg)](https://github.com/starlink-awaken/SharedBrain/releases)
+[![Version](https://img.shields.io/badge/version-10.0.0-green.svg)](https://github.com/starlink-awaken/SharedBrain/releases)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Status: Omega](https://img.shields.io/badge/Epoch-Omega-green)](./SOUL.md)
@@ -41,7 +41,7 @@ python3 demos/reproduce_zeta_3.py
 ## ✨ Features
 
 - 🧬 **Constitutional AI** — SOUL.md governance with immutable axioms and sovereign commitments
-- 🔒 **13 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis, Governance, Harvest, KnowledgeIntegration, Logos, Monitoring, Excretion, Voice)
+- 🔒 **17 Domain Organs** — Modular business logic (Execution, Memory, Gateway, Immunity, Economy, Genesis, Governance, Harvest, KnowledgeIntegration, Logos, Monitoring, Excretion, Voice, Extension, Intelligence, Harness, Cloud)
 - ⚡ **URI-based Routing** — `bos://` protocol for unified resource addressing
 - 🛡️ **Immune System** — Self-healing & federated defense with cross-node patch broadcast
 - 📊 **Full Observability** — Real-time neuro-topology dashboard, tracing, metrics, and events
@@ -93,11 +93,11 @@ v10.0.0 delivers enterprise-grade infrastructure for semantic understanding, dat
 - ⚡ **Connection Pooling** — 50x performance improvement with persistent SQLite/HTTP connections
 - 📊 **Prometheus Metrics** — Built-in metrics collection for observability
 
-## 🆕 What's New in v8.0.0-OMEGA
+## 📚 Historical Milestone — v8.0.0-OMEGA
 
 ### Phase 4: 99%+ Maturity Achieved
 
-v8.0.0-OMEGA represents the culmination of Phase 4 with 8 groundbreaking capabilities:
+Historical milestone: v8.0.0-OMEGA represented the culmination of Phase 4 with 8 groundbreaking capabilities:
 
 - 🤖 **LLM Intelligent Assistant** — Natural language interface (`bos assistant "query"`)
 - 🔐 **Quantum-Safe Cryptography** — Post-quantum security with ML-KEM-768 and SLH-DSA
@@ -147,8 +147,12 @@ bin/bos version
 ```bash
 ./bin/bos init          # 初始化本地生命种子
 ./bin/bos daemon start  # 启动 B-OS 联邦守护进程
+./bin/bos pulse --follow  # 开启实时脉冲流观测
 ./bin/bos dashboard     # 打开实时运维看板
 ```
+
+`bos pulse --follow` is the canonical live observability surface, `bos monitor`
+remains as a compatibility alias, and `bos dashboard` is the full-screen control center.
 
 ### First Steps
 
@@ -161,6 +165,9 @@ bin/bos status
 
 # Start the daemon
 bin/bos daemon start
+
+# Follow the live pulse stream
+bin/bos pulse --follow
 
 # View available tutorials
 bin/bos learn --list
@@ -177,18 +184,18 @@ bin/bos gateway federation route node_789 --envelope "msg"
 bin/bos immunity status
 bin/bos immunity quarantine agent_123 --reason "Suspicious"
 
-# 🆕 v8.0.0-OMEGA: Natural Language Assistant
+# Historical milestone (v8.0.0-OMEGA): Natural Language Assistant
 bin/bos assistant "Check D-Memory status"
 bin/bos assistant "Show optimization recommendations"
 bin/bos assistant --interactive
 
-# 🆕 v8.0.0-OMEGA: Explainable AI
+# Historical milestone (v8.0.0-OMEGA): Explainable AI
 bin/bos xai explain DEC-1234567890-abc123
 bin/bos xai history --type anomaly
 bin/bos xai audit --last 24h
 bin/bos xai stats
 
-# 🆕 v8.0.0-OMEGA: Self-Healing
+# Historical milestone (v8.0.0-OMEGA): Self-Healing
 bin/bos heal status
 bin/bos heal run --dry-run
 bin/bos heal history
@@ -324,4 +331,4 @@ make format
 
 ---
 
-**🐋 SharedBrain B-OS v8.0.0-OMEGA** — 永恒主权，主权自愈。
+**🐋 Historical Milestone — SharedBrain B-OS v8.0.0-OMEGA** — 永恒主权，主权自愈。

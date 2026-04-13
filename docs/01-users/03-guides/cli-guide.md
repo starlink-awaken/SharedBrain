@@ -49,7 +49,11 @@ not running, those commands fail with a structured connection error and a startu
 |---|---|
 | `status` | Display holistic system health (offline) |
 | `health` | Verify local CLI readiness and optional daemon reachability (offline-first) |
-| `dashboard` | Launch the interactive dashboard TUI (`--view`, `--interval`) |
+| `pulse` | Primary live observability stream |
+| `monitor` | Compatibility alias for `bos pulse --follow` |
+| `dashboard` | Full-screen interactive operations dashboard |
+| `ext` | Extension lifecycle across market, Git, and federation |
+| `plugin` | Local SynapsePlugin packaging and installation |
 | `possess` | Load an agent soul and attach a role |
 | `call` | Make a direct BOS-URI call to any subsystem |
 | `task submit` | Submit a new intent to the swarm |
@@ -64,7 +68,7 @@ not running, those commands fail with a structured connection error and a startu
 | **`immunity`** | **B-OS immunity system - agent security and quarantine** |
 | **`genesis`** | **Genesis system management (archetype, ego, spore)** |
 | **`logos`** | **Logos system management (fault tolerance, documentation)** |
-| **`monitoring`** | **Monitoring topology management via subcommands** |
+| **`monitoring`** | **Monitoring system management (topology, metrics)** |
 | **`gateway`** | **Gateway system management (P2P, federation, swarm, healing)** |
 
 ## Command Availability Matrix
@@ -81,31 +85,44 @@ not running, those commands fail with a structured connection error and a startu
 | `task status` | No | Yes |
 | `swarm radar` | No | Yes |
 | `swarm nodes` | No | Yes |
+
+## Command Surface Taxonomy
+
+| Surface | Role | When to use |
+|---|---|---|
+| `pulse` | Primary live observability stream | Follow BOS-URI activity, trace flow, metabolic cost, and live system pulse data. |
+| `monitor` | Compatibility alias for `bos pulse --follow` | Keep older operator habits and scripts working; prefer `pulse` for new workflows. |
+| `dashboard` | Full-screen interactive operations dashboard | Open the multi-view control center when you want a richer TUI. |
+| `ext` | Extension lifecycle across market, Git, and federation | Install, discover, activate, and sign distributed extensions. |
+| `plugin` | Local SynapsePlugin packaging and installation | Manage local `.bosplug` packages, demos, and packaging flows. |
+
 ## bos dashboard
 
-**Description**: Launch Dashboard v2.0, the interactive monitoring and control TUI. This
-command requires the daemon to be running.
+**Description**: Launches a full-screen live TUI (terminal UI) dashboard that auto-refreshes
+every second, showing system status on the left and the swarm worker radar on the right.
 
 **Usage**:
-```bash
-bin/bos dashboard [--view <view>] [--interval <seconds>]
+```
+bin/bos dashboard
 ```
 
-**Options**:
+**Options**: None. Press `Ctrl+C` to exit.
 
-| Option | Description |
-|---|---|
-| `--view`, `-v` | Initial view: `overview`, `extensions`, `federation`, `economy`, `security`, or `evolution` |
-| `--interval`, `-i` | Refresh interval in seconds |
-
-**Examples**:
+**Example**:
 ```bash
 bin/bos dashboard
-bin/bos dashboard --view extensions
-bin/bos dashboard --interval 1.0
 ```
 
-> Use `bos dashboard` for the live TUI. Use `bos monitoring ...` for structured topology operations. There is no top-level `bos monitor` command.
+**Output** (full-screen, refreshes at 1 Hz):
+```
+┌─ SharedBrain B-OS Holographic Dashboard ─ System: ACTIVE ─ 14:32:07 ─┐
+│ Subsystems          │ Swarm Radar                                      │
+│ ● D-Execution: ACTIVE│ 🤖 @Sisyphus [ACTIVE]                          │
+│ ● D-Economy: ACTIVE │    EU: ████████░░░░░░░░ 8.2/20.0                │
+│ ● D-Memory: ACTIVE  │ 🤖 @Kiro [ACTIVE]                               │
+│ ● D-Immunity: ACTIVE│    EU: ████░░░░░░░░░░░░ 4.1/20.0                │
+└─────────────────────┴──────────────────────────────────────────────────┘
+```
 ## bos call
 
 **Description**: Makes a direct call to any BOS-URI endpoint in the system. This is the
@@ -476,9 +493,57 @@ bos possess       # activate an AI role (next step after init)
 ```
 
 > **Offline**: Yes — `bos init` does not require the daemon to be running.
+
+## bos pulse
+
+Primary live observability stream for BOS-URI activity, trace IDs, and metabolic costs.
+
+```bash
+bos pulse [--follow] [--limit N] [--interval SECONDS]
+```
+
+**Examples:**
+```bash
+bos pulse --limit 20                  # recent pulse events
+bos pulse --follow                    # canonical live monitoring flow
+bos pulse --follow --metrics --slo    # live monitoring plus metrics context
+```
+
+## bos monitor
+
+Compatibility alias for `bos pulse --follow`.
+
+Use this only when preserving older operator workflows or scripts. For new documentation,
+operator habits, and automation, prefer `bos pulse`.
+
+```bash
+bos monitor [--interval SECONDS] [--cluster]
+```
+
+## bos ext
+
+Extension lifecycle across market, Git, and federation.
+
+Use `bos ext` for distributed install, update, discovery, activation, and signing workflows.
+Use `bos plugin` instead for local SynapsePlugin packaging and installation.
+
+```bash
+bos ext {list,info,install,update,remove,search,discover,activate,deactivate,git,publish,sign}
+```
+
+**Examples:**
+```bash
+bos ext search memory
+bos ext install federation://node-1/my-extension
+bos ext git clone https://github.com/example/extension.git --ref main
+```
+
 ## bos plugin
 
-Manage B-OS plugins: install, remove, search, and publish `.bosplug` archives.
+Local SynapsePlugin packaging and installation surface for `.bosplug` archives.
+
+Use `bos plugin` for local install, remove, search, publish, and demo workflows.
+Use `bos ext` for market, Git, and federation extension lifecycle operations.
 
 ```bash
 bos plugin {list,install,remove,info,search,publish,demo}
@@ -679,11 +744,10 @@ bos logos fault stats                         # Statistics
 
 ### `bos monitoring`
 
-Monitoring topology management. Unlike `bos dashboard`, this command family is for structured
-subcommands rather than the interactive TUI.
+Monitoring system management (topology graph).
 
 ```bash
-bos monitoring topology <snapshot|pulse|register> ...
+bos monitoring <command>
 ```
 
 **Commands**:

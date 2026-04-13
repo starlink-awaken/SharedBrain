@@ -1,12 +1,10 @@
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
 from threading import local
-from typing import Any
+from typing import Any, Generic, TypeVar
 
 from .exceptions import ExecutionException as ExecutionException
 from .exceptions import SharedBrainException as SharedBrainException
-
-from typing import TypeVar, Generic
 
 T = TypeVar('T')
 

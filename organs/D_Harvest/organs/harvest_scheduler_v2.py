@@ -142,7 +142,7 @@ class ParallelHarvestScheduler:
                         retry_attempt=attempt
                     )
 
-                except Exception as e:
+                except (ValueError, KeyError, TypeError) as e:
                     job.retry_count = attempt + 1
                     logger.warning("Job %s failed (attempt %d): %s",
                                  job.job_id, attempt + 1, str(e))

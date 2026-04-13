@@ -24,6 +24,7 @@ ALLOWED_LEGACY_PORT_FILES = {
     Path("docs/90-internal/reports/general/progress.md"),
     Path("docs/99-internal/02-plans/2026-03-23-technical-debt-roadmap.md"),
 }
+NON_CANONICAL_WORK_ARTIFACT_PARTS = ("docs", "90-internal", "root-memory", "WORK")
 
 
 def _iter_canonical_docs() -> list[Path]:
@@ -33,6 +34,8 @@ def _iter_canonical_docs() -> list[Path]:
         if "archive" in relative_path.parts:
             continue
         if relative_path.parts[:2] == ("docs", "plans"):
+            continue
+        if relative_path.parts[:4] == NON_CANONICAL_WORK_ARTIFACT_PARTS:
             continue
         if relative_path in ALLOWED_LEGACY_PORT_FILES:
             continue

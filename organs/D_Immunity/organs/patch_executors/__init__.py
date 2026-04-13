@@ -16,7 +16,7 @@ Patch Executors - 补丁执行器
 
 from __future__ import annotations
 
-from .base import PatchExecutor, BackupResult, ExecuteResult, RollbackResult
+from .base import BackupResult, ExecuteResult, PatchExecutor, RollbackResult
 from .config_executor import ConfigExecutor
 from .process_executor import ProcessExecutor
 from .quarantine_executor import QuarantineExecutor

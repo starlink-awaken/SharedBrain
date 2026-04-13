@@ -14,7 +14,7 @@ def test_bos_monitor_command():
 
     # 只要能解析 --help 且退出码为 0，说明注册成功
     assert result.returncode == 0
-    assert "Live dashboard" in result.stdout
+    assert "Compatibility alias" in result.stdout or "bos pulse" in result.stdout
 
 
 def test_bos_pulse_command():

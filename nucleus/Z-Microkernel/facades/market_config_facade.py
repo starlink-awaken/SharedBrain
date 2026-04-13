@@ -7,35 +7,56 @@ Status: ACTIVE
 Version: 1.0.0
 Summary: MarketConfig facade for L2 organs
 ---
-
-Provides a clean interface for Organs to access market configuration
-without direct imports from nucleus.Z_Core.
 """
 
 from __future__ import annotations
 
-from typing import Any
+import logging
+from dataclasses import dataclass
+from typing import Any, Protocol, runtime_checkable
+
+logger = logging.getLogger(__name__)
 
 
-class MarketConfigFacade:
-    """Facade for market configuration access."""
+@runtime_checkable
+class MarketConfigLike(Protocol):
+    epsilon: float
+    weight_reputation: float
+    weight_price: float
+    weight_capability: float
+    reputation_floor: float
 
-    _instance: MarketConfigFacade | None = None
+    def to_dict(self) -> dict[str, Any]:
+        """Export the market configuration."""
+        ...
 
-    def __new__(cls) -> MarketConfigFacade:
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
 
-    def get(self) -> Any:
-        """Return the canonical market configuration singleton."""
+@dataclass
+class DefaultMarketConfig:
+    epsilon: float = 0.05
+    weight_reputation: float = 0.5
+    weight_price: float = 0.3
+    weight_capability: float = 0.2
+    reputation_floor: float = 0.4
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "epsilon": self.epsilon,
+            "weight_reputation": self.weight_reputation,
+            "weight_price": self.weight_price,
+            "weight_capability": self.weight_capability,
+            "reputation_floor": self.reputation_floor,
+        }
+
+
+def get_market_config() -> MarketConfigLike:
+    """Load MarketConfig lazily through a microkernel-safe facade."""
+    try:
         from nucleus.Z_Core.L0_Genome.market_config import (
             get_market_config as load_market_config,
         )
 
         return load_market_config()
-
-
-def get_market_config() -> Any:
-    """Return the canonical market configuration via the microkernel facade."""
-    return MarketConfigFacade().get()
+    except (AttributeError, ImportError, OSError, RuntimeError, ValueError) as exc:
+        logger.warning("MarketConfig unavailable, using defaults: %s", exc)
+        return DefaultMarketConfig()

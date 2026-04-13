@@ -67,10 +67,10 @@ class SecurityReport:
 
 dangerous_patterns = [
     # Code injection
-    ("eval", "code_injection", "critical", "Use of eval() detected"),
-    ("exec", "code_injection", "critical", "Use of exec() detected"),
-    ("compile", "code_injection", "high", "Dynamic code compilation"),
-    ("__import__", "code_injection", "high", "Dynamic import pattern"),
+    ("eval(", "code_injection", "critical", "Use of eval() detected"),
+    ("exec(", "code_injection", "critical", "Use of exec() detected"),
+    ("compile(", "code_injection", "high", "Dynamic code compilation"),
+    ("__import__(", "code_injection", "high", "Dynamic import pattern"),
 
     # System access
     ("os.system", "privilege", "critical", "System command execution"),
@@ -101,6 +101,7 @@ dangerous_patterns = [
     ("DES", "crypto", "critical", "Weak encryption algorithm"),
     ("RC4", "crypto", "critical", "Weak encryption algorithm"),
 ]
+DANGEROUS_BUILTIN_CALLS = frozenset({"__import__", "compile", "eval", "exec"})
 
 
 class ExtensionSecurityValidator(BaseMembrane):
@@ -327,8 +328,7 @@ class ExtensionSecurityValidator(BaseMembrane):
             return None
 
         # Check for dangerous builtins
-        dangerous_builtins = ["eval", "exec", "compile"]
-        if func_name in dangerous_builtins:
+        if func_name in DANGEROUS_BUILTIN_CALLS:
             return SecurityFinding(
                 severity="critical",
                 category="code_injection",
@@ -429,8 +429,10 @@ class ExtensionSecurityValidator(BaseMembrane):
     def _get_remediation(self, pattern: str) -> str | None:
         """Get remediation advice for a pattern."""
         remediations = {
-            "eval": "Use ast.literal_eval() for safe evaluation or json.loads() for JSON",
-            "exec": "Avoid dynamic code execution. Use safer alternatives like templates",
+            "eval(": "Use ast.literal_eval() for safe evaluation or json.loads() for JSON",
+            "exec(": "Avoid dynamic code execution. Use safer alternatives like templates",
+            "compile(": "Avoid runtime code compilation. Prefer static modules or templates",
+            "__import__(": "Use explicit imports and a static allowlist instead of dynamic import",
             "os.system": "Use subprocess.run() with proper argument lists instead of shell",
             "subprocess.call": "Ensure shell=False and validate all arguments",
         }

@@ -52,8 +52,8 @@ class _CompatibilityModule(ModuleType):
         try:
             from nucleus.Z_Spore import interfaces as _z_interfaces
             return getattr(_z_interfaces, name)
-        except AttributeError:
-            raise AttributeError(f"module 'nucleus.interfaces' has no attribute '{name}'")
+        except AttributeError as e:
+            raise AttributeError(f"module 'nucleus.interfaces' has no attribute '{name}'") from e
 
 # Replace this module with proxy
 _compat_module = _CompatibilityModule(__name__)

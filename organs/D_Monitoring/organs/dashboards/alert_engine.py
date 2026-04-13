@@ -97,7 +97,7 @@ class AlertEngine:
                 for handler in self._handlers:
                     try:
                         handler(triggered_alert)
-                    except Exception as e:
+                    except (ValueError, TypeError, RuntimeError) as e:
                         logger.error("[Alert] Handler error: %s", str(e))
 
         return triggered

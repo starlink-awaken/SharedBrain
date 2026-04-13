@@ -18,18 +18,18 @@ Keywords: [evolution, safety, guard, risk]
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from enum import StrEnum
+from typing import Any
 
 
-class RiskLevel(str, Enum):
+class RiskLevel(StrEnum):
     """风险等级"""
     LOW = "low"           # 可自动应用
     MEDIUM = "medium"     # 需人工审批
     HIGH = "high"         # 拒绝
 
 
-class Action(str, Enum):
+class Action(StrEnum):
     """评估后的动作"""
     AUTO_APPLY = "auto_apply"
     APPROVAL_QUEUE = "approval_queue"
@@ -42,7 +42,7 @@ class SafetyAssessment:
     proposal_id: str
     risk_level: RiskLevel
     action: Action
-    reasons: List[str]
+    reasons: list[str]
     rollback_complexity: str  # "simple", "moderate", "complex"
     affected_tenants: int
     requires_downtime: bool
@@ -50,12 +50,12 @@ class SafetyAssessment:
 
 class EvolutionSafetyGuard:
     """进化安全守卫
-    
+
     评估改进提案的风险，决定是否：
     - 自动应用（低风险）
     - 提交审批（中风险）
     - 拒绝（高风险）
-    
+
     决策矩阵：
     | 风险等级 | 置信度 | 动作 |
     |----------|--------|------|
@@ -64,7 +64,7 @@ class EvolutionSafetyGuard:
     | Medium   | any    | 提交审批队列 |
     | High     | any    | 拒绝 + 人工审查 |
     """
-    
+
     # 高风险关键词
     HIGH_RISK_KEYWORDS = [
         "database", "schema", "migration",
@@ -72,31 +72,31 @@ class EvolutionSafetyGuard:
         "billing", "payment", "stripe",
         "delete", "remove", "drop"
     ]
-    
+
     # 中风险关键词
     MEDIUM_RISK_KEYWORDS = [
         "config", "threshold", "limit",
         "timeout", "retry", "cache",
         "worker", "queue", "pool"
     ]
-    
+
     def __init__(self):
         """初始化安全守卫"""
-        self._assessment_history: List[SafetyAssessment] = []
-    
+        self._assessment_history: list[SafetyAssessment] = []
+
     def assess(
         self,
         proposal_id: str,
         category: str,
         description: str,
         confidence: float,
-        affected_components: List[str],
+        affected_components: list[str],
         current_value: Any,
         proposed_value: Any,
-        tenant_id: Optional[str] = None
+        tenant_id: str | None = None
     ) -> SafetyAssessment:
         """评估改进提案
-        
+
         Args:
             proposal_id: 提案ID
             category: 改进类别
@@ -106,25 +106,25 @@ class EvolutionSafetyGuard:
             current_value: 当前值
             proposed_value: 建议值
             tenant_id: 租户ID（None表示系统级）
-            
+
         Returns:
             安全评估结果
         """
         reasons = []
         risk_score = 0  # 0-100
-        
+
         # 1. 检查高风险关键词
         risk_score += self._check_keywords(description, self.HIGH_RISK_KEYWORDS, 40)
-        
+
         # 2. 检查中风险关键词
         risk_score += self._check_keywords(description, self.MEDIUM_RISK_KEYWORDS, 20)
-        
+
         # 3. 检查影响范围
         if tenant_id is None:
             # 系统级变更
             risk_score += 30
             reasons.append("System-level change affects all tenants")
-        
+
         # 4. 检查受影响的组件
         core_components = ["D-Immunity", "D-Governance", "nucleus"]
         for comp in affected_components:
@@ -132,19 +132,19 @@ class EvolutionSafetyGuard:
                 risk_score += 20
                 reasons.append(f"Affects core component: {comp}")
                 break
-        
+
         # 5. 检查配置变更类型
         if category == "config":
             risk_score += 10
         elif category == "code":
             risk_score += 25
-        
+
         # 6. 回滚复杂度评估
         rollback = self._assess_rollback(category, current_value, proposed_value)
         if rollback == "complex":
             risk_score += 15
             reasons.append("Complex rollback procedure")
-        
+
         # 确定风险等级
         if risk_score >= 60:
             risk_level = RiskLevel.HIGH
@@ -160,7 +160,7 @@ class EvolutionSafetyGuard:
             else:
                 action = Action.APPROVAL_QUEUE
                 reasons.append("Low confidence, requires approval")
-        
+
         assessment = SafetyAssessment(
             proposal_id=proposal_id,
             risk_level=risk_level,
@@ -170,25 +170,25 @@ class EvolutionSafetyGuard:
             affected_tenants=0 if tenant_id else 1,  # 简化计算
             requires_downtime=category == "code" and risk_score > 40
         )
-        
+
         self._assessment_history.append(assessment)
         return assessment
-    
+
     def _check_keywords(
         self,
         text: str,
-        keywords: List[str],
+        keywords: list[str],
         max_score: int
     ) -> int:
         """检查文本中是否包含关键词
-        
+
         Returns:
             风险分数（0-max_score）
         """
         text_lower = text.lower()
         matches = sum(1 for kw in keywords if kw in text_lower)
         return min(matches * 10, max_score)
-    
+
     def _assess_rollback(
         self,
         category: str,
@@ -196,36 +196,36 @@ class EvolutionSafetyGuard:
         proposed_value: Any
     ) -> str:
         """评估回滚复杂度
-        
+
         Returns:
             "simple", "moderate", "complex"
         """
         if category == "config":
             # 配置变更通常容易回滚
             return "simple"
-        
+
         if category == "workflow":
             return "moderate"
-        
+
         if category == "code":
             # 代码变更复杂度高
             return "complex"
-        
+
         if category == "resource":
             return "simple"
-        
+
         return "moderate"
-    
+
     def get_assessment_history(
         self,
-        risk_level: Optional[RiskLevel] = None
-    ) -> List[SafetyAssessment]:
+        risk_level: RiskLevel | None = None
+    ) -> list[SafetyAssessment]:
         """获取评估历史"""
         if risk_level:
             return [a for a in self._assessment_history if a.risk_level == risk_level]
         return self._assessment_history.copy()
-    
-    def get_stats(self) -> Dict[str, int]:
+
+    def get_stats(self) -> dict[str, int]:
         """获取评估统计"""
         return {
             "total": len(self._assessment_history),
@@ -263,11 +263,11 @@ for proposal in proposals:
         current_value=proposal.current_value,
         proposed_value=proposal.proposed_value
     )
-    
+
     print(f"Proposal: {proposal.description}")
     print(f"Risk: {assessment.risk_level.value}")
     print(f"Action: {assessment.action.value}")
-    
+
     if assessment.action == Action.AUTO_APPLY:
         # 自动应用
         apply_improvement(proposal)

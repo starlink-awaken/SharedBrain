@@ -1,6 +1,5 @@
 """Tests for GitHub plugin."""
 
-import pytest
 from unittest.mock import Mock, patch
 
 from bos_github_plugin import GitHubPlugin

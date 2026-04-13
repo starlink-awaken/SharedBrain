@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import importlib
 import logging
-from typing import Any, Optional
+from typing import Any
+
 from .energy_ledger import EnergyLedger, get_ledger
 
 _log = logging.getLogger(__name__)
@@ -32,7 +33,7 @@ class NectarPaymentBridge:
     负责在基因共享过程中执行经济结算。
     """
 
-    def __init__(self, ledger: Optional[EnergyLedger] = None):
+    def __init__(self, ledger: EnergyLedger | None = None):
         self._ledger = ledger or get_ledger()
 
     async def pay_for_gene_async(self, sender_id: str, gene_name: str, amount: float = 10.0) -> bool:
@@ -40,14 +41,14 @@ class NectarPaymentBridge:
         [TRK-038] 异步支付接口，包含分布式锁以确保交易安全。
         """
         lock = _get_state_lock_cls()()
-        
+
         lock_id = f"payment:{sender_id}:{gene_name}"
-        
+
         # 1. 获取分布式锁
         if not await lock.acquire(lock_id, owner="@System", ttl=5.0):
             _log.warning("🔒 [Economy] Transaction lock busy for: %s", lock_id)
             return False
-            
+
         try:
             # 2. 执行支付逻辑 (复用同步逻辑但通过异步接口调用)
             return self.pay_for_gene(sender_id, gene_name, amount)
@@ -67,16 +68,12 @@ class NectarPaymentBridge:
                 amount=amount,
                 ref_id=f"gene:{gene_name}"
             )
-            
+
             if local_res.get("status") != "success":
                 _log.warning("⚠️ [Economy] Payment failed: Insufficient EU for gene '%s'", gene_name)
                 return False
 
             # 2. 奖励发送者
-            # 获取当前最新的全局余额
-            current_global_balance = self._ledger.get_balance()
-            new_global_balance = current_global_balance + amount
-
             # 直接注入一条正向流水给发送者，同时增加全局余额
             self._ledger._handle_consume({
                 "agent_id": sender_id,
@@ -86,10 +83,10 @@ class NectarPaymentBridge:
                 "ref_id": f"gene:{gene_name}"
             })
 
-            _log.info("💰 [Economy] Transferred %.2f Nectar to %s for gene '%s'", 
+            _log.info("💰 [Economy] Transferred %.2f Nectar to %s for gene '%s'",
                      amount, sender_id, gene_name)
             return True
 
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             _log.error("❌ [Economy] Payment bridge error: %s", e)
             return False

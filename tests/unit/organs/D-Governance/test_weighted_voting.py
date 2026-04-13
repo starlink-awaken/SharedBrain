@@ -1,6 +1,6 @@
-import pytest
-
 from unittest.mock import AsyncMock, patch
+
+import pytest
 
 pytestmark = pytest.mark.skip(reason="Module not yet implemented (M4)")
 

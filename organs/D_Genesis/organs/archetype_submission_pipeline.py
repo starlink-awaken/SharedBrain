@@ -291,7 +291,7 @@ Constraints:
             required_capabilities=kwargs.get("capabilities", []),
             estimated_eu_cost=kwargs.get("estimated_eu_cost", 1.0),
             membrane_contract=kwargs.get("membrane_contract"),
-            min_bos_version=kwargs.get("min_bos_version", "8.0.0"),
+            min_bos_version=kwargs.get("min_bos_version", "10.0.0"),
             max_bos_version=kwargs.get("max_bos_version"),
         )
 

@@ -76,6 +76,9 @@ FORBIDDEN_IMPORTS = [
     "eval(",  # 禁止 eval
     "exec(",  # 禁止 exec
 ]
+ALLOWED_RUNTIME_EXEC_CALL_FILES = {
+    "organs/D_Execution/organs/security_utils.py",
+}
 
 # 细胞膜协议要求
 MEMBRANE_PROTOCOL_REQUIREMENTS = [
@@ -346,6 +349,27 @@ class TestSoulConstitutionConstraints:
 
 class TestForbiddenPatterns:
     """禁止模式测试"""
+
+    def test_exec_runtime_is_centralized_in_security_utils(self):
+        """真正的 exec() 运行时调用只能存在于安全封装器中"""
+        exec_call_files = set()
+
+        for py_file in find_python_files("organs"):
+            if "test" in py_file.name:
+                continue
+            content = _read_text_or_none(py_file)
+            if content is None:
+                continue
+            try:
+                tree = ast.parse(content)
+            except SyntaxError:
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "exec":
+                    exec_call_files.add(str(py_file.relative_to(get_project_root())))
+                    break
+
+        assert exec_call_files == ALLOWED_RUNTIME_EXEC_CALL_FILES
 
     def test_no_eval_usage(self):
         """禁止使用 eval()"""

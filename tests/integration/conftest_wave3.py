@@ -76,6 +76,7 @@ def inject_base_membrane_stub() -> None:
 
     class _ProjectPaths:
         _root: Path = runtime_root
+        ROOT: Path = runtime_root
 
         @classmethod
         def get_root(cls) -> Path:
