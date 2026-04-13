@@ -30,7 +30,7 @@ from typing import Any, Dict, List, Optional, Set
 @dataclass
 class VectorClock:
     """向量时钟
-    
+
     用于分布式系统中的事件排序和冲突检测
     """
     clocks: dict[str, int] = field(default_factory=dict)
@@ -52,7 +52,7 @@ class VectorClock:
 
     def compare(self, other: VectorClock) -> str | None:
         """比较两个向量时钟
-        
+
         Returns:
             "before": self发生在other之前
             "after": self发生在other之后
@@ -93,7 +93,7 @@ class VectorClock:
 @dataclass
 class FederatedMemoryEntry:
     """联邦记忆条目
-    
+
     包含CRDT元数据的记忆单元
     """
     key: str
@@ -128,7 +128,7 @@ class FederatedMemoryEntry:
 
 class CRDTSet:
     """CRDT集合实现
-    
+
     基于OR-Set (Observed-Removed Set)的无冲突集合
     """
 
@@ -202,7 +202,7 @@ class CRDTSet:
 
 class FederatedMemory:
     """联邦记忆管理器
-    
+
     跨节点的记忆同步与合并
     """
 
@@ -210,7 +210,7 @@ class FederatedMemory:
 
     def __init__(self, node_id: str):
         """初始化联邦记忆
-        
+
         Args:
             node_id: 本节点ID
         """
@@ -228,12 +228,12 @@ class FederatedMemory:
         trust_level: float = 1.0
     ) -> FederatedMemoryEntry:
         """存储记忆
-        
+
         Args:
             key: 记忆键
             value: 记忆值
             trust_level: 信任级别（影响同步优先级）
-            
+
         Returns:
             创建的条目
         """
@@ -267,11 +267,11 @@ class FederatedMemory:
         since: datetime | None = None
     ) -> list[FederatedMemoryEntry]:
         """查询记忆
-        
+
         Args:
             min_trust: 最低信任级别
             since: 起始时间
-            
+
         Returns:
             匹配的条目列表
         """
@@ -289,7 +289,7 @@ class FederatedMemory:
 
     def add_sync_peer(self, node_id: str, trust_level: float) -> None:
         """添加同步对等节点
-        
+
         Args:
             node_id: 节点ID
             trust_level: 信任级别（0-1）
@@ -307,10 +307,10 @@ class FederatedMemory:
         target_node: str
     ) -> dict[str, Any] | None:
         """准备同步数据
-        
+
         Args:
             target_node: 目标节点ID
-            
+
         Returns:
             同步数据包，如果不应同步则返回None
         """
@@ -343,10 +343,10 @@ class FederatedMemory:
 
     def apply_sync_data(self, sync_data: dict[str, Any]) -> dict[str, Any]:
         """应用同步数据
-        
+
         Args:
             sync_data: 从其他节点接收的同步数据
-            
+
         Returns:
             同步结果统计
         """

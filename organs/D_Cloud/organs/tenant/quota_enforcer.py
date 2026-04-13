@@ -83,12 +83,12 @@ class UsageMetrics:
 
 class QuotaEnforcer(BaseMembrane):
     """配额强制执行器
-    
+
     负责强制执行租户的资源配额限制，包括：
     - 计算资源配额（compute hours, workers）
     - 存储配额
     - API速率限制
-    
+
     Attributes:
         _tenant_manager: 租户管理器引用
         _usage_cache: 使用量缓存
@@ -99,7 +99,7 @@ class QuotaEnforcer(BaseMembrane):
 
     def __init__(self, tenant_manager: TenantManager | None = None):
         """初始化配额强制执行器
-        
+
         Args:
             tenant_manager: 租户管理器实例
         """
@@ -153,15 +153,15 @@ class QuotaEnforcer(BaseMembrane):
         resource_type: str = "workers",
     ) -> bool:
         """检查计算资源配额
-        
+
         Args:
             tenant_id: 租户ID
             requested: 请求的资源数量
             resource_type: 资源类型（workers, tasks, compute_hours）
-            
+
         Returns:
             是否允许请求
-            
+
         Raises:
             QuotaExceededError: 如果超出配额
         """
@@ -203,14 +203,14 @@ class QuotaEnforcer(BaseMembrane):
         requested_gb: float,
     ) -> bool:
         """检查存储配额
-        
+
         Args:
             tenant_id: 租户ID
             requested_gb: 请求的存储空间（GB）
-            
+
         Returns:
             是否允许请求
-            
+
         Raises:
             QuotaExceededError: 如果超出配额
         """
@@ -242,17 +242,17 @@ class QuotaEnforcer(BaseMembrane):
         increment: bool = True,
     ) -> bool:
         """检查API速率限制
-        
+
         使用滑动窗口算法实现速率限制。
-        
+
         Args:
             tenant_id: 租户ID
             endpoint: API端点标识
             increment: 是否增加请求计数
-            
+
         Returns:
             是否允许请求
-            
+
         Raises:
             RateLimitExceededError: 如果超出速率限制
         """
@@ -309,7 +309,7 @@ class QuotaEnforcer(BaseMembrane):
         amount: float,
     ) -> None:
         """记录资源使用
-        
+
         Args:
             tenant_id: 租户ID
             resource_type: 资源类型（workers, tasks, storage_gb, compute_hours）
@@ -333,10 +333,10 @@ class QuotaEnforcer(BaseMembrane):
 
     async def get_usage_metrics(self, tenant_id: str) -> UsageMetrics | None:
         """获取使用量指标
-        
+
         Args:
             tenant_id: 租户ID
-            
+
         Returns:
             UsageMetrics实例，如果租户不存在则返回None
         """
@@ -354,7 +354,7 @@ class QuotaEnforcer(BaseMembrane):
 
     async def reset_usage(self, tenant_id: str) -> None:
         """重置使用量（通常用于月度结算）
-        
+
         Args:
             tenant_id: 租户ID
         """
@@ -373,10 +373,10 @@ class QuotaEnforcer(BaseMembrane):
         tenant_id: str,
     ) -> dict | None:
         """获取配额状态
-        
+
         Args:
             tenant_id: 租户ID
-            
+
         Returns:
             配额状态字典，包含当前使用量和配额限制
         """

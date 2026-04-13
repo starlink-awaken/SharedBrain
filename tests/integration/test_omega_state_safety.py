@@ -18,7 +18,7 @@ from organs.D_Gateway.organs.state_lock import DHTStateLock
 @pytest.mark.asyncio
 async def test_distributed_double_spend_prevention():
     """
-    Verify that HCRP Distributed State Lock prevents two nodes from 
+    Verify that HCRP Distributed State Lock prevents two nodes from
     deducting from the same transaction concurrently.
     """
     # 1. Setup Mock DHT

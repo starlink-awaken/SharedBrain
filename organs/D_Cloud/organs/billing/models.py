@@ -48,9 +48,9 @@ class TierType(str, Enum):
 @dataclass
 class UsageRecord:
     """使用量记录
-    
+
     记录单次资源使用详情
-    
+
     Attributes:
         tenant_id: 租户ID
         resource_type: 资源类型 (compute/storage/api)
@@ -83,9 +83,9 @@ class UsageBreakdown:
 @dataclass
 class UsageReport:
     """使用报告
-    
+
     汇总指定时间段内的资源使用情况
-    
+
     Attributes:
         tenant_id: 租户ID
         period_start: 报告开始时间
@@ -123,9 +123,9 @@ class BillLineItem:
 @dataclass
 class Bill:
     """账单
-    
+
     月度账单实体
-    
+
     Attributes:
         bill_id: 账单ID
         tenant_id: 租户ID

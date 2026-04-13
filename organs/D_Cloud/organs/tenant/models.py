@@ -29,7 +29,7 @@ from typing import Any, Dict, Optional
 
 class TenantTier(Enum):
     """租户层级定义
-    
+
     - FREE: 免费层，基础资源限制
     - PRO: 专业层，提升的资源限制
     - ENTERPRISE: 企业层，高级资源限制和专属支持
@@ -42,9 +42,9 @@ class TenantTier(Enum):
 @dataclass
 class ResourceQuota:
     """资源配额定义
-    
+
     定义租户可以使用的各种资源的上限。
-    
+
     Attributes:
         max_workers: 最大工作线程数
         max_requests_per_min: 每分钟最大请求数
@@ -86,10 +86,10 @@ class ResourceQuota:
     @classmethod
     def for_tier(cls, tier: TenantTier) -> ResourceQuota:
         """根据层级获取默认配额
-        
+
         Args:
             tier: 租户层级
-            
+
         Returns:
             对应层级的默认资源配额
         """
@@ -125,9 +125,9 @@ class ResourceQuota:
 @dataclass
 class Tenant:
     """租户实体
-    
+
     B-OS Cloud 中的多租户基本单位。
-    
+
     Attributes:
         tenant_id: 唯一租户标识符(UUID)
         name: 租户名称
@@ -170,10 +170,10 @@ class Tenant:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Tenant:
         """从字典创建租户
-        
+
         Args:
             data: 租户数据字典
-            
+
         Returns:
             Tenant实例
         """
@@ -219,13 +219,13 @@ class Tenant:
         metadata: dict[str, Any] | None = None,
     ) -> Tenant:
         """创建新租户
-        
+
         Args:
             name: 租户名称
             tier: 租户层级，默认为FREE
             quota: 自定义配额，如不提供则使用层级默认配额
             metadata: 扩展元数据
-            
+
         Returns:
             新创建的Tenant实例
         """
@@ -242,9 +242,9 @@ class Tenant:
 
     def update_tier(self, new_tier: TenantTier) -> None:
         """更新租户层级
-        
+
         更新层级时会自动调整配额到对应层级的默认值。
-        
+
         Args:
             new_tier: 新层级
         """
@@ -254,7 +254,7 @@ class Tenant:
 
     def update_quota(self, new_quota: ResourceQuota) -> None:
         """更新自定义配额
-        
+
         Args:
             new_quota: 新配额
         """

@@ -62,7 +62,7 @@ class StripeInvoice:
 
 class StripeClient:
     """Stripe API客户端
-    
+
     封装Stripe Python SDK，提供B-OS Cloud所需的支付功能
     """
 
@@ -75,7 +75,7 @@ class StripeClient:
 
     def __init__(self, api_key: str | None = None):
         """初始化Stripe客户端
-        
+
         Args:
             api_key: Stripe API密钥，默认从环境变量STRIPE_API_KEY读取
         """
@@ -99,12 +99,12 @@ class StripeClient:
         metadata: dict[str, Any] | None = None
     ) -> StripeCustomer:
         """创建Stripe客户
-        
+
         Args:
             email: 客户邮箱
             name: 客户名称
             metadata: 元数据（如tenant_id）
-            
+
         Returns:
             创建的客户对象
         """
@@ -172,7 +172,7 @@ class StripeClient:
         metadata: dict[str, Any] | None = None
     ) -> StripeSubscription:
         """创建订阅
-        
+
         Args:
             customer_id: Stripe客户ID
             price_id: Stripe价格ID
@@ -195,7 +195,7 @@ class StripeClient:
         at_period_end: bool = True
     ) -> StripeSubscription:
         """取消订阅
-        
+
         Args:
             subscription_id: 订阅ID
             at_period_end: 是否在计费周期结束时取消

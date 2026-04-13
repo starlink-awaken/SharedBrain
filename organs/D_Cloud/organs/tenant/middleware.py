@@ -65,7 +65,7 @@ class TenantInactiveError(PermissionError):
 
 class RequestProtocol(Protocol):
     """请求协议（用于类型提示）
-    
+
     支持常见的Web框架请求对象（FastAPI, Flask, Django等）
     """
 
@@ -88,9 +88,9 @@ class RequestProtocol(Protocol):
 @dataclass(frozen=True)
 class TenantContext:
     """租户上下文
-    
+
     附加到请求中的租户信息，用于后续处理。
-    
+
     Attributes:
         tenant_id: 租户ID
         tenant: 租户实例
@@ -115,16 +115,16 @@ class TenantContext:
 
 class TenantMiddleware(BaseMembrane):
     """租户上下文中间件
-    
+
     负责从HTTP请求中提取租户标识，验证租户有效性，
     并将租户上下文附加到请求中。
-    
+
     支持多种租户标识提取方式：
     1. HTTP Header: X-Tenant-ID
     2. Query Parameter: ?tenant_id=xxx
     3. Path Parameter: /api/v1/tenants/{tenant_id}/...
     4. API Key: X-API-Key (映射到租户)
-    
+
     Attributes:
         tenant_manager: 租户管理器
         quota_enforcer: 配额强制执行器
@@ -147,7 +147,7 @@ class TenantMiddleware(BaseMembrane):
         require_tenant: bool = True,
     ):
         """初始化租户中间件
-        
+
         Args:
             tenant_manager: 租户管理器实例
             quota_enforcer: 配额强制执行器实例
@@ -186,16 +186,16 @@ class TenantMiddleware(BaseMembrane):
 
     async def extract_tenant_id(self, request: Any) -> str | None:
         """从请求中提取租户ID
-        
+
         尝试按以下顺序提取：
         1. Header: X-Tenant-ID
         2. Query Parameter: ?tenant_id=xxx
         3. Path Parameter: path_params.tenant_id
         4. API Key: X-API-Key (映射到租户ID)
-        
+
         Args:
             request: 请求对象
-            
+
         Returns:
             租户ID，如果未找到则返回None
         """
@@ -281,13 +281,13 @@ class TenantMiddleware(BaseMembrane):
 
     async def validate_tenant(self, tenant_id: str) -> Tenant:
         """验证租户有效性
-        
+
         Args:
             tenant_id: 租户ID
-            
+
         Returns:
             租户实例
-            
+
         Raises:
             TenantNotFoundError: 如果租户不存在
             TenantInactiveError: 如果租户未激活
@@ -313,14 +313,14 @@ class TenantMiddleware(BaseMembrane):
         request_id: str | None = None,
     ) -> TenantContext:
         """处理请求，提取并验证租户上下文
-        
+
         Args:
             request: 请求对象
             request_id: 请求唯一标识
-            
+
         Returns:
             租户上下文
-            
+
         Raises:
             TenantNotFoundError: 如果租户不存在
             TenantInactiveError: 如果租户未激活
@@ -385,11 +385,11 @@ class TenantMiddleware(BaseMembrane):
 
     async def fastapi_middleware(self, request: Any, call_next: Callable) -> Any:
         """FastAPI中间件处理器
-        
+
         Args:
             request: FastAPI请求对象
             call_next: 下一个处理器
-            
+
         Returns:
             响应对象
         """
@@ -414,9 +414,9 @@ class TenantMiddleware(BaseMembrane):
 
     def flask_middleware(self) -> TenantContext | None:
         """Flask中间件处理器
-        
+
         在Flask请求上下文中调用。
-        
+
         Returns:
             租户上下文，如果不需要租户则返回None
         """
@@ -447,7 +447,7 @@ class TenantMiddleware(BaseMembrane):
 
     def register_api_key(self, api_key: str, tenant_id: str) -> None:
         """注册API Key到租户ID的映射
-        
+
         Args:
             api_key: API密钥
             tenant_id: 租户ID
@@ -457,7 +457,7 @@ class TenantMiddleware(BaseMembrane):
 
     def unregister_api_key(self, api_key: str) -> None:
         """注销API Key映射
-        
+
         Args:
             api_key: API密钥
         """

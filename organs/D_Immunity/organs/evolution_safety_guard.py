@@ -50,12 +50,12 @@ class SafetyAssessment:
 
 class EvolutionSafetyGuard:
     """进化安全守卫
-    
+
     评估改进提案的风险，决定是否：
     - 自动应用（低风险）
     - 提交审批（中风险）
     - 拒绝（高风险）
-    
+
     决策矩阵：
     | 风险等级 | 置信度 | 动作 |
     |----------|--------|------|
@@ -96,7 +96,7 @@ class EvolutionSafetyGuard:
         tenant_id: str | None = None
     ) -> SafetyAssessment:
         """评估改进提案
-        
+
         Args:
             proposal_id: 提案ID
             category: 改进类别
@@ -106,7 +106,7 @@ class EvolutionSafetyGuard:
             current_value: 当前值
             proposed_value: 建议值
             tenant_id: 租户ID（None表示系统级）
-            
+
         Returns:
             安全评估结果
         """
@@ -181,7 +181,7 @@ class EvolutionSafetyGuard:
         max_score: int
     ) -> int:
         """检查文本中是否包含关键词
-        
+
         Returns:
             风险分数（0-max_score）
         """
@@ -196,7 +196,7 @@ class EvolutionSafetyGuard:
         proposed_value: Any
     ) -> str:
         """评估回滚复杂度
-        
+
         Returns:
             "simple", "moderate", "complex"
         """
@@ -263,11 +263,11 @@ for proposal in proposals:
         current_value=proposal.current_value,
         proposed_value=proposal.proposed_value
     )
-    
+
     print(f"Proposal: {proposal.description}")
     print(f"Risk: {assessment.risk_level.value}")
     print(f"Action: {assessment.action.value}")
-    
+
     if assessment.action == Action.AUTO_APPLY:
         # 自动应用
         apply_improvement(proposal)

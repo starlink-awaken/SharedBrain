@@ -73,7 +73,7 @@ class ManagedSubscription:
 
 class SubscriptionManager:
     """订阅生命周期管理器
-    
+
     协调B-OS订阅状态与Stripe订阅状态，处理：
     - 套餐升级/降级
     - 计费周期管理
@@ -83,7 +83,7 @@ class SubscriptionManager:
 
     def __init__(self, stripe_client: StripeClient | None = None):
         """初始化订阅管理器
-        
+
         Args:
             stripe_client: Stripe客户端实例，默认创建新实例
         """
@@ -99,16 +99,16 @@ class SubscriptionManager:
         name: str | None = None
     ) -> ManagedSubscription:
         """为新租户创建订阅
-        
+
         Args:
             tenant_id: B-OS租户ID
             email: 账单邮箱
             tier: 选择的套餐
             name: 客户名称
-            
+
         Returns:
             托管的订阅对象
-            
+
         Raises:
             ValueError: 免费套餐不需要Stripe订阅
         """
@@ -161,11 +161,11 @@ class SubscriptionManager:
         new_tier: TierType
     ) -> ManagedSubscription:
         """升级订阅套餐
-        
+
         Args:
             tenant_id: 租户ID
             new_tier: 目标套餐（必须高于当前）
-            
+
         Returns:
             更新后的订阅
         """
@@ -206,7 +206,7 @@ class SubscriptionManager:
         new_tier: TierType
     ) -> ManagedSubscription:
         """降级订阅套餐
-        
+
         降级在当前计费周期结束后生效
         """
         current = self._subscriptions.get(tenant_id)
@@ -238,7 +238,7 @@ class SubscriptionManager:
         reason: str | None = None
     ) -> ManagedSubscription:
         """取消订阅
-        
+
         Args:
             tenant_id: 租户ID
             at_period_end: 是否在周期结束时取消
@@ -281,7 +281,7 @@ class SubscriptionManager:
 
     def sync_from_stripe(self, tenant_id: str) -> ManagedSubscription | None:
         """从Stripe同步最新状态
-        
+
         用于webhook处理后的状态同步
         """
         current = self._subscriptions.get(tenant_id)

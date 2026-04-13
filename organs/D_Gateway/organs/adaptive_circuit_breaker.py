@@ -57,12 +57,12 @@ class CBMetrics:
 
 class AdaptiveCircuitBreaker(BaseMembrane):
     """自适应熔断器
-    
+
     基于EWMA（指数加权移动平均）计算成功率，动态调整熔断阈值。
-    
+
     Example:
         >>> cb = AdaptiveCircuitBreaker(name="api-gateway")
-        >>> 
+        >>>
         >>> if cb.can_execute():
         >>>     try:
         >>>         result = await call_api()

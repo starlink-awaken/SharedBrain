@@ -224,8 +224,8 @@ class TestMailAPIRoutes:
 
             for i in range(10):
                 conn.execute(
-                    """INSERT INTO emails 
-                       (message_id, thread_id, subject, sender_address, received_date, 
+                    """INSERT INTO emails
+                       (message_id, thread_id, subject, sender_address, received_date,
                         is_read, category, body_preview)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                     (f"msg_{i}", f"thread_{i % 3}", f"Subject {i}",
@@ -409,8 +409,8 @@ class TestPerformanceTarget:
             today_start = time.mktime(time.strptime(time.strftime("%Y-%m-%d"), "%Y-%m-%d"))
             for i in range(50):
                 conn.execute(
-                    """INSERT INTO emails 
-                       (message_id, thread_id, subject, sender_address, received_date, 
+                    """INSERT INTO emails
+                       (message_id, thread_id, subject, sender_address, received_date,
                         is_read, category, body_preview)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                     (f"msg_{i}", f"thread_{i % 10}", f"Subject {i}",
