@@ -141,6 +141,7 @@ class MCPProtocolHandler:
                     context = middleware(context)
             except (OSError, ValueError, RuntimeError, KeyError) as e:
                 logger.error("[MCP] Middleware error: %s", str(e))
+                return self._error_response(request.id, self.ERROR_INTERNAL_ERROR, str(e))
 
         # Find method
         if request.method not in self._methods:

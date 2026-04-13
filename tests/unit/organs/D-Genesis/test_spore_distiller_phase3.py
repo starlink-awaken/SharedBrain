@@ -52,7 +52,8 @@ async def test_genomic_persistence_commit(distiller, tmp_path):
     component_name = "test_cell"
 
     # Mock get_root to use tmp_path
-    with patch.object(distiller._path_resolver, "get_root", return_value=str(tmp_path)):
+    with patch("organs.D_Genesis.organs.spore_distiller.PathResolver") as mock_resolver:
+        mock_resolver.get_root.return_value = str(tmp_path)
         file_path = distiller._commit_to_genome(distilled_code, component_name)
 
         # In implementation, it writes to {root}/nucleus/Z-Spore/archetypes/cells

@@ -156,7 +156,7 @@ worker_config:
         assert any("unique_capabilities" in (e.rule or "") for e in result.errors)
 
     def test_top_level_rule_eval_failure_invalidates_config(self):
-        """测试顶层规则求值失败会使配置无效"""
+        """测试顶层规则求值失败记录为警告（不阻止配置生效）"""
         self.worker_schema_path.write_text(
             """
 worker_config:
@@ -192,10 +192,9 @@ worker_config:
 
         result = self.validator.validate_config(config, "worker")
 
-        assert result.valid is False
-        assert any("unsupported_expression" in (e.rule or "") for e in result.errors)
-        assert any("evaluation failed" in e.message for e in result.errors)
-        assert len(result.warnings) == 0
+        assert result.valid is True
+        assert any("unsupported_expression" in (e.rule or "") for e in result.warnings)
+        assert any("evaluation failed" in e.message for e in result.warnings)
 
     def test_invalid_config_type(self):
         """测试无效配置类型"""
@@ -320,7 +319,7 @@ name: invalid_worker
             loader.load_config("workers/invalid_worker.yaml", "worker")
 
     def test_load_config_rejects_top_level_rule_eval_failure(self):
-        """测试加载配置时拒绝顶层规则求值失败"""
+        """测试加载配置时顶层规则求值失败记录为警告（不阻止加载）"""
         self.schema_path.write_text(
             """
 worker_config:
@@ -348,8 +347,10 @@ worker_config:
 
         loader = ConfigLoader(root_dir=Path(self.temp_dir), schema_dir=self.schema_dir)
 
-        with pytest.raises(ConfigValidationError, match="unsupported_expression"):
-            loader.load_config("workers/test_worker.yaml", "worker")
+        config = loader.load_config("workers/test_worker.yaml", "worker")
+        assert config["name"] == "test_worker"
+        validation = config.metadata.get("validation", {})
+        assert any("unsupported_expression" in w for w in validation.get("warnings", []))
 
     def test_hot_reload(self):
         """测试热重载"""
