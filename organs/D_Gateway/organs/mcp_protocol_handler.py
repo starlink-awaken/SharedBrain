@@ -198,7 +198,7 @@ class MCPProtocolHandler:
             },
             "serverInfo": {
                 "name": "B-OS-MCP-Server",
-                "version": "8.0.0"
+                "version": "10.0.0"
             },
             "methods": list(self._methods.keys())
         }

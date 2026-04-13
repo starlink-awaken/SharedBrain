@@ -75,7 +75,7 @@ class MarketExtension:
 
     # Versions
     dependencies: list[dict] = field(default_factory=list)
-    min_bos_version: str = "8.0.0"
+    min_bos_version: str = "10.0.0"
     max_bos_version: str | None = None
 
     # Local cache
@@ -554,7 +554,7 @@ class ExtensionMarketClient(BaseMembrane):
             rating=data.get("rating", 0.0),
             rating_count=data.get("rating_count", 0),
             dependencies=data.get("dependencies", []),
-            min_bos_version=data.get("min_bos_version", "8.0.0"),
+            min_bos_version=data.get("min_bos_version", "10.0.0"),
             max_bos_version=data.get("max_bos_version"),
         )
 
