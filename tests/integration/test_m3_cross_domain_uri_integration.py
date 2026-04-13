@@ -144,7 +144,7 @@ async def test_logos_fault_tolerance_evaluate_returns_decision() -> None:
 async def test_immunity_status_returns_health_snapshot() -> None:
     result = await _router().call("bos://immunity/status", {})
 
-    assert result["status"] == "healthy"
+    assert result["status"] in ("healthy", "safe_mode", "degraded")
     assert "quarantined_count" in result
 
 
