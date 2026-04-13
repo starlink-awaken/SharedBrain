@@ -201,7 +201,8 @@ def test_memory_sifter_to_evolution():
                 return mod
             return real_import(name, *args, **kwargs)
 
-        with patch("importlib.import_module", side_effect=_patched_import):
+        with patch("importlib.import_module", side_effect=_patched_import), \
+             patch.dict("sys.modules", {"nucleus.Z_Microkernel.organs.event_bus": None}):
             from organs.D_Memory.organs.services.memory_sifter import MemorySifter
 
             sifter = MemorySifter.__new__(MemorySifter)
