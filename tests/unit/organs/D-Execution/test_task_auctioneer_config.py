@@ -9,7 +9,6 @@ Layer: L3
 """
 from unittest.mock import MagicMock, patch
 
-
 from nucleus.Z_Core.L0_Genome.market_config import MarketConfig
 from organs.D_Execution.organs.auctioneer import TaskAuctioneer
 

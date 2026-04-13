@@ -9,7 +9,6 @@ Layer: L0
 """
 import hashlib
 
-
 from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
 
 
