@@ -303,6 +303,17 @@ class TestPythonHandler:
 
 
 class TestSecurityUtils:
+    @pytest.mark.parametrize("expression", ["result = eval('1 + 1')", "result = compile('1 + 1', '<x>', 'eval')"])
+    def test_dynamic_execution_builtins_are_rejected(self, expression):
+        result = safe_exec_sandbox(expression)
+        assert result["success"] is False
+        assert "Dynamic execution builtin" in result["error"]
+
+    def test_dynamic_import_builtin_is_rejected(self):
+        result = safe_exec_sandbox("result = __import__('math')")
+        assert result["success"] is False
+        assert "Dynamic execution builtin '__import__'" in result["error"]
+
     def test_attribute_introspection_is_rejected(self):
         result = safe_exec_sandbox(
             "result = (1).__class__.__mro__[1].__subclasses__()[:5]"

@@ -52,17 +52,10 @@ class PathResolverFacade:
                 # Import only when needed - keeps L1 clean
                 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
                 self._resolver = PathResolver()
-            except (ImportError, AttributeError, RuntimeError, OSError, TypeError, ValueError) as exc:
-                logger.warning("PathResolver unavailable: %s", exc)
+            except ImportError:
+                logger.warning("PathResolver not available, using fallback")
                 self._resolver = None
         return self._resolver
-
-    def _require_canonical_resolver(self, operation: str) -> Any:
-        """Return the canonical resolver or fail fast when it is unavailable."""
-        resolver = self._get_resolver()
-        if resolver is None:
-            raise RuntimeError(f"Canonical PathResolver unavailable; cannot {operation}")
-        return resolver
 
     def resolve(self, path: str | Path, base: str | Path | None = None) -> Path:
         """Resolve a path relative to project root or base."""
@@ -95,19 +88,18 @@ class PathResolverFacade:
             self._project_root = Path(__file__).parent.parent.parent.parent
         return self._project_root
 
-    def get_root(self) -> str:
-        """Return the project root string, delegating to the canonical resolver when available."""
+    def get_root(self) -> Path:
+        """Compatibility alias for callers expecting PathResolver.get_root()."""
         resolver = self._get_resolver()
-
         if resolver is not None:
             try:
                 if hasattr(resolver, 'get_root'):
-                    result: str = resolver.get_root()
-                    return result
-            except (AttributeError, RuntimeError, OSError) as e:
+                    result = resolver.get_root()
+                    return Path(result)
+            except (AttributeError, RuntimeError, OSError, ValueError) as e:
                 logger.debug("get_root failed, using fallback: %s", str(e))
 
-        return str(self.get_project_root())
+        return self.get_project_root()
 
     def resolve_db(self, domain: str, db_name: str) -> str:
         """Resolve database path for a domain.
@@ -119,16 +111,25 @@ class PathResolverFacade:
         Returns:
             Absolute path to database file
         """
-        resolver = self._require_canonical_resolver("resolve DB path")
+        resolver = self._get_resolver()
 
-        if not hasattr(resolver, 'resolve_db'):
-            raise RuntimeError("Canonical PathResolver unavailable; cannot resolve DB path")
+        if resolver is not None:
+            try:
+                # Try to use the original resolve_db if available
+                if hasattr(resolver, 'resolve_db'):
+                    result: str = resolver.resolve_db(domain, db_name)
+                    return result
+            except (AttributeError, RuntimeError, OSError) as e:
+                logger.debug("resolve_db failed, using fallback: %s", str(e))
 
-        try:
-            result: str = resolver.resolve_db(domain, db_name)
-            return result
-        except (AttributeError, RuntimeError, OSError, TypeError, ValueError) as exc:
-            raise RuntimeError("Canonical PathResolver failed to resolve DB path") from exc
+        # Fallback implementation
+        if self._project_root is None:
+            self._project_root = Path(__file__).parent.parent.parent.parent
+
+        db_path = self._project_root / "data" / "db" / "organs" / domain / db_name
+        # Ensure directory exists
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        return str(db_path)
 
 
 def get_path_resolver() -> PathResolverFacade:

@@ -12,11 +12,11 @@ Authority: organs/D-Cloud/AGENTS.md
 
 """API Gateway components for B-OS Cloud."""
 
-from .types import AuthResult, GatewayConfig, Request, Response
-from .server import APIGateway
 from .auth import JWTAuth
 from .rate_limiter import CloudRateLimiter
-from .router import Router, Route
+from .router import Route, Router
+from .server import APIGateway
+from .types import AuthResult, GatewayConfig, Request, Response
 
 __all__ = [
     "APIGateway",

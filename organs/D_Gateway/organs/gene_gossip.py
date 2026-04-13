@@ -9,9 +9,13 @@ Summary: 'GeneGossipTransmitter: Trust-aware P2P broadcasting of evolved logic.'
 ---
 """
 
+from __future__ import annotations
+
 import asyncio
 import logging
 from typing import Any
+
+from nucleus.Z_Microkernel.facades.gene_package_facade import GenePackageLike
 
 from .reputation_ledger import ReputationLedger
 
@@ -27,13 +31,13 @@ class GeneGossipTransmitter:
         self,
         ledger: ReputationLedger | None = None,
         dht: Any = None,
-        min_reputation: float = 0.7,
+        min_reputation: float = 0.7
     ):
         self._ledger = ledger or ReputationLedger()
         self._dht = dht
         self._min_reputation = min_reputation
 
-    async def broadcast_gene(self, package: Any) -> int:
+    async def broadcast_gene(self, package: GenePackageLike) -> int:
         """
         寻找高声誉邻居并广播基因。
         Returns: 成功发送的节点数量。
@@ -60,22 +64,18 @@ class GeneGossipTransmitter:
 
         results = await asyncio.gather(
             *[self._send_to_peer(node_id, package) for node_id in targets],
-            return_exceptions=True,
+            return_exceptions=True
         )
 
         success_count = sum(1 for r in results if r is True)
         return success_count
 
-    async def _send_to_peer(self, node_id: str, package: Any) -> bool:
+    async def _send_to_peer(self, node_id: str, package: GenePackageLike) -> bool:
         """
         通过 P2P 传输层发送基因包。
         (实际实现将调用 D_Gateway 的 transport 接口)
         """
-        try:
-            # TODO: 实现真正的 P2P 发送逻辑
-            # 目前在测试中会被 mock 覆盖
-            _log.info("📤 [Gossip] Sending package to %s", node_id)
-            return True
-        except Exception as e:  # noqa: BLE001
-            _log.error("❌ [Gossip] Failed to send to %s: %s", node_id, e)
-            return False
+        # TODO: 实现真正的 P2P 发送逻辑
+        # 目前在测试中会被 mock 覆盖
+        _log.info("📤 [Gossip] Sending package to %s", node_id)
+        return True

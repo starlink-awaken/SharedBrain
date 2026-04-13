@@ -20,6 +20,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+import pytest
+
 
 class CLITestBase:
     def setup_method(self) -> None:
@@ -1532,7 +1534,14 @@ uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
             _stop_process(daemon)
 
 
+_DEMO_SCRIPT = Path(__file__).resolve().parents[2] / "demos" / "examples" / "cli_mock_hello_world.py"
+
+
 class TestBosCliMockHelloWorldDemo(CLITestBase):
+    @pytest.mark.skipif(
+        not _DEMO_SCRIPT.exists(),
+        reason="demos/examples/cli_mock_hello_world.py not present in tree",
+    )
     def test_mock_hello_world_demo_runs_end_to_end(self) -> None:
         repo_root = Path(__file__).resolve().parents[2]
         result = subprocess.run(

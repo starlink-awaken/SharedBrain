@@ -13,9 +13,8 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -25,19 +24,19 @@ class MarketConfig:
     负责从 config/core/market_params.json 加载博弈系数。
     """
 
-    def __init__(self, config_path: Optional[str] = None):
+    def __init__(self, config_path: str | None = None):
         if config_path:
             self.config_path = Path(config_path)
         else:
             from .path_resolver import PathResolver
             self.config_path = PathResolver.get_config_dir() / "core" / "market_params.json"
-        
+
         self.epsilon = 0.05
         self.weight_reputation = 0.5
         self.weight_price = 0.3
         self.weight_capability = 0.2
         self.reputation_floor = 0.4
-        
+
         self.load()
 
     def load(self) -> None:
@@ -47,7 +46,7 @@ class MarketConfig:
             return
 
         try:
-            with open(self.config_path, "r") as f:
+            with open(self.config_path) as f:
                 data = json.load(f)
                 self.epsilon = data.get("epsilon", self.epsilon)
                 self.weight_reputation = data.get("weight_reputation", self.weight_reputation)
@@ -58,7 +57,7 @@ class MarketConfig:
         except (json.JSONDecodeError, OSError) as e:
             _log.error("❌ [MarketConfig] Failed to load config: %s", e)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """导出为字典。"""
         return {
             "epsilon": self.epsilon,
@@ -68,7 +67,7 @@ class MarketConfig:
             "reputation_floor": self.reputation_floor
         }
 
-_market_config: Optional[MarketConfig] = None
+_market_config: MarketConfig | None = None
 
 def get_market_config() -> MarketConfig:
     """获取 MarketConfig 全局单例。"""

@@ -19,13 +19,13 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from enum import StrEnum
+from typing import Any
 
 
-class OutcomeStatus(str, Enum):
+class OutcomeStatus(StrEnum):
     """结果状态"""
     SUCCESS = "success"
     PARTIAL = "partial"  # 部分成功
@@ -34,7 +34,7 @@ class OutcomeStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class OutcomeCategory(str, Enum):
+class OutcomeCategory(StrEnum):
     """结果类别"""
     TASK_EXECUTION = "task_execution"
     GOVERNANCE_DECISION = "governance_decision"
@@ -46,53 +46,53 @@ class OutcomeCategory(str, Enum):
 @dataclass
 class Outcome:
     """执行结果记录
-    
+
     自进化引擎的核心数据单元，记录一次执行/决策的完整上下文
     """
     outcome_id: str
     category: OutcomeCategory
-    
+
     # 执行信息
     action: str              # 执行的动作/决策
     agent_id: str           # 执行Agent ID
     tenant_id: str          # 所属租户
-    
+
     # 结果信息
     status: OutcomeStatus
     result: Any             # 执行结果（序列化）
-    context: Dict[str, Any] # 执行上下文
-    
+    context: dict[str, Any] # 执行上下文
+
     # 性能指标
     duration_ms: int        # 执行耗时
-    resource_usage: Dict[str, float] = field(default_factory=dict)  # CPU/内存/IO
-    
+    resource_usage: dict[str, float] = field(default_factory=dict)  # CPU/内存/IO
+
     # 反馈
-    user_feedback: Optional[str] = None  # 用户反馈（可选）
-    feedback_score: Optional[int] = None  # 用户评分 1-5
-    
+    user_feedback: str | None = None  # 用户反馈（可选）
+    feedback_score: int | None = None  # 用户评分 1-5
+
     # 元数据
     timestamp: datetime = field(default_factory=datetime.utcnow)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class OutcomeCollector:
     """结果收集器
-    
+
     收集和存储Outcome，支持：
     - 实时收集
     - 批量查询
     - 趋势分析
     """
-    
+
     def __init__(self, db_path: str = "./outcomes.db"):
         """初始化收集器
-        
+
         Args:
             db_path: SQLite数据库路径
         """
         self.db_path = db_path
         self._init_db()
-    
+
     def _init_db(self) -> None:
         """初始化数据库"""
         with sqlite3.connect(self.db_path) as conn:
@@ -114,29 +114,29 @@ class OutcomeCollector:
                     metadata TEXT
                 )
             """)
-            
+
             # 创建索引
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tenant ON outcomes(tenant_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_agent ON outcomes(agent_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_category ON outcomes(category)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_timestamp ON outcomes(timestamp)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_status ON outcomes(status)")
-            
+
             conn.commit()
-    
+
     def record(self, outcome: Outcome) -> bool:
         """记录结果
-        
+
         Args:
             outcome: 要记录的结果
-            
+
         Returns:
             是否成功记录
         """
         try:
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
-                    """INSERT INTO outcomes 
+                    """INSERT INTO outcomes
                        (outcome_id, category, action, agent_id, tenant_id, status,
                         result, context, duration_ms, resource_usage, user_feedback,
                         feedback_score, timestamp, metadata)
@@ -160,23 +160,23 @@ class OutcomeCollector:
                 )
                 conn.commit()
             return True
-        except Exception as e:
+        except (sqlite3.Error, TypeError) as e:
             print(f"Failed to record outcome: {e}")
             return False
-    
+
     def query(
         self,
-        tenant_id: Optional[str] = None,
-        agent_id: Optional[str] = None,
-        category: Optional[OutcomeCategory] = None,
-        status: Optional[OutcomeStatus] = None,
-        since: Optional[datetime] = None,
-        until: Optional[datetime] = None,
+        tenant_id: str | None = None,
+        agent_id: str | None = None,
+        category: OutcomeCategory | None = None,
+        status: OutcomeStatus | None = None,
+        since: datetime | None = None,
+        until: datetime | None = None,
         limit: int = 100,
         offset: int = 0
-    ) -> List[Outcome]:
+    ) -> list[Outcome]:
         """查询结果
-        
+
         Args:
             tenant_id: 按租户过滤
             agent_id: 按Agent过滤
@@ -186,13 +186,13 @@ class OutcomeCollector:
             until: 结束时间
             limit: 返回数量限制
             offset: 分页偏移
-            
+
         Returns:
             匹配的结果列表
         """
         conditions = []
         params = []
-        
+
         if tenant_id:
             conditions.append("tenant_id = ?")
             params.append(tenant_id)
@@ -211,89 +211,89 @@ class OutcomeCollector:
         if until:
             conditions.append("timestamp <= ?")
             params.append(until.isoformat())
-        
+
         where_clause = " AND ".join(conditions) if conditions else "1=1"
-        
+
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(
-                f"""SELECT * FROM outcomes 
+                f"""SELECT * FROM outcomes
                    WHERE {where_clause}
                    ORDER BY timestamp DESC
                    LIMIT ? OFFSET ?""",
                 params + [limit, offset]
             )
-            
+
             rows = cursor.fetchall()
             return [self._row_to_outcome(row) for row in rows]
-    
+
     def get_stats(
         self,
-        tenant_id: Optional[str] = None,
-        since: Optional[datetime] = None
-    ) -> Dict[str, Any]:
+        tenant_id: str | None = None,
+        since: datetime | None = None
+    ) -> dict[str, Any]:
         """获取统计信息
-        
+
         Returns:
             统计信息字典
         """
         conditions = ["1=1"]
         params = []
-        
+
         if tenant_id:
             conditions.append("tenant_id = ?")
             params.append(tenant_id)
         if since:
             conditions.append("timestamp >= ?")
             params.append(since.isoformat())
-        
+
         where_clause = " AND ".join(conditions)
-        
+
         with sqlite3.connect(self.db_path) as conn:
             # 总数量
             total = conn.execute(
                 f"SELECT COUNT(*) FROM outcomes WHERE {where_clause}",
                 params
             ).fetchone()[0]
-            
+
             # 状态分布
             status_dist = conn.execute(
-                f"""SELECT status, COUNT(*) as count 
-                    FROM outcomes 
+                f"""SELECT status, COUNT(*) as count
+                    FROM outcomes
                     WHERE {where_clause}
                     GROUP BY status""",
                 params
             ).fetchall()
-            
+
             # 平均执行时间
             avg_duration = conn.execute(
                 f"SELECT AVG(duration_ms) FROM outcomes WHERE {where_clause}",
                 params
             ).fetchone()[0] or 0
-            
+
             # 成功率
             success_count = conn.execute(
                 f"SELECT COUNT(*) FROM outcomes WHERE {where_clause} AND status = ?",
                 params + [OutcomeStatus.SUCCESS.value]
             ).fetchone()[0]
-            
+
             success_rate = success_count / total if total > 0 else 0
-            
+
             return {
                 "total_outcomes": total,
                 "status_distribution": {row[0]: row[1] for row in status_dist},
                 "avg_duration_ms": round(avg_duration, 2),
                 "success_rate": round(success_rate, 4)
             }
-    
+
     def add_user_feedback(
         self,
         outcome_id: str,
         feedback: str,
-        score: Optional[int] = None
+        score: int | None = None
     ) -> bool:
         """添加用户反馈
-        
+
         Args:
             outcome_id: 结果ID
             feedback: 反馈文本
@@ -307,10 +307,10 @@ class OutcomeCollector:
                 )
                 conn.commit()
             return True
-        except Exception as e:
+        except (sqlite3.Error, TypeError) as e:
             print(f"Failed to add feedback: {e}")
             return False
-    
+
     def _row_to_outcome(self, row: sqlite3.Row) -> Outcome:
         """数据库行转换为Outcome对象"""
         return Outcome(
@@ -341,11 +341,11 @@ def record_task_outcome(
     success: bool,
     result: Any,
     duration_ms: int,
-    context: Optional[Dict] = None
+    context: dict | None = None
 ) -> bool:
     """便捷函数：记录任务执行结果"""
     import uuid
-    
+
     outcome = Outcome(
         outcome_id=str(uuid.uuid4()),
         category=OutcomeCategory.TASK_EXECUTION,
@@ -357,5 +357,5 @@ def record_task_outcome(
         context=context or {},
         duration_ms=duration_ms
     )
-    
+
     return collector.record(outcome)

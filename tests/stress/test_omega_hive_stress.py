@@ -9,19 +9,18 @@ Summary: 'Omega Hive Stress Test: High-concurrency auction and lock simulation.'
 """
 
 import asyncio
-import time
 import random
-import sys
-from pathlib import Path
-from unittest.mock import MagicMock, AsyncMock, patch
+import time
+from unittest.mock import patch
 
-# Add root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Execution.organs.auctioneer import TaskAuctioneer
 from organs.D_Execution.organs.bidder import TaskBidder
-from organs.D_Execution.organs.hive_lead_agent import HiveLeadAgent
 from organs.D_Gateway.organs.state_lock import DHTStateLock
+
 
 class TerminalColors:
     HEADER = '\033[95m'
@@ -53,11 +52,11 @@ class MockDHT:
 async def run_stress_test(num_visions=5, num_bidders=5):
     print(f"\n{TerminalColors.BOLD}🔥 Epoch Omega: Hive Concurrency & Resilience Stress Test{TerminalColors.END}")
     print(f"{TerminalColors.BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{TerminalColors.END}")
-    
+
     # 1. Setup Environment
     dht = MockDHT()
     auctioneer = TaskAuctioneer(auction_window=0.5)
-    
+
     bidders = [
         {"id": "node-rich", "eu": 1000.0, "rep": 0.95, "cap": ["Code", "Logic"]},
         {"id": "node-hungry", "eu": 50.0, "rep": 0.90, "cap": ["Code", "Logic"]},
@@ -65,7 +64,7 @@ async def run_stress_test(num_visions=5, num_bidders=5):
         {"id": "node-malicious", "eu": 500.0, "rep": 0.20, "cap": ["Code", "Security"]},
         {"id": "node-standard", "eu": 150.0, "rep": 0.70, "cap": ["Logic"]}
     ]
-    
+
     bidder_objs = []
     for b in bidders:
         obj = TaskBidder(node_id=b["id"])
@@ -74,10 +73,10 @@ async def run_stress_test(num_visions=5, num_bidders=5):
         bidder_objs.append((obj, b))
 
     print(f"🎬 [1/3] Initializing Swarm with {num_bidders} diverse nodes...")
-    
+
     # 2. Parallel Auction Stress
     print(f"🎬 [2/3] Simulating {num_visions} concurrent Vision decompositions...")
-    
+
     async def simulate_vision_cycle(v_id):
         # Mock 3 tasks per vision
         tasks = [
@@ -85,12 +84,12 @@ async def run_stress_test(num_visions=5, num_bidders=5):
             {"id": f"v{v_id}-t2", "action": "Security", "eu": 50.0},
             {"id": f"v{v_id}-t3", "action": "Logic", "eu": 50.0}
         ]
-        
+
         results = []
         for t in tasks:
             # Broadcast RFP
             rfp = {"task_id": t["id"], "capabilities": [t["action"]], "eu_budget": t["eu"]}
-            
+
             # Simulated Bidding Process
             active_bids = []
             for b_obj, b_meta in bidder_objs:
@@ -101,18 +100,18 @@ async def run_stress_test(num_visions=5, num_bidders=5):
                     if bid:
                         bid["reputation"] = b_meta["rep"]
                         active_bids.append(bid)
-            
+
             # Winner selection
             winner = auctioneer.select_winner(active_bids)
             results.append(winner)
-            
+
             # Lock Stress: Rapid acquire/release
             lock = DHTStateLock(dht=dht)
             lock_id = f"lock-{t['id']}"
             await lock.acquire(lock_id, "lead-node")
             await asyncio.sleep(0.01)
             await lock.release(lock_id, "lead-node")
-            
+
         return results
 
     start_time = time.time()
@@ -122,10 +121,10 @@ async def run_stress_test(num_visions=5, num_bidders=5):
     # 3. Data Analysis
     print(f"\n{TerminalColors.HEADER}📊 STRESS TEST RESULTS{TerminalColors.END}")
     print(f"{TerminalColors.HEADER}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{TerminalColors.END}")
-    
+
     flat_results = [item for sublist in all_results for item in sublist]
     total_tasks = len(flat_results)
-    
+
     winner_counts = {}
     for r in flat_results:
         if r:
@@ -135,7 +134,7 @@ async def run_stress_test(num_visions=5, num_bidders=5):
     print(f"⏱️  Duration: {end_time - start_time:.2f}s")
     print(f"📦 Total Tasks Processed: {total_tasks}")
     print(f"🔒 DHT Operations: {dht.get_count} Gets, {dht.set_count} Sets")
-    
+
     print(f"\n{TerminalColors.BOLD}Winner Distribution:{TerminalColors.END}")
     for node, count in sorted(winner_counts.items(), key=lambda x: x[1], reverse=True):
         color = TerminalColors.OKGREEN if count > 0 else TerminalColors.FAIL

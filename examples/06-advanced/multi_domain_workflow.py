@@ -17,6 +17,7 @@ from nucleus.Z_Microkernel.constants import LoggingConfig
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = LoggingConfig.setup_logging("multi_domain_workflow")
+WORKFLOW_RUNTIME_ERRORS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
 
 
 @dataclass
@@ -26,21 +27,21 @@ class WorkflowStep:
     domain: str
     action: str
     params: dict[str, Any]
-    depends_on: list[str] = None
+    depends_on: list[str] | None = None
 
 
 class WorkflowOrchestrator(BaseMembrane):
     """Orchestrates multi-domain workflows."""
 
-    async def on_birth(self, config: dict = None):
+    async def on_birth(self, config: dict | None = None) -> None:
         self.workflows: dict[str, list[WorkflowStep]] = {}
 
-    async def define_workflow(self, name: str, steps: list[WorkflowStep]):
+    async def define_workflow(self, name: str, steps: list[WorkflowStep]) -> None:
         """Define a new workflow."""
         self.workflows[name] = steps
         _log.info(f"Defined workflow '{name}' with {len(steps)} steps")
 
-    async def execute_workflow(self, workflow_name: str, context: dict = None) -> dict:
+    async def execute_workflow(self, workflow_name: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
         """Execute a defined workflow."""
         if workflow_name not in self.workflows:
             raise ValueError(f"Workflow '{workflow_name}' not found")
@@ -56,7 +57,7 @@ class WorkflowOrchestrator(BaseMembrane):
             if step.depends_on:
                 for dep in step.depends_on:
                     if dep not in results:
-                        raise Exception(f"Dependency '{dep}' not satisfied for step '{step.name}'")
+                        raise RuntimeError(f"Dependency '{dep}' not satisfied for step '{step.name}'")
 
             # Execute step
             _log.info(f"Executing step: {step.name} ({step.domain})")
@@ -69,7 +70,7 @@ class WorkflowOrchestrator(BaseMembrane):
                 }
                 _log.info(f"Step '{step.name}' completed successfully")
 
-            except Exception as e:
+            except WORKFLOW_RUNTIME_ERRORS as e:
                 results[step.name] = {
                     "status": "failed",
                     "error": str(e)
@@ -88,7 +89,7 @@ class WorkflowOrchestrator(BaseMembrane):
             "success": all(r["status"] == "success" for r in results.values())
         }
 
-    async def _execute_step(self, step: WorkflowStep, context: dict) -> Any:
+    async def _execute_step(self, step: WorkflowStep, context: dict[str, Any]) -> Any:
         """Execute a single workflow step."""
         uri = f"bos://{step.domain}/{step.action}"
         params = {**step.params, "context": context}
@@ -96,12 +97,12 @@ class WorkflowOrchestrator(BaseMembrane):
         result = await self.call_uri(uri, params)
 
         if not result.get("success"):
-            raise Exception(result.get("error", "Unknown error"))
+            raise RuntimeError(result.get("error", "Unknown error"))
 
         return result.get("data")
 
 
-async def demonstrate_workflow():
+async def demonstrate_workflow() -> None:
     """Demonstrate multi-domain workflow."""
     print("\n🔄 Multi-Domain Workflow Example\n")
 

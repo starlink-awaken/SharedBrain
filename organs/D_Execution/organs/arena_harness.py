@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Harness.organs.arena.arena_harness"
 
-__all__ = [
+__all__ = [  # noqa: F822
     "Arena",
     "BenchmarkResult",
     "Scenario",

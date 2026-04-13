@@ -364,8 +364,8 @@ class TestDHTNodeDataclass:
         assert node.capabilities == ["D-Execution"]
         assert node.last_seen == 12345.0
 
-    def test_node_creation(self):
-        """Test DHTNode creation."""
+    def test_node_creation_with_defaults(self):
+        """Test DHTNode creation with default/empty values."""
         node = DHTNode(
             node_id="test",
             endpoint="http://test:7420",

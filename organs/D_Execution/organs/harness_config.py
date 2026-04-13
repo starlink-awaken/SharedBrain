@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Harness.organs.core.harness_config"
 _PRIVATE_EXPORTS = set()
-__all__ = ['HarnessConfig']
+__all__ = ['HarnessConfig']  # noqa: F822
 
 
 def __getattr__(name: str) -> object:

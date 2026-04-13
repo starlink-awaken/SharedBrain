@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Continuity.organs.continuity.context_migration"
 _PRIVATE_EXPORTS = set()
-__all__ = ['MigrationManifest', 'MigrationBundle', 'IntegrityReport', 'MigrationIntegrityError', 'ContextMigration']
+__all__ = ['MigrationManifest', 'MigrationBundle', 'IntegrityReport', 'MigrationIntegrityError', 'ContextMigration']  # noqa: F822
 
 
 def __getattr__(name: str) -> object:

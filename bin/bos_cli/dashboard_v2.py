@@ -188,7 +188,7 @@ class DashboardV2:
             try:
                 spark = Sparkline(self._eu_history[-20:], width=20)
                 table.add_row(f"EU Trend: {spark}")
-            except Exception:
+            except (TypeError, ValueError):
                 pass
 
         return Panel(table, title="[bold yellow]ECONOMY[/]", border_style="yellow")
@@ -448,7 +448,7 @@ class DashboardV2:
         try:
             spark = Sparkline(self._eu_history[-30:], width=40)
             content.append(f"Balance Trend: {spark}")
-        except Exception:
+        except (TypeError, ValueError):
             pass
 
         # 统计数据

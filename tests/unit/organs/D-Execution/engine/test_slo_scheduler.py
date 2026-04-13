@@ -5,12 +5,11 @@
 # ---
 from __future__ import annotations
 
-import os
-import sys
-
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../../.."))
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Execution.organs.engine.slo_scheduler import SLOScheduler, TaskSLO
 

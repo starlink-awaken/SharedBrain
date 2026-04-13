@@ -87,7 +87,7 @@ class TestHypothesisPipeline:
 
     def test_get_strongest(self):
         pipe = self._make()
-        h1 = pipe.propose("weak")
+        pipe.propose("weak")
         h2 = pipe.propose("strong")
         pipe.add_evidence(h2.hyp_id, "e1", True)
         pipe.add_evidence(h2.hyp_id, "e2", True)

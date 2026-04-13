@@ -125,7 +125,7 @@ class BehaviorLogger(BaseMembrane):
 
             self._fact_graph = get_fact_graph()
             _log.info("[BehaviorLogger] FactGraph connection established.")
-        except Exception as e:
+        except (ImportError, AttributeError, ConnectionError) as e:
             _log.warning(
                 "[BehaviorLogger] FactGraph unavailable, using in-memory fallback: %s", e
             )
@@ -156,11 +156,11 @@ class BehaviorLogger(BaseMembrane):
         if isinstance(event_type, str):
             try:
                 event_type = EventType(event_type)
-            except ValueError:
+            except ValueError as exc:
                 raise ValueError(
                     f"Invalid event_type '{event_type}'. "
                     f"Expected one of: {[e.value for e in EventType]}"
-                )
+                ) from exc
 
         if not event_data:
             raise ValueError("event_data cannot be empty.")
@@ -180,7 +180,7 @@ class BehaviorLogger(BaseMembrane):
         # 持久化到 FactGraph 或回退到内存
         try:
             self._persist_to_fact_graph(event)
-        except Exception as e:
+        except (OSError, ConnectionError, AttributeError) as e:
             _log.warning("[BehaviorLogger] Failed to persist to FactGraph, using memory: %s", e)
             self._fallback_memory_store(event)
 
@@ -299,7 +299,7 @@ class BehaviorLogger(BaseMembrane):
                 events = self._query_from_fact_graph(resolved_type, start_time, end_time, limit)
                 if events:
                     return events
-            except Exception as e:
+            except (OSError, ConnectionError, AttributeError) as e:
                 _log.warning("[BehaviorLogger] FactGraph query failed: %s", e)
                 self._fg_available = False
 

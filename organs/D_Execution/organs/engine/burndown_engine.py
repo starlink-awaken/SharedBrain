@@ -81,7 +81,7 @@ class BurndownEngine(BaseMembrane):
         if not completed_items:
             return 0.0
         completed_pts = sum(i.points for i in completed_items)
-        earliest = min(i.completed_at for i in completed_items)  # type: ignore[arg-type]
+        min(i.completed_at for i in completed_items)  # type: ignore[arg-type]
         latest = max(i.completed_at for i in completed_items)  # type: ignore[arg-type]
         elapsed = latest - sprint.start_time
         if elapsed <= 0:
@@ -128,7 +128,7 @@ class BurndownEngine(BaseMembrane):
         return actual_remaining <= ideal_remaining * 1.1
 
     def predict_completion(self, sprint_id: str) -> float | None:
-        sprint = self._require(sprint_id)
+        self._require(sprint_id)
         velocity = self.get_velocity(sprint_id)
         if velocity <= 0:
             return None

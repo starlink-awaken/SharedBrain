@@ -86,6 +86,7 @@ SAFE_BUILTINS = {
     "NotImplementedError": NotImplementedError,
     "StopIteration": StopIteration,
 }
+DANGEROUS_EXECUTION_BUILTINS = frozenset({"__import__", "compile", "eval", "exec"})
 
 _BLOCKED_AST_MESSAGES: dict[type[ast.AST], str] = {
     ast.Attribute: "Attribute access is not allowed in sandboxed code",
@@ -150,6 +151,12 @@ def _validate_exec_ast(code: str) -> None:
                 raise ValueError(msg)
             if not isinstance(node.func, ast.Name):
                 msg = "Only direct builtin calls are allowed in sandboxed code"
+                raise ValueError(msg)
+            if node.func.id in DANGEROUS_EXECUTION_BUILTINS:
+                msg = (
+                    f"Dynamic execution builtin '{node.func.id}' is not allowed "
+                    "in sandboxed code"
+                )
                 raise ValueError(msg)
             if node.func.id not in SAFE_BUILTINS:
                 msg = f"Call to '{node.func.id}' is not allowed in sandboxed code"

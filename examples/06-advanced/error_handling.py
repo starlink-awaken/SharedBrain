@@ -16,12 +16,13 @@ from nucleus.Z_Microkernel.constants import LoggingConfig
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = LoggingConfig.setup_logging("error_handling_example")
+EXAMPLE_RUNTIME_ERRORS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
 
 
 class ErrorHandlingOrgan(BaseMembrane):
     """Demonstrates error handling patterns."""
 
-    async def on_birth(self, config: dict = None):
+    async def on_birth(self, config: dict | None = None) -> None:
         self.retry_count = 3
         self.retry_delay = 1.0
 
@@ -31,7 +32,7 @@ class ErrorHandlingOrgan(BaseMembrane):
         for attempt in range(max_retries):
             try:
                 return await operation()
-            except Exception as e:
+            except EXAMPLE_RUNTIME_ERRORS as e:
                 if attempt == max_retries - 1:
                     raise
 
@@ -50,7 +51,7 @@ class ErrorHandlingOrgan(BaseMembrane):
             )
             if result.get("success"):
                 return result["data"]
-        except Exception as e:
+        except EXAMPLE_RUNTIME_ERRORS as e:
             _log.warning(f"Primary fetch failed: {e}")
 
         # Try cache
@@ -62,7 +63,7 @@ class ErrorHandlingOrgan(BaseMembrane):
             if result.get("success"):
                 _log.info(f"Retrieved {key} from cache")
                 return result["data"]
-        except Exception:
+        except EXAMPLE_RUNTIME_ERRORS:
             pass
 
         # Return default
@@ -79,13 +80,13 @@ class ErrorHandlingOrgan(BaseMembrane):
     async def call_with_circuit_breaker(self, operation):
         """Execute with circuit breaker pattern."""
         if self.circuit_open:
-            raise Exception("Circuit breaker is OPEN")
+            raise RuntimeError("Circuit breaker is OPEN")
 
         try:
             result = await operation()
             self.failure_count = 0  # Reset on success
             return result
-        except Exception:
+        except EXAMPLE_RUNTIME_ERRORS:
             self.failure_count += 1
             if self.failure_count >= self.circuit_threshold:
                 self.circuit_open = True
@@ -102,12 +103,12 @@ class ErrorHandlingOrgan(BaseMembrane):
         try:
             yield operations
             committed = True
-        except Exception:
+        except EXAMPLE_RUNTIME_ERRORS:
             # Rollback all operations
             for op in reversed(operations):
                 try:
                     await self._rollback_operation(op)
-                except Exception as e:
+                except EXAMPLE_RUNTIME_ERRORS as e:
                     _log.error(f"Rollback failed: {e}")
             raise
         finally:
@@ -144,7 +145,7 @@ class ErrorHandlingOrgan(BaseMembrane):
             })
             return result
 
-        except Exception as e:
+        except EXAMPLE_RUNTIME_ERRORS as e:
             context["error"] = str(e)
             context["error_type"] = type(e).__name__
 
@@ -157,7 +158,7 @@ class ErrorHandlingOrgan(BaseMembrane):
         return {"task_id": task_id, "status": "completed"}
 
 
-async def demonstrate_patterns():
+async def demonstrate_patterns() -> None:
     """Demonstrate all error handling patterns."""
     print("\n🛡️ Error Handling Patterns\n")
 
@@ -171,7 +172,7 @@ async def demonstrate_patterns():
             lambda: asyncio.sleep(0.1) or "success"
         )
         print(f"   Result: {result}")
-    except Exception as e:
+    except EXAMPLE_RUNTIME_ERRORS as e:
         print(f"   Failed after retries: {e}")
 
     # Pattern 2: Graceful degradation
@@ -184,9 +185,9 @@ async def demonstrate_patterns():
     for i in range(7):
         try:
             await organ.call_with_circuit_breaker(
-                lambda: (_ for _ in ()).throw(Exception("Simulated failure"))
+                lambda: (_ for _ in ()).throw(RuntimeError("Simulated failure"))
             )
-        except Exception as e:
+        except EXAMPLE_RUNTIME_ERRORS as e:
             print(f"   Attempt {i+1}: {e}")
 
     # Pattern 4: Transaction
@@ -201,7 +202,7 @@ async def demonstrate_patterns():
     print("\n5️⃣  Comprehensive error logging")
     try:
         await organ.operation_with_logging("task-123")
-    except Exception as e:
+    except EXAMPLE_RUNTIME_ERRORS as e:
         print(f"   Error caught: {e}")
 
     print("\n✅ Error handling patterns demonstrated!")

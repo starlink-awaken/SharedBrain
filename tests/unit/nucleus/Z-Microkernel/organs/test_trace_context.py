@@ -77,7 +77,7 @@ class TestActiveSpans:
     def test_active_spans(self, mgr: TraceContextManager):
         ctx = mgr.create_trace()
         s1 = mgr.create_span(ctx, "op1")
-        s2 = mgr.create_span(ctx, "op2")
+        mgr.create_span(ctx, "op2")
         assert len(mgr.get_active_spans(ctx.trace_id)) == 2
         mgr.end_span(s1)
         assert len(mgr.get_active_spans(ctx.trace_id)) == 1
@@ -141,7 +141,7 @@ class TestTraceTree:
         ctx = mgr.create_trace()
         s1 = mgr.create_span(ctx, "root_op")
         child_ctx = TraceContext(trace_id=ctx.trace_id, span_id=s1.span_id)
-        s2 = mgr.create_span(child_ctx, "child_op")
+        mgr.create_span(child_ctx, "child_op")
         tree = mgr.get_trace_tree(ctx.trace_id)
         assert tree["trace_id"] == ctx.trace_id
         assert len(tree["roots"]) >= 1

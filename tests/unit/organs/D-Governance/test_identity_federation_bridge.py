@@ -96,7 +96,7 @@ class TestGetLinkedIdentities:
         bridge.link_identity("local-1", "gl-r", "gitlab")
         links = bridge.get_linked_identities("local-1")
         assert len(links) == 2
-        providers = {l.provider for l in links}
+        providers = {link.provider for link in links}
         assert providers == {"github", "gitlab"}
 
 

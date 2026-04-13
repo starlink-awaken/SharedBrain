@@ -139,7 +139,7 @@ class PerformanceOptimizer:
             except TimeoutError:
                 logger.warning("[Performance] Collector %s timed out", name)
                 return None
-            except Exception as e:
+            except (ValueError, TypeError, RuntimeError) as e:
                 logger.error("[Performance] Collector %s error: %s", name, str(e))
                 return None
 
@@ -150,13 +150,13 @@ class PerformanceOptimizer:
             ]
             completed = await asyncio.gather(*tasks, return_exceptions=True)
 
-            for (name, _), result in zip(collectors, completed):
+            for (name, _), result in zip(collectors, completed, strict=False):
                 if not isinstance(result, Exception):
                     results[name] = result
 
         try:
             asyncio.run(run_all())
-        except Exception as e:
+        except (RuntimeError, ValueError) as e:
             logger.error("[Performance] Parallel collection failed: %s", str(e))
 
         return results
@@ -273,7 +273,7 @@ class LazyLoader:
         for name in names:
             try:
                 self.get(name)
-            except Exception as e:
+            except (KeyError, ImportError, AttributeError) as e:
                 logger.error("[LazyLoader] Failed to preload %s: %s", name, str(e))
 
     def get_stats(self) -> dict[str, Any]:

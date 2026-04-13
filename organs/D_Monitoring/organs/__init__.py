@@ -22,8 +22,7 @@ Exports the four core monitoring organs:
 
 from __future__ import annotations
 
-from organs.D_Monitoring.organs.alerting import Alert, AlertLevel, AlertRouter
-from organs.D_Monitoring.organs.alerting import CognitiveTrigger
+from organs.D_Monitoring.organs.alerting import Alert, AlertLevel, AlertRouter, CognitiveTrigger
 from organs.D_Monitoring.organs.exporters import MetricsCollector, MetricStats
 from organs.D_Monitoring.organs.slos import SLORecorder, SLOStatus
 from organs.D_Monitoring.organs.tracing import TraceIntegrator

@@ -19,10 +19,12 @@ import re
 from pathlib import Path
 from typing import Any
 
-from nucleus.Z_Microkernel.facades import get_path_resolver
+from nucleus.Z_Microkernel.facades.gene_package_facade import create_gene_package
+from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+PathResolver = get_path_resolver()
 
 
 class SporeDistiller(BaseMembrane):
@@ -40,13 +42,12 @@ class SporeDistiller(BaseMembrane):
 
     def __init__(self, db_path: str = None):
         super().__init__(metadata_path="organs/D-Genesis/organs/spore_distiller.py")
-        self._path_resolver = get_path_resolver()
 
         # Resolve storage (lazy cross-organ import for topology compliance)
         try:
             _dal_mod = importlib.import_module("organs.D_Memory.organs.storage_dal")
             _SQLiteRelationalProvider = _dal_mod.SQLiteRelationalProvider
-            self.db_path = db_path or self._path_resolver.resolve_db("memory", "fact_graph.db")
+            self.db_path = db_path or PathResolver.resolve_db("memory", "fact_graph.db")
             self._storage = _SQLiteRelationalProvider(self.db_path)
         except (ImportError, AttributeError) as e:
             _log.warning(
@@ -315,7 +316,7 @@ class SporeDistiller(BaseMembrane):
         """
         将代码持久化到 Z-Spore 基因组。
         """
-        root = Path(self._path_resolver.get_root())
+        root = PathResolver.get_root()
         cells_dir = Path(root) / "nucleus" / "Z-Spore" / "archetypes" / "cells"
         cells_dir.mkdir(parents=True, exist_ok=True)
 
@@ -500,14 +501,13 @@ class SporeDistiller(BaseMembrane):
 
         # 6. Swarm Broadcast (TRK-035 Gene Exchange)
         try:
-            from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
             transmitter_cls = self._load_gene_gossip_transmitter_class()
             if transmitter_cls is None:
                 raise ImportError("GeneGossipTransmitter unavailable")
             _log.info("📡 [Genesis] Broadcasting new gene '%s' to the swarm...", component_name)
-            package = GenePackage(
+            package = create_gene_package(
                 source_code=code,
-                metadata={"name": component_name, "utility": utility_score, "origin": "local"}
+                metadata={"name": component_name, "utility": utility_score, "origin": "local"},
             )
             transmitter = transmitter_cls()
             # Note: We run this in the background to not block the evolution loop

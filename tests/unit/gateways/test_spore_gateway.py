@@ -138,8 +138,8 @@ class TestSporeGatewayCaching:
         # Same component, different versions
         # Both should be cached independently
         try:
-            comp_default = gateway.get_component(available[0])
-            comp_v1 = gateway.get_component(available[0], version="1.0")
+            gateway.get_component(available[0])
+            gateway.get_component(available[0], version="1.0")
             # These might be same or different depending on implementation
         except ValueError:
             pass  # Component not available

@@ -80,6 +80,9 @@ _MailTool: Any = None
 _CalendarTool: Any = None
 _TasksTool: Any = None
 _HoloMemoryAPI: Any = None
+_OPTIONAL_TOOL_ERRORS = (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError)
+_DASHBOARD_SURFACE_ERRORS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
+_WS_SEND_ERRORS = (OSError, RuntimeError, WebSocketDisconnect)
 
 
 def _get_mail_tool() -> Any:
@@ -88,7 +91,7 @@ def _get_mail_tool() -> Any:
         try:
             from organs.D_Gateway.tools.mail_tool import MailTool
             _MailTool = MailTool()
-        except Exception as exc:
+        except _OPTIONAL_TOOL_ERRORS as exc:
             _log.warning("[Dashboard] MailTool unavailable: %s", exc)
             return None
     return _MailTool
@@ -101,7 +104,7 @@ def _get_calendar_tool() -> Any:
             from organs.D_Gateway.tools.calendar_tool import CalendarTool
             _CalendarTool = CalendarTool()
             _CalendarTool.initialize()
-        except Exception as exc:
+        except _OPTIONAL_TOOL_ERRORS as exc:
             _log.warning("[Dashboard] CalendarTool unavailable: %s", exc)
             return None
     return _CalendarTool
@@ -113,7 +116,7 @@ def _get_tasks_tool() -> Any:
         try:
             from organs.D_Gateway.interfaces.tools.tasks_tool import TasksTool
             _TasksTool = TasksTool()
-        except Exception as exc:
+        except _OPTIONAL_TOOL_ERRORS as exc:
             _log.warning("[Dashboard] TasksTool unavailable: %s", exc)
             return None
     return _TasksTool
@@ -125,7 +128,7 @@ def _get_holo_memory() -> Any:
         try:
             from organs.D_Memory.organs.holo_memory_api import HoloMemoryAPI
             _HoloMemoryAPI = HoloMemoryAPI()
-        except Exception as exc:
+        except _OPTIONAL_TOOL_ERRORS as exc:
             _log.warning("[Dashboard] HoloMemoryAPI unavailable: %s", exc)
             return None
     return _HoloMemoryAPI
@@ -223,19 +226,6 @@ def _validate_jwt(token: str) -> dict[str, Any]:
     """
     try:
         import jwt
-
-        if _JWT_SECRET:
-            payload = jwt.decode(
-                token,
-                _JWT_SECRET,
-                algorithms=["HS256"],
-                issuer=_JWT_ISSUER,
-                options={"verify_aud": False},
-            )
-        else:
-            # No secret configured — do unverified decode for development
-            payload = jwt.decode(token, options={"verify_signature": False})
-        return payload
     except ImportError:
         # PyJWT not available — do basic JSON parse
         try:
@@ -248,10 +238,26 @@ def _validate_jwt(token: str) -> dict[str, Any]:
             padded = parts[1] + "=" * (4 - len(parts[1]) % 4) if len(parts[1]) % 4 else parts[1]
             payload_bytes = base64.urlsafe_b64decode(padded)
             return json.loads(payload_bytes)
-        except Exception as exc:
-            raise ValueError(f"Cannot validate token: {exc}")
-    except Exception as exc:
-        raise ValueError(f"Invalid token: {exc}")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Cannot validate token: {exc}") from exc
+
+    try:
+        if _JWT_SECRET:
+            payload = jwt.decode(
+                token,
+                _JWT_SECRET,
+                algorithms=["HS256"],
+                issuer=_JWT_ISSUER,
+                options={"verify_aud": False},
+            )
+        else:
+            # No secret configured — do unverified decode for development
+            payload = jwt.decode(token, options={"verify_signature": False})
+        return payload
+    except jwt.InvalidTokenError as exc:
+        raise ValueError(f"Invalid token: {exc}") from exc
+    except _DASHBOARD_SURFACE_ERRORS as exc:
+        raise ValueError(f"Invalid token: {exc}") from exc
 
 
 async def _get_current_user(
@@ -272,7 +278,7 @@ async def _get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(exc),
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -435,7 +441,7 @@ class WSConnectionManager:
         for ws in conns:
             try:
                 await ws.send_text(message)
-            except Exception:
+            except _WS_SEND_ERRORS:
                 disconnected.append(ws)
         for ws in disconnected:
             self.disconnect(ws)
@@ -483,7 +489,7 @@ async def _read_sse_broadcast() -> None:
                                 await _ws_manager.broadcast(json.dumps(event))
                             except json.JSONDecodeError:
                                 pass
-            except Exception:
+            except _DAEMON_CLIENT_ERRORS:
                 # Reconnect after delay
                 await asyncio.sleep(5.0)
 
@@ -520,7 +526,7 @@ async def _publish_state() -> None:
                 },
             }
             await _ws_manager.broadcast(json.dumps(state))
-        except Exception:
+        except _DAEMON_CLIENT_ERRORS:
             pass
         await asyncio.sleep(3.0)
 
@@ -1614,7 +1620,7 @@ async def api_mail_list(
     def _fetch() -> dict:
         try:
             return tool.fetch_emails(folder=folder, limit=limit, unread_only=unread_only)
-        except Exception as exc:
+        except _DASHBOARD_SURFACE_ERRORS as exc:
             return {"error": str(exc)}
 
     emails = await asyncio.to_thread(_fetch)
@@ -1645,7 +1651,7 @@ async def api_mail_send(
     def _send() -> dict:
         try:
             return tool.send_email(to=to, subject=subject, body=body, cc=cc)
-        except Exception as exc:
+        except _DASHBOARD_SURFACE_ERRORS as exc:
             return {"success": False, "error": str(exc)}
 
     result = await asyncio.to_thread(_send)
@@ -1686,7 +1692,7 @@ async def api_calendar_list(
             None,
         )
         return JSONResponse(content={"status": "success", **result})
-    except Exception as exc:
+    except _OPTIONAL_TOOL_ERRORS as exc:
         return JSONResponse(
             status_code=500,
             content={"status": "error", "detail": str(exc)},
@@ -1717,7 +1723,7 @@ async def api_calendar_create(
             params["attendees"] = [a.strip() for a in attendees.split(",") if a.strip()]
         result = await asyncio.to_thread(tool_calendar_create_event, params, None)
         return JSONResponse(content={"status": "success", **result})
-    except Exception as exc:
+    except _OPTIONAL_TOOL_ERRORS as exc:
         return JSONResponse(
             status_code=500,
             content={"status": "error", "detail": str(exc)},
@@ -1749,7 +1755,7 @@ async def api_tasks_list(
             tr = _TR(tool_name="tasks", action="list", params={"filter": filter}, context={})
             result = tool.execute(tr)
             return {"success": result.success, "data": result.data, "count": len(result.data) if result.data else 0}
-        except Exception as exc:
+        except _OPTIONAL_TOOL_ERRORS as exc:
             return {"success": False, "error": str(exc)}
 
     result = await asyncio.to_thread(_list)
@@ -1783,7 +1789,7 @@ async def api_tasks_create(
             )
             result = tool.execute(tr)
             return {"success": result.success, "data": result.data, "error": result.error}
-        except Exception as exc:
+        except _OPTIONAL_TOOL_ERRORS as exc:
             return {"success": False, "error": str(exc)}
 
     result = await asyncio.to_thread(_create)
@@ -1812,7 +1818,7 @@ async def api_memory_preferences(
             prefs = memory.recall("user:preferences")
             stats = memory.get_stats()
             return {"preferences": prefs, "stats": stats}
-        except Exception as exc:
+        except _DASHBOARD_SURFACE_ERRORS as exc:
             return {"error": str(exc)}
 
     result = await asyncio.to_thread(_fetch)
@@ -1842,7 +1848,7 @@ async def api_memory_relationships(
         try:
             hits = memory.search(query=query, limit=limit) if query else []
             return {"relationships": hits, "count": len(hits)}
-        except Exception as exc:
+        except _DASHBOARD_SURFACE_ERRORS as exc:
             return {"error": str(exc)}
 
     result = await asyncio.to_thread(_search)
@@ -1965,7 +1971,7 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                 await websocket.send_text(json.dumps({"type": "heartbeat", "ts": time.time()}))
     except WebSocketDisconnect:
         pass
-    except Exception:
+    except (json.JSONDecodeError, OSError, RuntimeError, ValueError):
         pass
     finally:
         _ws_manager.disconnect(websocket)

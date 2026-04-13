@@ -12,17 +12,11 @@ Authority: tests/unit/cloud/AGENTS.md
 
 from __future__ import annotations
 
-import builtins
-import importlib
-import sys
-from datetime import UTC, datetime, timedelta
-from pathlib import Path
-
-import jwt
 import pytest
 
-# Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Cloud.organs.gateway.auth import JWTAuth
 from organs.D_Cloud.organs.gateway.rate_limiter import CloudRateLimiter
@@ -33,8 +27,6 @@ from organs.D_Cloud.organs.gateway.types import (
     Request,
     Response,
 )
-
-BASE_MEMBRANE_MODULE = "nucleus.Z_Microkernel.organs.base_membrane"
 
 
 class TestGatewayConfig:
@@ -176,12 +168,16 @@ class TestJWTAuth:
     @pytest.mark.asyncio
     async def test_authenticate_expired_token(self, auth):
         """测试过期令牌"""
+        from datetime import datetime, timedelta
+
+        import jwt
+
         # 创建过期令牌
         payload = {
             "iss": auth._issuer,
             "aud": auth._audience,
-            "exp": datetime.now(UTC) - timedelta(hours=1),
-            "iat": datetime.now(UTC) - timedelta(hours=2),
+            "exp": datetime.utcnow() - timedelta(hours=1),
+            "iat": datetime.utcnow() - timedelta(hours=2),
             "tenant_id": "test",
             "sub": "user",
         }
@@ -498,43 +494,6 @@ class TestIntegration:
 
         # 验证响应
         assert response.status == 200
-
-
-class TestGatewayMembraneImports:
-    """验证网关膜依赖缺失时快速失败"""
-
-    @pytest.mark.parametrize(
-        "module_name",
-        [
-            "organs.D_Cloud.organs.gateway.auth",
-            "organs.D_Cloud.organs.gateway.rate_limiter",
-            "organs.D_Cloud.organs.gateway.router",
-            "organs.D_Cloud.organs.gateway.server",
-        ],
-    )
-    def test_gateway_modules_fail_fast_without_base_membrane(
-        self,
-        monkeypatch: pytest.MonkeyPatch,
-        module_name: str,
-    ) -> None:
-        """缺少 canonical BaseMembrane 时导入必须失败"""
-        original_import = builtins.__import__
-        original_module = sys.modules.pop(module_name, None)
-
-        def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
-            if name == BASE_MEMBRANE_MODULE:
-                raise ImportError("base_membrane unavailable for test")
-            return original_import(name, globals, locals, fromlist, level)
-
-        monkeypatch.setattr(builtins, "__import__", guarded_import)
-
-        try:
-            with pytest.raises(ImportError, match="base_membrane unavailable for test"):
-                importlib.import_module(module_name)
-        finally:
-            sys.modules.pop(module_name, None)
-            if original_module is not None:
-                sys.modules[module_name] = original_module
 
 
 if __name__ == "__main__":

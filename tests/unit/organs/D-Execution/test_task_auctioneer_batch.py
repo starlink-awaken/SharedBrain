@@ -7,9 +7,12 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+from unittest.mock import AsyncMock, patch
+
 import pytest
-from unittest.mock import patch, AsyncMock
+
 from organs.D_Execution.organs.auctioneer import TaskAuctioneer
+
 
 @pytest.fixture
 def auctioneer():
@@ -25,15 +28,15 @@ async def test_broadcast_batch_rfp(auctioneer):
             {"id": "t2", "action": "Audit", "eu_budget": 30.0},
         ]
     }
-    
+
     with patch("organs.D_Gateway.organs.p2p_discovery.get_p2p") as mock_get_p2p:
         mock_p2p = mock_get_p2p.return_value
         mock_p2p.broadcast_rfp = AsyncMock(return_value={"status": "success"})
-        
+
         success = await auctioneer.broadcast_batch_rfp(batch_data)
         assert success is True
         # Both tasks should be in active auctions
         assert "t1" in auctioneer._active_auctions
         assert "t2" in auctioneer._active_auctions
-        
+
         mock_p2p.broadcast_rfp.assert_called_once_with(batch_data)

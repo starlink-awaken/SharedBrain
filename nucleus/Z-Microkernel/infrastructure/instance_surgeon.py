@@ -59,13 +59,13 @@ class InstanceSurgeon:
     def restore_state(self, instance: Any, state: dict[str, Any]) -> None:
         """将状态注入实例，并触发 post_patch_restore 钩子。"""
         instance.__dict__.update(state)
-        
+
         # 触发新类的进化钩子
         if hasattr(instance, "post_patch_restore"):
             try:
                 instance.post_patch_restore()
                 _log.debug("🪝 [InstanceSurgeon] Triggered post_patch_restore for %s", instance)
-            except Exception as e:
+            except (TypeError, AttributeError, ValueError, RuntimeError) as e:
                 _log.error("❌ [InstanceSurgeon] post_patch_restore hook failed: %s", e)
 
     def verify_state_compatibility(self, instance: Any, new_class: type) -> bool:

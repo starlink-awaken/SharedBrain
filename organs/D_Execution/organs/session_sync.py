@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Continuity.organs.session.session_sync"
 _PRIVATE_EXPORTS = set()
-__all__ = ['DeviceInfo', 'SessionContinuityProjection', 'SessionSync']
+__all__ = ['DeviceInfo', 'SessionContinuityProjection', 'SessionSync']  # noqa: F822
 
 
 def __getattr__(name: str) -> object:

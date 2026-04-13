@@ -111,24 +111,28 @@ async def test_shell_task_pipeline() -> None:
 
 @pytest.mark.asyncio
 async def test_failed_task_pipeline() -> None:
-    """Submit a failing shell task → transitions to failed with error."""
+    """Submit a failing shell task → retries exhaust → dead_letter with error."""
     store, worker = _make_env()
 
     store.save(
         TaskRecord(
             task_id="test-fail-1",
             intent=json.dumps({"type": "shell", "command": "false"}),
+            retry_delay=0.1,
         ),
     )
 
     await worker.start()
     try:
-        final = await _wait_for_state(store, "test-fail-1", TaskState.failed)
+        final = await _wait_for_state(
+            store, "test-fail-1", TaskState.dead_letter, max_wait=10.0,
+        )
     finally:
         await worker.stop()
 
     assert final is not None
-    assert final.state == TaskState.failed
+    assert final.state == TaskState.dead_letter
+    assert final.retry_count >= final.max_retries
     assert final.error  # non-empty error message
     assert "failed" in final.error.lower() or "rc=" in final.error.lower()
 
@@ -171,7 +175,7 @@ async def test_concurrent_task_pipeline() -> None:
 
 @pytest.mark.asyncio
 async def test_task_timeout_pipeline() -> None:
-    """Submit a slow task with short timeout → fails with timeout error."""
+    """Submit a slow task with short timeout → retries exhaust → dead_letter."""
     store, worker = _make_env()
 
     store.save(
@@ -184,6 +188,7 @@ async def test_task_timeout_pipeline() -> None:
                     "timeout": 0.5,
                 }
             ),
+            retry_delay=0.1,
         ),
     )
 
@@ -192,12 +197,13 @@ async def test_task_timeout_pipeline() -> None:
         final = await _wait_for_state(
             store,
             "test-timeout-1",
-            TaskState.failed,
-            max_wait=10.0,
+            TaskState.dead_letter,
+            max_wait=15.0,
         )
     finally:
         await worker.stop()
 
     assert final is not None
-    assert final.state == TaskState.failed
+    assert final.state == TaskState.dead_letter
+    assert final.retry_count >= final.max_retries
     assert "timed out" in final.error.lower()

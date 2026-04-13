@@ -435,15 +435,15 @@ class TestSwarmMode:
         """Stale workers detected after heartbeat timeout."""
         handle = fresh_slm.hatch("test-spore", "task", 10.0)
 
-        # Manually back-date heartbeat to trigger staleness
-        fresh_slm._heartbeats[handle.worker_id] = time.time() - 60
+        # Heartbeats live on the internal WorkerPool (_pool), not on the manager
+        fresh_slm._pool._heartbeats[handle.worker_id] = time.time() - 60
         stale = fresh_slm.get_stale_workers()
         assert handle.worker_id in stale
 
     def test_swarm_ping_heartbeat(self, fresh_slm):
         """ping_heartbeat refreshes worker's heartbeat timestamp."""
         handle = fresh_slm.hatch("test-spore", "task", 10.0)
-        fresh_slm._heartbeats[handle.worker_id] = time.time() - 60
+        fresh_slm._pool._heartbeats[handle.worker_id] = time.time() - 60
 
         fresh_slm.ping_heartbeat(handle.worker_id)
         stale = fresh_slm.get_stale_workers()
@@ -480,12 +480,11 @@ class TestSwarmMode:
     def test_swarm_valid_state_transitions(self, slm_mod, swarm_interfaces):
         """_VALID_TRANSITIONS allows expected paths."""
         vt = slm_mod._VALID_TRANSITIONS
-        ws = swarm_interfaces.WorkerState
-
-        assert ws.HATCHING in vt[ws.SPORE]
-        assert ws.ACTIVE in vt[ws.HATCHING]
-        assert ws.REAPED in vt[ws.ACTIVE]
-        assert len(vt[ws.REAPED]) == 0  # terminal
+        # Transition dict uses string keys (not enum), e.g. "SPORE": {"HATCHING"}
+        assert "HATCHING" in vt["SPORE"]
+        assert "ACTIVE" in vt["HATCHING"]
+        assert "REAPED" in vt["ACTIVE"]
+        assert len(vt["REAPED"]) == 0  # terminal
 
 
 # =========================================================================

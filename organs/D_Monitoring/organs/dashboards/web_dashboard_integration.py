@@ -215,7 +215,7 @@ class WebDashboardIntegration:
 
             except WebSocketDisconnect:
                 self.dashboard.unregister_websocket(websocket)
-            except Exception as e:
+            except (OSError, ValueError, KeyError) as e:
                 logger.error("[WebSocket] Error: %s", str(e))
                 self.dashboard.unregister_websocket(websocket)
 

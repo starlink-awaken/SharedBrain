@@ -21,13 +21,13 @@ def manager() -> DecisionReceiptManager:
 
 
 def _make_receipt(mgr: DecisionReceiptManager, **overrides) -> DecisionReceipt:
-    defaults = dict(
-        request_id="req-001",
-        decision="approved",
-        rationale="meets policy",
-        decided_by="admin",
-        change_summary="enable feature X",
-    )
+    defaults = {
+        "request_id": "req-001",
+        "decision": "approved",
+        "rationale": "meets policy",
+        "decided_by": "admin",
+        "change_summary": "enable feature X",
+    }
     defaults.update(overrides)
     return mgr.create_receipt(**defaults)
 

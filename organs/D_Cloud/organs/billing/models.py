@@ -18,18 +18,18 @@ Keywords: [billing, models, dataclass, usage, bill]
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
-from enum import Enum
+from enum import StrEnum
+from typing import Any
 
 
-class ResourceType(str, Enum):
+class ResourceType(StrEnum):
     """资源类型"""
     COMPUTE = "compute"
     STORAGE = "storage"
     API = "api"
 
 
-class BillStatus(str, Enum):
+class BillStatus(StrEnum):
     """账单状态"""
     DRAFT = "draft"
     ISSUED = "issued"
@@ -38,7 +38,7 @@ class BillStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class TierType(str, Enum):
+class TierType(StrEnum):
     """套餐类型"""
     FREE = "free"
     PRO = "pro"
@@ -48,9 +48,9 @@ class TierType(str, Enum):
 @dataclass
 class UsageRecord:
     """使用量记录
-    
+
     记录单次资源使用详情
-    
+
     Attributes:
         tenant_id: 租户ID
         resource_type: 资源类型 (compute/storage/api)
@@ -64,8 +64,8 @@ class UsageRecord:
     quantity: float
     unit: str
     timestamp: datetime = field(default_factory=datetime.utcnow)
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    
+    metadata: dict[str, Any] = field(default_factory=dict)
+
     def __post_init__(self):
         if isinstance(self.timestamp, str):
             self.timestamp = datetime.fromisoformat(self.timestamp)
@@ -83,9 +83,9 @@ class UsageBreakdown:
 @dataclass
 class UsageReport:
     """使用报告
-    
+
     汇总指定时间段内的资源使用情况
-    
+
     Attributes:
         tenant_id: 租户ID
         period_start: 报告开始时间
@@ -101,8 +101,8 @@ class UsageReport:
     compute_hours: float = 0.0
     storage_gb: float = 0.0
     api_calls: int = 0
-    breakdown: List[UsageRecord] = field(default_factory=list)
-    
+    breakdown: list[UsageRecord] = field(default_factory=list)
+
     def __post_init__(self):
         if isinstance(self.period_start, str):
             self.period_start = datetime.fromisoformat(self.period_start)
@@ -117,15 +117,15 @@ class BillLineItem:
     quantity: float
     unit_price: Decimal
     amount: Decimal
-    resource_type: Optional[str] = None
+    resource_type: str | None = None
 
 
 @dataclass
 class Bill:
     """账单
-    
+
     月度账单实体
-    
+
     Attributes:
         bill_id: 账单ID
         tenant_id: 租户ID
@@ -149,10 +149,10 @@ class Bill:
     overage_cost: Decimal = Decimal("0")
     total_cost: Decimal = Decimal("0")
     status: str = BillStatus.DRAFT
-    line_items: List[BillLineItem] = field(default_factory=list)
+    line_items: list[BillLineItem] = field(default_factory=list)
     created_at: datetime = field(default_factory=datetime.utcnow)
-    paid_at: Optional[datetime] = None
-    
+    paid_at: datetime | None = None
+
     def __post_init__(self):
         if isinstance(self.period_start, str):
             self.period_start = datetime.fromisoformat(self.period_start)
@@ -173,7 +173,7 @@ class BillDetails:
     """账单详情"""
     bill: Bill
     usage_report: UsageReport
-    tier_info: Dict[str, Any]
+    tier_info: dict[str, Any]
 
 
 @dataclass

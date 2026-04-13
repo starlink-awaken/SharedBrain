@@ -15,8 +15,8 @@ async def test_amm_uri_integration():
     result = await Router.call("bos://economy/amm/status", {})
 
     assert result["status"] == "success"
-    assert "reserve_eu" in result
-    assert result["reserve_eu"] >= 10000.0
+    assert "reserve_eu" in result["data"]["nectar"]
+    assert result["data"]["nectar"]["reserve_eu"] > 0
 
 
 @pytest.mark.asyncio

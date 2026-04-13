@@ -1,20 +1,17 @@
 {
-  "version": "9.0.0",
-  "codename": "Atlas",
+  "version": "10.0.0",
+  "codename": "Next Generation",
   "status": "Production Ready",
   "maturity": "self-assessed",
   "updated_at": "2026-03-28T23:00:00Z",
-  "phase": 8,
+  "phase": 10,
   "release_notes": [
-    "StateMgmt - Centralized state management with atomic transitions",
-    "DHT Federation Router - Distributed routing with consistent hashing",
-    "LLM Intent Classifier - Hybrid rule-based and LLM classification",
-    "Semantic Cache - Intelligent caching for intent classifications",
-    "Prompt Template System - Versioned prompt management",
-    "Chaos Engineering Tests - Resilience validation suite",
-    "Complete API Documentation - All new components documented",
-    "Production Deployment Guide - Single and multi-node deployment",
-    "Comprehensive Monitoring - Metrics and alerting for all components"
+    "SemanticCacheV2 - Embedding-based semantic similarity for intelligent caching",
+    "EncryptedStateMgmt - AES-256 encryption for sensitive metadata at rest",
+    "DistributedStateMgmt - Leader-Follower replication for multi-node consistency",
+    "DatabaseConfig - Unified database path management and SQLite defaults",
+    "Connection Pooling - Persistent SQLite and HTTP clients for lower latency",
+    "Prometheus Metrics - Expanded observability for new infrastructure components"
   ],
   "new_cli_commands": [
     "bos ask",
@@ -22,15 +19,15 @@
     "bos federation status"
   ],
   "components": {
-    "statemgmt": {
+    "semantic_cache_v2": {
       "version": "1.0.0",
       "status": "stable"
     },
-    "dht_federation": {
+    "encrypted_state_mgmt": {
       "version": "1.0.0",
       "status": "stable"
     },
-    "llm_intent_classifier": {
+    "distributed_state_mgmt": {
       "version": "1.0.0",
       "status": "stable"
     }

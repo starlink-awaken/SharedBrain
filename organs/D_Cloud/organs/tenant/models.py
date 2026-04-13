@@ -20,17 +20,16 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Cloud ∧ defines(e, Tenant_Models)}
 # 功能 ⊢ {Tenant_Data_Structure, Resource_Quota_Definition, Tier_Management}
 # =============================================================================
-
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 class TenantTier(Enum):
     """租户层级定义
-    
+
     - FREE: 免费层，基础资源限制
     - PRO: 专业层，提升的资源限制
     - ENTERPRISE: 企业层，高级资源限制和专属支持
@@ -43,9 +42,9 @@ class TenantTier(Enum):
 @dataclass
 class ResourceQuota:
     """资源配额定义
-    
+
     定义租户可以使用的各种资源的上限。
-    
+
     Attributes:
         max_workers: 最大工作线程数
         max_requests_per_min: 每分钟最大请求数
@@ -60,8 +59,8 @@ class ResourceQuota:
     max_compute_hours: int = 100
     max_concurrent_tasks: int = 3
     max_api_keys: int = 2
-    
-    def to_dict(self) -> Dict[str, Any]:
+
+    def to_dict(self) -> dict[str, Any]:
         """将配额转换为字典"""
         return {
             "max_workers": self.max_workers,
@@ -71,9 +70,9 @@ class ResourceQuota:
             "max_concurrent_tasks": self.max_concurrent_tasks,
             "max_api_keys": self.max_api_keys,
         }
-    
+
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> ResourceQuota:
+    def from_dict(cls, data: dict[str, Any]) -> ResourceQuota:
         """从字典创建配额"""
         return cls(
             max_workers=data.get("max_workers", 5),
@@ -83,14 +82,14 @@ class ResourceQuota:
             max_concurrent_tasks=data.get("max_concurrent_tasks", 3),
             max_api_keys=data.get("max_api_keys", 2),
         )
-    
+
     @classmethod
     def for_tier(cls, tier: TenantTier) -> ResourceQuota:
         """根据层级获取默认配额
-        
+
         Args:
             tier: 租户层级
-            
+
         Returns:
             对应层级的默认资源配额
         """
@@ -126,9 +125,9 @@ class ResourceQuota:
 @dataclass
 class Tenant:
     """租户实体
-    
+
     B-OS Cloud 中的多租户基本单位。
-    
+
     Attributes:
         tenant_id: 唯一租户标识符(UUID)
         name: 租户名称
@@ -143,19 +142,19 @@ class Tenant:
     name: str
     tier: TenantTier
     quota: ResourceQuota
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     is_active: bool = True
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    
+    metadata: dict[str, Any] = field(default_factory=dict)
+
     def __post_init__(self):
         """初始化后处理"""
         if isinstance(self.tier, str):
             self.tier = TenantTier(self.tier)
         if isinstance(self.quota, dict):
             self.quota = ResourceQuota.from_dict(self.quota)
-    
-    def to_dict(self) -> Dict[str, Any]:
+
+    def to_dict(self) -> dict[str, Any]:
         """将租户转换为字典"""
         return {
             "tenant_id": self.tenant_id,
@@ -167,14 +166,14 @@ class Tenant:
             "is_active": self.is_active,
             "metadata": self.metadata,
         }
-    
+
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> Tenant:
+    def from_dict(cls, data: dict[str, Any]) -> Tenant:
         """从字典创建租户
-        
+
         Args:
             data: 租户数据字典
-            
+
         Returns:
             Tenant实例
         """
@@ -182,24 +181,24 @@ class Tenant:
         if isinstance(created_at, str):
             created_at = datetime.fromisoformat(created_at)
         elif created_at is None:
-            created_at = datetime.now(timezone.utc)
-            
+            created_at = datetime.now(UTC)
+
         updated_at = data.get("updated_at")
         if isinstance(updated_at, str):
             updated_at = datetime.fromisoformat(updated_at)
         elif updated_at is None:
-            updated_at = datetime.now(timezone.utc)
-        
+            updated_at = datetime.now(UTC)
+
         tier = data.get("tier", "free")
         if isinstance(tier, str):
             tier = TenantTier(tier)
-        
+
         quota_data = data.get("quota", {})
         if isinstance(quota_data, dict):
             quota = ResourceQuota.from_dict(quota_data)
         else:
             quota = ResourceQuota.for_tier(tier)
-        
+
         return cls(
             tenant_id=data.get("tenant_id", str(uuid.uuid4())),
             name=data.get("name", "unnamed"),
@@ -210,29 +209,29 @@ class Tenant:
             is_active=data.get("is_active", True),
             metadata=data.get("metadata", {}),
         )
-    
+
     @classmethod
     def create(
         cls,
         name: str,
         tier: TenantTier = TenantTier.FREE,
-        quota: Optional[ResourceQuota] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        quota: ResourceQuota | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> Tenant:
         """创建新租户
-        
+
         Args:
             name: 租户名称
             tier: 租户层级，默认为FREE
             quota: 自定义配额，如不提供则使用层级默认配额
             metadata: 扩展元数据
-            
+
         Returns:
             新创建的Tenant实例
         """
         if quota is None:
             quota = ResourceQuota.for_tier(tier)
-        
+
         return cls(
             tenant_id=str(uuid.uuid4()),
             name=name,
@@ -240,34 +239,34 @@ class Tenant:
             quota=quota,
             metadata=metadata or {},
         )
-    
+
     def update_tier(self, new_tier: TenantTier) -> None:
         """更新租户层级
-        
+
         更新层级时会自动调整配额到对应层级的默认值。
-        
+
         Args:
             new_tier: 新层级
         """
         self.tier = new_tier
         self.quota = ResourceQuota.for_tier(new_tier)
-        self.updated_at = datetime.now(timezone.utc)
-    
+        self.updated_at = datetime.now(UTC)
+
     def update_quota(self, new_quota: ResourceQuota) -> None:
         """更新自定义配额
-        
+
         Args:
             new_quota: 新配额
         """
         self.quota = new_quota
-        self.updated_at = datetime.now(timezone.utc)
-    
+        self.updated_at = datetime.now(UTC)
+
     def deactivate(self) -> None:
         """停用租户"""
         self.is_active = False
-        self.updated_at = datetime.now(timezone.utc)
-    
+        self.updated_at = datetime.now(UTC)
+
     def activate(self) -> None:
         """激活租户"""
         self.is_active = True
-        self.updated_at = datetime.now(timezone.utc)
+        self.updated_at = datetime.now(UTC)

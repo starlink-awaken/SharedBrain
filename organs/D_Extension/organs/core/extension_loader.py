@@ -97,6 +97,49 @@ class LoadResult:
     security_report: Any | None = None  # Phase 2
 
 
+@dataclass
+class _FallbackSecurityFinding:
+    severity: str
+    category: str
+    rule_id: str
+    message: str
+    file_path: str
+    line_number: int
+    column: int
+    snippet: str
+    remediation: str | None = None
+
+
+@dataclass
+class _FallbackSecurityReport:
+    passed: bool
+    score: float
+    threat_level: int
+    findings: list[_FallbackSecurityFinding] = field(default_factory=list)
+    permissions: list[str] = field(default_factory=list)
+    capabilities: list[str] = field(default_factory=list)
+    manifest_issues: list[str] = field(default_factory=list)
+    checksum_valid: bool = True
+    signature_valid: bool | None = None
+
+
+_FALLBACK_SECURITY_PATTERN_SPECS = [
+    ("__import__(", "code_injection", "high", "Dynamic import pattern"),
+    ("compile(", "code_injection", "high", "Dynamic code compilation"),
+    ("eval(", "code_injection", "critical", "Use of eval() detected"),
+    ("exec(", "code_injection", "critical", "Use of exec() detected"),
+    ("os.system", "privilege", "critical", "System command execution"),
+    ("subprocess.call", "privilege", "high", "Subprocess execution"),
+    ("subprocess.Popen", "privilege", "high", "Subprocess creation"),
+]
+_FALLBACK_SEVERITY_SCORES = {
+    "critical": 25,
+    "high": 15,
+    "medium": 8,
+    "low": 3,
+}
+
+
 class ExtensionLoader(BaseMembrane):
     """
     Extension Loader - Dynamic loading and lifecycle management.
@@ -567,50 +610,64 @@ class ExtensionLoader(BaseMembrane):
         if self._security_validator:
             return self._security_validator(path)
 
-        # Basic security checks (Phase 1)
-        issues = []
-        permissions = []
-
-        # Check for suspicious patterns
-        suspicious_patterns = [
-            b"__import__",
-            b"exec(",
-            b"eval(",
-            b"os.system",
-            b"subprocess.call",
-        ]
-
+        findings: list[_FallbackSecurityFinding] = []
         for file in path.rglob("*.py"):
             try:
-                content = file.read_bytes()
-                for pattern in suspicious_patterns:
-                    if pattern in content:
-                        issues.append({
-                            "file": str(file),
-                            "pattern": pattern.decode(),
-                            "severity": "warning",
-                        })
+                content = file.read_text(encoding="utf-8")
+                for line_num, line in enumerate(content.splitlines(), 1):
+                    stripped = line.strip()
+                    if stripped.startswith("#"):
+                        continue
+                    for pattern, category, severity, message in _FALLBACK_SECURITY_PATTERN_SPECS:
+                        if pattern not in line:
+                            continue
+                        findings.append(
+                            _FallbackSecurityFinding(
+                                severity=severity,
+                                category=category,
+                                rule_id=f"FALLBACK_{pattern.upper().replace('(', '').replace('.', '_')}",
+                                message=message,
+                                file_path=str(file),
+                                line_number=line_num,
+                                column=line.find(pattern),
+                                snippet=stripped[:100],
+                            )
+                        )
             except OSError as e:
-                issues.append({
-                    "file": str(file),
-                    "error": str(e),
-                    "severity": "error",
-                })
+                findings.append(
+                    _FallbackSecurityFinding(
+                        severity="high",
+                        category="scan_error",
+                        rule_id="FALLBACK_SCAN_ERROR",
+                        message=f"Failed to read file during fallback security scan: {e}",
+                        file_path=str(file),
+                        line_number=0,
+                        column=0,
+                        snippet="",
+                    )
+                )
 
-        # Calculate score
-        score = 100.0 - (len(issues) * 5.0)
-        score = max(0.0, score)
-
-        passed = score >= 80.0 and not any(
-            i.get("severity") == "error" for i in issues
+        score = 100.0 - sum(
+            _FALLBACK_SEVERITY_SCORES.get(finding.severity, 0) for finding in findings
         )
+        score = max(0.0, score)
+        critical_count = sum(1 for finding in findings if finding.severity == "critical")
+        high_count = sum(1 for finding in findings if finding.severity == "high")
+        if critical_count > 0:
+            threat_level = 4
+        elif high_count > 0 or score < 70:
+            threat_level = 2
+        elif findings:
+            threat_level = 1
+        else:
+            threat_level = 0
 
-        _, security_report_cls, _ = _load_security_validator_components()
-        return security_report_cls(
-            passed=passed,
+        return _FallbackSecurityReport(
+            passed=not findings,
             score=score,
-            issues=issues,
-            permissions=permissions,
+            threat_level=threat_level,
+            findings=findings,
+            permissions=[],
         )
 
     def _clone_git_repo(self, url: str, ref: str) -> Path | None:

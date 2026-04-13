@@ -12,13 +12,10 @@ OutlookAdapter - Microsoft Graph API adapter for BOS digital twin.
 
 from __future__ import annotations
 
-import base64
-import json
 import logging
 import os
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -167,7 +164,7 @@ class OutlookAdapter:
             try:
                 with open(self._token_cache_path, "rb") as f:
                     cache.deserialize(f.read())
-            except Exception as e:
+            except (OSError, ValueError) as e:
                 _log.warning("Failed to load token cache: %s", e)
         return cache
 
@@ -176,7 +173,7 @@ class OutlookAdapter:
             try:
                 with open(self._token_cache_path, "wb") as f:
                     f.write(self._token_cache.serialize())
-            except Exception as e:
+            except OSError as e:
                 _log.warning("Failed to save token cache: %s", e)
 
     def _setup_retry_policy(self, max_retries: int) -> None:
@@ -309,7 +306,7 @@ class OutlookAdapter:
                 self._update_token(result)
                 self._save_token_cache()
             else:
-                raise RuntimeError(f"Token refresh failed")
+                raise RuntimeError("Token refresh failed")
         return self._access_token
 
     def _fetch_user_info(self) -> None:
@@ -317,5 +314,5 @@ class OutlookAdapter:
             response = self._graph_request("GET", "/me")
             self._user_email = response.get("mail", "")
             self._user_display_name = response.get("displayName", "")
-        except Exception as e:
+        except (ConnectionError, OSError, KeyError) as e:
             _log.warning("Failed to fetch user info: %s", e)

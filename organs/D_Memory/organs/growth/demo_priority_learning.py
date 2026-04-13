@@ -10,9 +10,9 @@ Domain: D-Memory
 """
 
 from organs.D_Memory.organs.growth.priority_learner import (
+    EmailFeatures,
     PriorityLearner,
     PriorityLevel,
-    EmailFeatures,
 )
 
 
@@ -185,11 +185,11 @@ def demo_learning_report():
 
     # 获取学习报告
     report = learner.get_learning_report()
-    print(f"\n学习报告:")
+    print("\n学习报告:")
     print(f"  整体准确率: {report['overall_accuracy']:.1f}%")
     print(f"  目标准确率: {report['target_accuracy']:.1f}%")
     print(f"  差距: {report['gap_to_target']:.1f}%")
-    print(f"\n  改进建议:")
+    print("\n  改进建议:")
     for suggestion in report['improvement_suggestions']:
         print(f"    - {suggestion}")
 

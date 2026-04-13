@@ -15,13 +15,17 @@ Keywords: [billing, invoice, generation, storage]
 
 import json
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal
-from pathlib import Path
-from typing import Dict, List, Optional, Any
+
 from .models import (
-    Bill, BillStatus, UsageReport, BillDetails, 
-    TierType, BillLineItem, TenantSubscription
+    Bill,
+    BillDetails,
+    BillLineItem,
+    BillStatus,
+    TenantSubscription,
+    TierType,
+    UsageReport,
 )
 from .pricing import PricingModel
 from .usage_tracker import UsageTracker
@@ -29,10 +33,10 @@ from .usage_tracker import UsageTracker
 
 class BillGenerator:
     """账单生成器"""
-    
-    def __init__(self, db_path: str, usage_tracker: Optional[UsageTracker] = None):
+
+    def __init__(self, db_path: str, usage_tracker: UsageTracker | None = None):
         """初始化账单生成器
-        
+
         Args:
             db_path: 账单数据库路径
             usage_tracker: 使用量追踪器（可选）
@@ -40,7 +44,7 @@ class BillGenerator:
         self.db_path = db_path
         self.usage_tracker = usage_tracker
         self._init_db()
-    
+
     def _init_db(self):
         """初始化数据库"""
         with sqlite3.connect(self.db_path) as conn:
@@ -72,27 +76,27 @@ class BillGenerator:
                 )
             """)
             conn.commit()
-    
+
     async def update_tenant_subscription(
-        self, 
-        tenant_id: str, 
+        self,
+        tenant_id: str,
         tier: TierType,
         billing_day: int = 1,
         auto_renew: bool = True
     ) -> TenantSubscription:
         """更新租户订阅套餐
-        
+
         Args:
             tenant_id: 租户ID
             tier: 套餐类型
             billing_day: 账单日
             auto_renew: 是否自动续费
-            
+
         Returns:
             订阅对象
         """
         now = datetime.utcnow()
-        
+
         with sqlite3.connect(self.db_path) as conn:
             # 检查是否已存在
             cursor = conn.execute(
@@ -101,15 +105,15 @@ class BillGenerator:
             )
             row = cursor.fetchone()
             started_at = row[0] if row else now.isoformat()
-            
+
             conn.execute(
-                """INSERT OR REPLACE INTO tenant_subscriptions 
-                   (tenant_id, tier, billing_day, auto_renew, status, started_at, updated_at) 
+                """INSERT OR REPLACE INTO tenant_subscriptions
+                   (tenant_id, tier, billing_day, auto_renew, status, started_at, updated_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 (
-                    tenant_id, 
-                    tier.value, 
-                    billing_day, 
+                    tenant_id,
+                    tier.value,
+                    billing_day,
                     1 if auto_renew else 0,
                     'active',
                     started_at,
@@ -117,7 +121,7 @@ class BillGenerator:
                 )
             )
             conn.commit()
-        
+
         return TenantSubscription(
             tenant_id=tenant_id,
             tier=tier.value,
@@ -126,19 +130,19 @@ class BillGenerator:
             auto_renew=auto_renew,
             status="active"
         )
-    
-    async def get_tenant_subscription(self, tenant_id: str) -> Optional[TenantSubscription]:
+
+    async def get_tenant_subscription(self, tenant_id: str) -> TenantSubscription | None:
         """获取租户订阅信息
-        
+
         Args:
             tenant_id: 租户ID
-            
+
         Returns:
             订阅对象，不存在返回None
         """
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
-                """SELECT tenant_id, tier, billing_day, auto_renew, status, started_at 
+                """SELECT tenant_id, tier, billing_day, auto_renew, status, started_at
                    FROM tenant_subscriptions WHERE tenant_id = ?""",
                 (tenant_id,)
             )
@@ -153,7 +157,7 @@ class BillGenerator:
                     started_at=datetime.fromisoformat(row[5])
                 )
             return None
-    
+
     def _get_tenant_tier(self, tenant_id: str) -> TierType:
         """获取租户当前套餐"""
         with sqlite3.connect(self.db_path) as conn:
@@ -165,40 +169,40 @@ class BillGenerator:
             if row:
                 return TierType(row[0])
             return TierType.FREE
-    
+
     async def generate_monthly_bill(
-        self, tenant_id: str, year: int, month: int, tier: Optional[str] = None
+        self, tenant_id: str, year: int, month: int, tier: str | None = None
     ) -> Bill:
         """生成月度账单"""
         if self.usage_tracker is None:
             raise ValueError("UsageTracker is required to generate bills")
-        
+
         period_start = datetime(year, month, 1)
         if month == 12:
             period_end = datetime(year + 1, 1, 1)
         else:
             period_end = datetime(year, month + 1, 1)
-        
+
         # 获取租户套餐
         if tier is None:
             tier = self._get_tenant_tier(tenant_id).value
-        
+
         # 获取使用报告
         usage_report = await self.usage_tracker.get_usage_report(
             tenant_id, period_start, period_end
         )
-        
+
         # 计算账单
         bill = PricingModel.calculate_cost(tier, usage_report)
         self._save_bill(bill)
-        
+
         return bill
-    
+
     def _save_bill(self, bill: Bill):
         """保存账单到数据库"""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
-                """INSERT OR REPLACE INTO bills 
+                """INSERT OR REPLACE INTO bills
                    (bill_id, tenant_id, tier, period_start, period_end,
                     base_cost, overage_cost, total_cost, status, line_items,
                     created_at, paid_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -227,7 +231,7 @@ class BillGenerator:
                 )
             )
             conn.commit()
-    
+
     def _row_to_bill(self, row) -> Bill:
         """数据库行转换为账单对象"""
         line_items_data = json.loads(row[9])
@@ -241,7 +245,7 @@ class BillGenerator:
             )
             for item in line_items_data
         ]
-        
+
         return Bill(
             bill_id=row[0],
             tenant_id=row[1],
@@ -256,8 +260,8 @@ class BillGenerator:
             created_at=datetime.fromisoformat(row[10]),
             paid_at=datetime.fromisoformat(row[11]) if row[11] else None
         )
-    
-    async def get_bill(self, bill_id: str) -> Optional[Bill]:
+
+    async def get_bill(self, bill_id: str) -> Bill | None:
         """获取账单"""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
@@ -268,20 +272,20 @@ class BillGenerator:
             if row:
                 return self._row_to_bill(row)
             return None
-    
-    async def get_bill_details(self, bill_id: str) -> Optional[BillDetails]:
+
+    async def get_bill_details(self, bill_id: str) -> BillDetails | None:
         """获取账单详情"""
         if self.usage_tracker is None:
             raise ValueError("UsageTracker is required to get bill details")
-        
+
         bill = await self.get_bill(bill_id)
         if not bill:
             return None
-        
+
         summary = await self.usage_tracker.get_usage_summary(
             bill.tenant_id, bill.period_start, bill.period_end
         )
-        
+
         usage_report = UsageReport(
             tenant_id=bill.tenant_id,
             period_start=bill.period_start,
@@ -291,24 +295,24 @@ class BillGenerator:
             api_calls=summary["api_calls"],
             breakdown=[]
         )
-        
+
         tier_info = PricingModel.get_tier_config(TierType(bill.tier))
-        
+
         return BillDetails(
             bill=bill,
             usage_report=usage_report,
             tier_info=tier_info
         )
-    
+
     async def export_bill_pdf(self, bill_id: str) -> bytes:
         """导出账单为PDF格式
-        
+
         简化实现：返回包含账单信息的文本字节
         """
         bill = await self.get_bill(bill_id)
         if not bill:
             raise ValueError(f"Bill not found: {bill_id}")
-        
+
         # 简化PDF生成：返回文本内容
         content = f"""B-OS Cloud Invoice
 ====================
@@ -323,7 +327,7 @@ Line Items:
 """
         for item in bill.line_items:
             content += f"- {item.description}: ${item.amount}\n"
-        
+
         content += f"""
 Base Cost: ${bill.base_cost}
 Overage Cost: ${bill.overage_cost}
@@ -332,25 +336,25 @@ Total: ${bill.total_cost}
 Generated at: {datetime.utcnow().isoformat()}
 """
         return content.encode('utf-8')
-    
+
     async def mark_bill_paid(self, bill_id: str) -> Bill:
         """标记账单为已支付"""
         bill = await self.get_bill(bill_id)
         if not bill:
             raise ValueError(f"Bill not found: {bill_id}")
-        
+
         bill.status = BillStatus.PAID
         bill.paid_at = datetime.utcnow()
-        
+
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "UPDATE bills SET status = ?, paid_at = ? WHERE bill_id = ?",
                 (BillStatus.PAID.value, bill.paid_at.isoformat(), bill_id)
             )
             conn.commit()
-        
+
         return bill
-    
+
     def close(self):
         """关闭资源"""
         pass

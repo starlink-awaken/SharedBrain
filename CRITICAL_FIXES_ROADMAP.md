@@ -1,5 +1,10 @@
 # Critical Fixes Roadmap
 
+> Roadmap / proposal only. This document records an earlier remediation plan and
+> should not be treated as the live status board.
+> The active debt source of truth is
+> `docs/25-implementation/milestones/tech-debt-tracker.md`.
+
 **Priority:** P0 - Immediate Action Required  
 **Target Release:** v10.1.0  
 **Estimated Effort:** 4-6 weeks

@@ -130,6 +130,18 @@ bos daemon start
 bos daemon status
 bos daemon logs
 ```
+
+## Live CLI Observability Surfaces
+
+Use `bos pulse --follow` for canonical live monitoring.
+`bos monitor` remains available as a compatibility alias.
+Use `bos dashboard` when you need the full-screen interactive control center.
+
+```bash
+bos pulse --follow
+bos dashboard
+```
+
 ## Structured Log Access
 
 Logs are emitted as JSON Lines (JSONL) to both stderr and file.

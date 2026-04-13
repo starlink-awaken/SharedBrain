@@ -67,7 +67,7 @@ class DashboardV2:
                         self.alerts.evaluate(metric_path, latest.value)
 
                 await asyncio.sleep(1.0)
-            except Exception as e:
+            except (ValueError, KeyError, RuntimeError) as e:
                 logger.error("[DashboardV2] Alert loop error: %s", str(e))
                 await asyncio.sleep(5.0)
 
@@ -86,13 +86,13 @@ class DashboardV2:
                                 await ws.send_text(message)
                             elif hasattr(ws, 'send'):
                                 await ws.send(message)
-                        except Exception:
+                        except (OSError, ConnectionError, RuntimeError):
                             disconnected.add(ws)
 
                     self._websockets -= disconnected
 
                 await asyncio.sleep(self._broadcast_interval)
-            except Exception as e:
+            except (OSError, ValueError, RuntimeError) as e:
                 logger.error("[DashboardV2] Broadcaster error: %s", str(e))
                 await asyncio.sleep(5.0)
 

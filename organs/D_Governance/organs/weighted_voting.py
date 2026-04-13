@@ -23,7 +23,7 @@ class WeightedBallot:
 class WeightedVoting:
     """加权投票系统"""
 
-    def __init__(self) -> None:
+    def __init__(self):
         self._weights: dict[str, float] = {}
         self._ballots: dict[str, list[WeightedBallot]] = {}
 
@@ -35,15 +35,17 @@ class WeightedVoting:
         self,
         vote_id: str,
         voter_id: str,
-        choice: str,
+        choice: str
     ) -> bool:
         """投递加权选票"""
         weight = self._weights.get(voter_id, 1.0)
         if vote_id not in self._ballots:
             self._ballots[vote_id] = []
-        self._ballots[vote_id].append(
-            WeightedBallot(voter_id=voter_id, choice=choice, weight=weight)
-        )
+        self._ballots[vote_id].append(WeightedBallot(
+            voter_id=voter_id,
+            choice=choice,
+            weight=weight
+        ))
         return True
 
     def tally_weighted_results(self, vote_id: str) -> dict[str, float]:

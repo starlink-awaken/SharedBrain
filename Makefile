@@ -5,10 +5,10 @@ SHELL := /bin/bash
 # SharedBrain B-OS — Developer Commands
 # ============================================================================
 
-.PHONY: help install install-dev test test-unit test-integration lint format type-check audit clean docs docker-build docker-up docker-down pulse
+.PHONY: help install install-dev test test-unit test-integration lint lint-ci format type-check audit clean docs docker-build docker-up docker-down pulse
 
 help: ## Show this help message
-	@echo "SharedBrain B-OS v8.0.0-OMEGA — Developer Commands"
+	@echo "SharedBrain B-OS v10.0.0 — Developer Commands"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
@@ -33,8 +33,11 @@ test-coverage: ## Run tests with coverage report
 	python3 -m pytest tests/unit/ --cov=bin --cov=nucleus --cov=organs --cov-report=html --cov-report=term-missing --timeout=60 --override-ini="addopts="
 
 # --- Code Quality ---
-lint: ## Run ruff linter
+lint: ## Run ruff linter (advisory)
 	ruff check . 2>&1 | grep -v E902
+
+lint-ci: ## Run ruff linter as CI gate (fails on findings in core paths)
+	ruff check bin/ nucleus/ organs/ --select E,W,F,I,B,C4,UP,BLE --ignore E501,E402,E701,F821,F401,F822 --exclude '*/growth/*' 2>&1 | grep -v E902
 
 format: ## Format code with ruff
 	ruff format .
@@ -46,6 +49,18 @@ type-check: ## Run mypy type checking
 # --- Governance ---
 audit: ## Run metadata audit
 	python3 bin/metadata_audit.py --strict
+
+layer-check: ## Validate layer isolation (no reverse imports)
+	python3 bin/validate_layer_isolation.py
+
+import-check: ## Validate import topology
+	python3 bin/check_import_topology.py
+
+ci-gates: lint-ci layer-check import-check audit ## Run all CI quality gates
+	@echo "All CI quality gates passed ✓"
+
+ci-full: ci-gates test-unit ## Full CI pipeline (gates + unit tests)
+	@echo "Full CI pipeline passed ✓"
 
 pulse: ## Show system pulse (last 10 events)
 	./bin/bos pulse --limit 10

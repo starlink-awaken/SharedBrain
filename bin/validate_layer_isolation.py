@@ -77,6 +77,12 @@ def check_file(filepath: Path) -> list[Violation]:
         layer = 'L0'
     elif 'nucleus/Z-Microkernel' in path_str or 'nucleus/Z_Microkernel' in path_str:
         layer = 'L1'
+    elif 'nucleus/Z-Extension' in path_str or 'nucleus/Z_Extension' in path_str:
+        layer = 'L1'
+    elif 'nucleus/Z-Gateway' in path_str or 'nucleus/Z_Gateway' in path_str:
+        layer = 'L1'
+    elif 'nucleus/Z-Genesis' in path_str or 'nucleus/Z_Genesis' in path_str:
+        layer = 'L1'
     elif 'organs/' in path_str:
         layer = 'L2'
 
@@ -108,6 +114,15 @@ def check_file(filepath: Path) -> list[Violation]:
                     line=line,
                     import_stmt=import_stmt,
                     rule='L1: Z-Microkernel should import via Z-Spore abstractions'
+                ))
+
+            # L1 Rule: Must not import from organs (no reverse dependency)
+            elif layer == 'L1' and module.startswith('organs.'):
+                violations.append(Violation(
+                    file=filepath,
+                    line=line,
+                    import_stmt=import_stmt,
+                    rule='L1: Nucleus packages must not import from organs'
                 ))
 
             # L2 Rule: Must use Z-Microkernel facade or Z-Spore interfaces
@@ -164,6 +179,12 @@ Examples:
         project_root / 'nucleus' / 'Z_Spore',
         project_root / 'nucleus' / 'Z-Microkernel',
         project_root / 'nucleus' / 'Z_Microkernel',
+        project_root / 'nucleus' / 'Z-Extension',
+        project_root / 'nucleus' / 'Z_Extension',
+        project_root / 'nucleus' / 'Z-Gateway',
+        project_root / 'nucleus' / 'Z_Gateway',
+        project_root / 'nucleus' / 'Z-Genesis',
+        project_root / 'nucleus' / 'Z_Genesis',
         project_root / 'organs',
     ]
 
