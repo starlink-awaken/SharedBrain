@@ -21,8 +21,8 @@ import uuid
 
 import pytest
 
-from organs.D_Immunity.organs import trace_analyzer
 from nucleus.Z_Microkernel.organs.uri_router import get_router
+from organs.D_Immunity.organs import trace_analyzer
 
 pytestmark = pytest.mark.asyncio
 
