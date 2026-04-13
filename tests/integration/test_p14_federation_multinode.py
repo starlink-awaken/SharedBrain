@@ -453,6 +453,8 @@ class TestSoulHandshakeCluster:
             "cluster_key": "secret",
             "timestamp": time.time(),
         }
+        # HMAC verification is required before cluster key is checked
+        payload["_hmac"] = sh._hmac_sign(payload)
         result = sh.verify_handshake(payload)
         assert result["node_id"] == "local-node"
         assert result["status"] == "ALIVE"
@@ -461,7 +463,7 @@ class TestSoulHandshakeCluster:
     def test_soul_handshake_reject_invalid_key(self):
         """verify_handshake raises ValueError on wrong cluster key."""
         sh = SoulHandshake(node_id="local-node", cluster_key="secret")
-        with pytest.raises(ValueError, match="Invalid cluster key"):
+        with pytest.raises(ValueError, match="Invalid or missing HMAC signature"):
             sh.verify_handshake({"cluster_key": "wrong", "node_id": "evil-node"})
 
     def test_soul_handshake_route_task_to_capable_peer(self):

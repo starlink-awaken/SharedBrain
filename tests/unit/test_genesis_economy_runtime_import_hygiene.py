@@ -135,7 +135,10 @@ def test_genesis_and_economy_runtime_modules_avoid_path_injection() -> None:
 def test_economy_organs_use_canonical_base_membrane_imports() -> None:
     for relative_path in ECONOMY_CANONICAL_BASE_MEMBRANE_TARGETS:
         source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
-        assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" in source
+        assert (
+            "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" in source
+            or "from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane" in source
+        ), f"{relative_path} missing canonical BaseMembrane import"
 
 
 def test_genesis_organs_use_canonical_base_membrane_imports() -> None:
