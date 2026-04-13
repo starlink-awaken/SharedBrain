@@ -291,7 +291,7 @@ class CognitiveLoop:
                             nonlocal evolution_result
                             try:
                                 evolution_result = fut.result()
-                            except Exception as exc:
+                            except (ValueError, RuntimeError) as exc:
                                 _log.debug("[CognitiveLoop] Evolution task failed: %s", exc)
 
                         _future.add_done_callback(_capture_result)

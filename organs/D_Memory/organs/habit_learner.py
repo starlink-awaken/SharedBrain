@@ -485,7 +485,7 @@ class HabitLearner(BaseMembrane):
                     metadata={"habit_id": habit.habit_id, "sequence_pos": i},
                 )
             _log.debug("[HabitLearner] persisted habit %s to FactGraph", habit.habit_id)
-        except Exception as exc:
+        except (OSError, ConnectionError, AttributeError) as exc:
             _log.warning("[HabitLearner] failed to persist habit: %s", exc)
 
     def _load_habits_for_user(self, user_id: str) -> list[Habit]:
@@ -502,7 +502,7 @@ class HabitLearner(BaseMembrane):
                 if isinstance(meta, dict) and "habit_id" in meta:
                     habits.append(Habit(**{k: v for k, v in meta.items() if k in Habit.__dataclass_fields__}))
             return habits
-        except Exception as exc:
+        except (OSError, ConnectionError, KeyError, AttributeError) as exc:
             _log.warning("[HabitLearner] failed to load habits: %s", exc)
             return []
 
@@ -520,7 +520,7 @@ class HabitLearner(BaseMembrane):
             seq_str = " → ".join(behavior_sequence)
             results = fg.query(pred="behavior_sequence", obj=seq_str)
             return len(results)
-        except Exception:
+        except (OSError, ConnectionError, AttributeError):
             return 0
 
     # ------------------------------------------------------------------

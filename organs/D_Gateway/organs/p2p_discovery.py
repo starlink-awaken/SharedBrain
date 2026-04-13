@@ -197,7 +197,7 @@ class P2PDiscovery(BaseMembrane):
                 asyncio.create_task(self._connection_pool.stop())
             else:
                 loop.run_until_complete(self._connection_pool.stop())
-        except Exception:
+        except (RuntimeError, AttributeError):
             pass  # 忽略停止时的错误
 
         if self._thread_broadcast:
@@ -366,7 +366,7 @@ class P2PDiscovery(BaseMembrane):
 
                 # 每 30 秒同步一次
                 time.sleep(30.0)
-            except Exception as e:
+            except (OSError, ConnectionError, RuntimeError) as e:
                 _log.debug("⚠️ [Gossip] Reputation sync loop error: %s", e)
                 time.sleep(5.0)
 

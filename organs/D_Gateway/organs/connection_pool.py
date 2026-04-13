@@ -44,9 +44,9 @@ class Connection:
 
 class ConnectionPool:
     """异步连接池
-    
+
     管理有限数量的连接，支持连接复用和超时回收。
-    
+
     Args:
         max_size: 最大连接数
         max_idle_time: 连接最大空闲时间（秒）
@@ -96,14 +96,14 @@ class ConnectionPool:
 
     async def acquire(self, host: str, port: int) -> Connection:
         """获取连接
-        
+
         Args:
             host: 目标主机
             port: 目标端口
-            
+
         Returns:
             Connection: 连接对象
-            
+
         Raises:
             asyncio.TimeoutError: 获取连接超时
         """
@@ -115,7 +115,7 @@ class ConnectionPool:
 
     async def release(self, conn: Connection) -> None:
         """释放连接回池
-        
+
         Args:
             conn: 要释放的连接
         """
@@ -161,7 +161,7 @@ class ConnectionPool:
                 await self._cleanup_idle_connections()
             except asyncio.CancelledError:
                 break
-            except Exception:
+            except (OSError, RuntimeError):
                 await asyncio.sleep(10)  # 出错后等待10秒重试
 
     async def _cleanup_idle_connections(self) -> None:
@@ -194,9 +194,9 @@ class ConnectionPool:
 
 class TokenBucket:
     """令牌桶限流器
-    
+
     用于限制操作速率，如UDP广播频率。
-    
+
     Args:
         capacity: 桶容量（最大突发流量）
         fill_rate: 填充速率（令牌/秒）
@@ -211,10 +211,10 @@ class TokenBucket:
 
     async def consume(self, amount: float = 1.0) -> bool:
         """尝试消费令牌
-        
+
         Args:
             amount: 要消费的令牌数
-            
+
         Returns:
             bool: 是否成功消费
         """

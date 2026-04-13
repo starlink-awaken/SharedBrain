@@ -113,7 +113,7 @@ class UnifiedProtocolAdapter:
         for middleware in self._middleware_chain:
             try:
                 context = await middleware(context) if asyncio.iscoroutinefunction(middleware) else middleware(context)
-            except Exception as e:
+            except (OSError, ValueError, RuntimeError, KeyError) as e:
                 logger.error("[ProtocolAdapter] Middleware error: %s", str(e))
 
         # Get endpoint
@@ -140,7 +140,7 @@ class UnifiedProtocolAdapter:
             else:
                 result = handler(request_data)
             return self._success_response(result, protocol)
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError, KeyError) as e:
             logger.error("[ProtocolAdapter] Handler error: %s", str(e))
             return self._error_response(str(e), 500)
 

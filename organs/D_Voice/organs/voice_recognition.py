@@ -90,7 +90,7 @@ class WhisperVoiceRecognizer:
         except ImportError:
             logger.error("Whisper not installed. Run: pip install openai-whisper")
             return False
-        except Exception as e:
+        except (RuntimeError, OSError, ValueError) as e:
             logger.error("Failed to load Whisper model: %s", str(e))
             return False
 
@@ -154,7 +154,7 @@ class WhisperVoiceRecognizer:
                 } for seg in segments] if self.config.enable_timestamps else [],
             )
 
-        except Exception as e:
+        except (RuntimeError, OSError, ValueError) as e:
             logger.error("Recognition failed: %s", str(e))
             return None
 

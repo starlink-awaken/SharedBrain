@@ -594,7 +594,7 @@ class TestEdgeCases:
                         PriorityLevel.HIGH,
                         PriorityLevel.HIGH,
                     )
-            except Exception as e:
+            except (ValueError, TypeError, AttributeError) as e:
                 errors.append(e)
 
         threads = [threading.Thread(target=collect_feedback_task, args=(i,)) for i in range(5)]

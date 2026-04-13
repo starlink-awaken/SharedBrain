@@ -25,9 +25,9 @@ from .base import BackupResult, ExecuteResult, PatchExecutor, RollbackResult
 
 class ConfigExecutor(PatchExecutor):
     """配置执行器
-    
+
     用于更新配置文件（YAML/JSON），支持备份和回滚。
-    
+
     Example:
         >>> executor = ConfigExecutor()
         >>> result = await executor.execute({
@@ -80,7 +80,7 @@ class ConfigExecutor(PatchExecutor):
                     original_state["data"] = yaml.safe_load(content)
                 elif config_path.suffix == '.json':
                     original_state["data"] = json.loads(content)
-            except Exception:
+            except (json.JSONDecodeError, ValueError):
                 pass  # 解析失败只备份原始内容
 
             return BackupResult(
@@ -90,7 +90,7 @@ class ConfigExecutor(PatchExecutor):
                 original_state=original_state
             )
 
-        except Exception as e:
+        except (OSError, ValueError) as e:
             return BackupResult(
                 success=False,
                 backup_id="",
@@ -147,7 +147,7 @@ class ConfigExecutor(PatchExecutor):
                 output=f"Config file updated: {config_file}"
             )
 
-        except Exception as e:
+        except (OSError, json.JSONDecodeError, ValueError, KeyError) as e:
             return ExecuteResult(
                 success=False,
                 action_taken="config_update",
@@ -202,7 +202,7 @@ class ConfigExecutor(PatchExecutor):
                 error="Rollback completed with warnings"
             )
 
-        except Exception as e:
+        except (OSError, KeyError) as e:
             return RollbackResult(
                 success=False,
                 rollback_id=backup.backup_id,

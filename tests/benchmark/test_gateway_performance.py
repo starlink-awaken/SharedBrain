@@ -298,7 +298,7 @@ class TestMembraneGatewayPerformance:
         for _ in range(10):
             try:
                 gateway.call("bos://l4/test/resource")
-            except Exception:
+            except (ValueError, RuntimeError, AttributeError):
                 pass
 
         times = []
@@ -306,7 +306,7 @@ class TestMembraneGatewayPerformance:
             start = time.perf_counter()
             try:
                 gateway.call("bos://l4/test/resource")
-            except Exception:
+            except (ValueError, RuntimeError, AttributeError):
                 pass
             end = time.perf_counter()
             times.append((end - start) * 1_000_000)  # μs

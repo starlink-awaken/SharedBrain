@@ -53,7 +53,7 @@ def _subscribe() -> None:
         event_bus.subscribe(EventType.DOC_AFTER_UPDATE, _on_after_update)
         _log.info("[FaultTolerancePolicy] Subscribed to DOC_BEFORE_UPDATE and DOC_AFTER_UPDATE")
         _SUBSCRIBED = True
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError) as e:
         _log.debug("[FaultTolerancePolicy] Could not subscribe to event bus: %s", e)
 
 

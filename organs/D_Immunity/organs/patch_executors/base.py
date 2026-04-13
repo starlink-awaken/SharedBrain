@@ -49,9 +49,9 @@ class RollbackResult:
 
 class PatchExecutor(ABC):
     """补丁执行器基类
-    
+
     所有补丁执行器必须继承此类，实现备份、执行、回滚三个核心方法。
-    
+
     Example:
         >>> executor = ConfigExecutor()
         >>> backup = await executor.backup({"key": "timeout", "value": 30})
@@ -66,10 +66,10 @@ class PatchExecutor(ABC):
     @abstractmethod
     async def backup(self, action: dict[str, Any]) -> BackupResult:
         """执行前备份
-        
+
         Args:
             action: 将要执行的动作描述
-            
+
         Returns:
             BackupResult: 备份结果，包含备份ID和原始状态
         """
@@ -78,10 +78,10 @@ class PatchExecutor(ABC):
     @abstractmethod
     async def execute(self, action: dict[str, Any]) -> ExecuteResult:
         """执行补丁动作
-        
+
         Args:
             action: 动作描述，包含具体的执行参数
-            
+
         Returns:
             ExecuteResult: 执行结果
         """
@@ -90,10 +90,10 @@ class PatchExecutor(ABC):
     @abstractmethod
     async def rollback(self, backup: BackupResult) -> RollbackResult:
         """回滚到备份状态
-        
+
         Args:
             backup: 备份时返回的 BackupResult
-            
+
         Returns:
             RollbackResult: 回滚结果
         """
@@ -101,12 +101,12 @@ class PatchExecutor(ABC):
 
     async def execute_with_rollback(self, action: dict[str, Any]) -> ExecuteResult:
         """执行补丁，失败自动回滚
-        
+
         这是一个便捷方法，自动处理备份和回滚逻辑。
-        
+
         Args:
             action: 动作描述
-            
+
         Returns:
             ExecuteResult: 执行结果（成功或回滚后的失败）
         """
@@ -126,7 +126,7 @@ class PatchExecutor(ABC):
                 if not rollback_result.success:
                     result.error = f"{result.error}; Rollback also failed: {rollback_result.error}"
             return result
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             # 异常，尝试回滚
             rollback_result = await self.rollback(backup)
             error_msg = str(e)
