@@ -420,10 +420,10 @@ def prune_email(email: dict[str, Any], detail_level: str = "standard") -> dict[s
 
 class MailAPIRoutes(BaseMembrane):
     """Optimized Mail API Routes with <200ms response guarantee.
-    
+
     Provides high-performance endpoints:
     - GET /api/mail/today - Today's mail with caching
-    - GET /api/mail/search - FTS search with pagination  
+    - GET /api/mail/search - FTS search with pagination
     - GET /api/mail/thread/{id} - Thread view with preloading
     """
 
@@ -449,12 +449,12 @@ class MailAPIRoutes(BaseMembrane):
         force_refresh: bool = False,
     ) -> dict[str, Any]:
         """Get today's emails with Redis caching.
-        
+
         Args:
             category: Filter by category (work, personal, etc.)
             include_read: Include read emails
             force_refresh: Bypass cache
-            
+
         Returns:
             Today's email summary with metadata
         """
@@ -537,7 +537,7 @@ class MailAPIRoutes(BaseMembrane):
         force_refresh: bool = False,
     ) -> dict[str, Any]:
         """Search emails using FTS with result caching.
-        
+
         Args:
             query: Search query string
             folder: Folder to search in
@@ -545,7 +545,7 @@ class MailAPIRoutes(BaseMembrane):
             page_size: Items per page
             filters: Additional filters (date range, sender, etc.)
             force_refresh: Bypass cache
-            
+
         Returns:
             Search results with pagination
         """
@@ -611,8 +611,8 @@ class MailAPIRoutes(BaseMembrane):
                 fts_query = " OR ".join(f"{word}*" for word in query.split() if len(word) >= 2)
 
                 cursor = conn.execute(
-                    """SELECT rowid, rank FROM email_fts 
-                       WHERE email_fts MATCH ? 
+                    """SELECT rowid, rank FROM email_fts
+                       WHERE email_fts MATCH ?
                        ORDER BY rank LIMIT ? OFFSET ?""",
                     (fts_query, limit, offset)
                 )
@@ -661,14 +661,14 @@ class MailAPIRoutes(BaseMembrane):
         force_refresh: bool = False,
     ) -> dict[str, Any]:
         """Get email thread with preloading and lazy loading.
-        
+
         Args:
             thread_id: Thread identifier
             include_history: Include historical emails
             history_limit: Max history emails to load
             detail_level: 'minimal', 'standard', or 'full'
             force_refresh: Bypass cache
-            
+
         Returns:
             Thread data with emails
         """
@@ -774,9 +774,9 @@ class MailAPIRoutes(BaseMembrane):
         with sqlite3.connect(MAIL_DB_PATH) as conn:
             conn.row_factory = sqlite3.Row
             query = """
-                SELECT * FROM emails 
-                WHERE thread_id = ? 
-                ORDER BY received_date DESC 
+                SELECT * FROM emails
+                WHERE thread_id = ?
+                ORDER BY received_date DESC
                 LIMIT ?
             """
             cursor = conn.execute(query, (thread_id, limit))
@@ -792,11 +792,11 @@ class MailAPIRoutes(BaseMembrane):
         max_results: int = 100,
     ) -> dict[str, Any]:
         """Get incremental mail updates since timestamp.
-        
+
         Args:
             since_timestamp: Unix timestamp to get updates since
             max_results: Maximum results to return
-            
+
         Returns:
             New and modified emails since timestamp
         """
@@ -805,7 +805,7 @@ class MailAPIRoutes(BaseMembrane):
 
             # Get new emails
             cursor = conn.execute(
-                """SELECT * FROM emails 
+                """SELECT * FROM emails
                    WHERE created_at > ? OR received_date > ?
                    ORDER BY received_date DESC LIMIT ?""",
                 (since_timestamp, since_timestamp, max_results)
@@ -814,8 +814,8 @@ class MailAPIRoutes(BaseMembrane):
 
             # Get updated read status
             cursor = conn.execute(
-                """SELECT id, message_id, is_read, is_important 
-                   FROM emails 
+                """SELECT id, message_id, is_read, is_important
+                   FROM emails
                    WHERE created_at <= ? AND received_date > ?
                    LIMIT ?""",
                 (since_timestamp, since_timestamp - 86400, max_results)
@@ -839,11 +839,11 @@ class MailAPIRoutes(BaseMembrane):
         thread_id: str | None = None,
     ) -> dict[str, Any]:
         """Invalidate mail cache.
-        
+
         Args:
             scope: 'all', 'today', 'search', or 'thread'
             thread_id: Specific thread to invalidate
-            
+
         Returns:
             Invalidation results
         """
@@ -924,7 +924,7 @@ class MailAPIRoutes(BaseMembrane):
 
 def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
     """Create FastAPI router for mail endpoints.
-    
+
     Returns:
         FastAPI router instance
     """

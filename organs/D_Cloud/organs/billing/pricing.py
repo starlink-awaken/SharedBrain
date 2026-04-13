@@ -24,9 +24,9 @@ from .models import Bill, BillLineItem, BillStatus, PricingTier, TierType, Usage
 
 class PricingModel:
     """定价模型
-    
+
     管理不同套餐的定价规则和费用计算
-    
+
     Attributes:
         TIERS: 预定义套餐配置
     """
@@ -64,13 +64,13 @@ class PricingModel:
     @classmethod
     def get_tier_config(cls, tier: str) -> dict[str, Any]:
         """获取套餐配置
-        
+
         Args:
             tier: 套餐类型
-            
+
         Returns:
             套餐配置字典
-            
+
         Raises:
             ValueError: 套餐类型无效
         """
@@ -81,10 +81,10 @@ class PricingModel:
     @classmethod
     def get_pricing_tier(cls, tier: str) -> PricingTier:
         """获取定价套餐对象
-        
+
         Args:
             tier: 套餐类型
-            
+
         Returns:
             PricingTier对象
         """
@@ -107,11 +107,11 @@ class PricingModel:
         usage: UsageReport
     ) -> Bill:
         """根据使用量和套餐计算费用
-        
+
         Args:
             tier: 套餐类型
             usage: 使用报告
-            
+
         Returns:
             计算后的账单对象
         """
@@ -209,13 +209,13 @@ class PricingModel:
         usage: UsageReport
     ) -> dict[str, Any]:
         """计算超额费用预览
-        
+
         不生成完整账单，仅返回超额相关信息
-        
+
         Args:
             tier: 套餐类型
             usage: 使用报告
-            
+
         Returns:
             超额信息字典
         """
@@ -256,7 +256,7 @@ class PricingModel:
     @classmethod
     def get_available_tiers(cls) -> list:
         """获取所有可用套餐列表
-        
+
         Returns:
             套餐信息列表，每个包含 name (TierType) 和其他配置
         """
@@ -274,14 +274,14 @@ class PricingModel:
     @classmethod
     def recommend_tier(cls, usage: UsageReport) -> TierType:
         """根据使用量推荐套餐
-        
+
         推荐逻辑：
         1. 如果当前使用量超出某个套餐的包含范围，推荐能完全覆盖的套餐
         2. 如果多个套餐都能覆盖，选择价格最低的
-        
+
         Args:
             usage: 使用报告
-            
+
         Returns:
             推荐的套餐名称
         """

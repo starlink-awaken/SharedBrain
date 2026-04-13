@@ -42,10 +42,10 @@ __all__ = ["TenantManager"]
 
 class TenantManager(BaseMembrane):
     """租户管理器
-    
+
     负责租户的创建、查询、更新、删除和持久化。
     继承BaseMembrane以获得B-OS标准功能（安全沙盒、能量计量等）。
-    
+
     Attributes:
         _tenants: 内存中的租户缓存
         _db_path: SQLite数据库路径
@@ -55,7 +55,7 @@ class TenantManager(BaseMembrane):
 
     def __init__(self, db_path: str | None = None):
         """初始化租户管理器
-        
+
         Args:
             db_path: 数据库文件路径，默认为DEFAULT_DB_PATH
         """
@@ -146,16 +146,16 @@ class TenantManager(BaseMembrane):
         metadata: dict | None = None,
     ) -> Tenant:
         """创建新租户
-        
+
         Args:
             name: 租户名称
             tier: 租户层级，默认为FREE
             quota: 自定义配额，如不提供则使用层级默认配额
             metadata: 扩展元数据
-            
+
         Returns:
             新创建的Tenant实例
-            
+
         Raises:
             ValueError: 如果租户名称已存在
         """
@@ -178,7 +178,7 @@ class TenantManager(BaseMembrane):
         with sqlite3.connect(str(self._db_path)) as conn:
             conn.execute(
                 """
-                INSERT INTO tenants 
+                INSERT INTO tenants
                 (tenant_id, name, tier, quota, created_at, updated_at, is_active, metadata)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -194,10 +194,10 @@ class TenantManager(BaseMembrane):
 
     async def get_tenant(self, tenant_id: str) -> Tenant | None:
         """获取租户信息
-        
+
         Args:
             tenant_id: 租户ID
-            
+
         Returns:
             Tenant实例，如果不存在则返回None
         """
@@ -206,10 +206,10 @@ class TenantManager(BaseMembrane):
 
     async def get_tenant_by_name(self, name: str) -> Tenant | None:
         """通过名称获取租户
-        
+
         Args:
             name: 租户名称
-            
+
         Returns:
             Tenant实例，如果不存在则返回None
         """
@@ -221,11 +221,11 @@ class TenantManager(BaseMembrane):
 
     async def update_tenant(self, tenant_id: str, **kwargs) -> Tenant | None:
         """更新租户信息
-        
+
         Args:
             tenant_id: 租户ID
             **kwargs: 要更新的字段(name, tier, is_active, metadata)
-            
+
         Returns:
             更新后的Tenant实例，如果不存在则返回None
         """
@@ -257,8 +257,8 @@ class TenantManager(BaseMembrane):
         with sqlite3.connect(str(self._db_path)) as conn:
             conn.execute(
                 """
-                UPDATE tenants 
-                SET name = ?, tier = ?, quota = ?, updated_at = ?, 
+                UPDATE tenants
+                SET name = ?, tier = ?, quota = ?, updated_at = ?,
                     is_active = ?, metadata = ?
                 WHERE tenant_id = ?
                 """,
@@ -279,11 +279,11 @@ class TenantManager(BaseMembrane):
 
     async def update_quota(self, tenant_id: str, quota: ResourceQuota) -> bool:
         """更新租户配额
-        
+
         Args:
             tenant_id: 租户ID
             quota: 新配额
-            
+
         Returns:
             是否更新成功
         """
@@ -308,10 +308,10 @@ class TenantManager(BaseMembrane):
 
     async def delete_tenant(self, tenant_id: str) -> bool:
         """删除租户
-        
+
         Args:
             tenant_id: 租户ID
-            
+
         Returns:
             是否删除成功
         """
@@ -337,11 +337,11 @@ class TenantManager(BaseMembrane):
         tier: TenantTier | None = None,
     ) -> list[Tenant]:
         """列出所有租户
-        
+
         Args:
             active_only: 是否只返回激活的租户
             tier: 按层级过滤
-            
+
         Returns:
             Tenant实例列表
         """
@@ -359,10 +359,10 @@ class TenantManager(BaseMembrane):
 
     async def exists(self, tenant_id: str) -> bool:
         """检查租户是否存在
-        
+
         Args:
             tenant_id: 租户ID
-            
+
         Returns:
             是否存在
         """
@@ -371,10 +371,10 @@ class TenantManager(BaseMembrane):
 
     async def count(self, active_only: bool = False) -> int:
         """获取租户数量
-        
+
         Args:
             active_only: 是否只统计激活的租户
-            
+
         Returns:
             租户数量
         """

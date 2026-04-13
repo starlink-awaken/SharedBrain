@@ -62,9 +62,9 @@ class ImprovementProposal:
 
 class EvolutionAnalyzer:
     """进化分析器
-    
+
     分析执行结果，识别模式，生成改进建议
-    
+
     当前实现基础分析：
     1. 成功率趋势
     2. 常见错误模式
@@ -74,7 +74,7 @@ class EvolutionAnalyzer:
 
     def __init__(self, outcome_collector=None):
         """初始化分析器
-        
+
         Args:
             outcome_collector: OutcomeCollector实例
         """
@@ -88,12 +88,12 @@ class EvolutionAnalyzer:
         min_confidence: float = 0.7
     ) -> list[ImprovementProposal]:
         """分析结果并生成改进建议
-        
+
         Args:
             tenant_id: 按租户分析
             since: 分析起始时间
             min_confidence: 最低置信度阈值
-            
+
         Returns:
             改进建议列表
         """
@@ -291,7 +291,7 @@ for proposal in proposals:
     print(f"[{proposal.risk_level.upper()}] {proposal.description}")
     print(f"  Expected: {proposal.expected_improvement}")
     print(f"  Confidence: {proposal.confidence:.0%}")
-    
+
     # 低风险高置信度自动应用
     if proposal.risk_level == "low" and proposal.confidence > 0.8:
         # apply_improvement(proposal)

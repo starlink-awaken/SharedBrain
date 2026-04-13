@@ -38,7 +38,7 @@ class BillGenerator:
 
     def __init__(self, db_path: str, usage_tracker: UsageTracker | None = None):
         """初始化账单生成器
-        
+
         Args:
             db_path: 账单数据库路径
             usage_tracker: 使用量追踪器（可选）
@@ -87,13 +87,13 @@ class BillGenerator:
         auto_renew: bool = True
     ) -> TenantSubscription:
         """更新租户订阅套餐
-        
+
         Args:
             tenant_id: 租户ID
             tier: 套餐类型
             billing_day: 账单日
             auto_renew: 是否自动续费
-            
+
         Returns:
             订阅对象
         """
@@ -109,8 +109,8 @@ class BillGenerator:
             started_at = row[0] if row else now.isoformat()
 
             conn.execute(
-                """INSERT OR REPLACE INTO tenant_subscriptions 
-                   (tenant_id, tier, billing_day, auto_renew, status, started_at, updated_at) 
+                """INSERT OR REPLACE INTO tenant_subscriptions
+                   (tenant_id, tier, billing_day, auto_renew, status, started_at, updated_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 (
                     tenant_id,
@@ -135,16 +135,16 @@ class BillGenerator:
 
     async def get_tenant_subscription(self, tenant_id: str) -> TenantSubscription | None:
         """获取租户订阅信息
-        
+
         Args:
             tenant_id: 租户ID
-            
+
         Returns:
             订阅对象，不存在返回None
         """
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
-                """SELECT tenant_id, tier, billing_day, auto_renew, status, started_at 
+                """SELECT tenant_id, tier, billing_day, auto_renew, status, started_at
                    FROM tenant_subscriptions WHERE tenant_id = ?""",
                 (tenant_id,)
             )
@@ -204,7 +204,7 @@ class BillGenerator:
         """保存账单到数据库"""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
-                """INSERT OR REPLACE INTO bills 
+                """INSERT OR REPLACE INTO bills
                    (bill_id, tenant_id, tier, period_start, period_end,
                     base_cost, overage_cost, total_cost, status, line_items,
                     created_at, paid_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -308,7 +308,7 @@ class BillGenerator:
 
     async def export_bill_pdf(self, bill_id: str) -> bytes:
         """导出账单为PDF格式
-        
+
         简化实现：返回包含账单信息的文本字节
         """
         bill = await self.get_bill(bill_id)
