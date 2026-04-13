@@ -10,6 +10,16 @@ import sys
 
 import pytest
 
+# These tests require a running BOS daemon (bos ask subprocess).
+# Skip when daemon is not available (CI / dev environments).
+pytestmark = pytest.mark.skipif(
+    not subprocess.run(
+        [sys.executable, "-m", "bin.bos_cli", "pulse", "--limit", "1"],
+        capture_output=True, timeout=5,
+    ).stdout.strip(),
+    reason="BOS daemon not running — bos ask tests require active daemon",
+)
+
 # Test cases covering SIMPLE, MODERATE, and COMPLEX intents
 TEST_CASES = [
     # SIMPLE intents
