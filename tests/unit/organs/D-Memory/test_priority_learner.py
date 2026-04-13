@@ -211,7 +211,6 @@ class TestSenderReputation:
             rep.total_emails = 10
 
         # 新同域名发件人应该继承较好信誉
-        new_sender = "new@trusted.com"
         domain_rep = learner._estimate_domain_reputation("trusted.com")
         assert domain_rep > 0.5
 

@@ -127,7 +127,7 @@ class ConnectionPool:
         # 首先尝试复用空闲连接
         async with self._lock:
             # 检查是否有到同一目标的空闲连接
-            for conn_id, conn in self._pool.items():
+            for _conn_id, conn in self._pool.items():
                 if not conn.in_use and conn.host == host and conn.port == port:
                     return conn
 

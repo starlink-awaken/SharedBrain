@@ -120,7 +120,7 @@ class IdentityFederationBridge(BaseMembrane):
             providers[link.provider] = providers.get(link.provider, 0) + 1
             locals_set.add(link.local_id)
         avg_trust = (
-            sum(l.trust_level for l in self._links.values()) / len(self._links)
+            sum(link.trust_level for link in self._links.values()) / len(self._links)
             if self._links
             else 0.0
         )

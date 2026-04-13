@@ -512,7 +512,7 @@ class TestConfigurationValidation:
         d = AutoDeployer(str(git_repo), policy)
 
         # Create a file outside allowed path (in root instead of organs/)
-        fp = _write_organ_file(git_repo, "root_test.py", "x = 1\n")
+        _write_organ_file(git_repo, "root_test.py", "x = 1\n")
         ok, msg = d.validate_changes(["root_test.py"])
         assert not ok
         assert "outside allowed paths" in msg

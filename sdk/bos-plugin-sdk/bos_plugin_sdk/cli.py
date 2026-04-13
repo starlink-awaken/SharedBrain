@@ -192,8 +192,6 @@ def _write_plugin_code(
     template: str
 ) -> None:
     """Write plugin implementation."""
-    module_name = _to_module_name(plugin_id)
-
     if template == "basic":
         code = f'''"""
 {name} - {description}

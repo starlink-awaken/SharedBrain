@@ -345,7 +345,7 @@ class P2PDiscovery(BaseMembrane):
 
     def _reputation_sync_loop(self):
         """[TRK-036] 定期同步声誉表的 Gossip 循环。"""
-        ledger = ReputationLedger()
+        _ledger = ReputationLedger()  # noqa: F841 — instantiated for side effects
 
         while self.running:
             try:

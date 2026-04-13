@@ -890,7 +890,6 @@ class DashboardAPI(BaseMembrane):
         """
         endpoint = "/api/mail/today"
         start_time = time.time()
-        cache_hit = False
 
         try:
             # Check cache unless force refresh
@@ -899,7 +898,6 @@ class DashboardAPI(BaseMembrane):
                 if cached is not None:
                     cached["response_time_ms"] = (time.time() - start_time) * 1000
                     cached["cached"] = True
-                    cache_hit = True
                     self._monitor.record(
                         endpoint=endpoint,
                         response_time_ms=cached["response_time_ms"],
