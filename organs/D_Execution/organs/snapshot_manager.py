@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Harness.organs.snapshot.snapshot_manager"
 _PRIVATE_EXPORTS = set()
-__all__ = ['StorageBackend', 'SnapshotInfo', 'OptimizedSnapshotManager']
+__all__ = ['StorageBackend', 'SnapshotInfo', 'OptimizedSnapshotManager']  # noqa: F822
 
 
 def __getattr__(name: str) -> object:

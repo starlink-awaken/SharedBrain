@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Harness.organs.validation.output_reshaper"
 _PRIVATE_EXPORTS = {'_LegacyReshaper'}
-__all__ = ['get_legacy_reshaper', 'Reshaper', '_LegacyReshaper']
+__all__ = ['get_legacy_reshaper', 'Reshaper', '_LegacyReshaper']  # noqa: F822
 
 
 def __getattr__(name: str) -> object:

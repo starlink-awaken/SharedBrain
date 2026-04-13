@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Continuity.organs.continuity.handover_log"
 _PRIVATE_EXPORTS = set()
-__all__ = ['logger', 'HandoverLog']
+__all__ = ['logger', 'HandoverLog']  # noqa: F822
 
 
 def __getattr__(name: str) -> object:

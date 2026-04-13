@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Extension.organs.core.extension_loader"
 
-__all__ = [
+__all__ = [  # noqa: F822
     "ExtensionLoader",
     "ExtensionSource",
     "LoadResult",
