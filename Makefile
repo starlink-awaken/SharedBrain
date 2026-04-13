@@ -8,7 +8,7 @@ SHELL := /bin/bash
 .PHONY: help install install-dev test test-unit test-integration lint lint-ci format type-check audit clean docs docker-build docker-up docker-down pulse
 
 help: ## Show this help message
-	@echo "SharedBrain B-OS v8.0.0-OMEGA — Developer Commands"
+	@echo "SharedBrain B-OS v10.0.0 — Developer Commands"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
@@ -49,6 +49,18 @@ type-check: ## Run mypy type checking
 # --- Governance ---
 audit: ## Run metadata audit
 	python3 bin/metadata_audit.py --strict
+
+layer-check: ## Validate layer isolation (no reverse imports)
+	python3 bin/validate_layer_isolation.py
+
+import-check: ## Validate import topology
+	python3 bin/check_import_topology.py
+
+ci-gates: lint-ci layer-check import-check audit ## Run all CI quality gates
+	@echo "All CI quality gates passed ✓"
+
+ci-full: ci-gates test-unit ## Full CI pipeline (gates + unit tests)
+	@echo "Full CI pipeline passed ✓"
 
 pulse: ## Show system pulse (last 10 events)
 	./bin/bos pulse --limit 10
