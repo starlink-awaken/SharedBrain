@@ -58,7 +58,7 @@ def register_governance_routes(router: Any) -> None:
     """
     for r in _ROUTERS:
         # Capture router instance by passing it as default arg to avoid late binding
-        def register_via(_router: Any = router) -> None:
-            r.register_routes(_router.register)
+        def register_via(_router: Any = router, _r: Any = r) -> None:
+            _r.register_routes(_router.register)
         register_via()
     _log.info("[*] D-Governance domain resources registered via GovernanceRouterRegistry")

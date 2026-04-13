@@ -398,9 +398,9 @@ class DashboardCache:
                             value = callback()
                             self.set(key, value)
                             logger.debug("Warmed cache for key: %s", key)
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001 — daemon warming loop safety net
                             logger.warning("Cache warming failed for %s: %s", key, e)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 — daemon warming loop safety net
                     logger.error("Cache warming loop error: %s", e)
 
                 self._stop_warming.wait(interval)
@@ -605,7 +605,7 @@ class ResponseTimeMonitor:
         for callback in self._alert_callbacks:
             try:
                 callback(endpoint, alert)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 — alert callback safety net
                 logger.error("Alert callback error: %s", e)
 
     def register_alert_callback(self, callback: Callable[[str, dict], None]) -> None:
@@ -1123,7 +1123,7 @@ class DashboardAPI(BaseMembrane):
         # Refresh aggregates on startup
         try:
             self.refresh_mail_aggregates()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — best-effort startup aggregate refresh
             logger.warning("Initial aggregate refresh failed: %s", e)
 
         return {"status": "initialized", "organ": self.organ_name}

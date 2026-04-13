@@ -126,9 +126,9 @@ from organs.D_Governance.organs.governance.ai.thinking_paths import (
     ThinkingMode as TPThinkingMode,
 )
 from organs.D_Governance.organs.governance.ai.thinking_paths import (
-    ThinkingPath,
+    ThinkingPath as TPThinkingPath,
     ThinkingPathLibrary,
-    ThinkingStep,
+    ThinkingStep as TPThinkingStep,
 )
 
 # governance/collaboration/
@@ -340,7 +340,7 @@ from organs.D_Governance.organs.lifecycle.phase_manager import (
     WorkstreamStatus,
 )
 from organs.D_Governance.organs.lifecycle.rfc_lifecycle_manager import (
-    RFC,
+    RFC as LifecycleRFC,
     RFCLifecycleManager,
     RFCState,
 )
@@ -412,13 +412,13 @@ from organs.D_Governance.organs.voting.approval_queue import (
 )
 from organs.D_Governance.organs.voting.approval_router import (
     ApprovalRequest,
-    ApprovalResult,
+    ApprovalResult as RouterApprovalResult,
     ApprovalRouter,
     Decision,
 )
 from organs.D_Governance.organs.voting.voting_framework import (
     Ballot,
-    Vote,
+    Vote as FrameworkVote,
     VoteType,
     VotingFramework,
 )

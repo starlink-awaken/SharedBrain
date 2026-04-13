@@ -171,7 +171,7 @@ class OptimizedCache:
             logger.info("Redis cache initialized: %s", redis_url)
         except ImportError:
             logger.info("Redis not available, using memory cache only")
-        except Exception as e:
+        except (ConnectionError, OSError) as e:
             logger.warning("Redis connection failed: %s, using memory cache", e)
 
     def _generate_key(self, prefix: str, params: dict[str, Any]) -> str:
@@ -214,7 +214,7 @@ class OptimizedCache:
                         value=parsed, timestamp=time.time(), ttl=int(self._memory_ttl)
                     )
                     return parsed, True
-            except Exception as e:
+            except (ConnectionError, OSError, json.JSONDecodeError) as e:
                 logger.debug("Redis get failed: %s", e)
 
         return None, False
@@ -242,7 +242,7 @@ class OptimizedCache:
         if self._redis_available and self._redis_client:
             try:
                 await self._redis_client.setex(key, ttl, json.dumps(value, default=str))
-            except Exception as e:
+            except (ConnectionError, OSError) as e:
                 logger.debug("Redis set failed: %s", e)
 
     async def invalidate(self, key: str | None = None, tag: str | None = None) -> int:
@@ -256,7 +256,7 @@ class OptimizedCache:
             if self._redis_available and self._redis_client:
                 try:
                     await self._redis_client.delete(key)
-                except Exception:
+                except (ConnectionError, OSError):
                     pass
 
         elif tag and tag in self._tag_index:
@@ -268,7 +268,7 @@ class OptimizedCache:
                 if self._redis_available and self._redis_client:
                     try:
                         await self._redis_client.delete(k)
-                    except Exception:
+                    except (ConnectionError, OSError):
                         pass
             del self._tag_index[tag]
 
