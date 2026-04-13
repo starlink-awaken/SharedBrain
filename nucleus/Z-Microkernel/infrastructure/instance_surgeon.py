@@ -65,7 +65,7 @@ class InstanceSurgeon:
             try:
                 instance.post_patch_restore()
                 _log.debug("🪝 [InstanceSurgeon] Triggered post_patch_restore for %s", instance)
-            except Exception as e:
+            except (TypeError, AttributeError, ValueError, RuntimeError) as e:
                 _log.error("❌ [InstanceSurgeon] post_patch_restore hook failed: %s", e)
 
     def verify_state_compatibility(self, instance: Any, new_class: type) -> bool:

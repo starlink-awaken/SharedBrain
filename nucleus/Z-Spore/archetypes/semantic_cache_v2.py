@@ -139,7 +139,7 @@ class SemanticCacheV2(SemanticCache):
                 # Use lightweight model
                 self._model = SentenceTransformer('all-MiniLM-L6-v2')
                 _log.info("[SemanticCacheV2] Loaded sentence-transformers model")
-            except Exception as e:
+            except (OSError, ImportError, RuntimeError, ValueError) as e:
                 _log.warning(f"[SemanticCacheV2] Failed to load model: {e}")
                 self._model = SimpleEmbeddingProvider()
         else:
@@ -238,7 +238,7 @@ class SemanticCacheV2(SemanticCache):
         # Store embedding for semantic search
         try:
             self._embeddings[text] = self._get_embedding(text)
-        except Exception as e:
+        except (TypeError, ValueError, RuntimeError, OSError) as e:
             _log.warning(f"[SemanticCacheV2] Failed to compute embedding: {e}")
 
     def get_stats(self) -> dict[str, Any]:
