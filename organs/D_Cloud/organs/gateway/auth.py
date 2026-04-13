@@ -22,9 +22,7 @@ from __future__ import annotations
 # =============================================================================
 import logging
 import secrets
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone, UTC
-from typing import Any
+from datetime import datetime, timedelta, UTC
 
 import jwt
 

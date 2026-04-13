@@ -21,7 +21,7 @@ import os
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 @dataclass
@@ -87,8 +87,8 @@ class StripeClient:
             import stripe
             stripe.api_key = self.api_key
             self.stripe = stripe
-        except ImportError:
-            raise ImportError("stripe package required. Install: pip install stripe")
+        except ImportError as e:
+            raise ImportError("stripe package required. Install: pip install stripe") from e
 
     # ==================== 客户管理 ====================
 

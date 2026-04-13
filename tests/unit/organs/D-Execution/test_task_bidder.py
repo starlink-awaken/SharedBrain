@@ -7,7 +7,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 

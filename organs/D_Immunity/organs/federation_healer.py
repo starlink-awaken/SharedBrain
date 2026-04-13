@@ -16,7 +16,7 @@ import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Protocol
+from typing import Any, Protocol
 
 from .patch_executors import (
     ConfigExecutor,

@@ -19,15 +19,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from enum import Enum, StrEnum
+from typing import Any
 
 from .models import TierType
 from .pricing import PricingModel
-from .stripe_integration import StripeClient, StripeSubscription
+from .stripe_integration import StripeClient
 
 
-class SubscriptionStatus(str, Enum):
+class SubscriptionStatus(StrEnum):
     """订阅状态"""
     ACTIVE = "active"
     PAST_DUE = "past_due"  # 逾期未付
@@ -37,7 +37,7 @@ class SubscriptionStatus(str, Enum):
     TRIALING = "trialing"
 
 
-class SubscriptionAction(str, Enum):
+class SubscriptionAction(StrEnum):
     """订阅操作"""
     CREATE = "create"
     UPGRADE = "upgrade"

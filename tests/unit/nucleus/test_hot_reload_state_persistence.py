@@ -82,7 +82,7 @@ async def test_hot_loader_security_violation(tmp_path):
         with patch("nucleus.Z_Microkernel.syscall.sovereign_shield.get_sovereign_shield") as mock_shield:
             mock_shield.return_value.verify_code_integrity.return_value = False # Block!
 
-            import unsafe_pkg.bad_mod as bad_mod
+            import unsafe_pkg.bad_mod as bad_mod  # noqa: F401 — side-effect: puts module in sys.modules
             res = await loader.safe_reload("unsafe_pkg.bad_mod")
             assert res is None
             assert loader.get_security_violations().get("unsafe_pkg.bad_mod", 0) == 1
@@ -102,7 +102,7 @@ async def test_hot_loader_rollback_on_syntax_error(tmp_path):
 
     sys.path.insert(0, str(tmp_path))
     try:
-        import syntax_pkg.syntax_mod as syntax_mod
+        import syntax_pkg.syntax_mod as syntax_mod  # noqa: F401 — side-effect: puts module in sys.modules
         loader = HotLoader()
 
         module_file.write_text("class New: version = 2\nINVALID SYNTAX !!!")

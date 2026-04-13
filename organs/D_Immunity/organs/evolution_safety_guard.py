@@ -18,18 +18,18 @@ Keywords: [evolution, safety, guard, risk]
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from enum import Enum, StrEnum
+from typing import Any
 
 
-class RiskLevel(str, Enum):
+class RiskLevel(StrEnum):
     """风险等级"""
     LOW = "low"           # 可自动应用
     MEDIUM = "medium"     # 需人工审批
     HIGH = "high"         # 拒绝
 
 
-class Action(str, Enum):
+class Action(StrEnum):
     """评估后的动作"""
     AUTO_APPLY = "auto_apply"
     APPROVAL_QUEUE = "approval_queue"

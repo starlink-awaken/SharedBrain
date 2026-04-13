@@ -12,7 +12,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from organs.D_Economy.organs.nectar_payment_bridge import NectarPaymentBridge
-from organs.D_Gateway.organs.state_lock import DHTStateLock
 
 
 @pytest.mark.asyncio

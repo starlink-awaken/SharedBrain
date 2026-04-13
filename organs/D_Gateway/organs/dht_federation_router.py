@@ -360,7 +360,7 @@ discovery and routing. It enables:
             return response.json()
         except httpx.HTTPError as e:
             _log.error(f"[DHTFederationRouter] Forward failed: {e}")
-            raise RuntimeError(f"Failed to forward to {node.node_id}: {e}")
+            raise RuntimeError(f"Failed to forward to {node.node_id}: {e}") from e
 
     async def close(self) -> None:
         """Close HTTP client and cleanup resources."""

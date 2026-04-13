@@ -11,10 +11,9 @@ Summary: 'SwarmMemoryBridge: Distributed associative search for cross-node knowl
 
 from __future__ import annotations
 
-import asyncio
 import importlib
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 _log = logging.getLogger(__name__)
 

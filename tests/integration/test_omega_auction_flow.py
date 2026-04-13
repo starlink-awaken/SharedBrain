@@ -6,13 +6,11 @@ Version: 1.0.0
 Layer: Cross-Node
 ---
 """
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
 from organs.D_Execution.organs.auctioneer import TaskAuctioneer
-from organs.D_Execution.organs.bidder import TaskBidder
 
 
 @pytest.mark.asyncio

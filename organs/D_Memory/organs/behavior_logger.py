@@ -156,11 +156,11 @@ class BehaviorLogger(BaseMembrane):
         if isinstance(event_type, str):
             try:
                 event_type = EventType(event_type)
-            except ValueError:
+            except ValueError as exc:
                 raise ValueError(
                     f"Invalid event_type '{event_type}'. "
                     f"Expected one of: {[e.value for e in EventType]}"
-                )
+                ) from exc
 
         if not event_data:
             raise ValueError("event_data cannot be empty.")

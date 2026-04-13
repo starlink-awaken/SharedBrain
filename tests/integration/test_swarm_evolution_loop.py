@@ -11,7 +11,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from nucleus.Z_Core.L0_Genome.gene_package import GenePackage
 from organs.D_Gateway.organs.gene_receiver import GeneReceiver
 from organs.D_Genesis.organs.spore_distiller import SporeDistiller
 

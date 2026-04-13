@@ -28,7 +28,6 @@ from organs.D_Memory.organs.growth.priority_learner import (
     PriorityLearner,
     PriorityLevel,
     SenderReputation,
-    UserFeedback,
 )
 
 

@@ -1166,7 +1166,7 @@ def create_dashboard_router(api: DashboardAPI | None = None) -> Any:
             data = api.get_mail_today(force_refresh=force_refresh)
             return JSONResponse(content=data)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     @router.get("/metrics")
     async def get_metrics(endpoint: str | None = Query(None)):

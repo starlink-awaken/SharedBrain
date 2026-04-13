@@ -6,18 +6,13 @@ Tests performance targets (<200ms), caching, and all endpoint functionality.
 
 from __future__ import annotations
 
-import asyncio
 import sqlite3
 import time
-from pathlib import Path
-from typing import Any
 
 import pytest
 
 # Import the module under test
 from organs.D_Gateway.organs.growth.mail_api_routes import (
-    FTS_DB_PATH,
-    MAIL_DB_PATH,
     TARGET_RESPONSE_MS,
     DatabaseIndexManager,
     MailAPIRoutes,

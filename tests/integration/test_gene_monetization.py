@@ -6,8 +6,7 @@ Version: 1.0.0
 Layer: Cross-Domain Integration (Gateway/Economy)
 ---
 """
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
