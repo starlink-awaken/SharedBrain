@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Extension.organs.tool.skill_extractor"
 
-__all__ = [
+__all__ = [  # noqa: F822
     "Extractor",
     "SkillExtractor",
 ]

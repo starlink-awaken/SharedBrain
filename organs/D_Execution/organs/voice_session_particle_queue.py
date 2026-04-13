@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Continuity.organs.session.voice_session_particle_queue"
 _PRIVATE_EXPORTS = set()
-__all__ = ['QueuedSessionParticle', 'VoiceSessionParticleQueue', 'get_default_voice_session_particle_queue']
+__all__ = ['QueuedSessionParticle', 'VoiceSessionParticleQueue', 'get_default_voice_session_particle_queue']  # noqa: F822
 
 
 def __getattr__(name: str) -> object:

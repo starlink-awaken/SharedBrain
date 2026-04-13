@@ -11,7 +11,7 @@ from importlib import import_module
 
 _TARGET_MODULE = "organs.D_Extension.organs.plugin.plugin_worker_bridge"
 
-__all__ = [
+__all__ = [  # noqa: F822
     "MigrationHelper",
     "PluginRegistryBridge",
     "PluginWorkerAdapter",
