@@ -84,7 +84,7 @@ dev = [
     "coverage>=7.13.4",
     "ruff>=0.1.0",
     "mypy>=1.0",
-    "hypothesis>=6.0.0",
+    "hypothesis>=6.151.13",
     "types-PyYAML",
     "types-beautifulsoup4",
     "mkdocs>=1.6.0",
