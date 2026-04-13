@@ -37,6 +37,7 @@ os.environ["BOS_ROOT"] = BOS_ROOT
 
 from nucleus.interfaces.synapse import MessageEnvelope
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import agent_send_envelope
+from nucleus.Z_Spore.interfaces.rate_limiter import register_rate_limiter
 from organs.D_Execution.organs.distributed_message_janitor import DistributedMessageJanitor
 from organs.D_Immunity.organs.persistent_rate_limiter import (
     PersistentRateLimiter,
@@ -174,6 +175,9 @@ class TestIntegration(unittest.TestCase):
 
     def test_bridge_with_limiter(self):
         """Test bridge integration with rate limiter"""
+        # Register a limiter so the bridge doesn't reject the send
+        register_rate_limiter(PersistentRateLimiter(db_path=":memory:"))
+
         # Create envelope
         envelope = MessageEnvelope(
             source="test_integration",

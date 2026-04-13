@@ -65,7 +65,7 @@ EXPECTED_TOP_LEVEL_COMMANDS = {
 
 
 def test_build_parser_exposes_stable_top_level_command_contract() -> None:
-    parser = cli_main.build_parser()
+    parser, _subparsers = cli_main.build_parser()
 
     subparsers_action = next(
         action for action in parser._actions if getattr(action, "dest", None) == "command"
@@ -77,7 +77,7 @@ def test_build_parser_exposes_stable_top_level_command_contract() -> None:
 
 
 def test_build_parser_help_clarifies_command_surface_taxonomy() -> None:
-    parser = cli_main.build_parser()
+    parser, _subparsers = cli_main.build_parser()
 
     help_text = parser.format_help()
 
@@ -89,7 +89,7 @@ def test_build_parser_help_clarifies_command_surface_taxonomy() -> None:
 
 
 def test_command_descriptions_distinguish_primary_and_compatibility_surfaces() -> None:
-    parser = cli_main.build_parser()
+    parser, _subparsers = cli_main.build_parser()
 
     subparsers_action = next(
         action for action in parser._actions if getattr(action, "dest", None) == "command"

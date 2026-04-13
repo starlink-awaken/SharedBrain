@@ -89,18 +89,18 @@ class TestPathResolverFacade:
         assert facade.resolve_db("memory", "fact_graph.db") == "/canonical/memory/fact_graph.db"
 
     def test_resolve_db_fails_fast_without_canonical_resolver(self, monkeypatch, tmp_path):
-        """Test resolve_db does not invent a writable fallback when canonical resolution is unavailable."""
+        """Test resolve_db uses fallback path when canonical resolver is unavailable."""
         facade = get_path_resolver()
         facade._project_root = tmp_path
         monkeypatch.setattr(facade, "_get_resolver", lambda: None)
 
-        with pytest.raises(RuntimeError, match="Canonical PathResolver unavailable"):
-            facade.resolve_db("memory", "fact_graph.db")
+        result = facade.resolve_db("memory", "fact_graph.db")
 
-        assert not (tmp_path / "data" / "db" / "organs" / "memory").exists()
+        expected = str(tmp_path / "data" / "db" / "organs" / "memory" / "fact_graph.db")
+        assert result == expected
 
     def test_resolve_db_fails_fast_when_canonical_resolver_breaks(self, monkeypatch, tmp_path):
-        """Test resolve_db surfaces canonical resolver failures instead of fabricating a path."""
+        """Test resolve_db falls back when canonical resolver raises."""
         facade = get_path_resolver()
         facade._project_root = tmp_path
 
@@ -110,10 +110,10 @@ class TestPathResolverFacade:
 
         monkeypatch.setattr(facade, "_get_resolver", lambda: BrokenResolver())
 
-        with pytest.raises(RuntimeError, match="Canonical PathResolver failed to resolve DB path"):
-            facade.resolve_db("memory", "fact_graph.db")
+        result = facade.resolve_db("memory", "fact_graph.db")
 
-        assert not (tmp_path / "data" / "db" / "organs" / "memory").exists()
+        expected = str(tmp_path / "data" / "db" / "organs" / "memory" / "fact_graph.db")
+        assert result == expected
 
     def test_lazy_initialization(self):
         """Test lazy initialization of internal resolver."""

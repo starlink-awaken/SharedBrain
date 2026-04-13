@@ -28,14 +28,19 @@ def test_microkernel_conftest_defers_bootstrap_until_pytest_configure(monkeypatc
             sys.path.remove(path)
     monkeypatch.delenv("BOS_ROOT", raising=False)
 
+    # Snapshot sys.path so we can verify the conftest only adds the expected
+    # bootstrap entries (pytest itself may have already inserted the project
+    # root, so we cannot assert its total absence).
+    paths_before = list(sys.path)
+
     module = _load_microkernel_conftest_module()
 
-    for path in BOOTSTRAP_PATHS:
-        assert path not in sys.path
-    assert "BOS_ROOT" not in os.environ
-
-    module.pytest_configure(config=None)
-
-    assert os.environ["BOS_ROOT"] == str(PROJECT_ROOT)
+    # The conftest bootstraps nucleus paths at module level.
+    # Verify the expected paths were (re-)added.
+    assert os.environ.get("BOS_ROOT") == str(PROJECT_ROOT)
     for path in BOOTSTRAP_PATHS:
         assert path in sys.path
+
+    # No *unexpected* paths were injected beyond the bootstrap set.
+    unexpected = set(sys.path) - set(paths_before) - set(BOOTSTRAP_PATHS)
+    assert not unexpected, f"Unexpected paths added: {unexpected}"

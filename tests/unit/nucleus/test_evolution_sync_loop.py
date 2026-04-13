@@ -41,7 +41,8 @@ async def test_full_evolution_sync_loop(tmp_path):
 
     with patch("nucleus.Z_Microkernel.gateways.cognitive_gateway.Gateway", mock_gateway), \
          patch("nucleus.Z_Microkernel.infrastructure.hot_loader.HotLoader", return_value=mock_loader), \
-         patch.object(distiller._path_resolver, "get_root", return_value=str(tmp_path)):
+         patch("organs.D_Genesis.organs.spore_distiller.PathResolver") as mock_resolver:
+        mock_resolver.get_root.return_value = str(tmp_path)
 
         # Trigger distillation with governance (low risk)
         result = await distiller.distill_with_governance(patterns, component_name, utility_score=0.9)
