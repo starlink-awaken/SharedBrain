@@ -5,7 +5,7 @@ SHELL := /bin/bash
 # SharedBrain B-OS — Developer Commands
 # ============================================================================
 
-.PHONY: help install install-dev test test-unit test-integration lint format type-check audit clean docs docker-build docker-up docker-down pulse
+.PHONY: help install install-dev test test-unit test-integration lint lint-ci format type-check audit clean docs docker-build docker-up docker-down pulse
 
 help: ## Show this help message
 	@echo "SharedBrain B-OS v8.0.0-OMEGA — Developer Commands"
@@ -33,8 +33,11 @@ test-coverage: ## Run tests with coverage report
 	python3 -m pytest tests/unit/ --cov=bin --cov=nucleus --cov=organs --cov-report=html --cov-report=term-missing --timeout=60 --override-ini="addopts="
 
 # --- Code Quality ---
-lint: ## Run ruff linter
+lint: ## Run ruff linter (advisory)
 	ruff check . 2>&1 | grep -v E902
+
+lint-ci: ## Run ruff linter as CI gate (fails on findings in core paths)
+	ruff check bin/ nucleus/ organs/ --select E,W,F,I,B,C4,UP,BLE --ignore E501,E402,E701,F821,F401,F822 --exclude '*/growth/*' 2>&1 | grep -v E902
 
 format: ## Format code with ruff
 	ruff format .
