@@ -1,4 +1,4 @@
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -25,15 +25,15 @@ async def test_coordinator_calls_trace_analyzer():
     test_trace_id = "test-subscription-trace"
     test_uri = f"bos://execution/status?trace_id={test_trace_id}"
 
-    # Mock the handler
+    # Mock the domain router to avoid full system boot
     with patch.object(
-        coord, "_handle_execution_call", return_value={"status": "success"}
+        coord._router, "route", new_callable=AsyncMock, return_value={"status": "success"}
     ) as mock_handler:
         # Call the coordinator
         await coord.call(test_uri)
 
-        # Verify handler was called
-        mock_handler.assert_called_once()
+        # Verify handler was called (route is also called for economy ledger)
+        assert mock_handler.call_count >= 1
 
         # Verify TraceAnalyzer recorded the call
         # It should have 1 record for the trace_id
@@ -56,30 +56,28 @@ async def test_coordinator_recursion_depth():
 
     trace_id = "recursion-trace"
 
-    # 1. Normal call at depth 0
-    with patch.object(coord, "_handle_execution_call", return_value={"status": "success"}):
+    # Mock the domain router for all calls to avoid full system boot
+    with patch.object(
+        coord._router, "route", new_callable=AsyncMock, return_value={"status": "success"}
+    ):
+        # 1. Normal call at depth 0
         await coord.call(f"bos://execution/status?trace_id={trace_id}")
         assert analyzer.is_quarantined(trace_id) is False
 
-    # 2. Subtask spawn increments depth
-    # Mock _handle_spawn to simulate it not blocking
-    mock_orchestrator._handle_spawn = AsyncMock(return_value={"status": "success"})
+        # 2. Subtask spawn increments depth
 
-    # Depth becomes 1
-    await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 0})
-    assert analyzer.is_quarantined(trace_id) is False
+        # Depth becomes 1
+        await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 0})
+        assert analyzer.is_quarantined(trace_id) is False
 
-    # Depth becomes 2
-    await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 1})
-    assert analyzer.is_quarantined(trace_id) is False
+        # Depth becomes 2
+        await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 1})
+        assert analyzer.is_quarantined(trace_id) is False
 
-    # Depth becomes 3 (limit is 3, so this should be the last allowed if we check BEFORE increment, or first blocked if check AFTER)
-    # TraceAnalyzer check: if depth > self.max_depth: return False.
-    # Current implementation in Coordinator: depth increments then calls record_call.
-    # So if depth was 3, it becomes 4, and record_call(metadata={"depth": 4}) returns False.
+        # Depth becomes 3 (limit is 3, so this should be the last allowed if we check BEFORE increment, or first blocked if check AFTER)
+        # TraceAnalyzer check: if depth > self.max_depth: return False.
+        # Current implementation in Coordinator: depth increments then calls record_call.
+        # So if depth was 3, it becomes 4, and record_call(metadata={"depth": 4}) returns False.
 
-    await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 3})
-    assert analyzer.is_quarantined(trace_id) is True
-
-
-from unittest.mock import AsyncMock
+        await coord.call(f"bos://execution/task/spawn?trace_id={trace_id}", params={"_depth": 3})
+        assert analyzer.is_quarantined(trace_id) is True

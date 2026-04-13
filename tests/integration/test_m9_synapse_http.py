@@ -134,7 +134,7 @@ class TestSynapseMCPEndpoints:
         fake_response = {"node_id": "test-node-001", "status": "ok"}
         with (
             patch.object(mcp_mod, "_get_synapse_link", return_value=mock_link),
-            patch.object(mcp_mod, "synapse_hello_handler", return_value=fake_response),
+            patch.object(mcp_mod, "synapse_hello_handler", return_value=fake_response, create=True),
         ):
             result = handler._tool_synapse_hello({})
 
