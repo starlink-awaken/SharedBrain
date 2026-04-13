@@ -85,7 +85,7 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
     # ------------------------------------------------------------------
 
     def _init_db(self) -> None:
-        self._provider.execute(
+        self._provider.execute_write(
             """
             CREATE TABLE IF NOT EXISTS role_states (
                 role_id    TEXT PRIMARY KEY,
@@ -109,7 +109,7 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
         now = self._now()
         state_json = json.dumps(state, default=str)
         with self._lock:
-            self._provider.execute(
+            self._provider.execute_write(
                 """
                 INSERT INTO role_states (role_id, state_json, created_at, updated_at)
                 VALUES (?, ?, ?, ?)
@@ -131,7 +131,7 @@ class SQLiteRoleStateStore(RoleRuntimeStateStorage, BaseMembrane):
     def delete_state(self, role_id: str) -> bool:
         """Remove the stored state for *role_id*. Returns ``True`` if deleted."""
         with self._lock:
-            res = self._provider.execute("DELETE FROM role_states WHERE role_id = ?", (role_id,))
+            res = self._provider.execute_write("DELETE FROM role_states WHERE role_id = ?", (role_id,))
         return res.rowcount > 0
 
     def list_states(self) -> list[str]:
