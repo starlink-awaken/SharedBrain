@@ -56,11 +56,12 @@ Summary: 'ArchetypeLoader: 读取 Z-Spore 原型库，提供 Layer 0 基因记�
 
 _log = logging.getLogger(__name__)
 
-# Use centralized path resolver
+# Use centralized path resolver (lazy to avoid module-level descriptor failures)
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
-_PROJECT_ROOT = ProjectPaths.ROOT
-_ARCHETYPES_ROOT = _PROJECT_ROOT / "nucleus" / "Z-Spore" / "archetypes"
+
+def _get_archetypes_root() -> Path:
+    return ProjectPaths.ROOT / "nucleus" / "Z-Spore" / "archetypes"
 
 
 def _parse_yaml_frontmatter(content: str) -> dict[str, Any]:
@@ -90,7 +91,7 @@ class ArchetypeLoader(BaseMembrane):
 
     def __init__(self, archetypes_root: Path | None = None, max_cache_size: int = 100):
         super().__init__(metadata_path="organs/D-Memory/organs/archetype_loader.py")
-        self._root = archetypes_root or _ARCHETYPES_ROOT
+        self._root = archetypes_root or _get_archetypes_root()
         # LRU缓存：使用OrderedDict实现LRU淘汰
         self._cache = collections.OrderedDict()
         self._max_cache_size = max_cache_size
