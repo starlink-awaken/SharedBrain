@@ -66,5 +66,5 @@ class GenePackage:
                 metadata=payload["metadata"],
                 checksum=payload["checksum"]
             )
-        except Exception as e:
+        except (zlib.error, UnicodeDecodeError, json.JSONDecodeError, KeyError) as e:
             raise ValueError(f"Failed to deserialize GenePackage: {e}")
