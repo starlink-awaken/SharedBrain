@@ -74,10 +74,6 @@ class NectarPaymentBridge:
                 return False
 
             # 2. 奖励发送者
-            # 获取当前最新的全局余额
-            current_global_balance = self._ledger.get_balance()
-            new_global_balance = current_global_balance + amount
-
             # 直接注入一条正向流水给发送者，同时增加全局余额
             self._ledger._handle_consume({
                 "agent_id": sender_id,

@@ -214,7 +214,6 @@ class TestMailAPIRoutes:
 
         # Insert test data
         with sqlite3.connect(temp_db_paths["mail"]) as conn:
-            now = time.time()
             today_start = time.mktime(time.strptime(time.strftime("%Y-%m-%d"), "%Y-%m-%d"))
 
             for i in range(10):
@@ -269,7 +268,7 @@ class TestMailAPIRoutes:
         api = api_with_data
 
         work_result = await api.get_mail_today(category="work")
-        personal_result = await api.get_mail_today(category="personal")
+        await api.get_mail_today(category="personal")
 
         # All work emails should be work category
         for email in work_result["emails"]:

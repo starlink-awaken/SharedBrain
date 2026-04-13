@@ -117,11 +117,6 @@ def test_select_winner_empty_bids(auctioneer):
 
 def test_select_winner_no_eligible_exploration(auctioneer):
     """Verify fallback to standard path if no eligible exploration nodes."""
-    bids = [
-        {"node_id": "node-best", "reputation": 0.9, "bid_price": 10.0, "capability_match": 1.0},
-        {"node_id": "node-bad", "reputation": 0.2, "bid_price": 5.0, "capability_match": 0.5},
-    ]
-
     # Mock random.random to return < 0.05 (epsilon path)
     with patch("random.random", return_value=0.01):
         # Filtered list for exploration would be empty if we only had node-bad

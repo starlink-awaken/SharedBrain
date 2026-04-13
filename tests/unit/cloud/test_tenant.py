@@ -316,7 +316,7 @@ class TestTenantManager:
 
     async def test_list_active_tenants(self, tenant_manager):
         """测试列出活跃租户"""
-        active = await tenant_manager.create_tenant(name="Active")
+        await tenant_manager.create_tenant(name="Active")
         inactive = await tenant_manager.create_tenant(name="Inactive")
         await tenant_manager.update_tenant(inactive.tenant_id, is_active=False)
 

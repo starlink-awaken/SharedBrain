@@ -16,9 +16,9 @@ from organs.D_Economy.organs.nectar_payment_bridge import NectarPaymentBridge
 @pytest.fixture
 def ledger():
     # Use in-memory DB for tests
-    l = EnergyLedger(db_path=":memory:")
-    l.initialize(initial_balance=1000.0, force=True)
-    return l
+    ledger = EnergyLedger(db_path=":memory:")
+    ledger.initialize(initial_balance=1000.0, force=True)
+    return ledger
 
 @pytest.fixture
 def bridge(ledger):

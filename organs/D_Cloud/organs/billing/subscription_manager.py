@@ -254,7 +254,7 @@ class SubscriptionManager:
             return current
 
         # 取消Stripe订阅
-        stripe_sub = self.stripe.cancel_subscription(
+        self.stripe.cancel_subscription(
             current.subscription_id,
             at_period_end=at_period_end
         )

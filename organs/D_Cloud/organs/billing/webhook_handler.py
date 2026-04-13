@@ -223,7 +223,6 @@ class WebhookHandler:
         - 更新配额
         """
         subscription = event.data
-        customer_id = subscription.get("customer")
         status = subscription.get("status")
 
         # TODO: 实现状态同步逻辑

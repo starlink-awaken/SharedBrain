@@ -355,7 +355,7 @@ class DatabaseIndexManager:
 
     def _create_indexes(self) -> None:
         with sqlite3.connect(self._db_path) as conn:
-            for table, indexes in self.INDEXES.items():
+            for _table, indexes in self.INDEXES.items():
                 for index_name, create_sql in indexes:
                     try:
                         conn.execute(create_sql)

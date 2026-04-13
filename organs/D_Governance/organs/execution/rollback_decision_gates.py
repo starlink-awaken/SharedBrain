@@ -71,7 +71,7 @@ class RollbackDecisionGates(BaseMembrane):
 
     def evaluate_all(self, metrics: dict[str, float]) -> list[RollbackDecision]:
         decisions: list[RollbackDecision] = []
-        for gate_id, gate in self._gates.items():
+        for gate_id, _gate in self._gates.items():
             if gate_id in metrics:
                 decision = self.evaluate_gate(gate_id, metrics[gate_id])
                 decisions.append(decision)
