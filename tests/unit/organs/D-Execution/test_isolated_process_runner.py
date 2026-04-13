@@ -8,6 +8,7 @@ Layer: L3
 ---
 """
 import os
+from concurrent.futures.process import BrokenProcessPool
 
 import pytest
 
@@ -58,6 +59,6 @@ def test_shutdown_logic(runner):
     """Verify that shutdown can be called."""
     runner.shutdown()
     # After shutdown, submitting should raise RuntimeError (Standard behavior)
-    with pytest.raises(Exception): # ProcessPoolExecutor raises broken process pool or similar
+    with pytest.raises((RuntimeError, BrokenProcessPool)):  # ProcessPoolExecutor raises broken process pool or similar
         import asyncio
         asyncio.run(runner.run_isolated(sync_task, 1))

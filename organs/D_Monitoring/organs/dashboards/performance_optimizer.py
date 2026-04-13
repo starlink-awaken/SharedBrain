@@ -150,7 +150,7 @@ class PerformanceOptimizer:
             ]
             completed = await asyncio.gather(*tasks, return_exceptions=True)
 
-            for (name, _), result in zip(collectors, completed):
+            for (name, _), result in zip(collectors, completed, strict=False):
                 if not isinstance(result, Exception):
                     results[name] = result
 

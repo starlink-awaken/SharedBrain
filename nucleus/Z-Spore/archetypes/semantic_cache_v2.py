@@ -163,7 +163,7 @@ class SemanticCacheV2(SemanticCache):
         """Calculate cosine similarity between two vectors."""
         if not _HAS_NUMPY:
             # Pure Python implementation
-            dot_product = sum(x * y for x, y in zip(a, b))
+            dot_product = sum(x * y for x, y in zip(a, b, strict=True))
             norm_a = sum(x * x for x in a) ** 0.5
             norm_b = sum(x * x for x in b) ** 0.5
 
