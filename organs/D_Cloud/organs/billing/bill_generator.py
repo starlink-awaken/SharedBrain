@@ -15,10 +15,8 @@ Keywords: [billing, invoice, generation, storage]
 
 import json
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal
-from pathlib import Path
-from typing import Any, Dict, List, Optional
 
 from .models import (
     Bill,

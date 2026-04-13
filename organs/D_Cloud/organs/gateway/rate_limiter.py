@@ -24,7 +24,6 @@ import logging
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Dict
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

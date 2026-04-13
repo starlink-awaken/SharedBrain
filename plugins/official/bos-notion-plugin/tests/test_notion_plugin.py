@@ -2,7 +2,6 @@
 
 from unittest.mock import Mock, patch
 
-import pytest
 from bos_notion_plugin import NotionPlugin
 
 

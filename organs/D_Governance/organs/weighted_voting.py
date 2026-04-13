@@ -11,7 +11,6 @@ Keywords: [voting, weighted, governance, stake]
 """加权投票模块 - 基于权重的投票系统"""
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional
 
 
 @dataclass

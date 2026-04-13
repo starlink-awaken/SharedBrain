@@ -15,13 +15,12 @@ ML Anomaly Detector - 机器学习异常检测器
 
 from __future__ import annotations
 
-import json
 import logging
 import pickle
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 from sklearn.ensemble import IsolationForest

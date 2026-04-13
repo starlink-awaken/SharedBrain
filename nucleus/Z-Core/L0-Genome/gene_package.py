@@ -11,12 +11,11 @@ Summary: 'GenePackage: The P2P container for B-OS logic exchange.'
 
 from __future__ import annotations
 
-import base64
 import hashlib
 import json
 import zlib
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 @dataclass
@@ -67,4 +66,4 @@ class GenePackage:
                 checksum=payload["checksum"]
             )
         except (zlib.error, UnicodeDecodeError, json.JSONDecodeError, KeyError) as e:
-            raise ValueError(f"Failed to deserialize GenePackage: {e}")
+            raise ValueError(f"Failed to deserialize GenePackage: {e}") from e

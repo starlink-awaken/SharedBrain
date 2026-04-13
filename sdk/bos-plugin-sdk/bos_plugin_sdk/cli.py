@@ -671,7 +671,7 @@ def validate() -> None:
                 py_compile.compile(py_file, doraise=True)
             except py_compile.PyCompileError as e:
                 click.echo(f"✗ Syntax error in {py_file}: {e}", err=True)
-                raise click.Abort()
+                raise click.Abort() from e
 
     click.echo(click.style("✓ Plugin validation passed!", fg="green"))
 

@@ -26,7 +26,6 @@ import pytest
 from organs.D_Genesis.organs.auto_deployer import (
     AutoDeployer,
     DeploymentPolicy,
-    DeploymentResult,
 )
 
 

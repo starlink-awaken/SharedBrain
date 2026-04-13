@@ -17,7 +17,7 @@ Keywords: [pricing, billing, tiers, cost, calculation]
 
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any, Dict, Optional
+from typing import Any
 
 from .models import Bill, BillLineItem, BillStatus, PricingTier, TierType, UsageReport
 

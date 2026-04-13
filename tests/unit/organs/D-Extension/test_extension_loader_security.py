@@ -12,7 +12,6 @@ Authority: tests/AGENTS.md
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from organs.D_Extension.organs.core import extension_loader as loader_module
 from organs.D_Immunity.organs.extension_security_validator import (

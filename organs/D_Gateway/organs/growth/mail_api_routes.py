@@ -954,7 +954,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             )
             return JSONResponse(content=result)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     @router.get("/search")
     async def search_emails(
@@ -973,7 +973,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             )
             return JSONResponse(content=result)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     @router.get("/thread/{thread_id}")
     async def get_thread(
@@ -994,7 +994,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
         except HTTPException:
             raise
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     @router.get("/updates")
     async def get_updates(
@@ -1005,7 +1005,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             result = await api.get_incremental_updates(since_timestamp=since)
             return JSONResponse(content=result)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     @router.post("/cache/invalidate")
     async def invalidate_cache(
@@ -1017,7 +1017,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             result = await api.invalidate_mail_cache(scope=scope, thread_id=thread_id)
             return JSONResponse(content=result)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     @router.get("/cache/stats")
     async def get_cache_stats():
@@ -1026,7 +1026,7 @@ def create_mail_router(api: MailAPIRoutes | None = None) -> Any:
             result = await api.get_cache_stats()
             return JSONResponse(content=result)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     return router
 

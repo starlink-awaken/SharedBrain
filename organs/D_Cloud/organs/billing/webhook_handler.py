@@ -28,11 +28,11 @@ import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from enum import Enum, StrEnum
+from typing import Any
 
 
-class StripeEventType(str, Enum):
+class StripeEventType(StrEnum):
     """Stripe事件类型"""
     # 支付相关
     PAYMENT_INTENT_SUCCEEDED = "payment_intent.succeeded"

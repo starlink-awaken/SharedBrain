@@ -21,11 +21,11 @@ from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from enum import Enum, StrEnum
+from typing import Any
 
 
-class FederationEventType(str, Enum):
+class FederationEventType(StrEnum):
     """联邦事件类型"""
     HEARTBEAT = "heartbeat"
     STATE_SYNC = "state_sync"

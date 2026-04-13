@@ -12,11 +12,10 @@ Summary: Config patch executor - updates configuration files
 from __future__ import annotations
 
 import json
-import os
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 import yaml
 

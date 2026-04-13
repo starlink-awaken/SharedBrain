@@ -18,23 +18,22 @@ FamilyHiveNetwork - 联邦网络管理器
 from __future__ import annotations
 
 import asyncio
-import json
 import uuid
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from enum import Enum
-from typing import Any, Dict, List, Optional, Set
+from enum import Enum, StrEnum
+from typing import Any
 
 
-class NodeRole(str, Enum):
+class NodeRole(StrEnum):
     """节点角色"""
     PRIMARY = "primary"       # 主节点
     SECONDARY = "secondary"   # 从节点
     OBSERVER = "observer"     # 观察者（只读）
 
 
-class NodeStatus(str, Enum):
+class NodeStatus(StrEnum):
     """节点状态"""
     ONLINE = "online"
     OFFLINE = "offline"

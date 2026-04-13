@@ -18,18 +18,18 @@ Keywords: [billing, models, dataclass, usage, bill]
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from enum import Enum, StrEnum
+from typing import Any
 
 
-class ResourceType(str, Enum):
+class ResourceType(StrEnum):
     """资源类型"""
     COMPUTE = "compute"
     STORAGE = "storage"
     API = "api"
 
 
-class BillStatus(str, Enum):
+class BillStatus(StrEnum):
     """账单状态"""
     DRAFT = "draft"
     ISSUED = "issued"
@@ -38,7 +38,7 @@ class BillStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class TierType(str, Enum):
+class TierType(StrEnum):
     """套餐类型"""
     FREE = "free"
     PRO = "pro"

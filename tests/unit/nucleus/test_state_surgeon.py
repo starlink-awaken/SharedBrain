@@ -7,7 +7,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
-import pytest
 
 from nucleus.Z_Microkernel.infrastructure.instance_surgeon import InstanceSurgeon
 

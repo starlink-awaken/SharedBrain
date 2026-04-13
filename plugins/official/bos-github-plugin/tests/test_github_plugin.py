@@ -2,7 +2,6 @@
 
 from unittest.mock import Mock, patch
 
-import pytest
 from bos_github_plugin import GitHubPlugin
 
 

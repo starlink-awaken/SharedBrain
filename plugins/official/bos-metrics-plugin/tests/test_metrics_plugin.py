@@ -1,8 +1,7 @@
 """Tests for Metrics plugin."""
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
-import pytest
 from bos_metrics_plugin import MetricsPlugin
 
 

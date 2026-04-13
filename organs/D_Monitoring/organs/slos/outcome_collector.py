@@ -19,13 +19,13 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from enum import Enum, StrEnum
+from typing import Any
 
 
-class OutcomeStatus(str, Enum):
+class OutcomeStatus(StrEnum):
     """结果状态"""
     SUCCESS = "success"
     PARTIAL = "partial"  # 部分成功
@@ -34,7 +34,7 @@ class OutcomeStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class OutcomeCategory(str, Enum):
+class OutcomeCategory(StrEnum):
     """结果类别"""
     TASK_EXECUTION = "task_execution"
     GOVERNANCE_DECISION = "governance_decision"
