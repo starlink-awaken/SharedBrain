@@ -261,7 +261,7 @@ class CycleRunner:
                     else:
                         callback(plan, result)
                         _log.info("[CycleRunner] Gate callback invoked for phase %d (passed=%s)", plan.phase_number, passed)
-                except Exception as e:
+                except (ValueError, TypeError, RuntimeError) as e:
                     _log.warning("[CycleRunner] Gate callback failed: %s", e)
 
         return result

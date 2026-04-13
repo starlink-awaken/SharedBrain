@@ -46,7 +46,7 @@ class OutcomeCategory(str, Enum):
 @dataclass
 class Outcome:
     """执行结果记录
-    
+
     自进化引擎的核心数据单元，记录一次执行/决策的完整上下文
     """
     outcome_id: str
@@ -77,7 +77,7 @@ class Outcome:
 
 class OutcomeCollector:
     """结果收集器
-    
+
     收集和存储Outcome，支持：
     - 实时收集
     - 批量查询
@@ -86,7 +86,7 @@ class OutcomeCollector:
 
     def __init__(self, db_path: str = "./outcomes.db"):
         """初始化收集器
-        
+
         Args:
             db_path: SQLite数据库路径
         """
@@ -126,17 +126,17 @@ class OutcomeCollector:
 
     def record(self, outcome: Outcome) -> bool:
         """记录结果
-        
+
         Args:
             outcome: 要记录的结果
-            
+
         Returns:
             是否成功记录
         """
         try:
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
-                    """INSERT INTO outcomes 
+                    """INSERT INTO outcomes
                        (outcome_id, category, action, agent_id, tenant_id, status,
                         result, context, duration_ms, resource_usage, user_feedback,
                         feedback_score, timestamp, metadata)
@@ -160,7 +160,7 @@ class OutcomeCollector:
                 )
                 conn.commit()
             return True
-        except Exception as e:
+        except (sqlite3.Error, TypeError) as e:
             print(f"Failed to record outcome: {e}")
             return False
 
@@ -176,7 +176,7 @@ class OutcomeCollector:
         offset: int = 0
     ) -> list[Outcome]:
         """查询结果
-        
+
         Args:
             tenant_id: 按租户过滤
             agent_id: 按Agent过滤
@@ -186,7 +186,7 @@ class OutcomeCollector:
             until: 结束时间
             limit: 返回数量限制
             offset: 分页偏移
-            
+
         Returns:
             匹配的结果列表
         """
@@ -217,7 +217,7 @@ class OutcomeCollector:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(
-                f"""SELECT * FROM outcomes 
+                f"""SELECT * FROM outcomes
                    WHERE {where_clause}
                    ORDER BY timestamp DESC
                    LIMIT ? OFFSET ?""",
@@ -233,7 +233,7 @@ class OutcomeCollector:
         since: datetime | None = None
     ) -> dict[str, Any]:
         """获取统计信息
-        
+
         Returns:
             统计信息字典
         """
@@ -258,8 +258,8 @@ class OutcomeCollector:
 
             # 状态分布
             status_dist = conn.execute(
-                f"""SELECT status, COUNT(*) as count 
-                    FROM outcomes 
+                f"""SELECT status, COUNT(*) as count
+                    FROM outcomes
                     WHERE {where_clause}
                     GROUP BY status""",
                 params
@@ -293,7 +293,7 @@ class OutcomeCollector:
         score: int | None = None
     ) -> bool:
         """添加用户反馈
-        
+
         Args:
             outcome_id: 结果ID
             feedback: 反馈文本
@@ -307,7 +307,7 @@ class OutcomeCollector:
                 )
                 conn.commit()
             return True
-        except Exception as e:
+        except (sqlite3.Error, TypeError) as e:
             print(f"Failed to add feedback: {e}")
             return False
 

@@ -451,7 +451,7 @@ class FederationHealer:
             nonlocal result, error
             try:
                 result = asyncio.run(self._apply_patch_locally_async(patch))
-            except BaseException as exc:  # pragma: no cover - defensive bridge
+            except BaseException as exc:  # noqa: BLE001 - defensive bridge for asyncio.run in thread
                 error = exc
 
         thread = threading.Thread(target=_runner, daemon=True)
@@ -497,7 +497,7 @@ class FederationHealer:
 
             return result
 
-        except Exception as exc:
+        except (OSError, ValueError, RuntimeError) as exc:
             error_msg = f"Patch application failed: {str(exc)}"
             _log.exception("Exception applying patch %s", patch.id)
             return ApplyResult(success=False, action_taken="exception", error=error_msg)

@@ -66,13 +66,13 @@ class WebhookEvent:
 
 class WebhookHandler:
     """Stripe Webhook处理器
-    
+
     验证webhook签名，分发事件到对应的处理函数
     """
 
     def __init__(self, webhook_secret: str | None = None):
         """初始化Webhook处理器
-        
+
         Args:
             webhook_secret: Stripe webhook签名密钥
         """
@@ -85,7 +85,7 @@ class WebhookHandler:
         handler: Callable[[WebhookEvent], None]
     ) -> None:
         """注册事件处理器
-        
+
         Args:
             event_type: 要监听的事件类型
             handler: 处理函数，接收WebhookEvent参数
@@ -100,11 +100,11 @@ class WebhookHandler:
         signature: str
     ) -> bool:
         """验证Stripe webhook签名
-        
+
         Args:
             payload: 请求body（原始字符串）
             signature: Stripe-Signature header值
-            
+
         Returns:
             签名是否有效
         """
@@ -127,7 +127,7 @@ class WebhookHandler:
 
             # 比较签名（防止时序攻击）
             return hmac.compare_digest(signature_hash, expected_signature)
-        except Exception:
+        except (ValueError, TypeError):
             return False
 
     def handle_event(
@@ -136,14 +136,14 @@ class WebhookHandler:
         signature: str
     ) -> dict[str, Any]:
         """处理webhook事件
-        
+
         Args:
             payload: 请求body
             signature: Stripe-Signature header
-            
+
         Returns:
             处理结果
-            
+
         Raises:
             ValueError: 签名验证失败
         """
@@ -169,7 +169,7 @@ class WebhookHandler:
             try:
                 handler(event)
                 results.append({"handler": handler.__name__, "status": "success"})
-            except Exception as e:
+            except (OSError, ValueError, RuntimeError, KeyError) as e:
                 results.append({
                     "handler": handler.__name__,
                     "status": "error",
@@ -202,7 +202,7 @@ class WebhookHandler:
 
     def _handle_payment_failed(self, event: WebhookEvent) -> None:
         """处理支付失败
-        
+
         - 通知客户
         - 标记订阅为past_due
         - 触发恢复流程
@@ -218,7 +218,7 @@ class WebhookHandler:
 
     def _handle_subscription_updated(self, event: WebhookEvent) -> None:
         """处理订阅更新
-        
+
         - 同步订阅状态到B-OS
         - 更新配额
         """
@@ -231,7 +231,7 @@ class WebhookHandler:
 
     def _handle_subscription_deleted(self, event: WebhookEvent) -> None:
         """处理订阅删除
-        
+
         - 降级至免费套餐
         - 清理资源
         """
@@ -245,7 +245,7 @@ class WebhookHandler:
 
     def _parse_signature_header(self, signature: str) -> tuple:
         """解析Stripe签名头
-        
+
         Returns:
             (timestamp, signature_hash)
         """
@@ -280,7 +280,7 @@ handler.setup_default_handlers()
 async def stripe_webhook(request: Request):
     payload = await request.body()
     signature = request.headers.get("stripe-signature")
-    
+
     try:
         result = handler.handle_event(payload.decode(), signature)
         return result

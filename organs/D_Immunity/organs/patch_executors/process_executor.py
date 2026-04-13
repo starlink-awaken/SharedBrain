@@ -25,9 +25,9 @@ from .base import BackupResult, ExecuteResult, PatchExecutor, RollbackResult
 
 class ProcessExecutor(PatchExecutor):
     """进程执行器
-    
+
     用于重启系统组件和进程，支持优雅重启和强制终止。
-    
+
     Example:
         >>> executor = ProcessExecutor()
         >>> result = await executor.execute({
@@ -79,7 +79,7 @@ class ProcessExecutor(PatchExecutor):
                 original_state=backup_state
             )
 
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             return BackupResult(
                 success=False,
                 backup_id="",
@@ -151,7 +151,7 @@ class ProcessExecutor(PatchExecutor):
                 output=f"Killed PIDs: {killed_pids}"
             )
 
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             return ExecuteResult(
                 success=False,
                 action_taken="restart",
@@ -185,7 +185,7 @@ class ProcessExecutor(PatchExecutor):
                             " ".join(cmdline) if isinstance(cmdline, list) else cmdline
                         )
                         restarted.append(proc_info.get("pid"))
-                    except Exception as e:
+                    except (OSError, ValueError, RuntimeError) as e:
                         failed.append(f"{proc_info.get('pid')}: {str(e)}")
 
             success = len(restarted) > 0 or len(processes) == 0
@@ -196,7 +196,7 @@ class ProcessExecutor(PatchExecutor):
                 error=f"Failed to restart: {failed}" if failed else None
             )
 
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             return RollbackResult(
                 success=False,
                 rollback_id=backup.backup_id,
@@ -283,7 +283,7 @@ class ProcessExecutor(PatchExecutor):
                 output=f"Process started with PID: {proc.pid}"
             )
 
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             return ExecuteResult(
                 success=False,
                 action_taken=f"start {name}",

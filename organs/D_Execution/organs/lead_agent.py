@@ -82,7 +82,7 @@ class LeadAgent(BaseMembrane):
                 wisdom_lines = [f"- From {a['node_id']}: {a['fact']} (Relevance: {a['relevance_score']:.2f})"
                                for a in associations]
                 swarm_wisdom = "\n### SWARM WISDOM (Lessons from Neighbors):\n" + "\n".join(wisdom_lines)
-        except Exception as e:
+        except (OSError, ConnectionError, TimeoutError, ValueError) as e:
             _log.debug("⚠️ [LeadAgent] Swarm association failed or timed out: %s", e)
 
         prompt = (

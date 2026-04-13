@@ -57,9 +57,9 @@ class RaftNodeState:
 
 class RaftConfigManager(BaseMembrane):
     """Raft配置管理器
-    
+
     使用Raft算法实现配置变更的分布式共识。
-    
+
     Example:
         >>> manager = RaftConfigManager(node_id="node-1", peers=["node-2", "node-3"])
         >>> await manager.start()
@@ -110,7 +110,7 @@ class RaftConfigManager(BaseMembrane):
             try:
                 with open(self._config_file) as f:
                     self._config = json.load(f)
-            except Exception as e:
+            except (OSError, json.JSONDecodeError, ValueError) as e:
                 logger.error(f"Failed to load config: {e}")
                 self._config = {}
 
@@ -119,7 +119,7 @@ class RaftConfigManager(BaseMembrane):
         try:
             with open(self._config_file, 'w') as f:
                 json.dump(self._config, f, indent=2)
-        except Exception as e:
+        except (OSError, TypeError) as e:
             logger.error(f"Failed to save config: {e}")
 
     async def start(self) -> None:
@@ -157,12 +157,12 @@ class RaftConfigManager(BaseMembrane):
 
     async def propose_config_change(self, config_update: dict[str, Any]) -> bool:
         """提议配置变更
-        
+
         只有Leader可以接受配置变更提议。
-        
+
         Args:
             config_update: 配置更新内容
-            
+
         Returns:
             bool: 是否成功提交
         """
@@ -342,7 +342,7 @@ class RaftConfigManager(BaseMembrane):
             for callback in self._config_change_callbacks:
                 try:
                     callback(entry.data)
-                except Exception as e:
+                except (ValueError, TypeError, RuntimeError) as e:
                     logger.error(f"Config change callback error: {e}")
 
             logger.info(f"[Raft] Applied config update: {entry.data}")

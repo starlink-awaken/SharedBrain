@@ -22,9 +22,9 @@ from .base import BackupResult, ExecuteResult, PatchExecutor, RollbackResult
 
 class QuarantineExecutor(PatchExecutor):
     """隔离执行器
-    
+
     用于隔离可疑组件，阻止其网络流量和请求处理。
-    
+
     Example:
         >>> executor = QuarantineExecutor()
         >>> result = await executor.execute({
@@ -50,7 +50,7 @@ class QuarantineExecutor(PatchExecutor):
                 with open(self.QUARANTINE_LIST_FILE) as f:
                     data = json.load(f)
                     self._quarantine_list = set(data.get("quarantined", []))
-        except Exception:
+        except (OSError, json.JSONDecodeError, KeyError):
             self._quarantine_list = set()
 
     def _save_quarantine_list(self) -> None:
@@ -61,7 +61,7 @@ class QuarantineExecutor(PatchExecutor):
                     "quarantined": list(self._quarantine_list),
                     "updated": datetime.utcnow().isoformat()
                 }, f, indent=2)
-        except Exception:
+        except (OSError, TypeError):
             pass
 
     async def backup(self, action: dict[str, Any]) -> BackupResult:
@@ -92,7 +92,7 @@ class QuarantineExecutor(PatchExecutor):
                 original_state=backup_state
             )
 
-        except Exception as e:
+        except (ValueError, TypeError, KeyError) as e:
             return BackupResult(
                 success=False,
                 backup_id="",
@@ -144,7 +144,7 @@ class QuarantineExecutor(PatchExecutor):
                 output=f"Component isolated until {release_time.isoformat()}"
             )
 
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             return ExecuteResult(
                 success=False,
                 action_taken="quarantine",
@@ -190,7 +190,7 @@ class QuarantineExecutor(PatchExecutor):
                 error="Component was already quarantined before"
             )
 
-        except Exception as e:
+        except (OSError, ValueError, TypeError) as e:
             return RollbackResult(
                 success=False,
                 rollback_id=backup.backup_id,
@@ -224,7 +224,7 @@ class QuarantineExecutor(PatchExecutor):
                     record["released_at"] = datetime.utcnow().isoformat()
                     with open(record_file, 'w') as f:
                         json.dump(record, f, indent=2)
-                except Exception:
+                except (OSError, json.JSONDecodeError):
                     pass
 
             await self._unblock_component(component)

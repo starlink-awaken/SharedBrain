@@ -39,13 +39,13 @@ class DownsamplingRule:
 
 class StorageOptimizer(BaseMembrane):
     """存储优化器
-    
+
     实现多级降采样策略：
     - 0-7天: 原始数据 (1分钟粒度)
     - 7-30天: 5分钟聚合
     - 30-365天: 1小时聚合
     - >365天: 1天聚合
-    
+
     Example:
         >>> optimizer = StorageOptimizer(db_path="data/monitoring/metrics.db")
         >>> await optimizer.run_optimization()
@@ -74,7 +74,7 @@ class StorageOptimizer(BaseMembrane):
 
     async def run_optimization(self) -> dict[str, Any]:
         """运行存储优化
-        
+
         Returns:
             优化统计信息
         """
@@ -109,7 +109,7 @@ class StorageOptimizer(BaseMembrane):
             logger.info(f"[StorageOptimizer] Saved {self._stats['space_saved_mb']:.2f} MB, "
                        f"deleted {self._stats['rows_deleted']} rows")
 
-        except Exception as e:
+        except (sqlite3.Error, OSError) as e:
             logger.exception("Storage optimization failed")
             self._stats["success"] = False
             self._stats["error"] = str(e)
@@ -173,7 +173,7 @@ class StorageOptimizer(BaseMembrane):
 
                 self._stats["tables_processed"].append(table)
 
-        except Exception as e:
+        except (sqlite3.Error, OSError) as e:
             logger.error(f"Failed to downsample range {start_date} to {end_date}: {e}")
 
     async def _aggregate_metric_window(
@@ -192,8 +192,8 @@ class StorageOptimizer(BaseMembrane):
 
         # 计算聚合
         cursor.execute(f"""
-            SELECT 
-                strftime('%Y-%m-%d %H:%M', datetime(timestamp, 'unixepoch'), 
+            SELECT
+                strftime('%Y-%m-%d %H:%M', datetime(timestamp, 'unixepoch'),
                          '-{interval_minutes} minutes') as window,
                 {self._get_aggregation_sql(aggregation)}(value) as agg_value,
                 MIN(value) as min_value,
@@ -282,7 +282,7 @@ class StorageOptimizer(BaseMembrane):
 
                         self._stats["rows_deleted"] += cursor.rowcount
 
-                except Exception as e:
+                except (sqlite3.Error, OSError) as e:
                     logger.debug(f"Skipping table {table_name}: {e}")
 
     async def _vacuum_database(self) -> None:
@@ -290,7 +290,7 @@ class StorageOptimizer(BaseMembrane):
         try:
             with managed_connection(sqlite3.connect(self.db_path)) as conn:
                 conn.execute("VACUUM")
-        except Exception as e:
+        except (sqlite3.Error, OSError) as e:
             logger.error(f"VACUUM failed: {e}")
 
     def _table_exists(self, table_name: str) -> bool:
@@ -303,14 +303,14 @@ class StorageOptimizer(BaseMembrane):
                     (table_name,)
                 )
                 return cursor.fetchone() is not None
-        except Exception:
+        except (sqlite3.Error, OSError):
             return False
 
     def _get_db_size(self) -> float:
         """获取数据库大小 (MB)"""
         try:
             return self.db_path.stat().st_size / (1024 * 1024)
-        except Exception:
+        except OSError:
             return 0.0
 
     def get_stats(self) -> dict[str, Any]:

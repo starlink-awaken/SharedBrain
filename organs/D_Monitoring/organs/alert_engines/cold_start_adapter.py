@@ -45,12 +45,12 @@ class BaselineSnapshot:
 
 class ColdStartAdapter(BaseMembrane):
     """冷启动适配器
-    
+
     实现基于迁移学习的快速启动：
     1. 从联邦其他节点获取基线数据
     2. 使用迁移基线作为初始值
     3. 渐进式切换到本地基线
-    
+
     Example:
         >>> adapter = ColdStartAdapter(node_id="node-1", peers=["node-2", "node-3"])
         >>> baseline = await adapter.get_baseline("endpoint-1", "latency")
@@ -94,7 +94,7 @@ class ColdStartAdapter(BaseMembrane):
             try:
                 with open(self._local_baseline_file) as f:
                     self._local_baselines = json.load(f)
-            except Exception as e:
+            except (OSError, json.JSONDecodeError, ValueError) as e:
                 logger.error(f"Failed to load local baselines: {e}")
                 self._local_baselines = {}
 
@@ -103,7 +103,7 @@ class ColdStartAdapter(BaseMembrane):
         try:
             with open(self._local_baseline_file, 'w') as f:
                 json.dump(self._local_baselines, f, indent=2)
-        except Exception as e:
+        except (OSError, TypeError) as e:
             logger.error(f"Failed to save local baselines: {e}")
 
     async def get_baseline(
@@ -113,14 +113,14 @@ class ColdStartAdapter(BaseMembrane):
         local_stats: dict[str, Any] | None = None
     ) -> dict[str, Any] | None:
         """获取基线值
-        
+
         优先使用本地基线，如果样本不足则从peers迁移。
-        
+
         Args:
             endpoint: 监控端点
             metric_name: 指标名称
             local_stats: 本地统计信息 (count, mean, std)
-            
+
         Returns:
             基线信息，包含基线值和标准差
         """
@@ -231,7 +231,7 @@ class ColdStartAdapter(BaseMembrane):
         except TimeoutError:
             logger.debug(f"[ColdStart] Timeout querying peer {peer}")
             return None
-        except Exception as e:
+        except (OSError, ConnectionError, RuntimeError) as e:
             logger.debug(f"[ColdStart] Error querying peer {peer}: {e}")
             return None
 

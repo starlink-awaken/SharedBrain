@@ -91,6 +91,6 @@ class NectarPaymentBridge:
                      amount, sender_id, gene_name)
             return True
 
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
             _log.error("❌ [Economy] Payment bridge error: %s", e)
             return False

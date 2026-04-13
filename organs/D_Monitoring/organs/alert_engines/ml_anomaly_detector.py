@@ -43,12 +43,12 @@ class AnomalyPrediction:
 
 class MLAnomalyDetector(BaseMembrane):
     """ML异常检测器
-    
+
     使用Isolation Forest算法检测异常模式，支持：
     - 在线学习
     - 特征工程
     - 模型联邦共享
-    
+
     Example:
         >>> detector = MLAnomalyDetector(endpoint="api-gateway")
         >>> detector.train(historical_data)
@@ -101,7 +101,7 @@ class MLAnomalyDetector(BaseMembrane):
                 with open(self.model_file, 'rb') as f:
                     self.model = pickle.load(f)
                 logger.info(f"[MLDetector] Loaded model for {self.endpoint}")
-            except Exception as e:
+            except (OSError, pickle.UnpicklingError, EOFError) as e:
                 logger.error(f"[MLDetector] Failed to load model: {e}")
                 self.model = None
 
@@ -112,12 +112,12 @@ class MLAnomalyDetector(BaseMembrane):
                 with open(self.model_file, 'wb') as f:
                     pickle.dump(self.model, f)
                 logger.info(f"[MLDetector] Saved model for {self.endpoint}")
-            except Exception as e:
+            except (OSError, pickle.PicklingError, TypeError) as e:
                 logger.error(f"[MLDetector] Failed to save model: {e}")
 
     def _extract_features(self, data_point: dict[str, Any]) -> np.ndarray:
         """提取特征向量
-        
+
         从原始数据点提取ML特征。
         """
         features = []
@@ -147,10 +147,10 @@ class MLAnomalyDetector(BaseMembrane):
 
     def train(self, data: list[dict[str, Any]]) -> bool:
         """训练模型
-        
+
         Args:
             data: 训练数据列表，每个元素是特征字典
-            
+
         Returns:
             bool: 训练是否成功
         """
@@ -185,16 +185,16 @@ class MLAnomalyDetector(BaseMembrane):
             logger.info(f"[MLDetector] Model trained with {len(data)} samples for {self.endpoint}")
             return True
 
-        except Exception as e:
+        except (ValueError, TypeError, RuntimeError) as e:
             logger.exception(f"[MLDetector] Training failed: {e}")
             return False
 
     def predict(self, data_point: dict[str, Any]) -> AnomalyPrediction | None:
         """预测是否为异常
-        
+
         Args:
             data_point: 数据点
-            
+
         Returns:
             AnomalyPrediction: 预测结果
         """
@@ -236,13 +236,13 @@ class MLAnomalyDetector(BaseMembrane):
                 timestamp=datetime.utcnow()
             )
 
-        except Exception as e:
+        except (ValueError, TypeError, RuntimeError) as e:
             logger.exception(f"[MLDetector] Prediction failed: {e}")
             return None
 
     def _partial_fit(self, X: np.ndarray) -> None:
         """增量学习（简化版）
-        
+
         Isolation Forest不支持真正的增量学习，
         这里使用简化的更新策略。
         """
@@ -266,7 +266,7 @@ class MLAnomalyDetector(BaseMembrane):
 
     def export_model(self) -> bytes | None:
         """导出模型用于联邦共享
-        
+
         Returns:
             bytes: 序列化的模型数据
         """
@@ -275,16 +275,16 @@ class MLAnomalyDetector(BaseMembrane):
 
         try:
             return pickle.dumps(self.model)
-        except Exception as e:
+        except (pickle.PicklingError, TypeError, AttributeError) as e:
             logger.error(f"[MLDetector] Model export failed: {e}")
             return None
 
     def import_model(self, model_data: bytes) -> bool:
         """导入联邦共享的模型
-        
+
         Args:
             model_data: 序列化的模型数据
-            
+
         Returns:
             bool: 导入是否成功
         """
@@ -302,7 +302,7 @@ class MLAnomalyDetector(BaseMembrane):
             logger.info(f"[MLDetector] Imported model for {self.endpoint}")
             return True
 
-        except Exception as e:
+        except (pickle.UnpicklingError, TypeError, EOFError, AttributeError) as e:
             logger.error(f"[MLDetector] Model import failed: {e}")
             return False
 

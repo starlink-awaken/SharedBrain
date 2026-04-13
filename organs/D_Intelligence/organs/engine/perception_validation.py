@@ -68,7 +68,7 @@ class PerceptionValidation(BaseMembrane):
             issues = validator(inp)
             if not isinstance(issues, list):
                 issues = []
-        except Exception as exc:
+        except (ValueError, TypeError, AttributeError) as exc:
             issues = [f"Validator error: {exc}"]
 
         valid = len(issues) == 0

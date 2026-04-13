@@ -70,13 +70,13 @@ class HiveMessage:
 
 class FamilyHiveNetwork:
     """FamilyHive网络管理器
-    
+
     管理P2P节点网络：
     - 节点发现与加入
     - 心跳维持
     - 消息路由（广播/单播）
     - 状态同步
-    
+
     拓扑结构：
     ```
     Node A (Primary) <---> Node B (Secondary)
@@ -98,7 +98,7 @@ class FamilyHiveNetwork:
         public_key: str = ""
     ):
         """初始化FamilyHive网络
-        
+
         Args:
             node_id: 节点ID，默认自动生成
             role: 节点角色
@@ -170,10 +170,10 @@ class FamilyHiveNetwork:
         bootstrap_nodes: list[str]
     ) -> bool:
         """加入网络
-        
+
         Args:
             bootstrap_nodes: 种子节点地址列表
-            
+
         Returns:
             是否成功加入
         """
@@ -184,7 +184,7 @@ class FamilyHiveNetwork:
             try:
                 # 模拟WebSocket连接
                 await self._connect_to_node(endpoint)
-            except Exception as e:
+            except (OSError, ConnectionError, TimeoutError) as e:
                 print(f"[FamilyHive] Failed to connect to {endpoint}: {e}")
 
         # 只要有连接就认为是成功
@@ -209,12 +209,12 @@ class FamilyHiveNetwork:
         exclude: set[str] | None = None
     ) -> int:
         """广播消息
-        
+
         Args:
             msg_type: 消息类型
             payload: 消息内容
             exclude: 排除的节点ID集合
-            
+
         Returns:
             成功发送的节点数
         """
@@ -236,7 +236,7 @@ class FamilyHiveNetwork:
                 try:
                     await self._send_to_node(node_id, msg)
                     sent += 1
-                except Exception as e:
+                except (OSError, ConnectionError, TimeoutError) as e:
                     print(f"[FamilyHive] Failed to send to {node_id}: {e}")
 
         self._stats["msgs_sent"] += sent
@@ -249,12 +249,12 @@ class FamilyHiveNetwork:
         payload: dict[str, Any]
     ) -> bool:
         """发送消息到指定节点
-        
+
         Args:
             target_node: 目标节点ID
             msg_type: 消息类型
             payload: 消息内容
-            
+
         Returns:
             是否发送成功
         """
@@ -275,7 +275,7 @@ class FamilyHiveNetwork:
             await self._send_to_node(target_node, msg)
             self._stats["msgs_sent"] += 1
             return True
-        except Exception as e:
+        except (OSError, ConnectionError, TimeoutError) as e:
             print(f"[FamilyHive] Failed to send to {target_node}: {e}")
             return False
 
@@ -328,7 +328,7 @@ class FamilyHiveNetwork:
                     "role": self.role.value
                 })
                 self._stats["heartbeats_sent"] += 1
-            except Exception as e:
+            except (OSError, ConnectionError, TimeoutError) as e:
                 print(f"[FamilyHive] Heartbeat error: {e}")
 
             await asyncio.sleep(self.HEARTBEAT_INTERVAL)
@@ -373,7 +373,7 @@ class FamilyHiveNetwork:
         for handler in handlers:
             try:
                 handler(msg)
-            except Exception as e:
+            except (OSError, ValueError, RuntimeError, KeyError) as e:
                 print(f"[FamilyHive] Handler error: {e}")
 
         # 广播转发（如果TTL > 0且是广播消息）

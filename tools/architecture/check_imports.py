@@ -106,7 +106,7 @@ def check_file(filepath: Path) -> list[ImportViolation]:
         return checker.violations
     except SyntaxError:
         return []
-    except Exception as e:
+    except (OSError, UnicodeDecodeError, ValueError) as e:
         print(f"Error checking {filepath}: {e}")
         return []
 
