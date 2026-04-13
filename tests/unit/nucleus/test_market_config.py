@@ -10,7 +10,6 @@ Layer: L0
 import json
 from unittest.mock import patch
 
-
 from nucleus.Z_Core.L0_Genome.market_config import MarketConfig
 
 
