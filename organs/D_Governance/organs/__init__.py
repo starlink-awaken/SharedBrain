@@ -216,7 +216,8 @@ from .uri.uri_registrar import register_governance_routes
 # voting/
 from .voting.approval_escalation_matrix import EscalationMatrix
 from .voting.approval_queue import ApprovalItem, ApprovalQueue, ApprovalResult, RiskLevel
-from .voting.approval_router import ApprovalRequest, ApprovalResult as RouterApprovalResult, ApprovalRouter, Decision
+from .voting.approval_router import ApprovalRequest, ApprovalRouter, Decision
+from .voting.approval_router import ApprovalResult as RouterApprovalResult
 from .voting.voting_framework import VotingFramework
 
 # xai/
