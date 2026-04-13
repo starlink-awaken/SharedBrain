@@ -109,7 +109,7 @@ async def handle_status(
 
     # Build status report
     status_data = {
-        "system": "B-OS v8.0.0",
+        "system": "B-OS v10.0.0",
         "timestamp": "2026-03-21T14:30:00Z",
         "organs": {
             "D-Execution": {"status": "healthy", "load": 45},

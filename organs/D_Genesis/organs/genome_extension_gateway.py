@@ -106,7 +106,7 @@ class ArchetypeManifest:
     estimated_eu_cost: float = 0.0
 
     # Compatibility
-    min_bos_version: str = "8.0.0"
+    min_bos_version: str = "10.0.0"
     max_bos_version: str | None = None
 
 
