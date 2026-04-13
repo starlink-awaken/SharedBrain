@@ -75,14 +75,16 @@ class DeliveryResult(dict, BaseMembrane):
         Never raises; transport errors are best-effort and logged internally.
         """
         try:
-            from nucleus.Z_Microkernel.gateways import get_spore_gateway
-            spore = get_spore_gateway()
-            # Try to get a2a_transport from spore gateway or use fallback
+            deliver_frame = None
             try:
+                from nucleus.Z_Microkernel.gateways import get_spore_gateway
+                spore = get_spore_gateway()
                 a2a_transport = spore.get_component('a2a_transport')
                 deliver_frame = a2a_transport.deliver_frame
-            except (ValueError, AttributeError):
-                # Fallback: direct import if gateway doesn't have it
+            except Exception:  # noqa: BLE001 — gateway may not be available
+                pass
+
+            if deliver_frame is None:
                 from nucleus.Z_Spore.engine.a2a_transport import deliver_frame  # noqa: PLC0415
 
             result = await deliver_frame(self._target_id, dict(self))
@@ -92,7 +94,7 @@ class DeliveryResult(dict, BaseMembrane):
                     "result": result,
                     "id": self.get("id"),
                 }
-        except (ConnectionError, TimeoutError, OSError):  # noqa: BLE001 — transport is best-effort, never block callers
+        except (ImportError, ConnectionError, TimeoutError, OSError):  # noqa: BLE001 — transport is best-effort, never block callers
             pass
         return dict(self)
 
