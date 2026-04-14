@@ -32,7 +32,9 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from threading import local
-from typing import Any
+from typing import Any, TypeVar
+
+T = TypeVar("T")
 
 # DI container support — lazy fallback to module-level singletons
 try:
@@ -49,7 +51,7 @@ _log = logging.getLogger(__name__)
 
 
 @dataclass
-class Result[T]:
+class Result:
     """
     计算结果封装
 

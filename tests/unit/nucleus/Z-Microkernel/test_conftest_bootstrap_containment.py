@@ -33,7 +33,7 @@ def test_microkernel_conftest_defers_bootstrap_until_pytest_configure(monkeypatc
     # root, so we cannot assert its total absence).
     paths_before = list(sys.path)
 
-    module = _load_microkernel_conftest_module()
+    _load_microkernel_conftest_module()
 
     # The conftest bootstraps nucleus paths at module level.
     # Verify the expected paths were (re-)added.
