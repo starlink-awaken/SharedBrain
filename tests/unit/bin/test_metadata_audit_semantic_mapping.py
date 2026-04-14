@@ -29,7 +29,7 @@ def _write_registry(path: Path, rows: list[str]) -> None:
 
             | Concern | Owner Domain | Truth File | Surface Files | Canonical Files | Verification |
             |---|---|---|---|---|---|
-            {'\n'.join(rows)}
+            {chr(10).join(rows)}
             """
         ),
         encoding="utf-8",

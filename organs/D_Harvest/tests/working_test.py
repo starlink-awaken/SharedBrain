@@ -14,6 +14,9 @@ import sys
 import traceback
 from collections.abc import Awaitable, Callable
 from pathlib import Path
+from typing import TypeVar
+
+T = TypeVar("T")
 
 import httpx
 
@@ -51,7 +54,7 @@ def _is_supported_working_test_error(error: BaseException) -> bool:
     )
 
 
-async def _run_harvest_phase[T](
+async def _run_harvest_phase(
     action: Callable[[], Awaitable[T]],
     failure_message: str,
 ) -> T | None:

@@ -36,7 +36,7 @@ warnings.warn(
 
 # Import and re-export everything from Z_Spore.interfaces
 try:
-    from nucleus.Z_Spore.interfaces import *
+    from nucleus.Z_Spore.interfaces import *  # noqa: F403
     from nucleus.Z_Spore.interfaces import __all__ as _z_spore_all
     __all__ = _z_spore_all
 except ImportError as e:
