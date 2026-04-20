@@ -127,7 +127,7 @@ TARGETS = (
     "organs/D-Immunity/organs/role_audit_logger.py",
     "organs/D-Immunity/organs/devil_audit_gate.py",
     "organs/D-Immunity/organs/permission_guard.py",
-    "organs/D-Immunity/organs/audit_ledger.py",
+    "organs/D-Immunity/organs/audit_ledger/ledger.py",
     "organs/D-Immunity/organs/immunity_guard_audit.py",
     "organs/D-Immunity/organs/causality_resonance_engine.py",
     "organs/D-Immunity/organs/main_controller.py",

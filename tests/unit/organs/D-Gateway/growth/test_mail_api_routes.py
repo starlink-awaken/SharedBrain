@@ -33,8 +33,8 @@ def temp_db_paths(tmp_path):
 @pytest.fixture
 def mock_index_manager(temp_db_paths, monkeypatch):
     """Create a DatabaseIndexManager with temp paths."""
-    monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.MAIL_DB_PATH", temp_db_paths["mail"])
-    monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.FTS_DB_PATH", temp_db_paths["fts"])
+    monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes._infrastructure.MAIL_DB_PATH", temp_db_paths["mail"])
+    monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes._infrastructure.FTS_DB_PATH", temp_db_paths["fts"])
 
     manager = DatabaseIndexManager(temp_db_paths["mail"], temp_db_paths["fts"])
     manager.initialize_schema()
@@ -206,8 +206,8 @@ class TestMailAPIRoutes:
     @pytest.fixture
     def api_with_data(self, temp_db_paths, monkeypatch):
         """Create API with test data."""
-        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.MAIL_DB_PATH", temp_db_paths["mail"])
-        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.FTS_DB_PATH", temp_db_paths["fts"])
+        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes._infrastructure.MAIL_DB_PATH", temp_db_paths["mail"])
+        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes._infrastructure.FTS_DB_PATH", temp_db_paths["fts"])
 
         manager = DatabaseIndexManager(temp_db_paths["mail"], temp_db_paths["fts"])
         manager.initialize_schema()
@@ -324,8 +324,8 @@ class TestMailAPIRoutes:
 
     def test_bos_uri_call(self, temp_db_paths, monkeypatch):
         """Test BOS-URI call interface."""
-        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.MAIL_DB_PATH", temp_db_paths["mail"])
-        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.FTS_DB_PATH", temp_db_paths["fts"])
+        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes._infrastructure.MAIL_DB_PATH", temp_db_paths["mail"])
+        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes._infrastructure.FTS_DB_PATH", temp_db_paths["fts"])
 
         manager = DatabaseIndexManager(temp_db_paths["mail"], temp_db_paths["fts"])
         manager.initialize_schema()
@@ -392,8 +392,8 @@ class TestPerformanceTarget:
     @pytest.mark.asyncio
     async def test_endpoints_under_target(self, temp_db_paths, monkeypatch):
         """Verify endpoints respond within target time."""
-        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.MAIL_DB_PATH", temp_db_paths["mail"])
-        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes.FTS_DB_PATH", temp_db_paths["fts"])
+        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes._infrastructure.MAIL_DB_PATH", temp_db_paths["mail"])
+        monkeypatch.setattr("organs.D_Gateway.organs.growth.mail_api_routes._infrastructure.FTS_DB_PATH", temp_db_paths["fts"])
 
         manager = DatabaseIndexManager(temp_db_paths["mail"], temp_db_paths["fts"])
         manager.initialize_schema()

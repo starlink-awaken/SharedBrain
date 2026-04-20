@@ -1,0 +1,394 @@
+# SharedBrain B-OS 产品架构梳理
+
+> **版本**: v10.0.0 | **更新日期**: 2026-04-01
+
+---
+
+## 📋 产品定位
+
+### 一句话定义
+**SharedBrain B-OS** 是一个分布式的、器官式 AI 操作系统，让自主智能体群能够协作、学习和进化。
+
+### 核心价值主张
+| 传统 AI 系统 | B-OS |
+|-------------|------|
+| 单体架构 | 微内核 + 器官式架构 |
+| 中心化控制 | 联邦 P2P 网络 |
+| 临时知识 | 持久化知识图谱 |
+| 人工更新 | 自我进化 |
+| 固定成本 | 动态 EU 经济 |
+| 边界防护 | 免疫系统 |
+
+---
+
+## 🏗️ 整体架构 (7-Chakra 模型)
+
+```mermaid
+flowchart TB
+    subgraph "SharedBrain B-OS"
+        L7[Layer 7: Consciousness<br/>集体意识 / Hive]
+        L6[Layer 6: Intuition<br/>预测 / Vision]
+        L5[Layer 5: Expression<br/>表达 / Gateway]
+        L4[Layer 4: Love<br/>协调 / Swarm]
+        L3[Layer 3: Power<br/>力量 / Microkernel]
+        L2[Layer 2: Emotion<br/>情感 / Core]
+        L1[Layer 1: Root<br/>根 / Spore]
+        
+        L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
+    end
+```
+
+### 层次职责
+
+| 层级 | 名称 | 职责 | 对应代码 |
+|------|------|------|----------|
+| L1 | Z-Spore (种子) | DNA 公理、原型库、引擎 | `nucleus/Z-Spore/` |
+| L2 | Z-Core (核心) | 治理法律、战略意图 | `nucleus/Z-Core/` |
+| L3 | Z-Microkernel (微内核) | 路由、协调、消息总线 | `nucleus/Z-Microkernel/` |
+| L4+ | D-Domains (器官) | 业务功能子系统 | `organs/D-*/` |
+| L7 | Hive (蜂巢) | 联邦网络、集体智能 | P2P 网络层 |
+
+---
+
+## 🔬 核心组件详解
+
+### 1. Z-Spore (生命种子层)
+
+**定位**: 系统的"基因"，定义系统是什么
+
+```
+nucleus/Z-Spore/
+├── dna/              # DNA 公理（不可变）
+├── archetypes/       # 原型库（模板）
+└── engine/           # 核心引擎
+```
+
+**关键概念**:
+- **DNA**: 系统常量和公理，如物理法则般稳定
+- **Archetypes**: Worker、Tool、Cell、Organ 的原型模板
+- **Engine**: 自举和演化引擎
+
+**产品价值**: 确保系统的一致性和可演化性
+
+---
+
+### 2. Z-Core (绝对集权层)
+
+**定位**: 系统的"神经系统"，制定规则和战略
+
+```
+nucleus/Z-Core/
+├── L0-Genome/        # 天道层（元规则）
+├── L1-Intent/        # 愿景层（战略）
+└── L2-Law/           # 治理层（法律）
+```
+
+**关键概念**:
+- **L0-Genome**: 最基础的规则，极少修改
+- **L1-Intent**: 战略意图文档，指导发展方向
+- **L2-Law**: 可演化的治理规则
+
+**产品价值**: 提供治理框架和战略方向
+
+---
+
+### 3. Z-Microkernel (微内核层)
+
+**定位**: 系统的"脊髓"，负责路由和协调
+
+```
+nucleus/Z-Microkernel/
+├── facades/          # 外观模式（跨层接口）
+├── organs/           # 内核器官
+│   ├── base_membrane.py    # 基类膜
+│   ├── config_manager.py   # 配置管理
+│   └── syscall_gateway.py  # 系统调用网关
+└── orchestrator/     # 编排器
+```
+
+**关键概念**:
+- **BOS-URI**: `bos://domain/resource/action` 统一寻址
+- **Symphony Bus**: 消息总线，组件间通信
+- **BaseMembrane**: 所有器官的基类，提供标准接口
+
+**产品价值**: 解耦组件，实现松耦合架构
+
+---
+
+### 4. D-Domains (器官层)
+
+**定位**: 系统的"器官"，每个负责特定功能
+
+#### D-Execution (执行任务)
+- **职责**: 任务执行、Worker 管理、沙箱
+- **场景**: 运行代码、执行命令、处理任务
+- **类比**: 肌肉系统
+
+#### D-Memory (记忆)
+- **职责**: 知识存储、检索、图谱管理
+- **场景**: 持久化结果、语义搜索、知识关联
+- **类比**: 大脑记忆
+
+#### D-Economy (经济)
+- **职责**: EU (Energy Unit) 管理、资源定价
+- **场景**: 任务定价、资源交易、奖励分配
+- **类比**: 新陈代谢
+
+#### D-Immunity (免疫)
+- **职责**: 安全审计、威胁检测、隔离
+- **场景**: 代码审查、异常检测、访问控制
+- **类比**: 免疫系统
+
+#### D-Genesis (创世纪)
+- **职责**: 系统自举、演化、原型蒸馏
+- **场景**: 系统启动、组件进化、版本升级
+- **类比**: 细胞分裂
+
+#### D-Gateway (网关)
+- **职责**: P2P 通信、联邦网络、外部接入
+- **场景**: 节点发现、消息路由、跨节点通信
+- **类比**: 神经系统
+
+#### D-Harvest (采集)
+- **职责**: 数据收集、知识萃取、Source 管理
+- **场景**: 网页抓取、数据导入、知识提取
+- **类比**: 感官系统
+
+#### D-Governance (治理)
+- **职责**: 角色管理、策略执行、审计
+- **场景**: 权限控制、合规检查、决策记录
+- **类比**: 治理机构
+
+#### D-Monitoring (监控)
+- **职责**: 拓扑监控、指标收集、告警
+- **场景**: 健康检查、性能监控、故障检测
+- **类比**: 感知系统
+
+---
+
+## 🔄 数据流架构
+
+```mermaid
+flowchart LR
+    subgraph "输入"
+        Intent[用户意图]
+        API[API 调用]
+        Schedule[定时任务]
+    end
+    
+    subgraph "处理"
+        Parse[意图解析]
+        Plan[任务规划]
+        Route[路由分配]
+        Execute[执行]
+    end
+    
+    subgraph "输出"
+        Store[结果存储]
+        Index[知识索引]
+        Notify[通知]
+    end
+    
+    Intent --> Parse --> Plan --> Route --> Execute --> Store --> Index
+    API --> Parse
+    Schedule --> Plan
+    Execute --> Notify
+```
+
+### 关键流程
+
+1. **意图驱动**: 用户提交自然语言意图，系统自动规划执行
+2. **BOS-URI 路由**: 所有内部通信通过 BOS-URI 寻址
+3. **知识沉淀**: 执行结果自动存入知识图谱
+4. **经济激励**: EU 系统奖励有价值的贡献
+
+---
+
+## 🌐 联邦架构 (Hive)
+
+```mermaid
+flowchart TB
+    subgraph "Hive - B-OS 联邦"
+        Node1[Node A<br/>本地存储<br/>本地 Worker]
+        Node2[Node B<br/>本地存储<br/>本地 Worker]
+        Node3[Node C<br/>本地存储<br/>本地 Worker]
+        
+        Node1 <-->|P2P Protocol| Node2
+        Node2 <-->|P2P Protocol| Node3
+        Node3 <-->|P2P Protocol| Node1
+    end
+    
+    subgraph "共享资源"
+        Knowledge[知识共享]
+        Tasks[任务分发]
+        EU[EU 交易]
+    end
+    
+    Node1 --> Knowledge
+    Node2 --> Knowledge
+    Node3 --> Knowledge
+```
+
+### 联邦特性
+- **无中心化**: 没有单点故障
+- **知识共享**: 节点间共享知识图谱
+- **任务分发**: 跨节点分发任务
+- **EU 流通**: 跨节点的经济系统
+
+---
+
+## 💰 经济系统 (EU)
+
+```mermaid
+flowchart LR
+    User[用户] -->|消费| Task[任务执行]
+    Task -->|奖励| User
+    
+    User -->|提供| Worker[Worker 服务]
+    Worker -->|收益| User
+    
+    User -->|分享| Knowledge[知识分享]
+    Knowledge -->|奖励| User
+    
+    subgraph "Nectar Market"
+        Buy[购买 EU]
+        Sell[出售 EU]
+    end
+    
+    User --> Buy
+    Sell --> User
+```
+
+### EU 流向
+| 场景 | 消费 EU | 赚取 EU |
+|------|---------|---------|
+| 提交任务 | ✓ | |
+| 运行 Worker | | ✓ |
+| 分享知识 | | ✓ |
+| 存储数据 | ✓ | |
+
+---
+
+## 🛡️ 安全架构
+
+```mermaid
+flowchart TB
+    Request[请求] --> Auth{认证}
+    Auth -->|失败| Reject1[拒绝]
+    Auth -->|通过| AuthZ{授权}
+    
+    AuthZ -->|拒绝| Reject2[拒绝]
+    AuthZ -->|允许| Validate{输入验证}
+    
+    Validate -->|失败| Reject3[拒绝]
+    Validate -->|通过| RateLimit{限流}
+    
+    RateLimit -->|超限| Reject4[拒绝]
+    RateLimit -->|通过| Threat{威胁检测}
+    
+    Threat -->|威胁| Quarantine[隔离]
+    Threat -->|安全| Execute[执行]
+    
+    Execute --> OutputValidate{输出验证}
+    OutputValidate -->|失败| Sanitize[净化]
+    OutputValidate -->|通过| Response[返回]
+    Sanitize --> Response
+```
+
+### 安全层
+1. **认证**: 身份验证
+2. **授权**: 权限检查 (D-Governance)
+3. **输入验证**: 数据校验 (D-Immunity)
+4. **限流**: 防止滥用 (D-Economy)
+5. **威胁检测**: 恶意代码检测 (D-Immunity)
+6. **沙箱**: 隔离执行 (D-Execution)
+
+---
+
+## 🎯 用户场景
+
+### 场景 1: 个人开发者
+```bash
+# 安装 B-OS
+pip install bos
+
+# 启动守护进程
+bos daemon start
+
+# 提交任务
+bos task submit --intent "分析 sales.csv 并生成图表"
+
+# 查询结果
+bos memory query "sales analysis"
+```
+
+### 场景 2: DevOps 工程师
+```bash
+# 部署到 K8s
+helm install bos sharedbrain/bos
+
+# 监控集群
+bos swarm radar
+
+# 自动化工作流
+bos task submit --intent "每天备份数据库"
+```
+
+### 场景 3: AI 研究员
+```bash
+# 创建自定义角色
+bos role register data-scientist.yaml
+
+# 提交实验任务
+bos task submit --intent "训练神经网络" --role @DataScientist
+
+# 共享知识
+bos memory share "experiment-results"
+```
+
+---
+
+## 📊 竞品对比
+
+| 维度 | B-OS | AutoGPT | LangChain | Kubernetes |
+|------|------|---------|-----------|------------|
+| 架构 | 微内核+器官 | 单体 | 库/框架 | 容器编排 |
+| 智能体 | 原生 swarm | 单智能体 | 需自行构建 | 无 |
+| 知识 | 内置图谱 | 临时 | 外部依赖 | 无 |
+| 经济 | EU 内置 | 无 | 无 | 无 |
+| 联邦 | P2P 原生 | 无 | 无 | 中心化 |
+| 进化 | 自进化 | 手动 | 手动 | 手动 |
+
+---
+
+## 🚀 演进路线图
+
+### 当前 (v10.0.0)
+- ✅ 7-Chakra 架构
+- ✅ 15+ D-Domains
+- ✅ P2P 联邦
+- ✅ EU 经济系统
+
+### 近期 (v11.x)
+- 🔄 增强 D-Intelligence
+- 🔄 改进 UI/UX
+- 🔄 更多连接器
+
+### 远期 (v12.x)
+- 🔮 自主演化
+- 🔮 跨链互操作
+- 🔮 量子安全
+
+---
+
+## 📚 相关文档
+
+- [系统架构](docs/02-developers/02-architecture/system-architecture.md)
+- [核心概念](docs/01-users/02-core-concepts/key-concepts.md)
+- [什么是 B-OS](docs/01-users/02-core-concepts/what-is-sharedbrain.md)
+- [架构图](docs/_assets/diagrams/)
+
+---
+
+**最后更新**: 2026-04-01  
+**维护者**: @Prime
