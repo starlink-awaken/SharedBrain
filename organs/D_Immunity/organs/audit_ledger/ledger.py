@@ -1,40 +1,8 @@
-"""
----
-Type: Module
-Status: ACTIVE
-Layer: L3
----
-"""
-
-from __future__ import annotations
-
-import hashlib
-import json
-import logging
-import os
-import sqlite3
-import threading
-import time
-from dataclasses import dataclass, field
-from pathlib import Path
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-
-__all__ = ["AuditLedger", "AuditRecord", "VerificationResult"]
-
-# HMAC signing key for audit chain integrity (optional – falls back to plain SHA-256)
-AUDIT_SIGNING_KEY = os.environ.get("BOS_AUDIT_SIGNING_KEY", "")
-
-
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Immunity_Organ ≡ Security_System
-# 内涵 ≝ {Scan, Detect, Heal, Protect}
-# 外延 ≝ {i | i ∈ D-Immunity ∧ protects(i, System)}
-# 功能 ⊢ {ScanThreats, DetectViolations, HealSystem}
-# =============================================================================
-
+# ---
+# domain: D-Immunity
+# layer: organ
+# status: active
+# ---
 """
 ---
 Type: Organ
@@ -47,61 +15,26 @@ Constraint: "[!!] TAMPER_EVIDENT_AUDIT"
 Summary: '利维坦审计账本 (重构版)：使用 SHA-256 链式哈希记录全系统动作，确保审计痕迹不可篡改。'
 ---
 """
-# 📜 利维坦审计账本 (Audit Ledger - AL-01)
-# Module: organs/D-Immunity/organs/audit_ledger.py
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import sqlite3
+import threading
+import time
+from pathlib import Path
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+from .models import AUDIT_SIGNING_KEY
+from .queries import AuditQueryMixin
 
 _log = logging.getLogger(__name__)
 
 
-@dataclass
-class AuditRecord:
-    """A single immutable entry in the :class:`AuditLedger` hash chain.
-
-    Attributes:
-        row_id: Auto-incremented SQLite row identifier.
-        timestamp: Unix epoch timestamp of the event.
-        chain_hash: SHA-256 of this record concatenated with the previous hash.
-        actor: Identifier of the agent or system component that performed the action.
-        action: Name of the operation (e.g. ``"write"``, ``"SYSTEM_UPGRADE"``).
-        resource: Target resource path or identifier.
-        result: Outcome string (e.g. ``"SUCCESS"``, ``"DENIED"``).
-        details: Optional free-form metadata dict for the event.
-        prev_hash: Hash of the immediately preceding record, or
-            ``"GENESIS_BLOCK"`` for the first entry.
-    """
-
-    row_id: int  # auto-incremented SQLite primary key
-    timestamp: float  # Unix epoch (seconds, fractional)
-    chain_hash: str  # SHA-256 of serialised entry + prev_hash
-    actor: str  # agent/component that performed the action
-    action: str  # operation name (e.g. "write", "SYSTEM_UPGRADE")
-    resource: str  # target resource path or identifier
-    result: str  # outcome ("SUCCESS", "DENIED", etc.)
-    details: dict | None = field(default=None)  # optional free-form metadata
-    prev_hash: str = field(default="GENESIS_BLOCK")  # hash of the preceding record
-
-
-@dataclass
-class VerificationResult:
-    """Result of an audit ledger hash-chain integrity verification.
-
-    Attributes:
-        valid: True when every record's chain_hash matches its recomputed SHA-256.
-        chain_length: Total number of records examined.
-        first_violation_id: Row id of the first hash mismatch, or None if valid.
-        violations: Human-readable description of every detected mismatch.
-    """
-
-    valid: bool
-    chain_length: int
-    first_violation_id: str | None = field(default=None)
-    violations: list[str] = field(default_factory=list)
-
-
-_AUDIT_QUEUE_FLUSH_THRESHOLD = 8_000  # flush to DB before deque starts dropping
-
-
-class AuditLedger(BaseMembrane):
+class AuditLedger(AuditQueryMixin, BaseMembrane):
     """利维坦审计账本 — SHA-256 哈希链式不可篡改审计日志。
 
     **继承 BaseMembrane 的意义：**
@@ -453,11 +386,6 @@ class AuditLedger(BaseMembrane):
         Advances the chain pointer using the stored hash (even if corrupt) so
         all subsequent mismatches are still detected.
 
-        **防篡改机制：** 每条记录的 ``chain_hash`` 由其自身数据与前一条记录的哈希
-        共同计算得出。攻击者篡改任意一条记录后，该记录的 ``chain_hash`` 必然失配，
-        且由于后续所有记录的 ``prev_hash`` 均依赖受损值，整条链从篡改点起全部断裂，
-        无法被静默修复。
-
         Returns:
             - ``(True, [])`` — ledger is intact.
             - ``(False, [description, ...])`` — one entry per detected mismatch.
@@ -538,323 +466,6 @@ class AuditLedger(BaseMembrane):
         except sqlite3.Error as e:
             _log.error("validate_internal_state failed: %s", e)
             return False
-
-    def query_by_violation_type(self, violation_source: str = "static") -> list[dict]:
-        """Query architecture violations by source type (static or runtime).
-
-        Args:
-            violation_source: "static" for static analysis violations,
-                            "runtime" for runtime violations
-
-        Returns:
-            List of violation records matching the source type
-        """
-        try:
-            conn = self._get_conn()
-            rows = conn.execute(
-                """
-                SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
-                FROM audit_log
-                WHERE action = 'ARCHITECTURE_VIOLATION'
-                ORDER BY timestamp DESC
-                """
-            ).fetchall()
-
-            violations = []
-            for row in rows:
-                (
-                    row_id,
-                    timestamp,
-                    actor,
-                    action,
-                    resource,
-                    result,
-                    details_raw,
-                    prev_hash,
-                    chain_hash,
-                ) = row
-                try:
-                    details = json.loads(details_raw) if details_raw else {}
-                except (TypeError, ValueError):
-                    details = {}
-
-                # Filter by violation_source
-                if details.get("violation_source") == violation_source:
-                    violations.append(
-                        {
-                            "id": row_id,
-                            "timestamp": timestamp,
-                            "actor": actor,
-                            "action": action,
-                            "resource": resource,
-                            "result": result,
-                            "details": details,
-                            "prev_hash": prev_hash,
-                            "chain_hash": chain_hash,
-                        }
-                    )
-
-            return violations
-        except sqlite3.Error as e:
-            _log.error("query_by_violation_type failed: %s", e)
-            return []
-
-    def query_by_threat_level(self, min_level: int = 1, max_level: int = 5) -> list[dict]:
-        """Query architecture violations by threat level range.
-
-        Args:
-            min_level: Minimum threat level (1-5)
-            max_level: Maximum threat level (1-5)
-
-        Returns:
-            List of violation records within the threat level range
-        """
-        try:
-            conn = self._get_conn()
-            rows = conn.execute(
-                """
-                SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
-                FROM audit_log
-                WHERE action = 'ARCHITECTURE_VIOLATION'
-                ORDER BY timestamp DESC
-                """
-            ).fetchall()
-
-            violations = []
-            for row in rows:
-                (
-                    row_id,
-                    timestamp,
-                    actor,
-                    action,
-                    resource,
-                    result,
-                    details_raw,
-                    prev_hash,
-                    chain_hash,
-                ) = row
-                try:
-                    details = json.loads(details_raw) if details_raw else {}
-                except (TypeError, ValueError):
-                    details = {}
-
-                # Filter by threat level
-                threat_level = details.get("threat_level", 0)
-                if min_level <= threat_level <= max_level:
-                    violations.append(
-                        {
-                            "id": row_id,
-                            "timestamp": timestamp,
-                            "actor": actor,
-                            "action": action,
-                            "resource": resource,
-                            "result": result,
-                            "details": details,
-                            "prev_hash": prev_hash,
-                            "chain_hash": chain_hash,
-                        }
-                    )
-
-            return violations
-        except sqlite3.Error as e:
-            _log.error("query_by_threat_level failed: %s", e)
-            return []
-
-    def query_by_time_range(self, start_time: float, end_time: float) -> list[dict]:
-        """Query architecture violations within a time range.
-
-        Args:
-            start_time: Start timestamp (Unix epoch)
-            end_time: End timestamp (Unix epoch)
-
-        Returns:
-            List of violation records within the time range
-        """
-        try:
-            conn = self._get_conn()
-            rows = conn.execute(
-                """
-                SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
-                FROM audit_log
-                WHERE action = 'ARCHITECTURE_VIOLATION'
-                  AND timestamp >= ?
-                  AND timestamp <= ?
-                ORDER BY timestamp DESC
-                """,
-                (start_time, end_time),
-            ).fetchall()
-
-            violations = []
-            for row in rows:
-                (
-                    row_id,
-                    timestamp,
-                    actor,
-                    action,
-                    resource,
-                    result,
-                    details_raw,
-                    prev_hash,
-                    chain_hash,
-                ) = row
-                try:
-                    details = json.loads(details_raw) if details_raw else {}
-                except (TypeError, ValueError):
-                    details = {}
-
-                violations.append(
-                    {
-                        "id": row_id,
-                        "timestamp": timestamp,
-                        "actor": actor,
-                        "action": action,
-                        "resource": resource,
-                        "result": result,
-                        "details": details,
-                        "prev_hash": prev_hash,
-                        "chain_hash": chain_hash,
-                    }
-                )
-
-            return violations
-        except sqlite3.Error as e:
-            _log.error("query_by_time_range failed: %s", e)
-            return []
-
-    def query_by_file_path(self, file_path: str) -> list[dict]:
-        """Query architecture violations for a specific file path.
-
-        Args:
-            file_path: File path to query violations for
-
-        Returns:
-            List of violation records for the specified file
-        """
-        try:
-            conn = self._get_conn()
-            rows = conn.execute(
-                """
-                SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
-                FROM audit_log
-                WHERE action = 'ARCHITECTURE_VIOLATION'
-                  AND resource = ?
-                ORDER BY timestamp DESC
-                """,
-                (file_path,),
-            ).fetchall()
-
-            violations = []
-            for row in rows:
-                (
-                    row_id,
-                    timestamp,
-                    actor,
-                    action,
-                    resource,
-                    result,
-                    details_raw,
-                    prev_hash,
-                    chain_hash,
-                ) = row
-                try:
-                    details = json.loads(details_raw) if details_raw else {}
-                except (TypeError, ValueError):
-                    details = {}
-
-                violations.append(
-                    {
-                        "id": row_id,
-                        "timestamp": timestamp,
-                        "actor": actor,
-                        "action": action,
-                        "resource": resource,
-                        "result": result,
-                        "details": details,
-                        "prev_hash": prev_hash,
-                        "chain_hash": chain_hash,
-                    }
-                )
-
-            return violations
-        except sqlite3.Error as e:
-            _log.error("query_by_file_path failed: %s", e)
-            return []
-
-    def export_to_json(self, output_path: str | Path, filter_action: str | None = None) -> None:
-        """Export audit log to JSON file.
-
-        Args:
-            output_path: Path to write JSON file
-            filter_action: Optional action filter (e.g., "ARCHITECTURE_VIOLATION")
-
-        Raises:
-            sqlite3.Error: Propagated on database failure
-            IOError: Propagated on file write failure
-        """
-        try:
-            conn = self._get_conn()
-            if filter_action:
-                rows = conn.execute(
-                    """
-                    SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
-                    FROM audit_log
-                    WHERE action = ?
-                    ORDER BY timestamp DESC
-                    """,
-                    (filter_action,),
-                ).fetchall()
-            else:
-                rows = conn.execute(
-                    """
-                    SELECT id, timestamp, actor, action, resource, result, details, prev_hash, chain_hash
-                    FROM audit_log
-                    ORDER BY timestamp DESC
-                    """
-                ).fetchall()
-
-            records = []
-            for row in rows:
-                (
-                    row_id,
-                    timestamp,
-                    actor,
-                    action,
-                    resource,
-                    result,
-                    details_raw,
-                    prev_hash,
-                    chain_hash,
-                ) = row
-                try:
-                    details = json.loads(details_raw) if details_raw else {}
-                except (TypeError, ValueError):
-                    details = {}
-
-                records.append(
-                    {
-                        "id": row_id,
-                        "timestamp": timestamp,
-                        "actor": actor,
-                        "action": action,
-                        "resource": resource,
-                        "result": result,
-                        "details": details,
-                        "prev_hash": prev_hash,
-                        "chain_hash": chain_hash,
-                    }
-                )
-
-            output_path = Path(output_path)
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            output_path.write_text(json.dumps(records, indent=2))
-            _log.info("Exported %d records to %s", len(records), output_path)
-
-        except sqlite3.Error as e:
-            _log.error("export_to_json database query failed: %s", e)
-            raise
-        except OSError as e:
-            _log.error("export_to_json file write failed: %s", e)
-            raise
 
     # ------------------------------------------------------------------
     # Archival / rotation helpers
@@ -995,9 +606,3 @@ class AuditLedger(BaseMembrane):
                 days_to_keep,
             )
             return count
-
-
-if __name__ == "__main__":
-    # 事前自审：是否遵守了求真务实准则？是的，实装了不可篡改的审计链。
-    _ledger = AuditLedger()
-    _ledger.log_action("Prime", "SYSTEM_UPGRADE", "Z-Spore", "SUCCESS", {"version": "5.3"})

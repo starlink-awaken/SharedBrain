@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "node_id": "node1",
+  "saved_at": 1775459572.191166,
+  "peer_count": 2,
+  "peers": [
+    {
+      "peer_id": "node2",
+      "address": "127.0.0.1",
+      "port": 59678,
+      "last_seen": 1775459572.191157,
+      "metadata": {}
+    },
+    {
+      "peer_id": "peer_x",
+      "address": "1.2.3.4",
+      "port": 1234,
+      "last_seen": 1775459572.1911628,
+      "metadata": {}
+    }
+  ]
+}
