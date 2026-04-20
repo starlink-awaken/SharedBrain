@@ -12,8 +12,8 @@ Summary: Base class for patch executors with backup and rollback support
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 
 
@@ -25,7 +25,7 @@ class BackupResult:
     backup_path: str | None = None
     original_state: dict[str, Any] | None = None
     error: str | None = None
-    timestamp: datetime = datetime.utcnow()
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 @dataclass
@@ -35,7 +35,7 @@ class ExecuteResult:
     action_taken: str
     output: str | None = None
     error: str | None = None
-    timestamp: datetime = datetime.utcnow()
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 @dataclass
@@ -44,7 +44,7 @@ class RollbackResult:
     success: bool
     rollback_id: str
     error: str | None = None
-    timestamp: datetime = datetime.utcnow()
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class PatchExecutor(ABC):

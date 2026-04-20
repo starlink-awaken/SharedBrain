@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 import os
 import signal
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import psutil
@@ -60,7 +60,7 @@ class ProcessExecutor(PatchExecutor):
                 "component": component,
                 "process_name": process_name,
                 "processes": [],
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(UTC).isoformat()
             }
 
             for proc in processes:
@@ -70,7 +70,7 @@ class ProcessExecutor(PatchExecutor):
                 except (psutil.NoSuchProcess, psutil.AccessDenied):
                     pass
 
-            backup_id = f"proc_{process_name}_{datetime.utcnow().timestamp()}"
+            backup_id = f"proc_{process_name}_{datetime.now(UTC).timestamp()}"
 
             return BackupResult(
                 success=True,

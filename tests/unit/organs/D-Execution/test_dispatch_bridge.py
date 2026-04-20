@@ -649,6 +649,11 @@ class TestExceptionBoundaries:
         monkeypatch.setattr(orch, "_master_approve", _approve)
         monkeypatch.setattr(orch, "_recruit_symphony_master", lambda _vision_id: None)
         monkeypatch.setattr(orch, "checkpoint_vision", lambda *_args, **_kwargs: None)
+
+        async def _passthrough_inject(_vid: str, _content: str, ctx: dict) -> dict:
+            return ctx
+
+        monkeypatch.setattr(orch, "_inject_harvest_knowledge", _passthrough_inject)
         monkeypatch.setattr(
             orch._store,
             "get",
