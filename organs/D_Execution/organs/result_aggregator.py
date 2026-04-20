@@ -114,7 +114,11 @@ class ResultAggregator(BaseMembrane):
         duration_s = max((getattr(r, "duration_s", 0.0) for r in results), default=0.0)
 
         # Outputs & errors
-        outputs = [getattr(r, "output", "") for r in results if getattr(r, "output", "")]
+        outputs = [
+            getattr(r, "output_text", "") or getattr(r, "output", "")
+            for r in results
+            if getattr(r, "output_text", "") or getattr(r, "output", "")
+        ]
         combined_output = "\n\n".join(outputs)
 
         errors = [getattr(r, "error", "") for r in failed_items if getattr(r, "error", "")]

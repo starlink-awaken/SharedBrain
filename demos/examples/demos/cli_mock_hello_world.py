@@ -106,7 +106,7 @@ def _seed_mock_result(db_path: Path, task_id: str) -> None:
 
 
 def main() -> int:
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = Path(__file__).resolve().parents[3]
     api_port = _free_port()
     daemon_url = f"http://127.0.0.1:{api_port}"
 
