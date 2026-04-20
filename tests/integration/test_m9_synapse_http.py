@@ -17,7 +17,8 @@ from __future__ import annotations
 import time
 from unittest.mock import MagicMock, patch
 
-import organs.D_Gateway.organs.mcp_server as mcp_mod
+import organs.D_Gateway.organs.mcp_server as mcp_mod  # noqa: F401
+import organs.D_Gateway.organs.mcp_tools as _mcp_tools
 from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler
 
 # ---------------------------------------------------------------------------
@@ -93,7 +94,7 @@ class TestSynapseMCPEndpoints:
     def test_synapse_ping_returns_node_id_no_link(self) -> None:
         """synapse/ping returns node_id='unknown' when no SynapseLink."""
         handler = _make_handler()
-        with patch.object(mcp_mod, "_get_synapse_link", return_value=None):
+        with patch.object(_mcp_tools, "_get_synapse_link", return_value=None):
             result = handler._tool_synapse_ping({})
         assert result.get("node_id") == "unknown"
 
@@ -117,7 +118,7 @@ class TestSynapseMCPEndpoints:
     def test_synapse_hello_error_when_no_link(self) -> None:
         """synapse/hello returns error dict when SynapseLink unavailable."""
         handler = _make_handler()
-        with patch.object(mcp_mod, "_get_synapse_link", return_value=None):
+        with patch.object(_mcp_tools, "_get_synapse_link", return_value=None):
             result = handler._tool_synapse_hello({})
         assert "error" in result, (
             "synapse/hello should return {'error': ...} when SynapseLink is None"
@@ -133,8 +134,8 @@ class TestSynapseMCPEndpoints:
 
         fake_response = {"node_id": "test-node-001", "status": "ok"}
         with (
-            patch.object(mcp_mod, "_get_synapse_link", return_value=mock_link),
-            patch.object(mcp_mod, "synapse_hello_handler", return_value=fake_response, create=True),
+            patch.object(_mcp_tools, "_get_synapse_link", return_value=mock_link),
+            patch.object(_mcp_tools, "_synapse_hello_handler", return_value=fake_response),
         ):
             result = handler._tool_synapse_hello({})
 
@@ -150,7 +151,7 @@ class TestSynapseMCPEndpoints:
         mock_link._identity = mock_identity
         mock_link.get_node.return_value = None  # no existing node record
 
-        with patch.object(mcp_mod, "_get_synapse_link", return_value=mock_link):
+        with patch.object(_mcp_tools, "_get_synapse_link", return_value=mock_link):
             result = handler._tool_synapse_ping({"node_id": "remote-1"})
 
         assert result.get("pong") is True
