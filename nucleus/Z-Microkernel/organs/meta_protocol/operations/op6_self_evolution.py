@@ -440,7 +440,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
             List of submitted ApprovalItem IDs
         """
         try:
-            from organs.D_Governance.organs.approval_queue import ApprovalQueue
+            from nucleus.Z_Microkernel.facades.governance_organs_facade import ApprovalQueue
         except ImportError:
             _log.warning(
                 "[op6] ApprovalQueue not available — skipping approval routing for %d suggestions",

@@ -334,7 +334,7 @@ class URIRouter(IOrgan):
         # For governance domain calls, check with PermissionGuard
         if domain == "governance":
             try:
-                from organs.D_Immunity.organs.permission_guard import (
+                from nucleus.Z_Microkernel.facades.immunity_facade import (
                     PermissionContext,
                     PermissionGuard,
                     PermissionResult,

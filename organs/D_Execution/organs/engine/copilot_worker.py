@@ -9,8 +9,8 @@ import logging
 import os
 from typing import Any
 
-from organs.D_Execution.organs.engine.agent_daemon_base import AgentDaemonBase
-from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
+from nucleus.Z_Microkernel.organs.agent_daemon_base import AgentDaemonBase
+from nucleus.Z_Microkernel.organs.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
