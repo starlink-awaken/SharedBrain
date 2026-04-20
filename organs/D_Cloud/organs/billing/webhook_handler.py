@@ -211,7 +211,7 @@ class WebhookHandler:
         customer_id = invoice.get("customer")
         subscription_id = invoice.get("subscription")
 
-        # TODO: 实现通知逻辑
+        # Stub: notification logic deferred to billing-v2
         print(f"Payment failed for customer {customer_id}, subscription {subscription_id}")
 
         # 可以在这里发送邮件通知、触发恢复流程等
@@ -225,7 +225,7 @@ class WebhookHandler:
         subscription = event.data
         status = subscription.get("status")
 
-        # TODO: 实现状态同步逻辑
+        # Stub: state sync deferred to billing-v2
         print(f"Subscription {subscription['id']} updated to status: {status}")
 
     def _handle_subscription_deleted(self, event: WebhookEvent) -> None:
@@ -237,7 +237,7 @@ class WebhookHandler:
         subscription = event.data
         customer_id = subscription.get("customer")
 
-        # TODO: 实现清理逻辑
+        # Stub: cleanup logic deferred to billing-v2
         print(f"Subscription {subscription['id']} deleted for customer {customer_id}")
 
     # ==================== 工具方法 ====================

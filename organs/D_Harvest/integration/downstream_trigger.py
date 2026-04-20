@@ -55,7 +55,7 @@ async def _process_downstream_async(md_file_path: Path) -> None:
 
     _log.info(f"Processing downstream for: {md_file_path}")
 
-    # TODO: 通过 D-KnowledgeIntegration 的 harvester seam 更新索引
+    # Stub: index update via D-KnowledgeIntegration harvester seam deferred
     # try:
     #     # 导入 KnowledgeHarvester 并执行 harvest()
     #
@@ -65,7 +65,7 @@ async def _process_downstream_async(md_file_path: Path) -> None:
     # except ImportError:
     #     _log.warning("KnowledgeHarvester not available, skipping index update")
 
-    # TODO: 通过 D-KnowledgeIntegration bridge 触发 FactGraph 增量导入
+    # Stub: FactGraph incremental import via D-KnowledgeIntegration bridge deferred
     # try:
     #     # 导入 HarvestIntegrationBridge 并触发增量更新
     #

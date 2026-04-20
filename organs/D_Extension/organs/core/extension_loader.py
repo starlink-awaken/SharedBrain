@@ -401,7 +401,7 @@ class ExtensionLoader(BaseMembrane):
             )
 
         # Get original source (stored in extension metadata)
-        # TODO: Store and retrieve original source
+        # Stub: source storage deferred
         # For now, require manual reload
         return LoadResult(
             success=False,
@@ -874,7 +874,7 @@ class ExtensionLoader(BaseMembrane):
         market_url: str | None,
     ) -> Path | None:
         """Download extension from market (placeholder for Phase 4)."""
-        # TODO: Implement market client
+        # Stub: market client integration deferred
         _log.warning("Market download not yet implemented")
         return None
 

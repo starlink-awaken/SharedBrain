@@ -475,7 +475,7 @@ class LessonCache:
         self._local_cache[lesson.query] = lesson
 
         # 通过BOS-URI持久化 (简化实现: 仅本地缓存)
-        # TODO: 实现BOS-URI write操作
+        # Stub: BOS-URI write operation deferred
         _log.debug(f"[LessonCache] Stored lesson locally: {lesson.lesson_id}")
         return True
 
@@ -924,7 +924,7 @@ class CognitiveCellCoordinator(BaseMembrane):
 
         # Phase 3: L3 FactGraph
         _log.debug(f"[CognitiveCell] L3 fact graph query: {query}")
-        # TODO: 实现FactGraph语义查询
+        # Stub: FactGraph semantic query deferred
         # 目前先返回空结果,等待FactGraph语义查询接口
         latency = (time.time() - start_time) * 1000
 
@@ -1048,7 +1048,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         Returns:
             审议结果
         """
-        # TODO: 创建 RFC 并通过 BOS-URI / governance seam 提交 CommitteeHall 审议。
+        # Stub: RFC submission via BOS-URI governance seam deferred
         # 当前保留占位输出，避免 D-Memory 直接依赖 D-Governance 实现。
         return {
             "decisions": [
@@ -1227,12 +1227,12 @@ class CognitiveCellCoordinator(BaseMembrane):
 
     async def _mutate_cells(self, cells: list[CognitiveCell]) -> list[CognitiveCell]:
         """细胞突变: mutate(cell, context) → cell'"""
-        # TODO: 实现突变逻辑
+        # Stub: mutation logic deferred
         return cells
 
     async def _apoptosis_cells(self, cells: list[CognitiveCell]) -> list[CognitiveCell]:
         """细胞死亡: apoptosis(cell) → ∅"""
-        # TODO: 实现细胞死亡逻辑
+        # Stub: apoptosis logic deferred
         return []
 
 

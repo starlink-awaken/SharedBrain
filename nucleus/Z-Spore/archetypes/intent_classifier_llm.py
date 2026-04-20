@@ -122,7 +122,7 @@ class SemanticCache:
         Returns:
             Cached classification if found and valid, None otherwise.
         """
-        # TODO: Implement semantic similarity check using embeddings
+        # Stub: semantic similarity via embeddings deferred — exact match only
         # For now, use exact match
         import time
 

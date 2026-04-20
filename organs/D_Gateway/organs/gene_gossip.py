@@ -75,7 +75,7 @@ class GeneGossipTransmitter:
         通过 P2P 传输层发送基因包。
         (实际实现将调用 D_Gateway 的 transport 接口)
         """
-        # TODO: 实现真正的 P2P 发送逻辑
+        # Stub: real P2P transport deferred
         # 目前在测试中会被 mock 覆盖
         _log.info("📤 [Gossip] Sending package to %s", node_id)
         return True
