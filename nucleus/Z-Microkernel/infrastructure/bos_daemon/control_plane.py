@@ -69,7 +69,7 @@ def _default_router_approval_ingress_surface(uri: str) -> str:
 def _get_approval_truth_router() -> Any:
     global _approval_truth_router
     if _approval_truth_router is None:
-        from organs.D_Governance.organs.voting.approval_router import ApprovalRouter
+        from nucleus.Z_Microkernel.facades.governance_organs_facade import ApprovalRouter
 
         _approval_truth_router = ApprovalRouter()
     return _approval_truth_router
