@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-"""Compatibility facade for the migrated D-Intelligence perception-manager surface."""
+"""Deprecated: use organs.D_Intelligence.organs.perception_manager directly. Compatibility facade for the migrated D-Intelligence perception-manager surface."""
 
 from importlib import import_module
 

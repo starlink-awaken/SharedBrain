@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-"""Compatibility facade for the migrated D-Intelligence intent-classifier surface."""
+"""Deprecated: use organs.D_Intelligence.organs.intent_classifier directly. Compatibility facade for the migrated D-Intelligence intent-classifier surface."""
 
 from importlib import import_module
 
