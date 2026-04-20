@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-"""Compatibility facade for the migrated D-Intelligence semantic-matcher surface."""
+"""Deprecated: use organs.D_Intelligence.organs.semantic_matcher directly. Compatibility facade for the migrated D-Intelligence semantic-matcher surface."""
 
 from importlib import import_module
 

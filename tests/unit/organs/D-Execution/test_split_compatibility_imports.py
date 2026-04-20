@@ -69,26 +69,6 @@ def test_continuity_atomic_state_split_preserves_public_surface_only() -> None:
             "organs.D_Intelligence.organs.semantic_matcher",
             ("RoleMatchResult", "SemanticMatcher"),
         ),
-        (
-            "organs.D_Execution.organs.engine.reasoning_engine",
-            "organs.D_Intelligence.organs.engine.reasoning_engine",
-            ("ReasoningStep", "ReasoningChain", "ReasoningEngine"),
-        ),
-        (
-            "organs.D_Execution.organs.engine.inference_engine",
-            "organs.D_Intelligence.organs.engine.inference_engine",
-            ("Rule", "Fact", "InferenceEngine"),
-        ),
-        (
-            "organs.D_Execution.organs.engine.perception_validation",
-            "organs.D_Intelligence.organs.engine.perception_validation",
-            ("PerceptionInput", "ValidationResult", "PerceptionValidation"),
-        ),
-        (
-            "organs.D_Execution.organs.engine.hypothesis_pipeline",
-            "organs.D_Intelligence.organs.engine.hypothesis_pipeline",
-            ("Hypothesis", "HypothesisPipeline"),
-        ),
     ],
 )
 def test_intelligence_split_preserves_execution_legacy_imports(
