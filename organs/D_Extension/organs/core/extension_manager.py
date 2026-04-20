@@ -838,7 +838,7 @@ class ExtensionManager(BaseMembrane):
                 # Check health of active extensions
                 for ext in self._extensions.values():
                     if ext.state == ExtensionState.ACTIVE:
-                        # TODO: Implement health check
+                        # Stub: health check deferred
                         pass
 
                 await asyncio.sleep(60)
