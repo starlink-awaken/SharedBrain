@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -59,7 +59,7 @@ class QuarantineExecutor(PatchExecutor):
             with open(self.QUARANTINE_LIST_FILE, 'w') as f:
                 json.dump({
                     "quarantined": list(self._quarantine_list),
-                    "updated": datetime.utcnow().isoformat()
+                    "updated": datetime.now(UTC).isoformat()
                 }, f, indent=2)
         except (OSError, TypeError):
             pass
@@ -81,10 +81,10 @@ class QuarantineExecutor(PatchExecutor):
             backup_state = {
                 "component": component,
                 "was_quarantined": was_quarantined,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(UTC).isoformat()
             }
 
-            backup_id = f"quarantine_{component}_{datetime.utcnow().timestamp()}"
+            backup_id = f"quarantine_{component}_{datetime.now(UTC).timestamp()}"
 
             return BackupResult(
                 success=True,
@@ -118,14 +118,14 @@ class QuarantineExecutor(PatchExecutor):
             self._save_quarantine_list()
 
             # 计算解隔离时间
-            release_time = datetime.utcnow() + timedelta(seconds=duration_s)
+            release_time = datetime.now(UTC) + timedelta(seconds=duration_s)
 
             # 创建隔离记录
             record_file = self.QUARANTINE_DIR / f"{component}.json"
             with open(record_file, 'w') as f:
                 json.dump({
                     "component": component,
-                    "quarantined_at": datetime.utcnow().isoformat(),
+                    "quarantined_at": datetime.now(UTC).isoformat(),
                     "release_at": release_time.isoformat(),
                     "duration_s": duration_s,
                     "reason": reason,
@@ -221,7 +221,7 @@ class QuarantineExecutor(PatchExecutor):
                     with open(record_file) as f:
                         record = json.load(f)
                     record["status"] = "released"
-                    record["released_at"] = datetime.utcnow().isoformat()
+                    record["released_at"] = datetime.now(UTC).isoformat()
                     with open(record_file, 'w') as f:
                         json.dump(record, f, indent=2)
                 except (OSError, json.JSONDecodeError):

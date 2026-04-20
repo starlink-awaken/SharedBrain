@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -58,7 +58,7 @@ class ConfigExecutor(PatchExecutor):
                 # 文件不存在，备份空状态
                 return BackupResult(
                     success=True,
-                    backup_id=f"empty_{datetime.utcnow().timestamp()}",
+                    backup_id=f"empty_{datetime.now(UTC).timestamp()}",
                     original_state={"exists": False, "file": str(config_file)}
                 )
 
@@ -67,7 +67,7 @@ class ConfigExecutor(PatchExecutor):
                 content = f.read()
 
             # 创建备份文件
-            backup_id = f"{config_path.stem}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+            backup_id = f"{config_path.stem}_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}"
             backup_path = self.BACKUP_DIR / f"{backup_id}{config_path.suffix}"
 
             shutil.copy2(config_path, backup_path)
