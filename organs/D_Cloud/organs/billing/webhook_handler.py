@@ -156,7 +156,7 @@ class WebhookHandler:
         event = WebhookEvent(
             event_id=event_data["id"],
             event_type=StripeEventType(event_data["type"]),
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             data=event_data["data"]["object"],
             livemode=event_data.get("livemode", False)
         )
