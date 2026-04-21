@@ -15,7 +15,7 @@ Keywords: [billing, invoice, generation, storage]
 
 import json
 import sqlite3
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from .models import (
