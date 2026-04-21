@@ -18,7 +18,7 @@ Keywords: [usage, tracking, metrics, compute, storage, api]
 import json
 import sqlite3
 import uuid
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
