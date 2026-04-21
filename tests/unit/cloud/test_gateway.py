@@ -168,7 +168,7 @@ class TestJWTAuth:
     @pytest.mark.asyncio
     async def test_authenticate_expired_token(self, auth):
         """测试过期令牌"""
-        from datetime import datetime, timedelta
+        from datetime import UTC, datetime, timedelta
 
         import jwt
 
@@ -176,8 +176,8 @@ class TestJWTAuth:
         payload = {
             "iss": auth._issuer,
             "aud": auth._audience,
-            "exp": datetime.utcnow() - timedelta(hours=1),
-            "iat": datetime.utcnow() - timedelta(hours=2),
+            "exp": datetime.now(UTC) - timedelta(hours=1),
+            "iat": datetime.now(UTC) - timedelta(hours=2),
             "tenant_id": "test",
             "sub": "user",
         }

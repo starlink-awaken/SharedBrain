@@ -47,6 +47,9 @@ TARGETS = {
     "nucleus/Z-Microkernel/infrastructure/monitoring/metrics_collector.py": (
         "nucleus.Z_Microkernel.infrastructure.monitoring.metrics_collector"
     ),
+    "nucleus/Z-Microkernel/organs/microkernel/llm_provider.py": (
+        "nucleus.Z_Microkernel.organs.microkernel.llm_provider"
+    ),
 }
 
 IMPORTABLE_TARGETS = (
@@ -57,6 +60,7 @@ IMPORTABLE_TARGETS = (
     "nucleus.Z_Microkernel.orchestrator.lifecycle.metabolic_watchdog",
     "nucleus.Z_Microkernel.infrastructure.monitoring.metabolic_monitor",
     "nucleus.Z_Microkernel.infrastructure.monitoring.system_logger",
+    "nucleus.Z_Microkernel.organs.microkernel.llm_provider",
 )
 
 CANONICAL_INTERFACE_IMPORTS = {
