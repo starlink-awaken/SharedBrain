@@ -159,7 +159,7 @@ class ColdStartAdapter(BaseMembrane):
             migrated = await self._query_peer_baselines(endpoint, metric_name)
             if migrated:
                 self._migrated_baselines[key] = migrated
-                self._migration_time[key] = datetime.utcnow()
+                self._migration_time[key] = datetime.now(UTC)
                 self._transition_weights[key] = 0.0
 
         # 使用迁移基线
@@ -280,7 +280,7 @@ class ColdStartAdapter(BaseMembrane):
             "baseline_value": baseline_value,
             "std_dev": std_dev,
             "sample_count": sample_count,
-            "updated_at": datetime.utcnow().isoformat()
+            "updated_at": datetime.now(UTC).isoformat()
         }
 
         self._save_local_baselines()

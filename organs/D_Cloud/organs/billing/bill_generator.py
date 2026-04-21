@@ -95,7 +95,7 @@ class BillGenerator:
         Returns:
             订阅对象
         """
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
 
         with sqlite3.connect(self.db_path) as conn:
             # 检查是否已存在
@@ -333,7 +333,7 @@ Base Cost: ${bill.base_cost}
 Overage Cost: ${bill.overage_cost}
 Total: ${bill.total_cost}
 
-Generated at: {datetime.utcnow().isoformat()}
+Generated at: {datetime.now(UTC).isoformat()}
 """
         return content.encode('utf-8')
 
@@ -344,7 +344,7 @@ Generated at: {datetime.utcnow().isoformat()}
             raise ValueError(f"Bill not found: {bill_id}")
 
         bill.status = BillStatus.PAID
-        bill.paid_at = datetime.utcnow()
+        bill.paid_at = datetime.now(UTC)
 
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
