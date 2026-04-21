@@ -290,7 +290,7 @@ class TestInjectIdentity:
             "session_id": "sess-cockpit",
         }
 
-        with patch("organs.D_Execution.organs.engine.hatcher.subprocess.Popen", return_value=_mock_popen()):
+        with patch("organs.D_Execution.organs.engine.hatcher.core.subprocess.Popen", return_value=_mock_popen()):
             handle = hatcher._hatch_agent_cli(
                 spore,
                 task_prompt="Do the thing",
@@ -322,7 +322,7 @@ class TestInjectIdentity:
             "session_id": "sess-cockpit",
         }
 
-        with patch("organs.D_Execution.organs.engine.hatcher.subprocess.Popen", return_value=_mock_popen()):
+        with patch("organs.D_Execution.organs.engine.hatcher.core.subprocess.Popen", return_value=_mock_popen()):
             handle = hatcher._hatch_agent_cli(
                 spore,
                 task_prompt="Draft the plan",
@@ -364,7 +364,7 @@ class TestInjectIdentity:
             },
         }
 
-        with patch("organs.D_Execution.organs.engine.hatcher.subprocess.Popen", return_value=_mock_popen()):
+        with patch("organs.D_Execution.organs.engine.hatcher.core.subprocess.Popen", return_value=_mock_popen()):
             handle = hatcher._hatch_agent_cli(
                 spore,
                 task_prompt="Draft the plan",

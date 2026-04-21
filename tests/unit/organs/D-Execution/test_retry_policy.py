@@ -170,11 +170,11 @@ class TestHatcherRetryIntegration:
         """Build a Hatcher with mocked BaseMembrane."""
         with (
             patch(
-                "organs.D_Execution.organs.engine.hatcher.BaseMembrane.__init__",
+                "organs.D_Execution.organs.engine.hatcher.core.BaseMembrane.__init__",
                 return_value=None,
             ),
             patch(
-                "organs.D_Execution.organs.engine.hatcher.BaseMembrane.initialize",
+                "organs.D_Execution.organs.engine.hatcher.core.BaseMembrane.initialize",
                 return_value=None,
             ),
         ):
@@ -256,7 +256,7 @@ class TestHatcherRetryIntegration:
         with (
             patch.object(h, "_dispatch_hatch", side_effect=HatchError("fail")),
             patch(
-                "organs.D_Execution.organs.engine.hatcher._emit_hatcher_event",
+                "organs.D_Execution.organs.engine.hatcher.core._emit_hatcher_event",
                 side_effect=capture_emit,
             ),
         ):

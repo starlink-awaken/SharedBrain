@@ -27,7 +27,7 @@ import json
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -156,7 +156,7 @@ class WebhookHandler:
         event = WebhookEvent(
             event_id=event_data["id"],
             event_type=StripeEventType(event_data["type"]),
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             data=event_data["data"]["object"],
             livemode=event_data.get("livemode", False)
         )

@@ -102,7 +102,7 @@ class EvolutionAnalyzer:
 
         # 获取时间范围
         if not since:
-            since = datetime.utcnow() - timedelta(days=7)
+            since = datetime.now(UTC) - timedelta(days=7)
 
         proposals = []
 
@@ -139,7 +139,7 @@ class EvolutionAnalyzer:
         if success_rate < 0.8:
             # 成功率低于80%，建议审查
             proposals.append(ImprovementProposal(
-                proposal_id=f"success-rate-{datetime.utcnow().timestamp()}",
+                proposal_id=f"success-rate-{datetime.now(UTC).timestamp()}",
                 category="workflow",
                 description=f"Success rate ({success_rate:.1%}) below threshold",
                 current_value=success_rate,
@@ -175,7 +175,7 @@ class EvolutionAnalyzer:
             avg_slow = sum(o.duration_ms for o in slow_tasks) / len(slow_tasks)
 
             proposals.append(ImprovementProposal(
-                proposal_id=f"perf-{datetime.utcnow().timestamp()}",
+                proposal_id=f"perf-{datetime.now(UTC).timestamp()}",
                 category="resource",
                 description=f"{len(slow_tasks)} slow tasks detected (avg {avg_slow/1000:.1f}s)",
                 current_value=f"{len(slow_tasks)} slow tasks",
@@ -219,7 +219,7 @@ class EvolutionAnalyzer:
             most_common = max(error_actions.items(), key=lambda x: x[1])
             if most_common[1] >= 3:
                 proposals.append(ImprovementProposal(
-                    proposal_id=f"error-pattern-{datetime.utcnow().timestamp()}",
+                    proposal_id=f"error-pattern-{datetime.now(UTC).timestamp()}",
                     category="code",
                     description=f"Recurring failures in '{most_common[0]}' ({most_common[1]} times)",
                     current_value=f"{most_common[1]} failures",
@@ -255,7 +255,7 @@ class EvolutionAnalyzer:
 
         if len(high_memory) > 20:
             proposals.append(ImprovementProposal(
-                proposal_id=f"config-{datetime.utcnow().timestamp()}",
+                proposal_id=f"config-{datetime.now(UTC).timestamp()}",
                 category="config",
                 description=f"High memory usage detected ({len(high_memory)} tasks)",
                 current_value="Default memory limits",

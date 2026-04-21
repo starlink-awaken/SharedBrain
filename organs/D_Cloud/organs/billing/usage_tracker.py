@@ -18,7 +18,7 @@ Keywords: [usage, tracking, metrics, compute, storage, api]
 import json
 import sqlite3
 import uuid
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -111,7 +111,7 @@ class UsageTracker:
             resource_type=ResourceType.COMPUTE,
             quantity=hours,
             unit="hours",
-            timestamp=timestamp or datetime.utcnow(),
+            timestamp=timestamp or datetime.now(UTC),
             metadata={"worker_type": worker_type, "duration_ms": duration_ms}
         )
 
@@ -143,7 +143,7 @@ class UsageTracker:
             resource_type=ResourceType.STORAGE,
             quantity=gb,
             unit="gb",
-            timestamp=timestamp or datetime.utcnow(),
+            timestamp=timestamp or datetime.now(UTC),
             metadata={"storage_type": storage_type, "bytes_used": bytes_used}
         )
 
@@ -173,7 +173,7 @@ class UsageTracker:
             resource_type=ResourceType.API,
             quantity=float(count),
             unit="calls",
-            timestamp=timestamp or datetime.utcnow(),
+            timestamp=timestamp or datetime.now(UTC),
             metadata={"endpoint": endpoint, "count": count}
         )
 
@@ -298,12 +298,12 @@ class UsageTracker:
         """
         if days is not None:
             # 使用days参数模式
-            end_date = datetime.utcnow()
+            end_date = datetime.now(UTC)
             start_date = end_date - timedelta(days=days)
         else:
             # 使用日期范围模式
             if end_date is None:
-                end_date = datetime.utcnow()
+                end_date = datetime.now(UTC)
             if start_date is None:
                 start_date = end_date - timedelta(days=30)
 
@@ -336,7 +336,7 @@ class UsageTracker:
         Returns:
             使用记录列表
         """
-        end_date = datetime.utcnow()
+        end_date = datetime.now(UTC)
         start_date = end_date - timedelta(days=days)
 
         conn = self._get_conn()

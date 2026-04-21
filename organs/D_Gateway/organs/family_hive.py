@@ -323,7 +323,7 @@ class FamilyHiveNetwork:
             try:
                 await self.broadcast("heartbeat", {
                     "node_id": self.node_id,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(UTC).isoformat(),
                     "role": self.role.value
                 })
                 self._stats["heartbeats_sent"] += 1
@@ -335,7 +335,7 @@ class FamilyHiveNetwork:
     async def _cleanup_loop(self) -> None:
         """清理循环 - 移除离线节点"""
         while self._running:
-            now = datetime.utcnow()
+            now = datetime.now(UTC)
             offline_nodes = []
 
             for node_id, info in self._nodes.items():
@@ -359,7 +359,7 @@ class FamilyHiveNetwork:
 
         # 更新节点状态
         if msg.source in self._nodes:
-            self._nodes[msg.source].last_seen = datetime.utcnow()
+            self._nodes[msg.source].last_seen = datetime.now(UTC)
             self._nodes[msg.source].status = NodeStatus.ONLINE
 
         # 统计

@@ -78,7 +78,7 @@ class StorageOptimizer(BaseMembrane):
             优化统计信息
         """
         self._stats = {
-            "start_time": datetime.utcnow().isoformat(),
+            "start_time": datetime.now(UTC).isoformat(),
             "tables_processed": [],
             "rows_deleted": 0,
             "rows_aggregated": 0,
@@ -102,7 +102,7 @@ class StorageOptimizer(BaseMembrane):
             space_after = self._get_db_size()
             self._stats["space_saved_mb"] = max(0, space_before - space_after)
 
-            self._stats["end_time"] = datetime.utcnow().isoformat()
+            self._stats["end_time"] = datetime.now(UTC).isoformat()
             self._stats["success"] = True
 
             logger.info(f"[StorageOptimizer] Saved {self._stats['space_saved_mb']:.2f} MB, "
@@ -121,7 +121,7 @@ class StorageOptimizer(BaseMembrane):
         if not self._table_exists("trend_data"):
             return
 
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
 
         for i, rule in enumerate(self.rules):
             # 计算时间范围
@@ -253,7 +253,7 @@ class StorageOptimizer(BaseMembrane):
     async def _cleanup_expired_data(self) -> None:
         """清理过期数据（保留异常事件）"""
         max_retention_days = sum(r.retention_days for r in self.rules)
-        cutoff_date = datetime.utcnow() - timedelta(days=max_retention_days)
+        cutoff_date = datetime.now(UTC) - timedelta(days=max_retention_days)
 
         with managed_connection(sqlite3.connect(self.db_path)) as conn:
             cursor = conn.cursor()
