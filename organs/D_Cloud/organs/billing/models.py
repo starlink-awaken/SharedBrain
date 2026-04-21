@@ -16,7 +16,7 @@ Keywords: [billing, models, dataclass, usage, bill]
 """
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
@@ -63,7 +63,7 @@ class UsageRecord:
     resource_type: str  # compute, storage, api
     quantity: float
     unit: str
-    timestamp: datetime = field(default_factory=datetime.utcnow)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
@@ -150,7 +150,7 @@ class Bill:
     total_cost: Decimal = Decimal("0")
     status: str = BillStatus.DRAFT
     line_items: list[BillLineItem] = field(default_factory=list)
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     paid_at: datetime | None = None
 
     def __post_init__(self):
