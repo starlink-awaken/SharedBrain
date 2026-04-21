@@ -120,9 +120,9 @@ app.add_middleware(
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     """请求日志中间件"""
-    start_time = datetime.utcnow()
+    start_time = datetime.now(UTC)
     response = await call_next(request)
-    duration = (datetime.utcnow() - start_time).total_seconds() * 1000
+    duration = (datetime.now(UTC) - start_time).total_seconds() * 1000
 
     _log.debug(
         f"{request.method} {request.url.path} "
@@ -139,7 +139,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         content={
             "error": exc.detail,
             "error_code": f"HTTP_{exc.status_code}",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     )
 
@@ -154,7 +154,7 @@ async def general_exception_handler(request: Request, exc: Exception):
             "error": "Internal server error",
             "detail": str(exc),
             "error_code": "INTERNAL_ERROR",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     )
 

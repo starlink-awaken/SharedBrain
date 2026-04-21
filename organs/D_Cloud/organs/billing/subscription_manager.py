@@ -18,7 +18,7 @@ Keywords: [subscription, billing, lifecycle, tier]
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -147,7 +147,7 @@ class SubscriptionManager:
                 action=SubscriptionAction.CREATE,
                 from_tier=None,
                 to_tier=tier,
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(UTC),
                 reason="Initial subscription"
             )]
         )
@@ -191,7 +191,7 @@ class SubscriptionManager:
             action=SubscriptionAction.UPGRADE,
             from_tier=current.tier,
             to_tier=new_tier,
-            timestamp=datetime.utcnow()
+            timestamp=datetime.now(UTC)
         )
 
         current.tier = new_tier
@@ -222,7 +222,7 @@ class SubscriptionManager:
             action=SubscriptionAction.DOWNGRADE,
             from_tier=current.tier,
             to_tier=new_tier,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             reason="Downgrade scheduled for next period"
         )
 
@@ -264,7 +264,7 @@ class SubscriptionManager:
             action=SubscriptionAction.CANCEL,
             from_tier=current.tier,
             to_tier=TierType.FREE,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             reason=reason or "Customer cancellation"
         )
 
@@ -313,13 +313,13 @@ class SubscriptionManager:
             customer_id="",
             tier=TierType.FREE,
             status=SubscriptionStatus.ACTIVE,
-            current_period_start=datetime.utcnow(),
+            current_period_start=datetime.now(UTC),
             current_period_end=datetime.max,
             history=[SubscriptionChange(
                 action=SubscriptionAction.CREATE,
                 from_tier=None,
                 to_tier=TierType.FREE,
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(UTC),
                 reason="Free tier subscription"
             )]
         )

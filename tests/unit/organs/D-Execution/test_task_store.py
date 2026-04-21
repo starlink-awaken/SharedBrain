@@ -217,11 +217,11 @@ class TestHatcherCancel:
     def _setup_hatcher(self) -> None:
         with (
             patch(
-                "organs.D_Execution.organs.engine.hatcher.BaseMembrane.__init__",
+                "organs.D_Execution.organs.engine.hatcher.core.BaseMembrane.__init__",
                 return_value=None,
             ),
             patch(
-                "organs.D_Execution.organs.engine.hatcher.BaseMembrane.initialize",
+                "organs.D_Execution.organs.engine.hatcher.core.BaseMembrane.initialize",
             ),
         ):
             from organs.D_Execution.organs.engine.hatcher import Hatcher

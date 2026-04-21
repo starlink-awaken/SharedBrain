@@ -1,11 +1,8 @@
-"""
----
-Type: Module
-Status: ACTIVE
-Layer: L3
----
-"""
-
+# ---
+# domain: D-Execution
+# layer: organ
+# status: active
+# ---
 from __future__ import annotations
 
 import logging
@@ -16,13 +13,13 @@ import subprocess
 import threading
 import time
 import uuid
-from collections.abc import Callable
 from pathlib import Path
 from threading import RLock
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from nucleus.Z_Spore.interfaces.swarm import TaskResult, WorkerHandle, WorkerState
+from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 from organs.D_Execution.organs.engine.agent_cli_bootstrap import (
     build_agent_cli_handle,
     inject_agent_cli_soul_env,
@@ -49,193 +46,17 @@ from organs.D_Execution.organs.engine.retry_policy import (
 )
 from organs.D_Execution.organs.engine.task_store import TaskState, TaskStore
 
-# =============================================================================
-# 0. 形式化摘要 ≝
-# =============================================================================
-# Engine_Component ≡ Swarm_Hatcher
-# 内涵 ≝ {Spawn, Inject, Timeout, Return}
-# 外延 ≝ {h | h ∈ D-Execution ∧ spawns(h, Workers)}
-# 功能 ⊢ {SpawnSubprocess, InjectEnv, EnforceTimeout, ReturnHandle}
-# =============================================================================
-
-"""
----
-Type: Engine Component
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
-Layer: L3
-Constraint: "[!!] MUST RESIDE IN D-Execution/organs/engine/ (ImmunityGuard authorized path).
-  MUST USE SUBPROCESS.POPEN SECURELY. MUST INJECT ONLY WHITELISTED ENV VARS."
-Summary: 'Hatcher — On-demand Swarm Worker spawner. Converts a spore template +
-  task prompt into a live subprocess WorkerHandle.'
-Tags:
-- hatcher
-- swarm
-- subprocess
-- worker
----
-"""
-
-_log = logging.getLogger(__name__)
-
-# ─── _project_root resolution (using centralized path resolver) ──
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
-
-_project_root = str(ProjectPaths.ROOT)
-
-_log = logging.getLogger(__name__)
+from ._events import (
+    _DEFAULT_HATCH_TIMEOUT_S,
+    _PROCESS_POLL_INTERVAL_S,
+    _emit_hatcher_event,
+)
+from .exceptions import HatchError, HatchTimeoutError
+from .thread_worker import _thread_worker
 
 logger = logging.getLogger(__name__)
 
-
-def _emit_hatcher_event(event_type: str, payload: dict) -> None:
-    """Emit a best-effort EventBus event from Hatcher — never raises."""
-    try:
-        import importlib as _il  # noqa: PLC0415
-
-        _eb = _il.import_module("organs.D_Execution.organs.engine.event_bus")
-        _eb.EventBus.get_instance().publish(_eb.make_event(event_type, "hatcher", payload))
-    except (ImportError, ModuleNotFoundError, RuntimeError):  # noqa: BLE001
-        pass
-
-
-# ─── Constants ────────────────────────────────────────────────────────────────
-
-_DEFAULT_HATCH_TIMEOUT_S: float = 30.0
-_PROCESS_POLL_INTERVAL_S: float = 0.25  # How often to check if process started
-
-# ─── Internal-thread executor registry ───────────────────────────────────────
-# Maps spore_id (or prefix) → callable(task_prompt, soul_context) → (output, quality)
-_INTERNAL_THREAD_EXECUTORS: dict[str, Callable[[str, dict | None], tuple[str, float]]] = {}
-
-
-def register_internal_executor(spore_prefix: str, executor: Callable) -> None:
-    """Register a callable as the executor for internal-thread spores matching *spore_prefix*.
-
-    The executor signature is::
-
-        def executor(task_prompt: str, soul_context: dict | None) -> tuple[str, float]:
-            ...  # returns (output_text, quality_score)
-
-    Args:
-        spore_prefix: Spore ID (or prefix) to match at execution time.
-        executor:     Callable invoked inside the thread with
-                      (task_prompt, soul_context).
-    """
-    _INTERNAL_THREAD_EXECUTORS[spore_prefix] = executor
-    logger.debug("[Hatcher] Registered internal executor for spore prefix '%s'.", spore_prefix)
-
-
-# ─── Module-level thread worker function ─────────────────────────────────────
-
-
-def _thread_worker(
-    worker_id: str,
-    spore_id: str,
-    task_prompt: str,
-    soul_context: dict | None,
-    eu_budget: float,
-    result_bus: Any,
-    cancel_event: threading.Event,
-) -> None:
-    """Thread target for in-process swarm workers.
-
-    Looks up a registered executor by *spore_id* (full match, then 8-char
-    prefix fallback).  Falls back to a deterministic echo task when no
-    executor is registered — which is useful for testing and lightweight work.
-
-    Posts a :class:`~nucleus.interfaces.swarm.TaskResult` to *result_bus*
-    unconditionally on completion (success or failure).
-    """
-    import time as _time  # local alias to avoid shadowing module-level name
-
-    start = _time.time()
-    orchestration_hint = soul_context.get("orchestration", {}) if isinstance(soul_context, dict) else {}
-
-    def _apply_runtime_metadata(result: TaskResult) -> TaskResult:
-        if not isinstance(soul_context, dict):
-            return result
-        result.control_plane = str(soul_context.get("control_plane", ""))
-        result.controller_session_id = str(
-            soul_context.get("controller_session_id", soul_context.get("session_id", ""))
-        )
-        result.controller_node_id = str(
-            soul_context.get("controller_node_id", soul_context.get("node_id", ""))
-        )
-        result.governance_status = str(soul_context.get("governance_status", ""))
-        history = soul_context.get("governance_history", [])
-        if isinstance(history, list):
-            result.governance_history = [
-                item for item in history if isinstance(item, dict)
-            ]
-        if isinstance(orchestration_hint, dict):
-            result.orchestration_id = str(orchestration_hint.get("orchestration_id", ""))
-            result.orchestration_target = str(orchestration_hint.get("target", ""))
-            result.orchestration_goal = str(orchestration_hint.get("goal", ""))
-        return result
-
-    # ── Early-out on cancellation ─────────────────────────────────────────
-    if cancel_event.is_set():
-        result = _apply_runtime_metadata(TaskResult(
-            task_id=f"T-{worker_id[:8]}",
-            worker_id=worker_id,
-            success=False,
-            output="",
-            eu_consumed=0.0,
-            duration_s=0.0,
-            quality_score=0.0,
-            error="Task cancelled before execution",
-        ))
-        result_bus.post_result(result)
-        return
-
-    try:
-        # Executor lookup: full spore_id first, then 8-char prefix, then worker_id prefix
-        executor = (
-            _INTERNAL_THREAD_EXECUTORS.get(spore_id)
-            or _INTERNAL_THREAD_EXECUTORS.get(spore_id[:8])
-            or _INTERNAL_THREAD_EXECUTORS.get(worker_id[:8])
-        )
-        if executor is None:
-            # Default: echo task (useful for testing and lightweight work)
-            output = f"[internal-thread] Task completed: {task_prompt[:100]}"
-            quality = 0.8
-        else:
-            output, quality = executor(task_prompt, soul_context)
-
-        result = _apply_runtime_metadata(TaskResult(
-            task_id=f"T-{worker_id[:8]}",
-            worker_id=worker_id,
-            success=True,
-            output=output,
-            eu_consumed=min(0.1, eu_budget),
-            duration_s=_time.time() - start,
-            quality_score=quality,
-            error="",
-        ))
-    except Exception as exc:  # noqa: BLE001
-        result = _apply_runtime_metadata(TaskResult(
-            task_id=f"T-{worker_id[:8]}",
-            worker_id=worker_id,
-            success=False,
-            output="",
-            eu_consumed=0.0,
-            duration_s=_time.time() - start,
-            quality_score=0.0,
-            error=str(exc),
-        ))
-
-    result_bus.post_result(result)
-
-
-class HatchTimeoutError(TimeoutError):
-    """Raised when a worker process does not start within the hatch timeout."""
-
-
-class HatchError(RuntimeError):
-    """Raised when a worker process exits immediately (hatch failure)."""
+_project_root = str(ProjectPaths.ROOT)
 
 
 class Hatcher(BaseMembrane):
@@ -257,12 +78,9 @@ class Hatcher(BaseMembrane):
     def __init__(self, task_store: TaskStore | None = None) -> None:
         super().__init__(metadata_path="D-Execution/organs/engine/hatcher.py")
         self._lock = RLock()
-        # worker_id → WorkerHandle for all hatched workers this instance manages
         self._handles: dict[str, WorkerHandle] = {}
-        # Internal-thread tracking (separate from subprocess handles)
         self._threads: dict[str, threading.Thread] = {}
         self._cancel_events: dict[str, threading.Event] = {}
-        # Retry state tracking
         self._retry_states: dict[str, RetryState] = {}
         self._retry_policy: RetryPolicy | None = None
         self._task_store: TaskStore | None = task_store
@@ -298,31 +116,7 @@ class Hatcher(BaseMembrane):
         soul_context: dict | None = None,
         retry_policy: RetryPolicy | None = None,
     ) -> WorkerHandle:
-        """Spawn a new Worker subprocess from a spore template.
-
-        Args:
-            spore_config:  Spore dict loaded by SporeRegistry (must have
-                           ``cli_command_template`` for ``handler_type=cli_subprocess``).
-            task_prompt:   Raw task description injected as the final CLI argument.
-            eu_budget:     EU budget ceiling for this worker.
-            soul_context:  Optional soul role context dict (from
-                           ``PossessionSession.role_context()``).  When provided
-                           the following env vars are injected into the subprocess:
-                           ``BOS_SOUL_ROLE_ID``, ``BOS_SOUL_PERSONA``,
-                           ``BOS_SOUL_CAPABILITIES``, ``BOS_SOUL_CONSTRAINTS``,
-                           ``BOS_SOUL_CONTEXT``.
-            retry_policy:  Optional retry policy for automatic retries on failure.
-                           When provided, failed workers are re-spawned with
-                           exponential backoff until ``max_attempts`` is exhausted.
-
-        Returns:
-            A :class:`WorkerHandle` with ``state=ACTIVE`` and a live ``.process``.
-
-        Raises:
-            HatchTimeoutError: Process did not start within ``hatch_timeout_s``.
-            HatchError:        Process exited immediately with non-zero code.
-            ValueError:        Unsupported handler_type or missing template.
-        """
+        """Spawn a new Worker subprocess from a spore template."""
         spore_id = spore_config.get("id", "unknown")
         handler_type = spore_config.get("handler_type", "cli_subprocess")
         hatch_timeout = float(spore_config.get("hatch_timeout_s", _DEFAULT_HATCH_TIMEOUT_S))
@@ -343,7 +137,6 @@ class Hatcher(BaseMembrane):
                 )
             raise
 
-        # Store retry context so future failures can be retried
         if effective_policy is not None:
             with self._lock:
                 self._retry_states[handle.worker_id] = RetryState(
@@ -385,39 +178,16 @@ class Hatcher(BaseMembrane):
                 f"Supported types: 'cli_subprocess', 'internal_thread', 'agent_cli'."
             )
 
-    # ── Async dispatch (AGENT-03/04 extension) ────────────────────────────────
+    # ── Async dispatch ────────────────────────────────────────────────────────
 
     async def dispatch_task_async(
         self,
         task: dict,
         worker_pool: object | None = None,
     ) -> str:
-        """Dispatch *task* through a :class:`WorkerPool` when available.
-
-        Parameters
-        ----------
-        task:
-            Task dict following the WorkerPool task-type convention
-            (``{"type": "passthrough"|"llm_generate"|"async_llm_generate", ...}``).
-        worker_pool:
-            An already-started :class:`WorkerPool` instance.  When ``None``
-            the method falls back to local in-process execution.
-
-        Returns
-        -------
-        str
-            ``task_id`` returned by WorkerPool, or ``"local:<result>"`` when
-            executed locally.
-
-        Notes
-        -----
-        This method intentionally does NOT mutate ``self._handles`` — it is a
-        pure async dispatch helper and does not interfere with the existing
-        ``hatch()`` / ``terminate()`` subprocess lifecycle.
-        """
+        """Dispatch *task* through a :class:`WorkerPool` when available."""
         from organs.D_Execution.organs.engine.worker_pool import WorkerPool  # noqa: PLC0415
 
-        # Prefer caller-supplied pool; otherwise no pool available
         pool: WorkerPool | None = worker_pool if isinstance(worker_pool, WorkerPool) else None
 
         if pool is not None and pool.is_running:
@@ -425,7 +195,6 @@ class Hatcher(BaseMembrane):
             logger.debug("[Hatcher] dispatch_task_async → pool task_id=%s", task_id)
             return task_id
 
-        # Fallback: execute locally (synchronous passthrough only)
         return await self._execute_locally(task)
 
     async def _execute_locally(self, task: dict) -> str:
@@ -435,9 +204,8 @@ class Hatcher(BaseMembrane):
         task_type = task.get("type", "passthrough")
         if task_type in ("passthrough",):
             payload = task.get("payload", task)
-            await asyncio.sleep(0)  # yield
+            await asyncio.sleep(0)
             return f"local:{payload!r}"
-        # For other task types fall back to best-available provider (avoids MockProvider)
         try:
             from organs.D_Execution.organs.llm.provider import LLMRequest  # noqa: PLC0415
             from organs.D_Execution.organs.llm.provider_factory import (  # noqa: PLC0415
@@ -455,20 +223,7 @@ class Hatcher(BaseMembrane):
         return f"local:unhandled-task-type={task_type!r}"
 
     def terminate(self, worker_id: str, reason: str = "explicit_terminate") -> None:
-        """Gracefully terminate a managed worker.
-
-        For *cli_subprocess* workers: SIGTERM → 5s grace → SIGKILL.
-        For *internal_thread* workers: sets the cancellation Event and joins
-        the thread with a 5-second timeout (Python threads cannot be forcibly
-        killed, so the timeout is best-effort).
-
-        Args:
-            worker_id: ID of the worker to terminate.
-            reason:    Human-readable termination reason for logging.
-
-        Raises:
-            KeyError: If worker_id is unknown to this Hatcher instance.
-        """
+        """Gracefully terminate a managed worker."""
         with self._lock:
             handle = self._handles.get(worker_id)
             is_thread = worker_id in self._threads
@@ -481,24 +236,13 @@ class Hatcher(BaseMembrane):
         else:
             self._terminate_process(handle, reason=reason)
 
-    # ─── Cancellation & drain ────────────────────────────────────────────────
-
     def cancel(self, worker_id: str) -> bool:
-        """Request cancellation for a managed worker.
-
-        Sets the cancel event (for thread workers), terminates the process (for
-        subprocess workers), marks the :class:`WorkerHandle` as ``REAPED``, and
-        persists a ``cancelled`` state in the :class:`TaskStore` when available.
-
-        Returns ``True`` if the worker existed and was cancelled, ``False`` if
-        the *worker_id* was unknown.
-        """
+        """Request cancellation for a managed worker."""
         with self._lock:
             handle = self._handles.get(worker_id)
         if handle is None:
             return False
 
-        # Set cancel event if this is a thread worker
         with self._lock:
             cancel_event = self._cancel_events.get(worker_id)
         if cancel_event is not None:
@@ -509,7 +253,6 @@ class Hatcher(BaseMembrane):
         except KeyError:
             pass
 
-        # Persist cancellation in TaskStore
         if self._task_store is not None:
             task_id = f"T-{worker_id[:8]}"
             try:
@@ -521,12 +264,7 @@ class Hatcher(BaseMembrane):
         return True
 
     def drain_all(self, timeout: float = 30.0) -> None:
-        """Cancel every managed worker and wait for completion.
-
-        Args:
-            timeout: Maximum wall-clock seconds to wait for all workers to
-                     finish after cancellation signals are sent.
-        """
+        """Cancel every managed worker and wait for completion."""
         with self._lock:
             worker_ids = list(self._handles.keys())
 
@@ -552,15 +290,7 @@ class Hatcher(BaseMembrane):
     # ─── Internal helpers ─────────────────────────────────────────────────────
 
     def _build_command(self, template: str, task_prompt: str) -> list[str]:
-        """Parse cli_command_template and inject task_prompt safely.
-
-        The placeholder ``{TASK_PROMPT}`` (optionally wrapped in single/double
-        quotes) is replaced with the actual task prompt BEFORE shlex.split so
-        that the prompt is passed as a single shell argument.
-
-        This avoids shell=True — the prompt is appended as a discrete list element.
-        """
-        # Normalise quoted placeholder variants: '{TASK_PROMPT}', "{TASK_PROMPT}", {TASK_PROMPT}
+        """Parse cli_command_template and inject task_prompt safely."""
         _SENTINEL = "___TASK_PROMPT_SENTINEL___"
         normalised = (
             template.replace("'{TASK_PROMPT}'", _SENTINEL)
@@ -577,7 +307,6 @@ class Hatcher(BaseMembrane):
             value = os.environ.get(key)
             if value is not None:
                 filtered[key] = value
-        # Always expose PATH so the CLI binary can be found
         if "PATH" not in filtered and "PATH" in os.environ:
             filtered["PATH"] = os.environ.get("PATH", "/usr/bin:/bin")
         return filtered
@@ -620,14 +349,12 @@ class Hatcher(BaseMembrane):
         env_whitelist: list[str] = spore_config.get("env_whitelist", [])
         env = self._build_env(env_whitelist)
 
-        # ── Soul role context injection ───────────────────────────────────────
         if soul_context:
             inject_soul_env(env, soul_context)
             logger.info(
                 f"[Hatcher] Injecting soul context role_id={soul_context.get('role_id')!r} "
                 f"into worker env."
             )
-        # ── HoloMemory injection ──────────────────────────────────────────────
         try:
             HoloMemoryInjector = __import__(
                 "organs.D_Gateway.organs.holo_memory_injector", fromlist=["HoloMemoryInjector"]
@@ -645,7 +372,6 @@ class Hatcher(BaseMembrane):
         except ImportError as _exc:
             logger.debug("[Hatcher] HoloMemory injection skipped (non-fatal): %s", _exc)
 
-        # ── Knowledge graph injection ─────────────────────────────────────────
         try:
             KnowledgeInjector = __import__(
                 "organs.D_Gateway.organs.knowledge_injector", fromlist=["KnowledgeInjector"]
@@ -666,14 +392,12 @@ class Hatcher(BaseMembrane):
         worker_id = f"worker_{spore_config.get('id', 'unknown')}_{uuid.uuid4().hex[:8]}"
         spore_id = spore_config.get("id", "unknown")
 
-        # ── Standard identity injection ───────────────────────────────────────
         self._inject_identity(
             worker_id=worker_id, spore_config=spore_config, env=env, soul_context=soul_context
         )
 
         logger.info(f"[Hatcher] Spawning worker={worker_id} cmd={cmd[0]!r} …")
 
-        # ── EU pre-deduction from EnergyLedger (non-blocking; failure is non-fatal) ─
         try:
             import sqlite3  # noqa: PLC0415
 
@@ -705,12 +429,8 @@ class Hatcher(BaseMembrane):
         ) as exc:
             logger.warning(f"[Hatcher] EU pre-deduction skipped (non-fatal): {exc}")
 
-        # ── Launch process ────────────────────────────────────────────────────
         try:
-            process = spawn_worker_process(
-                cmd=cmd,
-                env=env,
-            )
+            process = spawn_worker_process(cmd=cmd, env=env)
         except (FileNotFoundError, PermissionError) as exc:
             logger.error(f"[Hatcher] Failed to spawn '{cmd[0]}': {exc}")
             raise HatchError(
@@ -718,7 +438,6 @@ class Hatcher(BaseMembrane):
                 f"'{spore_config.get('id')}': {exc}"
             ) from exc
 
-        # ── Hatch timeout: poll until process is confirmed running ─────────────
         try:
             wait_for_worker_process_start(
                 process=process,
@@ -768,28 +487,7 @@ class Hatcher(BaseMembrane):
         eu_budget: float,
         soul_context: dict | None = None,
     ) -> WorkerHandle:
-        """Spawn a swarm worker as an in-process daemon thread.
-
-        The thread function:
-
-        1. Accepts *task_prompt* and *soul_context* as inputs.
-        2. Calls the registered executor (if any) **or** runs a default echo task.
-        3. Posts a :class:`~nucleus.interfaces.swarm.TaskResult` to the
-           process-wide :class:`ResultBus` on completion.
-        4. Handles exceptions gracefully — posts a failed TaskResult instead of
-           propagating, so the thread never crashes silently.
-
-        Args:
-            spore_config: Spore dict (must have ``handler_type: internal_thread``).
-            task_prompt:  Raw task description forwarded to the executor.
-            eu_budget:    EU budget ceiling; capped to 0.1 EU per task.
-            soul_context: Optional soul role context forwarded to the executor.
-
-        Returns:
-            A :class:`WorkerHandle` with ``state=ACTIVE``, ``pid=thread.ident``,
-            and ``process=None``.
-        """
-        # Lazy import to avoid circular dep at module load time
+        """Spawn a swarm worker as an in-process daemon thread."""
         try:
             from organs.D_Execution.organs.engine.result_bus import ResultBus
         except ImportError:
@@ -799,7 +497,6 @@ class Hatcher(BaseMembrane):
         capabilities: list[str] = spore_config.get("capabilities", [])
         worker_id = f"worker_{spore_id}_{uuid.uuid4().hex[:8]}"
 
-        # ── Standard identity injection (into os.environ for thread visibility) ──
         _thread_env: dict[str, str] = {}
         self._inject_identity(
             worker_id=worker_id,
@@ -807,7 +504,6 @@ class Hatcher(BaseMembrane):
             env=_thread_env,
             soul_context=soul_context,
         )
-        # Internal threads share the parent process env; set vars for any thread-local reads
         for _k, _v in _thread_env.items():
             os.environ.setdefault(_k, _v)
 
@@ -834,11 +530,11 @@ class Hatcher(BaseMembrane):
         handle = build_active_worker_handle(
             worker_id=worker_id,
             spore_id=spore_id,
-            pid=thread.ident or 0,  # thread.ident is set after start()
+            pid=thread.ident or 0,
             eu_budget=eu_budget,
             started_at=now,
             capabilities=capabilities,
-            process=None,  # no subprocess for internal threads
+            process=None,
         )
 
         self._register_internal_thread_runtime(handle, thread, cancel_event)
@@ -853,7 +549,7 @@ class Hatcher(BaseMembrane):
         )
         return handle
 
-    # ─── Identity injection (all three handler types) ─────────────────────────
+    # ─── Identity injection ───────────────────────────────────────────────────
 
     def _inject_identity(
         self,
@@ -864,33 +560,7 @@ class Hatcher(BaseMembrane):
         mcp_endpoint: str = "",
         soul_context: dict | None = None,
     ) -> None:
-        """Inject standard BOS identity env vars into *env* (mutates in place).
-
-        Called by all three handler types so that every spawned worker—regardless
-        of how it is launched—exposes a uniform identity surface readable via
-        :meth:`WorkerIdentity.from_env`.
-
-        Injected for **all** handler types:
-            ``BOS_WORKER_ID``, ``BOS_ROLE_ID``, ``BOS_TASK_ID``,
-            ``BOS_SESSION_ID``
-
-        Injected only when *soul_context* is not ``None``:
-            ``BOS_SOUL_PATH``
-
-        Injected for ``agent_cli`` only (when *context_file* / *mcp_endpoint*
-        are non-empty):
-            ``BOS_MCP_ENDPOINT``, ``BOS_CONTEXT_FILE``
-
-        Args:
-            worker_id:     Unique worker identifier for this worker.
-            spore_config:  Spore dict (sourced for role_id, task_id, session_id).
-            env:           Mutable env dict to update.
-            context_file:  Path to the ``.bos_worker_*.json`` file (agent_cli only).
-            mcp_endpoint:  MCP server URL (agent_cli only).
-            soul_context:  Optional soul role context dict; when provided,
-                           ``BOS_SOUL_PATH`` is injected so the worker can
-                           locate the project SOUL.md.
-        """
+        """Inject standard BOS identity env vars into *env* (mutates in place)."""
         role_id = spore_config.get("role_id", spore_config.get("id", "unknown"))
         task_id = spore_config.get("task_id", f"task-{worker_id[:8]}")
         session_id = spore_config.get("session_id", os.environ.get("BOS_SESSION_ID", ""))
@@ -936,89 +606,21 @@ class Hatcher(BaseMembrane):
         eu_budget: float,
         soul_context: dict | None = None,
     ) -> WorkerHandle:
-        """Spawn an external agent CLI process using the Bootstrap Protocol.
-
-        External Agent Bootstrap Protocol
-        ----------------------------------
-        This handler implements the contract by which an external agent
-        (e.g. a Claude Code session, a custom CLI tool) discovers its
-        SharedBrain identity and task assignment **without** any in-process
-        coupling.
-
-        **Bootstrap sequence (Hatcher side)**:
-
-        1. Generate a unique *worker_id*.
-        2. Build a :class:`~nucleus.interfaces.worker_context.WorkerContext` that
-           carries the worker's identity, MCP endpoint, SOUL.md path, and the
-           full spore dict as ``task_payload``.
-        3. Serialise the context to a sandbox-safe file (defaulting to
-           ``<project_root>/tmp/.bos_worker_{worker_id}.json`` when a project
-           root is known, otherwise ``/tmp/.bos_worker_{worker_id}.json``) via
-           :func:`~nucleus.interfaces.worker_context.write_worker_context`.
-        4. Inject standard identity env vars (``BOS_WORKER_ID``, ``BOS_ROLE_ID``,
-           ``BOS_TASK_ID``, ``BOS_SESSION_ID``, ``BOS_SOUL_PATH``) **plus**
-           ``BOS_MCP_ENDPOINT`` and ``BOS_CONTEXT_FILE`` into the subprocess
-           environment.
-        5. Spawn ``spore_config["command"]`` as a **non-blocking**
-           :class:`subprocess.Popen` (returns immediately — the external agent
-           runs independently).
-        6. Return a :class:`~nucleus.interfaces.swarm.WorkerHandle` whose
-           ``context_file`` attribute carries the path for callers that need it.
-
-        **Bootstrap sequence (agent side)**::
-
-            import json, os
-            ctx = json.load(open(os.environ["BOS_CONTEXT_FILE"]))
-            # Available keys:
-            # ctx["worker_id"], ctx["role_id"], ctx["task_id"],
-            # ctx["mcp_endpoint"], ctx["soul_md_path"], ctx["task_payload"]
-
-        **Posting results back**::
-
-            import importlib
-            _mcp = importlib.import_module("organs.D_Gateway.organs.mcp_server")
-            _mcp.MCPClient(ctx["mcp_endpoint"]).post_result(
-                ctx["task_id"], ctx["worker_id"], success=True, output="..."
-            )
-
-        **Context file persistence**: The file at ``BOS_CONTEXT_FILE`` is written
-        before the subprocess starts and is **not** cleaned up by the Hatcher.
-        The external agent (or its orchestrator) is responsible for removal.
-
-        Args:
-            spore_config:  Spore dict.  Must have a ``"command"`` key whose value
-                           is either a string (parsed with :func:`shlex.split`) or
-                           a list of strings.
-            task_prompt:   Raw task description; appended to the command if the
-                           template contains ``{TASK_PROMPT}``, otherwise passed
-                           via the context file's ``task_payload``.
-            eu_budget:     EU budget ceiling for this worker.
-            soul_context:  Optional soul role context forwarded as soul env vars.
-
-        Returns:
-            A :class:`~nucleus.interfaces.swarm.WorkerHandle` with ``state=ACTIVE``,
-            ``pid`` of the spawned process, and ``context_file`` set to the
-            absolute path of the written context file.
-
-        Raises:
-            ValueError:  ``spore_config`` is missing the ``"command"`` key.
-            HatchError:  The subprocess could not be spawned.
-        """
-        # Lazy import to avoid circular deps at module load time
+        """Spawn an external agent CLI process using the Bootstrap Protocol."""
         try:
-            from nucleus.Z_Spore.interfaces.worker_context import (
-                WorkerContext,  # noqa: F401
-                write_worker_context,  # noqa: F401
+            from nucleus.Z_Spore.interfaces.worker_context import (  # noqa: F401
+                WorkerContext,
+                write_worker_context,
             )
         except ImportError:
-            pass  # type: ignore[no-redef]
+            pass
         try:
-            from nucleus.Z_Spore.interfaces.cockpit_mode import (
-                CockpitBinding,  # noqa: F401
-                apply_cockpit_binding,  # noqa: F401
+            from nucleus.Z_Spore.interfaces.cockpit_mode import (  # noqa: F401
+                CockpitBinding,
+                apply_cockpit_binding,
             )
         except ImportError:
-            pass  # type: ignore[assignment]
+            pass
         spore_id = spore_config.get("id", "unknown")
         capabilities: list[str] = spore_config.get("capabilities", [])
         bootstrap = prepare_agent_cli_bootstrap(
@@ -1035,11 +637,9 @@ class Hatcher(BaseMembrane):
             f"[Hatcher] agent_cli context written to '{context_file}' worker_id='{worker_id}'"
         )
 
-        # ── Build env ─────────────────────────────────────────────────────────
         env_whitelist: list[str] = spore_config.get("env_whitelist", [])
         env = self._build_env(env_whitelist)
 
-        # Standard identity injection (includes MCP + context file)
         self._inject_identity(
             worker_id=worker_id,
             spore_config=spore_config,
@@ -1049,22 +649,16 @@ class Hatcher(BaseMembrane):
             soul_context=soul_context,
         )
 
-        # ── Soul role context injection (optional) ────────────────────────────
         inject_agent_cli_soul_env(env, soul_context)
 
-        # ── Resolve command ───────────────────────────────────────────────────
         cmd = resolve_agent_cli_command(
             spore_config=spore_config,
             full_prompt=full_prompt,
             build_command=self._build_command,
         )
 
-        # ── Spawn non-blocking subprocess ─────────────────────────────────────
         try:
-            process = spawn_agent_cli_process(
-                cmd=cmd,
-                env=env,
-            )
+            process = spawn_agent_cli_process(cmd=cmd, env=env)
         except (FileNotFoundError, PermissionError) as exc:
             logger.error(f"[Hatcher] Failed to spawn agent_cli '{cmd[0]}': {exc}")
             raise HatchError(
@@ -1106,15 +700,7 @@ class Hatcher(BaseMembrane):
         soul_context: dict | None,
         policy: RetryPolicy,
     ) -> WorkerHandle:
-        """Attempt retries with backoff after an initial hatch failure.
-
-        Called when hatch() catches a HatchError/HatchTimeoutError and a
-        retry policy is active.  Performs synchronous sleep-and-retry up
-        to ``policy.max_attempts`` times.
-
-        Returns the handle from the first successful retry; raises
-        :class:`RetryExhaustedError` if all attempts fail.
-        """
+        """Attempt retries with backoff after an initial hatch failure."""
         spore_id = spore_config.get("id", "unknown")
         handler_type = spore_config.get("handler_type", "cli_subprocess")
         hatch_timeout = float(spore_config.get("hatch_timeout_s", _DEFAULT_HATCH_TIMEOUT_S))
@@ -1124,11 +710,7 @@ class Hatcher(BaseMembrane):
             delay = policy.delay_for_attempt(attempt)
             logger.warning(
                 "[Hatcher] Worker for spore '%s' failed (attempt %d/%d). Retrying in %.2fs — %s",
-                spore_id,
-                attempt,
-                policy.max_attempts,
-                delay,
-                last_error,
+                spore_id, attempt, policy.max_attempts, delay, last_error,
             )
             _emit_hatcher_event(
                 "hatcher.worker.retry_scheduled",
@@ -1145,19 +727,12 @@ class Hatcher(BaseMembrane):
 
             try:
                 handle = self._dispatch_hatch(
-                    handler_type,
-                    spore_config,
-                    task_prompt,
-                    eu_budget,
-                    hatch_timeout,
-                    soul_context,
+                    handler_type, spore_config, task_prompt, eu_budget, hatch_timeout, soul_context,
                 )
                 logger.info(
                     "[Hatcher] ✅ Retry succeeded for spore '%s' on attempt %d.",
-                    spore_id,
-                    attempt,
+                    spore_id, attempt,
                 )
-                # Store retry state so callers can inspect history
                 with self._lock:
                     self._retry_states[handle.worker_id] = RetryState(
                         attempt_count=attempt,
@@ -1171,16 +746,11 @@ class Hatcher(BaseMembrane):
             except (HatchError, HatchTimeoutError) as exc:
                 last_error = str(exc)
 
-        # All retries exhausted
         self._on_retry_exhausted(spore_id, policy.max_attempts, last_error)
         raise RetryExhaustedError(spore_id, policy.max_attempts, last_error)
 
     def _schedule_retry(self, worker_id: str, policy: RetryPolicy) -> float:
-        """Compute the next retry delay for *worker_id* and update its state.
-
-        Returns the delay in seconds.  The caller is responsible for
-        actually sleeping / scheduling.
-        """
+        """Compute the next retry delay for *worker_id* and update its state."""
         with self._lock:
             state = self._retry_states.get(worker_id)
             if state is None:
@@ -1193,32 +763,17 @@ class Hatcher(BaseMembrane):
     def _on_retry_exhausted(self, worker_id: str, attempts: int, last_error: str) -> None:
         """Emit a dead-letter event and log when all retries are used up."""
         logger.warning(
-            "[Hatcher] 💀 Retries exhausted for '%s' after %d attempts. "
+            "[Hatcher] �� Retries exhausted for '%s' after %d attempts. "
             "Last error: %s — sending to dead-letter.",
-            worker_id,
-            attempts,
-            last_error,
+            worker_id, attempts, last_error,
         )
         _emit_hatcher_event(
             "hatcher.worker.dead_letter",
-            {
-                "worker_id": worker_id,
-                "attempts": attempts,
-                "last_error": last_error,
-            },
+            {"worker_id": worker_id, "attempts": attempts, "last_error": last_error},
         )
 
     def _terminate_thread(self, worker_id: str, reason: str) -> None:
-        """Signal a thread worker to stop via its cancellation Event.
-
-        Sets the cancellation :class:`threading.Event` so the thread can exit
-        gracefully, then joins with a 5-second timeout.  Because Python threads
-        cannot be forcibly killed, callers should treat this as best-effort.
-
-        Args:
-            worker_id: ID of the internal-thread worker to terminate.
-            reason:    Human-readable reason for logging.
-        """
+        """Signal a thread worker to stop via its cancellation Event."""
         with self._lock:
             cancel_event = self._cancel_events.get(worker_id)
             thread = self._threads.get(worker_id)
@@ -1268,13 +823,11 @@ class Hatcher(BaseMembrane):
             f"[Hatcher] Terminating worker='{handle.worker_id}' pid={handle.pid} reason='{reason}'"
         )
 
-        # SIGTERM
         try:
             process.send_signal(signal.SIGTERM)
         except ProcessLookupError:
-            return  # Already gone
+            return
 
-        # 5-second grace period
         try:
             process.wait(timeout=5.0)
             logger.info(f"[Hatcher] Worker '{handle.worker_id}' terminated gracefully.")
@@ -1313,11 +866,8 @@ class Hatcher(BaseMembrane):
             retry_policy = retry_policy_raw
         try:
             handle = self.hatch(
-                spore_config,
-                task_prompt,
-                eu_budget,
-                soul_context=soul_context,
-                retry_policy=retry_policy,
+                spore_config, task_prompt, eu_budget,
+                soul_context=soul_context, retry_policy=retry_policy,
             )
             return {
                 "status": "ok",

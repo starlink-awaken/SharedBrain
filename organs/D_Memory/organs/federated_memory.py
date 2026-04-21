@@ -241,7 +241,7 @@ class FederatedMemory:
             key=key,
             value=value,
             version=VectorClock({self.node_id: 1}),
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             node_id=self.node_id,
             trust_level=trust_level
         )
@@ -338,7 +338,7 @@ class FederatedMemory:
             "source": self.node_id,
             "target": target_node,
             "entries": entries,
-            "sync_timestamp": datetime.utcnow().isoformat()
+            "sync_timestamp": datetime.now(UTC).isoformat()
         }
 
     def apply_sync_data(self, sync_data: dict[str, Any]) -> dict[str, Any]:
@@ -392,7 +392,7 @@ class FederatedMemory:
         # 记录同步历史
         self._sync_history.append({
             "source": source,
-            "timestamp": datetime.utcnow(),
+            "timestamp": datetime.now(UTC),
             "added": added,
             "updated": updated,
             "conflicts": conflicts

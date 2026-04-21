@@ -15,7 +15,7 @@ Keywords: [pricing, billing, tiers, cost, calculation]
 定义B-OS Cloud的定价套餐和费用计算逻辑
 """
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
@@ -187,7 +187,7 @@ class PricingModel:
         total_cost = base_cost + overage_cost
 
         # 生成账单ID
-        bill_id = f"BILL-{usage.tenant_id}-{usage.period_start.strftime('%Y%m')}-{datetime.utcnow().strftime('%H%M%S')}"
+        bill_id = f"BILL-{usage.tenant_id}-{usage.period_start.strftime('%Y%m')}-{datetime.now(UTC).strftime('%H%M%S')}"
 
         return Bill(
             bill_id=bill_id,

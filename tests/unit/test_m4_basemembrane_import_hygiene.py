@@ -31,7 +31,7 @@ TARGETS = (
     "organs/D-Logos/organs/req_manager.py",
     "organs/D-Logos/organs/tool_factory.py",
     "organs/D-Logos/organs/version_control.py",
-    "organs/D-Memory/organs/cell_coordinator.py",
+    "organs/D-Memory/organs/cell_coordinator/coordinator.py",
     "organs/D-Memory/organs/archetype_loader.py",
     "organs/D-Memory/organs/checkpoint_manager.py",
     "organs/D-Memory/organs/config.py",

@@ -128,7 +128,7 @@ class MLAnomalyDetector(BaseMembrane):
         features.append(data_point.get("throughput", 0.0))
 
         # 时间特征
-        timestamp = data_point.get("timestamp", datetime.utcnow().timestamp())
+        timestamp = data_point.get("timestamp", datetime.now(UTC).timestamp())
         dt = datetime.fromtimestamp(timestamp)
         features.append(dt.hour / 24.0)  # 小时归一化
         features.append(dt.weekday() / 7.0)  # 星期归一化
@@ -204,7 +204,7 @@ class MLAnomalyDetector(BaseMembrane):
             # 更新特征窗口
             self.feature_window.append({
                 "value": data_point.get("value", 0.0),
-                "timestamp": data_point.get("timestamp", datetime.utcnow().timestamp())
+                "timestamp": data_point.get("timestamp", datetime.now(UTC).timestamp())
             })
             if len(self.feature_window) > self.window_size:
                 self.feature_window.pop(0)
@@ -232,7 +232,7 @@ class MLAnomalyDetector(BaseMembrane):
                 score=float(score),
                 confidence=min(1.0, score / 0.5) if is_anomaly else max(0.0, 1.0 - score),
                 features={"value": float(X[0][0])},
-                timestamp=datetime.utcnow()
+                timestamp=datetime.now(UTC)
             )
 
         except (ValueError, TypeError, RuntimeError) as e:
