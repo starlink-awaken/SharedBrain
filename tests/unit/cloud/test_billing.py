@@ -17,7 +17,7 @@ Keywords: [test, billing, unit-test, pytest]
 
 
 # 确保能导入 billing 模块
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -117,8 +117,8 @@ class TestUsageTracker:
         await tracker.track_api_calls("tenant_002", "/api/v1/tasks", 500)
 
         # 获取报告
-        start_date = datetime.utcnow() - timedelta(days=1)
-        end_date = datetime.utcnow() + timedelta(days=1)
+        start_date = datetime.now(UTC) - timedelta(days=1)
+        end_date = datetime.now(UTC) + timedelta(days=1)
 
         report = await tracker.get_usage_report(
             tenant_id="tenant_002",
