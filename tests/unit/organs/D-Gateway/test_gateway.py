@@ -26,7 +26,7 @@ import logging
 import time
 import unittest
 import unittest.mock
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from organs.D_Gateway.organs.api_gateway import (
     APIGateway,
@@ -119,7 +119,7 @@ class TestAuthModels(unittest.TestCase):
         expired_token = OAuth2Token(
             access_token="test",
             expires_in=-1,  # 已过期
-            issued_at=datetime.now() - timedelta(hours=1),
+            issued_at=datetime.now(UTC) - timedelta(hours=1),
         )
         self.assertTrue(expired_token.is_expired)
 
@@ -136,7 +136,7 @@ class TestAuthModels(unittest.TestCase):
 
     def test_jwt_claims_creation(self):
         """ISC-3: JWTClaims dataclass with iss, sub, aud, exp, iat, jti fields"""
-        exp = datetime.now() + timedelta(hours=1)
+        exp = datetime.now(UTC) + timedelta(hours=1)
         claims = JWTClaims(
             iss="sharedbrain-gateway",
             sub="user-123",
@@ -155,7 +155,7 @@ class TestAuthModels(unittest.TestCase):
 
     def test_jwt_claims_to_dict(self):
         """ISC-3: JWTClaims to_dict method"""
-        exp = datetime.now() + timedelta(hours=1)
+        exp = datetime.now(UTC) + timedelta(hours=1)
         claims = JWTClaims(iss="test", sub="user", aud="client", exp=exp)
         data = claims.to_dict()
 
@@ -165,6 +165,22 @@ class TestAuthModels(unittest.TestCase):
         self.assertIn("exp", data)
         self.assertIn("iat", data)
         self.assertIn("jti", data)
+
+    def test_jwt_claims_from_dict_uses_utc_aware_datetimes(self):
+        """JWTClaims.from_dict should restore exp/iat as UTC-aware datetimes."""
+        now = datetime.now(UTC).replace(microsecond=0)
+        claims = JWTClaims.from_dict(
+            {
+                "iss": "test",
+                "sub": "user",
+                "aud": "client",
+                "exp": int((now + timedelta(hours=1)).timestamp()),
+                "iat": int(now.timestamp()),
+            }
+        )
+
+        self.assertEqual(claims.exp.tzinfo, UTC)
+        self.assertEqual(claims.iat.tzinfo, UTC)
 
     def test_authenticated_user_has_permission(self):
         """AuthenticatedUser permission check"""

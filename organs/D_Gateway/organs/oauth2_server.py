@@ -25,7 +25,7 @@ import hmac
 import logging
 import secrets
 import threading
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 try:
     import jwt
@@ -336,7 +336,7 @@ class OAuth2Server(BaseMembrane):
         self, client: OAuth2Client, scope: str, user: AuthenticatedUser | None
     ) -> OAuth2Token:
         """创建 JWT 令牌"""
-        now = datetime.now()
+        now = datetime.now(UTC)
 
         # 生成访问令牌
         access_token = self._generate_jwt(
@@ -547,7 +547,7 @@ class OAuth2Server(BaseMembrane):
             "user": user,
             "scope": scope,
             "redirect_uri": redirect_uri,
-            "created_at": datetime.now(),
+            "created_at": datetime.now(UTC),
             "expired": False,
         }
         with self._lock:
@@ -580,7 +580,7 @@ class OAuth2Server(BaseMembrane):
         email: str | None = None,
     ) -> str:
         """生成 JWT 令牌"""
-        now = datetime.now()
+        now = datetime.now(UTC)
         claims = JWTClaims(
             iss=self._jwt_issuer,
             sub=subject,
