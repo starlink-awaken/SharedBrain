@@ -32,8 +32,11 @@ Layer: L3
 \"\"\"
 """
 
-# Canonical import path for BaseMembrane
-CANONICAL_BASE_MEMBRANE = "nucleus.Z_Microkernel.organs.base_membrane"
+# Documented runtime import paths for BaseMembrane
+CANONICAL_BASE_MEMBRANE_PATHS = (
+    "nucleus.Z_Microkernel.organs.base_membrane",
+    "nucleus.Z_Microkernel.gateways.base_membrane",
+)
 SEMANTIC_MAPPING_REGISTRY = Path("docs/20-architecture/42-semantic-physical-mapping-matrix.md")
 _SEMANTIC_MAPPING_HEADERS = (
     "Concern",
@@ -267,7 +270,10 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
 def check_non_canonical_membrane_imports(scan_dirs: list[str]) -> list[str]:
     """Return violation strings for non-canonical BaseMembrane imports.
 
-    The canonical path is ``nucleus.Z_Microkernel.organs.base_membrane``.
+    The documented runtime paths are:
+    - ``nucleus.Z_Microkernel.organs.base_membrane``
+    - ``nucleus.Z_Microkernel.gateways.base_membrane``
+
     Any other path (e.g. ``from base_membrane import``) is a violation.
     """
     violations: list[str] = []
@@ -287,7 +293,7 @@ def check_non_canonical_membrane_imports(scan_dirs: list[str]) -> list[str]:
                 if "BaseMembrane" not in line or "import" not in line:
                     continue
                 # Allow canonical path
-                if CANONICAL_BASE_MEMBRANE in line:
+                if any(path in line for path in CANONICAL_BASE_MEMBRANE_PATHS):
                     continue
                 # Bare import or other non-canonical path → violation
                 if re.search(r"\bimport\b.*\bBaseMembrane\b", line):

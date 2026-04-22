@@ -10,13 +10,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 TARGETS = (
+    "nucleus/Z-Spore/archetypes/organs/causality_resonance_engine.py",
     "organs/D_Cloud/organs/billing/models.py",
+    "organs/D_Gateway/organs/auth_models.py",
     "tests/unit/cloud/test_billing.py",
     "tests/unit/cloud/test_gateway.py",
 )
 
 
-def test_target_cloud_tests_do_not_use_datetime_utcnow() -> None:
+def test_target_paths_do_not_use_datetime_utcnow() -> None:
     offenders: list[str] = []
     for relative_path in TARGETS:
         content = (ROOT / relative_path).read_text(encoding="utf-8")
