@@ -30,7 +30,7 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
@@ -152,7 +152,7 @@ class _CausalityResonanceEngine:
             with sqlite3.connect(str(db_path)) as conn:
                 conn.execute(
                     "INSERT INTO events (timestamp, event_type, source, payload) VALUES (?, ?, ?, ?)",
-                    (datetime.utcnow().isoformat(), "CRE_RIPPLE", source_path, payload),
+                    (datetime.now(UTC).isoformat(), "CRE_RIPPLE", source_path, payload),
                 )
                 conn.commit()
         except (sqlite3.Error, OSError):
