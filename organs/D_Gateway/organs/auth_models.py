@@ -14,8 +14,18 @@ from __future__ import annotations
 
 import secrets
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from enum import Enum
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _normalize_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 class TokenType(Enum):
@@ -63,7 +73,10 @@ class OAuth2Client:
     grant_types: list[GrantType] = field(default_factory=list)
     scopes: set[str] = field(default_factory=set)
     active: bool = True
-    created_at: datetime = field(default_factory=datetime.now)
+    created_at: datetime = field(default_factory=_utc_now)
+
+    def __post_init__(self) -> None:
+        self.created_at = _normalize_utc(self.created_at)
 
     def verify_secret(self, secret: str) -> bool:
         """Verify a client secret in constant time.
@@ -117,7 +130,10 @@ class OAuth2Token:
     expires_in: int = 3600  # 默认 1 小时
     refresh_token: str | None = None
     scope: str = ""
-    issued_at: datetime = field(default_factory=datetime.now)
+    issued_at: datetime = field(default_factory=_utc_now)
+
+    def __post_init__(self) -> None:
+        self.issued_at = _normalize_utc(self.issued_at)
 
     @property
     def expires_at(self) -> datetime:
@@ -127,7 +143,7 @@ class OAuth2Token:
     @property
     def is_expired(self) -> bool:
         """检查是否过期"""
-        return datetime.now() >= self.expires_at
+        return _utc_now() >= self.expires_at
 
     def to_dict(self) -> dict:
         """转换为字典 (用于 JSON 响应)"""
@@ -201,10 +217,14 @@ class JWTClaims:
     sub: str
     aud: str
     exp: datetime
-    iat: datetime = field(default_factory=datetime.now)
+    iat: datetime = field(default_factory=_utc_now)
     jti: str = field(default_factory=lambda: secrets.token_urlsafe(16))
     scope: str = ""
     roles: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.exp = _normalize_utc(self.exp)
+        self.iat = _normalize_utc(self.iat)
 
     def to_dict(self) -> dict:
         """转换为字典"""
@@ -226,8 +246,8 @@ class JWTClaims:
             iss=data["iss"],
             sub=data["sub"],
             aud=data["aud"],
-            exp=datetime.fromtimestamp(data["exp"]),
-            iat=datetime.fromtimestamp(data.get("iat", datetime.now().timestamp())),
+            exp=datetime.fromtimestamp(data["exp"], UTC),
+            iat=datetime.fromtimestamp(data.get("iat", _utc_now().timestamp()), UTC),
             jti=data.get("jti", ""),
             scope=data.get("scope", ""),
             roles=data.get("roles", []),

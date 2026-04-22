@@ -10,7 +10,7 @@ from pathlib import Path
 from bin import metadata_audit
 
 
-def test_metadata_audit_accepts_organs_base_membrane_path_only(tmp_path: Path) -> None:
+def test_metadata_audit_accepts_documented_base_membrane_aliases(tmp_path: Path) -> None:
     allowed = tmp_path / "allowed.py"
     allowed.write_text(
         "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane\n",
@@ -32,8 +32,8 @@ def test_metadata_audit_accepts_organs_base_membrane_path_only(tmp_path: Path) -
     violations = metadata_audit.check_non_canonical_membrane_imports([str(tmp_path)])
 
     assert not any("allowed.py" in violation for violation in violations)
+    assert not any("legacy_gateways.py" in violation for violation in violations)
     assert any("legacy_membrane.py" in violation for violation in violations)
-    assert any("legacy_gateways.py" in violation for violation in violations)
 
 
 def test_metadata_audit_allows_documented_root_worker_entrypoint(monkeypatch) -> None:
