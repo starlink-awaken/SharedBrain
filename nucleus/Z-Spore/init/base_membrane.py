@@ -43,7 +43,7 @@ if _current_module is not None:
     for _alias in _MODULE_ALIASES:
         sys.modules[_alias] = _current_module
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.init.paths import ProjectPaths
 from nucleus.Z_Spore.init.organ_protocol import IOrgan
 from nucleus.Z_Spore.init.trace_context import _TRACE_CONTEXT
 
