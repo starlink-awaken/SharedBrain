@@ -34,7 +34,7 @@ import time
 import uuid
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.init.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 

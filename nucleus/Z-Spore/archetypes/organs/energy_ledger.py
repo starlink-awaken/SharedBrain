@@ -28,7 +28,7 @@ import logging
 import os
 import sqlite3
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+from nucleus.Z_Spore.init.paths import ProjectPaths
 
 _log = logging.getLogger(__name__)
 
