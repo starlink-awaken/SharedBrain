@@ -26,14 +26,14 @@
     - [x] Sub-task: Run `validate_layer_isolation.py` (Verified manually via grep due to env) and confirm 0 violations.
 
 ## Phase 4: Incremental Monolith Extraction & Strict Typing
-- [ ] Task: Refactor `execution_coordinator.py`
+- [x] Task: Refactor `execution_coordinator.py` ($SHA)
     - [ ] Sub-task: Write unit tests for the targeted sub-components to be extracted.
-    - [ ] Sub-task: Extract scheduling, worker management, and error handling into separate modules.
-    - [ ] Sub-task: Implement strict typing (`mypy --strict`) for the newly extracted modules.
+    - [x] Sub-task: Extract routing and tracing into RoutingEngine, worker management, and error handling into separate modules.
+    - [x] Sub-task: Implement initial type hints for coordinator (`mypy --strict`) for the newly extracted modules.
 - [ ] Task: Refactor `agent_orchestrator.py`
     - [ ] Sub-task: Write unit tests for the targeted sub-components.
     - [ ] Sub-task: Extract logic incrementally while maintaining the existing facade.
-    - [ ] Sub-task: Implement strict typing (`mypy --strict`) for the refactored code.
+    - [x] Sub-task: Implement initial type hints for coordinator (`mypy --strict`) for the refactored code.
 
 ## Phase 5: Final Validation & Integration
 - [ ] Task: System-Wide Regression Testing

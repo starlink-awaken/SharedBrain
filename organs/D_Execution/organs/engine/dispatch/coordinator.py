@@ -44,6 +44,7 @@ except (ImportError, AttributeError, ValueError):
     from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 from .domain_router import DomainRouter
+from .routing import RoutingEngine
 from .handlers import (
     AgentCallHandler,
     EconomyCallHandler,
@@ -59,149 +60,66 @@ _IMMUNITY_SHIELD_HEADER = "X-BOS-Immunity-Shield"
 _IMMUNITY_SHIELD_QUARANTINED = "QUARANTINED"
 
 
-def _supports_agent_lifecycle(candidate: Any) -> bool:
-    return all(
-        callable(getattr(candidate, attr, None))
-        for attr in ("start_agent", "stop_agent", "get_status")
-    )
-
-
-class _FallbackAgentOrchestrator(BaseMembrane):
-    """Minimal fallback used when the full orchestrator import is unavailable."""
-
-    db_path: str | None = None
-    _swarm_manager: Any = None
-
-    def get_status(self) -> dict[str, Any]:
-        return {"agents": []}
-
-    def start_agent(self, agent_id: str) -> str:
-        raise RuntimeError(f"Agent orchestrator unavailable for agent '{agent_id}'")
-
-    def stop_agent(self, _agent_id: str) -> bool:
-        return False
-
-
-class _FallbackToolDispatcher(BaseMembrane):
-    """Minimal fallback used when the full tool dispatcher import is unavailable."""
-
-    def call(
-        self, tool_id: str, action: str, _params: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
-        return {
-            "status": "error",
-            "message": f"Tool dispatcher unavailable for '{tool_id}/{action}'",
-        }
-
-    def list_tools(self) -> list[str]:
-        return []
-
-
 class ExecutionCoordinator(BaseMembrane):
-    """执行协调器 - coordinates Agent and Tool interactions (Async).
+    """执行协调器 - coordinates Agent and Tool interactions (Async)."""
 
-    Refactored: domain logic extracted to handler classes. This class
-    handles routing, cross-cutting concerns (tracing, EU tracking), and
-    maintains backward compatibility.
-    """
-
-    def __init__(self, agent_orchestrator=None, tool_dispatcher=None):
+    def __init__(self, agent_orchestrator: Any = None, tool_dispatcher: Any = None):
         super().__init__(metadata_path="D-Execution/organs/execution_coordinator.py")
 
-        # Resolve agent orchestrator with fallback
-        if agent_orchestrator is None:
-            try:
-                from organs.D_Execution.organs.agent_orchestrator import Orchestrator
-                agent_orchestrator = Orchestrator
-            except ImportError as exc:
-                _log.warning("Agent orchestrator unavailable during coordinator init: %s", exc)
-                agent_orchestrator = _FallbackAgentOrchestrator()
-
-        # Resolve tool dispatcher with fallback
-        if tool_dispatcher is None:
-            try:
-                from organs.D_Execution.organs.tool_dispatcher import Dispatcher
-                tool_dispatcher = Dispatcher
-            except ImportError as exc:
-                _log.warning("Tool dispatcher unavailable during coordinator init: %s", exc)
-                tool_dispatcher = _FallbackToolDispatcher()
-
-        self.agent_orchestrator = agent_orchestrator
+        # Resolve dependencies
+        self.agent_orchestrator = agent_orchestrator or self._load_default_orchestrator()
+        self.tool_dispatcher = tool_dispatcher or self._load_default_dispatcher()
+        
         self.agent_lifecycle_orchestrator = self._resolve_agent_lifecycle_orchestrator(
-            agent_orchestrator
+            self.agent_orchestrator
         )
-        self.tool_dispatcher = tool_dispatcher
+        
         self.execution_log: list[dict[str, Any]] = []
         self._log_lock = threading.RLock()
 
-        # Resolve lock registry (cross-organ)
-        try:
-            ResourceLockRegistry = __import__(
-                "organs.D_Immunity.organs.resource_lock",
-                fromlist=["ResourceLockRegistry"],
-            ).ResourceLockRegistry
-            self.lock_registry = ResourceLockRegistry()
-        except ImportError:
-            self.lock_registry = None
-
-        # Initialize domain router and register handlers
+        # Initialize router and engine
         self._router = DomainRouter()
-        self._setup_handlers(agent_orchestrator)
-        self._DOMAIN_HANDLERS = self._router._handlers
+        self._setup_handlers(self.agent_orchestrator)
+        self._engine = RoutingEngine(self._router)
 
         _log.info("[*] ExecutionCoordinator (Async) initialized")
 
-    def _resolve_agent_lifecycle_orchestrator(self, agent_orchestrator: Any) -> Any:
-        if _supports_agent_lifecycle(agent_orchestrator):
-            return agent_orchestrator
+    def _load_default_orchestrator(self) -> Any:
         try:
-            from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
-            return AgentOrchestrator()
-        except (ImportError, TypeError, ValueError, AttributeError) as exc:
-            _log.warning("Agent lifecycle orchestrator unavailable during init: %s", exc)
+            from organs.D_Execution.organs.agent_orchestrator import Orchestrator
+            return Orchestrator
+        except ImportError:
             return _FallbackAgentOrchestrator()
 
-    def _setup_handlers(self, agent_orchestrator: Any) -> None:
-        """Register all domain handlers with the DomainRouter (OCP)."""
-        # Agent handler
-        self._router.register(
-            "agent",
-            AgentCallHandler(self.agent_lifecycle_orchestrator),
+    def _load_default_dispatcher(self) -> Any:
+        try:
+            from organs.D_Execution.organs.tool_dispatcher import Dispatcher
+            return Dispatcher
+        except ImportError:
+            return _FallbackToolDispatcher()
+
+    async def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
+        """(Async) Route a BOS-URI call via RoutingEngine."""
+        # Late import to avoid circular dependency
+        try:
+            TraceAnalyzer = __import__(
+                "organs.D_Immunity.organs.trace_analyzer",
+                fromlist=["analyzer"],
+            ).analyzer
+        except ImportError:
+            TraceAnalyzer = None
+
+        result, log_entry = await self._engine.execute_route(
+            uri, params, trace_analyzer=TraceAnalyzer
         )
 
-        # Tool handler
-        self._router.register(
-            "tool",
-            ToolCallHandler(self.tool_dispatcher),
-        )
-
-        # Execution handler (needs reference back to coordinator for compat methods)
-        self._router.register(
-            "execution",
-            ExecutionCallHandler(
-                agent_orchestrator,
-                self.tool_dispatcher,
-                self,  # Pass self for compat method access
-            ),
-        )
-
-        # Economy handler
-        self._router.register(
-            "economy",
-            EconomyCallHandler(),
-        )
-
-        # Genesis handler
-        self._router.register(
-            "genesis",
-            GenesisCallHandler(),
-        )
-
-        # Memory handler
-        self._router.register(
-            "memory",
-            MemoryCallHandler(),
-        )
+        if log_entry:
+            with self._log_lock:
+                self.execution_log.append(log_entry)
+                if len(self.execution_log) > 1000:
+                    self.execution_log = self.execution_log[-1000:]
+        
+        return result
 
     def check_threat_level(self, threat_level: int) -> dict[str, str | bool]:
         """Evaluate system threat level and apply protective response."""
