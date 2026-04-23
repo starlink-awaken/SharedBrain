@@ -1,0 +1,44 @@
+# Implementation Plan: Comprehensive Iteration & Debt Remediation
+
+## Phase 1: CI/CD Enforcement & Setup
+- [ ] Task: Configure Automated Security & Architecture Checks
+    - [ ] Sub-task: Write initial failing tests for `eval`/`exec` usages and layer violations.
+    - [ ] Sub-task: Implement GitHub Actions workflows (`security.yml` and `architecture.yml`) to enforce compliance.
+    - [ ] Sub-task: Ensure CI runs strictly in non-interactive mode.
+
+## Phase 2: Security Remediation (Dynamic Execution)
+- [ ] Task: Remediate `eval()` Vulnerabilities
+    - [ ] Sub-task: Write failing unit tests for safe AST evaluation of previously `eval()`-based logic.
+    - [ ] Sub-task: Implement `ast.literal_eval`, `ast.parse`, or secure JSON parsing to replace `eval()`.
+    - [ ] Sub-task: Verify zero `eval()` calls remaining in the codebase (excluding whitelisted safe usages).
+- [ ] Task: Remediate `exec()` Vulnerabilities
+    - [ ] Sub-task: Write failing tests for safe dynamic module loading.
+    - [ ] Sub-task: Replace `exec()` imports with `importlib` and strict module whitelisting.
+    - [ ] Sub-task: Verify zero `exec()` calls remaining in the codebase.
+
+## Phase 3: Architecture Remediation (Layer Violations)
+- [ ] Task: Create and Extend Z-Microkernel Facades
+    - [ ] Sub-task: Write failing tests verifying access to `Z-Spore` and `Z-Core` via Facades.
+    - [ ] Sub-task: Implement required Facades (e.g., `path_facade.py`, `dna_facade.py`) in `Z-Microkernel`.
+- [ ] Task: Fix L1/L2 Direct Imports
+    - [ ] Sub-task: Refactor the 46 known violations in `D-Domains` to use the new Facades instead of direct `nucleus` imports.
+    - [ ] Sub-task: Refactor the 11 known violations in `Z-Microkernel` to correctly respect `Z-Spore` abstractions.
+    - [ ] Sub-task: Run `validate_layer_isolation.py` and confirm 0 violations.
+
+## Phase 4: Incremental Monolith Extraction & Strict Typing
+- [ ] Task: Refactor `execution_coordinator.py`
+    - [ ] Sub-task: Write unit tests for the targeted sub-components to be extracted.
+    - [ ] Sub-task: Extract scheduling, worker management, and error handling into separate modules.
+    - [ ] Sub-task: Implement strict typing (`mypy --strict`) for the newly extracted modules.
+- [ ] Task: Refactor `agent_orchestrator.py`
+    - [ ] Sub-task: Write unit tests for the targeted sub-components.
+    - [ ] Sub-task: Extract logic incrementally while maintaining the existing facade.
+    - [ ] Sub-task: Implement strict typing (`mypy --strict`) for the refactored code.
+
+## Phase 5: Final Validation & Integration
+- [ ] Task: System-Wide Regression Testing
+    - [ ] Sub-task: Run the complete unit test suite and verify >80% coverage on new/refactored code.
+    - [ ] Sub-task: Execute `demos/reproduce_zeta_3.py` (Zeta+3 Proof of Life Demo) and ensure it passes completely.
+- [ ] Task: Technical Audit Verification
+    - [ ] Sub-task: Verify that Bandit or safety checks return clean results.
+    - [ ] Sub-task: Verify `mypy` strict checks pass for the targeted core modules.
