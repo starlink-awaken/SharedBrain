@@ -88,10 +88,33 @@ SAFE_BUILTINS = {
 }
 DANGEROUS_EXECUTION_BUILTINS = frozenset({"__import__", "compile", "eval", "exec"})
 
+# Whitelisted modules for safe imports
+SAFE_MODULES = {
+    "math",
+    "json",
+    "datetime",
+    "re",
+    "collections",
+    "itertools",
+}
+
+
+def safe_import(
+    name: str,
+    globals: dict[str, Any] | None = None,
+    locals: dict[str, Any] | None = None,
+    fromlist: tuple[str, ...] = (),
+    level: int = 0,
+) -> Any:
+    """受限的 __import__，仅允许白名单中的模块。"""
+    if name in SAFE_MODULES:
+        import importlib
+        return importlib.import_module(name)
+    msg = f"Import of module '{name}' is not allowed in sandboxed code"
+    raise ImportError(msg)
+
 _BLOCKED_AST_MESSAGES: dict[type[ast.AST], str] = {
     ast.Attribute: "Attribute access is not allowed in sandboxed code",
-    ast.Import: "Imports are not allowed in sandboxed code",
-    ast.ImportFrom: "Imports are not allowed in sandboxed code",
     ast.FunctionDef: "Function definitions are not allowed in sandboxed code",
     ast.AsyncFunctionDef: "Function definitions are not allowed in sandboxed code",
     ast.ClassDef: "Class definitions are not allowed in sandboxed code",
@@ -197,7 +220,7 @@ def get_safe_execution_globals(print_fn: Any | None = None) -> dict[str, object]
 
     This prevents code injection attacks by restricting available builtins
     to a safe subset. Dangerous functions like __import__, open, eval, exec
-    are explicitly excluded.
+    are explicitly excluded or replaced with safe wrappers.
 
     Returns:
         Dictionary with '__builtins__' key mapped to SAFE_BUILTINS
@@ -208,6 +231,7 @@ def get_safe_execution_globals(print_fn: Any | None = None) -> dict[str, object]
         >>> exec(code, globals_dict, local_ns)
     """
     builtins = dict(SAFE_BUILTINS)
+    builtins["__import__"] = safe_import
     if print_fn is not None:
         builtins["print"] = print_fn
     return {"__builtins__": builtins}
