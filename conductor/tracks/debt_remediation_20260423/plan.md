@@ -7,21 +7,21 @@
     - [x] Sub-task: Ensure CI runs strictly in non-interactive mode.
 
 ## Phase 2: Security Remediation (Dynamic Execution)
-- [ ] Task: Remediate `eval()` Vulnerabilities
+- [~] Task: Remediate `eval()` Vulnerabilities
     - [ ] Sub-task: Write failing unit tests for safe AST evaluation of previously `eval()`-based logic.
     - [ ] Sub-task: Implement `ast.literal_eval`, `ast.parse`, or secure JSON parsing to replace `eval()`.
     - [ ] Sub-task: Verify zero `eval()` calls remaining in the codebase (excluding whitelisted safe usages).
-- [ ] Task: Remediate `exec()` Vulnerabilities
+- [x] Task: Remediate `exec()` ($SHA) Vulnerabilities
     - [ ] Sub-task: Write failing tests for safe dynamic module loading.
-    - [ ] Sub-task: Replace `exec()` imports with `importlib` and strict module whitelisting.
-    - [ ] Sub-task: Verify zero `exec()` calls remaining in the codebase.
+    - [x] Sub-task: Replace `exec()` imports with `importlib` and strict module whitelisting.
+    - [x] Sub-task: Verify zero `exec()` calls remaining in the codebase.
 
 ## Phase 3: Architecture Remediation (Layer Violations)
-- [ ] Task: Create and Extend Z-Microkernel Facades
+- [~] Task: Create and Extend Z-Microkernel Facades
     - [ ] Sub-task: Write failing tests verifying access to `Z-Spore` and `Z-Core` via Facades.
-    - [ ] Sub-task: Implement required Facades (e.g., `path_facade.py`, `dna_facade.py`) in `Z-Microkernel`.
+    - [x] Sub-task: Implement required Facades (e.g., `path_facade.py`, `dna_facade.py`) in `Z-Microkernel`.
 - [ ] Task: Fix L1/L2 Direct Imports
-    - [ ] Sub-task: Refactor the 46 known violations in `D-Domains` to use the new Facades instead of direct `nucleus` imports.
+    - [~] Sub-task: Refactor the 46 known violations (1/46 fixed) in `D-Domains` to use the new Facades instead of direct `nucleus` imports.
     - [ ] Sub-task: Refactor the 11 known violations in `Z-Microkernel` to correctly respect `Z-Spore` abstractions.
     - [ ] Sub-task: Run `validate_layer_isolation.py` and confirm 0 violations.
 
