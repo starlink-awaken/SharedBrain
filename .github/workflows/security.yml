@@ -1,0 +1,23 @@
+name: Security Scan
+
+on: [push, pull_request]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Check for eval/exec
+        run: |
+          if grep -rnE "[^a-zA-Z0-9_]eval\(" nucleus/ organs/ --include=*.py | grep -v "literal_eval" | grep -v "ast.parse"; then
+            echo "ERROR: Found eval() calls"
+            exit 1
+          fi
+          if grep -rnE "[^a-zA-Z0-9_]exec\(" nucleus/ organs/ --include=*.py | grep -v "create_subprocess_exec"; then
+            echo "ERROR: Found exec() calls"
+            exit 1
+          fi
