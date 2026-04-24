@@ -14,11 +14,11 @@
 - [x] Task: TDD - Verify EAR/RCA request-response cycle between two nodes. 41cef94
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Response' (Protocol in workflow.md) 1a6eba5
 
-## Phase 3: Recovery - Hive Fix & Quarantine
-- [ ] Task: Bridge `AuditClient` with `HotLoader` for `Auto-Correction` path.
-- [ ] Task: Implement the `OrganQuarantine` registry to block failing organs.
-- [ ] Task: TDD - Verify that high-confidence fixes are auto-injected.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Recovery' (Protocol in workflow.md)
+## Phase 3: Recovery - Hive Fix & Quarantine [checkpoint: 83d2818]
+- [x] Task: Bridge `AuditClient` with `HotLoader` for `Auto-Correction` path. 4550164
+- [x] Task: Implement the `OrganQuarantine` registry to block failing organs. 4550164
+- [x] Task: TDD - Verify that high-confidence fixes are auto-injected. 4550164
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Recovery' (Protocol in workflow.md) 83d2818
 
 ## Phase 4: Observability - Neural Red Alert
 - [ ] Task: Update `bin/bos_cli/tui/app.py` to add `AlertManager` and full-screen red tint effect.
