@@ -61,6 +61,11 @@ class VisionManager:
         record.updated_at = time.time()
         record.metadata["current_phase"] = phase
         record.metadata["context_snapshot"] = enhanced_context
+        
+        # [RFC-026] Transition state if phase is COMPLETED
+        if phase.upper() == "COMPLETED":
+            record.state = TaskState.completed
+            
         self._store.save(record)
         _log.info(
             f"💾 [TRK-013] Vision {vision_id} checkpointed at phase {phase} "

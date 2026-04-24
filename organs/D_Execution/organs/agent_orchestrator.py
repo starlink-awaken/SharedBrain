@@ -32,6 +32,36 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.arterial_orchestrator")
 
 
+def _build_semantic_orchestrator() -> Any:
+    from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
+
+    return SemanticOrchestrator()
+
+
+def _build_arena_engine() -> Any:
+    from bin.devtools.arena_engine import ArenaEngine
+
+    return ArenaEngine(agent_id="Orchestrator-Master")
+
+
+def _load_evolver() -> type[Any] | None:
+    try:
+        evolver_module: Any = __import__(
+            "organs.D_Genesis.organs.autonomous_evolver", fromlist=["Evolver"]
+        )
+        result: type[Any] | None = evolver_module.Evolver
+        return result
+    except (ImportError, AttributeError):
+        return None
+
+
+def _load_holo_memory() -> Any:
+    try:
+        return __import__("organs.D_Memory.organs.holo_memory", fromlist=["HoloMemory"]).HoloMemory
+    except (ImportError, AttributeError):
+        return None
+
+
 class ArterialOrchestrator(BaseMembrane):
     """Thin orchestrator composing VisionManager, TaskDecomposer, WorkerDispatcher."""
 

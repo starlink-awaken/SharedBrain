@@ -60,6 +60,37 @@ _IMMUNITY_SHIELD_HEADER = "X-BOS-Immunity-Shield"
 _IMMUNITY_SHIELD_QUARANTINED = "QUARANTINED"
 
 
+class _FallbackAgentOrchestrator(BaseMembrane):
+    """Minimal fallback used when the full orchestrator import is unavailable."""
+
+    db_path: str | None = None
+    _swarm_manager: Any = None
+
+    def get_status(self) -> dict[str, Any]:
+        return {"agents": []}
+
+    def start_agent(self, agent_id: str) -> str:
+        raise RuntimeError(f"Agent orchestrator unavailable for agent '{agent_id}'")
+
+    def stop_agent(self, _agent_id: str) -> bool:
+        return False
+
+
+class _FallbackToolDispatcher(BaseMembrane):
+    """Minimal fallback used when the full tool dispatcher import is unavailable."""
+
+    def call(
+        self, tool_id: str, action: str, _params: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        return {
+            "status": "error",
+            "message": f"Tool dispatcher unavailable for '{tool_id}/{action}'",
+        }
+
+    def list_tools(self) -> list[str]:
+        return []
+
+
 class ExecutionCoordinator(BaseMembrane):
     """执行协调器 - coordinates Agent and Tool interactions (Async)."""
 
@@ -97,6 +128,64 @@ class ExecutionCoordinator(BaseMembrane):
             return Dispatcher
         except ImportError:
             return _FallbackToolDispatcher()
+
+    def _resolve_agent_lifecycle_orchestrator(self, agent_orchestrator: Any) -> Any:
+        def _supports_agent_lifecycle(candidate: Any) -> bool:
+            return all(
+                callable(getattr(candidate, attr, None))
+                for attr in ("start_agent", "stop_agent", "get_status")
+            )
+            
+        if _supports_agent_lifecycle(agent_orchestrator):
+            return agent_orchestrator
+        try:
+            from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator
+            return AgentOrchestrator()
+        except (ImportError, TypeError, ValueError, AttributeError) as exc:
+            _log.warning("Agent lifecycle orchestrator unavailable during init: %s", exc)
+            return _FallbackAgentOrchestrator()
+
+    def _setup_handlers(self, agent_orchestrator: Any) -> None:
+        """Register all domain handlers with the DomainRouter (OCP)."""
+        # Agent handler
+        self._router.register(
+            "agent",
+            AgentCallHandler(self.agent_lifecycle_orchestrator),
+        )
+
+        # Tool handler
+        self._router.register(
+            "tool",
+            ToolCallHandler(self.tool_dispatcher),
+        )
+
+        # Execution handler
+        self._router.register(
+            "execution",
+            ExecutionCallHandler(
+                agent_orchestrator,
+                self.tool_dispatcher,
+                self,
+            ),
+        )
+
+        # Economy handler
+        self._router.register(
+            "economy",
+            EconomyCallHandler(),
+        )
+
+        # Genesis handler
+        self._router.register(
+            "genesis",
+            GenesisCallHandler(),
+        )
+
+        # Memory handler
+        self._router.register(
+            "memory",
+            MemoryCallHandler(),
+        )
 
     async def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
         """(Async) Route a BOS-URI call via RoutingEngine."""
@@ -137,137 +226,6 @@ class ExecutionCoordinator(BaseMembrane):
             "action": "pause_new_tasks" if pause else "none",
         }
 
-    async def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
-        """(Async) Route a BOS-URI call to the appropriate domain handler."""
-        try:
-            parsed = BOSUri.parse(uri)
-            domain = parsed.domain
-            resource = parsed.resource
-            action = parsed.action
-        except (TypeError, ValueError, AttributeError) as e:
-            _log.error("%s: %s", type(e).__name__, e)
-            return {"status": "error", "message": f"Invalid URI: {str(e)}"}
-
-        start_time = time.time()
-
-        # Task Workspace Injection (Harness V2)
-        sandbox_dir = None
-        task_id = None
-        if params and isinstance(params, dict):
-            task_id = params.get("_task_id")
-            if task_id:
-                try:
-                    from nucleus.Z_Microkernel.engine.workspace_manager import Manager as ws_manager
-                    ws_res = ws_manager.get_or_create_workspace(task_id)
-                    if ws_res.get("status") == "success":
-                        sandbox_dir = ws_res.get("path")
-                        params["_sandbox_dir"] = sandbox_dir
-                except (TypeError, ValueError, AttributeError):
-                    _log.info("⚠️ [Coordinator] Failed to allocate workspace for {task_id}")
-
-        # Inject holographic trace context (RFC-001)
-        if params is None:
-            params = {}
-        if isinstance(params, dict) and "_trace_context" not in params:
-            params["_trace_context"] = {
-                "trace_id": parsed.trace_id,
-                "span_id": parsed.span_id,
-                "parent_span_id": params.get("_parent_span_id"),
-                "origin_uri": uri,
-            }
-
-        # RFC-004 Depth Guard: extract and increment recursion depth
-        depth = 0
-        if isinstance(params, dict):
-            depth_val = params.get("_depth") or parsed.query.get("depth", 0)
-            try:
-                depth = int(depth_val)
-            except (ValueError, TypeError):
-                depth = 0
-        if domain == "execution" and resource == "task" and action == "spawn":
-            depth += 1
-            if isinstance(params, dict):
-                params["_depth"] = depth
-
-        # RFC-004 Immunity Shield: quarantine check
-        try:
-            TraceAnalyzer = __import__(
-                "organs.D_Immunity.organs.trace_analyzer",
-                fromlist=["analyzer"],
-            ).analyzer
-            if not TraceAnalyzer.record_call(parsed.trace_id, metadata={"depth": depth}):
-                _log.critical(
-                    "🛡️ [Coordinator] Trace %s is QUARANTINED. Physical block active.",
-                    parsed.trace_id,
-                )
-                return {
-                    "status": "error",
-                    "message": f"Immunity Shield: Trace {parsed.trace_id} is quarantined.",
-                    "headers": {_IMMUNITY_SHIELD_HEADER: _IMMUNITY_SHIELD_QUARANTINED},
-                }
-        except ImportError:
-            pass
-
-        log_entry: dict[str, Any] = {
-            "timestamp": start_time,
-            "uri": uri,
-            "domain": domain,
-            "resource": resource,
-            "action": action,
-            "params": params,
-            "workspace": sandbox_dir,
-        }
-
-        # Route to domain handler via DomainRouter (replaces if-elif chain)
-        try:
-            result = await self._router.route(domain, resource, action, params)
-            log_entry["result"] = result
-            log_entry["status"] = result.get("status", "unknown")
-        except (TimeoutError, asyncio.CancelledError) as e:
-            _log.error("%s: %s", type(e).__name__, e)
-            result = {"status": "error", "message": str(e)}
-            log_entry["result"] = result
-            log_entry["status"] = "error"
-
-        # EU consumption tracking闭环 (skip economy domain to avoid deadlock)
-        if domain != "economy":
-            try:
-                eco_res = await self._router.route(
-                    "economy", "ledger", "query_by_ref",
-                    {"trace_id": parsed.trace_id},
-                )
-                if eco_res.get("status") == "success":
-                    result["eu_consumed"] = eco_res.get("total_consumed", 0.0)
-                    log_entry["result"]["eu_consumed"] = result["eu_consumed"]
-            except (ImportError, TypeError, ValueError, AttributeError, KeyError):
-                _log.debug(
-                    "[Coordinator] Failed to fetch EU consumption for %s",
-                    parsed.trace_id,
-                )
-
-        # Full链路 tracing
-        try:
-            from nucleus.Z_Microkernel.infrastructure.storage.trace_provider import Tracer
-            duration_ms = (time.time() - start_time) * 1000
-            parent_span_id = params.get("_parent_span_id") if isinstance(params, dict) else None
-            Tracer.record_span(
-                trace_id=parsed.trace_id,
-                span_id=parsed.span_id,
-                parent_span_id=parent_span_id,
-                uri=uri,
-                status=result.get("status", "unknown"),
-                duration_ms=duration_ms,
-                agent_id=os.environ.get("BOS_AGENT_ID", "UNKNOWN"),
-                metadata={"action": action},
-            )
-        except (TypeError, ValueError, AttributeError):
-            pass
-
-        self.execution_log.append(log_entry)
-        if len(self.execution_log) > 1000:
-            self.execution_log = self.execution_log[-1000:]
-        return result
-
     # --- Compatibility methods (called by ExecutionCallHandler) ---
 
     def _compat_phase_for_status(self, status: str | None) -> str:
@@ -286,9 +244,13 @@ class ExecutionCoordinator(BaseMembrane):
         status_norm = (status or "").upper()
         if status_norm in {"PENDING", "NEW"}:
             return 0
+        if status_norm == "DECOMPOSED":
+            return 25
         if status_norm in {"ACTIVE", "RUNNING", "IN_PROGRESS"}:
             return 50
-        if status_norm in {"DONE", "COMPLETED", "FAILED", "ERROR", "CANCELLED"}:
+        if status_norm in {"DONE", "COMPLETED"}:
+            return 100
+        if status_norm in {"FAILED", "ERROR", "CANCELLED"}:
             return 100
         return 0
 

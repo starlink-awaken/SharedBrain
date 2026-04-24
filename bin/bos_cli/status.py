@@ -415,7 +415,7 @@ def _probe_daemon_health() -> dict[str, object]:
     port = int(os.environ.get("BOS_API_PORT", "7420"))
     url = os.environ.get("BOS_DAEMON_URL", f"http://127.0.0.1:{port}") + "/health"
     try:
-        with urllib.request.urlopen(url, timeout=1.5) as resp:
+        with urllib.request.urlopen(url, timeout=5.0) as resp:
             data: dict[str, object] = json.loads(resp.read().decode())
         return {"online": True, "data": data}
     except (json.JSONDecodeError, ValueError, OSError):

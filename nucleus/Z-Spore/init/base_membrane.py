@@ -608,13 +608,8 @@ class BaseMembrane(LifecycleMixin, MetadataLoaderMixin, RegistryClientMixin, IOr
 
         # [RFC-004] Immunity Shield: 检查当前 Trace 是否处于隔离状态 (不可旁路)
         try:
-<<<<<<< HEAD
             ctx = _TRACE_CONTEXT.get() or {}
             if "trace_id" in ctx:
-=======
-            ctx = _TRACE_CONTEXT.get()
-            if ctx and "trace_id" in ctx:
->>>>>>> 8ce0dbe0b (refactor(debt): Complete comprehensive iteration and debt remediation track)
                 trace_id = ctx["trace_id"]
                 # 动态导入 TraceAnalyzer 避免循环依赖
                 TraceAnalyzer = __import__(

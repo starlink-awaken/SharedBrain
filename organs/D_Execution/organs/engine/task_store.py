@@ -10,6 +10,7 @@ Version: 1.1.0 (Aligned)
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import sqlite3
 import threading
@@ -58,6 +59,7 @@ class TaskRecord:
     role_id: str = ""
     task_type: str = ""
     parent_id: str = ""  # Link to parent vision or task
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not (1 <= self.priority <= 10):
@@ -67,10 +69,13 @@ class TaskRecord:
     def to_row(self) -> dict[str, Any]:
         d = asdict(self)
         d["state"] = self.state.value
+        d["metadata"] = json.dumps(self.metadata)
         return d
 
     @classmethod
     def from_row(cls, row: dict[str, Any]) -> TaskRecord:
+        raw_meta = row.get("metadata")
+        metadata = json.loads(raw_meta) if raw_meta else {}
         return cls(
             task_id=row["task_id"],
             intent=row["intent"],
@@ -91,6 +96,7 @@ class TaskRecord:
             role_id=row.get("role_id", ""),
             task_type=row.get("task_type", ""),
             parent_id=row.get("parent_id", ""),
+            metadata=metadata,
         )
 
 
@@ -114,7 +120,8 @@ CREATE TABLE IF NOT EXISTS task_records (
     estimated_eu   REAL NOT NULL DEFAULT 1.0,
     role_id        TEXT NOT NULL DEFAULT '',
     task_type      TEXT NOT NULL DEFAULT '',
-    parent_id      TEXT NOT NULL DEFAULT ''
+    parent_id      TEXT NOT NULL DEFAULT '',
+    metadata       TEXT NOT NULL DEFAULT '{}'
 )
 """
 
@@ -130,6 +137,7 @@ _MIGRATE_COLUMNS = [
     ("role_id", "TEXT NOT NULL DEFAULT ''"),
     ("task_type", "TEXT NOT NULL DEFAULT ''"),
     ("parent_id", "TEXT NOT NULL DEFAULT ''"),
+    ("metadata", "TEXT NOT NULL DEFAULT '{}'"),
 ]
 
 
@@ -221,13 +229,13 @@ class TaskStore:
                      result, error, retry_count,
                      max_retries, retry_delay, backoff_factor, next_retry_at,
                      priority, deadline, worker_id,
-                     estimated_eu, role_id, task_type, parent_id)
+                     estimated_eu, role_id, task_type, parent_id, metadata)
                 VALUES
                     (:task_id, :intent, :state, :created_at, :updated_at,
                      :result, :error, :retry_count,
                      :max_retries, :retry_delay, :backoff_factor, :next_retry_at,
                      :priority, :deadline, :worker_id,
-                     :estimated_eu, :role_id, :task_type, :parent_id)
+                     :estimated_eu, :role_id, :task_type, :parent_id, :metadata)
                 ON CONFLICT(task_id) DO UPDATE SET
                     intent         = excluded.intent,
                     state          = excluded.state,
@@ -245,7 +253,8 @@ class TaskStore:
                     estimated_eu   = excluded.estimated_eu,
                     role_id        = excluded.role_id,
                     task_type      = excluded.task_type,
-                    parent_id      = excluded.parent_id
+                    parent_id      = excluded.parent_id,
+                    metadata       = excluded.metadata
                 """,
                 row,
             )

@@ -12,9 +12,12 @@ Uses Command pattern internally to replace the if-elif chain.
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING, Any
 
 from ..command import Command, get_registry
+
+_log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     pass
@@ -35,6 +38,10 @@ class _IntentDigestCommand(Command):
             return {"status": "error", "message": "Intent goal is required"}
         try:
             task_id = self._orchestrator.receive_vision(goal)
+            # [FIX] Trigger symphony orchestration immediately (fire-and-forget task)
+            import asyncio
+            _log.info(f"🚀 [RPC] Triggering symphony for {task_id}")
+            asyncio.create_task(self._orchestrator.execute_symphony(task_id))
         except (AttributeError, OSError, ValueError, RuntimeError) as exc:
             return {"status": "error", "message": f"Intent digest failed: {exc}"}
         return {

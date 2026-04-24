@@ -217,7 +217,7 @@ def _load_version() -> str:
 _VERSION: str = _load_version()
 
 # Primary Discovery DB used by the daemon heartbeat
-_DISCOVERY_DB: Path = Path(PathResolver.resolve_db("core", "discovery.db"))
+_DISCOVERY_DB: Path = Path(PathResolver.resolve_core_db("discovery.db"))
 
 
 def _error_response(

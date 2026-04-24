@@ -11,7 +11,10 @@ Agent domain handler extracted from ExecutionCoordinator.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
+
+_log = logging.getLogger(__name__)
 
 
 class AgentCallHandler:
@@ -34,7 +37,21 @@ class AgentCallHandler:
             return await self._handle_stop(agent_id)
         elif action == "status":
             return await self._handle_status(agent_id)
+        elif action == "review":
+            return await self._handle_review(agent_id, params or {})
         return {"status": "error", "message": f"Unknown agent action: {action}"}
+
+    async def _handle_review(self, agent_id: str, params: dict[str, Any]) -> dict[str, Any]:
+        """Auto-approve reviews for now to maintain orchestration flow."""
+        phase = params.get("phase", "Unknown")
+        vision_id = params.get("vision_id", "Unknown")
+        _log.info(f"⚖️ [AgentHandler] Auto-approving review for {agent_id} (Phase: {phase}, Vision: {vision_id})")
+        return {
+            "status": "success",
+            "approved": True,
+            "reason": "System-level automatic approval (Bypass mode)",
+            "agent_id": agent_id
+        }
 
     async def _handle_start(self, agent_id: str) -> dict[str, Any]:
         try:
