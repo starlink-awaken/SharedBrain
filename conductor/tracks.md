@@ -158,7 +158,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: 利维坦指挥中心：全交互 TUI 与 Grafana 深度集成**
+- [x] **Track: 利维坦指挥中心：全交互 TUI 与 Grafana深度集成**
 *Link: [./tracks/command_center_20260321/](./tracks/command_center_20260321/)*
 
 ---
@@ -222,7 +222,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: Swarm Self-Correction (Hive Immune RCA)**
+- [x] **Track: Swarm Self-Correction (Hive Immune RCA)**
 *Link: [./tracks/swarm_self_correction_20260325/](./tracks/swarm_self_correction_20260325/)*
 
 ---
