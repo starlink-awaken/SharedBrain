@@ -27,6 +27,7 @@ import psutil
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 
+from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 from . import api as _api  # module ref — bound once to avoid reimport drift
@@ -188,31 +189,31 @@ def _check_database(db_path: Path | None = None) -> dict[str, Any]:
 
 
 def _check_workers() -> dict[str, Any]:
-    """Return active worker count from the discovery DB."""
+    """Return active worker count from the capability registry DB."""
     info: dict[str, Any]
+    REGISTRY_DB = Path(PathResolver.resolve_core_db("registry.db"))
     try:
-        if not _api._DISCOVERY_DB.exists():
+        if not REGISTRY_DB.exists():
             info = {
                 "status": "healthy",
                 "active_count": 0,
-                "detail": "standalone mode — no discovery database",
+                "detail": "standalone mode — no registry database",
             }
         else:
             with managed_connection(
-                sqlite3.connect(f"file:{_api._DISCOVERY_DB}?mode=ro", uri=True, timeout=2.0)
+                sqlite3.connect(f"file:{REGISTRY_DB}?mode=ro", uri=True, timeout=2.0)
             ) as con:
                 try:
                     row = con.execute(
-                        "SELECT COUNT(*) FROM service_nodes "
-                        "WHERE status = 'ALIVE' AND last_seen > ?",
-                        (time.time() - 30.0,),
+                        "SELECT COUNT(*) FROM agents "
+                        "WHERE status = 'ONLINE'",
                     ).fetchone()
                 except sqlite3.OperationalError as exc:
                     if "no such table" in str(exc).lower():
                         info = {
                             "status": "healthy",
                             "active_count": 0,
-                            "detail": "standalone mode — no worker registry",
+                            "detail": "standalone mode — no agents table",
                         }
                     else:
                         raise

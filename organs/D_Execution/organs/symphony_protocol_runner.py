@@ -98,6 +98,8 @@ class SymphonyProtocolRunner:
         context = record.metadata.get("context_snapshot", {})
         context = await self._orchestrator._inject_harvest_knowledge(vision_id, record.intent, context)
         self._orchestrator._master_worker = self._orchestrator._recruit_symphony_master(vision_id)
+        _log.info(f"🎭 [Orchestrator] Master worker for {vision_id}: {self._orchestrator._master_worker}")
+        
         for phase_key, phase_fn, phase_label, next_phase in [
             ("ANCHORING", self._orchestrator._phase_anchoring, "Anchoring", "SCAFFOLDING"),
             ("SCAFFOLDING", self._orchestrator._phase_scaffolding, "Scaffolding", "IMPLEMENTATION"),
@@ -105,10 +107,14 @@ class SymphonyProtocolRunner:
             ("POLISHING", self._orchestrator._phase_polishing, "Polishing", "COMPLETED"),
         ]:
             if current_phase == phase_key:
+                _log.info(f"🚀 [Orchestrator] Entering phase: {phase_label} for {vision_id}")
                 await phase_fn(vision_id)
+                _log.info(f"⚖️ [Orchestrator] Phase {phase_label} done, requesting master approval...")
                 if not await self._orchestrator._master_approve(phase_label, vision_id):
+                    _log.warning(f"❌ [Orchestrator] Phase {phase_label} rejected by master.")
                     return
                 current_phase = next_phase
+                _log.info(f"✅ [Orchestrator] Phase {phase_label} approved. Transitioning to {current_phase}")
                 self._orchestrator.checkpoint_vision(vision_id, current_phase, context)
         logger.info("✅ [Orchestrator] Symphony Protocol finalized for %s.", vision_id)
         await self.post_symphony(vision_id)

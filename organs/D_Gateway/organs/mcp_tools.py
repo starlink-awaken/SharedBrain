@@ -11,6 +11,7 @@ import dataclasses
 import json
 import logging
 import os
+import sqlite3
 import threading
 import time
 import urllib.error
@@ -227,7 +228,7 @@ def tool_post_result(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: A
     )
     try:
         _ResultBus.get_instance().post_result(result)
-    except Exception as exc:  # noqa: BLE001
+    except (OSError, ValueError, sqlite3.Error) as exc:
         _log.warning("[MCPServer] ResultBus post failed: %s", exc)
         return {
             "accepted": False,
@@ -644,10 +645,8 @@ def tool_voice_intent_digest(params: JSONDict, ctx: ToolContext) -> JSONDict:  #
 
 def tool_swarm_dispatch(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     try:
-        ArterialOrchestrator = __import__(  # noqa: PLC0415, N806
-            "organs.D_Execution.organs.agent_orchestrator", fromlist=["ArterialOrchestrator"]
-        ).ArterialOrchestrator
-        vision_id = ArterialOrchestrator().receive_vision(params.get("content", ""))
+        from organs.D_Execution.organs.agent_orchestrator import Orchestrator
+        vision_id = Orchestrator.receive_vision(params.get("content", ""))
         return {"vision_id": vision_id, "status": "dispatched", "worker_count": 0}
     except ImportError as exc:
         return {

@@ -1,8 +1,0 @@
-{
-  "quarantined": [
-    "gateway",
-    "scheduler",
-    "worker"
-  ],
-  "updated": "2026-04-21T13:22:46.016724+00:00"
-}
