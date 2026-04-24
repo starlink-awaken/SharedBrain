@@ -6,13 +6,13 @@
 - [x] Task: TDD - Verify that the system correctly identifies nodes with 'Security' expertise. ec67171
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Identification' (Protocol in workflow.md) bbe0360
 
-## Phase 2: Response - Emergency Audit Protocol
-- [ ] Task: Implement `EmergencyAuditClient` in `organs/D_Immunity/organs/audit_client.py`.
-    - [ ] Logic to capture traceback and broadcast EAR to experts.
-- [ ] Task: Implement `EmergencyAuditServer` in `organs/D_Immunity/organs/audit_server.py`.
-    - [ ] Logic to receive EAR and generate RCA report via Gateway.
-- [ ] Task: TDD - Verify EAR/RCA request-response cycle between two nodes.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Response' (Protocol in workflow.md)
+## Phase 2: Response - Emergency Audit Protocol [checkpoint: 1a6eba5]
+- [x] Task: Implement `EmergencyAuditClient` in `organs/D_Immunity/organs/audit_client.py`. f0b7659
+    - [x] Logic to capture traceback and broadcast EAR to experts.
+- [x] Task: Implement `EmergencyAuditServer` in `organs/D_Immunity/organs/audit_server.py`. 22c3f97
+    - [x] Logic to receive EAR and generate RCA report via Gateway.
+- [x] Task: TDD - Verify EAR/RCA request-response cycle between two nodes. 41cef94
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Response' (Protocol in workflow.md) 1a6eba5
 
 ## Phase 3: Recovery - Hive Fix & Quarantine
 - [ ] Task: Bridge `AuditClient` with `HotLoader` for `Auto-Correction` path.
