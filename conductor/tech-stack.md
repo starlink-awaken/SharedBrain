@@ -35,6 +35,7 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Facilitates formal RFC review and weighted voting among specialized agent roles, providing a structured consensus layer for autonomous architectural evolution.
 *   **Architecture Pattern:** Microkernel / Multi-Agent System (Symphony Protocol)
     *   *Rationale:* Enables high modularity, fault isolation, and specialized agent collaboration.
+*   **Layer Isolation (v1.4.0+):** Enforces strict boundaries where Organs (L2) communicate with Nucleus (L0/L1) via dedicated Facades (e.g., PathResolverFacade, DNAFacade, NodeRegistryFacade). Foundational components (Paths, Membrane) reside in L0 Z-Spore to prevent upward and circular dependencies.
 *   **Concurrency Management:** Python asyncio & Two-level Resource Locking (asyncio.Lock + SQLite WAL)
     *   *Rationale:* Facilitates high-concurrency agent dispatching while maintaining atomic resource integrity and non-blocking I/O.
 *   **Performance Optimization**: Throttled Metabolic Reporting & Load Caching. Features **Micro-EU Precision** (10^-6) for granular resource accounting.
