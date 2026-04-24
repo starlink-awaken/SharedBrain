@@ -99,7 +99,7 @@ _BASE_STAGING_DIR = Path(os.environ.get("BOS_STAGING_DIR", "/tmp/sharedbrain/sta
 _BASE_WORKTREE_DIR = Path(os.environ.get("BOS_WORKTREE_DIR", ".bos-worktrees"))
 
 # 磁盘配额：每个 Agent 最多 1GB
-_AGENT_DISK_QUOTA_BYTES = int(os.environ.get("BOS_AGENT_QUOTA_BYTES", str(1 * 1024 * 1024 * 1024)))
+_AGENT_DISK_QUOTA_BYTES = int(os.environ.get("BOS_AGENT_QUOTA_BYTES", str(4 * 1024 * 1024 * 1024)))
 
 # 符号链接安全检查：允许的根目录前缀
 _ALLOWED_SYMLINK_ROOTS: list[str] = [

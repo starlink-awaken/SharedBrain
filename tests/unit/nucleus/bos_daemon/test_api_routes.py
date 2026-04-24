@@ -145,7 +145,7 @@ class TestHealthEndpoint:
     def test_health_database_path_uses_repo_root_data_dir(self, client):
         data = client.get("/health").json()
         db_path = data["components"]["database"]["path"]
-        assert db_path.endswith("/data/db/organs/core/discovery.db")
+        assert db_path.endswith("/data/db/core/discovery.db")
         assert "/nucleus/Z-Microkernel/infrastructure/data/" not in db_path
 
     def test_health_reports_control_plane_posture(self, client):

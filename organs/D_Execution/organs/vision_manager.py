@@ -63,6 +63,7 @@ class VisionManager:
         record.metadata["context_snapshot"] = enhanced_context
         
         # [RFC-026] Transition state if phase is COMPLETED
+        from organs.D_Execution.organs.engine.task_store import TaskState
         if phase.upper() == "COMPLETED":
             record.state = TaskState.completed
             
