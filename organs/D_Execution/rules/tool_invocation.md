@@ -88,14 +88,18 @@ def validate_params(action_spec: Dict, params: Dict) -> Tuple[bool, str]:
             return False, f"Missing required parameter: {param_name}"
 
     # 2. 检查参数类型
-    for param_name, param_value in params.items():
-        if param_name not in action_spec['params']:
-            return False, f"Unknown parameter: {param_name}"
-
-        expected_type = action_spec['params'][param_name]['type']
-        if not isinstance(param_value, eval(expected_type)):
-            return False, f"Invalid type for {param_name}: expected {expected_type}"
-
+    type_mapping = {
+        "string": str,
+        "int": int,
+        "float": float,
+        "bool": bool,
+        "dict": dict,
+        "list": list
+    }
+    expected_type_str = action_spec['params'][param_name]['type']
+    expected_type = type_mapping.get(expected_type_str, str)
+    if not isinstance(param_value, expected_type):
+        return False, f"Invalid type for {param_name}: expected {expected_type_str}"
     # 3. 应用默认值
     for param_name, param_spec in action_spec['params'].items():
         if param_name not in params and 'default' in param_spec:
