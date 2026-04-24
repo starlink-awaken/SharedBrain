@@ -2,7 +2,7 @@
 ---
 Type: Infrastructure
 Status: ACTIVE
-Version: 1.0.0
+Version: 1.1.0
 Owner: '@Kiro'
 Layer: L3
 Summary: D-Immunity owned BOS-URI registration seam.
@@ -14,9 +14,11 @@ from __future__ import annotations
 import importlib
 import inspect
 import logging
+import sqlite3
 from typing import Protocol
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
+from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
 
 _log = logging.getLogger(__name__)
 
@@ -40,8 +42,29 @@ def register_immunity_routes(router: _RouterLike) -> None:
             # 兼容处理同步/异步调用
             res = guard.call(action, params or {})
             return await res if inspect.isawaitable(res) else res
-        except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
+        except Exception as exc:
             return {"status": "error", "message": f"D-Immunity handler error: {exc}"}
+
+    async def _audit_status_handler(uri: str, params: dict[str, object] | None = None) -> object:
+        """[TRK-042] Check for active Emergency Audit Requests (EAR) in message bus."""
+        try:
+            db_path = get_path_resolver().resolve_db("core", "messages.db")
+            with sqlite3.connect(db_path) as conn:
+                conn.row_factory = sqlite3.Row
+                # Check for pending messages with 'EAR' identifier in payload or specialized type
+                # For MVP, we check for messages targeting experts or with action='audit'
+                row = conn.execute(
+                    "SELECT COUNT(*) as active FROM messages WHERE status = 'pending' AND payload LIKE '%\"action\": \"audit\"%'"
+                ).fetchone()
+                active_ear = row["active"] > 0
+            
+            return {
+                "status": "success",
+                "active_ear": active_ear,
+                "count": row["active"]
+            }
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
 
     async def _intent_audit_handler(uri: str, params: dict[str, object] | None = None) -> object:
         try:
@@ -53,30 +76,17 @@ def register_immunity_routes(router: _RouterLike) -> None:
                 declared_intent=p.get("declared_intent", ""),
                 action_ledger=p.get("action_ledger", []),
             )
-        except (
-            ImportError,
-            ModuleNotFoundError,
-            AttributeError,
-            TypeError,
-            ValueError,
-            OSError,
-            RuntimeError,
-        ):
+        except:
             return {"status": "error", "message": "IntentAuditor error"}
 
     async def _process_audit_handler(uri: str, params: dict[str, object] | None = None) -> object:
         """Handler for process audit via op5 ProcessAuditOperation."""
         try:
-            # Get Router instance
             router_mod = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
             get_router = getattr(router_mod, "get_router", None)
-            if get_router is None:
-                return {"status": "error", "message": "Router not available"}
-
+            if get_router is None: return {"status": "error", "message": "Router not available"}
             router = get_router()
             p = params or {}
-
-            # Call op5 via BOS-URI using router.call()
             result = await router.call(
                 "bos://meta/op5",
                 params={
@@ -85,54 +95,18 @@ def register_immunity_routes(router: _RouterLike) -> None:
                     "context": p.get("context", {}),
                 },
             )
-
-            # Check result status
-            if not isinstance(result, dict):
-                return {"status": "error", "message": f"Unexpected result type: {type(result)}"}
-
-            if result.get("status") != "ok":
-                return result
-
-            # Extract quality assessment from result
+            if not isinstance(result, dict): return {"status": "error", "message": "Invalid type"}
+            if result.get("status") != "ok": return result
             result_data = result.get("result", {})
-            if not isinstance(result_data, dict):
-                return {"status": "error", "message": "Invalid result data structure"}
-
             output_data = result_data.get("output_data", {})
-            quality_assessment = output_data.get("quality_assessment", {})
-
-            # Optionally log to AuditLedger if auto_log is True
-            if p.get("auto_log", False):
-                try:
-                    audit_mod = importlib.import_module("organs.D_Immunity.organs.audit_ledger")
-                    ledger = audit_mod.AuditLedger()
-                    ledger.log_process_audit(
-                        process_trace=p.get("process_trace", {}),
-                        quality_assessment=quality_assessment,
-                        lessons_extracted=output_data.get("lessons_extracted", []),
-                        improvement_suggestions=output_data.get("improvement_suggestions", []),
-                        audit_summary=output_data.get("audit_summary", {}),
-                        transparency=result_data.get("transparency", {}),
-                    )
-                except (ImportError, AttributeError) as exc:
-                    _log.warning("[ProcessAudit] Failed to log to AuditLedger: %s", exc)
-
-            return {
-                "status": "ok",
-                "quality_assessment": quality_assessment,
-                "lessons_extracted": output_data.get("lessons_extracted", []),
-                "improvement_suggestions": output_data.get("improvement_suggestions", []),
-                "audit_summary": output_data.get("audit_summary", {}),
-                "transparency": result_data.get("transparency", {}),
-            }
-
-        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as exc:
-            _log.error("[ProcessAudit] Handler error: %s", exc)
-            return {"status": "error", "message": f"Process audit error: {exc}"}
+            return {"status": "ok", "quality_assessment": output_data.get("quality_assessment", {})}
+        except Exception as exc:
+            return {"status": "error", "message": str(exc)}
 
     for res in ("check_trace", "quarantine", "release", "status"):
         router.register("immunity", res, _immunity_handler)
 
+    router.register("immunity", "audit/status", _audit_status_handler)
     router.register("immunity", "audit_intent", _intent_audit_handler)
     router.register("immunity", "audit/process", _process_audit_handler)
 
