@@ -1044,3 +1044,40 @@ db_path = DatabaseConfig.get_state_mgmt_db()
 3. **Testability**: Easy switch to in-memory databases for testing
 4. **Observability**: Validation tools for quick diagnostics
 5. **Performance**: Centralized SQLite optimizations
+
+## Hive Immune Response Model (TRK-042)
+
+Epoch Omega introduces the **Hive Immune Response**, a decentralized self-healing mechanism that leverages swarm intelligence to resolve local execution failures.
+
+### Component Topology
+
+1.  **Emergency Audit Request (EAR)**: Triggered by local hard failures. Contains exception type, traceback, and failing code snippet.
+2.  **Expert Discovery**: Uses `ReputationLedger` to identify neighbors with the `@Devil` (SecurityAudit) role.
+3.  **Distributed RCA**: Auditor nodes perform post-mortem analysis using their local LLM Gateway.
+4.  **Hive Fix Package**: A remediated code patch with a confidence score.
+5.  **Autonomous Recovery**: High-confidence fixes (Ω ≥ 0.9) are automatically injected via `HotLoader`.
+
+### Recovery Lifecycle
+
+```mermaid
+sequenceDiagram
+    participant NodeA as Failing Node
+    participant Swarm as Swarm Experts (@Devil)
+    participant HL as HotLoader
+
+    NodeA->>NodeA: Hard Failure Detected
+    NodeA->>Swarm: Broadcast EAR (Traceback + Code)
+    Swarm->>Swarm: Distributed RCA (LLM Analysis)
+    Swarm-->>NodeA: Return Hive Fix Package
+    alt Confidence >= 0.9
+        NodeA->>HL: Trigger safe_reload()
+        HL-->>NodeA: System Healed
+    else Confidence < 0.9
+        NodeA->>NodeA: Apply Organ Quarantine
+    end
+```
+
+### Observability & Alerts
+
+- **Red Alert State**: Triggered in TUI during active EAR broadcast.
+- **Quarantine Registry**: Persistent log of isolated organs at `quarantine.db`.
