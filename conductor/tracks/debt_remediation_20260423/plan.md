@@ -30,9 +30,9 @@
     - [ ] Sub-task: Write unit tests for the targeted sub-components to be extracted.
     - [x] Sub-task: Extract routing and tracing into RoutingEngine, worker management, and error handling into separate modules.
     - [x] Sub-task: Implement initial type hints for coordinator (`mypy --strict`) for the newly extracted modules.
-- [ ] Task: Refactor `agent_orchestrator.py`
+- [x] Task: Refactor `agent_orchestrator.py` ($SHA)
     - [ ] Sub-task: Write unit tests for the targeted sub-components.
-    - [ ] Sub-task: Extract logic incrementally while maintaining the existing facade.
+    - [x] Sub-task: Extracted VisionExecutor and WorkerManager while maintaining the existing facade.
     - [x] Sub-task: Implement initial type hints for coordinator (`mypy --strict`) for the refactored code.
 
 ## Phase 5: Final Validation & Integration

@@ -78,13 +78,13 @@ class CrossNodeRouter(BaseMembrane):
         super().__init__(metadata_path="organs/D-Gateway/organs/cross_node_router.py")
         self.registry = node_registry
         if not self.registry:
-            # [PB-5] Canonical import — no more sys.path hacks.
+            # [PB-5] Load via facade to maintain layer isolation.
             try:
-                from nucleus.Z_Microkernel.organs.node_registry import Registry
+                from nucleus.Z_Microkernel.facades.node_registry_facade import get_node_registry_facade
 
-                self.registry = Registry
-            except ImportError as e:
-                logger.error(f"Failed to load NodeRegistry via canonical path: {e}")
+                self.registry = get_node_registry_facade().get_registry()
+            except (ImportError, AttributeError) as e:
+                logger.error(f"Failed to load NodeRegistry via facade: {e}")
 
     async def dispatch_to_remote(
         self, task_payload: dict[str, Any], required_capability: str
