@@ -326,17 +326,19 @@ class P2PDiscovery(BaseMembrane):
                     self.discovered_nodes[node_id]["handshake_status"] = "COMPLETED"
                     self.discovered_nodes[node_id]["capabilities"] = result.get("capabilities")
 
-                # [PB-5] Register to Kernel NodeRegistry via canonical import.
+                # [PB-5] Register to Kernel NodeRegistry via facade.
                 try:
-                    from nucleus.Z_Microkernel.mesh.discovery.node_registry import get_node_registry
+                    from nucleus.Z_Microkernel.facades.node_registry_facade import get_node_registry_facade
 
-                    get_node_registry().register_node(
-                        node_id,
-                        ip,
-                        port,
-                        result.get("capabilities"),
-                        verified=True,
-                    )
+                    registry = get_node_registry_facade().get_registry()
+                    if registry:
+                        registry.register_node(
+                            node_id,
+                            ip,
+                            port,
+                            result.get("capabilities"),
+                            verified=True,
+                        )
                 except (ImportError, TypeError, AttributeError, RuntimeError) as e:
                     logger.error(f"Failed to register node in Kernel via canonical path: {e}")
         finally:
