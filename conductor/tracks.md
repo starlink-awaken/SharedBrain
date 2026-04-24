@@ -230,3 +230,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 - [x] **Track: 根据分析出来的问题和债务，制定一项长周期全面的迭代项目，确保符合愿景，确保所有功能都能够 work**
 *Link: [./tracks/debt_remediation_20260423/](./tracks/debt_remediation_20260423/)*
 
+---
+
+- [ ] **Track: 做一个全面的规划，然后进行扩展吧**
+*Link: [./tracks/comprehensive_extension_20260424/](./tracks/comprehensive_extension_20260424/)*
