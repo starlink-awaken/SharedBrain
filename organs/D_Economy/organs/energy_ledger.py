@@ -479,14 +479,7 @@ class EnergyLedger(BaseMembrane):
             return row["balance_after"] if row else 0.0
 
     def get_all_balances(self) -> dict[str, float]:
-        """Return the most-recent balance_after for every agent_id in the ledger.
-
-        Used by EUMonitor to check per-agent EU levels.  The result is a
-        best-effort snapshot — not a strict atomic read across all agents.
-
-        Returns:
-            Mapping of agent_id → latest balance_after value.
-        """
+        """Return the most-recent balance_after for every agent_id in the ledger."""
         with self._get_connection() as conn:
             rows = conn.execute(
                 """
@@ -498,6 +491,15 @@ class EnergyLedger(BaseMembrane):
                 """
             ).fetchall()
         return {row["agent_id"]: row["balance_after"] for row in rows}
+
+    def get_agent_balance(self, agent_id: str) -> float:
+        """Return the current EU balance for a specific agent."""
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT balance_after FROM eu_ledger WHERE agent_id = ? ORDER BY id DESC LIMIT 1",
+                (agent_id,),
+            ).fetchone()
+            return row["balance_after"] if row else 0.0
 
     # ------------------------------------------------------------------
     # F4: LLM EU Cost Tracking  (WS-F addition)
