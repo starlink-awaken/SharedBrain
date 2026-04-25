@@ -523,6 +523,28 @@ class ResultBus(BaseMembrane):
                 ),
             )
 
+            # [FIX] Bridge to task_records table (Cross-process state sync)
+            state = "completed" if result["success"] else "failed"
+            # Backward compatibility: some isolated test DBs only create task_results.
+            # In that case, task_records sync should be skipped without breaking result posting.
+            # NOTE: keep the insert into task_results authoritative.
+            try:
+                conn.execute(
+                    "UPDATE task_records SET state = ?, result = ?, error = ?, updated_at = ? WHERE task_id = ?",
+                    (
+                        state,
+                        str(result["output"]),
+                        str(result["error"]),
+                        time.time(),
+                        str(result["task_id"]),
+                    ),
+                )
+            except sqlite3.OperationalError:
+                _log.debug(
+                    "[ResultBus] task_records table unavailable; skipped cross-table state sync"
+                )
+            conn.commit()
+
     def _load_persisted_results(self) -> list[dict[str, object]]:
         with sqlite3.connect(self._db_path) as conn:
             conn.row_factory = sqlite3.Row

@@ -393,6 +393,8 @@ class BosDaemon:
     def __init__(self) -> None:
         self._running = False
         self._health_thread: threading.Thread | None = None
+        self._swarm_started = False
+        self._shutdown_requested = False
 
     def start(self) -> None:
         """Initialise subsystems and enter the main loop."""
@@ -432,6 +434,7 @@ class BosDaemon:
             from .swarm import start_swarm_standby_workers
 
             start_swarm_standby_workers()
+            self._swarm_started = True
             _log.info("✅ Swarm standby workers initialized")
         except (RuntimeError, OSError) as exc:
             _log.warning("⚠️ Failed to initialize swarm workers: %s", exc)
@@ -597,14 +600,31 @@ class BosDaemon:
             _log.warning(f"⚠️ Vision processing error: {exc}")
 
     def _handle_signal(self, signum: int, _frame: object) -> None:  # noqa: ARG002
+        if self._shutdown_requested:
+            return
+        self._shutdown_requested = True
         sig_name = signal.Signals(signum).name
         _log.info("Received %s — shutting down gracefully…", sig_name)
         metrics.increment("daemon_signals_total", labels={"signal": sig_name})
         self._running = False
+        self._stop_swarm_workers()
+        raise SystemExit(0)
+
+    def _stop_swarm_workers(self) -> None:
+        if not self._swarm_started:
+            return
+        try:
+            from .swarm import stop_swarm_standby_workers
+
+            stop_swarm_standby_workers()
+            self._swarm_started = False
+        except (ImportError, RuntimeError, OSError, ValueError) as exc:
+            _log.warning("⚠️ Failed to stop swarm workers cleanly: %s", exc)
 
     def stop(self) -> None:
         """Stop the daemon loop."""
         self._running = False
+        self._stop_swarm_workers()
         _log.info("B-OS Daemon stopped.")
 
 

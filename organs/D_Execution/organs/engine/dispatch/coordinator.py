@@ -19,32 +19,14 @@ Extracted from: organs/D-Execution/organs/execution_coordinator.py
 
 from __future__ import annotations
 
-import asyncio
 import logging
-import os
 import threading
 import time
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-# Try to get BOSUri from SporeGateway for architecture compliance
-try:
-    from nucleus.Z_Microkernel.gateways import get_spore_gateway
-
-    _spore = get_spore_gateway()
-    # Check if component is available before trying to get it
-    if "bos_uri" in _spore.list_available():
-        BOSUri = _spore.get_component("bos_uri")
-    else:
-        # Fallback to direct import
-        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
-except (ImportError, AttributeError, ValueError):
-    # Final fallback
-    from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
-
 from .domain_router import DomainRouter
-from .routing import RoutingEngine
 from .handlers import (
     AgentCallHandler,
     EconomyCallHandler,
@@ -53,6 +35,7 @@ from .handlers import (
     MemoryCallHandler,
     ToolCallHandler,
 )
+from .routing import RoutingEngine
 
 _log = logging.getLogger(__name__)
 
@@ -100,11 +83,11 @@ class ExecutionCoordinator(BaseMembrane):
         # Resolve dependencies
         self.agent_orchestrator = agent_orchestrator or self._load_default_orchestrator()
         self.tool_dispatcher = tool_dispatcher or self._load_default_dispatcher()
-        
+
         self.agent_lifecycle_orchestrator = self._resolve_agent_lifecycle_orchestrator(
             self.agent_orchestrator
         )
-        
+
         self.execution_log: list[dict[str, Any]] = []
         self._log_lock = threading.RLock()
 
@@ -112,6 +95,8 @@ class ExecutionCoordinator(BaseMembrane):
         self._router = DomainRouter()
         self._setup_handlers(self.agent_orchestrator)
         self._engine = RoutingEngine(self._router)
+        # Legacy compatibility surface expected by older tests/callers.
+        self._DOMAIN_HANDLERS = tuple(self._router.list_domains())
 
         _log.info("[*] ExecutionCoordinator (Async) initialized")
 
@@ -135,7 +120,7 @@ class ExecutionCoordinator(BaseMembrane):
                 callable(getattr(candidate, attr, None))
                 for attr in ("start_agent", "stop_agent", "get_status")
             )
-            
+
         if _supports_agent_lifecycle(agent_orchestrator):
             return agent_orchestrator
         try:
@@ -207,7 +192,7 @@ class ExecutionCoordinator(BaseMembrane):
                 self.execution_log.append(log_entry)
                 if len(self.execution_log) > 1000:
                     self.execution_log = self.execution_log[-1000:]
-        
+
         return result
 
     def check_threat_level(self, threat_level: int) -> dict[str, str | bool]:
@@ -288,7 +273,12 @@ class ExecutionCoordinator(BaseMembrane):
             return {"status": "error", "message": "Task store unavailable"}
         record = store.get(task_id)
         if record:
-            status = record.state.value.upper()
+            record_state = getattr(record, "state", "")
+            status = (
+                record_state.value.upper()
+                if hasattr(record_state, "value")
+                else str(record_state).upper()
+            )
             return {
                 "status": "success",
                 "data": {
@@ -515,7 +505,7 @@ class ExecutionCoordinator(BaseMembrane):
         except (KeyError, RuntimeError, TypeError, ValueError) as exc:
             return {"status": "error", "message": str(exc)}
 
-        return {"status": "success", "data": result}
+        return {"status": "success", "data": result, "eu_consumed": 0.0}
 
     # --- Agent tool call and energy recording (not moved to handlers) ---
 

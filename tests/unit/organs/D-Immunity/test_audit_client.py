@@ -39,3 +39,27 @@ async def test_broadcast_ear(audit_client, mock_ledger):
         assert success_count == 2
         mock_ledger.get_top_experts.assert_called_with("SecurityAudit", 3)
         assert mock_send.call_count == 2
+
+@pytest.mark.asyncio
+async def test_apply_fix(mock_ledger):
+    with patch("organs.D_Immunity.organs.audit_client.HotLoader") as mock_hot_loader:
+        mock_loader_instance = mock_hot_loader.return_value
+        mock_loader_instance.safe_reload = AsyncMock(return_value=MagicMock())
+        
+        # Initialize client AFTER patching HotLoader
+        client = EmergencyAuditClient(ledger=mock_ledger)
+        
+        fix_package = {
+            "module_name": "organs.D_Memory.organs.fact_graph",
+            "patch_code": "def new_func(): pass",
+            "confidence": 0.95
+        }
+        
+        # Mock file writing and module spec
+        with patch("builtins.open", MagicMock()), \
+             patch("importlib.util.find_spec") as mock_find:
+            mock_find.return_value = MagicMock(origin="fake_path.py")
+            success = await client.apply_fix(fix_package)
+            
+        assert success is True
+        assert mock_loader_instance.safe_reload.called

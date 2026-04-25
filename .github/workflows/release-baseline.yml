@@ -1,0 +1,47 @@
+name: Release Baseline Reporting
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_dir:
+        description: Output directory for baseline artifacts
+        required: false
+        default: artifacts
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "scripts/generate_release_baseline.py"
+      - ".github/workflows/release-baseline.yml"
+      - "version.json"
+
+permissions:
+  contents: read
+
+jobs:
+  generate-release-baseline:
+    name: Generate release baseline
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Generate baseline JSON and Markdown
+        env:
+          OUTPUT_DIR: ${{ github.event.inputs.output_dir || 'artifacts' }}
+        run: |
+          python3 scripts/generate_release_baseline.py --output-dir "${OUTPUT_DIR}"
+
+      - name: Upload baseline artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-baseline-${{ github.run_id }}
+          path: |
+            ${{ github.event.inputs.output_dir || 'artifacts' }}/release-baseline.json
+            ${{ github.event.inputs.output_dir || 'artifacts' }}/release-baseline.md
+          if-no-files-found: error

@@ -78,6 +78,33 @@ class TestUnifiedProtocolAdapter:
         # Default to HTTP
         assert protocol == ProtocolType.HTTP
 
+    def test_detect_protocol_a2a(self):
+        adapter = UnifiedProtocolAdapter()
+        request = {"channel": "a2a", "target_agent_id": "agent-b", "action": "message/send"}
+
+        protocol = adapter.detect_protocol(request)
+
+        assert protocol == ProtocolType.A2A
+
+    def test_compatibility_matrix_contains_mainstream_runtimes(self):
+        adapter = UnifiedProtocolAdapter()
+        matrix = adapter.compatibility_matrix()
+
+        assert "a2a" in matrix["protocols"]
+        assert "langgraph" in matrix["runtimes"]
+        assert "openai_agents_sdk" in matrix["runtimes"]
+        assert matrix["version_strategy"]["policy"] == "minimum-compatibility-floor"
+
+    def test_negotiate_runtime_honors_minimum_versions(self):
+        adapter = UnifiedProtocolAdapter()
+
+        ok = adapter.negotiate_runtime("langgraph", "0.2.1")
+        not_ok = adapter.negotiate_runtime("langgraph", "0.1.9")
+
+        assert ok["supported"] is True
+        assert not_ok["supported"] is False
+        assert not_ok["reason"] == "version_below_minimum"
+
     @pytest.mark.asyncio
     async def test_route_request_success(self):
         adapter = UnifiedProtocolAdapter()

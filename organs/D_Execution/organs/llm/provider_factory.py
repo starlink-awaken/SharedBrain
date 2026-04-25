@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
+from organs.D_Execution.organs.llm.lmstudio_provider import LMStudioProvider
 from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
 from organs.D_Execution.organs.llm.provider import (
     LLMProvider,
@@ -57,11 +58,12 @@ class LLMProviderFactory(BaseMembrane):
         self._priority: list[str] = []
 
         # Register concrete providers in priority order:
-        # anthropic (1) → openai (2) → gemini (3) → mock (fallback)
+        # anthropic (0) → lmstudio (1) → openai (2) → gemini (3) → mock (fallback)
         self.register_provider("anthropic", AnthropicProvider(), priority=0)
-        self.register_provider("openai", OpenAIProvider(), priority=1)
-        self.register_provider("gemini", GeminiProvider(), priority=2)
-        self.register_provider("mock", MockLLMProvider(), priority=3)
+        self.register_provider("lmstudio", LMStudioProvider(), priority=1)
+        self.register_provider("openai", OpenAIProvider(), priority=2)
+        self.register_provider("gemini", GeminiProvider(), priority=3)
+        self.register_provider("mock", MockLLMProvider(), priority=4)
 
     # ------------------------------------------------------------------
     # Registration
@@ -105,17 +107,12 @@ class LLMProviderFactory(BaseMembrane):
     # Retrieval
     # ------------------------------------------------------------------
 
-    def get_provider(self, name: str) -> LLMProvider:
-        """按名称获取已注册的 Provider。
-
-        Raises:
-            KeyError: 如果指定名称未注册。
-        """
-        if name not in self._registry:
-            raise KeyError(
-                f"LLMProvider {name!r} not registered. Available: {self.get_available_providers()}"
-            )
-        return self._registry[name]
+    def get_provider(self, name: str | None = None) -> LLMProvider:
+        """获取指定的或最优的可用 LLM Provider。"""
+        if name and name in self._registry:
+            return self._registry[name]
+            
+        return self.get_best_available()
 
     def get_available_providers(self) -> list[str]:
         """返回所有已注册且 is_available() 为 True 的 Provider 名称列表（按优先级排序）。"""

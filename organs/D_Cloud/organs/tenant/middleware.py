@@ -25,13 +25,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
-            pass
-
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Cloud.organs.tenant.manager import TenantManager
 from organs.D_Cloud.organs.tenant.models import Tenant
 from organs.D_Cloud.organs.tenant.quota_enforcer import QuotaEnforcer, RateLimitExceededError

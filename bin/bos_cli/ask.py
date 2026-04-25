@@ -30,8 +30,6 @@ import json
 import re
 import sys
 
-import click
-
 from .api_client import DaemonConnectionError, bos_call, make_request
 from .ui import console, print_error, print_info
 
@@ -59,7 +57,7 @@ class NLRouter:
         (r"(balance|eu\b|energy\s+unit|economy)", "POST", "bos://economy/ledger/balance"),
         (r"(worker|swarm|agent|radar)", "POST", "bos://execution/swarm/radar"),
         (r"(task|submit|run|execute|analyze|analyse)", "POST", "bos://execution/intent/digest"),
-        (r"(memory|remember|fact|knowledge)", "POST", "bos://memory/fact/query"),
+        (r"(memory|remember|fact|knowledge)", "POST", "bos://memory/fact_graph/query"),
         (r"(log|recent|history|what\s+happened)", "POST", "bos://execution/log"),
     ]
 
@@ -208,7 +206,7 @@ def handle_ask(args: object) -> None:
 
     # --- display result -------------------------------------------------
     if as_json:
-        click.echo(json.dumps(data, indent=2, default=str))
+        print(json.dumps(data, indent=2, default=str))
     else:
         _render_response(query, method, target, data)
 

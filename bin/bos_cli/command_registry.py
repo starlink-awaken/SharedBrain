@@ -13,38 +13,28 @@ Authority: bin/AGENTS.md
 from __future__ import annotations
 
 import argparse
+import importlib
+import logging
+import os
 
-from .ask import register_ask_parser
-from .assistant_cmd import register_assistant_parser
-from .committee import register_committee_parser
-from .conductor_cmd import register_conductor_parser
-from .daemon_cmd import register_daemon_parser
-from .dev_cmd import register_dev_parser
-from .doctor import register_doctor_parser
-from .economy import register_economy_parser
-from .execution import register_execution_parser
-from .ext_cmd import register_ext_parser
-from .federation import register_federation_parser
-from .gateway import register_gateway_parser
-from .genesis import register_genesis_parser
-from .governance import register_governance_parser
-from .harness import register_harness_parser
-from .harvest_cmd import register_harvest_parser
-from .heal_cmd import register_heal_parser
-from .immunity import register_immunity_parser
-from .knowledge import register_knowledge_parser
-from .logos import register_logos_parser
-from .memory import register_memory_parser
-from .migrate import register_migrate_parser
-from .monitoring import register_monitoring_parser
-from .plugin import register_plugin_parser
-from .plugins import register_plugins_parser
-from .pulse import register_pulse_parser
-from .roles import register_roles_parser
-from .tenant import register_tenant_parser
-from .tutorial import register_tutorial_parser
-from .workflow_cmd import register_workflow_parser
-from .xai_cmd import register_xai_parser
+_log = logging.getLogger(__name__)
+
+
+def _safe_register_parser(
+    subparsers: argparse._SubParsersAction, module_name: str, parser_name: str
+) -> None:  # type: ignore[type-arg]
+    module_path = f"{__package__}.{module_name}"
+    try:
+        module = importlib.import_module(module_path)
+    except ImportError as exc:
+        _log.debug("Skipping parser %s from %s due to missing dependency: %s", parser_name, module_path, exc)
+        return
+
+    register_fn = getattr(module, parser_name, None)
+    if callable(register_fn):
+        register_fn(subparsers)
+    else:
+        _log.debug("Skipping parser %s from %s because it is not callable", parser_name, module_path)
 
 
 def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
@@ -337,56 +327,68 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
 
 
 def _register_eager_module_parsers(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
-    register_ext_parser(subparsers)
-    register_dev_parser(subparsers)
-    register_memory_parser(subparsers)
-    register_knowledge_parser(subparsers)
-    register_migrate_parser(subparsers)
-    register_ask_parser(subparsers)
-    register_assistant_parser(subparsers)
-    register_xai_parser(subparsers)
-    register_heal_parser(subparsers)
-    register_federation_parser(subparsers)
-    register_plugin_parser(subparsers)
-    register_plugins_parser(subparsers)
-    register_roles_parser(subparsers)
-    register_committee_parser(subparsers)
-    register_conductor_parser(subparsers)
-    register_economy_parser(subparsers)
-    register_execution_parser(subparsers)
-    register_governance_parser(subparsers)
-    register_harvest_parser(subparsers)
-    register_tutorial_parser(subparsers)
-    register_workflow_parser(subparsers)
-    register_genesis_parser(subparsers)
-    register_tenant_parser(subparsers)
-    register_logos_parser(subparsers)
-    register_monitoring_parser(subparsers)
-    register_doctor_parser(subparsers)
-    register_harness_parser(subparsers)
-    register_immunity_parser(subparsers)
-    register_gateway_parser(subparsers)
-    register_daemon_parser(subparsers)
-    register_pulse_parser(subparsers)
+    parser_specs = [
+        ("ext_cmd", "register_ext_parser"),
+        ("dev_cmd", "register_dev_parser"),
+        ("memory", "register_memory_parser"),
+        ("knowledge", "register_knowledge_parser"),
+        ("migrate", "register_migrate_parser"),
+        ("ask", "register_ask_parser"),
+        ("assistant_cmd", "register_assistant_parser"),
+        ("xai_cmd", "register_xai_parser"),
+        ("heal_cmd", "register_heal_parser"),
+        ("federation", "register_federation_parser"),
+        ("plugin", "register_plugin_parser"),
+        ("plugins", "register_plugins_parser"),
+        ("roles", "register_roles_parser"),
+        ("committee", "register_committee_parser"),
+        ("conductor_cmd", "register_conductor_parser"),
+        ("economy", "register_economy_parser"),
+        ("execution", "register_execution_parser"),
+        ("governance", "register_governance_parser"),
+        ("harvest_cmd", "register_harvest_parser"),
+        ("tutorial", "register_tutorial_parser"),
+        ("workflow_cmd", "register_workflow_parser"),
+        ("genesis", "register_genesis_parser"),
+        ("tenant", "register_tenant_parser"),
+        ("logos", "register_logos_parser"),
+        ("monitoring", "register_monitoring_parser"),
+        ("doctor", "register_doctor_parser"),
+        ("harness", "register_harness_parser"),
+        ("immunity", "register_immunity_parser"),
+        ("gateway", "register_gateway_parser"),
+        ("daemon_cmd", "register_daemon_parser"),
+        ("pulse", "register_pulse_parser"),
+    ]
+    for module_name, parser_name in parser_specs:
+        _safe_register_parser(subparsers, module_name, parser_name)
 
 
 def _register_deferred_module_parsers(
     subparsers: argparse._SubParsersAction,
 ) -> None:  # type: ignore[type-arg]
-    from .association import register_association_parser
-    from .help_cmd import register_help_parser
-    from .mcp_cmd import register_mcp_parser
-    from .task_cmd import register_task_parser
-    from .vision import register_vision_parser
+    parser_specs = [
+        ("task_cmd", "register_task_parser"),
+        ("mcp_cmd", "register_mcp_parser"),
+        ("vision", "register_vision_parser"),
+        ("help_cmd", "register_help_parser"),
+        ("association", "register_association_parser"),
+    ]
+    for module_name, parser_name in parser_specs:
+        _safe_register_parser(subparsers, module_name, parser_name)
 
-    register_task_parser(subparsers)
-    register_mcp_parser(subparsers)
-    register_vision_parser(subparsers)
-    register_help_parser(subparsers)
-    register_association_parser(subparsers)
+
+def _resolve_cli_profile() -> str:
+    profile = os.environ.get("BOS_CLI_PROFILE", "full").strip().lower()
+    if profile in {"minimal", "full"}:
+        return profile
+    return "full"
 
 
 def register_all_commands(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
     _register_core_parsers(subparsers)
     _register_deferred_module_parsers(subparsers)
+    if _resolve_cli_profile() == "minimal":
+        _log.info("BOS_CLI_PROFILE=minimal: skipping eager parser registration")
+        return
     _register_eager_module_parsers(subparsers)

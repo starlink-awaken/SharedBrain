@@ -16,6 +16,7 @@ import logging
 import os
 import sqlite3
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from typing import Any
@@ -335,7 +336,7 @@ class AutoHealer:
             with open(sandbox_src, "w") as f:
                 f.write(proposed_code)
             res = subprocess.run(
-                ["python3", "-m", "py_compile", sandbox_src], capture_output=True, text=True
+                [sys.executable, "-m", "py_compile", sandbox_src], capture_output=True, text=True
             )
             if res.returncode != 0:
                 return False, f"Syntax error: {res.stderr}"
@@ -346,7 +347,10 @@ class AutoHealer:
                 passed, failed = 0, 0
                 for t in related_tests:
                     test_res = subprocess.run(
-                        ["pytest", t, "-v", "--tb=short"], capture_output=True, text=True, env=env
+                        [sys.executable, "-m", "pytest", t, "-v", "--tb=short"],
+                        capture_output=True,
+                        text=True,
+                        env=env,
                     )
                     if test_res.returncode not in (0, 5):
                         failed += 1

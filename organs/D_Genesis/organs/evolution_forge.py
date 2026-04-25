@@ -204,11 +204,12 @@ class EvolutionForge(BaseMembrane):
             return None
 
         if inspect.isawaitable(response):
-            close = getattr(response, "close", None)
-            if callable(close):
-                close()
-            _log.warning("⚠️ [D-Genesis] Async LLM provider cannot run in sync context")
-            return None
+            try:
+                import asyncio
+                return asyncio.run(response)
+            except Exception as e:
+                _log.warning("⚠️ [D-Genesis] Async LLM execution failed: %s", e)
+                return None
 
         return response
 

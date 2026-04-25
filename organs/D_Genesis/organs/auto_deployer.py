@@ -20,7 +20,9 @@ Tags:
 from __future__ import annotations
 
 import logging
+import shlex
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -128,15 +130,35 @@ class AutoDeployer:
     # ------------------------------------------------------------------
     # tests
     # ------------------------------------------------------------------
+    @staticmethod
+    def _normalize_test_command(command: str) -> list[str]:
+        cmd = shlex.split(command)
+        if not cmd:
+            return [sys.executable, "-m", "pytest"]
+        if cmd[0] in {"python", "python3"}:
+            cmd[0] = sys.executable
+        return cmd
+
+    @staticmethod
+    def _normalize_lint_command(command: str) -> list[str]:
+        cmd = shlex.split(command)
+        if not cmd:
+            return [sys.executable, "-m", "ruff", "check"]
+        if cmd[0] == "ruff":
+            return [sys.executable, "-m", "ruff", *cmd[1:]]
+        if cmd[0] in {"python", "python3"}:
+            cmd[0] = sys.executable
+        return cmd
+
     def run_tests(
         self,
         test_paths: list[str] | None = None,
     ) -> tuple[bool, str]:
         """Run pytest via a **real** subprocess."""
         if test_paths:
-            cmd = ["python3", "-m", "pytest", *test_paths, "-q", "--tb=short"]
+            cmd = [sys.executable, "-m", "pytest", *test_paths, "-q", "--tb=short"]
         else:
-            cmd = self.policy.test_command.split()
+            cmd = self._normalize_test_command(self.policy.test_command)
 
         try:
             proc = subprocess.run(
@@ -158,7 +180,7 @@ class AutoDeployer:
     # ------------------------------------------------------------------
     def run_lint(self, file_paths: list[str]) -> tuple[bool, str]:
         """Run ruff check via a **real** subprocess."""
-        cmd = self.policy.lint_command.split() + list(file_paths)
+        cmd = self._normalize_lint_command(self.policy.lint_command) + list(file_paths)
 
         try:
             proc = subprocess.run(

@@ -30,7 +30,7 @@ def test_handle_init_cluster_flag(tmp_path, monkeypatch):
     fake_diag = MagicMock()
     fake_diag.get_system_doctor.return_value = mock_doctor
 
-    with patch.dict("sys.modules", {"nucleus.interfaces.diagnostics": fake_diag}):
+    with patch.dict("sys.modules", {"nucleus.Z_Spore.interfaces.diagnostics": fake_diag}):
         with patch("click.prompt", side_effect=lambda msg, default=None: default):
             args = argparse.Namespace(json=False, cluster=True, bootstrap=[])
             init_mod.handle_init(args)
@@ -78,7 +78,7 @@ def test_handle_init_cluster_propagates_external_runtime_error(tmp_path, monkeyp
         patch.dict(
             "sys.modules",
             {
-                "nucleus.interfaces.diagnostics": fake_diag,
+                "nucleus.Z_Spore.interfaces.diagnostics": fake_diag,
                 "organs.D_Execution.organs.swarm_lifecycle_manager": fake_swarm_module,
             },
         ),
@@ -124,7 +124,7 @@ def test_handle_init_cluster_wraps_supported_runtime_error(
         patch.dict(
             "sys.modules",
             {
-                "nucleus.interfaces.diagnostics": fake_diag,
+                "nucleus.Z_Spore.interfaces.diagnostics": fake_diag,
                 "organs.D_Execution.organs.swarm_lifecycle_manager": fake_swarm_module,
             },
         ),
@@ -173,7 +173,7 @@ def test_handle_init_cluster_wraps_supported_key_error(
         patch.dict(
             "sys.modules",
             {
-                "nucleus.interfaces.diagnostics": fake_diag,
+                "nucleus.Z_Spore.interfaces.diagnostics": fake_diag,
                 "organs.D_Execution.organs.swarm_lifecycle_manager": fake_swarm_module,
             },
         ),

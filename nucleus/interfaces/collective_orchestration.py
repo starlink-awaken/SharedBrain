@@ -40,6 +40,10 @@ class CollectiveOrchestrationEnvelope:
     governance: dict[str, Any] = field(default_factory=dict)
     resources: dict[str, Any] = field(default_factory=dict)
     input_payload: dict[str, Any] = field(default_factory=dict)
+    orchestration_status: str = "pending"
+    checkpoint_id: str = ""
+    resume_from_checkpoint: str = ""
+    interruption: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serialisable mapping."""
@@ -53,6 +57,10 @@ def orchestration_from_worker_context(
     target: str = "",
     input_payload: dict[str, Any] | None = None,
     orchestration_id: str | None = None,
+    status: str = "pending",
+    checkpoint_id: str = "",
+    resume_from_checkpoint: str = "",
+    interruption: dict[str, Any] | None = None,
 ) -> CollectiveOrchestrationEnvelope:
     """Build a collective orchestration envelope from a WorkerContext."""
     return CollectiveOrchestrationEnvelope(
@@ -77,4 +85,27 @@ def orchestration_from_worker_context(
             "memory_mounts": list(ctx.memory_mounts),
         },
         input_payload=input_payload or {},
+        orchestration_status=status,
+        checkpoint_id=checkpoint_id,
+        resume_from_checkpoint=resume_from_checkpoint,
+        interruption=dict(interruption or {}),
     )
+
+
+def orchestration_with_status(
+    envelope: CollectiveOrchestrationEnvelope,
+    *,
+    status: str,
+    checkpoint_id: str = "",
+    interruption_reason: str = "",
+) -> CollectiveOrchestrationEnvelope:
+    """Return an updated envelope carrying checkpoint/resume/interruption semantics."""
+    payload = envelope.to_dict()
+    payload["orchestration_status"] = status
+    if checkpoint_id:
+        payload["checkpoint_id"] = checkpoint_id
+    if status == "resumed" and checkpoint_id:
+        payload["resume_from_checkpoint"] = checkpoint_id
+    if interruption_reason:
+        payload["interruption"] = {"reason": interruption_reason}
+    return CollectiveOrchestrationEnvelope(**payload)

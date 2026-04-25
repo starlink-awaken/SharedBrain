@@ -34,7 +34,7 @@ def _make_task_result(
     duration_s: float = 1.5,
 ):
     """Construct a TaskResult for reward flow tests."""
-    from nucleus.interfaces.swarm import TaskResult
+    from nucleus.Z_Spore.interfaces.swarm import TaskResult
 
     return TaskResult(
         task_id=task_id,

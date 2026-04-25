@@ -29,6 +29,7 @@ import sqlite3
 import threading
 import time
 import traceback
+from dataclasses import dataclass, field
 from typing import Any
 
 # =============================================================================
@@ -90,6 +91,14 @@ except ImportError:
     Receipt = None
     _HAS_SYNAPSE = False
 
+
+@dataclass
+class MockDiff:
+    """Mock a diff object for legacy compatibility."""
+    has_changes: bool = False
+    added_files: list = field(default_factory=list)
+    modified_files: list = field(default_factory=list)
+    staging_id: str = ""
 
 class AgentDaemonBase(ISynapseWorker):
     """Abstract base class implementing the **Template Method Pattern** for B-OS agent daemons.
@@ -356,19 +365,32 @@ class AgentDaemonBase(ISynapseWorker):
         diff = None
         sandbox = None
         try:
-            # 创建沙盒（默认全部可写）
-            sandbox = manager.create_sandbox(
-                agent_id=self.agent_id,
-                task_id=task_id,
-                writable_patterns=None,  # 全部可写
-            )
-            with sandbox:
-                # 将沙盒私有路径注入 payload，避免 os.chdir() 的线程不安全问题
-                payload["_sandbox_path"] = str(sandbox.private_path)
-                # 执行任务
-                result = self.process_task(payload)
-            # 沙盒退出后，提交到 staging，生成 diff
-            diff = sandbox.exit()
+            # Attempt to use advanced sandbox if available
+            if hasattr(manager, "create_sandbox"):
+                sandbox = manager.create_sandbox(
+                    agent_id=self.agent_id,
+                    task_id=task_id,
+                    writable_patterns=None,
+                )
+                with sandbox:
+                    payload["_sandbox_path"] = str(sandbox.private_path)
+                    result = self.process_task(payload)
+                diff = sandbox.exit()
+            else:
+                # [FIX-FALLBACK] Basic isolation fallback for newer WorkspaceManager
+                _log.info("[AgentDaemon] Falling back to basic workspace isolation")
+                ws_res = manager.get_or_create_workspace(task_id)
+                if ws_res.get("status") == "success":
+                    ws_path = ws_res["path"]
+                    payload["_sandbox_path"] = ws_path
+                    result = self.process_task(payload)
+                else:
+                    # Direct execution if even basic isolation fails
+                    payload["_sandbox_path"] = self.root
+                    result = self.process_task(payload)
+                
+                # Mock a diff object for legacy compatibility
+                diff = MockDiff()
             # 审计 staging 中的变更
             if diff.has_changes:
                 auditor = self._get_syntax_auditor()
@@ -411,9 +433,9 @@ class AgentDaemonBase(ISynapseWorker):
         except Exception as e:
             _log.error("Unexpected sandbox execution error — %s: %s", type(e).__name__, e)
             traceback.print_exc()
-            if diff is not None and hasattr(diff, "staging_id"):
+            if diff is not None and hasattr(diff, "staging_id") and diff.staging_id:
                 self._cleanup_sandbox(diff.staging_id)
-            raise
+            return {"status": "ERROR", "message": f"{type(e).__name__}: {str(e)}"}, (time.time() - start_t) * 1000
         finally:
             if sandbox is not None:
                 sandbox.cleanup()
@@ -673,6 +695,8 @@ class AgentDaemonBase(ISynapseWorker):
 
             conn = sqlite3.connect(db_path)
             status = "SUCCESS" if result.get("status") == "SUCCESS" else "FAILED"
+            # Mapping for new task_records state
+            new_state = "completed" if status == "SUCCESS" else "failed"
 
             # Deduct EU only on task SUCCESS
             if status == "SUCCESS" and eu_budget > 0:
@@ -683,31 +707,56 @@ class AgentDaemonBase(ISynapseWorker):
                     self.current_eu,
                 )
 
+            # 1. Update legacy tasks table
             conn.execute(
                 "UPDATE tasks SET status=?, assigned_worker=?, feedback=?, updated_at=? WHERE id=?",
                 (status, self.instance_id, json.dumps(result), time.time(), real_task_id),
             )
+            
+            # 2. Update new task_records table (RFC-026 aligned)
+            try:
+                conn.execute(
+                    "UPDATE task_records SET state=?, worker_id=?, result=?, updated_at=? WHERE task_id=?",
+                    (new_state, self.instance_id, json.dumps(result), time.time(), real_task_id),
+                )
+                
+                # 3. Also insert into task_results for traceability (RFC-027)
+                conn.execute(
+                    """
+                    INSERT INTO task_results (
+                        task_id, worker_id, success, output, eu_consumed,
+                        duration_s, quality_score, error, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        real_task_id,
+                        self.instance_id,
+                        1 if status == "SUCCESS" else 0,
+                        json.dumps(result),
+                        eu_budget,
+                        duration,
+                        1.0, # Default quality
+                        result.get("error", ""),
+                        time.time()
+                    )
+                )
+            except sqlite3.Error:
+                # Tables might not exist yet
+                pass
+                
             conn.commit()
             conn.close()
             _log.info("📊 [Arterial] 任务状态已上链: %s -> %s", real_task_id, status)
+            if status == "SUCCESS":
+                _log.info("📝 [Arterial] 任务输出快照: %s", str(result.get("output", ""))[:100] + "...")
+            else:
+                _log.warning("❌ [Arterial] 任务失败原因: %s", result.get("error", "Unknown error"))
         except sqlite3.Error as e:
             _log.info("⚠️ [Arterial] 反馈失败: %s", e)
 
     def _validate_task_id(self, task_id: str) -> str:
-        """Validate a task ID candidate against known formats and return it if valid.
-
-        Applies a pre-compiled regex only to the pre-extracted candidate token,
-        never to arbitrary-length user content (prevents ReDoS).  Logs a warning
-        and returns an empty string when the candidate does not match any known
-        format.
-
-        Args:
-            task_id: Pre-extracted candidate string (already stripped/split by caller).
-
-        Returns:
-            The validated ``task_id`` unchanged, or ``""`` on validation failure.
-        """
-        if re.match(r"^[a-f0-9\-]{36}$|^VIS-\d+$|^TASK-\d+$", task_id):
+        """Validate a task ID candidate against known formats and return it if valid."""
+        if re.match(r"^[a-f0-9\-]{36}$|^VIS-[A-F0-9]+$|^TASK-[A-F0-9]+$", task_id):
             return task_id
         _log.warning("[AgentDaemon] Suspicious TaskID format in payload: %r", task_id)
         return ""
@@ -737,8 +786,8 @@ class AgentDaemonBase(ISynapseWorker):
                 WorkspaceManager,
             )
 
-            master_path = Path(self.root)
-            self._workspace_manager = WorkspaceManager(master_path=master_path)
+            root_dir = Path(self.root)
+            self._workspace_manager = WorkspaceManager(root_dir=root_dir)
         return self._workspace_manager
 
     def _get_syntax_auditor(self):

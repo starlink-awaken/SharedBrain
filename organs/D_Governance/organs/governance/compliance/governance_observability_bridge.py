@@ -17,6 +17,12 @@ tests wire it to real D-Immunity and D-Execution surfaces.
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from organs.D_Governance.organs.approval_router import ApprovalRouter
+from organs.D_Governance.organs.audit.audit_query import (
+    SEVERITY_INFO,
+    SEVERITY_WARN,
+    AuditQueryEngine,
+)
 from organs.D_Governance.organs.execution.workflow_engine import WorkflowEngine, WorkflowPhase
 from organs.D_Governance.organs.governance.collaboration.collab_protocol import (
     ChecklistItem,
@@ -24,6 +30,7 @@ from organs.D_Governance.organs.governance.collaboration.collab_protocol import 
     ProtocolStatus,
 )
 from organs.D_Governance.organs.governance.consensus.committee import Committee
+from organs.D_Governance.organs.policy_registry import PolicyRegistry
 
 
 class AuditLogger(Protocol):
@@ -52,10 +59,25 @@ class GovernanceEscalationRecord:
     audit_logged: bool
 
 
+@dataclass
+class EvaluationGateDecision:
+    evaluation_id: str
+    decision: str
+    risk_level: str
+    gate_passed: bool
+    approval_required: bool
+    policy_id: str
+    policy_allowed: bool
+    approval_request_id: str = ""
+    event_topic: str = ""
+    event_payload: dict[str, Any] | None = None
+
+
 class GovernanceObservabilityBridge:
     """Create a minimal governance escalation trail for failed validations."""
 
     EVENT_TOPIC = "governance.validation_failure_escalated"
+    EVENT_TOPIC_EVALUATION = "governance.evaluation_gate_decided"
 
     def __init__(
         self,
@@ -63,10 +85,16 @@ class GovernanceObservabilityBridge:
         *,
         audit_logger: AuditLogger | None = None,
         event_publisher: Any | None = None,
+        policy_registry: PolicyRegistry | None = None,
+        approval_router: ApprovalRouter | None = None,
+        audit_query: AuditQueryEngine | None = None,
     ) -> None:
         self._committee = committee or Committee.create_standard("Governance Observability")
         self._audit_logger = audit_logger
         self._event_publisher = event_publisher
+        self._policy_registry = policy_registry
+        self._approval_router = approval_router
+        self._audit_query = audit_query
 
     def escalate_validation_failure(
         self,
@@ -207,5 +235,124 @@ class GovernanceObservabilityBridge:
             return ProtocolStatus.PASSED
         return ProtocolStatus.FAILED
 
+    @staticmethod
+    def _risk_level_from_score(risk_score: float) -> str:
+        if risk_score >= 85.0:
+            return "low"
+        if risk_score >= 70.0:
+            return "medium"
+        if risk_score >= 50.0:
+            return "high"
+        return "critical"
 
-__all__ = ["GovernanceEscalationRecord", "GovernanceObservabilityBridge"]
+    def evaluate_execution_gate(
+        self,
+        *,
+        evaluation_id: str,
+        actor: str,
+        quality_score: float,
+        slo_score: float,
+        risk_score: float,
+        quality_floor: float = 70.0,
+        slo_floor: float = 70.0,
+        risk_floor: float = 60.0,
+        action: str = "release",
+        committee_id: str = "governance-risk-committee",
+        context: dict[str, Any] | None = None,
+    ) -> EvaluationGateDecision:
+        risk_level = self._risk_level_from_score(risk_score)
+        gate_passed = (
+            quality_score >= quality_floor and slo_score >= slo_floor and risk_score >= risk_floor
+        )
+        policy_registry = self._policy_registry or PolicyRegistry()
+        policy_registry.register_risk_level_templates()
+        policy_id = policy_registry.resolve_risk_policy(risk_level)
+
+        merged_context = dict(context or {})
+        merged_context.setdefault("evaluation_id", evaluation_id)
+        merged_context.setdefault("quality_score", quality_score)
+        merged_context.setdefault("slo_score", slo_score)
+        merged_context.setdefault("risk_score", risk_score)
+
+        policy_result = policy_registry.enforce_risk_level(
+            risk_level=risk_level,
+            actor=actor,
+            action=action,
+            context=merged_context,
+        )
+
+        approval_required = (risk_level in {"high", "critical"}) or (not policy_result.allowed) or (
+            not gate_passed
+        )
+        decision = "approval_required" if approval_required else "auto_approved"
+        approval_request_id = ""
+
+        if approval_required:
+            router = self._approval_router or ApprovalRouter()
+            request = router.submit_request(
+                "evaluation_gate",
+                payload={
+                    "evaluation_id": evaluation_id,
+                    "scores": {
+                        "quality": quality_score,
+                        "slo": slo_score,
+                        "risk": risk_score,
+                    },
+                    "risk_level": risk_level,
+                    "policy_id": policy_id,
+                    "policy_allowed": policy_result.allowed,
+                    "gate_passed": gate_passed,
+                },
+                requester=actor,
+            )
+            router.route_to_committee(request.id, committee_id)
+            approval_request_id = request.id
+
+        event_payload = {
+            "evaluation_id": evaluation_id,
+            "actor": actor,
+            "risk_level": risk_level,
+            "scores": {
+                "quality": quality_score,
+                "slo": slo_score,
+                "risk": risk_score,
+            },
+            "gate_passed": gate_passed,
+            "policy_id": policy_id,
+            "policy_allowed": policy_result.allowed,
+            "approval_required": approval_required,
+            "approval_request_id": approval_request_id,
+            "decision": decision,
+        }
+
+        if self._audit_query is not None:
+            self._audit_query.record(
+                event_type="evaluation_gate_decision",
+                domain="D-Governance",
+                actor=actor,
+                payload=event_payload,
+                severity=SEVERITY_WARN if approval_required else SEVERITY_INFO,
+            )
+
+        if self._event_publisher is not None:
+            self._event_publisher(self.EVENT_TOPIC_EVALUATION, event_payload)
+
+        return EvaluationGateDecision(
+            evaluation_id=evaluation_id,
+            decision=decision,
+            risk_level=risk_level,
+            gate_passed=gate_passed,
+            approval_required=approval_required,
+            policy_id=policy_id,
+            policy_allowed=policy_result.allowed,
+            approval_request_id=approval_request_id,
+            event_topic=self.EVENT_TOPIC_EVALUATION,
+            event_payload=event_payload,
+        )
+
+
+__all__ = [
+    "GovernanceEscalationRecord",
+    "EvaluationGateDecision",
+    "GovernanceObservabilityBridge",
+]

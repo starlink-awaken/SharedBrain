@@ -346,6 +346,7 @@ class TestBosCliLiveDaemonLifecycle(CLITestBase):
             stop_result = self.run_cli_with_env(env, "daemon", "stop", cwd=repo_root)
             stop_output = stop_result.stdout + stop_result.stderr
             assert stop_result.returncode == 0, stop_output
+            assert "sending SIGKILL" not in stop_output
             assert not pid_file.exists(), "bos daemon stop should remove the PID bundle"
 
             _wait_for_unavailable(api_url)

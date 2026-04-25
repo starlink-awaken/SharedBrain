@@ -12,6 +12,7 @@ Authority: D-Gateway/AGENTS.md
 
 from __future__ import annotations
 
+import inspect
 import logging
 from collections.abc import Callable
 from enum import Enum, auto
@@ -25,6 +26,7 @@ class ProtocolType(Enum):
     MCP = auto()
     HTTP = auto()
     WEBSOCKET = auto()
+    A2A = auto()
 
 
 class ProtocolVersion:
@@ -58,12 +60,32 @@ class UnifiedProtocolAdapter:
 
     CURRENT_VERSION = ProtocolVersion(1, 0, 0)
     MIN_SUPPORTED_VERSION = ProtocolVersion(1, 0, 0)
+    RUNTIME_COMPATIBILITY: dict[str, dict[str, str]] = {
+        "mcp": {"min_version": "1.0.0", "status": "stable", "adapter": "native"},
+        "a2a": {"min_version": "1.0.0", "status": "stable", "adapter": "native"},
+        "langgraph": {"min_version": "0.2.0", "status": "validated", "adapter": "a2a"},
+        "openai_agents_sdk": {"min_version": "0.0.14", "status": "validated", "adapter": "mcp"},
+        "semantic_kernel": {"min_version": "1.18.0", "status": "validated", "adapter": "http"},
+        "crewai": {"min_version": "0.79.0", "status": "experimental", "adapter": "a2a"},
+        "haystack": {"min_version": "2.7.0", "status": "experimental", "adapter": "http"},
+        "microsoft_agent_framework": {
+            "min_version": "0.4.0",
+            "status": "experimental",
+            "adapter": "a2a",
+        },
+    }
+    VERSION_STRATEGY = {
+        "policy": "minimum-compatibility-floor",
+        "fallback": "best-effort-minor-forward",
+        "upgrade": "explicit-semver-gating",
+    }
 
     def __init__(self) -> None:
         self._handlers: dict[ProtocolType, dict[str, Callable]] = {
             ProtocolType.MCP: {},
             ProtocolType.HTTP: {},
             ProtocolType.WEBSOCKET: {},
+            ProtocolType.A2A: {},
         }
         self._schema_validators: dict[str, Callable] = {}
         self._middleware_chain: list[Callable] = []
@@ -90,11 +112,15 @@ class UnifiedProtocolAdapter:
 
     def detect_protocol(self, request_data: dict[str, Any]) -> ProtocolType:
         """Auto-detect protocol type from request."""
+        if request_data.get("channel") == "a2a" or request_data.get("protocol") == "a2a":
+            return ProtocolType.A2A
+        if "target_agent_id" in request_data or "agent_id" in request_data:
+            return ProtocolType.A2A
         if "jsonrpc" in request_data:
             return ProtocolType.MCP
-        elif "headers" in request_data and "method" in request_data:
+        if "headers" in request_data and "method" in request_data:
             return ProtocolType.HTTP
-        elif "type" in request_data and request_data.get("type") == "websocket":
+        if "type" in request_data and request_data.get("type") == "websocket":
             return ProtocolType.WEBSOCKET
 
         # Default to HTTP
@@ -112,7 +138,11 @@ class UnifiedProtocolAdapter:
         context = {"protocol": protocol, "request": request_data}
         for middleware in self._middleware_chain:
             try:
-                context = await middleware(context) if asyncio.iscoroutinefunction(middleware) else middleware(context)
+                context = (
+                    await middleware(context)
+                    if inspect.iscoroutinefunction(middleware)
+                    else middleware(context)
+                )
             except (OSError, ValueError, RuntimeError, KeyError) as e:
                 logger.error("[ProtocolAdapter] Middleware error: %s", str(e))
                 return self._error_response(str(e), 500)
@@ -149,10 +179,55 @@ class UnifiedProtocolAdapter:
         """Extract endpoint from request."""
         if protocol == ProtocolType.MCP:
             return request_data.get("method", "")
-        elif protocol == ProtocolType.HTTP:
+        if protocol == ProtocolType.HTTP:
             return request_data.get("path", "/")
-        else:
-            return request_data.get("action", "")
+        if protocol == ProtocolType.A2A:
+            return request_data.get("action", "message/send")
+        return request_data.get("action", "")
+
+    @staticmethod
+    def _version_tuple(version: str) -> tuple[int, int, int]:
+        parts = version.split(".")
+        major = int(parts[0]) if len(parts) > 0 and parts[0].isdigit() else 0
+        minor = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
+        patch = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
+        return major, minor, patch
+
+    def supported_protocols(self) -> list[str]:
+        """Return stable protocol adapters exposed by this runtime."""
+        return [protocol.name.lower() for protocol in self._handlers]
+
+    def compatibility_matrix(self) -> dict[str, Any]:
+        """Return runtime compatibility matrix and version strategy."""
+        return {
+            "protocols": self.supported_protocols(),
+            "runtimes": dict(self.RUNTIME_COMPATIBILITY),
+            "version_strategy": dict(self.VERSION_STRATEGY),
+        }
+
+    def negotiate_runtime(self, runtime: str, runtime_version: str) -> dict[str, Any]:
+        """Negotiate runtime compatibility against the registered strategy."""
+        key = runtime.strip().lower()
+        if key not in self.RUNTIME_COMPATIBILITY:
+            return {
+                "runtime": key,
+                "requested_version": runtime_version,
+                "supported": False,
+                "reason": "runtime_not_registered",
+            }
+
+        row = self.RUNTIME_COMPATIBILITY[key]
+        min_version = row["min_version"]
+        supported = self._version_tuple(runtime_version) >= self._version_tuple(min_version)
+        return {
+            "runtime": key,
+            "requested_version": runtime_version,
+            "min_version": min_version,
+            "adapter": row["adapter"],
+            "status": row["status"],
+            "supported": supported,
+            "reason": "ok" if supported else "version_below_minimum",
+        }
 
     def _extract_version(self, request_data: dict[str, Any]) -> ProtocolVersion:
         """Extract protocol version from request."""
@@ -202,8 +277,3 @@ class UnifiedProtocolAdapter:
             "error": {"message": message, "code": code},
             "version": str(self.CURRENT_VERSION)
         }
-
-
-# Import for type hints
-import asyncio
-import inspect

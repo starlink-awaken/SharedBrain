@@ -1,0 +1,12 @@
+# Archetype content — managed by ArchetypeStore
+---
+id: 'archetype_vis_test_100'
+origin_vision: 'VIS-TEST-100'
+solidification_time: 1777102912.480928
+performance_score: 3.5
+knowledge_tags:
+  - 'auto_solidified'
+  - 'phase4_evolution'
+review_metrics:
+  holographic_score: 3.5
+  artifact_count: 2

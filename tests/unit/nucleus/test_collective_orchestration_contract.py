@@ -3,6 +3,7 @@ from __future__ import annotations
 from nucleus.interfaces.collective_orchestration import (
     CollectiveOrchestrationEnvelope,
     orchestration_from_worker_context,
+    orchestration_with_status,
 )
 from nucleus.interfaces.worker_context import (
     WorkerContext,
@@ -85,3 +86,32 @@ def test_worker_context_roundtrip_preserves_orchestration_payload(tmp_path):
     assert loaded.orchestration_goal == "Plan"
     assert loaded.orchestration_target == "work-assistant"
     assert loaded.orchestration_payload["control_plane"] == "cockpit"
+
+
+def test_orchestration_status_transition_keeps_checkpoint_resume_semantics() -> None:
+    envelope = CollectiveOrchestrationEnvelope(
+        orchestration_id="orch-lifecycle",
+        worker_id="worker-1",
+        role_id="executor",
+        task_id="task-1",
+        goal="Execute release gate",
+        target="gate-agent",
+    )
+
+    checkpointed = orchestration_with_status(
+        envelope,
+        status="suspended",
+        checkpoint_id="ckpt-42",
+        interruption_reason="manual_approval_required",
+    )
+    resumed = orchestration_with_status(
+        checkpointed,
+        status="resumed",
+        checkpoint_id="ckpt-42",
+    )
+
+    assert checkpointed.orchestration_status == "suspended"
+    assert checkpointed.checkpoint_id == "ckpt-42"
+    assert checkpointed.interruption["reason"] == "manual_approval_required"
+    assert resumed.orchestration_status == "resumed"
+    assert resumed.resume_from_checkpoint == "ckpt-42"

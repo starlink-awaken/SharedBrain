@@ -447,3 +447,31 @@ def start_swarm_standby_workers() -> None:
         )
 
     logger.info("🌟 Swarm standby workforce successfully initialised (Hybrid Mode).")
+
+
+def stop_swarm_standby_workers() -> None:
+    """Stop swarm standby workers and release daemon-level singleton state."""
+    global _swarm_manager, _cli_workers, _process_pool  # noqa: PLW0603
+
+    for worker in _cli_workers:
+        try:
+            worker.stop()
+        except (AttributeError, RuntimeError, OSError, ValueError) as exc:
+            logger.warning("Failed to stop CLI avatar worker %r: %s", worker, exc)
+    _cli_workers = []
+
+    if _process_pool is not None:
+        try:
+            _process_pool.stop()
+        except (RuntimeError, OSError, ValueError) as exc:
+            logger.warning("Failed to stop worker process pool cleanly: %s", exc)
+        _process_pool = None
+
+    if _swarm_manager is not None:
+        stop_method = getattr(_swarm_manager, "stop", None)
+        if callable(stop_method):
+            try:
+                stop_method()
+            except (RuntimeError, OSError, ValueError) as exc:
+                logger.warning("Failed to stop SwarmLifecycleManager cleanly: %s", exc)
+        _swarm_manager = None

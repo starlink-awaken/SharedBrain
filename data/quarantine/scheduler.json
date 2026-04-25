@@ -1,0 +1,8 @@
+{
+  "component": "scheduler",
+  "quarantined_at": "2026-04-25T07:42:21.927580+00:00",
+  "release_at": "2026-04-25T07:47:21.927453+00:00",
+  "duration_s": 300,
+  "reason": "",
+  "status": "quarantined"
+}

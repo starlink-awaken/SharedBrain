@@ -109,6 +109,41 @@ class SymphonyProtocolRunner:
             if current_phase == phase_key:
                 _log.info(f"🚀 [Orchestrator] Entering phase: {phase_label} for {vision_id}")
                 await phase_fn(vision_id)
+                
+                # [FIX-REAL-WAIT-STRICT] For Implementation phase, wait until ALL sub-tasks are done
+                if phase_key == "IMPLEMENTATION":
+                    _log.info(f"⏳ [Orchestrator] Waiting for ALL sub-tasks of {vision_id} to finish...")
+                    
+                    while True:
+                        await asyncio.sleep(2)
+                        try:
+                            # Total sub-tasks
+                            total_res = self._orchestrator._store.fetch_one(
+                                "SELECT count(*) FROM task_records WHERE parent_id=?",
+                                (vision_id,)
+                            )
+                            total_count = total_res[0] if total_res else 0
+                            
+                            # Completed sub-tasks
+                            done_res = self._orchestrator._store.fetch_one(
+                                "SELECT count(*) FROM task_records WHERE parent_id=? AND state='completed'",
+                                (vision_id,)
+                            )
+                            done_count = done_res[0] if done_res else 0
+                            
+                            if total_count > 0:
+                                _log.info(f"📊 [Orchestrator] Implementation Progress: {done_count}/{total_count} sub-tasks done.")
+                                if done_count >= total_count:
+                                    _log.info(f"🎯 [Orchestrator] All {total_count} sub-tasks finished. Proceeding.")
+                                    break
+                            else:
+                                # No sub-tasks decomposed? That's a warning but we move on
+                                _log.warning(f"⚠️ [Orchestrator] No sub-tasks found for {vision_id}. Moving to Polishing.")
+                                break
+                        except Exception as e:
+                            _log.error(f"Error checking sub-task status: {e}")
+                            break
+                
                 _log.info(f"⚖️ [Orchestrator] Phase {phase_label} done, requesting master approval...")
                 if not await self._orchestrator._master_approve(phase_label, vision_id):
                     _log.warning(f"❌ [Orchestrator] Phase {phase_label} rejected by master.")
