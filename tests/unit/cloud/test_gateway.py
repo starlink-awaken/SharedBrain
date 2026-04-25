@@ -12,27 +12,18 @@ Authority: tests/unit/cloud/AGENTS.md
 
 from __future__ import annotations
 
-<<<<<<< HEAD
+import builtins
+import importlib
+import sys
+from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
+jwt = pytest.importorskip("jwt")
 
-=======
-import builtins
-import importlib
-import sys
-from datetime import UTC, datetime, timedelta
-from pathlib import Path
-
-import jwt
-import pytest
-
-# Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
->>>>>>> 9fb111528 (refactor: Comprehensive architectural remediation, security hardening, and orchestration stabilization)
 from organs.D_Cloud.organs.gateway.auth import JWTAuth
 from organs.D_Cloud.organs.gateway.rate_limiter import CloudRateLimiter
 from organs.D_Cloud.organs.gateway.router import Route, Router
@@ -42,11 +33,8 @@ from organs.D_Cloud.organs.gateway.types import (
     Request,
     Response,
 )
-<<<<<<< HEAD
-=======
 
 BASE_MEMBRANE_MODULE = "nucleus.Z_Microkernel.organs.base_membrane"
->>>>>>> 9fb111528 (refactor: Comprehensive architectural remediation, security hardening, and orchestration stabilization)
 
 
 class TestGatewayConfig:
@@ -188,13 +176,6 @@ class TestJWTAuth:
     @pytest.mark.asyncio
     async def test_authenticate_expired_token(self, auth):
         """测试过期令牌"""
-<<<<<<< HEAD
-        from datetime import UTC, datetime, timedelta
-
-        import jwt
-
-=======
->>>>>>> 9fb111528 (refactor: Comprehensive architectural remediation, security hardening, and orchestration stabilization)
         # 创建过期令牌
         payload = {
             "iss": auth._issuer,

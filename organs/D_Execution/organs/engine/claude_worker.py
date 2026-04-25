@@ -52,14 +52,19 @@ class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
             capabilities=["code.*"],
             **kwargs,
         )
+        # [FIX] Provide initial EU budget to prevent task rejection
+        self.current_eu = 1000.0
 
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         content = task_payload.get("content", "")
         summary = task_payload.get("summary", "Task")
         _log.info(f"[{self.agent_id}] 🧠 Processing: {summary}")
 
-        # Enhanced context injection from FactGraph using KnowledgeEnhancementMixin
-        self.enhance_task_with_knowledge(task_payload, self.persona, os.getcwd())
+        # [FIX] Make knowledge enhancement robust against registry errors
+        try:
+            self.enhance_task_with_knowledge(task_payload, self.persona, os.getcwd())
+        except (ValueError, ImportError, RuntimeError, AttributeError) as e:
+            _log.warning(f"[{self.agent_id}] Knowledge enhancement skipped: {e}")
 
         # TODO (tech-debt): This is a temporary physics-level fallback that bypasses
         # the normal LLM execution path. It writes directly when the legacy identity

@@ -59,6 +59,20 @@ class PolicyEvalResult:
     conditions: list[str] = field(default_factory=list)
 
 
+_RISK_LEVEL_POLICY_MAP: dict[str, tuple[str, list[dict[str, Any]]]] = {
+    "low": ("risk-low-policy", []),
+    "medium": ("risk-medium-policy", [{"type": "require_context", "key": "evaluation_id"}]),
+    "high": ("risk-high-policy", [{"type": "require_context", "key": "approval_token"}]),
+    "critical": (
+        "risk-critical-policy",
+        [
+            {"type": "require_context", "key": "approval_token"},
+            {"type": "require_context", "key": "break_glass_reason"},
+        ],
+    ),
+}
+
+
 def _bump_minor(version: str) -> str:
     parts = version.split(".")
     if len(parts) != 3:
@@ -265,3 +279,40 @@ class PolicyRegistry(BaseMembrane):
         """
         with self._lock:
             return list(self._policies.keys())
+
+    # ------------------------------------------------------------------
+    # Phase5 governance templates
+    # ------------------------------------------------------------------
+
+    def register_risk_level_templates(self) -> dict[str, str]:
+        """Ensure built-in risk-level policies exist and return their mapping."""
+        mapping: dict[str, str] = {}
+        for risk_level, (policy_id, rules) in _RISK_LEVEL_POLICY_MAP.items():
+            policy = Policy(
+                policy_id=policy_id,
+                name=f"Risk policy ({risk_level})",
+                description=f"Auto-generated policy template for risk level '{risk_level}'.",
+                rules=list(rules),
+            )
+            self.register_policy(policy)
+            mapping[risk_level] = policy_id
+        return mapping
+
+    def resolve_risk_policy(self, risk_level: str) -> str:
+        """Resolve a policy id for the provided risk level."""
+        normalized = risk_level.strip().lower()
+        if normalized not in _RISK_LEVEL_POLICY_MAP:
+            normalized = "critical"
+        return _RISK_LEVEL_POLICY_MAP[normalized][0]
+
+    def enforce_risk_level(
+        self,
+        risk_level: str,
+        actor: str,
+        action: str,
+        context: dict[str, Any] | None = None,
+    ) -> PolicyEvalResult:
+        """Enforce policy template derived from risk level."""
+        self.register_risk_level_templates()
+        policy_id = self.resolve_risk_policy(risk_level)
+        return self.enforce(policy_id, actor=actor, action=action, context=context)

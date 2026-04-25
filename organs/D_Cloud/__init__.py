@@ -11,19 +11,32 @@ Authority: organs/D-Cloud/AGENTS.md
 ---
 """
 
-"""D-Cloud: Multi-tenant cloud infrastructure for B-OS."""
+from __future__ import annotations
 
-from organs.D_Cloud.organs.gateway.auth import JWTAuth
-from organs.D_Cloud.organs.gateway.rate_limiter import CloudRateLimiter
-from organs.D_Cloud.organs.gateway.router import Route, Router
-from organs.D_Cloud.organs.gateway.server import APIGateway
-from organs.D_Cloud.organs.gateway.types import AuthResult, GatewayConfig, Request, Response
-from organs.D_Cloud.organs.tenant.manager import TenantManager
-from organs.D_Cloud.organs.tenant.middleware import TenantMiddleware
-from organs.D_Cloud.organs.tenant.models import ResourceQuota, Tenant, TenantTier
-from organs.D_Cloud.organs.tenant.quota_enforcer import QuotaEnforcer
+from importlib import import_module
+from typing import Any
 
 __version__ = "1.0.0"
+
+_EXPORT_MAP = {
+    # Tenant
+    "Tenant": "organs.D_Cloud.organs.tenant.models",
+    "TenantTier": "organs.D_Cloud.organs.tenant.models",
+    "ResourceQuota": "organs.D_Cloud.organs.tenant.models",
+    "TenantManager": "organs.D_Cloud.organs.tenant.manager",
+    "QuotaEnforcer": "organs.D_Cloud.organs.tenant.quota_enforcer",
+    "TenantMiddleware": "organs.D_Cloud.organs.tenant.middleware",
+    # Gateway
+    "APIGateway": "organs.D_Cloud.organs.gateway.server",
+    "GatewayConfig": "organs.D_Cloud.organs.gateway.types",
+    "JWTAuth": "organs.D_Cloud.organs.gateway.auth",
+    "AuthResult": "organs.D_Cloud.organs.gateway.types",
+    "CloudRateLimiter": "organs.D_Cloud.organs.gateway.rate_limiter",
+    "Router": "organs.D_Cloud.organs.gateway.router",
+    "Route": "organs.D_Cloud.organs.gateway.router",
+    "Request": "organs.D_Cloud.organs.gateway.types",
+    "Response": "organs.D_Cloud.organs.gateway.types",
+}
 
 __all__ = [
     # Tenant
@@ -44,3 +57,13 @@ __all__ = [
     "Request",
     "Response",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    module_name = _EXPORT_MAP.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module = import_module(module_name)
+    value = getattr(module, name)
+    globals()[name] = value
+    return value

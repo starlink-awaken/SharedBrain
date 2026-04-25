@@ -177,7 +177,7 @@ class TestURIRouter:
 
     def test_uri_router_unknown_domain(self):
         """Attempting to resolve an unknown domain returns no handler."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         parsed = BOSUri.parse("bos://unknown/thing")
         handler = self.router._get_handler(parsed)

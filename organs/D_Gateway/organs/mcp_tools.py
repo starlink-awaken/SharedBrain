@@ -645,8 +645,11 @@ def tool_voice_intent_digest(params: JSONDict, ctx: ToolContext) -> JSONDict:  #
 
 def tool_swarm_dispatch(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
     try:
-        from organs.D_Execution.organs.agent_orchestrator import Orchestrator
-        vision_id = Orchestrator.receive_vision(params.get("content", ""))
+        orchestrator_module = __import__(
+            "organs.D_Execution.organs.agent_orchestrator",
+            fromlist=["Orchestrator"],
+        )
+        vision_id = orchestrator_module.Orchestrator.receive_vision(params.get("content", ""))
         return {"vision_id": vision_id, "status": "dispatched", "worker_count": 0}
     except ImportError as exc:
         return {

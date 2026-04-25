@@ -46,43 +46,7 @@ import yaml  # type: ignore[import-untyped]
 from .api_client import DaemonConnectionError, bos_call, make_request
 from .ask import handle_ask
 
-# Local imports
-from .assistant_cmd import handle_assistant_sync  # Phase 4: LLM Assistant
 from .command_registry import register_all_commands
-from .committee import handle_committee
-from .conductor_cmd import handle_conductor
-from .doctor import handle_doctor
-from .ext_cmd import handle_ext
-from .federation import (
-    handle_federation_approval_pending,
-    handle_federation_approval_show,
-    handle_federation_approval_submit,
-    handle_federation_connect,
-    handle_federation_disconnect,
-    handle_federation_ping,
-    handle_federation_status,
-)
-from .genesis import handle_genesis  # Genesis system commands
-from .harness import handle_harness_level, handle_harness_status
-from .heal_cmd import handle_heal_sync  # Phase 4: Self-Healing
-from .init_cmd import handle_init
-from .migrate import handle_migrate
-from .pulse import handle_pulse  # RFC-001: URI pulse monitor
-from .roles import (
-    handle_roles_create,
-    handle_roles_delete,
-    handle_roles_info,
-    handle_roles_list,
-    handle_roles_possess,
-)
-from .status import handle_bos_status  # Phase 10B global health dashboard
-from .tenant import (
-    handle_tenant_create,
-    handle_tenant_info,
-    handle_tenant_list,
-    handle_tenant_reset,
-    handle_tenant_set_quota,
-)
 from .ui import (
     console,
     create_table,
@@ -92,8 +56,6 @@ from .ui import (
     print_success,
     print_warning,
 )
-from .workflow_cmd import handle_workflow
-from .xai_cmd import handle_xai_sync  # Phase 4: XAI Framework
 
 __version__ = "1.2.0"
 SESSION_FILE = os.path.join(os.getcwd(), ".bos_session")
@@ -1578,6 +1540,8 @@ def main() -> None:
         return
 
     if args.command == "status":
+        from .status import handle_bos_status
+
         handle_bos_status(args)
     elif args.command == "health":
         handle_health(args)
@@ -1609,6 +1573,8 @@ def main() -> None:
     elif args.command == "dashboard":
         handle_dashboard(args)
     elif args.command == "pulse" or args.command == "monitor":
+        from .pulse import handle_pulse
+
         handle_pulse(args)
     elif args.command == "memory":
         if hasattr(args, "func"):
@@ -1630,16 +1596,34 @@ def main() -> None:
 
         handle_mcp(args)
     elif args.command == "migrate":
+        from .migrate import handle_migrate
+
         handle_migrate(args)
     elif args.command == "ask":
         handle_ask(args)
     elif args.command == "assistant":
+        from .assistant_cmd import handle_assistant_sync
+
         sys.exit(handle_assistant_sync(args))
     elif args.command == "xai":
+        from .xai_cmd import handle_xai_sync
+
         sys.exit(handle_xai_sync(args))
     elif args.command == "heal":
+        from .heal_cmd import handle_heal_sync
+
         sys.exit(handle_heal_sync(args))
     elif args.command == "federation":
+        from .federation import (
+            handle_federation_approval_pending,
+            handle_federation_approval_show,
+            handle_federation_approval_submit,
+            handle_federation_connect,
+            handle_federation_disconnect,
+            handle_federation_ping,
+            handle_federation_status,
+        )
+
         if args.federation_cmd == "status":
             handle_federation_status(args)
         elif args.federation_cmd == "ping":
@@ -1659,6 +1643,14 @@ def main() -> None:
 
         handle_plugin(args)
     elif args.command == "roles":
+        from .roles import (
+            handle_roles_create,
+            handle_roles_delete,
+            handle_roles_info,
+            handle_roles_list,
+            handle_roles_possess,
+        )
+
         if args.roles_cmd == "list":
             handle_roles_list(args)
         elif args.roles_cmd == "info":
@@ -1670,8 +1662,12 @@ def main() -> None:
         elif args.roles_cmd == "possess":
             handle_roles_possess(args)
     elif args.command == "committee":
+        from .committee import handle_committee
+
         handle_committee(args)
     elif args.command == "conductor":
+        from .conductor_cmd import handle_conductor
+
         handle_conductor(args)
     elif args.command == "economy":
         if hasattr(args, "func"):
@@ -1695,10 +1691,22 @@ def main() -> None:
         if hasattr(args, "func"):
             args.func(args)
     elif args.command == "workflow":
+        from .workflow_cmd import handle_workflow
+
         handle_workflow(args)
     elif args.command == "genesis":
+        from .genesis import handle_genesis
+
         handle_genesis(args)
     elif args.command == "tenant":
+        from .tenant import (
+            handle_tenant_create,
+            handle_tenant_info,
+            handle_tenant_list,
+            handle_tenant_reset,
+            handle_tenant_set_quota,
+        )
+
         if args.tenant_cmd == "list":
             handle_tenant_list(args)
         elif args.tenant_cmd == "create":
@@ -1710,17 +1718,25 @@ def main() -> None:
         elif args.tenant_cmd == "set-quota":
             handle_tenant_set_quota(args)
     elif args.command == "doctor":
+        from .doctor import handle_doctor
+
         handle_doctor(args)
     elif args.command == "version":
         handle_version(args)
     elif args.command == "init":
+        from .init_cmd import handle_init
+
         handle_init(args)
     elif args.command == "learn":
         if hasattr(args, "func"):
             args.func(args)
     elif args.command == "ext":
+        from .ext_cmd import handle_ext
+
         handle_ext(args)
     elif args.command == "harness":
+        from .harness import handle_harness_level, handle_harness_status
+
         if hasattr(args, "func"):
             args.func(args)
         elif getattr(args, "harness_cmd", None) == "status":

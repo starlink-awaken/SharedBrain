@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-04-25T07:47:03.218315+00:00",
+  "decision": "go",
+  "checks": [
+    {
+      "name": "release-baseline",
+      "status": "pass",
+      "detail": "overall_status=warning",
+      "source": "artifacts/phase6-p1-smoke/release-baseline.json"
+    },
+    {
+      "name": "fault-stress",
+      "status": "pass",
+      "detail": "failed=0, total=1",
+      "source": "artifacts/phase6-p1-smoke/fault-stress-summary.json"
+    },
+    {
+      "name": "evaluation-hub",
+      "status": "pass",
+      "detail": "gate_passed=True, score_total=94.00",
+      "source": "artifacts/phase6-p1-smoke/evaluation-hub.json"
+    },
+    {
+      "name": "protocol-compatibility",
+      "status": "pass",
+      "detail": "supported_coverage=100.00",
+      "source": "artifacts/phase6-p1-smoke/protocol-compatibility.json"
+    }
+  ],
+  "blockers": [],
+  "rollout_stages": [
+    "stage-1 canary: internal traffic + monitoring only",
+    "stage-2 limited rollout: 20% tenants with approval router watch",
+    "stage-3 full rollout: 100% after 24h stable SLO and audit clean"
+  ],
+  "rollback_steps": [
+    "freeze new rollout and keep current traffic allocation",
+    "rollback to previous stable release tag and restart daemon fleet",
+    "re-run phase6 evaluation gate before next rollout attempt"
+  ]
+}

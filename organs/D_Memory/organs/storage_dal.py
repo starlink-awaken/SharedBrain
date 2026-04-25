@@ -76,6 +76,20 @@ class SQLiteRelationalProvider(IRelationalProvider):
         self.db_path = db_path
         self._conn: sqlite3.Connection | None = None
 
+    def __enter__(self) -> SQLiteRelationalProvider:
+        self.connect()
+        return self
+
+    def __exit__(self, _exc_type: object, _exc: object, _tb: object) -> None:
+        self.disconnect()
+
+    def __del__(self) -> None:
+        try:
+            self.disconnect()
+        except (AttributeError, sqlite3.Error):
+            # Destructor path must never raise.
+            pass
+
     def open_connection(self, *, check_same_thread: bool = True) -> sqlite3.Connection:
         db_dir = os.path.dirname(self.db_path)
         if db_dir:
@@ -96,8 +110,10 @@ class SQLiteRelationalProvider(IRelationalProvider):
 
     def disconnect(self) -> None:
         if self._conn:
-            self._conn.close()
-            self._conn = None
+            try:
+                self._conn.close()
+            finally:
+                self._conn = None
 
     def execute_write(self, sql: str, params: tuple = ()) -> Any:
         """Execute a write statement (INSERT/UPDATE/DELETE) with auto-commit."""

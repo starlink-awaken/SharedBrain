@@ -1,0 +1,63 @@
+name: Core Closed Loop Gate
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main", "develop"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-closed-loop-gate:
+    name: Core Closed Loop Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest pytest-timeout pytest-asyncio
+
+      - name: Core journey anchor
+        run: |
+          set -euo pipefail
+          echo "Running core journey anchor..."
+          python3 -m pytest tests/integration/test_cli_journey.py -q --timeout=180 --override-ini="addopts=" --tb=short || { echo "::error::Core journey anchor failed"; exit 1; }
+
+      - name: Runtime and governance anchors
+        run: |
+          set -euo pipefail
+          echo "Running runtime and governance anchors..."
+          python3 -m pytest \
+            tests/integration/test_runtime_e2e.py \
+            tests/integration/test_p_economy_flow.py \
+            tests/integration/test_p_governance_chain.py \
+            tests/integration/test_p_immunity_defense.py \
+            -q --timeout=180 --override-ini="addopts=" --tb=short || { echo "::error::Runtime and governance anchors failed"; exit 1; }
+
+      - name: Closed-loop integration anchors
+        run: |
+          set -euo pipefail
+          echo "Running closed-loop integration anchors..."
+          python3 -m pytest \
+            tests/integration/test_m3_cross_domain_uri_integration.py \
+            tests/integration/test_p17_holo_memory_integration.py \
+            tests/integration/test_retrotranscription_loop.py \
+            tests/integration/test_e2e_fullchain_scenarios.py \
+            -q --timeout=180 --override-ini="addopts=" --tb=short || { echo "::error::Closed-loop integration anchors failed"; exit 1; }

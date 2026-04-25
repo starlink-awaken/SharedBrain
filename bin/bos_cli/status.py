@@ -161,7 +161,10 @@ def _get_print_success() -> _PrintFn:
 
 
 def _is_rich() -> bool:
-    return importlib.util.find_spec("rich.console") is not None
+    try:
+        return importlib.util.find_spec("rich.console") is not None
+    except ModuleNotFoundError:
+        return False
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
@@ -758,35 +761,45 @@ def _render_status_text(data: dict[str, object], verbose: bool = False) -> None:
     console.print("[bold cyan]Organ Heatmap (Maturity & Health):[/]")
     domains = data.get("domains", [])
     if isinstance(domains, list):
-        from rich.table import Table
+        try:
+            from rich.table import Table
 
-        heatmap = Table(show_header=False, box=None, padding=(0, 2))
+            heatmap = Table(show_header=False, box=None, padding=(0, 2))
 
-        # 将 Domain 拆分为 3 列的网格
-        row_items = []
-        for i, domain in enumerate(domains):
-            name = str(domain.get("name", ""))
-            pct = _coerce_int(domain.get("maturity_pct", 0))
+            # 将 Domain 拆分为 3 列的网格
+            row_items = []
+            for i, domain in enumerate(domains):
+                name = str(domain.get("name", ""))
+                pct = _coerce_int(domain.get("maturity_pct", 0))
 
-            # 根据成熟度/健康度计算颜色
-            if pct == 100:
-                color = "bold green"
-                icon = "■"
-            elif pct >= 60:
-                color = "bold yellow"
-                icon = "▤"
-            else:
-                color = "bold red"
-                icon = "□"
+                # 根据成熟度/健康度计算颜色
+                if pct == 100:
+                    color = "bold green"
+                    icon = "■"
+                elif pct >= 60:
+                    color = "bold yellow"
+                    icon = "▤"
+                else:
+                    color = "bold red"
+                    icon = "□"
 
-            cell = f"[{color}]{icon} {name} ({pct}%)[/]"
-            row_items.append(cell)
+                cell = f"[{color}]{icon} {name} ({pct}%)[/]"
+                row_items.append(cell)
 
-            if len(row_items) == 3 or i == len(domains) - 1:
-                heatmap.add_row(*row_items)
-                row_items = []
+                if len(row_items) == 3 or i == len(domains) - 1:
+                    heatmap.add_row(*row_items)
+                    row_items = []
 
-        console.print(heatmap)
+            console.print(heatmap)
+        except ImportError:
+            plain_cells = []
+            for domain in domains:
+                name = str(domain.get("name", ""))
+                pct = _coerce_int(domain.get("maturity_pct", 0))
+                icon = "■" if pct == 100 else "▤" if pct >= 60 else "□"
+                plain_cells.append(f"{icon} {name} ({pct}%)")
+            for i in range(0, len(plain_cells), 3):
+                print("  ".join(plain_cells[i : i + 3]))
     print()
 
     alerts_data = data.get("alerts", {})

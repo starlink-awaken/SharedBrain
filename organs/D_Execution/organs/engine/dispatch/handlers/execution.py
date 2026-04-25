@@ -38,10 +38,13 @@ class _IntentDigestCommand(Command):
             return {"status": "error", "message": "Intent goal is required"}
         try:
             task_id = self._orchestrator.receive_vision(goal)
-            # [FIX] Trigger symphony orchestration immediately (fire-and-forget task)
-            import asyncio
-            _log.info(f"🚀 [RPC] Triggering symphony for {task_id}")
-            asyncio.create_task(self._orchestrator.execute_symphony(task_id))
+            execute_symphony = getattr(self._orchestrator, "execute_symphony", None)
+            if callable(execute_symphony):
+                # [FIX] Trigger symphony orchestration immediately (fire-and-forget task)
+                import asyncio
+
+                _log.info("🚀 [RPC] Triggering symphony for %s", task_id)
+                asyncio.create_task(execute_symphony(task_id))
         except (AttributeError, OSError, ValueError, RuntimeError) as exc:
             return {"status": "error", "message": f"Intent digest failed: {exc}"}
         return {

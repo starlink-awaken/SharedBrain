@@ -45,6 +45,7 @@ _log = logging.getLogger(__name__)
 
 # PYTHONPATH must point at the actual code checkout, not the isolated BOS_ROOT runtime dir.
 _INFRA_PATH = _CODE_ROOT / "nucleus" / "Z-Microkernel" / "infrastructure"
+_STOP_GRACE_SECONDS = 10.0
 
 
 # ---------------------------------------------------------------------------
@@ -428,8 +429,8 @@ def daemon_stop(args: argparse.Namespace) -> None:
         except ProcessLookupError:
             pass
 
-    # Wait up to 5 s for graceful shutdown
-    deadline = time.monotonic() + 5.0
+    # Wait up to _STOP_GRACE_SECONDS for graceful shutdown
+    deadline = time.monotonic() + _STOP_GRACE_SECONDS
     remaining = dict(pid_bundle)
     while time.monotonic() < deadline and remaining:
         for name, target_pid in list(remaining.items()):
@@ -442,7 +443,12 @@ def daemon_stop(args: argparse.Namespace) -> None:
 
     for name, target_pid in remaining.items():
         if not getattr(args, "json", False):
-            _log.warning("Process %d (%s) did not exit in 5 s — sending SIGKILL", target_pid, name)
+            _log.warning(
+                "Process %d (%s) did not exit in %.0f s — sending SIGKILL",
+                target_pid,
+                name,
+                _STOP_GRACE_SECONDS,
+            )
         try:
             os.kill(target_pid, signal.SIGKILL)
         except ProcessLookupError:
@@ -635,7 +641,7 @@ def register_daemon_parser(subparsers: argparse._SubParsersAction) -> None:
     )
     daemon_subparsers.add_parser(
         "stop",
-        help="Gracefully stop the running daemon (SIGTERM, then SIGKILL after 5 s)",
+        help="Gracefully stop the running daemon (SIGTERM, then SIGKILL after 10 s)",
     )
     daemon_subparsers.add_parser(
         "status",

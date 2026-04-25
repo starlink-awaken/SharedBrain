@@ -12,6 +12,8 @@ Authority: organs/D-Gateway/AGENTS.md
 
 from __future__ import annotations
 
+import base64 as _base64
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -22,18 +24,116 @@ from __future__ import annotations
 # =============================================================================
 import hashlib
 import hmac
+import json as _json
 import logging
 import secrets
 import threading
+import time
 from datetime import UTC, datetime, timedelta
+
+
+class _JWTShimInvalidTokenError(ValueError):
+    """Fallback JWT invalid-token error compatible with PyJWT semantics."""
+
+
+class _JWTShimExpiredSignatureError(_JWTShimInvalidTokenError):
+    """Fallback JWT expiration error compatible with PyJWT semantics."""
+
+
+def _jwt_b64_encode(data: bytes) -> str:
+    return _base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _jwt_b64_decode(segment: str) -> bytes:
+    padding = "=" * (-len(segment) % 4)
+    return _base64.urlsafe_b64decode(f"{segment}{padding}".encode("ascii"))
+
+
+class _JWTShim:
+    ExpiredSignatureError = _JWTShimExpiredSignatureError
+    InvalidTokenError = _JWTShimInvalidTokenError
+
+    @staticmethod
+    def encode(payload: dict, key: str, algorithm: str = "HS256") -> str:
+        if algorithm != "HS256":
+            raise _JWTShimInvalidTokenError(f"Unsupported algorithm: {algorithm}")
+        header = {"alg": "HS256", "typ": "JWT"}
+        header_segment = _jwt_b64_encode(
+            _json.dumps(header, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        )
+        payload_segment = _jwt_b64_encode(
+            _json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        )
+        signing_input = f"{header_segment}.{payload_segment}".encode("ascii")
+        signature = hmac.new(key.encode("utf-8"), signing_input, hashlib.sha256).digest()
+        return f"{header_segment}.{payload_segment}.{_jwt_b64_encode(signature)}"
+
+    @staticmethod
+    def decode(
+        token: str,
+        key: str | None = None,
+        algorithms: list[str] | None = None,
+        issuer: str | None = None,
+        audience: str | None = None,
+        options: dict[str, bool] | None = None,
+    ) -> dict:
+        opts = options or {}
+        verify_signature = opts.get("verify_signature", True)
+        verify_exp = opts.get("verify_exp", verify_signature)
+        verify_aud = opts.get("verify_aud", bool(audience))
+
+        try:
+            header_segment, payload_segment, signature_segment = token.split(".")
+        except ValueError as exc:
+            raise _JWTShimInvalidTokenError("Token must have 3 segments") from exc
+
+        try:
+            payload = _json.loads(_jwt_b64_decode(payload_segment))
+        except (ValueError, TypeError) as exc:
+            raise _JWTShimInvalidTokenError("Invalid payload encoding") from exc
+
+        if verify_signature:
+            if algorithms and "HS256" not in algorithms:
+                raise _JWTShimInvalidTokenError("HS256 not allowed by algorithms")
+            if not key:
+                raise _JWTShimInvalidTokenError("Signing key required")
+            signing_input = f"{header_segment}.{payload_segment}".encode("ascii")
+            expected_signature = hmac.new(
+                key.encode("utf-8"), signing_input, hashlib.sha256
+            ).digest()
+            actual_signature = _jwt_b64_decode(signature_segment)
+            if not hmac.compare_digest(expected_signature, actual_signature):
+                raise _JWTShimInvalidTokenError("Signature verification failed")
+
+        if issuer is not None and payload.get("iss") != issuer:
+            raise _JWTShimInvalidTokenError("Invalid issuer")
+
+        if verify_exp and "exp" in payload:
+            try:
+                exp = float(payload["exp"])
+            except (TypeError, ValueError) as exc:
+                raise _JWTShimInvalidTokenError("Invalid exp claim") from exc
+            if time.time() >= exp:
+                raise _JWTShimExpiredSignatureError("Token expired")
+
+        if verify_aud and audience is not None:
+            aud_claim = payload.get("aud")
+            if isinstance(aud_claim, list):
+                if audience not in aud_claim:
+                    raise _JWTShimInvalidTokenError("Invalid audience")
+            elif aud_claim != audience:
+                raise _JWTShimInvalidTokenError("Invalid audience")
+
+        return payload
+
 
 try:
     import jwt
 
     _JWT_AVAILABLE = True
 except ImportError:  # pragma: no cover — optional dependency
-    jwt = None  # type: ignore[assignment]
-    _JWT_AVAILABLE = False
+    jwt = _JWTShim()  # type: ignore[assignment]
+    _JWT_AVAILABLE = True
 
 try:
     import base64
