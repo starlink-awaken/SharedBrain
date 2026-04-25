@@ -1,7 +1,7 @@
 # Implementation Plan: Deep System Health Check & Robustness Hardening
 
 ## Phase 1: Robust Orchestration & Pre-flight Checks
-- [ ] Task: Implement EU resource pre-allocation gates in `WorkerDispatcher` before task claim.
+- [x] Task: Implement EU resource pre-allocation gates in `WorkerDispatcher` before task claim. dafc26a
 - [ ] Task: Refactor `SymphonyProtocolRunner` to enforce strict verification gates for all phase transitions (e.g., verifying physical output).
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Robust Orchestration & Pre-flight Checks' (Protocol in workflow.md)
 
