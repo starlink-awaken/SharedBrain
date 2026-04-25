@@ -2,7 +2,7 @@
 
 ## Phase 1: Robust Orchestration & Pre-flight Checks
 - [x] Task: Implement EU resource pre-allocation gates in `WorkerDispatcher` before task claim. dafc26a
-- [ ] Task: Refactor `SymphonyProtocolRunner` to enforce strict verification gates for all phase transitions (e.g., verifying physical output).
+- [x] Task: Refactor `SymphonyProtocolRunner` to enforce strict verification gates for all phase transitions (e.g., verifying physical output). 15b9926
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Robust Orchestration & Pre-flight Checks' (Protocol in workflow.md)
 
 ## Phase 2: Dynamic Execution Resilience
