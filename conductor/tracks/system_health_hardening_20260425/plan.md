@@ -1,0 +1,22 @@
+# Implementation Plan: Deep System Health Check & Robustness Hardening
+
+## Phase 1: Robust Orchestration & Pre-flight Checks
+- [ ] Task: Implement EU resource pre-allocation gates in `WorkerDispatcher` before task claim.
+- [ ] Task: Refactor `SymphonyProtocolRunner` to enforce strict verification gates for all phase transitions (e.g., verifying physical output).
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Robust Orchestration & Pre-flight Checks' (Protocol in workflow.md)
+
+## Phase 2: Dynamic Execution Resilience
+- [ ] Task: Implement dynamic synthesis strategy for `D-Memory` integration in `ClaudeWorker` (handle `IKnowledgeQueryService` unavailability gracefully).
+- [ ] Task: Refactor `LLMProviderFactory` and execution loop for dynamic LLM fallback (e.g., exponential backoff, failover to lightweight models).
+- [ ] Task: Introduce configurable Human-In-The-Loop (HITL) intervention for critical LLM failures (e.g., persistent 400/401 errors).
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Dynamic Execution Resilience' (Protocol in workflow.md)
+
+## Phase 3: Fault Tolerance & Scaling
+- [ ] Task: Implement Dead-Letter Queues (DLQ) in `TaskStore` for tasks exceeding `max_retries` to prevent bus deadlocks.
+- [ ] Task: Enhance concurrent worker scaling logic in `bos_daemon` to dynamically adjust pool size based on high-concurrency task bursts.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Fault Tolerance & Scaling' (Protocol in workflow.md)
+
+## Phase 4: Integration & Synthesis
+- [ ] Task: Integrate new dynamic decisions (fallbacks, DLQ routings) into the TUI dashboard (`bin/bos_cli/tui/app.py`).
+- [ ] Task: Run full system regression test with simulated hard crashes of primary LLM and central knowledge services.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Integration & Synthesis' (Protocol in workflow.md)
