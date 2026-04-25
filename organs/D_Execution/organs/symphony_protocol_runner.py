@@ -110,21 +110,20 @@ class SymphonyProtocolRunner:
                 _log.info(f"🚀 [Orchestrator] Entering phase: {phase_label} for {vision_id}")
                 await phase_fn(vision_id)
                 
-                # [FIX-REAL-WAIT-STRICT] For Implementation phase, wait until ALL sub-tasks are done
+                # [FIX-REAL-WAIT-STRICT] For Implementation phase, wait until ALL sub-tasks are done and VERIFIED
                 if phase_key == "IMPLEMENTATION":
                     _log.info(f"⏳ [Orchestrator] Waiting for ALL sub-tasks of {vision_id} to finish...")
                     
                     while True:
                         await asyncio.sleep(2)
                         try:
-                            # Total sub-tasks
+                            # 1. Check logical completion in task_records
                             total_res = self._orchestrator._store.fetch_one(
                                 "SELECT count(*) FROM task_records WHERE parent_id=?",
                                 (vision_id,)
                             )
                             total_count = total_res[0] if total_res else 0
                             
-                            # Completed sub-tasks
                             done_res = self._orchestrator._store.fetch_one(
                                 "SELECT count(*) FROM task_records WHERE parent_id=? AND state='completed'",
                                 (vision_id,)
@@ -132,16 +131,30 @@ class SymphonyProtocolRunner:
                             done_count = done_res[0] if done_res else 0
                             
                             if total_count > 0:
-                                _log.info(f"📊 [Orchestrator] Implementation Progress: {done_count}/{total_count} sub-tasks done.")
+                                _log.info(f"📊 [Orchestrator] Implementation Progress: {done_count}/{total_count} tasks marked done.")
+                                
                                 if done_count >= total_count:
-                                    _log.info(f"🎯 [Orchestrator] All {total_count} sub-tasks finished. Proceeding.")
-                                    break
+                                    # 2. [RFC-039] VERIFICATION GATE: Check physical output in task_results
+                                    evidence_res = self._orchestrator._store.fetch_one(
+                                        "SELECT count(*) FROM task_results WHERE task_id IN "
+                                        "(SELECT task_id FROM task_records WHERE parent_id=?) "
+                                        "AND success=1 AND output != '' AND output != 'null'",
+                                        (vision_id,)
+                                    )
+                                    evidence_count = evidence_res[0] if evidence_res else 0
+                                    
+                                    _log.info(f"🛡️ [Orchestrator] Physical Evidence: {evidence_count}/{total_count} artifacts verified.")
+                                    
+                                    if evidence_count >= total_count:
+                                        _log.info(f"🎯 [Orchestrator] All tasks and physical evidence verified for {vision_id}. Proceeding.")
+                                        break
+                                    else:
+                                        _log.warning(f"⚠️ [Orchestrator] Tasks marked done but physical evidence missing for {vision_id}. Retrying check...")
                             else:
-                                # No sub-tasks decomposed? That's a warning but we move on
                                 _log.warning(f"⚠️ [Orchestrator] No sub-tasks found for {vision_id}. Moving to Polishing.")
                                 break
                         except Exception as e:
-                            _log.error(f"Error checking sub-task status: {e}")
+                            _log.error(f"Error in verification gate: {e}")
                             break
                 
                 _log.info(f"⚖️ [Orchestrator] Phase {phase_label} done, requesting master approval...")
