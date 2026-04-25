@@ -197,6 +197,10 @@ class EconomyController(BaseMembrane):
             "reputation_score": reputation_score,
         }
 
+    def get_worker_balance(self, worker_id: str) -> float:
+        """Return current EU balance for a specific physical worker."""
+        return self._energy.get_agent_balance(worker_id)
+
     def record_task_outcome(self, worker_id: str, success: bool, eu_spent: float) -> None:
         """Update reputation based on task outcome."""
         quality = 0.8 if success else 0.2
