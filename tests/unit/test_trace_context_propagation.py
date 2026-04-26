@@ -547,5 +547,6 @@ def test_evolution_forge_calculate_roi_avoids_async_provider_warnings():
         roi = forge._calculate_roi("def compute(): pass", consumed_eu=2.0)
         gc.collect()
 
-    assert roi == 20.0
+    # With the asyncio bridge, coroutine is properly awaited → real ROI (99.0 / 2.0 = 49.5)
+    assert roi == 49.5
     assert not any("was never awaited" in str(w.message) for w in caught)
