@@ -375,7 +375,7 @@ class TestPluginSandbox:
         sandbox = PluginSandbox()
         cmd = sandbox._build_runner_command("my-plugin", "/tmp/task.json")
         assert cmd[0] == sys.executable
-        assert "nucleus.interfaces._plugin_runner" in cmd
+        assert "nucleus.Z_Spore.interfaces._plugin_runner" in cmd
         assert "my-plugin" in cmd
         assert "/tmp/task.json" in cmd
 
