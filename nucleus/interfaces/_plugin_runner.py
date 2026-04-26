@@ -15,7 +15,7 @@ Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 ---
 
 Usage (internal — do not invoke directly):
-    python3 -m nucleus.interfaces._plugin_runner <plugin_name> <task_file>
+    python3 -m nucleus.Z_Spore.interfaces._plugin_runner <plugin_name> <task_file>
 
 Stdout: JSON result dict  { success, output, error, eu_consumed }
 Exit code: 0 always (errors are encoded in the result dict).

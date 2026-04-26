@@ -90,7 +90,7 @@ def demo_rl_router() -> None:
 def demo_tenant_quota() -> None:
     """Demonstrate Multi-Tenant EU Quotas (M9): create tenant, deduct, enforce limit."""
     print("\n=== DEMO: Multi-Tenant EU Quotas (M9) ===")
-    from nucleus.interfaces.tenant import QuotaExceededError, TenantManager
+    from nucleus.Z_Spore.interfaces.tenant import QuotaExceededError, TenantManager
 
     mgr = TenantManager()
     t = mgr.create_tenant("demo-corp", "Demo Corp", eu_quota=100.0)
@@ -115,7 +115,7 @@ def demo_tenant_quota() -> None:
 def demo_rbac() -> None:
     """Demonstrate RBAC (M12): register principals, check and enforce permissions."""
     print("\n=== DEMO: RBAC (M12) ===")
-    from nucleus.interfaces.rbac import AccessDeniedError, Permission, RBACManager
+    from nucleus.Z_Spore.interfaces.rbac import AccessDeniedError, Permission, RBACManager
 
     mgr = RBACManager()
     mgr.register_principal("alice", "demo-corp", roles=["admin"])
@@ -136,7 +136,7 @@ def demo_rbac() -> None:
 def demo_doctor() -> None:
     """Demonstrate System Doctor (M12): run all health checks and report status."""
     print("\n=== DEMO: System Doctor (M12) ===")
-    from nucleus.interfaces.diagnostics import get_system_doctor
+    from nucleus.Z_Spore.interfaces.diagnostics import get_system_doctor
 
     doctor = get_system_doctor()
     report = doctor.run()
@@ -151,7 +151,7 @@ def demo_doctor() -> None:
 def demo_trace() -> None:
     """Demonstrate Distributed Trace Context (M8): start trace and propagate IDs."""
     print("\n=== DEMO: Distributed Trace Context (M8) ===")
-    from nucleus.interfaces.trace_context import TraceContext, start_trace  # noqa: F401
+    from nucleus.Z_Spore.interfaces.trace_context import TraceContext, start_trace  # noqa: F401
 
     ctx = start_trace("demo-root")
     print(f"  Trace ID: {ctx.trace_id}")

@@ -93,6 +93,23 @@ def _get_connection(max_retries=5) -> sqlite3.Connection:
                 time.sleep(sleep_time)
                 continue
             raise  # If it's not a lock, or we ran out of retries, crash loud.
+        except sqlite3.DatabaseError:
+            # Corrupt DB: back it up and let the next attempt recreate it.
+            import shutil  # noqa: PLC0415
+
+            if DB_PATH != ":memory:" and os.path.exists(DB_PATH):
+                backup = f"{DB_PATH}.corrupt.{int(time.time())}"
+                try:
+                    shutil.move(DB_PATH, backup)
+                    _log.warning("⚠️ [MCP] Corrupt DB backed up to %s, recreating.", backup)
+                except OSError:
+                    try:
+                        os.unlink(DB_PATH)
+                    except OSError:
+                        pass
+            if attempt < max_retries - 1:
+                continue
+            raise
     raise sqlite3.OperationalError(f"Database locked after {max_retries} retries")
 
 

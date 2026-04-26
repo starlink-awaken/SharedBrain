@@ -111,7 +111,7 @@ class PluginSandbox:
     """Runs plugin ``execute()`` in a subprocess for fault isolation.
 
     The subprocess entry point is
-    ``python3 -m nucleus.interfaces._plugin_runner <plugin_name> <task_file>``.
+    ``python3 -m nucleus.Z_Spore.interfaces._plugin_runner <plugin_name> <task_file>``.
     Task data is passed via a temporary JSON file; results are read from stdout.
 
     Memory limit enforced via resource.RLIMIT_AS + RLIMIT_DATA on Linux and macOS; best-effort on other platforms.
@@ -144,7 +144,7 @@ class PluginSandbox:
         Steps:
 
         1. Serialise *task* to a temporary JSON file.
-        2. Spawn ``python3 -m nucleus.interfaces._plugin_runner <plugin_name> <task_file>``.
+        2. Spawn ``python3 -m nucleus.Z_Spore.interfaces._plugin_runner <plugin_name> <task_file>``.
         3. Wait up to ``config.timeout_seconds``; SIGKILL on exceed.
         4. Parse stdout as JSON; validate ``eu_consumed`` against ``max_eu_cost``.
 
@@ -263,7 +263,7 @@ class PluginSandbox:
         return [
             sys.executable,
             "-m",
-            "nucleus.interfaces._plugin_runner",
+            "nucleus.Z_Spore.interfaces._plugin_runner",
             plugin_name,
             task_path,
         ]
