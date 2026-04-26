@@ -82,7 +82,7 @@ class BosError(Exception):
         message: Human-readable description.
         context: Arbitrary key/value diagnostic dict (worker_id, timeout, …).
         trace_id: Optional trace/span ID linking this error to a
-            :class:`~nucleus.interfaces.trace_context.TraceContext`.
+            :class:`~nucleus.Z_Spore.interfaces.trace_context.TraceContext`.
         suggestion: Short remediation hint shown to operators / agents.
         timestamp: ISO-8601 UTC creation time (auto-set; override in tests).
     """

@@ -69,7 +69,7 @@ class GovernanceContract:
     the D-Governance contract surface documented above.
 
     Not instantiated directly; serves as a documentation anchor and allows
-    ``from nucleus.interfaces.contracts import GovernanceContract`` to be used
+    ``from nucleus.Z_Spore.interfaces.contracts import GovernanceContract`` to be used
     as a guard import in tests and type annotations.
     """
 
