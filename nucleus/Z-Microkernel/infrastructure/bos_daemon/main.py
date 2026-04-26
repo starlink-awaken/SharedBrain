@@ -540,6 +540,7 @@ class BosDaemon:
             # Process pending visions every 5 seconds
             if tick % 5 == 0:
                 self._process_pending_visions()
+                self._process_worker_scaling()
 
             if tick % 30 == 0:
                 uptime = time.time() - _startup_time
@@ -548,6 +549,7 @@ class BosDaemon:
 
     def _process_pending_visions(self) -> None:
         """Process pending visions that haven't been decomposed yet."""
+        _log.debug("💓 [Daemon] Heartbeat check for pending visions...")
         try:
             orchestrator = _create_arterial_orchestrator()
             if orchestrator is None:
@@ -563,7 +565,7 @@ class BosDaemon:
             cursor = conn.cursor()
 
             pending = cursor.execute(
-                "SELECT id, content FROM visions WHERE status = 'PENDING' LIMIT 5"
+                "SELECT task_id, intent FROM task_records WHERE task_type = 'vision' AND state IN ('pending', 'decomposed') LIMIT 5"
             ).fetchall()
 
             for vision_id, _content in pending:
@@ -572,12 +574,6 @@ class BosDaemon:
 
                     # Decompose vision into tasks
                     orchestrator.decompose_vision(vision_id)
-
-                    # Update vision status
-                    cursor.execute(
-                        "UPDATE visions SET status = 'DECOMPOSED' WHERE id = ?", (vision_id,)
-                    )
-                    conn.commit()
 
                     # Dispatch tasks to swarm
                     import asyncio
@@ -598,6 +594,32 @@ class BosDaemon:
             pass
         except (RuntimeError, OSError) as exc:
             _log.warning(f"⚠️ Vision processing error: {exc}")
+
+    def _process_worker_scaling(self) -> None:
+        """[RFC-042] Dynamically adjust worker pool size based on task backlog."""
+        try:
+            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+            import sqlite3
+            from .swarm import resize_worker_pool
+
+            db_path = PathResolver.resolve_db("execution", "tasks.db")
+            with sqlite3.connect(db_path) as conn:
+                row = conn.execute(
+                    "SELECT COUNT(*) FROM task_records WHERE state = 'pending'"
+                ).fetchone()
+                pending_count = row[0] if row else 0
+
+            # Scaling policy:
+            # - If > 5 pending tasks: set size to 8
+            # - If 0 pending tasks: set size to 4 (default)
+            # - Else: keep current size
+            if pending_count > 5:
+                resize_worker_pool(8)
+            elif pending_count == 0:
+                resize_worker_pool(4)
+
+        except Exception as e:
+            _log.debug("Worker scaling error: %s", e)
 
     def _handle_signal(self, signum: int, _frame: object) -> None:  # noqa: ARG002
         if self._shutdown_requested:

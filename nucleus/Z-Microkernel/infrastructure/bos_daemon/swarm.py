@@ -88,6 +88,27 @@ class WorkerProcessPool:
         self.processes[index] = p
         logger.info("[Pool] Spawned process %d (PID: %d)", index, p.pid)
 
+    def resize(self, new_size: int) -> None:
+        """Resize the process pool dynamically."""
+        if new_size == self.size:
+            return
+
+        _log.info("[Pool] Resizing pool from %d to %d", self.size, new_size)
+        if new_size > self.size:
+            # Scale up
+            for i in range(self.size, new_size):
+                self._spawn_worker(i)
+        else:
+            # Scale down
+            for i in range(new_size, self.size):
+                if i in self.processes:
+                    p = self.processes.pop(i)
+                    if p.is_alive():
+                        logger.info("[Pool] Terminating process %d (PID: %d) due to scale-down", i, p.pid)
+                        p.terminate()
+        
+        self.size = new_size
+
     def monitor(self) -> None:
         """Monitor processes and restart failed ones."""
         while self._running:
@@ -388,7 +409,7 @@ def start_swarm_standby_workers() -> None:
         args=(
             "dynamic_worker",
             "B-OS General Worker",
-            ["infra.any", "core.exec", "general.task.*", "code.*"],
+            ["infra.any", "core.exec", "general.task.*"],
         ),
     )
 
@@ -475,3 +496,9 @@ def stop_swarm_standby_workers() -> None:
             except (RuntimeError, OSError, ValueError) as exc:
                 logger.warning("Failed to stop SwarmLifecycleManager cleanly: %s", exc)
         _swarm_manager = None
+
+def resize_worker_pool(new_size: int) -> None:
+    """Resize the global worker process pool."""
+    global _process_pool
+    if _process_pool is not None:
+        _process_pool.resize(new_size)
