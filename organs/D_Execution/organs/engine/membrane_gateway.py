@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -46,7 +47,7 @@ class MembraneGateway(BaseMembrane):
         self._toolkit = None
         self.subscribers = {}
 
-    def _get_toolkit(self):
+    def _get_toolkit(self) -> Any | None:
         if self._toolkit is None:
             try:
                 module = importlib.import_module(
@@ -59,7 +60,7 @@ class MembraneGateway(BaseMembrane):
                 )
         return self._toolkit
 
-    def _get_ledger(self):
+    def _get_ledger(self) -> Any | None:
         """[TSK-402] 获取能量账本接口"""
         if self._ledger is None:
             try:
@@ -70,7 +71,7 @@ class MembraneGateway(BaseMembrane):
         return self._ledger
 
     # --- 1. URI 路由 ---
-    def _resolve_uri(self, uri):
+    def _resolve_uri(self, uri: str) -> str | None:
         if not uri.startswith("bos://"):
             return None
         parts = uri.replace("bos://", "").split("/")
@@ -82,7 +83,7 @@ class MembraneGateway(BaseMembrane):
         return None
 
     # --- 2. 物理调用 ---
-    def call(self, uri, interface_name=None, **kwargs):
+    def call(self, uri: str, interface_name: str | None = None, **kwargs: Any) -> str | None:
         target_node_rel = self._resolve_uri(uri)
         if not target_node_rel:
             return None
@@ -100,7 +101,7 @@ class MembraneGateway(BaseMembrane):
         # 物理执行...
         return f"Execution_Success: {uri}"
 
-    def _charge_metabolic_tax(self, uri):
+    def _charge_metabolic_tax(self, uri: str) -> None:
         ledger = self._get_ledger()
         if ledger:
             # 基础税费：跨域调用 10 EU
@@ -108,10 +109,10 @@ class MembraneGateway(BaseMembrane):
         else:
             _log.info("  💸 [Tollbooth] 代谢税征收失败: 账本未就绪。")
 
-    def _audit_call(self, path, meta):
+    def _audit_call(self, path: str, meta: dict[str, Any]) -> bool:
         return True
 
-    def publish(self, event_type, payload):
+    def publish(self, event_type: str, payload: Any) -> None:
         _log.info("\n📢 [EventBus] 释放激素: [{event_type}]")
         if event_type in self.subscribers:
             for uri in self.subscribers[event_type]:

@@ -146,8 +146,7 @@ class SyncEngine(BaseMembrane):
         self._db = SQLiteRelationalProvider(db_path)
         self._init_db()
 
-    def _init_db(self):
-        """初始化数据库"""
+    def _init_db(self) -> None:
         self._db.execute("PRAGMA journal_mode=WAL")
 
         # 节点表（RAFT）
@@ -297,7 +296,7 @@ class SyncEngine(BaseMembrane):
 
         return result
 
-    def _save_result(self, result: SyncResult):
+    def _save_result(self, result: SyncResult) -> None:
         """保存同步结果到数据库"""
         self._db.execute(
             """
@@ -528,7 +527,7 @@ class SyncEngine(BaseMembrane):
 
     def _update_knowledge(
         self, knowledge: dict[str, Any], conflict: Conflict, merged_data: dict[str, Any]
-    ):
+    ) -> None:
         """更新知识字典"""
         if conflict.type == "entity_conflict":
             for entity in knowledge.get("entities", []):
@@ -542,7 +541,7 @@ class SyncEngine(BaseMembrane):
                     relation.update(merged_data)
                     break
 
-    def _remove_from_knowledge(self, knowledge: dict[str, Any], conflict: Conflict):
+    def _remove_from_knowledge(self, knowledge: dict[str, Any], conflict: Conflict) -> None:
         """从知识中移除冲突数据"""
         if conflict.type == "entity_conflict":
             knowledge["entities"] = [
@@ -569,7 +568,7 @@ class SyncEngine(BaseMembrane):
             "last_heartbeat": self.node.last_heartbeat,
         }
 
-    def _save_conflict(self, conflict: Conflict):
+    def _save_conflict(self, conflict: Conflict) -> None:
         """保存冲突到数据库"""
         self._db.execute(
             """
@@ -589,7 +588,7 @@ class SyncEngine(BaseMembrane):
             ),
         )
 
-    def _save_sync_history(self, sync_result: SyncResult):
+    def _save_sync_history(self, sync_result: SyncResult) -> None:
         """保存同步历史到数据库"""
         self._db.execute(
             """
@@ -610,7 +609,7 @@ class SyncEngine(BaseMembrane):
             ),
         )
 
-    def _save_node(self):
+    def _save_node(self) -> None:
         """保存节点状态到数据库"""
         self._db.execute(
             """
@@ -629,7 +628,7 @@ class SyncEngine(BaseMembrane):
             ),
         )
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
         _log.info("[SyncEngine] {message}")
 

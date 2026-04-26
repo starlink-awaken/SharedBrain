@@ -207,7 +207,7 @@ class CognitiveCellCoordinator(BaseMembrane):
             return self._global_version
 
     # ISC-17-20: 后台同步协程
-    async def _background_sync_coordinator(self):
+    async def _background_sync_coordinator(self) -> None:
         """
         后台同步协程：定期检查版本一致性并修复
 
@@ -243,14 +243,14 @@ class CognitiveCellCoordinator(BaseMembrane):
             except (AttributeError, IndexError, OSError, RuntimeError, TypeError, ValueError) as exc:
                 _log.error(f"[CognitiveCell] Background sync error: {exc}")
 
-    async def start_background_sync(self):
+    async def start_background_sync(self) -> None:
         """启动后台同步任务"""
         if not self._sync_running:
             self._sync_running = True
             self._sync_task = asyncio.create_task(self._background_sync_coordinator())
             _log.info("[CognitiveCell] Background sync task started")
 
-    async def stop_background_sync(self):
+    async def stop_background_sync(self) -> None:
         """停止后台同步任务"""
         if self._sync_running:
             self._sync_running = False
@@ -356,7 +356,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         # 目前L3语义查询尚未实现，返回None
         return None
 
-    def _get_write_lock(self):
+    def _get_write_lock(self) -> Any:
         """获取写锁（简化实现，实际应该使用asyncio.Lock）"""
 
         # 返回一个异步上下文管理器
@@ -569,19 +569,17 @@ class CognitiveCellCoordinator(BaseMembrane):
             "consensus": "unanimous",
         }
 
-    def _get_cognitive_loop(self):
-        """Deprecated direct governance accessor; use BOS-URI instead."""
+    def _get_cognitive_loop(self) -> None:
         raise NotImplementedError(
             "Direct CognitiveLoop access is deprecated; use the governance BOS-URI route."
         )
 
-    def _get_committee_hall(self):
-        """Deferred governance seam for future CommitteeHall integration."""
+    def _get_committee_hall(self) -> None:
         raise NotImplementedError(
             "CommitteeHall integration is deferred until a BOS-URI governance seam is implemented."
         )
 
-    def _get_governance_router(self):
+    def _get_governance_router(self) -> Any:
         """获取 governance BOS-URI router(延迟初始化)."""
         if self._governance_router is None:
             try:

@@ -98,7 +98,7 @@ class DistributedMessageJanitor(BaseMembrane):
 
         logger.info(f"DistributedMessageJanitor initialized (instance: {self._instance_id})")
 
-    def _ensure_coordination_table(self):
+    def _ensure_coordination_table(self) -> None:
         """确保协调表存在（用于Leader选举）"""
         try:
             with closing(sqlite3.connect(DB_PATH, timeout=10)) as conn:
@@ -224,7 +224,7 @@ class DistributedMessageJanitor(BaseMembrane):
             logger.error(f"Error renewing leadership: {e}")
             return False
 
-    def _release_leadership(self):
+    def _release_leadership(self) -> None:
         """主动释放Leader身份"""
         if not self._is_leader:
             return
@@ -246,8 +246,7 @@ class DistributedMessageJanitor(BaseMembrane):
         except sqlite3.Error as e:
             logger.error(f"Error releasing leadership: {e}")
 
-    def start(self):
-        """启动看门人守护线程"""
+    def start(self) -> None:
         if self.running:
             return
 
@@ -257,16 +256,14 @@ class DistributedMessageJanitor(BaseMembrane):
         self._thread.start()
         logger.info(f"🧹 [DistributedMessageJanitor] Started (instance: {self._instance_id})")
 
-    def stop(self):
-        """停止看门人"""
+    def stop(self) -> None:
         self.running = False
         self._release_leadership()
         if self._thread:
             self._thread.join(timeout=2)
         logger.info("🧹 [DistributedMessageJanitor] Stopped")
 
-    def _run_loop(self):
-        """主运行循环"""
+    def _run_loop(self) -> None:
         last_cleanup = 0
         last_heartbeat = 0
 
@@ -300,8 +297,7 @@ class DistributedMessageJanitor(BaseMembrane):
 
             time.sleep(1)  # 每秒检查一次
 
-    def _do_cleanup(self):
-        """执行清理（只有Leader会调用）"""
+    def _do_cleanup(self) -> None:
         now = time.time()
         ttl_deleted = 0
         dead_deleted = 0
