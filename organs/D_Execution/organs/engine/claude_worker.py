@@ -45,11 +45,11 @@ _log = logging.getLogger(__name__)
 
 
 class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(self, agent_id: str = "Claude-Worker-01", **kwargs: Any) -> None:
         super().__init__(
-            agent_id="Claude-Worker-01",
+            agent_id=agent_id,
             persona="Implementation Specialist",
-            capabilities=["code.*"],
+            capabilities=["code.*", "task.*", "infra.*", "knowledge.*"],
             **kwargs,
         )
         # [FIX] Provide initial EU budget to prevent task rejection
@@ -71,21 +71,21 @@ class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
             try:
                 from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
                 factory = LLMProviderFactory()
-                
+
                 prompt = f"As a {self.persona}, please execute the following task: {summary}\n\nContext provided: {content}"
                 _log.info(f"[{self.agent_id}] 📡 Sending real analysis request to Resilient LLM Pool...")
-                
+
                 # Use 'generate_resilient' for automatic fallback
                 from organs.D_Execution.organs.llm.provider import LLMRequest
                 request = LLMRequest(prompt=prompt, temperature=0.3)
                 response = factory.generate_resilient(request)
-                
+
                 return {
                     "status": "SUCCESS",
                     "output": response.content if hasattr(response, "content") else str(response),
                     "message": f"Real analysis completed via {response.provider}"
                 }
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.error(f"Real LLM execution failed: {e}")
                 return {"status": "ERROR", "message": str(e)}
 
@@ -101,7 +101,7 @@ class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
                     with open(filename, "w") as f:
                         f.write(text)
                     return {"status": "SUCCESS", "message": f"Successfully wrote to {filename}"}
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 return {"status": "ERROR", "message": str(e)}
 
         # Legacy fallback
@@ -125,4 +125,12 @@ class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
 
 
 if __name__ == "__main__":
-    ClaudeWorker().run()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--id", default="Claude-Worker-01")
+    args = parser.parse_args()
+
+    worker = ClaudeWorker(agent_id=args.id)
+    # [FIX] Force instance_id to match agent_id for stable SQLite-bus polling
+    worker.instance_id = args.id
+    worker.run()

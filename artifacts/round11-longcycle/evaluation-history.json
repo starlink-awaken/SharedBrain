@@ -1,0 +1,16 @@
+[
+  {
+    "timestamp": "2026-04-25T16:13:53.493578+00:00",
+    "score_total": 94.0,
+    "gate_passed": true,
+    "decision": "auto_approved",
+    "risk_level": "low"
+  },
+  {
+    "timestamp": "2026-04-25T16:14:16.269175+00:00",
+    "score_total": 94.0,
+    "gate_passed": true,
+    "decision": "auto_approved",
+    "risk_level": "low"
+  }
+]

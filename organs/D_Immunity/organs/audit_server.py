@@ -36,17 +36,17 @@ class EmergencyAuditServer:
         _log.info("🔍 [AuditServer] Received EAR for analysis (Type: %s)", exception_type)
 
         prompt = f"Perform RCA for the following failure:\nType: {exception_type}\nTraceback:\n{traceback_msg}\nCode:\n{code_snippet}"
-        
+
         # Call Gateway for analysis
         rca_report = "Analysis failed (Gateway unavailable)"
         if self._gateway:
             try:
                 # Assuming gateway has a generate method
                 rca_report = await self._gateway.generate(prompt)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.error("❌ [AuditServer] RCA Generation failed: %s", e)
                 rca_report = f"Error during analysis: {str(e)}"
-        
+
         return {
             "status": "analyzed",
             "rca_report": f"Analysis for {exception_type}:\n{rca_report}",

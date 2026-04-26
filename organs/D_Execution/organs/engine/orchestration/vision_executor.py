@@ -9,8 +9,10 @@ Summary: Vision Execution Manager for ArterialOrchestrator
 """
 
 from __future__ import annotations
+
 import logging
 from typing import Any
+
 from ...vision_manager import VisionManager
 
 _log = logging.getLogger(__name__)

@@ -85,10 +85,12 @@ class OpenAIProvider(LLMProvider, BaseMembrane):
         self,
         api_key: str | None = None,
         default_model: str = "gpt-4o",
+        base_url: str | None = None,
     ) -> None:
         super().__init__()
         self._api_key: str = api_key or os.environ.get("OPENAI_API_KEY", "")
         self.default_model: str = default_model
+        self.base_url: str | None = base_url
         self._client: object | None = None
 
     # ------------------------------------------------------------------
@@ -96,7 +98,7 @@ class OpenAIProvider(LLMProvider, BaseMembrane):
     # ------------------------------------------------------------------
 
     def is_available(self) -> bool:
-        """Return True iff API key is set (non-empty, non-MOCK) and SDK installed."""
+        """Return True iff API key is set (non-empty) and SDK installed."""
         if not self._api_key or self._api_key == "MOCK_KEY":
             return False
         try:
@@ -115,7 +117,7 @@ class OpenAIProvider(LLMProvider, BaseMembrane):
         if self._client is None:
             import openai
 
-            self._client = openai.OpenAI(api_key=self._api_key)
+            self._client = openai.OpenAI(api_key=self._api_key, base_url=self.base_url)
         return self._client
 
     # ------------------------------------------------------------------

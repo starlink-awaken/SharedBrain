@@ -106,7 +106,7 @@ class WorkerProcessPool:
                     if p.is_alive():
                         logger.info("[Pool] Terminating process %d (PID: %d) due to scale-down", i, p.pid)
                         p.terminate()
-        
+
         self.size = new_size
 
     def monitor(self) -> None:

@@ -228,7 +228,7 @@ def tool_post_result(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: A
     )
     try:
         _ResultBus.get_instance().post_result(result)
-    except (OSError, ValueError, sqlite3.Error) as exc:
+    except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
         _log.warning("[MCPServer] ResultBus post failed: %s", exc)
         return {
             "accepted": False,

@@ -16,6 +16,7 @@ from importlib import import_module
 from types import ModuleType
 from typing import Any
 
+
 def __getattr__(name: str) -> Any:
     """Lazily resolve package attributes to avoid pre-import side effects."""
     if name == "main":
@@ -26,7 +27,7 @@ def __getattr__(name: str) -> Any:
 def main_entry(*args: object, **kwargs: object) -> int:
     """CLI entrypoint proxy that avoids importing main at package import time."""
     main_module: ModuleType = import_module("bin.bos_cli.main")
-    main_callable = getattr(main_module, "main")
+    main_callable = main_module.main
     return int(main_callable(*args, **kwargs))
 
 __all__ = ["main", "main_entry"]

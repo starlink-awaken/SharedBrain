@@ -598,8 +598,10 @@ class BosDaemon:
     def _process_worker_scaling(self) -> None:
         """[RFC-042] Dynamically adjust worker pool size based on task backlog."""
         try:
-            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
             import sqlite3
+
+            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
             from .swarm import resize_worker_pool
 
             db_path = PathResolver.resolve_db("execution", "tasks.db")
@@ -618,7 +620,7 @@ class BosDaemon:
             elif pending_count == 0:
                 resize_worker_pool(4)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.debug("Worker scaling error: %s", e)
 
     def _handle_signal(self, signum: int, _frame: object) -> None:  # noqa: ARG002

@@ -14,8 +14,8 @@ import importlib
 import sys
 from unittest.mock import MagicMock, patch
 
-from nucleus.interfaces.synapse import MessageEnvelope
 from nucleus.Z_Microkernel.mesh.protocols import bos_agent_router_bridge
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -99,7 +99,7 @@ def test_register_rate_limiter_handles_import_error(caplog):
 
 def test_rate_limiter_registry_populated_after_registration():
     """get_registered_rate_limiter() should return the impl after wiring."""
-    from nucleus.interfaces.rate_limiter import (
+    from nucleus.Z_Spore.interfaces.rate_limiter import (
         get_registered_rate_limiter,
         register_rate_limiter,
     )
@@ -118,7 +118,7 @@ def test_rate_limiter_registry_populated_after_registration():
 
 def test_register_rate_limiter_overwrites_previous():
     """Calling _register_rate_limiter() twice replaces the first registration."""
-    from nucleus.interfaces.rate_limiter import (
+    from nucleus.Z_Spore.interfaces.rate_limiter import (
         get_registered_rate_limiter,
         register_rate_limiter,
     )

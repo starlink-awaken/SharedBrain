@@ -55,7 +55,10 @@ class IntentClassificationAdapter:
         Returns:
             IntentClassification result with intent type, confidence, and entities.
         """
-        from nucleus.Z_Spore.archetypes.intent_classifier_llm import IntentClassification, IntentType
+        from nucleus.Z_Spore.archetypes.intent_classifier_llm import (
+            IntentClassification,
+            IntentType,
+        )
 
         prompt = self._build_classification_prompt(text)
 

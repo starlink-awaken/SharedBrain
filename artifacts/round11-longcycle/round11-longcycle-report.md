@@ -1,0 +1,22 @@
+# Round11 Long-Cycle Validation Report
+
+- Timestamp: `2026-04-25T16:14:16.406364+00:00`
+- Scenario: `composite-longcycle-drill`
+- Mode: `graded`
+- Include Night Cycle: `True`
+- Overall Decision: `go`
+
+## Cycle Decisions
+
+| Cycle | Label | Decision | Core Failures | Secondary Issues | Release Plan |
+|---|---|---|---|---|---|
+| cycle-01 | day | go | - | - | go |
+| cycle-02 | night | go | - | - | go |
+
+## Summary
+
+- Total Steps: `12`
+- Passed Steps: `12`
+- Failed Steps: `0`
+- Hold Cycles: `0`
+- Timeline: `/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/timeline/events.jsonl`

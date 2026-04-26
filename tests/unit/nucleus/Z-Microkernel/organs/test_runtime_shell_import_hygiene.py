@@ -68,4 +68,4 @@ def test_runtime_shell_tests_use_canonical_imports() -> None:
         in distributed_source
     )
     assert "from organs.D_Immunity.organs.persistent_rate_limiter import " in distributed_source
-    assert "from nucleus.interfaces.synapse import MessageEnvelope" in distributed_source
+    assert "from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope" in distributed_source

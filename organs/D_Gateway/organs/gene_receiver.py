@@ -15,12 +15,13 @@ import importlib
 import logging
 from typing import Any
 
+from nucleus.Z_Microkernel.facades.dna_facade import get_dna_facade
 from nucleus.Z_Microkernel.facades.gene_package_facade import (
     GenePackageLike,
     deserialize_gene_package,
 )
 from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
-from nucleus.Z_Microkernel.facades.dna_facade import get_dna_facade
+
 GenePackage = get_dna_facade().get_gene_package_class()
 
 from .reputation_ledger import ReputationLedger

@@ -17,7 +17,7 @@ import time
 
 import pytest
 
-from nucleus.interfaces.structured_errors import (
+from nucleus.Z_Spore.interfaces.structured_errors import (
     RoleAssignmentError,
     StructuredError,
     WorkerExecutionError,

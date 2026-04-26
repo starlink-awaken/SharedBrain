@@ -1,10 +1,9 @@
-import pytest
+import os
 import sqlite3
 import time
-import os
-import json
-from unittest.mock import MagicMock, patch
+
 from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
+
 
 class MockAgent(AgentDaemonBase):
     def __init__(self, root):
@@ -25,11 +24,11 @@ def test_task_moves_to_dead_letter_after_max_retries(tmp_path):
     root = str(tmp_path)
     # Set BOS_ROOT so PathResolver finds our temp dir
     os.environ["BOS_ROOT"] = root
-    
+
     db_dir = os.path.join(root, "data/db/organs/execution")
     os.makedirs(db_dir, exist_ok=True)
     db_path = os.path.join(db_dir, "tasks.db")
-    
+
     conn = sqlite3.connect(db_path)
     conn.execute("""
         CREATE TABLE task_records (
@@ -63,7 +62,7 @@ def test_task_moves_to_dead_letter_after_max_retries(tmp_path):
             created_at REAL
         )
     """)
-    
+
     # Insert a task that has already reached max_retries (1/1)
     conn.execute(
         "INSERT INTO task_records (task_id, intent, state, retry_count, max_retries, task_type, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -71,19 +70,19 @@ def test_task_moves_to_dead_letter_after_max_retries(tmp_path):
     )
     conn.commit()
     conn.close()
-    
+
     agent = MockAgent(root)
     # Mock result
     result = {"status": "ERROR", "error": "Persistent failure"}
-    
+
     # Execution
     agent._report_experience("T-FAIL", result, 100.0)
-    
+
     # Verification
     conn = sqlite3.connect(db_path)
     row = conn.execute("SELECT state, retry_count FROM task_records WHERE task_id='T-FAIL'").fetchone()
     # Cleanup env
     del os.environ["BOS_ROOT"]
-    
+
     assert row[0] == "dead_letter"
     conn.close()

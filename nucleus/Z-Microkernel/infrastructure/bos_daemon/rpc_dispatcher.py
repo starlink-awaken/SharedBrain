@@ -323,6 +323,7 @@ async def get_swarm_stats() -> dict[str, Any]:
     """Return real-time statistics about the swarm workers and DLQ."""
     try:
         from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
         from .swarm import _process_pool
 
         db_path = PathResolver.resolve_db("execution", "tasks.db")
@@ -341,7 +342,7 @@ async def get_swarm_stats() -> dict[str, Any]:
             "worker_pool_size": pool_size,
             "timestamp": time.time(),
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return _api._error_response(
             "stats_error",
             str(e),

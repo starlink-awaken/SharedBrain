@@ -9,11 +9,12 @@ Summary: Routing and Tracing Engine for ExecutionCoordinator
 """
 
 from __future__ import annotations
+
 import asyncio
 import logging
-import os
 import time
 from typing import Any
+
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
@@ -25,14 +26,14 @@ class RoutingEngine:
         self._router = router
 
     async def execute_route(
-        self, 
-        uri: str, 
+        self,
+        uri: str,
         params: dict[str, Any] | None = None,
         trace_analyzer: Any | None = None
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """
         Parse URI, perform safety checks, and route to domain handler.
-        
+
         Returns:
             tuple: (result_dict, log_entry)
         """
@@ -46,7 +47,7 @@ class RoutingEngine:
             return {"status": "error", "message": f"Invalid URI: {str(e)}"}, {}
 
         start_time = time.time()
-        
+
         # Inject holographic trace context
         if params is None:
             params = {}
@@ -83,7 +84,7 @@ class RoutingEngine:
             result = await self._router.route(domain, resource, action, params)
             log_entry["result"] = result
             log_entry["status"] = result.get("status", "unknown")
-        except (TimeoutError, asyncio.CancelledError, Exception) as e:
+        except (TimeoutError, asyncio.CancelledError, Exception) as e:  # noqa: BLE001
             _log.error("Routing error: %s", e)
             result = {"status": "error", "message": str(e)}
             log_entry["result"] = result

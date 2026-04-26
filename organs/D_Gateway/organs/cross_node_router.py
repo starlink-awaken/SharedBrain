@@ -80,7 +80,9 @@ class CrossNodeRouter(BaseMembrane):
         if not self.registry:
             # [PB-5] Load via facade to maintain layer isolation.
             try:
-                from nucleus.Z_Microkernel.facades.node_registry_facade import get_node_registry_facade
+                from nucleus.Z_Microkernel.facades.node_registry_facade import (
+                    get_node_registry_facade,
+                )
 
                 self.registry = get_node_registry_facade().get_registry()
             except (ImportError, AttributeError) as e:

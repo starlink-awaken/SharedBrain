@@ -388,7 +388,7 @@ class AgentDaemonBase(ISynapseWorker):
                     # Direct execution if even basic isolation fails
                     payload["_sandbox_path"] = self.root
                     result = self.process_task(payload)
-                
+
                 # Mock a diff object for legacy compatibility
                 diff = MockDiff()
             # 审计 staging 中的变更
@@ -430,7 +430,7 @@ class AgentDaemonBase(ISynapseWorker):
             if diff is not None and hasattr(diff, "staging_id"):
                 self._cleanup_sandbox(diff.staging_id)
             raise
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _log.error("Unexpected sandbox execution error — %s: %s", type(e).__name__, e)
             traceback.print_exc()
             if diff is not None and hasattr(diff, "staging_id") and diff.staging_id:
@@ -456,29 +456,10 @@ class AgentDaemonBase(ISynapseWorker):
     # ── MCP polling and envelope dispatch ─────────────────────────────
 
     def _poll_mcp(self) -> None:
-        """Poll the MCP bridge for incoming message envelopes and dispatch each to sandbox execution.
-
-        Called once per ``poll_interval`` seconds by the ``run()`` loop.  Retrieves
-        all pending envelopes for ``self.agent_id`` in a single batch call; each
-        envelope is processed synchronously before the next poll cycle begins.
-
-        Envelope handling pipeline (per message):
-
-        1. **EU budget gate** — ``accept(env)`` rejects the message if the requested
-           EU exceeds ``self.current_eu``; rejection is recorded via
-           ``_handle_task_rejection`` and the message is ACK-ed to prevent redelivery.
-        2. **Pre-audit** — rule interceptor blocks non-compliant actions before
-           execution; same rejection flow as above.
-        3. **Sandbox execution** — ``_execute_task_in_sandbox()`` runs
-           ``process_task()`` in an isolated workspace.
-        4. **Post-audit** — interceptor inspects the result after execution.
-        5. **Handover** — optional auto-reply envelope if result contains
-           ``"handover"`` key.
-        6. **Experience feedback** — ``_report_experience()`` writes outcome to the
-           D-Execution task table; EU is deducted **only** on ``SUCCESS``.
-        7. **ACK** — message is acknowledged regardless of outcome.
-        """
-        # ── Step 1: Receive all pending envelopes in one batch ──────────────
+        """Poll the MCP bridge for incoming message envelopes."""
+        # ── Physical Probe ──────────────────────────────────────────────────
+        print(f"💓 [Probe] {self.instance_id} polling for messages...", flush=True)
+        # ────────────────────────────────────────────────────────────────────
         target = self.instance_id or self.agent_id
         envelopes = self._mcp_receive_envelopes(target=target)
         for env in envelopes or []:
@@ -697,7 +678,7 @@ class AgentDaemonBase(ISynapseWorker):
             conn = sqlite3.connect(db_path)
             conn.row_factory = sqlite3.Row
             status = "SUCCESS" if result.get("status") == "SUCCESS" else "FAILED"
-            
+
             # [RFC-041] Dead-Letter Queue & Retry Logic
             if status == "SUCCESS":
                 new_state = "completed"
@@ -717,7 +698,7 @@ class AgentDaemonBase(ISynapseWorker):
                     )
                 except sqlite3.Error:
                     pass
-                
+
                 # 2. Update new task_records table (RFC-026 aligned)
                 conn.execute(
                     "UPDATE task_records SET state=?, worker_id=?, result=?, updated_at=? WHERE task_id=?",
@@ -783,7 +764,7 @@ class AgentDaemonBase(ISynapseWorker):
                 )
             except sqlite3.Error:
                 pass
-                
+
             conn.commit()
             conn.close()
             _log.info("📊 [Arterial] 任务状态已上链: %s -> %s", real_task_id, status)
@@ -900,7 +881,7 @@ class AgentDaemonBase(ISynapseWorker):
         registry = CapabilityRegistry()
         card = RegistryCard(
             agent_id=self.agent_id,
-            agent_instance_id=None,
+            agent_instance_id=self.instance_id, # FIX: Pass existing ID to registry
             persona=self.persona,
             capabilities=self.capabilities,
         )

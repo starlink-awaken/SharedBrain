@@ -38,10 +38,9 @@ if __name__ == "__main__" and __package__ is None:
     _bootstrap_spec.loader.exec_module(_bootstrap_module)
     _bootstrap_module.ensure_project_root_on_sys_path()
 
+import argparse
 from datetime import datetime
 from pathlib import Path
-
-import click
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
@@ -289,13 +288,27 @@ def generate_report() -> str:
     return "\n".join(report_lines)
 
 
-def main() -> None:
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Generate final migration report for file management architecture."
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=get_report_output_path(),
+        help="Output report path (default: docs/90-internal/final-migration-report.md)",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
     """Main report generation function."""
+    args = _parse_args(argv)
     report = generate_report()
-    click.echo(report)
+    print(report)
 
     # Save to file
-    report_path = get_report_output_path()
+    report_path = args.output
     report_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Add frontmatter
@@ -319,7 +332,7 @@ Tags:
         f.write("# File Management Architecture - Final Migration Report\n\n")
         f.write(report)
 
-    click.echo(f"\n📝 Report saved to: {format_location(report_path)}")
+    print(f"\n📝 Report saved to: {format_location(report_path)}")
 
 
 if __name__ == "__main__":

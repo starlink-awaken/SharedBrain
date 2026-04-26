@@ -1,0 +1,9 @@
+{
+    "query": "2026 longevity research breakthroughs",
+    "facts": [
+        {"topic": "Telomeres", "content": "New CRISPR-based telomere lengthening therapy enters human trials."},
+        {"topic": "Coffee", "content": "Study A: Caffeine found to stabilize mitochondrial DNA in neurons."},
+        {"topic": "Senolytics", "content": "Discovery of 'GHK-Cu' secondary derivative that clears 90% of senescent lung cells."}
+    ],
+    "source": "AggreResearch/DeepSearch-01"
+}

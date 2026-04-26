@@ -181,7 +181,7 @@ class WorkerDispatcher:
             )
         target = self.resolve_target(tid, cap)
         if target:
-            _log.info("📡 [Orchestrator] 发射物理任务: %s → %s", summary, target)
+            _log.info("📡 [Orchestrator] 发射物理任务: %s → %s (tid=%s)", summary, target, tid)
             from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
             payload: dict[str, Any] = {"task_id": tid, "summary": summary, "action": "execute"}
@@ -194,12 +194,18 @@ class WorkerDispatcher:
                 payload=payload,
                 eu_budget=50.0,
             )
+            _log.debug("📡 [Orchestrator] Calling agent_send_envelope for %s", tid)
             msg_id = await asyncio.get_running_loop().run_in_executor(
                 None, bos_agent_router_bridge.agent_send_envelope, envelope
             )
             if msg_id:
+                _log.info("📡 [Orchestrator] Message sent OK. ID: %s", msg_id)
                 self._store.transition(tid, TaskState.running, worker_id=target)
                 return True
+            else:
+                _log.warning("📡 [Orchestrator] agent_send_envelope returned None for %s", tid)
+        else:
+            _log.warning("📡 [Orchestrator] No target resolved for task %s (cap=%s)", tid, cap)
         return False
 
     def record_execution_outcome(

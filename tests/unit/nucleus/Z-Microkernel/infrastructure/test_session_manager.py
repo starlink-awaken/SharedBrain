@@ -10,8 +10,8 @@ import tempfile
 
 import pytest
 
-from nucleus.interfaces.role import Role
 from nucleus.Z_Microkernel.infrastructure.session.session_manager import SessionManager
+from nucleus.Z_Spore.interfaces.role import Role
 
 
 @pytest.fixture

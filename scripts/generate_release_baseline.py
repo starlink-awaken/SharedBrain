@@ -11,7 +11,7 @@ import argparse
 import json
 import subprocess
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -133,7 +133,7 @@ def _generate_report(repo_root: Path) -> ReleaseBaseline:
     checks = _collect_checks(repo_root)
     return ReleaseBaseline(
         version=version,
-        timestamp=datetime.now(timezone.utc).isoformat(),
+        timestamp=datetime.now(UTC).isoformat(),
         checks=checks,
         risks=_risks_from_checks(checks),
         rollback_points=_rollback_points(version),

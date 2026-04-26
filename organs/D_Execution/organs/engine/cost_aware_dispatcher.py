@@ -74,9 +74,10 @@ class CostAwareDispatcher:
 
         # [RFC-038] Worker-level EU pre-flight check
         # Ensures the selected physical worker has sufficient fuel to start.
-        if hasattr(self._economy, "get_worker_balance"):
-            worker_balance = self._economy.get_worker_balance(worker_id)
-            if worker_balance < task.estimated_eu:
+        balance_getter = getattr(self._economy, "get_worker_balance", None)
+        if callable(balance_getter):
+            worker_balance = balance_getter(worker_id)
+            if isinstance(worker_balance, int | float) and worker_balance < task.estimated_eu:
                 _log.warning(
                     "[CostAwareDispatcher] Selected worker %s is STARVED "
                     "(balance=%.2f, required=%.2f). Rejecting dispatch.",

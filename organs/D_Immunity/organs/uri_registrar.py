@@ -17,8 +17,8 @@ import logging
 import sqlite3
 from typing import Protocol
 
-from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 from nucleus.Z_Microkernel.facades.path_resolver_facade import get_path_resolver
+from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ def register_immunity_routes(router: _RouterLike) -> None:
             # 兼容处理同步/异步调用
             res = guard.call(action, params or {})
             return await res if inspect.isawaitable(res) else res
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"status": "error", "message": f"D-Immunity handler error: {exc}"}
 
     async def _audit_status_handler(uri: str, params: dict[str, object] | None = None) -> object:
@@ -57,13 +57,13 @@ def register_immunity_routes(router: _RouterLike) -> None:
                     "SELECT COUNT(*) as active FROM messages WHERE status = 'pending' AND payload LIKE '%\"action\": \"audit\"%'"
                 ).fetchone()
                 active_ear = row["active"] > 0
-            
+
             return {
                 "status": "success",
                 "active_ear": active_ear,
                 "count": row["active"]
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"status": "error", "message": str(e)}
 
     async def _intent_audit_handler(uri: str, params: dict[str, object] | None = None) -> object:
@@ -76,7 +76,7 @@ def register_immunity_routes(router: _RouterLike) -> None:
                 declared_intent=p.get("declared_intent", ""),
                 action_ledger=p.get("action_ledger", []),
             )
-        except:
+        except Exception:  # noqa: BLE001
             return {"status": "error", "message": "IntentAuditor error"}
 
     async def _process_audit_handler(uri: str, params: dict[str, object] | None = None) -> object:
@@ -100,7 +100,7 @@ def register_immunity_routes(router: _RouterLike) -> None:
             result_data = result.get("result", {})
             output_data = result_data.get("output_data", {})
             return {"status": "ok", "quality_assessment": output_data.get("quality_assessment", {})}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"status": "error", "message": str(exc)}
 
     for res in ("check_trace", "quarantine", "release", "status"):

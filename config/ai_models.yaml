@@ -1,62 +1,26 @@
-# SharedBrain AI模型配置
-# 配置各种AI服务的模型选择和参数
+# SharedBrain AI模型配置 (OMEGA HARDENED)
 
-# 优先级建议：LMStudio (27B/35B) > Ollama (4B)
-
-# LMStudio 支持 (本地最强大脑)
+# LMStudio 支持 (锁定用户提供的当前在线模型)
 lmstudio:
   enabled: true
   base_url: "http://localhost:1234/v1"
   api_key: "lm-studio-dummy-key"
-  # 使用探测到的最强模型
-  model: "qwen3.6-35b-a3b-claude-4.7-opus-reasoning-distilled-oq8"
+  model: "qwopus3.5-27b-v3.5-glm5.1-holodeck-qx86-hi-mlx"
 
-# 本地 LLM (Ollama) - 备份大脑
+# Ollama 支持 (作为灾备)
 ollama:
   enabled: true
   base_url: "http://localhost:11434"
   summary_model:
     name: "qwen3.5:4b"
-  tagger_model:
-    name: "qwen3.5:4b"
-  qa_model:
-    name: "qwen3.5:4b"
 
-# OpenAI API (可选)
-openai:
-  enabled: false
-  api_key_env: "OPENAI_API_KEY"
+# 优先级强制: LMStudio 是唯一主大脑
+llm_factory:
+  priority: ["lmstudio", "ollama", "mock"]
 
 # 向量嵌入模型
 embeddings:
   local:
     enabled: true
-    # 建议也尝试 LMStudio 中的 nomic-embed
     model_name: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     device: "cpu"
-    batch_size: 32
-
-# RAG 配置
-rag:
-  retrieval:
-    top_k: 5
-    similarity_threshold: 0.7
-    search_type: "hybrid"
-  generation:
-    max_context_tokens: 4000
-    citation_style: "markdown"
-    include_metadata: true
-
-# 提示词模板
-prompts:
-  summary_template: |
-    请总结以下AI技术文章，返回JSON格式：
-    {{
-      "summary": "核心摘要（100-200字）",
-      "key_points": ["要点1", "要点2", "要点3"],
-      "tags": ["tag1", "tag2"],
-      "relevance_score": 0.9
-    }}
-
-    文章内容：
-    {content}

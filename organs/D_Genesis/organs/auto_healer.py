@@ -11,6 +11,7 @@ Summary: '自动化自愈闭环 (AutoHealer v2.2)：集成程序性记忆提炼�
 ---
 """
 
+import asyncio
 import importlib
 import logging
 import os
@@ -19,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
@@ -261,7 +263,10 @@ class AutoHealer:
                 "validation_result": {"success_rate": metrics.to_dict()["success_rate"]},
             }
             try:
-                proposal_res = await Router.call("bos://gateway/healing/propose", healing_proposal)
+                proposal_res = await asyncio.wait_for(
+                    Router.call("bos://gateway/healing/propose", healing_proposal),
+                    timeout=5.0,
+                )
                 _log.info(
                     "🏥 [AutoHealer] Proposed healing to federation: %s",
                     proposal_res.get("patch_id", "unknown"),
@@ -285,7 +290,10 @@ class AutoHealer:
             }
 
             # 调用 D-Gateway 发起广播
-            res = await Router.call("bos://gateway/p2p/broadcast", {"facts": [fact]})
+            res = await asyncio.wait_for(
+                Router.call("bos://gateway/p2p/broadcast", {"facts": [fact]}),
+                timeout=5.0,
+            )
             if res.get("status") == "success":
                 _log.info("📡 [AutoHealer] Successfully broadcasted immunity fact to federation.")
             else:
@@ -296,6 +304,9 @@ class AutoHealer:
             _log.debug(f"⚠️ [AutoHealer] Failed to broadcast healing fact: {e}")
 
     def _identify_related_tests(self, file_path: str) -> list[str]:
+        if not self._is_repo_managed_file(file_path):
+            return []
+
         related = []
         base_name = os.path.basename(file_path)
         module_name = base_name.replace(".py", "")
@@ -364,6 +375,9 @@ class AutoHealer:
             return True, "Syntax check passed."
 
     def _analyze_impact_scope(self, target_file: str) -> list[str]:
+        if not self._is_repo_managed_file(target_file):
+            return []
+
         impact_files = []
         try:
             base_name = os.path.basename(target_file)
@@ -419,3 +433,11 @@ class AutoHealer:
                 return current
             current = os.path.dirname(current)
         return os.getcwd()
+
+    def _is_repo_managed_file(self, file_path: str) -> bool:
+        try:
+            target = Path(file_path).resolve()
+            repo_root = Path(self._get_repo_root()).resolve()
+            return target.is_relative_to(repo_root)
+        except (OSError, RuntimeError, ValueError):
+            return False

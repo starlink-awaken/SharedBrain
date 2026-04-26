@@ -45,7 +45,6 @@ import yaml  # type: ignore[import-untyped]
 
 from .api_client import DaemonConnectionError, bos_call, make_request
 from .ask import handle_ask
-
 from .command_registry import register_all_commands
 from .ui import (
     console,
